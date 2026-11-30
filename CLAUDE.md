@@ -151,8 +151,9 @@ done from still renders. From now on a redesigned page is done only when all of 
    library page's solid top bar).** Every item in a brief gets a line in that version's `DONE_CHECKLIST.md`: the item,
    the test that proves it (a test that failed before the fix and passes after) and the render that shows it beside
    its mock-up. `tools/test_done_checklist.py` runs in conformance and **fails the build** if any item marked done
-   names no test, names a test that doesn't exist, or has no render. Items without proof are listed as not built,
-   never as done; signing waits until the checklist is all proven or the rest is honestly listed as not built.
+   names no test, names a test that doesn't exist, or has no render (it catches false claims only). **An item that can't
+   be proven never stops the run** (owner, 30 Nov): mark it "not proven" with what was tried and why, move on to the
+   next item, and report it plainly; signing goes ahead with the honest list.
 
 ## Working unattended (owner, 17 Nov 2026)
 

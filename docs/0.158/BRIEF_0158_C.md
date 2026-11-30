@@ -10,7 +10,8 @@ Earlier runs reported items as built that weren't (R2, the own library page's so
 create `docs/0.158/DONE_CHECKLIST.md` (one line per item of items 10–15 and every P-note: item · test name · render
 file · status) and `tools/test_done_checklist.py`, wired into the conformance workflow's tooling checks: the build
 fails if an item marked done has no test, a test name not found in `src/test`, or no render. Each fix's test must fail
-on the code before the fix (say so in the commit). R2 and DT3 are the first two lines. Use the stop guard (Step 0 in
+on the code before the fix (say so in the commit). **Unproven items never stop the run (owner, 30 Nov):** mark them
+"not proven" with what was tried, carry on, and report them; only a false "done" fails the build. R2 and DT3 are the first two lines. Use the stop guard (Step 0 in
 the prompt) so the run can't end with work left.
 
 ## Part C continued (owner, 26 Nov, after 0.158.9)
