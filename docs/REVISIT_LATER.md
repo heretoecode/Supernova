@@ -403,6 +403,11 @@ is ever wanted back.
   progress is per user since 18 Nov: drop it from the menu (Guest sees everything; Filters Off and Search show the
   rest)? Claude: drop it. (3) Watching as Together also ticks the episode watched for each person in it? Claude: yes.
   Before building: redraw on today's look (the Ready rule).
+- **Owner, 30 Nov: the three points answered.** (1) The user switcher is **an icon only** (fixed size, far left of the
+  top bar; the one icon in the words-only bar). (2) **"Everything" is dropped** from the switcher (Guest sees
+  everything; Search finds every title). (3) **Watching is kept per user:** watched as A counts for A only; as B for B
+  only; watched as **Together** it counts for each person in Together (both A and B). Next: redraw the whole flow on
+  today's rules, **only when the owner gives the go-ahead** (no mock-ups before then).
 
 ## Panels whose rows change with a choice (owner, 16 Nov 2026)
 - Idea from the Trakt list row: a choice at the top of a panel ("Row from: Your library · Trakt list") swaps the rows
