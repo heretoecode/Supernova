@@ -105,6 +105,9 @@ Items already built or scheduled are left out (see the bottom of this file).
   Seerr's state in its pill (Request · Requested · Pending approval · Downloading · Available). Claude's view: all
   three are worth it and share one Request button and one state pill; build in that order. Parked until the owner
   lifts the hold on new features; design (mock-ups) first.
+- **Jellyfin and the *arr apps (owner, 30 Nov; the owner's server also runs Jellyfin, Sonarr, Radarr and Bazarr):**
+  ideas for later, parked: watched state shared with Jellyfin; Jellyfin as a source; deleting through Sonarr / Radarr
+  (so a monitored title isn't fetched again after a delete from Supernova). Seerr requests above.
 - **Rectangular QR codes** — not used because most phone cameras can't read them; square kept (item 32).
 
 ## Parked ideas from the older registers
