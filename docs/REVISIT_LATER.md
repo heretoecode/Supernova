@@ -425,6 +425,9 @@ is ever wanted back.
   running bar): "You're watching as Guest, so Files and Settings aren't available." (wording to settle; with Switch
   user as its button). The same notice for Delete, Remove from library, Tags, Fix match and connections in menus (the
   18 Nov rule). Mock-up when the owner gives the go-ahead.
+- **Owner, 30 Nov: Guest is local only.** No streaming for Guest: no where-to-watch buttons or "On Netflix" rows on
+  Details, no streaming groups in Search, no streaming-only cards on Home (Trakt list rows hidden). Search shows only
+  the library.
 
 ## Panels whose rows change with a choice (owner, 16 Nov 2026)
 - Idea from the Trakt list row: a choice at the top of a panel ("Row from: Your library · Trakt list") swaps the rows
