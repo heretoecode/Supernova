@@ -10,7 +10,7 @@
 - **Settings review finished (27 Nov):** all four rounds approved; write the final SETTINGS.md before the run.
 - **Next run's plan (30 Nov):** BRIEF_0158_C › "The next run's plan", stages 0–8, each signed. Before it: write the
   final SETTINGS.md; give the prompt with the stop guard and the proof checklist; remind the owner to Back up now and
-  keep the 0.158.12 APK before the clean-out builds; ask for a 0.158.12 diagnostics report and about N3.
+  keep the 0.158.12 APK before the clean-out builds; ask for a 0.158.12 diagnostics report (N3 decided: yes, the owner has two USB drives).
 - **To do later (owner, 27 Nov):** tidy the GitHub front page (old icon, out-of-date README): brief item 15.
 - **Hold on new design (owner, 27 Nov):** no Media Transfers, onboarding or Trakt list row until the owner says;
   meanwhile the owner uses 0.158.12 and reports bugs, added to REVIEW_0158_12.md.

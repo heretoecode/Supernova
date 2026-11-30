@@ -16,7 +16,10 @@ sign finished work as you go (standing approval), first signing **0.158.8** (cod
 5. **Settings** to the final SETTINGS.md (written in the discussion before the run). **Sign.**
 6. **The owner's notes** (item 13: P7–P41, P38–P40), page by page. **Sign each page.**
 7. **Performance pass** (P42), measured against the budgets. **Sign.**
-8. **Last:** the GitHub front page (item 15), the flaky test, N3 if the owner asks. **Sign**, final report.
+8. **Last:** the GitHub front page (item 15), the flaky test, and **N3 (owner, 30 Nov: yes, two USB drives on the
+   Shield)**: port NOVA's USB-after-wake fix into our patched import files, keeping our scan changes; mark it "needs
+   the owner's Shield test" with steps (sleep the TV, wake it, check both drives' videos stay and nothing goes to
+   Missing files). **Sign**, final report.
 Owner before installing stage 3's builds: Settings › Back up now, and keep the 0.158.12 APK to roll back to.
 
 ## Before anything else in the next run (owner, 30 Nov): proof, or it isn't done
