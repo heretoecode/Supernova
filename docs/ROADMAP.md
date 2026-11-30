@@ -229,7 +229,11 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
 ### To discuss
 
 - Release notes: proper notes for every version (0.156 has two vague lines)
-- Request titles not in the library through Seerr, from Search (owner, 25 Nov; joins Discovery in Search)
+- Request titles not in the library through Seerr, from Search (owner, 25 Nov; joins Discovery in Search; 30 Nov: also TV gaps and film collections)
+- Coming to your library (Sonarr's calendar on Home), Arriving now (download progress), Space saver (remove watched,
+  quota shown) (30 Nov; with Seerr)
+- Night mode / clearer dialogue; Rate it when it ends (Trakt) (30 Nov)
+- Jellyfin and the *arr apps: delete through Sonarr / Radarr, watched state with Jellyfin (30 Nov; low priority)
 - Finer settings, compared with Plozz (owner, 25 Nov; candidates listed, chosen at the Settings review)
 
 ### Planned
