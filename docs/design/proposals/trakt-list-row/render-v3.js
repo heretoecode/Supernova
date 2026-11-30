@@ -143,7 +143,7 @@ function bigWindow(o) {
     <div style="font-size:24px">On your phone, go to <b style="font-weight:500">trakt.tv/activate</b> and enter this code,
     </div><div style="font-size:22px;color:#c9d3e6;margin-top:4px">or scan the QR code to open it with the code filled in.
     </div>
-    <div style="display:flex;gap:24px;align-items:center;margin-top:16px"><span style="padding:12px 22px;border-radius:16px;
+    <div style="display:flex;gap:24px;align-items:center;justify-content:space-around;margin-top:16px"><span style="padding:12px 22px;border-radius:16px;
     background:#2a2e35;font-size:40px;font-weight:500;letter-spacing:5px;white-space:nowrap">AB12-CD34</span>
     <svg width="110" height="110" style="border-radius:8px;flex:none"><rect width="110" height="110" fill="#fff"/>
     <rect x="8" y="8" width="26" height="26" fill="#000"/><rect x="13" y="13" width="16" height="16" fill="#fff"/>
