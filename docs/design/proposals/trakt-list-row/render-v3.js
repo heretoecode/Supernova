@@ -170,7 +170,8 @@ function chooser(typing) {
   const kb = typing ? keyboard('r', '').replace('class="kbd"', 'class="kbd" style="position:absolute;left:24px;right:24px;'
     + 'top:84px;width:auto;padding:18px;border-radius:16px;background:rgba(22,24,28,.99);z-index:3"')
     .replace('<div class="help"></div>', '') : '';
-  return `<div class="pane" style="right:148px;top:210px;width:760px;padding-bottom:16px">${field}${body}${kb}</div>`;
+  return `<div class="pane" style="right:148px;top:210px;width:760px;padding-bottom:16px">${field}${typing
+    ? '<div style="height:330px"></div>' : body}${kb}</div>`;
 }
 
 function t03() {
@@ -185,6 +186,31 @@ function t03b() {
   '03b · OK on the search row: the one keyboard floats over the list, under the row; paste a link from the phone app here too');
 }
 
+function t03c() {
+  const signIn = `<div class="pane" style="right:150px;top:260px;width:1040px;padding:34px 36px 32px;
+    box-shadow:0 0 0 1.5px rgba(255,255,255,.7),0 24px 64px 16px rgba(0,0,0,.9)">
+    <div style="font-size:32px;font-weight:500">Sign in to Trakt</div>
+    <div style="font-size:24px;color:#c9d3e6;margin-top:8px">On your phone, go to <b style="color:#fff;font-weight:500">
+    trakt.tv/activate</b> and enter</div>
+    <div style="display:flex;gap:36px;align-items:center;margin-top:24px"><div style="display:inline-flex;padding:18px 32px;
+    border-radius:20px;background:#24272d;font-size:54px;font-weight:500;letter-spacing:7px;white-space:nowrap">AB12-CD34</div>
+    <svg width="170" height="170" style="border-radius:12px;flex:none"><rect width="170" height="170" fill="#fff"/>
+    <rect x="12" y="12" width="40" height="40" fill="#000"/><rect x="19" y="19" width="26" height="26" fill="#fff"/>
+    <rect x="25" y="25" width="14" height="14" fill="#000"/><rect x="118" y="12" width="40" height="40" fill="#000"/>
+    <rect x="125" y="19" width="26" height="26" fill="#fff"/><rect x="131" y="25" width="14" height="14" fill="#000"/>
+    <rect x="12" y="118" width="40" height="40" fill="#000"/><rect x="19" y="125" width="26" height="26" fill="#fff"/>
+    <rect x="25" y="131" width="14" height="14" fill="#000"/>${Array.from({ length: 60 }, (_, k) =>
+    `<rect x="${60 + (k * 37) % 100}" y="${14 + (k * 53) % 140}" width="10" height="10" fill="#000"/>`).join('')}</svg>
+    <div style="font-size:23px;color:#c9d3e6;line-height:34px;white-space:nowrap">Or scan this: it opens<br>the page with<br>the code filled in.
+    </div></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:26px;font-size:24px;color:#c9d3e6">${F.ring(26)}Waiting
+    for you to confirm · Back cancels</div></div>`;
+  return page(customise('trakt') + '<div class="dim"></div>' + listPanel({ found: false, f: 'list' })
+    + '<div class="dim" style="background:rgba(10,11,13,.35)"></div>' + chooser(false)
+    + '<div class="dim" style="background:rgba(10,11,13,.35)"></div>' + signIn,
+  '03c · Sign in to Trakt, right here: confirm on the phone and Your Lists fills in; the same sign-in as Settings');
+}
+
 function t04() {
   return page(customise('trakt') + '<div class="dim"></div>' + listPanel({ found: true, f: 'add' }),
     '04 · A list chosen: what you can stream from it, then Add row');
@@ -195,7 +221,7 @@ function t05() {
     + '<div class="cap2">05 · The row on Home: each card carries its service\'s logo; OK opens the title in that app</div>';
 }
 
-const FRAMES = [['01-customise-home', t01], ['02-add-a-trakt-list', t02], ['03-choose-a-list', t03], ['03b-typing', t03b],
+const FRAMES = [['01-customise-home', t01], ['02-add-a-trakt-list', t02], ['03-choose-a-list', t03], ['03b-typing', t03b], ['03c-sign-in-here', t03c],
   ['04-list-chosen', t04], ['05-home-row', t05]];
 
 (async () => {
