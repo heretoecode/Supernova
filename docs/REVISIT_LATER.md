@@ -109,6 +109,8 @@ Items already built or scheduled are left out (see the bottom of this file).
   ideas for later, parked (owner, 30 Nov: Jellyfin is there only because Seerr needs it, not used for watching, so
   Jellyfin ideas are low priority): watched state shared with Jellyfin; Jellyfin as a source; deleting through Sonarr / Radarr
   (so a monitored title isn't fetched again after a delete from Supernova). Seerr requests above.
+- **Mark this moment (30 Nov, left out for now):** hold Play/Pause about two seconds to drop a marker (time, page,
+  focus) into the diagnostics, with a brief "Marked" notice. The Shield locks the Menu button.
 - **Rectangular QR codes** — not used because most phone cameras can't read them; square kept (item 32).
 
 ## Parked ideas from the older registers

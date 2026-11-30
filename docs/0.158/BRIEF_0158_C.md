@@ -8,8 +8,7 @@ sign finished work as you go (standing approval), first signing **0.158.8** (cod
 ## The next run's plan (owner, 30 Nov: "arrange the order as best suits"; each stage signed before the next)
 0. **Set-up:** the stop guard (prompt Step 0) and `DONE_CHECKLIST.md` with its build check (below).
 1. **Stability:** item 12 (R2 solid bar, DT3 cut-off Details), P1–P6 (crashes, stale copies, versions for episodes,
-   Missing files with Check now, the wrong-match check), P46 crash safety net, P51 library spring clean, P52 Mark this moment (early, so the owner can
-   use it from the first build). **Sign.**
+   Missing files with Check now, the wrong-match check), P46 crash safety net, P51 library spring clean **Sign.**
 2. **Guards:** P44 focus walker and P45 design comparison, so every later stage is checked by them. **Sign** (with
    stage 3's first batches if small).
 3. **NOVA clean-out** (item 14), in batches; **sign every two or three batches** with the owner's Shield checklist.
