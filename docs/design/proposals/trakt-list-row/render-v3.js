@@ -138,8 +138,8 @@ function listPanel(o) {
     : ''}</span></div>`;
   const step = v => `<i>${svg('<path d="M15 6l-6 6 6 6"/>', 24)}</i>${v}<i>${svg(I.chev, 24)}</i>`;
   return `<div class="pane" style="right:100px;top:160px;width:760px"><div class="g">The List</div>
-    ${o.found ? row(I.trakt, 'Films to Watch', 'by moviefan · 20 titles', '<span class="soft">Found</span>', o.f === 'list')
-    : row(I.link, 'List link', 'Paste a public Trakt list\'s address', '', o.f === 'list')}
+    ${o.found ? row(I.trakt, 'Christmas Classics', 'by holly_j · 48 titles', '<span class="soft">Change</span>', o.f === 'list')
+    : row(I.trakt, 'List', 'Trending, popular, yours, or paste a link', '', o.f === 'list')}
     ${row(I.cloud, 'On your services', o.found ? 'Netflix 5 · Prime Video 4 · Disney+ 3' : 'Choose a list first',
     o.found ? '12 of 20' : '', false, !o.found, false)}
     <div class="g">The Row</div>
@@ -153,20 +153,36 @@ function listPanel(o) {
 }
 
 function t02() {
-  return page(customise('trakt') + '<div class="dim"></div>' + listPanel({ found: false, f: 'list' }), '02 · Add a Trakt list: the list\'s link first; the rest waits until one is found');
+  return page(customise('trakt') + '<div class="dim"></div>' + listPanel({ found: false, f: 'list' }), '02 · Add a Trakt list: choose the list first; the rest waits until one is chosen');
+}
+
+function chooser(typing) {
+  const it = (ic, n, l, f) => `<div class="it${f ? ' f' : ''}"><span class="ic">${svg(ic, 26)}</span><span class="tx">${n}
+    <small>${l}</small></span></div>`;
+  const field = `<div class="srch" style="${typing ? '' : 'box-shadow:none;color:#c9d3e6'}">${svg(I.find, 26)}${typing
+    ? 'christmas<i style="display:inline-block;width:3px;height:32px;background:#fff;margin-left:-6px"></i>'
+    : 'Search lists, or paste a link'}</div>`;
+  const body = `<div class="g">Your Lists</div>${it(I.person, 'Sign in to Trakt', 'To see your own lists', false)}
+    <div class="g">Trending on Trakt</div>${it(I.trakt, 'Christmas Classics', 'by holly_j · 48 titles', !typing)}
+    ${it(I.trakt, 'Cosy Winter Films', 'by snowday · 36 titles', false)}${it(I.trakt, 'Best of 2026 So Far',
+    'by filmdiary · 60 titles', false)}<div class="g">Popular on Trakt</div>${it(I.trakt, 'Films to Watch Before You Die',
+    'by cinephile_88 · 1,001 titles', false)}${it(I.trakt, 'Best Sitcoms Ever', 'by laughtrack · 75 titles', false)}`;
+  const kb = typing ? keyboard('r', '').replace('class="kbd"', 'class="kbd" style="position:absolute;left:24px;right:24px;'
+    + 'top:84px;width:auto;padding:18px;border-radius:16px;background:rgba(22,24,28,.99);z-index:3"')
+    .replace('<div class="help"></div>', '') : '';
+  return `<div class="pane" style="right:148px;top:210px;width:760px;padding-bottom:16px">${field}${body}${kb}</div>`;
 }
 
 function t03() {
-  const field = `<div style="position:absolute;left:52px;top:150px;width:960px"><div style="font-size:24px;color:#c9d3e6;
-    margin-bottom:12px">List link</div><div style="height:72px;border-radius:20px;background:#24272d;display:flex;
-    align-items:center;gap:16px;padding:0 24px;font-size:28px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)">${svg(I.link,
-    26)}trakt.tv/users/moviefan/lists/films-to-watch<i style="display:inline-block;width:3px;height:34px;background:#fff"></i>
-    </div><div style="display:flex;align-items:center;gap:12px;margin-top:18px;font-size:25px">${svg(I.ok, 26)}Found: <b
-    style="font-weight:500">Films to Watch</b><span style="color:#c9d3e6">by moviefan · 20 titles</span></div></div>`;
-  return bar() + `<div style="position:absolute;inset:84px 0 0 0;background:rgba(10,11,13,.55)"></div>` + field
-    + keyboard('', '<b>List link:</b> paste it from the phone app, or type it.<br>Done returns to the panel.')
-    .replace('class="kbd"', 'class="kbd" style="left:52px;right:auto;width:960px;top:400px"')
-    + '<div class="cap2">03 · List link: pasted from the phone app (or typed); Supernova finds the list as you go</div>';
+  return page(customise('trakt') + '<div class="dim"></div>' + listPanel({ found: false, f: 'list' })
+    + '<div class="dim" style="background:rgba(10,11,13,.35)"></div>' + chooser(false),
+  '03 · List ›: Your Lists (sign in to see them), Trending on Trakt (seasonal), Popular on Trakt; search or paste at the top');
+}
+
+function t03b() {
+  return page(customise('trakt') + '<div class="dim"></div>' + listPanel({ found: false, f: 'list' })
+    + '<div class="dim" style="background:rgba(10,11,13,.35)"></div>' + chooser(true),
+  '03b · OK on the search row: the one keyboard floats over the list, under the row; paste a link from the phone app here too');
 }
 
 function t04() {
@@ -179,7 +195,7 @@ function t05() {
     + '<div class="cap2">05 · The row on Home: each card carries its service\'s logo; OK opens the title in that app</div>';
 }
 
-const FRAMES = [['01-customise-home', t01], ['02-add-a-trakt-list', t02], ['03-list-link', t03],
+const FRAMES = [['01-customise-home', t01], ['02-add-a-trakt-list', t02], ['03-choose-a-list', t03], ['03b-typing', t03b],
   ['04-list-chosen', t04], ['05-home-row', t05]];
 
 (async () => {
