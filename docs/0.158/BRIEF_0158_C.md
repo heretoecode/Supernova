@@ -8,14 +8,15 @@ sign finished work as you go (standing approval), first signing **0.158.8** (cod
 ## The next run's plan (owner, 30 Nov: "arrange the order as best suits"; each stage signed before the next)
 0. **Set-up:** the stop guard (prompt Step 0) and `DONE_CHECKLIST.md` with its build check (below).
 1. **Stability:** item 12 (R2 solid bar, DT3 cut-off Details), P1–P6 (crashes, stale copies, versions for episodes,
-   Missing files with Check now, the wrong-match check), P46 crash safety net. **Sign.**
+   Missing files with Check now, the wrong-match check), P46 crash safety net, P51 library spring clean. **Sign.**
 2. **Guards:** P44 focus walker and P45 design comparison, so every later stage is checked by them. **Sign** (with
    stage 3's first batches if small).
 3. **NOVA clean-out** (item 14), in batches; **sign every two or three batches** with the owner's Shield checklist.
 4. **Bug hunt** (P43). **Sign.**
 5. **Settings** to the final SETTINGS.md (written in the discussion before the run). **Sign.**
 6. **The owner's notes** (item 13: P7–P41, P38–P40), page by page. **Sign each page.**
-7. **Performance pass** (P42), measured against the budgets. **Sign.**
+7. **Performance pass** (P42, P48 playback start, P49 connection pool, P50 cheap diagnostics), measured against the
+   budgets. **Sign.**
 8. **Last:** the GitHub front page (item 15), the flaky test, and **N3 (owner, 30 Nov: yes, two USB drives on the
    Shield)**: port NOVA's USB-after-wake fix into our patched import files, keeping our scan changes; mark it "needs
    the owner's Shield test" with steps (sleep the TV, wake it, check both drives' videos stay and nothing goes to
@@ -154,7 +155,7 @@ finished to its sheet (every action pressed and rendered) before the next:
      each row's first and last card's global visible rect equals their full size (or reaches the screen edge for rows
      running off it) on all four Details kinds, plus renders of Details › Episodes and More Like This scrolled
      sideways, attached to the report.
-13. **The owner's review of 0.158.11 / .12 on the Shield (27 Nov): `docs/0.158/REVIEW_0158_12.md`, P1–P47.** Order:
+13. **The owner's review of 0.158.11 / .12 on the Shield (27 Nov): `docs/0.158/REVIEW_0158_12.md`, P1–P51.** Order:
    crashes and stale files first (P1–P6: no crash on a file that can't open; reconnecting a server re-links instead
    of adding copies; versions for episodes; stale copies in Missing files with Check now; the wrong-match check),
    then Home (P7–P9, P28, P29, P40, P41), library pages (P10–P14, P30, P37), Details (P15–P21, P34, P35, P38, P39), streaming links (P36), player (P22, P23, P27), Search (P24–P25), focus (P31–P33), and the outline on every menu, panel and pop-up (P26, app-wide); the bug hunt (P43) after the NOVA clean-out, then the performance pass (P42), measured. Each with a test
