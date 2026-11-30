@@ -109,6 +109,17 @@ Items already built or scheduled are left out (see the bottom of this file).
   ideas for later, parked (owner, 30 Nov: Jellyfin is there only because Seerr needs it, not used for watching, so
   Jellyfin ideas are low priority): watched state shared with Jellyfin; Jellyfin as a source; deleting through Sonarr / Radarr
   (so a monitored title isn't fetched again after a delete from Supernova). Seerr requests above.
+- **Five ideas from Claude (30 Nov, owner: park all, discuss later):**
+  1. **Coming to your library:** a Home row from Sonarr's calendar ("Dexter: Resurrection S1 E4 · Sunday"); the card
+     turns real when the episode arrives (P40 rule).
+  2. **Arriving now:** titles requested (Seerr) shown on their way with a progress pie from Sonarr / Radarr's queue,
+     appearing properly once ready.
+  3. **Space saver:** after watching, offer to remove (or remove after a set number of days) and tell Sonarr / Radarr
+     to stop monitoring it; Your Library shows the server's space used against its quota.
+  4. **Night mode / clearer dialogue:** a player setting that evens out loud and quiet sound.
+  5. **Rate it when it ends:** a small star rating as the credits start, sent to Trakt; improves Trakt's picks and
+     Because you watched.
+  1–3 build on Seerr / Sonarr / Radarr (with the Seerr requests); 4 and 5 stand alone.
 - **Mark this moment (30 Nov, left out for now):** hold Play/Pause about two seconds to drop a marker (time, page,
   focus) into the diagnostics, with a brief "Marked" notice. The Shield locks the Menu button.
 - **Rectangular QR codes** — not used because most phone cameras can't read them; square kept (item 32).
