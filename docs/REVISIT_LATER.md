@@ -420,6 +420,11 @@ is ever wanted back.
   untagged; B sees B's and untagged; **Together sees Together's and untagged** (option B; the 15 Nov rule stands). So
   when A tags a new arrival Together or B, it leaves A's view. Guest sees everything; Search always finds everything
   (with the owning user's icon on a title hidden from the current view).
+- **Owner, 30 Nov: Guest's locked areas.** Files and Settings stay in the top bar, but for Guest they **don't open**:
+  pressing one shows the timed notice at the foot of the screen (the same style as the delete / Undo notice, with its
+  running bar): "You're watching as Guest, so Files and Settings aren't available." (wording to settle; with Switch
+  user as its button). The same notice for Delete, Remove from library, Tags, Fix match and connections in menus (the
+  18 Nov rule). Mock-up when the owner gives the go-ahead.
 
 ## Panels whose rows change with a choice (owner, 16 Nov 2026)
 - Idea from the Trakt list row: a choice at the top of a panel ("Row from: Your library · Trakt list") swaps the rows
