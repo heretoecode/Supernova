@@ -416,6 +416,10 @@ is ever wanted back.
   Home rows including Recently Added (so new arrivals can be given to a user straight away), Search results; Users
   and Tags in one list. (6) **New titles are everyone's until tagged:** a show added for B shows to all at first;
   once tagged B it leaves A's view.
+- **Owner, 30 Nov: who sees what (settled).** Each view shows **its own titles plus untagged ones**: A sees A's and
+  untagged; B sees B's and untagged; **Together sees Together's and untagged** (option B; the 15 Nov rule stands). So
+  when A tags a new arrival Together or B, it leaves A's view. Guest sees everything; Search always finds everything
+  (with the owning user's icon on a title hidden from the current view).
 
 ## Panels whose rows change with a choice (owner, 16 Nov 2026)
 - Idea from the Trakt list row: a choice at the top of a panel ("Row from: Your library · Trakt list") swaps the rows
