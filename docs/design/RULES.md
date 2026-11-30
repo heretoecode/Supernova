@@ -434,6 +434,12 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   streaming results, the streaming tip); Trending and Popular keep their own switches (§18).
 - A title with no file opens its service's app, never a Supernova page (§3).
 
+## 18b. Trakt: signing in never starts tracking (owner, 30 Nov)
+- Signing in to Trakt (from Settings, the Trakt list row or anywhere) only connects the account. **Scrobble while
+  watching, Sync resume points and Sync your library stay off until the user turns them on** in Settings › Services ›
+  Trakt; they are off by default. Wherever a sign-in starts outside Settings, it says so in one line: "This only lets
+  Supernova read your lists. Telling Trakt what you watch stays off; turn it on in Settings › Services › Trakt."
+
 ## 19. Player
 - **Title logo:** wherever a title is shown large (Home and Details heroes, the compact Details logo, Preparing playback,
   the player) it is the title's **official logo artwork**; when a title has none, its name in the house style (owner, 18

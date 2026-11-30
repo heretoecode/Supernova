@@ -38,6 +38,8 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   as the delete warning does (RULES §7b). Keep it is focused first.
 - **"On Trakt too"** appears in Clear viewing history only when signed in to Trakt.
 - **Your services** uses each service's real logo (the mock-up's lettered tiles are stand-ins).
+- **Trakt switches off by default (owner, 30 Nov; RULES §18b):** signing in never turns on Scrobble, Sync resume points
+  or Sync your library; the user turns each on here.
 - **Trakt is a page, not a panel** (as OpenSubtitles): OK on the Trakt row opens "Services › Trakt". Signed out: Trakt
   signs in on another device (Trakt's own TV sign-in): the page shows "Go to trakt.tv/activate and enter" with the
   code large, a QR code that opens that page with the code filled in (it also lets a new user join), and the page

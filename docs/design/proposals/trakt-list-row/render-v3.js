@@ -150,7 +150,10 @@ function bigWindow(o) {
     ${Array.from({ length: 34 }, (_, k) => `<rect x="${40 + (k * 29) % 62}" y="${10 + (k * 41) % 90}" width="7" height="7"
     fill="#000"/>`).join('')}</svg><span style="font-size:21px;color:#c9d3e6;line-height:30px">Or scan this to open it<br>
     with the code filled in.</span></div><div style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:21px;
-    color:#c9d3e6">${F.ring(22)}Waiting for you to confirm · Back cancels</div></div>`;
+    color:#c9d3e6">${F.ring(22)}Waiting for you to confirm · Back cancels</div>
+    <div style="display:flex;gap:10px;margin-top:14px;font-size:21px;line-height:30px;color:#fff">${svg(I.info, 22)}<span>This
+    only lets Supernova read your lists. Telling Trakt what you watch stays off; turn it on in Settings › Services ›
+    Trakt.</span></div></div>`;
   const yours = o.signIn ? signIn : it(I.person, 'Sign in to Trakt', 'To see your own lists here', o.focus === 'signin');
   const lists = `<div class="g">Your Lists</div>${yours}<div class="g">Trending on Trakt</div>
     ${it(I.trakt, 'Christmas Classics', 'by holly_j · 48 titles', o.focus === 'list').replace('</span></div>', o.chosen
