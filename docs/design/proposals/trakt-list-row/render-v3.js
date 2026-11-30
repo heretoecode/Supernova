@@ -138,8 +138,8 @@ function listPanel(o) {
     : ''}</span></div>`;
   const step = v => `<i>${svg('<path d="M15 6l-6 6 6 6"/>', 24)}</i>${v}<i>${svg(I.chev, 24)}</i>`;
   return `<div class="pane" style="right:100px;top:160px;width:760px"><div class="g">The List</div>
-    ${o.found ? row(I.trakt, 'Films to Watch', 'by moviefan · 20 titles', '<span class="soft">Change</span>', o.f === 'list')
-    : row(I.find, 'Find a list', 'Search Trakt, or your own lists', '', o.f === 'list')}
+    ${o.found ? row(I.trakt, 'Films to Watch', 'by moviefan · 20 titles', '<span class="soft">Found</span>', o.f === 'list')
+    : row(I.link, 'List link', 'Paste a public Trakt list\'s address', '', o.f === 'list')}
     ${row(I.cloud, 'On your services', o.found ? 'Netflix 5 · Prime Video 4 · Disney+ 3' : 'Choose a list first',
     o.found ? '12 of 20' : '', false, !o.found, false)}
     <div class="g">The Row</div>
@@ -153,23 +153,20 @@ function listPanel(o) {
 }
 
 function t02() {
-  return page(customise('trakt') + '<div class="dim"></div>' + listPanel({ found: false, f: 'list' }), '02 · Add a Trakt list: Find a list first; the rest waits until one is chosen');
+  return page(customise('trakt') + '<div class="dim"></div>' + listPanel({ found: false, f: 'list' }), '02 · Add a Trakt list: the list\'s link first; the rest waits until one is found');
 }
 
 function t03() {
-  const res = [['Films to Watch', 'by moviefan · 20 titles · 1.2k likes', true], ['Films to Watch Before You Die',
-    'by cinephile_88 · 1,001 titles'], ['Films to Watch at Christmas', 'by holly_j · 48 titles'],
-  ['Films to Watch with Kids', 'by familymovienight · 64 titles']];
-  const list = `<div class="pane" style="right:52px;top:110px;width:760px"><div class="srch">${svg(I.find, 26)}films to watch
-    <i style="display:inline-block;width:3px;height:32px;background:#fff;margin-left:-6px"></i></div>
-    <div class="g">Your Lists</div><div class="it"><span class="ic">${svg(I.person, 26)}</span><span class="tx">Weekend Picks
-    <small>yours · 14 titles</small></span></div>
-    <div class="g">On Trakt</div>${res.map(([n, l, f]) => `<div class="it${f ? ' f' : ''}"><span class="ic">${svg(I.trakt, 26)}
-    </span><span class="tx">${n}<small>${l}</small></span></div>`).join('')}</div>`;
-  return bar() + `<div style="position:absolute;inset:84px 0 0 0;background:rgba(10,11,13,.55)"></div>`
-    + keyboard('o', '<b>Find a list:</b> its name, or paste its address.<br>Your own lists show first when signed in to Trakt.'
-      + '<br>Back returns to the panel.').replace('class="kbd"', 'class="kbd" style="left:52px;right:auto;width:960px;top:150px"')
-    + list + '<div class="cap2">03 · Find a list: type its name (or its address); the one keyboard beside the list</div>';
+  const field = `<div style="position:absolute;left:52px;top:150px;width:960px"><div style="font-size:24px;color:#c9d3e6;
+    margin-bottom:12px">List link</div><div style="height:72px;border-radius:20px;background:#24272d;display:flex;
+    align-items:center;gap:16px;padding:0 24px;font-size:28px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)">${svg(I.link,
+    26)}trakt.tv/users/moviefan/lists/films-to-watch<i style="display:inline-block;width:3px;height:34px;background:#fff"></i>
+    </div><div style="display:flex;align-items:center;gap:12px;margin-top:18px;font-size:25px">${svg(I.ok, 26)}Found: <b
+    style="font-weight:500">Films to Watch</b><span style="color:#c9d3e6">by moviefan · 20 titles</span></div></div>`;
+  return bar() + `<div style="position:absolute;inset:84px 0 0 0;background:rgba(10,11,13,.55)"></div>` + field
+    + keyboard('', '<b>List link:</b> paste it from the phone app, or type it.<br>Done returns to the panel.')
+    .replace('class="kbd"', 'class="kbd" style="left:52px;right:auto;width:960px;top:400px"')
+    + '<div class="cap2">03 · List link: pasted from the phone app (or typed); Supernova finds the list as you go</div>';
 }
 
 function t04() {
@@ -182,7 +179,7 @@ function t05() {
     + '<div class="cap2">05 · The row on Home: each card carries its service\'s logo; OK opens the title in that app</div>';
 }
 
-const FRAMES = [['01-customise-home', t01], ['02-add-a-trakt-list', t02], ['03-find-a-list', t03],
+const FRAMES = [['01-customise-home', t01], ['02-add-a-trakt-list', t02], ['03-list-link', t03],
   ['04-list-chosen', t04], ['05-home-row', t05]];
 
 (async () => {
