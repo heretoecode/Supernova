@@ -408,6 +408,14 @@ is ever wanted back.
   everything; Search finds every title). (3) **Watching is kept per user:** watched as A counts for A only; as B for B
   only; watched as **Together** it counts for each person in Together (both A and B). Next: redraw the whole flow on
   today's rules, **only when the owner gives the go-ahead** (no mock-ups before then).
+- **Owner, 30 Nov (more answers):** (1) **Existing history** becomes the owner's user's when users arrive (created from
+  today's data); others start fresh (a fresh install later is likely anyway). (2) **Trakt is per user:** each user can
+  connect their own Trakt account (tracking off until they turn it on, RULES §18b); Guest has none. (3) **General tags
+  get icons** from the one picker (optional; a plain tag icon if none). (4) **No PINs** for now (a stricter "profiles"
+  idea could add them later). (5) **Tag from anywhere:** the long-press menu on library pages, Details (More › Tags),
+  Home rows including Recently Added (so new arrivals can be given to a user straight away), Search results; Users
+  and Tags in one list. (6) **New titles are everyone's until tagged:** a show added for B shows to all at first;
+  once tagged B it leaves A's view.
 
 ## Panels whose rows change with a choice (owner, 16 Nov 2026)
 - Idea from the Trakt list row: a choice at the top of a panel ("Row from: Your library · Trakt list") swaps the rows
