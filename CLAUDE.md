@@ -81,6 +81,10 @@ and how the owner works. **If you are new: read this file, then the "Start here"
   ("does that look right? should I tweak that?"), not adding features. New features wait until this phase is done:
   the new onboarding, the Trakt list row and Media Transfers stay under Ready with no version. Required improvements
   (the diagnostics upgrade, the NOVA clean-out, bug fixes) go ahead. When something new comes up, park it.
+  **Stability first (owner, 30 Nov):** after the next build, another refinement pass on the Shield before any new
+  feature; new features start only once the base is solid (no recurring bugs, UI finished). If the owner asks to add a
+  feature to a build, don't refuse: remind them, briefly, that they wanted to finish refining first, and do as they
+  then decide.
   **Before any of those three is built:** (1) redraw its designs with the rules as they are then and get the owner's
   check, (2) write its page sheet in `docs/design/pages/` (none exists yet). See ROADMAP › Ready.
 - **Freedom to rethink options (owner, 6 Nov 2026):** when redesigning, existing choices (from NOVA or earlier
