@@ -140,7 +140,9 @@ function bigWindow(o) {
     ? ';background:#f4f6fb;color:#0b0d12' : ''}">${svg(I.find, 26)}${o.typing ? 'christmas<i style="display:inline-block;'
     + 'width:3px;height:32px;background:#fff;margin-left:-6px"></i>' : 'Search lists, or paste a link'}</div>`;
   const signIn = `<div style="margin:6px 28px 10px;padding:20px 22px;border-radius:16px;background:#1d2026">
-    <div style="font-size:24px">On your phone, go to <b style="font-weight:500">trakt.tv/activate</b> and enter</div>
+    <div style="font-size:24px">On your phone, go to <b style="font-weight:500">trakt.tv/activate</b> and enter this code,
+    </div><div style="font-size:22px;color:#c9d3e6;margin-top:4px">or scan the QR code to open it with the code filled in.
+    </div>
     <div style="display:flex;gap:24px;align-items:center;margin-top:16px"><span style="padding:12px 22px;border-radius:16px;
     background:#2a2e35;font-size:40px;font-weight:500;letter-spacing:5px;white-space:nowrap">AB12-CD34</span>
     <svg width="110" height="110" style="border-radius:8px;flex:none"><rect width="110" height="110" fill="#fff"/>
@@ -148,8 +150,7 @@ function bigWindow(o) {
     <rect x="76" y="8" width="26" height="26" fill="#000"/><rect x="81" y="13" width="16" height="16" fill="#fff"/>
     <rect x="8" y="76" width="26" height="26" fill="#000"/><rect x="13" y="81" width="16" height="16" fill="#fff"/>
     ${Array.from({ length: 34 }, (_, k) => `<rect x="${40 + (k * 29) % 62}" y="${10 + (k * 41) % 90}" width="7" height="7"
-    fill="#000"/>`).join('')}</svg><span style="font-size:21px;color:#c9d3e6;line-height:30px">Or scan this to open it<br>
-    with the code filled in.</span></div><div style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:21px;
+    fill="#000"/>`).join('')}</svg></div><div style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:21px;
     color:#c9d3e6">${F.ring(22)}Waiting for you to confirm · Back cancels</div>
     <div style="display:flex;gap:10px;margin-top:14px;font-size:21px;line-height:30px;color:#fff">${svg(I.info, 22)}<span>This
     only lets Supernova read your lists. Telling Trakt what you watch stays off; turn it on in Settings › Services ›
@@ -164,8 +165,11 @@ function bigWindow(o) {
     false)}${o.signIn ? '' : it(I.trakt, 'Best Sitcoms Ever', 'by laughtrack · 75 titles', false)}`;
   const kb = o.typing ? keyboard('r', '').replace('class="kbd"', 'class="kbd" style="position:static;width:auto;'
     + 'margin:8px 10px 0"').replace('<div class="help"></div>', '') : '';
-  const left = `<div style="position:absolute;left:0;top:0;bottom:0;width:760px;padding:6px 0">${field}${o.typing ? kb
-    : lists}</div>`;
+  const band = o.typing ? '' : `<div style="position:absolute;left:0;right:0;bottom:0;height:84px;border-radius:0 0 0 20px;
+    background:linear-gradient(180deg,rgba(22,24,28,0),rgba(22,24,28,.96) 55%,#121417);display:flex;align-items:flex-end;
+    justify-content:center;padding-bottom:12px;color:#fff">${svg(I.down, 32)}</div>`;
+  const left = `<div style="position:absolute;left:0;top:0;bottom:0;width:760px;padding:6px 0;overflow:hidden">${field}${o.typing
+    ? kb : lists + (o.signIn ? '' : `${it(I.trakt, 'Classic Film Noir', 'by darkcity · 90 titles', false)}`)}${band}</div>`;
   const row = (ic, n, l, v, f, dis, chev = true) => `<div class="it${f ? ' f' : ''}${dis ? ' dis' : ''}"><span class="ic">${svg(
     ic, 26)}</span><span class="tx">${n}${l ? `<small>${l}</small>` : ''}</span><span class="vl">${v}${chev ? svg(I.chev, 24)
     : ''}</span></div>`;
