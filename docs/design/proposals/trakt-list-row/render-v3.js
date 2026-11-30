@@ -132,88 +132,77 @@ function t01() {
   return page(customise('trakt'), '01 · Customise Home: Add a Trakt list under Add a row');
 }
 
-function listPanel(o) {
-  const row = (ic, n, l, v, f, dis, chev = true) => `<div class="it${f ? ' f' : ''}${dis ? ' dis' : ''}"><span class="ic">${svg(ic,
-    26)}</span><span class="tx">${n}${l ? `<small>${l}</small>` : ''}</span><span class="vl">${v}${chev ? svg(I.chev, 24)
+// One window for the whole job (owner, 30 Nov: no stacked panels): left, choose a list; right, the row.
+function bigWindow(o) {
+  const it = (ic, n, l, f) => `<div class="it${f ? ' f' : ''}"><span class="ic">${svg(ic, 26)}</span><span class="tx">${n}
+    <small>${l}</small></span></div>`;
+  const field = `<div class="srch" style="${o.typing ? '' : 'box-shadow:none;color:#c9d3e6'}${o.focus === 'search'
+    ? ';background:#f4f6fb;color:#0b0d12' : ''}">${svg(I.find, 26)}${o.typing ? 'christmas<i style="display:inline-block;'
+    + 'width:3px;height:32px;background:#fff;margin-left:-6px"></i>' : 'Search lists, or paste a link'}</div>`;
+  const signIn = `<div style="margin:6px 28px 10px;padding:20px 22px;border-radius:16px;background:#1d2026">
+    <div style="font-size:24px">On your phone, go to <b style="font-weight:500">trakt.tv/activate</b> and enter</div>
+    <div style="display:flex;gap:24px;align-items:center;margin-top:16px"><span style="padding:12px 22px;border-radius:16px;
+    background:#2a2e35;font-size:40px;font-weight:500;letter-spacing:5px;white-space:nowrap">AB12-CD34</span>
+    <svg width="110" height="110" style="border-radius:8px;flex:none"><rect width="110" height="110" fill="#fff"/>
+    <rect x="8" y="8" width="26" height="26" fill="#000"/><rect x="13" y="13" width="16" height="16" fill="#fff"/>
+    <rect x="76" y="8" width="26" height="26" fill="#000"/><rect x="81" y="13" width="16" height="16" fill="#fff"/>
+    <rect x="8" y="76" width="26" height="26" fill="#000"/><rect x="13" y="81" width="16" height="16" fill="#fff"/>
+    ${Array.from({ length: 34 }, (_, k) => `<rect x="${40 + (k * 29) % 62}" y="${10 + (k * 41) % 90}" width="7" height="7"
+    fill="#000"/>`).join('')}</svg><span style="font-size:21px;color:#c9d3e6;line-height:30px">Or scan this to open it<br>
+    with the code filled in.</span></div><div style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:21px;
+    color:#c9d3e6">${F.ring(22)}Waiting for you to confirm · Back cancels</div></div>`;
+  const yours = o.signIn ? signIn : it(I.person, 'Sign in to Trakt', 'To see your own lists here', o.focus === 'signin');
+  const lists = `<div class="g">Your Lists</div>${yours}<div class="g">Trending on Trakt</div>
+    ${it(I.trakt, 'Christmas Classics', 'by holly_j · 48 titles', o.focus === 'list').replace('</span></div>', o.chosen
+    ? `</span><span style="margin-left:auto;display:flex">${svg(I.tick, 26)}</span></div>` : '</span></div>')}
+    ${it(I.trakt, 'Cosy Winter Films', 'by snowday · 36 titles', false)}
+    ${o.signIn ? '' : it(I.trakt, 'Best of 2026 So Far', 'by filmdiary · 60 titles', false)}
+    <div class="g">Popular on Trakt</div>${it(I.trakt, 'Films to Watch Before You Die', 'by cinephile_88 · 1,001 titles',
+    false)}${o.signIn ? '' : it(I.trakt, 'Best Sitcoms Ever', 'by laughtrack · 75 titles', false)}`;
+  const kb = o.typing ? keyboard('r', '').replace('class="kbd"', 'class="kbd" style="position:static;width:auto;'
+    + 'margin:8px 10px 0"').replace('<div class="help"></div>', '') : '';
+  const left = `<div style="position:absolute;left:0;top:0;bottom:0;width:760px;padding:6px 0">${field}${o.typing ? kb
+    : lists}</div>`;
+  const row = (ic, n, l, v, f, dis, chev = true) => `<div class="it${f ? ' f' : ''}${dis ? ' dis' : ''}"><span class="ic">${svg(
+    ic, 26)}</span><span class="tx">${n}${l ? `<small>${l}</small>` : ''}</span><span class="vl">${v}${chev ? svg(I.chev, 24)
     : ''}</span></div>`;
   const step = v => `<i>${svg('<path d="M15 6l-6 6 6 6"/>', 24)}</i>${v}<i>${svg(I.chev, 24)}</i>`;
-  return `<div class="pane" style="right:100px;top:160px;width:760px"><div class="g">The List</div>
-    ${o.found ? row(I.trakt, 'Christmas Classics', 'by holly_j · 48 titles', '<span class="soft">Change</span>', o.f === 'list')
-    : row(I.trakt, 'List', 'Trending, popular, yours, or paste a link', '', o.f === 'list')}
-    ${row(I.cloud, 'On your services', o.found ? 'Netflix 5 · Prime Video 4 · Disney+ 3' : 'Choose a list first',
-    o.found ? '12 of 20' : '', false, !o.found, false)}
-    <div class="g">The Row</div>
-    ${row(I.name, 'Row name', '', o.found ? 'Films to Watch' : '', o.f === 'name', !o.found)}
-    ${row(I.icon, 'Icon', '', o.found ? 'Automatic' : '', false, !o.found)}
-    ${row(I.max, 'Maximum items', '', o.found ? step('20') : '', o.f === 'max', !o.found, false)}
-    <div class="note">Only titles you can stream on your services; titles in your library are left out. Checked every
-    day; the row hides while nothing is available.</div>
-    <div class="wide${o.f === 'add' ? ' f' : ''}" style="${o.found ? '' : 'opacity:.4'}">${svg(I.plus, 24)}Add row</div>
-    </div>`;
+  const ch = o.chosen;
+  const right = `<div style="position:absolute;left:770px;right:0;top:0;bottom:0;padding:6px 0;border-left:1px solid
+    rgba(255,255,255,.14)">${ch ? `<div style="padding:14px 28px 8px"><div style="font-size:30px;font-weight:500">Christmas
+    Classics</div><div style="font-size:22px;color:#c9d3e6;margin-top:6px">by holly_j · 48 titles · trending on Trakt</div>
+    </div>` : `<div style="padding:18px 28px;font-size:24px;color:#c9d3e6">Choose a list on the left.</div>`}
+    ${row(I.cloud, 'On your services', ch ? 'Netflix 9 · Prime Video 7 · Disney+ 5' : '', ch ? '21 of 48' : '', false, !ch,
+    false)}<div class="g">The Row</div>
+    ${row(I.name, 'Row name', '', ch ? 'Christmas Classics' : '', false, !ch)}
+    ${row(I.icon, 'Icon', '', ch ? 'Automatic' : '', false, !ch)}
+    ${row(I.max, 'Maximum items', '', ch ? step('20') : '', false, !ch, false)}
+    <div class="note">Only titles you can stream on your services; titles in your library are left out. Checked every day;
+    the row hides while nothing is available.</div><div class="wide${o.focus === 'add' ? ' f' : ''}" style="${ch ? ''
+    : 'opacity:.4'}">${svg(I.plus, 24)}Add row</div></div>`;
+  return `<div class="pane" style="left:160px;right:160px;top:150px;height:820px;padding:0">
+    <div style="padding:26px 28px 0;font-size:30px;font-weight:500">Add a Trakt list</div>
+    <div style="position:absolute;left:0;right:0;top:80px;bottom:0">${left}${right}</div></div>`;
 }
 
 function t02() {
-  return page(customise('trakt') + '<div class="dim"></div>' + listPanel({ found: false, f: 'list' }), '02 · Add a Trakt list: choose the list first; the rest waits until one is chosen');
-}
-
-function chooser(typing) {
-  const it = (ic, n, l, f) => `<div class="it${f ? ' f' : ''}"><span class="ic">${svg(ic, 26)}</span><span class="tx">${n}
-    <small>${l}</small></span></div>`;
-  const field = `<div class="srch" style="${typing ? '' : 'box-shadow:none;color:#c9d3e6'}">${svg(I.find, 26)}${typing
-    ? 'christmas<i style="display:inline-block;width:3px;height:32px;background:#fff;margin-left:-6px"></i>'
-    : 'Search lists, or paste a link'}</div>`;
-  const body = `<div class="g">Your Lists</div>${it(I.person, 'Sign in to Trakt', 'To see your own lists', false)}
-    <div class="g">Trending on Trakt</div>${it(I.trakt, 'Christmas Classics', 'by holly_j · 48 titles', !typing)}
-    ${it(I.trakt, 'Cosy Winter Films', 'by snowday · 36 titles', false)}${it(I.trakt, 'Best of 2026 So Far',
-    'by filmdiary · 60 titles', false)}<div class="g">Popular on Trakt</div>${it(I.trakt, 'Films to Watch Before You Die',
-    'by cinephile_88 · 1,001 titles', false)}${it(I.trakt, 'Best Sitcoms Ever', 'by laughtrack · 75 titles', false)}`;
-  const kb = typing ? keyboard('r', '').replace('class="kbd"', 'class="kbd" style="position:absolute;left:24px;right:24px;'
-    + 'top:84px;width:auto;padding:18px;border-radius:16px;background:rgba(22,24,28,.99);z-index:3"')
-    .replace('<div class="help"></div>', '') : '';
-  return `<div class="pane" style="right:148px;top:210px;width:760px;padding-bottom:16px">${field}${typing
-    ? '<div style="height:330px"></div>' : body}${kb}</div>`;
+  return page('<div class="dim" style="background:rgba(10,11,13,.7)"></div>' + bigWindow({ focus: 'list' }),
+    '02 · Add a Trakt list: one window; choose on the left, the row on the right');
 }
 
 function t03() {
-  return page(customise('trakt') + '<div class="dim"></div>' + listPanel({ found: false, f: 'list' })
-    + '<div class="dim" style="background:rgba(10,11,13,.35)"></div>' + chooser(false),
-  '03 · List ›: Your Lists (sign in to see them), Trending on Trakt (seasonal), Popular on Trakt; search or paste at the top');
+  return page('<div class="dim" style="background:rgba(10,11,13,.7)"></div>' + bigWindow({ typing: true }),
+    '03 · OK on the search row: the one keyboard inside the window, under the row; Done shows the matches');
 }
 
 function t03b() {
-  return page(customise('trakt') + '<div class="dim"></div>' + listPanel({ found: false, f: 'list' })
-    + '<div class="dim" style="background:rgba(10,11,13,.35)"></div>' + chooser(true),
-  '03b · OK on the search row: the one keyboard floats over the list, under the row; paste a link from the phone app here too');
-}
-
-function t03c() {
-  const signIn = `<div class="pane" style="right:150px;top:260px;width:1040px;padding:34px 36px 32px;
-    box-shadow:0 0 0 1.5px rgba(255,255,255,.7),0 24px 64px 16px rgba(0,0,0,.9)">
-    <div style="font-size:32px;font-weight:500">Sign in to Trakt</div>
-    <div style="font-size:24px;color:#c9d3e6;margin-top:8px">On your phone, go to <b style="color:#fff;font-weight:500">
-    trakt.tv/activate</b> and enter</div>
-    <div style="display:flex;gap:36px;align-items:center;margin-top:24px"><div style="display:inline-flex;padding:18px 32px;
-    border-radius:20px;background:#24272d;font-size:54px;font-weight:500;letter-spacing:7px;white-space:nowrap">AB12-CD34</div>
-    <svg width="170" height="170" style="border-radius:12px;flex:none"><rect width="170" height="170" fill="#fff"/>
-    <rect x="12" y="12" width="40" height="40" fill="#000"/><rect x="19" y="19" width="26" height="26" fill="#fff"/>
-    <rect x="25" y="25" width="14" height="14" fill="#000"/><rect x="118" y="12" width="40" height="40" fill="#000"/>
-    <rect x="125" y="19" width="26" height="26" fill="#fff"/><rect x="131" y="25" width="14" height="14" fill="#000"/>
-    <rect x="12" y="118" width="40" height="40" fill="#000"/><rect x="19" y="125" width="26" height="26" fill="#fff"/>
-    <rect x="25" y="131" width="14" height="14" fill="#000"/>${Array.from({ length: 60 }, (_, k) =>
-    `<rect x="${60 + (k * 37) % 100}" y="${14 + (k * 53) % 140}" width="10" height="10" fill="#000"/>`).join('')}</svg>
-    <div style="font-size:23px;color:#c9d3e6;line-height:34px;white-space:nowrap">Or scan this: it opens<br>the page with<br>the code filled in.
-    </div></div>
-    <div style="display:flex;align-items:center;gap:12px;margin-top:26px;font-size:24px;color:#c9d3e6">${F.ring(26)}Waiting
-    for you to confirm · Back cancels</div></div>`;
-  return page(customise('trakt') + '<div class="dim"></div>' + listPanel({ found: false, f: 'list' })
-    + '<div class="dim" style="background:rgba(10,11,13,.35)"></div>' + chooser(false)
-    + '<div class="dim" style="background:rgba(10,11,13,.35)"></div>' + signIn,
-  '03c · Sign in to Trakt, right here: confirm on the phone and Your Lists fills in; the same sign-in as Settings');
+  return page('<div class="dim" style="background:rgba(10,11,13,.7)"></div>' + bigWindow({ signIn: true }),
+    '03b · Sign in to Trakt in place: the code shows inside Your Lists; once confirmed, your lists fill in');
 }
 
 function t04() {
-  return page(customise('trakt') + '<div class="dim"></div>' + listPanel({ found: true, f: 'add' }),
-    '04 · A list chosen: what you can stream from it, then Add row');
+  return page('<div class="dim" style="background:rgba(10,11,13,.7)"></div>' + bigWindow({ chosen: true, focus: 'add' }),
+    '04 · A list chosen: what you can stream from it, the row\'s name, icon and size, then Add row');
 }
 
 function t05() {
@@ -221,7 +210,7 @@ function t05() {
     + '<div class="cap2">05 · The row on Home: each card carries its service\'s logo; OK opens the title in that app</div>';
 }
 
-const FRAMES = [['01-customise-home', t01], ['02-add-a-trakt-list', t02], ['03-choose-a-list', t03], ['03b-typing', t03b], ['03c-sign-in-here', t03c],
+const FRAMES = [['01-customise-home', t01], ['02-add-a-trakt-list', t02], ['03-typing', t03], ['03b-sign-in-here', t03b],
   ['04-list-chosen', t04], ['05-home-row', t05]];
 
 (async () => {
