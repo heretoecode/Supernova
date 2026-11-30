@@ -95,6 +95,16 @@ Items already built or scheduled are left out (see the bottom of this file).
   · Available; "Request Seasons" for missing seasons of a show in the library; a Discover page (Trending, Popular,
   Upcoming) with an "Available now" filter; sign-in with a Seerr account or the media server's account, or an
   admin API key with "Request as" a restricted user. A good model to follow.
+  **Owner, 30 Nov (after using Seerr through Copola on the iPad): how deep to go.** Three places, all only when Seerr
+  is set up (off by default): (1) **Search:** titles not in the library, with Request. (2) **TV gaps:** a show with
+  some episodes (e.g. Dexter: Resurrection S1 E1–E3) offers the rest: Details › Episodes shows the missing episodes
+  and seasons greyed "Not in your library" with **Request season**; Seerr requests whole seasons (Sonarr then fetches
+  only what's missing), so "request the rest of Season 1" is a season request. (3) **Film collections:** TMDB groups
+  films into collections (The Terminator Collection); Details of a film in one gets an **In this collection** row
+  (owned films open their Details, missing ones carry Request), probably first on More Like This. Every Request shows
+  Seerr's state in its pill (Request · Requested · Pending approval · Downloading · Available). Claude's view: all
+  three are worth it and share one Request button and one state pill; build in that order. Parked until the owner
+  lifts the hold on new features; design (mock-ups) first.
 - **Rectangular QR codes** — not used because most phone cameras can't read them; square kept (item 32).
 
 ## Parked ideas from the older registers
