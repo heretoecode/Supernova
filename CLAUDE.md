@@ -79,7 +79,7 @@ and how the owner works. **If you are new: read this file, then the "Start here"
   worth bringing in for that version.
 - **Polish phase (owner, 20 Nov 2026):** the current work is improving what exists, page by page, element by element
   ("does that look right? should I tweak that?"), not adding features. New features wait until this phase is done:
-  the new onboarding, the Trakt list row and Media Transfers stay under Ready with no version. Required improvements
+  onboarding and the Trakt list row are under ROADMAP › Ready for deployment; Media Transfers waits for a refresh. Required improvements
   (the diagnostics upgrade, the NOVA clean-out, bug fixes) go ahead. When something new comes up, park it.
   **Stability first (owner, 30 Nov):** after the next build, as many refinement passes and builds as it takes before any new
   feature; new features start only once the base is solid (no recurring bugs, UI finished). If the owner asks to add a

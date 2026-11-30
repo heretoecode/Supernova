@@ -7,19 +7,23 @@ To discuss → Ready → a version → built. Current decisions live in `docs/de
 
 Not given a version yet. **Ready** = fully discussed, mocked up and approved; it only needs a version. **To discuss** = still being ironed out.
 
-### Ready (designed and approved)
+### Ready for deployment (owner, 30 Nov)
 
-These wait until the polish phase is done (owner, 20 Nov): improving what exists comes first.
-**Before any of them is built (owner, 20 Nov):** redraw its mock-ups with the rules as they are by then (button size,
-background, menu outline and shadow, separators, captions, progress pie…), the owner checks them, and only then write
-its page sheet (none exists yet: Onboarding's design is in RULES §23 and the 0.157 notes, the Trakt row's in
-`docs/0.158/OWNER_NOTES.md` §4, Media Transfers' in `docs/0.158/MEDIA_TRANSFERS.md`). No redesign, just brought up to
-date, so nothing is built on an old look.
+Fully designed on today's rules, page sheet written, approved: each needs only the owner's go-ahead and a version.
+(Stability first: they wait until the base is solid, CLAUDE.md.)
 
-- Onboarding (on Home, Start fresh / Restore, smart steps; designed 14 Nov): no version yet (owner, 20 Nov); **redrawn on today's rules 30 Nov
-  (`onboarding-v4/tv/01`–`10`), Restore built round the backups folder; **approved 30 Nov, page sheet `ONBOARDING.md`; no version yet**
-- A Trakt list as a Home row: only what streams on your services, logo on every card, OK opens the app (mock-ups trakt-list-row/; needs Customise Home and Your services order, 0.158)
-- **Media Transfers, fully designed and approved (16 Nov):** copy, checks, resilience, keep free (percentage, 2% rule, Needs your OK), While you watch, full speed hours, Boost this / Boost all, Play warning during a boost, copies at once, one switch to remove the network copy, per-series "Bring new episodes" (`docs/0.158/MEDIA_TRANSFERS.md`, mock-ups `docs/design/proposals/transfers-settings/`)
+- **Onboarding** — `docs/design/pages/ONBOARDING.md`, mock-ups `onboarding-v4/tv/01`–`10` (approved 30 Nov).
+- **Trakt list row on Home** — `docs/design/pages/TRAKT_ROW.md`, mock-ups `trakt-list-row/tv-v3/01`–`05` (approved
+  30 Nov).
+
+### Designed, needs a refresh before deployment
+
+Approved earlier, on older rules: redraw on today's rules, the owner checks, write the page sheet; then it moves up.
+
+- **Media Transfers** (designed 16 Nov): copy, checks, resilience, keep free, While you watch, full speed hours, Boost,
+  per-series "Bring new episodes" (`docs/0.158/MEDIA_TRANSFERS.md`, mock-ups `transfers-settings/`).
+- **Users and tags** (designed 15–18 Nov, mock-ups `tags-views/`; with a future "Who's watching?" onboarding step).
+- **Supernova screensaver** (designed, `settings/16`–`17`).
 
 ### To discuss (owner, 16 Nov)
 
