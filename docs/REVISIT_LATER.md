@@ -377,6 +377,8 @@ is ever wanted back.
   for details. (7) **Seasonal Home row** liked in theory; mock-ups `06-v6-02`–`04` (Tags list in Edit users and views;
   Edit a tag: Show on Home Off · Always · In season, From, Until). (8) Guest view: owner asked what it does.
 
+- **Onboarding (owner, 30 Nov):** when users and tags is built, onboarding gains an optional, skippable "Who's
+  watching?" step (add yourself and others; skipped for one user), before Languages; Restore brings users back too.
 - **Owner, 18 Nov (round 8), the three open questions answered:**
   - **No "Ask every time":** the app opens as the **default user**, chosen in the user menu in the top bar.
   - **Progress is per user:** resume points (and watched state) belong to each user. Any user can still open any title
