@@ -7,10 +7,10 @@ const F = require('../files-v2/render.js');
 
 const { svg, speckle, keyboard } = F;
 const I = Object.assign({}, F.I, {
-  me: '<path d="M12 2c3 3 4 7 4 11l-4 3-4-3c0-4 1-8 4-11z"/><path d="M8 13l-3 3 1 4 3-2M16 13l3 3-1 4-3-2M12 16v5"/>',
+  me: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
   alex: '<circle cx="12" cy="12" r="3"/><path d="M12 3a3 3 0 0 1 0 6M12 15a3 3 0 0 1 0 6M3 12a3 3 0 0 1 6 0M15 12a3 3 0 0 1 6 0"/>',
   together: '<circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a5 5 0 0 1 7-4.5"/>',
-  guest: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M17 3l2 2-2 2"/>',
+  guest: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" stroke-dasharray="3 3"/><path d="M8 8h8"/>',
   tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
   xmas: '<path d="M12 3l5 7h-3l4 6h-4l3 4H7l3-4H6l4-6H7z"/><path d="M12 20v2"/>',
   classic: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 6l2-3M17 6l-2-3M3 10h18"/>',
@@ -178,8 +178,8 @@ function f03() {
 function f04() {
   const p = `<div class="pane" style="right:52px;top:110px;width:820px;padding-bottom:16px">
     <div style="padding:22px 28px 6px;font-size:32px;font-weight:500">Delete Alex?</div>
-    <div class="note" style="color:#fff;font-size:24px">Alex's progress and watchlist go. No videos are deleted from your
-    storage.</div><div class="g">Alex's 14 Titles</div>
+    <div class="note" style="color:#fff;font-size:24px;white-space:nowrap">Alex's progress and watchlist go; no videos are
+    deleted.</div><div class="g">Alex's 14 Titles</div>
     ${it(ic(I.together), 'Where they go', '', '<i>‹</i>Move to Together<i>›</i>', true).replace(/<i>‹<\/i>/, `<i>${svg('<path d="M15 6l-6 6 6 6"/>', 24)}</i>`).replace(/<i>›<\/i>/, `<i>${chev}</i>`)}
     <div class="g">Tags Alex Made</div>${it(ic(I.tag), 'Garden Shows', '8 titles', '<span class="soft">Keep</span>')}
     <div class="btns"><span>Keep Alex</span><span class="f">${svg(I.trash, 22)}Delete Alex</span><em>This can't be undone.</em>
@@ -198,10 +198,16 @@ function libBg(user = 'Me', focusK = 2) {
     <div class="nm">${n}</div></div>`).join('')}</div>`;
 }
 
+function longMenu(focus) {
+  return `<div class="pane" style="left:690px;top:200px;width:560px"><div class="g">Playback</div>
+    ${it(ic(I.play), 'Resume', '42 min left', '')}${it(ic(I.back || I.play, 26) && ic(I.wait), 'Play from the start', '', '')}
+    <div class="g">Library</div>${it(ic(I.watched), 'Mark as watched', '', '')}${it(ic(I.tag), 'Tags', 'Me', chev, focus)}
+    ${it(ic(I.edit), 'Fix match', '', '')}${it(ic('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>'), 'Remove from library',
+    '', '')}<div class="g">Files &amp; Media</div>${it(ic(I.trash), 'Delete file', '', '')}</div>`;
+}
+
 function f05() {
-  const m = `<div class="pane" style="left:690px;top:290px;width:520px">
-    ${it(ic(I.play), 'Play', '', '')}${it(ic(I.watched), 'Mark as watched', '', '')}${it(ic(I.tag), 'Tags', 'Me', chev, true)}
-    ${it(ic(I.edit), 'Fix match', '', '')}<div class="line"></div>${it(ic(I.trash), 'Remove from library', '', '')}</div>`;
+  const m = longMenu(true);
   return libBg() + m + '<div class="cap2">05 · Long-press on any title (library, Home rows incl. Recently Added, Search): Tags ›</div>';
 }
 
@@ -215,8 +221,8 @@ function tagsList(o = {}) {
 }
 
 function f06() {
-  return libBg() + `<div class="pane" style="left:690px;top:290px;width:520px;opacity:.5">${it(ic(I.play), 'Play', '', '')}
-    ${it(ic(I.tag), 'Tags', 'Me', chev, true)}</div>` + tagsList({ f: 'alex' })
+  return libBg() + longMenu(true).replace('class="pane"', 'class="pane" data-x') .replace('data-x style="', 'style="opacity:.5;')
+    + tagsList({ f: 'alex', left: 740, top: 470 })
     + '<div class="cap2">06 · Tags: Users and Tags in one list, several can be ticked; Alex here moves the title out of Me\'s view</div>';
 }
 
@@ -257,17 +263,13 @@ function f09() {
 }
 
 function f10() {
-  const rows = [['8 new titles without a user', 'Added since 26 Nov', 'Tag them'], ['Suggested tags', '3 titles look like Christmas',
-    'Review']];
-  const p = `<div style="position:absolute;left:52px;right:110px;top:212px">
-    <div style="display:flex;align-items:center;gap:16px;font-size:32px;font-weight:500;margin-bottom:26px">${svg(I.tag, 32)}
-    Tags</div>${rows.map(([n, l, b], k) => `<div class="r std${k === 0 ? ' on' : ''}${k === 1 ? ' last' : ''}"><span class="ic">
-    ${svg(k ? I.sparkle : I.tag, 34)}</span><span class="t"><b>${n}</b><small>${l}</small></span><span class="pill">${k
-    ? '3 titles' : '8 titles'}</span><span class="rb" style="width:auto">${k === 0 ? `<span class="f">${svg(I.tag, 22)}${b}
-    </span>` : ''}</span><span class="ch">${svg(I.chev, 28)}</span><i class="ln"></i></div>`).join('')}</div>`;
-  return bar('Me') + `<div class="tabs"><span>This Device</span><span>Connections</span><span class="open">Library Care</span>
-    <span>Your Library</span></div><div class="tline"></div>` + p
-    + '<div class="cap2">10 · Library Care: new titles without a user (Tag them opens select mode) and suggested tags</div>';
+  const tagRows = [{ icon: I.tag, name: 'New titles without a user', line: 'Added since 26 Nov; Tag them opens select mode',
+    pill: '8 titles', chev: true, on: true, btns: [['Tag them', I.tag, true]] }, { icon: I.sparkle, name: 'Suggested tags',
+    line: 'Titles that look like a tag you use', pill: '3 titles', chev: true, last: true }];
+  const body = F.careRows('') + F.hd(I.tag, 'Tags') + tagRows.map(F.crow).join('') + F.scanPart(false);
+  return bar('Me').replace('<span>Files</span>', '<span class="open">Files</span>') + F.tabs('Library Care', null)
+    .replace('<i>5</i>', '<i>9</i>') + `<div class="list" style="top:212px">${body}</div>`
+    + '<div class="cap2">10 · Library Care (whole page): a Tags section after Kept by you</div>';
 }
 
 function f11() {
@@ -282,25 +284,26 @@ function f11() {
 }
 
 function f12() {
-  const r = (n, l, own, f) => `<div class="r std${f ? ' on' : ''}" style="height:104px"><span class="ic"><span style="width:128px;
+  const r = (n, l, f) => `<div class="r std${f ? ' on' : ''}" style="height:104px"><span class="ic"><span style="width:128px;
     height:72px;border-radius:8px;display:block;background:${art(n.length)};box-shadow:inset 0 0 0 1px #fff"></span></span>
     <span class="t"><b>${n}</b><small>${l}</small></span><i class="ln"></i></div>`;
-  return bar('Me') + `<div style="position:absolute;left:52px;top:130px;width:700px;height:72px;border-radius:20px;
-    background:#24272d;display:flex;align-items:center;gap:16px;padding:0 24px;font-size:30px">${svg(I.search, 28)}garden</div>
-    <div style="position:absolute;left:52px;right:110px;top:250px"><div style="font-size:30px;font-weight:500;margin-bottom:22px">
-    In your library</div>${r('Glass Garden', '2019 · Movie', false, true)}${r('Garden Wars', `2021 · TV show · <span style="display:
-    inline-flex;align-items:center;gap:6px;vertical-align:middle">${svg(I.alex, 20)}Alex's: hidden from Me's view</span>`)}
-    ${r('The Secret Garden', '1993 · Movie')}</div>
-    <div class="cap2">12 · Search finds everything; a title hidden from the current view shows whose it is</div>`;
+  const kb = keyboard('n', '').replace('class="kbd"', 'class="kbd" style="left:52px;right:auto;width:760px;top:230px"')
+    .replace('<div class="help"></div>', '');
+  return bar('Me') + `<div style="position:absolute;left:52px;top:130px;width:760px;height:72px;border-radius:20px;
+    background:#24272d;display:flex;align-items:center;gap:16px;padding:0 24px;font-size:30px">${svg(I.search, 28)}garden</div>`
+    + kb + `<div style="position:absolute;left:880px;right:110px;top:130px"><div style="display:flex;align-items:center;gap:14px;
+    font-size:30px;font-weight:500;margin-bottom:22px">${svg(I.lib, 30)}In Your Library</div>${r('Glass Garden', '2019 · Movie',
+    false)}${r('Garden Wars', `2021 · TV show · <span style="display:inline-flex;align-items:center;gap:6px;vertical-align:
+    middle">${svg(I.alex, 20)}Alex's, hidden from Me's view</span>`, true)}${r('The Secret Garden', '1993 · Movie', false)}</div>
+    <div class="cap2">12 · Search (its own layout) finds everything; a title hidden from the current view says whose it is</div>`;
 }
 
 // ---------- Round 4: Guest, Together, seasonal tags, suggestions ----------
 function f13() {
   const t = `<div class="toast2">${svg(I.lock, 30)}<span class="tx">You're watching as Guest<small>Files and Settings aren't
-    available to Guest.</small></span><span style="display:flex;gap:8px;margin-left:10px"><span class="u f">${svg(I.swap, 22)}Switch
-    user</span><span class="u">OK</span></span><i class="b6"><b></b></i></div>`;
+    available to Guest.</small></span><i class="b6"><b></b></i></div>`;
   return homeBg('Guest').replace('<span>Settings</span>', '<span style="background:#f4f6fb;color:#0b0d12">Settings</span>') + t
-    + '<div class="cap2">13 · Guest: Files and Settings don\'t open; the timed notice says why (same for Delete, Tags, Fix match)</div>';
+    + '<div class="cap2">13 · Guest: Files and Settings don\'t open; a timed notice, information only (no buttons, not selectable)</div>';
 }
 
 function f14() {
@@ -342,7 +345,7 @@ function f16() {
 
 const FRAMES = [['01-user-switcher', f01], ['02-edit-users-and-tags', f02], ['03-edit-a-user', f03], ['04-delete-a-user', f04],
   ['05-long-press-tags', f05], ['06-tags-list', f06], ['07-new-tag', f07], ['08-details-hero-tags', f08],
-  ['09-filters', f09], ['10-library-care-tags', f10], ['11-select-mode', f11], ['12-search-hidden-title', f12],
+  ['09-filters', f09], ['10-library-care-tags', f10, 2250], ['11-select-mode', f11], ['12-search-hidden-title', f12],
   ['13-guest-notice', f13], ['14-watch-without-alex', f14], ['15-edit-a-tag', f15], ['16-suggested-tags', f16]];
 
 (async () => {
@@ -350,12 +353,13 @@ const FRAMES = [['01-user-switcher', f01], ['02-edit-users-and-tags', f02], ['03
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
-  for (const [name, fn] of FRAMES) {
+  for (const [name, fn, h = 1080] of FRAMES) {
     if (process.argv[2] && !name.startsWith(process.argv[2])) {
       continue;
     }
+    await p.setViewportSize({ width: 1920, height: h });
     await p.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${F.css}${F.css2}${css}</style></head><body>
-      <div class="screen" style="height:1080px">${fn()}<div class="border"></div></div>${speckle()}</body></html>`);
+      <div class="screen" style="height:${h}px">${fn()}<div class="border"></div></div>${speckle()}</body></html>`);
     await p.evaluate(() => document.fonts.ready);
     await p.screenshot({ path: path.join(OUT, `${name}.png`) });
   }
