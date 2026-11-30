@@ -67,8 +67,8 @@ function frame(inner, cap, focusHome) {
 
 function f01() {
   return frame(`<div class="col" style="top:230px;text-align:center"><div class="mark"></div>
-    <div class="h1" style="margin-top:34px">Welcome to Supernova</div><div class="lead">Your films and TV shows from this
-    device, drives and servers, in one place.</div></div>
+    <div class="h1" style="margin-top:34px">Welcome to Supernova</div><div class="lead">Your films and TV shows from anywhere,
+    in one place.</div></div>
     <div class="col rows" style="top:560px">${row(I.spark, 'Start fresh', 'Choose your videos and languages', '', true)}
     ${row(I.restore, 'Restore from a backup', 'Bring back your settings, rows, history and connections', '', false, true)}
     <div style="text-align:center;font-size:24px;color:#c9d3e6;margin-top:30px">Or look around first: every page is up in the
@@ -106,8 +106,8 @@ function f04() {
 
 function f05() {
   return frame(`<div class="col" style="top:320px;text-align:center"><div style="display:flex;justify-content:center">
-    ${ring(84)}</div><div class="h1" style="margin-top:30px">Finding your videos</div><div class="lead">The first ones appear
-    here in a moment, each once its details are in. Look around meanwhile.</div></div>`,
+    ${ring(84)}</div><div class="h1" style="margin-top:30px">Finding your videos</div><div class="lead">They'll appear here as they're
+    ready. Feel free to look around.</div></div>`,
   '05 · Home after Finish: the loading ring; titles appear whole as they are ready (P40)');
 }
 
