@@ -16,7 +16,8 @@ its page sheet (none exists yet: Onboarding's design is in RULES §23 and the 0.
 `docs/0.158/OWNER_NOTES.md` §4, Media Transfers' in `docs/0.158/MEDIA_TRANSFERS.md`). No redesign, just brought up to
 date, so nothing is built on an old look.
 
-- Onboarding (on Home, Start fresh / Restore, smart steps; designed 14 Nov): no version yet (owner, 20 Nov)
+- Onboarding (on Home, Start fresh / Restore, smart steps; designed 14 Nov): no version yet (owner, 20 Nov); **redrawn on today's rules 30 Nov
+  (`onboarding-v4/tv/01`–`10`), Restore built round the backups folder; awaiting the owner's check**
 - A Trakt list as a Home row: only what streams on your services, logo on every card, OK opens the app (mock-ups trakt-list-row/; needs Customise Home and Your services order, 0.158)
 - **Media Transfers, fully designed and approved (16 Nov):** copy, checks, resilience, keep free (percentage, 2% rule, Needs your OK), While you watch, full speed hours, Boost this / Boost all, Play warning during a boost, copies at once, one switch to remove the network copy, per-series "Bring new episodes" (`docs/0.158/MEDIA_TRANSFERS.md`, mock-ups `docs/design/proposals/transfers-settings/`)
 
