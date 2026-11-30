@@ -59,6 +59,13 @@ finished to its sheet (every action pressed and rendered) before the next:
    keep taking unreleased commits, but only fixes we also suffer, security fixes and changes forced by outside services
    (TMDB, Trakt, OpenSubtitles, IntroDB); only commits merged to NOVA's main, at least a few days old and not reverted;
    features wait for our own design review (park them). Record each taken or skipped commit, with why, in the report.
+   **New NOVA releases since the audit (checked 30 Nov):** v6.6.6 (27 Nov), v6.6.7 and v6.6.8 (both 29 Nov). Worth a
+   close look under the rule: TMDB scraping reliability (caches per refresh pass; a whole show cached only after every
+   season succeeds, #1838; may bear on P6 and P39), refreshing a show's plot and artwork on a full rescrape, watched-
+   status reliability (ignore updates from older viewings; clear Trakt progress once history is confirmed), Trakt
+   scrobbling stopping when end credits start, keeping cached credit markers when a provider only returns an intro, AC3
+   recoding finishing at the end of playback (#2052). Skip: the TV-collection focus fix (NOVA's own screens). Park:
+   v6.6.7's manual zoom feature (#2048) and its other new features, for our own design review.
 8. **Bugs found on 0.158.9 (owner, 26 Nov), fixed alongside the pages:**
    - **M2. Deleting a file that's already gone "fails".** The owner deleted a MobLand episode by hand on the SFTP server,
      then deleted it in Supernova: "can't be found" error. A delete whose file is already missing is a success: remove
