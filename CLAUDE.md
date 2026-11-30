@@ -147,6 +147,12 @@ done from still renders. From now on a redesigned page is done only when all of 
 4. **Realistic test data:** long names, several drives and connections, empty folders, items needing a look.
 5. **A plain "not built" list before every signing,** sent to the owner, so nothing missing is found on the Shield.
 6. **Smaller versions:** a page and everything behind it is finished before the next page starts.
+7. **Proof, or it isn't done (owner, 30 Nov: builds came back with items reported done that weren't, e.g. the own
+   library page's solid top bar).** Every item in a brief gets a line in that version's `DONE_CHECKLIST.md`: the item,
+   the test that proves it (a test that failed before the fix and passes after) and the render that shows it beside
+   its mock-up. `tools/test_done_checklist.py` runs in conformance and **fails the build** if any item marked done
+   names no test, names a test that doesn't exist, or has no render. Items without proof are listed as not built,
+   never as done; signing waits until the checklist is all proven or the rest is honestly listed as not built.
 
 ## Working unattended (owner, 17 Nov 2026)
 
