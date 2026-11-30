@@ -85,8 +85,9 @@ and how the owner works. **If you are new: read this file, then the "Start here"
   feature; new features start only once the base is solid (no recurring bugs, UI finished). If the owner asks to add a
   feature to a build, don't refuse: remind them, briefly, that they wanted to finish refining first, and do as they
   then decide.
-  **Before any of those three is built:** (1) redraw its designs with the rules as they are then and get the owner's
-  check, (2) write its page sheet in `docs/design/pages/` (none exists yet). See ROADMAP › Ready.
+  **Before anything under ROADMAP › "Designed, needs a refresh" is built:** (1) redraw its designs with the rules as
+  they are then and get the owner's check, (2) write its page sheet in `docs/design/pages/`; it then moves to "Ready for
+  deployment" (owner, 30 Nov), which holds only fully designed, approved features with page sheets.
 - **Freedom to rethink options (owner, 6 Nov 2026):** when redesigning, existing choices (from NOVA or earlier
   Supernova) are a starting point, not a constraint. Add, remove, merge or reword options and settings where it
   suits (e.g. Sleep timer becomes "Stop playing at" with clock times). Still propose; the owner approves.
