@@ -46,7 +46,8 @@ Sizes are at 1080p. Sources: `docs/0.157/OWNER_NOTES.md` (§n), `docs/0.157/REVI
   a scan runs (the same size and line weight as the icons); otherwise a small white dot when the library needs
   attention; otherwise nothing. Nothing shifts when it changes. Not a notification bar.
 - Home + Left stays on Home; the clock is not focusable.
-- The top bar follows the focus-and-path rule (section 3): it switches page after a short pause.
+- The top bar follows the focus-and-path rule (section 3): it switches page after a short pause (**250 ms**, owner,
+  30 Nov); media pages are kept alive once built and show within 150 ms of the switch.
 
 - **0.158 top bar (owner, 18 Nov; mock-up `files-review-0157-1/08`), built in 0.158:** no SUPERNOVA
   wordmark; places shift left. Media pages (Home, Movies, TV Shows, own pages) open as focus lands on them; tools
