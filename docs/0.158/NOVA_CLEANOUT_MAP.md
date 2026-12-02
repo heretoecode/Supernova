@@ -83,4 +83,14 @@ database.
   the system). They are the first, safest batch once the manifest routes are checked.
 - NOVA screens still named by Supernova code are the ones to replace first on Supernova's side (the no-old-screens
   test lists the routes), then remove.
-- `try_new_ui` is not yet pinned (brief: pin it to Supernova's path before deleting).
+- **`try_new_ui` is pinned** (checked 2 Dec): `FoundationUiPolicy.apply` turns it on at every start-up, the old
+  "Try new UI" switch is disabled under Settings › Legacy, and a restore forces it on (`SafeBackup`).
+
+## Batches
+| Batch | Removed | Why safe | Shield check |
+| --- | --- | --- | --- |
+| 1 (2 Dec) | `AnimesByRatingActivity` (+ its only fragment), `SDKNotSupportedDialogActivity` (Android 4.3 warning) | No code names them; no intent filter; not exported | Nothing visible: open Home, a library page, Details and the player once |
+
+Kept from the "named by no code" list, with reasons: `BrowserActivityVideo` (exported MAIN entry), `QueryBrowserActivityVideo`
+(system search intents), `MainActivityStereo` (launcher alias of Supernova's own entry), `SambaPreferenceActivity` and
+`HelpOverlayActivity` (library classes still used by FileCore / MediaLib).
