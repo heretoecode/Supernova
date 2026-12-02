@@ -1,5 +1,5 @@
 {
- "purpose": "0.158.13 stage 1: DT3 after the fix, R2 again, and the D19-D23 tests",
+ "purpose": "0.158.13 stage 1: DT3 after the fix (rows scrolled into view), R2, D19-D25, P46",
  "tests": [
   "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest",
   "com.archos.mediacenter.video.leanback.R2OwnPageTopBarTest",
@@ -10,7 +10,11 @@
   "com.archos.mediacenter.video.diagnostics.D22OfflineSeverityTest",
   "com.archos.mediacenter.video.scanning.HourlyScanDefaultsTest",
   "com.archos.mediacenter.video.leanback.PreviewMoviePageTest",
-  "com.archos.mediacenter.video.leanback.NextQaWizardTest"
+  "com.archos.mediacenter.video.leanback.NextQaWizardTest",
+  "com.archos.mediacenter.video.leanback.P46CrashSafetyNetTest",
+  "com.archos.mediacenter.video.browser.D24DeleteReasonTest",
+  "com.archos.mediacenter.video.player.D25ThumbnailFallbackTest",
+  "com.archos.mediacenter.video.browser.DeleteFailureMessageTest"
  ],
  "variants": {
   "normal": {}

@@ -106,12 +106,18 @@ public class DT3DetailsEdgesTest {
                 List<View> rows = rows(page, tab);
                 assertFalse(kind + " " + tab + " has rows", rows.isEmpty());
                 for (View row : rows) {
+                    // Bring the row into view (it may sit below the fold on this small test screen).
+                    row.requestRectangleOnScreen(new Rect(0, 0, row.getWidth(), row.getHeight()), true);
+                    PreviewPagesTest.layout(shell);
                     assertWhole(kind + " " + tab + " row", row, shell, true);
                     ViewGroup cards = row instanceof HorizontalScrollView ? (ViewGroup)((ViewGroup)row).getChildAt(0)
                                                                           : (ViewGroup)row;
                     if (cards.getChildCount() > 0)
                         assertWhole(kind + " " + tab + " first card", cards.getChildAt(0), shell, true);
                 }
+                rows.get(0).requestRectangleOnScreen(new Rect(0, 0, rows.get(0).getWidth(), rows.get(0).getHeight()),
+                                                     true);
+                PreviewPagesTest.layout(shell);
                 if (rows.get(0) instanceof HorizontalScrollView)
                     ((HorizontalScrollView)rows.get(0)).scrollBy(400, 0);
                 else
