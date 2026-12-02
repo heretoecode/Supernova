@@ -435,7 +435,7 @@ public final class Diagnostics
                 if (enabled)
                 {
                     System.err.println("Supernova uncaught exception: " + trace(error));
-                    String line = record("uncaught_exception", "thread", thread.getName(), "trace", trace(error));
+                    String line = crashRecord(thread, error);
                     FLIGHT.add(SystemClock.elapsedRealtime(), line);
                     write(line, playback);
                     writeImportant(line);
@@ -1681,6 +1681,40 @@ public final class Diagnostics
         all[fields.length + 6] = "trace_origin";
         all[fields.length + 7] = "caught_exception";
         event(event, all);
+    }
+
+    /** D19: the longest crash trace kept, so a crash record always fits within LIMIT and is never dropped. */
+    static final int CRASH_TRACE_LIMIT = 24 * 1024;
+
+    /**
+     * D19 (0.158.12 report: two crashes recorded with reason "not_known", no class, no trace): a crash records its
+     * class, message, root cause, the first app frame and the stack, so its reason is always known.
+     */
+    static String crashRecord(Thread thread, Throwable error)
+    {
+        Throwable root = error;
+        while (root.getCause() != null && root.getCause() != root)
+            root = root.getCause();
+        String message = error.getMessage() == null ? "" : error.getMessage();
+        String rootMessage = root.getMessage() == null ? "" : root.getMessage();
+        String stack = trace(error);
+        if (stack.length() > CRASH_TRACE_LIMIT)
+            stack = stack.substring(0, CRASH_TRACE_LIMIT) + "\n… (trace shortened)";
+        String reason = root.getClass().getSimpleName() + (rootMessage.isEmpty() ? "" : ": " + rootMessage);
+        return record("uncaught_exception", "thread", thread == null ? "unknown" : thread.getName(), "failure_class",
+                      error.getClass().getName(), "message", message.isEmpty() ? "(no message)" : message,
+                      "cause_class", root.getClass().getName(), "cause_message", rootMessage, "top_frame",
+                      topFrame(error), "reason", reason, "trace", stack);
+    }
+
+    /** The first stack frame in Supernova's own code, else the first frame. */
+    static String topFrame(Throwable error)
+    {
+        StackTraceElement[] frames = error.getStackTrace();
+        for (StackTraceElement frame : frames)
+            if (frame.getClassName().startsWith("com.archos") || frame.getClassName().startsWith("app.supernova"))
+                return frame.toString();
+        return frames.length == 0 ? "unknown" : frames[0].toString();
     }
 
     static String trace(Throwable error)
