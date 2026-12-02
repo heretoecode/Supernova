@@ -1,5 +1,5 @@
 {
- "purpose": "0.158.13 item 12 R2: the own-page test on the code BEFORE the fix (must fail)",
+ "purpose": "0.158.13 item 12 R2: the own-page test AFTER the fix (must pass)",
  "tests": [
   "com.archos.mediacenter.video.leanback.R2OwnPageTopBarTest"
  ],
