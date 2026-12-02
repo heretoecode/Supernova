@@ -5,6 +5,33 @@ the latest NOVA changes, and the Settings Backup bug"). Installed on the Shield:
 (Definition of done, Working unattended) to the letter: **hands-free until everything here is built** (owner, 26 Nov);
 sign finished work as you go (standing approval), first signing **0.158.8** (code 1588), then .9 and so on.
 
+## The next run's plan (owner, 30 Nov: "arrange the order as best suits"; each stage signed before the next)
+0. **Set-up:** the stop guard (prompt Step 0) and `DONE_CHECKLIST.md` with its build check (below).
+1. **Stability:** item 12 (R2 solid bar, DT3 cut-off Details), item 16 (D19–D25), P1–P6 (crashes, stale copies, versions for episodes,
+   Missing files with Check now, the wrong-match check), P46 crash safety net, P51 library spring clean **Sign.**
+2. **Guards:** P44 focus walker and P45 design comparison, so every later stage is checked by them. **Sign** (with
+   stage 3's first batches if small).
+3. **NOVA clean-out** (item 14), in batches; **sign every two or three batches** with the owner's Shield checklist.
+4. **Bug hunt** (P43). **Sign.**
+5. **Settings** to the final SETTINGS.md (final 2 Dec; mock-ups `settings-v3/tv`). **Sign.**
+6. **The owner's notes** (item 13: P7–P41, P38–P40), page by page. **Sign each page.**
+7. **Performance pass** (P42, P48 playback start, P49 connection pool, P50 cheap diagnostics), measured against the
+   budgets. **Sign.**
+8. **Last:** NOVA 6.6.6–6.6.9 (item 17), the GitHub front page (item 15), the flaky test, and **N3 (owner, 30 Nov: yes, two USB drives on the
+   Shield)**: port NOVA's USB-after-wake fix into our patched import files, keeping our scan changes; mark it "needs
+   the owner's Shield test" with steps (sleep the TV, wake it, check both drives' videos stay and nothing goes to
+   Missing files). **Sign**, final report.
+Owner before installing stage 3's builds: Settings › Back up now, and keep the 0.158.12 APK to roll back to.
+
+## Before anything else in the next run (owner, 30 Nov): proof, or it isn't done
+Earlier runs reported items as built that weren't (R2, the own library page's solid top bar, is still there). First
+create `docs/0.158/DONE_CHECKLIST.md` (one line per item of items 10–15 and every P-note: item · test name · render
+file · status) and `tools/test_done_checklist.py`, wired into the conformance workflow's tooling checks: the build
+fails if an item marked done has no test, a test name not found in `src/test`, or no render. Each fix's test must fail
+on the code before the fix (say so in the commit). **Unproven items never stop the run (owner, 30 Nov):** mark them
+"not proven" with what was tried, carry on, and report them; only a false "done" fails the build. R2 and DT3 are the first two lines. Use the stop guard (Step 0 in
+the prompt) so the run can't end with work left.
+
 ## Part C continued (owner, 26 Nov, after 0.158.9)
 **Ready to start (owner, 26 Nov): the Files review is finished and FILES.md is final.** Order (Claude's,
 owner: "an order that makes sense"): (A) the refinements 0.158.9 missed (items 1–6), (B) diagnostics record why (item
@@ -32,6 +59,13 @@ finished to its sheet (every action pressed and rendered) before the next:
    keep taking unreleased commits, but only fixes we also suffer, security fixes and changes forced by outside services
    (TMDB, Trakt, OpenSubtitles, IntroDB); only commits merged to NOVA's main, at least a few days old and not reverted;
    features wait for our own design review (park them). Record each taken or skipped commit, with why, in the report.
+   **New NOVA releases since the audit (checked 30 Nov):** v6.6.6 (27 Nov), v6.6.7 and v6.6.8 (both 29 Nov). Worth a
+   close look under the rule: TMDB scraping reliability (caches per refresh pass; a whole show cached only after every
+   season succeeds, #1838; may bear on P6 and P39), refreshing a show's plot and artwork on a full rescrape, watched-
+   status reliability (ignore updates from older viewings; clear Trakt progress once history is confirmed), Trakt
+   scrobbling stopping when end credits start, keeping cached credit markers when a provider only returns an intro, AC3
+   recoding finishing at the end of playback (#2052). Skip: the TV-collection focus fix (NOVA's own screens). Park:
+   v6.6.7's manual zoom feature (#2048) and its other new features, for our own design review.
 8. **Bugs found on 0.158.9 (owner, 26 Nov), fixed alongside the pages:**
    - **M2. Deleting a file that's already gone "fails".** The owner deleted a MobLand episode by hand on the SFTP server,
      then deleted it in Supernova: "can't be found" error. A delete whose file is already missing is a success: remove
@@ -108,6 +142,80 @@ finished to its sheet (every action pressed and rendered) before the next:
      nothing (should stay put without a warning, or wrap where the rules say). Settings: 3 off-screen rows.
    - **D18. Memory trims:** Android asked 23 times in 80 minutes; Files up to 433 MB. Release artwork and lists on pages
      left behind; record memory per page (D13); a custom library page had 2.4 % slow frames.
+12. **Two old bugs still on the Shield (owner, 27 Nov; first reported 19 and 21 Nov, never carried into this brief).
+   Build these first in the next run. Owner, 2 Dec: "they really have to be fixed in the next version"; the first two
+   lines of DONE_CHECKLIST.md, each proven by its test and a render on the Shield-size screen, or reported plainly.**
+   - **R2. Your own library page: a solid bar under the top bar when you scroll.** Cause (found 19 Nov, still in the
+     code on 27 Nov): `TopNavigation` decides once, in its constructor, whether the page may run behind the bar
+     (`prepareScrollingContent`). `CustomLibraryActivity` builds it before `workspace.render()` creates the
+     `PreviewPages`, and the search only descends through `FrameLayout`s, while the own page's `PreviewPages` sits in a
+     `LinearLayout`. Fix: let the search walk any `ViewGroup`, and run it again (inset included) whenever the content
+     is rebuilt (e.g. `TopNavigation.refreshScrollingContent()` at the end of `Workspace.render()`). Prove it: a
+     Robolectric test that the own page's stage is laid out from y = 0 with the inset on its `PreviewPages` (fails
+     today), and renders of Movies and the own page scrolled, side by side, attached to the report.
+   - **DT3. Details: the hero and the rows (Episodes, More Like This, Extras) are cut off left and right by an
+     invisible frame.** The 19 Nov attempt (negative margins on Episodes and Extras rows) did not cure it on the Shield
+     (owner's 0.158.7 photos, 21 Nov), and nothing has changed since. Find every ancestor that clips: the `reading`
+     ScrollView and `lower` inside `PreviewMoviePage`, `sectionFrame`, `body` (4 % side padding), the fragment's
+     container and `TopNavigation`'s stage; a scrolling container clips its children to its own bounds whatever
+     `clipChildren` says, so rows must live in a container as wide as the screen, with the 4 % margin as padding.
+     The hero card must be whole: its white edge and all four corners visible. Prove it: a test that the hero's and
+     each row's first and last card's global visible rect equals their full size (or reaches the screen edge for rows
+     running off it) on all four Details kinds, plus renders of Details › Episodes and More Like This scrolled
+     sideways, attached to the report.
+13. **The owner's review of 0.158.11 / .12 on the Shield (27 Nov): `docs/0.158/REVIEW_0158_12.md`, P1–P52.** Order:
+   crashes and stale files first (P1–P6: no crash on a file that can't open; reconnecting a server re-links instead
+   of adding copies; versions for episodes; stale copies in Missing files with Check now; the wrong-match check),
+   then Home (P7–P9, P28, P29, P40, P41), library pages (P10–P14, P30, P37), Details (P15–P21, P34, P35, P38, P39), streaming links (P36), player (P22, P23, P27), Search (P24–P25), focus (P31–P33), and the outline on every menu, panel and pop-up (P26, app-wide); the bug hunt (P43) after the NOVA clean-out, then the performance pass (P42), measured. Each with a test
+   and a render; renders of every page touched attached to the report. Read the newest diagnostics report first
+   (the owner sends one with the crashes of 27 Nov).
+14. **The NOVA clean-out, brought forward from 0.159 (owner, 27 Nov: "it's causing issues throughout the app").**
+   Order in the run: item 12, then P1–P6 (crashes and stale files), then this, then the rest of item 13 (the UI notes
+   are fixed on the pages that remain, not on screens about to go).
+   - **Map first:** pin `try_new_ui` to Supernova's path; list every NOVA activity, fragment, dialog, overlay and layout
+     still in the app, and for each one what can still reach it (intents, menus, settings, long-presses, deep links).
+     Commit the map as `docs/0.158/NOVA_CLEANOUT_MAP.md` before deleting anything.
+   - **Nothing the owner uses disappears:** where a NOVA screen still does a job no Supernova page does yet, rewrite
+     that job on Supernova's side first (as P21's delete warning), then remove the old one. Anything that would be lost
+     without a replacement is kept and listed for the owner, never silently dropped.
+   - **Stays:** the playback engine, network-share code (SMB, SFTP, WebDAV, FTP, UPnP), the scanner and the database
+     (engine catch-up is separate).
+   - **Batches:** remove in batches by area (browsing, library, details, player overlays, settings, dialogs, resources
+     and strings); each batch builds, passes every test and lint, and ends with renders of the pages it touched.
+     Sign a point release after every two or three batches so the owner can install and send a diagnostics report.
+   - **Lock it:** the no-old-screens test covers the whole app; a test fails if a NOVA layout, overlay or dialog class
+     can be reached from a Supernova page.
+   - **Measure:** diagnostics before (the 0.158.12 report) and after each signed batch: memory per page, start-up,
+     page switches, stutters, freezes, focus anomalies, which NOVA pieces ran (aim: none).
+   - **For the owner after each signed batch:** a short Shield checklist of what to try (the areas touched).
+15. **The GitHub front page needs another tidy-up (owner, 27 Nov).** The README and the repository's front page still
+   carry out-of-date information and the **old Supernova icon** (the owner found it quickly). Replace every old mark
+   with the official one (RULES §21), bring the README's text, screenshots and version line up to date, check the
+   repository description and topics, and remove or archive anything stale on the front page (keeping the version
+   folders the app reads). Never add personal details (CLAUDE.md). Do it near the end of the run.
+16. **Fixes from the 0.158.12 report (`docs/0.158/DIAGNOSTICS_0158_12.md`, read 2 Dec), in stage 1 unless noted:**
+   D19 crashes record class, message and stack (the uncaught handler); D20 D16 really stops a 404'd show (33 retries
+   seen) and puts it in To fix; D21 a TV poster whose cached file is gone is fetched again (137 failures; with P37);
+   D22 offline: back off quietly, retry when the network returns; D23 one scan scheduler honouring the 6-hour rule
+   (66 SFTP scans in five days); D24 a delete names its reason; D25 thumbnails fall back quietly. Each proven
+   (DONE_CHECKLIST).
+17. **NOVA 6.6.6–6.6.9 (owner, 2 Dec: "the latest NOVA features relevant to us implemented in the next version").**
+   Stage 8 (after stability and the clean-out), each ported and proven, or reported "not portable" with why:
+   - **Fixes to take:** TMDB reliability (caches per refresh pass; a show cached only when every season succeeds,
+     #1838) and refreshing plot and artwork on a full rescrape; watched-status reliability (older viewings never
+     overwrite newer; Trakt progress cleared once history confirms; watched when the credits begin); Trakt stops
+     scrobbling at the credits; credit markers kept when a provider returns only an intro; Trakt sign-outs fixed by
+     saving refreshed tokens; 64-bit Trakt list IDs and paginated lists (the Trakt row needs them); AC3 recoding
+     completing (#2052); A/V sync drift recovery and fewer AudioTrack underruns (#2038); keep playing when a
+     notification sounds (#2047); playback kept across external HDMI refresh-rate changes (#2058); files with % in
+     their names (#2053); **IPv6 servers and long host names for shares (#2061)**; USB library after the TV wakes
+     (= N3); episodes matched to another show of the same title (taken 27 Nov, check); local import notifications.
+   - **Held back (owner, 2 Dec): Android TV "Continue Watching" on the Shield's home screen (#2042).** Not in this run;
+     built later with users and tags (per-user), designed by us. Parked.
+   - **Skip (NOVA's own screens / phone-only):** settings reorganisation, collection focus, cut-outs, gestures,
+     brightness, phone end time, file-browser grid jump, empty-playlist Back.
+   - **Park for a design review (stability first):** manual zoom and stretch remembered per video (#2048) and the X
+     button for formats; Dolby Vision 8-bit surface (engine); PGS/VobSub scale (engine, with N10).
 Sign each finished page as the next point release (0.158.10, .11 …). **Signing is not the finish line** (CLAUDE.md):
 carry on until the list is empty. Never end a turn while work remains; book a `send_later` wake-up only when truly
 waiting on a run.

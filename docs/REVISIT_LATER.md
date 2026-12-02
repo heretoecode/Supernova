@@ -95,6 +95,36 @@ Items already built or scheduled are left out (see the bottom of this file).
   · Available; "Request Seasons" for missing seasons of a show in the library; a Discover page (Trending, Popular,
   Upcoming) with an "Available now" filter; sign-in with a Seerr account or the media server's account, or an
   admin API key with "Request as" a restricted user. A good model to follow.
+  **Owner, 30 Nov (after using Seerr through Copola on the iPad): how deep to go.** Three places, all only when Seerr
+  is set up (off by default): (1) **Search:** titles not in the library, with Request. (2) **TV gaps:** a show with
+  some episodes (e.g. Dexter: Resurrection S1 E1–E3) offers the rest: Details › Episodes shows the missing episodes
+  and seasons greyed "Not in your library" with **Request season**; Seerr requests whole seasons (Sonarr then fetches
+  only what's missing), so "request the rest of Season 1" is a season request. (3) **Film collections:** TMDB groups
+  films into collections (The Terminator Collection); Details of a film in one gets an **In this collection** row
+  (owned films open their Details, missing ones carry Request), probably first on More Like This. Every Request shows
+  Seerr's state in its pill (Request · Requested · Pending approval · Downloading · Available). Claude's view: all
+  three are worth it and share one Request button and one state pill; build in that order. Parked until the owner
+  lifts the hold on new features; design (mock-ups) first.
+- **Jellyfin and the *arr apps (owner, 30 Nov; the owner's server also runs Jellyfin, Sonarr, Radarr and Bazarr):**
+  ideas for later, parked (owner, 30 Nov: Jellyfin is there only because Seerr needs it, not used for watching, so
+  Jellyfin ideas are low priority): watched state shared with Jellyfin; Jellyfin as a source; deleting through Sonarr / Radarr
+  (so a monitored title isn't fetched again after a delete from Supernova). Seerr requests above.
+- **Five ideas from Claude (30 Nov, owner: park all, discuss later):**
+  1. **Coming to your library:** a Home row from Sonarr's calendar ("Dexter: Resurrection S1 E4 · Sunday"); the card
+     turns real when the episode arrives (P40 rule).
+  2. **Arriving now:** titles requested (Seerr) shown on their way with a progress pie from Sonarr / Radarr's queue,
+     appearing properly once ready.
+  3. **Space saver:** after watching, offer to remove (or remove after a set number of days) and tell Sonarr / Radarr
+     to stop monitoring it; Your Library shows the server's space used against its quota.
+  4. **Night mode / clearer dialogue:** a player setting that evens out loud and quiet sound.
+  5. **Rate it when it ends:** a small star rating as the credits start, sent to Trakt; improves Trakt's picks and
+     Because you watched.
+  1–3 build on Seerr / Sonarr / Radarr (with the Seerr requests); 4 and 5 stand alone.
+- **Continue Watching on the Shield's home screen (NOVA 6.6.9 #2042; owner, 2 Dec: held back):** Supernova's
+  in-progress titles and next episodes in the Shield's own Continue Watching row. To build with users and tags (per
+  user), on our own design.
+- **Mark this moment (30 Nov, left out for now):** hold Play/Pause about two seconds to drop a marker (time, page,
+  focus) into the diagnostics, with a brief "Marked" notice. The Shield locks the Menu button.
 - **Rectangular QR codes** — not used because most phone cameras can't read them; square kept (item 32).
 
 ## Parked ideas from the older registers
@@ -350,6 +380,8 @@ is ever wanted back.
   for details. (7) **Seasonal Home row** liked in theory; mock-ups `06-v6-02`–`04` (Tags list in Edit users and views;
   Edit a tag: Show on Home Off · Always · In season, From, Until). (8) Guest view: owner asked what it does.
 
+- **Onboarding (owner, 30 Nov):** when users and tags is built, onboarding gains an optional, skippable "Who's
+  watching?" step (add yourself and others; skipped for one user), before Languages; Restore brings users back too.
 - **Owner, 18 Nov (round 8), the three open questions answered:**
   - **No "Ask every time":** the app opens as the **default user**, chosen in the user menu in the top bar.
   - **Progress is per user:** resume points (and watched state) belong to each user. Any user can still open any title
@@ -374,6 +406,40 @@ is ever wanted back.
   progress is per user since 18 Nov: drop it from the menu (Guest sees everything; Filters Off and Search show the
   rest)? Claude: drop it. (3) Watching as Together also ticks the episode watched for each person in it? Claude: yes.
   Before building: redraw on today's look (the Ready rule).
+- **Owner, 30 Nov: the three points answered.** (1) The user switcher is **an icon only** (fixed size, far left of the
+  top bar; the one icon in the words-only bar). (2) **"Everything" is dropped** from the switcher (Guest sees
+  everything; Search finds every title). (3) **Watching is kept per user:** watched as A counts for A only; as B for B
+  only; watched as **Together** it counts for each person in Together (both A and B). Next: redraw the whole flow on
+  today's rules, **only when the owner gives the go-ahead** (no mock-ups before then).
+- **Owner, 30 Nov (more answers):** (1) **Existing history** becomes the owner's user's when users arrive (created from
+  today's data); others start fresh (a fresh install later is likely anyway). (2) **Trakt is per user:** each user can
+  connect their own Trakt account (tracking off until they turn it on, RULES §18b); Guest has none. (3) **General tags
+  get icons** from the one picker (optional; a plain tag icon if none). (4) **No PINs** for now (a stricter "profiles"
+  idea could add them later). (5) **Tag from anywhere:** the long-press menu on library pages, Details (More › Tags),
+  Home rows including Recently Added (so new arrivals can be given to a user straight away), Search results; Users
+  and Tags in one list. (6) **New titles are everyone's until tagged:** a show added for B shows to all at first;
+  once tagged B it leaves A's view.
+- **Owner, 30 Nov: who sees what (settled).** Each view shows **its own titles plus untagged ones**: A sees A's and
+  untagged; B sees B's and untagged; **Together sees Together's and untagged** (option B; the 15 Nov rule stands). So
+  when A tags a new arrival Together or B, it leaves A's view. Guest sees everything; Search always finds everything
+  (with the owning user's icon on a title hidden from the current view).
+- **Owner, 30 Nov: Guest's locked areas.** Files and Settings stay in the top bar, but for Guest they **don't open**:
+  pressing one shows the timed notice at the foot of the screen (the same style as the delete / Undo notice, with its
+  running bar): "You're watching as Guest, so Files and Settings aren't available." (wording to settle; with Switch
+  user as its button). The same notice for Delete, Remove from library, Tags, Fix match and connections in menus (the
+  18 Nov rule). Mock-up when the owner gives the go-ahead.
+- **Owner, 30 Nov: Guest is local only.** No streaming for Guest: no where-to-watch buttons or "On Netflix" rows on
+  Details, no streaming groups in Search, no streaming-only cards on Home (Trakt list rows hidden). Search shows only
+  the library.
+- **Owner, 30 Nov: round 1–4 notes on v7 (`users-tags-v7/tv/01`–`16`), redrawn 30 Nov / 2 Dec.** Default user icon: a
+  plain person (not the rocket). Delete a user: the sentence on one line. Long-press: the real grouped library menu
+  (Playback · Library with Tags · Files & Media with Delete). New tag: the keyboard sits inside the Tags list under the
+  row (not floating). Details hero tags: liked. Library Care: a Tags section (new titles without a user, Suggested
+  tags) after Kept by you; liked. Select mode: liked. Search: its own layout (keyboard left, results right).
+  **Guest notice: information only, no buttons, not selectable, times out.** Watch without Alex: liked.
+  Editing a user or tag opens its edit panel (Name, Icon, …); OK on Name opens the one keyboard under the row.
+  A user's Trakt row is that user's own system-wide Trakt account (scrobbling and sync for that user, off until on),
+  not the Trakt Home row.
 
 ## Panels whose rows change with a choice (owner, 16 Nov 2026)
 - Idea from the Trakt list row: a choice at the top of a panel ("Row from: Your library · Trakt list") swaps the rows

@@ -118,7 +118,7 @@ const css = `
 .ctl .chips span.c{background:rgba(255,255,255,.18)}
 .r.on .ctl .chips span.c{background:#0b0d12;color:#fff}
 .ctl .step{display:flex;align-items:center;gap:14px;font-weight:500}
-.ctl .step i{font-style:normal;width:28px;display:flex;justify-content:center;opacity:0}
+.ctl .step i{font-style:normal;width:28px;display:flex;justify-content:center;opacity:.45}
 .r.on .ctl .step i{opacity:1}
 .r.on .sw{background:#0b0d12}
 .r.on .sw:after{background:#fff}
@@ -393,7 +393,7 @@ function s02() {
 function s03() {
   return page('Subtitles', [
     [I.cc, 'When To Show', [
-      { ic: I.cc, n: 'Show subtitles', l: 'Turn on when a video starts', k: 'sw', v: false },
+      { ic: I.cc, n: 'Show subtitles', l: 'Turn on when a video starts', k: 'sw', v: true },
       { ic: I.full, n: 'Full subtitles in your own language', l: 'When the audio is in your language', k: 'sw', v: true },
       { ic: I.translate, n: 'Also translate other languages', x: 'Experimental', l: 'When no subtitles in your language exist',
         k: 'sw', v: true },
@@ -467,9 +467,12 @@ function s05b() {
     === 'typing' ? '<i class="caret" style="margin-left:4px"></i>' : `<span style="flex:1"></span>${svg(I.eye, 30)}`}</span>
     <i class="ln"></i></div>`).join('');
   return bar() + tabs('Subtitles', null) + `<div class="crumb"><em>Subtitles › OpenSubtitles ›</em>Sign in</div>
-    <div class="form" style="width:900px">${f}<div class="fbtns"><span>${svg(I.person, 22)}Sign in</span></div></div>`
+    <div class="form" style="width:900px"><div style="font-size:25px;color:#c9d3e6;margin:0 0 18px 24px">A free account
+    downloads 20 subtitles a day.</div>${f}<div class="fbtns"><span>${svg(I.person, 22)}Sign in</span></div>
+    <div class="pnl" style="padding:34px 0 0 24px"><div class="qrw" style="margin-top:0">${qr(170, 7)}<div class="qt">
+    <b>No account yet?</b><br>Scan to make a free one at opensubtitles.com,<br>then sign in here.</div></div></div></div>`
     + keyboard('2', '<b>OpenSubtitles:</b> the username and password of your account.<br>Back leaves without signing in.')
-    + '<div class="cap2">05b · Sign in: the one keyboard beside the fields</div>';
+    + '<div class="cap2">05b · OK on OpenSubtitles (signed out) opens this page; no panel first</div>';
 }
 
 function s05c() {
@@ -606,6 +609,50 @@ function s11() {
     cap: '11 · Trakt, signed in (signed out: a QR code and a short code to enter on trakt.tv)' });
 }
 
+
+function s11a() {
+  const step = (n, t) => `<div style="display:flex;gap:22px;align-items:baseline;margin-top:26px;font-size:30px">
+    <span style="width:44px;height:44px;border-radius:22px;background:#24272d;display:flex;align-items:center;
+    justify-content:center;font-size:24px;font-weight:500;flex:none">${n}</span><span>${t}</span></div>`;
+  return bar() + tabs('Services', null) + `<div class="crumb"><em>Services ›</em>Trakt</div>
+    <div style="position:absolute;left:76px;top:300px;width:980px">
+    <div style="font-size:40px;font-weight:500">Sign in to Trakt</div>
+    <div style="font-size:26px;color:#c9d3e6;margin-top:10px">Trakt keeps what you watch, your lists and your ratings.</div>
+    ${step(1, 'On your phone or computer, go to <b style="font-weight:500">trakt.tv/activate</b>')}
+    ${step(2, 'Enter this code')}
+    <div style="margin:26px 0 0 66px;display:inline-flex;padding:22px 40px;border-radius:20px;background:#24272d;
+    font-size:64px;font-weight:500;letter-spacing:8px;font-variant-numeric:tabular-nums">AB12-CD34</div>
+    <div style="margin:30px 0 0 66px;display:flex;align-items:center;gap:14px;font-size:26px;color:#c9d3e6">
+    ${F.ring(28)}Waiting for you to confirm · this page carries on by itself</div>
+    <div style="margin:14px 0 0 66px;font-size:24px;color:#c9d3e6">The code works for 10 minutes; a new one appears after
+    that.</div></div>
+    <div style="position:absolute;left:1180px;top:330px;display:flex;flex-direction:column;align-items:flex-start;gap:26px">
+    ${qr(300, 31)}<div style="font-size:26px;color:#c9d3e6;line-height:38px"><b style="color:#fff;font-weight:500">Or scan
+    this</b> to open it with the code<br>filled in. New to Trakt? Join there too.</div></div>
+    <div class="cap2">11a · Services › Trakt, signed out: Trakt's own TV sign-in (no password on the TV)</div>`;
+}
+
+function s11b() {
+  const head = `<div style="display:flex;align-items:center;gap:28px;margin-bottom:8px"><span style="width:96px;height:96px;
+    border-radius:48px;background:linear-gradient(135deg,#ed1c24,#8a1016);display:flex;align-items:center;
+    justify-content:center;font-size:40px;font-weight:700">C</span><div><div style="font-size:40px;font-weight:500">
+    cinephile_42</div><div style="font-size:25px;color:#c9d3e6;margin-top:6px">Signed in to Trakt · last synced Today
+    18:32</div></div></div><div style="height:58px"></div>`;
+  const st = (ic, n, v, last) => `<div class="stat${last ? ' last' : ''}" style="height:84px"><span class="ic">${svg(ic, 32)}
+    </span><span class="t">${n}</span><span class="v">${v}</span><i class="ln"></i></div>`;
+  const facts = `<style>${F.css4}</style>${hd(I.trakt, 'On Trakt', true)}${st(I.film, 'Films watched', '412')}
+    ${st(I.tv, 'Episodes watched', '3,108 · 96 shows')}${st(I.list, 'Lists', '7')}${st(I.star, 'Ratings', '240')}
+    ${st(I.clock, 'Time watched', '2,904 hours', true)}`;
+  const acct = [
+    { ic: I.sync, n: 'Sync now', l: 'Last: Today 18:32 · also every 6 hours', k: 'act', v: 'Sync now', on: true },
+    { ic: I.swap, n: 'Change account', l: 'Sign in as someone else', k: 'go', v: '' },
+    { ic: I.out, n: 'Sign out', l: 'Your history stays on Trakt', k: 'act', v: 'Sign out', last: true },
+  ];
+  return bar() + tabs('Services', null) + `<div class="crumb"><em>Services ›</em>Trakt</div>
+    <div class="list" style="top:290px">${head}${facts}${hd(I.person, 'Account')}${acct.map(srow).join('')}</div>
+    <div class="cap2">11b · Services › Trakt, signed in: what Trakt holds, then the account</div>`;
+}
+
 // ---------- Round 4: System, About ----------
 function sysSections(focus, over = {}) {
   const S = [
@@ -614,8 +661,10 @@ function sysSections(focus, over = {}) {
     ]],
     [I.backup, 'Backup', [
       { ic: I.choose, n: 'What to back up', l: 'Choose picks the parts', k: 'step', v: 'Everything' },
-      { ic: I.folder, n: 'Backups folder', l: '', k: 'go', v: 'Download › Supernova › Backups' },
+      { ic: I.folder, n: 'Backups folder', l: 'Restore lists the backups in this folder', k: 'go', v: 'Download › Supernova › Backups' },
       { ic: I.backup, n: 'Back up now', l: 'Last: 24 Nov 21:10', k: 'act', v: 'Back up' },
+      { ic: I.timer, n: 'Back up automatically', l: 'Keeps the last five; your own backups are never removed', k: 'step',
+        v: 'Every week' },
       { ic: I.restore, n: 'Restore', l: 'Puts a backup back in place', k: 'go', v: '3 backups' },
     ]],
     [I.diag, 'Diagnostics', [
@@ -650,18 +699,19 @@ function s12() {
 }
 
 function s13() {
-  const list = cl([[`<span style="width:40px;display:flex;justify-content:center;color:#c9d3e6">${svg(I.general, 28)}</span>`,
-    'Settings', '', true], [`<span style="width:40px;display:flex;justify-content:center;color:#c9d3e6">${svg(I.hero, 28)}</span>`,
-    'Home rows and library pages', '', true, true],
-  [`<span style="width:40px;display:flex;justify-content:center;color:#c9d3e6">${svg(I.history, 28)}</span>`, 'Viewing history', '',
-    true], [`<span style="width:40px;display:flex;justify-content:center;color:#c9d3e6">${svg(I.fix, 28)}</span>`,
-    'Fixed matches and hidden titles', '', false],
-  [`<span style="width:40px;display:flex;justify-content:center;color:#c9d3e6">${svg(I.conn, 28)}</span>`,
-    'Connections', '<span class="sm">without passwords</span>', true],
-  [`<span style="width:40px;display:flex;justify-content:center;color:#c9d3e6">${svg(I.font, 28)}</span>`, 'Subtitle fonts', '',
-    false]], { top: 360, width: 700 });
+  const P = [[I.general, 'Settings', 'Every choice on these seven tabs', true],
+    [I.hero, 'Home rows and library pages', 'Your rows, their order and your own pages', true, true],
+    [I.history, 'Viewing history', 'What you have watched and where you stopped', true],
+    [I.fix, 'Fixed matches and hidden titles', 'Matches you corrected, titles kept off the hero', false],
+    [I.conn, 'Connections', 'Servers and their folders; no usernames or passwords', true],
+    [I.font, 'Subtitle fonts', 'Fonts you added for subtitles', false]];
+  const it = ([ic, n, l, t, f]) => `<div class="it${f ? ' f' : ''}" style="height:92px"><span style="width:40px;display:flex;
+    justify-content:center;color:${f ? '#0b0d12' : '#c9d3e6'}">${svg(ic, 28)}</span><span style="display:flex;flex-direction:column;
+    gap:4px"><span>${n}</span><span class="sm" style="margin:0">${l}</span></span><span class="tk">${t ? svg(I.tick, 28) : ''}
+    </span></div>`;
+  const list = `<div class="pane cl" style="right:52px;top:330px;width:820px">${P.map(it).join('')}</div>`;
   return page('System', sysSections('What to back up', { 'What to back up': { v: 'Choose' } }).slice(1, 2), {
-    arrows: false, extra: list, cap: '13 · What to back up › Choose: the six parts, ticked' });
+    arrows: false, extra: list, cap: '13 · What to back up › Choose: the six parts, each with what it holds' });
 }
 
 function s14() {
@@ -696,19 +746,37 @@ function s15() {
     <div class="cap2">15 · Restore runs in its row (top), then Restart now (bottom)</div>`;
 }
 
-function s16() {
+function s16(focus = '0.158.9') {
   const V = [['0.158.9', '26 Nov 2026'], ['0.158.7', '24 Nov 2026'], ['0.158.6', '22 Nov 2026'], ['0.158.5', '21 Nov 2026'],
     ['0.158.4', '20 Nov 2026']];
+  const btn = (ic, t, f) => `<span style="height:52px;padding:0 22px;border-radius:20px;display:flex;align-items:center;
+    gap:12px;font-size:26px;${f ? 'background:#f4f6fb;color:#0b0d12' : 'box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)'}">
+    ${svg(ic, 24)}${t}${svg(I.chev, 22)}</span>`;
   const head = `<div class="abouthd"><div class="mark"></div><div><div class="an">Supernova 0.158.9</div><div class="ab">Built 26 Nov
-    2026 · based on NOVA 6.6.4 · Android TV 11</div></div></div>`;
-  return page('About', [
-    [I.news, 'What\'s New', V.map(([v, d], k) => ({ ic: I.version, n: v, l: d, k: 'go', v: '', on: k === 0 }))
-      .concat([{ ic: I.all, n: 'All versions', l: 'Back to 0.135', k: 'go', v: '' }])],
-    [I.more, 'More', [
-      { ic: I.heartc, n: 'Credits', l: 'The services and components Supernova uses', k: 'go', v: '' },
-      { ic: I.licence, n: 'Open-source licences', l: 'Every component and its licence', k: 'go', v: '' },
-    ]],
-  ], { pre: `${head}<div style="height:58px"></div>`, cap: '16 · About (whole tab)' });
+    2026 · based on NOVA 6.6.4 · Android TV 11</div><div style="display:flex;gap:12px;margin-top:22px">
+    ${btn(I.heartc, 'Services', focus === 'Credits')}${btn(I.licence, 'Open-source licences', focus === 'Licences')}</div>
+    </div></div>`;
+  const vrow = ([v, d], k) => `<div class="r std${v === focus ? ' on' : ''}${k === V.length - 1 ? ' last' : ''}"
+    style="height:92px"><span class="ic">${svg(I.version, 32)}</span><span class="t"><b>${v}</b><small>${d}</small></span>
+    <span class="ch">${v === focus ? '' : ''}</span><i class="ln"></i></div>`;
+  const older = [['0.158.3', '19 Nov 2026'], ['0.158.2', '19 Nov 2026'], ['0.158.1', '18 Nov 2026']];
+  const notes = `<div style="position:absolute;left:640px;right:0;top:0;bottom:0;padding:6px 40px 0 44px;
+    border-left:1px solid rgba(255,255,255,.12)"><div style="font-size:34px;font-weight:500">0.158.9</div>
+    <div style="font-size:24px;color:#c9d3e6;margin:4px 0 18px">26 Nov 2026</div><div class="notes" style="padding:0;
+    font-size:26px;line-height:40px"><h4>Home</h4>The hero has one button, More: Details · Playback · This Title.<br>Exclude
+    from hero takes the title off at once, with an Undo notice.<br>Row headings no longer stop the remote.
+    <h4>Player</h4>Seek previews never show a grey box.<br>Track languages in words ("Chinese", not "chi").
+    <h4>Search</h4>What you can search stays under the keyboard; the landing shows your last three searches.
+    <h4>Library pages</h4>Six posters a row.<br>Mark as watched happens at once; the menu then offers Mark as unwatched.
+    </div></div>`;
+  const body = `<div style="position:relative;height:940px">${hd(I.news, 'What\'s New', true)}<div style="position:absolute;
+    left:0;top:70px;width:600px">${V.concat(older).map(vrow).join('')}</div><div style="position:absolute;left:0;right:0;
+    top:70px;bottom:0">${notes}</div><div style="position:absolute;right:-48px;top:76px;color:#fff;opacity:.3">${svg(I.up, 32)}
+    </div><div style="position:absolute;right:-48px;bottom:30px;color:#fff">${svg(I.down, 32)}</div>
+    </div>`;
+  return bar() + tabs('About', null) + `<div class="list" style="top:212px">${head}<div style="height:58px"></div>${body}</div>`
+    + `<div class="cap2">16 · About: versions on the left; the focused version's notes on the right (Right to read them)</div>`;
+
 }
 
 function s17() {
@@ -725,37 +793,52 @@ function s17() {
     + '<div class="cap2">17 · A version opens its notes: text alone, no title bar, no Close</div>';
 }
 
+const mk = ic => `<span style="width:40px;display:flex;justify-content:center;color:#c9d3e6">${svg(ic, 26)}</span>`;
+
+function creditsList(f) {
+  const svc = [['TMDB', 'Details, pictures, cast'], ['Trakt', 'History, lists, trending'], ['OpenSubtitles', 'Subtitles'],
+    ['JustWatch', 'Where to watch'], ['OMDb', 'Rotten Tomatoes, Metacritic'], ['TheIntroDB and IntroDB', 'Skip times']];
+  return cl([grp('Services'), ...svc.map(([n, l], k) => [mk(I.heartc), n, `<span class="sm" style="margin-left:auto;
+    padding-left:30px">${l}</span>`, false, f && k === 0]), grp('Built On'), [mk(I.heartc), 'NOVA Video Player',
+    '<span class="sm" style="margin-left:auto;padding-left:30px">The player Supernova grew from</span>', false]],
+  { top: 300, width: 860 });
+}
+
 function s18() {
-  const svc = [['TMDB', 'Film and TV details, pictures and cast'], ['Trakt', 'Watched history, lists, trending'],
-    ['OpenSubtitles', 'Subtitles to download'], ['JustWatch', 'Where to watch'], ['OMDb', 'Rotten Tomatoes and Metacritic'],
-    ['TheIntroDB and IntroDB', 'Skip times'], ['NOVA Video Player', 'The player Supernova grew from']];
-  const list = cl([grp('Services'), ...svc.slice(0, 6).map(([n, l], k) => [`<span style="width:40px;display:flex;
-    justify-content:center;color:#c9d3e6">${svg(I.heartc, 26)}</span>`, `${n}<span class="sm" style="margin-left:14px">${l}</span>`,
-    '', false, k === 0]), grp('Built On'), [`<span style="width:40px;display:flex;justify-content:center;color:#c9d3e6">${svg(
-    I.heartc, 26)}</span>`, 'NOVA Video Player<span class="sm" style="margin-left:14px">The player Supernova grew from</span>', '',
-    false]], { top: 230, width: 820, right: 980 });
-  const pop = `<div class="pane pnl" style="right:52px;top:330px;width:860px"><div class="pt">TMDB</div><div class="pl2">Film and TV
-    details, pictures and cast come from TMDB.<br>This product uses the TMDB API but is not endorsed or certified by TMDB.</div>
-    <div class="qrw">${qr(170, 11)}<div class="qt"><b>themoviedb.org</b><br>Scan to visit.</div></div></div>`;
-  return s16().replace(/<div class="cap2">.*<\/div>$/, '') + '<div class="dim"></div>' + list + pop
-    + '<div class="cap2">18 · Credits: the list, and a service\'s pop-up with its wording and QR code</div>';
+  return s16('Credits').replace(/<div class="cap2">.*<\/div>$/, '') + creditsList(true)
+    + '<div class="cap2">18 · OK on Services: the list floats beside the page</div>';
+}
+
+function s18b() {
+  const pop = `<div class="pane pnl" style="right:110px;top:380px;width:860px;box-shadow:0 0 0 1.5px rgba(255,255,255,.7),
+    0 24px 64px 16px rgba(0,0,0,.9)"><div class="pt">TMDB</div><div class="pl2">Film and TV details, pictures and cast come
+    from TMDB.<br>This product uses the TMDB API but is not endorsed or certified by TMDB.</div><div class="qrw">${qr(170, 11)}
+    <div class="qt"><b>themoviedb.org</b><br>Scan to visit. Back returns to the list.</div></div></div>`;
+  return s16('Credits').replace(/<div class="cap2">.*<\/div>$/, '') + creditsList(true) + pop
+    + '<div class="cap2">18b · OK on TMDB: its pop-up, a step down and left, in front of the list</div>';
+}
+
+function licList(f) {
+  const comp = [['ExoPlayer (Media3)', 'Apache 2.0'], ['FFmpeg', 'LGPL 2.1'], ['jcifs-ng', 'LGPL 2.1'],
+    ['OkHttp', 'Apache 2.0'], ['SSHJ', 'Apache 2.0']];
+  const row = ([n, l], k) => [mk(I.licence), n, `<span class="sm" style="margin-left:auto;padding-left:30px">${l}</span>`, false,
+    f && k === 1];
+  return cl([srch('Search licences'), grp('Player'), ...comp.slice(0, 2).map(row), grp('Network'),
+    ...comp.slice(2).map((c, k) => row(c, k + 9))], { top: 300, width: 760, arrows: true, pr: true });
 }
 
 function s19() {
-  const comp = [['ExoPlayer (Media3)', 'Apache 2.0'], ['FFmpeg', 'LGPL 2.1'], ['Glide', 'BSD, MIT, Apache 2.0'],
-    ['jcifs-ng', 'LGPL 2.1'], ['OkHttp', 'Apache 2.0'], ['Picasso', 'Apache 2.0'], ['SSHJ', 'Apache 2.0'],
-    ['trakt-java', 'Unlicense']];
-  const list = cl([srch('Search licences'), grp('Player'), ...comp.slice(0, 2).map(([n, l], k) => [`<span style="width:40px;
-    display:flex;justify-content:center;color:#c9d3e6">${svg(I.licence, 26)}</span>`, n, `<span class="sm" style="margin-left:
-    auto;padding-left:30px">${l}</span>`, false, k === 1]), grp('Network'), ...comp.slice(3, 5).concat([comp[6]]).map(([n, l]) =>
-    [`<span style="width:40px;display:flex;justify-content:center;color:#c9d3e6">${svg(I.licence, 26)}</span>`, n,
-      `<span class="sm" style="margin-left:auto;padding-left:30px">${l}</span>`, false])],
-  { top: 230, width: 720, right: 1080, arrows: true, pr: true });
-  const pop = `<div class="pane pnl" style="right:52px;top:330px;width:860px"><div class="pt">FFmpeg</div><div class="pl2">GNU Lesser
-    General Public License 2.1<br>Decodes most audio and video formats.</div><div class="qrw">${qr(170, 23)}<div class="qt">
-    <b>The licence's full text</b><br>Scan to read it on your phone.</div></div></div>`;
-  return s16().replace(/<div class="cap2">.*<\/div>$/, '') + '<div class="dim"></div>' + list + pop
-    + '<div class="cap2">19 · Open-source licences: grouped list with search; a component\'s pop-up with one QR code</div>';
+  return s16('Licences').replace(/<div class="cap2">.*<\/div>$/, '') + licList(true)
+    + '<div class="cap2">19 · OK on Open-source licences: grouped, with search</div>';
+}
+
+function s19b() {
+  const pop = `<div class="pane pnl" style="right:110px;top:380px;width:820px;box-shadow:0 0 0 1.5px rgba(255,255,255,.7),
+    0 24px 64px 16px rgba(0,0,0,.9)"><div class="pt">FFmpeg</div><div class="pl2">GNU Lesser General Public License 2.1<br>
+    Decodes most audio and video formats.</div><div class="qrw">${qr(170, 23)}<div class="qt"><b>The licence's full text</b><br>
+    Scan to read it on your phone. Back returns to the list.</div></div></div>`;
+  return s16('Licences').replace(/<div class="cap2">.*<\/div>$/, '') + licList(true) + pop
+    + '<div class="cap2">19b · OK on FFmpeg: its pop-up with one QR code</div>';
 }
 
 const ROUNDS = {
@@ -763,10 +846,10 @@ const ROUNDS = {
   'round-2': [['03-subtitles', s03, 2700], ['04-subtitle-search-languages', s04], ['05-opensubtitles-signed-out', s05],
     ['05b-opensubtitles-sign-in', s05b], ['05c-opensubtitles-signed-in', s05c], ['06-font', s06]],
   'round-3': [['07-library', s07, 2700], ['08-clear-viewing-history', s08], ['09-services', s09, 1820],
-    ['10-your-services', s10], ['11-trakt', s11]],
-  'round-4': [['12-system', s12, 2800], ['13-what-to-back-up', s13], ['14-restore', s14], ['14b-in-this-backup', s14b],
-    ['15-restore-progress', s15, 1500], ['16-about', s16], ['17-whats-new-notes', s17], ['18-credits', s18],
-    ['19-licences', s19]],
+    ['10-your-services', s10], ['11a-trakt-signed-out', s11a], ['11b-trakt-signed-in', s11b, 1500]],
+  'round-4': [['12-system', s12, 2900], ['13-what-to-back-up', s13], ['14-restore', s14], ['14b-in-this-backup', s14b],
+    ['15-restore-progress', s15, 1500], ['16-about', s16, 1400], ['17-whats-new-notes', s17], ['18-credits', s18], ['18b-credits-tmdb', s18b],
+    ['19-licences', s19], ['19b-licence-ffmpeg', s19b]],
 };
 
 (async () => {

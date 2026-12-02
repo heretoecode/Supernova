@@ -1,20 +1,15 @@
 # Page sheet: Settings
 
-The one place to build Settings from (CLAUDE.md "Definition of done"). For 0.158 part B. Latest decisions as of
-19 Nov 2026.
+The one place to build Settings from (CLAUDE.md "Definition of done"). **Final, 2 Dec 2026:** the owner's Settings
+review (26–27 Nov, four rounds, plus 2 Dec) is finished and approved. **Mock-ups: `docs/design/proposals/settings-v3/tv/`
+(newest of each; Drive "2026-11-26 Settings round 1–4")** — `01`, `02`, `03`, `04`, `05b` v2, `05c`, `06`, `07`, `08`,
+`09`, `10`, `11a`, `11b`, `12` v2, `13` v2, `14`, `14b`, `15`, `16` v5, `18`, `18b`, `19`, `19b`. Dropped: `05`, `11`,
+`17`. Older `settings-v2` pictures are history.
 
-Sources: `docs/0.157/SETTINGS_INVENTORY.md` (every setting and what happens to it; owner's answers 13–14 Nov; **design
-approved 14 Nov**), `docs/design/ABOUT_SETTINGS.md`, `docs/design/BACKUP_RESTORE.md`, `docs/design/RULES.md` (§1, §3,
-§5–§9, §15, §20, §24). Mock-ups in `docs/design/proposals/settings-v2/`, latest of each: `04-v2-playback`, `02-audio`,
-`09-b2-subtitles`, `14-b3-library`, `15-b3-services`, `22-b3-your-services-v2` / `26-b4-services-and-network-options`
-(left), `17-b3-system`, `18-b3-backup-choose-restore`, `23-b4-restore-progress`, `24-b4-about`, `25-b4-credits-licences`,
-`27-b5-licences`, `06-v2-subtitle-lists`, `07`/`08` (OpenSubtitles sign-in, Play With).
-
-**The mock-ups predate 18 Nov.** Draw them with today's rules: the 0.158 top bar (no SUPERNOVA, every item a word),
-the speckled background (RULES §1), one shape for every small box (RULES §3: 52 px, 20 px corners), the tab focus
-approved for Details and Playback Settings (PS1 / DT2: white box on the focused tab, soft grey box with a faded word
-on the open tab once focus goes down, no underlines), "this device" never "Shield" (RULES §22). Where a mock-up and a
-later dated decision differ, the decision wins (listed under "Newer than the pictures").
+**How to read this sheet:** the "Review 26 Nov" section below holds every decision of the review and **wins over the
+tab-by-tab lists after it** where they differ; the lists give every row, the review changes them. RULES.md wins over
+both where newer (§8 steppers with arrows always shown, §9 every language a flag, §16 fade bands in menus, §18b Trakt
+sign-in never starts tracking). Look for new videos (Library) is in; Advanced is gone (see the review's 2 Dec note).
 
 ## Review 26 Nov (owner; mock-ups `settings-v3/tv/01`–`19`, Drive "2026-11-26 Settings round 1–4")
 Drawn on today's rules (top bar, speckle, Files-style tabs with the underline, steppers for three or more choices).
@@ -22,6 +17,59 @@ Rounds: 1 Playback, Audio (`01`–`02`) · 2 Subtitles (`03`–`06`) · 3 Librar
 (`12`–`19`). **New, proposed by Claude, to approve or park:** Playback › Start a little earlier (rewind on resume);
 Subtitles › Subtitles for the hard of hearing (SDH: Prefer · Avoid · Either); Library › Hide spoilers; Trakt panel's
 Sync now. Look for new videos (approved 26 Nov) is drawn on Library. Notes go here, round by round.
+**Round 1, Playback and Audio (owner, 27 Nov): approved as drawn** (`01`, `02`): Start a little earlier kept (Off ·
+5 · 10 · 30 s, default 5); Skipping keeps four choices in Settings (Off · Show button · Skip · Skip when
+binge-watching); steppers as drawn. **Flags (owner, 27 Nov):** every language in every list (audio, subtitles,
+interface, Details, downloads, the player's track lists) has its own flag; a coding check fails the build if any
+language falls back to the plain globe. RULES §9 updated. The neutral mark is redesigned (see RULES §9).
+**Round 2, Subtitles (owner, 27 Nov): approved with:** **Show subtitles on by default** (out of the box). **No
+OpenSubtitles panel when signed out:** OK on the row ("Not signed in ›") opens the sign-in page straight away
+(`05b` v2): one line "A free account downloads 20 subtitles a day.", Username, Password, Sign in, then the QR code
+with "No account yet? Scan to make a free one at opensubtitles.com, then sign in here."; frame `05` is dropped.
+Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
+**Round 3, Library and Services (owner, 27 Nov):**
+- **Every warning where something is lost** (Clear viewing history, Remove Supernova's data from Trakt, Clear
+  diagnostics, Restore this backup) shows "This can't be undone." beside the focused Clear / Remove / Restore button,
+  as the delete warning does (RULES §7b). Keep it is focused first.
+- **"On Trakt too"** appears in Clear viewing history only when signed in to Trakt.
+- **Your services** uses each service's real logo (the mock-up's lettered tiles are stand-ins).
+- **Trakt switches off by default (owner, 30 Nov; RULES §18b):** signing in never turns on Scrobble, Sync resume points
+  or Sync your library; the user turns each on here.
+- **Trakt is a page, not a panel** (as OpenSubtitles): OK on the Trakt row opens "Services › Trakt". Signed out: Trakt
+  signs in on another device (Trakt's own TV sign-in): the page shows "Go to trakt.tv/activate and enter" with the
+  code large, a QR code that opens that page with the code filled in (it also lets a new user join), and the page
+  turns into the signed-in page by itself once done. Signed in: account name, last synced, what Trakt holds (films
+  and episodes watched, lists, ratings), **Sync now**, Change account, Sign out; room to show more later.
+- Hide spoilers and the rest as drawn (`07`–`10`). **Trakt page approved (owner, 27 Nov): `11a` signed out, `11b`
+  signed in** (frame `11`, the panel, is dropped); to be tuned once the owner signs in with real data.
+**Round 4, System and About (owner, 27 Nov), redrawn `12`, `13`, `18`, `18b`, `19`, `19b`:**
+- Steppers show ‹ › at rest too (RULES §8 changed, app-wide).
+- **Back up automatically** (new, owner): Off · Every day · Every week (default) · Every month; keeps the last five
+  automatic backups, never removes ones you made yourself.
+- **What to back up › Choose:** taller rows, each with a line on what it holds. **Connections are backed up without
+  usernames or passwords** (owner): after a restore each connection asks for its sign-in once.
+- **Backups folder ›** opens Supernova's folder picker (RULES §7b): "Choose a folder for backups", Current marked,
+  Use this folder · Open, New folder; default Download › Supernova › Backups.
+- **Restore ›** (owner, 27 Nov: say where backups go) lists every backup found in the backups folder, newest first, including one copied there by hand (a
+  fresh install sees it once Android's access to the folder is granted, asked the first time). OK → In This Backup
+  (`14b`) → Restore this backup (warning, "This can't be undone." beside the focused button) → progress in the Restore
+  row → Restart now (`15`). The list ends with a plain line: "Backups from another device: copy them into Download ›
+  Supernova › Backups and they appear here." With none yet: "No backups yet. Back up now, or copy one from another
+  device into Download › Supernova › Backups." (the folder named as it is set). What to back up `13` v2 approved.
+- About uses the official Supernova mark (RULES §21). **All four Settings rounds approved (owner, 27 Nov).**
+- **No Advanced section (owner, 2 Dec):** its settings move to the tab they belong to. Homes (Claude's, the owner may move them later): **Playback ›
+  Picture:** Projector mode, Force software decoding, Video decoder, Max I-frame size. **Playback › Streaming** (new
+  section): Stream buffer, Parser synchronisation. **Audio › Sound:** Audio interface, Sound when speed changes, Stereo
+  downmix, Automatic audio delay. Each keeps its one-line explanation; owner to confirm the homes.
+- **About (owner, 27 Nov; `16` v3):** two small buttons under the version line, **Services ›** and **Open-source
+  licences ›** (no "More" section at the foot); What's New below. OK on a button opens its list floating beside the
+  page, the button still focused behind it (`18`, `19`); OK on an item opens its pop-up a step down and left in front
+  of the list (`18b`, `19b`); Back steps back.
+- **What's New in two columns (owner, 27 Nov; `16` v4; replaces the notes pop-up `17`):** versions on the left (about
+  a third of the width), every version back to 0.135 in one scrolling list (no All versions row); the right side shows
+  the focused version's notes, the newest when the tab opens, changing as focus moves down the list. Right moves into
+  the notes (read-only: Down / Up scroll; the up and down arrows in the right margin, the up one faint while at
+  the top, `16` v5); Left returns to the version.
 
 ## Whole page
 - A full page with tabs, like Files: no tiles, no panel. **Seven tabs:** Playback · Audio · Subtitles · Library ·
@@ -98,11 +146,8 @@ Sync now. Look for new videos (approved 26 Nov) is drawn on Library. Notes go he
   now** when done, `18` right, `23`).
 - **Diagnostics:** Diagnostic logging (switch) · Keep diagnostics for (1 · 2 · 4 weeks; default 2) · Save a diagnostic report (Save; "Done · saved at 23:51 · never includes passwords") · Clear diagnostics
   (Clear, asks first).
-- **Advanced:** Projector mode · Force software decoding (switches) · Video decoder (Automatic · Hardware · Software)
-  · Parser synchronisation (Automatic · Strict · Relaxed) · Stream buffer (Small · Medium · Large) · Max I-frame size
-  (chips, as today's values) · Audio interface (Automatic · AudioTrack · OpenSL) · Sound when speed changes (FFmpeg ·
-  Sonic) · Stereo downmix (Automatic · Always · Never) · Automatic audio delay (switch). Each with its one-line
-  explanation.
+- **Advanced: removed (owner, 2 Dec);** its rows move to Playback › Picture, Playback › Streaming and Audio › Sound
+  (see the review's 2 Dec note).
 
 ## About (`24-b4-about`, `25`, `27`)
 - Header: "Supernova 0.158.x" and "Built <date> · based on NOVA 6.6.x · Android TV <n>" (no App information row).

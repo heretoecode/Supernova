@@ -79,10 +79,15 @@ and how the owner works. **If you are new: read this file, then the "Start here"
   worth bringing in for that version.
 - **Polish phase (owner, 20 Nov 2026):** the current work is improving what exists, page by page, element by element
   ("does that look right? should I tweak that?"), not adding features. New features wait until this phase is done:
-  the new onboarding, the Trakt list row and Media Transfers stay under Ready with no version. Required improvements
+  onboarding and the Trakt list row are under ROADMAP › Ready for deployment; Media Transfers waits for a refresh. Required improvements
   (the diagnostics upgrade, the NOVA clean-out, bug fixes) go ahead. When something new comes up, park it.
-  **Before any of those three is built:** (1) redraw its designs with the rules as they are then and get the owner's
-  check, (2) write its page sheet in `docs/design/pages/` (none exists yet). See ROADMAP › Ready.
+  **Stability first (owner, 30 Nov):** after the next build, as many refinement passes and builds as it takes before any new
+  feature; new features start only once the base is solid (no recurring bugs, UI finished). If the owner asks to add a
+  feature to a build, don't refuse: remind them, briefly, that they wanted to finish refining first, and do as they
+  then decide.
+  **Before anything under ROADMAP › "Designed, needs a refresh" is built:** (1) redraw its designs with the rules as
+  they are then and get the owner's check, (2) write its page sheet in `docs/design/pages/`; it then moves to "Ready for
+  deployment" (owner, 30 Nov), which holds only fully designed, approved features with page sheets.
 - **Freedom to rethink options (owner, 6 Nov 2026):** when redesigning, existing choices (from NOVA or earlier
   Supernova) are a starting point, not a constraint. Add, remove, merge or reword options and settings where it
   suits (e.g. Sleep timer becomes "Stop playing at" with clock times). Still propose; the owner approves.
@@ -147,6 +152,13 @@ done from still renders. From now on a redesigned page is done only when all of 
 4. **Realistic test data:** long names, several drives and connections, empty folders, items needing a look.
 5. **A plain "not built" list before every signing,** sent to the owner, so nothing missing is found on the Shield.
 6. **Smaller versions:** a page and everything behind it is finished before the next page starts.
+7. **Proof, or it isn't done (owner, 30 Nov: builds came back with items reported done that weren't, e.g. the own
+   library page's solid top bar).** Every item in a brief gets a line in that version's `DONE_CHECKLIST.md`: the item,
+   the test that proves it (a test that failed before the fix and passes after) and the render that shows it beside
+   its mock-up. `tools/test_done_checklist.py` runs in conformance and **fails the build** if any item marked done
+   names no test, names a test that doesn't exist, or has no render (it catches false claims only). **An item that can't
+   be proven never stops the run** (owner, 30 Nov): mark it "not proven" with what was tried and why, move on to the
+   next item, and report it plainly; signing goes ahead with the honest list.
 
 ## Working unattended (owner, 17 Nov 2026)
 

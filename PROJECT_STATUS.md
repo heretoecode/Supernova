@@ -1,6 +1,6 @@
 # Supernova — project status
 
-Updated 26 November 2026 (discussion: Search and Files reviews finished; FILES.md final; next coding run ready: BRIEF_0158_C › Part C continued). Keep this page short and current: update it at the
+Updated 2 December 2026 (discussion: all pages refined, Settings final; next coding run briefed in BRIEF_0158_C › "The next run's plan"; users and tags mid-refresh). Keep this page short and current: update it at the
 end of every session.
 
 ## 0.158 part C continued (27 Nov): **0.158.12 signed** (run 45945239688, from green conformance run 45935732681 on `b7b14fd`)

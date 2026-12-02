@@ -46,7 +46,8 @@ Sizes are at 1080p. Sources: `docs/0.157/OWNER_NOTES.md` (§n), `docs/0.157/REVI
   a scan runs (the same size and line weight as the icons); otherwise a small white dot when the library needs
   attention; otherwise nothing. Nothing shifts when it changes. Not a notification bar.
 - Home + Left stays on Home; the clock is not focusable.
-- The top bar follows the focus-and-path rule (section 3): it switches page after a short pause.
+- The top bar follows the focus-and-path rule (section 3): it switches page after a short pause (**250 ms**, owner,
+  30 Nov); media pages are kept alive once built and show within 150 ms of the switch.
 
 - **0.158 top bar (owner, 18 Nov; mock-up `files-review-0157-1/08`), built in 0.158:** no SUPERNOVA
   wordmark; places shift left. Media pages (Home, Movies, TV Shows, own pages) open as focus lands on them; tools
@@ -94,6 +95,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   ahead of the remote = dull underline. The underline never overlaps a separator line.
 - **Moving along tabs switches the page** straight away.
 - **Up into the tab row always lands on the open tab** (owner, 16 Nov), never the tab above the focus.
+- **Down from the top bar lands on the page's open tab** (owner, 27 Nov), never on its content; Down again enters it.
+- **Up through a page reaches the tab only from its first row, with the page scrolled back to its top** (owner,
+  27 Nov): rows scrolled out of sight stay reachable one by one; a read-only page scrolls with Down / Up first.
 - **Down from a tab goes to that tab's first row.** Memory is kept where you jump away directly (closing and
   reopening a panel, the top bar and back), and a row that opens its own list gets focus back on return (P12).
 - Tab titles **never pop in**: the full set is drawn with the page; content fills in inside with "Loading…", then a
@@ -191,8 +195,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Two choices → inline chips on the row.** The chosen one sits in a small rounded chip (light grey at rest; black
   with white text on a focused row). No separators between chips (§6).
 - **More than two choices → one value stepped with Left / Right (owner, 21 Nov; `library-pages/tv/63`, `68`):** the row
-  shows only the current value; ‹ › appear beside it only while the row is focused; at rest the value keeps the
-  arrow's room so values line up down the panel. Applies app-wide from now on (Customise page, Playback Settings,
+  shows only the current value with ‹ › beside it **always** (owner, 27 Nov: at rest the arrows are soft, about 45 %;
+  on the focused row full strength), so a changeable value is always recognisable. Applies app-wide from now on (Customise page, Playback Settings,
   Settings …): any row still drawn with three or more chips changes when its page is next built.
 - **On/off → a switch.**
 - More than five → **reduce or reword** the options first (freedom to rethink, CLAUDE.md); only then the shared
@@ -209,7 +213,14 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **The chosen item has the white tick on the right** — never a radio circle, never a blue tick.
 - **No Cancel / Done buttons:** Back closes. A choice takes effect at once (a chosen service moves up into
   "Selected" straight away, animated).
-- Countries get flags; languages use flags only for real locales, otherwise a neutral globe.
+- Countries get flags. **Every language gets a flag (owner, 27 Nov; replaces "flags only for real locales"):** the
+  country most tied to it (English · UK, Spanish · Spain, Portuguese · Portugal, Arabic · Saudi Arabia, Hindi · India,
+  Swahili · Kenya, Chinese · China, Persian · Iran, Hebrew · Israel, Malay · Malaysia …; a regional variant uses its
+  own country: Brazilian Portuguese · Brazil, Latin American Spanish · Mexico, Canadian French · Canada). A test lists
+  every language the app can show and fails if one has no flag. **The neutral mark** (only for "Automatic", "The
+  film's original language", "Unknown" and languages with no country, e.g. Latin, Esperanto) is redesigned: a
+  flag-shaped rounded tile in soft grey, the same size as a flag, with the two-letter code in white ("LA", "EO") or
+  a small sparkle for Automatic / original; never the old globe.
 - Codes get plain words (subtitle encodings: no bare "CP1252").
 - **Used for every long list** (owner, 13 Nov; mock-ups `choice-list/01`–`04`): interface, audio, subtitle, download and
   Details languages; Country; Your services; subtitle encodings; the player's Subtitle track and Audio track lists (with
@@ -283,7 +294,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Every piece of artwork has one thin white line on its edge with a soft inner shade** — heroes, row cards,
   Details tab cards, the player strip, library posters, Search thumbnails (§18 v17). **Sizes (owner, 19 Nov, judged
   on the TV, `rows-captions/tv/01`, `02`):** the line at rest is **solid white, 1 px at 1080p** (was 1.5 px at 60%:
-  washed out); the soft shade inside it unchanged. **The focus ring is solid white, 4 px at 1080p** (was 6 px: too
+  washed out). **The inner shade fades (owner, 27 Nov):** a soft gradient from about 35 % black at the
+  white line to nothing about 24 px in (1080p), never a flat band with a visible inner edge. **The focus ring is solid white, 4 px at 1080p** (was 6 px: too
   thick).
 - Focused artwork grows and gets the solid thick white ring (section 3). **Library posters:** the poster and its two
   lines underneath are one card; the whole card grows and the ring goes round both (owner, 13 Nov).
@@ -392,6 +404,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   Back from anywhere on a top-level page goes straight to the top bar; the page stays where it was underneath, so
   Down returns to it. **Opening another page and coming back starts that page at its top.** Going deeper and back
   (a poster → Details → Back) returns to the item you came from, focus on it.
+- **Launch focus (owner, 27 Nov):** when Supernova opens on Home, focus sits on **Home** in the top bar (the one
+  place focus starts in the top bar unasked). **Except on a first launch while the welcome is showing (owner, 30 Nov,
+  Claude's call):** focus starts on **Start fresh**, the one thing to do; Up still reaches the top bar.
 - **Reopening (owner, 18 Nov):** after the app was closed fully it opens on Home; when it was only in the background
   it returns where you left it, focus restored. (Replaces: reopen where you were after Android ends it, §23.2.)
 - **Age rating (owner, 18 Nov):** the badge is always the first item of a title's details line (Preparing playback,
@@ -402,8 +417,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **No scroll bars anywhere** (owner, 17 Nov; `files-review-0157-1/02` C): when a page or list runs off the screen, a
   small down arrow sits in the empty right-hand margin at the foot of the list, and an up arrow at the top once there
   is something above (faint when there isn't). No arrows when everything fits. A row half off the screen stays.
-  **In a menu or panel that scrolls, the arrows sit in its own right-hand margin** (top and foot), kept clear of the
-  rows' ticks (owner, 20 Nov, `library-pages/tv/44`, `45`: "a very clear indicator").
+  **In a menu, panel or pop-up list that scrolls: a fade band (owner, 30 Nov; replaces the arrows in the menu's right
+  margin of 20 Nov):** the full width of the list, about 84 px at 1080p, fading from the list into dark, with a down
+  arrow in its middle at the foot; the same with an up arrow at the top once there is something above; each band only
+  while there is more that way (`trakt-list-row/tv-v3/02`). Pages keep the small arrows in the right margin.
 - Rows a left arrow appears beside: move the whole row right to make room; never just the first card (§19).
 
 ## 17. Motion
@@ -418,6 +435,12 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Where to Watch off removes every streaming feature** (buttons, pills, More Like This "On your services", Search
   streaming results, the streaming tip); Trending and Popular keep their own switches (§18).
 - A title with no file opens its service's app, never a Supernova page (§3).
+
+## 18b. Trakt: signing in never starts tracking (owner, 30 Nov)
+- Signing in to Trakt (from Settings, the Trakt list row or anywhere) only connects the account. **Scrobble while
+  watching, Sync resume points and Sync your library stay off until the user turns them on** in Settings › Services ›
+  Trakt; they are off by default. Wherever a sign-in starts outside Settings, it says so in one line: "This only lets
+  Supernova read your lists. Telling Trakt what you watch stays off; turn it on in Settings › Services › Trakt."
 
 ## 19. Player
 - **Title logo:** wherever a title is shown large (Home and Details heroes, the compact Details logo, Preparing playback,
