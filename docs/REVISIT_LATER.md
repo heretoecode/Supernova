@@ -120,6 +120,9 @@ Items already built or scheduled are left out (see the bottom of this file).
   5. **Rate it when it ends:** a small star rating as the credits start, sent to Trakt; improves Trakt's picks and
      Because you watched.
   1–3 build on Seerr / Sonarr / Radarr (with the Seerr requests); 4 and 5 stand alone.
+- **Continue Watching on the Shield's home screen (NOVA 6.6.9 #2042; owner, 2 Dec: held back):** Supernova's
+  in-progress titles and next episodes in the Shield's own Continue Watching row. To build with users and tags (per
+  user), on our own design.
 - **Mark this moment (30 Nov, left out for now):** hold Play/Pause about two seconds to drop a marker (time, page,
   focus) into the diagnostics, with a brief "Marked" notice. The Shield locks the Menu button.
 - **Rectangular QR codes** — not used because most phone cameras can't read them; square kept (item 32).

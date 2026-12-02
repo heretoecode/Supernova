@@ -210,10 +210,8 @@ finished to its sheet (every action pressed and rendered) before the next:
      notification sounds (#2047); playback kept across external HDMI refresh-rate changes (#2058); files with % in
      their names (#2053); **IPv6 servers and long host names for shares (#2061)**; USB library after the TV wakes
      (= N3); episodes matched to another show of the same title (taken 27 Nov, check); local import notifications.
-   - **Feature to take: Android TV "Continue Watching" (Watch Next) on the Shield's home screen** (#2042): Supernova's
-     in-progress titles and next episodes appear in the Shield's own Continue Watching row, opening straight into
-     Supernova. Per user once users exist (today: the one history). Settings › Library gets a switch "Show on the
-     Shield's home screen" (on), worded "this device".
+   - **Held back (owner, 2 Dec): Android TV "Continue Watching" on the Shield's home screen (#2042).** Not in this run;
+     built later with users and tags (per-user), designed by us. Parked.
    - **Skip (NOVA's own screens / phone-only):** settings reorganisation, collection focus, cut-outs, gestures,
      brightness, phone end time, file-browser grid jump, empty-playlist Back.
    - **Park for a design review (stability first):** manual zoom and stretch remembered per video (#2048) and the X
