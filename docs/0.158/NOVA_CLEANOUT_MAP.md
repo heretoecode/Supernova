@@ -94,3 +94,10 @@ database.
 Kept from the "named by no code" list, with reasons: `BrowserActivityVideo` (exported MAIN entry), `QueryBrowserActivityVideo`
 (system search intents), `MainActivityStereo` (launcher alias of Supernova's own entry), `SambaPreferenceActivity` and
 `HelpOverlayActivity` (library classes still used by FileCore / MediaLib).
+
+## Reachability (2 Dec, automated)
+Walking class references from every manifest entry that is not a NOVA screen (plus the exported search and MAIN
+entries): 812 of 902 source files are reachable, and **every NOVA activity left is reachable through some chain**
+from Supernova's own code (mostly through the NOVA fragments and adapters Supernova pages still host). So the next
+batches are route by route: for each NOVA screen, find the Supernova call site that opens it, replace that job on
+Supernova's side, then delete. The 90 unreachable files are candidates for a later batch once checked by hand.
