@@ -38,9 +38,9 @@ public class FilesPageTest
         View first = page.findViewWithTag("files.row.first");
         assertNotNull(first);
         assertTrue(first.isFocusable());
-        assertEquals("Missing files, None", String.valueOf(first.getContentDescription()));
-        // A "None" row offers nothing: OK does nothing (F46).
-        assertTrue(!first.hasOnClickListeners());
+        // P5 (owner, 27 Nov; replaces F46's "a None row does nothing"): with none missing, OK runs Check now.
+        assertEquals("Missing files, Check now", String.valueOf(first.getContentDescription()));
+        assertTrue(first.hasOnClickListeners());
         // The tab row's right end is only the scan control (F18).
         assertEquals("Scan library", FilesPage.scanLabel(false, -1));
         assertEquals("Scanning · 42%", FilesPage.scanLabel(true, 42));

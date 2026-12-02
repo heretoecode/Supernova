@@ -440,6 +440,12 @@ public final class FilesPage extends LinearLayout
         counts = latest;
         videos = videoCount;
         lastScanMs = lastScan;
+        if (checkingMissing && scanning && !scanRunning)
+        {
+            // P5: Check now's scan has ended; the row says "Done · none missing" (or shows the count) for a moment.
+            checkingMissing = false;
+            checkedMissingAt = System.currentTimeMillis();
+        }
         scanning = scanRunning;
         publishBadge();
         nextWaiting();
@@ -1011,6 +1017,31 @@ public final class FilesPage extends LinearLayout
     private final java.util.Set<String> waiting = new java.util.LinkedHashSet<>();
     private final List<String[]> unreadableRows = new java.util.ArrayList<>();
 
+    /** P5: Check now was pressed and its scan is running. */
+    private boolean checkingMissing;
+    /** P5: when the last Check now finished (0 = none yet), for "Done · none missing". */
+    private long checkedMissingAt;
+
+    /** P5: the Missing files row's pill. Pure, for tests. */
+    static String missingPill(boolean ready, int missing, boolean checking, boolean justChecked)
+    {
+        if (!ready)
+            return "Loading…";
+        if (checking)
+            return "Checking…";
+        if (missing > 0)
+            return LibraryCareCounts.pill(missing, "file", "files");
+        return justChecked ? "Done · none missing" : "Check now";
+    }
+
+    private void checkMissingNow()
+    {
+        if (scanning)
+            return;
+        checkingMissing = true;
+        scanNow.run();
+    }
+
     private void libraryCare(LinearLayout column)
     {
         if (carePage != null)
@@ -1022,9 +1053,15 @@ public final class FilesPage extends LinearLayout
         boolean ready = counts != null;
         int missing = ready ? counts.missing : -1;
         int unmatched = ready ? notMatched().size() : -1;
+        // P5 (owner, 27 Nov): the row always does something. With items OK opens the list; with none, OK runs
+        // Check now in the row (a scan of every source, which marks missing files folder by folder).
+        boolean justChecked = checkedMissingAt > 0
+            && System.currentTimeMillis() - checkedMissingAt < DONE_SHOWS_MS;
         row(column, "folder", "Missing files", "In your library but no longer found",
-            ready ? LibraryCareCounts.pill(missing, "file", "files") : "Loading…",
-            missing > 0 ? () -> openCare("missing") : null, true);
+            missingPill(ready, missing, checkingMissing && scanning, justChecked),
+            missing > 0 ? () -> openCare("missing") : ready ? this::checkMissingNow : null, true);
+        if (missing <= 0)
+            hideChevron(column.getChildAt(column.getChildCount() - 1));
         row(column, "film", "Couldn't be read", "Files Supernova could not open",
             unreadable < 0 ? "Loading…" : LibraryCareCounts.pill(unreadable, "file", "files"),
             unreadable > 0 ? () -> openCare("unreadable") : null, false);
