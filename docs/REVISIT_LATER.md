@@ -446,6 +446,8 @@ is ever wanted back.
   Bookmark) · **Genres** (the 19 genre icons). Automatic appears only when opened from a Home row. New icons are
   available everywhere the picker is used. Frame 07 confirmed: the New tag keyboard is inside the Tags list; v2 13
   confirmed: the Guest notice has no Switch user button.
+- **Owner, 2 Dec: approved** (v2 of 01, 04, 05, 06, 10, 12, 13 and frame 17). Page sheet `docs/design/pages/USERS_TAGS.md`;
+  moved to ROADMAP › Ready for deployment. The sheet now wins over these notes.
 
 ## Panels whose rows change with a choice (owner, 16 Nov 2026)
 - Idea from the Trakt list row: a choice at the top of a panel ("Row from: Your library · Trakt list") swaps the rows

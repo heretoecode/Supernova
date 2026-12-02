@@ -15,6 +15,8 @@ Fully designed on today's rules, page sheet written, approved: each needs only t
 - **Onboarding** — `docs/design/pages/ONBOARDING.md`, mock-ups `onboarding-v4/tv/01`–`10` (approved 30 Nov).
 - **Trakt list row on Home** — `docs/design/pages/TRAKT_ROW.md`, mock-ups `trakt-list-row/tv-v3/01`–`05` (approved
   30 Nov).
+- **Users and tags** — `docs/design/pages/USERS_TAGS.md`, mock-ups `users-tags-v7/tv/01`–`17` (approved 2 Dec;
+  with the "Who's watching?" onboarding step).
 
 ### Designed, needs a refresh before deployment
 
@@ -22,7 +24,6 @@ Approved earlier, on older rules: redraw on today's rules, the owner checks, wri
 
 - **Media Transfers** (designed 16 Nov): copy, checks, resilience, keep free, While you watch, full speed hours, Boost,
   per-series "Bring new episodes" (`docs/0.158/MEDIA_TRANSFERS.md`, mock-ups `transfers-settings/`).
-- **Users and tags** (designed 15–18 Nov, mock-ups `tags-views/`; with a future "Who's watching?" onboarding step).
 - **Supernova screensaver** (designed, `settings/16`–`17`).
 
 ### To discuss (owner, 16 Nov)

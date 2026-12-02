@@ -289,6 +289,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - Line icons, no background behind them (no filled circles) (§1 round 4, §19).
 - Service logos in **full colour**, app-wide, no background (§23.9).
 - Reception: icons only (IMDb, Rotten Tomatoes, Metacritic, TMDB, the awards trophy), no written names.
+- **One icon picker, app-wide (owner, 2 Dec):** headed groups People · Occasions · Genres (USERS_TAGS.md, `users-tags-v7/tv/17`);
+  Automatic only when opened from a Home row; new icons are available wherever the picker is used.
 
 ## 14. Artwork, cards and heroes
 - **Every piece of artwork has one thin white line on its edge with a soft inner shade** — heroes, row cards,

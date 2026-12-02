@@ -1,0 +1,75 @@
+# Page sheet: Users and tags
+
+The one place to build users and tags from. Discussed 15–18 Nov (`docs/REVISIT_LATER.md` › Profiles, Tags and views,
+rounds 1–8), settled 30 Nov; redrawn on today's rules 30 Nov – 2 Dec and **approved by the owner 2 Dec**: mock-ups
+`users-tags-v7/tv/01`–`17` (Drive "2026-11-30 Users and tags v7"; for 01, 04, 05, 06, 10, 12, 13 the "v2" files are the
+latest). This sheet wins over the diary notes. RULES §2 (top bar), §3 (focus), §7b (warnings and options), §8
+(steppers), §10–11 (menus, panels), §14c–d (rows, cards), §15 (one keyboard), §18b (Trakt never tracks on sign-in).
+
+## What it is
+No profiles, one library. **Users** (Me, Alex, Together, Guest) decide whose progress, watchlist and Trakt are used
+and which titles show. **Tags** are shared collections anyone makes (Christmas, Classics). A title can have several of
+each. Nothing is ever locked away: Search always finds everything.
+
+## How it behaves
+- **Who sees what:** each user sees **their own titles plus untagged ones**. Together sees Together's titles plus
+  untagged ones. Guest sees everything. A new title is everyone's until tagged; once tagged Alex it leaves Me's view.
+- **Progress, watched state and watchlist are per user.** Any user can open any title; progress is kept for whoever
+  is watching. Watched as **Together** counts for every person in Together.
+- **Existing history** becomes the first user's (Me) when users arrive; others start fresh.
+- **Who watched each play** is recorded from the start.
+- **Default user per device** (Edit users and tags › This Device › Default user): Supernova always opens as it. No "Ask
+  every time", no PINs.
+- **Trakt is per user:** each user may connect their own Trakt account (scrobbling and sync for that user only, off
+  until turned on, RULES §18b). Guest has none. This is not the Trakt Home row.
+- **Guest:** watches anything; its own progress and list, kept between launches; can be a device's default user.
+  Local only: no streaming buttons, "On Netflix" rows, streaming groups in Search or streaming-only Home cards (Trakt
+  list rows hidden). Can't open Files or Settings, delete, remove from library, edit tags, fix matches or edit
+  connections: those stay where they are and show the Guest notice (`13`). **Clear guest** wipes its progress and list
+  without deleting the user.
+- **"Watch without Alex?"** (`14`): opening a Together title alone, on an episode the other person hasn't seen.
+- **Users and tags are part of Backup**; Restore brings them back. Supernova records who made each tag.
+- **Onboarding** gains an optional, skippable "Who's watching?" step before Languages (ONBOARDING.md, when built).
+- **Automatic tagging:** folder rules a user sets are applied silently; likely matches (a sequel of an Alex title,
+  "christmas" in the keywords) are suggested in Library Care (`16`).
+
+## The one icon picker (`17`)
+Opens under the row that opened it, the panel's width; that row stays fully visible (RULES §7). Three headed groups:
+- **People:** Person, Two people, Guest, Child, Rocket, Flower, Star, Crown, Cat, Dog, Coffee, Gamepad, Football.
+- **Occasions:** Christmas tree, Snowflake, Pumpkin, Sun, Moon, Popcorn, Film reel, Bookmark.
+- **Genres:** the 19 genre icons, as today.
+**Automatic** appears first only when the picker is opened from a Home row. The tick marks the current icon. The
+same picker, with all icons, is used everywhere (Customise Home included). Default icons: a new user Person, Together
+Two people, Guest Guest; a tag with no icon chosen shows a plain tag icon. The Icon row's value is the icon's picker name.
+
+## Screens
+| Frame | Screen | Actions |
+| --- | --- | --- |
+| `01` | **User switcher**: the one icon in the words-only top bar, far left, fixed size, showing the current user's icon. OK opens its menu: Me ("Default user on this device") · Alex · Together ("Alex and Me") · Guest ("Watches anything; changes nothing"), tick on the current one; a line; Edit users and tags. Reachable from every page except playback | A user → switches at once, menu closes, the page reloads for that user · Edit users and tags → `02` · Back closes |
+| `02` | **Edit users and tags** (side panel, page dimmed): Users (each with a second line: default / title count / "Clear guest when they leave"), Add a user; Tags (count, "on Home in season"), New tag; This Device › Default user | A user → `03` · Add a user → `03` empty, Name's keyboard open · a tag → `15` · New tag → `15` empty, Name's keyboard open · Default user → the users list under its row (no heading), tick on the current · Back → `01` closed |
+| `03` | **Edit a user**: icon and name, "14 titles · in Together with Me"; Name · Icon · Trakt ("Not connected"); a line; Delete Alex | Name → the one keyboard under the row · Icon → `17` · Trakt → that user's Trakt sign-in (tracking off until turned on) · Delete → `04` · Back → `02` |
+| `03` (Guest) | As `03` with Name · Icon · **Clear guest** ("Progress and watchlist reset"); no Trakt, no Delete | Clear guest → done at once with the Undo notice |
+| `04` | **Delete a user**: "Delete Alex?", "Alex's progress and watchlist go; no videos are deleted." on one line; Alex's titles: Where they go (stepper: Move to Together · Move to Me · Leave untagged, default Move to Together); Tags Alex made, each with its count (OK switches Keep / Delete); on a device where Alex was the default, a New default user row; Keep Alex · Delete Alex, "This can't be undone." | Keep (focused first) → `03` · Delete → `02` without Alex. The last user and Guest can't be deleted |
+| `05` | **Long-press** on any title (library pages, Home rows incl. Recently Added, Search results): the grouped library menu: Playback (Resume, Play from the start) · Library (Mark as watched, **Tags** with the title's tags as its second line, Fix match, Remove from library) · Files & Media (Delete file). Details › More has the same Tags row | Tags → `06` |
+| `06` | **Tags list** (stacked on the menu, which dims): Users (Me, Alex, Together; no "New user") and Tags (each tag, New tag); several can be ticked; fade band and arrow when it scrolls | OK ticks / unticks at once (no Save) · New tag → `07` · Back → `05` |
+| `07` | **New tag**: the row turns into the text box, the one keyboard under it **inside the list** | Done → the tag is made and ticked, the list stays · Cancel → the New tag row again |
+| `08` | **Details hero**: the title's users and tags on one line under the facts, each with its icon; information only | Changed from More › Tags (`06`) |
+| `09` | **Library Filters**: "OK changes Off › Hide › Only."; Users and Tags groups, each cycling Off · Hide · Only; a line; the current view as information ("Me's view: Alex and Together hidden"). The page's facts line says "214 titles · 12 hidden by Me" | OK cycles the row · Back closes, the page filtered |
+| `10` | **Files › Library Care** (whole page): a **Tags** section after Kept by you: New titles without a user (count pill, Tag them) · Suggested tags (count pill) | Tag them → `11` with those titles ticked · New titles row → its list · Suggested tags → `16` |
+| `11` | **Select mode** (from the long-press menu or list view): OK ticks titles; the bar: Tag N titles · Select all · Done; "Select mode · 3 of 8 ticked" | Tag N titles → `06` for all of them · Select all ticks every title shown (then untick exceptions) · Done / Back leaves select mode |
+| `12` | **Search** (its own layout: keyboard left, results right) finds every title; a title hidden from the current view says whose it is in its second line, with that user's icon ("Alex's, hidden from Me's view") | OK opens Details as usual |
+| `13` | **Guest notice**: Guest presses Files, Settings, or a locked menu row → the timed notice at the foot (lock icon, "You're watching as Guest", "Files and Settings aren't available to Guest.", running bar). **Information only: no buttons, not selectable, times out**; focus stays where it was | Nothing; it fades |
+| `14` | **Watch without Alex?** (centred, page dimmed): "Alex hasn't seen S2 E4 of Northern Lights yet. You're watching Together's show as Me." Wait for Alex (focused) · Watch now · We're both here | Wait → back where you were · Watch now → plays as Me · We're both here → switches to Together and plays |
+| `15` | **Edit a tag**: icon and name, "24 titles · made by Me"; Name · Icon; On Home: Show as a row (stepper Off · Always · In season), From and Until (only for In season); a line; Delete Christmas ("Comes off 24 titles; no videos are deleted") | Name → keyboard under the row · Icon → `17` · From / Until → date picker under the row · Delete → the warning, then `02` · Back → `02` |
+| `16` | **Suggested tags** (Library Care sub-page): each title, why it's suggested, Add <tag> · Skip; a note that folder rules apply on their own | Add / Skip → done at once, the next row takes focus · Back → `10` |
+| `17` | **Icon picker** (from `03` or `15`): see above | OK chooses, the picker closes, focus back on Icon · Back closes unchanged |
+
+## To settle while building (Claude's judgement, owner may change)
+- `04` as drawn focuses Delete Alex; the agreed rule (15 Nov, RULES §7b) is **Keep focused first**. Build Keep first.
+- `15` shows the Icon value "Tree"; it is "Christmas tree", the picker's name.
+- Where folder rules are set (`16` mentions them): a "Folder rule" row on Edit a user or Edit a tag. Not drawn yet;
+  draw before building that part.
+
+## Never
+Profiles, sign-ins or PINs; a title locked away from anyone; a "New user" anywhere but Edit users and tags; a Switch
+user button on the Guest notice; stacked keyboards or Android's keyboard; Trakt tracking turned on by connecting.

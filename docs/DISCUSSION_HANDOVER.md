@@ -8,10 +8,8 @@ the owner's top two; guards; NOVA clean-out; bug hunt; Settings to the final SET
 performance; GitHub tidy-up, flaky test, N3). The owner has the starting prompt (2 Dec).
 **Design state:** every page refined; final page sheets in `docs/design/pages/` (LIBRARY, HOME, DETAILS, PLAYER, SEARCH,
 FILES, SETTINGS final 2 Dec). **Ready for deployment** (ROADMAP): Onboarding (`ONBOARDING.md`), Trakt list row
-(`TRAKT_ROW.md`). **Designed, needs a refresh:** Media Transfers, the screensaver; **users and tags** is mid-refresh:
-v7 redrawn (`docs/design/proposals/users-tags-v7/tv/01`–`16`, Drive "2026-11-30 Users and tags v7", v2 of 01, 04, 05,
-06, 10, 12, 13), all owner decisions in `docs/REVISIT_LATER.md` › users and tags (30 Nov notes); **next: ask the owner
-to approve the v2 frames, then write `docs/design/pages/USERS_TAGS.md` and move it to Ready for deployment.**
+(`TRAKT_ROW.md`), **Users and tags (`USERS_TAGS.md`, approved 2 Dec: `users-tags-v7/tv/01`–`17`, incl. the
+extended icon picker `17`)**. **Designed, needs a refresh:** Media Transfers, the screensaver.
 **Owner's standing wishes:** stability first (CLAUDE.md): more refinement builds before any feature; remind, don't
 block, if the owner asks for a feature. No mock-ups until the owner says go. Parked ideas: `docs/REVISIT_LATER.md` and
 ROADMAP › Parked (Seerr depth, Sonarr/Radarr ideas, night mode, rate when it ends, Mark this moment …).
