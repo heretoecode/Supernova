@@ -159,6 +159,8 @@ public final class CustomLibraryActivity extends LeanbackActivity {
             removeAllViews();
             library();
             navigation.updateCustomPage();
+            // R2: the bar was built before this page's PreviewPages existed; let the page run behind it now.
+            navigation.refreshScrollingContent();
         }
 
         /** Customise page: the floating panel; each change saves the page and shows it at once. */
