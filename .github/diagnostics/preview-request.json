@@ -1,7 +1,7 @@
 {
- "purpose": "0.158.12: credits checksum for the trakt-java legal text",
+ "purpose": "0.158.13 item 12 R2: the own-page test on the code BEFORE the fix (must fail)",
  "tests": [
-  "com.archos.mediacenter.video.about.AboutCreditsTest"
+  "com.archos.mediacenter.video.leanback.R2OwnPageTopBarTest"
  ],
  "variants": {
   "normal": {}
