@@ -149,6 +149,30 @@ public class Delete {
         }
     }
 
+    /** D24: why the delete didn't happen, for paths that know it without an exception. Never overwrites a reason. */
+    static final String REASON_SYSTEM_DECLINED = "android_permission_declined";
+    static final String REASON_STILL_THERE = "file_still_there_after_delete";
+    static final String REASON_SOURCE_SAID_NO = "source_answered_no";
+
+    static void noteReason(Uri uri, String reason) {
+        if (uri == null || FAILURES.containsKey(uri.toString()))
+            return;
+        recordFailure(uri, reason, -1, null);
+    }
+
+    /**
+     * D24 (0.158.12 report: "delete_failed reason=unknown"): the reason recorded for this file. With no reason
+     * recorded the event says which step reported the failure instead of "unknown".
+     */
+    static String failureReason(Uri uri, String step) {
+        String[] failure = uri == null ? null : FAILURES.get(uri.toString());
+        if (failure == null)
+            return "not_recorded_at_" + step;
+        if (REASON_UNKNOWN.equals(failure[0]) && !failure[2].isEmpty())
+            return "unexpected_" + failure[2];
+        return failure[0];
+    }
+
     static void recordFailure(Uri uri, String reason, int httpStatus, Throwable failure) {
         if (uri == null)
             return;
@@ -207,6 +231,12 @@ public class Delete {
                 return "Couldn't reach " + server + " to delete this file. Check the connection and try again.";
             case REASON_MISSING:
                 return "This file was already gone from " + server + ", so it's been removed from your library.";
+            case REASON_SYSTEM_DECLINED:
+                return "Android didn't give permission to delete this file.";
+            case REASON_STILL_THERE:
+                return "The file is still on " + server + " after deleting. Try again.";
+            case REASON_SOURCE_SAID_NO:
+                return server + " didn't delete this file.";
             default:
                 return "Couldn't delete the file.";
         }
@@ -254,7 +284,10 @@ public class Delete {
                 } else if (removed) {
                     if (isLocal(uri)) cleanupDeletedLocal(uri);
                     deleteOK(uri);
-                    } else deleteNOK(uri);
+                } else {
+                    noteReason(uri, isSuccess ? REASON_STILL_THERE : REASON_SYSTEM_DECLINED);
+                    deleteNOK(uri);
+                }
             }
         }, "Nova-delete-cleanup").start();
     }
@@ -318,7 +351,7 @@ public class Delete {
     public synchronized void deleteNOK(Uri fileUri) {
         String[] failure = fileUri == null ? null : FAILURES.get(fileUri.toString());
         Diagnostics.event("delete_failed", "scheme", fileUri == null ? "" : fileUri.getScheme(),
-                          "reason", failure == null ? REASON_UNKNOWN : failure[0],
+                          "reason", failureReason(fileUri, "delete"),
                           "http_status", failure == null ? -1 : Integer.parseInt(failure[1]),
                           "failure_class", failure == null || failure[2].isEmpty() ? "none" : failure[2]);
         if (firstFailure == null) firstFailure = fileUri;
@@ -486,7 +519,11 @@ public class Delete {
                                 // null means Android's permission UI owns completion; do not
                                 // delete sidecars or announce success before its result arrives.
                                 if (isDeleteOK == null) return;
-                                if (!isDeleteOK) { deleteNOK(fileUri); return; }
+                                if (!isDeleteOK) {
+                                    noteReason(fileUri, REASON_SOURCE_SAID_NO);
+                                    deleteNOK(fileUri);
+                                    return;
+                                }
                                 // Confirmed missing media only removes its own library record.
                                 // Never turn stale-entry cleanup into deletion of surviving sidecars.
                                 if (sourceWasAbsent()) { deleteOK(fileUri); return; }
@@ -573,19 +610,36 @@ public class Delete {
                 if (content != null) { contentUris.add(content); deferredFiles.add(uri); continue; }
                 try {
                     Boolean result = deletePhysicalFile(context, uri);
-                    if (Boolean.TRUE.equals(result)) { cleanupDeletedLocal(uri); deleteOK(uri); }
-                    else if (Boolean.FALSE.equals(result)) deleteNOK(uri);
-                } catch (Exception failure) { deleteNOK(uri); }
+                    if (Boolean.TRUE.equals(result)) {
+                        cleanupDeletedLocal(uri);
+                        deleteOK(uri);
+                    } else if (Boolean.FALSE.equals(result)) {
+                        noteReason(uri, REASON_SOURCE_SAID_NO);
+                        deleteNOK(uri);
+                    }
+                } catch (Exception failure) {
+                    recordFailure(uri, failure);
+                    deleteNOK(uri);
+                }
             }
             if (!contentUris.isEmpty()) {
                 try {
                     Boolean result = FileUtilsQ.deleteAll(FileUtilsQ.getDeleteLauncher(), contentUris);
                     if (result == null) return; // system result calls completeSystemDelete
                     for (Uri uri : deferredFiles) {
-                        if (result && !new File(uri.getPath()).exists()) { cleanupDeletedLocal(uri); deleteOK(uri); }
-                            else deleteNOK(uri);
+                        if (result && !new File(uri.getPath()).exists()) {
+                            cleanupDeletedLocal(uri);
+                            deleteOK(uri);
+                        } else {
+                            noteReason(uri, result ? REASON_STILL_THERE : REASON_SYSTEM_DECLINED);
+                            deleteNOK(uri);
+                        }
                     }
-                } catch (Exception failure) { deleteNOK(deferredFiles); }
+                } catch (Exception failure) {
+                    for (Uri uri : deferredFiles)
+                        recordFailure(uri, failure);
+                    deleteNOK(deferredFiles);
+                }
             }
         }, "Nova-delete-local").start();
     }
