@@ -1,7 +1,7 @@
 # Diagnostics read: 0.158.12 (report exported 2 Dec 2026, 17:55 UTC)
 
 Build 0.158.12 (code 1592, source `b7b14fd`), the owner's Shield. This read covers **only 0.158.12**: 27 Nov 12:37 to
-2 Dec 17:55 UTC, about 12,400 events. Read by Claude on 2 Dec; fixes are in `BRIEF_0158_C.md` item 16 (D19–D27).
+2 Dec 17:55 UTC, about 12,400 events. Read by Claude on 2 Dec; fixes are in `BRIEF_0158_C.md` item 16 (D19–D25).
 
 ## Better than 0.158.9
 - Focus slips in this version: 16 (0.158.9: dozens a day). The rest are presses at a row's end and on the tabs.
