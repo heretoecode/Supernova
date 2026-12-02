@@ -21,9 +21,9 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | 16 D23 — one scan scheduler honouring the 6-hour rule | `HourlyScanDefaultsTest.freshConfirmedSetupScansEverySixHoursAndPreservesExplicitOff` | — | not proven (test only; next report shows the scan count) |
 | 16 D24 — a delete names its reason | `D24DeleteReasonTest` | — | not proven (test only) |
 | 16 D25 — thumbnails fall back quietly | `D25ThumbnailFallbackTest` | — | not proven (test only) |
-| P1 — Supernova crashes when playing | — | — | not started |
-| P2 — Reconnecting a server leaves stale copies (the cause, owner's diagnosis) | — | — | not started |
-| P3 — Versions for TV episodes | — | — | not started |
+| P1 — Supernova crashes when playing | `P46CrashSafetyNetTest`, `D19CrashRecordTest` | — | not proven (cause unknown: the 27 Nov crashes left no trace; D19 now records it and P46 returns to Home) |
+| P2 — Reconnecting a server leaves stale copies (the cause, owner's diagnosis) | `P2ConnectionIdentityTest` | — | not proven (first half built: reconnecting re-links; existing copies and Missing files flag not built) |
+| P3 — Versions for TV episodes | `P3EpisodeVersionsTest` | — | not proven (menu built; greyed unavailable copies with reason not built; render to come) |
 | P4 — MobLand S2 E9 still listed; Delete says "Couldn't delete the file" | — | — | not started |
 | P5 — Missing files never flags anything, and the row is information only | `P5MissingRowTest`, `FilesPageTest.opensOnThisDeviceAndLibraryCareSaysNoneWithoutAnArrow` | — | not proven (row built: Check now; the stale copies themselves wait for P2; render to come) |
 | P6 — Wrong matches nobody flags | `NameTmdbIdTest` (MediaLib) | — | in progress (d) built; (a)–(c) not built |
