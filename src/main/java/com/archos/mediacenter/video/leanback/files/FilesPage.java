@@ -1131,9 +1131,13 @@ public final class FilesPage extends LinearLayout
         List<com.archos.mediacenter.video.browser.adapters.object.Video> found = new java.util.ArrayList<>();
         for (com.archos.mediacenter.video.browser.adapters.object.Base item : media)
         {
-            if (!(item instanceof com.archos.mediacenter.video.browser.adapters.object.Video)
-                || item instanceof com.archos.mediacenter.video.browser.adapters.object.Movie
-                || item instanceof com.archos.mediacenter.video.browser.adapters.object.Episode)
+            if (!(item instanceof com.archos.mediacenter.video.browser.adapters.object.Video))
+            {
+                continue;
+            }
+            if ((item instanceof com.archos.mediacenter.video.browser.adapters.object.Movie
+                 || item instanceof com.archos.mediacenter.video.browser.adapters.object.Episode)
+                && !looksMismatched((com.archos.mediacenter.video.browser.adapters.object.Video) item))
             {
                 continue;
             }
@@ -1145,6 +1149,31 @@ public final class FilesPage extends LinearLayout
             }
         }
         return found;
+    }
+
+    /** P6 (b): a matched title that shares no word with the name in its file or folder (MatchSanity). */
+    static boolean looksMismatched(com.archos.mediacenter.video.browser.adapters.object.Video video)
+    {
+        android.net.Uri uri = video.getFileUri();
+        String file = uri == null ? null : uri.getLastPathSegment();
+        String matched = video instanceof com.archos.mediacenter.video.browser.adapters.object.Episode
+            ? ((com.archos.mediacenter.video.browser.adapters.object.Episode) video).getShowName()
+            : video.getName();
+        String folder = showFolder(uri);
+        return MatchSanity.looksWrong(file, folder, matched);
+    }
+
+    /** The folder that names the title: the parent, or the grandparent when the parent is "Season 01". */
+    private static String showFolder(android.net.Uri uri)
+    {
+        android.net.Uri folder = uri == null ? null : parent(uri);
+        String name = folder == null ? null : folder.getLastPathSegment();
+        if (name != null && name.matches("(?i)(season|series|specials)[ ._-]*\\d*"))
+        {
+            android.net.Uri above = parent(folder);
+            return above == null ? name : above.getLastPathSegment();
+        }
+        return name;
     }
 
     private static final String CARE = "files_library_care";

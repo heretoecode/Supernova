@@ -26,7 +26,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P3 — Versions for TV episodes | `P3EpisodeVersionsTest` | — | not proven (menu built; greyed unavailable copies with reason not built; render to come) |
 | P4 — MobLand S2 E9 still listed; Delete says "Couldn't delete the file" | — | — | not started |
 | P5 — Missing files never flags anything, and the row is information only | `P5MissingRowTest`, `FilesPageTest.opensOnThisDeviceAndLibraryCareSaysNoneWithoutAnArrow` | — | not proven (row built: Check now; the stale copies themselves wait for P2; render to come) |
-| P6 — Wrong matches nobody flags | `NameTmdbIdTest` (MediaLib) | — | in progress (d) built; (a)–(c) not built |
+| P6 — Wrong matches nobody flags | `NameTmdbIdTest` (MediaLib), `P6MatchSanityTest` | — | not proven ((b) and (d) built; (a) the matcher's cause and (c) Check matches listing not built) |
 | P7 — Launch focus on Home in the top bar (owner, 27 Nov) | — | — | not started |
 | P8 — The current carousel dot doesn't fill | — | — | not started |
 | P9 — Remove from Continue Watching (owner, 27 Nov) | — | — | not started |
