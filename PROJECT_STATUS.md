@@ -1,7 +1,15 @@
 # Supernova — project status
 
-Updated 2 December 2026 (discussion: all pages refined, Settings final; next coding run briefed in BRIEF_0158_C › "The next run's plan"; users and tags mid-refresh). Keep this page short and current: update it at the
+Updated 2 December 2026 (coding run: 0.158.13 signed with R2 and DT3 fixed; BRIEF_0158_C › "The next run's plan" stage 1 in progress). Keep this page short and current: update it at the
 end of every session.
+
+## 0.158 part C, the next run (2 Dec): **0.158.13 signed** (run 46955406107, from green conformance run 46948648754 on `f54a9e8`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.13.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/46955406107/artifacts/15646497641.
+**R2 and DT3 fixed and proven** (each test failed before its fix and passes after; renders in `docs/0.158/proof/`),
+D19–D25 from the 0.158.12 diagnostics, P46 crash safety net, P5 Check now, P6 (d) TMDB ID in the name wins.
+Next: 0.158.14 (P3 episode versions, P2's first half), then the rest of BRIEF_0158_C › The next run's plan; see
+`docs/0.158/DONE_CHECKLIST.md` and REPORT_0158_C.md › "Part C, the next run".
+Before installing builds with the NOVA clean-out (stage 3): Settings › Back up now, and keep the 0.158.12 APK.
 
 ## 0.158 part C continued (27 Nov): **0.158.12 signed** (run 45945239688, from green conformance run 45935732681 on `b7b14fd`)
 Artifact `supernova-0157-signed-qa` (`Supernova_0.158.12.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/45945239688/artifacts/15174667285. Part C continued is finished:
