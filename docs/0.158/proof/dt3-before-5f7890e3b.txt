@@ -1,0 +1,5 @@
+normal exit=1
+FAILED com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest.episodeHeroAndRowsAreWhole: java.lang.AssertionError: episode hero: LinearLayout  Rect(38, 52 - 922, 478) is narrower than it (26..934)
+FAILED com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest.movieHeroAndRowsAreWhole: java.lang.AssertionError: movie hero: LinearLayout  Rect(38, 52 - 922, 478) is narrower than it (26..934)
+FAILED com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest.showHeroAndRowsAreWhole: java.lang.AssertionError: show hero: LinearLayout  Rect(38, 52 - 922, 478) is narrower than it (26..934)
+FAILED com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest.seasonHeroAndRowsAreWhole: java.lang.AssertionError: season hero: LinearLayout  Rect(38, 52 - 922, 478) is narrower than it (26..934)

@@ -1,7 +1,16 @@
 {
- "purpose": "0.158.13 item 12 DT3: the Details edges test on the code BEFORE the fix (expected to fail)",
+ "purpose": "0.158.13 stage 1: DT3 after the fix, R2 again, and the D19-D23 tests",
  "tests": [
-  "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest"
+  "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest",
+  "com.archos.mediacenter.video.leanback.R2OwnPageTopBarTest",
+  "com.archos.mediacenter.video.diagnostics.D19CrashRecordTest",
+  "com.archos.mediacenter.video.leanback.D20TmdbGoneTest",
+  "com.archos.mediacenter.video.leanback.presenter.D21ArtworkRecoveryTest",
+  "com.archos.mediacenter.video.leanback.D22OfflineTest",
+  "com.archos.mediacenter.video.diagnostics.D22OfflineSeverityTest",
+  "com.archos.mediacenter.video.scanning.HourlyScanDefaultsTest",
+  "com.archos.mediacenter.video.leanback.PreviewMoviePageTest",
+  "com.archos.mediacenter.video.leanback.NextQaWizardTest"
  ],
  "variants": {
   "normal": {}
