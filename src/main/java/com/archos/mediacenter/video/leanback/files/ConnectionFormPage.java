@@ -666,7 +666,10 @@ public final class ConnectionFormPage extends LinearLayout
         }[index];
         String authority = address.toLowerCase(Locale.ROOT) + (port < 0 ? "" : ":" + port);
         String folder = values[FOLDER].startsWith("/") ? values[FOLDER] : "/" + values[FOLDER];
-        Uri uri = new Uri.Builder().scheme(scheme).encodedAuthority(authority).path(folder).build();
+        // P2: a place already in the library keeps the library's own spelling, so reconnecting re-links, never copies.
+        Uri uri = ConnectionIdentity.preferExisting(LibraryChanges.inLibrary(getContext()),
+                                                    new Uri.Builder().scheme(scheme).encodedAuthority(authority)
+                                                        .path(folder).build());
         try
         {
             NetworkCredentialsDatabase database = NetworkCredentialsDatabase.getInstance();
