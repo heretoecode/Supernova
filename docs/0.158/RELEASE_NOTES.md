@@ -4,6 +4,33 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
+## 0.158.13 (code 1593) — 2 Dec 2026: the two lingering bugs, the 0.158.12 diagnostics, a crash safety net
+**The two old bugs (owner's top priority)**
+- **Your own library page** scrolls behind the top bar under the same fade as Movies and TV Shows; the solid bar is
+  gone (R2, P14). The bar used to decide, before the page had built its content, that this page couldn't run behind it.
+- **Details:** the hero card and the Episodes, More Like This and Extras rows are no longer cut off at the sides
+  (DT3, P19). The hero and the rows sat in containers narrower than themselves; every container now spans the screen
+  and the margin is padding inside, so nothing can cut them.
+
+**Matching**
+- A TMDB ID in a folder or file name, `[tmdbid-12345]` or `{tmdb-12345}`, always decides the match (P6 d).
+
+**Crashes**
+- If something goes wrong, Supernova goes back to Home and says "Something went wrong · Back to Home" (P46).
+- A crash records its class, message and stack, so the next report names the cause (D19).
+
+**From the 0.158.12 diagnostics**
+- A show TMDB no longer has stops being looked up and waits in Library Care › To fix, even when an old copy is shown
+  (D20).
+- A TV poster whose saved copy has gone is fetched again and the new copy is used from then on (D21).
+- With no network, look-ups wait quietly and carry on as soon as the network returns (D22).
+- The library is checked for new videos on a schedule every 6 hours, not every hour (D23).
+- A delete that fails always says why (D24).
+- Seek previews show the nearest picture when one moment can't be read, without an error (D25).
+
+**Proof:** every item above has its line in `DONE_CHECKLIST.md` (test that failed before and passes after, and its
+render where the item is visible); the not-built list is in `REPORT_0158_C.md`.
+
 ## 0.158.12 (code 1592) — signed 27 Nov 2026 (run 45945239688): Details, the library pages and the rest of Part C
 **Details**
 - On a tab the hero's foot (about 56 px) peeks above the tabs; the top bar stays over a dimmed fade instead of
