@@ -41,6 +41,7 @@ public final class PreviewMetadataCache {
         if(cached!=null&&System.currentTimeMillis()-cached.optLong("fetched_at")<STALE_AFTER)return cached.getJSONObject("data");
         try {
             JSONObject data=fetch.call();
+            clearNotFound(kind, id, section);
             JSONObject envelope=new JSONObject().put("fetched_at",System.currentTimeMillis()).put("complete",true).put("data",data);
             File target=file(c,kind,id,section);
             synchronized(LOCKS[(target.getName().hashCode()&Integer.MAX_VALUE)%LOCKS.length]){
@@ -48,7 +49,40 @@ public final class PreviewMetadataCache {
                 try{output=atomic.startWrite();output.write(envelope.toString().getBytes(StandardCharsets.UTF_8));atomic.finishWrite(output);}catch(IOException failure){if(output!=null)atomic.failWrite(output);}
             }
             return data;
-        } catch(Exception unavailable) { if(cached!=null&&cached.has("data"))return cached.getJSONObject("data");throw unavailable; }
+        } catch (Exception unavailable) {
+            if (notFoundAnswer(unavailable))
+                NOT_FOUND.put(key(kind, id, section), System.currentTimeMillis());
+            if (cached != null && cached.has("data"))
+                return cached.getJSONObject("data");
+            throw unavailable;
+        }
+    }
+
+    /**
+     * D20 (0.158.12 report: one show refreshed and failed 33 times in five days): a stale copy is still shown when
+     * TMDB answers 404, but the 404 is remembered so the enrichment queue can tell "TMDB no longer has this title"
+     * from an ordinary stale refresh. Kept in memory: after a restart the next attempt finds it again.
+     */
+    private static final java.util.concurrent.ConcurrentHashMap<String, Long> NOT_FOUND =
+        new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static String key(String kind, long id, String section) {
+        return kind + ":" + id + ":" + section;
+    }
+
+    private static boolean notFoundAnswer(Exception failure) {
+        return failure instanceof com.archos.mediacenter.video.streaming.StreamingRepository.StatusException
+            && ((com.archos.mediacenter.video.streaming.StreamingRepository.StatusException)failure).status == 404;
+    }
+
+    /** True when TMDB's last answer for this section was 404 (even if a stale copy was returned). */
+    public static boolean notFound(String kind, long id, String section) {
+        return NOT_FOUND.containsKey(key(kind, id, section));
+    }
+
+    /** A successful answer clears the remembered 404. */
+    static void clearNotFound(String kind, long id, String section) {
+        NOT_FOUND.remove(key(kind, id, section));
     }
     /** Enrichment completion must not mistake a stale fallback for a successful refresh. */
     public static boolean fresh(Context c,String kind,long id,String section) {

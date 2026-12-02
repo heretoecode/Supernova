@@ -201,6 +201,18 @@ public final class PreviewEnrichmentQueue {
             });
     }
 
+    /**
+     * D16/D20: TMDB no longer has the title itself. Either its own details answered 404 directly, or any stage failed
+     * while the title's own details last answered 404 behind a stale cached copy (the 0.158.12 report: "Season
+     * refresh retained stale cache" 33 times for a show whose tv/id answered 404).
+     */
+    static boolean titleGone(String section, Exception failure, String kind, long id) {
+        boolean direct = section.isEmpty()
+            && failure instanceof StreamingRepository.StatusException
+            && ((StreamingRepository.StatusException) failure).status == 404;
+        return direct || PreviewMetadataCache.notFound(kind, id, "");
+    }
+
     private static void drain(Context app) {
         SQLiteDatabase db;
         String key, kind;
@@ -224,6 +236,13 @@ public final class PreviewEnrichmentQueue {
             draining = false;
             Diagnostics.error("metadata_queue_unavailable", unavailable);
             retry = WORK.schedule(() -> start(app), 30, TimeUnit.SECONDS);
+            return;
+        }
+        if (TmdbGone.gone(app, kind, id)) {
+            // D20: a title TMDB no longer has is never asked again until Fix match clears it.
+            db.execSQL("UPDATE jobs SET stage=?,next_at=0,completed_at=? WHERE identity=?",
+                new Object[] {SECTIONS.length, System.currentTimeMillis(), key});
+            WORK.schedule(() -> drain(app), 250, TimeUnit.MILLISECONDS);
             return;
         }
         long started = SystemClock.elapsedRealtime();
@@ -281,9 +300,7 @@ public final class PreviewEnrichmentQueue {
         } catch (Exception failure) {
             // D16 (0.158.9 report): TMDB no longer knows the title itself (404 on its own details, not its extras):
             // stop asking every half hour, record it plainly and put it in Library Care › To fix.
-            boolean gone = SECTIONS[stage].isEmpty()
-                && failure instanceof StreamingRepository.StatusException
-                && ((StreamingRepository.StatusException) failure).status == 404;
+            boolean gone = titleGone(SECTIONS[stage], failure, kind, id);
             if (gone) {
                 db.execSQL("UPDATE jobs SET stage=?,next_at=0,completed_at=? WHERE identity=?",
                     new Object[] {SECTIONS.length, System.currentTimeMillis(), key});
