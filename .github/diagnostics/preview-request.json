@@ -1,7 +1,7 @@
 {
- "purpose": "0.158.13 item 12 R2: the own-page test AFTER the fix (must pass)",
+ "purpose": "0.158.13 item 12 DT3: the Details edges test on the code BEFORE the fix (expected to fail)",
  "tests": [
-  "com.archos.mediacenter.video.leanback.R2OwnPageTopBarTest"
+  "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest"
  ],
  "variants": {
   "normal": {}
