@@ -100,9 +100,11 @@ Two people, Guest Guest; a tag with no icon chosen shows a plain tag icon. The I
 | `16c` | **New tag made**: the New tags section gone, focus on the first title; Undo notice "Ghibli made · 9 films tagged; rename or change its icon in Edit users and tags." | Undo → the tag and its tagging undone, the suggestion back · otherwise it times out |
 | `17` | **Icon picker** (from `03` or `15`): see above | OK chooses, the picker closes, focus back on Icon · Back closes unchanged |
 
-## To settle while building (Claude's judgement, owner may change)
-- `04` as drawn focuses Delete Alex; the agreed rule (15 Nov, RULES §7b) is **Keep focused first**. Build Keep first.
-- `15` shows the Icon value "Tree"; it is "Christmas tree", the picker's name.
+## Decided over the drawings (owner, 2 Dec)
+- `04`: **Keep Alex is focused first** (RULES §7b), although the drawing focuses Delete.
+- `15`: the Icon value reads **"Christmas tree"**, the picker's name, not "Tree".
+
+## Still to draw before building
 - Where folder rules are set (`16` mentions them): a "Folder rule" row on Edit a user or Edit a tag. Not drawn yet;
   draw before building that part.
 

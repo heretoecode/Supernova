@@ -1,6 +1,6 @@
 # Supernova — project status
 
-Updated 2 December 2026 (discussion: all pages refined, Settings final; next coding run briefed in BRIEF_0158_C › "The next run's plan"; users and tags mid-refresh). Keep this page short and current: update it at the
+Updated 2 December 2026 (discussion: all pages refined, Settings final; next coding run briefed in BRIEF_0158_C › "The next run's plan"; users and tags approved and Ready for deployment, `USERS_TAGS.md`, with tag-from-anywhere and TMDB tag suggestions). Keep this page short and current: update it at the
 end of every session.
 
 ## 0.158 part C (overnight 26 Nov): see `docs/0.158/REPORT_0158_C.md`
@@ -10,7 +10,8 @@ Brief `docs/0.158/BRIEF_0158_C.md`; diagnostics read `docs/0.158/DIAGNOSTICS_015
 one-button hero, search history settings, no Phone key, five NOVA items, the diagnostics upgrade and a set of player,
 Search and library fixes. **0.158.9 signed 26 Nov** (run 45774774374, from green conformance run 45764555253 on `a4bf56e`); artifact `supernova-0157-signed-qa` (`Supernova_0.158.9.apk`), the one to install. 0.158.8 was never signed (its contents are in 0.158.9). The "not built" list is in the
 report. Waiting for the owner: install the newest signed APK, send a diagnostics report from it (0.159's baseline),
-check the phone app types into the box (no Phone key), the Reports / Backups folder decision.
+check the phone app types into the box (no Phone key). (Reports / Backups folders: Claude's recommendation stands,
+confirmed 2 Dec; BRIEF_0158_B.)
 
 ## Before that: the rest of 0.158 part B
 
