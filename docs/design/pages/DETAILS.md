@@ -97,7 +97,7 @@ Beside the button, sized to its longest item, an icon each (no two alike), centr
 makes sense (no Restart on an unstarted title).
 Playback: Restart movie / episode · Library: Mark as watched ⇄ unwatched, Fix match (pencil icon), Remove from
 library (crossed-off list) · Files & Media: Subtitles, Artwork, Full description, Delete file · foot, after a line:
-**TMDB page QR code**.
+**TMDB page QR code**. **Users and tags (when built, USERS_TAGS.md):** a Tags row in the Library group opens the shared Tags list.
 
 ## Actions and where they lead
 

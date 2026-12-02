@@ -88,6 +88,7 @@ Left / Right (RULES §8); two choices are chips.
   match · Remove from library · **Files & Media** Delete file.
 - TV show: **Playback** Resume S1 E2 · Play from the start (not started: Play) · **Library** Mark show as watched · Fix
   match · Remove from library · **Files & Media** Delete all episode files.
+- **Users and tags (when built, USERS_TAGS.md):** both menus gain **Tags** in the Library group (the shared Tags list).
 - Icons each, no two alike; group headings centred on a thin line; no "More info" (OK already opens Details); no Play
   from the start on an unstarted title. Times read "2 h 22 min left", never "142 min".
 - **Mark as watched** happens at once with **no notice**; on a watched title the row reads **Mark as unwatched** (show:

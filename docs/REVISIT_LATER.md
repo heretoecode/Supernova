@@ -448,6 +448,10 @@ is ever wanted back.
   confirmed: the Guest notice has no Switch user button.
 - **Owner, 2 Dec: approved** (v2 of 01, 04, 05, 06, 10, 12, 13 and frame 17). Page sheet `docs/design/pages/USERS_TAGS.md`;
   moved to ROADMAP › Ready for deployment. The sheet now wins over these notes.
+- **Owner, 2 Dec (later): tag from anywhere** a title's details are seen (Home hero More, every row's long-press,
+  Details More, episodes, Search, Files, Library Care), always the same Tags list; and **tag suggestions from TMDB**
+  (keywords, collections, studio, director, learning from your tags, who watches, new-tag suggestions). Both in
+  USERS_TAGS.md; frame `16b` (suggest a new tag) to draw before building.
 
 ## Panels whose rows change with a choice (owner, 16 Nov 2026)
 - Idea from the Trakt list row: a choice at the top of a panel ("Row from: Your library · Trakt list") swaps the rows

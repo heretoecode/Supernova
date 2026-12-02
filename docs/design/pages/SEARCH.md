@@ -72,7 +72,7 @@ Rules: `docs/design/RULES.md` (§1, §2, §3, §5, §6, §7, §7b, §14, §14c, 
 | OK on a genre or person card | Fills the field with its name and shows the results, as if typed (`tv/11`) |
 | Clear history | Recent searches cleared at once; the landing shows two rows of genres; the Undo notice (`tv/05`, RULES §7b) |
 | OK on a library result | That title's Details; Back returns to Search with the text and focus kept |
-| Long-press / Menu on a library result | The library long-press menu beside the row (LIBRARY.md; `tv/03`) |
+| Long-press / Menu on a library result | The library long-press menu beside the row (LIBRARY.md; `tv/03`); with Tags once users and tags is built (USERS_TAGS.md) |
 | OK on a streaming result | The title in its service's app (deep link where possible), no Supernova page |
 | Typing or pasting in the phone app | The text lands in the field, no button (RULES §15) |
 | Voice key | "Listening…" in the field; the spoken words fill it (`tv/07`) |

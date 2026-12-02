@@ -62,7 +62,7 @@ and backup-nas.local found on the network; empty folders; long file and title na
 | --- | --- |
 | OK on a folder | Opens it below the same tab (breadcrumb grows); focus on its first item |
 | OK on a file | Plays it |
-| Menu (or long-press) on a file (`tv/05`) | Menu beside it: Play · Details · Mark as watched · Exclude · Fix match |
+| Menu (or long-press) on a file (`tv/05`) | Menu beside it: Play · Details · Mark as watched · Exclude · Fix match; Tags on a matched file once users and tags is built (USERS_TAGS.md) |
 | Menu on a folder (`tv/04`) | Open · Add to library · Scan this folder · Fix match · Exclude. Add / Scan only when they apply; **Fix match only on a folder holding one title** (a film's or a show's folder): it re-matches everything inside in one go |
 | Details | The title's Details page; Back returns here |
 | Fix match | The Fix match page (below) for that title or folder; Back returns here |

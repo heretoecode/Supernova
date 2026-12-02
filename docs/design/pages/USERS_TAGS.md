@@ -33,6 +33,40 @@ each. Nothing is ever locked away: Search always finds everything.
 - **Automatic tagging:** folder rules a user sets are applied silently; likely matches (a sequel of an Alex title,
   "christmas" in the keywords) are suggested in Library Care (`16`).
 
+## Tag from anywhere (owner, 2 Dec)
+Wherever a title's details can be seen, it can be tagged. Every place opens **the same Tags list** (`06`, New tag
+`07`), stacked on the menu it came from; Back returns there. The row is **Tags**, in the menu's Library group, with
+the title's current users and tags as its second line ("Me · Classics"; "None yet" when untagged).
+| Where | How |
+| --- | --- |
+| Home hero | More › This Title: Mark as watched · **Tags** · Exclude from hero |
+| Home rows (every row, incl. Continue Watching, Recently Added, Watch Next, custom rows) | Long-press › Library › Tags |
+| Library pages (Movies, TV Shows, own pages) | Long-press on a poster › Library › Tags; many at once: select mode (`11`) |
+| Details (movie, show, season) | More › Library › Tags; shown on the hero (`08`) |
+| Details › Seasons & Episodes | Long-press on an episode › Library › Tags, second line "For the whole show" (tags belong to the show) |
+| Details › More Like This, In Your Library | Long-press › Library › Tags |
+| Search, library results | Long-press › Library › Tags |
+| Files, a file matched to a title | Menu › Tags (the matched title's tags); not on unmatched files |
+| Library Care | Tag them (`10`) and Suggested tags (`16`) |
+Not in the player (playback is for watching; Claude's call, owner may change). Not on streaming-only cards (no
+library title to tag). For Guest the row is there and shows the Guest notice (`13`).
+
+## Tag suggestions from TMDB and from your own use (owner, 2 Dec)
+Every suggestion lands in **Library Care › Suggested tags** (`16`): one row per title, a reason line, **Add <tag> ·
+Skip**, one press each. Nothing is tagged without a press, except the folder rules a user set. A skipped suggestion
+never comes back for that title and tag. Suggestions refresh after each scan; Guest gets none.
+- **What they draw on (TMDB):** keywords (christmas, halloween, time travel …), collections ("Same collection as 3
+  you tagged"), studio or network (Studio Ghibli, BBC), director and lead cast ("4 Nolan films are tagged Classics"),
+  age rating, year and score.
+- **Learning from your tags:** what a tag's titles have in common (e.g. Classics: mostly older, highly rated films)
+  is used to suggest look-alikes ("Looks like your Classics").
+- **From who watches:** a title only one user has ever watched → "Only Alex watches this; tag it Alex?".
+- **New tags:** when **5 or more** titles share a collection, studio, director or keyword and no tag covers them,
+  Suggested tags offers a new one at the top: "9 Studio Ghibli films · Make a Ghibli tag?" (Make tag · Skip). Make tag
+  creates it with a suggested icon from the picker and tags those titles at once (Undo notice). **Frame `16b` to draw
+  before this part is built.**
+- Reason lines are plain and short, one line each; the strongest reason shown when there are several.
+
 ## The one icon picker (`17`)
 Opens under the row that opened it, the panel's width; that row stays fully visible (RULES §7). Three headed groups:
 - **People:** Person, Two people, Guest, Child, Rocket, Flower, Star, Crown, Cat, Dog, Coffee, Gamepad, Football.
