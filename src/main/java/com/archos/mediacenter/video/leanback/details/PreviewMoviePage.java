@@ -176,7 +176,7 @@ public final class PreviewMoviePage extends ScrollView {
         setClipChildren(false);
         body = new LinearLayout(c);
         body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(dp(42), 0, dp(42), dp(24));
+        body.setPadding(0, 0, 0, dp(24));
         body.setClipChildren(false);
         addView(body);
         heroPage = new LinearLayout(c);
@@ -306,7 +306,7 @@ public final class PreviewMoviePage extends ScrollView {
         reading.setClipToPadding(false);
         reading.setSmoothScrollingEnabled(false);
         reading.setFocusable(false);
-        reading.setPadding(dp(8), dp(6), dp(8), dp(8));
+        reading.setPadding(0, dp(6), 0, dp(8));
         reading.addView(lower, new ScrollView.LayoutParams(-1, -2));
         sectionFrame.addView(reading, new LinearLayout.LayoutParams(-1, 0, 1));
         information = new LinearLayout(c);
@@ -348,13 +348,16 @@ public final class PreviewMoviePage extends ScrollView {
             LinearLayout.LayoutParams cardSize = (LinearLayout.LayoutParams) detailsCard.getLayoutParams();
             cardSize.width = compact ? -1 : TvLayout.heroWidth(getContext());
             cardSize.gravity = Gravity.CENTER_HORIZONTAL;
+            // DT3: heroPage is as wide as the screen, so the hero sits inside its parent's bounds (never clipped).
+            cardSize.leftMargin = compact ? pageMargin() : 0;
+            cardSize.rightMargin = compact ? pageMargin() : 0;
             LinearLayout.LayoutParams tabs = (LinearLayout.LayoutParams)tabBar.getLayoutParams();
             tabs.topMargin = 0;
             int cardHeight = heroHeight - heroPage.getPaddingTop() - heroPage.getPaddingBottom() - dp(12);
             ViewGroup copy = detailsCard.findViewWithTag("details.copy");
             copy.setPadding(dp(24), dp(compact ? 8 : 18), dp(24), dp(compact ? 8 : 16));
             title.getLayoutParams().width = Math.round(
-                (View.MeasureSpec.getSize(widthSpec) - body.getPaddingLeft() - body.getPaddingRight()) * .49f);
+                (View.MeasureSpec.getSize(widthSpec) - 2 * pageMargin()) * .49f);
             title.getLayoutParams().height =
                 Math.min(TvLayout.dimension(getContext(), 96), Math.max(dp(40), Math.round(cardHeight * .24f)));
             title.setTextSize((compact ? 24 : 34) * TvLayout.scale(getContext()));
@@ -389,8 +392,11 @@ public final class PreviewMoviePage extends ScrollView {
                                           reading.getPaddingTop() - reading.getPaddingBottom())
                         : LayoutParams.WRAP_CONTENT;
         }
-        int safeMargin = Math.round(MeasureSpec.getSize(widthSpec) * .04f);
-        body.setPadding(safeMargin, 0, safeMargin, Math.round(available * .04f));
+        // DT3 (BRIEF_0158_C item 12): every container from the page down to the rows is as wide as the screen; the
+        // 4 % margin is padding on the innermost containers (tabs, Details text, section content), so no parent is
+        // ever narrower than the hero or a row it holds and nothing can be cut at the sides.
+        body.setPadding(0, 0, 0, Math.round(available * .04f));
+        applyPageMargins();
         super.onMeasure(widthSpec, heightSpec);
         // Resolve provider geometry during measurement so the first rendered frame matches Play.
         int actionHeight = Math.max(dp(44), play.getMeasuredHeight());
@@ -914,6 +920,33 @@ public final class PreviewMoviePage extends ScrollView {
         row.addView(view, lp);
     }
 
+    /** The page's side margin: 4 % of the screen's width (RULES: the safe margin). */
+    private int pageMargin() {
+        return Math.round(getResources().getDisplayMetrics().widthPixels * .04f);
+    }
+
+    /** Where a section's content starts: the page margin plus the reading area's old 8 dp inset. */
+    private int rowSide() {
+        return pageMargin() + dp(8);
+    }
+
+    /** DT3: the margins live on the innermost containers; their parents all span the screen. */
+    private void applyPageMargins() {
+        int margin = pageMargin();
+        LinearLayout.LayoutParams tabs = (LinearLayout.LayoutParams)tabBar.getLayoutParams();
+        if (tabs.leftMargin != margin || tabs.rightMargin != margin) {
+            tabs.leftMargin = margin;
+            tabs.rightMargin = margin;
+        }
+        sectionFrame.setEdgeInset(margin);
+        int side = rowSide();
+        if (information != null && information.getPaddingLeft() != side)
+            information.setPadding(side, information.getPaddingTop(), side, information.getPaddingBottom());
+        for (LinearLayout content : new LinearLayout[] {episodes, related, trailers})
+            if (content != null && content.getPaddingLeft() != side)
+                content.setPadding(side, content.getPaddingTop(), side, content.getPaddingBottom());
+    }
+
     private LinearLayout section(String name) {
         LinearLayout section = new LinearLayout(getContext());
         section.setOrientation(LinearLayout.VERTICAL);
@@ -931,7 +964,8 @@ public final class PreviewMoviePage extends ScrollView {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setClipChildren(false);
         content.setClipToPadding(false);
-        content.setPadding(0, dp(6), 0, 0);
+        content.setPadding(rowSide(), dp(6), rowSide(), 0);
+        content.setTag("details.section.content");
         section.addView(content);
         body.addView(section);
         return content;
@@ -1970,7 +2004,7 @@ public final class PreviewMoviePage extends ScrollView {
             if (seasonNumber < 0 && show != null && realSeasons > 1)
                 seasonCard(row, season.getKey(), season.getValue());
             // DT3 (D6): the row runs off the page's edges; its padding keeps the first card where it was.
-            int side = Math.round(getResources().getDisplayMetrics().widthPixels * .04f) + dp(8);
+            int side = rowSide();
             LinearLayout.LayoutParams rowSize = new LinearLayout.LayoutParams(-1, dp(156));
             rowSize.leftMargin = -side;
             rowSize.rightMargin = -side;
@@ -2254,7 +2288,7 @@ public final class PreviewMoviePage extends ScrollView {
         List<String> order = new ArrayList<>(relatedGroups.keySet());
         List<String> yours = new ArrayList<>(StreamingRepository.selected(getContext()));
         order.sort((a, b) -> Integer.compare(groupRank(a, yours), groupRank(b, yours)));
-        int side = Math.round(getResources().getDisplayMetrics().widthPixels * .04f) + dp(8);
+        int side = rowSide();
         for (String group : order) {
             LinearLayout heading = new LinearLayout(getContext());
             heading.setGravity(Gravity.CENTER_VERTICAL);
@@ -2373,7 +2407,7 @@ public final class PreviewMoviePage extends ScrollView {
             rail.setClipChildren(false);
             rail.setClipToPadding(false);
             // DT3 (D6): Extras rows run off the page's edges too; the padding keeps the first card where it was.
-            int side = Math.round(getResources().getDisplayMetrics().widthPixels * .04f) + dp(8);
+            int side = rowSide();
             rail.setPadding(dp(10) + side, dp(10), dp(10) + side, dp(10));
             LinearLayout row = new LinearLayout(getContext());
             row.setClipChildren(false);

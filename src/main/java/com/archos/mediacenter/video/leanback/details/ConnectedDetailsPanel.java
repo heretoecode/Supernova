@@ -21,6 +21,16 @@ final class ConnectedDetailsPanel extends LinearLayout {
         setTag("details.connected.frame");
     }
 
+    private int edgeInset;
+
+    /** DT3: the panel spans the screen; its line keeps to the page margins. */
+    void setEdgeInset(int inset) {
+        if (edgeInset == inset)
+            return;
+        edgeInset = inset;
+        invalidate();
+    }
+
     void selected(View tab) {
         selected = tab;
         invalidate();
@@ -48,7 +58,7 @@ final class ConnectedDetailsPanel extends LinearLayout {
         float line = row.getBottom();
         float thickness = Math.max(1, density);
         paint.setStyle(Paint.Style.FILL);
-        pen.setBounds(0, Math.round(line - thickness), getWidth(), Math.round(line));
+        pen.setBounds(edgeInset, Math.round(line - thickness), getWidth() - edgeInset, Math.round(line));
         pen.draw(canvas);
         if (selected.isFocused())
             return;
