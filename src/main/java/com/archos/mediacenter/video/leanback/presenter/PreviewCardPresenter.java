@@ -405,6 +405,8 @@ public final class PreviewCardPresenter extends Presenter {
             uri = c.preferredArtwork;
             landscape = true;
         }
+        // D21: a poster whose kept file was replaced earlier goes straight to the replacement.
+        uri = ArtworkRecovery.resolve(uri);
         c.hasArtwork |= uri != null;
         c.updateFocus();
         boolean letterbox = style == Style.POSTER || (style == Style.CONTINUE || style == Style.ROW || style == Style.LIST) && !landscape;
