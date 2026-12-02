@@ -13,7 +13,7 @@ sign finished work as you go (standing approval), first signing **0.158.8** (cod
    stage 3's first batches if small).
 3. **NOVA clean-out** (item 14), in batches; **sign every two or three batches** with the owner's Shield checklist.
 4. **Bug hunt** (P43). **Sign.**
-5. **Settings** to the final SETTINGS.md (written in the discussion before the run). **Sign.**
+5. **Settings** to the final SETTINGS.md (final 2 Dec; mock-ups `settings-v3/tv`). **Sign.**
 6. **The owner's notes** (item 13: P7–P41, P38–P40), page by page. **Sign each page.**
 7. **Performance pass** (P42, P48 playback start, P49 connection pool, P50 cheap diagnostics), measured against the
    budgets. **Sign.**

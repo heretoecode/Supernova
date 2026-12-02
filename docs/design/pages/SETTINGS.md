@@ -1,20 +1,15 @@
 # Page sheet: Settings
 
-The one place to build Settings from (CLAUDE.md "Definition of done"). For 0.158 part B. Latest decisions as of
-19 Nov 2026.
+The one place to build Settings from (CLAUDE.md "Definition of done"). **Final, 2 Dec 2026:** the owner's Settings
+review (26–27 Nov, four rounds, plus 2 Dec) is finished and approved. **Mock-ups: `docs/design/proposals/settings-v3/tv/`
+(newest of each; Drive "2026-11-26 Settings round 1–4")** — `01`, `02`, `03`, `04`, `05b` v2, `05c`, `06`, `07`, `08`,
+`09`, `10`, `11a`, `11b`, `12` v2, `13` v2, `14`, `14b`, `15`, `16` v5, `18`, `18b`, `19`, `19b`. Dropped: `05`, `11`,
+`17`. Older `settings-v2` pictures are history.
 
-Sources: `docs/0.157/SETTINGS_INVENTORY.md` (every setting and what happens to it; owner's answers 13–14 Nov; **design
-approved 14 Nov**), `docs/design/ABOUT_SETTINGS.md`, `docs/design/BACKUP_RESTORE.md`, `docs/design/RULES.md` (§1, §3,
-§5–§9, §15, §20, §24). Mock-ups in `docs/design/proposals/settings-v2/`, latest of each: `04-v2-playback`, `02-audio`,
-`09-b2-subtitles`, `14-b3-library`, `15-b3-services`, `22-b3-your-services-v2` / `26-b4-services-and-network-options`
-(left), `17-b3-system`, `18-b3-backup-choose-restore`, `23-b4-restore-progress`, `24-b4-about`, `25-b4-credits-licences`,
-`27-b5-licences`, `06-v2-subtitle-lists`, `07`/`08` (OpenSubtitles sign-in, Play With).
-
-**The mock-ups predate 18 Nov.** Draw them with today's rules: the 0.158 top bar (no SUPERNOVA, every item a word),
-the speckled background (RULES §1), one shape for every small box (RULES §3: 52 px, 20 px corners), the tab focus
-approved for Details and Playback Settings (PS1 / DT2: white box on the focused tab, soft grey box with a faded word
-on the open tab once focus goes down, no underlines), "this device" never "Shield" (RULES §22). Where a mock-up and a
-later dated decision differ, the decision wins (listed under "Newer than the pictures").
+**How to read this sheet:** the "Review 26 Nov" section below holds every decision of the review and **wins over the
+tab-by-tab lists after it** where they differ; the lists give every row, the review changes them. RULES.md wins over
+both where newer (§8 steppers with arrows always shown, §9 every language a flag, §16 fade bands in menus, §18b Trakt
+sign-in never starts tracking). Look for new videos (Library) is in; Advanced is gone (see the review's 2 Dec note).
 
 ## Review 26 Nov (owner; mock-ups `settings-v3/tv/01`–`19`, Drive "2026-11-26 Settings round 1–4")
 Drawn on today's rules (top bar, speckle, Files-style tabs with the underline, steppers for three or more choices).
@@ -62,7 +57,7 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   Supernova › Backups and they appear here." With none yet: "No backups yet. Back up now, or copy one from another
   device into Download › Supernova › Backups." (the folder named as it is set). What to back up `13` v2 approved.
 - About uses the official Supernova mark (RULES §21). **All four Settings rounds approved (owner, 27 Nov).**
-- **No Advanced section (owner, 2 Dec):** its settings move to the tab they belong to. Proposed homes: **Playback ›
+- **No Advanced section (owner, 2 Dec):** its settings move to the tab they belong to. Homes (Claude's, the owner may move them later): **Playback ›
   Picture:** Projector mode, Force software decoding, Video decoder, Max I-frame size. **Playback › Streaming** (new
   section): Stream buffer, Parser synchronisation. **Audio › Sound:** Audio interface, Sound when speed changes, Stereo
   downmix, Automatic audio delay. Each keeps its one-line explanation; owner to confirm the homes.
@@ -151,11 +146,8 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   now** when done, `18` right, `23`).
 - **Diagnostics:** Diagnostic logging (switch) · Keep diagnostics for (1 · 2 · 4 weeks; default 2) · Save a diagnostic report (Save; "Done · saved at 23:51 · never includes passwords") · Clear diagnostics
   (Clear, asks first).
-- **Advanced:** Projector mode · Force software decoding (switches) · Video decoder (Automatic · Hardware · Software)
-  · Parser synchronisation (Automatic · Strict · Relaxed) · Stream buffer (Small · Medium · Large) · Max I-frame size
-  (chips, as today's values) · Audio interface (Automatic · AudioTrack · OpenSL) · Sound when speed changes (FFmpeg ·
-  Sonic) · Stereo downmix (Automatic · Always · Never) · Automatic audio delay (switch). Each with its one-line
-  explanation.
+- **Advanced: removed (owner, 2 Dec);** its rows move to Playback › Picture, Playback › Streaming and Audio › Sound
+  (see the review's 2 Dec note).
 
 ## About (`24-b4-about`, `25`, `27`)
 - Header: "Supernova 0.158.x" and "Built <date> · based on NOVA 6.6.x · Android TV <n>" (no App information row).

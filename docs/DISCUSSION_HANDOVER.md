@@ -1,5 +1,22 @@
 # Discussion handover (updated 26 Nov 2026)
 
+## 2 Dec — START HERE (new discussion window)
+**Where things stand:** 0.158.12 is the newest signed APK (27 Nov). The owner's Shield review of it is
+`docs/0.158/REVIEW_0158_12.md` (P1–P53). The **next coding run** is fully briefed in `docs/0.158/BRIEF_0158_C.md`:
+"The next run's plan" (stages 0–8: set-up with the stop guard and proof checklist; stability incl. item 12 R2 / DT3,
+the owner's top two; guards; NOVA clean-out; bug hunt; Settings to the final SETTINGS.md; the owner's notes;
+performance; GitHub tidy-up, flaky test, N3). The owner has the starting prompt (2 Dec).
+**Design state:** every page refined; final page sheets in `docs/design/pages/` (LIBRARY, HOME, DETAILS, PLAYER, SEARCH,
+FILES, SETTINGS final 2 Dec). **Ready for deployment** (ROADMAP): Onboarding (`ONBOARDING.md`), Trakt list row
+(`TRAKT_ROW.md`). **Designed, needs a refresh:** Media Transfers, the screensaver; **users and tags** is mid-refresh:
+v7 redrawn (`docs/design/proposals/users-tags-v7/tv/01`–`16`, Drive "2026-11-30 Users and tags v7", v2 of 01, 04, 05,
+06, 10, 12, 13), all owner decisions in `docs/REVISIT_LATER.md` › users and tags (30 Nov notes); **next: ask the owner
+to approve the v2 frames, then write `docs/design/pages/USERS_TAGS.md` and move it to Ready for deployment.**
+**Owner's standing wishes:** stability first (CLAUDE.md): more refinement builds before any feature; remind, don't
+block, if the owner asks for a feature. No mock-ups until the owner says go. Parked ideas: `docs/REVISIT_LATER.md` and
+ROADMAP › Parked (Seerr depth, Sonarr/Radarr ideas, night mode, rate when it ends, Mark this moment …).
+**After the run:** read its report and the 0.158.12+ diagnostics; the owner does another refinement pass on the Shield.
+
 ## 27 Nov — START HERE (owner's plan until usage resets next week)
 - **Now:** the owner critiques the refined pages on 0.158.12 and reports focus issues; each note goes into
   `docs/0.158/REVIEW_0158_12.md` (P-numbers, P1–P38 so far) and BRIEF_0158_C item 13. No coding run until next week.
