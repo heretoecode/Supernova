@@ -43,7 +43,7 @@ final class KeyframeExtractor implements SeekThumbnails.FrameExtractor
             current.setDataSource(context, input);
             Bitmap frame = current.getScaledSyncFrame(Math.multiplyExact(positionMs, 1000), 320, 180);
             if (frame == null)
-                throw new java.io.IOException("Platform sync-frame decoder returned no frame");
+                throw new SeekThumbnails.NoFrame("Platform sync-frame decoder returned no frame");
             float scale = Math.min(320f / frame.getWidth(), 180f / frame.getHeight());
             if (scale < 1)
             {
