@@ -213,6 +213,54 @@ public final class PreviewEnrichmentQueue {
         return direct || PreviewMetadataCache.notFound(kind, id, "");
     }
 
+    /** D22: how long a title waits while there is no network, unless the network comes back first. */
+    static final long OFFLINE_BACKOFF_MS = 10 * 60 * 1000;
+    private static volatile boolean waitingForNetwork;
+
+    /** D22: the device has no route to TMDB (no network, or the name can't be looked up), not a title failure. */
+    static boolean offline(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof java.net.UnknownHostException || cause instanceof java.net.NoRouteToHostException
+                || cause instanceof java.net.ConnectException && "disconnected".equals(Diagnostics.connectivity()))
+                return true;
+            if (cause.getCause() == cause)
+                break;
+        }
+        return false;
+    }
+
+    /** D22: one network callback restarts the queue when the network returns. */
+    private static void waitForNetwork(Context app) {
+        if (waitingForNetwork)
+            return;
+        android.net.ConnectivityManager manager =
+            (android.net.ConnectivityManager)app.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (manager == null || android.os.Build.VERSION.SDK_INT < 24)
+            return;
+        waitingForNetwork = true;
+        try {
+            manager.registerDefaultNetworkCallback(new android.net.ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(android.net.Network network) {
+                    waitingForNetwork = false;
+                    try {
+                        manager.unregisterNetworkCallback(this);
+                    } catch (RuntimeException ignored) {
+                    }
+                    WORK.execute(() -> {
+                        SQLiteDatabase db = store(app).getWritableDatabase();
+                        db.execSQL("UPDATE jobs SET next_at=0 WHERE stage<? AND next_at>?",
+                            new Object[] {SECTIONS.length, System.currentTimeMillis()});
+                        Diagnostics.event("metadata_network_back");
+                        start(app);
+                    });
+                }
+            });
+        } catch (RuntimeException unavailable) {
+            waitingForNetwork = false;
+        }
+    }
+
     private static void drain(Context app) {
         SQLiteDatabase db;
         String key, kind;
@@ -307,6 +355,16 @@ public final class PreviewEnrichmentQueue {
                 TmdbGone.mark(app, kind, id);
                 Diagnostics.event("tmdb_title_gone", "operation_id", operation, "media_id", id, "kind", kind,
                     "reason", "TMDB no longer has this title");
+                return;
+            }
+            if (offline(failure)) {
+                // D22 (0.158.12 report: 32 UnknownHostException): no network is not a failure of this title. Wait
+                // quietly and try again as soon as the network is back, without an error per title.
+                db.execSQL("UPDATE jobs SET next_at=? WHERE identity=?",
+                    new Object[] {System.currentTimeMillis() + OFFLINE_BACKOFF_MS, key});
+                waitForNetwork(app);
+                Diagnostics.event("metadata_waiting_for_network", "operation_id", operation, "media_id", id,
+                    "section", SECTIONS[stage]);
                 return;
             }
             db.execSQL("UPDATE jobs SET next_at=? WHERE identity=?",

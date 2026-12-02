@@ -534,6 +534,14 @@ public final class StreamingRepository
         }
         catch (IOException error)
         {
+            if (error instanceof java.net.UnknownHostException)
+            {
+                // D22: offline is not an error per request; the queue waits for the network to come back.
+                outcome = "offline";
+                Diagnostics.event("metadata_network_offline", "operation_id", operation, "service", service,
+                                  "connectivity", Diagnostics.connectivity());
+                throw error;
+            }
             Diagnostics.error("metadata_network_failed", error, "operation_id", operation, "service", service,
                               "endpoint_category", endpointCategory(Uri.parse(url).getPath()), "status", status,
                               "body_bytes", facts[1], "step", "fetching", "reason",
