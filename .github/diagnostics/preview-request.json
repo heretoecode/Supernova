@@ -1,10 +1,12 @@
 {
- "purpose": "0.158.13: Details acceptance after DT3, P5 and the Files page",
+ "purpose": "0.158.15: P44 focus walker, P2/P4, P3, P6 (b)",
  "tests": [
-  "com.archos.mediacenter.video.leanback.Details139AcceptanceTest",
-  "com.archos.mediacenter.video.leanback.files.P5MissingRowTest",
-  "com.archos.mediacenter.video.leanback.files.FilesPageTest",
-  "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest"
+  "com.archos.mediacenter.video.leanback.P44FocusWalkerTest",
+  "com.archos.mediacenter.video.leanback.files.P2ConnectionGoneTest",
+  "com.archos.mediacenter.video.leanback.files.P2ConnectionIdentityTest",
+  "com.archos.mediacenter.video.leanback.files.P6MatchSanityTest",
+  "com.archos.mediacenter.video.leanback.details.P3EpisodeVersionsTest",
+  "com.archos.mediacenter.video.leanback.files.FilesPageTest"
  ],
  "variants": {
   "normal": {}
