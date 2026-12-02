@@ -176,6 +176,12 @@ is perfect** (owner, 26 Nov):
 - **Signing is not the finish line (owner, 26 Nov).** A signed APK means "there is something to install", not "done".
   After each signing carry straight on with the brief until its list is empty, day or night; sign each finished page
   as the next point release so the newest work is always installable. Stop only when nothing in the brief is left.
+- **The final report comes last (owner, 2 Dec).** Write the run's final report (and remove any "run active" marker)
+  only when the brief's list is empty, or when every item left is genuinely blocked, each with its reason. A signed
+  APK, a red build or a long wait is never a reason to wrap up: the 2 Dec run nearly finished after stage 1 of 8.
+- **Usage limit (owner, 2 Dec).** If the account's usage limit stops the run, book a `send_later` for just after the
+  reset time the limit message gives (e.g. "resets 10:50pm (UTC)" → 22:52 UTC), with the brief and the next item in
+  the message, so the run resumes by itself instead of when someone happens to look.
 - **What the owner is waiting for comes first (owner, 26 Nov).** When a brief holds the owner's redesigned pages, build
   those first, one page at a time to its sheet, unless the brief says otherwise; fixes fit around them.
 - **Don't stop for questions.** Use best judgement, follow the rules and page sheets, and list every judgement call
