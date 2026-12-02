@@ -62,6 +62,10 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   Supernova › Backups and they appear here." With none yet: "No backups yet. Back up now, or copy one from another
   device into Download › Supernova › Backups." (the folder named as it is set). What to back up `13` v2 approved.
 - About uses the official Supernova mark (RULES §21). **All four Settings rounds approved (owner, 27 Nov).**
+- **No Advanced section (owner, 2 Dec):** its settings move to the tab they belong to. Proposed homes: **Playback ›
+  Picture:** Projector mode, Force software decoding, Video decoder, Max I-frame size. **Playback › Streaming** (new
+  section): Stream buffer, Parser synchronisation. **Audio › Sound:** Audio interface, Sound when speed changes, Stereo
+  downmix, Automatic audio delay. Each keeps its one-line explanation; owner to confirm the homes.
 - **About (owner, 27 Nov; `16` v3):** two small buttons under the version line, **Services ›** and **Open-source
   licences ›** (no "More" section at the foot); What's New below. OK on a button opens its list floating beside the
   page, the button still focused behind it (`18`, `19`); OK on an item opens its pop-up a step down and left in front

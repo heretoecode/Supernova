@@ -143,7 +143,8 @@ finished to its sheet (every action pressed and rendered) before the next:
    - **D18. Memory trims:** Android asked 23 times in 80 minutes; Files up to 433 MB. Release artwork and lists on pages
      left behind; record memory per page (D13); a custom library page had 2.4 % slow frames.
 12. **Two old bugs still on the Shield (owner, 27 Nov; first reported 19 and 21 Nov, never carried into this brief).
-   Build these first in the next run.**
+   Build these first in the next run. Owner, 2 Dec: "they really have to be fixed in the next version"; the first two
+   lines of DONE_CHECKLIST.md, each proven by its test and a render on the Shield-size screen, or reported plainly.**
    - **R2. Your own library page: a solid bar under the top bar when you scroll.** Cause (found 19 Nov, still in the
      code on 27 Nov): `TopNavigation` decides once, in its constructor, whether the page may run behind the bar
      (`prepareScrollingContent`). `CustomLibraryActivity` builds it before `workspace.render()` creates the
