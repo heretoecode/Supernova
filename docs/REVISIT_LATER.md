@@ -440,6 +440,12 @@ is ever wanted back.
   Editing a user or tag opens its edit panel (Name, Icon, …); OK on Name opens the one keyboard under the row.
   A user's Trakt row is that user's own system-wide Trakt account (scrobbling and sync for that user, off until on),
   not the Trakt Home row.
+- **Owner, 2 Dec: the icon picker extended (frame `users-tags-v7/tv/17`).** One picker app-wide, opening under the
+  Icon row, in three headed groups: **People** (Person, Two people, Guest, Child, Rocket, Flower, Star, Crown, Cat, Dog,
+  Coffee, Gamepad, Football) · **Occasions** (Christmas tree, Snowflake, Pumpkin, Sun, Moon, Popcorn, Film reel,
+  Bookmark) · **Genres** (the 19 genre icons). Automatic appears only when opened from a Home row. New icons are
+  available everywhere the picker is used. Frame 07 confirmed: the New tag keyboard is inside the Tags list; v2 13
+  confirmed: the Guest notice has no Switch user button.
 
 ## Panels whose rows change with a choice (owner, 16 Nov 2026)
 - Idea from the Trakt list row: a choice at the top of a panel ("Row from: Your library · Trakt list") swaps the rows
