@@ -21,15 +21,29 @@ public final class PreviewAutoScanPolicy
             e.putBoolean("auto_rescan_on_app_restart", true);
         // An absent period previously meant no foreground polling and no scheduled job.
         if (!p.contains(NetworkAutoRefresh.AUTO_RESCAN_PERIOD))
-            e.putInt(NetworkAutoRefresh.AUTO_RESCAN_PERIOD, 60 * 60 * 1000);
+            e.putInt(NetworkAutoRefresh.AUTO_RESCAN_PERIOD, SCHEDULED_PERIOD);
         e.apply();
         int previous = p.getInt(NetworkAutoRefresh.AUTO_RESCAN_PERIOD, 0);
-        int period = AutomaticScanChoices.nearest(previous);
+        int period = scheduledPeriod(previous);
         if (previous != period)
             p.edit().putInt(NetworkAutoRefresh.AUTO_RESCAN_PERIOD, period).apply();
         int start = p.getInt(NetworkAutoRefresh.AUTO_RESCAN_STARTING_TIME_PREF, 0);
         NetworkScannerUtil.scheduleNewRescan(c, start < 0 ? 0 : start, period, true);
     }
+    /**
+     * D23 (0.158.12 report: SFTP scanned 66 times in five days, 47 by the scheduler) and D14's rule: one scheduled
+     * scan every 6 hours. The old default asked the scheduler for one every hour.
+     */
+    static final int SCHEDULED_PERIOD = 6 * AutomaticScanChoices.HOUR;
+
+    /** The scheduler's period: off stays off; anything more often than every 6 hours becomes every 6 hours. */
+    static int scheduledPeriod(int stored)
+    {
+        if (stored <= 0)
+            return 0;
+        return Math.max(SCHEDULED_PERIOD, AutomaticScanChoices.nearest(stored));
+    }
+
     private PreviewAutoScanPolicy()
     {
     }
