@@ -48,7 +48,7 @@ the title's current users and tags as its second line ("Me · Classics"; "None y
 | Search, library results | Long-press › Library › Tags |
 | Files, a file matched to a title | Menu › Tags (the matched title's tags); not on unmatched files |
 | Library Care | Tag them (`10`) and Suggested tags (`16`) |
-Not in the player (playback is for watching; Claude's call, owner may change). Not on streaming-only cards (no
+Not in the player (playback is for watching; owner agreed 2 Dec). Not on streaming-only cards (no
 library title to tag). For Guest the row is there and shows the Guest notice (`13`).
 
 ## Tag suggestions from TMDB and from your own use (owner, 2 Dec)
@@ -63,8 +63,8 @@ never comes back for that title and tag. Suggestions refresh after each scan; Gu
 - **From who watches:** a title only one user has ever watched → "Only Alex watches this; tag it Alex?".
 - **New tags:** when **5 or more** titles share a collection, studio, director or keyword and no tag covers them,
   Suggested tags offers a new one at the top: "9 Studio Ghibli films · Make a Ghibli tag?" (Make tag · Skip). Make tag
-  creates it with a suggested icon from the picker and tags those titles at once (Undo notice). **Frame `16b` to draw
-  before this part is built.**
+  creates it with a suggested icon from the picker and tags those titles at once (Undo notice). Frames `16b`, `16c`
+  (drawn 2 Dec, waiting for the owner's check).
 - Reason lines are plain and short, one line each; the strongest reason shown when there are several.
 
 ## The one icon picker (`17`)
@@ -96,6 +96,8 @@ Two people, Guest Guest; a tag with no icon chosen shows a plain tag icon. The I
 | `14` | **Watch without Alex?** (centred, page dimmed): "Alex hasn't seen S2 E4 of Northern Lights yet. You're watching Together's show as Me." Wait for Alex (focused) · Watch now · We're both here | Wait → back where you were · Watch now → plays as Me · We're both here → switches to Together and plays |
 | `15` | **Edit a tag**: icon and name, "24 titles · made by Me"; Name · Icon; On Home: Show as a row (stepper Off · Always · In season), From and Until (only for In season); a line; Delete Christmas ("Comes off 24 titles; no videos are deleted") | Name → keyboard under the row · Icon → `17` · From / Until → date picker under the row · Delete → the warning, then `02` · Back → `02` |
 | `16` | **Suggested tags** (Library Care sub-page): each title, why it's suggested, Add <tag> · Skip; a note that folder rules apply on their own | Add / Skip → done at once, the next row takes focus · Back → `10` |
+| `16b` | **Suggested tags with a new tag**: "1 new tag · 6 titles"; a **New tags** section first ("Ghibli · 9 Studio Ghibli films, none tagged yet · icon: Cat", Make tag · Skip), then **Titles**, each with its reason; buttons only on the focused row; the note "Nothing is tagged until you press …" | Make tag → `16c` · Skip → gone, focus to the next row · Back → `10` |
+| `16c` | **New tag made**: the New tags section gone, focus on the first title; Undo notice "Ghibli made · 9 films tagged; rename or change its icon in Edit users and tags." | Undo → the tag and its tagging undone, the suggestion back · otherwise it times out |
 | `17` | **Icon picker** (from `03` or `15`): see above | OK chooses, the picker closes, focus back on Icon · Back closes unchanged |
 
 ## To settle while building (Claude's judgement, owner may change)
