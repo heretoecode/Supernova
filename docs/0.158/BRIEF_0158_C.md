@@ -7,7 +7,7 @@ sign finished work as you go (standing approval), first signing **0.158.8** (cod
 
 ## The next run's plan (owner, 30 Nov: "arrange the order as best suits"; each stage signed before the next)
 0. **Set-up:** the stop guard (prompt Step 0) and `DONE_CHECKLIST.md` with its build check (below).
-1. **Stability:** item 12 (R2 solid bar, DT3 cut-off Details), P1–P6 (crashes, stale copies, versions for episodes,
+1. **Stability:** item 12 (R2 solid bar, DT3 cut-off Details), item 16 (D19–D25), P1–P6 (crashes, stale copies, versions for episodes,
    Missing files with Check now, the wrong-match check), P46 crash safety net, P51 library spring clean **Sign.**
 2. **Guards:** P44 focus walker and P45 design comparison, so every later stage is checked by them. **Sign** (with
    stage 3's first batches if small).
@@ -17,7 +17,7 @@ sign finished work as you go (standing approval), first signing **0.158.8** (cod
 6. **The owner's notes** (item 13: P7–P41, P38–P40), page by page. **Sign each page.**
 7. **Performance pass** (P42, P48 playback start, P49 connection pool, P50 cheap diagnostics), measured against the
    budgets. **Sign.**
-8. **Last:** the GitHub front page (item 15), the flaky test, and **N3 (owner, 30 Nov: yes, two USB drives on the
+8. **Last:** NOVA 6.6.6–6.6.9 (item 17), the GitHub front page (item 15), the flaky test, and **N3 (owner, 30 Nov: yes, two USB drives on the
    Shield)**: port NOVA's USB-after-wake fix into our patched import files, keeping our scan changes; mark it "needs
    the owner's Shield test" with steps (sleep the TV, wake it, check both drives' videos stay and nothing goes to
    Missing files). **Sign**, final report.
@@ -193,6 +193,31 @@ finished to its sheet (every action pressed and rendered) before the next:
    with the official one (RULES §21), bring the README's text, screenshots and version line up to date, check the
    repository description and topics, and remove or archive anything stale on the front page (keeping the version
    folders the app reads). Never add personal details (CLAUDE.md). Do it near the end of the run.
+16. **Fixes from the 0.158.12 report (`docs/0.158/DIAGNOSTICS_0158_12.md`, read 2 Dec), in stage 1 unless noted:**
+   D19 crashes record class, message and stack (the uncaught handler); D20 D16 really stops a 404'd show (33 retries
+   seen) and puts it in To fix; D21 a TV poster whose cached file is gone is fetched again (137 failures; with P37);
+   D22 offline: back off quietly, retry when the network returns; D23 one scan scheduler honouring the 6-hour rule
+   (66 SFTP scans in five days); D24 a delete names its reason; D25 thumbnails fall back quietly. Each proven
+   (DONE_CHECKLIST).
+17. **NOVA 6.6.6–6.6.9 (owner, 2 Dec: "the latest NOVA features relevant to us implemented in the next version").**
+   Stage 8 (after stability and the clean-out), each ported and proven, or reported "not portable" with why:
+   - **Fixes to take:** TMDB reliability (caches per refresh pass; a show cached only when every season succeeds,
+     #1838) and refreshing plot and artwork on a full rescrape; watched-status reliability (older viewings never
+     overwrite newer; Trakt progress cleared once history confirms; watched when the credits begin); Trakt stops
+     scrobbling at the credits; credit markers kept when a provider returns only an intro; Trakt sign-outs fixed by
+     saving refreshed tokens; 64-bit Trakt list IDs and paginated lists (the Trakt row needs them); AC3 recoding
+     completing (#2052); A/V sync drift recovery and fewer AudioTrack underruns (#2038); keep playing when a
+     notification sounds (#2047); playback kept across external HDMI refresh-rate changes (#2058); files with % in
+     their names (#2053); **IPv6 servers and long host names for shares (#2061)**; USB library after the TV wakes
+     (= N3); episodes matched to another show of the same title (taken 27 Nov, check); local import notifications.
+   - **Feature to take: Android TV "Continue Watching" (Watch Next) on the Shield's home screen** (#2042): Supernova's
+     in-progress titles and next episodes appear in the Shield's own Continue Watching row, opening straight into
+     Supernova. Per user once users exist (today: the one history). Settings › Library gets a switch "Show on the
+     Shield's home screen" (on), worded "this device".
+   - **Skip (NOVA's own screens / phone-only):** settings reorganisation, collection focus, cut-outs, gestures,
+     brightness, phone end time, file-browser grid jump, empty-playlist Back.
+   - **Park for a design review (stability first):** manual zoom and stretch remembered per video (#2048) and the X
+     button for formats; Dolby Vision 8-bit surface (engine); PGS/VobSub scale (engine, with N10).
 Sign each finished page as the next point release (0.158.10, .11 …). **Signing is not the finish line** (CLAUDE.md):
 carry on until the list is empty. Never end a turn while work remains; book a `send_later` wake-up only when truly
 waiting on a run.

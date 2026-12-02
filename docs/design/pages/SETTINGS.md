@@ -57,6 +57,8 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   Supernova › Backups and they appear here." With none yet: "No backups yet. Back up now, or copy one from another
   device into Download › Supernova › Backups." (the folder named as it is set). What to back up `13` v2 approved.
 - About uses the official Supernova mark (RULES §21). **All four Settings rounds approved (owner, 27 Nov).**
+- **Show on the Shield's home screen (2 Dec, NOVA 6.6.9 Watch Next; BRIEF_0158_C item 17):** a switch under Library ›
+  Your Library, on by default: "Continue Watching on this device's home screen".
 - **No Advanced section (owner, 2 Dec):** its settings move to the tab they belong to. Homes (Claude's, the owner may move them later): **Playback ›
   Picture:** Projector mode, Force software decoding, Video decoder, Max I-frame size. **Playback › Streaming** (new
   section): Stream buffer, Parser synchronisation. **Audio › Sound:** Audio interface, Sound when speed changes, Stereo
