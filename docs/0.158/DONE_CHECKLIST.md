@@ -13,7 +13,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
 | 12 R2 — own library page: solid bar under the top bar when scrolling (P14) | `R2OwnPageTopBarTest.ownPageRunsBehindTheTopBarLikeMovies` | `r2-own-page-scrolled`, `r2-movies-scrolled` | done |
-| 12 DT3 — Details hero and rows cut off left and right (P19) | `DT3DetailsEdgesTest` | `dt3-show-episodes`, `dt3-movie-more-like-this` | in progress |
+| 12 DT3 — Details hero and rows cut off left and right (P19) | `DT3DetailsEdgesTest.movieHeroAndRowsAreWhole`, `DT3DetailsEdgesTest.episodeHeroAndRowsAreWhole`, `DT3DetailsEdgesTest.showHeroAndRowsAreWhole`, `DT3DetailsEdgesTest.seasonHeroAndRowsAreWhole` | `dt3-show-episodes`, `dt3-movie-more-like-this`, `dt3-episode-extras` | done |
 | 16 D19 — crashes record class, message and stack | `D19CrashRecordTest` | — | not proven (no render: not visible on screen; test only) |
 | 16 D20 — a 404'd show stops retrying and goes to To fix | `D20TmdbGoneTest` | — | not proven (no render: background behaviour; test only) |
 | 16 D21 — a TV poster whose cached file is gone is fetched again | `D21ArtworkRecoveryTest` | — | not proven (test only; needs the Shield's diagnostics to confirm) |
@@ -34,12 +34,12 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P11 — Remove from library on every long-press (owner) | — | — | not started |
 | P12 — Toolbar buttons are still the old big boxes | — | — | not started |
 | P13 — A jump when focus moves from the toolbar to the first poster | — | — | not started |
-| P14 — Your own library page: the solid bar under the top bar | see 12 R2 / DT3 | — | see item 12 |
+| P14 — Your own library page: the solid bar under the top bar | `R2OwnPageTopBarTest.ownPageRunsBehindTheTopBarLikeMovies` | `r2-own-page-scrolled` | done |
 | P15 — The Details tab's icon and word are far apart | — | — | not started |
 | P16 — Tab buttons are still big boxes | — | — | not started |
 | P17 — The focused tab sits on the separator line | — | — | not started |
 | P18 — Tab content starts at different heights | — | — | not started |
-| P19 — Hero and rows cut off left and right | see 12 R2 / DT3 | — | see item 12 |
+| P19 — Hero and rows cut off left and right | `DT3DetailsEdgesTest` | `dt3-show-episodes` | done |
 | P20 — "New episode every Sunday": the text isn't centred in its pill, and the pill sits far above the logo | — | — | not started |
 | P21 — Deleting an episode opens an old warning, not ours | — | — | not started |
 | P22 — The shade behind the controls ends in a hard line | — | — | not started |
@@ -100,3 +100,16 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | 17 NOVA 6.6.6–6.6.9 — episodes matched to another show of the same title (taken 27 Nov, check) | — | — | not started |
 | 17 NOVA 6.6.6–6.6.9 — local import notifications | — | — | not started |
 | 17 — Android TV Continue Watching on the Shield's home screen (#2042) | — | — | held back |
+
+## Proof notes
+- **R2:** `R2OwnPageTopBarTest` failed on 77fcb1fa8 ("the own page scrolls behind the bar"; `proof/r2-before-77fcb1fa8.txt`)
+  and passes from 2992bdd0d on. Renders in `proof/renders/` (the test library is empty, so the render shows the
+  toolbar and page laid out from the top of the screen; the geometric test is the real proof).
+- **DT3:** `DT3DetailsEdgesTest` failed on 5f7890e3b on all four kinds ("hero 26..934 inside a LinearLayout 38..922";
+  `proof/dt3-before-5f7890e3b.txt`) and passes on 3bcc47ce6 (`proof/stage1-after-3bcc47ce6.txt`). Renders of
+  Episodes, More Like This and Extras in `proof/renders/`. **For the Shield:** the cause on the Shield was never seen
+  directly (no clip flag in the chain; Android clips a child to its parent's bounds through the render node). The
+  structural fix removes every parent narrower than what it holds; please check the hero's white edge and both ends of
+  the rows on the Shield.
+- **D19–D25, P46:** each has a test (listed above); none is visible on a page, so none has a render and the rule keeps
+  them "not proven" until the next diagnostics report shows them working.
