@@ -127,6 +127,7 @@ jobs:
             nova/Video/build/native155-apk.txt
             nova/Video/build/test-results/**
             nova/Video/build/reports/lint-results*.*
+            nova/Video/build/reports/preview-ui/**
             nova/MediaLib/build/test-results/**
             nova/FileCoreLibrary/build/test-results/**
             nova/supernova155-source-preparation.json

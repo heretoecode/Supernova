@@ -1,0 +1,102 @@
+# 0.158 — done checklist (proof, or it isn't done)
+
+Owner, 30 Nov 2026 (CLAUDE.md › Definition of done 7; BRIEF_0158_C › "Before anything else"). One line per item of
+items 10–17 and every P-note. `tools/test_done_checklist.py` runs in conformance and fails the build if a line marked
+**done** names no test, names a test that isn't in `src/test`, or has no render (a `PreviewPagesTest.capture` name
+written by a test, or a file in the repository). Anything not proven says so, with what was tried; it never stops
+the run. "Fails before" evidence for each fix is in `docs/0.158/proof/` and the fix's commit message.
+
+Status words: **done** (test + render, fails before the fix, passes after) · **not proven** · **not started** ·
+**in progress** · **earlier run** (built in 0.158.8–.12 without a proof line; re-proven only when touched) ·
+**left out** / **held back** (owner's decision).
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| 12 R2 — own library page: solid bar under the top bar when scrolling (P14) | `R2OwnPageTopBarTest.ownPageRunsBehindTheTopBarLikeMovies` | `r2-own-page-scrolled`, `r2-movies-scrolled` | in progress |
+| 12 DT3 — Details hero and rows cut off left and right (P19) | `DT3DetailsEdgesTest` | `dt3-show-episodes`, `dt3-movie-more-like-this` | in progress |
+| 16 D19 — crashes record class, message and stack | — | — | not started |
+| 16 D20 — a 404'd show stops retrying and goes to To fix | — | — | not started |
+| 16 D21 — a TV poster whose cached file is gone is fetched again | — | — | not started |
+| 16 D22 — offline: back off quietly, retry when the network returns | — | — | not started |
+| 16 D23 — one scan scheduler honouring the 6-hour rule | — | — | not started |
+| 16 D24 — a delete names its reason | — | — | not started |
+| 16 D25 — thumbnails fall back quietly | — | — | not started |
+| P1 — Supernova crashes when playing | — | — | not started |
+| P2 — Reconnecting a server leaves stale copies (the cause, owner's diagnosis) | — | — | not started |
+| P3 — Versions for TV episodes | — | — | not started |
+| P4 — MobLand S2 E9 still listed; Delete says "Couldn't delete the file" | — | — | not started |
+| P5 — Missing files never flags anything, and the row is information only | — | — | not started |
+| P6 — Wrong matches nobody flags | — | — | not started |
+| P7 — Launch focus on Home in the top bar (owner, 27 Nov) | — | — | not started |
+| P8 — The current carousel dot doesn't fill | — | — | not started |
+| P9 — Remove from Continue Watching (owner, 27 Nov) | — | — | not started |
+| P10 — Mark as unwatched on every library long-press (owner) | — | — | not started |
+| P11 — Remove from library on every long-press (owner) | — | — | not started |
+| P12 — Toolbar buttons are still the old big boxes | — | — | not started |
+| P13 — A jump when focus moves from the toolbar to the first poster | — | — | not started |
+| P14 — Your own library page: the solid bar under the top bar | see 12 R2 / DT3 | — | see item 12 |
+| P15 — The Details tab's icon and word are far apart | — | — | not started |
+| P16 — Tab buttons are still big boxes | — | — | not started |
+| P17 — The focused tab sits on the separator line | — | — | not started |
+| P18 — Tab content starts at different heights | — | — | not started |
+| P19 — Hero and rows cut off left and right | see 12 R2 / DT3 | — | see item 12 |
+| P20 — "New episode every Sunday": the text isn't centred in its pill, and the pill sits far above the logo | — | — | not started |
+| P21 — Deleting an episode opens an old warning, not ours | — | — | not started |
+| P22 — The shade behind the controls ends in a hard line | — | — | not started |
+| P23 — Playback Settings' Audio and Subtitles tabs: values don't line up | — | — | not started |
+| P24 — Search is very slow with no sign of life | — | — | not started |
+| P25 — Up from the first result jumps to the keyboard | — | — | not started |
+| P26 — No outline on any menu, panel or pop-up | — | — | not started |
+| P27 — The age badge is cut off in the player | — | — | not started |
+| P28 — Smoother hero changes (owner, 27 Nov) | — | — | not started |
+| P29 — The artwork edge's inner shade is a hard band | — | — | not started |
+| P30 — The toolbar line sits too far below the buttons | — | — | not started |
+| P31 — Down from the top bar into a page with tabs lands on the open tab, never on content | — | — | not started |
+| P32 — Up through a long list jumps to the tab before the list is back at its top | — | — | not started |
+| P33 — Your Library can't be scrolled back up | — | — | not started |
+| P34 — After a trailer, focus is lost | — | — | not started |
+| P35 — The Extras player isn't the approved window | — | — | not started |
+| P36 — "On Disney+ / Prime Video / Netflix" opens the app, not the title | — | — | not started |
+| P37 — Posters pop in while scrolling a library page the first time | — | — | not started |
+| P38 — The YouTube mark is missing from the Extras cards | — | — | not started |
+| P39 — Details' facts line shows the show's full TMDB counts, then corrects itself | — | — | not started |
+| P40 — New titles show before they are ready | — | — | not started |
+| P41 — Switching media pages from the top bar feels slow | — | — | not started |
+| P42 — Faster everywhere: a performance pass (owner, 30 Nov) | — | — | not started |
+| P43 — A general bug hunt (owner, 30 Nov) | — | — | not started |
+| P44 — An automatic focus walker (owner approved, 30 Nov) | — | — | not started |
+| P45 — Screenshots compared with the approved designs (owner approved) | — | — | not started |
+| P46 — A crash safety net (owner approved) | — | — | not started |
+| P47 — Subtitle files beside the video come first | — | — | not started |
+| P48 — Faster playback start (owner approved, 30 Nov) | — | — | not started |
+| P49 — One shared pool of server connections (owner approved) | — | — | not started |
+| P50 — Diagnostics that cost almost nothing (owner approved) | — | — | not started |
+| P51 — A library spring clean (owner approved) | — | — | not started |
+| P52 — "Mark this moment": left out (owner, 30 Nov) | — | — | left out |
+| P53 — Fade bands on every scrolling menu and panel (owner, 30 Nov; RULES §16) | — | — | not started |
+| 10 — the Files page to FILES.md (a–e) | — | — | earlier run |
+| 11 D14 — scan only when there is something to find | — | — | earlier run |
+| 11 D15 — record each event once | — | — | earlier run |
+| 11 D16 — a title TMDB no longer has | — | — | earlier run |
+| 11 D17 — focus slips left on Home | — | — | earlier run |
+| 11 D18 — memory trims | — | — | earlier run |
+| 14 — NOVA clean-out: map (NOVA_CLEANOUT_MAP.md) | — | — | not started |
+| 14 — NOVA clean-out: batches, lock test, measurements | — | — | not started |
+| 15 — GitHub front page tidy-up (official icon, README) | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — TMDB reliability (cache per refresh pass; show cached only when every season succeeds, #1838) | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — refresh plot and artwork on a full rescrape | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — watched status: older viewings never overwrite newer; Trakt progress cleared once history confirms; watched when credits begin | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — Trakt stops scrobbling at the credits | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — credit markers kept when a provider returns only an intro | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — Trakt sign-outs fixed by saving refreshed tokens | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — 64-bit Trakt list IDs and paginated lists | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — AC3 recoding completing (#2052) | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — A/V sync drift recovery, fewer AudioTrack underruns (#2038) | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — keep playing when a notification sounds (#2047) | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — playback kept across HDMI refresh-rate changes (#2058) | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — files with % in their names (#2053) | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — IPv6 servers and long host names for shares (#2061) | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — USB library after the TV wakes (N3) | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — episodes matched to another show of the same title (taken 27 Nov, check) | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — local import notifications | — | — | not started |
+| 17 — Android TV Continue Watching on the Shield's home screen (#2042) | — | — | held back |
