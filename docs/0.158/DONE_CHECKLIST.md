@@ -12,21 +12,21 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
-| 12 R2 — own library page: solid bar under the top bar when scrolling (P14) | `R2OwnPageTopBarTest.ownPageRunsBehindTheTopBarLikeMovies` | `r2-own-page-scrolled`, `r2-movies-scrolled` | in progress |
+| 12 R2 — own library page: solid bar under the top bar when scrolling (P14) | `R2OwnPageTopBarTest.ownPageRunsBehindTheTopBarLikeMovies` | `r2-own-page-scrolled`, `r2-movies-scrolled` | done |
 | 12 DT3 — Details hero and rows cut off left and right (P19) | `DT3DetailsEdgesTest` | `dt3-show-episodes`, `dt3-movie-more-like-this` | in progress |
-| 16 D19 — crashes record class, message and stack | — | — | not started |
-| 16 D20 — a 404'd show stops retrying and goes to To fix | — | — | not started |
-| 16 D21 — a TV poster whose cached file is gone is fetched again | — | — | not started |
-| 16 D22 — offline: back off quietly, retry when the network returns | — | — | not started |
-| 16 D23 — one scan scheduler honouring the 6-hour rule | — | — | not started |
-| 16 D24 — a delete names its reason | — | — | not started |
-| 16 D25 — thumbnails fall back quietly | — | — | not started |
+| 16 D19 — crashes record class, message and stack | `D19CrashRecordTest` | — | not proven (no render: not visible on screen; test only) |
+| 16 D20 — a 404'd show stops retrying and goes to To fix | `D20TmdbGoneTest` | — | not proven (no render: background behaviour; test only) |
+| 16 D21 — a TV poster whose cached file is gone is fetched again | `D21ArtworkRecoveryTest` | — | not proven (test only; needs the Shield's diagnostics to confirm) |
+| 16 D22 — offline: back off quietly, retry when the network returns | `D22OfflineTest`, `D22OfflineSeverityTest` | — | not proven (test only; background behaviour) |
+| 16 D23 — one scan scheduler honouring the 6-hour rule | `HourlyScanDefaultsTest.freshConfirmedSetupScansEverySixHoursAndPreservesExplicitOff` | — | not proven (test only; next report shows the scan count) |
+| 16 D24 — a delete names its reason | `D24DeleteReasonTest` | — | not proven (test only) |
+| 16 D25 — thumbnails fall back quietly | `D25ThumbnailFallbackTest` | — | not proven (test only) |
 | P1 — Supernova crashes when playing | — | — | not started |
 | P2 — Reconnecting a server leaves stale copies (the cause, owner's diagnosis) | — | — | not started |
 | P3 — Versions for TV episodes | — | — | not started |
 | P4 — MobLand S2 E9 still listed; Delete says "Couldn't delete the file" | — | — | not started |
 | P5 — Missing files never flags anything, and the row is information only | — | — | not started |
-| P6 — Wrong matches nobody flags | — | — | not started |
+| P6 — Wrong matches nobody flags | `NameTmdbIdTest` (MediaLib) | — | in progress (d) built; (a)–(c) not built |
 | P7 — Launch focus on Home in the top bar (owner, 27 Nov) | — | — | not started |
 | P8 — The current carousel dot doesn't fill | — | — | not started |
 | P9 — Remove from Continue Watching (owner, 27 Nov) | — | — | not started |
@@ -66,7 +66,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P43 — A general bug hunt (owner, 30 Nov) | — | — | not started |
 | P44 — An automatic focus walker (owner approved, 30 Nov) | — | — | not started |
 | P45 — Screenshots compared with the approved designs (owner approved) | — | — | not started |
-| P46 — A crash safety net (owner approved) | — | — | not started |
+| P46 — A crash safety net (owner approved) | `P46CrashSafetyNetTest` | — | not proven (Home's return needs the Shield) |
 | P47 — Subtitle files beside the video come first | — | — | not started |
 | P48 — Faster playback start (owner approved, 30 Nov) | — | — | not started |
 | P49 — One shared pool of server connections (owner approved) | — | — | not started |
@@ -80,7 +80,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | 11 D16 — a title TMDB no longer has | — | — | earlier run |
 | 11 D17 — focus slips left on Home | — | — | earlier run |
 | 11 D18 — memory trims | — | — | earlier run |
-| 14 — NOVA clean-out: map (NOVA_CLEANOUT_MAP.md) | — | — | not started |
+| 14 — NOVA clean-out: map (NOVA_CLEANOUT_MAP.md) | — | — | in progress (first pass committed: activities) |
 | 14 — NOVA clean-out: batches, lock test, measurements | — | — | not started |
 | 15 — GitHub front page tidy-up (official icon, README) | — | — | not started |
 | 17 NOVA 6.6.6–6.6.9 — TMDB reliability (cache per refresh pass; show cached only when every season succeeds, #1838) | — | — | not started |
