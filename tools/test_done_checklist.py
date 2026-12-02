@@ -2,7 +2,8 @@
 
 Reads docs/0.158/DONE_CHECKLIST.md. Every table row is: item | test | render | status. A row whose status is "done"
 must name at least one test that exists in src/test (a class, or Class.method with the method present in that class)
-and at least one render that a test writes (a PreviewPagesTest.capture name) or a file committed in the repository.
+and at least one render that a test writes (a PreviewPagesTest.capture name), a render kept in
+docs/0.158/proof/renders/, or a file committed in the repository.
 Rows marked anything else ("not proven", "not started", "in progress", "held back", ...) pass: this check catches
 false claims only, never stops an honest run.
 """
@@ -13,6 +14,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHECKLIST = ROOT / "docs" / "0.158" / "DONE_CHECKLIST.md"
 TESTS = ROOT / "src" / "test" / "java"
+RENDERS = ROOT / "docs" / "0.158" / "proof" / "renders"
 DONE = "done"
 
 
@@ -62,7 +64,9 @@ def render_exists(name, sources):
     capture = re.compile(r"capture\([^;]*\"" + re.escape(stem) + r"\"")
     if any(capture.search(source) for source in sources.values()):
         return True
-    return (ROOT / name).is_file()
+    if (ROOT / name).is_file():
+        return True
+    return (RENDERS / (stem + ".png")).is_file()
 
 
 def problems(text, sources):
