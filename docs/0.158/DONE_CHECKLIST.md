@@ -49,7 +49,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P26 — No outline on any menu, panel or pop-up | `P26PanelOutlineTest` | — | not proven (shared surfaces now 70 % white; the dark outer shadow not built; renders to come) |
 | P27 — The age badge is cut off in the player | — | — | not started |
 | P28 — Smoother hero changes (owner, 27 Nov) | — | — | not started |
-| P29 — The artwork edge's inner shade is a hard band | — | — | not started |
+| P29 — The artwork edge's inner shade is a hard band | `P29ArtworkShadeTest` | — | not proven (soft fade built; render beside the photo to come) |
 | P30 — The toolbar line sits too far below the buttons | — | — | not started |
 | P31 — Down from the top bar into a page with tabs lands on the open tab, never on content | — | — | not started |
 | P32 — Up through a long list jumps to the tab before the list is back at its top | — | — | not started |

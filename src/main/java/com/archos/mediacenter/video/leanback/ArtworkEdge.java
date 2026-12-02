@@ -19,9 +19,13 @@ public final class ArtworkEdge extends Drawable
     /** RULES §14 (owner, 19 Nov, judged on the TV): the line at rest is solid white (was 60%). */
     static final int REST_LINE_ALPHA = 255;
     static final int SHADE_ALPHA = 64;
+    /** P29 (owner, 27 Nov): the inner shade fades from 35 % black at the line to nothing about 24 px in at 1080p. */
+    static final int FADE_START_ALPHA = 89;
+    static final float FADE_PX_1080P = 24f;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float density;
+    private final float fadePx;
     private final float radiusDp;
     private final boolean focused;
     private int alpha = 255;
@@ -29,6 +33,7 @@ public final class ArtworkEdge extends Drawable
     public ArtworkEdge(Context context, float radiusDp, boolean focused)
     {
         this.density = context.getResources().getDisplayMetrics().density;
+        this.fadePx = Math.max(4f, FADE_PX_1080P * context.getResources().getDisplayMetrics().widthPixels / 1920f);
         this.radiusDp = radiusDp;
         this.focused = focused;
         paint.setStyle(Paint.Style.STROKE);
@@ -49,14 +54,25 @@ public final class ArtworkEdge extends Drawable
         float line = Math.max(1f, lineDp(focused) * density);
         if (!focused)
         {
-            // The soft inner shade: a wider, dark stroke just inside the line.
-            float shade = 3f * density;
-            RectF inner = new RectF(bounds.left + shade / 2, bounds.top + shade / 2,
-                                    bounds.right - shade / 2, bounds.bottom - shade / 2);
-            paint.setStrokeWidth(shade);
+            // P29: a soft inner shade with no inner edge: 1 px steps whose darkness eases out to nothing.
+            paint.setStrokeWidth(1.5f);
             paint.setColor(0xFF000000);
-            paint.setAlpha(SHADE_ALPHA * alpha / 255);
-            canvas.drawRoundRect(inner, Math.max(0, radius - shade / 2), Math.max(0, radius - shade / 2), paint);
+            int steps = Math.round(fadePx);
+            for (int i = 0; i < steps; i++)
+            {
+                float left = 1f - i / (float) steps;
+                int shade = Math.round(FADE_START_ALPHA * left * left * alpha / 255f);
+                if (shade <= 0)
+                    break;
+                float inset = i + 0.5f;
+                RectF ring = new RectF(bounds.left + inset, bounds.top + inset, bounds.right - inset,
+                                       bounds.bottom - inset);
+                if (ring.width() <= 0 || ring.height() <= 0)
+                    break;
+                paint.setAlpha(shade);
+                float corner = Math.max(0, radius - inset);
+                canvas.drawRoundRect(ring, corner, corner, paint);
+            }
         }
         RectF edge = new RectF(bounds.left + line / 2, bounds.top + line / 2,
                                bounds.right - line / 2, bounds.bottom - line / 2);
