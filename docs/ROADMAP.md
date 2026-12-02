@@ -15,7 +15,7 @@ Fully designed on today's rules, page sheet written, approved: each needs only t
 - **Onboarding** — `docs/design/pages/ONBOARDING.md`, mock-ups `onboarding-v4/tv/01`–`10` (approved 30 Nov).
 - **Trakt list row on Home** — `docs/design/pages/TRAKT_ROW.md`, mock-ups `trakt-list-row/tv-v3/01`–`05` (approved
   30 Nov).
-- **Users and tags** — `docs/design/pages/USERS_TAGS.md`, mock-ups `users-tags-v7/tv/01`–`17` (approved 2 Dec;
+- **Users and tags** — `docs/design/pages/USERS_TAGS.md`, mock-ups `users-tags-v7/tv/01`–`17`, `16b`, `16c` (approved 2 Dec;
   with the "Who's watching?" onboarding step).
 
 ### Designed, needs a refresh before deployment
@@ -63,7 +63,6 @@ Approved earlier, on older rules: redraw on today's rules, the owner checks, wri
   For coding: one shared drawable through `PreviewUtilityBackground` (today it paints charcoal), drawn once at the
   screen's own size, no filtering; pages that paint their own charcoal (Files, folder browser, top bar's solid
   strip, the library pages' fade under the top bar) switch to it; panels, menus and caption boxes stay solid.
-- Users and tags instead of profiles: user switcher in the top bar (no SUPERNOVA name), user and general tags, views, default user, delete options, editable tags, in Backup (mock-ups v4–v6). Last questions answered 18 Nov: opens as the default user; progress and watchlist per user; a Guest user (mock-up next)
 
 ## 0.157
 
@@ -261,7 +260,7 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
 ### Old ideas (concept only)
 
 - Launcher channels on the home screen
-- Profiles
+- [Replaced by users and tags, 2 Dec: now under Ready, `USERS_TAGS.md`] Profiles
 - Person pages
 - More than one custom library page
 - Anime metadata
