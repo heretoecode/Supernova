@@ -3611,8 +3611,14 @@ public final class PreviewPages extends FrameLayout {
             if (filesPage.getParent() instanceof ViewGroup)
                 ((ViewGroup)filesPage.getParent()).removeView(filesPage);
             List<Base> media = new ArrayList<>();
-            for (Entry entry : snapshot.technical)
+            List<com.archos.mediacenter.video.browser.adapters.object.Video> videos = new ArrayList<>();
+            for (Entry entry : snapshot.technical) {
                 media.add(entry.media);
+                if (entry.media instanceof com.archos.mediacenter.video.browser.adapters.object.Video)
+                    videos.add((com.archos.mediacenter.video.browser.adapters.object.Video)entry.media);
+            }
+            // P2/P4: copies whose connection is gone show in Missing files at once.
+            com.archos.mediacenter.video.leanback.files.ConnectionGone.sweep(getContext(), videos);
             com.archos.mediaprovider.ImportState imports = com.archos.mediaprovider.ImportState.VIDEO;
             boolean importing = imports.isInitialImport() || imports.isRegularImport();
             com.archos.mediacenter.video.leanback.files.LibraryCareCounts counts =

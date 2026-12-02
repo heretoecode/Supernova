@@ -1255,6 +1255,11 @@ public final class FilesPage extends LinearLayout
             String key = "missing:" + file.id;
             String where = (file.sourceName == null || file.sourceName.isEmpty() ? "Unknown source" : file.sourceName)
                 + (file.folder == null || file.folder.isEmpty() ? "" : " › " + file.folder);
+            // P2/P4: a copy whose connection is gone says so.
+            if (ConnectionGone.flagged(getContext(), file.id))
+            {
+                where = "Its connection was removed · " + where;
+            }
             String name = file.title == null || file.title.isEmpty() ? file.oldFileName : file.title;
             List<Action> actions = new java.util.ArrayList<>();
             actions.add(new Action("Find it again", "search", () -> missingWork(file, key, true)));

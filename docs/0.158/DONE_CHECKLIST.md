@@ -22,9 +22,9 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | 16 D24 — a delete names its reason | `D24DeleteReasonTest` | — | not proven (test only) |
 | 16 D25 — thumbnails fall back quietly | `D25ThumbnailFallbackTest` | — | not proven (test only) |
 | P1 — Supernova crashes when playing | `P46CrashSafetyNetTest`, `D19CrashRecordTest` | — | not proven (cause unknown: the 27 Nov crashes left no trace; D19 now records it and P46 returns to Home) |
-| P2 — Reconnecting a server leaves stale copies (the cause, owner's diagnosis) | `P2ConnectionIdentityTest` | — | not proven (first half built: reconnecting re-links; existing copies and Missing files flag not built) |
+| P2 — Reconnecting a server leaves stale copies (the cause, owner's diagnosis) | `P2ConnectionIdentityTest`, `P2ConnectionGoneTest` | — | not proven (built: reconnecting re-links; copies whose connection is gone flagged in Missing files; needs the owner's library to confirm) |
 | P3 — Versions for TV episodes | `P3EpisodeVersionsTest` | — | not proven (menu built; greyed unavailable copies with reason not built; render to come) |
-| P4 — MobLand S2 E9 still listed; Delete says "Couldn't delete the file" | — | — | not started |
+| P4 — MobLand S2 E9 still listed; Delete says "Couldn't delete the file" | `P2ConnectionGoneTest` | — | not proven (it now shows in Missing files, where Remove takes it out; Delete's own wording for a gone connection not built) |
 | P5 — Missing files never flags anything, and the row is information only | `P5MissingRowTest`, `FilesPageTest.opensOnThisDeviceAndLibraryCareSaysNoneWithoutAnArrow` | — | not proven (row built: Check now; the stale copies themselves wait for P2; render to come) |
 | P6 — Wrong matches nobody flags | `NameTmdbIdTest` (MediaLib), `P6MatchSanityTest` | — | not proven ((b) and (d) built; (a) the matcher's cause and (c) Check matches listing not built) |
 | P7 — Launch focus on Home in the top bar (owner, 27 Nov) | — | — | not started |
