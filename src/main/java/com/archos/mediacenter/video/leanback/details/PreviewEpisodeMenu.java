@@ -34,6 +34,50 @@ final class PreviewEpisodeMenu {
         PlayUtils.startVideo(activity, episode, PlayerActivity.RESUME_FROM_LAST_POS, false, -1, null, -1);
     }
 
+    /**
+     * P3 (owner, 27 Nov): one copy plays at once; more than one opens the films' version menu beside the card
+     * ("4K · HDR · 18.2 GB"), best first, the copy last chosen ticked. Only available copies are ever listed.
+     */
+    static void playChoosing(Activity activity, View anchor, Episode episode, List<Episode> copies) {
+        List<Episode> versions = versions(episode, copies);
+        if (versions.size() < 2) {
+            play(activity, episode);
+            return;
+        }
+        String[] labels = new String[versions.size()];
+        String[] icons = new String[versions.size()];
+        int ticked = -1;
+        for (int i = 0; i < versions.size(); i++) {
+            labels[i] = com.archos.mediacenter.video.leanback.PreviewVariants.shortName(activity, versions.get(i));
+            icons[i] = i == 0 ? "play" : "film";
+            if (versions.get(i).getId() == episode.getId())
+                ticked = i;
+        }
+        com.archos.mediacenter.video.leanback.PreviewDialog.menu(activity, anchor, "Play", labels, icons, ticked,
+            n -> {
+                Episode chosen = versions.get(n);
+                com.archos.mediacenter.video.leanback.PreviewVariants.remember(activity, chosen);
+                if (chosen.getId() != episode.getId()) {
+                    chosen.setAutomaticResumeMs(episode.getResumeMs());
+                    chosen.setRemoteResumeMs(episode.getRemoteResumeMs());
+                }
+                play(activity, chosen);
+            });
+    }
+
+    /** P3: the copies to offer, best first, the bound episode always among them. Pure, for tests. */
+    static List<Episode> versions(Episode episode, List<Episode> copies) {
+        List<Episode> versions = new ArrayList<>();
+        if (copies != null)
+            for (Episode copy : copies)
+                if (copy != null && versions.stream().noneMatch(v -> v.getId() == copy.getId()))
+                    versions.add(copy);
+        if (versions.stream().noneMatch(v -> v.getId() == episode.getId()))
+            versions.add(0, episode);
+        versions.sort(com.archos.mediacenter.video.leanback.PreviewVariants.BEST_FIRST);
+        return versions;
+    }
+
     /** The episode's menu beside its card: Playback · Library · Files & Media, as More. */
     static Dialog show(Activity activity, View card, Episode episode, List<Episode> season) {
         List<String> labels = new ArrayList<>();

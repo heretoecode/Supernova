@@ -1962,16 +1962,31 @@ public final class PreviewMoviePage extends ScrollView {
         renderSeasons();
     }
 
+    /** P3 (owner, 27 Nov): the available copies of each episode, by its logical key (stale copies never listed). */
+    private final Map<String, List<Episode>> episodeCopies = new HashMap<>();
+
+    /** P3: every available copy of this episode (just itself when it has one). */
+    List<Episode> copiesOf(Episode episode) {
+        Entry entry = new Entry(episode, 0, show == null ? 0 : show.getTvshowId(), "");
+        List<Episode> copies = episodeCopies.get(PreviewVariants.logicalKey(entry));
+        return copies == null || copies.isEmpty() ? Collections.singletonList(episode) : copies;
+    }
+
     private void renderSeasons() {
         View focused = findFocus();
         Object key = focused == null ? null : focused.getTag();
         int y = getScrollY();
         Map<Integer, List<Episode>> locals = new TreeMap<>();
+        episodeCopies.clear();
         for (Map.Entry<Integer, List<Episode>> season : seasons.entrySet()) {
             List<Entry> physical = new ArrayList<>();
             for (Episode ep : season.getValue())
-                if (LibraryHealth.state(getContext(), ep) == LibraryHealth.State.AVAILABLE)
-                    physical.add(new Entry(ep, 0, show == null ? 0 : show.getTvshowId(), ""));
+                if (LibraryHealth.state(getContext(), ep) == LibraryHealth.State.AVAILABLE) {
+                    Entry copy = new Entry(ep, 0, show == null ? 0 : show.getTvshowId(), "");
+                    physical.add(copy);
+                    // P3: every available copy of the same episode, for the version menu.
+                    episodeCopies.computeIfAbsent(PreviewVariants.logicalKey(copy), k -> new ArrayList<>()).add(ep);
+                }
             List<Episode> logical = new ArrayList<>();
             for (Entry e : PreviewVariants.logicalChoices(physical))
                 logical.add((Episode)e.media);
@@ -2001,6 +2016,7 @@ public final class PreviewMoviePage extends ScrollView {
                 new PreviewEpisodeRow((Activity)getContext(), season.getValue(), id,
                                       enrichment == null ? null : enrichment.seasonAvailability.get(season.getKey()));
             episodeRows.add(row);
+            row.setCopies(this::copiesOf);
             if (seasonNumber < 0 && show != null && realSeasons > 1)
                 seasonCard(row, season.getKey(), season.getValue());
             // DT3 (D6): the row runs off the page's edges; its padding keeps the first card where it was.

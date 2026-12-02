@@ -19,6 +19,12 @@ import org.json.JSONObject;
 final class PreviewEpisodeRow extends PreviewFocusRecycler {
     private final List<PreviewEpisodeChoice> episodes;
     private int remembered;
+    /** P3: the available copies of an episode (set by Details; just the episode itself by default). */
+    private java.util.function.Function<Episode, List<Episode>> copies = java.util.Collections::singletonList;
+
+    void setCopies(java.util.function.Function<Episode, List<Episode>> lookup) {
+        copies = lookup == null ? java.util.Collections::singletonList : lookup;
+    }
     /** The season card first in the row (DETAILS.md › Episodes tab); null when the row has none. */
     private String seasonName;
     private String seasonLine = "";
@@ -104,7 +110,8 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler {
                     card.progress.setVisibility(ep.getResumeMs() > 0 ? View.VISIBLE : View.GONE);
                     // Episodes (owner, 18 Nov 2026): OK plays the episode at once; long-press or Menu opens the
                     // same menu as More, beside the card (PreviewEpisodeMenu).
-                    card.setOnClickListener(v -> PreviewEpisodeMenu.play(activity, ep));
+                    // P3 (owner, 27 Nov): an episode with more than one copy offers the same version menu as films.
+                    card.setOnClickListener(v -> PreviewEpisodeMenu.playChoosing(activity, v, ep, copies.apply(ep)));
                     card.setOnLongClickListener(v -> {
                         PreviewEpisodeMenu.show(activity, v, ep, localEpisodes());
                         return true;
