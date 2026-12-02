@@ -964,7 +964,7 @@ public final class PreviewDialog {
         GradientDrawable g = new GradientDrawable();
         g.setColor(SupernovaStyle.GLASS);
         g.setCornerRadius(SupernovaStyle.dp(c, SupernovaStyle.PANEL_RADIUS_DP));
-        g.setStroke(Math.max(1, SupernovaStyle.dp(c, 1)), SupernovaStyle.GLASS_EDGE);
+        g.setStroke(SupernovaStyle.panelEdgeWidth(c), SupernovaStyle.PANEL_EDGE);
         return g;
     }
 }

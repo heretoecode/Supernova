@@ -46,7 +46,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P23 — Playback Settings' Audio and Subtitles tabs: values don't line up | — | — | not started |
 | P24 — Search is very slow with no sign of life | — | — | not started |
 | P25 — Up from the first result jumps to the keyboard | — | — | not started |
-| P26 — No outline on any menu, panel or pop-up | — | — | not started |
+| P26 — No outline on any menu, panel or pop-up | `P26PanelOutlineTest` | — | not proven (shared surfaces now 70 % white; the dark outer shadow not built; renders to come) |
 | P27 — The age badge is cut off in the player | — | — | not started |
 | P28 — Smoother hero changes (owner, 27 Nov) | — | — | not started |
 | P29 — The artwork edge's inner shade is a hard band | — | — | not started |
@@ -64,7 +64,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P41 — Switching media pages from the top bar feels slow | — | — | not started |
 | P42 — Faster everywhere: a performance pass (owner, 30 Nov) | — | — | not started |
 | P43 — A general bug hunt (owner, 30 Nov) | — | — | not started |
-| P44 — An automatic focus walker (owner approved, 30 Nov) | — | — | not started |
+| P44 — An automatic focus walker (owner approved, 30 Nov) | `P44FocusWalkerTest` | — | not proven (walks Details and the own page; more pages to add) |
 | P45 — Screenshots compared with the approved designs (owner approved) | — | — | not started |
 | P46 — A crash safety net (owner approved) | `P46CrashSafetyNetTest` | — | not proven (Home's return needs the Shield) |
 | P47 — Subtitle files beside the video come first | — | — | not started |

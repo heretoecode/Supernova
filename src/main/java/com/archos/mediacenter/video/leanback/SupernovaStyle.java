@@ -32,6 +32,13 @@ public final class SupernovaStyle {
     /** Glass: charcoal #16181C at 99% for every pop-up, menu and side panel (owner, 19 Nov 2026; RULES §11). */
     public static final int GLASS = 0xFC16181C;
     public static final int GLASS_EDGE = 0x38FFFFFF;
+    /** P26 / RULES §11 (owner, 19 Nov): every pop-up, menu and side panel has a white outline at 70 %. */
+    public static final int PANEL_EDGE = 0xB3FFFFFF;
+
+    /** RULES §11: the panel outline is about 1.5 px at 1080p, never thinner than 1 px. */
+    public static int panelEdgeWidth(android.content.Context c) {
+        return Math.max(1, Math.round(1.5f * c.getResources().getDisplayMetrics().widthPixels / 1920f));
+    }
     /** Resting button: black at 72%. */
     public static final int BUTTON_REST = 0xB8000000;
     /** Resting surface for buttons inside a panel: a lighter charcoal step so they show on the charcoal glass. */

@@ -75,8 +75,8 @@ public final class SidePanelKit {
 
     /** The shared glass: one 97% charcoal material for every panel (0.154; was navy). */
     public Drawable panelSurface(int glow) {
-        return new Surface(SupernovaStyle.GLASS, SupernovaStyle.GLASS, SupernovaStyle.GLASS_EDGE, s(26),
-                           Math.max(1, s(2)), 0x66000000, glow);
+        return new Surface(SupernovaStyle.GLASS, SupernovaStyle.GLASS, SupernovaStyle.PANEL_EDGE, s(26),
+                           SupernovaStyle.panelEdgeWidth(context), 0x66000000, glow);
     }
 
     /** The shared row focus: white outline, no fill change. */
