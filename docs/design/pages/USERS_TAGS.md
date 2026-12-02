@@ -2,7 +2,7 @@
 
 The one place to build users and tags from. Discussed 15–18 Nov (`docs/REVISIT_LATER.md` › Profiles, Tags and views,
 rounds 1–8), settled 30 Nov; redrawn on today's rules 30 Nov – 2 Dec and **approved by the owner 2 Dec**: mock-ups
-`users-tags-v7/tv/01`–`17` (Drive "2026-11-30 Users and tags v7"; for 01, 04, 05, 06, 10, 12, 13 the "v2" files are the
+`users-tags-v7/tv/01`–`17` plus `16b`, `16c` (Drive "2026-11-30 Users and tags v7"; for 01, 04, 05, 06, 10, 12, 13 the "v2" files are the
 latest). This sheet wins over the diary notes. RULES §2 (top bar), §3 (focus), §7b (warnings and options), §8
 (steppers), §10–11 (menus, panels), §14c–d (rows, cards), §15 (one keyboard), §18b (Trakt never tracks on sign-in).
 
@@ -64,7 +64,7 @@ never comes back for that title and tag. Suggestions refresh after each scan; Gu
 - **New tags:** when **5 or more** titles share a collection, studio, director or keyword and no tag covers them,
   Suggested tags offers a new one at the top: "9 Studio Ghibli films · Make a Ghibli tag?" (Make tag · Skip). Make tag
   creates it with a suggested icon from the picker and tags those titles at once (Undo notice). Frames `16b`, `16c`
-  (drawn 2 Dec, waiting for the owner's check).
+  (approved by the owner 2 Dec).
 - Reason lines are plain and short, one line each; the strongest reason shown when there are several.
 
 ## The one icon picker (`17`)
