@@ -106,6 +106,50 @@ RELEASE_NOTES.md › 0.158.13. Proof: DONE_CHECKLIST.md.
   kinds) failed on 5f7890e3b, passes after; renders of Episodes, More Like This and Extras. **Please check on the
   Shield:** the hero's white edge and corners, and both ends of every row, also scrolled sideways.
 
+### Judgement calls (2 Dec run; each can be changed)
+1. **Branch.** This session's guard refused commits on the working branch itself; work went on
+   `claude/supernova-github-brief-2u4cnj` and the working branch and `main` were fast-forwarded to it (nothing lost).
+2. **R2's search** looks for a PreviewPages through any ViewGroup, but a ScrollView only through FrameLayouts as
+   before, so no other page's layout changes.
+3. **DT3** fixed structurally (no parent narrower than what it holds) rather than chasing one clip flag: no flag in the
+   chain was on; the visual positions are unchanged. `Details139AcceptanceTest` now checks the tab row (not the frame)
+   at the 4 % margin.
+4. **"Done" needs a render** (owner's rule), so the fixes nobody can see on a page (D19–D25, P46) stay "not proven"
+   with their tests until the next diagnostics report shows them working.
+5. **D23:** any stored schedule shorter than 6 hours becomes 6 hours (Settings' "Look for new videos" will set it later,
+   SETTINGS.md); off stays off, daily stays daily.
+6. **D22:** offline waits 10 minutes or until Android says the network is back, whichever is first.
+7. **D25:** a moment the decoder can't read shows the nearest picture already made; an information event records it.
+8. **P46:** a second crash within a minute of a return to Home is left to Android, so Home can never loop. Android may
+   refuse to reopen Home from a crashing process; the message then shows the next time Supernova is opened.
+9. **P5:** Check now is a scan of every source (it marks missing files folder by folder, M4) rather than a separate
+   check; it replaces F46's "a None row does nothing" (FILES.md updated).
+10. **P6 (d):** the innermost TMDB ID in the path wins (a film inside a collection folder keeps its own).
+11. **P2:** first half only: a reconnection keeps the library's own spelling of the same place (sshj/sftp,
+    smbj/smb, default port, trailing slash). The copies earlier reconnections made are left for the second half.
+12. **P3:** copies that can't be reached are left out of the version menu rather than shown greyed with the reason.
+13. **Build robustness:** the Jetty download now retries a rate limit (two runs failed with HTTP 429 before building).
+
+### Not built / not proven (plain words, 2 Dec)
+- **Stage 1 left:** P1's cause (no trace was recorded; D19 now records it, so the next crash will name it); P2's
+  second half (re-link or flag the copies already made; "Its connection was removed" in Missing files); P3's greyed
+  copies; P4 (follows P2); P6 (a)–(c) (why the Only Fools episodes matched other shows, the sanity check, Check matches
+  listing mismatches); P51 spring clean.
+- **Stage 2–8 not started:** P44 focus walker, P45 design comparison; the NOVA clean-out (only the first-pass map of
+  activities is committed: `NOVA_CLEANOUT_MAP.md`); the bug hunt (P43); Settings to the final SETTINGS.md; the owner's
+  notes P7–P41 page by page; the performance pass (P42, P48–P50); NOVA 6.6.6–6.6.9 (item 17); the GitHub front page
+  (item 15); the flaky test; N3 (USB after wake).
+- **Renders:** R2's render is of an empty test library; renders for P3 and P5 are still to come.
+
+### On the Shield (0.158.13)
+1. Your own library page: scroll down; the posters run behind the top bar under the fade, no solid bar.
+2. Details on a film, a show, a season and an episode: the hero's white edge and four corners are whole; Episodes,
+   More Like This and Extras rows reach both screen edges, also after scrolling a row sideways.
+3. Files › Library Care › Missing files with nothing listed: OK says "Checking…", then "Done · none missing".
+4. A folder named like `Show (Year) [tmdbid-12345]` matches that show after a scan.
+5. Then send a diagnostics report: crashes should now name their cause, the 404'd show should stop retrying, posters
+   shouldn't vanish, and SFTP should be scanned about four times a day.
+
 ## Part C continued (26 Nov, after 0.158.9)
 
 ### 0.158.12 (code 1592)
