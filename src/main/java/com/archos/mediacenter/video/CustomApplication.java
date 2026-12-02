@@ -890,6 +890,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             "media.db".equals(name) ? com.archos.mediaprovider.video.VideoOpenHelper.getDatabaseFile(context)
                                    : context.getDatabasePath(name));
         FoundationUiPolicy.apply(this);
+        // P46: the safety net first, so the diagnostics handler records a crash before it returns to Home.
+        com.archos.mediacenter.video.leanback.CrashSafetyNet.install(this);
         Diagnostics.install(this);
 
         /*
