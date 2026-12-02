@@ -428,6 +428,15 @@ is ever wanted back.
 - **Owner, 30 Nov: Guest is local only.** No streaming for Guest: no where-to-watch buttons or "On Netflix" rows on
   Details, no streaming groups in Search, no streaming-only cards on Home (Trakt list rows hidden). Search shows only
   the library.
+- **Owner, 30 Nov: round 1–4 notes on v7 (`users-tags-v7/tv/01`–`16`), redrawn 30 Nov / 2 Dec.** Default user icon: a
+  plain person (not the rocket). Delete a user: the sentence on one line. Long-press: the real grouped library menu
+  (Playback · Library with Tags · Files & Media with Delete). New tag: the keyboard sits inside the Tags list under the
+  row (not floating). Details hero tags: liked. Library Care: a Tags section (new titles without a user, Suggested
+  tags) after Kept by you; liked. Select mode: liked. Search: its own layout (keyboard left, results right).
+  **Guest notice: information only, no buttons, not selectable, times out.** Watch without Alex: liked.
+  Editing a user or tag opens its edit panel (Name, Icon, …); OK on Name opens the one keyboard under the row.
+  A user's Trakt row is that user's own system-wide Trakt account (scrobbling and sync for that user, off until on),
+  not the Trakt Home row.
 
 ## Panels whose rows change with a choice (owner, 16 Nov 2026)
 - Idea from the Trakt list row: a choice at the top of a panel ("Row from: Your library · Trakt list") swaps the rows
