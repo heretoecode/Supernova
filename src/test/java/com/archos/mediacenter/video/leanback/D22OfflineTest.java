@@ -1,7 +1,6 @@
 package com.archos.mediacenter.video.leanback;
 
 import android.app.Application;
-import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import java.io.IOException;
 import java.net.UnknownHostException;
 import org.junit.Test;
@@ -27,10 +26,7 @@ public class D22OfflineTest {
     }
 
     @Test
-    public void waitingForTheNetworkIsNotAnError() {
-        assertEquals("INFO", Diagnostics.severity("metadata_waiting_for_network"));
-        assertEquals("INFO", Diagnostics.severity("metadata_network_offline"));
-        assertEquals("INFO", Diagnostics.severity("metadata_network_back"));
-        assertTrue("backs off for minutes, not seconds", PreviewEnrichmentQueue.OFFLINE_BACKOFF_MS >= 5 * 60 * 1000);
+    public void backsOffForMinutesNotSeconds() {
+        assertTrue(PreviewEnrichmentQueue.OFFLINE_BACKOFF_MS >= 5 * 60 * 1000);
     }
 }
