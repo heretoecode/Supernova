@@ -8,12 +8,15 @@
     "0.135 is backed by exact-source CI signing proof. Its artifact archive download was denied; no signed APK digest has been independently retrieved."
   ],
   "current": {
-    "version": "0.158.13",
-    "version_code": 1593,
+    "version": "0.158.14",
+    "version_code": 1594,
     "date": "2026-12-02",
     "kind": "In development; not a signed or accepted release",
     "documentation": "docs/0.158/",
     "notes": [
+      "## 0.158.14: episodes and connections",
+      "An episode with more than one copy offers the same version menu as films",
+      "Reconnecting a server you already have no longer adds its videos a second time",
       "## 0.158.13: fixes that lingered",
       "Your own library page scrolls behind the top bar like Movies and TV Shows, with no solid bar",
       "Details: the hero and the Episodes, More Like This and Extras rows are no longer cut off at the sides",
