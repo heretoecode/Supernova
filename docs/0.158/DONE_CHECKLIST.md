@@ -25,7 +25,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P2 — Reconnecting a server leaves stale copies (the cause, owner's diagnosis) | — | — | not started |
 | P3 — Versions for TV episodes | — | — | not started |
 | P4 — MobLand S2 E9 still listed; Delete says "Couldn't delete the file" | — | — | not started |
-| P5 — Missing files never flags anything, and the row is information only | — | — | not started |
+| P5 — Missing files never flags anything, and the row is information only | `P5MissingRowTest`, `FilesPageTest.opensOnThisDeviceAndLibraryCareSaysNoneWithoutAnArrow` | — | not proven (row built: Check now; the stale copies themselves wait for P2; render to come) |
 | P6 — Wrong matches nobody flags | `NameTmdbIdTest` (MediaLib) | — | in progress (d) built; (a)–(c) not built |
 | P7 — Launch focus on Home in the top bar (owner, 27 Nov) | — | — | not started |
 | P8 — The current carousel dot doesn't fill | — | — | not started |

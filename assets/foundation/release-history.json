@@ -19,6 +19,7 @@
       "Details: the hero and the Episodes, More Like This and Extras rows are no longer cut off at the sides",
       "A TMDB ID in a folder or file name ([tmdbid-12345] or {tmdb-12345}) always decides the match",
       "If something goes wrong, Supernova goes back to Home and says so instead of closing",
+      "Files › Library Care: with nothing missing, Missing files offers Check now",
       "## 0.158.13: from the 0.158.12 diagnostics",
       "Crashes record what happened, so the next report can name the cause",
       "A show TMDB no longer has stops being looked up and waits in Library Care › To fix",

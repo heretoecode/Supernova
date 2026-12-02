@@ -15,6 +15,10 @@ The app shows the same notes in About › What's New. Run links and test counts 
 **Matching**
 - A TMDB ID in a folder or file name, `[tmdbid-12345]` or `{tmdb-12345}`, always decides the match (P6 d).
 
+**Files › Library Care**
+- Missing files is never information only: with nothing listed, OK runs **Check now** in the row ("Checking…",
+  then "Done · none missing") (P5).
+
 **Crashes**
 - If something goes wrong, Supernova goes back to Home and says "Something went wrong · Back to Home" (P46).
 - A crash records its class, message and stack, so the next report names the cause (D19).

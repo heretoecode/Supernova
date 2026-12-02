@@ -1,20 +1,10 @@
 {
- "purpose": "0.158.13 stage 1: DT3 after the fix (rows scrolled into view), R2, D19-D25, P46",
+ "purpose": "0.158.13: Details acceptance after DT3, P5 and the Files page",
  "tests": [
-  "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest",
-  "com.archos.mediacenter.video.leanback.R2OwnPageTopBarTest",
-  "com.archos.mediacenter.video.diagnostics.D19CrashRecordTest",
-  "com.archos.mediacenter.video.leanback.D20TmdbGoneTest",
-  "com.archos.mediacenter.video.leanback.presenter.D21ArtworkRecoveryTest",
-  "com.archos.mediacenter.video.leanback.D22OfflineTest",
-  "com.archos.mediacenter.video.diagnostics.D22OfflineSeverityTest",
-  "com.archos.mediacenter.video.scanning.HourlyScanDefaultsTest",
-  "com.archos.mediacenter.video.leanback.PreviewMoviePageTest",
-  "com.archos.mediacenter.video.leanback.NextQaWizardTest",
-  "com.archos.mediacenter.video.leanback.P46CrashSafetyNetTest",
-  "com.archos.mediacenter.video.browser.D24DeleteReasonTest",
-  "com.archos.mediacenter.video.player.D25ThumbnailFallbackTest",
-  "com.archos.mediacenter.video.browser.DeleteFailureMessageTest"
+  "com.archos.mediacenter.video.leanback.Details139AcceptanceTest",
+  "com.archos.mediacenter.video.leanback.files.P5MissingRowTest",
+  "com.archos.mediacenter.video.leanback.files.FilesPageTest",
+  "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest"
  ],
  "variants": {
   "normal": {}

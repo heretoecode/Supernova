@@ -227,8 +227,13 @@ public class Details139AcceptanceTest {
             assertTrue("The top bar stays on a tab",
                 root.findViewWithTag("semantic:topnav.home").isShown());
             assertTrue("The tab content sits below the top bar", bounds(frame).top > 0);
-            assertEquals(Math.round(page.getWidth() * .04f), frame.getLeft());
-            assertEquals(page.getWidth() - Math.round(page.getWidth() * .04f), frame.getRight());
+            // DT3 (BRIEF_0158_C item 12): the frame spans the screen so nothing in it is cut at the sides; the 4 %
+            // margin is on the tab row inside it.
+            assertEquals(0, frame.getLeft());
+            assertEquals(page.getWidth(), frame.getRight());
+            View tabRow = ((android.view.ViewGroup)frame).getChildAt(0);
+            assertEquals(Math.round(page.getWidth() * .04f), tabRow.getLeft());
+            assertEquals(page.getWidth() - Math.round(page.getWidth() * .04f), tabRow.getRight());
             assertEquals("Four percent viewport bottom inset", page.getHeight() - Math.round(page.getHeight() * .04f),
                 bounds(frame).bottom - page.getTop());
             // Details tab v20 (approved 14 Nov 2026): three columns on the first screen; Cast and Crew below them.
