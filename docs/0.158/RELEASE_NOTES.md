@@ -4,6 +4,24 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
+## 0.158.16 (code 1596) — 3 Dec 2026: the owner's notes from the Shield, page by page
+- **Library pages:** toolbar buttons are the small box and the line sits about 12 px under them (P12, P30); rows load
+  ahead of the scroll and a late poster fades in (P37 a, c); new files stay off the pages until matched (P40).
+- **Details:** tabs are small boxes sized to their icon and word, clear of the line (P15–P17); the next-episode pill's
+  words are centred (P20, first half); every episode delete opens the one delete warning (P21); Extras cards carry the
+  red play mark (P38); focus returns to the card after a trailer (P34); a library show counts only what the library
+  holds (P39).
+- **Home:** focus starts on Home in the top bar (P7); the carousel dot fills, even with animations off (P8); Remove from
+  Continue Watching with Undo (P9).
+- **Menus:** started titles offer Mark as unwatched; episodes offer Remove from library (P10, P11) and the version menu
+  (P3, in 0.158.14).
+- **Player:** the age badge is whole (P27); Playback Settings' values end at one edge and delays step with ‹ › (P23).
+- **Search:** "Searching…" with the ring from the first letter (P24); Up from the top result goes to the top bar (P25).
+- **Files:** Down from the top bar lands on the open tab (P31); Your Library scrolls back up (P33).
+- **Streaming:** where an app won't take the title link, its search opens with the title (P36).
+- **Subtitles:** a subtitle in any of your languages beside a video stops a download (P47, local files).
+- **Under the bonnet:** the flaky test's cause guarded; the front page shows the official mark (item 15).
+
 ## 0.158.15 (code 1595) — signed 3 Dec 2026 (run 47051896112): Library Care, the outline on every panel, softer shades
 - **Missing files:** a copy whose server connection is gone (for example from an earlier reconnection) shows in
   Missing files at once, saying "Its connection was removed", with Find it again and Remove. Nothing is removed
