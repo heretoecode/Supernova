@@ -85,9 +85,14 @@ public final class PreviewToolbar extends LinearLayout {
             TvButton.style((TextView)child, true);
             ((TextView)child).setSingleLine(true);
             ((TextView)child).setEllipsize(TextUtils.TruncateAt.END);
-            child.setMinimumHeight(TvLayout.dimension(getContext(), 44));
-            child.setPadding(TvLayout.dimension(getContext(), 12), TvLayout.dimension(getContext(), 6),
-                             TvLayout.dimension(getContext(), 12), TvLayout.dimension(getContext(), 6));
+            // P12 (owner, 27 Nov): the one small box (RULES §3: 52 px at 1080p), not the old 44 dp box.
+            int box = Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP * getResources().getDisplayMetrics().density);
+            child.setMinimumHeight(0);
+            ((TextView)child).setMinHeight(0);
+            ((TextView)child).setMinWidth(0);
+            child.setMinimumWidth(0);
+            ((TextView)child).setHeight(box);
+            child.setPadding(TvLayout.dimension(getContext(), 12), 0, TvLayout.dimension(getContext(), 12), 0);
             ((TextView)child).setCompoundDrawablePadding(TvLayout.dimension(getContext(), 6));
             SupernovaStyle.applyButton(child, SupernovaStyle.Surface.STANDARD);
         }

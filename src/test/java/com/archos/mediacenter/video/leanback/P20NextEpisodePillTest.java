@@ -27,7 +27,8 @@ public class P20NextEpisodePillTest {
         label.layout(0, 0, label.getMeasuredWidth(), height);
         assertFalse("no font padding pushes the words off centre", label.getIncludeFontPadding());
         Paint.FontMetrics metrics = label.getPaint().getFontMetrics();
-        float baseline = label.getBaseline();
+        // The baseline inside the view: the centring offset (total padding top) plus the line's own baseline.
+        float baseline = label.getTotalPaddingTop() + label.getLayout().getLineBaseline(0);
         float glyphTop = baseline + metrics.ascent;
         float glyphBottom = baseline + metrics.descent;
         float middle = (glyphTop + glyphBottom) / 2f;

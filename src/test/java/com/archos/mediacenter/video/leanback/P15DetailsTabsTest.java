@@ -70,7 +70,8 @@ public class P15DetailsTabsTest {
                 assertEquals(label + " is the small box", box, tab.getHeight());
                 View row = (View) tab.getParent();
                 assertTrue(label + " leaves a gap above the line", row.getHeight() - tab.getBottom() >= gap);
-                Drawable icon = tab.getCompoundDrawablesRelative()[0];
+                Drawable icon = tab.getCompoundDrawablesRelative()[0] != null ? tab.getCompoundDrawablesRelative()[0]
+                                                                            : tab.getCompoundDrawables()[0];
                 int content = Math.round(tab.getPaint().measureText(tab.getText().toString()))
                     + (icon == null ? 0 : icon.getBounds().width() + tab.getCompoundDrawablePadding())
                     + tab.getPaddingLeft() + tab.getPaddingRight();

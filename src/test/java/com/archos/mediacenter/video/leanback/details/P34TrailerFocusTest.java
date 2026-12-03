@@ -26,6 +26,8 @@ public class P34TrailerFocusTest {
             LinearLayout row = new LinearLayout(a);
             Button first = new Button(a);
             Button played = new Button(a);
+            first.setFocusableInTouchMode(true);
+            played.setFocusableInTouchMode(true);
             row.addView(first);
             row.addView(played);
             a.setContentView(row);
