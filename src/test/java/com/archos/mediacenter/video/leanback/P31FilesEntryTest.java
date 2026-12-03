@@ -3,7 +3,6 @@ package com.archos.mediacenter.video.leanback;
 import android.view.View;
 import android.widget.FrameLayout;
 import androidx.preference.PreferenceManager;
-import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.leanback.files.FilesPage;
 import org.junit.*;
 import org.junit.runner.RunWith;
@@ -17,7 +16,7 @@ import static org.junit.Assert.*;
  * Files lands on the open tab (This Device), never straight on Internal storage.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = CustomApplication.class, sdk = 28, qualifiers = "w960dp-h540dp-land-mdpi")
+@Config(application = android.app.Application.class, sdk = 28, qualifiers = "w960dp-h540dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class P31FilesEntryTest {
     @Before

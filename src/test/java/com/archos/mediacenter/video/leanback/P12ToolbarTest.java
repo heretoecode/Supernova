@@ -3,7 +3,6 @@ package com.archos.mediacenter.video.leanback;
 import android.view.View;
 import android.widget.FrameLayout;
 import androidx.preference.PreferenceManager;
-import com.archos.mediacenter.video.CustomApplication;
 import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
@@ -15,7 +14,7 @@ import static org.junit.Assert.*;
  * Every toolbar button is the one small box (RULES §3) and the line sits about 12 px under the buttons at 1080p.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = CustomApplication.class, sdk = 28, qualifiers = "w960dp-h540dp-land-mdpi")
+@Config(application = android.app.Application.class, sdk = 28, qualifiers = "w960dp-h540dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class P12ToolbarTest {
     @Before

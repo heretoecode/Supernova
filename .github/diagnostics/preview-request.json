@@ -1,7 +1,9 @@
 {
- "purpose": "P44: the focus walker on more pages",
+ "purpose": "P12/P31 on the plain Application",
  "tests": [
-  "com.archos.mediacenter.video.leanback.P44FocusWalkerTest"
+  "com.archos.mediacenter.video.leanback.P12ToolbarTest",
+  "com.archos.mediacenter.video.leanback.P31FilesEntryTest",
+  "com.archos.mediacenter.video.leanback.Supernova141UiTest"
  ],
  "variants": {
   "normal": {}
