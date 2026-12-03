@@ -111,6 +111,34 @@ public class P44FocusWalkerTest {
     }
 
     @Test
+    public void homePageNeverLosesFocus() throws Exception {
+        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        try {
+            PreviewPages home = new PreviewPages(host.get(), (card, item) -> {
+            });
+            TopNavigation navigation = new TopNavigation(host.get(), home, home::setTab, home::atTop);
+            host.get().setContentView(navigation);
+            home.setDiscovery(new PreviewDiscovery());
+            PreviewLibraryLoader.Snapshot snapshot = new PreviewLibraryLoader.Snapshot();
+            for (int i = 1; i <= 12; i++) {
+                Movie movie = new Movie(i, "/movie" + i, "Film " + i, i, "A synopsis.", 2024, 7, "", null, 100000,
+                                        i == 1 ? 10000 : 0, 0, 0, false, false, false, false, i, i, 1920, 1080, "AAC",
+                                        null, null, null, 0, 1, 1000, 0);
+                PreviewLibraryLoader.Entry entry = new PreviewLibraryLoader.Entry(movie, i, 0, "Drama");
+                snapshot.movies.add(entry);
+                snapshot.recent.add(entry);
+                if (i == 1)
+                    snapshot.continuingMovies.add(entry);
+            }
+            home.setSnapshot(snapshot);
+            home.setTab(0);
+            walk(navigation, "home");
+        } finally {
+            host.pause().stop().destroy();
+        }
+    }
+
+    @Test
     public void filesPageNeverLosesFocus() throws Exception {
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
@@ -139,7 +167,7 @@ public class P44FocusWalkerTest {
     }
 
     /** Every focusable item, every direction: after each press something still has focus. */
-    static void walk(View root, String page) throws Exception {
+    public static void walk(View root, String page) throws Exception {
         PreviewPagesTest.layout(root);
         List<View> stops = new ArrayList<>();
         collect(root, stops);

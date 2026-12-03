@@ -108,6 +108,12 @@ public class SettingsWorkspaceTest {
         layout();
     }
 
+    /** P44 (owner approved, 30 Nov): the focus walker on Settings: no press from any item loses focus. */
+    @Test
+    public void settingsNeverLosesFocus() throws Exception {
+        com.archos.mediacenter.video.leanback.P44FocusWalkerTest.walk(root, "settings");
+    }
+
     /** 0.158 (page sheet SETTINGS.md): no tiles; seven tabs; Settings opens on Playback with focus on its tab. */
     @Test
     public void sevenTabsOpenOnPlaybackAndBackGoesToTheTabThenOut() {
