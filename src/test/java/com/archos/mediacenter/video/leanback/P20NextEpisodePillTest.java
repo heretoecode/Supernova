@@ -47,4 +47,60 @@ public class P20NextEpisodePillTest {
         assertTrue("the words are drawn", top >= 0);
         assertEquals("the drawn words sit on the pill's middle line", (height - 1) / 2f, (top + bottom) / 2f, 2.5f);
     }
+
+    /**
+     * RULES §14d: the pill sits 22 px (at 1080p) above the title's visible top, not above its padded box. The name is
+     * drawn at the foot of a tall box; the gap is measured from the pill's foot to the first drawn row of the name.
+     */
+    @Test
+    public void thePillSits22pxAboveTheVisibleTitle() throws Exception {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        android.widget.FrameLayout card = new android.widget.FrameLayout(c);
+        HeroText block = new HeroText(c, card);
+        TextView label = NextEpisodeLabel.create(c);
+        label.setText("New episode every Sunday");
+        label.setVisibility(View.VISIBLE);
+        label.setBackground(null);
+        label.setTextColor(android.graphics.Color.BLACK);
+        float density = c.getResources().getDisplayMetrics().density;
+        block.label(label, Math.round(NextEpisodeLabel.LABEL_DP * density));
+        TextView title = new TextView(c);
+        title.setText("Fixture Title");
+        title.setTextSize(34);
+        title.setTextColor(android.graphics.Color.WHITE);
+        title.setIncludeFontPadding(false);
+        title.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.START);
+        int box = Math.round(120 * density);
+        block.logo(title, Math.round(430 * density), box);
+        int width = Math.round(960 * density);
+        int height = Math.round(410 * density);
+        for (int pass = 0; pass < 3; pass++) {
+            card.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                         View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+            card.layout(0, 0, width, height);
+            block.copy.getViewTreeObserver().dispatchOnPreDraw();
+        }
+        android.graphics.Bitmap bitmap =
+            android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888);
+        card.draw(new android.graphics.Canvas(bitmap));
+        int[] at = new int[2];
+        title.getLocationInWindow(at);
+        int[] origin = new int[2];
+        card.getLocationInWindow(origin);
+        int titleTop = at[1] - origin[1];
+        int titleLeft = at[0] - origin[0];
+        int drawnTop = -1;
+        for (int y = titleTop; y < titleTop + title.getHeight() && drawnTop < 0; y++)
+            for (int x = titleLeft; x < titleLeft + title.getWidth(); x++)
+                if (android.graphics.Color.red(bitmap.getPixel(x, y)) > 128) {
+                    drawnTop = y;
+                    break;
+                }
+        assertTrue("the name is drawn", drawnTop >= 0);
+        int[] labelAt = new int[2];
+        label.getLocationInWindow(labelAt);
+        int labelFoot = labelAt[1] - origin[1] + label.getHeight();
+        float expected = 22 / 2f * density;
+        assertEquals("pill foot to the name's visible top", expected, drawnTop - labelFoot, 3 * density);
+    }
 }

@@ -556,6 +556,30 @@ public final class OfficialTitleArtwork {
     }
 
     /**
+     * P20 (RULES §14d): how far below the top of its box the title's visible top sits: the logo's drawn top (logos
+     * are cropped to their opaque edge and drawn at the foot of the box), or the top of the name's capital letters.
+     */
+    public static int visibleTop(TextView view) {
+        int height = view.getHeight();
+        if (height <= 0)
+            return 0;
+        Drawable foreground = view.getForeground();
+        if (foreground instanceof Logo) {
+            Logo logo = (Logo) foreground;
+            if (!logo.alignBottom)
+                return 0;
+            float[] size = placement(logo.bitmap.getWidth(), logo.bitmap.getHeight(), view.getWidth(), height);
+            return Math.max(0, Math.round(height - size[1]));
+        }
+        android.text.Layout layout = view.getLayout();
+        if (layout == null || view.getText().length() == 0)
+            return 0;
+        int baseline = view.getTotalPaddingTop() + layout.getLineBaseline(0);
+        int capitals = Math.round(view.getTextSize() * .72f);
+        return Math.max(0, Math.min(height, baseline - capitals));
+    }
+
+    /**
      * Logo placement (RULES §19; owner, 18 Nov 2026; title-style/05): every logo the same area, 42% of the title's
      * box (the 900 × 240 box at 1080p on the heroes), wide ones capped by width, tall ones by height.
      */

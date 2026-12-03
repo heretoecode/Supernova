@@ -24,6 +24,8 @@ public final class HeroText
 
     public final LinearLayout copy;
     private final Context context;
+    private View label;
+    private View logo;
 
     public HeroText(Context context, FrameLayout card)
     {
@@ -36,6 +38,31 @@ public final class HeroText
         card.addView(copy, new FrameLayout.LayoutParams(-1, -1));
         // Everything below this spacer is pushed to the foot: the block grows upwards, the buttons stay put.
         copy.addView(new View(context), new LinearLayout.LayoutParams(1, 0, 1));
+        copy.getViewTreeObserver().addOnPreDrawListener(this::placeLabel);
+    }
+
+    /**
+     * P20 (RULES §14d): the label sits 22 px above the logo's visible top, not above its padded box. Checked before
+     * each frame (the logo arrives late); when the gap changes the frame is skipped and laid out again.
+     */
+    private boolean placeLabel()
+    {
+        if (label == null || label.getVisibility() != View.VISIBLE || !(logo instanceof android.widget.TextView))
+            return true;
+        int inset = OfficialTitleArtwork.visibleTop((android.widget.TextView)logo);
+        int margin = labelMargin(px(22), inset);
+        LinearLayout.LayoutParams size = (LinearLayout.LayoutParams)label.getLayoutParams();
+        if (size.bottomMargin == margin)
+            return true;
+        size.bottomMargin = margin;
+        label.setLayoutParams(size);
+        return false;
+    }
+
+    /** The label's bottom margin so its foot sits `gap` above the logo's visible top, `inset` into the logo's box. */
+    static int labelMargin(int gap, int inset)
+    {
+        return gap - inset;
     }
 
     private int px(int px1080)
@@ -49,12 +76,14 @@ public final class HeroText
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, heightPx);
         size.bottomMargin = px(22);
         copy.addView(label, size);
+        this.label = label;
     }
 
     /** The logo, or the name when there is no logo, inside its box. */
     public void logo(View logo, int widthPx, int heightPx)
     {
         copy.addView(logo, new LinearLayout.LayoutParams(widthPx, heightPx));
+        this.logo = logo;
     }
 
     /** The optional title line ("Season 2 · Episode 8 · Title"), 24 px under the logo. */
