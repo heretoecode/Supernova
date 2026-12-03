@@ -10,12 +10,13 @@ Release notes: `RELEASE_NOTES.md`. Work branch: `claude/supernova-github-access-
 | **0.158.8** (code 1588) | `ecd7066` | run 45750826340: all 2226 tests passed; lint found 2 errors (an Android 7 call in the start-up timer, `String.join`) | **Not signed**; fixed in `d1502b3`, everything carried into 0.158.9 | Group 1 (D1–D13), B1, the next-episode label, Keep / Clear search history, no Phone key, NOVA N1 N2½ N4 N5 N9, the diagnostics upgrade |
 | **0.158.9** (code 1589) | `a4bf56e` | run 45764555253 (attempt 2 green: all 2229 tests, lint, tooling; attempt 1 had one flaky library-scroll test). Earlier tries: `d1502b3` (lint), `e325203` (the workflow still expected 0.158.7) | **Signed 26 Nov 2026**, run 45774774374; artifact `supernova-0157-signed-qa` (`Supernova_0.158.9.apk`), kept until 10 Dec 2026: https://github.com/heretoecode/Supernova/actions/runs/45774774374/artifacts/15095636245 **Install this one.** | Everything in 0.158.8, plus Home's one-button hero and trimmed More (Exclude from hero), no Move / Hide on Home, the top bar's grey box, player seek box and language names, Audio boost stepper, Search tips under the keyboard, six posters a row, Mark as watched without a notice |
 | **0.158.17** (code 1597) | `20c78df` | run 47176893632: all tests, lint and tooling green (earlier tries: missing test types, Settings tests after the Advanced move, the old Backup page's tests, a start-up deadlock in the test JVM, Pillow missing on the runner) | **Signed 3 Dec 2026**, run 47186199694; artifact `supernova-0157-signed-qa` (`Supernova_0.158.17.apk`): https://github.com/heretoecode/Supernova/actions/runs/47186199694/artifacts/15765595798 **Install this one.** | P54a/b/d crash fixes, P54c diagnostics, start-up deadlock fix, Backup redesign, Back up automatically, Trakt page, About QR codes and licence reader, P20 |
+| **0.158.18** (code 1598) | `c53be74` | run 47193245592: all tests, lint and tooling green (earlier try 47186589157: a byte-order mark in the translate code, and the automatic backup thread crashing the test JVM) | **Signed 3 Dec 2026**, run 47201574501; artifact `supernova-0157-signed-qa` (`Supernova_0.158.18.apk`): https://github.com/heretoecode/Supernova/actions/runs/47201574501/artifacts/15771138678 **Install this one.** | Also translate other languages (Experimental), on its own |
 
 ## Part C, the last run (3 Dec 2026): final report
 
 **Result:** two APKs. **0.158.17** signed (run 47186199694, artifact `supernova-0157-signed-qa`,
-`Supernova_0.158.17.apk`). **0.158.18** (Also translate other languages, Experimental, on its own): conformance run
-47186589157 on `949b576` — *signing: to be filled in*. Install 0.158.17 first; 0.158.18 adds only the translate
+`Supernova_0.158.17.apk`). **0.158.18** (Also translate other languages, Experimental, on its own): **signed** (run 47201574501,
+from green conformance 47193245592 on `c53be74`; artifact `Supernova_0.158.18.apk`: https://github.com/heretoecode/Supernova/actions/runs/47201574501/artifacts/15771138678). 0.158.18 holds everything in 0.158.17 plus only the translate
 switch, so it can be judged by itself.
 
 **Checklist (`DONE_CHECKLIST.md`, 104 rows):** 17 done (test and render), 53 not proven (built and tested, no render
@@ -55,7 +56,7 @@ or not checkable here, each row says why), 22 moved to the next version by the o
 | J54 | Trakt | What Trakt holds (counts of films, episodes, lists, ratings) is not shown. | The sheet says to tune it with real data once the owner signs in. |
 | J55 | Translate | Covers subtitle files beside the video whose name holds "forced" or "foreign"; not a forced track inside the video, nor downloading foreign-parts subtitles. | The native engine draws one subtitle track at a time; OpenSubtitles' foreign-parts filter isn't in our client. |
 | J56 | Build | The conformance workflow installs Pillow before the tooling tests. | The runner's Python stopped shipping it on 3 Dec; the P45 comparison test needs it. |
-
+| J57 | Backup | Automatic backup does not start under the test framework (a check on the device fingerprint). | Its thread outlived a test, opened a torn-down database and crashed the test machine (3 Dec); tests call its pure parts. |
 ### Moved, parked and blocked (owner, 3 Dec)
 - **Moved to the next version:** the rest of the NOVA clean-out (batches 3+, the lock test, measurements), P42 the
   performance pass (with P37 (b) and P41 (c)), P43 the bug hunt, P48, P49, P50, P51, and NOVA 6.6.6–6.6.9 (TMDB

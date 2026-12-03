@@ -7,7 +7,7 @@ and how the owner works. **If you are new: read this file, then the "Start here"
 
 - An Android TV media player for the owner's **NVIDIA Shield** (52" TV), forked from **NOVA Video Player**
   (Archos). TV only: no phone or tablet layouts.
-- Package `app.supernova.player`. Current released version **0.158.17** (code 1597), signed 3 Dec 2026 (run 47186199694; see `docs/0.158/REPORT_0158_C.md`); 0.158 was signed by
+- Package `app.supernova.player`. Current released version **0.158.18** (code 1598), signed 3 Dec 2026 (run 47201574501; see `docs/0.158/REPORT_0158_C.md`); 0.158 was signed by
   run 44426716646 of `.github/workflows/supernova-0157-qa.yml` (artifact `supernova-0157-signed-qa`); see
   `PROJECT_STATUS.md`. Google Drive
   delivery is not configured.

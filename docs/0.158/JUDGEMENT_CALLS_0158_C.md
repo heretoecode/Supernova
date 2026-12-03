@@ -65,3 +65,4 @@ Made overnight under CLAUDE.md › Working unattended (no questions asked). Each
 | J54 | Trakt | What Trakt holds (counts of films, episodes, lists, ratings) is not shown. | The sheet says to tune it with real data once the owner signs in. |
 | J55 | Translate | Covers subtitle files beside the video whose name holds "forced" or "foreign"; not a forced track inside the video, nor downloading foreign-parts subtitles. | The native engine draws one subtitle track at a time; OpenSubtitles' foreign-parts filter isn't in our client. |
 | J56 | Build | The conformance workflow installs Pillow before the tooling tests. | The runner's Python stopped shipping it on 3 Dec; the P45 comparison test needs it. |
+| J57 | Backup | Automatic backup does not start under the test framework (a check on the device fingerprint). | Its thread outlived a test, opened a torn-down database and crashed the test machine (3 Dec); tests call its pure parts. |

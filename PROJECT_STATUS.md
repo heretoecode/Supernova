@@ -1,7 +1,11 @@
 # Supernova — project status
 
-Updated 3 December 2026 (coding run: 0.158.17 signed; 0.158.18 translate building). Keep this page short and current: update it at the
+Updated 3 December 2026 (coding run finished: 0.158.17 and 0.158.18 signed). Keep this page short and current: update it at the
 end of every session.
+
+## 0.158 part C, the last run (3 Dec): **0.158.18 signed** (run 47201574501, from green conformance run 47193245592 on `c53be74`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.18.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47201574501/artifacts/15771138678.
+Also translate other languages (Experimental, on by default), on its own. **The run is finished**: final report in `docs/0.158/REPORT_0158_C.md` › "Part C, the last run". Waiting for the owner: install, the next diagnostics report (P54c SFTP), J53.
 
 ## 0.158 part C, the next run (3 Dec): **0.158.17 signed** (run 47186199694, from green conformance run 47176893632 on `20c78df`)
 Artifact `supernova-0157-signed-qa` (`Supernova_0.158.17.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47186199694/artifacts/15765595798.
