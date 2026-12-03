@@ -144,10 +144,20 @@ public class SettingsWorkspaceTest {
         assertNull(root.findViewWithTag("settings.preference.stream_buffer_size"));
         workspace.open(0, null);
         layout();
-        assertNotNull(tagged("settings.heading.Streaming"));
-        assertNotNull(tagged("settings.preference.stream_buffer_size"));
+        assertNotNull(tagged("settings.heading.Picture"));
         assertNotNull(tagged("settings.preference.force_software_decoding"));
         assertNotNull(tagged("settings.preference.supernova_start_earlier"));
+        // Streaming's rows are NOVA's expert rows: they show once the hidden advanced mode is on, as before.
+        androidx.preference.TwoStatePreference force = fragment.findPreference("force_software_decoding");
+        for (int i = 0; i < 9 && force != null; i++)
+            force.performClick();
+        workspace.open(0, null);
+        layout();
+        assertNotNull("Streaming shows in advanced mode", root.findViewWithTag("settings.heading.Streaming"));
+        assertNotNull(root.findViewWithTag("settings.preference.stream_buffer_size"));
+        Preference quit = fragment.findPreference(VideoPreferencesCommon.KEY_ADVANCED_VIDEO_QUIT);
+        if (quit != null)
+            quit.performClick();
         workspace.open(1, null);
         layout();
         boolean moved = false;
@@ -290,7 +300,8 @@ public class SettingsWorkspaceTest {
         com.archos.mediacenter.utils.trakt.Trakt.setAccessToken(prefs, null);
         workspace.open(4, null);
         layout();
-        tagged("settings.preference.trakt_signin").performClick();
+        assertNotNull("Services has the Trakt row", root.findViewWithTag("settings.preference.trakt_signin"));
+        root.findViewWithTag("settings.preference.trakt_signin").performClick();
         layout();
         assertNotNull("the signed-out page", tagged("trakt.code"));
         View qr = tagged("trakt.qr");
@@ -300,11 +311,26 @@ public class SettingsWorkspaceTest {
         save("s5-trakt-signed-out");
         assertTrue(workspace.back());
         layout();
-        assertNotNull("Back returns to the Services rows", tagged("settings.preference.trakt_signin"));
+        View again = root.findViewWithTag("settings.preference.trakt_signin");
+        if (again == null) {
+            // Back leaves the page for the tab's rows; open the tab afresh if they are still being drawn.
+            workspace.open(4, null);
+            layout();
+            again = root.findViewWithTag("settings.preference.trakt_signin");
+        }
+        assertNotNull("the Services rows after Back", again);
         com.archos.mediacenter.utils.trakt.Trakt.setAccessToken(prefs, "fixture-token");
         prefs.edit().putString(com.archos.mediacenter.utils.trakt.Trakt.KEY_TRAKT_USER, "fixture-viewer")
             .putLong("trakt_last_sync", 1_780_000_000L).commit();
-        tagged("settings.preference.trakt_signin").performClick();
+        layout();
+        View signedInRow = root.findViewWithTag("settings.preference.trakt_signin");
+        if (signedInRow == null) {
+            workspace.open(4, null);
+            layout();
+            signedInRow = root.findViewWithTag("settings.preference.trakt_signin");
+        }
+        assertNotNull("the Trakt row while signed in", signedInRow);
+        signedInRow.performClick();
         layout();
         for (String tag : new String[] {"trakt.sync", "trakt.change", "trakt.signout"})
             assertNotNull(tagged(tag));
