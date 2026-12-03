@@ -1829,14 +1829,14 @@
     {
       "id": "module:MediaLib",
       "name": "MediaLib",
-      "version": "329ad8ace4862e90ac67131b7d9c90471feb214d",
+      "version": "5d982a254ac953e49d3c542ab9d948677850b64e",
       "licence": "Apache-2.0",
       "url": "https://github.com/heretoecode/aos-MediaLib",
       "role": "Library, scraper and media database.",
       "source": ".github/build/nova-ci.xml",
       "text_asset": "foundation/legal/nova-archos-and-local-modules.txt",
       "text_sha256": "a30bcc79b65b3c1c15c9828dcca9ed194424411ecf25989fec567fb422225d2d",
-      "licence_source": "https://github.com/heretoecode/aos-MediaLib/blob/329ad8ace4862e90ac67131b7d9c90471feb214d/LICENSE.txt"
+      "licence_source": "https://github.com/heretoecode/aos-MediaLib/blob/5d982a254ac953e49d3c542ab9d948677850b64e/LICENSE.txt"
     },
     {
       "id": "module:FileCoreLibrary",

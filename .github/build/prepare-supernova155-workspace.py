@@ -3,7 +3,7 @@
 import argparse,subprocess
 from pathlib import Path
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);a=p.parse_args();root=a.root.resolve()
-repos={'MediaLib':('heretoecode/aos-MediaLib','329ad8ace4862e90ac67131b7d9c90471feb214d'),'FileCoreLibrary':('nova-video-player/aos-FileCoreLibrary','c4b760c55102c72d45f68b0d16999fc1f4f013a7'),'native/libnativehelper':('nova-video-player/aos-libnativehelper','ab46fb536b594b25f93611ad7ef0f27b8fc24edb'),'native/audiocompress':('nova-video-player/aos-audiocompress','3a3f9324d2550bd305060e1c52b803121ea09aad')}
+repos={'MediaLib':('heretoecode/aos-MediaLib','5d982a254ac953e49d3c542ab9d948677850b64e'),'FileCoreLibrary':('nova-video-player/aos-FileCoreLibrary','c4b760c55102c72d45f68b0d16999fc1f4f013a7'),'native/libnativehelper':('nova-video-player/aos-libnativehelper','ab46fb536b594b25f93611ad7ef0f27b8fc24edb'),'native/audiocompress':('nova-video-player/aos-audiocompress','3a3f9324d2550bd305060e1c52b803121ea09aad')}
 for name,(repo,sha) in repos.items():
  dest=root/name;dest.parent.mkdir(parents=True,exist_ok=True)
  subprocess.run(['git','clone','--filter=blob:none','--no-checkout','https://github.com/'+repo+'.git',str(dest)],check=True);subprocess.run(['git','-C',str(dest),'checkout','--detach',sha],check=True)

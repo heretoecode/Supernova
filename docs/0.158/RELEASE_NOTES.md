@@ -21,6 +21,11 @@ The app shows the same notes in About › What's New. Run links and test counts 
   in its row and says where it saved; Restore lists every backup in that folder, newest first (one copied in from
   another device too), shows what it holds, asks first, and offers Restart now when done. Android's file chooser no
   longer opens.
+- **Settings › System › Back up automatically:** Off · Every day · Every week (default) · Every month; keeps the
+  last five automatic backups and never removes one made by hand.
+- **Settings › Services › Trakt:** now a page of its own. Signed out: go to trakt.tv/activate and enter the code, or
+  scan the QR code, and the page turns into the signed-in page by itself. Signed in: when it last synced, Sync now,
+  Change account and Sign out (asks first). Signing in turns no switch on.
 - **Settings › About:** each service and component opens with one QR code to its site or licence; a component's
   licence can be read in full.
 - **Settings:** no Advanced section any more: its rows sit where they belong (Playback › Picture and the new Playback ›
