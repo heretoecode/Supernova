@@ -16,8 +16,7 @@
     "notes": [
       "## 0.158.17: SFTP playback fix, Settings and finishing touches",
       "Fix: SFTP videos play again: 0.158.16's subtitle-file listing on network folders is off",
-      "Settings: Advanced's rows moved to Playback and Audio; new Library › Look for new videos",
-      "USB drives: both drives' titles come back after the TV wakes (NOVA's fix)",
+      "Settings: Advanced's rows moved to Playback and Audio; new Look for new videos and Start a little earlier",
       "Library Care: Check matches lists titles whose name doesn't match their files",
       "Details: clearer delete for a removed connection; even row headings; the pill sits just above the title; rounded trailer window",
       "Home: the hero cross-fades; menus and panels show fade bands where there is more",

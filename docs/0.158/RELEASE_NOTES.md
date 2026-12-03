@@ -12,8 +12,8 @@ The app shows the same notes in About › What's New. Run links and test counts 
 - **Settings:** no Advanced section any more: its rows sit where they belong (Playback › Picture and the new Playback ›
   Streaming, Audio › Sound). New: Library › Look for new videos (Every 3 hours · 6 hours · 12 hours · Daily · Only
   when I ask; six hours by default); plugging in a drive and the Scan buttons always look at once.
-- **USB drives after the TV wakes (NOVA's fix):** both drives' titles come back after the Shield sleeps and wakes, and
-  unplugging one drive only removes its titles.
+  New: Playback › Resume › Start a little earlier (Off · 5 · 10 · 30 s, default 5): a resumed video starts a few
+  seconds back; a chosen chapter or bookmark starts exactly.
 - **Library Care:** Check matches also lists every film and episode whose name shares nothing with its file or
   folder, with Fix match · It's right (P6).
 - **Details:** Delete on a copy whose connection was removed says so and takes it out of the library (P4); the row
