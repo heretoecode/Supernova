@@ -2877,15 +2877,37 @@ public final class PreviewPages extends FrameLayout {
         LibraryItemMenu.show(getContext(), anchor, spec);
     }
 
-    static final int HERO_FADE_MS = 450;
-
-    /** The hero as it looks now, for the cross-fade; null when it has no size yet. */
-    private android.graphics.drawable.BitmapDrawable snapshot(View hero) {
+    /**
+     * The hero as it looks now, for the cross-fade (P28): its picture without the words, or its words alone; never the
+     * carousel dots (they move on their own at the midpoint). Null when it has no size yet.
+     */
+    private android.graphics.drawable.BitmapDrawable snapshot(View hero, boolean words) {
         if (hero.getWidth() <= 0 || hero.getHeight() <= 0 || ((ViewGroup)hero).getChildCount() == 0)
+            return null;
+        View copy = hero.findViewWithTag("featured.copy");
+        if (words && copy == null)
             return null;
         android.graphics.Bitmap picture = android.graphics.Bitmap.createBitmap(
             hero.getWidth(), hero.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
-        hero.draw(new Canvas(picture));
+        Canvas canvas = new Canvas(picture);
+        if (words) {
+            Rect at = new Rect(0, 0, copy.getWidth(), copy.getHeight());
+            ((ViewGroup)hero).offsetDescendantRectToMyCoords(copy, at);
+            canvas.translate(at.left, at.top);
+            copy.draw(canvas);
+        } else {
+            int copyWas = copy == null ? View.VISIBLE : copy.getVisibility();
+            int dotsWas = featuredIndicators == null ? View.VISIBLE : featuredIndicators.getVisibility();
+            if (copy != null)
+                copy.setVisibility(View.INVISIBLE);
+            if (featuredIndicators != null && featuredIndicators.getParent() == hero)
+                featuredIndicators.setVisibility(View.INVISIBLE);
+            hero.draw(canvas);
+            if (copy != null)
+                copy.setVisibility(copyWas);
+            if (featuredIndicators != null && featuredIndicators.getParent() == hero)
+                featuredIndicators.setVisibility(dotsWas);
+        }
         android.graphics.drawable.BitmapDrawable drawable =
             new android.graphics.drawable.BitmapDrawable(getResources(), picture);
         drawable.setBounds(0, 0, hero.getWidth(), hero.getHeight());
@@ -2893,22 +2915,54 @@ public final class PreviewPages extends FrameLayout {
     }
 
     /**
-     * The changing hero (page sheet HOME.md; owner §11): the frame stays still while the old picture fades out over the
-     * new one (about 450 ms), the new one drifting in slightly; the text follows just after. Never an empty frame.
+     * The changing hero (page sheet HOME.md; owner §11; P28): the frame stays still; the old picture stays over the
+     * new one and fades out over 600 ms on an ease-in-out curve, the new one drifting in slightly. The old words fade
+     * out over the first half, the new ones in over the second (never overlapping); the dot moves at the midpoint.
      */
     private void crossFade(LinearLayout hero, PreviewFeaturedCard incoming, android.graphics.drawable.BitmapDrawable
-                           outgoing, int direction) {
+                           outgoing, android.graphics.drawable.BitmapDrawable outgoingWords, int direction,
+                           Runnable moveDot) {
         hero.getOverlay().add(outgoing);
+        if (outgoingWords != null)
+            hero.getOverlay().add(outgoingWords);
+        View newWords = incoming.findViewWithTag("featured.copy");
+        if (newWords != null)
+            newWords.setAlpha(0f);
         incoming.setTranslationX(dp(10) * direction);
-        incoming.animate().translationX(0).setDuration(HERO_FADE_MS).start();
-        android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofInt(255, 0);
-        fade.setDuration(HERO_FADE_MS);
-        fade.addUpdateListener(step -> outgoing.setAlpha((int)step.getAnimatedValue()));
+        incoming.animate()
+            .translationX(0)
+            .setDuration(HeroFade.DURATION_MS)
+            .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
+            .start();
+        boolean[] dotMoved = {false};
+        android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        fade.setDuration(HeroFade.DURATION_MS);
+        fade.setInterpolator(new android.view.animation.LinearInterpolator());
+        fade.addUpdateListener(step -> {
+            float t = step.getAnimatedFraction();
+            outgoing.setAlpha(HeroFade.oldPicture(t));
+            if (outgoingWords != null)
+                outgoingWords.setAlpha(HeroFade.oldWords(t));
+            if (newWords != null)
+                newWords.setAlpha(HeroFade.newWords(t));
+            if (!dotMoved[0] && HeroFade.dotMoved(t)) {
+                dotMoved[0] = true;
+                moveDot.run();
+            }
+        });
         fade.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
                 hero.getOverlay().remove(outgoing);
                 outgoing.getBitmap().recycle();
+                if (outgoingWords != null) {
+                    hero.getOverlay().remove(outgoingWords);
+                    outgoingWords.getBitmap().recycle();
+                }
+                if (newWords != null)
+                    newWords.setAlpha(1f);
+                if (!dotMoved[0])
+                    moveDot.run();
             }
         });
         fade.start();
@@ -3329,8 +3383,9 @@ public final class PreviewPages extends FrameLayout {
                 }
             }
             // Changing hero (HOME.md): keep a picture of the outgoing one to fade out over the new one.
-            android.graphics.drawable.BitmapDrawable outgoing =
-                tab == 0 && c.type == HERO && featuredDirection != 0 && motionAllowed() ? snapshot(v) : null;
+            boolean changingHero = tab == 0 && c.type == HERO && featuredDirection != 0 && motionAllowed();
+            android.graphics.drawable.BitmapDrawable outgoing = changingHero ? snapshot(v, false) : null;
+            android.graphics.drawable.BitmapDrawable outgoingWords = changingHero ? snapshot(v, true) : null;
             v.removeAllViews();
             v.setFocusable(false);
             v.setOnClickListener(null);
@@ -3379,13 +3434,18 @@ public final class PreviewPages extends FrameLayout {
                     dotsAt.topMargin = -dotsHeight - dp(6);
                     v.addView(featuredIndicators, dotsAt);
                     featuredIndicators.setVisibility(heroes.size() > 1 ? View.VISIBLE : View.INVISIBLE);
-                    if (!heroes.isEmpty())
-                        featuredIndicators.setPosition(heroes.size(), Math.floorMod(featuredIndex, heroes.size()));
+                    Runnable moveDot = () -> {
+                        if (!heroes.isEmpty())
+                            featuredIndicators.setPosition(heroes.size(),
+                                                           Math.floorMod(featuredIndex, heroes.size()));
+                    };
                     v.animate().cancel();
                     v.setAlpha(1f);
                     v.setTranslationX(0);
                     if (outgoing != null) {
-                        crossFade(v, featured, outgoing, featuredDirection);
+                        crossFade(v, featured, outgoing, outgoingWords, featuredDirection, moveDot);
+                    } else {
+                        moveDot.run();
                     }
                     featuredDirection = 0;
                 } else {
