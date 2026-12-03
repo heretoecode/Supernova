@@ -2339,6 +2339,9 @@ public final class FilesPage extends LinearLayout
     // ---- Check matches (owner, 12 Nov 2026) --------------------------------------------------------------------
     private final List<com.archos.mediacenter.video.browser.adapters.object.Base> media = new java.util.ArrayList<>();
     private final List<MatchCheck.Change> changes = new java.util.ArrayList<>();
+    /** P6 (c): titles whose name shares no word with their file or folder, found by the last check. */
+    private final List<com.archos.mediacenter.video.browser.adapters.object.Video> looksWrong =
+        new java.util.ArrayList<>();
     private volatile boolean checking;
     private volatile boolean stopCheck;
     private int checkedSoFar;
@@ -2361,6 +2364,7 @@ public final class FilesPage extends LinearLayout
         stopCheck = false;
         checkedSoFar = 0;
         changes.clear();
+        looksWrong.clear();
         List<com.archos.mediacenter.video.browser.adapters.object.Base> library = new java.util.ArrayList<>(media);
         Context app = getContext().getApplicationContext();
         new Thread(() -> {
@@ -2373,11 +2377,22 @@ public final class FilesPage extends LinearLayout
                     });
                 }
             }, () -> stopCheck);
+            List<com.archos.mediacenter.video.browser.adapters.object.Video> wrong = wrongMatches(library);
             post(() -> {
                 checking = false;
                 lastCheckMs = System.currentTimeMillis();
                 changes.clear();
                 changes.addAll(found);
+                looksWrong.clear();
+                java.util.Set<String> fineAlready = getContext().getSharedPreferences(CARE, Context.MODE_PRIVATE)
+                    .getStringSet("not_a_movie", java.util.Collections.emptySet());
+                for (com.archos.mediacenter.video.browser.adapters.object.Video video : wrong)
+                {
+                    if (!fineAlready.contains(String.valueOf(video.getId())))
+                    {
+                        looksWrong.add(video);
+                    }
+                }
                 refreshMatches();
             });
         }, "CheckMatches").start();
@@ -2410,9 +2425,9 @@ public final class FilesPage extends LinearLayout
         {
             return "Not run yet";
         }
-        if (!changes.isEmpty())
+        if (!changes.isEmpty() || !looksWrong.isEmpty())
         {
-            return changes.size() + " to review";
+            return (changes.size() + looksWrong.size()) + " to review";
         }
         return "No changes · " + new java.text.SimpleDateFormat("d MMM", java.util.Locale.UK).format(
             new java.util.Date(lastCheckMs));
@@ -2421,9 +2436,14 @@ public final class FilesPage extends LinearLayout
     /** The Check matches review page: each change old → new with Accept · Keep current · Fix match. */
     private void matchResults(LinearLayout column)
     {
-        if (changes.isEmpty())
+        if (changes.isEmpty() && looksWrong.isEmpty())
         {
             column.addView(text("No changes: every movie still finds its own match", 16, Color.WHITE));
+            return;
+        }
+        wrongRows(column);
+        if (changes.isEmpty())
+        {
             return;
         }
         List<Action> all = new java.util.ArrayList<>();
@@ -2446,6 +2466,57 @@ public final class FilesPage extends LinearLayout
             String current = change.movie.getName() == null ? "" : change.movie.getName();
             actionRow(column, "film", current + "  →  " + change.newTitle,
                       "Found from the file name: " + change.movie.getFilenameNonCryptic(), "Movie", actions, false);
+        }
+    }
+
+    /** P6 (c): the films and episodes in the library whose matched name shares no word with their file or folder. */
+    static List<com.archos.mediacenter.video.browser.adapters.object.Video> wrongMatches(
+        List<com.archos.mediacenter.video.browser.adapters.object.Base> library)
+    {
+        List<com.archos.mediacenter.video.browser.adapters.object.Video> videos = new java.util.ArrayList<>();
+        for (com.archos.mediacenter.video.browser.adapters.object.Base item : library)
+        {
+            if (item instanceof com.archos.mediacenter.video.browser.adapters.object.Movie
+                || item instanceof com.archos.mediacenter.video.browser.adapters.object.Episode)
+            {
+                videos.add((com.archos.mediacenter.video.browser.adapters.object.Video) item);
+            }
+        }
+        return MatchCheck.mismatches(videos, FilesPage::writtenNames);
+    }
+
+    /** P6 (c): a title's file name, the folder that names it and its matched name (a show's name for an episode). */
+    static String[] writtenNames(com.archos.mediacenter.video.browser.adapters.object.Video video)
+    {
+        android.net.Uri uri = video.getFileUri();
+        String matched = video instanceof com.archos.mediacenter.video.browser.adapters.object.Episode
+            ? ((com.archos.mediacenter.video.browser.adapters.object.Episode) video).getShowName()
+            : video.getName();
+        return new String[] {uri == null ? null : uri.getLastPathSegment(), showFolder(uri), matched};
+    }
+
+    /** P6 (c): each title that looks wrongly matched, with Fix match · It's right, above the lookup's changes. */
+    private void wrongRows(LinearLayout column)
+    {
+        for (com.archos.mediacenter.video.browser.adapters.object.Video video : new java.util.ArrayList<>(looksWrong))
+        {
+            List<Action> actions = new java.util.ArrayList<>();
+            actions.add(new Action("Fix match", "edit", () -> {
+                if (folderActions != null)
+                {
+                    folderActions.fixMatch(video);
+                }
+            }));
+            actions.add(new Action("It's right", "check", () -> {
+                fine("not_a_movie", String.valueOf(video.getId()));
+                looksWrong.remove(video);
+                publishBadge();
+                refreshMatches();
+            }));
+            String[] names = writtenNames(video);
+            String matched = names[2] == null ? "" : names[2];
+            actionRow(column, "film", matched + " · looks wrong",
+                      bestGuess(video.getFilenameNonCryptic(), where(video)), null, actions, false);
         }
     }
 

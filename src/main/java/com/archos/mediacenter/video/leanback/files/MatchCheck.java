@@ -95,6 +95,25 @@ public final class MatchCheck
         return changes;
     }
 
+    /**
+     * P6 (c) (owner, 27 Nov): Check matches also compares every title, films and episodes, with the names written in
+     * its file and folder (MatchSanity) and lists the ones that share no word, for review. {@code names} gives each
+     * item's file name, folder name and matched title. Pure, for tests.
+     */
+    static <T> List<T> mismatches(List<T> items, java.util.function.Function<T, String[]> names)
+    {
+        List<T> found = new ArrayList<>();
+        for (T item : items)
+        {
+            String[] written = names.apply(item);
+            if (written != null && written.length == 3 && MatchSanity.looksWrong(written[0], written[1], written[2]))
+            {
+                found.add(item);
+            }
+        }
+        return found;
+    }
+
     /** Worker thread only: applies a change (the new match's details are fetched and saved for that film). */
     public static boolean accept(Context context, Change change)
     {

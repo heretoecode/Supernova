@@ -37,4 +37,16 @@ public class P6MatchSanityTest
         assertFalse(MatchSanity.looksWrong("S01E01.mkv", "Season 1", "Some Show"));
         assertFalse(MatchSanity.looksWrong("video.mkv", null, ""));
     }
+
+    /** P6 (c): Check matches lists every title whose name shares no word with its file or folder, and only those. */
+    @Test
+    public void checkMatchesListsTheMismatches()
+    {
+        String[] wrong = {"Only Fools and Horses - S01E05 - A Slow Bus to Chingford.mp4", "Season 01", "Surfside 6"};
+        String[] right = {"Only Fools and Horses - S01E01 - Big Brother.mp4", "Season 01", "Only Fools and Horses"};
+        String[] film = {"Film Title (2020) [1080p].mkv", "Film Title (2020)", "Film Title"};
+        java.util.List<String[]> found = MatchCheck.mismatches(java.util.Arrays.asList(wrong, right, film), n -> n);
+        org.junit.Assert.assertEquals(1, found.size());
+        org.junit.Assert.assertSame(wrong, found.get(0));
+    }
 }

@@ -188,6 +188,17 @@ public class PlaybackSubtitlePanelTest {
         layout(main);
     }
 
+    /** P44 (owner, 30 Nov): the player's Playback Settings never lose focus, on any tab, in any direction. */
+    @Test
+    public void playbackSettingsNeverLoseFocus() throws Exception {
+        for (int tab : new int[] {PlaybackSubtitlePanel.TAB_SUBTITLES, PlaybackSubtitlePanel.TAB_AUDIO,
+                                  PlaybackSubtitlePanel.TAB_PLAYBACK}) {
+            open(tab);
+            com.archos.mediacenter.video.leanback.P44FocusWalkerTest.walk(main.getWindow().getDecorView(),
+                                                                          "Playback Settings tab " + tab);
+        }
+    }
+
     @After
     public void close() {
         panel.close();
@@ -229,7 +240,7 @@ public class PlaybackSubtitlePanelTest {
 
     /** P23 (owner, 27 Nov): every value ends at the same right edge as the switches; delays step with ‹ ›. */
     @Test
-    public void valuesEndAtOneRightEdgeAndDelaysUseChevrons() {
+    public void valuesEndAtOneRightEdgeAndDelaysUseChevrons() throws Exception {
         for (int tab : new int[] {PlaybackSubtitlePanel.TAB_AUDIO, PlaybackSubtitlePanel.TAB_SUBTITLES}) {
             open(tab);
             java.util.List<View> rows = new java.util.ArrayList<>();
@@ -249,6 +260,7 @@ public class PlaybackSubtitlePanelTest {
             }
             int spread = ((java.util.TreeSet<Integer>)edges).last() - ((java.util.TreeSet<Integer>)edges).first();
             assertTrue("values on tab " + tab + " end at one edge: " + edges, spread <= 2);
+            capture(main, tab == PlaybackSubtitlePanel.TAB_AUDIO ? "p23-audio-values" : "p23-subtitle-values");
         }
     }
 
