@@ -3,6 +3,10 @@
 Updated 2 December 2026 (coding run: 0.158.13 signed with R2 and DT3 fixed; BRIEF_0158_C › "The next run's plan" stage 1 in progress). Keep this page short and current: update it at the
 end of every session.
 
+## 0.158 part C, the next run (3 Dec): **0.158.14 signed** (run 46999670972, from green conformance run 46994168639 on `0f169d9`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.14.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/46999670972/artifacts/15669490886.
+P3 (episodes offer the version menu) and P2's first half (reconnecting a server re-links). Next: 0.158.15.
+
 ## 0.158 part C, the next run (2 Dec): **0.158.13 signed** (run 46955406107, from green conformance run 46948648754 on `f54a9e8`)
 Artifact `supernova-0157-signed-qa` (`Supernova_0.158.13.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/46955406107/artifacts/15646497641.
 **R2 and DT3 fixed and proven** (each test failed before its fix and passes after; renders in `docs/0.158/proof/`),

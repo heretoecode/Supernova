@@ -4,14 +4,14 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
-## 0.158.14 (code 1594) — 2 Dec 2026: episode versions and reconnecting servers
+## 0.158.14 (code 1594) — signed 3 Dec 2026 (run 46999670972): episode versions and reconnecting servers
 - **Episodes with more than one copy** offer the same Play menu as films on OK: best first, the copy last chosen
   ticked, where you were carried over. Copies that can't be reached are not offered (P3).
 - **Reconnecting a server you already have** keeps the address the library already uses (sftp or sshj, the port typed
   or not, a trailing slash), so its videos are no longer added a second time (P2, first half). Copies already made by
   earlier reconnections are not cleared yet.
 
-## 0.158.13 (code 1593) — 2 Dec 2026: the two lingering bugs, the 0.158.12 diagnostics, a crash safety net
+## 0.158.13 (code 1593) — signed 2 Dec 2026 (run 46955406107): the two lingering bugs, the 0.158.12 diagnostics, a crash safety net
 **The two old bugs (owner's top priority)**
 - **Your own library page** scrolls behind the top bar under the same fade as Movies and TV Shows; the solid bar is
   gone (R2, P14). The bar used to decide, before the page had built its content, that this page couldn't run behind it.
