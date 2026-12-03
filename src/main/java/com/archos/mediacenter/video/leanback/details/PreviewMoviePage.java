@@ -2452,6 +2452,7 @@ public final class PreviewMoviePage extends ScrollView {
                           Uri.parse("https://i.ytimg.com/vi/" + extra.mVideoKey + "/hqdefault.jpg"), true,
                           diagnosticMedia(), "details.extras", "video_thumbnail");
                 card.setTag("extra:" + extra.mVideoKey);
+                card.showYouTubeMark();
                 Diagnostics.semantic(card, "details.extra." + extra.mVideoKey);
                 card.setOnClickListener(v -> PreviewTrailer.show((Activity)getContext(), extra));
                 View.OnFocusChangeListener focus = card.getOnFocusChangeListener();

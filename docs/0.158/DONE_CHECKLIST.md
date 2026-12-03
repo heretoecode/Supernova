@@ -58,7 +58,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P35 — The Extras player isn't the approved window | — | — | not started |
 | P36 — "On Disney+ / Prime Video / Netflix" opens the app, not the title | — | — | not started |
 | P37 — Posters pop in while scrolling a library page the first time | — | — | not started |
-| P38 — The YouTube mark is missing from the Extras cards | — | — | not started |
+| P38 — The YouTube mark is missing from the Extras cards | `P38ExtrasMarkTest` | — | not proven (red play mark drawn on every Extras card; render beside `details-v3/tv/18` to come) |
 | P39 — Details' facts line shows the show's full TMDB counts, then corrects itself | — | — | not started |
 | P40 — New titles show before they are ready | — | — | not started |
 | P41 — Switching media pages from the top bar feels slow | — | — | not started |

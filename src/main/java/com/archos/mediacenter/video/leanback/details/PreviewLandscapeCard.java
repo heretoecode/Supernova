@@ -81,6 +81,21 @@ final class PreviewLandscapeCard extends LinearLayout {
         setContentDescription(name + (detail == null ? "" : " · " + detail));
     }
 
+    /** P38: the red play mark, centred, on an Extras card; it stays at rest and when focused. */
+    void showYouTubeMark() {
+        availability.setImageDrawable(new YouTubeMark());
+        int size = dp(40);
+        availability.getLayoutParams().width = size;
+        availability.getLayoutParams().height = size;
+        availability.setVisibility(VISIBLE);
+        availability.requestLayout();
+    }
+
+    /** P38: true while the card shows the red play mark. */
+    boolean showsYouTubeMark() {
+        return availability.getVisibility() == VISIBLE && availability.getDrawable() instanceof YouTubeMark;
+    }
+
     /**
      * The season card (DETAILS.md › Episodes tab, `tv/26`): the same size as an episode card; the season's own 2:3
      * poster whole on the left; "Season 1", "10 episodes · 2 watched" and "Open season ›" beside it.
