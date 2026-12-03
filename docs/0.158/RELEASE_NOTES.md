@@ -4,7 +4,7 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
-## 0.158.15 (code 1595) — 3 Dec 2026: Library Care, the outline on every panel, softer shades
+## 0.158.15 (code 1595) — signed 3 Dec 2026 (run 47051896112): Library Care, the outline on every panel, softer shades
 - **Missing files:** a copy whose server connection is gone (for example from an earlier reconnection) shows in
   Missing files at once, saying "Its connection was removed", with Find it again and Remove. Nothing is removed
   without you (P2, P4).

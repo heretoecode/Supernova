@@ -132,7 +132,26 @@ public final class FilesPage extends LinearLayout
     public boolean atTop()
     {
         View focus = findFocus();
+        // P33 (owner, 27 Nov): Your Library scrolled down is not at its top: Up scrolls it back first, and only Up at
+        // the very top leaves for the top bar.
+        if (tabs.openTab() == YOUR_LIBRARY && browser == null && yourLibraryScroll() > 0)
+        {
+            return false;
+        }
         return focus == null || isInside(top, focus);
+    }
+
+    /** How far Your Library is scrolled down (0 at its top, or when it has no scrolling content). */
+    int yourLibraryScroll()
+    {
+        for (int i = 0; i < body.getChildCount(); i++)
+        {
+            if (body.getChildAt(i) instanceof ScrollView)
+            {
+                return body.getChildAt(i).getScrollY();
+            }
+        }
+        return 0;
     }
 
     /**

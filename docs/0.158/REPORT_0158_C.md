@@ -82,6 +82,11 @@ Release notes: `RELEASE_NOTES.md`. Work branch: `claude/supernova-github-access-
 
 ## Part C, the next run (2 Dec 2026)
 
+### 0.158.15 (code 1595)
+**Signed 3 Dec 2026**: signing run 47051896112, from green conformance run 47000242384 on `9b18557`; artifact
+`supernova-0157-signed-qa` (`Supernova_0.158.15.apk`): https://github.com/heretoecode/Supernova/actions/runs/47051896112/artifacts/15693176914 **Install this one.** Release notes: RELEASE_NOTES.md ›
+0.158.15.
+
 ### 0.158.14 (code 1594)
 **Signed 3 Dec 2026**: signing run 46999670972, from green conformance run 46994168639 on `0f169d9`; artifact
 `supernova-0157-signed-qa` (`Supernova_0.158.14.apk`): https://github.com/heretoecode/Supernova/actions/runs/46999670972/artifacts/15669490886 **Install this one.** P3 episode versions, P2's
