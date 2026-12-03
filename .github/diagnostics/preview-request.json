@@ -1,18 +1,13 @@
 {
- "purpose": "P20, P53 detail; P3; P15/P18 renders scrolled; P35 rounded; P4; P40; P44",
+ "purpose": "0.158.17 signing renders: P53 fade bands, P23 values, Settings tabs (Stage 5), P20, P35, P3",
  "tests": [
-  "com.archos.mediacenter.video.leanback.P20NextEpisodePillTest",
   "com.archos.mediacenter.video.leanback.P53FadeBandsTest",
-  "com.archos.mediacenter.video.leanback.details.P3EpisodeVersionsTest",
-  "com.archos.mediacenter.video.leanback.P15DetailsTabsTest",
-  "com.archos.mediacenter.video.leanback.P18TabHeadingsTest",
-  "com.archos.mediacenter.video.leanback.details.P35TrailerWindowTest",
-  "com.archos.mediacenter.video.leanback.files.P4DeleteGoneConnectionTest",
-  "com.archos.mediacenter.video.leanback.search.P40SearchReadyTest",
-  "com.archos.mediacenter.video.leanback.P44FocusWalkerTest",
+  "com.archos.mediacenter.video.player.PlaybackSubtitlePanelTest",
   "com.archos.mediacenter.video.leanback.settings.SettingsWorkspaceTest",
-  "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest",
-  "com.archos.mediacenter.video.leanback.PreviewMoviePageTest"
+  "com.archos.mediacenter.video.leanback.P20NextEpisodePillTest",
+  "com.archos.mediacenter.video.leanback.details.P35TrailerWindowTest",
+  "com.archos.mediacenter.video.leanback.details.P3EpisodeVersionsTest",
+  "com.archos.mediacenter.video.leanback.files.P6MatchSanityTest"
  ],
  "variants": {
   "normal": {}

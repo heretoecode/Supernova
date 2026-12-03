@@ -4,6 +4,27 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
+## 0.158.17 (code 1597) — 3 Dec 2026: SFTP playback fix first, then Settings and finishing touches
+- **Fix (P54, urgent):** on 0.158.16 videos from an SFTP server failed to play and the app could close. 0.158.16 began
+  listing each network video's folder for subtitle files while you browsed (P47), extra traffic on the same server the
+  player needs. That listing is off for network videos until the cause is confirmed; files on this device keep it, and
+  Supernova's own subtitle finding carries on for network videos.
+- **Settings:** no Advanced section any more: its rows sit where they belong (Playback › Picture and the new Playback ›
+  Streaming, Audio › Sound). New: Library › Look for new videos (Every 3 hours · 6 hours · 12 hours · Daily · Only
+  when I ask; six hours by default); plugging in a drive and the Scan buttons always look at once.
+- **USB drives after the TV wakes (NOVA's fix):** both drives' titles come back after the Shield sleeps and wakes, and
+  unplugging one drive only removes its titles.
+- **Library Care:** Check matches also lists every film and episode whose name shares nothing with its file or
+  folder, with Fix match · It's right (P6).
+- **Details:** Delete on a copy whose connection was removed says so and takes it out of the library (P4); the row
+  headings in Episodes and Extras are the same size and weight (P18); the next-episode pill sits 22 px above the
+  title (P20); the trailer window has rounded corners (P35).
+- **Home:** the hero changes with a 600 ms cross-fade, old words out before the new come in (P28).
+- **Everywhere:** scrolling menus and panels show fade bands with an arrow where there is more (P53).
+- **Under the bonnet:** the old NOVA screens behind the retired "try new UI" switch are removed (clean-out batch 2);
+  the focus walker covers Home, Settings and the player's Playback Settings (P44); renders are compared with the
+  approved designs on every render run (P45).
+
 ## 0.158.16 (code 1596) — signed 3 Dec 2026 (run 47080167541): the owner's notes from the Shield, page by page
 - **Library pages:** toolbar buttons are the small box and the line sits about 12 px under them (P12, P30); rows load
   ahead of the scroll and a late poster fades in (P37 a, c); new files stay off the pages until matched (P40).
