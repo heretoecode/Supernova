@@ -561,6 +561,23 @@ public final class PreviewPages extends FrameLayout {
     private boolean heroOwnsHorizontal;
     private int carouselGeneration;
 
+    /**
+     * P28 (owner, 27 Nov): the next hero's artwork is fetched while the dot fills, so the change never waits on the
+     * network or shows an empty frame. (The cross-fade itself is not built yet.)
+     */
+    private void prefetchNextHero() {
+        List<Entry> candidates = featuredCandidates();
+        if (candidates.size() < 2)
+            return;
+        Entry next = candidates.get(Math.floorMod(featuredIndex + 1, candidates.size()));
+        if (next.backdrop != null)
+            try {
+                Picasso.get().load(next.backdrop).fetch();
+            } catch (RuntimeException unavailable) {
+                // Prefetching is best effort; the change still loads the picture as before.
+            }
+    }
+
     private void changeFeatured(int direction) {
         changeFeatured(direction, true);
     }
@@ -721,9 +738,10 @@ public final class PreviewPages extends FrameLayout {
                 changeFeatured(1, false);
             boolean idle = now - lastInteraction >= HeroRotationPolicy.IDLE_MS;
             if (featuredIndicators != null) {
-                if (visible && idle && motionAllowed() && count > 1)
+                if (visible && idle && motionAllowed() && count > 1) {
                     featuredIndicators.fillOver(heroClock.delay(now));
-                else
+                    prefetchNextHero();
+                } else
                     featuredIndicators.pauseFill();
             }
             postDelayed(this, visible && motionAllowed() && count > 1 ? Math.max(200, heroClock.delay(now))

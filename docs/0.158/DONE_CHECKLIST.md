@@ -48,7 +48,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P25 — Up from the first result jumps to the keyboard | `P25SearchUpTest` | — | not proven (Up goes to the top bar; render to come) |
 | P26 — No outline on any menu, panel or pop-up | `P26PanelOutlineTest` | — | not proven (shared surfaces now 70 % white; the dark outer shadow not built; renders to come) |
 | P27 — The age badge is cut off in the player | `P27AgeBadgeTest` | — | not proven (the badge's line now holds the whole box; render in the player to come) |
-| P28 — Smoother hero changes (owner, 27 Nov) | — | — | not started |
+| P28 — Smoother hero changes (owner, 27 Nov) | — | — | not proven (next hero's artwork fetched while the dot fills; the 600 ms cross-fade and text fade not built) |
 | P29 — The artwork edge's inner shade is a hard band | `P29ArtworkShadeTest` | — | not proven (soft fade built; render beside the photo to come) |
 | P30 — The toolbar line sits too far below the buttons | `P12ToolbarTest.toolbarButtonsAreSmallBoxesWithTheLineClose` | `p12-library-toolbar` | done |
 | P31 — Down from the top bar into a page with tabs lands on the open tab, never on content | `P31FilesEntryTest` | — | not proven (Files built; Settings and Details' tabs not checked) |
@@ -61,7 +61,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P38 — The YouTube mark is missing from the Extras cards | `P38ExtrasMarkTest` | — | not proven (red play mark drawn on every Extras card; render beside `details-v3/tv/18` to come) |
 | P39 — Details' facts line shows the show's full TMDB counts, then corrects itself | `P39LibraryCountsTest` | — | not proven (library shows never use TMDB totals; render to come) |
 | P40 — New titles show before they are ready | `P40UnreadyTitlesTest` | — | not proven (kept off Recently added, Home and the hero; Search still lists unmatched files) |
-| P41 — Switching media pages from the top bar feels slow | — | — | not started |
+| P41 — Switching media pages from the top bar feels slow | — | — | not proven ((a) and (b) already in place: focus moves at once, pages open after 250 ms; (c) keeping the four pages alive not built: they share one list that is rebuilt per page) |
 | P42 — Faster everywhere: a performance pass (owner, 30 Nov) | — | — | not started |
 | P43 — A general bug hunt (owner, 30 Nov) | — | — | not started |
 | P44 — An automatic focus walker (owner approved, 30 Nov) | `P44FocusWalkerTest` | — | not proven (walks Details and the own page; more pages to add) |
