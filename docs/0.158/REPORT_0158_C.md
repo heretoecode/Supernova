@@ -11,6 +11,63 @@ Release notes: `RELEASE_NOTES.md`. Work branch: `claude/supernova-github-access-
 | **0.158.9** (code 1589) | `a4bf56e` | run 45764555253 (attempt 2 green: all 2229 tests, lint, tooling; attempt 1 had one flaky library-scroll test). Earlier tries: `d1502b3` (lint), `e325203` (the workflow still expected 0.158.7) | **Signed 26 Nov 2026**, run 45774774374; artifact `supernova-0157-signed-qa` (`Supernova_0.158.9.apk`), kept until 10 Dec 2026: https://github.com/heretoecode/Supernova/actions/runs/45774774374/artifacts/15095636245 **Install this one.** | Everything in 0.158.8, plus Home's one-button hero and trimmed More (Exclude from hero), no Move / Hide on Home, the top bar's grey box, player seek box and language names, Audio boost stepper, Search tips under the keyboard, six posters a row, Mark as watched without a notice |
 | **0.158.17** (code 1597) | `20c78df` | run 47176893632: all tests, lint and tooling green (earlier tries: missing test types, Settings tests after the Advanced move, the old Backup page's tests, a start-up deadlock in the test JVM, Pillow missing on the runner) | **Signed 3 Dec 2026**, run 47186199694; artifact `supernova-0157-signed-qa` (`Supernova_0.158.17.apk`): https://github.com/heretoecode/Supernova/actions/runs/47186199694/artifacts/15765595798 **Install this one.** | P54a/b/d crash fixes, P54c diagnostics, start-up deadlock fix, Backup redesign, Back up automatically, Trakt page, About QR codes and licence reader, P20 |
 
+## Part C, the last run (3 Dec 2026): final report
+
+**Result:** two APKs. **0.158.17** signed (run 47186199694, artifact `supernova-0157-signed-qa`,
+`Supernova_0.158.17.apk`). **0.158.18** (Also translate other languages, Experimental, on its own): conformance run
+47186589157 on `949b576` — *signing: to be filled in*. Install 0.158.17 first; 0.158.18 adds only the translate
+switch, so it can be judged by itself.
+
+**Checklist (`DONE_CHECKLIST.md`, 104 rows):** 17 done (test and render), 53 not proven (built and tested, no render
+or not checkable here, each row says why), 22 moved to the next version by the owner's scope cut of 3 Dec, 1 blocked
+(N3), 1 held back, 1 left out, the rest recorded from earlier runs.
+
+### Built in this run
+- **P54a** the background series look-up no longer closes the app (MediaLib fork, `5d982a2`). **P54b** a key press
+  after a failed open no longer closes the app. **P54d** Back up works when the language follows the system; an
+  unreadable setting is skipped with a note.
+- **P54c** SFTP open failures: **not fixed.** The FileCore patch now records the failure's cause (redacted: no
+  addresses or names) in diagnostics; the fix follows the next report from the Shield. P47's network subtitle listing
+  stays paused as a precaution.
+- **Start-up freeze (found by the test build):** the SMB set-up and the network warm-up set up BouncyCastle's random
+  generator at the same moment and waited on each other for ever. The SMB set-up now waits for the warm-up to
+  finish. Not proven by a test: it depends on timing; the three later test builds ran without a hang.
+- **Settings › System › Backup** redesigned to `settings-v3/tv/12`–`15`, `18`: What to back up, Back up
+  automatically, Backups folder (Supernova's own picker), Back up now in the row, Restore from the folder's list →
+  In This Backup → Restart now. Android's file chooser no longer opens.
+- **Back up automatically** (owner, 3 Dec): Off · Every day · Every week (default) · Every month; keeps the last five
+  automatic backups; never removes one made by hand.
+- **Settings › Services › Trakt** is a page (`11a`, `11b`), signed out and signed in. Also fixed: the old settings
+  code greyed out the Trakt row once signed in, so Sync now and Sign out could not be reached.
+- **Settings › About:** one QR code in each pop-up, Read the licence; a version written in several parts is one row
+  (0.158.13 showed twice).
+- **P20** the next-episode pill sits 22 px above the logo's first drawn row.
+- **0.158.18: Also translate other languages** (owner, 3 Dec; Experimental, on by default).
+
+### Judgement calls (change any of them)
+| # | Item | Call | Why |
+| --- | --- | --- | --- |
+| J49 | Versions | The Trakt page and Back up automatically went into 0.158.17, not a 0.158.18 of their own; translate became 0.158.18. | Both were already on the branch when 0.158.17's build was fixed; splitting them out would have cost two more builds. Translate still ships alone, as asked. |
+| J50 | Backup | Nine tests of the old Back up and restore page were removed; a new test checks the Backup shortcut lands on the new rows (1080p and the smallest size). | SETTINGS.md retires that page; the tests checked buttons that no longer exist. |
+| J51 | Backup | Choose has five groups; Subtitle fonts is not one. | Subtitle fonts are not part of the backup engine yet. |
+| J52 | Backup | Restore's "Backups from another device…" line is plain wrapping text at the foot of the list, not a heading. | The first render cut it short and title-cased it. |
+| J53 | Playback | Streaming's rows (buffer size, parser sync) still show only after NOVA's hidden advanced unlock. | Unchanged NOVA behaviour; showing expert rows to everyone is a design question for the owner. |
+| J54 | Trakt | What Trakt holds (counts of films, episodes, lists, ratings) is not shown. | The sheet says to tune it with real data once the owner signs in. |
+| J55 | Translate | Covers subtitle files beside the video whose name holds "forced" or "foreign"; not a forced track inside the video, nor downloading foreign-parts subtitles. | The native engine draws one subtitle track at a time; OpenSubtitles' foreign-parts filter isn't in our client. |
+| J56 | Build | The conformance workflow installs Pillow before the tooling tests. | The runner's Python stopped shipping it on 3 Dec; the P45 comparison test needs it. |
+
+### Moved, parked and blocked (owner, 3 Dec)
+- **Moved to the next version:** the rest of the NOVA clean-out (batches 3+, the lock test, measurements), P42 the
+  performance pass (with P37 (b) and P41 (c)), P43 the bug hunt, P48, P49, P50, P51, and NOVA 6.6.6–6.6.9 (TMDB
+  reliability, rescrape artwork, watched-status rules, Trakt scrobbling, token refresh, list IDs, AC3).
+- **Parked by the owner, 3 Dec:** Subtitles for the hard of hearing; Hide spoilers.
+- **Blocked:** N3 (NOVA's USB-after-wake fix): 20 conflicts with our MediaLib scan patches; needs a careful merge.
+
+### For the owner
+1. Install **0.158.17**; then **0.158.18** when signed, and try a film with a forced/foreign subtitle file beside it.
+2. Send the next **diagnostics report** from the Shield: it now says why SFTP videos fail to open (P54c).
+3. Before the next coding run: say whether Streaming's expert rows should show without the hidden unlock (J53).
+
 ## What each item became
 
 ### Group 1 — the diagnostics fixes
