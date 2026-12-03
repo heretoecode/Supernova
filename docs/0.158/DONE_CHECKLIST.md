@@ -38,7 +38,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P15 — The Details tab's icon and word are far apart | — | — | not started |
 | P16 — Tab buttons are still big boxes | — | — | not started |
 | P17 — The focused tab sits on the separator line | — | — | not started |
-| P18 — Tab content starts at different heights | — | — | not started |
+| P18 — Tab content starts at different heights | `P18TabHeadingsTest` | — | not proven (one heading rule on Episodes, Extras, More Like This; render beside `details-v3` to come) |
 | P19 — Hero and rows cut off left and right | `DT3DetailsEdgesTest` | `dt3-show-episodes` | done |
 | P20 — "New episode every Sunday": the text isn't centred in its pill, and the pill sits far above the logo | `P20NextEpisodePillTest` | — | not proven (words centred; 22 px above the logo's visible top not built: needs the logo's opaque edge measured) |
 | P21 — Deleting an episode opens an old warning, not ours | `P21OneDeleteWarningTest` | — | not proven (episode, several episodes and season deletes use the one warning; render to come) |
