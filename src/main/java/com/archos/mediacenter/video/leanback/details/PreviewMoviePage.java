@@ -2065,7 +2065,7 @@ public final class PreviewMoviePage extends ScrollView {
             if (seasonNumber >= 0 && season.getKey() != seasonNumber)
                 continue;
             // DETAILS.md › Episodes tab: one row per season under a plain heading (not focusable).
-            TextView heading = text(season.getKey() == 0 ? "Specials" : "Season " + season.getKey(), 18);
+            TextView heading = rowHeading(text(season.getKey() == 0 ? "Specials" : "Season " + season.getKey(), 16));
             PreviewIcon.apply(heading, "tv", 16);
             episodes.addView(heading);
             PreviewEpisodeRow row =
@@ -2374,7 +2374,7 @@ public final class PreviewMoviePage extends ScrollView {
                 logoSize.rightMargin = dp(8);
                 heading.addView(logo, logoSize);
             }
-            TextView words = text(group.equals(IN_LIBRARY) ? "In Your Library" : "On " + group, 18);
+            TextView words = rowHeading(text(group.equals(IN_LIBRARY) ? "In Your Library" : "On " + group, 16));
             if (provider == null)
                 PreviewIcon.apply(words, "library", 16);
             heading.addView(words);
@@ -2468,7 +2468,7 @@ public final class PreviewMoviePage extends ScrollView {
         for (Map.Entry<String, List<ScraperTrailer>> category : categories.entrySet()) {
             if (category.getValue().isEmpty())
                 continue;
-            TextView heading = text(category.getKey(), 18);
+            TextView heading = rowHeading(text(category.getKey(), 16));
             // DT5: one row design: every row heading has its icon (Trailers a play mark, the rest film).
             PreviewIcon.apply(heading, category.getKey().equals("Trailers") ? "play" : "film", 16);
             heading.setPadding(dp(5), dp(12), 0, dp(4));
@@ -2878,6 +2878,16 @@ public final class PreviewMoviePage extends ScrollView {
         window.setLayout(width, Math.min(maximum, scroll.getMeasuredHeight()));
         window.setGravity(Gravity.CENTER);
         scroll.requestFocus();
+    }
+
+    /**
+     * A row heading on the tabs (RULES §26; P45 found them larger and lighter than the design): white, 32 px at 1080p,
+     * medium weight, with its icon.
+     */
+    static TextView rowHeading(TextView heading) {
+        heading.setTextColor(0xFFFFFFFF);
+        heading.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        return heading;
     }
 
     private void infoSection(LinearLayout page, String label, String value) {

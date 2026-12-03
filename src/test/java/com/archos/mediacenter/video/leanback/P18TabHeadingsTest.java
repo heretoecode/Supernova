@@ -81,6 +81,11 @@ public class P18TabHeadingsTest {
                     View heading = content.getChildAt(i);
                     if (!(heading instanceof android.widget.TextView) || heading.isFocusable())
                         continue;
+                    // RULES §26 (found by the P45 comparison): headings 32 px at 1080p, medium weight, white.
+                    android.widget.TextView words = (android.widget.TextView) heading;
+                    float size = 16 * words.getResources().getDisplayMetrics().scaledDensity;
+                    assertEquals(tab + ": heading size", size, words.getTextSize(), 0.5f);
+                    assertEquals(tab + ": heading white", 0xFFFFFFFF, words.getCurrentTextColor());
                     View row = content.getChildAt(i + 1);
                     if (first) {
                         firstGaps.add(top(heading) - bottom(tabRow));
