@@ -186,7 +186,8 @@ final class BackupRows
             labels.add(BackupFolder.describe(backup));
         }
         labels.add("— ");
-        labels.add("— Backups from another device: copy them into " + where + " and they appear here.");
+        labels.add(PreviewDialog.NOTE + "Backups from another device: copy them into " + where
+                   + " and they appear here.");
         PreviewDialog.choose(c, "Restore", labels.toArray(new String[0]), 0, java.util.Collections.emptySet(),
                              index -> {
                                  if (index < found.size())

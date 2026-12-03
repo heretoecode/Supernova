@@ -268,6 +268,8 @@ public class SettingsWorkspaceTest {
         list.getWindow().getDecorView().findViewsWithText(foot, "Backups from another device",
                                                           View.FIND_VIEWS_WITH_TEXT);
         assertFalse("the plain line at the foot", foot.isEmpty());
+        assertTrue("the foot line is plain text that wraps, not a heading",
+                   ((TextView)foot.get(0)).getText().toString().startsWith("Backups from another device: copy"));
         assertNull("no Android file picker opens",
                    org.robolectric.Shadows.shadowOf(host.get()).getNextStartedActivity());
         com.archos.mediacenter.video.leanback.PreviewPagesTest.captureMenu(list, "s5-restore-list");
@@ -353,6 +355,12 @@ public class SettingsWorkspaceTest {
         assertEquals("• One", versions.get(0)[1]);
         assertEquals("0.2.1", versions.get(1)[0]);
         assertEquals("0.1", versions.get(2)[0]);
+        // A version written in parts is one row, its parts one after another (About showed 0.158.13 twice).
+        org.json.JSONObject parts = new org.json.JSONObject(
+            "{\"current\":{\"version\":\"0.3\",\"notes\":[\"## 0.3: A\",\"One\",\"## 0.3: B\",\"Two\"]}}");
+        java.util.List<String[]> merged = SettingsAboutPage.versions(parts);
+        assertEquals(1, merged.size());
+        assertEquals("• One\n• Two", merged.get(0)[1]);
     }
 
     /** 0.156 page pattern (mock-ups settings/03–05): tabs in the header, rows below, values level with titles. */

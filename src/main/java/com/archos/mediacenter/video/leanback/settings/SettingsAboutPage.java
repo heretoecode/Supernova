@@ -359,7 +359,7 @@ final class SettingsAboutPage extends LinearLayout
             {
                 if (any || body.length() > 0)
                 {
-                    into.add(new String[] {title, body.toString().trim()});
+                    add(into, title, body.toString().trim());
                 }
                 String heading = line.substring(3);
                 int colon = heading.indexOf(':');
@@ -372,8 +372,20 @@ final class SettingsAboutPage extends LinearLayout
         }
         if (any || body.length() > 0)
         {
-            into.add(new String[] {title, body.toString().trim()});
+            add(into, title, body.toString().trim());
         }
+    }
+
+    /** A version written in several parts (0.158.12, 0.158.13) is one row: its parts follow one another. */
+    private static void add(List<String[]> into, String title, String body)
+    {
+        String[] last = into.isEmpty() ? null : into.get(into.size() - 1);
+        if (last != null && last[0].equals(title))
+        {
+            last[1] = last[1] + "\n" + body;
+            return;
+        }
+        into.add(new String[] {title, body});
     }
 
     private static JSONObject readHistory(Context context)

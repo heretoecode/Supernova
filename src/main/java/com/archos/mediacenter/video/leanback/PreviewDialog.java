@@ -514,6 +514,19 @@ public final class PreviewDialog {
         int footerHeight = 0;
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
+            if (labels[i].startsWith(NOTE)) {
+                // A plain line of help at the foot (Restore's "Backups from another device…"): wraps, never a heading.
+                TextView note = new TextView(c);
+                note.setTag(i);
+                note.setText(labels[i].substring(NOTE.length()));
+                note.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+                note.setTextSize(11);
+                int inset = SupernovaStyle.dp(c, SupernovaStyle.ROW_INSET_DP);
+                note.setPadding(inset, dp(c, 4), inset, dp(c, 6));
+                rows.addView(note, new LinearLayout.LayoutParams(-1, -2));
+                height += 16 * (1 + labels[i].length() / 48) + 10;
+                continue;
+            }
             boolean group = labels[i].startsWith("— ");
             if (labels[i].equals("— ")) {
                 // A single action at the foot is set apart by a plain line, no heading (RULES §10).
@@ -611,7 +624,7 @@ public final class PreviewDialog {
         measure.setTextSize(14 * c.getResources().getDisplayMetrics().scaledDensity);
         int longest = 0;
         for (String label : labels)
-            if (!label.startsWith("— "))
+            if (!label.startsWith("— ") && !label.startsWith(NOTE))
                 longest = Math.max(longest, (int)Math.ceil(measure.measureText(label)));
         // Approved global rule: width = longest item (icon + text + tick) + breathing room, between 360px and 40% of the screen.
         int width = SupernovaStyle.menuWidth(c, longest + dp(c, 18 + 10 + 18 + 6), pad + Math.round(pad * 1.2f));
@@ -742,6 +755,8 @@ public final class PreviewDialog {
     }
 
     private static final String CHOICE_ROWS = "choice.rows";
+    /** A label starting with this is a plain wrapping line of help, not a choice or heading. */
+    public static final String NOTE = "\u2139 ";
     private static final String SELECTED_HEADING = "choice.selected.heading";
 
     /**
