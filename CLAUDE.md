@@ -55,6 +55,11 @@ and how the owner works. **If you are new: read this file, then the "Start here"
 - **Signing: standing approval (owner, 17 Nov 2026).** Sign every version as soon as the conformance run of the exact
   same source is green, without asking; tell the owner it is signed and where the APK is. (Replaces "the owner approves
   every signing".) Publishing anywhere else still needs the owner.
+- **Owner's walkthrough every version (owner, 3 Dec 2026).** Tests and renders miss things the owner sees on the Shield
+  (the Details clipping, the solid top bar on the own library page). After each version is signed, give the owner a
+  walkthrough list, page by page in the app's order: what changed on each page, with the items marked "not proven"
+  first. The bugs the owner finds go into that version's review notes and are fixed first in the next build, ahead of
+  new items.
 - **Release notes for every APK (owner, 19 Nov 2026).** Every signed APK, even a point release with one fix or
   tweak, gets its own release notes: its own section in `docs/<version>/RELEASE_NOTES.md` (e.g. 0.158.1, 0.158.2 …)
   and its own entry, with its date, in the app's About › What's New. **With every signing, also bring `main` forward
