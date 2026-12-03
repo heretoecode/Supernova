@@ -31,6 +31,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     private LinearLayout body, rail, right;
     private ScrollView rightScroll;
     private FoundationAboutWorkspace about;
+    /** Stage 5 (SETTINGS.md): the approved About page; the older About workspace is no longer opened. */
+    private SettingsAboutPage aboutPage;
     private final java.util.Map<String, Integer> aboutSelections = new java.util.HashMap<>();
     private RecyclerView.Adapter<?> observed;
     private int category = -1, gridSelection;
@@ -413,6 +415,12 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             .putExtra("supernova_settings_category", category)
             .putExtra("supernova_settings_section", section);
         paintRail();
+        aboutPage = null;
+        if (category == 7) {
+            aboutPage = new SettingsAboutPage(getContext());
+            right.addView(aboutPage, new LayoutParams(-1, -1));
+            return;
+        }
         if (category == 7) {
             LinearLayout shadowRail = new LinearLayout(getContext()), host = new LinearLayout(getContext());
             right.addView(host, new LayoutParams(-1, -1));
@@ -1008,6 +1016,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             about.enterContent();
             return;
         }
+        if (aboutPage != null && aboutPage.enter())
+            return;
         String anchor = anchors.get(category + ":" + section);
         View restore = anchor == null ? null : right.findViewWithTag(anchor);
         if (restore != null && restore.isShown() && restore.requestFocus())
@@ -1058,6 +1068,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         if (category >= 0 && event.getAction() == KeyEvent.ACTION_DOWN &&
             event.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT && right.hasFocus() && !(findFocus() instanceof Row)) {
             if (about != null && about.handleBack())
+                return true;
+            if (aboutPage != null && aboutPage.handleLeft())
                 return true;
             selectedRail().requestFocus();
             return true;

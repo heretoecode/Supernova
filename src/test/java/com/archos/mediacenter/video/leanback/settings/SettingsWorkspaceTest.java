@@ -160,6 +160,49 @@ public class SettingsWorkspaceTest {
         assertNotNull(tagged("settings.preference.supernova_look_for_new"));
     }
 
+    /**
+     * Stage 5 (SETTINGS.md › About, mock-ups settings-v3/tv/16 v5): the version line, Services › and Open-source
+     * licences ›, then What's New in two columns: versions on the left, the focused version's notes on the right;
+     * Right moves into the notes, Left back to the version.
+     */
+    @Test
+    public void aboutShowsTwoButtonsAndWhatsNewInTwoColumns() throws Exception {
+        workspace.open(7, null);
+        layout();
+        assertNotNull(tagged("about.version"));
+        assertNotNull(tagged("about.services"));
+        assertNotNull(tagged("about.licences"));
+        workspace.enter();
+        layout();
+        assertTrue("Down from the tab lands on Services", tagged("about.services").hasFocus());
+        View first = tagged("about.version.0"), second = tagged("about.version.1");
+        TextView notes = (TextView)tagged("about.notes");
+        assertTrue(second.requestFocus());
+        layout();
+        String secondNotes = notes.getText().toString();
+        assertTrue(first.requestFocus());
+        layout();
+        assertNotEquals("the notes follow the focused version", secondNotes, notes.getText().toString());
+        key(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertTrue("Right moves into the notes", notes.hasFocus());
+        key(KeyEvent.KEYCODE_DPAD_LEFT);
+        assertTrue("Left goes back to the version", first.hasFocus());
+        com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(root, "s5-about");
+    }
+
+    @Test
+    public void everyPointReleaseIsItsOwnVersion() throws Exception {
+        org.json.JSONObject history = new org.json.JSONObject(
+            "{\"current\":{\"version\":\"0.2.2\",\"notes\":[\"## 0.2.2: Fixes\",\"One\",\"## 0.2.1: First\","
+            + "\"Two\"]},\"history\":[{\"version\":\"0.1\",\"notes\":[\"Three\"]}]}");
+        java.util.List<String[]> versions = SettingsAboutPage.versions(history);
+        assertEquals(3, versions.size());
+        assertEquals("0.2.2", versions.get(0)[0]);
+        assertEquals("• One", versions.get(0)[1]);
+        assertEquals("0.2.1", versions.get(1)[0]);
+        assertEquals("0.1", versions.get(2)[0]);
+    }
+
     /** 0.156 page pattern (mock-ups settings/03–05): tabs in the header, rows below, values level with titles. */
     /** Moving along the tabs switches the page at once (RULES §4); a tab's sections stack with their headings. */
     @Test

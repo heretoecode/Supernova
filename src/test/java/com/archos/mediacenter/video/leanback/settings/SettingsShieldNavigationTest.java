@@ -134,9 +134,9 @@ public class SettingsShieldNavigationTest {
     public void aboutIsATabAndSystemShowsDiagnosticsUnderItsHeading() {
         settings.workspace.open(7, null);
         settle();
-        assertNotNull(findType(root, FoundationAboutWorkspace.class));
+        assertNotNull(findType(root, SettingsAboutPage.class));
         openDiagnostics();
-        assertNull(findType(root, FoundationAboutWorkspace.class));
+        assertNull(findType(root, SettingsAboutPage.class));
         assertEquals("tabs, content", 2, ((ViewGroup) root.findViewWithTag("settings.category")).getChildCount());
         assertNotNull(root.findViewWithTag("settings.heading.Diagnostics"));
         key(KeyEvent.KEYCODE_DPAD_DOWN);
