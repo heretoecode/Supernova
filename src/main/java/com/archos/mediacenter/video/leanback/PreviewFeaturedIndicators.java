@@ -6,7 +6,6 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
-import android.view.animation.LinearInterpolator;
 import androidx.core.graphics.ColorUtils;
 
 /**
@@ -23,8 +22,15 @@ final class PreviewFeaturedIndicators extends View
     private float[] weights = new float[0];
     private int current = -1;
     private ValueAnimator morph;
-    private ValueAnimator filling;
+    /**
+     * P8 (owner, 27 Nov: the dot never filled on the Shield): the fill follows the clock in onDraw rather than an
+     * animator, so it runs even when the device's animation scale is off (animators then jump straight to the end).
+     */
+    private boolean filling;
     private float fill;
+    private float fillFrom;
+    private long fillStart;
+    private long fillEnd;
 
     PreviewFeaturedIndicators(Context context)
     {
@@ -84,28 +90,34 @@ final class PreviewFeaturedIndicators extends View
     /** Fills the current pill from where it is to full over {@code remainingMs} (the time to the next hero). */
     void fillOver(long remainingMs)
     {
-        if (filling != null)
+        fillFrom = fill;
+        fillStart = android.os.SystemClock.uptimeMillis();
+        fillEnd = fillStart + Math.max(1, remainingMs);
+        filling = true;
+        postInvalidateOnAnimation();
+    }
+
+    /** P8: where the fill is now, from the clock. */
+    private void advanceFill()
+    {
+        if (!filling)
         {
-            filling.cancel();
+            return;
         }
-        filling = ValueAnimator.ofFloat(fill, 1f);
-        filling.setDuration(Math.max(1, remainingMs));
-        filling.setInterpolator(new LinearInterpolator());
-        filling.addUpdateListener(value -> {
-            fill = (float) value.getAnimatedValue();
-            invalidate();
-        });
-        filling.start();
+        long now = android.os.SystemClock.uptimeMillis();
+        float done = Math.min(1f, Math.max(0f, (now - fillStart) / (float) (fillEnd - fillStart)));
+        fill = fillFrom + (1f - fillFrom) * done;
+        if (done >= 1f)
+        {
+            filling = false;
+        }
     }
 
     /** Focus on the hero: the fill stops where it is. */
     void pauseFill()
     {
-        if (filling != null)
-        {
-            filling.cancel();
-            filling = null;
-        }
+        advanceFill();
+        filling = false;
     }
 
     /** A press, or a new hero: the pill starts empty again. */
@@ -118,6 +130,7 @@ final class PreviewFeaturedIndicators extends View
 
     float fill()
     {
+        advanceFill();
         return fill;
     }
 
@@ -125,6 +138,11 @@ final class PreviewFeaturedIndicators extends View
     protected void onDraw(Canvas canvas)
     {
         super.onDraw(canvas);
+        advanceFill();
+        if (filling)
+        {
+            postInvalidateOnAnimation();
+        }
         if (weights.length == 0)
         {
             return;

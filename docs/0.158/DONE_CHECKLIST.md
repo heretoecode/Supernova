@@ -28,7 +28,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P5 — Missing files never flags anything, and the row is information only | `P5MissingRowTest`, `FilesPageTest.opensOnThisDeviceAndLibraryCareSaysNoneWithoutAnArrow` | — | not proven (row built: Check now; the stale copies themselves wait for P2; render to come) |
 | P6 — Wrong matches nobody flags | `NameTmdbIdTest` (MediaLib), `P6MatchSanityTest` | — | not proven ((b) and (d) built; (a) the matcher's cause and (c) Check matches listing not built) |
 | P7 — Launch focus on Home in the top bar (owner, 27 Nov) | — | — | not proven (built in MainFragment's first draw; no launch test exists yet) |
-| P8 — The current carousel dot doesn't fill | — | — | not started |
+| P8 — The current carousel dot doesn't fill | `P8CarouselDotTest` | — | not proven (fill now follows the clock: works with animations off; filling still waits for 30 s idle, as HOME.md) |
 | P9 — Remove from Continue Watching (owner, 27 Nov) | — | — | not started |
 | P10 — Mark as unwatched on every library long-press (owner) | `P10EpisodeMenuTest` | — | not proven (episodes built; library pages already had it) |
 | P11 — Remove from library on every long-press (owner) | `P10EpisodeMenuTest` | — | not proven (episodes built; films and shows already had it) |
