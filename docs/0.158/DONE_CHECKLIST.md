@@ -30,8 +30,8 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P7 — Launch focus on Home in the top bar (owner, 27 Nov) | — | — | not started |
 | P8 — The current carousel dot doesn't fill | — | — | not started |
 | P9 — Remove from Continue Watching (owner, 27 Nov) | — | — | not started |
-| P10 — Mark as unwatched on every library long-press (owner) | — | — | not started |
-| P11 — Remove from library on every long-press (owner) | — | — | not started |
+| P10 — Mark as unwatched on every library long-press (owner) | `P10EpisodeMenuTest` | — | not proven (episodes built; library pages already had it) |
+| P11 — Remove from library on every long-press (owner) | `P10EpisodeMenuTest` | — | not proven (episodes built; films and shows already had it) |
 | P12 — Toolbar buttons are still the old big boxes | `P12ToolbarTest` | `p12-library-toolbar` | in progress |
 | P13 — A jump when focus moves from the toolbar to the first poster | — | — | not started |
 | P14 — Your own library page: the solid bar under the top bar | `R2OwnPageTopBarTest.ownPageRunsBehindTheTopBarLikeMovies` | `r2-own-page-scrolled` | done |

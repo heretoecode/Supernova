@@ -30,6 +30,12 @@ final class PreviewEpisodeMenu {
     }
 
     /** OK on an episode card: plays it, from where you stopped. */
+    /** P10: watched, or started (a resume point) and not finished. Pure, for tests. */
+    static boolean watchedOrStarted(Episode episode) {
+        return com.archos.mediacenter.video.leanback.PreviewSeriesJourney.completed(episode)
+            || episode.getResumeMs() > 0;
+    }
+
     static void play(Activity activity, Episode episode) {
         PlayUtils.startVideo(activity, episode, PlayerActivity.RESUME_FROM_LAST_POS, false, -1, null, -1);
     }
@@ -92,10 +98,13 @@ final class PreviewEpisodeMenu {
             add(labels, icons, commands, "Restart episode", "history",
                 () -> PlayUtils.startVideo(activity, episode, PlayerActivity.RESUME_NO, false, -1, null, -1));
         add(labels, icons, commands, "— Library", null, null);
-        add(labels, icons, commands, watched ? "Mark as unwatched" : "Mark as watched", "check", () -> {
-            LibraryActions.markWatched(activity, episode, !watched);
-            UndoNotice.show(activity, watched ? "Marked as unwatched" : "Marked as watched", () -> {
-                LibraryActions.markWatched(activity, episode, watched);
+        // P10 (owner, 27 Nov): a watched or started episode offers Mark as unwatched (it also forgets where you
+        // stopped); one not started offers Mark as watched.
+        boolean seen = watchedOrStarted(episode);
+        add(labels, icons, commands, seen ? "Mark as unwatched" : "Mark as watched", "check", () -> {
+            LibraryActions.markWatched(activity, episode, !seen);
+            UndoNotice.show(activity, seen ? "Marked as unwatched" : "Marked as watched", () -> {
+                LibraryActions.markWatched(activity, episode, seen);
                 refresh(activity);
             });
             refresh(activity);
@@ -103,6 +112,15 @@ final class PreviewEpisodeMenu {
         add(labels, icons, commands, "Fix match", "edit",
             () -> activity.startActivity(new android.content.Intent(activity, ManualVideoScrappingActivity.class)
                                              .putExtra(ManualVideoScrappingActivity.EXTRA_VIDEO, episode)));
+        // P11 (owner, 27 Nov): Remove from library beside Delete; the file stays where it is.
+        add(labels, icons, commands, "Remove from library", "remove library", () -> {
+            LibraryActions.removeFromLibrary(activity, episode, true);
+            UndoNotice.show(activity, name(episode) + " left the library", () -> {
+                LibraryActions.removeFromLibrary(activity, episode, false);
+                refresh(activity);
+            });
+            refresh(activity);
+        });
         add(labels, icons, commands, "— Files & Media", null, null);
         add(labels, icons, commands, "Delete episode", "delete", () -> delete(activity, episode, season));
         return PreviewDialog.menu(activity, card, name(episode), labels.toArray(new String[0]),
