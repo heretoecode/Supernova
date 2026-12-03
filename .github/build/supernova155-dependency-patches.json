@@ -299,7 +299,7 @@
       "kind": "patch",
       "module": "FileCoreLibrary",
       "path": ".github/build/filecore-supernova158-open-failure.patch",
-      "sha256": "7af40184d390c2d9b52208fccd848f0e6a476f48764c0ad0cbc43e645fc512d0"
+      "sha256": "f3d41351db136f8a684dea1235c6474d4a4042193fbdddf1bba8709acd0457fa"
     },
     {
       "kind": "patch",

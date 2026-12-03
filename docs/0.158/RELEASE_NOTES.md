@@ -16,6 +16,13 @@ The app shows the same notes in About › What's New. Run links and test counts 
 - **Not fixed yet (P54c):** some SFTP videos still fail to open at once (a fault since 26 Nov, not new in 0.158.16).
   This build's diagnostics say more about why; the fix follows. As a precaution, the subtitle-file listing beside
   network videos (P47) is paused; files on this device keep it.
+- **Settings › System › Backup (redesigned):** What to back up (Everything · Settings only · Choose the groups);
+  Backups folder opens Supernova's own folder picker (Download › Supernova › Backups unless changed); Back up now runs
+  in its row and says where it saved; Restore lists every backup in that folder, newest first (one copied in from
+  another device too), shows what it holds, asks first, and offers Restart now when done. Android's file chooser no
+  longer opens.
+- **Settings › About:** each service and component opens with one QR code to its site or licence; a component's
+  licence can be read in full.
 - **Settings:** no Advanced section any more: its rows sit where they belong (Playback › Picture and the new Playback ›
   Streaming, Audio › Sound). New: Library › Look for new videos (Every 3 hours · 6 hours · 12 hours · Daily · Only
   when I ask; six hours by default); plugging in a drive and the Scan buttons always look at once.

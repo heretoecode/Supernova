@@ -18,6 +18,8 @@
       "Fix: the app no longer closes by itself after a series look-up or a key press on a video that failed to open",
       "Fix: Back up settings works when the language follows the system; an unreadable setting is skipped, not fatal",
       "Not fixed yet: some SFTP videos still fail to open; diagnostics now say more, and the fix follows",
+      "Settings: Backup redesigned: a backups folder, Back up now in the row, Restore from the folder's list, Restart now",
+      "Settings: About's pop-ups have one QR code each; a licence can be read in full",
       "Settings: Advanced's rows moved to Playback and Audio; new Look for new videos and Start a little earlier",
       "Library Care: Check matches lists titles whose name doesn't match their files",
       "Details: clearer delete for a removed connection; even row headings; the pill sits just above the title; rounded trailer window",

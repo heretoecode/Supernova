@@ -1,7 +1,7 @@
 diff --git a/src/com/archos/filecorelibrary/TransportOperationTrace.java b/src/com/archos/filecorelibrary/TransportOperationTrace.java
 --- a/src/com/archos/filecorelibrary/TransportOperationTrace.java
 +++ b/src/com/archos/filecorelibrary/TransportOperationTrace.java
-@@ -15,13 +15,25 @@
+@@ -10,13 +10,25 @@
  import java.util.function.LongSupplier;
  import java.util.function.Function;
  
@@ -29,7 +29,7 @@ diff --git a/src/com/archos/filecorelibrary/TransportOperationTrace.java b/src/c
      private static final AtomicLong IDS = new AtomicLong();
      private static final ThreadLocal<TransportOperationTrace> CURRENT = new ThreadLocal<>();
      private static volatile Function<TransportReadObserver.Protocol, Consumer<Event>> installed;
-@@ -33,6 +45,7 @@
+@@ -28,6 +40,7 @@
      private final long started;
      private long opened = -1, bytes, calls, readNanos, windowAt, windowBytes;
      private int status = -1, retries;
@@ -37,7 +37,7 @@ diff --git a/src/com/archos/filecorelibrary/TransportOperationTrace.java b/src/c
      private boolean handed, terminal, first, eof;
  
      /** Observer changes affect future operations. A null observer avoids all stream wrapping. */
-@@ -104,6 +117,7 @@
+@@ -99,6 +112,7 @@
          if (terminal)
              return;
          terminal = true;
@@ -45,7 +45,7 @@ diff --git a/src/com/archos/filecorelibrary/TransportOperationTrace.java b/src/c
          emit(failure instanceof SocketTimeoutException ? Boundary.TIMEOUT :
               failure instanceof InterruptedIOException ? Boundary.STOPPED : Boundary.FAILED);
      }
-@@ -221,7 +235,7 @@
+@@ -216,7 +230,7 @@
          {
              sink.accept(new Event(id, protocol, boundary, Math.max(0, now - started), opened, bytes, calls,
                                    readNanos, status, retries, opened < 0 ? -1 : Math.max(0, now - windowAt),
@@ -54,51 +54,10 @@ diff --git a/src/com/archos/filecorelibrary/TransportOperationTrace.java b/src/c
          }
          catch (RuntimeException unavailable)
          {
-@@ -229,6 +243,88 @@
+@@ -224,6 +238,47 @@
          }
      }
  
-+    /**
-+     * 0.158.17 (P54c): what went wrong, without addresses or names. Each cause's class, and its message only when it
-+     * is short and holds nothing that could name a server, a path or an account (no "@", "/", "\\", ":" or digits).
-+     * Null when nothing was thrown (e.g. an open that returned no stream).
-+     */
-+    public static String describe(Throwable failure)
-+    {
-+        if (failure == null)
-+            return null;
-+        StringBuilder text = new StringBuilder();
-+        int depth = 0;
-+        for (Throwable at = failure; at != null && depth < 4; at = at.getCause() == at ? null : at.getCause())
-+        {
-+            if (depth > 0)
-+                text.append(" < ");
-+            text.append(at.getClass().getSimpleName());
-+            String message = at.getMessage();
-+            if (message == null)
-+                text.append("(no message)");
-+            else if (safe(message))
-+                text.append("(").append(message.trim()).append(")");
-+            else
-+                text.append("(message withheld)");
-+            depth++;
-+        }
-+        return text.toString();
-+    }
-+
-+    private static boolean safe(String message)
-+    {
-+        if (message.length() > 80)
-+            return false;
-+        for (int i = 0; i < message.length(); i++)
-+        {
-+            char c = message.charAt(i);
-+            if (Character.isDigit(c) || c == '@' || c == '/' || c == '\\' || c == ':' || c == '=')
-+                return false;
-+        }
-+        return true;
-+    }
-+
 +    /**
 +     * 0.158.17 (P54c): what went wrong, without addresses or names. Each cause's class, and its message only when it
 +     * is short and holds nothing that could name a server, a path or an account (no "@", "/", "\\", ":" or digits).
