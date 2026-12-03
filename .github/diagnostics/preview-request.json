@@ -1,17 +1,18 @@
 {
- "purpose": "P20 detail, P9, P26, P4, P40, P53, P44 home+settings, P28",
+ "purpose": "P20, P53 detail; P3; P15/P18 renders scrolled; P35 rounded; P4; P40; P44",
  "tests": [
   "com.archos.mediacenter.video.leanback.P20NextEpisodePillTest",
-  "com.archos.mediacenter.video.leanback.P9NoticeTest",
-  "com.archos.mediacenter.video.leanback.P26PanelOutlineTest",
+  "com.archos.mediacenter.video.leanback.P53FadeBandsTest",
+  "com.archos.mediacenter.video.leanback.details.P3EpisodeVersionsTest",
+  "com.archos.mediacenter.video.leanback.P15DetailsTabsTest",
+  "com.archos.mediacenter.video.leanback.P18TabHeadingsTest",
+  "com.archos.mediacenter.video.leanback.details.P35TrailerWindowTest",
   "com.archos.mediacenter.video.leanback.files.P4DeleteGoneConnectionTest",
   "com.archos.mediacenter.video.leanback.search.P40SearchReadyTest",
-  "com.archos.mediacenter.video.leanback.P53FadeBandsTest",
   "com.archos.mediacenter.video.leanback.P44FocusWalkerTest",
   "com.archos.mediacenter.video.leanback.settings.SettingsWorkspaceTest",
-  "com.archos.mediacenter.video.leanback.P28HeroFadeTest",
-  "com.archos.mediacenter.video.leanback.PreviewPagesTest",
-  "com.archos.mediacenter.video.leanback.Supernova141UiTest"
+  "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest",
+  "com.archos.mediacenter.video.leanback.PreviewMoviePageTest"
  ],
  "variants": {
   "normal": {}

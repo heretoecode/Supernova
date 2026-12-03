@@ -39,8 +39,13 @@ public class P53FadeBandsTest {
                            View.MeasureSpec.makeMeasureSpec(300, View.MeasureSpec.EXACTLY));
             holder.layout(0, 0, 300, 300);
             int band = Math.round(FadeBands.BAND_DP * host.get().getResources().getDisplayMetrics().density);
+            assertTrue("the list scrolls", scroll.canScrollVertically(1));
+            assertTrue("the bands are the foreground", scroll.getForeground() instanceof FadeBands);
             Bitmap atTop = draw(holder);
-            assertTrue("arrow at the foot", arrowAt(atTop, 300 - band / 2));
+            assertTrue("arrow at the foot (band " + band + ", pixel " + Integer.toHexString(
+                           atTop.getPixel(150, 300 - band / 2)) + ", bounds " + scroll.getForeground().getBounds()
+                           + ", size " + scroll.getWidth() + "x" + scroll.getHeight() + ")",
+                       arrowAt(atTop, 300 - band / 2));
             assertFalse("no band at the top yet", arrowAt(atTop, band / 2));
             PreviewPagesTest.capture(holder, "p53-fade-band-foot");
             scroll.scrollTo(0, 450);

@@ -29,7 +29,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P6 — Wrong matches nobody flags | `NameTmdbIdTest` (MediaLib), `P6MatchSanityTest` | — | not proven ((b) and (d) built; (a) the matcher's cause and (c) Check matches listing not built) |
 | P7 — Launch focus on Home in the top bar (owner, 27 Nov) | — | — | not proven (built in MainFragment's first draw; no launch test exists yet) |
 | P8 — The current carousel dot doesn't fill | `P8CarouselDotTest` | — | not proven (fill now follows the clock: works with animations off; filling still waits for 30 s idle, as HOME.md) |
-| P9 — Remove from Continue Watching (owner, 27 Nov) | `P9ContinueWatchingMenuTest` | — | not proven (menu row and Undo built; the notice's second button "Mark as unwatched" not built) |
+| P9 — Remove from Continue Watching (owner, 27 Nov) | `P9ContinueWatchingMenuTest`, `P9NoticeTest.noticeOffersUndoAndMarkAsUnwatched` | — | not proven (menu row, Undo and Mark as unwatched built and tested; the render draws the notice's buttons without their words, a limit of the test render with that button style, so the picture can't prove it) |
 | P10 — Mark as unwatched on every library long-press (owner) | `P10EpisodeMenuTest`, `P9ContinueWatchingMenuTest` | — | not proven (episodes, films and shows: started titles now offer Mark as unwatched) |
 | P11 — Remove from library on every long-press (owner) | `P10EpisodeMenuTest` | — | not proven (episodes built; films and shows already had it) |
 | P12 — Toolbar buttons are still the old big boxes | `P12ToolbarTest.toolbarButtonsAreSmallBoxesWithTheLineClose` | `p12-library-toolbar` | done |
@@ -46,7 +46,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P23 — Playback Settings' Audio and Subtitles tabs: values don't line up | `PlaybackSubtitlePanelTest.valuesEndAtOneRightEdgeAndDelaysUseChevrons` | — | in progress |
 | P24 — Search is very slow with no sign of life | `P24SearchingTest` | — | not proven ("Searching…" with the ring built; the 30 s itself not measured or fixed: needs the diagnostics' search times) |
 | P25 — Up from the first result jumps to the keyboard | `P25SearchUpTest` | — | not proven (Up goes to the top bar; render to come) |
-| P26 — No outline on any menu, panel or pop-up | `P26PanelOutlineTest` | — | not proven (shared surfaces now 70 % white; the dark outer shadow not built; renders to come) |
+| P26 — No outline on any menu, panel or pop-up | `P26PanelOutlineTest.theSharedGlassHasTheOutlineAndADarkShadowOutside`, `P26PanelOutlineTest.menusAndPopUpsHaveTheBrightOutline` | `p26-panel-outline-shadow` | done |
 | P27 — The age badge is cut off in the player | `P27AgeBadgeTest` | — | not proven (the badge's line now holds the whole box; render in the player to come) |
 | P28 — Smoother hero changes (owner, 27 Nov) | — | — | not proven (next hero's artwork fetched while the dot fills; the 600 ms cross-fade and text fade not built) |
 | P29 — The artwork edge's inner shade is a hard band | `P29ArtworkShadeTest` | — | not proven (soft fade built; render beside the photo to come) |

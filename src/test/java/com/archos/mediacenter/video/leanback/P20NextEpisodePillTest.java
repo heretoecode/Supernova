@@ -92,19 +92,15 @@ public class P20NextEpisodePillTest {
                     inside = y;
                     break;
                 }
-        int[] origin = new int[2];
-        card.getLocationInWindow(origin);
-        int[] at = new int[2];
-        title.getLocationInWindow(at);
-        int drawnTop = inside < 0 ? -1 : at[1] - origin[1] + inside;
-        assertTrue("the name is drawn", drawnTop >= 0);
-        int[] labelAt = new int[2];
-        label.getLocationInWindow(labelAt);
-        int labelFoot = labelAt[1] - origin[1] + label.getHeight();
+        // Both sit in the hero's one text block: measure in its coordinates.
+        assertTrue("the name is drawn", inside >= 0);
+        int drawnTop = title.getTop() + inside;
+        int labelFoot = label.getBottom();
         float expected = 22 / 2f * density;
         android.widget.LinearLayout.LayoutParams labelSize =
             (android.widget.LinearLayout.LayoutParams) label.getLayoutParams();
-        String detail = " (inset " + OfficialTitleArtwork.visibleTop(title) + ", margin " + labelSize.bottomMargin
+        String detail = " (label " + label.getTop() + ".." + label.getBottom() + ", title top " + title.getTop()
+                        + ", inset " + OfficialTitleArtwork.visibleTop(title) + ", margin " + labelSize.bottomMargin
                         + ", label visible " + (label.getVisibility() == View.VISIBLE) + ", layout "
                         + (title.getLayout() != null) + ", title " + title.getHeight() + ", drawn " + inside + ")";
         assertEquals("pill foot to the name's visible top" + detail, expected, drawnTop - labelFoot, 3 * density);
