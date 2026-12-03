@@ -108,8 +108,8 @@ final class SettingsLayout {
              "Ratings", new String[] {"omdb_api_key", "(JustWatch)"});
         page(5,
              "General", new String[] {"ui_lang"},
-             "Backup", new String[] {"supernova_backup_what", "supernova_backups_folder", "supernova_backup_now",
-                                     "supernova_restore"},
+             "Backup", new String[] {"supernova_backup_what", AutoBackup.KEY, "supernova_backups_folder",
+                                     "supernova_backup_now", "supernova_restore"},
              "Diagnostics", new String[] {"supernova_diagnostic_logging", Diagnostics.KEEP_WEEKS,
                                           "export_diagnostic_report", "supernova_diagnostic_clear"});
 
@@ -230,6 +230,7 @@ final class SettingsLayout {
         copy("trakt_force_pull", "Fetch everything from Trakt again", "Brings your Trakt history in once more.");
         copy("omdb_api_key", "OMDb ratings key", "Shows IMDb, Rotten Tomatoes and Metacritic ratings.");
         copy("supernova_backup_what", "What to back up", "Everything, settings only, or the groups you choose.");
+        copy(AutoBackup.KEY, "Back up automatically", "Keeps the last five; never removes a backup you made.");
         copy("supernova_backups_folder", "Backups folder", "Where backups are saved and found.");
         copy("supernova_backup_now", "Back up now", "Saves a backup in the backups folder.");
         copy("supernova_restore", "Restore", "Puts back what a backup holds.");

@@ -65,6 +65,13 @@ final class BackupRows
             return true;
         });
         into.addPreference(what);
+        ListPreference automatic = new ListPreference(c);
+        automatic.setKey(AutoBackup.KEY);
+        automatic.setTitle("Back up automatically");
+        automatic.setEntries(AutoBackup.NAMES);
+        automatic.setEntryValues(AutoBackup.VALUES);
+        automatic.setDefaultValue("week");
+        into.addPreference(automatic);
         Preference folder = new Preference(c);
         folder.setKey(BackupFolder.KEY);
         folder.setTitle("Backups folder");

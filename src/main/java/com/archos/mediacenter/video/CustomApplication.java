@@ -1588,6 +1588,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(CustomApplication.this);
             if (!isForeground || !prefs.getBoolean("try_new_ui", false))
                 return;
+            // Settings › System › Back up automatically: checked with the library, while the app is in front.
+            com.archos.mediacenter.video.leanback.settings.AutoBackup.runIfDue(CustomApplication.this);
             long now = System.currentTimeMillis(), period = NetworkAutoRefresh.getRescanPeriod(CustomApplication.this);
             if (previewScanOnReturn && previewRefreshRequestedWallTime > 0
                 && prefs.getLong(NetworkAutoRefresh.AUTO_RESCAN_LAST_SCAN, 0) >= previewRefreshRequestedWallTime)

@@ -99,6 +99,13 @@
    "destination": "System & Maintenance",
    "subsection": "Backup",
    "disposition": "Owner, 27 Nov 2026 (SETTINGS.md round 4): Restore (› the backups in the folder → In This Backup → Restart now) in System › Backup"
+  },
+  {
+   "id": "N15815",
+   "key": "supernova_backup_auto",
+   "destination": "System & Maintenance",
+   "subsection": "Backup",
+   "disposition": "Owner, 27 Nov 2026 (SETTINGS.md round 4), decided for this run 3 Dec: Back up automatically (Off · Every day · Every week, default · Every month); keeps the last five automatic backups, never removes ones made by hand"
   }
  ]
 }
