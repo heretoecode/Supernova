@@ -2382,6 +2382,11 @@ public final class PreviewPages extends FrameLayout {
         }, false);
         PreviewIcon.apply(made[0], icon, Math.round(18 * TvLayout.scale(getContext())));
         SupernovaStyle.applyPlainButton(made[0]);
+        // P12 (owner, 27 Nov): the toolbar takes the one small box (RULES §3: 52 px at 1080p), not TvButton's 44 dp.
+        made[0].setMinimumHeight(0);
+        made[0].setMinHeight(0);
+        made[0].setPadding(made[0].getPaddingLeft(), 0, made[0].getPaddingRight(), 0);
+        made[0].setHeight(dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
         made[0].setContentDescription(label);
         made[0].setTag(com.archos.mediacenter.video.R.id.supernova_toolbar_icon, icon);
         return made[0];
@@ -2424,10 +2429,11 @@ public final class PreviewPages extends FrameLayout {
         keepOwnLook(customise);
         View divider = new View(getContext());
         divider.setTag("library.toolbar.divider");
-        // The lifted-pen line (LIBRARY.md: white 35%, about 2 px, thinning at both ends), 24 px under the buttons.
+        // The lifted-pen line (LIBRARY.md: white 35%, about 2 px, thinning at both ends), 12 px under the buttons.
         divider.setBackground(new LiftedPenLine());
         LinearLayout.LayoutParams dividerSize = new LinearLayout.LayoutParams(-1, Math.max(1, dp(1)));
-        dividerSize.topMargin = dp(12);
+        // P30 (owner, 27 Nov): about 12 px under the buttons at 1080p (the same gap as Details' tab line, P17).
+        dividerSize.topMargin = Math.max(dp(4), Math.round(12f * getResources().getDisplayMetrics().widthPixels / 1920f));
         dividerSize.bottomMargin = dp(12);
         v.addView(divider, dividerSize);
         if (listMode[tab])

@@ -32,7 +32,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P9 — Remove from Continue Watching (owner, 27 Nov) | — | — | not started |
 | P10 — Mark as unwatched on every library long-press (owner) | — | — | not started |
 | P11 — Remove from library on every long-press (owner) | — | — | not started |
-| P12 — Toolbar buttons are still the old big boxes | — | — | not started |
+| P12 — Toolbar buttons are still the old big boxes | `P12ToolbarTest` | `p12-library-toolbar` | in progress |
 | P13 — A jump when focus moves from the toolbar to the first poster | — | — | not started |
 | P14 — Your own library page: the solid bar under the top bar | `R2OwnPageTopBarTest.ownPageRunsBehindTheTopBarLikeMovies` | `r2-own-page-scrolled` | done |
 | P15 — The Details tab's icon and word are far apart | — | — | not started |
@@ -50,7 +50,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P27 — The age badge is cut off in the player | `P27AgeBadgeTest` | — | not proven (the badge's line now holds the whole box; render in the player to come) |
 | P28 — Smoother hero changes (owner, 27 Nov) | — | — | not started |
 | P29 — The artwork edge's inner shade is a hard band | `P29ArtworkShadeTest` | — | not proven (soft fade built; render beside the photo to come) |
-| P30 — The toolbar line sits too far below the buttons | — | — | not started |
+| P30 — The toolbar line sits too far below the buttons | `P12ToolbarTest` | `p12-library-toolbar` | in progress |
 | P31 — Down from the top bar into a page with tabs lands on the open tab, never on content | — | — | not started |
 | P32 — Up through a long list jumps to the tab before the list is back at its top | — | — | not started |
 | P33 — Your Library can't be scrolled back up | — | — | not started |
