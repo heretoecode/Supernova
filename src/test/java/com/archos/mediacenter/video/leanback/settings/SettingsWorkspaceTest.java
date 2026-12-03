@@ -226,6 +226,61 @@ public class SettingsWorkspaceTest {
         text.dismiss();
     }
 
+    /**
+     * SETTINGS.md › System › Backup (owner, 27 Nov): four rows, no Android file picker; Restore lists every backup in
+     * the backups folder, newest first, with the plain line about other devices at the foot.
+     */
+    @Test
+    public void backupIsFourRowsAndRestoreListsTheFolder() throws Exception {
+        java.io.File folder = new java.io.File(host.get().getFilesDir(), "Backups");
+        assertTrue(folder.mkdirs() || folder.isDirectory());
+        java.io.File older = new java.io.File(folder, "Supernova backup 2026-12-01 0900.zip");
+        java.io.File newer = new java.io.File(folder, "copied from another device.zip");
+        java.nio.file.Files.write(older.toPath(), new byte[2048]);
+        java.nio.file.Files.write(newer.toPath(), new byte[4096]);
+        assertTrue(older.setLastModified(1_000_000_000_000L));
+        assertTrue(newer.setLastModified(2_000_000_000_000L));
+        BackupFolder.use(host.get(), folder);
+        workspace.open(5, null);
+        layout();
+        for (String key : new String[] {"supernova_backup_what", "supernova_backups_folder", "supernova_backup_now",
+                                        "supernova_restore"})
+            assertNotNull(tagged("settings.preference." + key));
+        assertNotNull(tagged("settings.heading.Backup"));
+        assertNull("the old Back up and restore screen is gone", root.findViewWithTag("settings.link.Backup & restore"));
+        java.util.List<java.io.File> found = BackupFolder.backups(folder);
+        assertEquals(newer, found.get(0));
+        assertEquals("2 backups", BackupFolder.count(found.size()));
+        save("s5-backup");
+        tagged("settings.preference.supernova_restore").performClick();
+        Dialog list = ShadowDialog.getLatestDialog();
+        java.util.List<View> foot = new java.util.ArrayList<>();
+        list.getWindow().getDecorView().findViewsWithText(foot, "Backups from another device",
+                                                          View.FIND_VIEWS_WITH_TEXT);
+        assertFalse("the plain line at the foot", foot.isEmpty());
+        assertNull("no Android file picker opens",
+                   org.robolectric.Shadows.shadowOf(host.get()).getNextStartedActivity());
+        com.archos.mediacenter.video.leanback.PreviewPagesTest.captureMenu(list, "s5-restore-list");
+    }
+
+    /** "Choose" groups: Settings only holds no library data; Everything leaves private categories out. */
+    @Test
+    public void whatToBackUpChoosesTheGroups() {
+        android.content.SharedPreferences prefs =
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(host.get());
+        prefs.edit().putString(BackupFolder.WHAT, "settings").commit();
+        for (com.archos.mediacenter.video.utils.backup.BackupCategory c : BackupFolder.selected(prefs))
+            assertEquals(0, BackupFolder.group(c));
+        prefs.edit().putString(BackupFolder.WHAT, "everything").commit();
+        for (com.archos.mediacenter.video.utils.backup.BackupCategory c : BackupFolder.selected(prefs))
+            assertFalse(c.isPrivate());
+        prefs.edit().putString(BackupFolder.WHAT, "choose")
+            .putStringSet(BackupFolder.GROUPS, java.util.Set.of("4")).commit();
+        assertTrue(BackupFolder.selected(prefs).contains(
+            com.archos.mediacenter.video.utils.backup.BackupCategory.SOURCES));
+        assertEquals("Download › Supernova › Backups", BackupFolder.label(BackupFolder.defaultFolder()));
+    }
+
     @Test
     public void everyPointReleaseIsItsOwnVersion() throws Exception {
         org.json.JSONObject history = new org.json.JSONObject(
@@ -511,7 +566,7 @@ public class SettingsWorkspaceTest {
     @Test
     public void mapAccountsForBaselineAndNativeSubtitleExtensionWithoutResurrectingHiddenState() {
         SettingsRegistry registry = new SettingsRegistry(host.get());
-        assertEquals(181, registry.entries.size());
+        assertEquals(185, registry.entries.size());
         assertEquals(10, registry.entries.stream().filter(e -> e.id.startsWith("N158")).count());
         assertEquals(1, registry.entries.stream().filter(e -> e.id.startsWith("N151") && !e.nested()).count());
         assertEquals(165, registry.entries.stream().filter(e -> e.id.startsWith("S")).count());
@@ -714,7 +769,7 @@ public class SettingsWorkspaceTest {
             save("tab-" + i);
             assertTrue(tagged("settings.tab." + i).isShown());
         }
-        workspace.open(5, "Backup & restore");
+        workspace.open(5, "Backup");
         layout();
         save("backup");
         workspace.open(2, "OpenSubtitles");
@@ -912,8 +967,8 @@ public class SettingsWorkspaceTest {
         List<Object> tags = new java.util.ArrayList<>();
         for (View row : workspace.verticalOrder())
             tags.add(row.getTag());
-        int backupRow = tags.indexOf("settings.link.Backup & restore");
-        assertTrue("System lists the Backup row", backupRow > 0);
+        int backupRow = tags.indexOf("settings.preference.supernova_backup_what");
+        assertTrue("System lists the Backup rows", backupRow > 0);
         assertTrue("Backup comes after General's row and before Diagnostics",
                    backupRow < tags.indexOf("settings.preference.supernova_diagnostic_logging"));
     }

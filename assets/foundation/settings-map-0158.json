@@ -71,6 +71,34 @@
    "destination": "Playback & Video",
    "subsection": "Resume & Progress",
    "disposition": "Owner, 27 Nov 2026 (SETTINGS.md round 1): Start a little earlier (Off · 5 · 10 · 30 s, default 5) in Playback › Resume"
+  },
+  {
+   "id": "N15811",
+   "key": "supernova_backup_what",
+   "destination": "System & Maintenance",
+   "subsection": "Backup",
+   "disposition": "Owner, 27 Nov 2026 (SETTINGS.md round 4): What to back up (Everything · Settings only · Choose) in System › Backup"
+  },
+  {
+   "id": "N15812",
+   "key": "supernova_backups_folder",
+   "destination": "System & Maintenance",
+   "subsection": "Backup",
+   "disposition": "Owner, 27 Nov 2026 (SETTINGS.md round 4): Backups folder (› Supernova's folder picker) in System › Backup"
+  },
+  {
+   "id": "N15813",
+   "key": "supernova_backup_now",
+   "destination": "System & Maintenance",
+   "subsection": "Backup",
+   "disposition": "Owner, 27 Nov 2026 (SETTINGS.md round 4): Back up now (progress and Stop in the row) in System › Backup"
+  },
+  {
+   "id": "N15814",
+   "key": "supernova_restore",
+   "destination": "System & Maintenance",
+   "subsection": "Backup",
+   "disposition": "Owner, 27 Nov 2026 (SETTINGS.md round 4): Restore (› the backups in the folder → In This Backup → Restart now) in System › Backup"
   }
  ]
 }

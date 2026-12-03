@@ -502,6 +502,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "Trakt": return "trakt";
             case "OpenSubtitles": return "sub";
             case "Backup & restore": return "save";
+            case "Backup": return "save";
             case "Diagnostics": return "health";
             case "Advanced": return "advanced";
             default: return "info";
@@ -962,11 +963,23 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             } else if (preference instanceof MultiSelectListPreference) {
                 value.setText(((MultiSelectListPreference)preference).getValues().size() + " selected");
                 spoken = value.getText().toString();
+            } else if (BackupFolder.RESTORE.equals(entry.key)) {
+                // SETTINGS.md: Restore › "3 backups", counted in the backups folder.
+                int found = BackupFolder.backups(BackupFolder.folder(getContext())).size();
+                value.setText(BackupFolder.count(found) + "   ›");
+                spoken = BackupFolder.count(found);
             } else {
                 String verb = SettingsLayout.verb(entry.key);
                 value.setText(verb != null ? verb : "›");
                 spoken = verb != null ? verb : "";
             }
+            String rowStatus = BackupFolder.NOW.equals(entry.key) ? prefs.getString(BackupFolder.STATUS, "")
+                               : BackupFolder.RESTORE.equals(entry.key)
+                                   ? prefs.getString(BackupFolder.RESTORE_STATUS, "") : "";
+            if (BackupFolder.KEY.equals(entry.key))
+                rowStatus = BackupFolder.label(BackupFolder.folder(getContext()));
+            if (!rowStatus.isEmpty())
+                help = rowStatus;
             if ("export_diagnostic_report".equals(entry.key)) {
                 String status = prefs.getString(
                     com.archos.mediacenter.video.diagnostics.DiagnosticReportSaver.STATUS, "");

@@ -108,7 +108,8 @@ final class SettingsLayout {
              "Ratings", new String[] {"omdb_api_key", "(JustWatch)"});
         page(5,
              "General", new String[] {"ui_lang"},
-             "Backup & restore", new String[] {},
+             "Backup", new String[] {"supernova_backup_what", "supernova_backups_folder", "supernova_backup_now",
+                                     "supernova_restore"},
              "Diagnostics", new String[] {"supernova_diagnostic_logging", Diagnostics.KEEP_WEEKS,
                                           "export_diagnostic_report", "supernova_diagnostic_clear"});
 
@@ -228,6 +229,10 @@ final class SettingsLayout {
         copy("trakt_force_push", "Send everything to Trakt again", "Sends your whole watched history once more.");
         copy("trakt_force_pull", "Fetch everything from Trakt again", "Brings your Trakt history in once more.");
         copy("omdb_api_key", "OMDb ratings key", "Shows IMDb, Rotten Tomatoes and Metacritic ratings.");
+        copy("supernova_backup_what", "What to back up", "Everything, settings only, or the groups you choose.");
+        copy("supernova_backups_folder", "Backups folder", "Where backups are saved and found.");
+        copy("supernova_backup_now", "Back up now", "Saves a backup in the backups folder.");
+        copy("supernova_restore", "Restore", "Puts back what a backup holds.");
         copy(Diagnostics.KEEP_WEEKS, "Keep diagnostics for", "Older records are removed by themselves.");
         copy("supernova_diagnostic_clear", "Clear diagnostics", "Removes everything recorded so far.");
         copy("force_software_decoding", "Force software decoding", "For videos the hardware can’t play.");
@@ -239,6 +244,8 @@ final class SettingsLayout {
         copy("enable_dynamic_audio_delay", "Automatic audio delay", "Keeps sound in step with the picture.");
 
         VERBS.put("export_diagnostic_report", "Save");
+        VERBS.put("supernova_backup_now", "Back up");
+        VERBS.put("supernova_backups_folder", "Change");
         VERBS.put("supernova_diagnostic_clear", "Clear");
         VERBS.put("supernova_clear_history", "Clear");
         VERBS.put("supernova_clear_search_history", "Clear");

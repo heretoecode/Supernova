@@ -398,6 +398,7 @@ public final class PreviewSettings {
             return true;
         });
         categories.get("Advanced").addPreference(export);
+        BackupRows.install(fragment, categories.get("Advanced"));
         if (!BuildConfig.FOUNDATION)
             PreviewBuildInfo.install(fragment, categories.get("About"));
         for (String[] choice :
