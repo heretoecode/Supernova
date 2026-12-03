@@ -61,7 +61,8 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
 - About uses the official Supernova mark (RULES §21). **All four Settings rounds approved (owner, 27 Nov).**
 - **No Advanced section (owner, 2 Dec):** its settings move to the tab they belong to. Homes (Claude's, approved by the owner 2 Dec): **Playback ›
   Picture:** Projector mode, Force software decoding, Video decoder, Max I-frame size. **Playback › Streaming** (new
-  section): Stream buffer, Parser synchronisation. **Audio › Sound:** Audio interface, Sound when speed changes, Stereo
+  section): Stream buffer, Parser synchronisation. **Stream buffer shows to everyone; Parser synchronisation stays
+  behind NOVA's hidden unlock (owner, 3 Dec; J53; mock-up `settings-v3/tv/20-playback-streaming`).** **Audio › Sound:** Audio interface, Sound when speed changes, Stereo
   downmix, Automatic audio delay. Each keeps its one-line explanation; owner to confirm the homes.
 - **About (owner, 27 Nov; `16` v3):** two small buttons under the version line, **Services ›** and **Open-source
   licences ›** (no "More" section at the foot); What's New below. OK on a button opens its list floating beside the
