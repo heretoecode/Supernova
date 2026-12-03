@@ -10,7 +10,10 @@
   "com.archos.mediacenter.video.leanback.details.P34TrailerFocusTest",
   "com.archos.mediacenter.video.leanback.details.P10EpisodeMenuTest",
   "com.archos.mediacenter.video.leanback.NextQaWizardTest",
-  "com.archos.mediacenter.video.leanback.Details139AcceptanceTest"
+  "com.archos.mediacenter.video.leanback.Details139AcceptanceTest",
+  "com.archos.mediacenter.video.leanback.search.P24SearchingTest",
+  "com.archos.mediacenter.video.leanback.search.P25SearchUpTest",
+  "com.archos.mediacenter.video.leanback.PreviewSearchNativeIndexTest"
  ],
  "variants": {
   "normal": {}

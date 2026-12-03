@@ -733,6 +733,7 @@ public final class PreviewSearch extends LinearLayout {
     }
 
     private void updateStatus(String error) {
+        searching(false);
         if (error != null) {
             status.setText(error);
             return;
@@ -962,11 +963,33 @@ public final class PreviewSearch extends LinearLayout {
             nothingPanel.setVisibility(GONE);
             adapter.notifyDataSetChanged();
             Diagnostics.uiRebuild(results, "search.results", "query_cleared", previous, 0, false);
+            searching(false);
             status.setText("");
             return;
         }
+        // P24 (owner, 27 Nov): from the first letter, "Searching…" with the loading ring until the results arrive.
+        searching(true);
         pending = () -> load(search, request);
         main.postDelayed(pending, 250);
+    }
+
+    /** P24: the status line says "Searching…" beside the small loading ring (RULES §21), or nothing. */
+    void searching(boolean on) {
+        if (on) {
+            com.archos.mediacenter.video.foundation.DoubleRingDrawable ring =
+                new com.archos.mediacenter.video.foundation.DoubleRingDrawable();
+            int size = Math.round(14 * getResources().getDisplayMetrics().density);
+            ring.setBounds(0, 0, size, size);
+            status.setCompoundDrawablesRelative(ring, null, null, null);
+            status.setCompoundDrawablePadding(Math.round(6 * getResources().getDisplayMetrics().density));
+            status.setText("Searching…");
+            ring.start();
+            return;
+        }
+        android.graphics.drawable.Drawable ring = status.getCompoundDrawablesRelative()[0];
+        if (ring instanceof com.archos.mediacenter.video.foundation.DoubleRingDrawable)
+            ((com.archos.mediacenter.video.foundation.DoubleRingDrawable)ring).stop();
+        status.setCompoundDrawablesRelative(null, null, null, null);
     }
 
     private void load(String value, int request) {
@@ -1011,7 +1034,6 @@ public final class PreviewSearch extends LinearLayout {
         String[] args = loader.getSelectionArgs();
         CancellationSignal signal = new CancellationSignal();
         cancellation = signal;
-        status.setText("");
         Context app = activity.getApplicationContext();
         AllTvshowsLoader showLoader = new AllTvshowsLoader(activity);
         Uri showUri = showLoader.getUri();
