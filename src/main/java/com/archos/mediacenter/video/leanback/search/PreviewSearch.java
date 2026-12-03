@@ -1199,6 +1199,17 @@ public final class PreviewSearch extends LinearLayout {
         return generation;
     }
 
+    /**
+     * P25 (owner, 27 Nov): Up from the top result goes to the top bar, as Up from the top of every page; never sideways
+     * to the keyboard (Left goes there).
+     */
+    boolean focusTopBar() {
+        for (android.view.ViewParent parent = getParent(); parent != null; parent = parent.getParent())
+            if (parent instanceof com.archos.mediacenter.video.leanback.TopNavigation)
+                return ((com.archos.mediacenter.video.leanback.TopNavigation)parent).focusSelectedTab();
+        return false;
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (e.getAction() == KeyEvent.ACTION_DOWN &&
@@ -1224,7 +1235,7 @@ public final class PreviewSearch extends LinearLayout {
                 View chip = filters.findViewWithTag("search.filter." + filter);
                 if (chip != null && filters.getVisibility() == VISIBLE)
                     chip.requestFocus();
-                else
+                else if (!focusTopBar())
                     keyboard.focusLastKey();
                 return true;
             }
