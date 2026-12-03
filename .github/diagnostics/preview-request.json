@@ -1,12 +1,10 @@
 {
- "purpose": "0.158.15: P44 focus walker, P2/P4, P3, P6 (b)",
+ "purpose": "0.158.15: P22 controls shade, P26 panel outline, P29 artwork shade",
  "tests": [
-  "com.archos.mediacenter.video.leanback.P44FocusWalkerTest",
-  "com.archos.mediacenter.video.leanback.files.P2ConnectionGoneTest",
-  "com.archos.mediacenter.video.leanback.files.P2ConnectionIdentityTest",
-  "com.archos.mediacenter.video.leanback.files.P6MatchSanityTest",
-  "com.archos.mediacenter.video.leanback.details.P3EpisodeVersionsTest",
-  "com.archos.mediacenter.video.leanback.files.FilesPageTest"
+  "com.archos.mediacenter.video.player.P22ControlsShadeTest",
+  "com.archos.mediacenter.video.leanback.P26PanelOutlineTest",
+  "com.archos.mediacenter.video.leanback.P29ArtworkShadeTest",
+  "com.archos.mediacenter.video.player.NextHudTest"
  ],
  "variants": {
   "normal": {}

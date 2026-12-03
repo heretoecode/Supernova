@@ -42,7 +42,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P19 — Hero and rows cut off left and right | `DT3DetailsEdgesTest` | `dt3-show-episodes` | done |
 | P20 — "New episode every Sunday": the text isn't centred in its pill, and the pill sits far above the logo | — | — | not started |
 | P21 — Deleting an episode opens an old warning, not ours | — | — | not started |
-| P22 — The shade behind the controls ends in a hard line | — | — | not started |
+| P22 — The shade behind the controls ends in a hard line | `P22ControlsShadeTest` | — | not proven (one long eased shade built; render beside the photo to come) |
 | P23 — Playback Settings' Audio and Subtitles tabs: values don't line up | — | — | not started |
 | P24 — Search is very slow with no sign of life | — | — | not started |
 | P25 — Up from the first result jumps to the keyboard | — | — | not started |
