@@ -409,6 +409,25 @@ public final class SubtitleDiscovery {
                         }
                     }
                 }
+        } else if (uri != null && uri.getScheme() != null) {
+            // P47 (owner, 30 Nov): the owner's library is on SFTP with a matching .srt beside each video. The same
+            // sidecar listing the player uses (on this background thread) tells which languages are already there.
+            try {
+                String name = uri.getLastPathSegment() == null ? "" : uri.getLastPathSegment();
+                int dot = name.lastIndexOf('.');
+                String base = dot > 0 ? name.substring(0, dot) : name;
+                for (com.archos.filecorelibrary.MetaFile2 sub
+                     : com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager.getSubtitleList(uri)) {
+                    String language = sidecarLanguage(base, sub.getName());
+                    if (language == null)
+                        continue;
+                    subtitles = true;
+                    if (!language.isEmpty())
+                        languages.add(normalise(language));
+                }
+            } catch (Exception | LinkageError unreachable) {
+                // The server isn't reachable now; the next look records it. Supernova's own finding stays in use.
+            }
         }
         state(c)
             .edit()
@@ -418,6 +437,25 @@ public final class SubtitleDiscovery {
             .putBoolean("captions:" + fileKey(video), captions)
             .putBoolean("ad:" + fileKey(video), ad)
             .commit();
+    }
+
+    /**
+     * P47: the language code of a subtitle file beside the video named {@code base} ("Show - S01E02 - Title.en.srt"
+     * gives "en"), "" for a plain "Show - S01E02 - Title.srt", or null when the file isn't this video's subtitle. Pure.
+     */
+    static String sidecarLanguage(String base, String sidecar) {
+        if (sidecar == null || base == null || base.isEmpty())
+            return null;
+        if (!sidecar.matches("(?i).*\\.(srt|vtt|ass|ssa|sub|idx)$"))
+            return null;
+        if (!sidecar.startsWith(base + "."))
+            return null;
+        String rest = sidecar.substring(base.length() + 1);
+        int extension = rest.indexOf('.');
+        if (extension < 0)
+            return "";
+        String language = rest.substring(0, extension);
+        return language.matches("[A-Za-z]{2,3}") ? language : "";
     }
 
     private static String normalise(String language) {

@@ -67,7 +67,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P44 — An automatic focus walker (owner approved, 30 Nov) | `P44FocusWalkerTest` | — | not proven (walks Details and the own page; more pages to add) |
 | P45 — Screenshots compared with the approved designs (owner approved) | — | — | not started |
 | P46 — A crash safety net (owner approved) | `P46CrashSafetyNetTest` | — | not proven (Home's return needs the Shield) |
-| P47 — Subtitle files beside the video come first | `P47SidecarFirstTest` | — | not proven (any of your languages now counts; SFTP and other network folders are not looked at yet, so their .srt files still don't stop a download) |
+| P47 — Subtitle files beside the video come first | `P47SidecarFirstTest` | — | not proven (any of your languages counts, and subtitle files beside SFTP and other network videos are now read with the player's own sidecar listing; needs the owner's library to confirm) |
 | P48 — Faster playback start (owner approved, 30 Nov) | — | — | not started |
 | P49 — One shared pool of server connections (owner approved) | — | — | not started |
 | P50 — Diagnostics that cost almost nothing (owner approved) | `P50CheapRecordingTest` | — | not proven (writes were already on a worker; the per-event preference save is now rare; heavy detail only while chasing a problem not built) |
