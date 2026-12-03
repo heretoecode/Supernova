@@ -43,7 +43,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P20 — "New episode every Sunday": the text isn't centred in its pill, and the pill sits far above the logo | `P20NextEpisodePillTest` | — | not proven (words centred; 22 px above the logo's visible top not built: needs the logo's opaque edge measured) |
 | P21 — Deleting an episode opens an old warning, not ours | `P21OneDeleteWarningTest` | — | not proven (episode, several episodes and season deletes use the one warning; render to come) |
 | P22 — The shade behind the controls ends in a hard line | `P22ControlsShadeTest` | — | not proven (one long eased shade built; render beside the photo to come) |
-| P23 — Playback Settings' Audio and Subtitles tabs: values don't line up | — | — | not started |
+| P23 — Playback Settings' Audio and Subtitles tabs: values don't line up | `PlaybackSubtitlePanelTest.valuesEndAtOneRightEdgeAndDelaysUseChevrons` | — | in progress |
 | P24 — Search is very slow with no sign of life | `P24SearchingTest` | — | not proven ("Searching…" with the ring built; the 30 s itself not measured or fixed: needs the diagnostics' search times) |
 | P25 — Up from the first result jumps to the keyboard | `P25SearchUpTest` | — | not proven (Up goes to the top bar; render to come) |
 | P26 — No outline on any menu, panel or pop-up | `P26PanelOutlineTest` | — | not proven (shared surfaces now 70 % white; the dark outer shadow not built; renders to come) |

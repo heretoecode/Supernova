@@ -227,6 +227,53 @@ public class PlaybackSubtitlePanelTest {
         return ((TextView)row.findViewWithTag("value")).getText().toString();
     }
 
+    /** P23 (owner, 27 Nov): every value ends at the same right edge as the switches; delays step with ‹ ›. */
+    @Test
+    public void valuesEndAtOneRightEdgeAndDelaysUseChevrons() {
+        for (int tab : new int[] {PlaybackSubtitlePanel.TAB_AUDIO, PlaybackSubtitlePanel.TAB_SUBTITLES}) {
+            open(tab);
+            java.util.List<View> rows = new java.util.ArrayList<>();
+            collectRows(panel, rows);
+            assertFalse("rows on tab " + tab, rows.isEmpty());
+            java.util.Set<Integer> edges = new java.util.TreeSet<>();
+            for (View row : rows) {
+                if (!(row instanceof ViewGroup) || ((ViewGroup)row).getChildCount() == 0 || !row.isShown())
+                    continue;
+                View last = ((ViewGroup)row).getChildAt(((ViewGroup)row).getChildCount() - 1);
+                int[] at = new int[2];
+                last.getLocationInWindow(at);
+                int marginRight = last.getLayoutParams() instanceof ViewGroup.MarginLayoutParams
+                    ? ((ViewGroup.MarginLayoutParams)last.getLayoutParams()).rightMargin : 0;
+                edges.add(at[0] + last.getWidth() + marginRight);
+                assertNull("no − on " + row.getTag(), findText(row, "−"));
+            }
+            int spread = ((java.util.TreeSet<Integer>)edges).last() - ((java.util.TreeSet<Integer>)edges).first();
+            assertTrue("values on tab " + tab + " end at one edge: " + edges, spread <= 2);
+        }
+    }
+
+    private static void collectRows(View view, java.util.List<View> rows) {
+        if (view.getTag() instanceof String && ((String)view.getTag()).startsWith("subtitles.row.")) {
+            rows.add(view);
+            return;
+        }
+        if (view instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup)view).getChildCount(); i++)
+                collectRows(((ViewGroup)view).getChildAt(i), rows);
+    }
+
+    private static View findText(View view, String text) {
+        if (view instanceof TextView && ((TextView)view).getText().toString().equals(text))
+            return view;
+        if (view instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup)view).getChildCount(); i++) {
+                View found = findText(((ViewGroup)view).getChildAt(i), text);
+                if (found != null)
+                    return found;
+            }
+        return null;
+    }
+
     @Test
     public void goingBackIntoATabReturnsToItsLastRow() {
         View size = panel.findViewWithTag("subtitles.row.position");

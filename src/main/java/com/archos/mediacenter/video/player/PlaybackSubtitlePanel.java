@@ -801,6 +801,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         box.addView(after);
         LayoutParams boxSize = new LayoutParams(-2, -2);
         boxSize.leftMargin = m(16);
+        boxSize.rightMargin = valueEdge();
         row.addView(box, boxSize);
         row.setOnKeyListener((view, key, event) -> rowKeys(row, key, event, stepper));
         row.setOnClickListener(view -> {
@@ -836,20 +837,33 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         box.addView(arrow);
         LayoutParams boxSize = new LayoutParams(-2, -2);
         boxSize.leftMargin = m(16);
+        boxSize.rightMargin = valueEdge();
         row.addView(box, boxSize);
         row.setOnKeyListener((view, key, event) -> rowKeys(row, key, event, stepper));
         return value;
     }
 
-    /** {@code − value +}: used for the millisecond delays. */
+    /**
+     * P23 (owner, 27 Nov): every value (a choice, a list, a delay, a switch) ends at the same right edge as the
+     * switches.
+     */
+    private int valueEdge() {
+        return s(2);
+    }
+
+    /** {@code ‹ value ›}: the millisecond delays, stepped with Left / Right (RULES §8: no − / +). */
     private TextView plusMinus(LinearLayout row, Stepper stepper) {
-        TextView minus = chevron("−"), plus = chevron("+");
+        TextView minus = chevron("‹"), plus = chevron("›");
+        minus.setTag("delay.less");
+        plus.setTag("delay.more");
         TextView value = text("", M(26), Color.WHITE, false);
         value.setGravity(Gravity.CENTER);
         value.setTag("value");
         row.addView(minus);
         row.addView(value, new LayoutParams(m(140), -2));
-        row.addView(plus);
+        LayoutParams end = new LayoutParams(-2, -2);
+        end.rightMargin = valueEdge();
+        row.addView(plus, end);
         row.setOnKeyListener((view, key, event) -> rowKeys(row, key, event, stepper));
         return value;
     }
@@ -858,7 +872,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         ImageView value = new ImageView(owner);
         int h = m(36);
         LayoutParams size = new LayoutParams(StandardSwitchDrawable.widthForHeight(h), h);
-        size.rightMargin = s(2);
+        size.rightMargin = valueEdge();
         row.addView(value, size);
         return value;
     }
