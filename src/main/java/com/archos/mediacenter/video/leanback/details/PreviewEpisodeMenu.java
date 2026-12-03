@@ -162,9 +162,9 @@ final class PreviewEpisodeMenu {
     static void delete(Activity activity, Episode episode, List<Episode> season) {
         List<Episode> earlier = earlier(episode, season);
         if (earlier.isEmpty()) {
-            PreviewDialog.warning(activity, "Delete " + name(episode) + "?",
-                                  "The file is deleted from its drive or server. This can't be undone.", "Keep file",
-                                  "Delete file", () -> deleteFiles(activity, single(episode)));
+            // P21 (owner, 27 Nov): every delete opens the one delete warning (LIBRARY.md › Delete warnings), never
+            // the old centred warning.
+            LibraryActions.confirmDelete(activity, episode, name(episode), () -> refresh(activity));
             return;
         }
         List<Episode> all = new ArrayList<>(earlier);
@@ -176,7 +176,8 @@ final class PreviewEpisodeMenu {
         Dialog dialog = PreviewDialog.message(activity, "Delete " + name(episode) + "?", message, false, choices, 0,
                                               index -> {
                                                   if (index == 1)
-                                                      deleteFiles(activity, single(episode));
+                                                      LibraryActions.confirmDelete(activity, episode, name(episode),
+                                                                                   () -> refresh(activity));
                                                   else if (index == 2)
                                                       deleteFiles(activity, all);
                                                   else if (index == 3)
@@ -237,19 +238,36 @@ final class PreviewEpisodeMenu {
     private static void confirmChosen(Activity activity, List<Episode> chosen) {
         String title = chosen.size() == 1 ? "Delete " + name(chosen.get(0)) + "?"
                                           : "Delete episodes " + numbers(chosen) + "?";
-        PreviewDialog.warning(activity, title, "The files are deleted from their drive or server. This can't be undone.",
-                              chosen.size() == 1 ? "Keep file" : "Keep files",
-                              chosen.size() == 1 ? "Delete file" : deleteAll(chosen.size()),
-                              () -> deleteFiles(activity, chosen));
+        warn(activity, title, chosen);
+    }
+
+    /**
+     * P21 (owner, 27 Nov): several episodes or a season open the one delete warning too (LIBRARY.md › Delete
+     * warnings): every file listed with its size and where it lives, Keep focused first.
+     */
+    static void warn(Activity activity, String title, List<Episode> episodes) {
+        List<com.archos.mediacenter.video.leanback.DeleteWarning.File> files = new ArrayList<>();
+        for (Episode e : episodes)
+            if (e.getFileUri() != null)
+                files.add(new com.archos.mediacenter.video.leanback.DeleteWarning.File(
+                    e.getFileUri(), e.getFileUri().getLastPathSegment(), "", Delete.serverName(e.getFileUri()),
+                    e.getSize()));
+        if (files.isEmpty())
+            return;
+        com.archos.mediacenter.video.leanback.DeleteWarning.show(activity, title, false, files, false,
+            (chosen, history, fromTrakt, emptyFolder) -> {
+                List<Episode> picked = new ArrayList<>();
+                for (Episode e : episodes)
+                    if (e.getFileUri() != null && chosen.contains(e.getFileUri()))
+                        picked.add(e);
+                deleteFiles(activity, picked);
+            });
     }
 
     /** R4: Delete season, with the delete warning (Keep files first). */
     static void deleteSeason(Activity activity, int season, List<Episode> episodes) {
         String what = season == 0 ? "the specials" : "season " + season;
-        PreviewDialog.warning(activity, "Delete " + what + "?",
-                              "Its " + episodes.size() + (episodes.size() == 1 ? " episode file is" : " episode files are")
-                                  + " deleted from their drive or server. This can't be undone.",
-                              "Keep files", "Delete season", () -> deleteFiles(activity, episodes));
+        warn(activity, "Delete " + what + "?", episodes);
     }
 
     private static void deleteFiles(Activity activity, List<Episode> episodes) {
