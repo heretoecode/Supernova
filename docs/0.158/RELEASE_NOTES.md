@@ -4,6 +4,18 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
+## 0.158.15 (code 1595) — 3 Dec 2026: Library Care, the outline on every panel, softer shades
+- **Missing files:** a copy whose server connection is gone (for example from an earlier reconnection) shows in
+  Missing files at once, saying "Its connection was removed", with Find it again and Remove. Nothing is removed
+  without you (P2, P4).
+- **Not matched:** a title whose match shares no word with the name in its file or folder (e.g. Only Fools and Horses
+  matched as Surfside 6) is listed with a best guess; "It's right" dismisses a false alarm (P6 b).
+- **Every menu, pop-up and side panel** has the white outline at 70 % (P26).
+- **Artwork edges:** the shade just inside the white line fades softly, with no band (P29).
+- **Player:** the shade behind the controls fades out smoothly from the foot of the screen, with no line (P22).
+- **Under the bonnet:** a focus walker test on Details and the own page (P44); two unreachable NOVA screens removed
+  (clean-out batch 1).
+
 ## 0.158.14 (code 1594) — signed 3 Dec 2026 (run 46999670972): episode versions and reconnecting servers
 - **Episodes with more than one copy** offer the same Play menu as films on OK: best first, the copy last chosen
   ticked, where you were carried over. Copies that can't be reached are not offered (P3).
