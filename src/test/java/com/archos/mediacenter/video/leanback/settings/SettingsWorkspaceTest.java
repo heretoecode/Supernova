@@ -281,6 +281,41 @@ public class SettingsWorkspaceTest {
         assertEquals("Download › Supernova › Backups", BackupFolder.label(BackupFolder.defaultFolder()));
     }
 
+    /** Services › Trakt is a page (owner, 27 Nov; `11a`, `11b`): OK on the row opens it; Back returns to the rows. */
+    @Test
+    public void traktOpensAsAPageSignedOutAndSignedIn() throws Exception {
+        android.content.SharedPreferences prefs =
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(host.get());
+        prefs.edit().putBoolean("supernova_integration_trakt", true).commit();
+        com.archos.mediacenter.utils.trakt.Trakt.setAccessToken(prefs, null);
+        workspace.open(4, null);
+        layout();
+        tagged("settings.preference.trakt_signin").performClick();
+        layout();
+        assertNotNull("the signed-out page", tagged("trakt.code"));
+        View qr = tagged("trakt.qr");
+        assertEquals(SettingsAboutPage.codeSide(host.get().getResources().getDisplayMetrics().heightPixels),
+                     qr.getLayoutParams().width);
+        assertEquals("https://trakt.tv/activate/ABCD1234", SettingsTraktPage.activateLink("ABCD1234"));
+        save("s5-trakt-signed-out");
+        assertTrue(workspace.back());
+        layout();
+        assertNotNull("Back returns to the Services rows", tagged("settings.preference.trakt_signin"));
+        com.archos.mediacenter.utils.trakt.Trakt.setAccessToken(prefs, "fixture-token");
+        prefs.edit().putString(com.archos.mediacenter.utils.trakt.Trakt.KEY_TRAKT_USER, "fixture-viewer")
+            .putLong("trakt_last_sync", 1_780_000_000L).commit();
+        tagged("settings.preference.trakt_signin").performClick();
+        layout();
+        for (String tag : new String[] {"trakt.sync", "trakt.change", "trakt.signout"})
+            assertNotNull(tagged(tag));
+        java.util.List<View> account = new java.util.ArrayList<>();
+        root.findViewsWithText(account, "Signed in as fixture-viewer", View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, account.size());
+        assertTrue(((TextView)tagged("trakt.synced")).getText().toString().startsWith("Last synced "));
+        save("s5-trakt-signed-in");
+        com.archos.mediacenter.utils.trakt.Trakt.setAccessToken(prefs, null);
+    }
+
     @Test
     public void everyPointReleaseIsItsOwnVersion() throws Exception {
         org.json.JSONObject history = new org.json.JSONObject(

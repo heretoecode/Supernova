@@ -181,8 +181,12 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         });
     }
 
+    /** Services › Trakt opens as a page of its own (SETTINGS.md, `11a`, `11b`). */
+    static final String TRAKT_PAGE = "Trakt account";
+
     private boolean special() {
-        return category == 7 || section.equals("Backup & restore") || section.equals("OpenSubtitles");
+        return category == 7 || section.equals("Backup & restore") || section.equals("OpenSubtitles")
+            || section.equals(TRAKT_PAGE);
     }
 
     private void clearPage() {
@@ -448,6 +452,10 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         body.setOrientation(VERTICAL);
         rightScroll.addView(body);
         right.addView(rightScroll, new LayoutParams(-1, 0, 1));
+        if (section.equals(TRAKT_PAGE)) {
+            body.addView(new SettingsTraktPage(getContext()), new LayoutParams(-1, -2));
+            return;
+        }
         if (section.equals("OpenSubtitles")) {
             subtitleEnabled = prefs.getBoolean("supernova_integration_opensubtitles", true);
             if (!prefs.getBoolean("supernova_integration_opensubtitles", true)) {
@@ -883,6 +891,12 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                     return;
                 if (preference instanceof ListPreference && inline((ListPreference)preference))
                     return; // inline choices change with Left/Right
+                if ("trakt_signin".equals(preference.getKey())) {
+                    // Trakt is a page, not a panel or Android screen (owner, 27 Nov; `11a`, `11b`).
+                    select(TRAKT_PAGE);
+                    enter();
+                    return;
+                }
                 if (!PreviewPreferenceDialogs.show(fragment, preference))
                     preference.performClick();
                 refresh();
