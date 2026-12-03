@@ -1007,6 +1007,14 @@ public final class Diagnostics
               "achieved_ms", -1, "backend", backend);
     }
 
+    private static long lastOperationSavedAt;
+
+    /** P50: save the last operation only when it changed and a second has passed since the last save. Pure. */
+    static boolean saveOperation(String previous, String next, long lastSaved, long now)
+    {
+        return next != null && !next.equals(previous) && (lastSaved == 0 || now - lastSaved >= 1000);
+    }
+
     public static synchronized void event(String event, Object... fields)
     {
         if (!enabled || context == null)
@@ -1036,9 +1044,15 @@ public final class Diagnostics
                 event.startsWith("focus") || event.startsWith("artwork_") || event.equals("home_page_render");
             if (!detail && !event.startsWith("checkpoint") && !event.equals("scanner_state"))
             {
+                String previous = lastOperation;
                 lastOperation = safe(event);
-                if (sessionState != null)
+                // P50 (owner approved): recording costs almost nothing on the calling thread. The last operation is
+                // saved only when it changes and at most once a second, not on every event.
+                if (sessionState != null && saveOperation(previous, lastOperation, lastOperationSavedAt, now))
+                {
+                    lastOperationSavedAt = now;
                     sessionState.edit().putString("last_operation", lastOperation).apply();
+                }
             }
             boolean anomaly = event.contains("error") || event.contains("failed") || event.contains("exception") ||
                               event.equals("manual_problem_marker") || event.equals("main_thread_stall_suspected") ||

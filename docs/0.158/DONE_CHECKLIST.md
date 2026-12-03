@@ -70,7 +70,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P47 — Subtitle files beside the video come first | `P47SidecarFirstTest` | — | not proven (any of your languages now counts; SFTP and other network folders are not looked at yet, so their .srt files still don't stop a download) |
 | P48 — Faster playback start (owner approved, 30 Nov) | — | — | not started |
 | P49 — One shared pool of server connections (owner approved) | — | — | not started |
-| P50 — Diagnostics that cost almost nothing (owner approved) | — | — | not started |
+| P50 — Diagnostics that cost almost nothing (owner approved) | `P50CheapRecordingTest` | — | not proven (writes were already on a worker; the per-event preference save is now rare; heavy detail only while chasing a problem not built) |
 | P51 — A library spring clean (owner approved) | — | — | not started |
 | P52 — "Mark this moment": left out (owner, 30 Nov) | — | — | left out |
 | P53 — Fade bands on every scrolling menu and panel (owner, 30 Nov; RULES §16) | — | — | not started |
