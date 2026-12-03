@@ -62,19 +62,29 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P39 — Details' facts line shows the show's full TMDB counts, then corrects itself | `P39LibraryCountsTest` | — | not proven (library shows never use TMDB totals; render to come) |
 | P40 — New titles show before they are ready | `P40UnreadyTitlesTest` | — | not proven (kept off Recently added, Home and the hero; Search still lists unmatched files) |
 | P41 — Switching media pages from the top bar feels slow | — | — | not proven ((a) and (b) already in place: focus moves at once, pages open after 250 ms; (c) keeping the four pages alive not built: they share one list that is rebuilt per page) |
-| P42 — Faster everywhere: a performance pass (owner, 30 Nov) | — | — | not started |
-| P43 — A general bug hunt (owner, 30 Nov) | — | — | not started |
+| P42 — Faster everywhere: a performance pass (owner, 30 Nov) | — | — | moved to the next version (owner, 3 Dec) |
+| P43 — A general bug hunt (owner, 30 Nov) | — | — | moved to the next version (owner, 3 Dec) |
 | P44 — An automatic focus walker (owner approved, 30 Nov) | `P44FocusWalkerTest` | — | not proven (walks Details, the own page, Movies, Files and Search: no focus lost from any item in any direction; Home, Settings and the player still to add) |
 | P45 — Screenshots compared with the approved designs (owner approved) | — | — | not started |
 | P46 — A crash safety net (owner approved) | `P46CrashSafetyNetTest` | — | not proven (Home's return needs the Shield) |
 | P47 — Subtitle files beside the video come first | `P47SidecarFirstTest` | — | not proven (any of your languages counts, and subtitle files beside SFTP and other network videos are now read with the player's own sidecar listing; needs the owner's library to confirm) |
-| P48 — Faster playback start (owner approved, 30 Nov) | — | — | not started |
-| P49 — One shared pool of server connections (owner approved) | — | — | not started |
-| P50 — Diagnostics that cost almost nothing (owner approved) | `P50CheapRecordingTest` | — | not proven (writes were already on a worker; the per-event preference save is now rare; heavy detail only while chasing a problem not built) |
-| P51 — A library spring clean (owner approved) | — | — | not started |
+| P48 — Faster playback start (owner approved, 30 Nov) | — | — | moved to the next version (owner, 3 Dec) |
+| P49 — One shared pool of server connections (owner approved) | — | — | moved to the next version (owner, 3 Dec) |
+| P50 — Diagnostics that cost almost nothing (owner approved) | `P50CheapRecordingTest` | — | moved to the next version (owner, 3 Dec) |
+| P51 — A library spring clean (owner approved) | — | — | moved to the next version (owner, 3 Dec) |
 | P52 — "Mark this moment": left out (owner, 30 Nov) | — | — | left out |
 | P53 — Fade bands on every scrolling menu and panel (owner, 30 Nov; RULES §16) | `P53FadeBandsTest.bandsShowOnlyWhereThereIsMore` | — | not proven (built: menus, side panels and floating panels; test fixture fixed, render to come) |
 | P54 — SFTP videos fail to play on 0.158.16 and the app seems to close (owner, 3 Dec; regression, urgent) | `P47SidecarFirstTest.networkVideosAreNotListedWhileSftpPlaybackIsInvestigated` | — | not proven (cause not found yet: the suspected SFTP subtitle listing is not in 0.158.16, and nothing in .13–.16 touches the player's network path; the listing is held out of the next build so it adds no SFTP traffic; waiting for the Shield's diagnostics report, whose crash record names the cause) |
+| S5 Whole page — seven tabs, opens on Playback (or the last tab), rows with icon, name, second line, control on the right | `SettingsWorkspaceTest.sevenTabsOpenOnPlaybackAndBackGoesToTheTabThenOut` | — | not proven |
+| S5 Playback — General, Resume, Skipping (four choices), Picture, Streaming (from Advanced) | — | — | not started |
+| S5 Audio — Language, Sound (incl. rows from Advanced) | — | — | not started |
+| S5 Subtitles — When To Show, Languages, Downloading, Default Appearance | — | — | not started |
+| S5 Library — Your Library (incl. Look for new videos), Details, Home Hero, Viewing History, Search history | — | — | not started |
+| S5 Services — Where To Watch, Trakt (a page), Ratings | — | — | not started |
+| S5 System — General, Backup, Diagnostics; no Advanced | — | — | not started |
+| S5 About — version lines, Services and Open-source licences buttons, What's New in two columns | — | — | not started |
+| S5 Actions — every row of SETTINGS.md › Actions and where they lead | — | — | not started |
+| S5 Never opens — the old screens in SETTINGS.md are in the no-old-screens test | — | — | not started |
 | 10 — the Files page to FILES.md (a–e) | — | — | earlier run |
 | 11 D14 — scan only when there is something to find | — | — | earlier run |
 | 11 D15 — record each event once | — | — | earlier run |
@@ -82,24 +92,24 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | 11 D17 — focus slips left on Home | — | — | earlier run |
 | 11 D18 — memory trims | — | — | earlier run |
 | 14 — NOVA clean-out: map (NOVA_CLEANOUT_MAP.md) | — | — | in progress (first pass committed: activities) |
-| 14 — NOVA clean-out: batches, lock test, measurements | — | — | in progress (batch 1: two unreachable screens removed; lock test and measurements not built) |
+| 14 — NOVA clean-out: batches, lock test, measurements | — | — | batches 1 and 2 done before the cut (batch 2: the old-UI branches behind try_new_ui, the old rescan screen, the subtitles wizard step); the remaining batches, the lock test and the measurements: moved to the next version (owner, 3 Dec) |
 | 15 — GitHub front page tidy-up (official icon, README) | — | — | not proven (README shows the official mark and current text; root is tidy; description current, no topics; the social preview image can only be changed by the owner in GitHub's settings) |
-| 17 NOVA 6.6.6–6.6.9 — TMDB reliability (cache per refresh pass; show cached only when every season succeeds, #1838) | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — refresh plot and artwork on a full rescrape | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — watched status: older viewings never overwrite newer; Trakt progress cleared once history confirms; watched when credits begin | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — Trakt stops scrobbling at the credits | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — credit markers kept when a provider returns only an intro | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — Trakt sign-outs fixed by saving refreshed tokens | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — 64-bit Trakt list IDs and paginated lists | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — AC3 recoding completing (#2052) | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — A/V sync drift recovery, fewer AudioTrack underruns (#2038) | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — keep playing when a notification sounds (#2047) | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — playback kept across HDMI refresh-rate changes (#2058) | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — files with % in their names (#2053) | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — IPv6 servers and long host names for shares (#2061) | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — USB library after the TV wakes (N3) | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — episodes matched to another show of the same title (taken 27 Nov, check) | — | — | not started |
-| 17 NOVA 6.6.6–6.6.9 — local import notifications | — | — | not started |
+| 17 NOVA 6.6.6–6.6.9 — TMDB reliability (cache per refresh pass; show cached only when every season succeeds, #1838) | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — refresh plot and artwork on a full rescrape | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — watched status: older viewings never overwrite newer; Trakt progress cleared once history confirms; watched when credits begin | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — Trakt stops scrobbling at the credits | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — credit markers kept when a provider returns only an intro | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — Trakt sign-outs fixed by saving refreshed tokens | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — 64-bit Trakt list IDs and paginated lists | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — AC3 recoding completing (#2052) | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — A/V sync drift recovery, fewer AudioTrack underruns (#2038) | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — keep playing when a notification sounds (#2047) | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — playback kept across HDMI refresh-rate changes (#2058) | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — files with % in their names (#2053) | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — IPv6 servers and long host names for shares (#2061) | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — USB library after the TV wakes (N3) | — | — | not started (kept from stage 8 by the scope cut, owner 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — episodes matched to another show of the same title (taken 27 Nov, check) | — | — | moved to the next version (owner, 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — local import notifications | — | — | moved to the next version (owner, 3 Dec) |
 | 17 — Android TV Continue Watching on the Shield's home screen (#2042) | — | — | held back |
 
 ## Proof notes

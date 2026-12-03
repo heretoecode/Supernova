@@ -5,6 +5,25 @@ the latest NOVA changes, and the Settings Backup bug"). Installed on the Shield:
 (Definition of done, Working unattended) to the letter: **hands-free until everything here is built** (owner, 26 Nov);
 sign finished work as you go (standing approval), first signing **0.158.8** (code 1588), then .9 and so on.
 
+## Scope cut (owner, 3 Dec; replaces the rest of this brief's plan)
+
+1. **Finish what is started:** P2/P4 (Delete's wording for a removed connection), P6 (a) and (c), P20 (pill 22 px
+   above the logo), P23, P28 (600 ms cross-fade), P31 (Settings and Details tabs), P37, P41, P44 (Home, Settings,
+   player), P45, P53, and the renders still owed for items already built.
+2. **Then Stage 5:** Settings to the final `docs/design/pages/SETTINGS.md` (mock-ups `settings-v3/tv`), one line per
+   part of the sheet in `DONE_CHECKLIST.md`.
+3. **Then N3 only from stage 8:** USB library after the TV wakes (NOVA's fix ported into our patched import files,
+   our scan changes kept), marked "needs the owner's Shield test" with steps.
+4. **Save usage on renders:** one render run per signing (or per page), not one per fix.
+5. **Moved to the next version** (not started; marked so in the checklist and the report): the NOVA clean-out's
+   remaining batches, lock test and measurements (batches 1 and 2 and the map stay as done); the bug hunt P43; the
+   performance pass P42, P48, P49, P50; the library spring clean P51; NOVA 6.6.6–6.6.9 except N3.
+6. When 1–3 are done and signed: the honest final report (with the moved list), push to the working branch and main,
+   remove the run-active marker and stop.
+
+**Urgent first (owner, 3 Dec): P54,** SFTP videos failing to play on 0.158.16: found, fixed with a test and signed as
+the next point release before carrying on.
+
 ## The next run's plan (owner, 30 Nov: "arrange the order as best suits"; each stage signed before the next)
 0. **Set-up:** the stop guard (prompt Step 0) and `DONE_CHECKLIST.md` with its build check (below).
 1. **Stability:** item 12 (R2 solid bar, DT3 cut-off Details), item 16 (D19–D25), P1–P6 (crashes, stale copies, versions for episodes,
