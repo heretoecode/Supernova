@@ -40,7 +40,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P17 — The focused tab sits on the separator line | — | — | not started |
 | P18 — Tab content starts at different heights | — | — | not started |
 | P19 — Hero and rows cut off left and right | `DT3DetailsEdgesTest` | `dt3-show-episodes` | done |
-| P20 — "New episode every Sunday": the text isn't centred in its pill, and the pill sits far above the logo | — | — | not started |
+| P20 — "New episode every Sunday": the text isn't centred in its pill, and the pill sits far above the logo | `P20NextEpisodePillTest` | — | not proven (words centred; 22 px above the logo's visible top not built: needs the logo's opaque edge measured) |
 | P21 — Deleting an episode opens an old warning, not ours | `P21OneDeleteWarningTest` | — | not proven (episode, several episodes and season deletes use the one warning; render to come) |
 | P22 — The shade behind the controls ends in a hard line | `P22ControlsShadeTest` | — | not proven (one long eased shade built; render beside the photo to come) |
 | P23 — Playback Settings' Audio and Subtitles tabs: values don't line up | — | — | not started |

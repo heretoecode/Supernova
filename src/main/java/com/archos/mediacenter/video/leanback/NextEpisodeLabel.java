@@ -147,6 +147,8 @@ public final class NextEpisodeLabel
         label.setTextColor(Color.WHITE);
         label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         label.setSingleLine(true);
+        // P20 (owner, 27 Nov): the words sit on the pill's middle line: no font padding, centred vertically.
+        label.setIncludeFontPadding(false);
         label.setGravity(Gravity.CENTER_VERTICAL);
         label.setFocusable(false);
         label.setFocusableInTouchMode(false);
