@@ -107,7 +107,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | 17 NOVA 6.6.6–6.6.9 — playback kept across HDMI refresh-rate changes (#2058) | — | — | moved to the next version (owner, 3 Dec) |
 | 17 NOVA 6.6.6–6.6.9 — files with % in their names (#2053) | — | — | moved to the next version (owner, 3 Dec) |
 | 17 NOVA 6.6.6–6.6.9 — IPv6 servers and long host names for shares (#2061) | — | — | moved to the next version (owner, 3 Dec) |
-| 17 NOVA 6.6.6–6.6.9 — USB library after the TV wakes (N3) | — | — | not started (kept from stage 8 by the scope cut, owner 3 Dec) |
+| 17 NOVA 6.6.6–6.6.9 — USB library after the TV wakes (N3) | NOVA's own `VolumeStateTest`, `VideoStoreImportServiceTest`, `VolumeHiddenFilesReconciliationTest` (MediaLib) | — | not proven: needs the owner's Shield test (NOVA's two commits, a23d4b1c and 62dd006a, merged cleanly onto our MediaLib with our scan changes kept; steps: with both USB drives plugged in, put the Shield to sleep from its menu, wait five minutes, wake it with the remote, open Supernova: both drives' films and episodes are on Home and the library pages within a minute, watched marks kept; then unplug one drive: only its titles leave) |
 | 17 NOVA 6.6.6–6.6.9 — episodes matched to another show of the same title (taken 27 Nov, check) | — | — | moved to the next version (owner, 3 Dec) |
 | 17 NOVA 6.6.6–6.6.9 — local import notifications | — | — | moved to the next version (owner, 3 Dec) |
 | 17 — Android TV Continue Watching on the Shield's home screen (#2042) | — | — | held back |
