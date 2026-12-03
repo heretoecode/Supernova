@@ -945,6 +945,39 @@ public final class PreviewMoviePage extends ScrollView {
         return Math.max(0, showCount);
     }
 
+    /** A length in 1080p pixels, scaled to this screen. */
+    int px1080(int pixels) {
+        return Math.round(pixels * getResources().getDisplayMetrics().widthPixels / 1920f);
+    }
+
+    /**
+     * P18 (owner, 27 Nov; RULES §5): one rule for every tab's headings. No heading carries its own top padding, so
+     * the first one sits the same distance below the tab line on every tab; 64 px above each later heading and 26 px
+     * from a heading to its cards (at 1080p), counting the row's own padding.
+     */
+    void spaceHeadings(LinearLayout content) {
+        boolean first = true;
+        for (int i = 0; i < content.getChildCount(); i++) {
+            View child = content.getChildAt(i);
+            if (!isTabHeading(child))
+                continue;
+            View previous = i > 0 ? content.getChildAt(i - 1) : null;
+            View next = i + 1 < content.getChildCount() ? content.getChildAt(i + 1) : null;
+            child.setPadding(child.getPaddingLeft(), 0, child.getPaddingRight(), 0);
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams)child.getLayoutParams();
+            lp.topMargin = first ? 0 : Math.max(0, px1080(64) - (previous == null ? 0 : previous.getPaddingBottom()));
+            lp.bottomMargin = Math.max(0, px1080(26) - (next == null ? 0 : next.getPaddingTop()));
+            child.setLayoutParams(lp);
+            first = false;
+        }
+    }
+
+    private static boolean isTabHeading(View view) {
+        if (view.getTag() instanceof String && ((String)view.getTag()).startsWith("related.heading:"))
+            return true;
+        return view instanceof TextView && !view.isFocusable();
+    }
+
     /** The page's side margin: 4 % of the screen's width (RULES: the safe margin). */
     private int pageMargin() {
         return Math.round(getResources().getDisplayMetrics().widthPixels * .04f);
@@ -2051,6 +2084,7 @@ public final class PreviewMoviePage extends ScrollView {
                            row.getPaddingBottom());
             episodes.addView(row, rowSize);
         }
+        spaceHeadings(episodes);
         if (key instanceof String) {
             String tag = (String)key;
             for (PreviewEpisodeRow row : episodeRows) {
@@ -2370,6 +2404,7 @@ public final class PreviewMoviePage extends ScrollView {
                 rowKeys(card, row);
             }
         }
+        spaceHeadings(related);
     }
 
     /** In your library first, then services in the order of Your services, then any others. */
@@ -2486,6 +2521,7 @@ public final class PreviewMoviePage extends ScrollView {
                 rowKeys(card, row);
             }
         }
+        spaceHeadings(trailers);
         restoreRowFocus(trailers, focusKey, y);
     }
 

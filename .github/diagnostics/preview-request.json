@@ -1,8 +1,10 @@
 {
- "purpose": "P12/P31 on the plain Application",
+ "purpose": "P18 headings, with the Details tests it could affect",
  "tests": [
-  "com.archos.mediacenter.video.leanback.P12ToolbarTest",
-  "com.archos.mediacenter.video.leanback.P31FilesEntryTest",
+  "com.archos.mediacenter.video.leanback.P18TabHeadingsTest",
+  "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest",
+  "com.archos.mediacenter.video.leanback.Details139AcceptanceTest",
+  "com.archos.mediacenter.video.leanback.PreviewMoviePageTest",
   "com.archos.mediacenter.video.leanback.Supernova141UiTest"
  ],
  "variants": {
