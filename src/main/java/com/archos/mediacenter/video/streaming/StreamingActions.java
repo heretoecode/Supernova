@@ -282,13 +282,25 @@ public final class StreamingActions {
                 "Provider=" + offer.provider.name + " host=" + Uri.parse(url).getHost()
                     + " titlePathPresent=" + !TextUtils.isEmpty(Uri.parse(url).getPath()));
             for (String pkg : packages(offer.provider.name)) {
-                if (start(a, titleIntent(url, pkg)))
+                if (start(a, titleIntent(url, pkg))) {
+                    handoff(offer.provider.name, "title_link");
                     return;
+                }
             }
-            // A known service whose app did not take the title link opens at its start, never Android's "No
-            // application can handle this action" (D9). Unknown services may still have an app for the link.
-            if (packages(offer.provider.name).length > 0 && openApp(a, offer.provider.name))
+            // P36 (owner, 27 Nov): where the app won't take the title link, open its own search with the title filled
+            // in, never just its home.
+            for (String pkg : packages(offer.provider.name))
+                for (Intent search : searchIntents(title, pkg))
+                    if (start(a, search)) {
+                        handoff(offer.provider.name, "app_search");
+                        return;
+                    }
+            // A known service whose app took neither opens at its start, never Android's "No application can handle
+            // this action" (D9). Unknown services may still have an app for the link.
+            if (packages(offer.provider.name).length > 0 && openApp(a, offer.provider.name)) {
+                handoff(offer.provider.name, "app_home");
                 return;
+            }
             if (packages(offer.provider.name).length == 0 && start(a, new Intent(Intent.ACTION_VIEW, Uri.parse(url))))
                 return;
         }
@@ -369,6 +381,26 @@ public final class StreamingActions {
     }
 
     /** The title link for one app; Netflix's TV app also needs its hand-off source to open the title (D9). */
+    /** P36: the app's own search with the title filled in: Android TV's search, then Google's search action. */
+    static List<Intent> searchIntents(String title, String pkg) {
+        List<Intent> intents = new ArrayList<>();
+        if (TextUtils.isEmpty(title))
+            return intents;
+        intents.add(new Intent(Intent.ACTION_SEARCH).setPackage(pkg)
+                        .putExtra(android.app.SearchManager.QUERY, title)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        intents.add(new Intent("com.google.android.gms.actions.SEARCH_ACTION").setPackage(pkg)
+                        .putExtra(android.app.SearchManager.QUERY, title)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        return intents;
+    }
+
+    /** P36 (c): which way a launch went, for the diagnostics. */
+    private static void handoff(String provider, String how) {
+        com.archos.mediacenter.video.diagnostics.Diagnostics.event("streaming_handoff", "provider", provider, "how",
+                                                                  how);
+    }
+
     static Intent titleIntent(String url, String pkg) {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(pkg);
         if (pkg.startsWith("com.netflix"))
