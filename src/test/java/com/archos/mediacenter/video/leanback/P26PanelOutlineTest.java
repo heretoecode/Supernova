@@ -33,6 +33,37 @@ public class P26PanelOutlineTest {
     }
 
     @Test
+    public void theSharedGlassHasTheOutlineAndADarkShadowOutside() throws Exception {
+        Drawable glass = SupernovaStyle.glass(RuntimeEnvironment.getApplication());
+        assertBrightEdge("SupernovaStyle.glass", glass);
+        int reach = Math.round(SupernovaStyle.PANEL_SHADOW_DP
+                               * RuntimeEnvironment.getApplication().getResources().getDisplayMetrics().density);
+        Bitmap bitmap = Bitmap.createBitmap(400 + 4 * reach, 200 + 4 * reach, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        canvas.drawColor(0xFF808080);
+        glass.setBounds(2 * reach, 2 * reach, 2 * reach + 400, 2 * reach + 200);
+        glass.draw(canvas);
+        int middle = 2 * reach + 100;
+        int nearEdge = Color.red(bitmap.getPixel(2 * reach - 3, middle));
+        int halfWay = Color.red(bitmap.getPixel(2 * reach - reach / 2, middle));
+        int beyond = Color.red(bitmap.getPixel(2 * reach - reach - 4, middle));
+        assertTrue("dark just outside the edge (" + nearEdge + ")", nearEdge < 0x80 * 30 / 100);
+        assertTrue("fading outwards (" + nearEdge + " < " + halfWay + " < " + beyond + ")",
+                   nearEdge < halfWay && halfWay < beyond);
+        assertEquals("nothing beyond its reach", 0x80, beyond);
+        PreviewPagesTest.capture(new android.view.View(RuntimeEnvironment.getApplication()) {
+            {
+                layout(0, 0, bitmap.getWidth(), bitmap.getHeight());
+            }
+
+            @Override
+            public void draw(Canvas target) {
+                target.drawBitmap(bitmap, 0, 0, null);
+            }
+        }, "p26-panel-outline-shadow");
+    }
+
+    @Test
     public void theOutlineIsAboutOneAndAHalfPixelsAt1080p() {
         assertEquals(0xB3, Color.alpha(SupernovaStyle.PANEL_EDGE));
         assertTrue(SupernovaStyle.panelEdgeWidth(RuntimeEnvironment.getApplication()) >= 1);

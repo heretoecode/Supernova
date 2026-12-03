@@ -36,6 +36,12 @@ public class P13GridJumpTest {
             .putBoolean("try_new_ui", true)
             .putBoolean("supernova_onboarding_complete", true)
             .commit();
+        try {
+            com.squareup.picasso.Picasso.get();
+        } catch (IllegalStateException e) {
+            com.squareup.picasso.Picasso.setSingletonInstance(
+                new com.squareup.picasso.Picasso.Builder(RuntimeEnvironment.getApplication()).build());
+        }
     }
 
     @After

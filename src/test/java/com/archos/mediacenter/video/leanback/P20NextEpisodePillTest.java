@@ -80,22 +80,23 @@ public class P20NextEpisodePillTest {
             card.layout(0, 0, width, height);
             block.copy.getViewTreeObserver().dispatchOnPreDraw();
         }
-        android.graphics.Bitmap bitmap =
-            android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888);
-        card.draw(new android.graphics.Canvas(bitmap));
-        int[] at = new int[2];
-        title.getLocationInWindow(at);
-        int[] origin = new int[2];
-        card.getLocationInWindow(origin);
-        int titleTop = at[1] - origin[1];
-        int titleLeft = at[0] - origin[0];
-        int drawnTop = -1;
-        for (int y = titleTop; y < titleTop + title.getHeight() && drawnTop < 0; y++)
-            for (int x = titleLeft; x < titleLeft + title.getWidth(); x++)
-                if (android.graphics.Color.red(bitmap.getPixel(x, y)) > 128) {
-                    drawnTop = y;
+        assertTrue("the name has a box (" + title.getWidth() + " x " + title.getHeight() + ")",
+                   title.getWidth() > 0 && title.getHeight() > 0);
+        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(
+            title.getWidth(), title.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+        title.draw(new android.graphics.Canvas(bitmap));
+        int inside = -1;
+        for (int y = 0; y < bitmap.getHeight() && inside < 0; y++)
+            for (int x = 0; x < bitmap.getWidth(); x++)
+                if (android.graphics.Color.alpha(bitmap.getPixel(x, y)) > 128) {
+                    inside = y;
                     break;
                 }
+        int[] origin = new int[2];
+        card.getLocationInWindow(origin);
+        int[] at = new int[2];
+        title.getLocationInWindow(at);
+        int drawnTop = inside < 0 ? -1 : at[1] - origin[1] + inside;
         assertTrue("the name is drawn", drawnTop >= 0);
         int[] labelAt = new int[2];
         label.getLocationInWindow(labelAt);

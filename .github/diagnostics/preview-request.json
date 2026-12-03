@@ -1,12 +1,14 @@
 {
- "purpose": "P35 render, P13 grid jump, P9 notice, P20 pill",
+ "purpose": "P13, P9, P20 retry; P26 shadow; P18 renders; P28",
  "tests": [
-  "com.archos.mediacenter.video.leanback.details.P35TrailerWindowTest",
   "com.archos.mediacenter.video.leanback.P13GridJumpTest",
   "com.archos.mediacenter.video.leanback.P9NoticeTest",
   "com.archos.mediacenter.video.leanback.P20NextEpisodePillTest",
-  "com.archos.mediacenter.video.leanback.PreviewMoviePageTest",
-  "com.archos.mediacenter.video.leanback.PreviewPagesTest"
+  "com.archos.mediacenter.video.leanback.P26PanelOutlineTest",
+  "com.archos.mediacenter.video.leanback.P18TabHeadingsTest",
+  "com.archos.mediacenter.video.leanback.P28HeroFadeTest",
+  "com.archos.mediacenter.video.leanback.PreviewPagesTest",
+  "com.archos.mediacenter.video.leanback.P15DetailsTabsTest"
  ],
  "variants": {
   "normal": {}

@@ -37,7 +37,11 @@ public class P9NoticeTest {
             assertNotNull("Mark as unwatched is there", second);
             assertEquals("Mark as unwatched", ((android.widget.TextView)second).getText().toString());
             assertTrue("Undo is focused", undo.isFocused());
-            PreviewPagesTest.capture(root, "p9-continue-watching-notice");
+            View line = root.findViewWithTag("undo.notice");
+            line.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                         View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            line.layout(0, 0, line.getMeasuredWidth(), line.getMeasuredHeight());
+            PreviewPagesTest.capture(line, "p9-continue-watching-notice");
             assertTrue(second.performClick());
             assertEquals(1, reset.get());
             assertEquals(0, undone.get());
