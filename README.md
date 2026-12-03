@@ -1,5 +1,7 @@
 # Supernova
 
+<img src="res/drawable-nodpi/foundation_banner.png" alt="Supernova" width="320">
+
 Supernova is a video player for Android TV, made for the NVIDIA Shield. It is built on
 [NOVA Video Player](https://github.com/nova-video-player), which itself grew out of the open-source Archos Video
 Player Community Edition.
@@ -13,14 +15,14 @@ redesigned player.
 **0.158.14** (code 1594), signed 3 December 2026. What each APK brought:
 [`docs/0.158/RELEASE_NOTES.md`](docs/0.158/RELEASE_NOTES.md) (one section per version).
 
-**0.158** is the redesign version, built in two parts:
-- **Part A (0.158):** the new top bar (every place a word, no wordmark), Movies, TV Shows and your own library page,
-  Home, Search, and connections grouped by server.
-- **Part B (0.158.1 onwards, in progress):** a speckled background and one shape for every button and chip,
-  Playback Settings redone, the Settings redesign (seven tabs), the player's title block, Details fixes and the
-  episodes feature, titles in one style, then Files.
-- **Part C (0.158.8–0.158.9):** fixes from the 26 Nov diagnostics report, the Settings Backup bug, the next-episode
-  label, Home's one-button hero, search history settings, NOVA fixes and the diagnostics upgrade.
+**0.158** is the redesign version:
+- **Part A (0.158):** the new top bar, Movies, TV Shows and your own library page, Home, Search, and connections
+  grouped by server.
+- **Part B (0.158.1–0.158.7):** one shape for every button and chip, Playback Settings, the Settings redesign, the
+  player's title block, Details and the episodes feature.
+- **Part C (0.158.8 onwards):** the refined pages (Files, Details, the library pages, Search, the player), fixes from
+  each diagnostics report, and the owner's notes from the Shield, each proven by a test (see
+  [`docs/0.158/DONE_CHECKLIST.md`](docs/0.158/DONE_CHECKLIST.md)).
 
 Progress and what is still to come: [`PROJECT_STATUS.md`](PROJECT_STATUS.md) and
 [`docs/ROADMAP.md`](docs/ROADMAP.md).

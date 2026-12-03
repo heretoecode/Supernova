@@ -82,7 +82,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | 11 D18 — memory trims | — | — | earlier run |
 | 14 — NOVA clean-out: map (NOVA_CLEANOUT_MAP.md) | — | — | in progress (first pass committed: activities) |
 | 14 — NOVA clean-out: batches, lock test, measurements | — | — | in progress (batch 1: two unreachable screens removed; lock test and measurements not built) |
-| 15 — GitHub front page tidy-up (official icon, README) | — | — | not started |
+| 15 — GitHub front page tidy-up (official icon, README) | — | — | not proven (README shows the official mark and current text; root is tidy; description current, no topics; the social preview image can only be changed by the owner in GitHub's settings) |
 | 17 NOVA 6.6.6–6.6.9 — TMDB reliability (cache per refresh pass; show cached only when every season succeeds, #1838) | — | — | not started |
 | 17 NOVA 6.6.6–6.6.9 — refresh plot and artwork on a full rescrape | — | — | not started |
 | 17 NOVA 6.6.6–6.6.9 — watched status: older viewings never overwrite newer; Trakt progress cleared once history confirms; watched when credits begin | — | — | not started |
