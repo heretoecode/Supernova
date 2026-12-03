@@ -209,7 +209,19 @@ gets its page sheet before coding (CLAUDE.md, Definition of done).
 - The owner's notes on 0.158.3/0.158.4 (`docs/0.158/REVIEW_0158.md`): the delete bug first, About, Home hero one
   button, Settings tab size and scroll arrows; the NOVA app-side catch-up; release notes for every APK
 
-## 0.159 — NOVA clean-out (owner, 20 Nov) — [Brought forward to the next 0.158 run, 27 Nov: BRIEF_0158_C item 14]
+## 0.159 — NOVA clean-out (owner, 20 Nov) — [Brought forward to the next 0.158 run, 27 Nov: BRIEF_0158_C item 14; its remaining batches moved back here, 3 Dec]
+
+**Moved from the 0.158 run to save usage (owner, 3 Dec; none of it started; the run finishes what it started, then
+Settings and N3, then stops).** Plan the next version once the owner knows how much usage each build takes:
+- NOVA clean-out: the remaining batches, the lock test and the measurements (batch 1 and the map were done in 0.158).
+- Bug hunt (P43).
+- Performance pass: faster everywhere (P42), faster playback start (P48), one shared connection pool (P49), the rest
+  of the cheap diagnostics (P50).
+- Library spring clean (P51).
+- NOVA 6.6.6–6.6.9 catch-up (BRIEF_0158_C item 17), all but N3: TMDB reliability, plot and artwork on rescrape,
+  watched-status order, Trakt (stop at the credits, sign-outs, list IDs), credit markers, AC3 recoding, A/V sync drift,
+  notification sounds, HDMI refresh changes, % in file names, IPv6 and long host names, same-title episode matches,
+  local import notifications.
 
 - **[Moved to 0.158 part C, 26 Nov]** **Diagnostics record why, not just what (owner, 26 Nov; after the Put.io delete failed six times with no reason):**
   every failure event carries its reason: the error, the step (connecting, listing, deleting…), the kind of source,
