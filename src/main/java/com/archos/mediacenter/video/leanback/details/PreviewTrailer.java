@@ -84,7 +84,24 @@ public final class PreviewTrailer {
                 progress.post(() -> progress.setScaleX(Math.max(0f, Math.min(1f, fraction))));
             }
         }, "SupernovaTrailer");
-        dialog.setContentView(layout);
+        // P35 (owner, 27 Nov; DETAILS.md › Extras, `details-v3/tv/29`): a window two thirds of the screen each way
+        // (1280 x 720 at 1080p), centred, with the artwork edge round it; everything behind blurred and dimmed, also
+        // on Android 11 where the system blur doesn't exist (a softened snapshot of the page stands in for it).
+        FrameLayout stage = new FrameLayout(activity);
+        stage.setTag("trailer.stage");
+        android.widget.ImageView behind = new android.widget.ImageView(activity);
+        behind.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+        android.graphics.Bitmap soft = softSnapshot(activity);
+        if (soft != null)
+            behind.setImageBitmap(soft);
+        behind.setForeground(new android.graphics.drawable.ColorDrawable(0xB3000000));
+        stage.addView(behind, new FrameLayout.LayoutParams(-1, -1));
+        int[] frame = window(activity.getResources().getDisplayMetrics().widthPixels,
+                             activity.getResources().getDisplayMetrics().heightPixels);
+        layout.setTag("trailer.window");
+        layout.setForeground(new com.archos.mediacenter.video.leanback.ArtworkEdge(activity, 0, false));
+        stage.addView(layout, new FrameLayout.LayoutParams(frame[0], frame[1], Gravity.CENTER));
+        dialog.setContentView(stage);
         dialog.setOnDismissListener(d -> {
             web.stopLoading();
             web.loadUrl("about:blank");
@@ -104,9 +121,10 @@ public final class PreviewTrailer {
             window.getAttributes().setBlurBehindRadius(dp(activity, 24));
             window.setAttributes(window.getAttributes());
         }
-        int[] size = size(activity.getResources().getDisplayMetrics().widthPixels,
-                          activity.getResources().getDisplayMetrics().heightPixels, dp(activity, 24));
-        window.setLayout(size[0], size[1]);
+        window.setDimAmount(0f);
+        window.setGravity(Gravity.CENTER);
+        window.getDecorView().setPadding(0, 0, 0, 0);
+        window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
         web.loadDataWithBaseURL("https://" + activity.getPackageName() + "/",
             "<html style='height:100%'><body style='margin:0;background:#000;height:100%;overflow:hidden'>"
                 + "<iframe id='trailer' width='100%' height='100%' src='https://www.youtube.com/embed/"
@@ -124,6 +142,36 @@ public final class PreviewTrailer {
         + "SupernovaTrailer.progress(player.getCurrentTime()/d);}catch(e){}},500);}</script>";
 
     /** The largest 16:9 window that leaves {@code margin} round it on the screen. Pure, for tests. */
+    /** P35: the video window, two thirds of the screen each way at 16:9 (1280 x 720 at 1080p). Pure, for tests. */
+    static int[] window(int screenWidth, int screenHeight) {
+        int width = Math.round(screenWidth * 2f / 3f);
+        int height = Math.round(width * 9f / 16f);
+        if (height > Math.round(screenHeight * 2f / 3f)) {
+            height = Math.round(screenHeight * 2f / 3f);
+            width = Math.round(height * 16f / 9f);
+        }
+        return new int[] {width, height};
+    }
+
+    /** P35: the page behind, shrunk and grown again so it reads as blurred; null if it can't be drawn. */
+    static android.graphics.Bitmap softSnapshot(Activity activity) {
+        try {
+            View page = activity.getWindow().getDecorView();
+            if (page.getWidth() <= 0 || page.getHeight() <= 0)
+                return null;
+            int width = Math.max(1, page.getWidth() / 16);
+            int height = Math.max(1, page.getHeight() / 16);
+            android.graphics.Bitmap small =
+                android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(small);
+            canvas.scale(width / (float)page.getWidth(), height / (float)page.getHeight());
+            page.draw(canvas);
+            return small;
+        } catch (RuntimeException | OutOfMemoryError unavailable) {
+            return null;
+        }
+    }
+
     static int[] size(int screenWidth, int screenHeight, int margin) {
         int width = Math.max(1, screenWidth - 2 * margin);
         int height = Math.round(width * 9f / 16f);

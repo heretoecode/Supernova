@@ -1,10 +1,8 @@
 {
- "purpose": "Details tests after P18",
+ "purpose": "P35 trailer window",
  "tests": [
-  "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest",
-  "com.archos.mediacenter.video.leanback.Details139AcceptanceTest",
-  "com.archos.mediacenter.video.leanback.PreviewMoviePageTest",
-  "com.archos.mediacenter.video.leanback.Supernova141UiTest"
+  "com.archos.mediacenter.video.leanback.details.P35TrailerWindowTest",
+  "com.archos.mediacenter.video.leanback.PreviewMoviePageTest"
  ],
  "variants": {
   "normal": {}
