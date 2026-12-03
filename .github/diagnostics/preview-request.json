@@ -1,16 +1,8 @@
 {
  "purpose": "0.158.16 failures fixed: rerun them with the newest tests",
  "tests": [
-  "com.archos.mediacenter.video.leanback.PreviewStartupTest",
-  "com.archos.mediacenter.video.leanback.Review0158LibraryTest",
-  "com.archos.mediacenter.video.leanback.Review0158cSearchTest",
-  "com.archos.mediacenter.video.leanback.Supernova139LibraryNavigationTest",
-  "com.archos.mediacenter.video.leanback.Supernova141UiTest",
   "com.archos.mediacenter.video.leanback.files.P33YourLibraryUpTest",
-  "com.archos.mediacenter.video.player.PlaybackSubtitlePanelTest",
-  "com.archos.mediacenter.video.leanback.files.P32UpThroughListTest",
-  "com.archos.mediacenter.video.diagnostics.P50CheapRecordingTest",
-  "com.archos.mediacenter.video.leanback.P40UnreadyTitlesTest"
+  "com.archos.mediacenter.video.diagnostics.P50CheapRecordingTest"
  ],
  "variants": {
   "normal": {}

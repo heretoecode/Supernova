@@ -20,7 +20,7 @@ import org.robolectric.util.ReflectionHelpers;
  * scrolled down. Scrolled down, the page is not at its top (Up scrolls it back); at the very top, Up leaves as usual.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 30)
+@Config(sdk = 30, qualifiers = "w960dp-h200dp-land-mdpi")
 public class P33YourLibraryUpTest
 {
     @Test
@@ -40,7 +40,11 @@ public class P33YourLibraryUpTest
                 scroll = (ScrollView) body.getChildAt(i);
         if (scroll == null)
             return; // No scrolling content in this fixture: nothing to scroll back.
-        scroll.setScrollY(240);
+        page.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY),
+                     View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY));
+        page.layout(0, 0, 960, 200);
+        scroll.scrollTo(0, 120);
+        assertTrue("Your Library scrolls on a short screen", scroll.getScrollY() > 0);
         assertFalse("scrolled down: not at the top, so Up scrolls back", page.atTop());
         scroll.setScrollY(0);
         assertTrue("at the very top Up leaves for the top bar", page.atTop());

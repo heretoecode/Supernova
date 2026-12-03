@@ -3,12 +3,18 @@ package com.archos.mediacenter.video.diagnostics;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.app.Application;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 /**
  * P50 (owner approved): recording costs almost nothing on the calling thread. The "last operation" preference was
  * written on every event; it is now written only when it changes, at most once a second.
  */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = Application.class, sdk = 28)
 public class P50CheapRecordingTest
 {
     @Test
