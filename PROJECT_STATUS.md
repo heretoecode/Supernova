@@ -1,7 +1,11 @@
 # Supernova — project status
 
-Updated 2 December 2026 (coding run: 0.158.13 signed with R2 and DT3 fixed; BRIEF_0158_C › "The next run's plan" stage 1 in progress). Keep this page short and current: update it at the
+Updated 3 December 2026 (coding run: 0.158.17 signed; 0.158.18 translate building). Keep this page short and current: update it at the
 end of every session.
+
+## 0.158 part C, the next run (3 Dec): **0.158.17 signed** (run 47186199694, from green conformance run 47176893632 on `20c78df`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.17.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47186199694/artifacts/15765595798.
+P54 crash fixes (the app closing by itself; a key press after a failed video; Back up settings with the system language), a rare start-up freeze, Settings › Backup redesigned with Back up automatically, the Trakt page, About QR codes and licence reader, P20. SFTP open failures (P54c) not fixed yet: diagnostics now say more. Next: 0.158.18 (Also translate other languages, Experimental, on its own).
 
 ## 0.158 part C, the next run (3 Dec): **0.158.16 signed** (run 47080167541, from green conformance run 47069264872 on `91435fc`)
 Artifact `supernova-0157-signed-qa` (`Supernova_0.158.16.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47080167541/artifacts/15706057826.
