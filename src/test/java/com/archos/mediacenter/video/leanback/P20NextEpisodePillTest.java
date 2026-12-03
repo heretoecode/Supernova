@@ -1,7 +1,6 @@
 package com.archos.mediacenter.video.leanback;
 
 import android.app.Application;
-import android.graphics.Paint;
 import android.view.View;
 import android.widget.TextView;
 import org.junit.Test;
@@ -26,12 +25,24 @@ public class P20NextEpisodePillTest {
                       View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
         label.layout(0, 0, label.getMeasuredWidth(), height);
         assertFalse("no font padding pushes the words off centre", label.getIncludeFontPadding());
-        Paint.FontMetrics metrics = label.getPaint().getFontMetrics();
-        // The baseline inside the view: the centring offset (total padding top) plus the line's own baseline.
-        float baseline = label.getTotalPaddingTop() + label.getLayout().getLineBaseline(0);
-        float glyphTop = baseline + metrics.ascent;
-        float glyphBottom = baseline + metrics.descent;
-        float middle = (glyphTop + glyphBottom) / 2f;
-        assertEquals("the words' middle is the pill's middle", height / 2f, middle, 1.5f);
+        android.graphics.Bitmap bitmap =
+            android.graphics.Bitmap.createBitmap(label.getWidth(), height, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
+        canvas.drawColor(android.graphics.Color.BLACK);
+        label.setBackground(null);
+        label.setShadowLayer(0, 0, 0, 0);
+        label.draw(canvas);
+        int top = -1;
+        int bottom = -1;
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < bitmap.getWidth(); x++)
+                if (android.graphics.Color.red(bitmap.getPixel(x, y)) > 128) {
+                    if (top < 0)
+                        top = y;
+                    bottom = y;
+                    break;
+                }
+        assertTrue("the words are drawn", top >= 0);
+        assertEquals("the drawn words sit on the pill's middle line", (height - 1) / 2f, (top + bottom) / 2f, 2.5f);
     }
 }

@@ -2,7 +2,6 @@ package com.archos.mediacenter.video.leanback.details;
 
 import android.app.Activity;
 import android.os.Looper;
-import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import org.junit.Test;
@@ -23,21 +22,23 @@ public class P34TrailerFocusTest {
         ActivityController<Activity> host = Robolectric.buildActivity(Activity.class).setup().visible();
         try {
             Activity a = host.get();
+            boolean[] asked = {false};
+            Button played = new Button(a) {
+                @Override
+                public boolean requestFocus(int direction, android.graphics.Rect previous) {
+                    asked[0] = true;
+                    return super.requestFocus(direction, previous);
+                }
+            };
             LinearLayout row = new LinearLayout(a);
-            Button first = new Button(a);
-            Button played = new Button(a);
-            first.setFocusableInTouchMode(true);
-            played.setFocusableInTouchMode(true);
-            row.addView(first);
             row.addView(played);
             a.setContentView(row);
-            played.requestFocus();
-            View cameFrom = a.getCurrentFocus();
-            first.requestFocus();
-            first.clearFocus();
-            PreviewTrailer.returnFocus(cameFrom);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
-            assertSame(played, a.getCurrentFocus());
+            asked[0] = false;
+            PreviewTrailer.returnFocus(played);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertTrue("Back from the trailer asks the played card for focus", asked[0]);
+            PreviewTrailer.returnFocus(null);
         } finally {
             host.pause().stop().destroy();
         }

@@ -2438,7 +2438,9 @@ public final class PreviewPages extends FrameLayout {
         divider.setBackground(new LiftedPenLine());
         LinearLayout.LayoutParams dividerSize = new LinearLayout.LayoutParams(-1, Math.max(1, dp(1)));
         // P30 (owner, 27 Nov): about 12 px under the buttons at 1080p (the same gap as Details' tab line, P17).
-        dividerSize.topMargin = Math.max(dp(4), Math.round(12f * getResources().getDisplayMetrics().widthPixels / 1920f));
+        // The toolbar already leaves 6 dp under its buttons (3 dp + 3 dp of room for the focus outline).
+        int gap = Math.round(12f * getResources().getDisplayMetrics().widthPixels / 1920f);
+        dividerSize.topMargin = Math.max(0, gap - dp(6));
         dividerSize.bottomMargin = dp(12);
         v.addView(divider, dividerSize);
         if (listMode[tab])
