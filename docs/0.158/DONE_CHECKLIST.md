@@ -33,12 +33,12 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P10 — Mark as unwatched on every library long-press (owner) | `P10EpisodeMenuTest`, `P9ContinueWatchingMenuTest` | — | not proven (episodes, films and shows: started titles now offer Mark as unwatched) |
 | P11 — Remove from library on every long-press (owner) | `P10EpisodeMenuTest` | — | not proven (episodes built; films and shows already had it) |
 | P12 — Toolbar buttons are still the old big boxes | `P12ToolbarTest.toolbarButtonsAreSmallBoxesWithTheLineClose` | `p12-library-toolbar` | done |
-| P13 — A jump when focus moves from the toolbar to the first poster | — | — | not started |
+| P13 — A jump when focus moves from the toolbar to the first poster | `P13GridJumpTest.firstPosterDoesNotJump` | `p13-first-poster-focused` | not proven (the test follows the poster frame by frame over three rounds and finds no back-and-forth and the same resting place each time, without any change: the jump wasn't reproduced off the Shield, so no fix is claimed; check on the Shield) |
 | P14 — Your own library page: the solid bar under the top bar | `R2OwnPageTopBarTest.ownPageRunsBehindTheTopBarLikeMovies` | `r2-own-page-scrolled` | done |
-| P15 — The Details tab's icon and word are far apart | — | — | not started |
-| P16 — Tab buttons are still big boxes | — | — | not started |
-| P17 — The focused tab sits on the separator line | — | — | not started |
-| P18 — Tab content starts at different heights | `P18TabHeadingsTest` | — | not proven (one heading rule on Episodes, Extras, More Like This; render beside `details-v3` to come) |
+| P15 — The Details tab's icon and word are far apart | `P15DetailsTabsTest.tabsAreSmallBoxesSizedToTheirWordsAndClearOfTheLine` | `p15-details-tabs` | done |
+| P16 — Tab buttons are still big boxes | `P15DetailsTabsTest.tabsAreSmallBoxesSizedToTheirWordsAndClearOfTheLine` | `p15-details-tabs` | done |
+| P17 — The focused tab sits on the separator line | `P15DetailsTabsTest.tabsAreSmallBoxesSizedToTheirWordsAndClearOfTheLine` | `p15-details-tabs` | done |
+| P18 — Tab content starts at different heights | `P18TabHeadingsTest.everyTabSpacesItsHeadingsAlike` | `p18-episodes-heading`, `p18-extras-heading` | done |
 | P19 — Hero and rows cut off left and right | `DT3DetailsEdgesTest` | `dt3-show-episodes` | done |
 | P20 — "New episode every Sunday": the text isn't centred in its pill, and the pill sits far above the logo | `P20NextEpisodePillTest` | — | not proven (words centred; 22 px above the logo's visible top not built: needs the logo's opaque edge measured) |
 | P21 — Deleting an episode opens an old warning, not ours | `P21OneDeleteWarningTest` | — | not proven (episode, several episodes and season deletes use the one warning; render to come) |
