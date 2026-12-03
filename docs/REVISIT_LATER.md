@@ -490,3 +490,13 @@ is ever wanted back.
   6. **Duplicate finder in Library Care:** the same title in two places or two qualities, the better copy shown,
      offer to remove one.
   7. **Remember subtitle timing per show:** a nudge on one episode applies to every episode of that show.
+
+- **Claude's "out there" ideas (owner, 3 Dec: "we will revisit all of those"):**
+  1. **"Previously on…":** returning to a show after a couple of weeks, a 20-second text recap of where you left off,
+     from TMDB's episode summaries.
+  2. **Fits the time you've got:** with "Stop playing at" set, Home suggests things that finish before then.
+  3. **Search inside what was said:** the sidecar subtitles make every line searchable; type a quote, jump to the scene.
+  4. **Your year in Supernova:** a December round-up per user (hours, biggest binge, late-night habit, abandoned films).
+  5. **The phone as a second screen:** a QR code on the pause screen; the phone shows cast, the song playing, trivia.
+  6. **The seedbox telling Supernova first:** Sonarr/Radarr ping Supernova when a new episode or film arrives, so it
+     shows on Home within seconds, not at the next scan (Claude's pick; fits the owner's *arr setup).
