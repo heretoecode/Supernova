@@ -99,6 +99,9 @@ def main(argv):
              "Each real page beside its approved mock-up (left: the app; right: the design). Layout and tone are 0 for",
              "identical pictures. Over %.2f layout or %.2f tone the pair is \"not like the design\" until fixed or"
              % (LAYOUT_LIMIT, TONE_LIMIT), "explained.", "",
+             "The renders use the tests' made-up data (no artwork, plain names), so tone and some layout differ from",
+             "the mock-ups for that reason alone; the side-by-side pictures are what to look at. Differences found",
+             "by eye are listed under the table.", "",
              "| What | Render | Mock-up | Layout | Tone | Verdict |", "| --- | --- | --- | --- | --- | --- |"]
     unlike = 0
     for pair in pairs:
@@ -120,6 +123,11 @@ def main(argv):
         lines.append("| %s | `%s` | `%s` | %.2f | %.2f | %s |"
                      % (pair["what"], pair["render"], pair["mockup"], layout, tone, result))
     lines += ["", "Side-by-side pictures: `docs/0.158/proof/compare/<render>.png`.", ""]
+    notes = [pair for pair in pairs if pair.get("seen")]
+    if notes:
+        lines += ["## Differences seen side by side", ""]
+        lines += ["- **%s:** %s" % (pair["what"], pair["seen"]) for pair in notes]
+        lines.append("")
     REPORT.write_text("\n".join(lines), encoding="utf-8")
     print("%d pairs, %d not like the design" % (len(pairs), unlike))
     return 0

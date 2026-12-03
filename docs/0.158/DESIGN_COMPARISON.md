@@ -4,6 +4,10 @@ Each real page beside its approved mock-up (left: the app; right: the design). L
 identical pictures. Over 0.35 layout or 0.18 tone the pair is "not like the design" until fixed or
 explained.
 
+The renders use the tests' made-up data (no artwork, plain names), so tone and some layout differ from
+the mock-ups for that reason alone; the side-by-side pictures are what to look at. Differences found
+by eye are listed under the table.
+
 | What | Render | Mock-up | Layout | Tone | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | Extras player window (P35) | `p35-trailer-window` | `docs/design/proposals/details-v3/tv/29-extras-window-1280.png` | 0.43 | 0.21 | not like the design |
@@ -17,3 +21,8 @@ explained.
 | Episode versions menu (P3) | `p3-episode-versions` | `docs/design/proposals/details-v3/tv/17-episode-long-press.png` | — | — | no render |
 
 Side-by-side pictures: `docs/0.158/proof/compare/<render>.png`.
+
+## Differences seen side by side
+
+- **Extras player window (P35):** the window's corners were square; now rounded (16 px at 1080p) with the video clipped to them.
+- **Details, More Like This tab (DT3):** the "In Your Library" heading is larger and lighter than the design's bold white heading; cards carry no caption in the fixture (data, not layout).
