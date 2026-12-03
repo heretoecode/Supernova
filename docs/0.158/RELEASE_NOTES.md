@@ -4,6 +4,13 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
+## 0.158.18 (code 1598) — 3 Dec 2026: Also translate other languages (Experimental)
+- **Subtitles › When To Show › Also translate other languages (Experimental, on by default):** when a film has a
+  subtitle file beside it for the parts in another language (its name holds "forced" or "foreign"), those lines show
+  at the foot of the picture alongside the subtitles you chose, or on their own when subtitles are off. Only files
+  beside the video for now: a forced track inside the video itself, and downloading foreign-parts subtitles, are not
+  covered yet. This release holds only this change, so it can be judged on its own.
+
 ## 0.158.17 (code 1597) — 3 Dec 2026: the app no longer closes by itself; Settings and finishing touches
 - **Fix (P54a):** the app could close by itself, even in the background after playback, when the automatic look-up of
   a series found a match with no original title. The look-up now copes, and any failure in it is noted and skipped

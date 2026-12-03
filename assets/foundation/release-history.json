@@ -8,12 +8,15 @@
     "0.135 is backed by exact-source CI signing proof. Its artifact archive download was denied; no signed APK digest has been independently retrieved."
   ],
   "current": {
-    "version": "0.158.17",
-    "version_code": 1597,
+    "version": "0.158.18",
+    "version_code": 1598,
     "date": "2026-12-03",
     "kind": "In development; not a signed or accepted release",
     "documentation": "docs/0.158/",
     "notes": [
+      "## 0.158.18: Also translate other languages (Experimental)",
+      "Subtitles: Also translate other languages (Experimental, on by default) shows a film's foreign-parts subtitle file beside the one you chose",
+      "Only subtitle files beside the video for now; a forced track inside the video is not covered yet",
       "## 0.158.17: the app no longer closes by itself; Settings and finishing touches",
       "Fix: the app no longer closes by itself after a series look-up or a key press on a video that failed to open",
       "Fix: Back up settings works when the language follows the system; an unreadable setting is skipped, not fatal",
