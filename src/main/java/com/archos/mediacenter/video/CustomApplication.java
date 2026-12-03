@@ -1087,9 +1087,15 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                 upgradeActions(appContext);
                 refreshMediaCodecAudioCapabilities("onCreate");
                 audioRouteHandler.post(() -> {
-                    registerHdmiAudioPlugReceiver();
-                    registerAudioDeviceCallback();
-                    refreshAudioOutputCapabilities("onCreate");
+                    // The flaky test (0.158.12 signing): this posted task can run after the app's context is gone
+                    // (a test's Android runtime torn down, or the process ending); it must never throw on this thread.
+                    try {
+                        registerHdmiAudioPlugReceiver();
+                        registerAudioDeviceCallback();
+                        refreshAudioOutputCapabilities("onCreate");
+                    } catch (RuntimeException gone) {
+                        Diagnostics.error("audio_route_setup_skipped", gone, "reason", "context_gone");
+                    }
                 });
             }
         }.start();
