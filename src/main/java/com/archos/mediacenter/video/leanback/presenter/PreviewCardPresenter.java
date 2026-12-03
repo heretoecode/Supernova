@@ -449,7 +449,12 @@ public final class PreviewCardPresenter extends Presenter {
                 item instanceof com.archos.mediacenter.video.browser.adapters.object.Base
                     ? (com.archos.mediacenter.video.browser.adapters.object.Base) item
                     : null;
-            request.noPlaceholder().noFade().into(c.image, new Callback() {
+            // P37 (c): a library poster whose picture arrives after its card fades in (Picasso fades only what
+            // wasn't already in memory); other cards keep their instant swap.
+            request.noPlaceholder();
+            if (style != Style.POSTER)
+                request.noFade();
+            request.into(c.image, new Callback() {
                 @Override
                 public void onSuccess() {
                     if (generation == c.artworkGeneration) {
