@@ -932,6 +932,19 @@ public final class PreviewMoviePage extends ScrollView {
         return Math.max(dp(4), Math.round(12f * getResources().getDisplayMetrics().widthPixels / 1920f));
     }
 
+    /**
+     * P39 (owner, 30 Nov: "2 Seasons · 20 Episodes", then "1 Season · 10 Episodes"): a show in the library counts only
+     * what the library holds, from the first frame; while the library's count isn't ready it shows nothing (0), never
+     * TMDB's totals. A streaming title that isn't in the library shows TMDB's. Pure, for tests.
+     */
+    static int libraryCount(boolean inLibrary, int snapshotCount, int showCount, int tmdbCount) {
+        if (!inLibrary)
+            return Math.max(0, tmdbCount);
+        if (snapshotCount >= 0)
+            return snapshotCount;
+        return Math.max(0, showCount);
+    }
+
     /** The page's side margin: 4 % of the screen's width (RULES: the safe margin). */
     private int pageMargin() {
         return Math.round(getResources().getDisplayMetrics().widthPixels * .04f);
@@ -1516,14 +1529,12 @@ public final class PreviewMoviePage extends ScrollView {
                 for (Entry e : library.shows)
                     if (e.show == show.getTvshowId())
                         local = e;
-            int seasonCount = local != null      ? local.seasons
-                              : enriched == null ? (show == null ? 0 : show.getSeasonCount())
-                                                 : Math.max(enriched.optInt("number_of_seasons"),
-                                                            show == null ? 0 : show.getSeasonCount()),
-                episodeCount = local != null      ? local.episodes
-                               : enriched == null ? (show == null ? 0 : show.getEpisodeCount())
-                                                  : Math.max(enriched.optInt("number_of_episodes"),
-                                                             show == null ? 0 : show.getEpisodeCount());
+            int seasonCount = libraryCount(show != null, local != null ? local.seasons : -1,
+                                           show == null ? 0 : show.getSeasonCount(),
+                                           enriched == null ? 0 : enriched.optInt("number_of_seasons"));
+            int episodeCount = libraryCount(show != null, local != null ? local.episodes : -1,
+                                            show == null ? 0 : show.getEpisodeCount(),
+                                            enriched == null ? 0 : enriched.optInt("number_of_episodes"));
             if (seasonNumber >= 0) {
                 Set<Integer> localEpisodes = new HashSet<>();
                 if (library != null)

@@ -59,7 +59,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P36 — "On Disney+ / Prime Video / Netflix" opens the app, not the title | — | — | not started |
 | P37 — Posters pop in while scrolling a library page the first time | — | — | not proven ((a) rows laid out ahead and (c) late posters fade in, built; (b) a small poster copy on disk not built; needs the Shield or diagnostics to judge) |
 | P38 — The YouTube mark is missing from the Extras cards | `P38ExtrasMarkTest` | — | not proven (red play mark drawn on every Extras card; render beside `details-v3/tv/18` to come) |
-| P39 — Details' facts line shows the show's full TMDB counts, then corrects itself | — | — | not started |
+| P39 — Details' facts line shows the show's full TMDB counts, then corrects itself | `P39LibraryCountsTest` | — | not proven (library shows never use TMDB totals; render to come) |
 | P40 — New titles show before they are ready | `P40UnreadyTitlesTest` | — | not proven (kept off Recently added, Home and the hero; Search still lists unmatched files) |
 | P41 — Switching media pages from the top bar feels slow | — | — | not started |
 | P42 — Faster everywhere: a performance pass (owner, 30 Nov) | — | — | not started |
