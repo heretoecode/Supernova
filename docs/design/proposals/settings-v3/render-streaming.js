@@ -46,7 +46,7 @@ function frame() {
     ]],
     [I.buffer, 'Streaming', [
       { ic: I.buffer, n: 'Stream buffer', l: 'Reads ahead on network videos: more rides out a slow connection, '
-        + 'uses more memory', k: 'step', v: 'Automatic', on: true },
+        + 'uses more memory', k: 'step', v: 'Standard', on: true },
     ]],
   ], { tabFocus: null, cap: 'Playback · Picture and Streaming take Advanced\'s rows; Stream buffer for everyone' });
 }
