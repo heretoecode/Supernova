@@ -13,6 +13,8 @@ The app shows the same notes in About › What's New. Run links and test counts 
 - **Fix (P54d):** Back up settings failed with "Unsupported saved setting value: ui_lang" when the interface language
   follows the system; it now backs that up, and a setting it can't read is left out with a note instead of stopping
   the whole backup.
+- **Fix:** start-up could, rarely, freeze for good when two start-up jobs set up encryption at the same moment
+  (found by the test build); they now take turns.
 - **Not fixed yet (P54c):** some SFTP videos still fail to open at once (a fault since 26 Nov, not new in 0.158.16).
   This build's diagnostics say more about why; the fix follows. As a precaution, the subtitle-file listing beside
   network videos (P47) is paused; files on this device keep it.

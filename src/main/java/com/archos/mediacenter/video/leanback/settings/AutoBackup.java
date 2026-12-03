@@ -133,7 +133,7 @@ public final class AutoBackup
             prefs.edit().putString(BackupFolder.STATUS, "Last automatic backup " + when).apply();
             Diagnostics.event("backup_auto_done", "bytes", target.length());
         }
-        catch (Exception failed)
+        catch (Exception | LinkageError failed)
         {
             prefs.edit().putString(BackupFolder.STATUS, "The automatic backup didn't finish").apply();
             Diagnostics.event("backup_auto_failed", "reason", failed.getClass().getSimpleName());

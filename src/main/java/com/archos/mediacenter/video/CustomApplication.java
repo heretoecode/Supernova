@@ -963,6 +963,13 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
 
         // must be done before sambaDiscovery otherwise no context for jcifs
         new Thread(() -> {
+            // Let network-initialization finish setting up the crypto provider first: two threads initialising
+            // BouncyCastle's random generator at once can wait on each other for ever (seen in conformance, 3 Dec).
+            try {
+                NetworkInitialization.awaitReady(mContext);
+            } catch (Exception notReady) {
+                log.warn("onCreate: network initialization not ready before jcifs", notReady);
+            }
             // create instance of jcifsUtils in order to pass context and initial preference
             if (mContext == null)
                 log.warn("onCreate: mContext null!!!");
