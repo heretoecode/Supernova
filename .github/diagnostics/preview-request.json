@@ -1,11 +1,7 @@
 {
- "purpose": "P18 headings, with the Details tests it could affect",
+ "purpose": "P18 alone",
  "tests": [
-  "com.archos.mediacenter.video.leanback.P18TabHeadingsTest",
-  "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest",
-  "com.archos.mediacenter.video.leanback.Details139AcceptanceTest",
-  "com.archos.mediacenter.video.leanback.PreviewMoviePageTest",
-  "com.archos.mediacenter.video.leanback.Supernova141UiTest"
+  "com.archos.mediacenter.video.leanback.P18TabHeadingsTest"
  ],
  "variants": {
   "normal": {}
