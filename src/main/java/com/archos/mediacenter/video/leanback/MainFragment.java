@@ -473,6 +473,10 @@ public class MainFragment extends ExperimentalBrowseFragment implements LoaderMa
                                 composed.getViewTreeObserver().removeOnPreDrawListener(this);
                                 // Diagnostics upgrade: launch to Home drawn, then to the first focus.
                                 com.archos.mediacenter.video.diagnostics.DiagnosticTimings.homeReady(composed);
+                                // P7 (owner, 27 Nov): when Supernova opens on Home, focus sits on Home in the top
+                                // bar, not the hero's More (a deliberate exception, RULES §4).
+                                if (mActiveTab == 0 && mNavigation != null)
+                                    mNavigation.focusSelectedTab();
                                 launch.animate()
                                     .alpha(0f)
                                     .setDuration(160)
