@@ -124,10 +124,18 @@ public class PortableSettingsRegistryTest {
         }
         assertEquals(before, target.getAll());
         source.edit().putString("favSubLang", "https://person:CANARY@host/a?token=CANARY").commit();
-        try {
-            PortableSettingsRegistry.export(source, Category.SUBTITLES);
-            fail();
-        } catch (JSONException expected) {
-        }
+        // P54d: an unknown value is left out of the backup (never exported), and the rest of the backup goes ahead.
+        JSONObject withBadValue = PortableSettingsRegistry.export(source, Category.SUBTITLES);
+        assertFalse(withBadValue.toString().contains("CANARY"));
+        assertTrue(withBadValue.getJSONObject("values").has("subtitles_hide_default"));
+    }
+
+    /** P54d (owner's report, 3 Dec): "Follow the system" (stored as "syst") no longer stops every backup. */
+    @Test
+    public void theInterfaceLanguageFollowingTheSystemIsBackedUp() throws Exception {
+        SharedPreferences source = prefs("owner-ui-lang");
+        source.edit().putString("ui_lang", "syst").commit();
+        JSONObject appearance = PortableSettingsRegistry.export(source, Category.APPEARANCE);
+        assertEquals("syst", appearance.getJSONObject("values").getJSONObject("ui_lang").getString("value"));
     }
 }

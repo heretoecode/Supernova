@@ -4,11 +4,18 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
-## 0.158.17 (code 1597) — 3 Dec 2026: SFTP playback fix first, then Settings and finishing touches
-- **Fix (P54, urgent):** on 0.158.16 videos from an SFTP server failed to play and the app could close. 0.158.16 began
-  listing each network video's folder for subtitle files while you browsed (P47), extra traffic on the same server the
-  player needs. That listing is off for network videos until the cause is confirmed; files on this device keep it, and
-  Supernova's own subtitle finding carries on for network videos.
+## 0.158.17 (code 1597) — 3 Dec 2026: the app no longer closes by itself; Settings and finishing touches
+- **Fix (P54a):** the app could close by itself, even in the background after playback, when the automatic look-up of
+  a series found a match with no original title. The look-up now copes, and any failure in it is noted and skipped
+  instead of closing the app. This is also why "Something went wrong · Back to Home" showed on the next start.
+- **Fix (P54b):** pressing a key on the black screen after a video failed to open could close the app; it no longer
+  does.
+- **Fix (P54d):** Back up settings failed with "Unsupported saved setting value: ui_lang" when the interface language
+  follows the system; it now backs that up, and a setting it can't read is left out with a note instead of stopping
+  the whole backup.
+- **Not fixed yet (P54c):** some SFTP videos still fail to open at once (a fault since 26 Nov, not new in 0.158.16).
+  This build's diagnostics say more about why; the fix follows. As a precaution, the subtitle-file listing beside
+  network videos (P47) is paused; files on this device keep it.
 - **Settings:** no Advanced section any more: its rows sit where they belong (Playback › Picture and the new Playback ›
   Streaming, Audio › Sound). New: Library › Look for new videos (Every 3 hours · 6 hours · 12 hours · Daily · Only
   when I ask; six hours by default); plugging in a drive and the Scan buttons always look at once.
@@ -41,8 +48,7 @@ The app shows the same notes in About › What's New. Run links and test counts 
 - **Files:** Down from the top bar lands on the open tab (P31); Your Library scrolls back up (P33).
 - **Streaming:** where an app won't take the title link, its search opens with the title (P36).
 - **Subtitles:** a subtitle in any of your languages beside a video stops a download (P47, local files).
-- **Also in this build:** Up through a long Files list goes row by row (P32); subtitle files beside SFTP and other
-  network videos stop a download (P47); the next hero's picture is fetched while the dot fills (P28, first part);
+- **Also in this build:** Up through a long Files list goes row by row (P32); the next hero's picture is fetched while the dot fills (P28, first part);
   cheaper diagnostics recording (P50, part); the focus walker covers Movies, Files and Search (P44).
 - **Under the bonnet:** the flaky test's cause guarded; the front page shows the official mark (item 15).
 

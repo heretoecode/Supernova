@@ -175,7 +175,8 @@ public final class PortableSettingsRegistry {
                         return false;
                 return ((Set<?>) value).size() <= 300;
             case LANGUAGE:
-                return string(value, "(?:|system|none|auto|[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*)", 64);
+                // P54d (owner's report, 3 Dec): "Follow the system" for the interface language is stored as "syst".
+                return string(value, "(?:|system|syst|none|auto|[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*)", 64);
             case COLUMNS:
                 return string(value,
                     "(?:|(?:TITLE|YEAR|SEASONS|EPISODES|DURATION|RESOLUTION|HDR|AUDIO|SIZE|AVERAGE|ADDED|MODIFIED|CODEC|BITRATE|CONTAINER|PATH)(?:,(?:TITLE|YEAR|SEASONS|EPISODES|DURATION|RESOLUTION|HDR|AUDIO|SIZE|AVERAGE|ADDED|MODIFIED|CODEC|BITRATE|CONTAINER|PATH))*)",
@@ -194,6 +195,14 @@ public final class PortableSettingsRegistry {
         }
     }
 
+    private static void skipped(String key) {
+        try {
+            com.archos.mediacenter.video.diagnostics.Diagnostics.event("backup_setting_skipped", "key", key);
+        } catch (RuntimeException | LinkageError unavailable) {
+            // Diagnostics are optional here (tests, early start-up).
+        }
+    }
+
     /** Stored values are intent. Never omit an explicitly stored value merely equal to a default. */
     public static JSONObject export(SharedPreferences prefs, Category category) throws JSONException {
         JSONObject data = new JSONObject();
@@ -202,7 +211,12 @@ public final class PortableSettingsRegistry {
             if (rule == null || rule.category != category)
                 continue;
             if (!valid(entry.getKey(), rule, entry.getValue()))
-                throw new JSONException("Unsupported saved setting value: " + entry.getKey());
+            {
+                // P54d: one setting with a value the backup doesn't know is left out (and noted), never the whole
+                // backup; it used to stop every backup that included Appearance.
+                skipped(entry.getKey());
+                continue;
+            }
             Object value = entry.getValue();
             data.put(entry.getKey(),
                 new JSONObject()

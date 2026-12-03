@@ -156,6 +156,7 @@ final class DiagnosticExpandedSummary
                                         "explicit_retries",
                                         "window_ns",
                                         "window_bytes",
+                                        "failure",
                                         "native_available",
                                         "accepted_output_frames",
                                         "late_dropped_frames",

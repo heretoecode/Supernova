@@ -2958,6 +2958,18 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         return mControlBar.isFocused() || mVolumeBar.isFocused();
     }
 
+    /**
+     * P54b (owner's diagnostics, 3 Dec 2026): after a network video failed to open, the control bar was never built,
+     * and a key pressed on the black screen called setFocusable on a missing seek bar, closing the app. Returns
+     * whether the seek bar took focus.
+     */
+    static boolean focusProgress(View progress) {
+        if (progress == null)
+            return false;
+        progress.setFocusable(true);
+        return progress.requestFocus();
+    }
+
     public boolean onKey(int keyCode, KeyEvent event) {
         if (log.isDebugEnabled())
             log.debug("onKey()");
@@ -2978,15 +2990,14 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
              keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 showControlBar();
-                mProgress.setFocusable(true);
-                mProgress.requestFocus();
+                focusProgress(mProgress);
             }
             if (keyCode != KeyEvent.KEYCODE_DPAD_LEFT && keyCode != KeyEvent.KEYCODE_DPAD_RIGHT)
                 return true;
         }
         if (experimentalUi() && !isTVMenuDisplayed && mControlBarShowing &&
             (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN)) {
-            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && mControlBar != null && mProgress != null) {
                 View focused = mControlBar.findFocus();
                 // Approved 0.156 remote scheme (owner notes #38): Up from the bar goes to the buttons (Settings);
                 // Down from the buttons returns to the bar; Down from the bar opens Chapters and Episodes when

@@ -912,7 +912,8 @@ public final class Diagnostics
                           "read_ns", observation.readNanos(), "http_status", observation.httpStatus(),
                           "explicit_retries", observation.explicitRetries(), "retry_coverage", "EXPLICIT_RECONNECTS",
                           "window_ns", observation.windowNanos(), "window_bytes", observation.windowBytes(),
-                          "coverage", "JAVA_STREAM_READS_ONLY", "operation_coverage", "JAVA_EDITOR_OPEN_AND_READ");
+                          "coverage", "JAVA_STREAM_READS_ONLY", "operation_coverage", "JAVA_EDITOR_OPEN_AND_READ",
+                          "failure", observation.failure() == null ? "none" : observation.failure());
             };
         } : null);
     }
