@@ -465,6 +465,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "General": return "settings.gear";
             case "Resume": return "resume";
             case "Picture": return "tv";
+            case "Streaming": return "cloud";
             case "Language": return "audio";
             case "Sound": return "audio";
             case "When To Show": return "sub";

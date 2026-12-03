@@ -57,6 +57,13 @@
    "destination": "Library & Home",
    "subsection": "Viewing History",
    "disposition": "Owner, 25 Nov 2026 (Search review): Clear search history (Clear; \"Done · cleared\") in Library › Viewing History"
+  },
+  {
+   "id": "N15809",
+   "key": "supernova_look_for_new",
+   "destination": "Library & Home",
+   "subsection": "Your Library",
+   "disposition": "Owner, 26 Nov 2026 (SETTINGS.md): Look for new videos (Every 3 hours · 6 hours · 12 hours · Daily · Only when I ask) in Library › Your Library"
   }
  ]
 }

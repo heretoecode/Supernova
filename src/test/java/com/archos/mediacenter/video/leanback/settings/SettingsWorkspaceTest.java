@@ -132,6 +132,33 @@ public class SettingsWorkspaceTest {
         assertFalse("Back from the tabs leaves for the top bar", workspace.back());
     }
 
+    /**
+     * Stage 5 (SETTINGS.md, owner 2 Dec): no Advanced section; its rows sit on Playback › Picture, Playback ›
+     * Streaming and Audio › Sound. Library › Your Library has Look for new videos (owner, 26 Nov).
+     */
+    @Test
+    public void advancedRowsLiveOnTheirOwnTabsAndLibraryLooksForNewVideos() {
+        workspace.open(5, null);
+        layout();
+        assertNull("System has no Advanced section", tagged("settings.heading.Advanced"));
+        assertNull(tagged("settings.preference.stream_buffer_size"));
+        workspace.open(0, null);
+        layout();
+        assertNotNull(tagged("settings.heading.Streaming"));
+        assertNotNull(tagged("settings.preference.stream_buffer_size"));
+        assertNotNull(tagged("settings.preference.force_software_decoding"));
+        workspace.open(1, null);
+        layout();
+        boolean moved = false;
+        for (String key : new String[] {"audio_interface_choice", "supernova_pcm_speed_engine",
+                                        "enable_downmix_androidtv", "enable_dynamic_audio_delay"})
+            moved |= root.findViewWithTag("settings.preference." + key) != null;
+        assertTrue("Advanced's sound rows sit on Audio › Sound", moved);
+        workspace.open(3, null);
+        layout();
+        assertNotNull(tagged("settings.preference.supernova_look_for_new"));
+    }
+
     /** 0.156 page pattern (mock-ups settings/03–05): tabs in the header, rows below, values level with titles. */
     /** Moving along the tabs switches the page at once (RULES §4); a tab's sections stack with their headings. */
     @Test
@@ -404,8 +431,8 @@ public class SettingsWorkspaceTest {
     @Test
     public void mapAccountsForBaselineAndNativeSubtitleExtensionWithoutResurrectingHiddenState() {
         SettingsRegistry registry = new SettingsRegistry(host.get());
-        assertEquals(179, registry.entries.size());
-        assertEquals(8, registry.entries.stream().filter(e -> e.id.startsWith("N158")).count());
+        assertEquals(180, registry.entries.size());
+        assertEquals(9, registry.entries.stream().filter(e -> e.id.startsWith("N158")).count());
         assertEquals(1, registry.entries.stream().filter(e -> e.id.startsWith("N151") && !e.nested()).count());
         assertEquals(165, registry.entries.stream().filter(e -> e.id.startsWith("S")).count());
         assertEquals(5, registry.entries.stream().filter(e -> e.id.startsWith("N146") && !e.nested()).count());

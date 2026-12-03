@@ -71,11 +71,17 @@ final class SettingsLayout {
              "Skipping", new String[] {"supernova_segment_enabled", "supernova_segment_intro",
                                        "supernova_segment_recap", "supernova_segment_preview",
                                        "supernova_segment_outro", "supernova_segment_credits"},
-             "Picture", new String[] {"enable_tv_refreshrate_switch_mode", "dolby_vision_mode"});
+             // No Advanced section (owner, 2 Dec): its rows move to the tab they belong to.
+             "Picture", new String[] {"enable_tv_refreshrate_switch_mode", "dolby_vision_mode",
+                                      "player_projector_mode_key", "force_software_decoding", "dec_choice",
+                                      "stream_max_iframe_size"},
+             "Streaming", new String[] {"stream_buffer_size", "parser_sync_mode"});
         page(1,
              "Language", new String[] {"favAudioLang", "prefer_original_audio_track"},
              "Sound", new String[] {"force_audio_passthrough_multiple", "player_spatialization_enabled",
-                                    "audio_decoder_choice"});
+                                    "audio_decoder_choice", "audio_interface_choice",
+                                    "supernova_pcm_speed_engine", "enable_downmix_androidtv",
+                                    "enable_dynamic_audio_delay"});
         page(2,
              "When To Show", new String[] {"preview_subtitles_by_default", "subtitles_show_full_for_local_audio"},
              "Languages", new String[] {"favSubLang", "languages_list"},
@@ -84,7 +90,8 @@ final class SettingsLayout {
              "Default Appearance", new String[] {"subtitle_default_font", "subtitle_fonts_folder_uri",
                                                  "subtitle_use_margins", "codepage"});
         page(3,
-             "Your Library", new String[] {"sort_ignore_articles", "pref_create_remote_thumbs"},
+             "Your Library", new String[] {"sort_ignore_articles", "pref_create_remote_thumbs",
+                                           com.archos.mediacenter.video.scanning.LookForNewVideos.KEY},
              "Details", new String[] {"enable_auto_scrap_key", "favScraperLang", "network_nfo_parse",
                                       "nfo_export_auto", "export_manual_prefkey"},
              "Home Hero", new String[] {"preview_featured_recent", "preview_featured_trending",
@@ -102,11 +109,7 @@ final class SettingsLayout {
              "General", new String[] {"ui_lang"},
              "Backup & restore", new String[] {},
              "Diagnostics", new String[] {"supernova_diagnostic_logging", Diagnostics.KEEP_WEEKS,
-                                          "export_diagnostic_report", "supernova_diagnostic_clear"},
-             "Advanced", new String[] {"player_projector_mode_key", "force_software_decoding", "dec_choice",
-                                       "parser_sync_mode", "stream_buffer_size", "stream_max_iframe_size",
-                                       "audio_interface_choice", "supernova_pcm_speed_engine",
-                                       "enable_downmix_androidtv", "enable_dynamic_audio_delay"});
+                                          "export_diagnostic_report", "supernova_diagnostic_clear"});
 
         TAB_LABELS.put("Backup & restore", "Backup");
         TAB_LABELS.put("Resume & Progress", "Resume");
@@ -216,6 +219,8 @@ final class SettingsLayout {
         copy("preview_featured_popular", "Popular on Trakt", "In the Home hero.");
         copy("preview_featured_because", "Because you watched", "In the Home hero.");
         copy("preview_featured_interval", "Change every", "Titles you’ve started leave the hero.");
+        copy(com.archos.mediacenter.video.scanning.LookForNewVideos.KEY, "Look for new videos",
+             "Plugging in a drive and Scan always look at once.");
         copy("trakt_signin", "Trakt", "Sign in to keep your watching in step.");
         copy("trakt_force_push", "Send everything to Trakt again", "Sends your whole watched history once more.");
         copy("trakt_force_pull", "Fetch everything from Trakt again", "Brings your Trakt history in once more.");

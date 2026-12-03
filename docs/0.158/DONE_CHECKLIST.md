@@ -79,9 +79,9 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | S5 Playback — General, Resume, Skipping (four choices), Picture, Streaming (from Advanced) | — | — | not started |
 | S5 Audio — Language, Sound (incl. rows from Advanced) | — | — | not started |
 | S5 Subtitles — When To Show, Languages, Downloading, Default Appearance | — | — | not started |
-| S5 Library — Your Library (incl. Look for new videos), Details, Home Hero, Viewing History, Search history | — | — | not started |
+| S5 Library — Your Library (incl. Look for new videos), Details, Home Hero, Viewing History, Search history | `SettingsWorkspaceTest.advancedRowsLiveOnTheirOwnTabsAndLibraryLooksForNewVideos`, `LookForNewVideosTest` | — | not proven (Look for new videos built: five choices, six hours by default, sets the scheduled scan and the on-opening check; Hide spoilers not built; render with the signing render run) |
 | S5 Services — Where To Watch, Trakt (a page), Ratings | — | — | not started |
-| S5 System — General, Backup, Diagnostics; no Advanced | — | — | not started |
+| S5 System — General, Backup, Diagnostics; no Advanced | `SettingsWorkspaceTest.advancedRowsLiveOnTheirOwnTabsAndLibraryLooksForNewVideos` | — | not proven (Advanced gone: its rows moved to Playback › Picture, Playback › Streaming and Audio › Sound; Back up automatically not built; render with the signing render run) |
 | S5 About — version lines, Services and Open-source licences buttons, What's New in two columns | — | — | not started |
 | S5 Actions — every row of SETTINGS.md › Actions and where they lead | — | — | not started |
 | S5 Never opens — the old screens in SETTINGS.md are in the no-old-screens test | — | — | not started |

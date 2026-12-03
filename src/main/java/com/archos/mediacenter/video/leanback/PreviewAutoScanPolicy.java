@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback;
 
 import android.content.Context;
 import com.archos.mediacenter.video.scanning.AutomaticScanChoices;
+import com.archos.mediacenter.video.scanning.LookForNewVideos;
 import android.content.SharedPreferences;
 import androidx.preference.PreferenceManager;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
@@ -24,12 +25,24 @@ public final class PreviewAutoScanPolicy
             e.putInt(NetworkAutoRefresh.AUTO_RESCAN_PERIOD, SCHEDULED_PERIOD);
         e.apply();
         int previous = p.getInt(NetworkAutoRefresh.AUTO_RESCAN_PERIOD, 0);
-        int period = scheduledPeriod(previous);
+        int period = p.contains(LookForNewVideos.KEY)
+            ? LookForNewVideos.period(p.getString(LookForNewVideos.KEY, LookForNewVideos.DEFAULT))
+            : scheduledPeriod(previous);
         if (previous != period)
             p.edit().putInt(NetworkAutoRefresh.AUTO_RESCAN_PERIOD, period).apply();
         int start = p.getInt(NetworkAutoRefresh.AUTO_RESCAN_STARTING_TIME_PREF, 0);
         NetworkScannerUtil.scheduleNewRescan(c, start < 0 ? 0 : start, period, true);
     }
+    /** Settings › Library › Look for new videos changed: the scheduler follows the new choice at once. */
+    public static void choose(Context c, String value)
+    {
+        SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(c);
+        int period = LookForNewVideos.period(value);
+        p.edit().putInt(NetworkAutoRefresh.AUTO_RESCAN_PERIOD, period).apply();
+        int start = p.getInt(NetworkAutoRefresh.AUTO_RESCAN_STARTING_TIME_PREF, 0);
+        NetworkScannerUtil.scheduleNewRescan(c, start < 0 ? 0 : start, period, true);
+    }
+
     /**
      * D23 (0.158.12 report: SFTP scanned 66 times in five days, 47 by the scheduler) and D14's rule: one scheduled
      * scan every 6 hours. The old default asked the scheduler for one every hour.

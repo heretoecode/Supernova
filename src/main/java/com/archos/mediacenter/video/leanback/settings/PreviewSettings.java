@@ -316,6 +316,18 @@ public final class PreviewSettings {
         every.setEntryValues(new String[] {"8000", "12000", "20000"});
         every.setDefaultValue("8000");
         categories.get("Home & Discovery").addPreference(every);
+        ListPreference look = new ListPreference(fragment.requireContext());
+        look.setKey(com.archos.mediacenter.video.scanning.LookForNewVideos.KEY);
+        look.setTitle("Look for new videos");
+        look.setEntries(com.archos.mediacenter.video.scanning.LookForNewVideos.LABELS);
+        look.setEntryValues(com.archos.mediacenter.video.scanning.LookForNewVideos.VALUES);
+        look.setDefaultValue(com.archos.mediacenter.video.scanning.LookForNewVideos.DEFAULT);
+        look.setOnPreferenceChangeListener((p, value) -> {
+            com.archos.mediacenter.video.leanback.PreviewAutoScanPolicy.choose(fragment.requireContext(),
+                                                                               String.valueOf(value));
+            return true;
+        });
+        categories.get("Home & Discovery").addPreference(look);
         SwitchPreferenceCompat diagnostics = new SwitchPreferenceCompat(fragment.requireContext());
         diagnostics.setKey(Diagnostics.KEY);
         diagnostics.setTitle("Diagnostic logging");
