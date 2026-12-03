@@ -1,7 +1,10 @@
 {
- "purpose": "P18 alone",
+ "purpose": "Details tests after P18",
  "tests": [
-  "com.archos.mediacenter.video.leanback.P18TabHeadingsTest"
+  "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest",
+  "com.archos.mediacenter.video.leanback.Details139AcceptanceTest",
+  "com.archos.mediacenter.video.leanback.PreviewMoviePageTest",
+  "com.archos.mediacenter.video.leanback.Supernova141UiTest"
  ],
  "variants": {
   "normal": {}
