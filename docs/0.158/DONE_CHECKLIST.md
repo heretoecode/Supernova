@@ -64,7 +64,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P41 — Switching media pages from the top bar feels slow | — | — | not proven ((a) and (b) already in place: focus moves at once, pages open after 250 ms; (c) keeping the four pages alive not built: they share one list that is rebuilt per page) |
 | P42 — Faster everywhere: a performance pass (owner, 30 Nov) | — | — | not started |
 | P43 — A general bug hunt (owner, 30 Nov) | — | — | not started |
-| P44 — An automatic focus walker (owner approved, 30 Nov) | `P44FocusWalkerTest` | — | not proven (walks Details and the own page; more pages to add) |
+| P44 — An automatic focus walker (owner approved, 30 Nov) | `P44FocusWalkerTest` | — | not proven (walks Details, the own page, Movies, Files and Search: no focus lost from any item in any direction; Home, Settings and the player still to add) |
 | P45 — Screenshots compared with the approved designs (owner approved) | — | — | not started |
 | P46 — A crash safety net (owner approved) | `P46CrashSafetyNetTest` | — | not proven (Home's return needs the Shield) |
 | P47 — Subtitle files beside the video come first | `P47SidecarFirstTest` | — | not proven (any of your languages counts, and subtitle files beside SFTP and other network videos are now read with the player's own sidecar listing; needs the owner's library to confirm) |
