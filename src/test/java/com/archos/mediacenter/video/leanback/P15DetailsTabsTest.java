@@ -80,6 +80,15 @@ public class P15DetailsTabsTest {
                 checked++;
             }
             assertEquals(3, checked);
+            // The render shows the tab row whole, with focus on a tab (the page scrolls to it as on the Shield).
+            View details = page.findViewWithTag("section:Details");
+            details.requestFocus();
+            int[] at = new int[2];
+            ((View) details.getParent()).getLocationInWindow(at);
+            int[] pageAt = new int[2];
+            page.getLocationInWindow(pageAt);
+            page.scrollTo(0, Math.max(0, at[1] - pageAt[1] + page.getScrollY() - 120));
+            PreviewPagesTest.layout(shell);
             PreviewPagesTest.capture(shell, "p15-details-tabs");
         } finally {
             host.pause().stop().destroy();
