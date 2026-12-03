@@ -25,7 +25,7 @@ public class ForeignPartsOverlayTest
     public void readsTheFileAndShowsTheLineOnScreenAtThatMoment()
     {
         List<ForeignPartsOverlay.Cue> cues = ForeignPartsOverlay.parseSrt(
-            "﻿1\r\n00:00:01,000 --> 00:00:02,500\r\n<i>Where is the station?</i>\r\n\r\n"
+            "\uFEFF1\r\n00:00:01,000 --> 00:00:02,500\r\n<i>Where is the station?</i>\r\n\r\n"
             + "2\n00:01:00.5 --> 00:01:03,000\nTwo lines\nof Elvish\n");
         assertEquals(2, cues.size());
         assertEquals(1000, cues.get(0).start);

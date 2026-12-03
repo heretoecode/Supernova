@@ -88,6 +88,12 @@ public final class AutoBackup
     /** Called while the app is in front (the same check as the library's); runs at most one backup at a time. */
     public static void runIfDue(Context context)
     {
+        if ("robolectric".equals(android.os.Build.FINGERPRINT))
+        {
+            // Under the test framework a backup thread outlives its test and opens a database already torn down,
+            // which crashed the test machine (3 Dec). Tests call the pure parts directly.
+            return;
+        }
         Context app = context.getApplicationContext();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
         long now = System.currentTimeMillis();

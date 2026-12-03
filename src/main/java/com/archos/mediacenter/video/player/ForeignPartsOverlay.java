@@ -165,7 +165,7 @@ public final class ForeignPartsOverlay
     static List<Cue> parseSrt(String body)
     {
         List<Cue> found = new ArrayList<>();
-        String[] blocks = body.replace("\r", "").replace("﻿", "").split("\n\\s*\n");
+        String[] blocks = body.replace("\r", "").replace("\uFEFF", "").split("\n\\s*\n");
         for (String block : blocks)
         {
             String[] lines = block.trim().split("\n");
