@@ -212,7 +212,7 @@ public class SettingsWorkspaceTest {
         int side = SettingsAboutPage.codeSide(host.get().getResources().getDisplayMetrics().heightPixels);
         assertEquals(side, code.getLayoutParams().width);
         assertEquals(170, SettingsAboutPage.codeSide(1080));
-        java.util.List<View> reader = new java.util.ArrayList<>();
+        java.util.ArrayList<View> reader = new java.util.ArrayList<>();
         decor.findViewsWithText(reader, "Read the licence", View.FIND_VIEWS_WITH_TEXT);
         assertEquals(1, reader.size());
         com.archos.mediacenter.video.leanback.PreviewPagesTest.captureMenu(dialog, "s5-about-licence");
@@ -254,7 +254,7 @@ public class SettingsWorkspaceTest {
         save("s5-backup");
         tagged("settings.preference.supernova_restore").performClick();
         Dialog list = ShadowDialog.getLatestDialog();
-        java.util.List<View> foot = new java.util.ArrayList<>();
+        java.util.ArrayList<View> foot = new java.util.ArrayList<>();
         list.getWindow().getDecorView().findViewsWithText(foot, "Backups from another device",
                                                           View.FIND_VIEWS_WITH_TEXT);
         assertFalse("the plain line at the foot", foot.isEmpty());
@@ -308,7 +308,7 @@ public class SettingsWorkspaceTest {
         layout();
         for (String tag : new String[] {"trakt.sync", "trakt.change", "trakt.signout"})
             assertNotNull(tagged(tag));
-        java.util.List<View> account = new java.util.ArrayList<>();
+        java.util.ArrayList<View> account = new java.util.ArrayList<>();
         root.findViewsWithText(account, "Signed in as fixture-viewer", View.FIND_VIEWS_WITH_TEXT);
         assertEquals(1, account.size());
         assertTrue(((TextView)tagged("trakt.synced")).getText().toString().startsWith("Last synced "));
