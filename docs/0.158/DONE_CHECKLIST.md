@@ -52,7 +52,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P29 — The artwork edge's inner shade is a hard band | `P29ArtworkShadeTest` | — | not proven (soft fade built; render beside the photo to come) |
 | P30 — The toolbar line sits too far below the buttons | `P12ToolbarTest.toolbarButtonsAreSmallBoxesWithTheLineClose` | `p12-library-toolbar` | done |
 | P31 — Down from the top bar into a page with tabs lands on the open tab, never on content | `P31FilesEntryTest` | — | not proven (Files built; Settings and Details' tabs not checked) |
-| P32 — Up through a long list jumps to the tab before the list is back at its top | — | — | not started |
+| P32 — Up through a long list jumps to the tab before the list is back at its top | `P32UpThroughListTest` | — | not proven (Files: Up walks row by row; render to come) |
 | P33 — Your Library can't be scrolled back up | `P33YourLibraryUpTest` | — | not proven (Up scrolls back before leaving; render to come) |
 | P34 — After a trailer, focus is lost | `P34TrailerFocusTest` | — | not proven (trailers built; other videos returning to their card not checked) |
 | P35 — The Extras player isn't the approved window | — | — | not started |

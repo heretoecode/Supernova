@@ -1,17 +1,15 @@
 {
- "purpose": "0.158.16 candidates: toolbar, Details tabs, pill, trailer focus, dots, menus, sidecars",
+ "purpose": "0.158.17 candidates and 0.158.16 checks",
  "tests": [
-  "com.archos.mediacenter.video.leanback.P12ToolbarTest",
+  "com.archos.mediacenter.video.leanback.files.P32UpThroughListTest",
+  "com.archos.mediacenter.video.leanback.files.P33YourLibraryUpTest",
+  "com.archos.mediacenter.video.leanback.details.P39LibraryCountsTest",
+  "com.archos.mediacenter.video.leanback.P40UnreadyTitlesTest",
   "com.archos.mediacenter.video.leanback.P20NextEpisodePillTest",
-  "com.archos.mediacenter.video.leanback.details.P34TrailerFocusTest",
-  "com.archos.mediacenter.video.leanback.details.P38ExtrasMarkTest",
-  "com.archos.mediacenter.video.leanback.P8CarouselDotTest",
-  "com.archos.mediacenter.video.leanback.P9ContinueWatchingMenuTest",
-  "com.archos.mediacenter.video.utils.P47SidecarFirstTest",
-  "com.archos.mediacenter.video.leanback.search.P24SearchingTest",
-  "com.archos.mediacenter.video.leanback.search.P25SearchUpTest",
-  "com.archos.mediacenter.video.leanback.NextQaWizardTest",
-  "com.archos.mediacenter.video.leanback.PreviewMoviePageTest"
+  "com.archos.mediacenter.video.player.PlaybackSubtitlePanelTest",
+  "com.archos.mediacenter.video.streaming.P36AppSearchTest",
+  "com.archos.mediacenter.video.leanback.files.FilesPageTest",
+  "com.archos.mediacenter.video.leanback.P15DetailsTabsTest"
  ],
  "variants": {
   "normal": {}

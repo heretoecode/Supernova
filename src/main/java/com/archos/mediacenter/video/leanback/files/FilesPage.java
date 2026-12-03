@@ -2472,6 +2472,34 @@ public final class FilesPage extends LinearLayout
         }
     }
 
+    /** P32: the nearest focusable row above this one inside the page, scrolled out of sight or not; null at the top. */
+    View rowAbove(View focus)
+    {
+        java.util.ArrayList<View> candidates = new java.util.ArrayList<>();
+        body.addFocusables(candidates, View.FOCUS_UP);
+        android.graphics.Rect from = new android.graphics.Rect();
+        focus.getDrawingRect(from);
+        offsetDescendantRectToMyCoords(focus, from);
+        View best = null;
+        int bestBottom = Integer.MIN_VALUE;
+        for (View candidate : candidates)
+        {
+            if (candidate == focus || isInside(focus, candidate) || isInside(candidate, focus))
+            {
+                continue;
+            }
+            android.graphics.Rect at = new android.graphics.Rect();
+            candidate.getDrawingRect(at);
+            offsetDescendantRectToMyCoords(candidate, at);
+            if (at.bottom <= from.top && at.bottom > bestBottom)
+            {
+                best = candidate;
+                bestBottom = at.bottom;
+            }
+        }
+        return best;
+    }
+
     @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent event)
     {
@@ -2483,6 +2511,13 @@ public final class FilesPage extends LinearLayout
             View next = focus.focusSearch(View.FOCUS_UP);
             if (next == null || !isInside(body, next))
             {
+                // P32 (owner, 27 Nov): rows scrolled out of sight above are still the row above; only from the first
+                // row does Up reach the tab.
+                View above = rowAbove(focus);
+                if (above != null && above.requestFocus())
+                {
+                    return true;
+                }
                 tabs.tab(tabs.openTab()).requestFocus();
                 return true;
             }
