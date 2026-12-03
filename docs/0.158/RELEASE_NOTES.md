@@ -4,7 +4,7 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
-## 0.158.16 (code 1596) — 3 Dec 2026: the owner's notes from the Shield, page by page
+## 0.158.16 (code 1596) — signed 3 Dec 2026 (run 47080167541): the owner's notes from the Shield, page by page
 - **Library pages:** toolbar buttons are the small box and the line sits about 12 px under them (P12, P30); rows load
   ahead of the scroll and a late poster fades in (P37 a, c); new files stay off the pages until matched (P40).
 - **Details:** tabs are small boxes sized to their icon and word, clear of the line (P15–P17); the next-episode pill's
@@ -20,6 +20,9 @@ The app shows the same notes in About › What's New. Run links and test counts 
 - **Files:** Down from the top bar lands on the open tab (P31); Your Library scrolls back up (P33).
 - **Streaming:** where an app won't take the title link, its search opens with the title (P36).
 - **Subtitles:** a subtitle in any of your languages beside a video stops a download (P47, local files).
+- **Also in this build:** Up through a long Files list goes row by row (P32); subtitle files beside SFTP and other
+  network videos stop a download (P47); the next hero's picture is fetched while the dot fills (P28, first part);
+  cheaper diagnostics recording (P50, part); the focus walker covers Movies, Files and Search (P44).
 - **Under the bonnet:** the flaky test's cause guarded; the front page shows the official mark (item 15).
 
 ## 0.158.15 (code 1595) — signed 3 Dec 2026 (run 47051896112): Library Care, the outline on every panel, softer shades

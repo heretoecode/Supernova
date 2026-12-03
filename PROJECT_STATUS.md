@@ -3,6 +3,10 @@
 Updated 2 December 2026 (coding run: 0.158.13 signed with R2 and DT3 fixed; BRIEF_0158_C › "The next run's plan" stage 1 in progress). Keep this page short and current: update it at the
 end of every session.
 
+## 0.158 part C, the next run (3 Dec): **0.158.16 signed** (run 47080167541, from green conformance run 47069264872 on `91435fc`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.16.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47080167541/artifacts/15706057826.
+About 25 of the owner's notes from the Shield (P7–P47), each with a test; see DONE_CHECKLIST.md for what is proven.
+
 ## 0.158 part C, the next run (3 Dec): **0.158.15 signed** (run 47051896112, from green conformance run 47000242384 on `9b18557`)
 Artifact `supernova-0157-signed-qa` (`Supernova_0.158.15.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47051896112/artifacts/15693176914.
 P2/P4 Missing files flag, P6 (b), P22, P26, P29, P44 (first pages), NOVA clean-out batch 1. Next: 0.158.16.
