@@ -89,6 +89,7 @@ final class SettingsAboutPage extends LinearLayout
         notes.setTag("about.notes");
         notes.setLineSpacing(dp(6), 1f);
         notes.setFocusable(true);
+        notes.setFocusableInTouchMode(true);
         notes.setPadding(dp(16), dp(4), dp(16), dp(4));
         notes.setBackground(PreviewDialog.focus(context));
         notes.setOnKeyListener((view, key, event) -> notesKeys(key, event));
@@ -399,6 +400,7 @@ final class SettingsAboutPage extends LinearLayout
         TextView button = text(label, 16, Color.WHITE, false);
         button.setTag(tag);
         button.setFocusable(true);
+        button.setFocusableInTouchMode(true);
         button.setPadding(dp(14), dp(6), dp(14), dp(6));
         button.setBackground(PreviewDialog.focus(getContext()));
         if (action != null)

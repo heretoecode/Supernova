@@ -887,16 +887,16 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             description.setPadding(0, dp(3), dp(4), 0);
             words.addView(description, new LayoutParams(-1, -2));
             setOnClickListener(v -> {
-                if (!preference.isEnabled() || !preference.isSelectable())
-                    return;
-                if (preference instanceof ListPreference && inline((ListPreference)preference))
-                    return; // inline choices change with Left/Right
                 if ("trakt_signin".equals(preference.getKey())) {
-                    // Trakt is a page, not a panel or Android screen (owner, 27 Nov; `11a`, `11b`).
+                    // Trakt is a page, not a panel or Android screen (owner, 27 Nov; `11a`, `11b`), signed in or out.
                     select(TRAKT_PAGE);
                     enter();
                     return;
                 }
+                if (!preference.isEnabled() || !preference.isSelectable())
+                    return;
+                if (preference instanceof ListPreference && inline((ListPreference)preference))
+                    return; // inline choices change with Left/Right
                 if (!PreviewPreferenceDialogs.show(fragment, preference))
                     preference.performClick();
                 refresh();

@@ -2118,8 +2118,9 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
             mTraktForcePullPreference.setEnabled(enabled);
             mTraktForcePullPreference.setSelectable(enabled);
         }
-        mTraktSigninPreference.setEnabled(!enabled);
-        mTraktSigninPreference.setSelectable(!enabled);
+        // The Trakt row opens the Trakt page in both states (signed out: sign in; signed in: Sync now, Sign out).
+        mTraktSigninPreference.setEnabled(true);
+        mTraktSigninPreference.setSelectable(true);
     }
 
     private void updateTraktSyncStatus() {

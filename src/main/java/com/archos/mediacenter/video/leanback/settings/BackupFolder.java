@@ -71,11 +71,16 @@ final class BackupFolder
     /** "Download › Supernova › Backups": the folder named from the device's storage down. */
     static String label(File folder)
     {
-        String root = Environment.getExternalStorageDirectory().getPath();
         String path = folder.getPath();
-        if (path.startsWith(root))
+        String storage = Environment.getExternalStorageDirectory().getPath();
+        String publicRoot = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getParent();
+        for (String root : new String[] {publicRoot, storage})
         {
-            path = path.substring(root.length());
+            if (root != null && path.startsWith(root + "/"))
+            {
+                path = path.substring(root.length());
+                break;
+            }
         }
         List<String> parts = new ArrayList<>();
         for (String part : path.split("/"))

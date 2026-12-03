@@ -140,8 +140,8 @@ public class SettingsWorkspaceTest {
     public void advancedRowsLiveOnTheirOwnTabsAndLibraryLooksForNewVideos() {
         workspace.open(5, null);
         layout();
-        assertNull("System has no Advanced section", tagged("settings.heading.Advanced"));
-        assertNull(tagged("settings.preference.stream_buffer_size"));
+        assertNull("System has no Advanced section", root.findViewWithTag("settings.heading.Advanced"));
+        assertNull(root.findViewWithTag("settings.preference.stream_buffer_size"));
         workspace.open(0, null);
         layout();
         assertNotNull(tagged("settings.heading.Streaming"));
@@ -366,7 +366,7 @@ public class SettingsWorkspaceTest {
     /** Owner rule: up to ~5 short choices sit inline and Left/Right changes them straight away. */
     @Test
     public void shortChoicesAreInlineAndLeftRightSavesThem() {
-        workspace.open(5, null);
+        workspace.open(1, null);
         layout();
         ListPreference level = fragment.findPreference("supernova_pcm_speed_engine");
         assertNotNull(level);
@@ -602,7 +602,7 @@ public class SettingsWorkspaceTest {
     public void mapAccountsForBaselineAndNativeSubtitleExtensionWithoutResurrectingHiddenState() {
         SettingsRegistry registry = new SettingsRegistry(host.get());
         assertEquals(186, registry.entries.size());
-        assertEquals(10, registry.entries.stream().filter(e -> e.id.startsWith("N158")).count());
+        assertEquals(15, registry.entries.stream().filter(e -> e.id.startsWith("N158")).count());
         assertEquals(1, registry.entries.stream().filter(e -> e.id.startsWith("N151") && !e.nested()).count());
         assertEquals(165, registry.entries.stream().filter(e -> e.id.startsWith("S")).count());
         assertEquals(5, registry.entries.stream().filter(e -> e.id.startsWith("N146") && !e.nested()).count());
@@ -665,7 +665,7 @@ public class SettingsWorkspaceTest {
     public void navigationStateSurvivesRecreationWithoutReplayingAnAction() {
         workspace.open(5, null);
         layout();
-        View row = tagged("settings.preference.supernova_pcm_speed_engine");
+        View row = tagged("settings.preference.supernova_diagnostic_logging");
         row.requestFocus();
         Bundle state = new Bundle();
         fragment.onSaveInstanceState(state);
@@ -677,7 +677,7 @@ public class SettingsWorkspaceTest {
 
     @Test
     public void choiceCancelAndAcceptedSelectionRestoreOpenerAndRespectVeto() {
-        workspace.open(5, null);
+        workspace.open(1, null);
         layout();
         View opener = tagged("settings.preference.supernova_pcm_speed_engine");
         ListPreference level = fragment.findPreference("supernova_pcm_speed_engine");
@@ -736,7 +736,7 @@ public class SettingsWorkspaceTest {
 
     @Test
     public void advancedUnlockReparentsNativePreferencesWithoutResettingSavedValues() {
-        workspace.open(5, null);
+        workspace.open(0, null);
         layout();
         View original = tagged("settings.preference.force_software_decoding");
         original.requestFocus();

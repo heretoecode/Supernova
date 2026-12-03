@@ -326,6 +326,7 @@ final class SettingsTraktPage extends LinearLayout
         TextView button = text(label, 16, Color.WHITE, false);
         button.setTag(tag);
         button.setFocusable(true);
+        button.setFocusableInTouchMode(true);
         button.setPadding(dp(14), dp(6), dp(14), dp(6));
         button.setBackground(PreviewDialog.focus(getContext()));
         button.setOnClickListener(view -> action.run());
