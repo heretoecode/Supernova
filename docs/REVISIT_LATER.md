@@ -472,3 +472,6 @@ is ever wanted back.
   Your services, even with no filter on (the progress pie keeps the top right). Left for now (polish phase).
   Claude's notes: two badges per poster may crowd the artwork; availability changes weekly and by region, so an
   always-on badge goes stale; a lighter version shows the logo only while a Streaming services filter is on.
+
+- **Subtitles for the hard of hearing (SDH: Prefer · Avoid · Either) and Hide spoilers (Settings, approved 27 Nov):
+  parked by the owner, 3 Dec,** until after 0.160 (stability first). Designs: SETTINGS.md, `settings-v3/tv/03`–`10`.

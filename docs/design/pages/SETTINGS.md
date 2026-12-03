@@ -56,6 +56,8 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   row → Restart now (`15`). The list ends with a plain line: "Backups from another device: copy them into Download ›
   Supernova › Backups and they appear here." With none yet: "No backups yet. Back up now, or copy one from another
   device into Download › Supernova › Backups." (the folder named as it is set). What to back up `13` v2 approved.
+- **3 Dec (owner):** Back up automatically and Also translate other languages are built in the 0.158 run; Subtitles
+  for the hard of hearing and Hide spoilers are parked (REVISIT_LATER) until after 0.160.
 - About uses the official Supernova mark (RULES §21). **All four Settings rounds approved (owner, 27 Nov).**
 - **No Advanced section (owner, 2 Dec):** its settings move to the tab they belong to. Homes (Claude's, approved by the owner 2 Dec): **Playback ›
   Picture:** Projector mode, Force software decoding, Video decoder, Max I-frame size. **Playback › Streaming** (new
