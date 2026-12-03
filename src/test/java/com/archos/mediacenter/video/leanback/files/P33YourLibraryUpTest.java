@@ -13,6 +13,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 /**
  * P33 (owner, 27 Nov): Your Library couldn't be scrolled back up: Up left for the top bar while the page was still
@@ -30,9 +31,13 @@ public class P33YourLibraryUpTest
         activity.setContentView(page);
         page.update(LibraryCareCounts.count(Collections.emptyList(), false, video -> false), 1808,
                     System.currentTimeMillis(), false);
-        org.robolectric.util.ReflectionHelpers.<com.archos.mediacenter.video.leanback.PageTabs>getField(page, "tabs")
+        ReflectionHelpers.<com.archos.mediacenter.video.leanback.PageTabs>getField(page, "tabs")
             .select(FilesPage.YOUR_LIBRARY);
-        ScrollView scroll = find(page);
+        android.widget.FrameLayout body = ReflectionHelpers.getField(page, "body");
+        ScrollView scroll = null;
+        for (int i = 0; i < body.getChildCount(); i++)
+            if (body.getChildAt(i) instanceof ScrollView)
+                scroll = (ScrollView) body.getChildAt(i);
         if (scroll == null)
             return; // No scrolling content in this fixture: nothing to scroll back.
         scroll.setScrollY(240);

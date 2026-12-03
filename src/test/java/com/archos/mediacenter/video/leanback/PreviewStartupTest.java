@@ -163,7 +163,7 @@ public class PreviewStartupTest {
         ContentValues bad=new ContentValues();bad.put(VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_TYPE,new byte[]{1,2});
         database.getWritableDatabase().update(VideoOpenHelper.FILES_TABLE_NAME,bad,"_id=?",new String[]{"10"});
         PreviewLibraryLoader loader=new PreviewLibraryLoader(RuntimeEnvironment.getApplication());
-        try(Cursor cursor=loader.loadInBackground()){assertNotNull(loader.loadWarning);assertEquals(1,loader.snapshot.recent.size());assertEquals(11,((Video)loader.snapshot.recent.get(0).media).getId());}
+        try(Cursor cursor=loader.loadInBackground()){assertNotNull(loader.loadWarning);assertEquals(1,loader.snapshot.unmatched.size());assertEquals(11,((Video)loader.snapshot.unmatched.get(0).media).getId());}
     }
     @Test public void failedDatabaseQueryReturnsVisibleErrorWithoutWritingEmptyCache(){
         failQuery=true;PreviewLibraryLoader loader=new PreviewLibraryLoader(RuntimeEnvironment.getApplication());
@@ -173,7 +173,7 @@ public class PreviewStartupTest {
     }
     @Test public void nullAndBoundaryNumericValuesRemainReadable(){
         insertUnmatched(2);PreviewLibraryLoader loader=new PreviewLibraryLoader(RuntimeEnvironment.getApplication());
-        try(Cursor cursor=loader.loadInBackground()){assertNull(loader.loadWarning);assertEquals(1,loader.snapshot.recent.size());}
+        try(Cursor cursor=loader.loadInBackground()){assertNull(loader.loadWarning);assertEquals(1,loader.snapshot.unmatched.size());}
         MatrixCursor raw=new MatrixCursor(new String[]{"numeric"});
         raw.addRow(new Object[]{null});raw.addRow(new Object[]{Integer.MAX_VALUE});raw.addRow(new Object[]{Integer.MIN_VALUE});
         try(PreviewMappingCursor cursor=new PreviewMappingCursor(raw)){assertTrue(cursor.moveToNext());assertEquals(0,cursor.getInt(0));assertTrue(cursor.moveToNext());assertEquals(Integer.MAX_VALUE,cursor.getInt(0));assertTrue(cursor.moveToNext());assertEquals(Integer.MIN_VALUE,cursor.getInt(0));}

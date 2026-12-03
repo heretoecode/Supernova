@@ -253,7 +253,7 @@ public class PlaybackSubtitlePanelTest {
     }
 
     private static void collectRows(View view, java.util.List<View> rows) {
-        if (view.getTag() instanceof String && ((String)view.getTag()).startsWith("subtitles.row.")) {
+        if (view.getTag() instanceof String && ((String)view.getTag()).contains(".row.") && view instanceof LinearLayout) {
             rows.add(view);
             return;
         }

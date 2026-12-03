@@ -272,7 +272,8 @@ public class Review0158LibraryTest
                 Review0158Fixture.settle(nav);
                 Review0158Fixture.saveWithDialog(nav, "0158-lib-21-tv-long-press");
                 assertNotNull(rowLabel("Resume S2 E3"));
-                assertNotNull(rowLabel("Mark show as watched"));
+                // P10 (owner, 27 Nov): a started show offers Mark show as unwatched.
+                assertNotNull(rowLabel("Mark show as unwatched"));
                 assertNotNull(rowLabel("Delete all episode files"));
                 Review0158Fixture.dismissDialog(nav);
             }

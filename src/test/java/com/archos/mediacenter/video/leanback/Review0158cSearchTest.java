@@ -173,7 +173,8 @@ public class Review0158cSearchTest
             Review0158Fixture.settle(nav);
             assertNotNull(menuLabel("Resume · "));
             assertNotNull(menuLabel("Play from the start"));
-            assertNotNull(menuLabel("Mark as watched"));
+            // P10 (owner, 27 Nov): a started title offers Mark as unwatched.
+            assertNotNull(menuLabel("Mark as unwatched"));
             assertNotNull(menuLabel("Fix match"));
             assertNotNull(menuLabel("Remove from library"));
             assertNotNull(menuLabel("Delete file"));

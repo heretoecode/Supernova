@@ -1168,20 +1168,6 @@ public final class PreviewPages extends FrameLayout {
                 }
                 return super.onRequestChildFocus(parent, state, child, focused);
             }
-
-            /**
-             * P37 (owner, 27 Nov): posters popped in on the first scroll. On the library pages the grid lays out about
-             * three rows below and one above what's on screen, so their artwork is already loading when they arrive.
-             */
-            @Override
-            protected void calculateExtraLayoutSpace(RecyclerView.State state, int[] extra) {
-                super.calculateExtraLayoutSpace(state, extra);
-                if (tab == 1 || tab == 2 || tab == 6) {
-                    int row = Math.max(1, getHeight() / 3);
-                    extra[0] = Math.max(extra[0], row);
-                    extra[1] = Math.max(extra[1], row * 3);
-                }
-            }
         };
         layout.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override
