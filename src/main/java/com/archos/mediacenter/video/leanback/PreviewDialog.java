@@ -306,8 +306,23 @@ public final class PreviewDialog {
         return readInternal(c, title, body, null, confirmation, accepted);
     }
 
+    /**
+     * About's pop-ups (SETTINGS.md › About; RULES §20): the text, one QR code of {@code codeSize} px beside it, and
+     * Close, or Close and {@code second} when there is more to open (e.g. "Read the licence").
+     */
+    public static Dialog withCode(Context c, String title, String body, Bitmap code, int codeSize, String second,
+                                  Runnable secondAction) {
+        return readInternal(c, title, body, code, second, secondAction, "Close", codeSize);
+    }
+
     private static Dialog readInternal(Context c, String title, String body, Bitmap referenceImage,
                                        String confirmation, Runnable accepted) {
+        return readInternal(c, title, body, referenceImage, confirmation, accepted, null, -1);
+    }
+
+    private static Dialog readInternal(Context c, String title, String body, Bitmap referenceImage,
+                                       String confirmation, Runnable accepted, String closeWord,
+                                       int codePixels) {
         Dialog dialog = create(c, accepted == null ? "reader" : "review");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout panel = new LinearLayout(c);
@@ -334,8 +349,12 @@ public final class PreviewDialog {
             ImageView image = new ImageView(c);
             image.setImageBitmap(referenceImage);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            image.setContentDescription("QR containing only report reference, category and timestamp");
-            LinearLayout.LayoutParams picture = new LinearLayout.LayoutParams(dp(c, 180), dp(c, 180));
+            image.setContentDescription(closeWord == null
+                                            ? "QR containing only report reference, category and timestamp"
+                                            : "QR code to " + title);
+            image.setTag("dialog.code");
+            int side = codePixels > 0 ? codePixels : dp(c, 180);
+            LinearLayout.LayoutParams picture = new LinearLayout.LayoutParams(side, side);
             picture.setMargins(dp(c, 16), dp(c, 12), 0, dp(c, 12));
             reference.addView(image, picture);
             content = reference;
@@ -344,8 +363,11 @@ public final class PreviewDialog {
         scroll.setFocusable(true);
         panel.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         LinearLayout actions = new LinearLayout(c);
-        String[] actionLabels =
-            confirmation == null ? new String[] {"Close", "Copy"} : new String[] {"Back", confirmation};
+        String[] actionLabels;
+        if (closeWord != null)
+            actionLabels = confirmation == null ? new String[] {closeWord} : new String[] {closeWord, confirmation};
+        else
+            actionLabels = confirmation == null ? new String[] {"Close", "Copy"} : new String[] {"Back", confirmation};
         for (int index = 0; index < actionLabels.length; index++) {
             final int action = index;
             String label = actionLabels[index];
@@ -388,7 +410,9 @@ public final class PreviewDialog {
             contentHeight = Math.min(content.getMeasuredHeight(), Math.max(dp(c, 40), maximum - chrome));
         scroll.setLayoutParams(new LinearLayout.LayoutParams(-1, contentHeight));
         w.setLayout(width, chrome + contentHeight);
-        if (accepted == null)
+        if (closeWord != null)
+            actions.getChildAt(actions.getChildCount() - 1).requestFocus();
+        else if (accepted == null)
             scroll.requestFocus();
         else
             actions.getChildAt(0).requestFocus();

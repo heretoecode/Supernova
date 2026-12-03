@@ -105,4 +105,36 @@ public class P20NextEpisodePillTest {
                         + (title.getLayout() != null) + ", title " + title.getHeight() + ", drawn " + inside + ")";
         assertEquals("pill foot to the name's visible top" + detail, expected, drawnTop - labelFoot, 3 * density);
     }
+
+    /**
+     * P20 (owner, 3 Dec): a logo whose file has empty rows above its letters is measured from the first drawn row,
+     * so the pill sits 22 px above what you see, not above the file's edge.
+     */
+    @Test
+    public void aLogoIsMeasuredFromItsFirstDrawnRow() {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        TextView title = new TextView(c);
+        title.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.START);
+        int width = 430;
+        int height = 120;
+        title.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                      View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        title.layout(0, 0, width, height);
+        android.graphics.Bitmap full = android.graphics.Bitmap.createBitmap(400, 200,
+                                                                            android.graphics.Bitmap.Config.ARGB_8888);
+        full.eraseColor(android.graphics.Color.WHITE);
+        OfficialTitleArtwork.showLogo(title, full);
+        int solid = OfficialTitleArtwork.visibleTop(title);
+        android.graphics.Bitmap airy = android.graphics.Bitmap.createBitmap(400, 200,
+                                                                            android.graphics.Bitmap.Config.ARGB_8888);
+        airy.eraseColor(android.graphics.Color.TRANSPARENT);
+        for (int y = 50; y < 200; y++)
+            for (int x = 0; x < 400; x++)
+                airy.setPixel(x, y, android.graphics.Color.WHITE);
+        OfficialTitleArtwork.showLogo(title, airy);
+        assertEquals(50, OfficialTitleArtwork.opaqueTop(airy));
+        float[] size = OfficialTitleArtwork.placement(400, 200, width, height);
+        assertEquals("the empty quarter above the letters is left out", solid + Math.round(size[1] / 4f),
+                     OfficialTitleArtwork.visibleTop(title), 1);
+    }
 }

@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback.settings;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Build;
@@ -15,6 +16,9 @@ import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.about.AboutCredits;
 import com.archos.mediacenter.video.leanback.FadeBands;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -218,11 +222,77 @@ final class SettingsAboutPage extends LinearLayout
         PreviewDialog.choose(getContext(), title, names, -1, index -> details(entries.get(index)));
     }
 
-    private void details(AboutCredits.Entry entry)
+    /**
+     * An item's pop-up (RULES §20): its text with one 170 px QR code to its site (a service) or its licence text (a
+     * component), and for a component with the licence bundled, "Read the licence" opens the whole text.
+     */
+    void details(AboutCredits.Entry entry)
     {
-        PreviewDialog.message(getContext(), entry.name, describe(entry), false, new String[] {"Close"}, 0,
-                              index -> {
-                              });
+        boolean readable = !entry.service && !TextUtils.isEmpty(entry.textAsset);
+        Runnable reader = readable ? () -> PreviewDialog.readText(getContext(), licenceText(entry)) : null;
+        PreviewDialog.withCode(getContext(), entry.name, describe(entry), qr(codeLink(entry)),
+                               codeSide(getResources().getDisplayMetrics().heightPixels),
+                               readable ? "Read the licence" : null, reader);
+    }
+
+    /** Where the item's QR code leads: a service's site, a component's licence text (its source, else its site). */
+    static String codeLink(AboutCredits.Entry entry)
+    {
+        if (!entry.service && !TextUtils.isEmpty(entry.licenceSource) && entry.licenceSource.startsWith("https://"))
+        {
+            return entry.licenceSource;
+        }
+        return entry.url;
+    }
+
+    /** RULES §20: a QR code is 170 px square at 1080p, scaled with the screen's height. */
+    static int codeSide(int screenHeight)
+    {
+        return Math.round(170f * screenHeight / 1080f);
+    }
+
+    private String licenceText(AboutCredits.Entry entry)
+    {
+        try (InputStream stream = getContext().getAssets().open(entry.textAsset))
+        {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            int n;
+            while ((n = stream.read(buffer)) != -1)
+            {
+                bytes.write(buffer, 0, n);
+            }
+            return bytes.toString("UTF-8");
+        }
+        catch (Exception unreadable)
+        {
+            return entry.name + "\n\nLicence: " + entry.licence + "\n" + entry.url;
+        }
+    }
+
+    static Bitmap qr(String link)
+    {
+        if (TextUtils.isEmpty(link))
+        {
+            return null;
+        }
+        try
+        {
+            BitMatrix matrix = new QRCodeWriter().encode(link, BarcodeFormat.QR_CODE, 256, 256);
+            Bitmap image = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888);
+            for (int y = 0; y < 256; y++)
+            {
+                for (int x = 0; x < 256; x++)
+                {
+                    image.setPixel(x, y, matrix.get(x, y) ? 0xff000000 : 0xffffffff);
+                }
+            }
+            return image;
+        }
+        catch (Exception unavailable)
+        {
+            return null;
+        }
     }
 
     /** A service or component's pop-up text: what it supplies or its version, its licence and its site. Pure. */

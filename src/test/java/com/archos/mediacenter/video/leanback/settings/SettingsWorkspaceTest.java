@@ -190,6 +190,42 @@ public class SettingsWorkspaceTest {
         com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(root, "s5-about");
     }
 
+    /** RULES §20: each item's pop-up has one 170 px QR code; a bundled licence opens in the reader. */
+    @Test
+    public void aboutPopUpsHaveOneQrCodeAndALicenceReader() throws Exception {
+        workspace.open(7, null);
+        layout();
+        SettingsAboutPage page = (SettingsAboutPage)tagged("about.version").getParent();
+        com.archos.mediacenter.video.about.AboutCredits.Entry component = null;
+        for (com.archos.mediacenter.video.about.AboutCredits.Entry entry
+             : com.archos.mediacenter.video.about.AboutCredits.load(host.get()))
+            if (!entry.service && !entry.textAsset.isEmpty()) {
+                component = entry;
+                break;
+            }
+        assertNotNull("a component with its licence bundled", component);
+        page.details(component);
+        Dialog dialog = ShadowDialog.getLatestDialog();
+        View decor = dialog.getWindow().getDecorView();
+        ImageView code = (ImageView)decor.findViewWithTag("dialog.code");
+        assertNotNull("one QR code in the pop-up", code);
+        int side = SettingsAboutPage.codeSide(host.get().getResources().getDisplayMetrics().heightPixels);
+        assertEquals(side, code.getLayoutParams().width);
+        assertEquals(170, SettingsAboutPage.codeSide(1080));
+        java.util.List<View> reader = new java.util.ArrayList<>();
+        decor.findViewsWithText(reader, "Read the licence", View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, reader.size());
+        com.archos.mediacenter.video.leanback.PreviewPagesTest.captureMenu(dialog, "s5-about-licence");
+        page.details(component);
+        dialog = ShadowDialog.getLatestDialog();
+        reader.clear();
+        dialog.getWindow().getDecorView().findViewsWithText(reader, "Read the licence", View.FIND_VIEWS_WITH_TEXT);
+        reader.get(0).performClick();
+        Dialog text = ShadowDialog.getLatestDialog();
+        assertNotSame("the licence opens in the reader", dialog, text);
+        text.dismiss();
+    }
+
     @Test
     public void everyPointReleaseIsItsOwnVersion() throws Exception {
         org.json.JSONObject history = new org.json.JSONObject(
