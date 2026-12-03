@@ -209,27 +209,32 @@ gets its page sheet before coding (CLAUDE.md, Definition of done).
 - The owner's notes on 0.158.3/0.158.4 (`docs/0.158/REVIEW_0158.md`): the delete bug first, About, Home hero one
   button, Settings tab size and scroll arrows; the NOVA app-side catch-up; release notes for every APK
 
-## 0.159 — Clear the decks: NOVA clean-out, spring clean, bug hunt (owner, 3 Dec) — [first brought forward to the next 0.158 run, 27 Nov: BRIEF_0158_C item 14; its remaining batches moved back here, 3 Dec]
+## 0.159 — Demolition and plumbing: NOVA clean-out, then the performance pass (owner, 3 Dec) — [the clean-out was first brought forward to the 0.158 run, 27 Nov: BRIEF_0158_C item 14; its remaining batches moved back here, 3 Dec]
 
-**Clear the decks (owner, 3 Dec).** The items moved from the 0.158 run to save usage, split over two versions. Clean
-out first, so the bug hunt and the speed work only touch code that stays: the 3 Dec diagnostics showed 10 old NOVA
-screens still running, the worst for slow frames among them (TvshowActivity, 18.5 %). Before either version: the
-refinement pass from the owner's Shield check of 0.158 (stability first).
+**Order like building a house (owner, 3 Dec):** knock out the old walls first (clean-out), then plumbing and wiring
+(speed, connections, NOVA's engine fixes), then the snagging list (bug hunt), then the final clean (spring clean).
+Clean out first so nothing is tuned or fixed in code about to go: the 3 Dec diagnostics showed 10 old NOVA screens
+still running, the worst for slow frames among them (TvshowActivity, 18.5 %). Before 0.159: the refinement pass from
+the owner's Shield check of 0.158 (stability first).
+**Owner's walkthrough every version (owner, 3 Dec):** after each version is signed the owner walks through it on the
+Shield; the bugs found are fixed along the way, in the next build, ahead of new items.
 1. **NOVA clean-out:** the remaining batches, the lock test and the measurements (map and batches 1–2 done in 0.158).
-2. **Library spring clean (P51).**
-3. **Bug hunt (P43)**, last, over the code that stays.
+2. **Performance pass,** measured on the slimmer app: faster everywhere (P42), faster playback start (P48), one shared
+   connection pool (P49), the rest of the cheap diagnostics (P50). If the 0.158 SFTP fix (P54) already reworks the
+   connection code, P48/P49 may come forward.
+3. The owner's walkthrough of 0.159; its bugs fixed in 0.160's first build.
 
-## 0.160 — Faster, and NOVA's fixes (owner, 3 Dec)
+## 0.160 — Fittings, snagging and the final clean (owner, 3 Dec)
 
-Measured on the slimmer app after 0.159's clean-out.
-1. **Performance pass:** faster everywhere (P42), faster playback start (P48), one shared connection pool (P49), the
-   rest of the cheap diagnostics (P50). If the 0.158 SFTP fix (P54) already reworks the connection code, P48/P49 may
-   come forward.
+1. Fixes from the owner's 0.159 walkthrough, first.
 2. **NOVA 6.6.6–6.6.9 catch-up** (BRIEF_0158_C item 17), all but N3: TMDB reliability, plot and artwork on rescrape,
    watched-status order, Trakt (stop at the credits, sign-outs, list IDs), credit markers, AC3 recoding, A/V sync
    drift, notification sounds, HDMI refresh changes, % in file names, IPv6 and long host names, same-title episode
    matches, local import notifications. First check NOVA for newer releases (CLAUDE.md).
 3. P47's subtitle listing for network folders back on, once SFTP playback is sound (held out in 0.158.17).
+4. **Bug hunt (P43),** over everything, after the clean-out, speed work and NOVA fixes.
+5. **Library spring clean (P51),** last.
+6. The owner's walkthrough of 0.160.
 
 ### Earlier 0.159 notes
 
