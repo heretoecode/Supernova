@@ -147,6 +147,7 @@ public class SettingsWorkspaceTest {
         assertNotNull(tagged("settings.heading.Streaming"));
         assertNotNull(tagged("settings.preference.stream_buffer_size"));
         assertNotNull(tagged("settings.preference.force_software_decoding"));
+        assertNotNull(tagged("settings.preference.supernova_start_earlier"));
         workspace.open(1, null);
         layout();
         boolean moved = false;
@@ -431,8 +432,8 @@ public class SettingsWorkspaceTest {
     @Test
     public void mapAccountsForBaselineAndNativeSubtitleExtensionWithoutResurrectingHiddenState() {
         SettingsRegistry registry = new SettingsRegistry(host.get());
-        assertEquals(180, registry.entries.size());
-        assertEquals(9, registry.entries.stream().filter(e -> e.id.startsWith("N158")).count());
+        assertEquals(181, registry.entries.size());
+        assertEquals(10, registry.entries.stream().filter(e -> e.id.startsWith("N158")).count());
         assertEquals(1, registry.entries.stream().filter(e -> e.id.startsWith("N151") && !e.nested()).count());
         assertEquals(165, registry.entries.stream().filter(e -> e.id.startsWith("S")).count());
         assertEquals(5, registry.entries.stream().filter(e -> e.id.startsWith("N146") && !e.nested()).count());

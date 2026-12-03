@@ -64,6 +64,13 @@
    "destination": "Library & Home",
    "subsection": "Your Library",
    "disposition": "Owner, 26 Nov 2026 (SETTINGS.md): Look for new videos (Every 3 hours · 6 hours · 12 hours · Daily · Only when I ask) in Library › Your Library"
+  },
+  {
+   "id": "N15810",
+   "key": "supernova_start_earlier",
+   "destination": "Playback & Video",
+   "subsection": "Resume & Progress",
+   "disposition": "Owner, 27 Nov 2026 (SETTINGS.md round 1): Start a little earlier (Off · 5 · 10 · 30 s, default 5) in Playback › Resume"
   }
  ]
 }

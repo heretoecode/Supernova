@@ -328,6 +328,13 @@ public final class PreviewSettings {
             return true;
         });
         categories.get("Home & Discovery").addPreference(look);
+        ListPreference earlier = new ListPreference(fragment.requireContext());
+        earlier.setKey(com.archos.mediacenter.video.player.StartEarlier.KEY);
+        earlier.setTitle("Start a little earlier");
+        earlier.setEntries(com.archos.mediacenter.video.player.StartEarlier.LABELS);
+        earlier.setEntryValues(com.archos.mediacenter.video.player.StartEarlier.VALUES);
+        earlier.setDefaultValue(com.archos.mediacenter.video.player.StartEarlier.DEFAULT);
+        categories.get("Home & Discovery").addPreference(earlier);
         SwitchPreferenceCompat diagnostics = new SwitchPreferenceCompat(fragment.requireContext());
         diagnostics.setKey(Diagnostics.KEY);
         diagnostics.setTitle("Diagnostic logging");

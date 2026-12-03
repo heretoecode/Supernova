@@ -67,7 +67,8 @@ final class SettingsLayout {
              "General", new String[] {"hide_controls_on_pause", "seek_preview_mode", "allow_3rd_party_player"},
              // "display_resume_box" is NOVA's resume button on its old main screen, which Supernova's Home doesn't
              // have, so it is not shown; "When a video was started" is Supernova's own Ask · Resume · Start over.
-             "Resume", new String[] {"supernova_resume_choice", "supernova_save_resume"},
+             "Resume", new String[] {"supernova_resume_choice", "supernova_save_resume",
+                                     com.archos.mediacenter.video.player.StartEarlier.KEY},
              "Skipping", new String[] {"supernova_segment_enabled", "supernova_segment_intro",
                                        "supernova_segment_recap", "supernova_segment_preview",
                                        "supernova_segment_outro", "supernova_segment_credits"},
@@ -221,6 +222,8 @@ final class SettingsLayout {
         copy("preview_featured_interval", "Change every", "Titles you’ve started leave the hero.");
         copy(com.archos.mediacenter.video.scanning.LookForNewVideos.KEY, "Look for new videos",
              "Plugging in a drive and Scan always look at once.");
+        copy(com.archos.mediacenter.video.player.StartEarlier.KEY, "Start a little earlier",
+             "A resumed video starts a few seconds back.");
         copy("trakt_signin", "Trakt", "Sign in to keep your watching in step.");
         copy("trakt_force_push", "Send everything to Trakt again", "Sends your whole watched history once more.");
         copy("trakt_force_pull", "Fetch everything from Trakt again", "Brings your Trakt history in once more.");
