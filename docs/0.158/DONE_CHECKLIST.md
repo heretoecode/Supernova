@@ -73,7 +73,8 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P50 — Diagnostics that cost almost nothing (owner approved) | `P50CheapRecordingTest` | — | not proven (writes were already on a worker; the per-event preference save is now rare; heavy detail only while chasing a problem not built) |
 | P51 — A library spring clean (owner approved) | — | — | not started |
 | P52 — "Mark this moment": left out (owner, 30 Nov) | — | — | left out |
-| P53 — Fade bands on every scrolling menu and panel (owner, 30 Nov; RULES §16) | — | — | not started |
+| P53 — Fade bands on every scrolling menu and panel (owner, 30 Nov; RULES §16) | `P53FadeBandsTest.bandsShowOnlyWhereThereIsMore` | — | not proven (built: menus, side panels and floating panels; test fixture fixed, render to come) |
+| P54 — SFTP videos fail to play on 0.158.16 and the app seems to close (owner, 3 Dec; regression, urgent) | `P47SidecarFirstTest.networkVideosAreNotListedWhileSftpPlaybackIsInvestigated` | — | not proven (cause not found yet: the suspected SFTP subtitle listing is not in 0.158.16, and nothing in .13–.16 touches the player's network path; the listing is held out of the next build so it adds no SFTP traffic; waiting for the Shield's diagnostics report, whose crash record names the cause) |
 | 10 — the Files page to FILES.md (a–e) | — | — | earlier run |
 | 11 D14 — scan only when there is something to find | — | — | earlier run |
 | 11 D15 — record each event once | — | — | earlier run |

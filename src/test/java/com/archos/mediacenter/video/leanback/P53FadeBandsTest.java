@@ -32,6 +32,7 @@ public class P53FadeBandsTest {
             FadeBands.attach(scroll);
             View tall = new View(host.get());
             tall.setBackgroundColor(Color.BLACK);
+            tall.setMinimumHeight(1200);
             scroll.addView(tall, new ViewGroup.LayoutParams(-1, 1200));
             android.widget.FrameLayout holder = new android.widget.FrameLayout(host.get());
             holder.addView(scroll, new android.widget.FrameLayout.LayoutParams(-1, -1));

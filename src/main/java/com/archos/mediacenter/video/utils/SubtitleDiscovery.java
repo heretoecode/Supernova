@@ -409,7 +409,7 @@ public final class SubtitleDiscovery {
                         }
                     }
                 }
-        } else if (uri != null && uri.getScheme() != null) {
+        } else if (listsNetworkSidecars(uri)) {
             // P47 (owner, 30 Nov): the owner's library is on SFTP with a matching .srt beside each video. The same
             // sidecar listing the player uses (on this background thread) tells which languages are already there.
             try {
@@ -437,6 +437,18 @@ public final class SubtitleDiscovery {
             .putBoolean("captions:" + fileKey(video), captions)
             .putBoolean("ad:" + fileKey(video), ad)
             .commit();
+    }
+
+    /**
+     * P54 (owner, 3 Dec): held while SFTP playback failing on 0.158.16 is found. Listing a network folder for every
+     * video loaded while browsing is extra traffic on the same server the player needs, so it stays off until the
+     * cause is known; local folders keep it. Network videos fall back to Supernova's own finding.
+     */
+    static final boolean NETWORK_SIDECARS = false;
+
+    /** Whether the network sidecar listing runs for this video. Pure, for tests. */
+    static boolean listsNetworkSidecars(Uri uri) {
+        return NETWORK_SIDECARS && uri != null && uri.getScheme() != null && !"file".equals(uri.getScheme());
     }
 
     /**
