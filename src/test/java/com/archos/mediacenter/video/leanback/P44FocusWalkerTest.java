@@ -92,6 +92,52 @@ public class P44FocusWalkerTest {
         }
     }
 
+    @Test
+    public void moviesPageNeverLosesFocus() throws Exception {
+        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        try {
+            android.widget.FrameLayout holder = new android.widget.FrameLayout(host.get());
+            PreviewPages movies = new PreviewPages(host.get(), (card, item) -> {
+            });
+            holder.addView(movies, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            TopNavigation navigation = new TopNavigation(host.get(), holder, index -> {
+            }, movies::atTop);
+            host.get().setContentView(navigation);
+            movies.setTab(1);
+            walk(navigation, "movies");
+        } finally {
+            host.pause().stop().destroy();
+        }
+    }
+
+    @Test
+    public void filesPageNeverLosesFocus() throws Exception {
+        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        try {
+            com.archos.mediacenter.video.leanback.files.FilesPage files =
+                new com.archos.mediacenter.video.leanback.files.FilesPage(host.get());
+            host.get().setContentView(files);
+            files.update(com.archos.mediacenter.video.leanback.files.LibraryCareCounts.count(
+                             Collections.emptyList(), false, video -> false), 1808, System.currentTimeMillis(), false);
+            walk(files, "files");
+        } finally {
+            host.pause().stop().destroy();
+        }
+    }
+
+    @Test
+    public void searchPageNeverLosesFocus() throws Exception {
+        var host = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity.class).setup().visible();
+        try {
+            com.archos.mediacenter.video.leanback.search.PreviewSearch search =
+                new com.archos.mediacenter.video.leanback.search.PreviewSearch(host.get(), 0, null);
+            host.get().setContentView(search);
+            walk(search, "search");
+        } finally {
+            host.pause().stop().destroy();
+        }
+    }
+
     /** Every focusable item, every direction: after each press something still has focus. */
     static void walk(View root, String page) throws Exception {
         PreviewPagesTest.layout(root);
