@@ -1056,6 +1056,9 @@ public final class PreviewSearch extends LinearLayout {
                         String path =
                             cursor.getString(cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.DATA));
                         Video video = (Video)mapper.bind(cursor);
+                        // P40 (owner, 30 Nov): a title shows nowhere, Search included, until it is matched.
+                        if (!ready(video))
+                            continue;
                         long showOf = longCell(cursor, VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID);
                         String showBackdrop = cell(cursor, VideoStore.Video.VideoColumns.SCRAPER_S_BACKDROP_URL);
                         if (showOf > 0 && !showBackdrop.isEmpty())
@@ -1915,5 +1918,11 @@ public final class PreviewSearch extends LinearLayout {
         text.setSpan(new android.text.style.RelativeSizeSpan(.85f), start, text.length(),
                      Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return text;
+    }
+
+    /** P40: only matched films and episodes are listed; a file still being matched, or not matched, is not. */
+    static boolean ready(Video video) {
+        return video instanceof com.archos.mediacenter.video.browser.adapters.object.Movie
+               || video instanceof com.archos.mediacenter.video.browser.adapters.object.Episode;
     }
 }
