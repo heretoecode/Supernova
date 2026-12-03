@@ -52,6 +52,33 @@ public final class ConnectionGone
         return true;
     }
 
+    /**
+     * P4: true when this file is a library copy already flagged because its connection was removed (the sweep's own
+     * record), so it can't be reached to delete. A file on a share that is simply not in the library never counts.
+     */
+    public static boolean connectionGone(Context context, Uri file)
+    {
+        if (context == null || file == null)
+            return false;
+        return flaggedFile(store(context).getAll(), SupernovaLibraryPolicy.canonical(file));
+    }
+
+    /** Pure, for tests: whether the health record holds this file flagged as connection-removed. */
+    static boolean flaggedFile(java.util.Map<String, ?> health, String canonical)
+    {
+        if (canonical == null || canonical.isEmpty())
+            return false;
+        for (java.util.Map.Entry<String, ?> entry : health.entrySet())
+        {
+            if (!entry.getKey().startsWith("media:") || !canonical.equals(entry.getValue()))
+                continue;
+            String id = entry.getKey().substring("media:".length());
+            if (REASON.equals(health.get(REASON_KEY + id)))
+                return true;
+        }
+        return false;
+    }
+
     /** True when this missing record was made because its connection was removed. */
     public static boolean flagged(Context context, long id)
     {

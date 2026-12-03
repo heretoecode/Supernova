@@ -785,13 +785,17 @@ public final class SupernovaStyle {
         public void draw(Canvas canvas) {
             RectF r = new RectF(getBounds());
             if (shadow > 0) {
-                // Eight soft rings, outermost first: about 85 % black at the edge, nothing at the shadow's reach.
+                // Many faint rings, outermost first, so the shade builds smoothly to about 85 % black at the edge
+                // and nothing at the shadow's reach (no visible steps).
                 paint.setStyle(Paint.Style.FILL);
-                for (int i = 8; i >= 1; i--) {
+                int rings = Math.max(8, Math.min(32, shadow / 2));
+                int each = Math.round(255 * (1 - (float) Math.pow(0.15, 1.0 / rings)));
+                for (int i = rings; i >= 1; i--) {
                     RectF s = new RectF(r);
-                    s.inset(-shadow * i / 8f, -shadow * i / 8f);
-                    paint.setColor(withAlpha(0x30000000, alpha));
-                    canvas.drawRoundRect(s, radius + shadow * i / 8f, radius + shadow * i / 8f, paint);
+                    float out = shadow * i / (float) rings;
+                    s.inset(-out, -out);
+                    paint.setColor(withAlpha(each << 24, alpha));
+                    canvas.drawRoundRect(s, radius + out, radius + out, paint);
                 }
             }
             paint.setStyle(Paint.Style.FILL);

@@ -102,6 +102,11 @@ public class P20NextEpisodePillTest {
         label.getLocationInWindow(labelAt);
         int labelFoot = labelAt[1] - origin[1] + label.getHeight();
         float expected = 22 / 2f * density;
-        assertEquals("pill foot to the name's visible top", expected, drawnTop - labelFoot, 3 * density);
+        android.widget.LinearLayout.LayoutParams labelSize =
+            (android.widget.LinearLayout.LayoutParams) label.getLayoutParams();
+        String detail = " (inset " + OfficialTitleArtwork.visibleTop(title) + ", margin " + labelSize.bottomMargin
+                        + ", label visible " + (label.getVisibility() == View.VISIBLE) + ", layout "
+                        + (title.getLayout() != null) + ", title " + title.getHeight() + ", drawn " + inside + ")";
+        assertEquals("pill foot to the name's visible top" + detail, expected, drawnTop - labelFoot, 3 * density);
     }
 }

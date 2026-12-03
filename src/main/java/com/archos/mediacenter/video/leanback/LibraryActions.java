@@ -367,7 +367,13 @@ public final class LibraryActions
                     {
                         holder[0].deleteFolder(folderToDelete);
                     }
-                    if (com.archos.mediacenter.video.browser.Delete.wasAlreadyGone(videoFile))
+                    if (com.archos.mediacenter.video.browser.Delete.wasConnectionGone(videoFile))
+                    {
+                        PreviewNotice.show(context,
+                                           com.archos.mediacenter.video.browser.Delete.connectionGoneMessage(videoFile),
+                                           false);
+                    }
+                    else if (com.archos.mediacenter.video.browser.Delete.wasAlreadyGone(videoFile))
                     {
                         // M2: the delete warning's wording (RULES §7b).
                         PreviewNotice.show(context, "This file was already gone from "

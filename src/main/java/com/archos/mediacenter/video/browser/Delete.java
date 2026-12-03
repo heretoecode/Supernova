@@ -115,6 +115,28 @@ public class Delete {
     static final java.util.Set<String> ALREADY_GONE = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
     /** True when this file was found already gone from its source and removed from the library (M2). */
+    static final java.util.Set<String> CONNECTION_GONE =
+        java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
+    /** P4: whether this delete found the file's connection removed (the message names the connection, not a file). */
+    public static boolean wasConnectionGone(Uri uri) {
+        return uri != null && CONNECTION_GONE.contains(uri.toString());
+    }
+
+    static boolean connectionRemoved(Context context, Uri uri) {
+        try {
+            return com.archos.mediacenter.video.leanback.files.ConnectionGone.connectionGone(context, uri);
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    /** P4's words: the copy's connection is gone, so it has left the library. */
+    public static String connectionGoneMessage(Uri uri) {
+        return "The connection to " + serverName(uri) + " was removed, so this copy can't be reached. "
+               + "It's been removed from your library.";
+    }
+
     public static boolean wasAlreadyGone(Uri uri) {
         return uri != null && ALREADY_GONE.contains(uri.toString());
     }
@@ -465,6 +487,17 @@ public class Delete {
             @Override
             public void run(){
                 currentVideoFileToDeleteSize = 0;
+                // P4 (owner, 27 Nov): a copy whose connection was removed can't be reached, and never will be; Delete
+                // takes it out of the library and says so, rather than "Couldn't delete the file".
+                if (connectionRemoved(mContext, fileUri)) {
+                    forget(mContext, fileUri);
+                    ALREADY_GONE.add(fileUri.toString());
+                    CONNECTION_GONE.add(fileUri.toString());
+                    Diagnostics.event("delete_already_gone", "scheme", fileUri.getScheme(), "reason",
+                                      "connection_removed");
+                    deleteOK(fileUri);
+                    return;
+                }
                 //retieve video size
                 MetaFile2 currentVideoFileToDelete = null;
                 Exception lookup = null;
