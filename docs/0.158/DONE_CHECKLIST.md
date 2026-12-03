@@ -32,7 +32,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P9 — Remove from Continue Watching (owner, 27 Nov) | `P9ContinueWatchingMenuTest` | — | not proven (menu row and Undo built; the notice's second button "Mark as unwatched" not built) |
 | P10 — Mark as unwatched on every library long-press (owner) | `P10EpisodeMenuTest`, `P9ContinueWatchingMenuTest` | — | not proven (episodes, films and shows: started titles now offer Mark as unwatched) |
 | P11 — Remove from library on every long-press (owner) | `P10EpisodeMenuTest` | — | not proven (episodes built; films and shows already had it) |
-| P12 — Toolbar buttons are still the old big boxes | `P12ToolbarTest` | `p12-library-toolbar` | in progress |
+| P12 — Toolbar buttons are still the old big boxes | `P12ToolbarTest.toolbarButtonsAreSmallBoxesWithTheLineClose` | `p12-library-toolbar` | done |
 | P13 — A jump when focus moves from the toolbar to the first poster | — | — | not started |
 | P14 — Your own library page: the solid bar under the top bar | `R2OwnPageTopBarTest.ownPageRunsBehindTheTopBarLikeMovies` | `r2-own-page-scrolled` | done |
 | P15 — The Details tab's icon and word are far apart | — | — | not started |
@@ -50,7 +50,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P27 — The age badge is cut off in the player | `P27AgeBadgeTest` | — | not proven (the badge's line now holds the whole box; render in the player to come) |
 | P28 — Smoother hero changes (owner, 27 Nov) | — | — | not started |
 | P29 — The artwork edge's inner shade is a hard band | `P29ArtworkShadeTest` | — | not proven (soft fade built; render beside the photo to come) |
-| P30 — The toolbar line sits too far below the buttons | `P12ToolbarTest` | `p12-library-toolbar` | in progress |
+| P30 — The toolbar line sits too far below the buttons | `P12ToolbarTest.toolbarButtonsAreSmallBoxesWithTheLineClose` | `p12-library-toolbar` | done |
 | P31 — Down from the top bar into a page with tabs lands on the open tab, never on content | `P31FilesEntryTest` | — | not proven (Files built; Settings and Details' tabs not checked) |
 | P32 — Up through a long list jumps to the tab before the list is back at its top | — | — | not started |
 | P33 — Your Library can't be scrolled back up | — | — | not started |
@@ -113,3 +113,5 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
   the rows on the Shield.
 - **D19–D25, P46:** each has a test (listed above); none is visible on a page, so none has a render and the rule keeps
   them "not proven" until the next diagnostics report shows them working.
+- **P12/P30:** `P12ToolbarTest` failed on the old code (run 47001235423: "control:0 is the small box expected 26 but was
+  44"; then the line 12 px under at the test size) and passes on 99ee14f64 (run 47003627704); render kept.
