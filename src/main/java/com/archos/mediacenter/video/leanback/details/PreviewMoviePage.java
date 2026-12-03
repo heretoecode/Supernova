@@ -380,7 +380,8 @@ public final class PreviewMoviePage extends ScrollView {
             // not from an intermediate layout size, so the lower-content teaser stays visible.
             if (heroPage.getLayoutParams().height != heroHeight)
                 heroPage.getLayoutParams().height = heroHeight;
-            tabBar.getLayoutParams().height = Math.max(dp(26), Math.round(available * 5f / 72));
+            tabBar.getLayoutParams().height = Math.max(dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)) + tabGap(),
+                                                       Math.round(available * 5f / 72));
             ((LinearLayout.LayoutParams)sectionFrame.getLayoutParams()).topMargin = dp(22);
             // The frame runs from where the tabs land (under the bar and the hero's foot) to 4 % above the foot.
             sectionFrame.getLayoutParams().height =
@@ -511,9 +512,12 @@ public final class PreviewMoviePage extends ScrollView {
             // The shared tab row (RULES §3; details-background/21): no box at rest, the white box when focused; the
             // open tab's underline is drawn by the frame below the row.
             tab.setBackground(null);
-            if (label.equals("Details"))
-                tab.setMinWidth(Math.round(getResources().getDisplayMetrics().widthPixels * .143f));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -1);
+            // P15: no tab is wider than its icon and word (the Details tab had a minimum width, so its icon sat far
+            // from its word). P16/P17: every tab is the small box (RULES §3), at the top of the row, with a clear gap
+            // above the line.
+            LinearLayout.LayoutParams lp =
+                new LinearLayout.LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
+            lp.gravity = Gravity.TOP;
             lp.rightMargin = dp(16);
             tabBar.addView(tab, lp);
             tab.setForeground(null);
@@ -918,6 +922,11 @@ public final class PreviewMoviePage extends ScrollView {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.leftMargin = dp(18);
         row.addView(view, lp);
+    }
+
+    /** P17: the clear gap between a focused tab's box and the line under the tabs, about 12 px at 1080p. */
+    int tabGap() {
+        return Math.max(dp(4), Math.round(12f * getResources().getDisplayMetrics().widthPixels / 1920f));
     }
 
     /** The page's side margin: 4 % of the screen's width (RULES: the safe margin). */
