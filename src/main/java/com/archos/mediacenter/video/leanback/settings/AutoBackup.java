@@ -126,7 +126,7 @@ public final class AutoBackup
             {
                 if (!old.delete())
                 {
-                    Diagnostics.event("backup_auto_prune_failed");
+                    Diagnostics.event("backup_auto_prune_failed", "reason", "delete_refused");
                 }
             }
             String when = new SimpleDateFormat("d MMM · HH:mm", Locale.UK).format(new Date(now));
