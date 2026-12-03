@@ -196,6 +196,11 @@ public final class PreviewHomeRows {
         prefs.edit().putLong("preview_cw_dismiss:" + e.key(), e.playedAt).apply();
     }
 
+    /** P9: Undo puts a title back in Continue Watching. */
+    public void undismiss(Entry e) {
+        prefs.edit().remove("preview_cw_dismiss:" + e.key()).apply();
+    }
+
     public static void add(Context c, Entry entry, Runnable changed) {
         if (entry == null)
             return;

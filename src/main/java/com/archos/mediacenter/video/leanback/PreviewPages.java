@@ -2842,8 +2842,11 @@ public final class PreviewPages extends FrameLayout {
             if (spec.started)
                 spec.playFromStart = () -> playFromStart(e);
         }
-        boolean watched = spec.watched;
-        spec.markWatched = () -> markWatched(e, !watched);
+        // P10: watched or started → Mark as unwatched (which also forgets where you stopped).
+        boolean seen = spec.watched || spec.started;
+        spec.markWatched = () -> markWatched(e, !seen);
+        if (continuing(e))
+            spec.removeFromContinueWatching = () -> removeFromContinueWatching(e);
         Video matchable = e.media instanceof Video ? (Video)e.media
                           : firstEpisode(e) != null ? (Video)firstEpisode(e).media
                                                     : null;
@@ -2938,6 +2941,31 @@ public final class PreviewPages extends FrameLayout {
         spec.markWatched = () -> markWatched(e, !watched);
         spec.excludeFromHero = () -> excludeFromHero(e);
         LibraryItemMenu.show(getContext(), anchor, spec);
+    }
+
+    /** P9: true for a title in Continue Watching. */
+    private boolean continuing(Entry e) {
+        if (snapshot == null)
+            return false;
+        for (List<Entry> group : Arrays.asList(snapshot.continuingMovies, snapshot.continuingShows))
+            for (Entry c : group)
+                if (c.key().equals(e.key()))
+                    return true;
+        return false;
+    }
+
+    /**
+     * P9 (owner, 27 Nov): the card leaves Continue Watching at once, watch status kept; the notice offers Undo and
+     * Mark as unwatched (Claude's recommendation, as Exclude from hero).
+     */
+    private void removeFromContinueWatching(Entry e) {
+        PreviewHomeRows rows = new PreviewHomeRows(getContext());
+        rows.dismiss(e);
+        render();
+        UndoNotice.show(getContext(), displayName(e) + " removed from Continue Watching", () -> {
+            new PreviewHomeRows(getContext()).undismiss(e);
+            render();
+        });
     }
 
     /** Exclude from hero: the title leaves the carousel at once, with an Undo notice (owner, 21 Nov). */

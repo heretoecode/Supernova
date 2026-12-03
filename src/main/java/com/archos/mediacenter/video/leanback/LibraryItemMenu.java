@@ -32,6 +32,8 @@ public final class LibraryItemMenu
         public Runnable delete;
         /** Home's hero only: This Title › Exclude from hero, in place of the library rows (owner, 21 Nov). */
         public Runnable excludeFromHero;
+        /** P9 (owner, 27 Nov): a Continue Watching card offers Remove from Continue Watching. */
+        public Runnable removeFromContinueWatching;
     }
 
     /** The menu's rows in order: labels (group headings start with "— "), icons and commands, same length. */
@@ -86,6 +88,10 @@ public final class LibraryItemMenu
             return rows;
         }
         rows.group("Library");
+        if (spec.removeFromContinueWatching != null)
+        {
+            rows.add("Remove from Continue Watching", "history", spec.removeFromContinueWatching);
+        }
         if (spec.markWatched != null)
         {
             rows.add(watchedLabel(spec), "check", spec.markWatched);
@@ -106,9 +112,10 @@ public final class LibraryItemMenu
         return rows;
     }
 
-    private static String watchedLabel(Spec spec)
+    /** P10 (owner, 27 Nov): a watched or started title offers Mark as unwatched; one not started, Mark as watched. */
+    static String watchedLabel(Spec spec)
     {
-        return spec.watched ? (spec.show ? "Mark show as unwatched" : "Mark as unwatched")
+        return spec.watched || spec.started ? (spec.show ? "Mark show as unwatched" : "Mark as unwatched")
                             : (spec.show ? "Mark show as watched" : "Mark as watched");
     }
 
