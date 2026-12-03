@@ -433,7 +433,19 @@ public final class SubtitleDiscovery {
 
     public static boolean localMatches(Context c, Video video, String requested) {
         Set<String> available = state(c).getStringSet("local:" + fileKey(video), Collections.emptySet());
-        return available.containsAll(Arrays.asList(requested.split(",")));
+        return covers(available, requested);
+    }
+
+    /**
+     * P47 (owner, 30 Nov): a subtitle in one of your languages already beside the video (or inside it) means nothing
+     * is fetched for it. It used to need every listed language, so an English .srt still started a download when a
+     * second language was set. Pure, for tests.
+     */
+    static boolean covers(Set<String> available, String requested) {
+        for (String language : requested.split(","))
+            if (!language.isEmpty() && available.contains(language))
+                return true;
+        return false;
     }
 
     public static List<String> localBadges(Context c, Video video) {
