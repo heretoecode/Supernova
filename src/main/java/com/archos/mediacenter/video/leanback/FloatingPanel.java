@@ -56,7 +56,7 @@ public final class FloatingPanel
         body.setContentDescription(name);
         body.setTag("floating.panel");
         scroll = new ScrollView(context);
-        scroll.setVerticalScrollBarEnabled(false);
+        FadeBands.attach(scroll); // P53: the fade band where a panel scrolls
         scroll.setBackground(SupernovaStyle.glass(context));
         scroll.setClipToPadding(false);
         scroll.addView(body);

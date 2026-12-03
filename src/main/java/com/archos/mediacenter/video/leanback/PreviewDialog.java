@@ -278,6 +278,7 @@ public final class PreviewDialog {
         Dialog dialog = create(c, "reader");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         ScrollView scroll = new ScrollView(c);
+        FadeBands.attach(scroll); // P53: the fade band where a pop-up scrolls
         scroll.setBackground(dialogSurface(c));
         scroll.setFocusable(true);
         TextView text = new TextView(c);
@@ -319,6 +320,7 @@ public final class PreviewDialog {
         heading.setTextColor(Color.WHITE);
         panel.addView(heading);
         ScrollView scroll = new ScrollView(c);
+        FadeBands.attach(scroll); // P53: the fade band where a pop-up scrolls
         TextView text = new TextView(c);
         text.setText(body);
         text.setTextColor(0xffd2e1ed);
@@ -473,6 +475,7 @@ public final class PreviewDialog {
                 canvas.restoreToCount(checkpoint);
             }
         };
+        FadeBands.attach(scroll); // P53: the fade band where a pop-up scrolls
         scroll.setVerticalScrollBarEnabled(false);
         LinearLayout rows = new LinearLayout(c);
         rows.setOrientation(android.widget.LinearLayout.VERTICAL);
@@ -863,6 +866,7 @@ public final class PreviewDialog {
         panel.setPadding(padding, dp(c, 24), padding, dp(c, 24));
         panel.setBackground(SupernovaStyle.glass(c));
         ScrollView scroll = new ScrollView(c);
+        FadeBands.attach(scroll); // P53: the fade band where a pop-up scrolls
         scroll.setFocusable(true);
         LinearLayout content = new LinearLayout(c);
         content.setOrientation(LinearLayout.VERTICAL);

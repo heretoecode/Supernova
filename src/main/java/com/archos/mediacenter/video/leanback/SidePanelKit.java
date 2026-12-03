@@ -309,6 +309,7 @@ public final class SidePanelKit {
             super(c);
             setSmoothScrollingEnabled(false);
             setFocusable(false);
+            FadeBands.attach(this); // P53: the fade band where a panel scrolls
         }
 
         public void setMax(int px) {
