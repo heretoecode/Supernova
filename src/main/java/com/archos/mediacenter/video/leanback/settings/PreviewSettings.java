@@ -399,6 +399,12 @@ public final class PreviewSettings {
         });
         categories.get("Advanced").addPreference(export);
         BackupRows.install(fragment, categories.get("Advanced"));
+        androidx.preference.SwitchPreferenceCompat translate =
+            new androidx.preference.SwitchPreferenceCompat(fragment.requireContext());
+        translate.setKey(com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY);
+        translate.setTitle("Also translate other languages");
+        translate.setDefaultValue(true);
+        categories.get("Advanced").addPreference(translate);
         if (!BuildConfig.FOUNDATION)
             PreviewBuildInfo.install(fragment, categories.get("About"));
         for (String[] choice :

@@ -635,8 +635,8 @@ public class SettingsWorkspaceTest {
     @Test
     public void mapAccountsForBaselineAndNativeSubtitleExtensionWithoutResurrectingHiddenState() {
         SettingsRegistry registry = new SettingsRegistry(host.get());
-        assertEquals(186, registry.entries.size());
-        assertEquals(15, registry.entries.stream().filter(e -> e.id.startsWith("N158")).count());
+        assertEquals(187, registry.entries.size());
+        assertEquals(16, registry.entries.stream().filter(e -> e.id.startsWith("N158")).count());
         assertEquals(1, registry.entries.stream().filter(e -> e.id.startsWith("N151") && !e.nested()).count());
         assertEquals(165, registry.entries.stream().filter(e -> e.id.startsWith("S")).count());
         assertEquals(5, registry.entries.stream().filter(e -> e.id.startsWith("N146") && !e.nested()).count());

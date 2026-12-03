@@ -106,6 +106,13 @@
    "destination": "System & Maintenance",
    "subsection": "Backup",
    "disposition": "Owner, 27 Nov 2026 (SETTINGS.md round 4), decided for this run 3 Dec: Back up automatically (Off · Every day · Every week, default · Every month); keeps the last five automatic backups, never removes ones made by hand"
+  },
+  {
+   "id": "N15816",
+   "key": "supernova_translate_other_languages",
+   "destination": "Audio & Subtitles",
+   "subsection": "When To Show",
+   "disposition": "Owner, 27 Nov 2026 (SETTINGS.md round 2), decided for this run 3 Dec: Also translate other languages, Experimental, on by default"
   }
  ]
 }

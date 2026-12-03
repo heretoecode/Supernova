@@ -84,7 +84,8 @@ final class SettingsLayout {
                                     "supernova_pcm_speed_engine", "enable_downmix_androidtv",
                                     "enable_dynamic_audio_delay"});
         page(2,
-             "When To Show", new String[] {"preview_subtitles_by_default", "subtitles_show_full_for_local_audio"},
+             "When To Show", new String[] {"preview_subtitles_by_default", "subtitles_show_full_for_local_audio",
+                                           com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY},
              "Languages", new String[] {"favSubLang", "languages_list"},
              "Downloading", new String[] {"supernova_subtitle_discovery", "supernova_subtitle_season_prefetch"},
              "OpenSubtitles", new String[] {},
@@ -230,6 +231,8 @@ final class SettingsLayout {
         copy("trakt_force_pull", "Fetch everything from Trakt again", "Brings your Trakt history in once more.");
         copy("omdb_api_key", "OMDb ratings key", "Shows IMDb, Rotten Tomatoes and Metacritic ratings.");
         copy("supernova_backup_what", "What to back up", "Everything, settings only, or the groups you choose.");
+        copy(com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY, "Also translate other languages · Experimental",
+             "Shows a foreign-parts subtitle file beside the video together with your subtitles.");
         copy(AutoBackup.KEY, "Back up automatically", "Keeps the last five; never removes a backup you made.");
         copy("supernova_backups_folder", "Backups folder", "Where backups are saved and found.");
         copy("supernova_backup_now", "Back up now", "Saves a backup in the backups folder.");
