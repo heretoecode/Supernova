@@ -335,9 +335,26 @@ public final class SharedMetadata {
         return PreviewDialog.dp(c, n);
     }
 
-    private static final class AgeBadge extends ReplacementSpan {
+    /**
+     * The age rating's outlined small box. P27 (owner, 27 Nov): the box was drawn a quarter of the text size above
+     * and below the line it sat in, so the text view trimmed its top and bottom edges ("( PG )"). The span now makes
+     * its line tall enough for the whole box, and the box never reaches past the line it is given.
+     */
+    static final class AgeBadge extends ReplacementSpan {
         public int getSize(Paint p, CharSequence text, int start, int end, Paint.FontMetricsInt fm) {
-            return Math.round(p.measureText(text, start, end) + p.getTextSize() * .6f);
+            if (fm != null) {
+                Paint.FontMetricsInt own = p.getFontMetricsInt();
+                int room = (int) Math.ceil(inset(p)) + 2;
+                fm.ascent = Math.min(fm.ascent, Math.round(p.ascent()) - room);
+                fm.top = Math.min(own.top, fm.ascent);
+                fm.descent = Math.max(fm.descent, Math.round(p.descent()) + room);
+                fm.bottom = Math.max(own.bottom, fm.descent);
+            }
+            return Math.round(p.measureText(text, start, end) + p.getTextSize() * .6f) + 2;
+        }
+
+        static float inset(Paint p) {
+            return p.getTextSize() * .25f;
         }
 
         public void draw(
@@ -345,9 +362,12 @@ public final class SharedMetadata {
             Paint outline = new Paint(p);
             outline.setStyle(Paint.Style.STROKE);
             outline.setStrokeWidth(1);
-            float inset = p.getTextSize() * .25f, width = getSize(p, text, start, end, null);
-            c.drawRoundRect(x, y + p.ascent() - inset, x + width, y + p.descent() + inset, 3, 3, outline);
-            c.drawText(text, start, end, x + p.getTextSize() * .3f, y, p);
+            float inset = inset(p);
+            float width = getSize(p, text, start, end, null) - 2;
+            float boxTop = Math.max(top + .5f, y + p.ascent() - inset);
+            float boxBottom = Math.min(bottom - .5f, y + p.descent() + inset);
+            c.drawRoundRect(x + .5f, boxTop, x + .5f + width, boxBottom, 3, 3, outline);
+            c.drawText(text, start, end, x + .5f + p.getTextSize() * .3f, y, p);
         }
     }
 

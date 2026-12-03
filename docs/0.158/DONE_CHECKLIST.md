@@ -47,7 +47,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P24 — Search is very slow with no sign of life | — | — | not started |
 | P25 — Up from the first result jumps to the keyboard | — | — | not started |
 | P26 — No outline on any menu, panel or pop-up | `P26PanelOutlineTest` | — | not proven (shared surfaces now 70 % white; the dark outer shadow not built; renders to come) |
-| P27 — The age badge is cut off in the player | — | — | not started |
+| P27 — The age badge is cut off in the player | `P27AgeBadgeTest` | — | not proven (the badge's line now holds the whole box; render in the player to come) |
 | P28 — Smoother hero changes (owner, 27 Nov) | — | — | not started |
 | P29 — The artwork edge's inner shade is a hard band | `P29ArtworkShadeTest` | — | not proven (soft fade built; render beside the photo to come) |
 | P30 — The toolbar line sits too far below the buttons | — | — | not started |
