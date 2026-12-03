@@ -434,6 +434,16 @@ public final class FilesPage extends LinearLayout
         show(tabs.openTab());
     }
 
+    /**
+     * P31 (owner, 27 Nov; RULES §4): Down from the top bar into Files lands on the open tab, never straight on the
+     * content. True when the open tab took focus.
+     */
+    public boolean focusOpenTab()
+    {
+        View open = tabs.tab(tabs.openTab());
+        return open != null && open.requestFocus();
+    }
+
     /** New figures from the library; the open tab and the summary redraw. */
     public void update(LibraryCareCounts latest, int videoCount, long lastScan, boolean scanRunning)
     {

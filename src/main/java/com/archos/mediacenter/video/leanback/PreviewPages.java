@@ -410,6 +410,9 @@ public final class PreviewPages extends FrameLayout {
 
     /** Navigation entry is deliberate; returning from Details uses the saved item anchor instead. */
     public boolean focusFromNavigation() {
+        // P31: a page with tabs (Files) is entered on its open tab.
+        if (tab == 3 && filesPage != null && filesPage.isShown())
+            return filesPage.focusOpenTab();
         if (tab != 1 && tab != 2)
             return false;
         for (int i = 0; i < cells.size(); i++)

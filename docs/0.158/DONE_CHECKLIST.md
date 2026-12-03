@@ -51,7 +51,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P28 — Smoother hero changes (owner, 27 Nov) | — | — | not started |
 | P29 — The artwork edge's inner shade is a hard band | `P29ArtworkShadeTest` | — | not proven (soft fade built; render beside the photo to come) |
 | P30 — The toolbar line sits too far below the buttons | `P12ToolbarTest` | `p12-library-toolbar` | in progress |
-| P31 — Down from the top bar into a page with tabs lands on the open tab, never on content | — | — | not started |
+| P31 — Down from the top bar into a page with tabs lands on the open tab, never on content | `P31FilesEntryTest` | — | not proven (Files built; Settings and Details' tabs not checked) |
 | P32 — Up through a long list jumps to the tab before the list is back at its top | — | — | not started |
 | P33 — Your Library can't be scrolled back up | — | — | not started |
 | P34 — After a trailer, focus is lost | — | — | not started |
