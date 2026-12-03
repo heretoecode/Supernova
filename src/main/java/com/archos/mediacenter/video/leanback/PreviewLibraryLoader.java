@@ -223,7 +223,10 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
                 s.episodes.add(e);
             } else {
                 e.started = v.getResumeMs() > 0 || v.getLastPlayed() > 0 || watched(v);
-                s.recent.add(e);
+                // P40 (owner, 30 Nov): a title appears on no page until it is matched; unmatched ones live only in
+                // Library Care (Not matched, or "Matching N new titles" while their look-up runs).
+                if (v instanceof Movie)
+                    s.recent.add(e);
                 if (v instanceof Movie) {
                     s.movies.add(e);
                     if (!watched(v) && v.getResumeMs() > 0)
