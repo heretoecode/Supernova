@@ -79,6 +79,26 @@ public final class ConnectionGone
         return false;
     }
 
+    /**
+     * P3: why this copy can't be played, or null when it can: "connection removed" (its server's connection is gone)
+     * or "file missing" (the library's check found it gone).
+     */
+    public static String unavailableReason(Context context, long id)
+    {
+        if (context == null)
+            return null;
+        SharedPreferences health = store(context);
+        return unavailableReason(health.getString(REASON_KEY + id, null), health.contains("missing_since:" + id));
+    }
+
+    /** Pure, for tests. */
+    static String unavailableReason(String reason, boolean missing)
+    {
+        if (REASON.equals(reason))
+            return "connection removed";
+        return missing ? "file missing" : null;
+    }
+
     /** True when this missing record was made because its connection was removed. */
     public static boolean flagged(Context context, long id)
     {

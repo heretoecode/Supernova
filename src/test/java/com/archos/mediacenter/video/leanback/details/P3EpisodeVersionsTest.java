@@ -53,4 +53,39 @@ public class P3EpisodeVersionsTest
         Episode hd = copy(4, 1920, 1080, "/fixture/one/S02E12.mkv");
         assertEquals(1, PreviewEpisodeMenu.versions(hd, Arrays.asList(hd, hd)).size());
     }
+
+    /** An unavailable copy says why and is greyed in the shared menu (not focusable, not playable). */
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    @Config(application = Application.class, sdk = 28, qualifiers = "w960dp-h540dp-land-mdpi")
+    public void anUnavailableCopyIsGreyedSayingWhy() throws Exception
+    {
+        assertEquals("4K", PreviewEpisodeMenu.versionLabel("4K", null));
+        String gone = PreviewEpisodeMenu.versionLabel("1080p · Old server", "connection removed");
+        assertEquals("1080p · Old server · connection removed — unavailable", gone);
+        var host = org.robolectric.Robolectric.buildActivity(androidx.fragment.app.FragmentActivity.class)
+                       .setup()
+                       .visible();
+        try
+        {
+            android.app.Dialog menu = com.archos.mediacenter.video.leanback.PreviewDialog.menu(
+                host.get(), null, "Play", new String[] {"4K · Fixture server", gone},
+                new String[] {"play", "film"}, 0, n -> {
+                });
+            android.view.View decor = menu.getWindow().getDecorView();
+            android.view.View greyed = decor.findViewWithTag(1);
+            android.view.View playable = decor.findViewWithTag(0);
+            assertTrue("the available copy can be chosen", playable.isFocusable());
+            org.junit.Assert.assertFalse("the unavailable copy can't", greyed.isFocusable());
+            decor.measure(android.view.View.MeasureSpec.makeMeasureSpec(960, android.view.View.MeasureSpec.AT_MOST),
+                          android.view.View.MeasureSpec.makeMeasureSpec(540, android.view.View.MeasureSpec.AT_MOST));
+            decor.layout(0, 0, decor.getMeasuredWidth(), decor.getMeasuredHeight());
+            com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(decor, "p3-episode-versions");
+            menu.dismiss();
+        }
+        finally
+        {
+            host.pause().stop().destroy();
+        }
+    }
 }

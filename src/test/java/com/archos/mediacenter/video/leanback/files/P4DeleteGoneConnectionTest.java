@@ -44,4 +44,12 @@ public class P4DeleteGoneConnectionTest {
         assertTrue(words, words.contains("removed from your library"));
         assertFalse(words, words.contains("Couldn't delete"));
     }
+
+    /** P3: why a copy can't be played: its connection was removed, or the library found the file missing. */
+    @Test
+    public void unavailableReasons() {
+        assertEquals("connection removed", ConnectionGone.unavailableReason(ConnectionGone.REASON, true));
+        assertEquals("file missing", ConnectionGone.unavailableReason(null, true));
+        assertNull(ConnectionGone.unavailableReason(null, false));
+    }
 }

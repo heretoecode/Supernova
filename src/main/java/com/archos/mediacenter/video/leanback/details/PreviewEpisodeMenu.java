@@ -54,7 +54,11 @@ final class PreviewEpisodeMenu {
         String[] icons = new String[versions.size()];
         int ticked = -1;
         for (int i = 0; i < versions.size(); i++) {
-            labels[i] = com.archos.mediacenter.video.leanback.PreviewVariants.shortName(activity, versions.get(i));
+            // P3: an unavailable copy is never offered as playable: greyed, saying why.
+            labels[i] = versionLabel(
+                com.archos.mediacenter.video.leanback.PreviewVariants.shortName(activity, versions.get(i)),
+                com.archos.mediacenter.video.leanback.files.ConnectionGone.unavailableReason(activity,
+                                                                                         versions.get(i).getId()));
             icons[i] = i == 0 ? "play" : "film";
             if (versions.get(i).getId() == episode.getId())
                 ticked = i;
@@ -69,6 +73,11 @@ final class PreviewEpisodeMenu {
                 }
                 play(activity, chosen);
             });
+    }
+
+    /** P3: a version's row; an unavailable one says why and ends as the menu's greyed rows do. Pure, for tests. */
+    static String versionLabel(String name, String unavailable) {
+        return unavailable == null ? name : name + " · " + unavailable + " — unavailable";
     }
 
     /** P3: the copies to offer, best first, the bound episode always among them. Pure, for tests. */
