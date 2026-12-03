@@ -2388,6 +2388,8 @@ public final class PreviewPages extends FrameLayout {
         // P12 (owner, 27 Nov): the toolbar takes the one small box (RULES §3: 52 px at 1080p), not TvButton's 44 dp.
         made[0].setMinimumHeight(0);
         made[0].setMinHeight(0);
+        made[0].setMinWidth(0);
+        made[0].setMinimumWidth(0);
         made[0].setPadding(made[0].getPaddingLeft(), 0, made[0].getPaddingRight(), 0);
         made[0].setHeight(dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
         made[0].setContentDescription(label);

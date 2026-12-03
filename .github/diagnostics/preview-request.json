@@ -1,12 +1,16 @@
 {
- "purpose": "P15-P17 Details tabs, with the Details tests they could affect",
+ "purpose": "0.158.15+: Details tabs, toolbar, badge, pill, delete warning, focus entry, trailer focus, episode menu",
  "tests": [
   "com.archos.mediacenter.video.leanback.P15DetailsTabsTest",
-  "com.archos.mediacenter.video.leanback.Details139AcceptanceTest",
-  "com.archos.mediacenter.video.leanback.DT3DetailsEdgesTest",
-  "com.archos.mediacenter.video.leanback.PreviewMoviePageTest",
-  "com.archos.mediacenter.video.leanback.Supernova141UiTest",
-  "com.archos.mediacenter.video.leanback.P44FocusWalkerTest"
+  "com.archos.mediacenter.video.leanback.P12ToolbarTest",
+  "com.archos.mediacenter.video.leanback.P27AgeBadgeTest",
+  "com.archos.mediacenter.video.leanback.P20NextEpisodePillTest",
+  "com.archos.mediacenter.video.leanback.P21OneDeleteWarningTest",
+  "com.archos.mediacenter.video.leanback.P31FilesEntryTest",
+  "com.archos.mediacenter.video.leanback.details.P34TrailerFocusTest",
+  "com.archos.mediacenter.video.leanback.details.P10EpisodeMenuTest",
+  "com.archos.mediacenter.video.leanback.NextQaWizardTest",
+  "com.archos.mediacenter.video.leanback.Details139AcceptanceTest"
  ],
  "variants": {
   "normal": {}

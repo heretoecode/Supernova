@@ -515,6 +515,9 @@ public final class PreviewMoviePage extends ScrollView {
             // P15: no tab is wider than its icon and word (the Details tab had a minimum width, so its icon sat far
             // from its word). P16/P17: every tab is the small box (RULES §3), at the top of the row, with a clear gap
             // above the line.
+            // A Button's default style keeps it at least 88 dp wide, which spread the short "Details" tab out.
+            tab.setMinWidth(0);
+            tab.setMinimumWidth(0);
             LinearLayout.LayoutParams lp =
                 new LinearLayout.LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
             lp.gravity = Gravity.TOP;
