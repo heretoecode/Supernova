@@ -69,6 +69,8 @@ jobs:
             done ) 2>&1 | tee "$GITHUB_WORKSPACE/test-thread-dumps.txt" &
           ./gradlew foundationDependencyInventory testNoamazonReleaseUnitTest :MediaLib:testReleaseUnitTest :FileCoreLibrary:testReleaseUnitTest lintNoamazonRelease assembleNoamazonRelease --continue \
             -PfoundationVerify -PsupernovaQa -Puniversal -Parm64only --no-daemon --no-build-cache --no-configuration-cache --max-workers=4 -x :FileCoreLibrary:ndkBuild -x :MediaLib:ndkBuild 2>&1 | tee build/supernova155-conformance.log
+          # The P45 design comparison's test needs Pillow; the runner's Python no longer ships it (3 Dec).
+          python3 -m pip install --quiet pillow 2>/dev/null || python3 -m pip install --quiet --break-system-packages pillow
           python3 - <<'PYTOOLS'
           import unittest,json
           from pathlib import Path
