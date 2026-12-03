@@ -107,7 +107,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | 17 NOVA 6.6.6–6.6.9 — playback kept across HDMI refresh-rate changes (#2058) | — | — | moved to the next version (owner, 3 Dec) |
 | 17 NOVA 6.6.6–6.6.9 — files with % in their names (#2053) | — | — | moved to the next version (owner, 3 Dec) |
 | 17 NOVA 6.6.6–6.6.9 — IPv6 servers and long host names for shares (#2061) | — | — | moved to the next version (owner, 3 Dec) |
-| 17 NOVA 6.6.6–6.6.9 — USB library after the TV wakes (N3) | — | — | in progress (NOVA's two commits merge onto our MediaLib fork, branch claude/supernova-github-brief-2u4cnj at 193e5937, but the build's MediaLib patch stack (medialib-preview417-local.patch and others) no longer applies over them; held out of 0.158.17 so the SFTP fix ships first) |
+| 17 NOVA 6.6.6–6.6.9 — USB library after the TV wakes (N3) | — | — | blocked (NOVA's two commits merge onto the bare MediaLib fork, but over the build's 45 reviewed MediaLib patches they conflict in 20 places, about 1,000 lines, in the library import engine (VideoStoreImportService and VideoStoreImportImpl). A hand merge there can't be compiled or tried here, and a mistake would stop every source importing; recommended as its own small version with the owner's two USB drives to test. The clean merge is kept on the MediaLib fork's branch claude/supernova-github-brief-2u4cnj, commit 193e5937, for that work) |
 | 17 NOVA 6.6.6–6.6.9 — episodes matched to another show of the same title (taken 27 Nov, check) | — | — | moved to the next version (owner, 3 Dec) |
 | 17 NOVA 6.6.6–6.6.9 — local import notifications | — | — | moved to the next version (owner, 3 Dec) |
 | 17 — Android TV Continue Watching on the Shield's home screen (#2042) | — | — | held back |
