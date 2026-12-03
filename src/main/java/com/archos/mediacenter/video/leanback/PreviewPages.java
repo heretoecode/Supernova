@@ -2985,7 +2985,7 @@ public final class PreviewPages extends FrameLayout {
         UndoNotice.show(getContext(), displayName(e) + " removed from Continue Watching", () -> {
             new PreviewHomeRows(getContext()).undismiss(e);
             render();
-        });
+        }, "Mark as unwatched", "check", () -> markWatched(e, false));
     }
 
     /** Exclude from hero: the title leaves the carousel at once, with an Undo notice (owner, 21 Nov). */
