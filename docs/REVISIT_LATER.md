@@ -475,3 +475,18 @@ is ever wanted back.
 
 - **Subtitles for the hard of hearing (SDH: Prefer · Avoid · Either) and Hide spoilers (Settings, approved 27 Nov):
   parked by the owner, 3 Dec,** until after 0.160 (stability first). Designs: SETTINGS.md, `settings-v3/tv/03`–`10`.
+
+- **Claude's suggestions for the owner's setup (owner, 3 Dec: parked; 1–4 candidates for 0.159's performance pass,
+  as they sit in the same connection code as the shared pool):**
+  1. **Fall back to another copy:** when a source doesn't answer, offer the other copy ("Seedbox isn't answering:
+     play the copy on USB drive 2?") instead of a black screen; uses Versions.
+  2. **Read-ahead for network playback:** buffer well ahead over SFTP so a wobble doesn't stop a 4K remux; start
+     buffering the next episode during the credits (FEATURE_BLUEPRINT: prefetching, "new idea").
+  3. **Connection check with a speed test:** reachable, response time, speed per connection; a warning before play
+     when the file needs more than the link gives ("needs about 60 Mbit/s; the server gives 35").
+  4. **One-press diagnostics delivery:** "Send report" puts the zip in a chosen Drive folder (needs a sign-in step;
+     Drive delivery isn't set up anywhere yet).
+  5. **Playback stats overlay:** bitrate, buffer, dropped frames, HDR, codec on screen (FEATURE_BLUEPRINT, new idea).
+  6. **Duplicate finder in Library Care:** the same title in two places or two qualities, the better copy shown,
+     offer to remove one.
+  7. **Remember subtitle timing per show:** a nudge on one episode applies to every episode of that show.

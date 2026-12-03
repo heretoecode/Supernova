@@ -222,7 +222,10 @@ Shield; the bugs found are fixed along the way, in the next build, ahead of new 
 2. **Performance pass,** measured on the slimmer app: faster everywhere (P42), faster playback start (P48), one shared
    connection pool (P49), the rest of the cheap diagnostics (P50). If the 0.158 SFTP fix (P54) already reworks the
    connection code, P48/P49 may come forward.
-3. The owner's walkthrough of 0.159; its bugs fixed in 0.160's first build.
+3. Candidates to fold into the performance pass (Claude's suggestions, owner 3 Dec; REVISIT_LATER): fall back to
+   another copy when a source doesn't answer, read-ahead for network playback, a connection check with a speed test,
+   one-press diagnostics delivery. Decide when 0.159 is planned.
+4. The owner's walkthrough of 0.159; its bugs fixed in 0.160's first build.
 
 ## 0.160 — Fittings, snagging and the final clean (owner, 3 Dec)
 
