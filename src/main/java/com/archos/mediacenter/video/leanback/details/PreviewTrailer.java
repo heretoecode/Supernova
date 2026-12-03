@@ -99,7 +99,16 @@ public final class PreviewTrailer {
         int[] frame = window(activity.getResources().getDisplayMetrics().widthPixels,
                              activity.getResources().getDisplayMetrics().heightPixels);
         layout.setTag("trailer.window");
-        layout.setForeground(new com.archos.mediacenter.video.leanback.ArtworkEdge(activity, 0, false));
+        // Rounded like every card (16 px at 1080p, as `details-v3/tv/29`), the video clipped to the same corners.
+        layout.setForeground(new com.archos.mediacenter.video.leanback.ArtworkEdge(activity, WINDOW_RADIUS_DP, false));
+        layout.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(),
+                                     WINDOW_RADIUS_DP * view.getResources().getDisplayMetrics().density);
+            }
+        });
+        layout.setClipToOutline(true);
         stage.addView(layout, new FrameLayout.LayoutParams(frame[0], frame[1], Gravity.CENTER));
         dialog.setContentView(stage);
         dialog.setOnDismissListener(d -> {
@@ -142,6 +151,8 @@ public final class PreviewTrailer {
         + "SupernovaTrailer.progress(player.getCurrentTime()/d);}catch(e){}},500);}</script>";
 
     /** The largest 16:9 window that leaves {@code margin} round it on the screen. Pure, for tests. */
+    static final int WINDOW_RADIUS_DP = 8;
+
     /** P35: the video window, two thirds of the screen each way at 16:9 (1280 x 720 at 1080p). Pure, for tests. */
     static int[] window(int screenWidth, int screenHeight) {
         int width = Math.round(screenWidth * 2f / 3f);

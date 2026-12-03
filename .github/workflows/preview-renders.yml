@@ -89,6 +89,16 @@ jobs:
             mkdir -p "$RUNNER_TEMP/previews/$variant"
             find build/reports -name '*.png' -exec cp {} "$RUNNER_TEMP/previews/$variant/" \; || true
           done < "$RUNNER_TEMP/variants"
+      - name: Compare renders with the approved designs (P45)
+        run: |
+          set +e
+          pip install --quiet pillow > /dev/null 2>&1
+          cd nova/Video
+          python3 tools/design_compare.py --renders "$RUNNER_TEMP/previews/normal" | tee -a "$RUNNER_TEMP/test-exit"
+          mkdir -p "$RUNNER_TEMP/previews/compare"
+          cp docs/0.158/DESIGN_COMPARISON.md "$RUNNER_TEMP/previews/compare/" 2>/dev/null
+          cp docs/0.158/proof/compare/*.png "$RUNNER_TEMP/previews/compare/" 2>/dev/null
+          true
       - name: Publish renders to previews/claude
         env:
           SOURCE_SHA: ${{ github.sha }}
