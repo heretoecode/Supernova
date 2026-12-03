@@ -90,7 +90,13 @@ public class P18TabHeadingsTest {
                     assertTrue(tab + ": cards about 26 px under the heading (" + toCards + ")",
                                Math.abs(toCards - below) <= 3);
                 }
+                // Bring the tabs and their content into view for the render.
+                int pageTop = top(page);
+                page.scrollTo(0, Math.max(0, top(tabRow) - pageTop + page.getScrollY() - 8));
+                PreviewPagesTest.layout(shell);
                 PreviewPagesTest.capture(shell, "p18-" + tab.toLowerCase() + "-heading");
+                page.scrollTo(0, 0);
+                PreviewPagesTest.layout(shell);
             }
             assertEquals("two tabs measured", 2, firstGaps.size());
             assertTrue("the first heading sits alike on every tab " + firstGaps,
