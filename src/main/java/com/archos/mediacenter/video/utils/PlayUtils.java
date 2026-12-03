@@ -369,9 +369,7 @@ public class PlayUtils implements IndexHelper.Listener {
             intent.putExtra(com.archos.mediacenter.video.player.PlayerLaunchContract.STEREO_MODE,
                     com.archos.mediacenter.video.player.PlayerLaunchContract.stereoForced(context,
                             ((Activity) context).getIntent()));
-            if (PreferenceManager.getDefaultSharedPreferences(context).getBoolean(
-                    "try_new_ui", false))
-                intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
             intent.setDataAndType(dataUri, mimeType);
         } else {
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);

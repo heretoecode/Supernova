@@ -1568,10 +1568,6 @@
             android:theme="@style/ArchosThemeBlue" />
 
         <activity
-            android:name="com.archos.mediacenter.video.leanback.network.rescan.RescanActivity"
-            android:theme="@style/Theme.Leanback.GuidedStep" />
-
-        <activity
             android:name="com.archos.mediacenter.video.leanback.wizard.SubtitlesWizardActivity"
             android:theme="@style/MyLeanbackTheme.Wizard" />
 

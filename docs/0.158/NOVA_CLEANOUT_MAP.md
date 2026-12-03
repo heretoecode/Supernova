@@ -90,6 +90,7 @@ database.
 | Batch | Removed | Why safe | Shield check |
 | --- | --- | --- | --- |
 | 1 (2 Dec) | `AnimesByRatingActivity` (+ its only fragment), `SDKNotSupportedDialogActivity` (Android 4.3 warning) | No code names them; no intent filter; not exported | Nothing visible: open Home, a library page, Details and the player once |
+| 2 (3 Dec) | The old-UI branches behind `try_new_ui` in 13 files (StreamingActions' two old pop-ups, the streaming button's old size, SeasonFragment's old two-press delete, the old subtitles wizard, the player's old start animation, the old show page switch, the old match-search screens and confirmations, the old network root and shortcut screens, the list rows' old look); then what that left unreachable: the old **rescan screen** (`RescanActivity`, `RescanFragment` and its four step screens) and `SubtitlesWizardFragment` | `try_new_ui` is always on (above), so these branches never ran; the rescan screen was only opened from the old branch | Settings › Library › scan settings still open (Supernova's own); on a network share, Refresh shows the scan panel; Details › More › Subtitles › download opens the subtitle chooser; streaming "On Netflix…" opens the shared pop-up; delete several episodes shows the one warning |
 
 Kept from the "named by no code" list, with reasons: `BrowserActivityVideo` (exported MAIN entry), `QueryBrowserActivityVideo`
 (system search intents), `MainActivityStereo` (launcher alias of Supernova's own entry), `SambaPreferenceActivity` and

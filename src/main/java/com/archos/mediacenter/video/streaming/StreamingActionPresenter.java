@@ -60,10 +60,8 @@ public final class StreamingActionPresenter extends Presenter {
         Context c = parent.getContext();
         float d = c.getResources().getDisplayMetrics().density;
         FrameLayout frame = new FrameLayout(c);
-        boolean preview =
-            PreferenceManager.getDefaultSharedPreferences(c).getBoolean("try_new_ui", false);
         frame.setLayoutParams(
-            new ViewGroup.LayoutParams((int)((preview ? 160 : 180) * d), (int)((preview ? 38 : 56) * d)));
+            new ViewGroup.LayoutParams((int)(160 * d), (int)(38 * d)));
         frame.setFocusable(true);
         frame.setClickable(true);
         ImageView image = new ImageView(c);

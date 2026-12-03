@@ -31,12 +31,8 @@ public class SubtitlesWizardActivity extends LeanbackActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if(PreferenceManager.getDefaultSharedPreferences(this).getBoolean("try_new_ui",false)){
-            previewChooser=PreviewSubtitleChooser.create(this);
-            previewChooser.start();return;
-        }
-        GuidedStepSupportFragment fragment = new SubtitlesWizardFragment();
-        GuidedStepSupportFragment.addAsRoot(this, fragment, android.R.id.content);
+        previewChooser = PreviewSubtitleChooser.create(this);
+        previewChooser.start();
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

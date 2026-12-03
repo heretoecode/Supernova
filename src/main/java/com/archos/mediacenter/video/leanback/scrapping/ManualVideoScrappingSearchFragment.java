@@ -81,9 +81,7 @@ public class ManualVideoScrappingSearchFragment extends ManualScrappingSearchFra
             : (Video) getActivity().getIntent().getSerializableExtra(ManualVideoScrappingActivity.EXTRA_VIDEO);
         // The file name and folder identify the video; the stored title is only a fallback (NOVA 2e3baca).
         mSearchInfo = SearchPreprocessor.instance().parseFileBasedWithTitleFallback(mVideo.getUri(), mVideo.getName());
-        previewEpisode = mVideo instanceof Episode
-            && PreferenceManager.getDefaultSharedPreferences(requireContext())
-                   .getBoolean("try_new_ui", false);
+        previewEpisode = mVideo instanceof Episode;
 
         // Start a search using the search suggestion. It makes it easy for the user to edit it for typo if needed
         // Allow often the second or third suggestion is the right one
@@ -272,10 +270,7 @@ public class ManualVideoScrappingSearchFragment extends ManualScrappingSearchFra
      */
     @Override
     protected void saveTagsAndFinish(final BaseTags fTags) {
-        if (previewEpisode
-            || fTags instanceof MovieTags
-                && PreferenceManager.getDefaultSharedPreferences(requireContext())
-                    .getBoolean("try_new_ui", false)) {
+        if (previewEpisode || fTags instanceof MovieTags) {
             savePreviewMatch(fTags);
             return;
         }

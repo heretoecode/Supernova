@@ -133,7 +133,8 @@ public class TvshowFragment extends DetailsFragmentWithLessTopOffset implements 
     private boolean previewWatchedBusy;
 
     private boolean isPreview() {
-        return PreferenceManager.getDefaultSharedPreferences(requireContext()).getBoolean("try_new_ui", false);
+        // Supernova always runs its own TV UI (FoundationUiPolicy); NOVA's old show page is gone.
+        return true;
     }
 
     @Override
