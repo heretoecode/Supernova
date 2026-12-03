@@ -54,7 +54,7 @@ Status words: **done** (test + render, fails before the fix, passes after) · **
 | P31 — Down from the top bar into a page with tabs lands on the open tab, never on content | `P31FilesEntryTest` | — | not proven (Files built; Settings and Details' tabs not checked) |
 | P32 — Up through a long list jumps to the tab before the list is back at its top | — | — | not started |
 | P33 — Your Library can't be scrolled back up | — | — | not started |
-| P34 — After a trailer, focus is lost | — | — | not started |
+| P34 — After a trailer, focus is lost | `P34TrailerFocusTest` | — | not proven (trailers built; other videos returning to their card not checked) |
 | P35 — The Extras player isn't the approved window | — | — | not started |
 | P36 — "On Disney+ / Prime Video / Netflix" opens the app, not the title | — | — | not started |
 | P37 — Posters pop in while scrolling a library page the first time | — | — | not started |

@@ -13,6 +13,16 @@ import com.archos.mediascraper.ScraperTrailer;
 
 /** Official embedded player, with an explicit fallback on devices without a WebView provider. */
 public final class PreviewTrailer {
+    /** P34: focus goes back to the item a video was opened from, once the window behind has focus again. */
+    static void returnFocus(View cameFrom) {
+        if (cameFrom == null)
+            return;
+        cameFrom.post(() -> {
+            if (cameFrom.isAttachedToWindow() && cameFrom.isShown())
+                cameFrom.requestFocus();
+        });
+    }
+
     public static void show(Activity activity, ScraperTrailer trailer) {
         if (!"YouTube".equals(trailer.mSite) || trailer.mVideoKey == null
             || !trailer.mVideoKey.matches("[A-Za-z0-9_-]{11}")) {
@@ -50,6 +60,8 @@ public final class PreviewTrailer {
         // blurred behind, no title bar, no buttons and no YouTube controls; the highest quality asked for; Back
         // closes.
         Dialog dialog = PreviewDialog.create(activity, "trailer");
+        // P34 (owner, 27 Nov): Back from a trailer returns focus to the card that was played (RULES §16).
+        View cameFrom = activity.getCurrentFocus();
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         FrameLayout layout = new FrameLayout(activity);
         layout.setBackgroundColor(0xff000000);
@@ -79,6 +91,7 @@ public final class PreviewTrailer {
             web.onPause();
             layout.removeView(web);
             web.destroy();
+            returnFocus(cameFrom);
         });
         dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
         dialog.show();
