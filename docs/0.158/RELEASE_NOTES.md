@@ -4,6 +4,36 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
+## 0.158.19 (code 1599) — 4 Dec 2026: seedbox titles found again, and a message when a video won't open
+A small fix build from the 4 Dec review (`BRIEF_0158_D.md`); nothing from the full refinement build.
+- **Fix (P56, P61):** one seedbox connection held two folder records, one with the titles and one empty, and older
+  titles were stored under the empty one, so they opened to a black screen. At each start, after each scan and at
+  once when a network video fails to open, Supernova looks for those titles in the connection's other folders (the
+  same place inside the folder first, else the same name and size) and relinks them, keeping their history and
+  match. Only a title found nowhere goes to Missing files. The empty folder is then tidied away, and Library Care says
+  so once ("Seedbox: an empty folder was tidied up · 23 titles found again").
+- **Fix (P57):** a video that can't be opened now says so at once: "Couldn't open this video" with the reason in
+  plain words, Try again and Back. Every error but one used to leave a silent black screen. When a network file isn't
+  where the library expects it, the message says it is looking in the connection's other folders, and opens the
+  video if it finds it.
+- **Diagnostics (G4):** each open records its steps (stored address, folder record, file there, connection opened,
+  first bytes), so a failed open names the step it stopped at.
+- **Fix (P6):** episodes were matched to shows they don't resemble (Only Fools and Horses as Surfside 6 and Step by
+  Step). When an episode was looked up again, the episode's own id was used as the show's; it now uses the show's id or
+  the name in the file, and a search result that shares no word with the name is never taken. Every title in Not
+  matched, or whose match looks wrong, is looked up again by itself and put right when the new match agrees with the
+  name in the file or folder. Watch history stays.
+- **Library Care › Accept all best guesses (P59):** one press matches every remaining title to its best guess, with
+  Undo, which puts each back exactly as it was.
+- **Fix (P62):** Back up now failed with "Configuration changed during backup" while the streaming check ran. Caches
+  and status values are no longer part of the check, and a backup that meets a real change tries again by itself, up
+  to three times.
+- **Where to Watch, calmer (R4):** answers are kept in their own small store for three days (were six hours in
+  settings), written in batches, and background checks wait while the remote is in use.
+- **Diagnostics:** metadata requests are summed up once a minute (count, service, slowest, failures) instead of seven
+  events each, so the earlier minutes stay in the log (G2); the health summary opens with how the last run ended, in
+  plain words with the memory held (G1); each Files tab switch is timed against 400 ms with what was running (G6).
+
 ## 0.158.18 (code 1598) — 3 Dec 2026: Also translate other languages (Experimental)
 - **Subtitles › When To Show › Also translate other languages (Experimental, on by default):** when a film has a
   subtitle file beside it for the parts in another language (its name holds "forced" or "foreign"), those lines show

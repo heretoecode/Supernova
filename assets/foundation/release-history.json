@@ -8,12 +8,20 @@
     "0.135 is backed by exact-source CI signing proof. Its artifact archive download was denied; no signed APK digest has been independently retrieved."
   ],
   "current": {
-    "version": "0.158.18",
-    "version_code": 1598,
-    "date": "2026-12-03",
+    "version": "0.158.19",
+    "version_code": 1599,
+    "date": "2026-12-04",
     "kind": "In development; not a signed or accepted release",
     "documentation": "docs/0.158/",
     "notes": [
+      "## 0.158.19 (4 Dec 2026): seedbox titles found again, and a message when a video won't open",
+      "Fix: titles stored under an empty seedbox folder are found again in the connection's other folder, keeping their history; the empty folder is tidied up",
+      "Fix: a video that can't be opened says so at once, in plain words, with Try again and Back (it used to leave a black screen)",
+      "Fix: episodes were matched to unrelated shows (Only Fools and Horses as Surfside 6); the matcher now trusts the name in the file, and wrong matches are put right by themselves",
+      "Library Care: Accept all best guesses, with Undo",
+      "Fix: Back up now finishes while the library is busy, retrying by itself",
+      "Where to Watch checks quietly: answers kept for three days, and it waits while you use the remote",
+      "Diagnostics: requests summed up once a minute; how the last run ended, in plain words; Files tab timings",
       "## 0.158.18: Also translate other languages (Experimental)",
       "Subtitles: Also translate other languages (Experimental, on by default) shows a film's foreign-parts subtitle file beside the one you chose",
       "Only subtitle files beside the video for now; a forced track inside the video is not covered yet",
