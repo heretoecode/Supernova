@@ -183,7 +183,8 @@ final class SettingsLayout {
         copy("trakt_wipe", "Remove Supernova’s data from Trakt",
              "Deletes watched history Supernova sent. Your library is not affected.");
         copy("export_diagnostic_report", "Save a diagnostic report",
-             "A ZIP of everything Supernova has recorded, for finding and fixing problems. Never includes passwords.");
+             "A ZIP of everything Supernova has recorded, saved in Download › Supernova › Diagnostics. Never "
+                 + "includes passwords.");
         copy("seek_preview_mode", "Seek preview",
              "Off, the chapter's picture, or the nearest frame, above the seek bar while you skip.");
         copy("supernova_diagnostic_logging", "Diagnostic logging", "Records everything the app does in full detail.");

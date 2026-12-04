@@ -391,7 +391,8 @@ public final class PreviewSettings {
         Preference export = new Preference(fragment.requireContext());
         export.setKey("export_diagnostic_report");
         export.setTitle("Save a diagnostic report");
-        export.setSummary("Recent logs and device details as a ZIP, saved where you choose.");
+        export.setSummary("Saved in "
+                          + com.archos.mediacenter.video.diagnostics.DiagnosticReportSaver.FOLDER_WORDS + ".");
         // Page sheet (SETTINGS.md): Save runs in the row, "Done · saved at 23:51", no Android file picker.
         export.setOnPreferenceClickListener(p -> {
             com.archos.mediacenter.video.diagnostics.DiagnosticReportSaver.save(fragment.requireContext());

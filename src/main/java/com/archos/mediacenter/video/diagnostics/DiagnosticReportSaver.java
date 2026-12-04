@@ -17,12 +17,15 @@ import java.util.Locale;
 
 /**
  * Settings › System › Diagnostics › Save a diagnostic report (page sheet SETTINGS.md): saved in the row itself, no
- * Android file picker. The ZIP goes to Download › Supernova; the row reads "Saving…", then "Done · saved at 23:51".
+ * Android file picker. The ZIP goes to Download › Supernova › Diagnostics (owner, 4 Dec 2026; backups stay in
+ * Download › Supernova › Backups), made if missing; the row reads "Saving…", then "Done · saved at 23:51".
  */
 public final class DiagnosticReportSaver {
     /** The row's live second line; empty when nothing has been saved in this run of the app. */
     public static final String STATUS = "supernova_diagnostic_report_status";
-    public static final String FOLDER = "Download/Supernova";
+    public static final String FOLDER = "Download/Supernova/Diagnostics";
+    /** The folder in words, for the row and the notice. */
+    public static final String FOLDER_WORDS = "Download › Supernova › Diagnostics";
 
     private DiagnosticReportSaver() {
     }
@@ -38,7 +41,7 @@ public final class DiagnosticReportSaver {
                 Diagnostics.error("diagnostic_export_failed", failure);
             }
             String time = DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date());
-            status(app, saved ? "Done · saved at " + time + " in Download › Supernova · never includes passwords"
+            status(app, saved ? "Done · saved at " + time + " in " + FOLDER_WORDS + " · never includes passwords"
                               : "Couldn't save the report. Try again.");
         }, "DiagnosticReportSaver").start();
     }
@@ -48,11 +51,7 @@ public final class DiagnosticReportSaver {
             return false;
         String name = "Supernova Diagnostics - "
             + new SimpleDateFormat("yyyy-MM-dd HH-mm-ss", Locale.ROOT).format(new Date()) + ".zip";
-        ContentValues values = new ContentValues();
-        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-        values.put(MediaStore.MediaColumns.MIME_TYPE, "application/zip");
-        values.put(MediaStore.MediaColumns.RELATIVE_PATH, FOLDER);
-        values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        ContentValues values = values(name);
         ContentResolver resolver = app.getContentResolver();
         Uri target = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
         if (target == null)
@@ -66,6 +65,16 @@ public final class DiagnosticReportSaver {
         values.put(MediaStore.MediaColumns.IS_PENDING, 0);
         resolver.update(target, values, null, null);
         return true;
+    }
+
+    /** Where the report goes: Download › Supernova › Diagnostics (Android makes the folder if it is missing). */
+    static ContentValues values(String name) {
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+        values.put(MediaStore.MediaColumns.MIME_TYPE, "application/zip");
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH, FOLDER);
+        values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        return values;
     }
 
     private static void status(Context app, String line) {
