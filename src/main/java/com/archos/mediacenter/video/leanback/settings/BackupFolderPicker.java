@@ -1,0 +1,144 @@
+package com.archos.mediacenter.video.leanback.settings;
+
+import android.content.Context;
+import com.archos.mediacenter.video.leanback.PreviewDialog;
+import com.archos.mediacenter.video.leanback.PreviewTextInput;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+
+/**
+ * Supernova's folder picker for Backups folder (RULES §7b; SETTINGS.md › System): "Choose a folder for backups", the
+ * location under it, "Current" beside the folder in use; OK on a folder offers Use this folder · Open; New folder at
+ * the foot. Android's folder picker never opens from Settings.
+ */
+final class BackupFolderPicker
+{
+    static final String TITLE = "Choose a folder for backups";
+    private final Context context;
+    private final File current;
+    private final Consumer<File> chosen;
+
+    private BackupFolderPicker(Context context, File current, Consumer<File> chosen)
+    {
+        this.context = context;
+        this.current = current;
+        this.chosen = chosen;
+    }
+
+    static void show(Context context, File current, Consumer<File> chosen)
+    {
+        File start = current.isDirectory() ? current.getParentFile() : nearest(current);
+        new BackupFolderPicker(context, current, chosen).open(start == null ? current : start);
+    }
+
+    private static File nearest(File folder)
+    {
+        File at = folder;
+        while (at != null && !at.isDirectory())
+        {
+            at = at.getParentFile();
+        }
+        return at;
+    }
+
+    /** The rows for one folder: the location, Up, each folder inside (Current marked), then New folder. Pure. */
+    static List<String> rows(File at, List<File> folders, File current, boolean canGoUp)
+    {
+        List<String> rows = new ArrayList<>();
+        rows.add("— " + BackupFolder.label(at));
+        rows.add("Use this folder");
+        if (canGoUp)
+        {
+            rows.add("‹ Up");
+        }
+        for (File folder : folders)
+        {
+            boolean inUse = folder.getPath().equals(current.getPath());
+            rows.add(folder.getName() + (inUse ? " · Current" : "") + "   ›");
+        }
+        rows.add("— ");
+        rows.add("New folder");
+        return rows;
+    }
+
+    static List<File> folders(File at)
+    {
+        File[] inside = at.listFiles(File::isDirectory);
+        if (inside == null)
+        {
+            return Collections.emptyList();
+        }
+        List<File> list = new ArrayList<>(Arrays.asList(inside));
+        list.removeIf(file -> file.getName().startsWith("."));
+        list.sort((a, b) -> a.getName().toLowerCase(Locale.ROOT).compareTo(b.getName().toLowerCase(Locale.ROOT)));
+        return list;
+    }
+
+    private void open(File at)
+    {
+        File root = android.os.Environment.getExternalStorageDirectory();
+        boolean canGoUp = !at.getPath().equals(root.getPath()) && at.getParentFile() != null;
+        List<File> folders = folders(at);
+        List<String> rows = rows(at, folders, current, canGoUp);
+        int first = canGoUp ? 3 : 2;
+        PreviewDialog.choose(context, TITLE, rows.toArray(new String[0]), 1, Collections.emptySet(), index -> {
+            String row = rows.get(index);
+            if (row.equals("Use this folder"))
+            {
+                chosen.accept(at);
+            }
+            else if (row.equals("‹ Up"))
+            {
+                open(at.getParentFile());
+            }
+            else if (row.equals("New folder"))
+            {
+                newFolder(at);
+            }
+            else if (index >= first && index - first < folders.size())
+            {
+                folderActions(folders.get(index - first), at);
+            }
+        });
+    }
+
+    /** OK on a folder: Use this folder · Open. */
+    private void folderActions(File folder, File at)
+    {
+        String[] actions = {"Use this folder", "Open"};
+        PreviewDialog.choose(context, folder.getName(), actions, 0, Collections.emptySet(), index -> {
+            if (index == 0)
+            {
+                chosen.accept(folder);
+            }
+            else
+            {
+                open(folder);
+            }
+        });
+    }
+
+    private void newFolder(File at)
+    {
+        PreviewTextInput.show(context, "New folder", "", 60, name -> {
+            String clean = name == null ? "" : name.trim().replace('/', ' ');
+            File made = new File(at, clean);
+            if (!clean.isEmpty() && (made.isDirectory() || made.mkdirs()))
+            {
+                open(made);
+            }
+            else
+            {
+                PreviewDialog.message(context, "New folder", "This folder could not be made here.", false,
+                                      new String[] {"Close"}, 0, index -> {
+                                      });
+                open(at);
+            }
+        });
+    }
+}

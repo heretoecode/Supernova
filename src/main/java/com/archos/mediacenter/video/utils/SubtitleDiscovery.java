@@ -409,6 +409,25 @@ public final class SubtitleDiscovery {
                         }
                     }
                 }
+        } else if (listsNetworkSidecars(uri)) {
+            // P47 (owner, 30 Nov): the owner's library is on SFTP with a matching .srt beside each video. The same
+            // sidecar listing the player uses (on this background thread) tells which languages are already there.
+            try {
+                String name = uri.getLastPathSegment() == null ? "" : uri.getLastPathSegment();
+                int dot = name.lastIndexOf('.');
+                String base = dot > 0 ? name.substring(0, dot) : name;
+                for (com.archos.filecorelibrary.MetaFile2 sub
+                     : com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager.getSubtitleList(uri)) {
+                    String language = sidecarLanguage(base, sub.getName());
+                    if (language == null)
+                        continue;
+                    subtitles = true;
+                    if (!language.isEmpty())
+                        languages.add(normalise(language));
+                }
+            } catch (Exception | LinkageError unreachable) {
+                // The server isn't reachable now; the next look records it. Supernova's own finding stays in use.
+            }
         }
         state(c)
             .edit()
@@ -418,6 +437,37 @@ public final class SubtitleDiscovery {
             .putBoolean("captions:" + fileKey(video), captions)
             .putBoolean("ad:" + fileKey(video), ad)
             .commit();
+    }
+
+    /**
+     * P54 (owner, 3 Dec): held while SFTP playback failing on 0.158.16 is found. Listing a network folder for every
+     * video loaded while browsing is extra traffic on the same server the player needs, so it stays off until the
+     * cause is known; local folders keep it. Network videos fall back to Supernova's own finding.
+     */
+    static final boolean NETWORK_SIDECARS = false;
+
+    /** Whether the network sidecar listing runs for this video. Pure, for tests. */
+    static boolean listsNetworkSidecars(Uri uri) {
+        return NETWORK_SIDECARS && uri != null && uri.getScheme() != null && !"file".equals(uri.getScheme());
+    }
+
+    /**
+     * P47: the language code of a subtitle file beside the video named {@code base} ("Show - S01E02 - Title.en.srt"
+     * gives "en"), "" for a plain "Show - S01E02 - Title.srt", or null when the file isn't this video's subtitle. Pure.
+     */
+    static String sidecarLanguage(String base, String sidecar) {
+        if (sidecar == null || base == null || base.isEmpty())
+            return null;
+        if (!sidecar.matches("(?i).*\\.(srt|vtt|ass|ssa|sub|idx)$"))
+            return null;
+        if (!sidecar.startsWith(base + "."))
+            return null;
+        String rest = sidecar.substring(base.length() + 1);
+        int extension = rest.indexOf('.');
+        if (extension < 0)
+            return "";
+        String language = rest.substring(0, extension);
+        return language.matches("[A-Za-z]{2,3}") ? language : "";
     }
 
     private static String normalise(String language) {
@@ -433,7 +483,19 @@ public final class SubtitleDiscovery {
 
     public static boolean localMatches(Context c, Video video, String requested) {
         Set<String> available = state(c).getStringSet("local:" + fileKey(video), Collections.emptySet());
-        return available.containsAll(Arrays.asList(requested.split(",")));
+        return covers(available, requested);
+    }
+
+    /**
+     * P47 (owner, 30 Nov): a subtitle in one of your languages already beside the video (or inside it) means nothing
+     * is fetched for it. It used to need every listed language, so an English .srt still started a download when a
+     * second language was set. Pure, for tests.
+     */
+    static boolean covers(Set<String> available, String requested) {
+        for (String language : requested.split(","))
+            if (!language.isEmpty() && available.contains(language))
+                return true;
+        return false;
     }
 
     public static List<String> localBadges(Context c, Video video) {

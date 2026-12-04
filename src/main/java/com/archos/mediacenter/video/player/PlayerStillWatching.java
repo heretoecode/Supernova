@@ -129,7 +129,7 @@ final class PlayerStillWatching
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(SupernovaStyle.GLASS);
         bg.setCornerRadius(dp(16));
-        bg.setStroke(Math.max(1, dp(1)), SupernovaStyle.GLASS_EDGE);
+        bg.setStroke(SupernovaStyle.panelEdgeWidth(activity), SupernovaStyle.PANEL_EDGE);
         box.setBackground(bg);
         box.setElevation(dp(12));
         String title = question.title();

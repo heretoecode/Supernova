@@ -8,13 +8,23 @@ import argparse,hashlib,json,os,shutil,subprocess,tarfile,urllib.request,zipfile
 from pathlib import Path
 MODULES=['util','io','http','server','client','security','servlet']
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def fetch(url,target):
+ """A rate limit or a dropped connection is retried with a growing pause (a 429 sank two runs on 2 Dec 2026)."""
+ import time,urllib.error
+ for attempt in range(6):
+  try:
+   urllib.request.urlretrieve(url,target);return
+  except (urllib.error.HTTPError,urllib.error.URLError,ConnectionError,TimeoutError) as failure:
+   status=getattr(failure,'code',None)
+   if attempt==5 or status not in (None,429,500,502,503,504):raise
+   time.sleep(15*(attempt+1))
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--workspace',type=Path,required=True);a=p.parse_args();work=a.workspace.resolve();work.mkdir(parents=True,exist_ok=True)
  here=Path(__file__).resolve().parent;lock=json.loads((here/'jetty-supernova146.lock.json').read_text());inputs=work/'inputs';inputs.mkdir(exist_ok=True)
  for item in lock['inputs']:
   f=inputs/item['file']
   if not f.exists():
-   temporary=f.with_suffix(f.suffix+'.download');urllib.request.urlretrieve(item['url'],temporary)
+   temporary=f.with_suffix(f.suffix+'.download');fetch(item['url'],temporary)
    if sha(temporary)!=item['sha256']:raise ValueError('Download hash differs: '+item['file'])
    temporary.replace(f)
   if sha(f)!=item['sha256']:raise ValueError('Input hash differs: '+item['file'])

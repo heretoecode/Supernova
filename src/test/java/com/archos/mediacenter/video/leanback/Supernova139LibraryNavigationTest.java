@@ -113,7 +113,9 @@ public class Supernova139LibraryNavigationTest {
                 TextView control = nav.findViewWithTag(mode == 2 ? "custom.control.order" : "control:2");
                 assertEquals(1, control.getLineCount());
                 assertEquals(0, control.getLayout().getEllipsisCount(0));
-                assertTrue(control.getHeight() >= 44 && control.getHeight() < 49);
+                // P12 (owner, 27 Nov): the toolbar takes the one small box (RULES §3).
+                assertEquals(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP
+                                        * control.getResources().getDisplayMetrics().density), control.getHeight());
                 assertNotNull(control.getCompoundDrawables()[0]);
                 host.windowFocusChanged(true);
                 assertTrue(nav.hasWindowFocus());

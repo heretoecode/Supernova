@@ -1191,16 +1191,16 @@
       "text_sha256": "3d00fa4d3816f3c677f0706120fcb707e8e2fe51f3f7eb188bab65b37a5887b6"
     },
     {
-      "id": "com.uwetrottmann.trakt5:trakt-java:6.21.0",
+      "id": "com.uwetrottmann.trakt5:trakt-java:6.22.0",
       "name": "trakt-java",
-      "version": "6.21.0",
+      "version": "6.22.0",
       "licence": "Apache-2.0",
       "url": "https://github.com/UweTrottmann/trakt-java/",
       "role": "Runtime software support for trakt-java.",
       "source": "docs/foundation/RUNTIME_SBOM.json",
       "artifact_sha256": "7d0625a85014133f0a9c0cdd020933d2a60fcfe1329403bc143ae68e31df0024",
       "text_asset": "foundation/legal/trakt-java.txt",
-      "text_sha256": "95ccc94c658fcc70a70999909f4ebb3dda6fbcf863d23cc8e00adc374d1189a1"
+      "text_sha256": "43e8fd3901c5004d0ce1f8b7efa1b10a223a58260a9cfac37e691c6a8aa06175"
     },
     {
       "id": "commons-codec:commons-codec:1.23.0",
@@ -1829,14 +1829,14 @@
     {
       "id": "module:MediaLib",
       "name": "MediaLib",
-      "version": "5758074049bc153ac4967b4ecd21886469270076",
+      "version": "5d982a254ac953e49d3c542ab9d948677850b64e",
       "licence": "Apache-2.0",
       "url": "https://github.com/heretoecode/aos-MediaLib",
       "role": "Library, scraper and media database.",
       "source": ".github/build/nova-ci.xml",
       "text_asset": "foundation/legal/nova-archos-and-local-modules.txt",
       "text_sha256": "a30bcc79b65b3c1c15c9828dcca9ed194424411ecf25989fec567fb422225d2d",
-      "licence_source": "https://github.com/heretoecode/aos-MediaLib/blob/5758074049bc153ac4967b4ecd21886469270076/LICENSE.txt"
+      "licence_source": "https://github.com/heretoecode/aos-MediaLib/blob/5d982a254ac953e49d3c542ab9d948677850b64e/LICENSE.txt"
     },
     {
       "id": "module:FileCoreLibrary",

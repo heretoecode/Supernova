@@ -72,7 +72,6 @@ import com.archos.mediacenter.video.leanback.adapter.object.SmbShare;
 import com.archos.mediacenter.video.leanback.adapter.object.UpnpServer;
 import com.archos.mediacenter.video.leanback.filebrowsing.ListingActivity;
 import com.archos.mediacenter.video.leanback.network.NetworkShortcutDetailsActivity;
-import com.archos.mediacenter.video.leanback.network.rescan.RescanActivity;
 import com.archos.mediacenter.video.leanback.overlay.Overlay;
 import com.archos.mediacenter.video.leanback.presenter.NetworkShortcutPresenter;
 import com.archos.mediacenter.video.leanback.presenter.RescanBoxItemPresenter;
@@ -158,9 +157,6 @@ public class NetworkRootFragment extends BrowseSupportFragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
         View nativeView = super.onCreateView(inflater, parent, state);
-        if (!PreferenceManager.getDefaultSharedPreferences(requireContext())
-                .getBoolean("try_new_ui", false))
-            return nativeView;
         FrameLayout stage = new FrameLayout(requireContext());
         stage.addView(nativeView);
         nativeView.setVisibility(View.GONE);
@@ -427,11 +423,7 @@ public class NetworkRootFragment extends BrowseSupportFragment {
                     log.debug("onItemClicked: Box");
                 Box box = (Box) item;
                 if (box.getBoxId() == Box.ID.INDEXED_FOLDERS_REFRESH) {
-                    if (PreferenceManager.getDefaultSharedPreferences(requireContext())
-                            .getBoolean("try_new_ui", false))
-                        PreviewNetworkScanning.show(requireContext());
-                    else
-                        startActivity(new Intent(getActivity(), RescanActivity.class));
+                    PreviewNetworkScanning.show(requireContext());
                 }
             } else if (item instanceof SmbShare) {
                 if (log.isDebugEnabled())

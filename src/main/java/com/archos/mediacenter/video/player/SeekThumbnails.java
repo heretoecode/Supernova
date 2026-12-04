@@ -154,7 +154,7 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
         policy = new SeekThumbnailPolicy(source.network);
         preferenceListener = (prefs, key) ->
         {
-            if (SeekThumbnailPreferences.KEY.equals(key))
+            if (SeekThumbnailPreferences.affects(key))
                 state(buffering, seeking, foreground, pip, playing);
         };
         PreferenceManager.getDefaultSharedPreferences(this.context)
@@ -374,7 +374,7 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
                     return;
                 bitmap = frame.bitmap;
                 if (bitmap == null)
-                    throw new IOException("Extractor returned no frame");
+                    throw new NoFrame("Extractor returned no frame");
                 ByteArrayOutputStream output = new ByteArrayOutputStream();
                 if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 70, output))
                     throw new IOException("JPEG encode failed");
@@ -400,13 +400,27 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
         }
         catch (Exception failure)
         {
-            if (!closed)
+            Bitmap fallback = null;
+            if (failure instanceof NoFrame)
+            {
+                // D25 (0.158.12 report: "decoder returned no frame" x16 as errors): not a fault. Show the nearest
+                // frame already made, quietly, and say so in an information event.
+                synchronized (this)
+                {
+                    fallback = nearest(memory, target);
+                }
+                telemetry.event("thumb_fallback", "stage", stage, "nearest", fallback != null);
+                Diagnostics.event("thumb_no_frame_fallback", "media_key", source.mediaKey, "source_kind",
+                                  source.kind, "stage", stage, "nearest_frame", fallback != null);
+            }
+            else if (!closed)
                 error(stage, failure);
+            Bitmap shown = fallback;
             if (request != null && !closed && policy.skipReason(true).isEmpty())
                 main.post(() -> {
                     if (!closed)
                         for (Consumer<Bitmap> callback : request.getValue())
-                            callback.accept(null);
+                            callback.accept(shown);
                 });
         }
         finally
@@ -420,6 +434,27 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
             }
             tick();
         }
+    }
+
+    /** D25: a decoder that gives back no picture for this moment; the nearest frame stands in quietly. */
+    static final class NoFrame extends IOException
+    {
+        NoFrame(String message)
+        {
+            super(message);
+        }
+    }
+
+    /** D25: the frame already made closest to this position, or null. */
+    static Bitmap nearest(NavigableMap<Long, Bitmap> frames, long position)
+    {
+        Map.Entry<Long, Bitmap> before = frames.floorEntry(position);
+        Map.Entry<Long, Bitmap> after = frames.ceilingEntry(position);
+        if (before == null)
+            return after == null ? null : after.getValue();
+        if (after == null)
+            return before.getValue();
+        return position - before.getKey() <= after.getKey() - position ? before.getValue() : after.getValue();
     }
 
     private long samplePosition()

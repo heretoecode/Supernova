@@ -31,6 +31,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     private LinearLayout body, rail, right;
     private ScrollView rightScroll;
     private FoundationAboutWorkspace about;
+    /** Stage 5 (SETTINGS.md): the approved About page; the older About workspace is no longer opened. */
+    private SettingsAboutPage aboutPage;
     private final java.util.Map<String, Integer> aboutSelections = new java.util.HashMap<>();
     private RecyclerView.Adapter<?> observed;
     private int category = -1, gridSelection;
@@ -179,8 +181,12 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         });
     }
 
+    /** Services › Trakt opens as a page of its own (SETTINGS.md, `11a`, `11b`). */
+    static final String TRAKT_PAGE = "Trakt account";
+
     private boolean special() {
-        return category == 7 || section.equals("Backup & restore") || section.equals("OpenSubtitles");
+        return category == 7 || section.equals("Backup & restore") || section.equals("OpenSubtitles")
+            || section.equals(TRAKT_PAGE);
     }
 
     private void clearPage() {
@@ -413,6 +419,12 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             .putExtra("supernova_settings_category", category)
             .putExtra("supernova_settings_section", section);
         paintRail();
+        aboutPage = null;
+        if (category == 7) {
+            aboutPage = new SettingsAboutPage(getContext());
+            right.addView(aboutPage, new LayoutParams(-1, -1));
+            return;
+        }
         if (category == 7) {
             LinearLayout shadowRail = new LinearLayout(getContext()), host = new LinearLayout(getContext());
             right.addView(host, new LayoutParams(-1, -1));
@@ -440,6 +452,10 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         body.setOrientation(VERTICAL);
         rightScroll.addView(body);
         right.addView(rightScroll, new LayoutParams(-1, 0, 1));
+        if (section.equals(TRAKT_PAGE)) {
+            body.addView(new SettingsTraktPage(getContext()), new LayoutParams(-1, -2));
+            return;
+        }
         if (section.equals("OpenSubtitles")) {
             subtitleEnabled = prefs.getBoolean("supernova_integration_opensubtitles", true);
             if (!prefs.getBoolean("supernova_integration_opensubtitles", true)) {
@@ -465,6 +481,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "General": return "settings.gear";
             case "Resume": return "resume";
             case "Picture": return "tv";
+            case "Streaming": return "cloud";
             case "Language": return "audio";
             case "Sound": return "audio";
             case "When To Show": return "sub";
@@ -493,6 +510,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "Trakt": return "trakt";
             case "OpenSubtitles": return "sub";
             case "Backup & restore": return "save";
+            case "Backup": return "save";
             case "Diagnostics": return "health";
             case "Advanced": return "advanced";
             default: return "info";
@@ -869,6 +887,12 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             description.setPadding(0, dp(3), dp(4), 0);
             words.addView(description, new LayoutParams(-1, -2));
             setOnClickListener(v -> {
+                if ("trakt_signin".equals(preference.getKey())) {
+                    // Trakt is a page, not a panel or Android screen (owner, 27 Nov; `11a`, `11b`), signed in or out.
+                    select(TRAKT_PAGE);
+                    enter();
+                    return;
+                }
                 if (!preference.isEnabled() || !preference.isSelectable())
                     return;
                 if (preference instanceof ListPreference && inline((ListPreference)preference))
@@ -953,11 +977,23 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             } else if (preference instanceof MultiSelectListPreference) {
                 value.setText(((MultiSelectListPreference)preference).getValues().size() + " selected");
                 spoken = value.getText().toString();
+            } else if (BackupFolder.RESTORE.equals(entry.key)) {
+                // SETTINGS.md: Restore › "3 backups", counted in the backups folder.
+                int found = BackupFolder.backups(BackupFolder.folder(getContext())).size();
+                value.setText(BackupFolder.count(found) + "   ›");
+                spoken = BackupFolder.count(found);
             } else {
                 String verb = SettingsLayout.verb(entry.key);
                 value.setText(verb != null ? verb : "›");
                 spoken = verb != null ? verb : "";
             }
+            String rowStatus = BackupFolder.NOW.equals(entry.key) ? prefs.getString(BackupFolder.STATUS, "")
+                               : BackupFolder.RESTORE.equals(entry.key)
+                                   ? prefs.getString(BackupFolder.RESTORE_STATUS, "") : "";
+            if (BackupFolder.KEY.equals(entry.key))
+                rowStatus = BackupFolder.label(BackupFolder.folder(getContext()));
+            if (!rowStatus.isEmpty())
+                help = rowStatus;
             if ("export_diagnostic_report".equals(entry.key)) {
                 String status = prefs.getString(
                     com.archos.mediacenter.video.diagnostics.DiagnosticReportSaver.STATUS, "");
@@ -1007,6 +1043,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             about.enterContent();
             return;
         }
+        if (aboutPage != null && aboutPage.enter())
+            return;
         String anchor = anchors.get(category + ":" + section);
         View restore = anchor == null ? null : right.findViewWithTag(anchor);
         if (restore != null && restore.isShown() && restore.requestFocus())
@@ -1057,6 +1095,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         if (category >= 0 && event.getAction() == KeyEvent.ACTION_DOWN &&
             event.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT && right.hasFocus() && !(findFocus() instanceof Row)) {
             if (about != null && about.handleBack())
+                return true;
+            if (aboutPage != null && aboutPage.handleLeft())
                 return true;
             selectedRail().requestFocus();
             return true;

@@ -81,9 +81,7 @@ public class ManualVideoScrappingSearchFragment extends ManualScrappingSearchFra
             : (Video) getActivity().getIntent().getSerializableExtra(ManualVideoScrappingActivity.EXTRA_VIDEO);
         // The file name and folder identify the video; the stored title is only a fallback (NOVA 2e3baca).
         mSearchInfo = SearchPreprocessor.instance().parseFileBasedWithTitleFallback(mVideo.getUri(), mVideo.getName());
-        previewEpisode = mVideo instanceof Episode
-            && PreferenceManager.getDefaultSharedPreferences(requireContext())
-                   .getBoolean("try_new_ui", false);
+        previewEpisode = mVideo instanceof Episode;
 
         // Start a search using the search suggestion. It makes it easy for the user to edit it for typo if needed
         // Allow often the second or third suggestion is the right one
@@ -97,8 +95,20 @@ public class ManualVideoScrappingSearchFragment extends ManualScrappingSearchFra
 
     @Override
     protected void configurePreviewSearch(PreviewMatchSearch search) {
-        if (mVideo != null)
+        if (mVideo != null) {
             search.setSubject(mVideo.getFileNameWithExtension());
+            android.net.Uri file = mVideo.getFileUri();
+            String size = mVideo.getSize() > 0
+                ? android.text.format.Formatter.formatShortFileSize(requireContext(), mVideo.getSize()) : "";
+            String place = file == null ? "" : com.archos.mediacenter.video.browser.Delete.serverName(file);
+            String where = size.isEmpty() ? place : place + " · " + size;
+            String matched = mVideo instanceof Episode
+                ? "Matched now as " + ((Episode) mVideo).getShowName() + " · TV show"
+                : mVideo instanceof com.archos.mediacenter.video.browser.adapters.object.Movie
+                    && ((com.archos.mediacenter.video.browser.adapters.object.Movie) mVideo).getOnlineId() > 0
+                    ? "Matched now as " + mVideo.getName() + " · Movie" : "Not matched yet";
+            search.setThisFile(mVideo.getFileNameWithExtension(), where, matched);
+        }
         if (mVideo instanceof com.archos.mediacenter.video.browser.adapters.object.Movie) {
             com.archos.mediacenter.video.browser.adapters.object.Movie movie =
                 (com.archos.mediacenter.video.browser.adapters.object.Movie) mVideo;
@@ -260,10 +270,7 @@ public class ManualVideoScrappingSearchFragment extends ManualScrappingSearchFra
      */
     @Override
     protected void saveTagsAndFinish(final BaseTags fTags) {
-        if (previewEpisode
-            || fTags instanceof MovieTags
-                && PreferenceManager.getDefaultSharedPreferences(requireContext())
-                    .getBoolean("try_new_ui", false)) {
+        if (previewEpisode || fTags instanceof MovieTags) {
             savePreviewMatch(fTags);
             return;
         }
@@ -397,7 +404,8 @@ public class ManualVideoScrappingSearchFragment extends ManualScrappingSearchFra
                     }
             } catch (Exception failed) {
                 Diagnostics.event(
-                    "match_save_failed", "category", "metadata_save");
+                    "match_save_failed", "category", "metadata_save", "reason",
+                    failed.getClass().getSimpleName());
             } finally {
                 worker.shutdown();
             }

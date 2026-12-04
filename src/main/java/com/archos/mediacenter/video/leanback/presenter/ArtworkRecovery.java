@@ -30,6 +30,9 @@ public final class ArtworkRecovery
     });
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Set<String> TRIED = new HashSet<>();
+    /** D21: what each missing file was replaced with, so the next bind of that card goes straight there. */
+    private static final java.util.concurrent.ConcurrentHashMap<String, Uri> FOUND =
+        new java.util.concurrent.ConcurrentHashMap<>();
 
     private ArtworkRecovery()
     {
@@ -42,6 +45,33 @@ public final class ArtworkRecovery
             return false;
         String scheme = uri.getScheme();
         return scheme == null || "file".equalsIgnoreCase(scheme);
+    }
+
+    /**
+     * D21 (0.158.12 report: 137 FileNotFoundException on TV Shows posters, D8 still there): a card asked for the same
+     * missing file every time it was bound, and only the first attempt was recovered. The replacement is remembered
+     * and used from then on.
+     */
+    public static Uri resolve(Uri uri)
+    {
+        if (uri == null)
+            return null;
+        Uri found = FOUND.get(uri.toString());
+        return found == null ? uri : found;
+    }
+
+    /** D21: a local artwork file that is no longer there, known before asking the image loader to fail on it. */
+    public static boolean missingLocal(Uri uri)
+    {
+        if (!isLocalFile(uri) || uri.getPath() == null)
+            return false;
+        return !new File(uri.getPath()).isFile();
+    }
+
+    static void remember(Uri missing, Uri found)
+    {
+        if (missing != null && found != null && !missing.equals(found))
+            FOUND.put(missing.toString(), found);
     }
 
     /** First time only for this file: true if a fetch was started. */
@@ -58,8 +88,10 @@ public final class ArtworkRecovery
         WORK.execute(() -> {
             Uri found = find(app, item, missing);
             Diagnostics.event("artwork_recovery", "outcome", found == null ? "unavailable" : "fetched_again");
-            if (found != null)
+            if (found != null) {
+                remember(missing, found);
                 MAIN.post(() -> recovered.accept(found));
+            }
         });
     }
 

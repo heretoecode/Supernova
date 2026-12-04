@@ -121,6 +121,20 @@ public final class PreviewIcon extends Drawable {
         } else if (kind.equals("caps lock")) {
             line(c, 4, 13, 12, 4, 20, 13, 16, 13, 16, 17, 8, 17, 8, 13, 4, 13);
             c.drawRect(8, 20, 16, 22, p);
+        } else if (kind.equals("tray")) {
+            // Date added (LIBRARY.md › Sort): an in-tray with an arrow dropping into it.
+            line(c, 3, 13, 8, 13, 9.5f, 16, 14.5f, 16, 16, 13, 21, 13, 21, 20, 3, 20, 3, 13);
+            line(c, 12, 3, 12, 11);
+            line(c, 9, 8, 12, 11, 15, 8);
+        } else if (kind.equals("badge.ring")) {
+            // The poster badge's unwatched mark (RULES §14c): an empty ring.
+            c.drawCircle(12, 12, 8, p);
+        } else if (kind.equals("badge.pie")) {
+            // The poster badge's in-progress mark: a ring with a filled slice.
+            c.drawCircle(12, 12, 8, p);
+            p.setStyle(Paint.Style.FILL);
+            c.drawArc(6, 6, 18, 18, -90, 150, true, p);
+            p.setStyle(Paint.Style.STROKE);
         } else if (kind.equals("empty")) {
             // a screen with a cross: nothing on this page yet
             c.drawRoundRect(3, 3, 21, 16, 2.5f, 2.5f, p);
@@ -242,6 +256,15 @@ public final class PreviewIcon extends Drawable {
             line(c, 10, 10, 10, 16);
             c.drawPoint(10, 7, p);
             line(c, 17, 18, 23, 18);
+        } else if (kind.equals("tag")) {
+            // A label tag with its hole (Search's Genres in your library, SEARCH.md).
+            line(c, 3, 3, 12, 3, 21, 12, 12, 21, 3, 12, 3, 3);
+            c.drawCircle(8, 8, 1.5f, p);
+        } else if (kind.equals("hero-exclude")) {
+            // Exclude from hero (owner, 21 Nov, A): the hero screen with a minus.
+            line(c, 2, 4, 22, 4, 22, 16, 2, 16, 2, 4);
+            line(c, 6, 20, 18, 20);
+            line(c, 8, 10, 16, 10);
         } else if (kind.contains("remove") && kind.contains("library")) {
             line(c, 3, 3, 3, 21, 18, 21);
             line(c, 8, 3, 8, 16);

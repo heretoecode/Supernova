@@ -30,8 +30,67 @@ final class PreviewEpisodeMenu {
     }
 
     /** OK on an episode card: plays it, from where you stopped. */
+    /** P10: watched, or started (a resume point) and not finished. Pure, for tests. */
+    static boolean watchedOrStarted(Episode episode) {
+        return com.archos.mediacenter.video.leanback.PreviewSeriesJourney.completed(episode)
+            || episode.getResumeMs() > 0;
+    }
+
     static void play(Activity activity, Episode episode) {
         PlayUtils.startVideo(activity, episode, PlayerActivity.RESUME_FROM_LAST_POS, false, -1, null, -1);
+    }
+
+    /**
+     * P3 (owner, 27 Nov): one copy plays at once; more than one opens the films' version menu beside the card
+     * ("4K · HDR · 18.2 GB"), best first, the copy last chosen ticked. Only available copies are ever listed.
+     */
+    static void playChoosing(Activity activity, View anchor, Episode episode, List<Episode> copies) {
+        List<Episode> versions = versions(episode, copies);
+        if (versions.size() < 2) {
+            play(activity, episode);
+            return;
+        }
+        String[] labels = new String[versions.size()];
+        String[] icons = new String[versions.size()];
+        int ticked = -1;
+        for (int i = 0; i < versions.size(); i++) {
+            // P3: an unavailable copy is never offered as playable: greyed, saying why.
+            labels[i] = versionLabel(
+                com.archos.mediacenter.video.leanback.PreviewVariants.shortName(activity, versions.get(i)),
+                com.archos.mediacenter.video.leanback.files.ConnectionGone.unavailableReason(activity,
+                                                                                         versions.get(i).getId()));
+            icons[i] = i == 0 ? "play" : "film";
+            if (versions.get(i).getId() == episode.getId())
+                ticked = i;
+        }
+        com.archos.mediacenter.video.leanback.PreviewDialog.menu(activity, anchor, "Play", labels, icons, ticked,
+            n -> {
+                Episode chosen = versions.get(n);
+                com.archos.mediacenter.video.leanback.PreviewVariants.remember(activity, chosen);
+                if (chosen.getId() != episode.getId()) {
+                    chosen.setAutomaticResumeMs(episode.getResumeMs());
+                    chosen.setRemoteResumeMs(episode.getRemoteResumeMs());
+                }
+                play(activity, chosen);
+            });
+    }
+
+    /** P3: a version's row; an unavailable one says why and ends as the menu's greyed rows do. Pure, for tests. */
+    static String versionLabel(String name, String unavailable) {
+        return unavailable == null ? name : name + " · " + unavailable + " — unavailable";
+    }
+
+    /** P3: the copies to offer, best first, the bound episode always among them. Pure, for tests. */
+    static List<Episode> versions(Episode episode, List<Episode> copies) {
+        List<Episode> versions = new ArrayList<>();
+        if (copies != null)
+            for (Episode copy : copies)
+                if (copy != null && versions.stream().noneMatch(v -> v.getId() == copy.getId()))
+                    versions.add(copy);
+        if (versions.stream().noneMatch(v -> v.getId() == episode.getId()))
+            versions.add(0, episode);
+        versions.sort(com.archos.mediacenter.video.leanback.PreviewVariants.BEST_FIRST);
+        return versions;
     }
 
     /** The episode's menu beside its card: Playback · Library · Files & Media, as More. */
@@ -48,10 +107,13 @@ final class PreviewEpisodeMenu {
             add(labels, icons, commands, "Restart episode", "history",
                 () -> PlayUtils.startVideo(activity, episode, PlayerActivity.RESUME_NO, false, -1, null, -1));
         add(labels, icons, commands, "— Library", null, null);
-        add(labels, icons, commands, watched ? "Mark as unwatched" : "Mark as watched", "check", () -> {
-            LibraryActions.markWatched(activity, episode, !watched);
-            UndoNotice.show(activity, watched ? "Marked as unwatched" : "Marked as watched", () -> {
-                LibraryActions.markWatched(activity, episode, watched);
+        // P10 (owner, 27 Nov): a watched or started episode offers Mark as unwatched (it also forgets where you
+        // stopped); one not started offers Mark as watched.
+        boolean seen = watchedOrStarted(episode);
+        add(labels, icons, commands, seen ? "Mark as unwatched" : "Mark as watched", "check", () -> {
+            LibraryActions.markWatched(activity, episode, !seen);
+            UndoNotice.show(activity, seen ? "Marked as unwatched" : "Marked as watched", () -> {
+                LibraryActions.markWatched(activity, episode, seen);
                 refresh(activity);
             });
             refresh(activity);
@@ -59,6 +121,15 @@ final class PreviewEpisodeMenu {
         add(labels, icons, commands, "Fix match", "edit",
             () -> activity.startActivity(new android.content.Intent(activity, ManualVideoScrappingActivity.class)
                                              .putExtra(ManualVideoScrappingActivity.EXTRA_VIDEO, episode)));
+        // P11 (owner, 27 Nov): Remove from library beside Delete; the file stays where it is.
+        add(labels, icons, commands, "Remove from library", "remove library", () -> {
+            LibraryActions.removeFromLibrary(activity, episode, true);
+            UndoNotice.show(activity, name(episode) + " left the library", () -> {
+                LibraryActions.removeFromLibrary(activity, episode, false);
+                refresh(activity);
+            });
+            refresh(activity);
+        });
         add(labels, icons, commands, "— Files & Media", null, null);
         add(labels, icons, commands, "Delete episode", "delete", () -> delete(activity, episode, season));
         return PreviewDialog.menu(activity, card, name(episode), labels.toArray(new String[0]),
@@ -118,9 +189,9 @@ final class PreviewEpisodeMenu {
     static void delete(Activity activity, Episode episode, List<Episode> season) {
         List<Episode> earlier = earlier(episode, season);
         if (earlier.isEmpty()) {
-            PreviewDialog.warning(activity, "Delete " + name(episode) + "?",
-                                  "The file is deleted from its drive or server. This can't be undone.", "Keep file",
-                                  "Delete file", () -> deleteFiles(activity, single(episode)));
+            // P21 (owner, 27 Nov): every delete opens the one delete warning (LIBRARY.md › Delete warnings), never
+            // the old centred warning.
+            LibraryActions.confirmDelete(activity, episode, name(episode), () -> refresh(activity));
             return;
         }
         List<Episode> all = new ArrayList<>(earlier);
@@ -132,7 +203,8 @@ final class PreviewEpisodeMenu {
         Dialog dialog = PreviewDialog.message(activity, "Delete " + name(episode) + "?", message, false, choices, 0,
                                               index -> {
                                                   if (index == 1)
-                                                      deleteFiles(activity, single(episode));
+                                                      LibraryActions.confirmDelete(activity, episode, name(episode),
+                                                                                   () -> refresh(activity));
                                                   else if (index == 2)
                                                       deleteFiles(activity, all);
                                                   else if (index == 3)
@@ -193,19 +265,36 @@ final class PreviewEpisodeMenu {
     private static void confirmChosen(Activity activity, List<Episode> chosen) {
         String title = chosen.size() == 1 ? "Delete " + name(chosen.get(0)) + "?"
                                           : "Delete episodes " + numbers(chosen) + "?";
-        PreviewDialog.warning(activity, title, "The files are deleted from their drive or server. This can't be undone.",
-                              chosen.size() == 1 ? "Keep file" : "Keep files",
-                              chosen.size() == 1 ? "Delete file" : deleteAll(chosen.size()),
-                              () -> deleteFiles(activity, chosen));
+        warn(activity, title, chosen);
+    }
+
+    /**
+     * P21 (owner, 27 Nov): several episodes or a season open the one delete warning too (LIBRARY.md › Delete
+     * warnings): every file listed with its size and where it lives, Keep focused first.
+     */
+    static void warn(Activity activity, String title, List<Episode> episodes) {
+        List<com.archos.mediacenter.video.leanback.DeleteWarning.File> files = new ArrayList<>();
+        for (Episode e : episodes)
+            if (e.getFileUri() != null)
+                files.add(new com.archos.mediacenter.video.leanback.DeleteWarning.File(
+                    e.getFileUri(), e.getFileUri().getLastPathSegment(), "", Delete.serverName(e.getFileUri()),
+                    e.getSize()));
+        if (files.isEmpty())
+            return;
+        com.archos.mediacenter.video.leanback.DeleteWarning.show(activity, title, false, files, false,
+            (chosen, history, fromTrakt, emptyFolder) -> {
+                List<Episode> picked = new ArrayList<>();
+                for (Episode e : episodes)
+                    if (e.getFileUri() != null && chosen.contains(e.getFileUri()))
+                        picked.add(e);
+                deleteFiles(activity, picked);
+            });
     }
 
     /** R4: Delete season, with the delete warning (Keep files first). */
     static void deleteSeason(Activity activity, int season, List<Episode> episodes) {
         String what = season == 0 ? "the specials" : "season " + season;
-        PreviewDialog.warning(activity, "Delete " + what + "?",
-                              "Its " + episodes.size() + (episodes.size() == 1 ? " episode file is" : " episode files are")
-                                  + " deleted from their drive or server. This can't be undone.",
-                              "Keep files", "Delete season", () -> deleteFiles(activity, episodes));
+        warn(activity, "Delete " + what + "?", episodes);
     }
 
     private static void deleteFiles(Activity activity, List<Episode> episodes) {

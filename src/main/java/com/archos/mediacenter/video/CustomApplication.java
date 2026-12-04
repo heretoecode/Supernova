@@ -865,6 +865,14 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         trimArtwork(level);
     }
 
+    /**
+     * D18 (0.158.9 report: Files up to 433 MB, 23 trim requests in 80 minutes): pages left behind give their artwork
+     * back. Called when the remote moves from an artwork page to Files or Settings, which show almost none.
+     */
+    public static void releaseArtwork() {
+        ARTWORK_CACHE.clear();
+    }
+
     static void trimArtwork(int level) {
         // Picasso's cache can only be emptied: done once the app is out of sight or memory runs low.
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
@@ -882,6 +890,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             "media.db".equals(name) ? com.archos.mediaprovider.video.VideoOpenHelper.getDatabaseFile(context)
                                    : context.getDatabasePath(name));
         FoundationUiPolicy.apply(this);
+        // P46: the safety net first, so the diagnostics handler records a crash before it returns to Home.
+        com.archos.mediacenter.video.leanback.CrashSafetyNet.install(this);
         Diagnostics.install(this);
 
         /*
@@ -953,6 +963,13 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
 
         // must be done before sambaDiscovery otherwise no context for jcifs
         new Thread(() -> {
+            // Let network-initialization finish setting up the crypto provider first: two threads initialising
+            // BouncyCastle's random generator at once can wait on each other for ever (seen in conformance, 3 Dec).
+            try {
+                NetworkInitialization.awaitReady(mContext);
+            } catch (Exception notReady) {
+                log.warn("onCreate: network initialization not ready before jcifs", notReady);
+            }
             // create instance of jcifsUtils in order to pass context and initial preference
             if (mContext == null)
                 log.warn("onCreate: mContext null!!!");
@@ -1077,9 +1094,15 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                 upgradeActions(appContext);
                 refreshMediaCodecAudioCapabilities("onCreate");
                 audioRouteHandler.post(() -> {
-                    registerHdmiAudioPlugReceiver();
-                    registerAudioDeviceCallback();
-                    refreshAudioOutputCapabilities("onCreate");
+                    // The flaky test (0.158.12 signing): this posted task can run after the app's context is gone
+                    // (a test's Android runtime torn down, or the process ending); it must never throw on this thread.
+                    try {
+                        registerHdmiAudioPlugReceiver();
+                        registerAudioDeviceCallback();
+                        refreshAudioOutputCapabilities("onCreate");
+                    } catch (RuntimeException gone) {
+                        Diagnostics.error("audio_route_setup_skipped", gone, "reason", "context_gone");
+                    }
                 });
             }
         }.start();
@@ -1558,6 +1581,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
     private long previewRefreshAt, previewRefreshRequestedWallTime;
     private boolean previewHasForegrounded;
     private String previewForegroundTrigger = "startup";
+    /** D14: the default; Settings › Library › Look for new videos sets it (LookForNewVideos). */
+    static final long SCAN_AGAIN_AFTER_MS = 6L * 60 * 60 * 1000;
     private final SharedPreferences.OnSharedPreferenceChangeListener previewScanPreferences = (prefs, key) -> {
         if ("auto_rescan_on_app_restart".equals(key) || NetworkAutoRefresh.AUTO_RESCAN_PERIOD.equals(key))
             requestPreviewNetworkRefresh();
@@ -1570,6 +1595,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(CustomApplication.this);
             if (!isForeground || !prefs.getBoolean("try_new_ui", false))
                 return;
+            // Settings › System › Back up automatically: checked with the library, while the app is in front.
+            com.archos.mediacenter.video.leanback.settings.AutoBackup.runIfDue(CustomApplication.this);
             long now = System.currentTimeMillis(), period = NetworkAutoRefresh.getRescanPeriod(CustomApplication.this);
             if (previewScanOnReturn && previewRefreshRequestedWallTime > 0
                 && prefs.getLong(NetworkAutoRefresh.AUTO_RESCAN_LAST_SCAN, 0) >= previewRefreshRequestedWallTime)
@@ -1584,8 +1611,13 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             long lastAttempt = prefs.getLong(PREVIEW_AUTO_SCAN_ATTEMPT, 0);
             long sinceLast = now - Math.max(lastScan, lastAttempt);
             boolean rested = sinceLast < 0 || sinceLast >= PREVIEW_AUTO_SCAN_REST_MS;
-            boolean due = rested && (previewScanOnReturn && NetworkAutoRefresh.autoRescanAtStart(CustomApplication.this)
-                || period > 0 && now - lastScan >= period);
+            // D14 (owner approved the rule, 26 Nov): servers are scanned again only when their last scan is over six
+            // hours old, on return or on the timer; Scan library and Scan one source still scan at once.
+            boolean stale = now - lastScan
+                >= com.archos.mediacenter.video.scanning.LookForNewVideos.scanAgainAfterMs(prefs);
+            boolean due = rested && stale && (previewScanOnReturn
+                                                  && NetworkAutoRefresh.autoRescanAtStart(CustomApplication.this)
+                                              || period > 0 && now - lastScan >= period);
             if (previewScanOnReturn && !rested)
                 previewScanOnReturn = false;
             if (due

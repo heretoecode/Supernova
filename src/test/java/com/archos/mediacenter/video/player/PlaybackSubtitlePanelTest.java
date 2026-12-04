@@ -188,6 +188,17 @@ public class PlaybackSubtitlePanelTest {
         layout(main);
     }
 
+    /** P44 (owner, 30 Nov): the player's Playback Settings never lose focus, on any tab, in any direction. */
+    @Test
+    public void playbackSettingsNeverLoseFocus() throws Exception {
+        for (int tab : new int[] {PlaybackSubtitlePanel.TAB_SUBTITLES, PlaybackSubtitlePanel.TAB_AUDIO,
+                                  PlaybackSubtitlePanel.TAB_PLAYBACK}) {
+            open(tab);
+            com.archos.mediacenter.video.leanback.P44FocusWalkerTest.walk(main.getWindow().getDecorView(),
+                                                                          "Playback Settings tab " + tab);
+        }
+    }
+
     @After
     public void close() {
         panel.close();
@@ -225,6 +236,54 @@ public class PlaybackSubtitlePanelTest {
 
     private static String value(View row) {
         return ((TextView)row.findViewWithTag("value")).getText().toString();
+    }
+
+    /** P23 (owner, 27 Nov): every value ends at the same right edge as the switches; delays step with ‹ ›. */
+    @Test
+    public void valuesEndAtOneRightEdgeAndDelaysUseChevrons() throws Exception {
+        for (int tab : new int[] {PlaybackSubtitlePanel.TAB_AUDIO, PlaybackSubtitlePanel.TAB_SUBTITLES}) {
+            open(tab);
+            java.util.List<View> rows = new java.util.ArrayList<>();
+            collectRows(panel, rows);
+            assertFalse("rows on tab " + tab, rows.isEmpty());
+            java.util.Set<Integer> edges = new java.util.TreeSet<>();
+            for (View row : rows) {
+                if (!(row instanceof ViewGroup) || ((ViewGroup)row).getChildCount() == 0 || !row.isShown())
+                    continue;
+                View last = ((ViewGroup)row).getChildAt(((ViewGroup)row).getChildCount() - 1);
+                int[] at = new int[2];
+                last.getLocationInWindow(at);
+                int marginRight = last.getLayoutParams() instanceof ViewGroup.MarginLayoutParams
+                    ? ((ViewGroup.MarginLayoutParams)last.getLayoutParams()).rightMargin : 0;
+                edges.add(at[0] + last.getWidth() + marginRight);
+                assertNull("no − on " + row.getTag(), findText(row, "−"));
+            }
+            int spread = ((java.util.TreeSet<Integer>)edges).last() - ((java.util.TreeSet<Integer>)edges).first();
+            assertTrue("values on tab " + tab + " end at one edge: " + edges, spread <= 2);
+            capture(main, tab == PlaybackSubtitlePanel.TAB_AUDIO ? "p23-audio-values" : "p23-subtitle-values");
+        }
+    }
+
+    private static void collectRows(View view, java.util.List<View> rows) {
+        if (view.getTag() instanceof String && ((String)view.getTag()).contains(".row.") && view instanceof LinearLayout) {
+            rows.add(view);
+            return;
+        }
+        if (view instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup)view).getChildCount(); i++)
+                collectRows(((ViewGroup)view).getChildAt(i), rows);
+    }
+
+    private static View findText(View view, String text) {
+        if (view instanceof TextView && ((TextView)view).getText().toString().equals(text))
+            return view;
+        if (view instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup)view).getChildCount(); i++) {
+                View found = findText(((ViewGroup)view).getChildAt(i), text);
+                if (found != null)
+                    return found;
+            }
+        return null;
     }
 
     @Test
@@ -285,7 +344,7 @@ public class PlaybackSubtitlePanelTest {
     @Test
     public void sidePanelIsOneThirdWideTopRightAndFittedToItsRows() throws Exception {
         WindowManager.LayoutParams a = main.getWindow().getAttributes();
-        // One size for every tab: 820 px at 1080p (round two, owner 19 Nov 2026; player/33-v15).
+        // One size for every tab: about 700 px at 1080p (PLAYER.md, player-v16).
         assertEquals(PlaybackSubtitlePanel.PANEL_WIDTH_1080P, a.width);
         assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, a.height);
         assertEquals(Gravity.TOP | Gravity.END, a.gravity);

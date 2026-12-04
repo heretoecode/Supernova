@@ -109,9 +109,6 @@ public abstract class ManualScrappingSearchFragment
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
         View nativeView = super.onCreateView(inflater, parent, state);
-        if (!PreferenceManager.getDefaultSharedPreferences(requireContext())
-                .getBoolean("try_new_ui", false))
-            return nativeView;
         FrameLayout root = new FrameLayout(requireContext());
         root.addView(nativeView);
         nativeView.setVisibility(View.GONE);
@@ -196,11 +193,7 @@ public abstract class ManualScrappingSearchFragment
             public void onItemClicked(
                 Presenter.ViewHolder itemViewHolder, Object item, RowPresenter.ViewHolder rowViewHolder, Row row) {
                 if (item instanceof BaseTags) {
-                    if (PreferenceManager.getDefaultSharedPreferences(requireContext())
-                            .getBoolean("try_new_ui", false))
-                        previewMatch((BaseTags) item);
-                    else
-                        saveTagsAndFinish((BaseTags) item);
+                    previewMatch((BaseTags) item);
                 }
             }
         });

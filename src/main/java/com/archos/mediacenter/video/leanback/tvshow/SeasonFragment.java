@@ -218,16 +218,10 @@ public class SeasonFragment
                                 delete.startMultipleDeleteProcess(uris);
                             }
                         };
-                        if (PreferenceManager.getDefaultSharedPreferences(requireContext())
-                                .getBoolean("try_new_ui", false))
-                            PreviewDialog.confirmDelete(requireContext(),
-                                "Delete episodes?",
-                                "This permanently deletes the selected episode files from their storage. This cannot be undone.",
-                                executeDelete);
-                        else if (!vh.getConfirmDelete())
-                            vh.enableConfirmDelete();
-                        else
-                            executeDelete.run();
+                        PreviewDialog.confirmDelete(requireContext(),
+                            "Delete episodes?",
+                            "This permanently deletes the selected episode files from their storage. This cannot be undone.",
+                            executeDelete);
                     }
 
                     return;
@@ -268,16 +262,10 @@ public class SeasonFragment
                             delete.startMultipleDeleteProcess(uris);
                         }
                     };
-                    if (PreferenceManager.getDefaultSharedPreferences(requireContext())
-                            .getBoolean("try_new_ui", false))
-                        PreviewDialog.confirmDelete(requireContext(),
-                            "Delete episodes?",
-                            "This permanently deletes the selected episode files from their storage. This cannot be undone.",
-                            executeDelete);
-                    else if (!vh.getConfirmDelete())
-                        vh.enableConfirmDelete();
-                    else
-                        executeDelete.run();
+                    PreviewDialog.confirmDelete(requireContext(),
+                        "Delete episodes?",
+                        "This permanently deletes the selected episode files from their storage. This cannot be undone.",
+                        executeDelete);
                 }
             }
         };

@@ -63,7 +63,7 @@ public final class LibraryActions
     }
 
     /** Hides a film or a whole show from the library (the file stays); {@code false} brings it back (Undo). */
-    static void removeFromLibrary(Context context, Object media, boolean removed)
+    public static void removeFromLibrary(Context context, Object media, boolean removed)
     {
         if (media instanceof Video)
         {
@@ -87,7 +87,7 @@ public final class LibraryActions
     }
 
     /** The files a delete would remove: the film's file, or every episode file of the show. */
-    static List<Uri> files(Context context, Object media)
+    public static List<Uri> files(Context context, Object media)
     {
         List<Uri> result = new ArrayList<>();
         if (media instanceof Movie && ((Movie) media).getFileUri() != null)
@@ -138,5 +138,274 @@ public final class LibraryActions
             return numbers;
         }
         return numbers;
+    }
+
+    /**
+     * Delete file(s) from a long-press menu or Details: the delete warning (LIBRARY.md, RULES §7b) with the film's
+     * versions or the show's episodes, Clean Up, "Keep" focused first; then the chosen files go and {@code changed}
+     * runs so the page refreshes.
+     */
+    public static void confirmDelete(Context context, Object media, String name, Runnable changed)
+    {
+        if (media instanceof Tvshow)
+        {
+            // A show's folders are listed too (network folders included), so read them away from the screen.
+            android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+            new Thread(() -> {
+                List<DeleteWarning.File> files = warningFiles(context, media);
+                files = withFilesNotInLibrary(files);
+                List<DeleteWarning.File> found = files;
+                main.post(() -> confirmDelete(context, media, name, changed, found));
+            }, "delete-warning-files").start();
+            return;
+        }
+        confirmDelete(context, media, name, changed, warningFiles(context, media));
+    }
+
+    /**
+     * LIBRARY.md › a show: "Tick the episodes to delete, including any not yet in your library": the other video
+     * files in the folders that hold its episodes, each with the "Not in library" pill, in season order (a file name's
+     * S01E02 decides its season). Folders that can't be read add nothing.
+     */
+    static List<DeleteWarning.File> withFilesNotInLibrary(List<DeleteWarning.File> known)
+    {
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        java.util.Set<Uri> folders = new java.util.LinkedHashSet<>();
+        for (DeleteWarning.File file : known)
+        {
+            seen.add(String.valueOf(file.uri));
+            Uri parent = com.archos.filecorelibrary.FileUtils.getParentUrl(file.uri);
+            if (parent != null)
+            {
+                folders.add(parent);
+            }
+        }
+        List<DeleteWarning.File> strangers = new ArrayList<>();
+        for (Uri folder : folders)
+        {
+            try
+            {
+                List<com.archos.filecorelibrary.MetaFile2> listed =
+                    com.archos.mediacenter.filecoreextension.upnp2.RawListerFactoryWithUpnp.getRawListerForUrl(folder)
+                        .getFileList();
+                for (com.archos.filecorelibrary.MetaFile2 each : listed == null
+                         ? java.util.Collections.<com.archos.filecorelibrary.MetaFile2>emptyList() : listed)
+                {
+                    if (each.isDirectory() || seen.contains(String.valueOf(each.getUri()))
+                        || !com.archos.mediacenter.video.leanback.files.FolderBrowser.videoName(each.getName()))
+                    {
+                        continue;
+                    }
+                    seen.add(String.valueOf(each.getUri()));
+                    DeleteWarning.File file = new DeleteWarning.File(
+                        each.getUri(), each.getName(), "",
+                        com.archos.mediacenter.video.browser.Delete.serverName(each.getUri()), each.length());
+                    file.inLibrary = false;
+                    file.season = seasonOf(each.getName());
+                    strangers.add(file);
+                }
+            }
+            catch (Exception unreadable)
+            {
+                // The warning still lists what the library knows.
+            }
+        }
+        if (strangers.isEmpty())
+        {
+            return known;
+        }
+        List<DeleteWarning.File> all = new ArrayList<>(known);
+        all.addAll(strangers);
+        // Stable: the library's own order inside a season, files it doesn't know after them; "Other" last.
+        all.sort((a, b) -> Integer.compare(a.season < 0 ? Integer.MAX_VALUE : a.season,
+                                           b.season < 0 ? Integer.MAX_VALUE : b.season));
+        return all;
+    }
+
+    /** The season in a file name ("Show.S02E05.mkv" → 2), or -1. */
+    static int seasonOf(String name)
+    {
+        java.util.regex.Matcher match =
+            java.util.regex.Pattern.compile("(?i)s(\\d{1,2})e\\d{1,3}").matcher(name == null ? "" : name);
+        return match.find() ? Integer.parseInt(match.group(1)) : -1;
+    }
+
+    private static void confirmDelete(Context context, Object media, String name, Runnable changed,
+                                      List<DeleteWarning.File> files)
+    {
+        boolean show = media instanceof Tvshow;
+        if (files.isEmpty())
+        {
+            for (Uri uri : files(context, media))
+            {
+                files.add(new DeleteWarning.File(uri, uri.getLastPathSegment(), "",
+                                                 com.archos.mediacenter.video.browser.Delete.serverName(uri), 0));
+            }
+        }
+        if (files.isEmpty())
+        {
+            return;
+        }
+        boolean trakt = com.archos.mediacenter.utils.trakt.Trakt.isTraktV2Enabled(
+            context, androidx.preference.PreferenceManager.getDefaultSharedPreferences(context));
+        DeleteWarning.show(context, name, show, files, trakt, (chosen, history, fromTrakt, emptyFolder) -> {
+            // Clean Up: clearing the viewing history marks the title unwatched; when Trakt is connected that change
+            // also leaves Trakt's history (the app's usual sync), so the Trakt switch does the same here.
+            if (history || fromTrakt)
+            {
+                markWatched(context, media, false);
+            }
+            delete(context, chosen, changed, emptyFolder);
+        });
+    }
+
+    /** The files the warning lists: every version of a film (same TMDB title), or every episode file of a show. */
+    static List<DeleteWarning.File> warningFiles(Context context, Object media)
+    {
+        List<DeleteWarning.File> result = new ArrayList<>();
+        String selection;
+        String[] args;
+        if (media instanceof Movie)
+        {
+            long online = ((Movie) media).getOnlineId();
+            if (online <= 0)
+            {
+                result.add(file(context, (Movie) media));
+                return result;
+            }
+            selection = VideoStore.Video.VideoColumns.SCRAPER_M_ONLINE_ID + "=?";
+            args = new String[] {Long.toString(online)};
+        }
+        else if (media instanceof Tvshow)
+        {
+            selection = VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID + "=?";
+            args = new String[] {Long.toString(((Tvshow) media).getTvshowId())};
+        }
+        else if (media instanceof Video)
+        {
+            result.add(file(context, (Video) media));
+            return result;
+        }
+        else
+        {
+            return result;
+        }
+        com.archos.mediacenter.video.browser.loader.EpisodesLoader loader =
+            new com.archos.mediacenter.video.browser.loader.EpisodesLoader(context, 0, -1, false);
+        String sort = media instanceof Tvshow ? VideoStore.Video.VideoColumns.SCRAPER_E_SEASON + ", "
+                                                    + VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE
+                                              : null;
+        try (Cursor cursor = context.getContentResolver().query(loader.getUri(), loader.getProjection(), selection,
+                                                                args, sort))
+        {
+            if (cursor == null)
+            {
+                return result;
+            }
+            com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper mapper =
+                new com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper();
+            mapper.bindColumns(cursor);
+            while (cursor.moveToNext())
+            {
+                Object item = mapper.bind(cursor);
+                if (item instanceof Video && ((Video) item).getFileUri() != null)
+                {
+                    result.add(file(context, (Video) item));
+                }
+            }
+        }
+        catch (RuntimeException unavailable)
+        {
+            return result;
+        }
+        return result;
+    }
+
+    private static DeleteWarning.File file(Context context, Video video)
+    {
+        Uri uri = video.getFileUri();
+        DeleteWarning.File file = new DeleteWarning.File(
+            uri, video.getFilenameNonCryptic(), PreviewVariants.fileBadge(context, video),
+            com.archos.mediacenter.video.browser.Delete.serverName(uri), video.getSize());
+        if (video instanceof com.archos.mediacenter.video.browser.adapters.object.Episode)
+        {
+            com.archos.mediacenter.video.browser.adapters.object.Episode e =
+                (com.archos.mediacenter.video.browser.adapters.object.Episode) video;
+            file.season = e.getSeasonNumber();
+            String name = e.getEpisodeName() == null || e.getEpisodeName().isEmpty() ? ""
+                                                                                    : " · " + e.getEpisodeName();
+            file.episode = "S" + e.getSeasonNumber() + " E" + e.getEpisodeNumber() + name;
+        }
+        return file;
+    }
+
+    /** A folder on this device with nothing at all left in it. Remote folders are left alone. */
+    static boolean emptyLocalFolder(Uri folder)
+    {
+        if (!"file".equals(folder.getScheme()) || folder.getPath() == null)
+        {
+            return false;
+        }
+        String[] left = new java.io.File(folder.getPath()).list();
+        return left != null && left.length == 0;
+    }
+
+    private static void delete(Context context, List<Uri> files, Runnable changed, boolean emptyFolder)
+    {
+        if (files.isEmpty() || !(context instanceof android.app.Activity))
+        {
+            return;
+        }
+        com.archos.mediacenter.video.browser.Delete[] holder = {null};
+        com.archos.mediacenter.video.browser.Delete delete = new com.archos.mediacenter.video.browser.Delete(
+            new com.archos.mediacenter.video.browser.Delete.DeleteListener()
+            {
+                public void onVideoFileRemoved(Uri videoFile, boolean askForFolderRemoval, Uri folderToDelete)
+                {
+                    // Clean Up › Delete the folder if it's left empty: only when nothing at all is left in it.
+                    if (emptyFolder && folderToDelete != null && emptyLocalFolder(folderToDelete))
+                    {
+                        holder[0].deleteFolder(folderToDelete);
+                    }
+                    if (com.archos.mediacenter.video.browser.Delete.wasConnectionGone(videoFile))
+                    {
+                        PreviewNotice.show(context,
+                                           com.archos.mediacenter.video.browser.Delete.connectionGoneMessage(videoFile),
+                                           false);
+                    }
+                    else if (com.archos.mediacenter.video.browser.Delete.wasAlreadyGone(videoFile))
+                    {
+                        // M2: the delete warning's wording (RULES §7b).
+                        PreviewNotice.show(context, "This file was already gone from "
+                                           + com.archos.mediacenter.video.browser.Delete.serverName(videoFile)
+                                           + ", so it's been removed from your library.", false);
+                    }
+                    changed.run();
+                }
+
+                public void onDeleteVideoFailed(Uri videoFile)
+                {
+                    PreviewNotice.show(context, com.archos.mediacenter.video.browser.Delete.failureMessage(videoFile),
+                                       true);
+                }
+
+                public void onFolderRemoved(Uri folder)
+                {
+                }
+
+                public void onDeleteSuccess()
+                {
+                    changed.run();
+                }
+            }, context);
+        holder[0] = delete;
+        if (files.size() == 1)
+        {
+            delete.startDeleteProcess(files.get(0));
+        }
+        else
+        {
+            delete.startMultipleDeleteProcess(files);
+        }
     }
 }

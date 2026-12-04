@@ -20,6 +20,7 @@ import com.archos.mediacenter.video.scanning.LibraryScanController;
 import com.archos.mediacenter.video.scanning.ScanProgress;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * The redesigned Files page (owner, 6–12 Nov 2026; mock-ups network-files-tabs/33–44; RULES): plain charcoal, tabs
@@ -131,7 +132,26 @@ public final class FilesPage extends LinearLayout
     public boolean atTop()
     {
         View focus = findFocus();
+        // P33 (owner, 27 Nov): Your Library scrolled down is not at its top: Up scrolls it back first, and only Up at
+        // the very top leaves for the top bar.
+        if (tabs.openTab() == YOUR_LIBRARY && browser == null && yourLibraryScroll() > 0)
+        {
+            return false;
+        }
         return focus == null || isInside(top, focus);
+    }
+
+    /** How far Your Library is scrolled down (0 at its top, or when it has no scrolling content). */
+    int yourLibraryScroll()
+    {
+        for (int i = 0; i < body.getChildCount(); i++)
+        {
+            if (body.getChildAt(i) instanceof ScrollView)
+            {
+                return body.getChildAt(i).getScrollY();
+            }
+        }
+        return 0;
     }
 
     /**
@@ -433,12 +453,28 @@ public final class FilesPage extends LinearLayout
         show(tabs.openTab());
     }
 
+    /**
+     * P31 (owner, 27 Nov; RULES §4): Down from the top bar into Files lands on the open tab, never straight on the
+     * content. True when the open tab took focus.
+     */
+    public boolean focusOpenTab()
+    {
+        View open = tabs.tab(tabs.openTab());
+        return open != null && open.requestFocus();
+    }
+
     /** New figures from the library; the open tab and the summary redraw. */
     public void update(LibraryCareCounts latest, int videoCount, long lastScan, boolean scanRunning)
     {
         counts = latest;
         videos = videoCount;
         lastScanMs = lastScan;
+        if (checkingMissing && scanning && !scanRunning)
+        {
+            // P5: Check now's scan has ended; the row says "Done · none missing" (or shows the count) for a moment.
+            checkingMissing = false;
+            checkedMissingAt = System.currentTimeMillis();
+        }
         scanning = scanRunning;
         publishBadge();
         nextWaiting();
@@ -555,27 +591,31 @@ public final class FilesPage extends LinearLayout
     {
         LibraryStats s = stats == null ? LibraryStats.of(new java.util.ArrayList<>(), 0) : stats;
         heading(column, "Total Library", "chart", false);
-        statRow(column, "list", s.all.name,
-                joinDot(count(s.all.titles, "title"), count(s.all.videos, "video"), size(s.all.bytes())),
-                places(s.all), true);
-        statRow(column, "check", "Watched", s.watchedTitles + " of " + count(s.all.titles, "title"),
-                s.percent(s.watchedTitles) + "%", false);
+        statRow(column, "list", s.all.name, places(s.all), size(s.all.bytes()),
+                joinDot(count(s.all.titles, "title"), count(s.all.videos, "video")), true);
+        statRow(column, "check", "Watched", "Titles you have finished", s.percent(s.watchedTitles) + "%",
+                s.watchedTitles + " of " + count(s.all.titles, "title"), false);
         statRow(column, "time", "Time to watch everything", "Every unwatched title and episode",
                 String.format(java.util.Locale.UK, "%,d hours", s.hoursToWatch), false);
         // Every quality (F21): 4K, 1080p, 720p, SD and HDR; counts of videos, then their share.
-        statRow(column, "hdr", "Picture", s.pictureCounts() + " videos", s.picturePercents(), false);
+        // FILES.md: values stay stacked, a quality label over its number; every quality's share on the line.
+        statRow(column, "hdr", "Picture", s.picturePercents(), s.topPicture().isEmpty() ? "Unknown" : s.topPicture(),
+                s.topPictureShare(), false);
         java.text.DateFormat month = new java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.UK);
         statRow(column, "folder", "Added this month", "Since " + month.format(monthStart()),
                 count(s.addedThisMonth, "title"), false);
         heading(column, "By Library Page", "film", true);
         for (LibraryStats.Page page : new LibraryStats.Page[] {s.movies, s.shows})
         {
-            String line = page == s.shows
-                ? joinDot(count(page.titles, "title"), count(page.videos, "episode"), size(page.bytes()))
-                : joinDot(count(page.titles, "title"), size(page.bytes()));
-            statRow(column, page == s.shows ? "tv" : "film", page.name, line, places(page), false);
+            String under = page == s.shows
+                ? joinDot(count(page.titles, "title"), count(page.videos, "episode"))
+                : count(page.titles, "title");
+            statRow(column, page == s.shows ? "tv" : "film", page.name, places(page), size(page.bytes()), under,
+                    false);
         }
         ownPage(column);
+        bySource(column);
+        biggestMovies(column);
         if (!s.heaviest.isEmpty())
         {
             heading(column, "Most Space Per Episode", "sort", true);
@@ -583,7 +623,7 @@ public final class FilesPage extends LinearLayout
             {
                 statRow(column, "tv", heavy.show,
                         joinDot(count(heavy.episodes, "episode"), size(heavy.bytes)),
-                        size(heavy.perEpisode()) + " per episode", false);
+                        size(heavy.perEpisode()), "per episode", false);
             }
         }
     }
@@ -618,7 +658,130 @@ public final class FilesPage extends LinearLayout
                 }
             }
         }
-        statRow(column, "library", page.name, joinDot(count(titles, "title"), size(bytes)), "", false);
+        // M7 (owner, 26 Nov): every library page, built-in or your own, has its size on the right.
+        statRow(column, "library", page.name, "Your own library page", size(bytes), count(titles, "title"), false);
+    }
+
+    /** Your Library › By Source (FILES.md): the videos on each drive or connection, then by connection type. */
+    private void bySource(LinearLayout column)
+    {
+        com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot snapshot =
+            com.archos.mediacenter.video.leanback.PreviewLibraryLoader.memoryCache();
+        if (snapshot == null)
+        {
+            return;
+        }
+        java.util.Map<String, long[]> sources = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        java.util.Map<String, long[]> kinds = new java.util.TreeMap<>();
+        java.util.List<com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry> all =
+            new java.util.ArrayList<>(snapshot.movies);
+        all.addAll(snapshot.episodes);
+        for (com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry entry : all)
+        {
+            if (!(entry.media instanceof com.archos.mediacenter.video.browser.adapters.object.Video))
+            {
+                continue;
+            }
+            com.archos.mediacenter.video.browser.adapters.object.Video video =
+                (com.archos.mediacenter.video.browser.adapters.object.Video) entry.media;
+            android.net.Uri uri = video.getFileUri();
+            String kind = sourceKind(uri);
+            String name = com.archos.mediacenter.video.browser.Delete.serverName(uri) + " · " + kind;
+            long[] source = sources.computeIfAbsent(name, k -> new long[2]);
+            source[0]++;
+            source[1] += Math.max(0, video.getSize());
+            long[] byKind = kinds.computeIfAbsent(kind, k -> new long[2]);
+            byKind[0]++;
+            byKind[1] += Math.max(0, video.getSize());
+        }
+        if (sources.isEmpty())
+        {
+            return;
+        }
+        heading(column, "By Source", "storage", true);
+        statRow(column, "info", "The videos in your library on each source",
+                "Not the space left on it", "", false);
+        for (java.util.Map.Entry<String, long[]> source : sources.entrySet())
+        {
+            statRow(column, "source", source.getKey(), "Videos in your library here", size(source.getValue()[1]),
+                    count(source.getValue()[0], "video"), false);
+        }
+        List<String> parts = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<String, long[]> kind : kinds.entrySet())
+        {
+            parts.add(kind.getKey() + " " + size(kind.getValue()[1]));
+        }
+        statRow(column, "network", "By connection type", TextUtils.join(" · ", parts), "", false);
+    }
+
+    /** "USB", "SMB", "WebDAV", "SFTP", "FTP" or "This device". */
+    static String sourceKind(android.net.Uri uri)
+    {
+        String scheme = uri == null || uri.getScheme() == null ? "file" : uri.getScheme().toLowerCase(Locale.ROOT);
+        switch (scheme)
+        {
+        case "smb":
+            return "SMB";
+        case "webdav":
+        case "webdavs":
+        case "https":
+        case "http":
+            return "WebDAV";
+        case "sftp":
+            return "SFTP";
+        case "ftp":
+        case "ftps":
+            return "FTP";
+        default:
+            String path = uri == null ? "" : String.valueOf(uri.getPath());
+            return path.startsWith("/storage/") && !path.startsWith("/storage/emulated") ? "USB" : "This device";
+        }
+    }
+
+    /** Your Library › Biggest Movies (owner, 26 Nov): the three largest films, size on the right. */
+    private void biggestMovies(LinearLayout column)
+    {
+        com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot snapshot =
+            com.archos.mediacenter.video.leanback.PreviewLibraryLoader.memoryCache();
+        if (snapshot == null || snapshot.movies.isEmpty())
+        {
+            return;
+        }
+        java.util.List<com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry> films =
+            new java.util.ArrayList<>(snapshot.movies);
+        films.sort((a, b) -> Long.compare(bytes(b), bytes(a)));
+        heading(column, "Biggest Movies", "film", true);
+        for (int i = 0; i < Math.min(3, films.size()); i++)
+        {
+            com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry film = films.get(i);
+            com.archos.mediacenter.video.browser.adapters.object.Video video =
+                (com.archos.mediacenter.video.browser.adapters.object.Video) film.media;
+            int year = video instanceof com.archos.mediacenter.video.browser.adapters.object.Movie
+                ? ((com.archos.mediacenter.video.browser.adapters.object.Movie) video).getYear() : 0;
+            String quality = com.archos.mediacenter.video.leanback.PreviewVariants.fileBadge(getContext(), video);
+            long ms = video.getDurationMs() > 0 ? video.getDurationMs() : film.runtime;
+            List<String> facts = new java.util.ArrayList<>();
+            if (year > 0)
+            {
+                facts.add(String.valueOf(year));
+            }
+            if (!quality.isEmpty())
+            {
+                facts.add(quality);
+            }
+            if (ms > 0)
+            {
+                long minutes = ms / 60000;
+                facts.add(minutes >= 60 ? minutes / 60 + " h " + minutes % 60 + " min" : minutes + " min");
+            }
+            statRow(column, "film", video.getName(), TextUtils.join(" · ", facts), size(bytes(film)), false);
+        }
+    }
+
+    private static long bytes(com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry entry)
+    {
+        return entry.media instanceof com.archos.mediacenter.video.browser.adapters.object.Video
+            ? ((com.archos.mediacenter.video.browser.adapters.object.Video) entry.media).getSize() : 0;
     }
 
     private static String joinDot(String... parts)
@@ -656,45 +819,58 @@ public final class FilesPage extends LinearLayout
     /** A row of figures: name and second line on the left, the figures in white on the right. */
     private void statRow(LinearLayout column, String icon, String name, String line, String value, boolean first)
     {
+        statRow(column, icon, name, line, value, "", first);
+    }
+
+    /**
+     * One read-only fact row of Your Library (FILES.md, tv/22 v2): nothing focusable (Down / Up scroll the tab); the
+     * value on the right is stacked over a quieter one ("1.4 TB" over "212 videos"), so sizes line up in one column.
+     */
+    private void statRow(LinearLayout column, String icon, String name, String line, String value, String under,
+                         boolean first)
+    {
         Context context = getContext();
         LinearLayout row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setFocusable(true);
-        row.setFocusableInTouchMode(true);
+        row.setFocusable(false);
         row.setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
         int pad = SupernovaStyle.dp(context, 20);
         row.setPadding(pad, 0, pad, 0);
-        row.setContentDescription(name + ", " + value);
+        row.setContentDescription(under.isEmpty() ? name + ", " + value : name + ", " + value + ", " + under);
         TextView mark = new TextView(context);
         PreviewIcon.apply(mark, icon, 16);
         row.addView(mark, new LayoutParams(SupernovaStyle.dp(context, 36), -2));
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(VERTICAL);
-        TextView title = text(name, 18, Color.WHITE);
-        TextView second = text(line, 13.5f, SECOND_LINE);
-        words.addView(title);
-        words.addView(second);
+        words.addView(text(name, 18, Color.WHITE));
+        words.addView(text(line, 13.5f, SECOND_LINE));
         row.addView(words, new LayoutParams(0, -2, 1));
+        LinearLayout figures = new LinearLayout(context);
+        figures.setOrientation(VERTICAL);
+        figures.setGravity(Gravity.END);
         TextView figure = text(value, 15, Color.WHITE);
+        figure.setGravity(Gravity.END);
+        figure.setFontFeatureSettings("tnum");
         figure.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-        row.addView(figure, new LayoutParams(-2, -2));
-        row.setOnFocusChangeListener((view, focused) -> {
-            int ink = focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE;
-            title.setTextColor(ink);
-            second.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : SECOND_LINE);
-            figure.setTextColor(ink);
-            mark.setTextColor(ink);
-            SupernovaStyle.inkIcons(mark, ink);
-            row.setBackground(focused ? box(SupernovaStyle.FOCUS_FILL) : null);
-        });
+        figures.addView(figure);
+        if (!under.isEmpty())
+        {
+            TextView quiet = text(under, 13.5f, SECOND_LINE);
+            quiet.setGravity(Gravity.END);
+            quiet.setFontFeatureSettings("tnum");
+            figures.addView(quiet);
+        }
+        row.addView(figures, new LayoutParams(-2, -2));
         Object previous = column.getChildCount() == 0 ? null : column.getChildAt(column.getChildCount() - 1).getTag();
         if (previous instanceof String && ((String) previous).startsWith(ROW))
         {
+            // Faint row lines: a long read-only list of facts (FILES.md).
             View divider = new View(context);
             divider.setBackgroundColor(LINE);
+            divider.setAlpha(0.5f);
             column.addView(divider, new LayoutParams(-1, Math.max(1, SupernovaStyle.dp(context, 1))));
         }
-        row.setTag(first ? "files.row.first" : ROW);
+        row.setTag(first ? "files.stat.first" : ROW);
         column.addView(row, new LayoutParams(-1, SupernovaStyle.dp(context, ROW_HEIGHT_DP)));
     }
 
@@ -705,10 +881,107 @@ public final class FilesPage extends LinearLayout
     private void showSummary()
     {
         summary.removeAllViews();
-        TextView control = text(scanLabel(scanning, scanPercent()), 18, Color.WHITE);
+        ScanProgress progress = currentProgress();
+        String words = progress != null && (scanning || progress.running
+                                                || System.currentTimeMillis() - finishedAt(progress) < DONE_SHOWS_MS)
+            ? narrate(progress) + (waiting.isEmpty() ? "" : " · " + waiting.size() + " more waiting")
+            : scanLabel(scanning, scanPercent());
+        TextView control = text(words, 18, Color.WHITE);
+        // Fixed-width digits, so the words never jiggle as numbers change (FILES.md).
+        control.setFontFeatureSettings("tnum");
+        control.setSingleLine(true);
+        control.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         PreviewIcon.apply(control, "scan", 16);
         summary.addView(control);
         scanControl(control);
+    }
+
+    /** How long "Done · 3 new · 1 missing" stays before "Scan library" comes back. */
+    static final long DONE_SHOWS_MS = 5000;
+    /** About 45 characters at most; long source names end "…". */
+    static final int NARRATION_MAX = 45;
+
+    private static ScanProgress currentProgress()
+    {
+        try
+        {
+            return com.archos.mediacenter.video.leanback.PreviewLibraryScan.progress();
+        }
+        catch (RuntimeException unavailable)
+        {
+            return null;
+        }
+    }
+
+    private static long finishedAt(ScanProgress progress)
+    {
+        return progress.startedUtcMs + Math.max(0, progress.durationMs);
+    }
+
+    /**
+     * Scan library narrates every step, never a bare "Scanning" (FILES.md, `tv/23`): Connecting to Seedbox… →
+     * Looking in Seedbox · 42% → Found 3 new videos → Done · 3 new · 1 missing; a failure says so in place
+     * ("Couldn't connect to Living-room NAS"). Pure, for tests.
+     */
+    public static String narrate(ScanProgress p)
+    {
+        String source = shortName(p.sourceLabel == null || p.sourceLabel.isEmpty() ? "your library" : p.sourceLabel);
+        if (p.running && p.stopping)
+        {
+            return "Stopping…";
+        }
+        if (p.running)
+        {
+            if (p.total <= 0 && p.checked <= 0)
+            {
+                return "Connecting to " + source + "…";
+            }
+            if (p.total > 0 && p.checked >= p.total && p.added > 0)
+            {
+                return "Found " + p.added + (p.added == 1 ? " new video" : " new videos");
+            }
+            if (p.total > 0)
+            {
+                long percent = Math.max(0, Math.min(100, p.checked * 100 / p.total));
+                return "Looking in " + source + " · " + percent + "%";
+            }
+            return "Looking in " + source;
+        }
+        switch (p.failure)
+        {
+        case NONE:
+            List<String> parts = new java.util.ArrayList<>();
+            parts.add("Done");
+            parts.add(p.added + " new");
+            if (p.removed > 0)
+            {
+                parts.add(p.removed + " missing");
+            }
+            if (p.updated > 0)
+            {
+                parts.add(p.updated + " updated");
+            }
+            return TextUtils.join(" · ", parts);
+        case CANCELLED:
+            return "Stopped";
+        case SIGN_IN:
+            return "Couldn't sign in to " + source;
+        case TIMEOUT:
+            return source + " took too long to answer";
+        case PERMISSION:
+            return source + " didn't allow Supernova in";
+        case STORAGE:
+            return "Couldn't read " + source;
+        default:
+            return "Couldn't connect to " + source;
+        }
+    }
+
+    /** A source name short enough for the narration (the rest of the line stays). */
+    static String shortName(String name)
+    {
+        int room = NARRATION_MAX - 22;
+        return name.length() <= room ? name : name.substring(0, room - 1) + "…";
     }
 
     /** "Scan library", or "Scanning · 42%" (just "Scanning" until the size is known). Pure, for tests. */
@@ -773,6 +1046,31 @@ public final class FilesPage extends LinearLayout
     private final java.util.Set<String> waiting = new java.util.LinkedHashSet<>();
     private final List<String[]> unreadableRows = new java.util.ArrayList<>();
 
+    /** P5: Check now was pressed and its scan is running. */
+    private boolean checkingMissing;
+    /** P5: when the last Check now finished (0 = none yet), for "Done · none missing". */
+    private long checkedMissingAt;
+
+    /** P5: the Missing files row's pill. Pure, for tests. */
+    static String missingPill(boolean ready, int missing, boolean checking, boolean justChecked)
+    {
+        if (!ready)
+            return "Loading…";
+        if (checking)
+            return "Checking…";
+        if (missing > 0)
+            return LibraryCareCounts.pill(missing, "file", "files");
+        return justChecked ? "Done · none missing" : "Check now";
+    }
+
+    private void checkMissingNow()
+    {
+        if (scanning)
+            return;
+        checkingMissing = true;
+        scanNow.run();
+    }
+
     private void libraryCare(LinearLayout column)
     {
         if (carePage != null)
@@ -784,9 +1082,15 @@ public final class FilesPage extends LinearLayout
         boolean ready = counts != null;
         int missing = ready ? counts.missing : -1;
         int unmatched = ready ? notMatched().size() : -1;
+        // P5 (owner, 27 Nov): the row always does something. With items OK opens the list; with none, OK runs
+        // Check now in the row (a scan of every source, which marks missing files folder by folder).
+        boolean justChecked = checkedMissingAt > 0
+            && System.currentTimeMillis() - checkedMissingAt < DONE_SHOWS_MS;
         row(column, "folder", "Missing files", "In your library but no longer found",
-            ready ? LibraryCareCounts.pill(missing, "file", "files") : "Loading…",
-            missing > 0 ? () -> openCare("missing") : null, true);
+            missingPill(ready, missing, checkingMissing && scanning, justChecked),
+            missing > 0 ? () -> openCare("missing") : ready ? this::checkMissingNow : null, true);
+        if (missing <= 0)
+            hideChevron(column.getChildAt(column.getChildCount() - 1));
         row(column, "film", "Couldn't be read", "Files Supernova could not open",
             unreadable < 0 ? "Loading…" : LibraryCareCounts.pill(unreadable, "file", "files"),
             unreadable > 0 ? () -> openCare("unreadable") : null, false);
@@ -816,6 +1120,14 @@ public final class FilesPage extends LinearLayout
         {
             hideChevron(check);
         }
+        int toFix = toFix().size();
+        row(column, "edit", "To fix", "Titles that need a new match", LibraryCareCounts.pill(toFix, "title", "titles"),
+            toFix > 0 ? () -> openCare("fix") : null, false);
+        heading(column, "Kept By You", "eye-off", true);
+        int hidden = com.archos.mediacenter.video.leanback.HeroExclusions.titles(getContext(),
+            com.archos.mediacenter.video.leanback.PreviewLibraryLoader.memoryCache()).size();
+        row(column, "hero-exclude", "Excluded from hero", "Titles kept off Home's hero",
+            LibraryCareCounts.pill(hidden, "title", "titles"), hidden > 0 ? () -> openCare("hero") : null, false);
         scanOneSource(column);
         recentScans(column);
     }
@@ -848,9 +1160,13 @@ public final class FilesPage extends LinearLayout
         List<com.archos.mediacenter.video.browser.adapters.object.Video> found = new java.util.ArrayList<>();
         for (com.archos.mediacenter.video.browser.adapters.object.Base item : media)
         {
-            if (!(item instanceof com.archos.mediacenter.video.browser.adapters.object.Video)
-                || item instanceof com.archos.mediacenter.video.browser.adapters.object.Movie
-                || item instanceof com.archos.mediacenter.video.browser.adapters.object.Episode)
+            if (!(item instanceof com.archos.mediacenter.video.browser.adapters.object.Video))
+            {
+                continue;
+            }
+            if ((item instanceof com.archos.mediacenter.video.browser.adapters.object.Movie
+                 || item instanceof com.archos.mediacenter.video.browser.adapters.object.Episode)
+                && !looksMismatched((com.archos.mediacenter.video.browser.adapters.object.Video) item))
             {
                 continue;
             }
@@ -864,12 +1180,38 @@ public final class FilesPage extends LinearLayout
         return found;
     }
 
+    /** P6 (b): a matched title that shares no word with the name in its file or folder (MatchSanity). */
+    static boolean looksMismatched(com.archos.mediacenter.video.browser.adapters.object.Video video)
+    {
+        android.net.Uri uri = video.getFileUri();
+        String file = uri == null ? null : uri.getLastPathSegment();
+        String matched = video instanceof com.archos.mediacenter.video.browser.adapters.object.Episode
+            ? ((com.archos.mediacenter.video.browser.adapters.object.Episode) video).getShowName()
+            : video.getName();
+        String folder = showFolder(uri);
+        return MatchSanity.looksWrong(file, folder, matched);
+    }
+
+    /** The folder that names the title: the parent, or the grandparent when the parent is "Season 01". */
+    private static String showFolder(android.net.Uri uri)
+    {
+        android.net.Uri folder = uri == null ? null : parent(uri);
+        String name = folder == null ? null : folder.getLastPathSegment();
+        if (name != null && name.matches("(?i)(season|series|specials)[ ._-]*\\d*"))
+        {
+            android.net.Uri above = parent(folder);
+            return above == null ? name : above.getLastPathSegment();
+        }
+        return name;
+    }
+
     private static final String CARE = "files_library_care";
 
     private void carePage(LinearLayout column)
     {
         String[] titles = {"missing", "Missing files", "unreadable", "Couldn't be read", "unmatched", "Not matched",
-                           "review", "Check matches", "scans", "All scans"};
+                           "review", "Check matches", "scans", "All scans", "fix", "To fix",
+                           "hero", "Excluded from hero"};
         String title = carePage;
         for (int index = 0; index < titles.length; index += 2)
         {
@@ -877,6 +1219,13 @@ public final class FilesPage extends LinearLayout
             {
                 title = titles[index + 1];
             }
+        }
+        if (carePage.startsWith("scan:"))
+        {
+            List<ScanProgress> recent = LibraryScanController.recentScans();
+            int at = Integer.parseInt(carePage.substring(5));
+            title = "Recent scans" + (at < recent.size() && recent.get(at).sourceLabel != null
+                ? "  ›  " + recent.get(at).sourceLabel : "");
         }
         // The path is a signpost, not focusable; Back returns to Library Care.
         TextView crumb = text("Library Care  ›  " + title, 15, SECOND_LINE);
@@ -897,7 +1246,18 @@ public final class FilesPage extends LinearLayout
             case "review":
                 matchResults(column);
                 break;
+            case "fix":
+                toFixPage(column);
+                break;
+            case "hero":
+                heroPage(column);
+                break;
             default:
+                if (carePage.startsWith("scan:"))
+                {
+                    scanDetails(column, Integer.parseInt(carePage.substring(5)));
+                    break;
+                }
                 allScans(column);
                 break;
         }
@@ -924,6 +1284,11 @@ public final class FilesPage extends LinearLayout
             String key = "missing:" + file.id;
             String where = (file.sourceName == null || file.sourceName.isEmpty() ? "Unknown source" : file.sourceName)
                 + (file.folder == null || file.folder.isEmpty() ? "" : " › " + file.folder);
+            // P2/P4: a copy whose connection is gone says so.
+            if (ConnectionGone.flagged(getContext(), file.id))
+            {
+                where = "Its connection was removed · " + where;
+            }
             String name = file.title == null || file.title.isEmpty() ? file.oldFileName : file.title;
             List<Action> actions = new java.util.ArrayList<>();
             actions.add(new Action("Find it again", "search", () -> missingWork(file, key, true)));
@@ -931,6 +1296,11 @@ public final class FilesPage extends LinearLayout
             actionRow(column, "folder", name, outcomes.containsKey(key) ? outcomes.get(key) : where, null, actions,
                       false);
         }
+        TextView note = text("Find it again looks for the same file and links it back, keeping where you stopped. "
+                             + "Remove takes it out of your library only.", 14, SECOND_LINE);
+        note.setSingleLine(false);
+        note.setPadding(0, SupernovaStyle.dp(getContext(), 14), 0, 0);
+        column.addView(note);
     }
 
     private void missingWork(com.archos.mediacenter.video.health.MissingFilesRepository.MissingFile file, String key,
@@ -1015,8 +1385,14 @@ public final class FilesPage extends LinearLayout
             column.addView(text(unreadable > 0 ? "Looking…" : "Every file could be read", 16, Color.WHITE));
             return;
         }
-        for (String[] row : unreadableRows)
+        java.util.Set<String> fine = getContext().getSharedPreferences(CARE, Context.MODE_PRIVATE)
+            .getStringSet("plays_fine", java.util.Collections.emptySet());
+        for (String[] row : new java.util.ArrayList<>(unreadableRows))
         {
+            if (fine.contains(row[0]))
+            {
+                continue;
+            }
             android.net.Uri uri = android.net.Uri.parse(row[0]);
             String name = uri.getLastPathSegment() == null ? row[0] : uri.getLastPathSegment();
             String key = "unreadable:" + row[0];
@@ -1030,9 +1406,12 @@ public final class FilesPage extends LinearLayout
                 outcomes.put(key, "Trying again with the next scan");
                 show(LIBRARY_CARE);
             }));
-            actions.add(new Action("Exclude", "remove", () -> {
-                boolean done = LibraryChanges.apply(getContext(), selection -> selection.exclude(uri));
-                outcomes.put(key, done ? "Excluded: the library leaves it out" : "Couldn't exclude it just now");
+            // "This is fine" beside the fix (FILES.md): the item leaves the list and its count.
+            actions.add(new Action("It plays fine", "check", () -> {
+                fine("plays_fine", row[0]);
+                unreadableRows.remove(row);
+                unreadable = Math.max(0, unreadable - 1);
+                publishBadge();
                 show(LIBRARY_CARE);
             }));
             String folder = parent(uri) == null ? "" : parent(uri).getPath();
@@ -1068,18 +1447,172 @@ public final class FilesPage extends LinearLayout
                     folderActions.fixMatch(video);
                 }
             }));
-            actions.add(new Action("Not a movie", "cancel", () -> {
-                android.content.SharedPreferences care =
-                    getContext().getSharedPreferences(CARE, Context.MODE_PRIVATE);
-                java.util.Set<String> skipped = new java.util.HashSet<>(
-                    care.getStringSet("not_a_movie", java.util.Collections.emptySet()));
-                skipped.add(String.valueOf(video.getId()));
-                care.edit().putStringSet("not_a_movie", skipped).apply();
+            actions.add(new Action("It's right", "check", () -> {
+                fine("not_a_movie", String.valueOf(video.getId()));
                 publishBadge();
                 show(LIBRARY_CARE);
             }));
             String name = video.getName() == null ? video.getFilenameNonCryptic() : video.getName();
-            actionRow(column, "film", name, video.getFilenameNonCryptic(), null, actions, false);
+            actionRow(column, "film", name, bestGuess(video.getFilenameNonCryptic(), where(video)), null, actions,
+                      false);
+        }
+        pendingLine(column);
+    }
+
+    /** M5: "Matching N new titles: they're not listed while Supernova is still looking them up." */
+    private void pendingLine(LinearLayout column)
+    {
+        int pending = counts == null ? 0 : counts.pending;
+        if (pending <= 0)
+        {
+            return;
+        }
+        TextView line = text("Matching " + pending + (pending == 1 ? " new title" : " new titles")
+                             + ": they're not listed while Supernova is still looking them up.", 14, SECOND_LINE);
+        line.setSingleLine(false);
+        line.setPadding(0, SupernovaStyle.dp(getContext(), 14), 0, 0);
+        column.addView(line);
+    }
+
+    private static String where(com.archos.mediacenter.video.browser.adapters.object.Video video)
+    {
+        android.net.Uri uri = video.getFileUri();
+        android.net.Uri folder = uri == null ? null : parent(uri);
+        return folder == null || folder.getLastPathSegment() == null ? "" : folder.getLastPathSegment();
+    }
+
+    /**
+     * The best guess from the file name (FILES.md, tv/20b): "Looks like Blue Planet III · S1 E2 · from the file
+     * name", or "No guess yet · <where>".
+     */
+    static String bestGuess(String fileName, String where)
+    {
+        String name = fileName == null ? "" : fileName.replaceAll("\\.[A-Za-z0-9]{2,4}$", "");
+        java.util.regex.Matcher episode =
+            java.util.regex.Pattern.compile("(?i)[ ._-]s(\\d{1,2})[ ._-]?e(\\d{1,3})").matcher(name);
+        String title = name;
+        String tail = "";
+        if (episode.find())
+        {
+            title = name.substring(0, episode.start());
+            tail = " · S" + Integer.parseInt(episode.group(1)) + " E" + Integer.parseInt(episode.group(2));
+        }
+        else
+        {
+            java.util.regex.Matcher year = java.util.regex.Pattern.compile("[ ._(\\[-](19|20)\\d\\d").matcher(name);
+            if (year.find())
+            {
+                title = name.substring(0, year.start());
+            }
+        }
+        title = title.replaceAll("[._]+", " ").trim();
+        if (title.isEmpty() || title.length() < 2)
+        {
+            return "No guess yet" + (where == null || where.isEmpty() ? "" : " · " + where);
+        }
+        return "Looks like " + title + tail + " · from the file name";
+    }
+
+    /** An item answered "this is fine": it leaves its list and its count. */
+    private void fine(String list, String id)
+    {
+        android.content.SharedPreferences care = getContext().getSharedPreferences(CARE, Context.MODE_PRIVATE);
+        java.util.Set<String> kept = new java.util.HashSet<>(care.getStringSet(list, java.util.Collections.emptySet()));
+        kept.add(id);
+        care.edit().putStringSet(list, kept).apply();
+    }
+
+    /** To fix (FILES.md, tv/17): titles TMDB no longer knows (D16), each with Fix match · It's right. */
+    private List<com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry> toFix()
+    {
+        List<com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry> found = new java.util.ArrayList<>();
+        com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot snapshot =
+            com.archos.mediacenter.video.leanback.PreviewLibraryLoader.memoryCache();
+        if (snapshot == null)
+        {
+            return found;
+        }
+        java.util.Set<String> fine = getContext().getSharedPreferences(CARE, Context.MODE_PRIVATE)
+            .getStringSet("fix_is_right", java.util.Collections.emptySet());
+        List<com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry> all =
+            new java.util.ArrayList<>(snapshot.movies);
+        all.addAll(snapshot.shows);
+        for (com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry entry : all)
+        {
+            String kind = entry.media instanceof com.archos.mediacenter.video.browser.adapters.object.Tvshow
+                ? "tv" : "movie";
+            if (entry.onlineId > 0 && com.archos.mediacenter.video.leanback.TmdbGone.gone(getContext(), kind,
+                                                                                       entry.onlineId)
+                && !fine.contains(kind + ":" + entry.onlineId))
+            {
+                found.add(entry);
+            }
+        }
+        return found;
+    }
+
+    private void toFixPage(LinearLayout column)
+    {
+        List<com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry> titles = toFix();
+        if (titles.isEmpty())
+        {
+            column.addView(text("Nothing to fix", 16, Color.WHITE));
+            return;
+        }
+        for (com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry entry : titles)
+        {
+            boolean show = entry.media instanceof com.archos.mediacenter.video.browser.adapters.object.Tvshow;
+            String kind = show ? "tv" : "movie";
+            List<Action> actions = new java.util.ArrayList<>();
+            actions.add(new Action("Fix match", "edit", () -> {
+                if (folderActions != null && entry.media instanceof com.archos.mediacenter.video.browser.adapters
+                                                                        .object.Video)
+                {
+                    folderActions.fixMatch((com.archos.mediacenter.video.browser.adapters.object.Video) entry.media);
+                }
+            }));
+            actions.add(new Action("It's right", "check", () -> {
+                fine("fix_is_right", kind + ":" + entry.onlineId);
+                show(LIBRARY_CARE);
+            }));
+            actionRow(column, show ? "tv" : "film",
+                      com.archos.mediacenter.video.leanback.PreviewPages.displayName(entry),
+                      com.archos.mediacenter.video.leanback.TmdbGone.line(kind), null, actions, false);
+        }
+    }
+
+    /** Excluded from hero (FILES.md, tv/19): A–Z, Include again on the focused row, Include all again on top. */
+    private void heroPage(LinearLayout column)
+    {
+        List<com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry> titles =
+            com.archos.mediacenter.video.leanback.HeroExclusions.titles(getContext(),
+                com.archos.mediacenter.video.leanback.PreviewLibraryLoader.memoryCache());
+        if (titles.isEmpty())
+        {
+            column.addView(text("Every title can appear on the hero", 16, Color.WHITE));
+            return;
+        }
+        row(column, "plus", "Include all again", count(titles.size(), "title"), null, () -> {
+            com.archos.mediacenter.video.leanback.HeroExclusions.includeAll(getContext());
+            show(LIBRARY_CARE);
+        }, true);
+        java.text.DateFormat day = new java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.UK);
+        for (com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry entry : titles)
+        {
+            boolean show = entry.media instanceof com.archos.mediacenter.video.browser.adapters.object.Tvshow;
+            long at = com.archos.mediacenter.video.leanback.HeroExclusions.excludedAt(getContext(), entry);
+            int year = entry.media instanceof com.archos.mediacenter.video.browser.adapters.object.Movie
+                ? ((com.archos.mediacenter.video.browser.adapters.object.Movie) entry.media).getYear() : 0;
+            String line = (show ? "TV show" : "Movie") + (year > 0 ? " · " + year : "")
+                + (at > 0 ? " · excluded " + day.format(new java.util.Date(at)) : "");
+            List<Action> actions = new java.util.ArrayList<>();
+            actions.add(new Action("Include again", "plus", () -> {
+                com.archos.mediacenter.video.leanback.HeroExclusions.include(getContext(), entry);
+                show(LIBRARY_CARE);
+            }));
+            actionRow(column, show ? "tv" : "film",
+                      com.archos.mediacenter.video.leanback.PreviewPages.displayName(entry), line, null, actions,
+                      false);
         }
     }
 
@@ -1107,15 +1640,53 @@ public final class FilesPage extends LinearLayout
         {
             return;
         }
-        List<Action> actions = new java.util.ArrayList<>();
-        for (Source source : sources)
-        {
-            String label = waiting.contains(source.label) ? source.label + " · Waiting" : source.label;
-            actions.add(new Action(label, source.local ? "tv" : "integration", () -> scanSource(source)));
-        }
-        String second = waiting.isEmpty() ? "Look for new videos in one place only"
+        // Scan one source › (FILES.md, tv/21): OK opens a menu of every source with where it stands on the right;
+        // OK queues it; several can wait their turn. While scanning, the row says what the tab bar says.
+        ScanProgress now = currentProgress();
+        String second = scanning && now != null ? narrate(now)
+            + (waiting.isEmpty() ? "" : " · " + waiting.size() + " waiting")
+            : waiting.isEmpty() ? "One drive, server or folder only"
             : TextUtils.join(", ", waiting) + (waiting.size() == 1 ? " is" : " are") + " waiting for its turn";
-        actionRow(column, "integration", "Scan one source", second, null, actions, false);
+        row(column, "integration", "Scan one source", second, null, this::scanOneSourceMenu, false);
+    }
+
+    /** The menu of sources, each "Seedbox · Waiting" / "· Scanning · 42%" / "· 17:28" (its last scan). */
+    private void scanOneSourceMenu()
+    {
+        List<ScanProgress> recent = LibraryScanController.recentScans();
+        ScanProgress now = currentProgress();
+        String[] labels = new String[sources.size()];
+        String[] icons = new String[labels.length];
+        java.text.DateFormat clock = new java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.UK);
+        for (int i = 0; i < labels.length; i++)
+        {
+            Source source = sources.get(i);
+            String state = "";
+            if (waiting.contains(source.label))
+            {
+                state = "Waiting";
+            }
+            else if (now != null && now.running && source.label.equals(now.sourceLabel))
+            {
+                state = now.total > 0 ? "Scanning · " + Math.min(100, now.checked * 100 / now.total) + "%" : "Scanning";
+            }
+            else
+            {
+                for (ScanProgress scan : recent)
+                {
+                    if (source.label.equals(scan.sourceLabel))
+                    {
+                        state = scan.outcome() == ScanProgress.Outcome.FAILED ? "Couldn't connect"
+                            : clock.format(new java.util.Date(scan.startedUtcMs));
+                        break;
+                    }
+                }
+            }
+            labels[i] = state.isEmpty() ? source.label : source.label + " · " + state;
+            icons[i] = source.local ? (i == 0 ? "tv" : "usbdrive") : (i % 2 == 0 ? "integration" : "network");
+        }
+        com.archos.mediacenter.video.leanback.PreviewDialog.menu(getContext(), findFocus(), "Scan one source", labels,
+            icons, -1, n -> scanSource(sources.get(n)));
     }
 
     private void scanSource(Source source)
@@ -1161,7 +1732,7 @@ public final class FilesPage extends LinearLayout
         long now = System.currentTimeMillis();
         for (int index = 0; index < Math.min(3, scans.size()); index++)
         {
-            scanLine(column, scans.get(index), now);
+            scanRow(column, scans.get(index), now, index);
         }
         if (scans.size() > 3)
         {
@@ -1175,18 +1746,8 @@ public final class FilesPage extends LinearLayout
         long now = System.currentTimeMillis();
         for (int index = 0; index < Math.min(10, scans.size()); index++)
         {
-            scanLine(column, scans.get(index), now);
-            // FL10 (owner, 18 Nov 2026): focus stays on the page and moves through the scans, so the list scrolls;
-            // nothing to press, so a soft box (not the white one) shows where the remote is.
-            View line = column.getChildAt(column.getChildCount() - 1);
-            line.setFocusable(true);
-            line.setFocusableInTouchMode(true);
-            line.setOnFocusChangeListener((view, focused) -> view.setBackground(focused
-                ? SupernovaStyle.rounded(getContext(), 0x26FFFFFF, SupernovaStyle.SMALL_BOX_RADIUS_DP) : null));
-            if (index == 0)
-            {
-                line.setTag("files.row.first");
-            }
+            // Each scan is focusable with › and opens its Scan details (FILES.md, tv/23, tv/24).
+            scanRow(column, scans.get(index), now, index);
         }
         if (scans.isEmpty())
         {
@@ -1195,6 +1756,118 @@ public final class FilesPage extends LinearLayout
     }
 
     /** One scan as plain information: no focus, no pill, no line (RULES §5). */
+    /** A recent scan as a row with › (FILES.md, tv/23): source, "Today 18:28 · 3 new · 1 missing", its pill. */
+    private void scanRow(LinearLayout column, ScanProgress scan, long now, int index)
+    {
+        String name = scan.sourceLabel == null || scan.sourceLabel.isEmpty() ? "Library" : scan.sourceLabel;
+        String second = RecentScanLine.second(scan.outcome(), scan.failureReason(), scan.startedUtcMs, now,
+                                              scan.checked, scan.added, scan.removed);
+        row(column, scan.outcome() == ScanProgress.Outcome.FAILED ? "cancel" : "scan", name, second,
+            RecentScanLine.pill(scan.outcome()), () -> openCare("scan:" + index), false);
+    }
+
+    /**
+     * Scan details (FILES.md, tv/24): "Library Care › Recent scans › Seedbox  Today 18:28". Summary: When, Files
+     * listed, Result; then why it failed, if it did.
+     */
+    private void scanDetails(LinearLayout column, int index)
+    {
+        List<ScanProgress> scans = LibraryScanController.recentScans();
+        if (index < 0 || index >= scans.size())
+        {
+            column.addView(text("This scan is no longer kept", 16, Color.WHITE));
+            return;
+        }
+        ScanProgress scan = scans.get(index);
+        java.text.DateFormat clock = new java.text.SimpleDateFormat("d MMM yyyy HH:mm", java.util.Locale.UK);
+        heading(column, "Summary", "info", false);
+        long seconds = Math.max(0, scan.durationMs / 1000);
+        String length = seconds >= 60 ? seconds / 60 + " min " + seconds % 60 + " s" : seconds + " s";
+        fact(column, "When", clock.format(new java.util.Date(scan.startedUtcMs)) + " · " + length);
+        fact(column, "Files listed", scan.checked >= 0 ? String.format(java.util.Locale.UK, "%,d", scan.checked)
+            : "Unknown");
+        List<String> result = new java.util.ArrayList<>();
+        result.add(Math.max(0, scan.added) + " new");
+        if (scan.updated > 0)
+        {
+            result.add(scan.updated + " updated");
+        }
+        result.add(Math.max(0, scan.removed) + " missing");
+        fact(column, "Result", TextUtils.join(" · ", result));
+        fact(column, "Outcome", RecentScanLine.pill(scan.outcome())
+            + (scan.outcome() == ScanProgress.Outcome.FAILED ? " · " + scan.failureReason() : ""));
+        whatChanged(column, scan);
+        // Step by step (tv/24): the transcript, times to the second; failures in soft red.
+        List<com.archos.mediacenter.video.scanning.ScanTranscript.Line> steps =
+            com.archos.mediacenter.video.scanning.ScanTranscript.lines(scan.batchId, scan.sourceId);
+        heading(column, "Step by step", "list", true);
+        if (steps.isEmpty())
+        {
+            fact(column, "Steps", "Kept only for scans since the app last started");
+        }
+        for (com.archos.mediacenter.video.scanning.ScanTranscript.Line step : steps)
+        {
+            TextView line = text(step.text(), 14, step.failed ? 0xFFFF8A80 : SECOND_LINE);
+            line.setFontFeatureSettings("tnum");
+            line.setPadding(SupernovaStyle.dp(getContext(), 20), SupernovaStyle.dp(getContext(), 3), 0,
+                            SupernovaStyle.dp(getContext(), 3));
+            column.addView(line, new LayoutParams(-1, -2));
+        }
+    }
+
+    /**
+     * What changed (tv/24): the titles that arrived in the library while this scan ran, each with its New pill, and
+     * the count found missing (listed in Library Care › Missing files).
+     */
+    private void whatChanged(LinearLayout column, ScanProgress scan)
+    {
+        com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot snapshot =
+            com.archos.mediacenter.video.leanback.PreviewLibraryLoader.memoryCache();
+        List<String> titles = new java.util.ArrayList<>();
+        long from = scan.startedUtcMs / 1000 - 1;
+        long to = (scan.startedUtcMs + Math.max(0, scan.durationMs)) / 1000 + 60;
+        if (snapshot != null)
+        {
+            List<com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry> all =
+                new java.util.ArrayList<>(snapshot.movies);
+            all.addAll(snapshot.episodes);
+            for (com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry entry : all)
+            {
+                if (entry.added >= from && entry.added <= to && titles.size() < 20)
+                {
+                    titles.add(com.archos.mediacenter.video.leanback.PreviewPages.displayName(entry));
+                }
+            }
+        }
+        if (titles.isEmpty() && scan.removed <= 0)
+        {
+            return;
+        }
+        heading(column, "What changed", "scan", true);
+        for (String title : titles)
+        {
+            statRow(column, "film", title, "Added by this scan", "New", false);
+        }
+        if (scan.removed > 0)
+        {
+            statRow(column, "folder", scan.removed + (scan.removed == 1 ? " file missing" : " files missing"),
+                    "Listed in Library Care › Missing files", "Missing", false);
+        }
+    }
+
+    /** A read-only label and value (soft label, white value; RULES text on the page). */
+    private void fact(LinearLayout column, String label, String value)
+    {
+        LinearLayout line = new LinearLayout(getContext());
+        line.setPadding(SupernovaStyle.dp(getContext(), 20), SupernovaStyle.dp(getContext(), 6), 0,
+                        SupernovaStyle.dp(getContext(), 6));
+        line.addView(text(label, 15, SECOND_LINE), new LayoutParams(SupernovaStyle.dp(getContext(), 160), -2));
+        TextView shown = text(value, 15, Color.WHITE);
+        shown.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        line.addView(shown, new LayoutParams(0, -2, 1));
+        column.addView(line, new LayoutParams(-1, -2));
+    }
+
     private void scanLine(LinearLayout column, ScanProgress scan, long now)
     {
         LinearLayout line = new LinearLayout(getContext());
@@ -1328,18 +2001,21 @@ public final class FilesPage extends LinearLayout
         // Add a connection: the row itself opens the form (F39).
         row(column, "plus", "Add a connection", "SMB, WebDAV, SFTP or FTP", null, () -> openForm(null, null),
             column.findViewWithTag("files.row.first") == null);
-        if (found.isEmpty())
+        if (!found.isEmpty())
         {
-            return;
+            heading(column, "Found On Your Network", "search", true);
+            for (Found device : found)
+            {
+                List<Action> actions = new java.util.ArrayList<>();
+                actions.add(new Action("Open", "folder", () -> openConnection(device.uri, device.name)));
+                actions.add(new Action("Add", "plus", () -> openFoundForm(device.uri)));
+                actionRow(column, "tv", device.name, device.line, "New", actions, true);
+            }
         }
-        heading(column, "Found On Your Network", "search", true);
-        for (Found device : found)
-        {
-            List<Action> actions = new java.util.ArrayList<>();
-            actions.add(new Action("Open", "folder", () -> openConnection(device.uri, device.name)));
-            actions.add(new Action("Add", "plus", () -> openFoundForm(device.uri)));
-            actionRow(column, "tv", device.name, device.line, "New", actions, true);
-        }
+        // Advanced › Network options, moved here from Settings (FILES.md, tv/15): the last section.
+        heading(column, "Advanced", "advanced", true);
+        row(column, "network", "Network options", "SMB, finding devices and SFTP", null,
+            () -> com.archos.mediacenter.video.leanback.NetworkOptionsPanel.show(getContext(), () -> { }), false);
     }
 
     private String notice;
@@ -1444,7 +2120,8 @@ public final class FilesPage extends LinearLayout
         outcomes.put(key, "Testing…");
         show(CONNECTIONS);
         ConnectionCheck.check(getContext(), java.util.Collections.singletonList(root), (checked, answered) -> post(() -> {
-            outcomes.put(key, answered ? "Connected" : "Not reachable: no answer within 15 seconds");
+            // FILES.md (tv/10): the answer in the row's second line, plainly.
+            outcomes.put(key, answered ? "Connected" : "Can't reach it · check it's switched on and on this network");
             show(CONNECTIONS);
         }));
     }
@@ -1662,6 +2339,9 @@ public final class FilesPage extends LinearLayout
     // ---- Check matches (owner, 12 Nov 2026) --------------------------------------------------------------------
     private final List<com.archos.mediacenter.video.browser.adapters.object.Base> media = new java.util.ArrayList<>();
     private final List<MatchCheck.Change> changes = new java.util.ArrayList<>();
+    /** P6 (c): titles whose name shares no word with their file or folder, found by the last check. */
+    private final List<com.archos.mediacenter.video.browser.adapters.object.Video> looksWrong =
+        new java.util.ArrayList<>();
     private volatile boolean checking;
     private volatile boolean stopCheck;
     private int checkedSoFar;
@@ -1684,6 +2364,7 @@ public final class FilesPage extends LinearLayout
         stopCheck = false;
         checkedSoFar = 0;
         changes.clear();
+        looksWrong.clear();
         List<com.archos.mediacenter.video.browser.adapters.object.Base> library = new java.util.ArrayList<>(media);
         Context app = getContext().getApplicationContext();
         new Thread(() -> {
@@ -1696,11 +2377,22 @@ public final class FilesPage extends LinearLayout
                     });
                 }
             }, () -> stopCheck);
+            List<com.archos.mediacenter.video.browser.adapters.object.Video> wrong = wrongMatches(library);
             post(() -> {
                 checking = false;
                 lastCheckMs = System.currentTimeMillis();
                 changes.clear();
                 changes.addAll(found);
+                looksWrong.clear();
+                java.util.Set<String> fineAlready = getContext().getSharedPreferences(CARE, Context.MODE_PRIVATE)
+                    .getStringSet("not_a_movie", java.util.Collections.emptySet());
+                for (com.archos.mediacenter.video.browser.adapters.object.Video video : wrong)
+                {
+                    if (!fineAlready.contains(String.valueOf(video.getId())))
+                    {
+                        looksWrong.add(video);
+                    }
+                }
                 refreshMatches();
             });
         }, "CheckMatches").start();
@@ -1733,9 +2425,9 @@ public final class FilesPage extends LinearLayout
         {
             return "Not run yet";
         }
-        if (!changes.isEmpty())
+        if (!changes.isEmpty() || !looksWrong.isEmpty())
         {
-            return changes.size() + " to review";
+            return (changes.size() + looksWrong.size()) + " to review";
         }
         return "No changes · " + new java.text.SimpleDateFormat("d MMM", java.util.Locale.UK).format(
             new java.util.Date(lastCheckMs));
@@ -1744,9 +2436,14 @@ public final class FilesPage extends LinearLayout
     /** The Check matches review page: each change old → new with Accept · Keep current · Fix match. */
     private void matchResults(LinearLayout column)
     {
-        if (changes.isEmpty())
+        if (changes.isEmpty() && looksWrong.isEmpty())
         {
             column.addView(text("No changes: every movie still finds its own match", 16, Color.WHITE));
+            return;
+        }
+        wrongRows(column);
+        if (changes.isEmpty())
+        {
             return;
         }
         List<Action> all = new java.util.ArrayList<>();
@@ -1769,6 +2466,57 @@ public final class FilesPage extends LinearLayout
             String current = change.movie.getName() == null ? "" : change.movie.getName();
             actionRow(column, "film", current + "  →  " + change.newTitle,
                       "Found from the file name: " + change.movie.getFilenameNonCryptic(), "Movie", actions, false);
+        }
+    }
+
+    /** P6 (c): the films and episodes in the library whose matched name shares no word with their file or folder. */
+    static List<com.archos.mediacenter.video.browser.adapters.object.Video> wrongMatches(
+        List<com.archos.mediacenter.video.browser.adapters.object.Base> library)
+    {
+        List<com.archos.mediacenter.video.browser.adapters.object.Video> videos = new java.util.ArrayList<>();
+        for (com.archos.mediacenter.video.browser.adapters.object.Base item : library)
+        {
+            if (item instanceof com.archos.mediacenter.video.browser.adapters.object.Movie
+                || item instanceof com.archos.mediacenter.video.browser.adapters.object.Episode)
+            {
+                videos.add((com.archos.mediacenter.video.browser.adapters.object.Video) item);
+            }
+        }
+        return MatchCheck.mismatches(videos, FilesPage::writtenNames);
+    }
+
+    /** P6 (c): a title's file name, the folder that names it and its matched name (a show's name for an episode). */
+    static String[] writtenNames(com.archos.mediacenter.video.browser.adapters.object.Video video)
+    {
+        android.net.Uri uri = video.getFileUri();
+        String matched = video instanceof com.archos.mediacenter.video.browser.adapters.object.Episode
+            ? ((com.archos.mediacenter.video.browser.adapters.object.Episode) video).getShowName()
+            : video.getName();
+        return new String[] {uri == null ? null : uri.getLastPathSegment(), showFolder(uri), matched};
+    }
+
+    /** P6 (c): each title that looks wrongly matched, with Fix match · It's right, above the lookup's changes. */
+    private void wrongRows(LinearLayout column)
+    {
+        for (com.archos.mediacenter.video.browser.adapters.object.Video video : new java.util.ArrayList<>(looksWrong))
+        {
+            List<Action> actions = new java.util.ArrayList<>();
+            actions.add(new Action("Fix match", "edit", () -> {
+                if (folderActions != null)
+                {
+                    folderActions.fixMatch(video);
+                }
+            }));
+            actions.add(new Action("It's right", "check", () -> {
+                fine("not_a_movie", String.valueOf(video.getId()));
+                looksWrong.remove(video);
+                publishBadge();
+                refreshMatches();
+            }));
+            String[] names = writtenNames(video);
+            String matched = names[2] == null ? "" : names[2];
+            actionRow(column, "film", matched + " · looks wrong",
+                      bestGuess(video.getFilenameNonCryptic(), where(video)), null, actions, false);
         }
     }
 
@@ -1795,6 +2543,34 @@ public final class FilesPage extends LinearLayout
         }
     }
 
+    /** P32: the nearest focusable row above this one inside the page, scrolled out of sight or not; null at the top. */
+    View rowAbove(View focus)
+    {
+        java.util.ArrayList<View> candidates = new java.util.ArrayList<>();
+        body.addFocusables(candidates, View.FOCUS_UP);
+        android.graphics.Rect from = new android.graphics.Rect();
+        focus.getDrawingRect(from);
+        offsetDescendantRectToMyCoords(focus, from);
+        View best = null;
+        int bestBottom = Integer.MIN_VALUE;
+        for (View candidate : candidates)
+        {
+            if (candidate == focus || isInside(focus, candidate) || isInside(candidate, focus))
+            {
+                continue;
+            }
+            android.graphics.Rect at = new android.graphics.Rect();
+            candidate.getDrawingRect(at);
+            offsetDescendantRectToMyCoords(candidate, at);
+            if (at.bottom <= from.top && at.bottom > bestBottom)
+            {
+                best = candidate;
+                bestBottom = at.bottom;
+            }
+        }
+        return best;
+    }
+
     @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent event)
     {
@@ -1806,9 +2582,21 @@ public final class FilesPage extends LinearLayout
             View next = focus.focusSearch(View.FOCUS_UP);
             if (next == null || !isInside(body, next))
             {
+                // P32 (owner, 27 Nov): rows scrolled out of sight above are still the row above; only from the first
+                // row does Up reach the tab.
+                View above = rowAbove(focus);
+                if (above != null && above.requestFocus())
+                {
+                    return true;
+                }
                 tabs.tab(tabs.openTab()).requestFocus();
                 return true;
             }
+        }
+        if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && tabs.openTab() == YOUR_LIBRARY
+            && browser == null && (focus == null || isInside(tabs, focus)) && scrollYourLibrary(event.getKeyCode()))
+        {
+            return true;
         }
         boolean inside = browser != null || form != null && tabs.openTab() == CONNECTIONS
             || carePage != null && tabs.openTab() == LIBRARY_CARE;
@@ -1821,6 +2609,47 @@ public final class FilesPage extends LinearLayout
             return true;
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    /**
+     * Your Library is read-only (FILES.md): Down scrolls it a step while the remote stays on the tab; Up scrolls back
+     * and, at the top, goes on to the top bar as usual.
+     */
+    private boolean scrollYourLibrary(int key)
+    {
+        if (key != android.view.KeyEvent.KEYCODE_DPAD_DOWN && key != android.view.KeyEvent.KEYCODE_DPAD_UP)
+        {
+            return false;
+        }
+        ScrollView scroll = null;
+        for (int i = 0; i < body.getChildCount(); i++)
+        {
+            if (body.getChildAt(i) instanceof ScrollView)
+            {
+                scroll = (ScrollView) body.getChildAt(i);
+            }
+        }
+        if (scroll == null)
+        {
+            return false;
+        }
+        int step = SupernovaStyle.dp(getContext(), ROW_HEIGHT_DP) * 3;
+        if (key == android.view.KeyEvent.KEYCODE_DPAD_UP)
+        {
+            if (scroll.getScrollY() <= 0)
+            {
+                return false;
+            }
+            scroll.smoothScrollBy(0, -step);
+            return true;
+        }
+        scroll.smoothScrollBy(0, step);
+        View tab = tabs.tab(YOUR_LIBRARY);
+        if (!tab.isFocused())
+        {
+            tab.requestFocus();
+        }
+        return true;
     }
 
     /** Files Supernova could not open (MediaLib's read evidence); -1 while it is being counted. */

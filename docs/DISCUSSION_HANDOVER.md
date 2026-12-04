@@ -1,5 +1,46 @@
 # Discussion handover (updated 26 Nov 2026)
 
+## 4 Dec — START HERE (new discussion window)
+
+Read CLAUDE.md first (two new rules: the owner's walkthrough after every version; the final report comes last and the
+usage-limit restart for coding runs), then this section, `PROJECT_STATUS.md`, `docs/ROADMAP.md` and
+`docs/design/RULES.md`. Stability-first polish phase: designs and planning only in discussion sessions; no mock-ups
+until the owner says go; TV mock-ups go to Google Drive › Supernova › **2 Mock-ups** (new, 3 Dec; the older ones may
+still sit in Media › From Claude) in a dated folder, 1920 × 1080, speckled background.
+
+**Where things stand (3 Dec):**
+- **0.158.18 signed** (run 47201574501): 0.158.17 (crash fixes P54a/b, backup fix P54d, Backup redesign, Back up
+  automatically, Trakt page, About QR codes and licences, P20) plus Also translate other languages (Experimental;
+  sidecar `.forced`/`.foreign` subtitle files only, J55). Coding's report: `docs/0.158/REPORT_0158_C.md` › "Part C, the
+  last run" (judgement calls J49–J57).
+- **SFTP playback still fails** (P54c): opens fail at once with 0 bytes since 26 Nov (.9 onwards; not P47). 0.158.17
+  logs the real cause; the owner will send a diagnostics report after playing a network file. P47's network subtitle
+  listing is paused until SFTP is sound. Two diagnostics reads of 3 Dec are summarised in coding's P54 rows.
+- **The owner's walkthrough of 0.158.18** is next: list `docs/0.158/WALKTHROUGH_0158_18.md` (★ = not proven). Write each
+  note into a review file (e.g. `docs/0.158/REVIEW_0158_18.md`), then brief the refinement build.
+
+**The next build (refinement, before 0.159):** the walkthrough notes first; the SFTP fix from the report; faults from the
+diagnostics read (incl. memory over budget, TvshowActivity slow frames, focus slips); Stream buffer shown to everyone
+in Playback › Streaming as a stepper Standard 24 MB · Large 48 MB · Extra large 96 MB (approved 3 Dec, mock-up
+`settings-v3/tv/20-playback-streaming`; Parser sync stays hidden, J53); N3 (USB after wake, blocked by 20 merge
+conflicts: careful merge). Remind the owner to send diagnostics and ask about NOVA before coding (CLAUDE.md).
+
+**Roadmap decided 3 Dec (ROADMAP.md):** 0.159 = NOVA clean-out, then the performance pass (candidates: fall back to
+another copy, read-ahead, connection check, one-press diagnostics delivery); 0.160 = walkthrough fixes, NOVA catch-up,
+network subtitles back on, bug hunt, spring clean. The owner walks through every version. Then the Ready features:
+onboarding, Trakt list row, users and tags (Claude's suggested order).
+
+**Parked 3 Dec (REVISIT_LATER):** SDH subtitles and Hide spoilers (after 0.160); Claude's seven setup suggestions and
+six "out there" ideas. Two further batches of "wild" ideas were offered in chat (Director's cut, smart lighting,
+spoiler-proof notifications, cinema mode, sleep detective, watch party, soundtrack shelf, ask the TV, living posters,
+library rewind; star ratings, episode roulette, language learner mode, fan-cut playlists, favourite moments,
+weather-aware Home, house rules, commentary mixer, ambient channel, library family tree): not parked yet; ask.
+
+**Drive:** the owner asked Gemini to tidy the Supernova folder into 1 APKs · 2 Mock-ups · 3 Research · 4 Reference ·
+9 Archive; "2 Mock-ups" exists, the rest wasn't checked. The Drive connector can only move files it made.
+
+**Coding sessions:** check them with get_session/list_events; nudge with send_message (priority "next" when mid-turn).
+
 ## 2 Dec — START HERE (new discussion window)
 **Where things stand:** 0.158.12 is the newest signed APK (27 Nov). The owner's Shield review of it is
 `docs/0.158/REVIEW_0158_12.md` (P1–P53). The **next coding run** is fully briefed in `docs/0.158/BRIEF_0158_C.md`:

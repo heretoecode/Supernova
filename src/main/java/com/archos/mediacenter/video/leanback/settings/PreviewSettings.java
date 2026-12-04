@@ -316,6 +316,25 @@ public final class PreviewSettings {
         every.setEntryValues(new String[] {"8000", "12000", "20000"});
         every.setDefaultValue("8000");
         categories.get("Home & Discovery").addPreference(every);
+        ListPreference look = new ListPreference(fragment.requireContext());
+        look.setKey(com.archos.mediacenter.video.scanning.LookForNewVideos.KEY);
+        look.setTitle("Look for new videos");
+        look.setEntries(com.archos.mediacenter.video.scanning.LookForNewVideos.LABELS);
+        look.setEntryValues(com.archos.mediacenter.video.scanning.LookForNewVideos.VALUES);
+        look.setDefaultValue(com.archos.mediacenter.video.scanning.LookForNewVideos.DEFAULT);
+        look.setOnPreferenceChangeListener((p, value) -> {
+            com.archos.mediacenter.video.leanback.PreviewAutoScanPolicy.choose(fragment.requireContext(),
+                                                                               String.valueOf(value));
+            return true;
+        });
+        categories.get("Home & Discovery").addPreference(look);
+        ListPreference earlier = new ListPreference(fragment.requireContext());
+        earlier.setKey(com.archos.mediacenter.video.player.StartEarlier.KEY);
+        earlier.setTitle("Start a little earlier");
+        earlier.setEntries(com.archos.mediacenter.video.player.StartEarlier.LABELS);
+        earlier.setEntryValues(com.archos.mediacenter.video.player.StartEarlier.VALUES);
+        earlier.setDefaultValue(com.archos.mediacenter.video.player.StartEarlier.DEFAULT);
+        categories.get("Home & Discovery").addPreference(earlier);
         SwitchPreferenceCompat diagnostics = new SwitchPreferenceCompat(fragment.requireContext());
         diagnostics.setKey(Diagnostics.KEY);
         diagnostics.setTitle("Diagnostic logging");
@@ -379,6 +398,13 @@ public final class PreviewSettings {
             return true;
         });
         categories.get("Advanced").addPreference(export);
+        BackupRows.install(fragment, categories.get("Advanced"));
+        androidx.preference.SwitchPreferenceCompat translate =
+            new androidx.preference.SwitchPreferenceCompat(fragment.requireContext());
+        translate.setKey(com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY);
+        translate.setTitle("Also translate other languages");
+        translate.setDefaultValue(true);
+        categories.get("Advanced").addPreference(translate);
         if (!BuildConfig.FOUNDATION)
             PreviewBuildInfo.install(fragment, categories.get("About"));
         for (String[] choice :
@@ -496,7 +522,7 @@ public final class PreviewSettings {
             PreferenceCategory advanced = categories.get("Advanced");
             String[][] compatibility = {
                 {
-                    "Video Compatibility", "seek_thumbnails_enabled", "force_software_decoding", "dec_choice",
+                    "Video Compatibility", "seek_preview_mode", "force_software_decoding", "dec_choice",
                     "parser_sync_mode",
                     "enable_cutout_mode_short_edges", "enable_cutout_both_sidesx", "stream_max_iframe_size"
                 },
@@ -948,7 +974,7 @@ public final class PreviewSettings {
             return false;
         View workspace = root.findViewWithTag("settings.workspace");
         if (workspace instanceof SettingsWorkspace) {
-            ((SettingsWorkspace) workspace).open(5, "Backup & restore");
+            ((SettingsWorkspace) workspace).open(5, "Backup");
             ((SettingsWorkspace) workspace).enter();
             return true;
         }

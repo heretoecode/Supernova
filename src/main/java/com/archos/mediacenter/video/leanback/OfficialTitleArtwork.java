@@ -487,6 +487,11 @@ public final class OfficialTitleArtwork {
      * A title view whose text sits at the bottom of its box (the hero) gets its logo drawn at the bottom too, so a
      * wide logo sits just above the metadata whatever its shape (owner, 4 Nov 2026, 0.155 notes #2).
      */
+    /** Tests: show this logo on the view as the app would. */
+    static void showLogo(TextView view, Bitmap bitmap) {
+        view.setForeground(logoFor(view, bitmap, false));
+    }
+
     private static Logo logoFor(TextView view, Bitmap bitmap, boolean contrast) {
         int vertical = view.getGravity() & android.view.Gravity.VERTICAL_GRAVITY_MASK;
         return new Logo(bitmap, contrast, vertical == android.view.Gravity.BOTTOM);
@@ -497,6 +502,7 @@ public final class OfficialTitleArtwork {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final boolean contrast;
         private final boolean alignBottom;
+        private int opaqueTop = -1;
 
         Logo(Bitmap bitmap) {
             this(bitmap, false, false);
@@ -553,6 +559,50 @@ public final class OfficialTitleArtwork {
         public int getOpacity() {
             return PixelFormat.TRANSLUCENT;
         }
+    }
+
+    /**
+     * P20 (RULES §14d): how far below the top of its box the title's visible top sits: the logo's drawn top (logos
+     * are drawn at the foot of the box; any empty rows above their letters are measured and left out), or the top of the name's capital letters.
+     */
+    public static int visibleTop(TextView view) {
+        int height = view.getHeight();
+        if (height <= 0)
+            return 0;
+        Drawable foreground = view.getForeground();
+        if (foreground instanceof Logo) {
+            Logo logo = (Logo) foreground;
+            if (!logo.alignBottom)
+                return 0;
+            float[] size = placement(logo.bitmap.getWidth(), logo.bitmap.getHeight(), view.getWidth(), height);
+            if (logo.opaqueTop < 0)
+                logo.opaqueTop = opaqueTop(logo.bitmap);
+            float transparent = logo.opaqueTop * size[1] / Math.max(1, logo.bitmap.getHeight());
+            return Math.max(0, Math.round(height - size[1] + transparent));
+        }
+        android.text.Layout layout = view.getLayout();
+        if (layout == null || view.getText().length() == 0)
+            return 0;
+        int baseline = view.getTotalPaddingTop() + layout.getLineBaseline(0);
+        int capitals = Math.round(view.getTextSize() * .72f);
+        return Math.max(0, Math.min(height, baseline - capitals));
+    }
+
+    /**
+     * P20 (owner, 3 Dec): the first row of a logo that is drawn, so a logo file with empty space above its letters
+     * still gets the pill 22 px above what you see. A row counts once any pixel in it is more than a quarter opaque.
+     */
+    static int opaqueTop(Bitmap bitmap) {
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        int[] row = new int[width];
+        for (int y = 0; y < height; y++) {
+            bitmap.getPixels(row, 0, width, 0, y, width, 1);
+            for (int pixel : row)
+                if ((pixel >>> 24) > 64)
+                    return y;
+        }
+        return 0;
     }
 
     /**

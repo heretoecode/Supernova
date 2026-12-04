@@ -219,6 +219,24 @@ public final class PreviewPages extends FrameLayout {
                 return focused;
             return next;
         }
+
+        /**
+         * D17 (0.158.9 report): a press at a row's end stays put and counts as handled, never as a press that did
+         * nothing (rows do not wrap, RULES §16).
+         */
+        @Override
+        public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+            if (super.dispatchKeyEvent(event))
+                return true;
+            if (!horizontal || event.getAction() != android.view.KeyEvent.ACTION_DOWN)
+                return false;
+            int key = event.getKeyCode();
+            if (key != android.view.KeyEvent.KEYCODE_DPAD_LEFT && key != android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+                return false;
+            View focused = findFocus();
+            int direction = key == android.view.KeyEvent.KEYCODE_DPAD_LEFT ? FOCUS_LEFT : FOCUS_RIGHT;
+            return focused != null && focusSearch(focused, direction) == focused;
+        }
     }
 
     private void rememberFocus() {
@@ -392,6 +410,9 @@ public final class PreviewPages extends FrameLayout {
 
     /** Navigation entry is deliberate; returning from Details uses the saved item anchor instead. */
     public boolean focusFromNavigation() {
+        // P31: a page with tabs (Files) is entered on its open tab.
+        if (tab == 3 && filesPage != null && filesPage.isShown())
+            return filesPage.focusOpenTab();
         if (tab != 1 && tab != 2)
             return false;
         for (int i = 0; i < cells.size(); i++)
@@ -540,6 +561,23 @@ public final class PreviewPages extends FrameLayout {
     private boolean heroOwnsHorizontal;
     private int carouselGeneration;
 
+    /**
+     * P28 (owner, 27 Nov): the next hero's artwork is fetched while the dot fills, so the change never waits on the
+     * network or shows an empty frame. (The cross-fade itself is not built yet.)
+     */
+    private void prefetchNextHero() {
+        List<Entry> candidates = featuredCandidates();
+        if (candidates.size() < 2)
+            return;
+        Entry next = candidates.get(Math.floorMod(featuredIndex + 1, candidates.size()));
+        if (next.backdrop != null)
+            try {
+                Picasso.get().load(next.backdrop).fetch();
+            } catch (RuntimeException unavailable) {
+                // Prefetching is best effort; the change still loads the picture as before.
+            }
+    }
+
     private void changeFeatured(int direction) {
         changeFeatured(direction, true);
     }
@@ -657,6 +695,8 @@ public final class PreviewPages extends FrameLayout {
 
     public void recordRemoteInput() {
         lastInteraction = SystemClock.elapsedRealtime();
+        if (featuredIndicators != null)
+            featuredIndicators.resetFill();
         heroClock.input(lastInteraction);
         removeCallbacks(rotateFeatured);
         if (tab == 0 && isAttachedToWindow())
@@ -689,11 +729,21 @@ public final class PreviewPages extends FrameLayout {
             if (!isAttachedToWindow())
                 return;
             long now = SystemClock.elapsedRealtime();
+            // Judgement call (HOME.md reads both ways): the hero keeps changing after 30 s idle even with focus on
+            // it, as tested since 0.158; the dot fills whenever a change is coming.
             boolean visible = tab == 0 && hasWindowFocus() && isShown() && !list.canScrollVertically(-1);
             int count = featuredCandidates().size();
             heroClock.interval(heroInterval());
             if (heroClock.due(now, visible, motionAllowed(), count))
                 changeFeatured(1, false);
+            boolean idle = now - lastInteraction >= HeroRotationPolicy.IDLE_MS;
+            if (featuredIndicators != null) {
+                if (visible && idle && motionAllowed() && count > 1) {
+                    featuredIndicators.fillOver(heroClock.delay(now));
+                    prefetchNextHero();
+                } else
+                    featuredIndicators.pauseFill();
+            }
             postDelayed(this, visible && motionAllowed() && count > 1 ? Math.max(200, heroClock.delay(now))
                                                                       : HeroRotationPolicy.INTERVAL_MS);
         }
@@ -2353,6 +2403,13 @@ public final class PreviewPages extends FrameLayout {
         }, false);
         PreviewIcon.apply(made[0], icon, Math.round(18 * TvLayout.scale(getContext())));
         SupernovaStyle.applyPlainButton(made[0]);
+        // P12 (owner, 27 Nov): the toolbar takes the one small box (RULES §3: 52 px at 1080p), not TvButton's 44 dp.
+        made[0].setMinimumHeight(0);
+        made[0].setMinHeight(0);
+        made[0].setMinWidth(0);
+        made[0].setMinimumWidth(0);
+        made[0].setPadding(made[0].getPaddingLeft(), 0, made[0].getPaddingRight(), 0);
+        made[0].setHeight(dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
         made[0].setContentDescription(label);
         made[0].setTag(com.archos.mediacenter.video.R.id.supernova_toolbar_icon, icon);
         return made[0];
@@ -2395,9 +2452,14 @@ public final class PreviewPages extends FrameLayout {
         keepOwnLook(customise);
         View divider = new View(getContext());
         divider.setTag("library.toolbar.divider");
-        divider.setBackgroundColor(0x1FFFFFFF);
+        // The lifted-pen line (LIBRARY.md: white 35%, about 2 px, thinning at both ends), 12 px under the buttons.
+        divider.setBackground(new LiftedPenLine());
         LinearLayout.LayoutParams dividerSize = new LinearLayout.LayoutParams(-1, Math.max(1, dp(1)));
-        dividerSize.topMargin = dp(10);
+        // P30 (owner, 27 Nov): about 12 px under the buttons at 1080p (the same gap as Details' tab line, P17).
+        // The toolbar already leaves 6 dp under its buttons (3 dp + 3 dp of room for the focus outline).
+        int gap = Math.round(12f * getResources().getDisplayMetrics().widthPixels / 1920f);
+        dividerSize.topMargin = Math.max(0, gap - dp(6));
+        dividerSize.bottomMargin = dp(12);
         v.addView(divider, dividerSize);
         if (listMode[tab])
             v.addView(columns[tab].header(refreshColumns));
@@ -2538,7 +2600,7 @@ public final class PreviewPages extends FrameLayout {
         List<String> labels = new ArrayList<>();
         List<String> icons = new ArrayList<>();
         labels.add(genreAll[tab] ? "Match: All" : "Match: Any");
-        icons.add("chevrons");
+        icons.add("checkbox"); // Match: a ticked list (LIBRARY.md)
         for (String name : names) {
             labels.add(name + " · " + titles(counts.get(name)));
             icons.add(name);
@@ -2776,84 +2838,76 @@ public final class PreviewPages extends FrameLayout {
      * Files & Media; no "More info" (OK opens Details), no Restart on an unstarted title.
      */
     private void libraryMenu(Entry e, View anchor) {
-        List<String> labels = new ArrayList<>();
-        List<String> icons = new ArrayList<>();
-        List<Runnable> commands = new ArrayList<>();
-        boolean show = e.media instanceof Tvshow;
-        boolean watched = LibraryPageModel.watched(e);
-        if (heroDetails != null) {
-            Runnable details = heroDetails;
-            labels.add("Details");
-            icons.add("details");
-            commands.add(details);
-        }
-        labels.add("— Playback");
-        icons.add(null);
-        commands.add(null);
-        if (show) {
+        LibraryItemMenu.Spec spec = new LibraryItemMenu.Spec();
+        spec.title = displayName(e);
+        spec.show = e.media instanceof Tvshow;
+        spec.watched = LibraryPageModel.watched(e);
+        spec.details = heroDetails;
+        if (spec.show) {
             Entry next = nextEpisodes.get(((Tvshow)e.media).getTvshowId());
             if (next != null && next.media instanceof Episode) {
                 Episode episode = (Episode)next.media;
-                labels.add("Resume S" + episode.getSeasonNumber() + " E" + episode.getEpisodeNumber());
-                icons.add("resume");
-                commands.add(() -> play(next, anchor));
+                spec.playLabel = "Resume S" + episode.getSeasonNumber() + " E" + episode.getEpisodeNumber();
+                spec.started = true;
+                spec.play = () -> play(next, anchor);
                 Entry first = firstEpisode(e);
-                if (first != null) {
-                    labels.add("Play from the start");
-                    icons.add("history");
-                    commands.add(() -> playFromStart(first));
-                }
-            } else {
-                labels.add("Play");
-                icons.add("play");
-                commands.add(() -> play(e, anchor));
-            }
+                if (first != null)
+                    spec.playFromStart = () -> playFromStart(first);
+            } else
+                spec.play = () -> play(e, anchor);
         } else {
-            boolean resume = e.media instanceof Video && ((Video)e.media).getResumeMs() > 0 && !watched;
-            labels.add(resume ? "Resume" : "Play");
-            icons.add(resume ? "resume" : "play");
-            commands.add(() -> play(e, anchor));
+            spec.started = e.media instanceof Video && ((Video)e.media).getResumeMs() > 0 && !spec.watched;
+            spec.playLabel = spec.started ? heroPlayLabel(e) : "Play";
+            spec.play = () -> play(e, anchor);
+            if (spec.started)
+                spec.playFromStart = () -> playFromStart(e);
         }
-        labels.add("— Library");
-        icons.add(null);
-        commands.add(null);
-        labels.add(watched ? (show ? "Mark show as unwatched" : "Mark as unwatched")
-                           : (show ? "Mark show as watched" : "Mark as watched"));
-        icons.add("check");
-        commands.add(() -> markWatched(e, !watched));
+        // P10: watched or started → Mark as unwatched (which also forgets where you stopped).
+        boolean seen = spec.watched || spec.started;
+        spec.markWatched = () -> markWatched(e, !seen);
+        if (continuing(e))
+            spec.removeFromContinueWatching = () -> removeFromContinueWatching(e);
         Video matchable = e.media instanceof Video ? (Video)e.media
                           : firstEpisode(e) != null ? (Video)firstEpisode(e).media
                                                     : null;
-        if (matchable != null) {
-            labels.add("Fix match"); // a pencil putting it right (owner, 21 Nov; home-v3/tv/10 B)
-            icons.add("edit");
-            commands.add(() -> adapter.openFixMatch(matchable));
-        }
-        labels.add("Remove from library");
-        icons.add("remove");
-        commands.add(() -> removeFromLibrary(e));
-        labels.add("— Files & Media");
-        icons.add(null);
-        commands.add(null);
-        labels.add(show ? "Delete all episode files" : "Delete file");
-        icons.add("delete");
-        commands.add(() -> deleteFiles(e));
-        PreviewDialog.menu(getContext(), anchor, displayName(e), labels.toArray(new String[0]),
-                           icons.toArray(new String[0]), -1, n -> {
-                               if (commands.get(n) != null)
-                                   commands.get(n).run();
-                           });
+        if (matchable != null)
+            spec.fixMatch = () -> adapter.openFixMatch(matchable); // a pencil (owner, 21 Nov; home-v3/tv/10 B)
+        spec.remove = () -> removeFromLibrary(e);
+        spec.delete = () -> deleteFiles(e);
+        LibraryItemMenu.show(getContext(), anchor, spec);
     }
 
-    static final int HERO_FADE_MS = 450;
-
-    /** The hero as it looks now, for the cross-fade; null when it has no size yet. */
-    private android.graphics.drawable.BitmapDrawable snapshot(View hero) {
+    /**
+     * The hero as it looks now, for the cross-fade (P28): its picture without the words, or its words alone; never the
+     * carousel dots (they move on their own at the midpoint). Null when it has no size yet.
+     */
+    private android.graphics.drawable.BitmapDrawable snapshot(View hero, boolean words) {
         if (hero.getWidth() <= 0 || hero.getHeight() <= 0 || ((ViewGroup)hero).getChildCount() == 0)
+            return null;
+        View copy = hero.findViewWithTag("featured.copy");
+        if (words && copy == null)
             return null;
         android.graphics.Bitmap picture = android.graphics.Bitmap.createBitmap(
             hero.getWidth(), hero.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
-        hero.draw(new Canvas(picture));
+        Canvas canvas = new Canvas(picture);
+        if (words) {
+            Rect at = new Rect(0, 0, copy.getWidth(), copy.getHeight());
+            ((ViewGroup)hero).offsetDescendantRectToMyCoords(copy, at);
+            canvas.translate(at.left, at.top);
+            copy.draw(canvas);
+        } else {
+            int copyWas = copy == null ? View.VISIBLE : copy.getVisibility();
+            int dotsWas = featuredIndicators == null ? View.VISIBLE : featuredIndicators.getVisibility();
+            if (copy != null)
+                copy.setVisibility(View.INVISIBLE);
+            if (featuredIndicators != null && featuredIndicators.getParent() == hero)
+                featuredIndicators.setVisibility(View.INVISIBLE);
+            hero.draw(canvas);
+            if (copy != null)
+                copy.setVisibility(copyWas);
+            if (featuredIndicators != null && featuredIndicators.getParent() == hero)
+                featuredIndicators.setVisibility(dotsWas);
+        }
         android.graphics.drawable.BitmapDrawable drawable =
             new android.graphics.drawable.BitmapDrawable(getResources(), picture);
         drawable.setBounds(0, 0, hero.getWidth(), hero.getHeight());
@@ -2861,22 +2915,54 @@ public final class PreviewPages extends FrameLayout {
     }
 
     /**
-     * The changing hero (page sheet HOME.md; owner §11): the frame stays still while the old picture fades out over the
-     * new one (about 450 ms), the new one drifting in slightly; the text follows just after. Never an empty frame.
+     * The changing hero (page sheet HOME.md; owner §11; P28): the frame stays still; the old picture stays over the
+     * new one and fades out over 600 ms on an ease-in-out curve, the new one drifting in slightly. The old words fade
+     * out over the first half, the new ones in over the second (never overlapping); the dot moves at the midpoint.
      */
     private void crossFade(LinearLayout hero, PreviewFeaturedCard incoming, android.graphics.drawable.BitmapDrawable
-                           outgoing, int direction) {
+                           outgoing, android.graphics.drawable.BitmapDrawable outgoingWords, int direction,
+                           Runnable moveDot) {
         hero.getOverlay().add(outgoing);
+        if (outgoingWords != null)
+            hero.getOverlay().add(outgoingWords);
+        View newWords = incoming.findViewWithTag("featured.copy");
+        if (newWords != null)
+            newWords.setAlpha(0f);
         incoming.setTranslationX(dp(10) * direction);
-        incoming.animate().translationX(0).setDuration(HERO_FADE_MS).start();
-        android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofInt(255, 0);
-        fade.setDuration(HERO_FADE_MS);
-        fade.addUpdateListener(step -> outgoing.setAlpha((int)step.getAnimatedValue()));
+        incoming.animate()
+            .translationX(0)
+            .setDuration(HeroFade.DURATION_MS)
+            .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
+            .start();
+        boolean[] dotMoved = {false};
+        android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        fade.setDuration(HeroFade.DURATION_MS);
+        fade.setInterpolator(new android.view.animation.LinearInterpolator());
+        fade.addUpdateListener(step -> {
+            float t = step.getAnimatedFraction();
+            outgoing.setAlpha(HeroFade.oldPicture(t));
+            if (outgoingWords != null)
+                outgoingWords.setAlpha(HeroFade.oldWords(t));
+            if (newWords != null)
+                newWords.setAlpha(HeroFade.newWords(t));
+            if (!dotMoved[0] && HeroFade.dotMoved(t)) {
+                dotMoved[0] = true;
+                moveDot.run();
+            }
+        });
         fade.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
                 hero.getOverlay().remove(outgoing);
                 outgoing.getBitmap().recycle();
+                if (outgoingWords != null) {
+                    hero.getOverlay().remove(outgoingWords);
+                    outgoingWords.getBitmap().recycle();
+                }
+                if (newWords != null)
+                    newWords.setAlpha(1f);
+                if (!dotMoved[0])
+                    moveDot.run();
             }
         });
         fade.start();
@@ -2901,56 +2987,59 @@ public final class PreviewPages extends FrameLayout {
     }
 
     /**
-     * The hero's More: beside the button, Details first (OK on the hero plays), then the library menu's Library and
-     * Files & Media items.
+     * Home's hero More (owner, 26 Nov: Playback first; HOME.md): Playback (Resume S2 E3 / Play · Play from the start;
+     * focus starts on Resume / Play), then Details, then This Title (Mark as watched · Exclude from hero). The same
+     * order as the library long-press menu. No library management on Home.
      */
     private void heroMenu(Entry e, View anchor) {
-        // Home's hero More, trimmed (owner, 21 Nov; home-v3/tv/09, 14): Details · Playback · This Title. No library
-        // management on Home.
-        List<String> labels = new ArrayList<>();
-        List<String> icons = new ArrayList<>();
-        List<Runnable> commands = new ArrayList<>();
-        boolean show = e.media instanceof Tvshow;
-        boolean watched = LibraryPageModel.watched(e);
-        labels.add("Details");
-        icons.add("details");
-        commands.add(() -> open(e, anchor));
-        labels.add("— Playback");
-        icons.add(null);
-        commands.add(null);
-        Entry next = show ? nextEpisodes.get(((Tvshow)e.media).getTvshowId()) : null;
+        LibraryItemMenu.Spec spec = new LibraryItemMenu.Spec();
+        spec.title = displayName(e);
+        spec.show = e.media instanceof Tvshow;
+        spec.watched = LibraryPageModel.watched(e);
+        Entry next = spec.show ? nextEpisodes.get(((Tvshow)e.media).getTvshowId()) : null;
         if (next != null && next.media instanceof Episode) {
             Episode episode = (Episode)next.media;
-            labels.add("Resume S" + episode.getSeasonNumber() + " E" + episode.getEpisodeNumber());
-            icons.add("resume");
-            commands.add(() -> play(next, anchor));
+            spec.playLabel = "Resume S" + episode.getSeasonNumber() + " E" + episode.getEpisodeNumber();
+            spec.started = true;
+            spec.play = () -> play(next, anchor);
         } else {
-            boolean resume = e.media instanceof Video && ((Video)e.media).getResumeMs() > 0 && !watched;
-            labels.add(resume ? "Resume" : "Play");
-            icons.add(resume ? "resume" : "play");
-            commands.add(() -> play(e, anchor));
+            spec.started = e.media instanceof Video && ((Video)e.media).getResumeMs() > 0 && !spec.watched;
+            spec.playLabel = spec.started ? heroPlayLabel(e) : "Play";
+            spec.play = () -> play(e, anchor);
         }
-        Entry first = show ? firstEpisode(e) : e;
-        if (first != null && (show ? next != null : e.media instanceof Video && ((Video)e.media).getResumeMs() > 0)) {
-            labels.add("Play from the start");
-            icons.add("history");
-            commands.add(() -> playFromStart(first));
-        }
-        labels.add("— This Title");
-        icons.add(null);
-        commands.add(null);
-        labels.add(watched ? (show ? "Mark show as unwatched" : "Mark as unwatched")
-                           : (show ? "Mark show as watched" : "Mark as watched"));
-        icons.add("check");
-        commands.add(() -> markWatched(e, !watched));
-        labels.add("Exclude from hero");
-        icons.add("remove");
-        commands.add(() -> excludeFromHero(e));
-        PreviewDialog.menu(getContext(), anchor, displayName(e), labels.toArray(new String[0]),
-                           icons.toArray(new String[0]), -1, n -> {
-                               if (commands.get(n) != null)
-                                   commands.get(n).run();
-                           });
+        Entry first = spec.show ? firstEpisode(e) : e;
+        if (first != null)
+            spec.playFromStart = () -> playFromStart(first);
+        spec.details = () -> open(e, anchor);
+        boolean watched = spec.watched;
+        spec.markWatched = () -> markWatched(e, !watched);
+        spec.excludeFromHero = () -> excludeFromHero(e);
+        LibraryItemMenu.show(getContext(), anchor, spec);
+    }
+
+    /** P9: true for a title in Continue Watching. */
+    private boolean continuing(Entry e) {
+        if (snapshot == null)
+            return false;
+        for (List<Entry> group : Arrays.asList(snapshot.continuingMovies, snapshot.continuingShows))
+            for (Entry c : group)
+                if (c.key().equals(e.key()))
+                    return true;
+        return false;
+    }
+
+    /**
+     * P9 (owner, 27 Nov): the card leaves Continue Watching at once, watch status kept; the notice offers Undo and
+     * Mark as unwatched (Claude's recommendation, as Exclude from hero).
+     */
+    private void removeFromContinueWatching(Entry e) {
+        PreviewHomeRows rows = new PreviewHomeRows(getContext());
+        rows.dismiss(e);
+        render();
+        UndoNotice.show(getContext(), displayName(e) + " removed from Continue Watching", () -> {
+            new PreviewHomeRows(getContext()).undismiss(e);
+            render();
+        }, "Mark as unwatched", "check", () -> markWatched(e, false));
     }
 
     /** Exclude from hero: the title leaves the carousel at once, with an Undo notice (owner, 21 Nov). */
@@ -3011,41 +3100,7 @@ public final class PreviewPages extends FrameLayout {
 
     /** Delete file(s): the delete warning, "Keep file" focused first (RULES §7b); then the files go. */
     private void deleteFiles(Entry e) {
-        boolean show = e.media instanceof Tvshow;
-        PreviewDialog.warning(
-            getContext(), show ? "Delete every episode of " + displayName(e) + "?" : "Delete " + displayName(e) + "?",
-            show ? "Every episode file is deleted from its drive or server. This can't be undone."
-                 : "The file is deleted from its drive or server. This can't be undone.",
-            show ? "Keep files" : "Keep file", show ? "Delete all episode files" : "Delete file",
-            () -> {
-                List<Uri> files = LibraryActions.files(getContext(), e.media);
-                if (files.isEmpty() || !(getContext() instanceof Activity))
-                    return;
-                com.archos.mediacenter.video.browser.Delete delete = new com.archos.mediacenter.video.browser.Delete(
-                    new com.archos.mediacenter.video.browser.Delete.DeleteListener() {
-                        public void onVideoFileRemoved(Uri videoFile, boolean askForFolderRemoval,
-                                                       Uri folderToDelete) {
-                            requestLibraryRefresh();
-                        }
-
-                        public void onDeleteVideoFailed(Uri videoFile) {
-                            PreviewNotice.show(getContext(),
-                                               com.archos.mediacenter.video.browser.Delete.failureMessage(videoFile),
-                                               true);
-                        }
-
-                        public void onFolderRemoved(Uri folder) {
-                        }
-
-                        public void onDeleteSuccess() {
-                            requestLibraryRefresh();
-                        }
-                    }, getContext());
-                if (files.size() == 1)
-                    delete.startDeleteProcess(files.get(0));
-                else
-                    delete.startMultipleDeleteProcess(files);
-            });
+        LibraryActions.confirmDelete(getContext(), e.media, displayName(e), this::requestLibraryRefresh);
     }
 
     /** The library changed underneath: reload the snapshot (the page refreshes as it arrives). */
@@ -3301,7 +3356,9 @@ public final class PreviewPages extends FrameLayout {
                     PreviewCardPresenter.bindLibraryCaption(
                         h.card, LibraryPageModel.secondLine(e, next),
                         LibraryPageModel.thirdLine(getContext(), columns[tab], sortKey(), e),
-                        LibraryPageModel.progress(e, next), LibraryPageModel.watched(e));
+                        e.media instanceof Tvshow ? Math.round(100 * LibraryPageModel.badge(e))
+                                                  : LibraryPageModel.progress(e, next),
+                        LibraryPageModel.watched(e));
                     placeInRow(h.itemView, p);
                     h.itemView.setOnLongClickListener(v -> {
                         libraryMenu(e, v);
@@ -3326,8 +3383,9 @@ public final class PreviewPages extends FrameLayout {
                 }
             }
             // Changing hero (HOME.md): keep a picture of the outgoing one to fade out over the new one.
-            android.graphics.drawable.BitmapDrawable outgoing =
-                tab == 0 && c.type == HERO && featuredDirection != 0 && motionAllowed() ? snapshot(v) : null;
+            boolean changingHero = tab == 0 && c.type == HERO && featuredDirection != 0 && motionAllowed();
+            android.graphics.drawable.BitmapDrawable outgoing = changingHero ? snapshot(v, false) : null;
+            android.graphics.drawable.BitmapDrawable outgoingWords = changingHero ? snapshot(v, true) : null;
             v.removeAllViews();
             v.setFocusable(false);
             v.setOnClickListener(null);
@@ -3376,13 +3434,18 @@ public final class PreviewPages extends FrameLayout {
                     dotsAt.topMargin = -dotsHeight - dp(6);
                     v.addView(featuredIndicators, dotsAt);
                     featuredIndicators.setVisibility(heroes.size() > 1 ? View.VISIBLE : View.INVISIBLE);
-                    if (!heroes.isEmpty())
-                        featuredIndicators.setPosition(heroes.size(), Math.floorMod(featuredIndex, heroes.size()));
+                    Runnable moveDot = () -> {
+                        if (!heroes.isEmpty())
+                            featuredIndicators.setPosition(heroes.size(),
+                                                           Math.floorMod(featuredIndex, heroes.size()));
+                    };
                     v.animate().cancel();
                     v.setAlpha(1f);
                     v.setTranslationX(0);
                     if (outgoing != null) {
-                        crossFade(v, featured, outgoing, featuredDirection);
+                        crossFade(v, featured, outgoing, outgoingWords, featuredDirection, moveDot);
+                    } else {
+                        moveDot.run();
                     }
                     featuredDirection = 0;
                 } else {
@@ -3420,7 +3483,7 @@ public final class PreviewPages extends FrameLayout {
                 description.setTextColor(0xffaac1d1);
                 v.addView(description);
                 TextView progress = text("", 13);
-                progress.setTextColor(PreviewAccent.color(getContext()));
+                progress.setTextColor(0xFFFFFFFF); // A6: no blue (RULES)
                 progress.setMinHeight(dp(36));
                 v.addView(progress, new LinearLayout.LayoutParams(-1, -2));
                 progress.post(new Runnable() {
@@ -3667,14 +3730,21 @@ public final class PreviewPages extends FrameLayout {
             if (filesPage.getParent() instanceof ViewGroup)
                 ((ViewGroup)filesPage.getParent()).removeView(filesPage);
             List<Base> media = new ArrayList<>();
-            for (Entry entry : snapshot.technical)
+            List<com.archos.mediacenter.video.browser.adapters.object.Video> videos = new ArrayList<>();
+            for (Entry entry : snapshot.technical) {
                 media.add(entry.media);
+                if (entry.media instanceof com.archos.mediacenter.video.browser.adapters.object.Video)
+                    videos.add((com.archos.mediacenter.video.browser.adapters.object.Video)entry.media);
+            }
+            // P2/P4: copies whose connection is gone show in Missing files at once.
+            com.archos.mediacenter.video.leanback.files.ConnectionGone.sweep(getContext(), videos);
             com.archos.mediaprovider.ImportState imports = com.archos.mediaprovider.ImportState.VIDEO;
             boolean importing = imports.isInitialImport() || imports.isRegularImport();
             com.archos.mediacenter.video.leanback.files.LibraryCareCounts counts =
                 com.archos.mediacenter.video.leanback.files.LibraryCareCounts.count(
                     media, importing,
-                    video -> LibraryHealth.state(getContext(), video) != LibraryHealth.State.AVAILABLE);
+                    video -> LibraryHealth.state(getContext(), video) != LibraryHealth.State.AVAILABLE,
+                    com.archos.mediacenter.video.leanback.files.PendingLookups.ids(getContext()));
             long lastScan = PreferenceManager.getDefaultSharedPreferences(getContext())
                                 .getLong("preview_scan_result_time", 0);
             boolean scanning = PreviewLibraryScan.active();
@@ -3897,11 +3967,11 @@ public final class PreviewPages extends FrameLayout {
             Holder h = new Holder(card.view);
             h.card = card;
             h.presenter = pr;
-            // One row card size: 400 × 225 at 1080p plus the caption box, 24 px gap (RULES §14).
+            // One row card size: 400 × 225 at 1080p, 40 px apart so the 8% growth never overlaps (RULES §14d).
             RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(
                 dp(PreviewCardPresenter.Card.ROW_WIDTH_DP),
                 dp(PreviewCardPresenter.Card.ROW_PICTURE_DP + PreviewCardPresenter.Card.ROW_CAPTION_DP));
-            lp.rightMargin = dp(12);
+            lp.rightMargin = dp(PreviewCardPresenter.Card.ROW_GAP_DP);
             h.itemView.setLayoutParams(lp);
             return h;
         }
@@ -3909,7 +3979,8 @@ public final class PreviewPages extends FrameLayout {
         public void onBindViewHolder(Holder h, int p) {
             Entry e = entries.get(p);
             pr.bindEntry(h.card, e);
-            PreviewCardPresenter.bindRowCaption(h.card, LibraryPageModel.rowLine(e), LibraryPageModel.rowProgress(e));
+            PreviewCardPresenter.bindRowCaption(h.card, LibraryPageModel.rowLine(e), LibraryPageModel.badge(e),
+                                                LibraryPageModel.watched(e));
             h.itemView.setTag(e.key());
             h.itemView.setOnClickListener(v -> {
                 if (resume)

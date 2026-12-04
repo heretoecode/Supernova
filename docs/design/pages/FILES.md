@@ -143,6 +143,7 @@ and backup-nas.local found on the network; empty folders; long file and title na
 | Action | Leads to |
 | --- | --- |
 | OK on Missing files / Couldn't be read / Not matched / To fix / Excluded from hero | Its list as a page in the tab ("Library Care › Not matched  3 videos") |
+| OK on Missing files with none listed (P5, owner 27 Nov) | Check now runs in the row: "Check now" · "Checking…" · "Done · none missing" (a scan of every source; missing files are marked folder by folder) |
 | Fix match (any list, any page in the app) | **Fix match page** (`tv/18`) |
 | OK on Check matches | Runs in the row; "No changes · 17 Nov", or "4 to review" and OK opens the review page |
 | OK on Scan one source | **Menu** (`tv/21`): This device, each USB drive, then for each connection a group heading ("Seedbox · SFTP") with "All of Seedbox" and each of its folders; each line shows where it stands on the right: last scan time · Waiting · Scanning · 42% · Couldn't connect · 17:28. OK queues it; several can wait their turn. Scrolls, arrows in its right margin |

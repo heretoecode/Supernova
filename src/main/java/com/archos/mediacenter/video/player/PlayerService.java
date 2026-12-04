@@ -1123,6 +1123,13 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         {
             position = mResume == RESUME_FROM_BOOKMARK ? videoInfo.bookmark : videoInfo.resume;
         }
+        if (position > 0 && source != ResumeSource.EXPLICIT && mResume != RESUME_FROM_BOOKMARK)
+        {
+            // Settings › Playback › Resume › Start a little earlier (owner, 27 Nov).
+            position = StartEarlier.from(position, androidx.preference.PreferenceManager
+                                                       .getDefaultSharedPreferences(this)
+                                                       .getString(StartEarlier.KEY, StartEarlier.DEFAULT));
+        }
         mPlaybackSession.select(source, Math.max(position, 0));
         if (log.isDebugEnabled())
             log.debug("selectInitialResumePosition: source={} position={}", source, position);
@@ -1499,7 +1506,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     /** Sample before native teardown without allowing unavailable/zero state to erase progress. */
     void checkpointBeforePlayerError()
     {
-        Diagnostics.event("error_checkpoint_attempt", "last_known_ms", mPlaybackSession.lastKnownPositionMs);
+        Diagnostics.event("error_checkpoint_attempt", "last_known_ms", mPlaybackSession.lastKnownPositionMs,
+                          "reason", "saving_position_after_player_error");
         int previous = mPlaybackSession.lastKnownPositionMs;
         try
         {

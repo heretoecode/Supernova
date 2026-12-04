@@ -224,26 +224,14 @@ public final class StreamingActions {
         CharSequence[] labels = new CharSequence[offers.size()];
         for (int i = 0; i < offers.size(); i++)
             labels[i] = offers.get(i).provider.name;
-        if (PreferenceManager.getDefaultSharedPreferences(a).getBoolean("try_new_ui", false)) {
-            String[] names = new String[labels.length];
-            for (int i = 0; i < labels.length; i++)
-                names[i] = labels[i].toString();
-            Dialog dialog = PreviewDialog.choose(a,
-                app.getString(R.string.streaming_more) + " · " + region + " · JustWatch", names, -1,
-                i -> openOffer(offers.get(i), watchUrl, title));
-            for (int i = 0; i < offers.size(); i++)
-                PreviewProviderIcons.bindProvider(dialog, i, offers.get(i).provider, "provider.choice");
-            return;
-        }
-        new AlertDialog
-            .Builder(a,
-                ThemeManager.getInstance(a).isSlateTheme()
-                    ? R.style.Theme_AlertDialog_Slate
-                    : 0)
-            .setTitle(app.getString(R.string.streaming_more) + " · " + region + " · JustWatch")
-            .setItems(labels, (dialog, which) -> openOffer(offers.get(which), watchUrl, title))
-            .setNegativeButton(android.R.string.cancel, null)
-            .show();
+        String[] names = new String[labels.length];
+        for (int i = 0; i < labels.length; i++)
+            names[i] = labels[i].toString();
+        Dialog dialog = PreviewDialog.choose(a,
+            app.getString(R.string.streaming_more) + " · " + region + " · JustWatch", names, -1,
+            i -> openOffer(offers.get(i), watchUrl, title));
+        for (int i = 0; i < offers.size(); i++)
+            PreviewProviderIcons.bindProvider(dialog, i, offers.get(i).provider, "provider.choice");
     }
 
     private void openOffer(StreamingRepository.Offer offer, String watchUrl, String title) {
@@ -282,61 +270,49 @@ public final class StreamingActions {
                 "Provider=" + offer.provider.name + " host=" + Uri.parse(url).getHost()
                     + " titlePathPresent=" + !TextUtils.isEmpty(Uri.parse(url).getPath()));
             for (String pkg : packages(offer.provider.name)) {
-                if (start(a, titleIntent(url, pkg)))
+                if (start(a, titleIntent(url, pkg))) {
+                    handoff(offer.provider.name, "title_link");
                     return;
+                }
             }
-            // A known service whose app did not take the title link opens at its start, never Android's "No
-            // application can handle this action" (D9). Unknown services may still have an app for the link.
-            if (packages(offer.provider.name).length > 0 && openApp(a, offer.provider.name))
+            // P36 (owner, 27 Nov): where the app won't take the title link, open its own search with the title filled
+            // in, never just its home.
+            for (String pkg : packages(offer.provider.name))
+                for (Intent search : searchIntents(title, pkg))
+                    if (start(a, search)) {
+                        handoff(offer.provider.name, "app_search");
+                        return;
+                    }
+            // A known service whose app took neither opens at its start, never Android's "No application can handle
+            // this action" (D9). Unknown services may still have an app for the link.
+            if (packages(offer.provider.name).length > 0 && openApp(a, offer.provider.name)) {
+                handoff(offer.provider.name, "app_home");
                 return;
+            }
             if (packages(offer.provider.name).length == 0 && start(a, new Intent(Intent.ACTION_VIEW, Uri.parse(url))))
                 return;
         }
-        if (PreferenceManager.getDefaultSharedPreferences(a).getBoolean("try_new_ui", false)) {
-            PreviewDialog.choose(a, offer.provider.name,
-                new String[] {
-                    app.getString(R.string.streaming_open_app), app.getString(R.string.streaming_watch_page),
-                    app.getString(android.R.string.cancel)
-                },
-                2, choice -> {
-                    if (choice == 1) {
-                        openWeb(a, watchUrl);
+        PreviewDialog.choose(a, offer.provider.name,
+            new String[] {
+                app.getString(R.string.streaming_open_app), app.getString(R.string.streaming_watch_page),
+                app.getString(android.R.string.cancel)
+            },
+            2, choice -> {
+                if (choice == 1) {
+                    openWeb(a, watchUrl);
+                    return;
+                }
+                if (choice != 0)
+                    return;
+                for (String pkg : packages(offer.provider.name)) {
+                    Intent launch = a.getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
+                    if (launch == null)
+                        launch = a.getPackageManager().getLaunchIntentForPackage(pkg);
+                    if (launch != null && start(a, launch))
                         return;
-                    }
-                    if (choice != 0)
-                        return;
-                    for (String pkg : packages(offer.provider.name)) {
-                        Intent launch = a.getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
-                        if (launch == null)
-                            launch = a.getPackageManager().getLaunchIntentForPackage(pkg);
-                        if (launch != null && start(a, launch))
-                            return;
-                    }
-                    Toast.makeText(a, R.string.streaming_app_missing, Toast.LENGTH_LONG).show();
-                });
-            return;
-        }
-        new AlertDialog
-            .Builder(a,
-                ThemeManager.getInstance(a).isSlateTheme()
-                    ? R.style.Theme_AlertDialog_Slate
-                    : 0)
-            .setTitle(offer.provider.name)
-            .setMessage(app.getString(R.string.streaming_open_fallback, title))
-            .setPositiveButton(R.string.streaming_open_app,
-                (d, w) -> {
-                    for (String pkg : packages(offer.provider.name)) {
-                        Intent launch = a.getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
-                        if (launch == null)
-                            launch = a.getPackageManager().getLaunchIntentForPackage(pkg);
-                        if (launch != null && start(a, launch))
-                            return;
-                    }
-                    Toast.makeText(a, R.string.streaming_app_missing, Toast.LENGTH_LONG).show();
-                })
-            .setNeutralButton(R.string.streaming_watch_page, (d, w) -> openWeb(a, watchUrl))
-            .setNegativeButton(android.R.string.cancel, null)
-            .show();
+                }
+                Toast.makeText(a, R.string.streaming_app_missing, Toast.LENGTH_LONG).show();
+            });
     }
 
     private static String[] packages(String name) {
@@ -369,6 +345,26 @@ public final class StreamingActions {
     }
 
     /** The title link for one app; Netflix's TV app also needs its hand-off source to open the title (D9). */
+    /** P36: the app's own search with the title filled in: Android TV's search, then Google's search action. */
+    static List<Intent> searchIntents(String title, String pkg) {
+        List<Intent> intents = new ArrayList<>();
+        if (TextUtils.isEmpty(title))
+            return intents;
+        intents.add(new Intent(Intent.ACTION_SEARCH).setPackage(pkg)
+                        .putExtra(android.app.SearchManager.QUERY, title)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        intents.add(new Intent("com.google.android.gms.actions.SEARCH_ACTION").setPackage(pkg)
+                        .putExtra(android.app.SearchManager.QUERY, title)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        return intents;
+    }
+
+    /** P36 (c): which way a launch went, for the diagnostics. */
+    private static void handoff(String provider, String how) {
+        com.archos.mediacenter.video.diagnostics.Diagnostics.event("streaming_handoff", "provider", provider, "how",
+                                                                  how);
+    }
+
     static Intent titleIntent(String url, String pkg) {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(pkg);
         if (pkg.startsWith("com.netflix"))

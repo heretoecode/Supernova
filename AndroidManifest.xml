@@ -1097,10 +1097,6 @@
             android:configChanges="orientation|screenSize"
             android:theme="@style/Theme.Transparent" />
         <activity
-            android:name=".player.SDKNotSupportedDialogActivity"
-            android:configChanges="orientation|screenSize"
-            android:theme="@style/Theme.Transparent" />
-        <activity
             android:name="com.archos.filecorelibrary.samba.SharedPasswordRequest"
             android:theme="@style/Theme.Transparent" />
         <activity
@@ -1457,9 +1453,6 @@
             android:name="com.archos.mediacenter.video.leanback.animes.AnimesByGenreActivity"
             android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.animes.AnimesByRatingActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
         <activity
             android:name="com.archos.mediacenter.video.leanback.animes.AnimesByYearActivity"
@@ -1573,10 +1566,6 @@
             android:exported="false"
             android:label="@string/leanback_archos_video_webview"
             android:theme="@style/ArchosThemeBlue" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.network.rescan.RescanActivity"
-            android:theme="@style/Theme.Leanback.GuidedStep" />
 
         <activity
             android:name="com.archos.mediacenter.video.leanback.wizard.SubtitlesWizardActivity"

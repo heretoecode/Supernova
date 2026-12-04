@@ -50,6 +50,50 @@ public class PlayerControlsRelativeLayout extends RelativeLayout {
         super.onDraw(c);
     }
 
+    /** P22: the shade's colours from the screen's foot upwards (eased, so it has no visible top edge). */
+    static final int[] SHADE_COLOURS = {0xC0000000, 0x9C000000, 0x5C000000, 0x24000000, 0x08000000, 0x00000000};
+    static final float[] SHADE_STOPS = {0f, 0.2f, 0.45f, 0.7f, 0.88f, 1f};
+    /** P22: how far above the controls the shade keeps fading, in dp. */
+    static final int SHADE_ABOVE_DP = 160;
+    private final android.graphics.Paint shadePaint = new android.graphics.Paint();
+
+    /**
+     * P22 (owner, 27 Nov): the shade behind the controls ended in a hard line across the picture (a short gradient
+     * painted on the control bar, which sits above the screen's foot). One long gradient now runs from the foot of
+     * the screen to well above the controls and fades with them.
+     */
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        View bar = findViewById(R.id.control_bar);
+        int top = shadeTop(bar);
+        if (top >= 0 && top < getHeight()) {
+            shadePaint.setShader(new android.graphics.LinearGradient(0, getHeight(), 0, top, SHADE_COLOURS,
+                                                                     SHADE_STOPS,
+                                                                     android.graphics.Shader.TileMode.CLAMP));
+            shadePaint.setAlpha(Math.round(255 * Math.max(0f, Math.min(1f, bar.getAlpha()))));
+            canvas.drawRect(0, top, getWidth(), getHeight(), shadePaint);
+        }
+        super.dispatchDraw(canvas);
+    }
+
+    /** Where the shade starts fading in (local y), or -1 when the controls are hidden. */
+    int shadeTop(View bar) {
+        if (bar == null || bar.getVisibility() != VISIBLE || bar.getHeight() == 0)
+            return -1;
+        float y = bar.getTranslationY();
+        View node = bar;
+        while (node != this) {
+            y += node.getTop();
+            if (!(node.getParent() instanceof View))
+                return -1;
+            node = (View) node.getParent();
+            if (node != this)
+                y += node.getTranslationY();
+        }
+        float density = getResources().getDisplayMetrics().density;
+        return Math.max(0, Math.round(y - SHADE_ABOVE_DP * density));
+    }
+
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
         super.onLayout(changed, l, t, r, b);
@@ -80,6 +124,12 @@ public class PlayerControlsRelativeLayout extends RelativeLayout {
                 if (metadata > 0)
                     episode.layout(episode.getLeft(), title.getBottom() + gap, episode.getRight(),
                         title.getBottom() + gap + episode.getHeight());
+                // The facts line (PLAYER.md title block) stays under whatever is above it.
+                View facts = findViewById(R.id.preview_playback_facts);
+                View above = metadata > 0 ? episode : title;
+                if (facts != null && facts.getVisibility() == VISIBLE)
+                    facts.layout(facts.getLeft(), above.getBottom() + gap / 2, facts.getRight(),
+                        above.getBottom() + gap / 2 + facts.getHeight());
             }
         }
         if (mState == 1)

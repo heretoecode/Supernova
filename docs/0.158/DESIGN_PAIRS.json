@@ -1,0 +1,49 @@
+[
+ {
+  "what": "Extras player window (P35)",
+  "render": "p35-trailer-window",
+  "mockup": "docs/design/proposals/details-v3/tv/29-extras-window-1280.png",
+  "seen": "the window's corners were square; now rounded (16 px at 1080p) with the video clipped to them."
+ },
+ {
+  "what": "Movies page, toolbar and first row (P12, P13)",
+  "render": "p13-first-poster-focused",
+  "mockup": "docs/design/proposals/library-pages/07-v3-sorted-by-size.png"
+ },
+ {
+  "what": "Movies page toolbar (P12)",
+  "render": "p12-library-toolbar",
+  "mockup": "docs/design/proposals/library-pages/07-v3-sorted-by-size.png"
+ },
+ {
+  "what": "Details, Extras tab (DT3)",
+  "render": "dt3-episode-extras",
+  "mockup": "docs/design/proposals/details-v3/tv/03-extras.png"
+ },
+ {
+  "what": "Details, More Like This tab (DT3)",
+  "render": "dt3-movie-more-like-this",
+  "mockup": "docs/design/proposals/details-v3/tv/04-more-like-this.png",
+  "seen": "the \"In Your Library\" heading is larger and lighter than the design's bold white heading; cards carry no caption in the fixture (data, not layout)."
+ },
+ {
+  "what": "Details, Episodes tab (DT3)",
+  "render": "dt3-show-episodes",
+  "mockup": "docs/design/proposals/details-v3/tv/06-episodes.png"
+ },
+ {
+  "what": "Own library page scrolled (R2)",
+  "render": "r2-own-page-scrolled",
+  "mockup": "docs/design/proposals/library-pages/04-v2-own-page.png"
+ },
+ {
+  "what": "Continue Watching notice (P9)",
+  "render": "p9-continue-watching-notice",
+  "mockup": "docs/design/proposals/home-v3/tv/15-exclude-undo.png"
+ },
+ {
+  "what": "Episode versions menu (P3)",
+  "render": "p3-episode-versions",
+  "mockup": "docs/design/proposals/details-v3/tv/17-episode-long-press.png"
+ }
+]

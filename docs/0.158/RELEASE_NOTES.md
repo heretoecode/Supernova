@@ -4,6 +4,244 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
+## 0.158.18 (code 1598) — 3 Dec 2026: Also translate other languages (Experimental)
+- **Subtitles › When To Show › Also translate other languages (Experimental, on by default):** when a film has a
+  subtitle file beside it for the parts in another language (its name holds "forced" or "foreign"), those lines show
+  at the foot of the picture alongside the subtitles you chose, or on their own when subtitles are off. Only files
+  beside the video for now: a forced track inside the video itself, and downloading foreign-parts subtitles, are not
+  covered yet. This release holds only this change, so it can be judged on its own.
+
+## 0.158.17 (code 1597) — 3 Dec 2026: the app no longer closes by itself; Settings and finishing touches
+- **Fix (P54a):** the app could close by itself, even in the background after playback, when the automatic look-up of
+  a series found a match with no original title. The look-up now copes, and any failure in it is noted and skipped
+  instead of closing the app. This is also why "Something went wrong · Back to Home" showed on the next start.
+- **Fix (P54b):** pressing a key on the black screen after a video failed to open could close the app; it no longer
+  does.
+- **Fix (P54d):** Back up settings failed with "Unsupported saved setting value: ui_lang" when the interface language
+  follows the system; it now backs that up, and a setting it can't read is left out with a note instead of stopping
+  the whole backup.
+- **Fix:** start-up could, rarely, freeze for good when two start-up jobs set up encryption at the same moment
+  (found by the test build); they now take turns.
+- **Not fixed yet (P54c):** some SFTP videos still fail to open at once (a fault since 26 Nov, not new in 0.158.16).
+  This build's diagnostics say more about why; the fix follows. As a precaution, the subtitle-file listing beside
+  network videos (P47) is paused; files on this device keep it.
+- **Settings › System › Backup (redesigned):** What to back up (Everything · Settings only · Choose the groups);
+  Backups folder opens Supernova's own folder picker (Download › Supernova › Backups unless changed); Back up now runs
+  in its row and says where it saved; Restore lists every backup in that folder, newest first (one copied in from
+  another device too), shows what it holds, asks first, and offers Restart now when done. Android's file chooser no
+  longer opens.
+- **Settings › System › Back up automatically:** Off · Every day · Every week (default) · Every month; keeps the
+  last five automatic backups and never removes one made by hand.
+- **Settings › Services › Trakt:** now a page of its own. Signed out: go to trakt.tv/activate and enter the code, or
+  scan the QR code, and the page turns into the signed-in page by itself. Signed in: when it last synced, Sync now,
+  Change account and Sign out (asks first). Signing in turns no switch on.
+- **Settings › About:** each service and component opens with one QR code to its site or licence; a component's
+  licence can be read in full.
+- **Settings:** no Advanced section any more: its rows sit where they belong (Playback › Picture and the new Playback ›
+  Streaming, Audio › Sound). New: Library › Look for new videos (Every 3 hours · 6 hours · 12 hours · Daily · Only
+  when I ask; six hours by default); plugging in a drive and the Scan buttons always look at once.
+  New: Playback › Resume › Start a little earlier (Off · 5 · 10 · 30 s, default 5): a resumed video starts a few
+  seconds back; a chosen chapter or bookmark starts exactly.
+- **Library Care:** Check matches also lists every film and episode whose name shares nothing with its file or
+  folder, with Fix match · It's right (P6).
+- **Details:** Delete on a copy whose connection was removed says so and takes it out of the library (P4); the row
+  headings in Episodes and Extras are the same size and weight (P18); the next-episode pill sits 22 px above the
+  title (P20); the trailer window has rounded corners (P35).
+- **Home:** the hero changes with a 600 ms cross-fade, old words out before the new come in (P28).
+- **Everywhere:** scrolling menus and panels show fade bands with an arrow where there is more (P53).
+- **Under the bonnet:** the old NOVA screens behind the retired "try new UI" switch are removed (clean-out batch 2);
+  the focus walker covers Home, Settings and the player's Playback Settings (P44); renders are compared with the
+  approved designs on every render run (P45).
+
+## 0.158.16 (code 1596) — signed 3 Dec 2026 (run 47080167541): the owner's notes from the Shield, page by page
+- **Library pages:** toolbar buttons are the small box and the line sits about 12 px under them (P12, P30); rows load
+  ahead of the scroll and a late poster fades in (P37 a, c); new files stay off the pages until matched (P40).
+- **Details:** tabs are small boxes sized to their icon and word, clear of the line (P15–P17); the next-episode pill's
+  words are centred (P20, first half); every episode delete opens the one delete warning (P21); Extras cards carry the
+  red play mark (P38); focus returns to the card after a trailer (P34); a library show counts only what the library
+  holds (P39).
+- **Home:** focus starts on Home in the top bar (P7); the carousel dot fills, even with animations off (P8); Remove from
+  Continue Watching with Undo (P9).
+- **Menus:** started titles offer Mark as unwatched; episodes offer Remove from library (P10, P11) and the version menu
+  (P3, in 0.158.14).
+- **Player:** the age badge is whole (P27); Playback Settings' values end at one edge and delays step with ‹ › (P23).
+- **Search:** "Searching…" with the ring from the first letter (P24); Up from the top result goes to the top bar (P25).
+- **Files:** Down from the top bar lands on the open tab (P31); Your Library scrolls back up (P33).
+- **Streaming:** where an app won't take the title link, its search opens with the title (P36).
+- **Subtitles:** a subtitle in any of your languages beside a video stops a download (P47, local files).
+- **Also in this build:** Up through a long Files list goes row by row (P32); the next hero's picture is fetched while the dot fills (P28, first part);
+  cheaper diagnostics recording (P50, part); the focus walker covers Movies, Files and Search (P44).
+- **Under the bonnet:** the flaky test's cause guarded; the front page shows the official mark (item 15).
+
+## 0.158.15 (code 1595) — signed 3 Dec 2026 (run 47051896112): Library Care, the outline on every panel, softer shades
+- **Missing files:** a copy whose server connection is gone (for example from an earlier reconnection) shows in
+  Missing files at once, saying "Its connection was removed", with Find it again and Remove. Nothing is removed
+  without you (P2, P4).
+- **Not matched:** a title whose match shares no word with the name in its file or folder (e.g. Only Fools and Horses
+  matched as Surfside 6) is listed with a best guess; "It's right" dismisses a false alarm (P6 b).
+- **Every menu, pop-up and side panel** has the white outline at 70 % (P26).
+- **Artwork edges:** the shade just inside the white line fades softly, with no band (P29).
+- **Player:** the shade behind the controls fades out smoothly from the foot of the screen, with no line (P22).
+- **Under the bonnet:** a focus walker test on Details and the own page (P44); two unreachable NOVA screens removed
+  (clean-out batch 1).
+
+## 0.158.14 (code 1594) — signed 3 Dec 2026 (run 46999670972): episode versions and reconnecting servers
+- **Episodes with more than one copy** offer the same Play menu as films on OK: best first, the copy last chosen
+  ticked, where you were carried over. Copies that can't be reached are not offered (P3).
+- **Reconnecting a server you already have** keeps the address the library already uses (sftp or sshj, the port typed
+  or not, a trailing slash), so its videos are no longer added a second time (P2, first half). Copies already made by
+  earlier reconnections are not cleared yet.
+
+## 0.158.13 (code 1593) — signed 2 Dec 2026 (run 46955406107): the two lingering bugs, the 0.158.12 diagnostics, a crash safety net
+**The two old bugs (owner's top priority)**
+- **Your own library page** scrolls behind the top bar under the same fade as Movies and TV Shows; the solid bar is
+  gone (R2, P14). The bar used to decide, before the page had built its content, that this page couldn't run behind it.
+- **Details:** the hero card and the Episodes, More Like This and Extras rows are no longer cut off at the sides
+  (DT3, P19). The hero and the rows sat in containers narrower than themselves; every container now spans the screen
+  and the margin is padding inside, so nothing can cut them.
+
+**Matching**
+- A TMDB ID in a folder or file name, `[tmdbid-12345]` or `{tmdb-12345}`, always decides the match (P6 d).
+
+**Files › Library Care**
+- Missing files is never information only: with nothing listed, OK runs **Check now** in the row ("Checking…",
+  then "Done · none missing") (P5).
+
+**Crashes**
+- If something goes wrong, Supernova goes back to Home and says "Something went wrong · Back to Home" (P46).
+- A crash records its class, message and stack, so the next report names the cause (D19).
+
+**From the 0.158.12 diagnostics**
+- A show TMDB no longer has stops being looked up and waits in Library Care › To fix, even when an old copy is shown
+  (D20).
+- A TV poster whose saved copy has gone is fetched again and the new copy is used from then on (D21).
+- With no network, look-ups wait quietly and carry on as soon as the network returns (D22).
+- The library is checked for new videos on a schedule every 6 hours, not every hour (D23).
+- A delete that fails always says why (D24).
+- Seek previews show the nearest picture when one moment can't be read, without an error (D25).
+
+**Proof:** every item above has its line in `DONE_CHECKLIST.md` (test that failed before and passes after, and its
+render where the item is visible); the not-built list is in `REPORT_0158_C.md`.
+
+## 0.158.12 (code 1592) — signed 27 Nov 2026 (run 45945239688): Details, the library pages and the rest of Part C
+**Details**
+- On a tab the hero's foot (about 56 px) peeks above the tabs; the top bar stays over a dimmed fade instead of
+  disappearing.
+- Episodes: a season card leads each season's row (poster, "10 episodes · 2 watched", Open season ›); season headings
+  are plain.
+- More › Subtitles opens a side panel: Built In · Subtitle Files · Online (Find subtitles online).
+- Artwork: "For" at the top, the Suggested badge on TMDB's own pick, no title or footer.
+- Extras: a thin progress line at the foot of the trailer player.
+- The Details tab: each kind's own rows (films: Released, Directed by, Budget …; episodes: Aired, Episode, Guest stars;
+  seasons: Season "2 of 2", Episodes, Episode length, Total running time; shows: First aired, Status "Returning · 2
+  seasons" …); Technical: File or Files and Location, no Container or Bitrate.
+- Rows use Home's card (400 × 225, 40 px apart); "In Your Library".
+
+**Library pages**
+- Sort to its final design: General (Date added · Title · Release date) · Trakt · Series (Last episode added · Number
+  of seasons · Number of episodes) · Files (Running time · Size); the old file sorts are gone.
+- Columns: the menu's names (Number of seasons, Average running time, Total size, Video codec, Location …), Last
+  episode added, the brief's defaults; Date modified dropped.
+- Filters: Watched uses the poster badge's marks; Match has a ticked-list icon.
+- Customise page: Sort by · Order · View · Show; Sort by opens its list and shows the page's real sort; Includes
+  "Movies and TV shows"; Years "From 1990"; Delete page deletes at once with Undo.
+- Deleting a show lists the other video files in its folders with a Not in library pill.
+- Your own page keeps its filtered titles, so scrolling is smoother (D18).
+
+**Files, player and Search**
+- Your Library is read-only: Down / Up scroll it; sizes stacked over their counts; Picture shows the commonest quality.
+- Scan details: What changed (titles added by the scan, files found missing) and Step by step (times to the second).
+- Preparing playback and the player: the episode line, then the facts line (age · year · length · up to four genres).
+- Search: "Stream more from <person>" when only people match.
+- Diagnostics: an off-screen focus is judged after the focus scroll settles (D17).
+- From NOVA: an HDMI refresh-rate switch no longer pauses playback (567d53bb); trakt-java 6.22.0 (b550e893).
+- No blue left on Details' info headings, card progress or the scan line.
+
+## 0.158.11 (code 1591) — signed 27 Nov 2026 (run 45929267213): the Files page to its sheet
+**Files**
+- Browsing: folders show "Folder · 31 videos · 48.6 GB"; a folder with no videos says "No videos in this folder" with
+  Show all files; a folder's menu offers only what applies: Add to library or Scan this folder, and Fix match on a
+  folder holding one title.
+- The connection form: Type opens a short menu with each kind's line; Encryption always sits under it, greyed with
+  its reason for SFTP ("Always on with SFTP") and SMB ("Set by the server"); an icon on every row.
+- Connections › Advanced › Network options (moved from Settings): Windows shares, finding devices, SFTP.
+  Test answers in the row: "Connected" or "Can't reach it · check it's switched on and on this network".
+- Library Care: Couldn't be read offers Try again · It plays fine; Not matched shows a best guess from the file name
+  and offers Fix match · It's right, and says when new titles are still being matched; **To fix** lists titles TMDB
+  no longer knows; **Kept by you › Excluded from hero** lists them with Include again · Include all again; Missing
+  files ends with a short note on what each button does.
+- Fix match: This file (name, where and size, what it is matched as now), Best match on the first result, and Match
+  and return · Match and stay on their own line under the focused match.
+- Scanning: Scan one source opens a menu of every source with where it stands (Waiting, Scanning · 42 %, its last
+  scan, Couldn't connect); recent scans and Show all scans open their Scan details; the tab bar adds "· 2 more
+  waiting".
+
+**Also**
+- Player: Spatial audio keeps a clear switch, with "Not on this device" where it can't work; the Chapters · Episodes
+  line fades at both ends.
+- Delete warnings: "Also remove it from your Trakt history" now works.
+- Search: Genres in your library has the tag icon.
+- From NOVA (25 Nov): the skip button gets focus back once the controls fade; two shows with the same title (e.g. a
+  2005 original and a 2024 remake) no longer swap episodes.
+- Memory: going from Home or a library page to Files or Settings frees the artwork held in memory (D18).
+
+## 0.158.10 (code 1590) — signed 26 Nov 2026 (run 45879328975): Search to its sheet; first pass on Home, Details, player and library pages
+**Search**
+- Before you type: your last three searches, then **Genres in your library** (cards with a picture and a count) and
+  **People in your library** (the six with the most titles). OK on a card searches for it.
+- Results: a 16:9 picture with the progress badge; a pill only where it adds words ("Resume S2 E3"); the second line
+  starts with the year ("2025 · Movie · 1 h 52 min").
+- Long-press or Menu on a result opens the library menu (Resume, Play from the start, Mark as watched, Fix match,
+  Remove from library, Delete file).
+- While your services are checked, "Looking on your services" under the streaming heading; it fades away if nothing
+  turns up. Nothing in the library: a plain message in the middle.
+- The Voice key listens in the search box itself ("Listening…"), filling in your words as you speak.
+
+**Home**
+- Progress is the corner badge everywhere (a pie, or a tick when watched); no more bars on artwork.
+- Row cards: the title and one line over the picture; cards 40 px apart, focus grows 8 %.
+- The hero is the full width (1816 px) with its text anchored to the foot, the same layout as Details.
+- The current carousel dot fills up until the next title.
+- The hero's More starts with Play / Resume and Play from the start, then Details, then This Title.
+- Customise Home: Shown on Home and Hidden, with Move · Hide (and Edit on your own rows) on the row you are on; Sort
+  by opens its list; Delete this row asks in the row itself and offers Undo.
+- A press at the end of a row stays put.
+
+**Details**
+- Tabs: the focused tab is the white box; the open one keeps a white underline on a line that fades at both ends.
+- More reads "TMDB page QR code"; Remove from library has its own icon; Delete file uses the new delete warning.
+
+**Player**
+- Playback Settings about 700 px wide.
+- Settings › Playback › Seek preview: Off · Chapter pictures · Video frames (your old choice carries over).
+
+**Library pages and delete warnings**
+- Caption box `#141619`, a little shorter, its three lines evenly spaced; the toolbar line thins out at both ends.
+- Delete warnings name the file, its size and where it lives; several versions or a show's episodes come with ticks,
+  Select all and the total; Clean Up offers clearing viewing history, Trakt history (when connected) and removing an
+  empty folder. "This can't be undone." shows only beside a focused Delete.
+- Side panels: three or more choices step with Left / Right.
+
+**Fixes**
+- Deleting a file that was already gone from its server (M2): it is removed from your library and the message says
+  "This file was already gone from <server>, so it's been removed from your library." A server that can't be reached
+  is still a failure and keeps the file.
+- A renamed connection keeps its new name (M6); every library page, your own included, shows its size in Files ›
+  Your Library (M7), which also gains **By Source** and **Biggest Movies**.
+- Diagnostics record why (item 9): every failure carries its reason, step and kind of source; an unknown reason says so
+  with what was tried and the last thing that worked; the summary lists the top reasons; each event is recorded once
+  (D15). Player errors are named in words ("file unreadable", "connection lost").
+- New titles still being looked up are not counted as Not matched (M5). A title TMDB no longer has stops being asked
+  about every half hour and is recorded as such, never as "Availability service unavailable" (D16).
+- Scanning only when there is something to find (D14): coming back within 30 minutes starts nothing; after longer,
+  this device is read again only when its last look is over 6 hours old, and servers likewise.
+- Scans read every file the library knows even if you leave the app (a cut-short list made every file look new), and
+  judge missing files folder by folder: one unreadable folder holds back only its own files (M4).
+- A file found gone when it fails to play shows in Files › Library Care › Missing files at once (M3).
+- Scan library narrates its steps: "Connecting to Seedbox…", "Looking in Seedbox · 42%", "Done · 3 new · 1 missing", or
+  why it couldn't.
+- The artwork edge is solid white, 1 px, and the focus ring 4 px (RULES §14).
+
 ## 0.158.9 (code 1589) — signed 26 Nov 2026 (run 45774774374): Home, player, Search and library pages, plus everything listed under 0.158.8
 **Home**
 - The hero has one button, More: Details · Playback (Play or Resume, Play from the start) · This Title (Mark as

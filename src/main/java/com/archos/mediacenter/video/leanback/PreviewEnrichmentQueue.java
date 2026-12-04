@@ -201,6 +201,66 @@ public final class PreviewEnrichmentQueue {
             });
     }
 
+    /**
+     * D16/D20: TMDB no longer has the title itself. Either its own details answered 404 directly, or any stage failed
+     * while the title's own details last answered 404 behind a stale cached copy (the 0.158.12 report: "Season
+     * refresh retained stale cache" 33 times for a show whose tv/id answered 404).
+     */
+    static boolean titleGone(String section, Exception failure, String kind, long id) {
+        boolean direct = section.isEmpty()
+            && failure instanceof StreamingRepository.StatusException
+            && ((StreamingRepository.StatusException) failure).status == 404;
+        return direct || PreviewMetadataCache.notFound(kind, id, "");
+    }
+
+    /** D22: how long a title waits while there is no network, unless the network comes back first. */
+    static final long OFFLINE_BACKOFF_MS = 10 * 60 * 1000;
+    private static volatile boolean waitingForNetwork;
+
+    /** D22: the device has no route to TMDB (no network, or the name can't be looked up), not a title failure. */
+    static boolean offline(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof java.net.UnknownHostException || cause instanceof java.net.NoRouteToHostException
+                || cause instanceof java.net.ConnectException && "disconnected".equals(Diagnostics.connectivity()))
+                return true;
+            if (cause.getCause() == cause)
+                break;
+        }
+        return false;
+    }
+
+    /** D22: one network callback restarts the queue when the network returns. */
+    private static void waitForNetwork(Context app) {
+        if (waitingForNetwork)
+            return;
+        android.net.ConnectivityManager manager =
+            (android.net.ConnectivityManager)app.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (manager == null || android.os.Build.VERSION.SDK_INT < 24)
+            return;
+        waitingForNetwork = true;
+        try {
+            manager.registerDefaultNetworkCallback(new android.net.ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(android.net.Network network) {
+                    waitingForNetwork = false;
+                    try {
+                        manager.unregisterNetworkCallback(this);
+                    } catch (RuntimeException ignored) {
+                    }
+                    WORK.execute(() -> {
+                        SQLiteDatabase db = store(app).getWritableDatabase();
+                        db.execSQL("UPDATE jobs SET next_at=0 WHERE stage<? AND next_at>?",
+                            new Object[] {SECTIONS.length, System.currentTimeMillis()});
+                        Diagnostics.event("metadata_network_back");
+                        start(app);
+                    });
+                }
+            });
+        } catch (RuntimeException unavailable) {
+            waitingForNetwork = false;
+        }
+    }
+
     private static void drain(Context app) {
         SQLiteDatabase db;
         String key, kind;
@@ -224,6 +284,13 @@ public final class PreviewEnrichmentQueue {
             draining = false;
             Diagnostics.error("metadata_queue_unavailable", unavailable);
             retry = WORK.schedule(() -> start(app), 30, TimeUnit.SECONDS);
+            return;
+        }
+        if (TmdbGone.gone(app, kind, id)) {
+            // D20: a title TMDB no longer has is never asked again until Fix match clears it.
+            db.execSQL("UPDATE jobs SET stage=?,next_at=0,completed_at=? WHERE identity=?",
+                new Object[] {SECTIONS.length, System.currentTimeMillis(), key});
+            WORK.schedule(() -> drain(app), 250, TimeUnit.MILLISECONDS);
             return;
         }
         long started = SystemClock.elapsedRealtime();
@@ -279,12 +346,35 @@ public final class PreviewEnrichmentQueue {
             Diagnostics.event("metadata_package_stage", "operation_id", operation, "media_id", key, "section",
                 SECTIONS[stage], "complete", stage + 1 == SECTIONS.length);
         } catch (Exception failure) {
+            // D16 (0.158.9 report): TMDB no longer knows the title itself (404 on its own details, not its extras):
+            // stop asking every half hour, record it plainly and put it in Library Care › To fix.
+            boolean gone = titleGone(SECTIONS[stage], failure, kind, id);
+            if (gone) {
+                db.execSQL("UPDATE jobs SET stage=?,next_at=0,completed_at=? WHERE identity=?",
+                    new Object[] {SECTIONS.length, System.currentTimeMillis(), key});
+                TmdbGone.mark(app, kind, id);
+                Diagnostics.event("tmdb_title_gone", "operation_id", operation, "media_id", id, "kind", kind,
+                    "reason", "TMDB no longer has this title");
+                return;
+            }
+            if (offline(failure)) {
+                // D22 (0.158.12 report: 32 UnknownHostException): no network is not a failure of this title. Wait
+                // quietly and try again as soon as the network is back, without an error per title.
+                db.execSQL("UPDATE jobs SET next_at=? WHERE identity=?",
+                    new Object[] {System.currentTimeMillis() + OFFLINE_BACKOFF_MS, key});
+                waitForNetwork(app);
+                Diagnostics.event("metadata_waiting_for_network", "operation_id", operation, "media_id", id,
+                    "section", SECTIONS[stage]);
+                return;
+            }
             db.execSQL("UPDATE jobs SET next_at=? WHERE identity=?",
                 new Object[] {
                     System.currentTimeMillis() + 30 * 60 * 1000, key
                 });
             Diagnostics.event("metadata_package_failed", "operation_id", operation, "media_id", id, "section",
-                SECTIONS[stage], "failure_category", failure.getClass().getSimpleName());
+                SECTIONS[stage], "failure_category", failure.getClass().getSimpleName(),
+                "reason", failure.getClass().getSimpleName() + (failure.getMessage() == null ? ""
+                                                                 : ": " + failure.getMessage()));
         } finally {
             Diagnostics.finishOperation(operation, "metadata_package", started);
             WORK.schedule(() -> drain(app), 250, TimeUnit.MILLISECONDS);

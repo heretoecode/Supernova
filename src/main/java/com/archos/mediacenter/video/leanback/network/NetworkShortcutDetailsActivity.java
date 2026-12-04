@@ -29,33 +29,23 @@ public class NetworkShortcutDetailsActivity extends LeanbackActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (PreferenceManager.getDefaultSharedPreferences(this).getBoolean("try_new_ui", false)) {
-            Object source = getIntent().getSerializableExtra(NetworkShortcutDetailsFragment.EXTRA_SHORTCUT);
-            if (source instanceof Shortcut) {
-                PreviewBrowserSurface browser =
-                    (PreviewBrowserSurface) PreviewSourceManagement
-                        .create(this, (Shortcut) source);
-                setContentView(browser);
-                getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-                    public void handleOnBackPressed() {
-                        browser.browser().back(() -> {
-                            browser.browser().close();
-                            finish();
-                        });
-                    }
-                });
-                return;
-            }
+        Object source = getIntent().getSerializableExtra(NetworkShortcutDetailsFragment.EXTRA_SHORTCUT);
+        if (source instanceof Shortcut) {
+            PreviewBrowserSurface browser =
+                (PreviewBrowserSurface) PreviewSourceManagement
+                    .create(this, (Shortcut) source);
+            setContentView(browser);
+            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                public void handleOnBackPressed() {
+                    browser.browser().back(() -> {
+                        browser.browser().close();
+                        finish();
+                    });
+                }
+            });
+            return;
         }
         setContentView(R.layout.androidtv_network_shortcut_details_activity);
     }
 
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (!PreferenceManager.getDefaultSharedPreferences(this).getBoolean("try_new_ui", false)
-            && keyCode == KeyEvent.KEYCODE_DPAD_DOWN)
-            return true;
-
-        return super.onKeyDown(keyCode, event);
-    }
 }

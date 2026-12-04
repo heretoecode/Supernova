@@ -25,6 +25,16 @@ public final class UndoNotice
 
     public static Dialog show(Context context, String message, Runnable undo)
     {
+        return show(context, message, undo, null, null, null);
+    }
+
+    /**
+     * The notice with a second button after Undo (P9: "Undo · Mark as unwatched"); with a null label it is the plain
+     * notice. The second button also closes the notice.
+     */
+    public static Dialog show(Context context, String message, Runnable undo, String secondLabel, String secondIcon,
+                              Runnable second)
+    {
         Dialog dialog = PreviewDialog.create(context, "notice");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout line = new LinearLayout(context);
@@ -52,6 +62,18 @@ public final class UndoNotice
         PreviewIcon.apply(button, "history", 14);
         button.setTag("undo.notice.undo");
         line.addView(button, new LinearLayout.LayoutParams(-2, -2));
+        if (secondLabel != null && second != null)
+        {
+            TextView other = TvButton.create(context, secondLabel, () -> {
+                dialog.dismiss();
+                second.run();
+            }, false);
+            PreviewIcon.apply(other, secondIcon, 14);
+            other.setTag("undo.notice.second");
+            LinearLayout.LayoutParams otherSize = new LinearLayout.LayoutParams(-2, -2);
+            otherSize.leftMargin = pad;
+            line.addView(other, otherSize);
+        }
         dialog.setContentView(line);
         dialog.show();
         Window window = dialog.getWindow();

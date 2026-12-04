@@ -278,6 +278,7 @@ public final class PreviewDialog {
         Dialog dialog = create(c, "reader");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         ScrollView scroll = new ScrollView(c);
+        FadeBands.attach(scroll); // P53: the fade band where a pop-up scrolls
         scroll.setBackground(dialogSurface(c));
         scroll.setFocusable(true);
         TextView text = new TextView(c);
@@ -305,8 +306,23 @@ public final class PreviewDialog {
         return readInternal(c, title, body, null, confirmation, accepted);
     }
 
+    /**
+     * About's pop-ups (SETTINGS.md › About; RULES §20): the text, one QR code of {@code codeSize} px beside it, and
+     * Close, or Close and {@code second} when there is more to open (e.g. "Read the licence").
+     */
+    public static Dialog withCode(Context c, String title, String body, Bitmap code, int codeSize, String second,
+                                  Runnable secondAction) {
+        return readInternal(c, title, body, code, second, secondAction, "Close", codeSize);
+    }
+
     private static Dialog readInternal(Context c, String title, String body, Bitmap referenceImage,
                                        String confirmation, Runnable accepted) {
+        return readInternal(c, title, body, referenceImage, confirmation, accepted, null, -1);
+    }
+
+    private static Dialog readInternal(Context c, String title, String body, Bitmap referenceImage,
+                                       String confirmation, Runnable accepted, String closeWord,
+                                       int codePixels) {
         Dialog dialog = create(c, accepted == null ? "reader" : "review");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout panel = new LinearLayout(c);
@@ -319,6 +335,7 @@ public final class PreviewDialog {
         heading.setTextColor(Color.WHITE);
         panel.addView(heading);
         ScrollView scroll = new ScrollView(c);
+        FadeBands.attach(scroll); // P53: the fade band where a pop-up scrolls
         TextView text = new TextView(c);
         text.setText(body);
         text.setTextColor(0xffd2e1ed);
@@ -332,8 +349,12 @@ public final class PreviewDialog {
             ImageView image = new ImageView(c);
             image.setImageBitmap(referenceImage);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            image.setContentDescription("QR containing only report reference, category and timestamp");
-            LinearLayout.LayoutParams picture = new LinearLayout.LayoutParams(dp(c, 180), dp(c, 180));
+            image.setContentDescription(closeWord == null
+                                            ? "QR containing only report reference, category and timestamp"
+                                            : "QR code to " + title);
+            image.setTag("dialog.code");
+            int side = codePixels > 0 ? codePixels : dp(c, 180);
+            LinearLayout.LayoutParams picture = new LinearLayout.LayoutParams(side, side);
             picture.setMargins(dp(c, 16), dp(c, 12), 0, dp(c, 12));
             reference.addView(image, picture);
             content = reference;
@@ -342,8 +363,11 @@ public final class PreviewDialog {
         scroll.setFocusable(true);
         panel.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         LinearLayout actions = new LinearLayout(c);
-        String[] actionLabels =
-            confirmation == null ? new String[] {"Close", "Copy"} : new String[] {"Back", confirmation};
+        String[] actionLabels;
+        if (closeWord != null)
+            actionLabels = confirmation == null ? new String[] {closeWord} : new String[] {closeWord, confirmation};
+        else
+            actionLabels = confirmation == null ? new String[] {"Close", "Copy"} : new String[] {"Back", confirmation};
         for (int index = 0; index < actionLabels.length; index++) {
             final int action = index;
             String label = actionLabels[index];
@@ -386,7 +410,9 @@ public final class PreviewDialog {
             contentHeight = Math.min(content.getMeasuredHeight(), Math.max(dp(c, 40), maximum - chrome));
         scroll.setLayoutParams(new LinearLayout.LayoutParams(-1, contentHeight));
         w.setLayout(width, chrome + contentHeight);
-        if (accepted == null)
+        if (closeWord != null)
+            actions.getChildAt(actions.getChildCount() - 1).requestFocus();
+        else if (accepted == null)
             scroll.requestFocus();
         else
             actions.getChildAt(0).requestFocus();
@@ -473,6 +499,7 @@ public final class PreviewDialog {
                 canvas.restoreToCount(checkpoint);
             }
         };
+        FadeBands.attach(scroll); // P53: the fade band where a pop-up scrolls
         scroll.setVerticalScrollBarEnabled(false);
         LinearLayout rows = new LinearLayout(c);
         rows.setOrientation(android.widget.LinearLayout.VERTICAL);
@@ -487,6 +514,19 @@ public final class PreviewDialog {
         int footerHeight = 0;
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
+            if (labels[i].startsWith(NOTE)) {
+                // A plain line of help at the foot (Restore's "Backups from another device…"): wraps, never a heading.
+                TextView note = new TextView(c);
+                note.setTag(i);
+                note.setText(labels[i].substring(NOTE.length()));
+                note.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+                note.setTextSize(11);
+                int inset = SupernovaStyle.dp(c, SupernovaStyle.ROW_INSET_DP);
+                note.setPadding(inset, dp(c, 4), inset, dp(c, 6));
+                rows.addView(note, new LinearLayout.LayoutParams(-1, -2));
+                height += 16 * (1 + labels[i].length() / 48) + 10;
+                continue;
+            }
             boolean group = labels[i].startsWith("— ");
             if (labels[i].equals("— ")) {
                 // A single action at the foot is set apart by a plain line, no heading (RULES §10).
@@ -584,7 +624,7 @@ public final class PreviewDialog {
         measure.setTextSize(14 * c.getResources().getDisplayMetrics().scaledDensity);
         int longest = 0;
         for (String label : labels)
-            if (!label.startsWith("— "))
+            if (!label.startsWith("— ") && !label.startsWith(NOTE))
                 longest = Math.max(longest, (int)Math.ceil(measure.measureText(label)));
         // Approved global rule: width = longest item (icon + text + tick) + breathing room, between 360px and 40% of the screen.
         int width = SupernovaStyle.menuWidth(c, longest + dp(c, 18 + 10 + 18 + 6), pad + Math.round(pad * 1.2f));
@@ -715,6 +755,8 @@ public final class PreviewDialog {
     }
 
     private static final String CHOICE_ROWS = "choice.rows";
+    /** A label starting with this is a plain wrapping line of help, not a choice or heading. */
+    public static final String NOTE = "\u2139 ";
     private static final String SELECTED_HEADING = "choice.selected.heading";
 
     /**
@@ -863,6 +905,7 @@ public final class PreviewDialog {
         panel.setPadding(padding, dp(c, 24), padding, dp(c, 24));
         panel.setBackground(SupernovaStyle.glass(c));
         ScrollView scroll = new ScrollView(c);
+        FadeBands.attach(scroll); // P53: the fade band where a pop-up scrolls
         scroll.setFocusable(true);
         LinearLayout content = new LinearLayout(c);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -964,7 +1007,7 @@ public final class PreviewDialog {
         GradientDrawable g = new GradientDrawable();
         g.setColor(SupernovaStyle.GLASS);
         g.setCornerRadius(SupernovaStyle.dp(c, SupernovaStyle.PANEL_RADIUS_DP));
-        g.setStroke(Math.max(1, SupernovaStyle.dp(c, 1)), SupernovaStyle.GLASS_EDGE);
+        g.setStroke(SupernovaStyle.panelEdgeWidth(c), SupernovaStyle.PANEL_EDGE);
         return g;
     }
 }

@@ -427,8 +427,8 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         return Math.round(PANEL_WIDTH_1080P * screen);
     }
 
-    /** Round two (owner, 19 Nov 2026; player/33-v15): 820 px at 1080p. */
-    static final int PANEL_WIDTH_1080P = 820;
+    /** PLAYER.md (owner, 21–22 Nov 2026; player-v16/tv/04–06): about 700 px at 1080p (was 820). */
+    static final int PANEL_WIDTH_1080P = 700;
 
     private Window placed;
 
@@ -801,6 +801,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         box.addView(after);
         LayoutParams boxSize = new LayoutParams(-2, -2);
         boxSize.leftMargin = m(16);
+        boxSize.rightMargin = valueEdge();
         row.addView(box, boxSize);
         row.setOnKeyListener((view, key, event) -> rowKeys(row, key, event, stepper));
         row.setOnClickListener(view -> {
@@ -836,20 +837,33 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         box.addView(arrow);
         LayoutParams boxSize = new LayoutParams(-2, -2);
         boxSize.leftMargin = m(16);
+        boxSize.rightMargin = valueEdge();
         row.addView(box, boxSize);
         row.setOnKeyListener((view, key, event) -> rowKeys(row, key, event, stepper));
         return value;
     }
 
-    /** {@code − value +}: used for the millisecond delays. */
+    /**
+     * P23 (owner, 27 Nov): every value (a choice, a list, a delay, a switch) ends at the same right edge as the
+     * switches.
+     */
+    private int valueEdge() {
+        return s(2);
+    }
+
+    /** {@code ‹ value ›}: the millisecond delays, stepped with Left / Right (RULES §8: no − / +). */
     private TextView plusMinus(LinearLayout row, Stepper stepper) {
-        TextView minus = chevron("−"), plus = chevron("+");
+        TextView minus = chevron("‹"), plus = chevron("›");
+        minus.setTag("delay.less");
+        plus.setTag("delay.more");
         TextView value = text("", M(26), Color.WHITE, false);
         value.setGravity(Gravity.CENTER);
         value.setTag("value");
         row.addView(minus);
         row.addView(value, new LayoutParams(m(140), -2));
-        row.addView(plus);
+        LayoutParams end = new LayoutParams(-2, -2);
+        end.rightMargin = valueEdge();
+        row.addView(plus, end);
         row.setOnKeyListener((view, key, event) -> rowKeys(row, key, event, stepper));
         return value;
     }
@@ -858,7 +872,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         ImageView value = new ImageView(owner);
         int h = m(36);
         LayoutParams size = new LayoutParams(StandardSwitchDrawable.widthForHeight(h), h);
-        size.rightMargin = s(2);
+        size.rightMargin = valueEdge();
         row.addView(value, size);
         return value;
     }
@@ -1296,13 +1310,27 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             return;
         String tag = (key.equals("skip") ? "playback" : "audio") + ".row." + key;
         LinearLayout row = row(tag, iconKind, label);
+        // PLAYER.md: Spatial audio keeps its switch; where the device can't do it, the switch stays visible and a
+        // short note says so, rather than the whole row fading away.
+        TextView note = new TextView(owner);
+        note.setText("Not on this device");
+        note.setTextSize(TypedValue.COMPLEX_UNIT_PX, m(22));
+        note.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+        note.setVisibility(GONE);
+        LayoutParams noteSize = new LayoutParams(-2, -2);
+        noteSize.rightMargin = s(8);
+        row.addView(note, noteSize);
         ImageView value = switchView(row);
         bindings.add(() -> {
             Boolean on = backend.option(key);
             boolean checked = on != null && on;
+            boolean enabled = on != null && backend.optionEnabled(key);
             value.setImageDrawable(StandardSwitchDrawable.snapshot(owner, checked, onFocusedRow(value)));
-            row.setContentDescription(label + ", " + (checked ? "On" : "Off"));
-            dim(row, on != null && backend.optionEnabled(key));
+            String state = (checked ? "On" : "Off") + (enabled ? "" : ", not on this device");
+            row.setContentDescription(label + ", " + state);
+            row.setEnabled(enabled);
+            row.setAlpha(enabled ? 1f : .72f);
+            note.setVisibility(enabled ? GONE : VISIBLE);
         });
         row.setOnKeyListener((v, keyCode, event) -> rowKeys(row, keyCode, event, direction -> {
             Boolean on = backend.option(key);

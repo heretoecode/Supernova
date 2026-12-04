@@ -94,6 +94,22 @@ public final class LibraryChanges
         return false;
     }
 
+    /** P2: every place the library already holds (its roots and its indexed folders). */
+    static List<Uri> inLibrary(Context context)
+    {
+        List<Uri> places = new ArrayList<>(existing(context));
+        Set<String> roots = PreferenceManager.getDefaultSharedPreferences(context)
+            .getStringSet(BrowserSelection.ROOTS, Collections.emptySet());
+        for (String root : roots)
+        {
+            if (root != null && !root.isEmpty())
+            {
+                places.add(Uri.parse(root));
+            }
+        }
+        return places;
+    }
+
     private static List<Uri> existing(Context context)
     {
         List<Uri> locations = new ArrayList<>();

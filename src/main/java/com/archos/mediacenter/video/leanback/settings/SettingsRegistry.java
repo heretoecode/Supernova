@@ -68,7 +68,8 @@ final class SettingsRegistry {
         read(context, "foundation/settings-map-0158.json", ids);
         // 0.158: Seek previews, Clear diagnostics; then Because you watched, Change every, Keep diagnostics for and
         // When a video was started (part B continued); Keep and Clear search history (part C).
-        if (entries.size() != 179)
+        // Look for new videos (owner, 26 Nov; Settings › Library); Start a little earlier (owner, 27 Nov; Playback).
+        if (entries.size() != 187)
             throw new IllegalStateException("Incomplete 0.158 Settings page extension");
     }
 

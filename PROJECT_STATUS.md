@@ -1,7 +1,56 @@
 # Supernova — project status
 
-Updated 2 December 2026 (discussion: all pages refined, Settings final; next coding run briefed in BRIEF_0158_C › "The next run's plan"; users and tags approved and Ready for deployment, `USERS_TAGS.md`, with tag-from-anywhere and TMDB tag suggestions). Keep this page short and current: update it at the
+Updated 4 December 2026. **Released: 0.158.18** (signed 3 Dec; 0.158.17 plus Also translate other languages). Coding
+run finished (report: `docs/0.158/REPORT_0158_C.md` › "Part C, the last run"). Waiting for the owner: the 0.158.18
+walkthrough (`docs/0.158/WALKTHROUGH_0158_18.md`) and a diagnostics report after playing a network file (SFTP opens
+still fail, P54c; now logged). Next: a refinement build (walkthrough notes, SFTP fix, diagnostics faults, Stream buffer,
+N3), then 0.159 (NOVA clean-out, performance pass) and 0.160 (NOVA catch-up, bug hunt, spring clean); see ROADMAP.md.
+Users and tags approved and Ready for deployment (`USERS_TAGS.md`). Keep this page short and current: update it at the
 end of every session.
+
+## 0.158 part C, the last run (3 Dec): **0.158.18 signed** (run 47201574501, from green conformance run 47193245592 on `c53be74`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.18.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47201574501/artifacts/15771138678.
+Also translate other languages (Experimental, on by default), on its own. **The run is finished**: final report in `docs/0.158/REPORT_0158_C.md` › "Part C, the last run". Waiting for the owner: install, the next diagnostics report (P54c SFTP), J53.
+
+## 0.158 part C, the next run (3 Dec): **0.158.17 signed** (run 47186199694, from green conformance run 47176893632 on `20c78df`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.17.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47186199694/artifacts/15765595798.
+P54 crash fixes (the app closing by itself; a key press after a failed video; Back up settings with the system language), a rare start-up freeze, Settings › Backup redesigned with Back up automatically, the Trakt page, About QR codes and licence reader, P20. SFTP open failures (P54c) not fixed yet: diagnostics now say more. Next: 0.158.18 (Also translate other languages, Experimental, on its own).
+
+## 0.158 part C, the next run (3 Dec): **0.158.16 signed** (run 47080167541, from green conformance run 47069264872 on `91435fc`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.16.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47080167541/artifacts/15706057826.
+About 25 of the owner's notes from the Shield (P7–P47), each with a test; see DONE_CHECKLIST.md for what is proven.
+
+## 0.158 part C, the next run (3 Dec): **0.158.15 signed** (run 47051896112, from green conformance run 47000242384 on `9b18557`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.15.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47051896112/artifacts/15693176914.
+P2/P4 Missing files flag, P6 (b), P22, P26, P29, P44 (first pages), NOVA clean-out batch 1. Next: 0.158.16.
+
+## 0.158 part C, the next run (3 Dec): **0.158.14 signed** (run 46999670972, from green conformance run 46994168639 on `0f169d9`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.14.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/46999670972/artifacts/15669490886.
+P3 (episodes offer the version menu) and P2's first half (reconnecting a server re-links). Next: 0.158.15.
+
+## 0.158 part C, the next run (2 Dec): **0.158.13 signed** (run 46955406107, from green conformance run 46948648754 on `f54a9e8`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.13.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/46955406107/artifacts/15646497641.
+**R2 and DT3 fixed and proven** (each test failed before its fix and passes after; renders in `docs/0.158/proof/`),
+D19–D25 from the 0.158.12 diagnostics, P46 crash safety net, P5 Check now, P6 (d) TMDB ID in the name wins.
+Next: 0.158.14 (P3 episode versions, P2's first half), then the rest of BRIEF_0158_C › The next run's plan; see
+`docs/0.158/DONE_CHECKLIST.md` and REPORT_0158_C.md › "Part C, the next run".
+Before installing builds with the NOVA clean-out (stage 3): Settings › Back up now, and keep the 0.158.12 APK.
+
+## 0.158 part C continued (27 Nov): **0.158.12 signed** (run 45945239688, from green conformance run 45935732681 on `b7b14fd`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.12.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/45945239688/artifacts/15174667285. Part C continued is finished:
+Details, the library pages, Your Library, Scan details, the title block, Stream more from a person, D17, D18, NOVA N2
+and N7. Left: N3, N6, N10 (judgement calls J36–J38); see REPORT_0158_C.md › Not built.
+
+## 0.158 part C continued (27 Nov): **0.158.11 signed** (run 45929267213, from green conformance run 45900631229 on `fa99b91`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.11.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/45929267213/artifacts/15166999797. The Files page to its sheet
+(C1–C5), Spatial audio's switch, Trakt history removal on delete, NOVA 60df7be7 and 220f573, artwork memory (D18).
+Work since (C6, A1–A5, D17, N2, N7) goes into 0.158.12; see REPORT_0158_C.md › Not built.
+
+## 0.158 part C continued (26 Nov): **0.158.10 signed** (run 45879328975, from green conformance run 45872415548 on `2f55102`)
+Artifact `supernova-0157-signed-qa` (`Supernova_0.158.10.apk`), the one to install. Search to its sheet; first passes on
+Home, Details, player and library pages; item 9; M2–M7 except the Files redesign pieces; D14, D16. Built from
+`claude/supernova-part-c-build-a9mvtg`, fast-forwarded onto the working branch. Next: the Files page (item 10), D18,
+the NOVA ports; see REPORT_0158_C.md › Part C continued › Not built.
 
 ## 0.158 part C (overnight 26 Nov): see `docs/0.158/REPORT_0158_C.md`
 

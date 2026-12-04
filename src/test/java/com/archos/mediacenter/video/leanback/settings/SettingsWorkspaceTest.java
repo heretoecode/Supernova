@@ -108,6 +108,12 @@ public class SettingsWorkspaceTest {
         layout();
     }
 
+    /** P44 (owner approved, 30 Nov): the focus walker on Settings: no press from any item loses focus. */
+    @Test
+    public void settingsNeverLosesFocus() throws Exception {
+        com.archos.mediacenter.video.leanback.P44FocusWalkerTest.walk(root, "settings");
+    }
+
     /** 0.158 (page sheet SETTINGS.md): no tiles; seven tabs; Settings opens on Playback with focus on its tab. */
     @Test
     public void sevenTabsOpenOnPlaybackAndBackGoesToTheTabThenOut() {
@@ -124,6 +130,237 @@ public class SettingsWorkspaceTest {
         layout();
         assertTrue(tagged("settings.tab.0").hasFocus());
         assertFalse("Back from the tabs leaves for the top bar", workspace.back());
+    }
+
+    /**
+     * Stage 5 (SETTINGS.md, owner 2 Dec): no Advanced section; its rows sit on Playback › Picture, Playback ›
+     * Streaming and Audio › Sound. Library › Your Library has Look for new videos (owner, 26 Nov).
+     */
+    @Test
+    public void advancedRowsLiveOnTheirOwnTabsAndLibraryLooksForNewVideos() {
+        workspace.open(5, null);
+        layout();
+        assertNull("System has no Advanced section", root.findViewWithTag("settings.heading.Advanced"));
+        assertNull(root.findViewWithTag("settings.preference.stream_buffer_size"));
+        workspace.open(0, null);
+        layout();
+        assertNotNull(tagged("settings.heading.Picture"));
+        assertNotNull(tagged("settings.preference.force_software_decoding"));
+        assertNotNull(tagged("settings.preference.supernova_start_earlier"));
+        // Streaming's rows are NOVA's expert rows: they show once the hidden advanced mode is on, as before.
+        androidx.preference.TwoStatePreference force = fragment.findPreference("force_software_decoding");
+        for (int i = 0; i < 9 && force != null; i++)
+            force.performClick();
+        workspace.open(0, null);
+        layout();
+        assertNotNull("Streaming shows in advanced mode", root.findViewWithTag("settings.heading.Streaming"));
+        assertNotNull(root.findViewWithTag("settings.preference.stream_buffer_size"));
+        Preference quit = fragment.findPreference(VideoPreferencesCommon.KEY_ADVANCED_VIDEO_QUIT);
+        if (quit != null)
+            quit.performClick();
+        workspace.open(1, null);
+        layout();
+        boolean moved = false;
+        for (String key : new String[] {"audio_interface_choice", "supernova_pcm_speed_engine",
+                                        "enable_downmix_androidtv", "enable_dynamic_audio_delay"})
+            moved |= root.findViewWithTag("settings.preference." + key) != null;
+        assertTrue("Advanced's sound rows sit on Audio › Sound", moved);
+        workspace.open(3, null);
+        layout();
+        assertNotNull(tagged("settings.preference.supernova_look_for_new"));
+    }
+
+    /**
+     * Stage 5 (SETTINGS.md › About, mock-ups settings-v3/tv/16 v5): the version line, Services › and Open-source
+     * licences ›, then What's New in two columns: versions on the left, the focused version's notes on the right;
+     * Right moves into the notes, Left back to the version.
+     */
+    @Test
+    public void aboutShowsTwoButtonsAndWhatsNewInTwoColumns() throws Exception {
+        workspace.open(7, null);
+        layout();
+        assertNotNull(tagged("about.version"));
+        assertNotNull(tagged("about.services"));
+        assertNotNull(tagged("about.licences"));
+        workspace.enter();
+        layout();
+        assertTrue("Down from the tab lands on Services", tagged("about.services").hasFocus());
+        View first = tagged("about.version.0"), second = tagged("about.version.1");
+        TextView notes = (TextView)tagged("about.notes");
+        assertTrue(second.requestFocus());
+        layout();
+        String secondNotes = notes.getText().toString();
+        assertTrue(first.requestFocus());
+        layout();
+        assertNotEquals("the notes follow the focused version", secondNotes, notes.getText().toString());
+        key(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertTrue("Right moves into the notes", notes.hasFocus());
+        key(KeyEvent.KEYCODE_DPAD_LEFT);
+        assertTrue("Left goes back to the version", first.hasFocus());
+        com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(root, "s5-about");
+    }
+
+    /** RULES §20: each item's pop-up has one 170 px QR code; a bundled licence opens in the reader. */
+    @Test
+    public void aboutPopUpsHaveOneQrCodeAndALicenceReader() throws Exception {
+        workspace.open(7, null);
+        layout();
+        SettingsAboutPage page = (SettingsAboutPage)tagged("about.version").getParent();
+        com.archos.mediacenter.video.about.AboutCredits.Entry component = null;
+        for (com.archos.mediacenter.video.about.AboutCredits.Entry entry
+             : com.archos.mediacenter.video.about.AboutCredits.load(host.get()))
+            if (!entry.service && !entry.textAsset.isEmpty()) {
+                component = entry;
+                break;
+            }
+        assertNotNull("a component with its licence bundled", component);
+        page.details(component);
+        Dialog dialog = ShadowDialog.getLatestDialog();
+        View decor = dialog.getWindow().getDecorView();
+        ImageView code = (ImageView)decor.findViewWithTag("dialog.code");
+        assertNotNull("one QR code in the pop-up", code);
+        int side = SettingsAboutPage.codeSide(host.get().getResources().getDisplayMetrics().heightPixels);
+        assertEquals(side, code.getLayoutParams().width);
+        assertEquals(170, SettingsAboutPage.codeSide(1080));
+        java.util.ArrayList<View> reader = new java.util.ArrayList<>();
+        decor.findViewsWithText(reader, "Read the licence", View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, reader.size());
+        com.archos.mediacenter.video.leanback.PreviewPagesTest.captureMenu(dialog, "s5-about-licence");
+        page.details(component);
+        dialog = ShadowDialog.getLatestDialog();
+        reader.clear();
+        dialog.getWindow().getDecorView().findViewsWithText(reader, "Read the licence", View.FIND_VIEWS_WITH_TEXT);
+        reader.get(0).performClick();
+        Dialog text = ShadowDialog.getLatestDialog();
+        assertNotSame("the licence opens in the reader", dialog, text);
+        text.dismiss();
+    }
+
+    /**
+     * SETTINGS.md › System › Backup (owner, 27 Nov): four rows, no Android file picker; Restore lists every backup in
+     * the backups folder, newest first, with the plain line about other devices at the foot.
+     */
+    @Test
+    public void backupIsFourRowsAndRestoreListsTheFolder() throws Exception {
+        java.io.File folder = new java.io.File(host.get().getFilesDir(), "Backups");
+        assertTrue(folder.mkdirs() || folder.isDirectory());
+        java.io.File older = new java.io.File(folder, "Supernova backup 2026-12-01 0900.zip");
+        java.io.File newer = new java.io.File(folder, "copied from another device.zip");
+        java.nio.file.Files.write(older.toPath(), new byte[2048]);
+        java.nio.file.Files.write(newer.toPath(), new byte[4096]);
+        assertTrue(older.setLastModified(1_000_000_000_000L));
+        assertTrue(newer.setLastModified(2_000_000_000_000L));
+        BackupFolder.use(host.get(), folder);
+        workspace.open(5, null);
+        layout();
+        for (String key : new String[] {"supernova_backup_what", "supernova_backups_folder", "supernova_backup_now",
+                                        "supernova_restore"})
+            assertNotNull(tagged("settings.preference." + key));
+        assertNotNull(tagged("settings.heading.Backup"));
+        assertNull("the old Back up and restore screen is gone", root.findViewWithTag("settings.link.Backup & restore"));
+        java.util.List<java.io.File> found = BackupFolder.backups(folder);
+        assertEquals(newer, found.get(0));
+        assertEquals("2 backups", BackupFolder.count(found.size()));
+        save("s5-backup");
+        tagged("settings.preference.supernova_restore").performClick();
+        Dialog list = ShadowDialog.getLatestDialog();
+        java.util.ArrayList<View> foot = new java.util.ArrayList<>();
+        list.getWindow().getDecorView().findViewsWithText(foot, "Backups from another device",
+                                                          View.FIND_VIEWS_WITH_TEXT);
+        assertFalse("the plain line at the foot", foot.isEmpty());
+        assertTrue("the foot line is plain text that wraps, not a heading",
+                   ((TextView)foot.get(0)).getText().toString().startsWith("Backups from another device: copy"));
+        assertNull("no Android file picker opens",
+                   org.robolectric.Shadows.shadowOf(host.get()).getNextStartedActivity());
+        com.archos.mediacenter.video.leanback.PreviewPagesTest.captureMenu(list, "s5-restore-list");
+    }
+
+    /** "Choose" groups: Settings only holds no library data; Everything leaves private categories out. */
+    @Test
+    public void whatToBackUpChoosesTheGroups() {
+        android.content.SharedPreferences prefs =
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(host.get());
+        prefs.edit().putString(BackupFolder.WHAT, "settings").commit();
+        for (com.archos.mediacenter.video.utils.backup.BackupCategory c : BackupFolder.selected(prefs))
+            assertEquals(0, BackupFolder.group(c));
+        prefs.edit().putString(BackupFolder.WHAT, "everything").commit();
+        for (com.archos.mediacenter.video.utils.backup.BackupCategory c : BackupFolder.selected(prefs))
+            assertFalse(c.isPrivate());
+        prefs.edit().putString(BackupFolder.WHAT, "choose")
+            .putStringSet(BackupFolder.GROUPS, java.util.Set.of("4")).commit();
+        assertTrue(BackupFolder.selected(prefs).contains(
+            com.archos.mediacenter.video.utils.backup.BackupCategory.SOURCES));
+        assertEquals("Download › Supernova › Backups", BackupFolder.label(BackupFolder.defaultFolder()));
+    }
+
+    /** Services › Trakt is a page (owner, 27 Nov; `11a`, `11b`): OK on the row opens it; Back returns to the rows. */
+    @Test
+    public void traktOpensAsAPageSignedOutAndSignedIn() throws Exception {
+        android.content.SharedPreferences prefs =
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(host.get());
+        prefs.edit().putBoolean("supernova_integration_trakt", true).commit();
+        com.archos.mediacenter.utils.trakt.Trakt.setAccessToken(prefs, null);
+        workspace.open(4, null);
+        layout();
+        assertNotNull("Services has the Trakt row", root.findViewWithTag("settings.preference.trakt_signin"));
+        root.findViewWithTag("settings.preference.trakt_signin").performClick();
+        layout();
+        assertNotNull("the signed-out page", tagged("trakt.code"));
+        View qr = tagged("trakt.qr");
+        assertEquals(SettingsAboutPage.codeSide(host.get().getResources().getDisplayMetrics().heightPixels),
+                     qr.getLayoutParams().width);
+        assertEquals("https://trakt.tv/activate/ABCD1234", SettingsTraktPage.activateLink("ABCD1234"));
+        save("s5-trakt-signed-out");
+        assertTrue(workspace.back());
+        layout();
+        View again = root.findViewWithTag("settings.preference.trakt_signin");
+        if (again == null) {
+            // Back leaves the page for the tab's rows; open the tab afresh if they are still being drawn.
+            workspace.open(4, null);
+            layout();
+            again = root.findViewWithTag("settings.preference.trakt_signin");
+        }
+        assertNotNull("the Services rows after Back", again);
+        com.archos.mediacenter.utils.trakt.Trakt.setAccessToken(prefs, "fixture-token");
+        prefs.edit().putString(com.archos.mediacenter.utils.trakt.Trakt.KEY_TRAKT_USER, "fixture-viewer")
+            .putLong("trakt_last_sync", 1_780_000_000L).commit();
+        layout();
+        View signedInRow = root.findViewWithTag("settings.preference.trakt_signin");
+        if (signedInRow == null) {
+            workspace.open(4, null);
+            layout();
+            signedInRow = root.findViewWithTag("settings.preference.trakt_signin");
+        }
+        assertNotNull("the Trakt row while signed in", signedInRow);
+        signedInRow.performClick();
+        layout();
+        for (String tag : new String[] {"trakt.sync", "trakt.change", "trakt.signout"})
+            assertNotNull(tagged(tag));
+        java.util.ArrayList<View> account = new java.util.ArrayList<>();
+        root.findViewsWithText(account, "Signed in as fixture-viewer", View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, account.size());
+        assertTrue(((TextView)tagged("trakt.synced")).getText().toString().startsWith("Last synced "));
+        save("s5-trakt-signed-in");
+        com.archos.mediacenter.utils.trakt.Trakt.setAccessToken(prefs, null);
+    }
+
+    @Test
+    public void everyPointReleaseIsItsOwnVersion() throws Exception {
+        org.json.JSONObject history = new org.json.JSONObject(
+            "{\"current\":{\"version\":\"0.2.2\",\"notes\":[\"## 0.2.2: Fixes\",\"One\",\"## 0.2.1: First\","
+            + "\"Two\"]},\"history\":[{\"version\":\"0.1\",\"notes\":[\"Three\"]}]}");
+        java.util.List<String[]> versions = SettingsAboutPage.versions(history);
+        assertEquals(3, versions.size());
+        assertEquals("0.2.2", versions.get(0)[0]);
+        assertEquals("• One", versions.get(0)[1]);
+        assertEquals("0.2.1", versions.get(1)[0]);
+        assertEquals("0.1", versions.get(2)[0]);
+        // A version written in parts is one row, its parts one after another (About showed 0.158.13 twice).
+        org.json.JSONObject parts = new org.json.JSONObject(
+            "{\"current\":{\"version\":\"0.3\",\"notes\":[\"## 0.3: A\",\"One\",\"## 0.3: B\",\"Two\"]}}");
+        java.util.List<String[]> merged = SettingsAboutPage.versions(parts);
+        assertEquals(1, merged.size());
+        assertEquals("• One\n• Two", merged.get(0)[1]);
     }
 
     /** 0.156 page pattern (mock-ups settings/03–05): tabs in the header, rows below, values level with titles. */
@@ -149,7 +386,7 @@ public class SettingsWorkspaceTest {
         key(KeyEvent.KEYCODE_DPAD_UP);
         assertTrue("Up from the first row returns to the open tab", first.hasFocus());
         // PL7: Seek previews sit in Playback › General.
-        assertNotNull(tagged("settings.preference.seek_thumbnails_enabled"));
+        assertNotNull(tagged("settings.preference.seek_preview_mode"));
         ViewGroup hide = (ViewGroup)tagged("settings.preference.hide_controls_on_pause");
         View toggle = hide.findViewWithTag("settings.switch");
         // Everything in a row sits on the row's centre line (RULES; 0.157 Shield review #2).
@@ -163,7 +400,7 @@ public class SettingsWorkspaceTest {
     /** Owner rule: up to ~5 short choices sit inline and Left/Right changes them straight away. */
     @Test
     public void shortChoicesAreInlineAndLeftRightSavesThem() {
-        workspace.open(5, null);
+        workspace.open(1, null);
         layout();
         ListPreference level = fragment.findPreference("supernova_pcm_speed_engine");
         assertNotNull(level);
@@ -398,8 +635,8 @@ public class SettingsWorkspaceTest {
     @Test
     public void mapAccountsForBaselineAndNativeSubtitleExtensionWithoutResurrectingHiddenState() {
         SettingsRegistry registry = new SettingsRegistry(host.get());
-        assertEquals(179, registry.entries.size());
-        assertEquals(8, registry.entries.stream().filter(e -> e.id.startsWith("N158")).count());
+        assertEquals(187, registry.entries.size());
+        assertEquals(16, registry.entries.stream().filter(e -> e.id.startsWith("N158")).count());
         assertEquals(1, registry.entries.stream().filter(e -> e.id.startsWith("N151") && !e.nested()).count());
         assertEquals(165, registry.entries.stream().filter(e -> e.id.startsWith("S")).count());
         assertEquals(5, registry.entries.stream().filter(e -> e.id.startsWith("N146") && !e.nested()).count());
@@ -462,7 +699,7 @@ public class SettingsWorkspaceTest {
     public void navigationStateSurvivesRecreationWithoutReplayingAnAction() {
         workspace.open(5, null);
         layout();
-        View row = tagged("settings.preference.supernova_pcm_speed_engine");
+        View row = tagged("settings.preference.supernova_diagnostic_logging");
         row.requestFocus();
         Bundle state = new Bundle();
         fragment.onSaveInstanceState(state);
@@ -474,7 +711,7 @@ public class SettingsWorkspaceTest {
 
     @Test
     public void choiceCancelAndAcceptedSelectionRestoreOpenerAndRespectVeto() {
-        workspace.open(5, null);
+        workspace.open(1, null);
         layout();
         View opener = tagged("settings.preference.supernova_pcm_speed_engine");
         ListPreference level = fragment.findPreference("supernova_pcm_speed_engine");
@@ -533,7 +770,7 @@ public class SettingsWorkspaceTest {
 
     @Test
     public void advancedUnlockReparentsNativePreferencesWithoutResettingSavedValues() {
-        workspace.open(5, null);
+        workspace.open(0, null);
         layout();
         View original = tagged("settings.preference.force_software_decoding");
         original.requestFocus();
@@ -601,7 +838,7 @@ public class SettingsWorkspaceTest {
             save("tab-" + i);
             assertTrue(tagged("settings.tab." + i).isShown());
         }
-        workspace.open(5, "Backup & restore");
+        workspace.open(5, "Backup");
         layout();
         save("backup");
         workspace.open(2, "OpenSubtitles");
@@ -799,8 +1036,8 @@ public class SettingsWorkspaceTest {
         List<Object> tags = new java.util.ArrayList<>();
         for (View row : workspace.verticalOrder())
             tags.add(row.getTag());
-        int backupRow = tags.indexOf("settings.link.Backup & restore");
-        assertTrue("System lists the Backup row", backupRow > 0);
+        int backupRow = tags.indexOf("settings.preference.supernova_backup_what");
+        assertTrue("System lists the Backup rows", backupRow > 0);
         assertTrue("Backup comes after General's row and before Diagnostics",
                    backupRow < tags.indexOf("settings.preference.supernova_diagnostic_logging"));
     }

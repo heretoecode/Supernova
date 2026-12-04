@@ -381,6 +381,8 @@ public class PlayerActivity extends AppCompatActivity
     private View mProgressView;
     private TextView mBufferView;
     private Uri mUri;
+    /** Subtitles › Also translate other languages (Experimental): the foreign-parts file shown with the chosen one. */
+    private ForeignPartsOverlay mForeignParts;
     private Uri mStreamingUri;
     private String mTitle;
     Map<String, String> mExtraMap = null;
@@ -993,10 +995,12 @@ public class PlayerActivity extends AppCompatActivity
             {
                 mSubtitleManager.onControlBarVisibilityChanged();
             }
-            if (!visible && isTVMode && mSkipButtonContainer != null &&
-                mSkipButtonContainer.getVisibility() == View.VISIBLE && !isMenuOrDialogDisplayed())
+            // NOVA 60df7be7 (25 Nov): the control bar reports itself hidden before the other bars are, so the OSD
+            // still counts as showing here; wait until hide() has finished, requestSkipButtonFocus() checks again.
+            if (!visible && isTVMode && mSkipButton != null && mSkipButtonContainer != null &&
+                mSkipButtonContainer.getVisibility() == View.VISIBLE)
             {
-                requestSkipButtonFocus();
+                mSkipButton.post(this::requestSkipButtonFocus);
             }
         });
         mSubtitleInfoController = new TrackInfoController(mContext, getLayoutInflater(), menuAnchor, actionBar);
@@ -4477,6 +4481,14 @@ public class PlayerActivity extends AppCompatActivity
         return ageOverlay == null ? "" : ageOverlay.classification();
     }
 
+    /** The title block's facts line without the badge: year · length · up to four genres (PLAYER.md). */
+    public String previewFacts()
+    {
+        long id = mVideoInfo != null && mVideoInfo.id > 0 ? mVideoInfo.id : mVideoId;
+        long length = mVideoInfo != null && mVideoInfo.duration > 0 ? mVideoInfo.duration : 0;
+        return TitleBlockLine.factsFor(id, length);
+    }
+
     public String previewEpisode()
     {
         return mVideoInfo != null && mVideoInfo.isShow
@@ -5031,6 +5043,33 @@ public class PlayerActivity extends AppCompatActivity
         }
     }
 
+    private void restartForeignParts()
+    {
+        stopForeignParts();
+        String chosen = null;
+        try
+        {
+            SubtitleTrack track = mPlayer.getVideoMetadata().getSubtitleTrack(mVideoInfo.subtitleTrack);
+            if (track != null && track.isExternal)
+                chosen = track.path;
+        }
+        catch (RuntimeException noTrack)
+        {
+            chosen = null;
+        }
+        mForeignParts = ForeignPartsOverlay.start((ViewGroup)mRootView, mUri, chosen,
+                                                  () -> mPlayer == null ? 0 : mPlayer.getCurrentPosition());
+    }
+
+    private void stopForeignParts()
+    {
+        if (mForeignParts != null)
+        {
+            mForeignParts.stop();
+            mForeignParts = null;
+        }
+    }
+
     private void stop()
     {
         if (log.isDebugEnabled())
@@ -5044,6 +5083,7 @@ public class PlayerActivity extends AppCompatActivity
         mSubtitleInfoController.clear();
         mAudioInfoController.clear();
         mSubtitleManager.stop();
+        stopForeignParts();
         mPlayerController.stop();
         Intent intent = new Intent(STOPPED_VIDEO_INTENT);
         intent.setPackage(ArchosUtils.getGlobalContext().getPackageName());
@@ -5770,6 +5810,7 @@ public class PlayerActivity extends AppCompatActivity
                 if (ret)
                 {
                     mVideoInfo.subtitleTrack = positionToSubtitleTrack(position, mVideoInfo.nbSubtitles);
+                    restartForeignParts();
                     if (log.isDebugEnabled())
                         log.debug("onTrackSelected: -> mVideoInfo.subtitleTrack={}", mVideoInfo.subtitleTrack);
                     // Extract and save the subtitle language for track validation on re-enumeration
@@ -6489,6 +6530,7 @@ public class PlayerActivity extends AppCompatActivity
             }
             mSubtitleInfoController.addSettings(getText(R.string.get_subtitles_online), R.drawable.ic_menu_subtitles,
                                                 SUBTITLE_MENU_DOWNLOAD);
+            restartForeignParts();
             if (nbTrack != 0)
             {
                 mSubtitleManager.start();

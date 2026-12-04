@@ -32,6 +32,13 @@ public final class SupernovaStyle {
     /** Glass: charcoal #16181C at 99% for every pop-up, menu and side panel (owner, 19 Nov 2026; RULES §11). */
     public static final int GLASS = 0xFC16181C;
     public static final int GLASS_EDGE = 0x38FFFFFF;
+    /** P26 / RULES §11 (owner, 19 Nov): every pop-up, menu and side panel has a white outline at 70 %. */
+    public static final int PANEL_EDGE = 0xB3FFFFFF;
+
+    /** RULES §11: the panel outline is about 1.5 px at 1080p, never thinner than 1 px. */
+    public static int panelEdgeWidth(android.content.Context c) {
+        return Math.max(1, Math.round(1.5f * c.getResources().getDisplayMetrics().widthPixels / 1920f));
+    }
     /** Resting button: black at 72%. */
     public static final int BUTTON_REST = 0xB8000000;
     /** Resting surface for buttons inside a panel: a lighter charcoal step so they show on the charcoal glass. */
@@ -557,10 +564,17 @@ public final class SupernovaStyle {
         return new Box(0xFF16181C, GLASS_EDGE, Math.max(1, dp(c, 1)), dp(c, PANEL_RADIUS_DP), 0);
     }
 
-    /** RULES §11 (owner, 19 Nov 2026): no outline and no glow on any pop-up, menu or side panel. */
+    /**
+     * RULES §11 (owner, 19 Nov 2026; P26): every pop-up, menu and side panel is charcoal at 99 % with a white outline
+     * at 70 % (about 1.5 px at 1080p) and a dark shadow spreading outwards (black about 85 % at the edge, about 48 px).
+     * The shadow shows wherever the panel's parent leaves room round it.
+     */
     public static Drawable glass(Context c, float radiusDp) {
-        return new Box(GLASS, 0, 0, dp(c, radiusDp), 0);
+        return new Box(GLASS, PANEL_EDGE, panelEdgeWidth(c), dp(c, radiusDp), dp(c, PANEL_SHADOW_DP));
     }
+
+    /** The panel shadow's reach: 48 px at 1080p. */
+    public static final int PANEL_SHADOW_DP = 24;
 
     // ---- rows ----------------------------------------------------------------------------------
 
@@ -771,13 +785,17 @@ public final class SupernovaStyle {
         public void draw(Canvas canvas) {
             RectF r = new RectF(getBounds());
             if (shadow > 0) {
+                // Many faint rings, outermost first, so the shade builds smoothly to about 85 % black at the edge
+                // and nothing at the shadow's reach (no visible steps).
                 paint.setStyle(Paint.Style.FILL);
-                for (int i = 4; i >= 1; i--) {
+                int rings = Math.max(8, Math.min(32, shadow / 2));
+                int each = Math.round(255 * (1 - (float) Math.pow(0.15, 1.0 / rings)));
+                for (int i = rings; i >= 1; i--) {
                     RectF s = new RectF(r);
-                    s.inset(-shadow * i / 8f, -shadow * i / 8f);
-                    s.offset(0, shadow / 3f);
-                    paint.setColor(withAlpha(0x26000000, alpha));
-                    canvas.drawRoundRect(s, radius + shadow * i / 8f, radius + shadow * i / 8f, paint);
+                    float out = shadow * i / (float) rings;
+                    s.inset(-out, -out);
+                    paint.setColor(withAlpha(each << 24, alpha));
+                    canvas.drawRoundRect(s, radius + out, radius + out, paint);
                 }
             }
             paint.setStyle(Paint.Style.FILL);

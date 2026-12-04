@@ -132,6 +132,8 @@ public class MainActivityLeanback extends LeanbackActivity {
 
         super.onCreate(savedInstanceState);
         if(PreferenceManager.getDefaultSharedPreferences(this).getBoolean("try_new_ui",false))getWindow().setBackgroundDrawable(new PreviewStartupSurface(this));
+        // P46: back on Home after something went wrong; say so once.
+        getWindow().getDecorView().post(() -> CrashSafetyNet.consumeNotice(this));
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             private long mBackStartedAt;

@@ -45,7 +45,7 @@ public final class TopNavigation extends LinearLayout {
     private final PreviewBackdrop artwork;
     private final View content;
     private final FrameLayout stage;
-    private final boolean scrollingContent;
+    private boolean scrollingContent;
     private final FrameLayout scanStatus;
     private TopBarSignal signal;
     private final FrameLayout status;
@@ -226,7 +226,52 @@ public final class TopNavigation extends LinearLayout {
                 if (prepareScrollingContent(group.getChildAt(i)))
                     return true;
         }
+        if (view instanceof ViewGroup) {
+            PreviewPages pages = findPreviewPages(view);
+            if (pages != null) {
+                pages.setNavigationInset(dp(52));
+                return true;
+            }
+        }
         return false;
+    }
+
+    /**
+     * R2 (BRIEF_0158_C item 12): a library page's PreviewPages may sit in any ViewGroup (the own page's sits in a
+     * LinearLayout). Only PreviewPages is looked for through non-FrameLayout groups, so other pages' ScrollViews keep
+     * their layout.
+     */
+    private static PreviewPages findPreviewPages(View view) {
+        if (view.getVisibility() == GONE)
+            return null;
+        if (view instanceof PreviewPages)
+            return (PreviewPages)view;
+        if (!(view instanceof ViewGroup))
+            return null;
+        ViewGroup group = (ViewGroup)view;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            PreviewPages found = findPreviewPages(group.getChildAt(i));
+            if (found != null)
+                return found;
+        }
+        return null;
+    }
+
+    /**
+     * Runs the scrolling-content search again after the page has built (or rebuilt) its content, so a page whose
+     * PreviewPages is created after this bar still runs behind it with the bar's current inset (R2).
+     */
+    public void refreshScrollingContent() {
+        if (!scrollingContent) {
+            scrollingContent = prepareScrollingContent(content);
+            if (!scrollingContent)
+                return;
+            navigationInset = dp(52);
+        }
+        PreviewPages pages = findPreviewPages(content);
+        if (pages != null)
+            pages.setNavigationInset(navigationInset);
+        requestLayout();
     }
 
     @Override
@@ -267,6 +312,11 @@ public final class TopNavigation extends LinearLayout {
             for (int n = 0; n < children.getChildCount(); n++)
                 if (updateNavigationInset(children.getChildAt(n), inset, delta))
                     return true;
+        }
+        PreviewPages pages = findPreviewPages(view);
+        if (pages != null) {
+            pages.setNavigationInset(inset);
+            return true;
         }
         return false;
     }
@@ -544,6 +594,10 @@ public final class TopNavigation extends LinearLayout {
         if (index < 0 || index >= 7)
             return;
         boolean moveNavigationFocus = bar.hasFocus() && selectedIndex != index;
+        // D18: leaving Home or a library page for Files or Settings releases the artwork held in memory.
+        boolean artworkPage = selectedIndex <= 2 || selectedIndex == 6;
+        if (artworkPage && selectedIndex != index && (index == 3 || index == 5))
+            com.archos.mediacenter.video.CustomApplication.releaseArtwork();
         selectedIndex = index;
         artwork.setPage(index);
         artwork.setFoundationHome(BuildConfig.FOUNDATION && index == 0);
@@ -664,6 +718,25 @@ public final class TopNavigation extends LinearLayout {
     }
 
     /** FD-033 lower tabs retain the selected title, without the unrelated application bar. */
+    /**
+     * Details (DETAILS.md › Behind the top bar): scrolled content runs on behind the bar, dimmed and fading out at the
+     * bar's foot; the bar stays, its words on top. Whatever the page under the bar was opened from.
+     */
+    public void setDetailsScrolled(boolean value) {
+        if (scrolled == value)
+            return;
+        scrolled = value;
+        if (scrimAnimation != null)
+            scrimAnimation.cancel();
+        scrimAnimation = ValueAnimator.ofInt(scrimAlpha, value ? 255 : 0);
+        scrimAnimation.setDuration(220);
+        scrimAnimation.addUpdateListener(animation -> {
+            scrimAlpha = (int)animation.getAnimatedValue();
+            invalidate();
+        });
+        scrimAnimation.start();
+    }
+
     public void setDetailsExpanded(boolean expanded) {
         int visibility = expanded ? INVISIBLE : VISIBLE;
         if (bar.getVisibility() != visibility)

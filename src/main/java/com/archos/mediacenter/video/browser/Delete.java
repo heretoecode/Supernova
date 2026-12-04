@@ -111,6 +111,90 @@ public class Delete {
     static final String REASON_MISSING = "not_found";
     static final String REASON_UNKNOWN = "unknown";
 
+    /** Files found already gone in this run (M2), so the page can say so instead of "deleted". */
+    static final java.util.Set<String> ALREADY_GONE = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
+    /** True when this file was found already gone from its source and removed from the library (M2). */
+    static final java.util.Set<String> CONNECTION_GONE =
+        java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
+    /** P4: whether this delete found the file's connection removed (the message names the connection, not a file). */
+    public static boolean wasConnectionGone(Uri uri) {
+        return uri != null && CONNECTION_GONE.contains(uri.toString());
+    }
+
+    static boolean connectionRemoved(Context context, Uri uri) {
+        try {
+            return com.archos.mediacenter.video.leanback.files.ConnectionGone.connectionGone(context, uri);
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    /** P4's words: the copy's connection is gone, so it has left the library. */
+    public static String connectionGoneMessage(Uri uri) {
+        return "The connection to " + serverName(uri) + " was removed, so this copy can't be reached. "
+               + "It's been removed from your library.";
+    }
+
+    public static boolean wasAlreadyGone(Uri uri) {
+        return uri != null && ALREADY_GONE.contains(uri.toString());
+    }
+
+    /**
+     * The lookup's answer means "no such file" (or there was no answer but no error either), never "couldn't reach
+     * the server": a refused or lost connection keeps the file in the library.
+     */
+    public static boolean alreadyGone(Exception lookup) {
+        if (lookup == null || lookup instanceof java.io.FileNotFoundException)
+            return true;
+        if (lookup instanceof SftpException)
+            return ((SftpException) lookup).id == 2; // SSH_FX_NO_SUCH_FILE
+        if (httpStatus(lookup) == 404 || httpStatus(lookup) == 410)
+            return true;
+        String message = String.valueOf(lookup.getMessage()).toLowerCase(Locale.ROOT);
+        return message.contains("no such file") || message.contains("not found")
+            || message.contains("object_name_not_found") || message.contains("object_path_not_found");
+    }
+
+    /** Takes a file that is no longer on its source out of the library (the file is already gone). */
+    static void forget(Context context, Uri uri) {
+        try {
+            if (isLocal(uri)) {
+                new LocalStorageFileEditor(uri, context).deleteFromDatabase(uri);
+                return;
+            }
+            context.getContentResolver().delete(com.archos.mediaprovider.video.VideoStoreInternal.FILES_SCANNED,
+                                                "_data=?", new String[] {uri.toString()});
+        } catch (RuntimeException failed) {
+            Diagnostics.error("delete_forget_failed", failed, "reason", "library_record_kept");
+        }
+    }
+
+    /** D24: why the delete didn't happen, for paths that know it without an exception. Never overwrites a reason. */
+    static final String REASON_SYSTEM_DECLINED = "android_permission_declined";
+    static final String REASON_STILL_THERE = "file_still_there_after_delete";
+    static final String REASON_SOURCE_SAID_NO = "source_answered_no";
+
+    static void noteReason(Uri uri, String reason) {
+        if (uri == null || FAILURES.containsKey(uri.toString()))
+            return;
+        recordFailure(uri, reason, -1, null);
+    }
+
+    /**
+     * D24 (0.158.12 report: "delete_failed reason=unknown"): the reason recorded for this file. With no reason
+     * recorded the event says which step reported the failure instead of "unknown".
+     */
+    static String failureReason(Uri uri, String step) {
+        String[] failure = uri == null ? null : FAILURES.get(uri.toString());
+        if (failure == null)
+            return "not_recorded_at_" + step;
+        if (REASON_UNKNOWN.equals(failure[0]) && !failure[2].isEmpty())
+            return "unexpected_" + failure[2];
+        return failure[0];
+    }
+
     static void recordFailure(Uri uri, String reason, int httpStatus, Throwable failure) {
         if (uri == null)
             return;
@@ -168,13 +252,19 @@ public class Delete {
             case REASON_NETWORK:
                 return "Couldn't reach " + server + " to delete this file. Check the connection and try again.";
             case REASON_MISSING:
-                return "This file couldn't be found on " + server + ".";
+                return "This file was already gone from " + server + ", so it's been removed from your library.";
+            case REASON_SYSTEM_DECLINED:
+                return "Android didn't give permission to delete this file.";
+            case REASON_STILL_THERE:
+                return "The file is still on " + server + " after deleting. Try again.";
+            case REASON_SOURCE_SAID_NO:
+                return server + " didn't delete this file.";
             default:
                 return "Couldn't delete the file.";
         }
     }
 
-    static String serverName(Uri uri) {
+    public static String serverName(Uri uri) {
         String host = uri == null ? null : uri.getHost();
         if (host == null || host.isEmpty())
             return "This device";
@@ -216,7 +306,10 @@ public class Delete {
                 } else if (removed) {
                     if (isLocal(uri)) cleanupDeletedLocal(uri);
                     deleteOK(uri);
-                    } else deleteNOK(uri);
+                } else {
+                    noteReason(uri, isSuccess ? REASON_STILL_THERE : REASON_SYSTEM_DECLINED);
+                    deleteNOK(uri);
+                }
             }
         }, "Nova-delete-cleanup").start();
     }
@@ -280,7 +373,7 @@ public class Delete {
     public synchronized void deleteNOK(Uri fileUri) {
         String[] failure = fileUri == null ? null : FAILURES.get(fileUri.toString());
         Diagnostics.event("delete_failed", "scheme", fileUri == null ? "" : fileUri.getScheme(),
-                          "reason", failure == null ? REASON_UNKNOWN : failure[0],
+                          "reason", failureReason(fileUri, "delete"),
                           "http_status", failure == null ? -1 : Integer.parseInt(failure[1]),
                           "failure_class", failure == null || failure[2].isEmpty() ? "none" : failure[2]);
         if (firstFailure == null) firstFailure = fileUri;
@@ -394,14 +487,38 @@ public class Delete {
             @Override
             public void run(){
                 currentVideoFileToDeleteSize = 0;
+                // P4 (owner, 27 Nov): a copy whose connection was removed can't be reached, and never will be; Delete
+                // takes it out of the library and says so, rather than "Couldn't delete the file".
+                if (connectionRemoved(mContext, fileUri)) {
+                    forget(mContext, fileUri);
+                    ALREADY_GONE.add(fileUri.toString());
+                    CONNECTION_GONE.add(fileUri.toString());
+                    Diagnostics.event("delete_already_gone", "scheme", fileUri.getScheme(), "reason",
+                                      "connection_removed");
+                    deleteOK(fileUri);
+                    return;
+                }
                 //retieve video size
                 MetaFile2 currentVideoFileToDelete = null;
+                Exception lookup = null;
                 try {
                     currentVideoFileToDelete = MetaFileFactoryWithUpnp.getMetaFileForUrl(fileUri);
-                } catch (Exception e) { }
+                } catch (Exception e) {
+                    lookup = e;
+                }
                 boolean webdav="webdav".equalsIgnoreCase(fileUri.getScheme())||"webdavs".equalsIgnoreCase(fileUri.getScheme());
                 if (currentVideoFileToDelete==null&&!webdav) {
-                    recordFailure(fileUri, REASON_MISSING, -1, null);
+                    // M2 (owner, 26 Nov): a file already gone from its source is a delete that succeeded: it
+                    // leaves the library and the warning says so. An unreachable server is still a failure.
+                    if (alreadyGone(lookup)) {
+                        forget(mContext, fileUri);
+                        ALREADY_GONE.add(fileUri.toString());
+                        Diagnostics.event("delete_already_gone", "scheme", fileUri.getScheme(), "reason",
+                                          lookup == null ? "no_such_file" : lookup.getClass().getSimpleName());
+                        deleteOK(fileUri);
+                        return;
+                    }
+                    recordFailure(fileUri, lookup);
                     deleteNOK(fileUri);
                     return;
                 }
@@ -435,7 +552,11 @@ public class Delete {
                                 // null means Android's permission UI owns completion; do not
                                 // delete sidecars or announce success before its result arrives.
                                 if (isDeleteOK == null) return;
-                                if (!isDeleteOK) { deleteNOK(fileUri); return; }
+                                if (!isDeleteOK) {
+                                    noteReason(fileUri, REASON_SOURCE_SAID_NO);
+                                    deleteNOK(fileUri);
+                                    return;
+                                }
                                 // Confirmed missing media only removes its own library record.
                                 // Never turn stale-entry cleanup into deletion of surviving sidecars.
                                 if (sourceWasAbsent()) { deleteOK(fileUri); return; }
@@ -522,19 +643,36 @@ public class Delete {
                 if (content != null) { contentUris.add(content); deferredFiles.add(uri); continue; }
                 try {
                     Boolean result = deletePhysicalFile(context, uri);
-                    if (Boolean.TRUE.equals(result)) { cleanupDeletedLocal(uri); deleteOK(uri); }
-                    else if (Boolean.FALSE.equals(result)) deleteNOK(uri);
-                } catch (Exception failure) { deleteNOK(uri); }
+                    if (Boolean.TRUE.equals(result)) {
+                        cleanupDeletedLocal(uri);
+                        deleteOK(uri);
+                    } else if (Boolean.FALSE.equals(result)) {
+                        noteReason(uri, REASON_SOURCE_SAID_NO);
+                        deleteNOK(uri);
+                    }
+                } catch (Exception failure) {
+                    recordFailure(uri, failure);
+                    deleteNOK(uri);
+                }
             }
             if (!contentUris.isEmpty()) {
                 try {
                     Boolean result = FileUtilsQ.deleteAll(FileUtilsQ.getDeleteLauncher(), contentUris);
                     if (result == null) return; // system result calls completeSystemDelete
                     for (Uri uri : deferredFiles) {
-                        if (result && !new File(uri.getPath()).exists()) { cleanupDeletedLocal(uri); deleteOK(uri); }
-                            else deleteNOK(uri);
+                        if (result && !new File(uri.getPath()).exists()) {
+                            cleanupDeletedLocal(uri);
+                            deleteOK(uri);
+                        } else {
+                            noteReason(uri, result ? REASON_STILL_THERE : REASON_SYSTEM_DECLINED);
+                            deleteNOK(uri);
+                        }
                     }
-                } catch (Exception failure) { deleteNOK(deferredFiles); }
+                } catch (Exception failure) {
+                    for (Uri uri : deferredFiles)
+                        recordFailure(uri, failure);
+                    deleteNOK(deferredFiles);
+                }
             }
         }, "Nova-delete-local").start();
     }

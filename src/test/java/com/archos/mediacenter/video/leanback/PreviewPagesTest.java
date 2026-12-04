@@ -346,7 +346,7 @@ public class PreviewPagesTest {
         }
     }
 
-    static void captureMenu(Dialog d, String name) throws Exception {
+    public static void captureMenu(Dialog d, String name) throws Exception {
         View v = d.getWindow().getDecorView();
         int w = d.getWindow().getAttributes().width, h = d.getWindow().getAttributes().height;
         v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),

@@ -19,6 +19,35 @@ import org.json.JSONObject;
 final class PreviewEpisodeRow extends PreviewFocusRecycler {
     private final List<PreviewEpisodeChoice> episodes;
     private int remembered;
+    /** P3: the available copies of an episode (set by Details; just the episode itself by default). */
+    private java.util.function.Function<Episode, List<Episode>> copies = java.util.Collections::singletonList;
+
+    void setCopies(java.util.function.Function<Episode, List<Episode>> lookup) {
+        copies = lookup == null ? java.util.Collections::singletonList : lookup;
+    }
+    /** The season card first in the row (DETAILS.md › Episodes tab); null when the row has none. */
+    private String seasonName;
+    private String seasonLine = "";
+    private Uri seasonPoster;
+    private Runnable seasonOpen;
+    private java.util.function.Consumer<View> seasonMenu;
+    private static final int SEASON_CARD = 1;
+
+    /** Puts the season card first: OK opens the season's page, long-press its menu. */
+    void setSeasonCard(String name, String line, Uri poster, Runnable open, java.util.function.Consumer<View> menu) {
+        seasonName = name;
+        seasonLine = line == null ? "" : line;
+        seasonPoster = poster;
+        seasonOpen = open;
+        seasonMenu = menu;
+        if (getAdapter() != null)
+            getAdapter().notifyDataSetChanged();
+    }
+
+    /** 1 while the season card leads the row. */
+    private int lead() {
+        return seasonName == null ? 0 : 1;
+    }
 
     PreviewEpisodeRow(Activity activity, List<PreviewEpisodeChoice> values, long showId,
         StreamingRepository.Availability availability) {
@@ -33,18 +62,34 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler {
         setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             @Override
             public int getItemCount() {
-                return episodes.size();
+                return episodes.size() + lead();
+            }
+            @Override
+            public int getItemViewType(int position) {
+                return position < lead() ? SEASON_CARD : 0;
             }
             public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int type) {
                 PreviewLandscapeCard card = new PreviewLandscapeCard(activity);
                 RecyclerView.LayoutParams size = new RecyclerView.LayoutParams(cardWidth(), -1);
-                size.rightMargin = PreviewDialog.dp(activity, 12);
+                size.rightMargin = PreviewDialog.dp(activity, PreviewCardPresenter.Card.ROW_GAP_DP);
                 card.setLayoutParams(size);
                 return new RecyclerView.ViewHolder(card) {
                 };
             }
             public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
-                PreviewEpisodeChoice choice = episodes.get(position);
+                if (position < lead()) {
+                    PreviewLandscapeCard season = (PreviewLandscapeCard) holder.itemView;
+                    season.bindSeason(seasonPoster, seasonName, seasonLine);
+                    season.setTag("season-card");
+                    season.setOnClickListener(v -> seasonOpen.run());
+                    season.setOnLongClickListener(v -> {
+                        if (seasonMenu != null)
+                            seasonMenu.accept(v);
+                        return seasonMenu != null;
+                    });
+                    return;
+                }
+                PreviewEpisodeChoice choice = episodes.get(position - lead());
                 Episode ep = choice.local;
                 PreviewLandscapeCard card = (PreviewLandscapeCard) holder.itemView;
                 card.progress.setVisibility(View.GONE);
@@ -65,7 +110,8 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler {
                     card.progress.setVisibility(ep.getResumeMs() > 0 ? View.VISIBLE : View.GONE);
                     // Episodes (owner, 18 Nov 2026): OK plays the episode at once; long-press or Menu opens the
                     // same menu as More, beside the card (PreviewEpisodeMenu).
-                    card.setOnClickListener(v -> PreviewEpisodeMenu.play(activity, ep));
+                    // P3 (owner, 27 Nov): an episode with more than one copy offers the same version menu as films.
+                    card.setOnClickListener(v -> PreviewEpisodeMenu.playChoosing(activity, v, ep, copies.apply(ep)));
                     card.setOnLongClickListener(v -> {
                         PreviewEpisodeMenu.show(activity, v, ep, localEpisodes());
                         return true;
@@ -146,7 +192,7 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler {
         for (int i = 0; i < episodes.size(); i++) {
             PreviewEpisodeChoice choice = episodes.get(i);
             if (key.equals("remote-episode:" + choice.season + ":" + choice.number)) {
-                remembered = i;
+                remembered = i + lead();
                 focusRemembered();
                 return true;
             }
@@ -154,13 +200,9 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler {
         return false;
     }
 
+    /** RULES §14d (one row everywhere): Home's row card, 400 × 225 at 1080p. */
     private int cardWidth() {
-        int width = getWidth() > 0
-            ? getWidth()
-            : getResources().getDisplayMetrics().widthPixels - PreviewDialog.dp(getContext(), 84)
-                // A row widened under the page's margins (DT3) gets that width back as padding.
-                + getPaddingLeft() + getPaddingRight() - 2 * PreviewDialog.dp(getContext(), 5);
-        return Math.max(1, (width - getPaddingLeft() - getPaddingRight() - PreviewDialog.dp(getContext(), 36)) / 4);
+        return PreviewDialog.dp(getContext(), PreviewCardPresenter.Card.ROW_WIDTH_DP);
     }
 
     @Override
@@ -177,7 +219,7 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler {
     boolean focusEpisode(long id) {
         for (int i = 0; i < episodes.size(); i++)
             if (episodes.get(i).local != null && episodes.get(i).local.getId() == id) {
-                remembered = i;
+                remembered = i + lead();
                 focusRemembered();
                 return true;
             }

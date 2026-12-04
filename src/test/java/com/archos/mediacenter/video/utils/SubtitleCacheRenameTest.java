@@ -29,6 +29,7 @@ import java.io.File;
 
 /** Renaming a subtitle also renames its cached copy (the cache File is built from the folder, not a URI string). */
 @RunWith(RobolectricTestRunner.class)
+@org.robolectric.annotation.Config(application = android.app.Application.class)
 public class SubtitleCacheRenameTest {
     @Rule public TemporaryFolder temp = new TemporaryFolder();
 

@@ -230,17 +230,20 @@ public class FoundationHomeRegressionTest {
                      plot = card.findViewWithTag("semantic:featured.synopsis"),
                      info = card.findViewWithTag("hero:info");
                 assertEquals(86, title.getHeight());
+                // RULES §14d: the facts line 24 px under the logo, the description 16 px under the facts (at 1080p).
+                float density = card.getResources().getDisplayMetrics().density;
                 if (meta.getVisibility() == View.VISIBLE) {
-                    assertTrue(meta.getTop() - title.getBottom() >= 18);
+                    assertTrue(meta.getTop() - title.getBottom() >= Math.round(12 * density));
                     if (plot.getVisibility() == View.VISIBLE)
-                        assertTrue(plot.getTop() - meta.getBottom() >= 12);
+                        assertTrue(plot.getTop() - meta.getBottom() >= Math.round(8 * density));
                 }
                 assertTrue(info.getTop() >= 0);
+                // RULES §14d: the text block is anchored to the foot, so the button never moves, whatever the logo.
                 if (meta.getVisibility() == View.VISIBLE) {
                     if (baseline < 0)
-                        baseline = meta.getTop();
+                        baseline = info.getTop();
                     else
-                        assertEquals(baseline, meta.getTop());
+                        assertEquals(baseline, info.getTop());
                 } else
                     assertEquals("No unverified series score reserves a metadata row", View.GONE, meta.getVisibility());
                 assertNull("0.158.8: the hero's one button is More", card.findViewWithTag("hero:play"));

@@ -182,22 +182,9 @@ public class ManualShowScrappingSearchFragment extends ManualScrappingSearchFrag
         // Hence we need to get the ShowTags from the EpisodeTags
         if (newTags instanceof ShowTags) {
             final ShowTags newShowTags = (ShowTags)newTags;
-            if(PreferenceManager.getDefaultSharedPreferences(requireContext()).getBoolean("try_new_ui",false)){
-                // The shared Match Preview already required explicit Use This Match.
-                mEpisodeSaveTask=new EpSaveTask();mEpisodeSaveTask.execute(newShowTags);return;
-            }
-            String confirmationMessage = getString(R.string.scrap_change_confirmation, mShowName, newShowTags.getTitle());
-            new AlertDialog.Builder(getActivity())
-                    .setMessage(confirmationMessage)
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialogInterface, int i) {
-                            mEpisodeSaveTask = new EpSaveTask();
-                            mEpisodeSaveTask.execute(newShowTags);
-                        }
-                    })
-                    .show();
+            // The shared Match Preview already required explicit Use This Match.
+            mEpisodeSaveTask = new EpSaveTask();
+            mEpisodeSaveTask.execute(newShowTags);
         }
         else {
             if (log.isDebugEnabled()) log.debug("saveTags error should not get a {}", newTags.getClass().getCanonicalName());

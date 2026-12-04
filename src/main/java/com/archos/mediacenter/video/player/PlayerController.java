@@ -1745,11 +1745,19 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
             title.setText(a.previewTitle());
             a.bindPreviewTitleArtwork(title);
         }
+        TextView facts = mControllerViewLeft.findViewById(R.id.preview_playback_facts);
         if (episode != null) {
-            // PL1 / PP2: the same details line as Preparing playback, the age badge first.
-            CharSequence line = TitleBlockLine.line(mContext, a.previewAge(), a.previewEpisode());
+            // PLAYER.md title block: the episode's title line ("Season 1 · Episode 5 · Wind River"); films have none.
+            String line = a.previewEpisode();
             episode.setText(line);
-            episode.setVisibility(mControlBarShowing && line.length() > 0 ? View.VISIBLE : View.GONE);
+            episode.setVisibility(mControlBarShowing && !line.isEmpty() ? View.VISIBLE : View.GONE);
+        }
+        if (facts != null) {
+            // The facts line: the age badge first, then year · length · up to four genres (the same as Preparing
+            // playback).
+            CharSequence line = TitleBlockLine.line(mContext, a.previewAge(), a.previewFacts());
+            facts.setText(line);
+            facts.setVisibility(mControlBarShowing && line.length() > 0 ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -1890,8 +1898,13 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         SeekThumbnails engine = service == null ? null : service.seekThumbnails();
         listenForSeekPictures(engine);
         boolean seeking = mNextSeek >= 0 || mPreviewKeySeeking;
-        android.graphics.Bitmap frame = seeking && engine != null && SeekThumbnailPreferences.enabled(mContext)
-                                            ? engine.nearest(position)
+        // Seek preview: Off · Chapter pictures · Video frames (PLAYER.md).
+        String mode = SeekThumbnailPreferences.mode(mContext);
+        VideoMetadata playing = Player.sPlayer == null ? null : Player.sPlayer.getVideoMetadata();
+        long at = SeekThumbnailPreferences.pictureAt(mode, position,
+                                                     playing == null ? null : playing.getChapters());
+        android.graphics.Bitmap frame = seeking && engine != null && !SeekThumbnailPreferences.OFF.equals(mode)
+                                            ? engine.nearest(at)
                                             : null;
         if (bubble.getVisibility() != View.VISIBLE || frame == null) {
             // Owner, 21 Nov (PLAYER.md): never a grey box. With the setting off, or before a picture is ready, the
@@ -2945,6 +2958,18 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         return mControlBar.isFocused() || mVolumeBar.isFocused();
     }
 
+    /**
+     * P54b (owner's diagnostics, 3 Dec 2026): after a network video failed to open, the control bar was never built,
+     * and a key pressed on the black screen called setFocusable on a missing seek bar, closing the app. Returns
+     * whether the seek bar took focus.
+     */
+    static boolean focusProgress(View progress) {
+        if (progress == null)
+            return false;
+        progress.setFocusable(true);
+        return progress.requestFocus();
+    }
+
     public boolean onKey(int keyCode, KeyEvent event) {
         if (log.isDebugEnabled())
             log.debug("onKey()");
@@ -2965,15 +2990,14 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
              keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 showControlBar();
-                mProgress.setFocusable(true);
-                mProgress.requestFocus();
+                focusProgress(mProgress);
             }
             if (keyCode != KeyEvent.KEYCODE_DPAD_LEFT && keyCode != KeyEvent.KEYCODE_DPAD_RIGHT)
                 return true;
         }
         if (experimentalUi() && !isTVMenuDisplayed && mControlBarShowing &&
             (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN)) {
-            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && mControlBar != null && mProgress != null) {
                 View focused = mControlBar.findFocus();
                 // Approved 0.156 remote scheme (owner notes #38): Up from the bar goes to the buttons (Settings);
                 // Down from the buttons returns to the bar; Down from the bar opens Chapters and Episodes when

@@ -435,7 +435,7 @@ public final class Diagnostics
                 if (enabled)
                 {
                     System.err.println("Supernova uncaught exception: " + trace(error));
-                    String line = record("uncaught_exception", "thread", thread.getName(), "trace", trace(error));
+                    String line = crashRecord(thread, error);
                     FLIGHT.add(SystemClock.elapsedRealtime(), line);
                     write(line, playback);
                     writeImportant(line);
@@ -676,6 +676,8 @@ public final class Diagnostics
     }
 
     private static int unhandledNavigation;
+    /** How long a focus scroll may take before an item out of sight counts as an off-screen slip (D17). */
+    static final long OFFSCREEN_SETTLE_MS = 450;
 
     public static void navigation(View previous, View next, int key, boolean consumed)
     {
@@ -688,10 +690,18 @@ public final class Diagnostics
             event("focus_anomaly_suspected", "kind", "missing_focus", "screen", uiScreen, "input", key);
             return;
         }
-        Rect bounds = new Rect();
-        boolean visible = next.getGlobalVisibleRect(bounds);
-        if (!visible || bounds.width() <= 0 || bounds.height() <= 0)
-            event("focus_anomaly_suspected", "kind", "offscreen_focus", "screen", uiScreen, "target", viewId(next));
+        // D17 (0.158.9 report): a list scrolls its newly focused item into view just after the key press (Home's
+        // hero button from the first row, Settings' rows), so judge "off screen" once that scroll has settled; only
+        // an item still out of sight then, and still focused, is a real slip.
+        String screen = uiScreen;
+        next.postDelayed(() -> {
+            if (!enabled || !next.isFocused())
+                return;
+            Rect bounds = new Rect();
+            boolean visible = next.getGlobalVisibleRect(bounds);
+            if (!visible || bounds.width() <= 0 || bounds.height() <= 0)
+                event("focus_anomaly_suspected", "kind", "offscreen_focus", "screen", screen, "target", viewId(next));
+        }, OFFSCREEN_SETTLE_MS);
         if (previous == next && !consumed && key != KeyEvent.KEYCODE_DPAD_CENTER)
         {
             if (++unhandledNavigation == 4)
@@ -902,7 +912,8 @@ public final class Diagnostics
                           "read_ns", observation.readNanos(), "http_status", observation.httpStatus(),
                           "explicit_retries", observation.explicitRetries(), "retry_coverage", "EXPLICIT_RECONNECTS",
                           "window_ns", observation.windowNanos(), "window_bytes", observation.windowBytes(),
-                          "coverage", "JAVA_STREAM_READS_ONLY", "operation_coverage", "JAVA_EDITOR_OPEN_AND_READ");
+                          "coverage", "JAVA_STREAM_READS_ONLY", "operation_coverage", "JAVA_EDITOR_OPEN_AND_READ",
+                          "failure", observation.failure() == null ? "none" : observation.failure());
             };
         } : null);
     }
@@ -997,16 +1008,36 @@ public final class Diagnostics
               "achieved_ms", -1, "backend", backend);
     }
 
+    private static long lastOperationSavedAt;
+
+    /** P50: save the last operation only when it changed and a second has passed since the last save. Pure. */
+    static boolean saveOperation(String previous, String next, long lastSaved, long now)
+    {
+        return next != null && !next.equals(previous) && (lastSaved == 0 || now - lastSaved >= 1000);
+    }
+
     public static synchronized void event(String event, Object... fields)
     {
         if (!enabled || context == null)
             return;
         try
         {
+            long now = SystemClock.elapsedRealtime();
+            // D15 (0.158.9 report): one action writes one event. The same event with the same fields again within
+            // a quarter of a second is the same action heard twice (two listeners), so it is kept once.
+            String signature = event + "|" + java.util.Arrays.deepToString(fields);
+            if (signature.equals(lastSignature) && now - lastSignatureAt < DUPLICATE_WINDOW_MS)
+            {
+                DUPLICATES.incrementAndGet();
+                return;
+            }
+            lastSignature = signature;
+            lastSignatureAt = now;
             String line = record(event, fields), session = playback;
             if (line.isEmpty())
                 return;
-            long now = SystemClock.elapsedRealtime();
+            if ("INFO".equals(severity(event)))
+                lastWorked = safe(event);
             FLIGHT.add(now, line);
             if (COVERAGE.size() < 256)
                 COVERAGE.add(event);
@@ -1014,9 +1045,15 @@ public final class Diagnostics
                 event.startsWith("focus") || event.startsWith("artwork_") || event.equals("home_page_render");
             if (!detail && !event.startsWith("checkpoint") && !event.equals("scanner_state"))
             {
+                String previous = lastOperation;
                 lastOperation = safe(event);
-                if (sessionState != null)
+                // P50 (owner approved): recording costs almost nothing on the calling thread. The last operation is
+                // saved only when it changes and at most once a second, not on every event.
+                if (sessionState != null && saveOperation(previous, lastOperation, lastOperationSavedAt, now))
+                {
+                    lastOperationSavedAt = now;
                     sessionState.edit().putString("last_operation", lastOperation).apply();
+                }
             }
             boolean anomaly = event.contains("error") || event.contains("failed") || event.contains("exception") ||
                               event.equals("manual_problem_marker") || event.equals("main_thread_stall_suspected") ||
@@ -1072,6 +1109,38 @@ public final class Diagnostics
             event.equals("seek_callback_unattributed") || event.equals("stream_reconnect") ||
             event.equals("scan_started") || event.equals("scan_complete") || event.equals("scan_partial") ||
             event.equals("incident_capture");
+    }
+
+    /** D15: repeats of the same event within this window are one action heard twice. */
+    static final long DUPLICATE_WINDOW_MS = 250;
+    static final java.util.concurrent.atomic.AtomicInteger DUPLICATES = new java.util.concurrent.atomic.AtomicInteger();
+    private static String lastSignature = "";
+    private static long lastSignatureAt;
+    /** The last thing that worked, for a failure whose reason isn't known (item 9). */
+    private static volatile String lastWorked = "";
+
+    /**
+     * Item 9 (owner, 26 Nov: "record why, not just what"): every failure carries its reason. When a failure was
+     * recorded without one, the reason says it isn't known and the record keeps what was attempted, how long it
+     * waited (when known) and the last thing that worked.
+     */
+    static void reason(JSONObject json, String event) throws org.json.JSONException
+    {
+        if (json.has("reason") && !json.optString("reason").trim().isEmpty())
+            return;
+        String failure = json.optString("failure_class", "not_supplied");
+        String message = json.optString("message", "");
+        if (!"not_supplied".equals(failure) && !failure.isEmpty())
+        {
+            String kind = failure.substring(failure.lastIndexOf('.') + 1);
+            json.put("reason", message.isEmpty() || message.equals(event) ? kind : kind + ": " + message);
+            return;
+        }
+        json.put("reason", "not_known");
+        json.put("attempted", event);
+        if (json.has("duration_ms"))
+            json.put("waited_ms", json.opt("duration_ms"));
+        json.put("last_worked", lastWorked);
     }
 
     static String severity(String event)
@@ -1629,6 +1698,40 @@ public final class Diagnostics
         event(event, all);
     }
 
+    /** D19: the longest crash trace kept, so a crash record always fits within LIMIT and is never dropped. */
+    static final int CRASH_TRACE_LIMIT = 24 * 1024;
+
+    /**
+     * D19 (0.158.12 report: two crashes recorded with reason "not_known", no class, no trace): a crash records its
+     * class, message, root cause, the first app frame and the stack, so its reason is always known.
+     */
+    static String crashRecord(Thread thread, Throwable error)
+    {
+        Throwable root = error;
+        while (root.getCause() != null && root.getCause() != root)
+            root = root.getCause();
+        String message = error.getMessage() == null ? "" : error.getMessage();
+        String rootMessage = root.getMessage() == null ? "" : root.getMessage();
+        String stack = trace(error);
+        if (stack.length() > CRASH_TRACE_LIMIT)
+            stack = stack.substring(0, CRASH_TRACE_LIMIT) + "\n… (trace shortened)";
+        String reason = root.getClass().getSimpleName() + (rootMessage.isEmpty() ? "" : ": " + rootMessage);
+        return record("uncaught_exception", "thread", thread == null ? "unknown" : thread.getName(), "failure_class",
+                      error.getClass().getName(), "message", message.isEmpty() ? "(no message)" : message,
+                      "cause_class", root.getClass().getName(), "cause_message", rootMessage, "top_frame",
+                      topFrame(error), "reason", reason, "trace", stack);
+    }
+
+    /** The first stack frame in Supernova's own code, else the first frame. */
+    static String topFrame(Throwable error)
+    {
+        StackTraceElement[] frames = error.getStackTrace();
+        for (StackTraceElement frame : frames)
+            if (frame.getClassName().startsWith("com.archos") || frame.getClassName().startsWith("app.supernova"))
+                return frame.toString();
+        return frames.length == 0 ? "unknown" : frames[0].toString();
+    }
+
     static String trace(Throwable error)
     {
         return DiagnosticRedactor.trace(error);
@@ -1689,6 +1792,7 @@ public final class Diagnostics
                     json.put("trace", trace(new IllegalStateException("Failure reported at " + event)));
                     json.put("trace_origin", "reporting_call_site");
                 }
+                reason(json, event);
             }
             if ("heartbeat".equals(event))
                 json.put("dropped_by_event_type", droppedTypes());

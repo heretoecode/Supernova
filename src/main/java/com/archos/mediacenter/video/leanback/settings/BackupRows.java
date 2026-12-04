@@ -1,0 +1,328 @@
+package com.archos.mediacenter.video.leanback.settings;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import androidx.fragment.app.FragmentActivity;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.ListPreference;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceGroup;
+import androidx.preference.PreferenceManager;
+import com.archos.mediacenter.video.leanback.PreviewDialog;
+import com.archos.mediacenter.video.utils.backup.BackupCategory;
+import java.io.File;
+import java.io.FileInputStream;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * Settings › System › Backup (SETTINGS.md, owner, 27 Nov 2026; `settings-v3/tv/12`–`15`, `18`): What to back up,
+ * Backups folder ›, Back up now (progress and Stop in the row, "Done · …" after) and Restore › (the backups found in
+ * the folder → In This Backup → Restore this backup, asks first → progress in the row → Restart now). Runs on the same
+ * verified backup engine as before; no Android file picker opens.
+ */
+final class BackupRows
+{
+    private final PreferenceFragmentCompat fragment;
+    private final SharedPreferences prefs;
+    private BackupOperationModel model;
+    private boolean restoring;
+    private File pending;
+
+    private BackupRows(PreferenceFragmentCompat fragment)
+    {
+        this.fragment = fragment;
+        this.prefs = PreferenceManager.getDefaultSharedPreferences(fragment.requireContext());
+    }
+
+    static void install(PreferenceFragmentCompat fragment, PreferenceGroup into)
+    {
+        new BackupRows(fragment).add(into);
+    }
+
+    private void add(PreferenceGroup into)
+    {
+        Context c = fragment.requireContext();
+        ListPreference what = new ListPreference(c);
+        what.setKey(BackupFolder.WHAT);
+        what.setTitle("What to back up");
+        what.setEntries(BackupFolder.WHAT_NAMES);
+        what.setEntryValues(BackupFolder.WHAT_VALUES);
+        what.setDefaultValue(BackupFolder.WHAT_VALUES[0]);
+        what.setOnPreferenceChangeListener((p, value) -> {
+            if (BackupFolder.WHAT_VALUES[2].equals(value))
+            {
+                chooseGroups();
+            }
+            return true;
+        });
+        into.addPreference(what);
+        ListPreference automatic = new ListPreference(c);
+        automatic.setKey(AutoBackup.KEY);
+        automatic.setTitle("Back up automatically");
+        automatic.setEntries(AutoBackup.NAMES);
+        automatic.setEntryValues(AutoBackup.VALUES);
+        automatic.setDefaultValue("week");
+        into.addPreference(automatic);
+        Preference folder = new Preference(c);
+        folder.setKey(BackupFolder.KEY);
+        folder.setTitle("Backups folder");
+        folder.setSummaryProvider(p -> BackupFolder.label(BackupFolder.folder(c)));
+        folder.setOnPreferenceClickListener(p -> {
+            BackupFolderPicker.show(c, BackupFolder.folder(c), chosen -> {
+                BackupFolder.use(c, chosen);
+            });
+            return true;
+        });
+        into.addPreference(folder);
+        Preference now = new Preference(c);
+        now.setKey(BackupFolder.NOW);
+        now.setTitle("Back up now");
+        now.setSummary("Saves a backup in the backups folder.");
+        now.setOnPreferenceClickListener(p -> {
+            backUpNow();
+            return true;
+        });
+        into.addPreference(now);
+        Preference restore = new Preference(c);
+        restore.setKey(BackupFolder.RESTORE);
+        restore.setTitle("Restore");
+        restore.setSummary("Puts back what a backup holds.");
+        restore.setOnPreferenceClickListener(p -> {
+            restoreList();
+            return true;
+        });
+        into.addPreference(restore);
+    }
+
+    private BackupOperationModel model()
+    {
+        if (model == null)
+        {
+            FragmentActivity activity = fragment.requireActivity();
+            model = new ViewModelProvider(activity).get(BackupOperationModel.class);
+            model.states().observe(fragment, this::render);
+        }
+        return model;
+    }
+
+    /** "Choose": the groups with ticks, floating on the right (`18` left). */
+    private void chooseGroups()
+    {
+        Set<String> saved = prefs.getStringSet(BackupFolder.GROUPS, new LinkedHashSet<>(List.of("0", "1", "2", "3")));
+        Set<Integer> ticked = new HashSet<>();
+        for (String index : saved)
+        {
+            ticked.add(Integer.parseInt(index));
+        }
+        String[] labels = new String[BackupFolder.GROUP_NAMES.length];
+        for (int i = 0; i < labels.length; i++)
+        {
+            labels[i] = BackupFolder.GROUP_NAMES[i];
+        }
+        android.app.Dialog[] shown = new android.app.Dialog[1];
+        shown[0] = PreviewDialog.choose(fragment.requireContext(), "What to back up", labels, 0, ticked, false,
+                                        index -> {
+                                            if (!ticked.remove(index))
+                                            {
+                                                ticked.add(index);
+                                            }
+                                            Set<String> keep = new LinkedHashSet<>();
+                                            for (Integer at : ticked)
+                                            {
+                                                keep.add(String.valueOf(at));
+                                            }
+                                            prefs.edit().putStringSet(BackupFolder.GROUPS, keep).apply();
+                                            PreviewDialog.updateChecks(shown[0], ticked);
+                                        });
+    }
+
+    private void backUpNow()
+    {
+        BackupOperationModel engine = model();
+        if (engine.isBusy())
+        {
+            engine.cancel();
+            return;
+        }
+        Set<BackupCategory> selected = BackupFolder.selected(prefs);
+        if (selected.isEmpty())
+        {
+            status(BackupFolder.STATUS, "Nothing chosen to back up");
+            return;
+        }
+        restoring = false;
+        File folder = BackupFolder.folder(fragment.requireContext());
+        pending = new File(folder, BackupFolder.fileName(System.currentTimeMillis()));
+        status(BackupFolder.STATUS, "Backing up… · OK to stop");
+        engine.create(selected);
+    }
+
+    /** The backups in the folder, newest first, with the plain line at the foot. */
+    private void restoreList()
+    {
+        Context c = fragment.requireContext();
+        File folder = BackupFolder.folder(c);
+        List<File> found = BackupFolder.backups(folder);
+        String where = BackupFolder.label(folder);
+        if (found.isEmpty())
+        {
+            PreviewDialog.message(c, "Restore", "No backups yet. Back up now, or copy one from another device into "
+                                                    + where + ".", false, new String[] {"Close"}, 0, index -> {
+                                                    });
+            return;
+        }
+        List<String> labels = new ArrayList<>();
+        for (File backup : found)
+        {
+            labels.add(BackupFolder.describe(backup));
+        }
+        labels.add("— ");
+        labels.add(PreviewDialog.NOTE + "Backups from another device: copy them into " + where
+                   + " and they appear here.");
+        PreviewDialog.choose(c, "Restore", labels.toArray(new String[0]), 0, java.util.Collections.emptySet(),
+                             index -> {
+                                 if (index < found.size())
+                                 {
+                                     open(found.get(index));
+                                 }
+                             });
+    }
+
+    private void open(File backup)
+    {
+        restoring = true;
+        status(BackupFolder.RESTORE_STATUS, "Reading the backup…");
+        try
+        {
+            model().open(new FileInputStream(backup));
+        }
+        catch (Exception unreadable)
+        {
+            status(BackupFolder.RESTORE_STATUS, "This backup could not be read");
+        }
+    }
+
+    /** "In This Backup" (`14b`): what it holds, then Restore this backup, asking first. */
+    private void inThisBackup(BackupOperationModel.State state, boolean legacy)
+    {
+        StringBuilder holds = new StringBuilder();
+        Set<String> groups = new LinkedHashSet<>();
+        for (BackupCategory category : state.categories)
+        {
+            groups.add(BackupFolder.GROUP_NAMES[BackupFolder.group(category)]);
+        }
+        for (String group : groups)
+        {
+            holds.append("• ").append(group).append('\n');
+        }
+        if (legacy)
+        {
+            holds.append("• An older backup: everything it holds is replaced together\n");
+        }
+        holds.append("\nWhat it holds replaces what is here now. This can't be undone.");
+        PreviewDialog.review(fragment.requireContext(), "In This Backup", holds.toString().trim(),
+                             "Restore this backup", () -> {
+                                 status(BackupFolder.RESTORE_STATUS, "Restoring…");
+                                 if (legacy)
+                                 {
+                                     model().confirmLegacy();
+                                 }
+                                 else
+                                 {
+                                     model().preview(state.categories);
+                                 }
+                             });
+    }
+
+    private void render(BackupOperationModel.State state)
+    {
+        if (state == null || !fragment.isAdded())
+        {
+            return;
+        }
+        switch (state.phase)
+        {
+            case EXPORT_READY:
+                if (pending != null)
+                {
+                    status(BackupFolder.STATUS, "Saving… · OK to stop");
+                    model().publish(BackupFolder.destination(pending));
+                }
+                break;
+            case EXPORTED:
+                status(BackupFolder.STATUS, "Done · saved at " + clock() + " · " + (pending == null ? ""
+                                                                                    : pending.getName()));
+                pending = null;
+                break;
+            case REVIEW:
+                inThisBackup(state, false);
+                break;
+            case LEGACY_PREVIEW:
+                inThisBackup(state, true);
+                break;
+            case RESTORE_PREVIEW:
+                model().confirm();
+                break;
+            case RESTORED:
+                status(BackupFolder.RESTORE_STATUS, "Done · restored at " + clock());
+                restartNow();
+                break;
+            case FAILED:
+            case CANCELLED:
+                String line = state.phase == BackupOperationModel.Phase.CANCELLED ? "Stopped" : "Didn't finish";
+                status(restoring ? BackupFolder.RESTORE_STATUS : BackupFolder.STATUS, line + " · " + state.message);
+                pending = null;
+                break;
+            default:
+                if (model().isBusy() && state.message != null && !state.message.isEmpty())
+                {
+                    status(restoring ? BackupFolder.RESTORE_STATUS : BackupFolder.STATUS, state.message);
+                }
+                break;
+        }
+    }
+
+    /** `15`: the restore is done; Restart now starts Supernova again so every page reads what came back. */
+    private void restartNow()
+    {
+        Context c = fragment.requireContext();
+        PreviewDialog.message(c, "Restored", "Supernova starts again to use what came back.", false,
+                              new String[] {"Restart now", "Later"}, 0, index -> {
+                                  if (index == 0)
+                                  {
+                                      restart(c);
+                                  }
+                              });
+    }
+
+    static void restart(Context c)
+    {
+        Intent start = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        if (start == null)
+        {
+            return;
+        }
+        start.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        c.startActivity(start);
+        Runtime.getRuntime().exit(0);
+    }
+
+    private void status(String key, String line)
+    {
+        prefs.edit().putString(key, line).apply();
+    }
+
+    private static String clock()
+    {
+        return new SimpleDateFormat("HH:mm", Locale.UK).format(new Date());
+    }
+}
