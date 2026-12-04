@@ -517,6 +517,11 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 
 ## 24. Behaviour decisions (how things work)
 Latest decision only; the diary entry it came from is named so the reasoning can be found.
+- **Supernova fixes itself (owner, 4 Dec):** when the library goes wrong (a stale or empty folder record, titles
+  matched as the wrong show, links left behind), Supernova must put it right by itself or stop it happening; the owner
+  won't fix such things by hand, so each new build shows whether it is really fixed. Every such fault in a brief gets
+  an automatic repair (on scan, on open or at start), with a test that starts from the broken state; Library Care's
+  buttons stay as the manual way, never the only way.
 - **Mark this moment (owner, 4 Dec; diagnostics G11):** hold Play/Pause about two seconds, anywhere in the app, to
   drop a marker into the diagnostics: the time, page, focused item, and a snapshot like an error's (memory, threads,
   what's running, the last minutes of detail kept with it). A small notice "Moment marked · 01:03" for two seconds,

@@ -48,8 +48,10 @@ On top of the panel (panel behind ~45% brightness, 96% size, the row you came fr
 to the row. Rows: flag (real locales) or globe, **language in words**, pills, tick on the right, all on one centre line.
 - **Subtitle track:** Off · In The File (pills Original / SDH / Forced / region) · Subtitle Files (file name under the
   language, a .srt pill). OK chooses and closes.
-- **Download subtitles:** Language ‹ English › · Results (release name over "Matches your file · n downloads"; pills
-  Best match / SDH / Forced). OK downloads; it becomes the ticked track.
+- **Download subtitles:** Language ‹ English › · Results (**owner, 4 Dec, P69:** first line the title and episode,
+  "Three-Body · S1 E27"; then pills Best match / Matches your file / SDH / Forced / n downloads; the full release name
+  only on the focused row, a quieter second line cut to fit). OK downloads; it becomes the ticked track. Opens on top
+  of the panel in the player, never NOVA's old subtitle downloader screen, and returns to the player.
 - **Audio track:** pills Original · format · channels · Commentary.
 
 ## Settings that shape the player

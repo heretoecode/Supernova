@@ -94,3 +94,39 @@ Also:
 | G10 | Artwork failures "not known" | Record the reason (not found, timeout, decode, cancelled) |
 | G11 | You have to tell us the time | **Mark this moment** (parked idea): a long press of a remote button drops a marker ("owner marker 01:03") into the logs, so the report shows exactly where you saw something. Approved 4 Dec: RULES §24 |
 | G12 | The health summary mixes seven days | A "This session" block at the top (since the app last started) above the seven-day block |
+
+## Second report (saved 01:45 local time): the walkthrough's later crashes
+
+### R8. Memory: about 950 MB after playing, never given back
+- After the first seedbox play (01:21), the app's native memory rose to about 700 MB and **stayed there after leaving
+  the player** (Home at 01:29: 660 MB native; total 925–968 MB). Health summary: Movies 945 MB, playback 903 MB, Home
+  827 MB (limit 450). A fresh start sits at 200–300 MB.
+- That is why Android ended Supernova at 01:31 while the screenshot sent it to the background (R10).
+- **Fix:** find what the player keeps after it closes (decoder, seek-preview frame extraction, subtitle renderer) and
+  release it when the player closes; a test plays, leaves, and checks native memory falls back to its start level.
+
+### R9. 01:40 "not responding" in the licence reader
+- Android's own record (already read at start: `previous_session_unclean_exit`, "user request after error", plus the
+  stack): the main thread was stuck drawing one enormous block of text in a scroll view (Read the licence).
+- **Fix:** show a licence page by page (a list of paragraphs), never one giant text; a test opens the longest licence.
+- After the restart Supernova opened on Documentaries (Android restored that screen), not where you were.
+
+### R10. 01:26 and 01:31: not crashes in the usual sense
+- 01:25:41 Download subtitles opened **NOVA's old subtitle downloader** (`SubtitlesDownloaderActivity2`); at 01:25:58 it
+  closed and dropped you on Home with a 2.4 s freeze, ending playback.
+- 01:21:46 and 01:31: holding Home for a screenshot sends Supernova to the background; at 01:21 playback was torn down
+  and restarted; at 01:31 (with 950 MB held) Android ended the app. **No exit record was written for that end:** G1
+  must record kills in the background too.
+
+### R11. Search: 33 seconds for "june"
+- 01:35:57 the last letter; 01:36:30 the results: **32.9 s**, 269 results. Earlier letters were cancelled as you typed
+  (0.8–2.2 s each). The library index load at the start took 7.6 s.
+- **Fix:** an in-memory index of titles, people and episode names built once and kept up to date; results ranked
+  (titles first) and capped per section; limit 2 s from the last key.
+
+### R12. Other
+- Cold start "41.9 s" is a measuring error: the restart after R9 counted until Home was finally shown. Measure from
+  launch to the first page actually shown.
+- NOVA pieces now 10 (Subtitles downloader and the own-page shell added).
+- G1 already exists in part: Android's exit record and the not-responding stack are read at start. Extend it to every
+  exit reason, background kills included, and put it at the top of the report.
