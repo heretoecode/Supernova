@@ -43,6 +43,8 @@ public final class FolderRelink
         public final List<Uri> tidy = new ArrayList<>();
         /** Rows already in the library at the address a move would take: the move must merge them. */
         public final Map<Long, Long> duplicates = new HashMap<>();
+        /** R14/P95: titles found at their own stored address: any "missing" mark left on them is stale. */
+        public final List<Long> present = new ArrayList<>();
     }
 
     private FolderRelink()
@@ -95,10 +97,22 @@ public final class FolderRelink
      */
     public static Plan plan(List<Uri> folders, Map<Uri, List<Found>> listings, List<Stored> rows)
     {
+        return plan(folders, listings, rows, java.util.Collections.emptySet());
+    }
+
+    /**
+     * R14 (0.158.20): as above, and {@code incomplete} names folders whose listing stopped short (too many files):
+     * while any folder holding titles is incomplete, a title not found is not yet counted missing, because it was not
+     * looked for everywhere. A folder record inside another of the same connection is merged into the outer one (it
+     * is tidied: the outer already covers it). An empty or gone record that no title is stored under is tidied once
+     * another folder of the connection holds files.
+     */
+    public static Plan plan(List<Uri> folders, Map<Uri, List<Found>> listings, List<Stored> rows,
+                            java.util.Set<Uri> incomplete)
+    {
         Plan plan = new Plan();
         List<Uri> holding = new ArrayList<>();
         List<Uri> emptyOrGone = new ArrayList<>();
-        List<Uri> empty = new ArrayList<>();
         for (Uri folder : folders)
         {
             List<Found> listed = listings.get(folder);
@@ -106,8 +120,6 @@ public final class FolderRelink
                 holding.add(folder);
             else
                 emptyOrGone.add(folder);
-            if (listed != null && listed.isEmpty())
-                empty.add(folder);
         }
         if (holding.isEmpty())
             return plan;
@@ -117,13 +129,20 @@ public final class FolderRelink
             stored.put(ConnectionIdentity.key(Uri.parse(row.path)), row.id);
         Map<String, Found> byKey = new HashMap<>();
         Map<String, List<Found>> byName = new HashMap<>();
+        Map<String, List<Found>> byNameOnly = new HashMap<>();
+        boolean lookedEverywhere = true;
         for (Uri folder : holding)
+        {
+            lookedEverywhere &= !incomplete.contains(folder);
             for (Found found : listings.get(folder))
             {
                 byKey.put(ConnectionIdentity.key(found.uri), found);
                 byName.computeIfAbsent(nameAndSize(found.uri.getLastPathSegment(), found.size),
                                        k -> new ArrayList<>()).add(found);
+                byNameOnly.computeIfAbsent(nameOnly(found.uri.getLastPathSegment()), k -> new ArrayList<>())
+                    .add(found);
             }
+        }
         Map<Uri, Integer> leftUnder = new HashMap<>();
         for (Stored row : rows)
         {
@@ -131,6 +150,8 @@ public final class FolderRelink
             if (!server.equals(connection(file)))
                 continue;
             Uri under = folderOf(folders, row.path);
+            if (byKey.containsKey(ConnectionIdentity.key(file)))
+                plan.present.add(row.id);
             if (under != null && holding.contains(under))
                 continue;
             Found target = null;
@@ -155,7 +176,16 @@ public final class FolderRelink
             }
             if (target == null)
             {
-                plan.missing.add(row);
+                // R14: a release name is unique on a seedbox; a stored size that is unknown or out of date
+                // must not stop the title being found (182 counted missing that play).
+                List<Found> named = byNameOnly.get(nameOnly(file.getLastPathSegment()));
+                if (named != null && named.size() == 1)
+                    target = named.get(0);
+            }
+            if (target == null)
+            {
+                if (lookedEverywhere)
+                    plan.missing.add(row);
                 if (under != null)
                     leftUnder.merge(under, 1, Integer::sum);
                 continue;
@@ -166,12 +196,25 @@ public final class FolderRelink
             if (already != null && already != row.id)
                 plan.duplicates.put(row.id, already);
         }
-        // Only a folder that answered "empty" is tidied: one that couldn't be listed just now is never removed.
-        for (Uri folder : empty)
+        // R14: a record inside another record of this connection is merged into the outer one (titles under it
+        // are under the outer too); the outer must have answered.
+        for (Uri folder : folders)
+            for (Uri outer : folders)
+                if (outer != folder && holding.contains(outer) && !plan.tidy.contains(outer)
+                    && inside(outer, folder.toString()) != null && !plan.tidy.contains(folder))
+                    plan.tidy.add(folder);
+        // An empty or gone record that no title is stored under is tidied (another folder of the connection holds
+        // files: the early return above). One that still holds titles not found is kept.
+        for (Uri folder : emptyOrGone)
         {
+            if (plan.tidy.contains(folder))
+                continue;
+            // One that couldn't be listed just now is tidied only if no title was stored under it at all (a
+            // moment's failure never removes a folder that held titles); an empty one once its titles have moved.
+            boolean answered = listings.get(folder) != null;
             boolean holdsTitles = leftUnder.containsKey(folder);
             for (Stored row : rows)
-                holdsTitles |= folder.equals(folderOf(folders, row.path)) && !moved(plan, row);
+                holdsTitles |= folder.equals(folderOf(folders, row.path)) && (!answered || !moved(plan, row));
             if (!holdsTitles)
                 plan.tidy.add(folder);
         }
@@ -210,6 +253,11 @@ public final class FolderRelink
             }
         }
         return best;
+    }
+
+    private static String nameOnly(String name)
+    {
+        return name == null ? "" : name.toLowerCase(Locale.ROOT);
     }
 
     private static String nameAndSize(String name, long size)

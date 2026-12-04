@@ -111,13 +111,16 @@ public class SeedboxFoundAgainTest
     }
 
     @Test
-    public void aFolderThatCouldntBeListedIsNeverTidied()
+    public void aFolderThatCouldntBeListedIsKeptWhileTitlesWereStoredUnderIt()
     {
         Map<Uri, List<FolderRelink.Found>> listings = listings();
         listings.put(OLD, null);
         FolderRelink.Plan plan = FolderRelink.plan(folders, listings, Arrays.asList(dexter, film, stick));
         assertEquals(2, plan.moves.size());
         assertTrue(plan.tidy.isEmpty());
+        // R14 (0.158.20): once nothing is stored under it (the next run, after the moves), it goes.
+        FolderRelink.Plan next = FolderRelink.plan(folders, listings, Arrays.asList(stick));
+        assertEquals(Arrays.asList(OLD), next.tidy);
     }
 
     @Test

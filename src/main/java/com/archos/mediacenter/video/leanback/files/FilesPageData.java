@@ -232,9 +232,13 @@ public final class FilesPageData
             long videos = 0;
             long seen = 0;
             Boolean reachable = Boolean.FALSE;
+            java.util.Set<String> places = new java.util.HashSet<>();
             for (FilesPage.Connection member : members)
             {
-                folders.addAll(member.folders);
+                // R14/P94: one place spelt two ways is one folder ("SFTP · media", never "media, media").
+                for (Uri folder : member.folders)
+                    if (folder == null || places.add(ConnectionIdentity.key(folder)))
+                        folders.add(folder);
                 videos += Math.max(0, member.videos);
                 seen = Math.max(seen, member.lastSeenMs);
                 if (Boolean.TRUE.equals(member.reachable))

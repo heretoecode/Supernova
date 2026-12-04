@@ -35,7 +35,8 @@ public final class SelfRepair
     static final String CARE_LINE = "self_repair_line";
     private static final String LAST_RUN = "self_repair_last_run";
     private static final long EVERY_MS = 10L * 60 * 1000;
-    private static final int MOST_FILES = 20_000;
+    /** R14: a listing stops here and says so; titles not found are then not counted missing. */
+    private static final int MOST_FILES = 100_000;
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
         Thread thread = new Thread(task, "SupernovaSelfRepair");
         thread.setDaemon(true);
@@ -148,11 +149,34 @@ public final class SelfRepair
                                         Uri wanted)
     {
         Map<Uri, List<FolderRelink.Found>> listings = new HashMap<>();
+        java.util.Set<Uri> incomplete = new java.util.HashSet<>();
         for (Uri folder : folders)
-            listings.put(folder, listAll(context, folder));
-        FolderRelink.Plan plan = FolderRelink.plan(folders, listings, rows);
+        {
+            boolean[] cut = {false};
+            listings.put(folder, listAll(context, folder, cut));
+            if (cut[0])
+                incomplete.add(folder);
+        }
+        FolderRelink.Plan plan = FolderRelink.plan(folders, listings, rows, incomplete);
+        SharedPreferences health = context.getSharedPreferences(SupernovaLibraryPolicy.HEALTH, 0);
+        // R14/P95: a title found where it is stored is not missing, whatever an older mark says.
+        int cleared = 0;
+        SharedPreferences.Editor stale = health.edit();
+        for (Long id : plan.present)
+            if (health.contains("media:" + id))
+            {
+                stale.remove("media:" + id).remove("missing_since:" + id);
+                cleared++;
+            }
+        if (cleared > 0)
+            stale.apply();
         if (plan.moves.isEmpty() && plan.missing.isEmpty() && plan.tidy.isEmpty())
+        {
+            if (cleared > 0)
+                Diagnostics.event("library_self_repair", "found_again", 0, "missing", 0, "tidied", 0,
+                                  "folders", folders.size(), "stale_marks_cleared", cleared);
             return null;
+        }
         Uri movedTo = null;
         int found = 0;
         for (FolderRelink.Move move : plan.moves)
@@ -172,7 +196,6 @@ public final class SelfRepair
                 Diagnostics.event("library_relink_failed", "reason", notMoved.getClass().getSimpleName());
             }
         }
-        SharedPreferences health = context.getSharedPreferences(SupernovaLibraryPolicy.HEALTH, 0);
         SharedPreferences.Editor marks = health.edit();
         int missing = 0;
         for (FolderRelink.Stored row : plan.missing)
@@ -192,8 +215,9 @@ public final class SelfRepair
         if (line != null)
             context.getSharedPreferences(CARE, Context.MODE_PRIVATE).edit().putString(CARE_LINE, line)
                 .remove(CARE_LINE + "_shown").apply();
-        Diagnostics.event("library_self_repair", "found_again", found, "missing", missing, "tidied", tidied,
-                          "folders", folders.size());
+        Diagnostics.event("library_self_repair", "found_again", found, "missing", plan.missing.size(),
+                          "newly_missing", missing, "tidied", tidied, "folders", folders.size(),
+                          "stale_marks_cleared", cleared, "listing_cut_short", incomplete.size());
         if (found > 0 || missing > 0)
         {
             PreviewLibraryLoader.invalidateHistoryCache(context);
@@ -241,7 +265,7 @@ public final class SelfRepair
     }
 
     /** Every file under a folder, or null when it can't be listed (never counted as empty). */
-    private static List<FolderRelink.Found> listAll(Context context, Uri folder)
+    private static List<FolderRelink.Found> listAll(Context context, Uri folder, boolean[] cutShort)
     {
         List<FolderRelink.Found> files = new ArrayList<>();
         ArrayDeque<Uri> waiting = new ArrayDeque<>();
@@ -261,6 +285,7 @@ public final class SelfRepair
                         files.add(new FolderRelink.Found(file.getUri(), file.length()));
                 }
             }
+            cutShort[0] = !waiting.isEmpty();
             return files;
         }
         catch (Exception unreachable)
