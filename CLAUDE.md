@@ -173,6 +173,10 @@ a finish line; there is no "night ending": keep going until the brief is done, s
 **"An APK ready when I wake" means no input needed from the owner, not a time limit: still running when they wake
 is perfect** (owner, 26 Nov):
 - **Never sit idle while a GitHub build runs.** Start it, carry on with the next item, check the run when it ends.
+- **Wake when the run ends, not at a guessed time (owner, 4 Dec).** A run can fail in minutes. When waiting on a run,
+  start a background watcher (Bash with `run_in_background`) that polls the run every 60 s with `gh api` and exits as
+  soon as its status is `completed`; the session is woken the moment it ends, pass or fail, at no cost while it waits.
+  Keep a `send_later` at the run's expected end only as a fallback in case the watcher dies.
 - **Never end a turn while work remains (owner, 26 Nov).** A finished turn stops the session: nothing wakes it when a
   build ends, so it looks idle all night. Keep working the next item while runs go. If there is truly nothing left to do
   but wait for a run, first book a wake-up with `send_later` (claude-code-remote; about the run's remaining time, e.g.

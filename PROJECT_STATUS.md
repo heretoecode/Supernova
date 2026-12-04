@@ -233,3 +233,6 @@ the Settings, Home and library-page redesigns, built from the rulebook.
 10. Launcher icon/banner and splash on the new look.
 11. Edit Page and Customise Home in the new panel look.
 
+
+**Build cost (owner's weekly usage, for sizing briefs):** 0.158.19 (small fix build) about 6–7%; 0.158.20 (17 items:
+bugs, small fixes, the player) about 14%. Estimate briefs from these; a failed conformance run costs a rerun.
