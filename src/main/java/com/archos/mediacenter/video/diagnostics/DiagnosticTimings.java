@@ -93,13 +93,37 @@ public final class DiagnosticTimings
         ViewTreeObserver.OnPreDrawListener[] holder = {null};
         holder[0] = () -> {
             page.getViewTreeObserver().removeOnPreDrawListener(holder[0]);
-            page.post(() -> Diagnostics.event("files_tab_switch", "from", from, "to", to, "drawn_ms",
-                                              SystemClock.elapsedRealtime() - started, "background",
-                                              busy(threads())));
+            long drawn = SystemClock.elapsedRealtime() - started;
+            String background = busy(threads());
+            String held = heldBy(drawn, background, lastMainWork);
+            page.post(() -> Diagnostics.event("files_tab_switch", "from", from, "to", to, "drawn_ms", drawn,
+                                              "background", background, "held_by", held));
             return true;
         };
         page.getViewTreeObserver().addOnPreDrawListener(holder[0]);
         page.invalidate();
+    }
+
+    /** G6 (0.158.20): what the main thread was last doing on a Files tab (e.g. "match check"), for a slow switch. */
+    private static volatile String lastMainWork = "";
+
+    /** G6: a page names its main-thread work as it starts it; a slow tab switch then names it as the hold-up. */
+    public static void mainWork(String what)
+    {
+        lastMainWork = what == null ? "" : what;
+    }
+
+    /**
+     * G6 (0.158.20): what held a slow tab switch. Under the limit: "none". Over it with background work running: that
+     * work. Over it with nothing in the background: the main thread, and what it was doing if known. Pure.
+     */
+    static String heldBy(long drawnMs, String background, String mainWork)
+    {
+        if (drawnMs < FILES_TAB_LIMIT_MS)
+            return "none";
+        if (background != null && !"none".equals(background))
+            return "background: " + background;
+        return mainWork == null || mainWork.isEmpty() ? "main thread" : "main thread: " + mainWork;
     }
 
     private static Thread[] threads()
@@ -123,6 +147,9 @@ public final class DiagnosticTimings
             if (thread == null || thread == Thread.currentThread())
                 continue;
             String name = thread.getName();
+            // G6 (0.158.20): the diagnostics thread is the recorder itself, never the work being waited on.
+            if (name.startsWith("SupernovaDiagnostics"))
+                continue;
             boolean ours = name.startsWith("Supernova") || name.startsWith("MediaScanner")
                 || name.contains("Scrap") || name.startsWith("Preview");
             Thread.State state = thread.getState();

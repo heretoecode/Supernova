@@ -16,6 +16,13 @@ final class MatchSanity
 {
     private static final Pattern EPISODE = Pattern.compile("(?i)[ ._-]s(\\d{1,2})[ ._-]?e(\\d{1,3})");
     private static final Pattern YEAR = Pattern.compile("[ ._(\\[-](19|20)\\d\\d");
+    /** R13 (0.158.20): every pattern compiled once; compiling one per word froze the Files page for seconds. */
+    private static final Pattern EXTENSION = Pattern.compile("\\.[A-Za-z0-9]{2,4}$");
+    private static final Pattern BRACKETS = Pattern.compile("[\\[{][^\\]}]*[\\]}]");
+    private static final Pattern SPLIT = Pattern.compile("[^\\p{L}\\p{N}]+");
+    private static final Pattern NUMBERED = Pattern.compile("s\\d+e\\d+|\\d+");
+    /** R13: how often the check ran on the main thread (a test reads it; it must stay 0 on the Files page). */
+    static volatile int mainThreadRuns;
     private static final Set<String> QUIET = new HashSet<>(java.util.Arrays.asList(
         "the", "and", "for", "with", "from", "season", "episode", "part", "complete", "series", "show",
         "720p", "1080p", "2160p", "4k", "uhd", "hdr", "web", "webrip", "webdl", "bluray", "remux", "x264", "x265",
@@ -30,7 +37,8 @@ final class MatchSanity
     {
         if (name == null)
             return "";
-        String plain = name.replaceAll("\\.[A-Za-z0-9]{2,4}$", "").replaceAll("[\\[{][^\\]}]*[\\]}]", " ");
+        String stripped = EXTENSION.matcher(name).replaceAll("");
+        String plain = BRACKETS.matcher(stripped).replaceAll(" ");
         Matcher episode = EPISODE.matcher(plain);
         if (episode.find())
             return plain.substring(0, episode.start());
@@ -45,8 +53,8 @@ final class MatchSanity
         Set<String> found = new HashSet<>();
         if (text == null)
             return found;
-        for (String word : text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+"))
-            if (word.length() >= 3 && !QUIET.contains(word) && !word.matches("s\\d+e\\d+|\\d+"))
+        for (String word : SPLIT.split(text.toLowerCase(Locale.ROOT)))
+            if (word.length() >= 3 && !QUIET.contains(word) && !NUMBERED.matcher(word).matches())
                 found.add(word);
         return found;
     }
@@ -54,6 +62,7 @@ final class MatchSanity
     /** True when neither the file's nor the folder's written name shares a meaningful word with the matched title. */
     static boolean looksWrong(String fileName, String folderName, String matchedTitle)
     {
+        noteThread();
         Set<String> title = words(matchedTitle);
         if (title.isEmpty())
             return false;
@@ -65,5 +74,19 @@ final class MatchSanity
             if (title.contains(word))
                 return false;
         return true;
+    }
+
+    private static void noteThread()
+    {
+        try
+        {
+            android.os.Looper main = android.os.Looper.getMainLooper();
+            if (main != null && main.getThread() == Thread.currentThread())
+                mainThreadRuns++;
+        }
+        catch (RuntimeException notOnAndroid)
+        {
+            // Plain JVM tests have no main looper: nothing to note.
+        }
     }
 }

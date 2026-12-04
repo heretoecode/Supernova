@@ -162,7 +162,7 @@ public class FilesPageTest
         assertEquals("This device", opened.get(0));
     }
 
-    private static PageTabs findTabs(View view)
+    static PageTabs findTabs(View view)
     {
         if (view instanceof PageTabs)
         {

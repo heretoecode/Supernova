@@ -8,12 +8,13 @@
     "0.135 is backed by exact-source CI signing proof. Its artifact archive download was denied; no signed APK digest has been independently retrieved."
   ],
   "current": {
-    "version": "0.158.19",
-    "version_code": 1599,
+    "version": "0.158.20",
+    "version_code": 1600,
     "date": "2026-12-04",
     "kind": "In development; not a signed or accepted release",
     "documentation": "docs/0.158/",
     "notes": [
+      "## 0.158.20 (5 Dec 2026): a quicker Files page, counts that agree, and the player finished",
       "## 0.158.19 (4 Dec 2026): seedbox titles found again, and a message when a video won't open",
       "Fix: titles stored under an empty seedbox folder are found again in the connection's other folder, keeping their history; the empty folder is tidied up",
       "Fix: a video that can't be opened says so at once, in plain words, with Try again and Back (it used to leave a black screen)",

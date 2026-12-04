@@ -493,6 +493,10 @@ public final class FilesPage extends LinearLayout
                 com.archos.mediacenter.video.leanback.RemoteIdle.lastKeyAt());
         }
         shownTab = tab;
+        if (tab >= 0 && tab < TABS.length)
+        {
+            com.archos.mediacenter.video.diagnostics.DiagnosticTimings.mainWork("drawing " + TABS[tab]);
+        }
         View focus = findFocus();
         String key = focus != null && isInside(body, focus) ? keyOf(focus) : null;
         boolean parked = park();
@@ -1192,20 +1196,17 @@ public final class FilesPage extends LinearLayout
         return found;
     }
 
-    /** P6 (b): a matched title that shares no word with the name in its file or folder (MatchSanity). */
+    /**
+     * P6 (b): a matched title that shares no word with the name in its file or folder (MatchSanity). R13: read from
+     * the stored answer, worked out off the main thread (MismatchStore); never the word check itself.
+     */
     static boolean looksMismatched(com.archos.mediacenter.video.browser.adapters.object.Video video)
     {
-        android.net.Uri uri = video.getFileUri();
-        String file = uri == null ? null : uri.getLastPathSegment();
-        String matched = video instanceof com.archos.mediacenter.video.browser.adapters.object.Episode
-            ? ((com.archos.mediacenter.video.browser.adapters.object.Episode) video).getShowName()
-            : video.getName();
-        String folder = showFolder(uri);
-        return MatchSanity.looksWrong(file, folder, matched);
+        return MismatchStore.looksWrong(video);
     }
 
     /** The folder that names the title: the parent, or the grandparent when the parent is "Season 01". */
-    private static String showFolder(android.net.Uri uri)
+    static String showFolder(android.net.Uri uri)
     {
         android.net.Uri folder = uri == null ? null : parent(uri);
         String name = folder == null ? null : folder.getLastPathSegment();
@@ -2373,6 +2374,21 @@ public final class FilesPage extends LinearLayout
     {
         media.clear();
         media.addAll(latest);
+        // R13: "looks mismatched" is worked out in the background; the badge and the list follow when it ends.
+        if (!MismatchStore.upToDate(media))
+        {
+            MismatchStore.workOut(media, () -> post(this::mismatchesWorkedOut));
+        }
+    }
+
+    /** R13: new stored answers: the badge, and Library Care if it is open, show them. */
+    private void mismatchesWorkedOut()
+    {
+        publishBadge();
+        if (tabs.openTab() == LIBRARY_CARE)
+        {
+            show(LIBRARY_CARE);
+        }
     }
 
     private void startCheck()
