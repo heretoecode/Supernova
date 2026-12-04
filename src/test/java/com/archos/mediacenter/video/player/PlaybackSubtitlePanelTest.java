@@ -498,6 +498,48 @@ public class PlaybackSubtitlePanelTest {
         assertEquals(1f, row("opacity").getAlpha(), .001f);
     }
 
+    /** P67 (REVIEW_0158_18): the flag and the language share one centre line (the flag hung lower). */
+    @Test
+    public void p67FlagAndLanguageShareOneCentreLine() throws Exception {
+        TextView value = (TextView)row("track").findViewWithTag("value");
+        assertNotNull(value.getLayout());
+        float letters = value.getTotalPaddingTop()
+            + (value.getLayout().getLineTop(0) + value.getLayout().getLineBottom(0)) / 2f;
+        int space = value.getHeight() - value.getCompoundPaddingTop() - value.getCompoundPaddingBottom();
+        float flag = value.getCompoundPaddingTop() + space / 2f;
+        assertEquals("flag and word on one centre line", flag, letters, 1.5f);
+        capture(main, "p67-flag-and-language");
+    }
+
+    /** P68 (REVIEW_0158_18; RULES §11): the panel has the white outline at 70% and the dark shadow, about 760 px. */
+    @Test
+    public void p68PanelHasTheOutlineAndShadow() {
+        assertEquals(760, PlaybackSubtitlePanel.PANEL_WIDTH_1080P);
+        Object surface = panel.getBackground();
+        assertEquals(com.archos.mediacenter.video.leanback.SupernovaStyle.PANEL_EDGE,
+                     (int)org.robolectric.util.ReflectionHelpers.getField(surface, "border"));
+        assertTrue("a dark shadow", (int)org.robolectric.util.ReflectionHelpers.getField(surface, "glow") != 0);
+        assertTrue("an outline", (int)org.robolectric.util.ReflectionHelpers.getField(surface, "stroke") > 0);
+    }
+
+    /** P87 (REVIEW_0158_18): row labels in sentence case ("Subtitle track", "Text size"), as the design. */
+    @Test
+    public void p87RowLabelsInSentenceCase() {
+        assertEquals("Subtitle track", PlaybackSubtitlePanel.sentence("Subtitle Track"));
+        assertEquals("Remember for this show", PlaybackSubtitlePanel.sentence("Remember For This Show"));
+        assertEquals("Original SDH", PlaybackSubtitlePanel.sentence("Original SDH"));
+        for (String key : new String[] {"track", "download", "delay", "size", "position", "colour", "opacity"}) {
+            View row = row(key);
+            if (row == null)
+                continue;
+            String label = row.getContentDescription().toString();
+            String[] words = label.split("[ ,.]+");
+            for (int i = 1; i < words.length && i < 3; i++)
+                assertFalse(label + ": " + words[i], words[i].length() > 1
+                    && Character.isUpperCase(words[i].charAt(0)) && !words[i].equals(words[i].toUpperCase()));
+        }
+    }
+
     @Test
     public void subtitleTrackIsAStepperWithItsFlag() {
         assertEquals("English", value(row("track")));

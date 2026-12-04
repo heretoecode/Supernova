@@ -350,10 +350,12 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         setOrientation(VERTICAL);
         setTag("subtitles.main");
         setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-        // Panel colour (P6 / PS10, RULES §11): #16181C at 90%, no outline, no glow, no old blue.
-        int glow = 0;
-        setBackground(new Surface(PANEL, PANEL, 0, m(26), 0, 0, glow));
-        setPadding(m(22), m(18), m(22), m(22));
+        // P68 (owner, 4 Dec; RULES §11, replaces PS10's "no outline"): #16181C at 99% with the white outline at 70%
+        // and the dark shadow, also over video.
+        setBackground(new Surface(PANEL, PANEL, SupernovaStyle.PANEL_EDGE, m(26), outline(), SHADOW, shadowBlur()));
+        // The shadow spreads inside the window's edge: the content keeps its own gap inside the outline.
+        int spread = shadowBlur() + outline();
+        setPadding(m(22) + spread, m(18) + spread, m(22) + spread, m(22) + spread);
         resting = getBackground();
         restingPadding = new int[] {getPaddingLeft(), getPaddingTop(), getPaddingRight(), getPaddingBottom()};
 
@@ -427,8 +429,21 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         return Math.round(PANEL_WIDTH_1080P * screen);
     }
 
-    /** PLAYER.md (owner, 21–22 Nov 2026; player-v16/tv/04–06): about 700 px at 1080p (was 820). */
-    static final int PANEL_WIDTH_1080P = 700;
+    /** PLAYER.md (owner, 4 Dec 2026, P68; `refine-0158-19/tv/03`): about 760 px at 1080p, room to breathe. */
+    static final int PANEL_WIDTH_1080P = 760;
+
+    /** P68: the dark shadow round the panel (RULES §11). */
+    static final int SHADOW = 0x99000000;
+
+    /** P68: the outline, 1 px at 1080p. */
+    int outline() {
+        return Math.max(1, Math.round(owner.getResources().getDisplayMetrics().widthPixels / 1920f));
+    }
+
+    /** P68: how far the shadow spreads, about 18 px at 1080p. */
+    int shadowBlur() {
+        return Math.max(1, Math.round(18 * owner.getResources().getDisplayMetrics().widthPixels / 1920f));
+    }
 
     private Window placed;
 
@@ -677,7 +692,27 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         return lower.isEmpty() ? lower : Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
     }
 
-    private LinearLayout row(String tag, String iconKind, String title) {
+    /**
+     * P87 (REVIEW_0158_18; `player-v16/tv/04`, `refine-0158-19/tv/03`): row labels in sentence case ("Subtitle
+     * track", "Text size"); a word in capitals (SDH) stays as it is. Group headings keep their own case (RULES §10).
+     */
+    static String sentence(String title) {
+        if (title == null || title.isEmpty())
+            return title;
+        String[] words = title.split(" ", -1);
+        StringBuilder out = new StringBuilder(words[0]);
+        for (int i = 1; i < words.length; i++) {
+            String word = words[i];
+            boolean capitals = word.length() > 1 && word.equals(word.toUpperCase(java.util.Locale.ROOT));
+            out.append(' ');
+            out.append(capitals || word.isEmpty() ? word
+                : Character.toLowerCase(word.charAt(0)) + word.substring(1));
+        }
+        return out.toString();
+    }
+
+    private LinearLayout row(String tag, String iconKind, String heading) {
+        String title = sentence(heading);
         LinearLayout row = new LinearLayout(owner);
         row.setTag(tag);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -830,6 +865,9 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         value.setSingleLine(true);
         value.setEllipsize(TextUtils.TruncateAt.END);
         value.setMaxWidth(m(340));
+        // P67 (REVIEW_0158_18): the flag is taller than the word, and the word sat at the top of its box while the
+        // flag was centred, so the flag hung lower than "English". The word is centred too: one centre line.
+        value.setGravity(Gravity.CENTER_VERTICAL);
         value.setTag("value");
         box.addView(value, new LayoutParams(-2, -2));
         TextView arrow = chevron("›");
@@ -989,19 +1027,19 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         section("Subtitle Selection", true);
         toggle("enabled", "cc", "Subtitles");
 
-        LinearLayout track = row("subtitles.row.track", "list", "Subtitle Track");
+        LinearLayout track = row("subtitles.row.track", "list", "Subtitle track");
         TextView current = opensList(track, direction -> stepTrack(backend.tracks(), direction));
-        bindings.add(() -> bindTrack(track, current, backend.tracks(), "Subtitle Track", "Off"));
+        bindings.add(() -> bindTrack(track, current, backend.tracks(), "Subtitle track", "Off"));
         track.setOnClickListener(v -> openTracks("subtitles"));
 
-        LinearLayout download = row("subtitles.row.download", "download", "Download Subtitles");
+        LinearLayout download = row("subtitles.row.download", "download", "Download subtitles");
         TextView arrow = chevron("›");
         arrow.setPadding(s(12), 0, 0, 0);
         download.addView(arrow);
         download.setOnClickListener(v -> backend.download());
 
         // PS11 (approved): Subtitle delay sits in Subtitle Selection; timing is judged against the subtitles.
-        LinearLayout delay = row("subtitles.row.delay", "time", "Subtitle Delay");
+        LinearLayout delay = row("subtitles.row.delay", "time", "Subtitle delay");
         TextView ms = plusMinus(
             delay, direction -> backend.set("delay", backend.get("delay") + direction * SUBTITLE_DELAY_STEP_MS));
         bindings.add(() -> {
@@ -1015,11 +1053,11 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         });
 
         section("Subtitle Appearance", false);
-        choices("size", "size", "Text Size", new String[] {"Small", "Medium", "Large", "Extra large"},
+        choices("size", "size", "Text size", new String[] {"Small", "Medium", "Large", "Extra large"},
                 new int[] {25, 50, 75, 100});
         swatches();
         // Approved 0.156 #24, PS11: − + ; Right (or +) raises by 5% of the screen, Left lowers; moves live.
-        LinearLayout position = row("subtitles.row.position", "position", "Vertical Position");
+        LinearLayout position = row("subtitles.row.position", "position", "Vertical position");
         TextView height = plusMinus(position, direction -> backend.set(
             "position", SubtitleVerticalPosition.step(backend.get("position") + direction * POSITION_STEP)));
         height.getLayoutParams().width = s(150);
@@ -1032,7 +1070,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         toggle("background", "background", "Background");
 
         // Round two (owner, 19 Nov 2026): Background opacity steps 25 · 50 · 75 · 100% with Left / Right.
-        choices("opacity", "opacity", "Background Opacity", OPACITY_CHIPS, OPACITY_CHIP_VALUES);
+        choices("opacity", "opacity", "Background opacity", OPACITY_CHIPS, OPACITY_CHIP_VALUES);
         LinearLayout opacity = body.findViewWithTag("subtitles.row.opacity");
 
         bindings.add(() -> {
@@ -1050,9 +1088,9 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         List<Track> tracks = backend.audioTracks();
         if (!tracks.isEmpty()) {
             section("Audio Selection", true);
-            LinearLayout track = row("audio.row.track", "note", "Audio Track");
+            LinearLayout track = row("audio.row.track", "note", "Audio track");
             TextView current = opensList(track, direction -> stepTrack(backend.audioTracks(), direction));
-            bindings.add(() -> bindTrack(track, current, backend.audioTracks(), "Audio Track", "—"));
+            bindings.add(() -> bindTrack(track, current, backend.audioTracks(), "Audio track", "—"));
             track.setOnClickListener(v -> openTracks("audio"));
         }
         boolean adjustments = backend.audioDelay() != null || backend.option("boost") != null ||
@@ -1066,7 +1104,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     private void audioAdjustments(boolean first) {
         section("Audio Adjustments", first);
         if (backend.audioDelay() != null) {
-            LinearLayout delay = row("audio.row.delay", "time", "Audio Delay");
+            LinearLayout delay = row("audio.row.delay", "time", "Audio delay");
             TextView ms = plusMinus(delay, backend::stepAudioDelay);
             bindings.add(() -> {
                 Integer value = backend.audioDelay();
@@ -1079,8 +1117,8 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             });
         }
         boostChips();
-        option("night", "moon", "Night Mode");
-        option("spatial", "surround", "Spatial Audio");
+        option("night", "moon", "Night mode");
+        option("spatial", "surround", "Spatial audio");
     }
 
     static final String[] BOOST_LABELS = {"Off", "Low", "Medium", "High"};
@@ -1088,10 +1126,10 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     /** Audio boost Off · Low · Medium · High, stepping with Left / Right (owner, 19 Nov 2026; player/33-v15). */
     private void boostChips() {
         if (backend.boostLevel() == null) {
-            option("boost", "boost", "Audio Boost");
+            option("boost", "boost", "Audio boost");
             return;
         }
-        LinearLayout row = row("audio.row.boost", "boost", "Audio Boost");
+        LinearLayout row = row("audio.row.boost", "boost", "Audio boost");
         TextView value = cycler(row, direction -> {
             Integer level = backend.boostLevel();
             if (level != null && row.isEnabled())
@@ -1121,7 +1159,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             choiceStepper("s3d", "cube", "3D Mode");
             Runnable pip = backend.pictureInPicture();
             if (pip != null) {
-                LinearLayout row = row("playback.row.pip", "pip", "Picture in Picture");
+                LinearLayout row = row("playback.row.pip", "pip", "Picture in picture");
                 row.addView(text("Start", 20, Color.WHITE, false));
                 TextView arrow = chevron("›");
                 arrow.setPadding(s(12), 0, 0, 0);
@@ -1439,7 +1477,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     }
 
     private void swatches() {
-        LinearLayout row = row("subtitles.row.colour", "palette", "Text Colour");
+        LinearLayout row = row("subtitles.row.colour", "palette", "Text colour");
         ImageView[] dots = new ImageView[COLOURS.length];
         for (int i = 0; i < COLOURS.length; i++) {
             dots[i] = new ImageView(owner);
@@ -1690,7 +1728,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             body.removeAllViews();
             bindings.clear();
             boolean subtitles = which.equals("subtitles");
-            String title = subtitles ? "Subtitle Track" : "Audio Track";
+            String title = subtitles ? "Subtitle track" : "Audio track";
 
             LinearLayout back = new LinearLayout(owner);
             back.setTag("playback.page.back");
