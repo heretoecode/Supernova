@@ -54,7 +54,7 @@ public class RequestMinutesTest
         Diagnostics.event("screen_open", "screen", "earlier_minute_marker");
         okhttp3.OkHttpClient client = new okhttp3.OkHttpClient.Builder()
             .addInterceptor(chain -> new okhttp3.Response.Builder().request(chain.request())
-                .protocol(okhttp3.Protocol.HTTP_1_1).code(chain.request().url().encodedPath().endsWith("7") ? 404 : 200)
+                .protocol(okhttp3.Protocol.HTTP_1_1).code(chain.request().url().pathSegments().get(2).endsWith("7") ? 404 : 200)
                 .message("fixture")
                 .body(okhttp3.ResponseBody.create(okhttp3.MediaType.parse("application/json"), "{\"id\":1}"))
                 .build())

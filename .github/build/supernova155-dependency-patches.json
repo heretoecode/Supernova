@@ -365,7 +365,7 @@
       "kind": "patch",
       "module": "MediaLib",
       "path": ".github/build/medialib-supernova158d-matcher.patch",
-      "sha256": "14a3a487de70624b0a46ec51578df98abccf0f2e711ef503ed7dc8fd72b4794f"
+      "sha256": "a42b075f9a75c7fbb826d96e0e17c1462d2434d698b7fd3001fff59a7687e512"
     }
   ],
   "supernova155": {

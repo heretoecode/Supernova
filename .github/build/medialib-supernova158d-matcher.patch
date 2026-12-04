@@ -47,10 +47,10 @@ index 2089c66..f5660c8 100644
                                              VideoStore.Video.VideoColumns.SCRAPER_E_SEASON));
 diff --git a/src/com/archos/mediascraper/preprocess/TitleResemblance.java b/src/com/archos/mediascraper/preprocess/TitleResemblance.java
 new file mode 100644
-index 0000000..9ecb60e
+index 0000000..fd9c98d
 --- /dev/null
 +++ b/src/com/archos/mediascraper/preprocess/TitleResemblance.java
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,89 @@
 +package com.archos.mediascraper.preprocess;
 +
 +import java.util.Arrays;
@@ -97,11 +97,29 @@ index 0000000..9ecb60e
 +        Set<String> offered = words(title);
 +        offered.addAll(words(originalTitle));
 +        for (String word : wanted) {
-+            if (offered.contains(word))
-+                return true;
++            for (String other : offered) {
++                if (alike(word, other))
++                    return true;
++            }
 +        }
 +        return false;
 +    }
++
++    /**
++     * The same word, or the same word in another language or form: both start with the same five letters or more
++     * ("Dinosaurier" and "Dinosaurs", "Horses" and "Horse"). "Surfside" and "Fools" are never alike.
++     */
++    static boolean alike(String one, String two) {
++        if (one.equals(two))
++            return true;
++        int shared = 0;
++        int most = Math.min(one.length(), two.length());
++        while (shared < most && one.charAt(shared) == two.charAt(shared))
++            shared++;
++        return shared >= STEM;
++    }
++
++    static final int STEM = 5;
 +
 +    /**
 +     * The TMDB show id to look an already matched episode up again with: the id written in the name always wins; then
@@ -152,10 +170,10 @@ index 38ee0d7..493d0aa 100644
          Bundle bundle = new Bundle();
 diff --git a/test/java/com/archos/mediascraper/preprocess/TitleResemblanceTest.java b/test/java/com/archos/mediascraper/preprocess/TitleResemblanceTest.java
 new file mode 100644
-index 0000000..c4ff51c
+index 0000000..3d1427a
 --- /dev/null
 +++ b/test/java/com/archos/mediascraper/preprocess/TitleResemblanceTest.java
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,76 @@
 +package com.archos.mediascraper.preprocess;
 +
 +import static org.junit.Assert.assertEquals;
@@ -223,5 +241,12 @@ index 0000000..c4ff51c
 +        assertTrue("a translated title still passes on its original",
 +                   TitleResemblance.resembles("Only Fools and Horses", "Que des fous", "Only Fools and Horses"));
 +        assertTrue("a bare episode number can't rule anything out", TitleResemblance.resembles("S01E01", "Lost", null));
++    }
++
++    @org.junit.Test
++    public void aNameInAnotherLanguageStillResemblesItsShow() {
++        org.junit.Assert.assertTrue(TitleResemblance.resembles("Die Dinosaurier", "The Dinosaurs", null));
++        org.junit.Assert.assertFalse(TitleResemblance.resembles("Only Fools and Horses", "Surfside 6", null));
++        org.junit.Assert.assertFalse(TitleResemblance.resembles("Only Fools and Horses", "Step by Step", null));
 +    }
 +}
