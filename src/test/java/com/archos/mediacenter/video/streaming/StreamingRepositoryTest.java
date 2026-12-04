@@ -93,6 +93,7 @@ public class StreamingRepositoryTest {
     public void metadataTransportReportsSafeServiceStatusBoundsAndParent() throws Exception {
         Application app = RuntimeEnvironment.getApplication();
         Diagnostics.setEnabled(app, true);
+        com.archos.mediacenter.video.diagnostics.RequestMinutes.reset();
         try {
             for (int code : new int[] {
                 200, 404
@@ -124,24 +125,25 @@ public class StreamingRepositoryTest {
             assertFalse(evidence.contains("private"));
             assertFalse(evidence.contains("api_key"));
             assertFalse(evidence.contains("/movie/42"));
-            int outcomes = 0;
+            // G2 (0.158.19): no event per request; one line a minute with the count, slowest and failures.
+            assertFalse(evidence.contains("metadata_network_outcome"));
+            com.archos.mediacenter.video.diagnostics.RequestMinutes.flush();
+            evidence = (String) snapshot.invoke(recorder, SystemClock.elapsedRealtime());
+            int summaries = 0;
             for (String line : evidence.split("\n")) {
                 if (line.isEmpty())
                     continue;
                 JSONObject event = new JSONObject(line);
-                if (!"metadata_network_outcome".equals(event.optString("event")))
+                if (!"metadata_requests_summary".equals(event.optString("event")))
                     continue;
-                outcomes++;
-                assertEquals("tmdb", event.getString("service"));
-                assertEquals("metadata", event.getString("operation_type"));
-                assertEquals("fixture-parent", event.getString("parent_operation_id"));
-                assertEquals(0, event.getInt("retry_number"));
-                assertTrue(event.getLong("duration_ms") >= 0);
-                assertTrue(event.has("connectivity"));
-                assertEquals(
-                    event.getInt("status") == 200 ? "response_too_large" : "http_error", event.getString("outcome"));
+                summaries++;
+                assertEquals(2, event.getInt("requests"));
+                assertEquals("tmdb=2", event.getString("services"));
+                assertEquals(1, event.getInt("failures"));
+                assertEquals(1, event.getInt("not_found"));
+                assertTrue(event.getLong("slowest_ms") >= 0);
             }
-            assertEquals(2, outcomes);
+            assertEquals(1, summaries);
         } finally {
             Diagnostics.setEnabled(app, false);
         }

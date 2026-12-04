@@ -337,18 +337,10 @@ public final class StreamingRepository
         {
             url.appendQueryParameter(parameter.getKey(), parameter.getValue());
         }
-        String operation = Diagnostics.operation("metadata_request");
-        long started = SystemClock.elapsedRealtime();
-        try (Diagnostics.OperationScope ignored = Diagnostics.operationScope(operation))
-        {
-            long[] responseFacts = new long[] {0, 0};
-            String body = get(url.build().toString(), 2 * 1024 * 1024, operation, client, responseFacts);
-            return parseMetadata(path, body, responseFacts[0], responseFacts[1], operation);
-        }
-        finally
-        {
-            Diagnostics.finishOperation(operation, "metadata_request", started);
-        }
+        // G2: no events per request; RequestMinutes writes one line a minute.
+        long[] responseFacts = new long[] {0, 0};
+        String body = get(url.build().toString(), 2 * 1024 * 1024, "metadata_request", client, responseFacts);
+        return parseMetadata(path, body, responseFacts[0], responseFacts[1], "metadata_request");
     }
 
     static JSONObject parseMetadata(String path, String body, long status, long bytes, String operation)
@@ -358,8 +350,6 @@ public final class StreamingRepository
         {
             JSONObject value = new JSONObject(body);
             validateMetadataResponse(path, value);
-            Diagnostics.event("metadata_semantic_validated", "operation_id", operation, "endpoint_category",
-                              endpointCategory(path), "http_status", status, "body_bytes", bytes);
             return value;
         }
         catch (JSONException | IOException invalid)
@@ -478,27 +468,19 @@ public final class StreamingRepository
         if (Thread.currentThread().isInterrupted())
             throw new IOException("Cancelled");
         long started = SystemClock.elapsedRealtime();
-        String operation = Diagnostics.operation("metadata_network");
+        String operation = parentOperation == null || parentOperation.isEmpty() ? "metadata_network" : parentOperation;
         String host = Uri.parse(url).getHost();
         String service = "api.themoviedb.org".equals(host) || "www.themoviedb.org".equals(host) ? "tmdb"
                          : "www.youtube.com".equals(host)                                         ? "youtube"
                                                                                                     : "other";
-        String kind = "api.themoviedb.org".equals(host)   ? "metadata"
-                      : "www.themoviedb.org".equals(host) ? "title_links"
-                      : "www.youtube.com".equals(host)    ? "extras_metadata"
-                                                            : "read";
         int status = 0;
         String outcome = "transport_failure";
-        Diagnostics.event("metadata_network_started", "operation_id", operation, "parent_operation_id",
-                          parentOperation);
         try (Response response =
                  client.newCall(new Request.Builder().url(url).header("User-Agent", "NOVA-Mark/2 (Android TV)").build())
                      .execute())
         {
             status = response.code();
             facts[0] = status;
-            Diagnostics.event("metadata_http_response", "operation_id", operation, "status", response.code(),
-                              "protocol", String.valueOf(response.protocol()));
             if (!response.isSuccessful() || response.body() == null)
             {
                 outcome = response.isSuccessful() ? "missing_body" : "http_error";
@@ -527,8 +509,6 @@ public final class StreamingRepository
             byte[] data = buffer.toByteArray();
             if (data.length > limit)
                 throw new IOException("Response too large");
-            Diagnostics.event("metadata_http_body", "operation_id", operation, "bytes", data.length,
-                              "suspicious_small_body", data.length <= 24);
             outcome = "transport_complete";
             return new String(data, StandardCharsets.UTF_8);
         }
@@ -542,21 +522,20 @@ public final class StreamingRepository
                                   "connectivity", Diagnostics.connectivity());
                 throw error;
             }
-            Diagnostics.error("metadata_network_failed", error, "operation_id", operation, "service", service,
-                              "endpoint_category", endpointCategory(Uri.parse(url).getPath()), "status", status,
-                              "body_bytes", facts[1], "step", "fetching", "reason",
-                              error instanceof StatusException && ((StatusException) error).status == 404
-                                  ? "not_on_tmdb" : error.getClass().getSimpleName());
+            // G2: a 404 ("not on TMDB") or a cancel is counted in the minute's line; a real failure keeps its event.
+            boolean notOnTmdb = error instanceof StatusException && ((StatusException) error).status == 404;
+            if (!notOnTmdb && !"cancelled".equals(outcome))
+                Diagnostics.error("metadata_network_failed", error, "operation_id", operation, "service", service,
+                                  "endpoint_category", endpointCategory(Uri.parse(url).getPath()), "status", status,
+                                  "body_bytes", facts[1], "step", "fetching", "reason",
+                                  error.getClass().getSimpleName());
             throw error;
         }
         finally
         {
-            Diagnostics.event("metadata_network_outcome", "operation_id", operation, "parent_operation_id",
-                              parentOperation, "service", service, "operation_type", kind, "endpoint_category",
-                              endpointCategory(Uri.parse(url).getPath()), "body_bytes", facts[1], "status", status,
-                              "outcome", outcome, "retry_number", 0, "duration_ms",
-                              SystemClock.elapsedRealtime() - started, "connectivity", Diagnostics.connectivity());
-            Diagnostics.finishOperation(operation, "metadata_network", started);
+            com.archos.mediacenter.video.diagnostics.RequestMinutes.record(
+                service, SystemClock.elapsedRealtime() - started, !"transport_complete".equals(outcome) && status != 404,
+                status == 404);
         }
     }
 
@@ -650,7 +629,6 @@ public final class StreamingRepository
     {
         if (!enabled(context))
             return noAvailability();
-        Diagnostics.event("provider_metadata_lookup", "media_kind", kind, "season", season);
         if (!("movie".equals(kind) || "tv".equals(kind)) || id <= 0)
             throw new IOException("Missing title ID");
         String key = kind + ":" + id + ":" + country + ":" + season;
