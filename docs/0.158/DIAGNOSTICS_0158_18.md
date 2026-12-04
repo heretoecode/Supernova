@@ -77,3 +77,20 @@ Also:
 - **Crashes on 3 Dec morning** (six, the show matcher on 0.158.16): fixed in 0.158.17 (P54a); none since.
 - **Seedbox playback itself is healthy** when the address is right: opened in 0.14 s, first picture in about 2 s;
   a 333 ms hitch at the start.
+
+## Diagnostics upgrade: catch what this report missed (proposed 4 Dec, waiting for the owner)
+
+| # | Gap tonight | Upgrade |
+| --- | --- | --- |
+| G1 | The 01:04 crash left no trace | At each start, read Android's record of how the last run ended (`ApplicationExitInfo`: crash, native crash, not responding, killed for memory, user or system), with its time and description; the not-responding trace where Android keeps one. Top of the health summary: "Last run ended: …" |
+| G2 | Detail only covered the last minute | Metadata requests summarised per minute (count, service, slowest, failures) instead of four events each; screens, focus, frames and key presses in their own log that chatter can't push out, keeping at least the last 30 minutes |
+| G3 | The report didn't say how far back it saw | A coverage line per log at the top: "Detail from 01:10:33 · errors from 27 Nov"; a warning when detail covers under 15 minutes |
+| G4 | The failed opens didn't say which step failed | Each open records its steps: title → stored address → connection and folder record (redacted IDs) → does the file exist there → connection opened → first bytes; the failure names the step |
+| G5 | The black screen wasn't flagged | Record when a failure message is shown to you and how long after the error; flag "black screen for over 5 seconds with no picture and no message" |
+| G6 | The Files tab lag wasn't measured | Time every tab switch (Files, Details, Settings), not only top-level pages, with a limit (400 ms); for each slow switch, note what was running in the background (scan, streaming sweep, backup, artwork) |
+| G7 | Remote lag wasn't measured | Time from a key press to the screen answering; limit 150 ms; the slowest presses listed with their page |
+| G8 | Background busyness wasn't flagged | Health summary lines for background requests a minute, settings writes a minute, thread count and native memory, each with a limit |
+| G9 | The backup didn't say what changed | A failed backup names the setting that changed (its name, never its value) and what changed it |
+| G10 | Artwork failures "not known" | Record the reason (not found, timeout, decode, cancelled) |
+| G11 | You have to tell us the time | **Mark this moment** (parked idea): a long press of a remote button drops a marker ("owner marker 01:03") into the logs, so the report shows exactly where you saw something. Suggested as part of this upgrade; the owner decides |
+| G12 | The health summary mixes seven days | A "This session" block at the top (since the app last started) above the seven-day block |
