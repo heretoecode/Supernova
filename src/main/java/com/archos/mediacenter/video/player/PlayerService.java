@@ -1617,6 +1617,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             mPlaybackSession.coverageId = mVideoInfo.id;
             mPlaybackSession.coverage = PlaybackViewingCoverage.decode(
                 mPreferences.getString("supernova_viewed_ranges:" + mVideoInfo.id, "[]"));
+            mCoverageWrites.reset();
             mPreferences.edit()
                 .putBoolean("supernova_viewed_eligible:" + mVideoInfo.id,
                             mPlaybackSession.coverage.eligible(getEffectiveDurationMs()))
@@ -1644,11 +1645,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                             mPreferences.getString("supernova_viewed_ranges:" + mVideoInfo.id, "[]"));
                     }
                     mPlaybackSession.coverage.add(mPlaybackSession.samplePosition, position);
-                    mPreferences.edit()
-                        .putString("supernova_viewed_ranges:" + mVideoInfo.id, mPlaybackSession.coverage.encode())
-                        .putBoolean("supernova_viewed_eligible:" + mVideoInfo.id,
-                                    mPlaybackSession.coverage.eligible(getEffectiveDurationMs()))
-                        .apply();
+                    // R16 (0.158.20): kept in memory; written with the 30 s checkpoint, and on pause, stop and leaving.
+                    mCoverageWrites.changed(now);
                 }
             }
         }
@@ -1661,11 +1659,42 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         saveVideoStateIfReady(false);
     }
 
+    /** R16: the viewed ranges, written only when due (see CoverageWrites). */
+    private final CoverageWrites mCoverageWrites = new CoverageWrites();
+
+    private void writeCoverage(long now)
+    {
+        if (mVideoInfo == null || mPlaybackSession.coverage == null || mPlaybackSession.coverageId != mVideoInfo.id)
+            return;
+        mPreferences.edit()
+            .putString("supernova_viewed_ranges:" + mVideoInfo.id, mPlaybackSession.coverage.encode())
+            .putBoolean("supernova_viewed_eligible:" + mVideoInfo.id,
+                        mPlaybackSession.coverage.eligible(getEffectiveDurationMs()))
+            .apply();
+        mCoverageWrites.written(now);
+    }
+
+    /** R16: pause, stop and leaving write what is not yet written. */
+    private void flushCoverage()
+    {
+        if (mCoverageWrites.flush() && !PrivateMode.isActive())
+            writeCoverage(SystemClock.elapsedRealtime());
+    }
+
     private void saveVideoStateIfReady(boolean periodic)
     {
         Diagnostics.event("checkpoint_attempt", "periodic", periodic, "state", String.valueOf(mPlayerState),
                           "has_played", mPlaybackSession.hasPlayed, "failed", mPlaybackSession.failed);
         sampleJourneyTime();
+        // R16: while playing, settings are written at one moment every 30 s (the 10 s checkpoints in between go to
+        // the library only); pause, stop and leaving write at once.
+        long checkpointAt = SystemClock.elapsedRealtime();
+        boolean settingsDue = !periodic || mCoverageWrites.due(checkpointAt);
+        if (settingsDue)
+        {
+            flushCoverage();
+            mCoverageWrites.checkpointed(checkpointAt);
+        }
         if (!mPlaybackSession.outputEstablished)
         {
             Diagnostics.event("checkpoint_skipped", "reason", "before_playback_established", "failed",
@@ -1696,7 +1725,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                         mVideoInfo.duration = duration;
                     long utcSeconds = System.currentTimeMillis() / 1000L;
                     // Save UTC seconds only if the video has been scraped (has media information)
-                    if (mVideoInfo.scraperTitle != null && !mVideoInfo.scraperTitle.isEmpty())
+                    if (settingsDue && mVideoInfo.scraperTitle != null && !mVideoInfo.scraperTitle.isEmpty())
                     {
                         PreferenceManager.getDefaultSharedPreferences(this)
                             .edit()
@@ -1708,7 +1737,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     // saving seconds since the Unix epoch (January 1, 1970, 00:00:00 UTC) and this value is in UTC
                     // traktResume is set to -resume unless synced
                     mVideoInfo.lastTimePlayed = utcSeconds;
-                    if (ViewingHistory.tracking(this))
+                    if (settingsDue && ViewingHistory.tracking(this))
                         PreviewSeriesJourney.record(this, mVideoInfo, mPlaybackSession.completed,
                                                     mPlaybackSession.viewedMs);
                     ViewingHistory.record(this, mVideoInfo, mPlaybackSession.completed);
