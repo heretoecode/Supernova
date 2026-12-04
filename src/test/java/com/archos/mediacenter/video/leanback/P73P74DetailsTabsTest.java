@@ -123,7 +123,7 @@ public class P73P74DetailsTabsTest
     }
 
     /** {heading words' top, first card's top, first card's left}, each from the tab row's bottom-left. */
-    private static int[] firstHeadingAndCard(PreviewMoviePage page, View shell, String tab)
+    private static int[] firstHeadingAndCard(PreviewMoviePage page, View shell, String tab) throws Exception
     {
         ReflectionHelpers.callInstanceMethod(page, "showSection", ClassParameter.from(String.class, tab),
                                              ClassParameter.from(boolean.class, false));
