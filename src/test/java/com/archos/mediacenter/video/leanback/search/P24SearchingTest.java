@@ -28,11 +28,13 @@ public class P24SearchingTest {
             host.get().setContentView(search);
             EditText query = ReflectionHelpers.getField(search, "query");
             query.setText("J");
-            TextView status = ReflectionHelpers.getField(search, "status");
-            assertEquals("Searching…", status.getText().toString());
-            assertNotNull("with the loading ring", status.getCompoundDrawablesRelative()[0]);
+            // P78 (4 Dec): the searching line at the top of the results replaces the split status line.
+            android.view.View line = ReflectionHelpers.getField(search, "searchingLine");
+            TextView title = ReflectionHelpers.getField(search, "searchingTitle");
+            assertEquals(android.view.View.VISIBLE, line.getVisibility());
+            assertEquals("Searching for \"J\"…", title.getText().toString());
             search.searching(false);
-            assertNull("the ring goes once results arrive", status.getCompoundDrawablesRelative()[0]);
+            assertEquals("the line goes once results arrive", android.view.View.GONE, line.getVisibility());
         } finally {
             host.pause().stop().destroy();
         }

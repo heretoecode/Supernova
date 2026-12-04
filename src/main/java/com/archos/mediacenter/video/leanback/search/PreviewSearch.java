@@ -227,6 +227,7 @@ public final class PreviewSearch extends LinearLayout {
         status.setTextColor(SupernovaStyle.TEXT_SECONDARY);
         top.addView(status, new LayoutParams(0, -2, 1));
         resultColumn.addView(top, new LayoutParams(-1, -2));
+        resultColumn.addView(searchingLine(), new LayoutParams(-1, -2));
         filters.setVisibility(GONE);
         results = new PreviewFocusRecycler(activity);
         results.setId(View.generateViewId());
@@ -546,7 +547,7 @@ public final class PreviewSearch extends LinearLayout {
             new String[] {"year", "Years", "e.g. \"1994\" or \"1990s\""}));
         if (com.archos.mediacenter.video.streaming.StreamingRepository.enabled(activity))
             features.add(new String[] {"cloud", "Your services",
-                                       "related titles you can stream, for things already in your library"});
+                                       "related titles you can stream"});
         for (String[] feature : features) {
             LinearLayout row = new LinearLayout(activity);
             row.setGravity(Gravity.CENTER_VERTICAL);
@@ -967,29 +968,82 @@ public final class PreviewSearch extends LinearLayout {
             status.setText("");
             return;
         }
-        // P24 (owner, 27 Nov): from the first letter, "Searching…" with the loading ring until the results arrive.
+        // P24 (owner, 27 Nov): from the first letter, the searching line with the loading ring until the results
+        // arrive (P78: its own line at the top of the results).
+        searchingFor = search;
         searching(true);
         pending = () -> load(search, request);
         main.postDelayed(pending, 250);
     }
 
-    /** P24: the status line says "Searching…" beside the small loading ring (RULES §21), or nothing. */
+    /**
+     * P78 (owner, 4 Dec; `search-v7/tv/12`–`13`): a line of its own at the top of the results, the ring and
+     * 'Searching for "june"…' together, "Looking through 2,155 titles in your library" under it; Genres and People
+     * in your library stay below. It gives way when the results arrive. (Replaces P24's split status line.)
+     */
+    private View searchingLine() {
+        searchingLine = new LinearLayout(activity);
+        searchingLine.setGravity(Gravity.CENTER_VERTICAL);
+        searchingLine.setPadding(dp(14), dp(4), dp(8), dp(12));
+        searchingLine.setTag("search.searching");
+        searchingRing = new com.archos.mediacenter.video.foundation.DoubleRingDrawable();
+        ImageView ring = new ImageView(activity);
+        ring.setImageDrawable(searchingRing);
+        LayoutParams ringSize = new LayoutParams(dp(24), dp(24));
+        ringSize.rightMargin = dp(16);
+        searchingLine.addView(ring, ringSize);
+        LinearLayout words = new LinearLayout(activity);
+        words.setOrientation(VERTICAL);
+        searchingTitle = text("", 17);
+        searchingTitle.setTextColor(Color.WHITE);
+        searchingTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        searchingTitle.setSingleLine(true);
+        searchingTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        words.addView(searchingTitle);
+        searchingDetail = text("", 12);
+        searchingDetail.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+        searchingDetail.setSingleLine(true);
+        words.addView(searchingDetail);
+        searchingLine.addView(words, new LayoutParams(0, -2, 1));
+        searchingLine.setVisibility(GONE);
+        return searchingLine;
+    }
+
+    private LinearLayout searchingLine;
+    private TextView searchingTitle;
+    private TextView searchingDetail;
+    private com.archos.mediacenter.video.foundation.DoubleRingDrawable searchingRing;
+    private String searchingFor = "";
+
+    /** P78: "Looking through 2,155 titles in your library" (films and shows), or without a count before it's known. */
+    static String lookingThrough(int titles) {
+        if (titles <= 0)
+            return "Looking through your library";
+        if (titles == 1)
+            return "Looking through 1 title in your library";
+        return String.format(Locale.UK, "Looking through %,d titles in your library", titles);
+    }
+
+    private static int libraryTitles() {
+        com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot library =
+            com.archos.mediacenter.video.leanback.PreviewLibraryLoader.memoryCache();
+        return library == null ? 0 : library.movies.size() + library.shows.size();
+    }
+
+    /** P78: the searching line at the top of the results while a search runs; gone once results arrive. */
     void searching(boolean on) {
+        status.setCompoundDrawablesRelative(null, null, null, null);
+        if (searchingLine == null)
+            return;
         if (on) {
-            com.archos.mediacenter.video.foundation.DoubleRingDrawable ring =
-                new com.archos.mediacenter.video.foundation.DoubleRingDrawable();
-            int size = Math.round(14 * getResources().getDisplayMetrics().density);
-            ring.setBounds(0, 0, size, size);
-            status.setCompoundDrawablesRelative(ring, null, null, null);
-            status.setCompoundDrawablePadding(Math.round(6 * getResources().getDisplayMetrics().density));
-            status.setText("Searching…");
-            ring.start();
+            searchingTitle.setText("Searching for \"" + searchingFor + "\"…");
+            searchingDetail.setText(lookingThrough(libraryTitles()));
+            searchingLine.setVisibility(VISIBLE);
+            searchingRing.start();
             return;
         }
-        android.graphics.drawable.Drawable ring = status.getCompoundDrawablesRelative()[0];
-        if (ring instanceof com.archos.mediacenter.video.foundation.DoubleRingDrawable)
-            ((com.archos.mediacenter.video.foundation.DoubleRingDrawable)ring).stop();
-        status.setCompoundDrawablesRelative(null, null, null, null);
+        searchingRing.stop();
+        searchingLine.setVisibility(GONE);
     }
 
     private void load(String value, int request) {
