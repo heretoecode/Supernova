@@ -198,7 +198,8 @@ public final class PreviewLibraryScan
         metadataOutcome = "unknown";
         Diagnostics.event("scan_requested", "operation_id", operation, "trigger", trigger, "scheduler",
                           "indexed_sources");
-        NetworkAutoRefresh.forceRescan(context.getApplicationContext());
+        // P96 (0.158.20): start, return and timer scans rest six hours (ScanRest); Scan library always scans.
+        NetworkAutoRefresh.forceRescan(context.getApplicationContext(), !"manual".equals(origin));
         Diagnostics.event("scan_queued", "operation_id", operation, "trigger", trigger, "phase", "scheduler_request",
                           "source_count_known", false);
         final String request = operation;

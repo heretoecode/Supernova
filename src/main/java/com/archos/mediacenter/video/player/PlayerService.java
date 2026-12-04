@@ -719,6 +719,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         if (log.isDebugEnabled())
             log.debug("onCreate()");
         sPlayerService = this;
+        // P96 (0.158.20): no automatic scan while a video plays (the scanner process reads this mark too).
+        com.archos.mediaprovider.video.ScanRest.playing(getApplicationContext(), true);
         mHandler = new Handler(Looper.getMainLooper());
         if (PERIODIC_BOOKMARK_SAVE)
         {
@@ -2358,6 +2360,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             log.debug("onDestroy: unregister headsetPluggedReceiver");
         unregisterReceiver(headsetPluggedReceiver);
         sPlayerService = null;
+        com.archos.mediaprovider.video.ScanRest.playing(getApplicationContext(), false);
         if (log.isDebugEnabled())
             log.debug("onDestroy");
     }

@@ -366,6 +366,12 @@
       "module": "MediaLib",
       "path": ".github/build/medialib-supernova158d-matcher.patch",
       "sha256": "a42b075f9a75c7fbb826d96e0e17c1462d2434d698b7fd3001fff59a7687e512"
+    },
+    {
+      "kind": "patch",
+      "module": "MediaLib",
+      "path": ".github/build/medialib-supernova158e-scan-rest.patch",
+      "sha256": "e4f9a6271d45b435a9a637c8837b6491fd7854bfafe778fbf8257815f3dbf690"
     }
   ],
   "supernova155": {
@@ -385,5 +391,8 @@
   },
   "supernova158d": {
     "note": "0.158.19: medialib-supernova158d-matcher (P6 a, 4 Dec): an episode looked up again uses its show’s TMDB id, never its own; the stored show is kept only when it resembles the name in the file; a found show sharing no word with that name is never taken."
+  },
+  "supernova158e": {
+    "note": "0.158.20: medialib-supernova158e-scan-rest (P96, 4 Dec): an automatic scan rests six hours after the last and never runs while a video plays; one process starts a scan at a time; local changes wait for 30 s of quiet and Supernova's own files and non-video files start none."
   }
 }
