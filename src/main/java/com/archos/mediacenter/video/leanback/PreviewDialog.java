@@ -68,6 +68,7 @@ public final class PreviewDialog {
                 modalState(windows);
                 // Not "showing" yet while it starts, so it is named as the top window.
                 stackLook(windows, this);
+                clipToPanel(this);
             }
             @Override
             public void dismiss() {
@@ -126,6 +127,29 @@ public final class PreviewDialog {
                 ? kind
                 : "dialog");
         return dialog;
+    }
+
+    /**
+     * P98 (RULES §9): the list's first row level with the row that opened it, kept on screen. Pure.
+     * {@code rowTop} is the opener's top, {@code inset} the panel's top padding.
+     */
+    static int levelWith(int rowTop, int listHeight, int highest, int lowestBottom, int inset) {
+        int y = rowTop - inset;
+        if (y + listHeight > lowestBottom)
+            y = lowestBottom - listHeight;
+        return Math.max(highest, y);
+    }
+
+    /**
+     * P94/P98 (0.158.20): no square corners outside the rounded outline. A pop-up fills its window, so the panel's
+     * outward shadow had no room and darkened the square corners; the panel is clipped to its rounded outline.
+     */
+    static void clipToPanel(Dialog dialog) {
+        if (dialog.getWindow() == null)
+            return;
+        View content = dialog.getWindow().getDecorView().findViewById(android.R.id.content);
+        if (content instanceof ViewGroup && ((ViewGroup)content).getChildCount() > 0)
+            SupernovaStyle.clipToRadius(((ViewGroup)content).getChildAt(0));
     }
 
     /** The panel behind a list: darkened to about 45% brightness and pushed back to 96% (RULES §11). */
@@ -476,6 +500,8 @@ public final class PreviewDialog {
 
     private static Dialog choose(Context c, String title, String[] labels, String[] icons, int selected,
                                  Set<Integer> checked, boolean dismissOnSelect, View anchor, IntConsumer action) {
+        // P98 (RULES §9): the shared choice list floats on the right, level with the row that opened it.
+        View opener = anchor == null ? anchor(c) : null;
         Dialog d = create(c, "choice");
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout panel = new LinearLayout(c);
@@ -573,8 +599,10 @@ public final class PreviewDialog {
                                                                            : new PreviewIcon(iconLabel));
                 row.addView(icon, new LinearLayout.LayoutParams(dp(c, 18), dp(c, 18)));
             }
+            // P98: a label "first\nsecond" is a two-line row: the second line quieter and smaller (Restore's backups).
+            String[] lines = (group ? labels[i].substring(2) : labels[i]).split("\n", 2);
             TextView label = new TextView(c);
-            label.setText(group ? labels[i].substring(2) : labels[i]);
+            label.setText(lines[0]);
             label.setTag("preview-label:" + i);
             label.setTextSize(group ? 11 : 14);
             label.setTextColor(group ? 0xff8aaec5 : Color.WHITE);
@@ -582,7 +610,21 @@ public final class PreviewDialog {
             label.setEllipsize(TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
             lp.leftMargin = group ? 0 : dp(c, 10);
-            row.addView(label, lp);
+            if (lines.length > 1) {
+                LinearLayout both = new LinearLayout(c);
+                both.setOrientation(LinearLayout.VERTICAL);
+                both.addView(label, new LinearLayout.LayoutParams(-1, -2));
+                TextView second = new TextView(c);
+                second.setText(lines[1]);
+                second.setTag("preview-second:" + i);
+                second.setTextSize(12);
+                second.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+                second.setSingleLine(true);
+                second.setEllipsize(TextUtils.TruncateAt.END);
+                both.addView(second, new LinearLayout.LayoutParams(-1, -2));
+                row.addView(both, lp);
+            } else
+                row.addView(label, lp);
             if (!group) {
                 ImageView check = new ImageView(c);
                 check.setTag("preview-check:" + i);
@@ -591,13 +633,15 @@ public final class PreviewDialog {
                 row.addView(check, new LinearLayout.LayoutParams(dp(c, 18), dp(c, 18)));
             }
             row.setTag(i);
+            if (!group)
+                whiteFillFocus(c, row);
             row.setContentDescription(labels[i] + (checked.contains(i) ? ", selected" : ""));
             row.setOnClickListener(v -> {
                 if (dismissOnSelect)
                     d.dismiss();
                 action.accept(index);
             });
-            int rh = group ? 25 : 37;
+            int rh = group ? 25 : labels[i].contains("\n") ? 54 : 37;
             height += rh;
             if (i == labels.length - 1 && labels[i].equals("Done")) {
                 View doneDivider = new View(c);
@@ -625,7 +669,8 @@ public final class PreviewDialog {
         int longest = 0;
         for (String label : labels)
             if (!label.startsWith("— ") && !label.startsWith(NOTE))
-                longest = Math.max(longest, (int)Math.ceil(measure.measureText(label)));
+                for (String line : label.split("\n"))
+                    longest = Math.max(longest, (int)Math.ceil(measure.measureText(line)));
         // Approved global rule: width = longest item (icon + text + tick) + breathing room, between 360px and 40% of the screen.
         int width = SupernovaStyle.menuWidth(c, longest + dp(c, 18 + 10 + 18 + 6), pad + Math.round(pad * 1.2f));
         int chrome = pad * 2;
@@ -640,6 +685,11 @@ public final class PreviewDialog {
         params.gravity = Gravity.TOP | Gravity.LEFT;
         params.x = Math.max(dp(c, 14), screenWidth - width - Math.round(screenWidth * 28f / 960f));
         params.y = top;
+        if (!dropBelow && anchor == null && opener != null && opener.isAttachedToWindow()) {
+            int[] at = new int[2];
+            opener.getLocationOnScreen(at);
+            params.y = levelWith(at[1], menuHeight, top, screenHeight - dp(c, 20), pad);
+        }
         if (dropBelow && anchor != null && anchor.isAttachedToWindow()) {
             // Under the toolbar button pressed, its left edge on the button's (library pages).
             int[] at = new int[2];
@@ -728,6 +778,44 @@ public final class PreviewDialog {
             return parent.getCurrentFocus();
         Context owner = owner(c);
         return owner instanceof Activity ? ((Activity)owner).getCurrentFocus() : null;
+    }
+
+    /**
+     * P86 (RULES §11; 0.158.20): the focused row of a menu or list is filled white with black text and icons, never a
+     * white outline. Every text and icon in the row follows the row's focus.
+     */
+    public static void whiteFillFocus(Context c, ViewGroup row) {
+        row.setBackground(SupernovaStyle.focusFill(c, SupernovaStyle.SMALL_BOX_RADIUS_DP));
+        View.OnFocusChangeListener before = row.getOnFocusChangeListener();
+        row.setOnFocusChangeListener((view, focused) -> {
+            paintRow(row, focused);
+            if (before != null)
+                before.onFocusChange(view, focused);
+        });
+        paintRow(row, row.isFocused());
+    }
+
+    private static void paintRow(ViewGroup row, boolean focused) {
+        for (int i = 0; i < row.getChildCount(); i++) {
+            View child = row.getChildAt(i);
+            if (child instanceof TextView) {
+                TextView text = (TextView)child;
+                Object rest = text.getTag(com.archos.mediacenter.video.R.id.supernova_rest_colour);
+                if (rest == null) {
+                    rest = text.getCurrentTextColor();
+                    text.setTag(com.archos.mediacenter.video.R.id.supernova_rest_colour, rest);
+                }
+                text.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : (Integer)rest);
+            } else if (child instanceof ImageView) {
+                if (focused)
+                    ((ImageView)child).setColorFilter(SupernovaStyle.FOCUS_TEXT,
+                                                      android.graphics.PorterDuff.Mode.SRC_IN);
+                else
+                    ((ImageView)child).clearColorFilter();
+            } else if (child instanceof ViewGroup) {
+                paintRow((ViewGroup)child, focused);
+            }
+        }
     }
 
     public static Drawable menuSurface(Context c) {

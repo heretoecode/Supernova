@@ -573,6 +573,24 @@ public final class SupernovaStyle {
         return new Box(GLASS, PANEL_EDGE, panelEdgeWidth(c), dp(c, radiusDp), dp(c, PANEL_SHADOW_DP));
     }
 
+    /**
+     * P94/P98 (0.158.20): a view whose background is a rounded panel is clipped to it, so nothing (the shadow, a row's
+     * fill) shows in the square corners outside the outline. True when it was clipped.
+     */
+    public static boolean clipToRadius(View view) {
+        if (view == null || !(view.getBackground() instanceof Box))
+            return false;
+        float radius = ((Box) view.getBackground()).radius();
+        view.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+            }
+        });
+        view.setClipToOutline(true);
+        return true;
+    }
+
     /** The panel shadow's reach: 48 px at 1080p. */
     public static final int PANEL_SHADOW_DP = 24;
 

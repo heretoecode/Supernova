@@ -130,12 +130,93 @@ final class BackupFolder
             + ".zip";
     }
 
-    /** A backup in Restore's list: "3 Dec 2026 · 12:40 · 2.1 MB". */
+    /**
+     * P98 (owner, 4 Dec 2026): a backup in Restore's list, two lines: "Thu 4 Dec · 10:36", then "0.158.19 ·
+     * Everything · 124 KB" (the version that made it, what it holds, its size). Read from the backup's manifest;
+     * an unreadable one shows its date and size only.
+     */
     static String describe(File backup)
     {
-        String when = new SimpleDateFormat("d MMM yyyy · HH:mm", Locale.UK).format(new Date(backup.lastModified()));
-        double megabytes = backup.length() / (1024.0 * 1024.0);
-        return when + " · " + String.format(Locale.UK, "%.1f MB", megabytes);
+        long when = backup.lastModified();
+        String version = null;
+        String what = null;
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(backup))
+        {
+            java.util.zip.ZipEntry entry = zip.getEntry("manifest.json");
+            if (entry != null && entry.getSize() < 64 * 1024)
+            {
+                try (InputStream in = zip.getInputStream(entry))
+                {
+                    byte[] bytes = new byte[(int) Math.max(0, entry.getSize())];
+                    int read = 0;
+                    while (read < bytes.length)
+                    {
+                        int got = in.read(bytes, read, bytes.length - read);
+                        if (got < 0)
+                            break;
+                        read += got;
+                    }
+                    org.json.JSONObject manifest =
+                        new org.json.JSONObject(new String(bytes, 0, read, java.nio.charset.StandardCharsets.UTF_8));
+                    version = manifest.optString("applicationVersion", null);
+                    when = manifest.optLong("createdUtc", when);
+                    org.json.JSONArray held = manifest.optJSONArray("categories");
+                    if (held != null)
+                    {
+                        Set<String> names = new LinkedHashSet<>();
+                        for (int i = 0; i < held.length(); i++)
+                        {
+                            org.json.JSONObject category = held.optJSONObject(i);
+                            names.add(category != null ? category.optString("id") : held.optString(i));
+                        }
+                        what = what(names);
+                    }
+                }
+            }
+        }
+        catch (IOException | org.json.JSONException | RuntimeException unreadable)
+        {
+            // Date and size only.
+        }
+        return describe(when, version, what, backup.length());
+    }
+
+    /** P98: the two lines. Pure. */
+    static String describe(long when, String version, String what, long bytes)
+    {
+        String first = new SimpleDateFormat("EEE d MMM · HH:mm", Locale.UK).format(new Date(when));
+        List<String> second = new ArrayList<>();
+        if (version != null && !version.isEmpty())
+            second.add(version);
+        if (what != null && !what.isEmpty())
+            second.add(what);
+        second.add(size(bytes));
+        return first + "\n" + String.join(" · ", second);
+    }
+
+    /** P98: under 1 MB in KB ("124 KB"); from 1 MB with one decimal ("1.4 MB"). Pure. */
+    static String size(long bytes)
+    {
+        if (bytes < 1024L * 1024)
+            return Math.max(1, Math.round(bytes / 1024.0)) + " KB";
+        return String.format(Locale.UK, "%.1f MB", bytes / (1024.0 * 1024.0));
+    }
+
+    /** "Everything", "Settings only" or "Some things", from the categories a backup holds. Pure. */
+    static String what(Set<String> held)
+    {
+        Set<String> everything = new LinkedHashSet<>();
+        for (BackupCategory category : com.archos.mediacenter.video.utils.backup.BackupSelection.categories(
+                 com.archos.mediacenter.video.utils.backup.BackupSelection.Preset.EVERYTHING,
+                 EnumSet.noneOf(BackupCategory.class)))
+            everything.add(category.name());
+        if (held.containsAll(everything))
+            return "Everything";
+        boolean settingsOnly = !held.isEmpty();
+        for (BackupCategory category : BackupCategory.values())
+            if (held.contains(category.name()) && category.settings() == null)
+                settingsOnly = false;
+        return settingsOnly ? "Settings only" : "Some things";
     }
 
     /** What "What to back up" selects: Everything, Settings only, or the chosen groups. */

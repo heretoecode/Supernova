@@ -2085,15 +2085,43 @@ public final class FilesPage extends LinearLayout
             openConnection(connection.root, connection.name);
             return;
         }
-        String[] labels = new String[connection.folders.size()];
+        String[] labels = folderLabels(connection.folders);
         String[] icons = new String[labels.length];
-        for (int i = 0; i < labels.length; i++)
-        {
-            labels[i] = FilesPageData.folderName(connection.folders.get(i));
-            icons[i] = i == 0 ? "folder" : i == 1 ? "files" : "file";
-        }
+        // P94 (owner, 4 Dec): a list of folders uses the folder icon on every row ("no two icons alike" is for
+        // menus of actions).
+        java.util.Arrays.fill(icons, "folder");
         com.archos.mediacenter.video.leanback.PreviewDialog.menu(getContext(), findFocus(), connection.name, labels,
             icons, -1, n -> openConnection(connection.folders.get(n), labels[n]));
+    }
+
+    /** Tests outside this package. */
+    public static String[] folderLabelsForTest(List<android.net.Uri> folders)
+    {
+        return folderLabels(folders);
+    }
+
+    /** P94: the folders' names; two of one name are told apart by their path ("media · /home/viewer/media"). */
+    static String[] folderLabels(List<android.net.Uri> folders)
+    {
+        String[] labels = new String[folders.size()];
+        for (int i = 0; i < labels.length; i++)
+        {
+            labels[i] = FilesPageData.folderName(folders.get(i));
+        }
+        for (int i = 0; i < labels.length; i++)
+        {
+            for (int j = 0; j < labels.length; j++)
+            {
+                if (i != j && FilesPageData.folderName(folders.get(j)).equals(FilesPageData.folderName(folders.get(i))))
+                {
+                    String path = folders.get(i).getPath();
+                    labels[i] = FilesPageData.folderName(folders.get(i))
+                        + (path == null || path.isEmpty() ? "" : " · " + path);
+                    break;
+                }
+            }
+        }
+        return labels;
     }
 
     private void openConnection(android.net.Uri root, String name)
