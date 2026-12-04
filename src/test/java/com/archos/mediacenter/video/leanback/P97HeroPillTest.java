@@ -58,7 +58,11 @@ public class P97HeroPillTest
         ShadowSystemClock.advanceBy(Duration.ofMillis(4_000));
         assertEquals("full at the change", 1f, dots.fill(), 0.001f);
         render(dots, "p97-pill-full");
-        // The automatic change: the pill moves and starts filling again from empty, at once.
+        // The automatic change, as Home makes it: the next interval starts, then the pill moves at the cross-fade's
+        // midpoint, and it keeps filling from empty.
+        dots.resetFill();
+        dots.fillOver(8_000);
+        ShadowSystemClock.advanceBy(Duration.ofMillis(300));
         dots.setPosition(8, 6);
         assertEquals(6, dots.currentDot());
         assertEquals(0f, dots.fill(), 0.02f);
