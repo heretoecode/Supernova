@@ -30,6 +30,12 @@ older player mock-up or the review notes differ, this sheet wins. Faults seen on
   over the foot, the corner badge (tick for watched, pie for the current), **no bars**. Chapters "From 7:13" (current:
   "Playing · from 7:13"); no stub chapters under 10 s. Episodes "S1 E4 · 46 min" (current: "Playing · 34 min left").
 
+## Title block readability (owner, 4 Dec, P93)
+The title block (logo, episode line, details line) uses the heroes' readability rule (approved 3 Nov): a soft text
+shadow under the small lines and a gentle dark shade from the top-left corner (about 45 % at the corner, gone by about
+55 % of the width and below the details line), on the controls and on Preparing playback alike. Readable over a bright
+sky as over a dark scene.
+
 ## Playback Settings (`tv/04`–`06`)
 Panel on the right, about **760 px** (owner, 4 Dec: wider for breathing room, `refine-0158-19/tv/03`), `#16181C` at 99% with the white outline at 70% and the dark shadow (also over
 video). Tabs Subtitles · Audio · Playback with the shared tab behaviour. Rows 62 px, every row on one line, **every
