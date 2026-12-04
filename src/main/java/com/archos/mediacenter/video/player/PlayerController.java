@@ -1874,6 +1874,19 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
     }
 
     /** The parts as line positions and names for the bar and the bubble. */
+    /**
+     * P65 (owner, 4 Dec; PLAYER.md, `refine-0158-19/tv/01b`): the words under the time in the seek box. With Seek
+     * preview off, none: the time alone. Never "Episode" or "Film" (the name of a stretch with no chapter of its own).
+     */
+    static String timeBoxWords(String mode, String chapter)
+    {
+        if (SeekThumbnailPreferences.OFF.equals(mode) || chapter == null)
+            return "";
+        if (chapter.equals("Episode") || chapter.equals("Film"))
+            return "";
+        return chapter;
+    }
+
     static List<PlaybackChapters.Chapter> partLines(PlaybackParts parts)
     {
         List<PlaybackChapters.Chapter> lines = new ArrayList<>();
@@ -2030,7 +2043,8 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         if (partsStrip != null)
             partsStrip.refresh();
         if (Player.sPlayer != null)
-            bubble.setText(scrubLabel(PreviewHudTiming.timestamp(position), chapter));
+            bubble.setText(scrubLabel(PreviewHudTiming.timestamp(position),
+                                      timeBoxWords(SeekThumbnailPreferences.mode(mContext), chapter)));
         else
             bubble.setText(mCurrentTime == null ? "" : mCurrentTime.getText());
         if (mProgress.getWidth() <= 0)
