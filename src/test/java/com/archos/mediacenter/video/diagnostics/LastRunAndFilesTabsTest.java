@@ -97,7 +97,11 @@ public class LastRunAndFilesTabsTest
     @Test
     public void aTabSwitchIsTimedFromTheKeyPressToTheTabDrawn() throws Exception
     {
-        FrameLayout page = new FrameLayout(app);
+        android.app.Activity activity = org.robolectric.Robolectric.buildActivity(android.app.Activity.class)
+            .setup().get();
+        FrameLayout page = new FrameLayout(activity);
+        activity.setContentView(page);
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
         long pressed = SystemClock.elapsedRealtime();
         DiagnosticTimings.filesTabSwitch(page, "This Device", "Connections", pressed);
         Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(120));

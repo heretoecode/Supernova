@@ -12,6 +12,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.SQLiteMode;
 
 import java.io.File;
 import java.io.IOException;
@@ -29,6 +30,7 @@ import static org.junit.Assert.fail;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, sdk = 28)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
 public class BackupNowWhileBusyTest
 {
     private Context app;
@@ -81,7 +83,7 @@ public class BackupNowWhileBusyTest
         try
         {
             LogicalBackupExporter.preparePrivate(app, LogicalBackupArchive.registered(), () -> {
-                prefs.edit().putBoolean("hide_watched", calls.incrementAndGet() % 2 == 0).commit();
+                prefs.edit().putString("supernova_fixture_setting", "value-" + calls.incrementAndGet()).commit();
                 return false;
             });
             fail("A setting changing all the time can't be backed up consistently");
