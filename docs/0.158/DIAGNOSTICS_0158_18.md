@@ -118,8 +118,8 @@ Also:
   and restarted; at 01:31 (with 950 MB held) Android ended the app. **No exit record was written for that end:** G1
   must record kills in the background too.
 
-### R11. Search: 33 seconds for "june"
-- 01:35:57 the last letter; 01:36:30 the results: **32.9 s**, 269 results. Earlier letters were cancelled as you typed
+### R11. Search: 33 seconds for "dune"
+- 01:35:57 the last letter; 01:36:30 the results: **32.9 s**, 269 results. (The search was "dune": screenshot 013603; the log keeps no search words.) Earlier letters were cancelled as you typed
   (0.8–2.2 s each). The library index load at the start took 7.6 s.
 - **Fix:** an in-memory index of titles, people and episode names built once and kept up to date; results ranked
   (titles first) and capped per section; limit 2 s from the last key.
