@@ -1,14 +1,19 @@
 # Supernova — project status
 
-Updated 4 December 2026. **Released: 0.158.19** (signed 4 Dec, run 47269533481, from green conformance run
-47263194981 on `d20e50f`): the small fix build of `docs/0.158/BRIEF_0158_D.md`. Report: `docs/0.158/REPORT_0158_D.md`.
-Checked by the owner 4 Dec (seedbox plays, Only Fools and Horses fixed; walkthrough `docs/0.158/REVIEW_0158_19.md`).
-Next: **0.158.20** (`docs/0.158/BRIEF_0158_E.md`: the 0.158.19 bugs, small walkthrough fixes, the player and Playback
-Settings, a Diagnostics folder); then **0.158.21, Settings to its approved design**; then the full refinement build
+Updated 4 December 2026. **Released: 0.158.20** (signed 4 Dec, run 47415143156, from green conformance run
+47406405063 on `ae35d33`): the refinement build of `docs/0.158/BRIEF_0158_E.md`. Report: `docs/0.158/REPORT_0158_E.md`.
+Waiting for the owner: install, the walkthrough (`docs/0.158/WALKTHROUGH_0158_20.md`), a diagnostics report (P85 cause,
+R16 writes, Files tab timings). Next: **0.158.21, Settings to its approved design**; then the full refinement build
 (walkthrough notes, SFTP fix, diagnostics faults, Stream buffer, N3), then 0.159 (NOVA clean-out, performance pass) and
 0.160 (NOVA catch-up, bug hunt, spring clean); see ROADMAP.md.
 Users and tags approved and Ready for deployment (`USERS_TAGS.md`). Keep this page short and current: update it at the
 end of every session.
+
+## 0.158.20 (4 Dec): **signed** (run 47415143156; artifact `supernova-0157-signed-qa`, `Supernova_0.158.20.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47415143156/artifacts/15885280425
+The 0.158.19 bugs (Files lag, Missing files count, self-repair, one backup per press, scans rest six hours, the hero
+pill, menus and lists, settings written every 30 s while playing, a Diagnostics folder); P55, P71–P74, P78, P91; the
+player and Playback Settings to mock-ups `refine-0158-19/tv/01`–`04` (P92, P64, P65, P93/P66, P84, P67/P68/P87, P69).
+P85 not fixed (diagnostics added). Judgement calls: `JUDGEMENT_CALLS_0158_E.md`.
 
 ## 0.158.19 (4 Dec): **signed** (run 47269533481; artifact `supernova-0157-signed-qa`, `Supernova_0.158.19.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47269533481/artifacts/15810172238
 Seedbox titles found again and the empty folder tidied (self-repair at start, after scans and on a failed open); the

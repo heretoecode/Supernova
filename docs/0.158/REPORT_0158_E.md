@@ -8,7 +8,7 @@ Release notes: `RELEASE_NOTES.md` › 0.158.20. Work branch: `claude/supernova-g
 
 | APK | Source | Conformance | Signing |
 | --- | --- | --- | --- |
-| **0.158.20** (code 1600) | (at signing) | (at signing). Earlier tries: 47374779443 (cancelled for a newer run), 47380749438 (the MediaLib scan-rest patch had been kept off GitHub by `.gitignore`), 47381142817 and 47385374164 (two test helpers missing `throws Exception`), 47387489358 (7 test failures: a test of mine expected Thursday for 4 Dec, which is a Friday; one test needed Robolectric; two older tests expected the old panel width and caught a P87 test reading the value as a label; one Search tip line still cut at the test size; the R16 writer was missing in two older player tests that build the service without its constructor), 47397397184 (1 failure: the spoken name of Subtitle delay was still in Title Case) | (at signing) |
+| **0.158.20** (code 1600) | `ae35d33` | run 47406405063: all application and library tests, lint and tooling green. Earlier tries: 47374779443 (cancelled for a newer run), 47380749438 (the MediaLib scan-rest patch had been kept off GitHub by `.gitignore`), 47381142817 and 47385374164 (two test helpers missing `throws Exception`), 47387489358 (7 test failures: a test of mine expected Thursday for 4 Dec, which is a Friday; one test needed Robolectric; two older tests expected the old panel width and caught a P87 test reading the value as a label; one Search tip line still cut at the test size; the R16 writer was missing in two older player tests that build the service without its constructor), 47397397184 (1 failure: the spoken name of Subtitle delay was still in Title Case) | **Signed 4 Dec 2026**, run 47415143156; artifact `supernova-0157-signed-qa` (`Supernova_0.158.20.apk`), kept until 18 Dec 2026: https://github.com/heretoecode/Supernova/actions/runs/47415143156/artifacts/15885280425 **Install this one.** |
 
 ## Built, in the brief's order
 - **§1 Bugs from 0.158.19:** R13 (the mismatch check off the main thread, stored per title; G6 names what held a slow
@@ -35,3 +35,9 @@ so its test "failed before" only by not existing), P85 (cause not found).
 
 ## For the owner
 The walkthrough is in `WALKTHROUGH_0158_20.md`: the items not proven first, then page by page.
+
+## Also done
+- Not copied: the renders into `docs/0.158/proof/renders/`. The run's artifacts can't be downloaded from Claude's
+  container (the storage host is not allowed), so the renders stay in the conformance run's evidence artifact
+  (`supernova-0157-conformance-evidence`, run 47406405063). The checklist check finds each render through the test
+  that writes it.
