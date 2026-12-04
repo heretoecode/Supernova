@@ -8,7 +8,7 @@ Release notes: `RELEASE_NOTES.md` › 0.158.20. Work branch: `claude/supernova-g
 
 | APK | Source | Conformance | Signing |
 | --- | --- | --- | --- |
-| **0.158.20** (code 1600) | (at signing) | (at signing). Earlier tries: 47374779443 (cancelled for a newer run), 47380749438 (the MediaLib scan-rest patch had been kept off GitHub by `.gitignore`), 47381142817 and 47385374164 (two test helpers missing `throws Exception`), 47387489358 (7 test failures: a test of mine expected Thursday for 4 Dec, which is a Friday; one test needed Robolectric; two older tests expected the old panel width and caught a P87 test reading the value as a label; one Search tip line still cut at the test size; the R16 writer was missing in two older player tests that build the service without its constructor) | (at signing) |
+| **0.158.20** (code 1600) | (at signing) | (at signing). Earlier tries: 47374779443 (cancelled for a newer run), 47380749438 (the MediaLib scan-rest patch had been kept off GitHub by `.gitignore`), 47381142817 and 47385374164 (two test helpers missing `throws Exception`), 47387489358 (7 test failures: a test of mine expected Thursday for 4 Dec, which is a Friday; one test needed Robolectric; two older tests expected the old panel width and caught a P87 test reading the value as a label; one Search tip line still cut at the test size; the R16 writer was missing in two older player tests that build the service without its constructor), 47397397184 (1 failure: the spoken name of Subtitle delay was still in Title Case) | (at signing) |
 
 ## Built, in the brief's order
 - **§1 Bugs from 0.158.19:** R13 (the mismatch check off the main thread, stored per title; G6 names what held a slow
