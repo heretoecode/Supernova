@@ -19,6 +19,11 @@ still sit in Media › From Claude) in a dated folder, 1920 × 1080, speckled ba
 - **The owner's walkthrough of 0.158.18** is next: list `docs/0.158/WALKTHROUGH_0158_18.md` (★ = not proven). Write each
   note into a review file (e.g. `docs/0.158/REVIEW_0158_18.md`), then brief the refinement build.
 
+**Before the coding go-ahead (owner, 4 Dec):** remind the owner to send the screenshots taken on the Shield during the
+walkthrough (NVIDIA Share), and add each to its note in `REVIEW_0158_18.md`; alongside the usual diagnostics and NOVA
+questions. Walkthrough notes so far: P55–P62; diagnostics read `DIAGNOSTICS_0158_18.md` (R1–R7, upgrade G1–G12
+approved, Mark this moment included).
+
 **The next build (refinement, before 0.159):** the walkthrough notes first; the SFTP fix from the report; faults from the
 diagnostics read (incl. memory over budget, TvshowActivity slow frames, focus slips); Stream buffer shown to everyone
 in Playback › Streaming as a stepper Standard 24 MB · Large 48 MB · Extra large 96 MB (approved 3 Dec, mock-up
