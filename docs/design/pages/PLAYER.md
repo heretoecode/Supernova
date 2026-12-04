@@ -31,7 +31,7 @@ older player mock-up or the review notes differ, this sheet wins. Faults seen on
   "Playing · from 7:13"); no stub chapters under 10 s. Episodes "S1 E4 · 46 min" (current: "Playing · 34 min left").
 
 ## Playback Settings (`tv/04`–`06`)
-Panel on the right, about **700 px**, `#16181C` at 99% with the white outline at 70% and the dark shadow (also over
+Panel on the right, about **760 px** (owner, 4 Dec: wider for breathing room, `refine-0158-19/tv/03`), `#16181C` at 99% with the white outline at 70% and the dark shadow (also over
 video). Tabs Subtitles · Audio · Playback with the shared tab behaviour. Rows 62 px, every row on one line, **every
 value on its row's centre line**. Two choices = chips; more than two = Left / Right stepper (‹ › on the focused row
 only); numbers − +; › for rows that open a list. Never scrolls.
@@ -55,7 +55,12 @@ to the row. Rows: flag (real locales) or globe, **language in words**, pills, ti
 - **Audio track:** pills Original · format · channels · Commentary.
 
 ## Settings that shape the player
-**Seek preview: Off · Chapter pictures · Video frames** (Settings › Playback). Off = the time box only.
+**Seek preview: Off · Chapter pictures · Video frames** (Settings › Playback). Off = the time box only: the time alone
+in a small dark box with the 1 px white edge, over the knob (owner, 4 Dec, `refine-0158-19/tv/01b`); never "Episode"
+or any other word when there is no chapter name.
+- **Controls position (owner, 4 Dec, P64, `refine-0158-19/tv/01`, `02`):** at rest the control line sits near the foot
+(about 900 px at 1080p) with the Chapters · Episodes tabs waiting under it; Down opens the strip and the controls ride
+up with it. Pause and Settings are 52 px small boxes, their icon and word centred.
 
 ## Actions and where they lead
 

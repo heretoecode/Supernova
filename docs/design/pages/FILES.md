@@ -105,6 +105,13 @@ and backup-nas.local found on the network; empty folders; long file and title na
     the usual port with encryption") · Folder / Folders · Username · Password (eye) · Remember password.
   - Height follows the type; buttons **Test connection · Save and browse** (Edit: **Test connection · Save**) sit
     straight under the last field. Test answers under the buttons. Back leaves without saving.
+  - **Folders (owner, 4 Dec, P61; `refine-0158-19/tv/05`-`07`):** each folder of the connection is its own row
+    ("/media · 179 videos", "/media2 · empty"); the focused folder row shows **Change · Remove** inline; then **Add a
+    folder**. Change and Add a folder open **Choose a folder**, the connection's own folders as browse rows (pill "In
+    this connection"), focused row **Open · Use this folder**. Remove: the row goes at once; notice "/media2 removed
+    from Seedbox · It was empty, so nothing leaves your library. Nothing is deleted on the server." (or "179 titles
+    leave your library") with Understood · Undo. **Test** answers per folder on one line under the buttons, within the
+    form's width: "✓ Connected · /media: 179 videos · /media2: empty, nothing to play".
   - **Renaming must save** and show at once everywhere the connection is named (bug M6).
 - **Sign-in for a found device** (`tv/14`): "MEDIA-PC asks you to sign in · Windows computer · SMB"; Username,
   Password, Remember password; **Sign in and browse · Add as a connection**. Only when needed.

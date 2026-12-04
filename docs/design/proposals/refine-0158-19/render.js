@@ -162,7 +162,7 @@ body{background:#111215;font-family:R,sans-serif;width:1920px;height:1080px;over
 .badge{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;background:#fff;color:#000;
  display:flex;align-items:center;justify-content:center}
 /* panel */
-.panel{position:absolute;right:56px;top:56px;width:700px;border-radius:24px;background:rgba(22,24,28,.99);
+.panel{position:absolute;right:56px;top:56px;width:760px;border-radius:24px;background:rgba(22,24,28,.99);
  box-shadow:0 0 0 1.5px rgba(255,255,255,.7),0 18px 48px rgba(0,0,0,.85);padding:18px 22px 22px}
 .ptabs{display:flex;gap:14px;margin-bottom:10px}
 .ptab{height:52px;padding:0 22px;border-radius:20px;display:flex;align-items:center;gap:12px;font-size:30px;
@@ -231,7 +231,7 @@ body{background:#111215;font-family:R,sans-serif;width:1920px;height:1080px;over
  gap:8px;font-size:22px;font-weight:500}
 .fbtns{display:flex;gap:20px;margin:20px 0 0 22px}
 .fbtn{height:52px;padding:0 22px;border-radius:20px;display:flex;align-items:center;gap:12px;font-size:28px}
-.answer{margin:14px 0 0 22px;font-size:26px;color:#c9d3e6;line-height:38px}
+.answer{white-space:nowrap;margin:14px 0 0 22px;font-size:26px;color:#c9d3e6;line-height:38px}
 .answer b{color:#fff;font-weight:500}
 .kb{position:absolute;left:1016px;right:52px;top:262px;display:flex;flex-direction:column;gap:12px}
 .krow{display:flex;gap:12px}
@@ -294,6 +294,17 @@ function controls(top, focusBar) {
       </div></div>
     <div class="times">14:47 / 52:10 · Ends 22:18</div>
     <div class="btn">${svg(I.gear, 26)}Settings</div></div>`;
+}
+
+function f01b() {
+  // Seek preview Off: the time alone in a small box over the knob
+  const x = 72 + 78 + (1776 - 78 - 26 - 404 - 26 - 172 - 26) * 0.28;
+  return `<div class="video"></div><div class="fade"></div>${titleBlock()}
+    <div style="position:absolute;left:${x - 62}px;top:832px;width:124px;height:52px;border-radius:20px;
+      background:rgba(22,24,28,.99);box-shadow:0 0 0 1px #fff;display:flex;align-items:center;justify-content:center;
+      font-size:30px;font-weight:700">14:47</div>
+    ${controls(902, true)}
+    <div class="tabs" style="top:990px"><div class="tab dull">${svg(I.episodes, 28)}Episodes</div></div>`;
 }
 
 function f01() {
@@ -425,7 +436,7 @@ function editForm(state) {
       <span class="ib">${svg(I.trash, 22)}Remove</span>` : '';
   const answer = state === 'removed'
     ? '<b>✓ Connected</b> · /media: 179 videos'
-    : '<b>✓ Connected</b> · /media: 179 videos<br><b>! /media2</b>: empty, nothing in it to play';
+    : '<b>✓ Connected</b> · /media: 179 videos · <b>/media2: empty</b>, nothing to play';
   return `<div class="form">
     ${frow('conn', 'Type', `<span>SFTP</span><span style="flex:1"></span>${svg(I.chev, 26, 2)}`)}
     ${frow('shield', 'Encryption', '<span>Always on with SFTP</span>', 'dim')}
@@ -545,7 +556,7 @@ function f09() {
 }
 
 const FRAMES = [
-  ['01-player-controls', f01, false], ['02-player-episodes-open', f02, false],
+  ['01-player-controls', f01, false], ['01b-player-controls-time-only', f01b, false], ['02-player-episodes-open', f02, false],
   ['03-panel-subtitles', f03, false], ['04-download-subtitles', f04, false],
   ['05-connection-folders', f05, true], ['06-folder-removed-undo', f06, true],
   ['07-choose-a-folder', f07, true], ['08-trailer-window', f08, true],
