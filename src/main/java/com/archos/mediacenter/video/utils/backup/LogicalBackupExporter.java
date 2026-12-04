@@ -33,9 +33,68 @@ public final class LogicalBackupExporter
         BackupCategory.REVIEW, BackupCategory.PINNED, BackupCategory.HIDDEN, BackupCategory.PLAYLISTS,
         BackupCategory.TITLE_PLAYBACK, BackupCategory.MATCHES, BackupCategory.HISTORY, BackupCategory.POSITIONS);
 
+    /**
+     * P62/R3 (owner, 4 Dec 2026): Back up now failed with "Configuration changed during backup" because the streaming
+     * sweep, scans and diagnostics write their caches and status values into settings all the time. Those are not
+     * settings and never go in a backup, so the consistency check leaves them out; a real change mid-backup is retried
+     * by itself, up to three tries in all, before the backup says it failed.
+     */
+    static final int TRIES = 3;
+
+    /** True for a value that is a cache or a status, never a setting (and never in a backup's settings). Pure. */
+    static boolean volatileKey(String key)
+    {
+        if (key == null || PortableSettingsRegistry.rule(key) != null)
+            return false;
+        return key.startsWith("streaming_") || key.startsWith("diagnostics") || key.startsWith("supernova_diag")
+            || key.contains("scan") || key.startsWith("backup_") || key.startsWith("supernova_backup_last")
+            || key.startsWith("auto_backup_") || key.startsWith("last_") || key.startsWith("provider_until")
+            || key.startsWith("preview_search_") || key.startsWith("self_repair") || key.endsWith("_at")
+            || key.contains("cache") || key.startsWith("metadata_");
+    }
+
+    /** The settings without their caches and status values: what a backup must see unchanged. Pure. */
+    static Map<String, Object> steady(Map<String, ?> all)
+    {
+        Map<String, Object> kept = new java.util.TreeMap<>();
+        for (Map.Entry<String, ?> entry : all.entrySet())
+            if (!volatileKey(entry.getKey()))
+                kept.put(entry.getKey(), entry.getValue());
+        return kept;
+    }
+
     /** Unsupported selected categories fail before reading source or allocating a backup file; none is silently omitted. */
     public static Map<BackupCategory, JSONObject> collect(Context context, Set<BackupCategory> selected,
                                                           BooleanSupplier cancel) throws IOException
+    {
+        IOException last = null;
+        for (int attempt = 1; attempt <= TRIES; attempt++)
+        {
+            try
+            {
+                return collectOnce(context, selected, cancel);
+            }
+            catch (IOException changed)
+            {
+                if (!retryable(changed))
+                    throw changed;
+                last = changed;
+                com.archos.mediacenter.video.diagnostics.Diagnostics.event("backup_retry", "attempt", attempt, "of",
+                                                                          TRIES);
+            }
+        }
+        throw last;
+    }
+
+    /** Only "changed during backup" is tried again; a real fault fails at once. Pure. */
+    static boolean retryable(IOException failure)
+    {
+        String message = failure.getMessage();
+        return message != null && message.contains("changed during backup");
+    }
+
+    private static Map<BackupCategory, JSONObject> collectOnce(Context context, Set<BackupCategory> selected,
+                                                               BooleanSupplier cancel) throws IOException
     {
         if (!Thread.holdsLock(ViewingHistory.LOCK))
             ViewingHistory.awaitWrites();
@@ -69,9 +128,9 @@ public final class LogicalBackupExporter
             if (catalog != null || categories.contains(BackupCategory.BOOKMARKS))
                 new PortableTitleReferences(context, catalog == null ? null : catalog.snapshot);
             var preferences = PreferenceManager.getDefaultSharedPreferences(context);
-            Map<String, ?> before = preferences.getAll();
+            Map<String, Object> before = steady(preferences.getAll());
             var health = context.getSharedPreferences(SupernovaLibraryPolicy.HEALTH, 0);
-            Map<String, ?> healthBefore = health.getAll();
+            Map<String, Object> healthBefore = steady(health.getAll());
             PortablePhysicalReferences physical =
                 catalog == null ? null : new PortablePhysicalReferences(context, catalog.physical);
             MediaMatchInventory matchInventory =
@@ -178,7 +237,7 @@ public final class LogicalBackupExporter
                 BackupDiagnostics.payload("collect", category, payload);
                 payloads.put(category, payload);
             }
-            if (!before.equals(preferences.getAll()) || !healthBefore.equals(health.getAll()))
+            if (!before.equals(steady(preferences.getAll())) || !healthBefore.equals(steady(health.getAll())))
                 throw new IOException("Configuration changed during backup; retry to capture a consistent selection");
             if (bookmarks != null && !bookmarks.toString().equals(BookmarkStoreRecovery.capture(context).toString()))
                 throw new IOException("Bookmarks changed during backup; retry to capture a consistent selection");
