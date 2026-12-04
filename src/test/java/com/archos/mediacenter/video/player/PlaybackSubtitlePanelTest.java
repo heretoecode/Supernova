@@ -760,24 +760,17 @@ public class PlaybackSubtitlePanelTest {
         }
         Dialog popup = SubtitleResultsPanel.show(host.get(), results, r -> {});
         layout(popup);
-        assertEquals(640, popup.getWindow().getAttributes().width);
+        // P69 (0.158.20): the list sits over Playback Settings, top-right, wider than the side panel.
         assertEquals(Gravity.TOP | Gravity.END, popup.getWindow().getAttributes().gravity);
         ViewGroup row = popup.getWindow().getDecorView().findViewWithTag("subtitles.result.0");
         assertTrue(row.hasFocus());
-        LinearLayout copy = (LinearLayout)row.getChildAt(1);
-        TextView filename = (TextView)copy.getChildAt(0);
-        assertEquals(1, filename.getLineCount());
-        assertNotNull(filename.getEllipsize());
-        String meta = ((TextView)copy.getChildAt(1)).getText().toString();
-        assertFalse("No invented size label", meta.contains("Size"));
-        assertTrue(meta, meta.endsWith("· Hearing impaired"));
-        assertFalse(((TextView)((LinearLayout)((ViewGroup)popup.getWindow().getDecorView().findViewWithTag(
-                                                   "subtitles.result.1"))
-                                    .getChildAt(1))
-                         .getChildAt(1))
-                        .getText()
-                        .toString()
-                        .contains("Hearing"));
+        TextView title = row.findViewWithTag("subtitles.result.title");
+        assertEquals(1, title.getLineCount());
+        assertNotNull(title.getEllipsize());
+        assertFalse("No invented size label", row.getContentDescription().toString().contains("Size"));
+        assertTrue(row.getContentDescription().toString(), row.getContentDescription().toString().contains("SDH"));
+        ViewGroup second = popup.getWindow().getDecorView().findViewWithTag("subtitles.result.1");
+        assertFalse(second.getContentDescription().toString().contains("SDH"));
         capture(popup, "playback-download-subtitles");
         popup.dismiss();
     }
