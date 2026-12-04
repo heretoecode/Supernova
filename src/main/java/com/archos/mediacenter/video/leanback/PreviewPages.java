@@ -3754,10 +3754,16 @@ public final class PreviewPages extends FrameLayout {
             com.archos.mediacenter.video.leanback.files.ConnectionGone.sweep(getContext(), videos);
             com.archos.mediaprovider.ImportState imports = com.archos.mediaprovider.ImportState.VIDEO;
             boolean importing = imports.isInitialImport() || imports.isRegularImport();
+            // P95: "missing" is one query, the inventory (worked out on the count worker, kicked here).
+            LibraryHealth.attention(getContext());
+            java.util.Set<Long> inventoryIds =
+                com.archos.mediacenter.video.health.MissingFilesRepository.missingIds();
+            java.util.function.Predicate<com.archos.mediacenter.video.browser.adapters.object.Video> missingIds =
+                video -> inventoryIds.contains(video.getId());
             com.archos.mediacenter.video.leanback.files.LibraryCareCounts counts =
                 com.archos.mediacenter.video.leanback.files.LibraryCareCounts.count(
                     media, importing,
-                    video -> LibraryHealth.state(getContext(), video) != LibraryHealth.State.AVAILABLE,
+                    missingIds,
                     com.archos.mediacenter.video.leanback.files.PendingLookups.ids(getContext()));
             long lastScan = PreferenceManager.getDefaultSharedPreferences(getContext())
                                 .getLong("preview_scan_result_time", 0);

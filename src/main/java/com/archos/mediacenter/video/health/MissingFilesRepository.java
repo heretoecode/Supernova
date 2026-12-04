@@ -66,9 +66,43 @@ public final class MissingFilesRepository
         }
     }
     private static volatile Inventory current;
+    private static final List<Runnable> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
     public static Inventory current()
     {
         return current;
+    }
+
+    /**
+     * P95 (0.158.20; RULES "Badges and counts agree"): the inventory is the one answer for "missing": Library Care's
+     * badge, its Missing files pill, the top bar's dot and the list all read it. Listeners hear each new inventory.
+     */
+    public static void publish(Inventory inventory)
+    {
+        current = inventory;
+        for (Runnable listener : LISTENERS)
+            listener.run();
+    }
+
+    public static void listen(Runnable listener)
+    {
+        if (!LISTENERS.contains(listener))
+            LISTENERS.add(listener);
+    }
+
+    public static void stopListening(Runnable listener)
+    {
+        LISTENERS.remove(listener);
+    }
+
+    /** Ids of the titles in the inventory: the one "missing" query. Empty until the first inventory. */
+    public static Set<Long> missingIds()
+    {
+        Inventory inventory = current;
+        Set<Long> ids = new HashSet<>();
+        if (inventory != null)
+            for (MissingFile file : inventory.missing)
+                ids.add(file.id);
+        return ids;
     }
 
     /** indexedTitles is the same policy-visible population used by the library count worker. */
@@ -84,7 +118,7 @@ public final class MissingFilesRepository
             if (!before.equals(health.getAll()))
                 continue;
             Inventory inventory = build(rows, indexedTitles, metadataIssues, before, sources);
-            current = inventory;
+            publish(inventory);
             return inventory;
         }
         throw new IOException("Library health changed during inventory");

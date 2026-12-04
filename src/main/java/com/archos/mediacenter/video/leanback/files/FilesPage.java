@@ -1096,7 +1096,7 @@ public final class FilesPage extends LinearLayout
         careNoticeRow(column);
         selfRepairLine(column);
         boolean ready = counts != null;
-        int missing = ready ? counts.missing : -1;
+        int missing = ready ? missingCount() : -1;
         int unmatched = ready ? notMatched().size() : -1;
         // P5 (owner, 27 Nov): the row always does something. With items OK opens the list; with none, OK runs
         // Check now in the row (a scan of every source, which marks missing files folder by folder).
@@ -1642,7 +1642,35 @@ public final class FilesPage extends LinearLayout
 
     private int toCheck()
     {
-        return counts == null ? 0 : counts.missing + notMatched().size();
+        return counts == null ? 0 : missingCount() + notMatched().size();
+    }
+
+    /**
+     * P95 (0.158.20; RULES "Badges and counts agree"): the badge, the pill, the top bar's dot and the Missing files
+     * list are one query, the missing-files inventory. It said 4 from one record and listed none from another.
+     */
+    int missingCount()
+    {
+        com.archos.mediacenter.video.health.MissingFilesRepository.Inventory inventory =
+            com.archos.mediacenter.video.health.MissingFilesRepository.current();
+        return inventory == null ? 0 : inventory.missing.size();
+    }
+
+    /** P95: a new inventory redraws the badge, and Library Care if it is open. */
+    private final Runnable inventoryChanged = () -> post(this::mismatchesWorkedOut);
+
+    @Override
+    protected void onAttachedToWindow()
+    {
+        super.onAttachedToWindow();
+        com.archos.mediacenter.video.health.MissingFilesRepository.listen(inventoryChanged);
+    }
+
+    @Override
+    protected void onDetachedFromWindow()
+    {
+        com.archos.mediacenter.video.health.MissingFilesRepository.stopListening(inventoryChanged);
+        super.onDetachedFromWindow();
     }
 
     /**
