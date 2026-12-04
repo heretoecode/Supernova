@@ -128,7 +128,7 @@ public class P71P72OwnPageTest
     }
 
     @Test
-    public void ownPageSaysLoadingUntilItsLibraryIsRead()
+    public void ownPageSaysLoadingUntilItsLibraryIsRead() throws Exception
     {
         CustomLibraryPage page = new CustomLibraryPage();
         page.name = "Documentaries";
