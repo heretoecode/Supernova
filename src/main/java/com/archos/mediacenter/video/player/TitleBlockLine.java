@@ -92,22 +92,39 @@ public final class TitleBlockLine
             return ((com.archos.mediacenter.video.browser.adapters.object.Movie) entry.media).getYear();
         for (com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry show : library.shows)
         {
-            if (show.show == entry.show && show.releaseDate.length() >= 4)
-                return parseYear(show.releaseDate.substring(0, 4));
+            if (show.show == entry.show && yearOf(show.releaseDate) > 0)
+                return yearOf(show.releaseDate);
         }
-        return entry.releaseDate.length() >= 4 ? parseYear(entry.releaseDate.substring(0, 4)) : 0;
+        return yearOf(entry.releaseDate);
     }
 
-    private static int parseYear(String text)
+    /**
+     * P84 (REVIEW_0158_18): a release date's year. Some dates are stored as a time in milliseconds
+     * ("1748995200000"), whose first four digits gave the year 1748 for a 2025 show.
+     */
+    static int yearOf(String date)
     {
+        if (date == null)
+            return 0;
+        String text = date.trim();
         try
         {
-            return Integer.parseInt(text);
+            if (text.matches("\\d{9,}"))
+            {
+                long value = Long.parseLong(text);
+                long millis = text.length() >= 11 ? value : value * 1000L;
+                java.util.Calendar calendar = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
+                calendar.setTimeInMillis(millis);
+                return calendar.get(java.util.Calendar.YEAR);
+            }
+            if (text.matches("\\d{4}([^0-9].*)?"))
+                return Integer.parseInt(text.substring(0, 4));
         }
         catch (NumberFormatException notAYear)
         {
             return 0;
         }
+        return 0;
     }
 
     /** The age rating in a thin outlined box, sized to the line's own text (outline = information, RULES §3). */
@@ -125,11 +142,14 @@ public final class TitleBlockLine
         {
             if (fm != null)
             {
+                // P84: the line makes room for the whole box (its outline reaches past the letters), so its foot
+                // is never cut off.
                 Paint.FontMetricsInt own = paint.getFontMetricsInt();
-                fm.ascent = own.ascent;
-                fm.descent = own.descent;
-                fm.top = own.top;
-                fm.bottom = own.bottom;
+                int room = Math.round(3 * density);
+                fm.ascent = Math.min(own.ascent, Math.round(paint.getFontMetrics().ascent - room));
+                fm.descent = Math.max(own.descent, Math.round(paint.getFontMetrics().descent + room));
+                fm.top = Math.min(own.top, fm.ascent);
+                fm.bottom = Math.max(own.bottom, fm.descent);
             }
             return Math.round(paint.measureText(text, start, end) + 14 * density);
         }
