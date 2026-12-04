@@ -45,5 +45,30 @@
   "what": "Episode versions menu (P3)",
   "render": "p3-episode-versions",
   "mockup": "docs/design/proposals/details-v3/tv/17-episode-long-press.png"
+ },
+ {
+  "what": "Player controls at rest (P64, P65)",
+  "render": "p64-controls-rest",
+  "mockup": "docs/design/proposals/refine-0158-19/tv/01-player-controls.png"
+ },
+ {
+  "what": "Player with Episodes open (P64)",
+  "render": "p64-controls-episodes-open",
+  "mockup": "docs/design/proposals/refine-0158-19/tv/02-player-episodes-open.png"
+ },
+ {
+  "what": "Playback Settings panel (P67, P68, P87)",
+  "render": "playback-subtitles-tab",
+  "mockup": "docs/design/proposals/refine-0158-19/tv/03-panel-subtitles.png"
+ },
+ {
+  "what": "Download subtitles (P69)",
+  "render": "p69-download-subtitles",
+  "mockup": "docs/design/proposals/refine-0158-19/tv/04-download-subtitles.png"
+ },
+ {
+  "what": "Search: searching line (P78)",
+  "render": "p78-searching-line",
+  "mockup": "docs/design/proposals/search-v7/tv/12-searching.png"
  }
 ]
