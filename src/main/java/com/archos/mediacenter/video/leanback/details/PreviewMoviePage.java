@@ -518,6 +518,11 @@ public final class PreviewMoviePage extends ScrollView {
             // A Button's default style keeps it at least 88 dp wide, which spread the short "Details" tab out.
             tab.setMinWidth(0);
             tab.setMinimumWidth(0);
+            // P73 (REVIEW_0158_18): the hero buttons' 9 px top and bottom padding left 8 px of a 26 px box for the
+            // letters, cutting their feet off. The tab is the small box: side padding only, letters centred.
+            tab.setIncludeFontPadding(false);
+            tab.setPadding(dp(Math.round(SupernovaStyle.SMALL_BOX_SIDE_DP)), 0,
+                           dp(Math.round(SupernovaStyle.SMALL_BOX_SIDE_DP)), 0);
             LinearLayout.LayoutParams lp =
                 new LinearLayout.LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
             lp.gravity = Gravity.TOP;
@@ -528,7 +533,7 @@ public final class PreviewMoviePage extends ScrollView {
                 tab.setDefaultFocusHighlightEnabled(false);
             if (TvLayout.width(getContext()) < 780) {
                 tab.setTextSize(10 * TvLayout.scale(getContext()));
-                tab.setPadding(dp(8), dp(6), dp(8), dp(6));
+                tab.setPadding(dp(8), 0, dp(8), 0);
             }
             tab.setOnFocusChangeListener((v, focused) -> {
                 if (focused)
@@ -2372,6 +2377,13 @@ public final class PreviewMoviePage extends ScrollView {
                 PreviewProviderIcons.bindProvider(logo, provider, 0, "details.related");
                 LinearLayout.LayoutParams logoSize = new LinearLayout.LayoutParams(dp(22), dp(22));
                 logoSize.rightMargin = dp(8);
+                // P74 (REVIEW_0158_18): the 22 px logo made this heading taller than Episodes' and Extras' (their
+                // icon is 16 px), so "On Disney Plus" and its cards sat lower. The logo overhangs by 3 px each way
+                // and the heading is exactly as tall as a plain one.
+                logoSize.topMargin = -dp(3);
+                logoSize.bottomMargin = -dp(3);
+                heading.setClipChildren(false);
+                heading.setClipToPadding(false);
                 heading.addView(logo, logoSize);
             }
             TextView words = rowHeading(text(group.equals(IN_LIBRARY) ? "In Your Library" : "On " + group, 16));
