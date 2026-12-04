@@ -4,7 +4,8 @@ Updated 4 December 2026. **Released: 0.158.18** (signed 3 Dec; 0.158.17 plus Als
 run finished (report: `docs/0.158/REPORT_0158_C.md` › "Part C, the last run"). Waiting for the owner: the 0.158.18
 walkthrough (`docs/0.158/WALKTHROUGH_0158_18.md`) and a diagnostics report after playing a network file (SFTP opens
 still fail, P54c; now logged). Next: **0.158.19, a small fix build** (`docs/0.158/BRIEF_0158_D.md`: seedbox titles found again, Only Fools and Horses
-matches, Back up now, the sweep, exit records), waiting for the owner's go-ahead; then the full refinement build (walkthrough notes, SFTP fix, diagnostics faults, Stream buffer,
+matches, Back up now, the sweep, exit records): **go-ahead given 4 Dec; built, conformance running (run 47255972145 on
+`d1aeee988`), signing when green**; then the full refinement build (walkthrough notes, SFTP fix, diagnostics faults, Stream buffer,
 N3), then 0.159 (NOVA clean-out, performance pass) and 0.160 (NOVA catch-up, bug hunt, spring clean); see ROADMAP.md.
 Users and tags approved and Ready for deployment (`USERS_TAGS.md`). Keep this page short and current: update it at the
 end of every session.
