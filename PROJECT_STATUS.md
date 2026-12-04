@@ -227,4 +227,4 @@ the Settings, Home and library-page redesigns, built from the rulebook.
 
 
 **Build cost (owner's weekly usage, for sizing briefs):** 0.158.19 (small fix build) about 6–7%; 0.158.20 (17 items:
-bugs, small fixes, the player) about 14%. Estimate briefs from these; a failed conformance run costs a rerun.
+bugs, small fixes, the player): 14% for the first part, total not yet known. Estimate briefs from these; a failed conformance run costs a rerun.
