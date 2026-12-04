@@ -427,7 +427,7 @@ function frow(icon, lab, val, cls = '') {
   return `<div class="frow ${cls}"><span class="ic">${svg(I[icon], 28)}</span><span class="lab">${lab}</span>
     <span class="val">${val}</span></div>`;
 }
-function editForm(state) {
+function editForm(state, extra = '') {
   const second = state === 'removed' ? '' : frow('folder', '', `<span>/media2</span>
       <span class="q">· empty</span><span style="flex:1"></span>
       <span class="ib">${svg(I.change, 22)}Change</span><span class="ib">${svg(I.trash, 22)}Remove</span>`, 'f');
@@ -449,6 +449,7 @@ function editForm(state) {
     ${frow('person', 'Username', 'alex')}
     ${frow('key', 'Password', `<span>••••••••••</span><span style="flex:1"></span>${svg(I.eye, 28)}`)}
     ${frow('bookmark', 'Remember password', '<span style="flex:1"></span><div class="sw"></div>')}
+    ${extra}
     <div class="fbtns"><div class="fbtn">${svg(I.pulse, 26)}Test connection</div>
       <div class="fbtn">${svg(I.tick, 26)}Save</div></div>
     <div class="answer">${answer}</div></div>`;
@@ -563,7 +564,9 @@ const FRAMES = [
   ['09-interface-language', f09, true],
 ];
 
-(async () => {
+module.exports = { css, svg, I, speckle, topbar, filesTabs, frow, editForm, keyboard };
+
+if (require.main === module) (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
   const pg = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });

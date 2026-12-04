@@ -2,9 +2,11 @@
 
 Updated 4 December 2026. **Released: 0.158.19** (signed 4 Dec, run 47269533481, from green conformance run
 47263194981 on `d20e50f`): the small fix build of `docs/0.158/BRIEF_0158_D.md`. Report: `docs/0.158/REPORT_0158_D.md`.
-Waiting for the owner: the six-step walkthrough (`docs/0.158/WALKTHROUGH_0158_19.md`) and a diagnostics report after
-it. Next: the full refinement build (walkthrough notes, SFTP fix, diagnostics faults, Stream buffer, N3), then 0.159
-(NOVA clean-out, performance pass) and 0.160 (NOVA catch-up, bug hunt, spring clean); see ROADMAP.md.
+Checked by the owner 4 Dec (seedbox plays, Only Fools and Horses fixed; walkthrough `docs/0.158/REVIEW_0158_19.md`).
+Next: **0.158.20** (`docs/0.158/BRIEF_0158_E.md`: the 0.158.19 bugs, small walkthrough fixes, the player and Playback
+Settings, a Diagnostics folder); then **0.158.21, Settings to its approved design**; then the full refinement build
+(walkthrough notes, SFTP fix, diagnostics faults, Stream buffer, N3), then 0.159 (NOVA clean-out, performance pass) and
+0.160 (NOVA catch-up, bug hunt, spring clean); see ROADMAP.md.
 Users and tags approved and Ready for deployment (`USERS_TAGS.md`). Keep this page short and current: update it at the
 end of every session.
 

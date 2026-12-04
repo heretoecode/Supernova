@@ -852,7 +852,9 @@ const ROUNDS = {
     ['19-licences', s19], ['19b-licence-ffmpeg', s19b]],
 };
 
-(async () => {
+module.exports = { F, I, css, page, libSections, cl, grp, bar, tabs, svg, speckle, keyboard };
+
+if (require.main === module) (async () => {
   const OUT = path.join(__dirname, 'tv');
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
