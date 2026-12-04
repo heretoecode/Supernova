@@ -1610,6 +1610,9 @@ public class PlayerActivity extends AppCompatActivity
         super.onStop();
         if (log.isDebugEnabled())
             log.debug("onStop");
+        // P85: a stop while playing (holding Home, a system overlay) is recorded with whether it finishes.
+        Diagnostics.event("playback_activity_stop", "finishing", isFinishing(), "playing",
+                          mPlayer != null && mPlayer.isPlaying(), "window_focus", hasWindowFocus());
 
         // Refresh the service-owned handoff position in case playback continued behind Home.
         if (PlayerService.sPlayerService != null)
@@ -6266,13 +6269,32 @@ public class PlayerActivity extends AppCompatActivity
         finish();
     }
 
+    /** P85: the first frames of the call that closed the player, outside this class's own plumbing. */
+    static String askedBy() {
+        StackTraceElement[] frames = new Throwable().getStackTrace();
+        StringBuilder out = new StringBuilder();
+        int kept = 0;
+        for (int i = 2; i < frames.length && kept < 3; i++) {
+            String where = frames[i].getClassName();
+            if (where.startsWith("android.") || where.startsWith("java.") || where.startsWith("com.android."))
+                continue;
+            if (out.length() > 0)
+                out.append(" < ");
+            out.append(where.substring(where.lastIndexOf('.') + 1)).append('.').append(frames[i].getMethodName())
+               .append(':').append(frames[i].getLineNumber());
+            kept++;
+        }
+        return out.toString();
+    }
+
     @Override public void finish()
     {
         // Home/PiP do not finish this activity. A floating-player handoff keeps its session.
         if (!mLaunchFloatingPlayer && mPlayer != null)
             mPlayer.beginPlaybackExit();
+        // P85: who asked the player to close (holding Home closed it; the cause wasn't in the reports).
         Diagnostics.event("playback_activity_finish", "completed", mVideoFinished, "error_code", mErrorCode,
-                          "changing_configuration", isChangingConfigurations());
+                          "changing_configuration", isChangingConfigurations(), "asked_by", askedBy());
         log.info("Playback Activity finish: completed={} error={} changingConfiguration={}", mVideoFinished, mErrorCode,
                  isChangingConfigurations());
         // Send result before finishing if we haven't already
