@@ -500,8 +500,21 @@ public class MainFragment extends ExperimentalBrowseFragment implements LoaderMa
             return;
         int tab = requireActivity().getIntent().getIntExtra("preview_tab", mActiveTab);
         requireActivity().getIntent().removeExtra("preview_tab");
-        if (tab >= 0 && tab < 4)
-            navigateTop(tab);
+        if (tab < 0 || tab >= 4)
+            return;
+        navigateTop(tab);
+        // P72 (REVIEW_0158_18): arriving from your own page by the top bar, focus sits on the page asked for, not
+        // on the tab left behind (the window kept it, and focus "jumped back" to Documentaries).
+        focusArrivedTab(mNavigation, getView());
+    }
+
+    /** P72: focus on the page just arrived at, now and once the window has its focus back. */
+    static void focusArrivedTab(TopNavigation navigation, View root) {
+        if (navigation == null)
+            return;
+        navigation.focusSelectedTab();
+        if (root != null)
+            root.post(navigation::focusSelectedTab);
     }
 
     /** P55: Home at its top, focus on Home in the top bar. */

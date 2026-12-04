@@ -21,7 +21,9 @@ public final class CustomLibraryActivity extends LeanbackActivity {
     static final String NEW_PAGE_NAME = "New Page";
     private Workspace workspace;
     private TopNavigation navigation;
-    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    /** Where the library is read (tests hold the read back to see the page before it loads). */
+    static java.util.function.Supplier<ExecutorService> workers = Executors::newSingleThreadExecutor;
+    private final ExecutorService worker = workers.get();
     private volatile boolean closed;
 
     @Override
@@ -101,7 +103,8 @@ public final class CustomLibraryActivity extends LeanbackActivity {
 
     private final class Workspace extends FrameLayout implements TopNavigation.ContentFocus {
         CustomLibraryPage draft;
-        Snapshot snapshot = new Snapshot();
+        /** P71: null until the library is known (memory or loaded): the page shows "Loading…", never "Nothing". */
+        Snapshot snapshot;
         LinearLayout libraryBody;
         String restoreFocus = "";
         PreviewPages sharedLibrary;
@@ -119,7 +122,7 @@ public final class CustomLibraryActivity extends LeanbackActivity {
                 View target = newFocus;
                 while (target != this && !(target.getTag() instanceof String) && target.getParent() instanceof View)
                     target = (View)target.getParent();
-                if (!(target.getTag() instanceof String))
+                if (!(target.getTag() instanceof String) || snapshot == null)
                     return;
                 for (Entry entry : draft.entries(snapshot))
                     if (entry.key().equals(target.getTag())) {
@@ -247,7 +250,8 @@ public final class CustomLibraryActivity extends LeanbackActivity {
             }
             if (sharedLibrary.getParent() instanceof ViewGroup)
                 ((ViewGroup)sharedLibrary.getParent()).removeView(sharedLibrary);
-            sharedLibrary.setSnapshot(snapshot);
+            if (snapshot != null)
+                sharedLibrary.setSnapshot(snapshot);
             libraryBody.addView(sharedLibrary, new LinearLayout.LayoutParams(-1, -1));
             if (freshEntry) {
                 // Opening the page from the top bar behaves like Movies / TV Shows: focus stays on this page's own

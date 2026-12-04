@@ -2004,8 +2004,9 @@ public final class PreviewPages extends FrameLayout {
         } else {
             cells.add(new Cell(NETWORK, "Files", null));
         }
+        // P71: your own page says "Loading…" until its library is read (RULES §1), never "Nothing on this page yet".
         if (!loaded && tab > 0 && tab != 3)
-            header(tab == 1 ? "Movies" : "TV Shows", false);
+            header(customLibrary != null ? "Loading…" : tab == 1 ? "Movies" : "TV Shows", false);
         updateArtwork();
         for (Cell cell : cells) {
             cell.signature = signature(cell);
