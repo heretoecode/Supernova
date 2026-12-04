@@ -409,8 +409,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Launch focus (owner, 27 Nov):** when Supernova opens on Home, focus sits on **Home** in the top bar (the one
   place focus starts in the top bar unasked). **Except on a first launch while the welcome is showing (owner, 30 Nov,
   Claude's call):** focus starts on **Start fresh**, the one thing to do; Up still reaches the top bar.
-- **Reopening (owner, 18 Nov):** after the app was closed fully it opens on Home; when it was only in the background
-  it returns where you left it, focus restored. (Replaces: reopen where you were after Android ends it, §23.2.)
+- **Reopening (owner, 4 Dec; replaces 18 Nov, P55):** if you left Supernova **more than 30 minutes ago**, it opens on
+  Home (launch focus as above), whether it was closed fully, ended by Android or left in the background; within 30
+  minutes it returns where you left it, focus restored. (Replaces: closed fully → Home, background → where you were.)
 - **Age rating (owner, 18 Nov):** the badge is always the first item of a title's details line (Preparing playback,
   player, Details, heroes); no reasons line.
 - Read-only pages (Details tab) have nothing focusable: Down/Up scroll, one more Up returns to the tabs (§1).

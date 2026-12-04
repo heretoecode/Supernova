@@ -128,7 +128,7 @@ and backup-nas.local found on the network; empty folders; long file and title na
 | --- | --- | --- |
 | Missing files (`tv/20`) | where it was and since when ("Living-room NAS › Movies · since 3 Nov") | Find it again · Remove |
 | Couldn't be read | where it is and what went wrong | Try again · It plays fine |
-| Not matched (`tv/20b`) | the best guess: "Looks like Blue Planet III · S1 E2 · from the file name", or "No guess yet · <where>" | Fix match · It's right (accepts the best guess) |
+| Not matched (`tv/20b`) | the best guess: "Looks like Blue Planet III · S1 E2 · from the file name", or "No guess yet · <where>" | Fix match · It's right (accepts the best guess); **Accept all best guesses** top right (P59) |
 | To fix (`tv/17`) | "TV show · 1 episode · opened in Fix match on 20 Nov from TV Shows" | Fix match · It's right |
 | Excluded from hero (`tv/19`) | "Movie · 2019 · excluded 14 Oct 2026"; search row first; Include all again top right | Include again |
 
@@ -137,6 +137,10 @@ and backup-nas.local found on the network; empty folders; long file and title na
 - **Not matched lists only real failures:** titles still being looked up are not listed or counted; while any are
   pending, a line under the list says "Matching N new titles: they're not listed while Supernova is still looking them
   up." (bug M5).
+- **Accept all best guesses (owner, 4 Dec, P59):** top right of Not matched and of the Check matches review page, the
+  same place and style as Excluded from hero's "Include all again". It accepts the best guess for every listed title
+  that has one (titles with "No guess yet" stay). Notice: "32 titles matched to their best guess" with Understood ·
+  Undo; Undo puts every one back as it was. Follows an agreed pattern, so no mock-up of its own.
 - **To fix:** every title opened in Fix match anywhere in the app and left without a new match stays here until it is
   matched or marked It's right. The Files dot shows while anything is waiting.
 
