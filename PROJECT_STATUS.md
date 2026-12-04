@@ -1,14 +1,18 @@
 # Supernova — project status
 
-Updated 4 December 2026. **Released: 0.158.18** (signed 3 Dec; 0.158.17 plus Also translate other languages). Coding
-run finished (report: `docs/0.158/REPORT_0158_C.md` › "Part C, the last run"). Waiting for the owner: the 0.158.18
-walkthrough (`docs/0.158/WALKTHROUGH_0158_18.md`) and a diagnostics report after playing a network file (SFTP opens
-still fail, P54c; now logged). Next: **0.158.19, a small fix build** (`docs/0.158/BRIEF_0158_D.md`: seedbox titles found again, Only Fools and Horses
-matches, Back up now, the sweep, exit records): **go-ahead given 4 Dec; built, conformance running (run 47255972145 on
-`d1aeee988`), signing when green**; then the full refinement build (walkthrough notes, SFTP fix, diagnostics faults, Stream buffer,
-N3), then 0.159 (NOVA clean-out, performance pass) and 0.160 (NOVA catch-up, bug hunt, spring clean); see ROADMAP.md.
+Updated 4 December 2026. **Released: 0.158.19** (signed 4 Dec, run 47269533481, from green conformance run
+47263194981 on `d20e50f`): the small fix build of `docs/0.158/BRIEF_0158_D.md`. Report: `docs/0.158/REPORT_0158_D.md`.
+Waiting for the owner: the six-step walkthrough (`docs/0.158/WALKTHROUGH_0158_19.md`) and a diagnostics report after
+it. Next: the full refinement build (walkthrough notes, SFTP fix, diagnostics faults, Stream buffer, N3), then 0.159
+(NOVA clean-out, performance pass) and 0.160 (NOVA catch-up, bug hunt, spring clean); see ROADMAP.md.
 Users and tags approved and Ready for deployment (`USERS_TAGS.md`). Keep this page short and current: update it at the
 end of every session.
+
+## 0.158.19 (4 Dec): **signed** (run 47269533481; artifact `supernova-0157-signed-qa`, `Supernova_0.158.19.apk`)
+Seedbox titles found again and the empty folder tidied (self-repair at start, after scans and on a failed open); the
+failed-open message instead of a black screen; open steps logged; the matcher fix (episode id used as show id) with
+the automatic repair and Accept all best guesses; Back up now while busy; the calmer streaming check; per-minute
+request summaries, the plain-words last-run line and Files tab timings. Judgement calls: `JUDGEMENT_CALLS_0158_D.md`.
 
 ## 0.158 part C, the last run (3 Dec): **0.158.18 signed** (run 47201574501, from green conformance run 47193245592 on `c53be74`)
 Artifact `supernova-0157-signed-qa` (`Supernova_0.158.18.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47201574501/artifacts/15771138678.
