@@ -1174,6 +1174,9 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
             log.debug("show({}, {})", flags, timeout);
         if (mIsStopped)
             return;
+        // P92: never over Preparing playback.
+        if (PreparingGate.holds())
+            return;
 
         // cause the progress bar to be updated even if mShowing
         // was already true.  This happens, for example, if we're

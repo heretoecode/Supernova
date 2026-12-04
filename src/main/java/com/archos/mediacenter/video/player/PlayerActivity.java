@@ -980,6 +980,7 @@ public class PlayerActivity extends AppCompatActivity
             parent.removeView(mProgressView);
             mProgressView = new PreviewPlaybackLoading(this, getIntent());
             parent.addView(mProgressView, index, params);
+            PreparingGate.watch(mProgressView);
         }
         mBufferView = (TextView)mRootView.findViewById(R.id.buffer_percentage);
 
@@ -2054,6 +2055,9 @@ public class PlayerActivity extends AppCompatActivity
     {
         com.archos.mediacenter.video.leanback.RemoteIdle.touch();
         if (mOpenFailure != null && mOpenFailure.handleKey(event))
+            return true;
+        // P92: while Preparing playback shows, Back cancels and volume works; any other key does nothing.
+        if (PreparingGate.holds() && PreparingGate.holdsKey(event.getKeyCode()))
             return true;
         if (Build.VERSION.SDK_INT >= 26 && isInPictureInPictureMode() &&
             (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER || event.getKeyCode() == KeyEvent.KEYCODE_ENTER))
