@@ -3,6 +3,7 @@ package com.archos.mediacenter.video.data;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import android.app.Application;
+import com.archos.mediacenter.video.streaming.StreamingAnswers;
 import com.archos.mediacenter.video.streaming.StreamingRepository;
 import java.util.Set;
 import org.json.JSONArray;
@@ -22,9 +23,10 @@ public class StreamingMasterSwitchTest
         var context = RuntimeEnvironment.getApplication();
         var preferences = StreamingRepository.prefs(context);
         preferences.edit().clear().putBoolean(StreamingRepository.ENABLED, false)
-            .putString(StreamingRepository.COUNTRY, "GB")
-            .putLong("streaming_known_at:movie:1:GB:-1", System.currentTimeMillis())
-            .putStringSet("streaming_known:movie:1:GB:-1", Set.of("8")).commit();
+            .putString(StreamingRepository.COUNTRY, "GB").commit();
+        StreamingAnswers.clear(context);
+        StreamingAnswers.putAnswer(context, "movie:1:GB:-1", Set.of("8"), "{results:{GB:{}}}",
+                                   System.currentTimeMillis());
         assertFalse(StreamingRepository.enabled(context));
         assertTrue(StreamingRepository.load(context, "invalid", -1, "GB").offers.isEmpty());
         assertTrue(StreamingRepository.cachedAvailability(context, "movie", 1, "GB", -1).offers.isEmpty());

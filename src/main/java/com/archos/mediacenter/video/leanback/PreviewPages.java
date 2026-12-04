@@ -962,6 +962,18 @@ public final class PreviewPages extends FrameLayout {
             postDelayed(providerRefresh, 500);
         }
     };
+    /** R4: answers now arrive in batches from their own store; a batch touching this page's tab redraws it. */
+    private final java.util.function.Consumer<java.util.List<String>> providerAnswers = keys -> post(() -> {
+        boolean filtered = tab > 0 && tab < 3 && !providers[tab].isEmpty();
+        String country = StreamingRepository.country(getContext());
+        for (String key : keys) {
+            if (providerCacheAffectsPage("streaming_known_at:" + key, tab, country, filtered)) {
+                removeCallbacks(providerRefresh);
+                postDelayed(providerRefresh, 500);
+                return;
+            }
+        }
+    });
     private boolean homeBuilding;
 
     private boolean emptyHome() {
@@ -1002,6 +1014,7 @@ public final class PreviewPages extends FrameLayout {
             loadSources();
         preferences.registerOnSharedPreferenceChangeListener(homeSettings);
         preferences.registerOnSharedPreferenceChangeListener(providerSettings);
+        com.archos.mediacenter.video.streaming.StreamingAnswers.listen(providerAnswers);
         requestDiscovery();
         startHeroClock();
         post(importRefresh);
@@ -1054,6 +1067,7 @@ public final class PreviewPages extends FrameLayout {
             worker.shutdownNow();
         preferences.unregisterOnSharedPreferenceChangeListener(homeSettings);
         preferences.unregisterOnSharedPreferenceChangeListener(providerSettings);
+        com.archos.mediacenter.video.streaming.StreamingAnswers.unlisten(providerAnswers);
         super.onDetachedFromWindow();
     }
 

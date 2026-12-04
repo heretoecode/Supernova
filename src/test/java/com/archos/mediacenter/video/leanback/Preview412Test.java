@@ -44,11 +44,10 @@ public class Preview412Test {
             .putBoolean(StreamingRepository.ENABLED, true)
             .putString(StreamingRepository.COUNTRY, "IE")
             .commit();
+        com.archos.mediacenter.video.streaming.StreamingAnswers.clear(c);
         assertFalse(StreamingRepository.knownOn(c, "movie", 42, "8"));
-        p.edit()
-            .putStringSet("streaming_known:movie:42:IE:-1", Collections.singleton("8"))
-            .putLong("streaming_known_at:movie:42:IE:-1", System.currentTimeMillis())
-            .commit();
+        com.archos.mediacenter.video.streaming.StreamingAnswers.putAnswer(c, "movie:42:IE:-1", Collections.singleton("8"),
+            "{results:{IE:{}}}", System.currentTimeMillis());
         assertTrue(StreamingRepository.knownOn(c, "movie", 42, "8"));
         assertFalse(StreamingRepository.knownOn(c, "tv", 42, "8"));
         p.edit().putString(StreamingRepository.COUNTRY, "GB").commit();

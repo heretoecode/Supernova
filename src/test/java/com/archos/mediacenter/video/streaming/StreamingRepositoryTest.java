@@ -76,6 +76,7 @@ public class StreamingRepositoryTest {
                     .build();
             })
             .build();
+        StreamingAnswers.clear(app);
         assertNotNull(StreamingRepository.load(app, "tv", 81189, "GB", -1, client));
         assertTrue(asked.contains("/3/tv/1396/watch/providers"));
         asked.clear();
@@ -193,19 +194,16 @@ public class StreamingRepositoryTest {
         Context context = RuntimeEnvironment.getApplication();
         // Where to Watch is off until the owner turns it on; this test is about the stored answers.
         StreamingRepository.prefs(context).edit().putBoolean(StreamingRepository.ENABLED, true).commit();
+        StreamingAnswers.clear(context);
         assertNull(StreamingRepository.cachedAvailability(context, "tv", 987, "IE", 1));
-        StreamingRepository.prefs(context)
-            .edit()
-            .putLong("streaming_known_at:tv:987:IE:1", System.currentTimeMillis())
-            .putString("streaming_snapshot:tv:987:IE:1", "{results:{IE:{}}}")
-            .apply();
+        StreamingAnswers.putAnswer(context, "tv:987:IE:1", java.util.Collections.emptySet(), "{results:{IE:{}}}",
+                                   System.currentTimeMillis());
         assertNotNull(StreamingRepository.cachedAvailability(context, "tv", 987, "IE", 1));
         assertTrue(StreamingRepository.cachedAvailability(context, "tv", 987, "IE", 1).offers.isEmpty());
         assertNull(StreamingRepository.cachedAvailability(context, "tv", 987, "US", 1));
-        StreamingRepository.prefs(context)
-            .edit()
-            .putLong("streaming_known_at:tv:987:IE:1", System.currentTimeMillis() - 7 * 60 * 60 * 1000L)
-            .apply();
+        // R4: answers are kept for three days now, not six hours.
+        StreamingAnswers.putAnswer(context, "tv:987:IE:1", java.util.Collections.emptySet(), "{results:{IE:{}}}",
+                                   System.currentTimeMillis() - 4 * 24 * 60 * 60 * 1000L);
         assertNull(StreamingRepository.cachedAvailability(context, "tv", 987, "IE", 1));
     }
 

@@ -964,6 +964,9 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         // RULES §24 (owner, 4 Dec 2026): a minute after start, the library repairs itself in the background.
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
             () -> com.archos.mediacenter.video.leanback.files.SelfRepair.soon(mContext), 60_000);
+        // R4: the streaming answers are loaded on a worker, so the first page filter reads them from memory.
+        new Thread(() -> com.archos.mediacenter.video.streaming.StreamingAnswers.warm(mContext),
+                   "SupernovaStreamingWarm").start();
 
         // must be done before sambaDiscovery otherwise no context for jcifs
         new Thread(() -> {

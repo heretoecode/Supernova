@@ -195,7 +195,7 @@ public final class PreviewEnrichmentQueue {
     static Cursor nextJob(SQLiteDatabase db, String currentScope, long now) {
         String suffix = ":" + currentScope;
         return db.rawQuery(
-            "SELECT identity,kind,media,stage,season_cursor FROM jobs WHERE stage<? AND next_at<=? AND substr(identity,length(identity)-length(?)+1)=? ORDER BY priority,next_at,identity LIMIT 1",
+            "SELECT identity,kind,media,stage,season_cursor,priority FROM jobs WHERE stage<? AND next_at<=? AND substr(identity,length(identity)-length(?)+1)=? ORDER BY priority,next_at,identity LIMIT 1",
             new String[] {
                 String.valueOf(SECTIONS.length), String.valueOf(now), suffix, suffix
             });
@@ -278,6 +278,14 @@ public final class PreviewEnrichmentQueue {
                 id = cursor.getLong(2);
                 stage = cursor.getInt(3);
                 seasonCursor = cursor.getInt(4);
+                long wait = RemoteIdle.background(cursor.getInt(5)) ? RemoteIdle.waitFor() : 0;
+                if (wait > 0) {
+                    // R4: background work waits while the remote is in use; the page on screen never does.
+                    // A request for the page on screen (start) cancels the wait and runs at once.
+                    draining = false;
+                    retry = WORK.schedule(() -> start(app), wait, TimeUnit.MILLISECONDS);
+                    return;
+                }
             }
         } catch (RuntimeException unavailable) {
             // Admission failed before the per-job finally could release this owner.

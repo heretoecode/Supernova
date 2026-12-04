@@ -2052,6 +2052,7 @@ public class PlayerActivity extends AppCompatActivity
 
     @Override public boolean dispatchKeyEvent(KeyEvent event)
     {
+        com.archos.mediacenter.video.leanback.RemoteIdle.touch();
         if (mOpenFailure != null && mOpenFailure.handleKey(event))
             return true;
         if (Build.VERSION.SDK_INT >= 26 && isInPictureInPictureMode() &&

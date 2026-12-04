@@ -59,7 +59,7 @@ public final class StreamingRepository
         return HTTP;
     }
 
-    private static final long TTL = TimeUnit.HOURS.toMillis(6);
+    private static final long TTL = StreamingAnswers.KEEP_MS;
     private static final Map<String, Cached> CACHE = new LinkedHashMap<String, Cached>(32, .75f, true) {
         @Override protected boolean removeEldestEntry(Map.Entry<String, Cached> e)
         {
@@ -665,11 +665,12 @@ public final class StreamingRepository
         {
             synchronized (CACHE)
             {
-                CACHE.put(key, new Cached(persisted, prefs(context).getLong("streaming_known_at:" + key, 0)));
+                StreamingAnswers.Answer stored = StreamingAnswers.answer(context, key);
+                CACHE.put(key, new Cached(persisted, stored == null ? 0 : stored.at()));
             }
             return persisted;
         }
-        long corrected = "tv".equals(kind) ? prefs(context).getLong("streaming_tmdb_for:" + id, -1) : -1;
+        long corrected = "tv".equals(kind) ? StreamingAnswers.corrected(context, id) : -1;
         if (corrected > 0 && corrected != id)
             return load(context, kind, corrected, country, season, client);
         if (knownMissing(context, key))
@@ -695,18 +696,12 @@ public final class StreamingRepository
         Set<String> knownProviders = new HashSet<>();
         for (Offer offer : availability.offers)
             knownProviders.add(Integer.toString(offer.provider.id));
-        prefs(context)
-            .edit()
-            .putStringSet("streaming_known:" + key, knownProviders)
-            .putLong("streaming_known_at:" + key, System.currentTimeMillis())
-            .putString("streaming_snapshot:" + key,
-                       new JSONObject()
-                           .put("results", new JSONObject().put(
-                                               country, response.getJSONObject("results").optJSONObject(country) == null
-                                                            ? new JSONObject()
-                                                            : response.getJSONObject("results").getJSONObject(country)))
-                           .toString())
-            .apply();
+        JSONObject answered = response.getJSONObject("results").optJSONObject(country);
+        String snapshot = new JSONObject()
+            .put("results", new JSONObject().put(country, answered == null ? new JSONObject() : answered))
+            .toString();
+        // R4: one batched write to the answers' own store, never settings.
+        StreamingAnswers.putAnswer(context, key, knownProviders, snapshot, System.currentTimeMillis());
         return availability;
     }
 
@@ -723,7 +718,7 @@ public final class StreamingRepository
         }
     }
 
-    static final long MISSING_TTL = 24L * 60 * 60 * 1000;
+    static final long MISSING_TTL = StreamingAnswers.MISSING_MS;
 
     /**
      * D7 (0.158.8): where to watch for a show TMDB does not know by this id (43 × 404 in the 26 Nov diagnostics).
@@ -735,18 +730,17 @@ public final class StreamingRepository
     {
         if (failure.status != 404)
             throw failure;
-        if ("tv".equals(kind) && !prefs(context).contains("streaming_tvdb_checked:" + id))
+        if ("tv".equals(kind) && StreamingAnswers.corrected(context, id) < 0)
         {
-            prefs(context).edit().putBoolean("streaming_tvdb_checked:" + id, true).apply();
             long tmdb = tmdbForTvdb(context, id, client);
+            StreamingAnswers.putCorrected(context, id, tmdb > 0 ? tmdb : 0);
             if (tmdb > 0 && tmdb != id)
             {
-                prefs(context).edit().putLong("streaming_tmdb_for:" + id, tmdb).apply();
                 Diagnostics.event("provider_metadata_id_corrected", "media_kind", kind);
                 return load(context, kind, tmdb, country, season, client);
             }
         }
-        prefs(context).edit().putLong("streaming_missing:" + key, System.currentTimeMillis()).apply();
+        StreamingAnswers.putMissing(context, key, System.currentTimeMillis());
         Diagnostics.event("provider_metadata_not_found", "media_kind", kind, "season", season);
         Availability none = noAvailability();
         synchronized (CACHE)
@@ -773,8 +767,7 @@ public final class StreamingRepository
 
     static boolean knownMissing(Context context, String key)
     {
-        long at = prefs(context).getLong("streaming_missing:" + key, 0);
-        return at > 0 && System.currentTimeMillis() - at < MISSING_TTL;
+        return StreamingAnswers.missing(context, key);
     }
 
     private static JSONObject availabilityRequest(Context context, String path, OkHttpClient base) throws Exception
@@ -810,13 +803,12 @@ public final class StreamingRepository
         if (!enabled(context))
             return noAvailability();
         String key = kind + ":" + id + ":" + country + ":" + season;
-        SharedPreferences preferences = prefs(context);
-        long age = System.currentTimeMillis() - preferences.getLong("streaming_known_at:" + key, 0);
-        if (age < 0 || age >= TTL)
+        StreamingAnswers.Answer stored = StreamingAnswers.answer(context, key);
+        if (stored == null)
             return null;
         try
         {
-            String value = preferences.getString("streaming_snapshot:" + key, "");
+            String value = stored.snapshot();
             if (value.isEmpty())
                 return null;
             JSONObject payload = new JSONObject(value);
@@ -836,9 +828,10 @@ public final class StreamingRepository
         if (!enabled(context))
             return false;
         String key = kind + ":" + id + ":" + country(context) + ":-1";
-        if (id <= 0 || System.currentTimeMillis() - prefs(context).getLong("streaming_known_at:" + key, 0) >= TTL)
+        if (id <= 0)
             return false;
-        return prefs(context).getStringSet("streaming_known:" + key, Collections.emptySet()).contains(provider);
+        StreamingAnswers.Answer stored = StreamingAnswers.answer(context, key);
+        return stored != null && stored.providers().contains(provider);
     }
 
     public static List<Provider> selectedCatalogue(Context context)

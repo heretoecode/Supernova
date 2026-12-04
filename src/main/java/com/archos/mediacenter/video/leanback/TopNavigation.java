@@ -754,6 +754,7 @@ public final class TopNavigation extends LinearLayout {
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_DOWN || event.getAction() == KeyEvent.ACTION_UP)
             homeInput(content);
+        RemoteIdle.touch();
         View previous = findFocus();
         boolean consumed = routeKeyEvent(event);
         if (event.getAction() == KeyEvent.ACTION_DOWN)

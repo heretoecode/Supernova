@@ -35,11 +35,8 @@ public class PreviewDetailsCacheTest {
         for (String key : new String[] {
             "tv:432:IE:1", "tv:433:IE:-1"
         })
-            prefs.edit()
-                .putLong("streaming_known_at:" + key, System.currentTimeMillis())
-                .putString(
-                    "streaming_snapshot:" + key, "{results:{IE:{flatrate:[{provider_id:8,provider_name:'Provider'}]}}}")
-                .apply();
+            com.archos.mediacenter.video.streaming.StreamingAnswers.putAnswer(context, key, Collections.singleton("8"),
+                "{results:{IE:{flatrate:[{provider_id:8,provider_name:'Provider'}]}}}", System.currentTimeMillis());
         PreviewDetailsData.Result result = PreviewDetailsData.cached(context, "tv", 432, Collections.emptySet());
         assertNotNull(result.seasonAvailability.get(1));
         assertEquals(1, result.related.size());
