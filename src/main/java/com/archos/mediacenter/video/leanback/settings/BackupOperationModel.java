@@ -198,11 +198,23 @@ public final class BackupOperationModel extends AndroidViewModel {
         if (export == null)
             throw new IllegalStateException("Prepare a verified backup first");
         VerifiedBackupPublication.Prepared prepared = export;
+        // R15 (0.158.20): one press made three backups. A backup that is saving, or saved, is never saved again.
+        if (prepared == publishing || prepared == published)
+            return;
+        publishing = prepared;
         work(Phase.PUBLISHING, "Saving and reading back the backup…", token -> {
-            VerifiedBackupPublication.publish(prepared, destination, token::get);
+            try {
+                VerifiedBackupPublication.publish(prepared, destination, token::get);
+                published = prepared;
+            } finally {
+                publishing = null;
+            }
             state(Phase.EXPORTED, "Backup saved and verified.", exportCategories, 0, false);
         });
     }
+
+    /** R15: the prepared backup being saved now, and the last one saved (each saved once only). */
+    private volatile VerifiedBackupPublication.Prepared publishing, published;
 
     public void open(Uri document) {
         work(Phase.IMPORTING, "Copying and validating backup…", token -> {

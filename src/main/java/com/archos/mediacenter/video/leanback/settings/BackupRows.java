@@ -36,6 +36,8 @@ final class BackupRows
     private BackupOperationModel model;
     private boolean restoring;
     private File pending;
+    /** R15: the file the press is saving now (taken from {@code pending} once). */
+    private File saving;
 
     private BackupRows(PreferenceFragmentCompat fragment)
     {
@@ -252,16 +254,20 @@ final class BackupRows
         switch (state.phase)
         {
             case EXPORT_READY:
+                // R15 (0.158.20): "ready" can be delivered more than once (the page coming back); the press's file
+                // is taken once, so one press saves one backup.
                 if (pending != null)
                 {
+                    saving = pending;
+                    pending = null;
                     status(BackupFolder.STATUS, "Saving… · OK to stop");
-                    model().publish(BackupFolder.destination(pending));
+                    model().publish(BackupFolder.destination(saving));
                 }
                 break;
             case EXPORTED:
-                status(BackupFolder.STATUS, "Done · saved at " + clock() + " · " + (pending == null ? ""
-                                                                                    : pending.getName()));
-                pending = null;
+                status(BackupFolder.STATUS, "Done · saved at " + clock() + " · " + (saving == null ? ""
+                                                                                   : saving.getName()));
+                saving = null;
                 break;
             case REVIEW:
                 inThisBackup(state, false);
@@ -281,6 +287,7 @@ final class BackupRows
                 String line = state.phase == BackupOperationModel.Phase.CANCELLED ? "Stopped" : "Didn't finish";
                 status(restoring ? BackupFolder.RESTORE_STATUS : BackupFolder.STATUS, line + " · " + state.message);
                 pending = null;
+                saving = null;
                 break;
             default:
                 if (model().isBusy() && state.message != null && !state.message.isEmpty())
