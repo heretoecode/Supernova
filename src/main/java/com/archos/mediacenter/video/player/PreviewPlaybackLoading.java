@@ -62,7 +62,9 @@ final class PreviewPlaybackLoading extends FrameLayout {
         // The logo's space is kept from the start (0.157 Shield review #7): a fixed two-line box, text at its foot,
         // so nothing below moves when the logo or the full title arrives.
         title.setLines(2);
-        title.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
+        // P66 (owner, 4 Dec): the logo and the title sit at the foot of their box, just above the episode line, not
+        // up in the band at the top with a gap under them.
+        title.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.START);
         title.setEllipsize(TextUtils.TruncateAt.END);
         labels.addView(title, new LinearLayout.LayoutParams(dp(380), dp(64)));
         episode = text("", 13);
@@ -149,10 +151,28 @@ final class PreviewPlaybackLoading extends FrameLayout {
     /** The facts line without the badge ("2019 · 2 h 51 min · Drama · Crime"). */
     private String details = "";
 
-    /** "Season 2 · Episode 8 · We Don't Talk Anymore", the same as Details and the player. */
+    /**
+     * "Season 2 · Episode 8 · We Don't Talk Anymore", the same as Details and the player. P66: an episode with no
+     * title of its own ("Episode 27") is named once.
+     */
     static String episodeLine(int season, int episode, String name) {
         String line = "Season " + season + " · Episode " + episode;
-        return name == null || name.trim().isEmpty() ? line : line + " · " + name.trim();
+        if (name == null || name.trim().isEmpty() || name.trim().equalsIgnoreCase("Episode " + episode))
+            return line;
+        return line + " · " + name.trim();
+    }
+
+    private final TitleShade titleShade = new TitleShade();
+
+    /** P93: the title block's corner shade over the picture (the first child), under the words. */
+    @Override
+    protected boolean drawChild(android.graphics.Canvas canvas, View child, long drawingTime) {
+        boolean more = super.drawChild(canvas, child, drawingTime);
+        if (child == artwork && getChildCount() > 1) {
+            View labels = getChildAt(1);
+            titleShade.draw(canvas, getWidth(), labels.getBottom() + dp(24), 1f);
+        }
+        return more;
     }
 
     private static long showOnlineId(PreviewLibraryLoader.Snapshot library, Video video) {

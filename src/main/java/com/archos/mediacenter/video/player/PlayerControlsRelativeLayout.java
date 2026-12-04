@@ -73,7 +73,25 @@ public class PlayerControlsRelativeLayout extends RelativeLayout {
             shadePaint.setAlpha(Math.round(255 * Math.max(0f, Math.min(1f, bar.getAlpha()))));
             canvas.drawRect(0, top, getWidth(), getHeight(), shadePaint);
         }
+        // P93: the title block's corner shade, with the title block.
+        View title = findViewById(R.id.preview_playback_title);
+        if (title != null && title.getVisibility() == VISIBLE)
+            titleShade.draw(canvas, getWidth(), titleShadeBottom(), title.getAlpha());
         super.dispatchDraw(canvas);
+    }
+
+    private final TitleShade titleShade = new TitleShade();
+
+    /** P93: where the corner shade has faded out: a little below the lowest line of the title block. */
+    int titleShadeBottom() {
+        int bottom = 0;
+        for (int id : new int[] {R.id.preview_playback_title, R.id.preview_playback_episode,
+                                 R.id.preview_playback_facts}) {
+            View line = findViewById(id);
+            if (line != null && line.getVisibility() == VISIBLE)
+                bottom = Math.max(bottom, line.getBottom());
+        }
+        return bottom + Math.round(48 * getResources().getDisplayMetrics().density);
     }
 
     /** Where the shade starts fading in (local y), or -1 when the controls are hidden. */
