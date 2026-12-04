@@ -1044,7 +1044,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             delay, direction -> backend.set("delay", backend.get("delay") + direction * SUBTITLE_DELAY_STEP_MS));
         bindings.add(() -> {
             ms.setText(String.format(Locale.ROOT, "%d ms", backend.get("delay")));
-            delay.setContentDescription("Subtitle Delay, " + backend.get("delay") +
+            delay.setContentDescription("Subtitle delay, " + backend.get("delay") +
                                         " milliseconds. Left decreases and Right increases by 100 milliseconds.");
         });
         delay.setOnClickListener(v -> {
@@ -1064,7 +1064,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         bindings.add(() -> {
             String label = positionLabel(backend.get("position"));
             height.setText(label);
-            position.setContentDescription("Vertical Position, " + label);
+            position.setContentDescription("Vertical position, " + label);
         });
         toggle("outline", "outline", "Outline");
         toggle("background", "background", "Background");
@@ -1109,7 +1109,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             bindings.add(() -> {
                 Integer value = backend.audioDelay();
                 ms.setText(String.format(Locale.ROOT, "%d ms", value == null ? 0 : value));
-                delay.setContentDescription("Audio Delay, " + (value == null ? 0 : value) + " milliseconds");
+                delay.setContentDescription("Audio delay, " + (value == null ? 0 : value) + " milliseconds");
             });
             delay.setOnClickListener(v -> {
                 backend.stepAudioDelay(1);
@@ -1142,7 +1142,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             Integer level = backend.boostLevel();
             int chosen = level == null ? 0 : level;
             value.setText(BOOST_LABELS[chosen]);
-            row.setContentDescription("Audio Boost, " + BOOST_LABELS[chosen]);
+            row.setContentDescription("Audio boost, " + BOOST_LABELS[chosen]);
             dim(row, level != null && backend.optionEnabled("boost"));
         });
     }
@@ -1164,7 +1164,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
                 TextView arrow = chevron("›");
                 arrow.setPadding(s(12), 0, 0, 0);
                 row.addView(arrow);
-                row.setContentDescription("Picture in Picture, Start");
+                row.setContentDescription("Picture in picture, Start");
                 row.setOnClickListener(v -> {
                     Runnable action = backend.pictureInPicture();
                     if (action != null)
@@ -1490,7 +1490,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             for (int n = 0; n < COLOURS.length; n++)
                 if (selected == COLOURS[n])
                     spoken = COLOUR_NAMES[n];
-            row.setContentDescription("Text Colour, " + spoken);
+            row.setContentDescription("Text colour, " + spoken);
             for (int i = 0; i < COLOURS.length; i++)
                 dots[i].setImageDrawable(new Swatch(COLOURS[i], COLOURS[i] == selected));
         });
