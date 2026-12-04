@@ -54,6 +54,7 @@ public final class StreamingAnswers
         return thread;
     });
     private static Helper helper;
+    private static Context helperFor;
     private static boolean flushBooked;
     private static boolean migrated;
 
@@ -87,8 +88,15 @@ public final class StreamingAnswers
     {
         synchronized (LOCK)
         {
-            if (helper == null)
-                helper = new Helper(context.getApplicationContext());
+            Context app = context.getApplicationContext();
+            if (helper == null || helperFor != app)
+            {
+                // One app on the Shield; a new one only in tests, each with its own data folder.
+                helper = new Helper(app);
+                helperFor = app;
+                migrated = false;
+                loaded = false;
+            }
             SQLiteDatabase database = helper.getWritableDatabase();
             if (!migrated)
             {
