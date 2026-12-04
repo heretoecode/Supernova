@@ -8,7 +8,7 @@ it. Next: the full refinement build (walkthrough notes, SFTP fix, diagnostics fa
 Users and tags approved and Ready for deployment (`USERS_TAGS.md`). Keep this page short and current: update it at the
 end of every session.
 
-## 0.158.19 (4 Dec): **signed** (run 47269533481; artifact `supernova-0157-signed-qa`, `Supernova_0.158.19.apk`)
+## 0.158.19 (4 Dec): **signed** (run 47269533481; artifact `supernova-0157-signed-qa`, `Supernova_0.158.19.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47269533481/artifacts/15810172238
 Seedbox titles found again and the empty folder tidied (self-repair at start, after scans and on a failed open); the
 failed-open message instead of a black screen; open steps logged; the matcher fix (episode id used as show id) with
 the automatic repair and Accept all best guesses; Back up now while busy; the calmer streaming check; per-minute
