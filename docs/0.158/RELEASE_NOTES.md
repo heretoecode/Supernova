@@ -4,6 +4,55 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
+## 0.158.20 (code 1600) — 4 Dec 2026: a quicker Files page, counts that agree, and the player finished
+The refinement build from `BRIEF_0158_E.md`: the bugs found in 0.158.19 first, then the small fixes from the 0.158.18
+walkthrough, then the player and Playback Settings to the approved mock-ups (`refine-0158-19/tv/01`–`04`). Settings is
+not in this build.
+
+**Bugs from 0.158.19**
+- **Fix (R13):** Files lagged on every tab: "Looks mismatched" checked the whole library on the main thread each time.
+  It now runs in the background, and its answer is stored per title, so it is worked out once.
+- **Fix (P95):** Missing files said 4 and opened to "Nothing is missing". The badge, the pill, the top-bar dot and the
+  list now read one count.
+- **Fix (R14):** self-repair reported 182 missing and tidied nothing. Titles are now found by their release name even
+  when the stored size is out of date; a folder record inside another of the same connection is merged into it; an
+  empty or gone record holding no titles is tidied; a title counts as missing only after every folder was looked in.
+  Connections shows one folder per place.
+- **Fix (R15):** one press of Back up now made three backups. One press, one backup.
+- **Scanning (P96):** a source scanned in the last six hours rests; nothing scans while a video plays; only one part of
+  the app starts a scan; local changes wait for 30 seconds of quiet; Supernova's own files and non-video files start
+  none.
+- **Home (P97):** the hero pill moves with every change, is a dim track when empty and fills again after an automatic
+  change.
+- **Menus and lists (P94, P86, P98):** no square corners outside the rounded outline; focus is the white fill. Restore
+  sits level with its row, two lines per backup with its size in KB or MB. Folders of the same name show their path.
+- **Fix (R16):** while playing, settings were written every second. They are now written together every 30 seconds,
+  and at once on pause, stop and leaving.
+- **Diagnostics:** reports are saved in Download › Supernova › Diagnostics, and Settings names the folder.
+
+**Small fixes from the 0.158.18 walkthrough**
+- **P55:** after more than half an hour away, Supernova opens on Home.
+- **P71–P72:** your own page says "Loading…" until its library is read; arriving from it, focus sits on the page asked
+  for.
+- **P73–P74:** Details' tab names are never cut; More Like This starts level with Episodes and Extras.
+- **P78, P91:** Search says "Searching for …" in one line at the top of the results, with how many titles it is
+  looking through; every line of What you can search fits.
+
+**The player and Playback Settings**
+- **P92:** nothing is drawn over Preparing playback; only Back and the volume act until the picture starts.
+- **P64:** the controls sit near the foot in small boxes; Down opens the Episodes or Chapters strip with its line.
+- **P65:** with Seek preview off, the seek box shows the time alone; never "Episode" or "Film".
+- **P93, P66:** the title block reads over bright pictures: a soft shade in the corner, soft text shadows, the logo at
+  the foot of its box and an episode's name shown once.
+- **P84:** the age badge is whole, and the year is right when the date was stored in milliseconds.
+- **P85 (not fixed):** holding Home for a screenshot can still stop playback; the cause isn't found yet. The stop and
+  finish events now say who closed the player, so the next diagnostics report shows it.
+- **P67, P68, P87:** Playback Settings is about 760 px wide with the white outline and shadow; the flag and language
+  share one line; labels are in sentence case.
+- **P69:** Download subtitles opens over the panel: Language ‹ English › at the top, each result as "Title · S1 E27"
+  with Best match, Matches your file and SDH where they apply, and the release name only on the row you're on. OK
+  downloads.
+
 ## 0.158.19 (code 1599) — 4 Dec 2026: seedbox titles found again, and a message when a video won't open
 A small fix build from the 4 Dec review (`BRIEF_0158_D.md`); nothing from the full refinement build.
 - **Fix (P56, P61):** one seedbox connection held two folder records, one with the titles and one empty, and older
