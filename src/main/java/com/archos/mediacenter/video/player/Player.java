@@ -1143,6 +1143,9 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
             mHandler.removeCallbacks(mDeferredNoisyCheck);
     }
 
+    /** G4: the steps of the open in progress. */
+    private volatile OpenSteps openSteps;
+
     public void openVideo()
     {
         if (mPlaybackEnding || mUri == null || (networkDisconnected && networkReconnect == null) ||
@@ -1195,6 +1198,9 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         final int generation = mOpenGeneration;
         final Uri uri = mUri;
         final Map<String, String> headers = mExtraMap == null ? null : new HashMap<>(mExtraMap);
+        // G4 (owner, 4 Dec 2026): each open records its steps; a failure names the one it stopped at.
+        final OpenSteps steps = OpenSteps.begin(mContext, uri);
+        openSteps = steps;
         final IMediaPlayer player;
         try
         {
@@ -1234,6 +1240,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                     player.setDataSource(mContext, uri, headers);
                 else
                     player.setDataSource(mContext, uri);
+                steps.reached(OpenSteps.Step.CONNECTION_OPENED);
                 mHandler.post(() -> {
                     if (generation != mOpenGeneration || player != mMediaPlayer)
                         return;
@@ -2057,6 +2064,12 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         if (playbackDiagnostics != null)
             playbackDiagnostics.prepared(mp, getType());
         Diagnostics.event("player_prepared", "backend", getType());
+        OpenSteps steps = openSteps;
+        if (steps != null)
+        {
+            steps.reached(OpenSteps.Step.FIRST_BYTES);
+            steps.ended(false, null, mUri == null ? null : mUri.getScheme());
+        }
         previewFrameRendered = false;
         outputEstablished = false;
         mCurrentState = STATE_PREPARED;
@@ -2438,6 +2451,9 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                           "step", mCurrentState <= STATE_PREPARING ? "opening" : "playing",
                           "source_kind", mUri == null || mUri.getScheme() == null ? "unknown" : mUri.getScheme());
         log.warn("onError: Error: {},{}", errorCode, errorQualCode);
+        OpenSteps steps = openSteps;
+        if (steps != null)
+            steps.ended(true, PlayerErrorReason.of(errorCode, errorQualCode), mUri == null ? null : mUri.getScheme());
         // M3: a file that can't be read may be gone; if its server says so, it shows in Missing files at once.
         if (errorCode == 1001 && mUri != null)
             com.archos.mediacenter.video.health.MissingNow.check(mContext, mUri);

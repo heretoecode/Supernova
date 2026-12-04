@@ -27,14 +27,14 @@ import java.util.function.Consumer;
  * each start (a minute after the app opens), after each scan, and at once when a network title fails to open, each
  * connection's folders are listed and titles stored under a folder that is now empty or gone are relinked to the same
  * file in another folder of the connection (FolderRelink). Then the matcher repair runs (MatchRepair). One worker,
- * never the main thread; at most every six hours unless a failed open asks.
+ * never the main thread; at most every ten minutes unless a failed open asks.
  */
 public final class SelfRepair
 {
     static final String CARE = "files_library_care";
     static final String CARE_LINE = "self_repair_line";
     private static final String LAST_RUN = "self_repair_last_run";
-    private static final long EVERY_MS = 6L * 60 * 60 * 1000;
+    private static final long EVERY_MS = 10L * 60 * 1000;
     private static final int MOST_FILES = 20_000;
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
         Thread thread = new Thread(task, "SupernovaSelfRepair");
@@ -47,7 +47,7 @@ public final class SelfRepair
     {
     }
 
-    /** At start and after a scan: runs when six hours have passed since the last run. */
+    /** At start and after each finished scan: runs unless it ran in the last ten minutes. */
     public static void soon(Context context)
     {
         if (context == null || "robolectric".equals(android.os.Build.FINGERPRINT))
@@ -76,6 +76,45 @@ public final class SelfRepair
         }
         Context app = context.getApplicationContext();
         WORKER.execute(() -> found.accept(relinkAll(app, failed)));
+    }
+
+    /**
+     * G4: the connection and folder record a stored address belongs to, as short redacted ids (a hash, never the
+     * address), or "none" for the folder when it lies under none of the connection's folders. Worker thread only.
+     */
+    public static String[] recordIds(Context context, Uri file)
+    {
+        try
+        {
+            List<Uri> places = LibraryChanges.inLibrary(context);
+            String connection = FolderRelink.connection(file);
+            Uri folder = FolderRelink.folderOf(FolderRelink.byConnection(places)
+                .getOrDefault(connection, new ArrayList<>()), file.toString());
+            return new String[] {redacted(connection),
+                                 folder == null ? "none" : redacted(ConnectionIdentity.key(folder))};
+        }
+        catch (RuntimeException unavailable)
+        {
+            return new String[] {"unknown", "unknown"};
+        }
+    }
+
+    /** A short stable id for a place: the first eight hex digits of its SHA-256. Pure. */
+    static String redacted(String place)
+    {
+        try
+        {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(place.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (int index = 0; index < 4; index++)
+                hex.append(String.format(java.util.Locale.ROOT, "%02x", digest[index]));
+            return hex.toString();
+        }
+        catch (java.security.NoSuchAlgorithmException impossible)
+        {
+            return "unknown";
+        }
     }
 
     /** Lists, plans and applies; returns the new address of {@code wanted} when it moved. Worker thread only. */

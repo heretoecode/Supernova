@@ -2052,6 +2052,8 @@ public class PlayerActivity extends AppCompatActivity
 
     @Override public boolean dispatchKeyEvent(KeyEvent event)
     {
+        if (mOpenFailure != null && mOpenFailure.handleKey(event))
+            return true;
         if (Build.VERSION.SDK_INT >= 26 && isInPictureInPictureMode() &&
             (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER || event.getKeyCode() == KeyEvent.KEYCODE_ENTER))
         {
@@ -4594,6 +4596,67 @@ public class PlayerActivity extends AppCompatActivity
     }
 
     // assume there is only one dialog which is by design the case
+    /** P57: the in-place failure message, while it shows. */
+    private OpenFailurePanel mOpenFailure;
+    /** When this open's first error came, for G5 (how long until the message). */
+    private long mFirstErrorAt;
+
+    /**
+     * P57 (owner, 4 Dec 2026): "Couldn't open this video · <reason>" with Try again and Back, in place, at once. For a
+     * network title whose file isn't at its stored address, Supernova looks for it in the connection's other folders
+     * meanwhile (RULES §24) and, when it is found, opens it from there by itself.
+     */
+    private void showOpenFailure()
+    {
+        if (mOpenFailure != null || isFinishing())
+            return;
+        boolean network = mUri != null && !FileUtils.isLocal(mUri);
+        String reason = OpenFailurePanel.reason(mErrorCode, mErrorQualCode, network);
+        mOpenFailure = new OpenFailurePanel(this, reason, this::tryAgainAfterFailure, this::finish);
+        if (mPlayerController != null)
+            mPlayerController.hide();
+        ViewGroup root = findViewById(android.R.id.content);
+        root.addView(mOpenFailure, new ViewGroup.LayoutParams(-1, -1));
+        mOpenFailure.focusFirst();
+        long after = mFirstErrorAt == 0 ? 0 : android.os.SystemClock.elapsedRealtime() - mFirstErrorAt;
+        Diagnostics.event("open_failure_shown", "after_ms", after, "code", mErrorCode, "qualifier", mErrorQualCode,
+                          "reason", PlayerErrorReason.of(mErrorCode, mErrorQualCode),
+                          "source_kind", mUri == null || mUri.getScheme() == null ? "unknown" : mUri.getScheme());
+        if (network && mErrorCode == 1001)
+        {
+            OpenFailurePanel shown = mOpenFailure;
+            shown.note("Looking for it in the connection's other folders…");
+            com.archos.mediacenter.video.leanback.files.SelfRepair.afterFailedOpen(this, mUri, found ->
+                runOnUiThread(() -> {
+                    if (shown != mOpenFailure || isFinishing())
+                        return;
+                    if (found == null)
+                    {
+                        shown.note("It isn't in the connection's other folders either");
+                        return;
+                    }
+                    Diagnostics.event("open_failure_found_again", "source_kind", found.getScheme());
+                    reopen(found);
+                }));
+        }
+    }
+
+    private void tryAgainAfterFailure()
+    {
+        Diagnostics.event("open_failure_try_again", "reason", PlayerErrorReason.of(mErrorCode, mErrorQualCode));
+        reopen(null);
+    }
+
+    /** Opens this title again from the start of its launch, at a new address when it was found again. */
+    private void reopen(Uri found)
+    {
+        android.content.Intent again = new android.content.Intent(getIntent());
+        if (found != null)
+            again.setData(found);
+        finish();
+        startActivity(again);
+    }
+
     protected void myShowDialog(int id)
     {
         if (mDialog != null)
@@ -4674,6 +4737,11 @@ public class PlayerActivity extends AppCompatActivity
                                            })
                         .setCancelable(false)
                         .create();
+            }
+            else
+            {
+                // P57 (owner, 4 Dec 2026): every other failure used to show nothing at all: a silent black screen.
+                showOpenFailure();
             }
             break;
         case DIALOG_BRIGHTNESS:
@@ -6252,6 +6320,8 @@ public class PlayerActivity extends AppCompatActivity
             if (isFinishing())
                 return true;
             log.warn("onError: {}, {}", errorCode, errorQualCode);
+            if (mFirstErrorAt == 0)
+                mFirstErrorAt = android.os.SystemClock.elapsedRealtime();
 
             if (errorCode == IMediaPlayer.MEDIA_ERROR_VE_FILE_ERROR && !mPlayer.isLocalVideo() && !mNetworkFailed)
             {

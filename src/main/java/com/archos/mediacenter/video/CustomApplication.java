@@ -961,6 +961,10 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         if (log.isDebugEnabled())
             log.debug("onCreate: systemLocale={}, defaultLocale={}", systemLocale, defaultLocale);
 
+        // RULES §24 (owner, 4 Dec 2026): a minute after start, the library repairs itself in the background.
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+            () -> com.archos.mediacenter.video.leanback.files.SelfRepair.soon(mContext), 60_000);
+
         // must be done before sambaDiscovery otherwise no context for jcifs
         new Thread(() -> {
             // Let network-initialization finish setting up the crypto provider first: two threads initialising

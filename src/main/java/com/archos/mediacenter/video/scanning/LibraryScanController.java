@@ -99,6 +99,9 @@ public final class LibraryScanController
 
     private static void finished(ScanProgress value)
     {
+        // RULES §24 (owner, 4 Dec 2026): after each scan the library repairs itself (titles found again, matches).
+        if (application != null && value.outcome() == ScanProgress.Outcome.FINISHED)
+            com.archos.mediacenter.video.leanback.files.SelfRepair.soon(application);
         ScanHistoryStore store = history;
         if (store == null)
             return;
