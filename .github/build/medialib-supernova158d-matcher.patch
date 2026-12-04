@@ -1,0 +1,227 @@
+diff --git a/src/com/archos/mediascraper/AutoScrapeService.java b/src/com/archos/mediascraper/AutoScrapeService.java
+index 2089c66..f5660c8 100644
+--- a/src/com/archos/mediascraper/AutoScrapeService.java
++++ b/src/com/archos/mediascraper/AutoScrapeService.java
+@@ -130,7 +130,8 @@ public class AutoScrapeService extends Service implements DefaultLifecycleObserv
+                                                            VideoStore.Video.VideoColumns.SCRAPER_VIDEO_ONLINE_ID,
+                                                            VideoStore.Video.VideoColumns.SCRAPER_E_SEASON,
+                                                            VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE,
+-                                                           VideoStore.Video.VideoColumns.SCRAPER_S_NAME};
++                                                           VideoStore.Video.VideoColumns.SCRAPER_S_NAME,
++                                                           VideoStore.Video.VideoColumns.SCRAPER_S_ONLINE_ID};
+     private static final AtomicReference<Thread> sScrapeWorker = new AtomicReference<>();
+     private boolean restartOnNextRound = false;
+     private AutoScraperBinder mBinder;
+@@ -1312,9 +1313,31 @@ public class AutoScrapeService extends Service implements DefaultLifecycleObserv
+                                         VideoStore.Video.VideoColumns.SCRAPER_VIDEO_ONLINE_ID));
+                                     final int scraperType = cursor.getInt(cursor.getColumnIndexOrThrow(
+                                         VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_TYPE));
+-                                    //This I have NEVER SEEN WORK! Always scrapes as an unknown, lets prove me wrong or this gets the chop too!
++                                    // Supernova P6 (a): an episode is looked up again by its show's id, never the
++                                    // episode's own (video_online_id is the episode's TMDB id for episodes), and only
++                                    // when the stored show still resembles the name in the file or folder.
++                                    long showLookupId = -1;
+                                     if (scraperType == BaseTags.TV_SHOW)
+                                     {
++                                        int namedShowId = com.archos.mediascraper.preprocess.NameTmdbId.find(fileUri);
++                                        long showOnlineId = cursor.getLong(cursor.getColumnIndexOrThrow(
++                                            VideoStore.Video.VideoColumns.SCRAPER_S_ONLINE_ID));
++                                        String storedShow = cursor.getString(
++                                            cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_NAME));
++                                        SearchInfo parsed = SearchPreprocessor.instance().parseFileBased(fileUri, fileUri);
++                                        String parsedShow = parsed instanceof com.archos.mediascraper.preprocess.TvShowSearchInfo
++                                            ? ((com.archos.mediascraper.preprocess.TvShowSearchInfo) parsed).getShowName()
++                                            : null;
++                                        if (com.archos.mediascraper.preprocess.TitleResemblance.trustStoredShow(
++                                                namedShowId, storedShow, parsedShow))
++                                            showLookupId = com.archos.mediascraper.preprocess.TitleResemblance
++                                                .rescrapeShowId(namedShowId, showOnlineId);
++                                        if (showLookupId <= 0)
++                                            log.info("startScraping: stored show doesn't fit the file name, searching by name");
++                                    }
++                                    if (scraperType == BaseTags.TV_SHOW && showLookupId > 0)
++                                    {
++                                        videoID = showLookupId;
+                                         // get the whole season
+                                         long season = cursor.getLong(cursor.getColumnIndexOrThrow(
+                                             VideoStore.Video.VideoColumns.SCRAPER_E_SEASON));
+diff --git a/src/com/archos/mediascraper/preprocess/TitleResemblance.java b/src/com/archos/mediascraper/preprocess/TitleResemblance.java
+new file mode 100644
+index 0000000..9ecb60e
+--- /dev/null
++++ b/src/com/archos/mediascraper/preprocess/TitleResemblance.java
+@@ -0,0 +1,71 @@
++package com.archos.mediascraper.preprocess;
++
++import java.util.Arrays;
++import java.util.HashSet;
++import java.util.Locale;
++import java.util.Set;
++
++/**
++ * Supernova P6 (a) (owner, 4 Dec 2026): "Only Fools and Horses - S01E05 - A Slow Bus to Chingford.mp4" became Surfside
++ * 6, and "... S03E03 ..." Step by Step. The cause: looking an episode up again used the episode's own TMDB id as the
++ * show's id, so TMDB answered with whatever show has that number. Now the show name read from the file or folder
++ * leads: a show found by number is only kept when its title resembles that name (or the number was written in the
++ * name), and a search result whose title shares no meaningful word with the name is never taken. Pure, for tests.
++ */
++public final class TitleResemblance {
++    private static final Set<String> QUIET = new HashSet<>(Arrays.asList(
++        "the", "and", "for", "with", "from", "season", "episode", "part", "complete", "series", "show",
++        "720p", "1080p", "2160p", "4k", "uhd", "hdr", "web", "webrip", "webdl", "bluray", "remux", "x264", "x265",
++        "hevc", "h264", "h265", "aac", "ddp", "atmos", "proper", "repack", "tmdbid", "tmdb", "imdbid", "tvdbid"));
++
++    private TitleResemblance() {
++    }
++
++    /** The meaningful words of a name: three letters or more, not release clutter, not bare numbers. */
++    static Set<String> words(String text) {
++        Set<String> found = new HashSet<>();
++        if (text == null)
++            return found;
++        for (String word : text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")) {
++            if (word.length() >= 3 && !QUIET.contains(word) && !word.matches("s\\d+e\\d+|\\d+"))
++                found.add(word);
++        }
++        return found;
++    }
++
++    /**
++     * True when the title or the original title shares a meaningful word with the name read from the file, or when
++     * the name has none to judge by (a bare "S01E01.mkv"): only a name that says something can rule a result out.
++     */
++    public static boolean resembles(String parsedName, String title, String originalTitle) {
++        Set<String> wanted = words(parsedName);
++        if (wanted.isEmpty())
++            return true;
++        Set<String> offered = words(title);
++        offered.addAll(words(originalTitle));
++        for (String word : wanted) {
++            if (offered.contains(word))
++                return true;
++        }
++        return false;
++    }
++
++    /**
++     * The TMDB show id to look an already matched episode up again with: the id written in the name always wins; then
++     * the show's own id, never the episode's. Zero or less means "search by the name instead".
++     */
++    public static long rescrapeShowId(int namedId, long showOnlineId) {
++        if (namedId > 0)
++            return namedId;
++        return showOnlineId > 0 ? showOnlineId : -1;
++    }
++
++    /** Whether the stored show may be looked up again by its number, or the name must lead a fresh search. */
++    public static boolean trustStoredShow(int namedId, String storedShowName, String parsedShowName) {
++        if (namedId > 0)
++            return true;
++        if (storedShowName == null || storedShowName.trim().isEmpty())
++            return false;
++        return resembles(parsedShowName, storedShowName, null);
++    }
++}
+diff --git a/src/com/archos/mediascraper/xml/ShowScraper4.java b/src/com/archos/mediascraper/xml/ShowScraper4.java
+index 38ee0d7..493d0aa 100644
+--- a/src/com/archos/mediascraper/xml/ShowScraper4.java
++++ b/src/com/archos/mediascraper/xml/ShowScraper4.java
+@@ -253,6 +253,23 @@ public class ShowScraper4 extends BaseScraper2 {
+         if (!searchResult.isOkay() || searchResult.results == null || searchResult.results.isEmpty()) {
+             return new ScrapeDetailResult(null, searchResult.isMovie, null, searchResult.status, searchResult.reason);
+         }
++        // Supernova P6 (a): the name read from the file leads; a found show whose title shares no word with it is
++        // never taken (a TMDB id written in the name, or a match already in the library, is kept as it is).
++        if (com.archos.mediascraper.preprocess.NameTmdbId.find(info.getFile()) <= 0) {
++            String parsedShow = ((TvShowSearchInfo) info).getShowName();
++            List<SearchResult> fitting = new ArrayList<>();
++            for (SearchResult candidate : searchResult.results) {
++                if (candidate.fromDB || com.archos.mediascraper.preprocess.TitleResemblance.resembles(
++                        parsedShow, candidate.getTitle(), candidate.getOriginalTitle()))
++                    fitting.add(candidate);
++                else
++                    log.info("searchWithTitleCollisionFallback: '{}' doesn't resemble the name in the file, skipped",
++                            candidate.getTitle());
++            }
++            if (fitting.isEmpty())
++                return new ScrapeDetailResult(null, false, null, ScrapeStatus.NOT_FOUND, null);
++            searchResult = new ScrapeSearchResult(fitting, false, searchResult.status, searchResult.reason);
++        }
+ 
+         TvShowSearchInfo tvSearchInfo = (TvShowSearchInfo) info;
+         Bundle bundle = new Bundle();
+diff --git a/test/java/com/archos/mediascraper/preprocess/TitleResemblanceTest.java b/test/java/com/archos/mediascraper/preprocess/TitleResemblanceTest.java
+new file mode 100644
+index 0000000..c4ff51c
+--- /dev/null
++++ b/test/java/com/archos/mediascraper/preprocess/TitleResemblanceTest.java
+@@ -0,0 +1,69 @@
++package com.archos.mediascraper.preprocess;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertTrue;
++
++import android.app.Application;
++import android.net.Uri;
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.RobolectricTestRunner;
++import org.robolectric.annotation.Config;
++
++/**
++ * Supernova P6 (a), from the owner's broken state (4 Dec 2026): episodes of Only Fools and Horses stored as matched to
++ * Surfside 6 and Step by Step. Looked up again, the name in the file leads and the wrong shows are never kept.
++ */
++@RunWith(RobolectricTestRunner.class)
++@Config(application = Application.class, sdk = 30)
++public class TitleResemblanceTest {
++    private static final Uri SLOW_BUS = Uri.parse("sftp://seedbox.example/media/TV/Only Fools and Horses/Season 01/"
++        + "Only Fools and Horses - S01E05 - A Slow Bus to Chingford.mp4");
++    private static final Uri FRIDAY = Uri.parse("sftp://seedbox.example/media/TV/Only Fools and Horses/Season 03/"
++        + "Only Fools and Horses - S03E03 - Friday the 14th.mp4");
++
++    @Test
++    public void theFileNameGivesTheShowSeasonAndEpisode() {
++        SearchInfo slowBus = SearchPreprocessor.instance().parseFileBased(SLOW_BUS, SLOW_BUS);
++        assertTrue(slowBus instanceof TvShowSearchInfo);
++        TvShowSearchInfo episode = (TvShowSearchInfo) slowBus;
++        String show = episode.getShowName().toLowerCase(java.util.Locale.ROOT);
++        assertTrue(show, show.startsWith("only fools") && show.endsWith("horses"));
++        assertEquals(1, episode.getSeason());
++        assertEquals(5, episode.getEpisode());
++        TvShowSearchInfo friday = (TvShowSearchInfo) SearchPreprocessor.instance().parseFileBased(FRIDAY, FRIDAY);
++        assertEquals(3, friday.getSeason());
++        assertEquals(3, friday.getEpisode());
++    }
++
++    @Test
++    public void theWrongShowsStoredForThemAreNotTrustedAgain() {
++        String parsed = ((TvShowSearchInfo) SearchPreprocessor.instance().parseFileBased(SLOW_BUS, SLOW_BUS))
++            .getShowName();
++        assertFalse(TitleResemblance.trustStoredShow(-1, "Surfside 6", parsed));
++        assertFalse(TitleResemblance.trustStoredShow(-1, "Step by Step", parsed));
++        assertTrue(TitleResemblance.trustStoredShow(-1, "Only Fools and Horses", parsed));
++        assertTrue("an id written in the name always wins",
++                   TitleResemblance.trustStoredShow(2662, "Surfside 6", parsed));
++    }
++
++    @Test
++    public void anEpisodeIsLookedUpAgainByItsShowsIdNeverItsOwn() {
++        // Before the fix the episode's own TMDB id (the library's video_online_id for an episode) was sent as the
++        // show's id; now the show's id is used, or the id written in the name.
++        assertEquals(2662, TitleResemblance.rescrapeShowId(-1, 2662));
++        assertEquals(4592, TitleResemblance.rescrapeShowId(4592, 2662));
++        assertEquals(-1, TitleResemblance.rescrapeShowId(-1, 0));
++    }
++
++    @Test
++    public void searchResultsThatShareNoWordWithTheNameAreNeverTaken() {
++        assertFalse(TitleResemblance.resembles("Only Fools and Horses", "Surfside 6", "Surfside 6"));
++        assertFalse(TitleResemblance.resembles("Only Fools and Horses", "Step by Step", null));
++        assertTrue(TitleResemblance.resembles("Only Fools and Horses", "Only Fools and Horses", null));
++        assertTrue("a translated title still passes on its original",
++                   TitleResemblance.resembles("Only Fools and Horses", "Que des fous", "Only Fools and Horses"));
++        assertTrue("a bare episode number can't rule anything out", TitleResemblance.resembles("S01E01", "Lost", null));
++    }
++}

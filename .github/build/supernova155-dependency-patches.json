@@ -360,6 +360,12 @@
       "module": "MediaLib",
       "path": ".github/build/medialib-supernova158c-trakt-java-6.22.0.patch",
       "sha256": "0ff294f68bdd55b4d0379e67c0ee4f8f5457b1c7628532c14f0e8d41d5489c31"
+    },
+    {
+      "kind": "patch",
+      "module": "MediaLib",
+      "path": ".github/build/medialib-supernova158d-matcher.patch",
+      "sha256": "14a3a487de70624b0a46ec51578df98abccf0f2e711ef503ed7dc8fd72b4794f"
     }
   ],
   "supernova155": {
@@ -376,5 +382,8 @@
   },
   "supernova158c": {
     "note": "0.158 part C: medialib-supernova158c-scan-lock: D1 (26 Nov diagnostics): an interrupted wait for the scan lock in a matching save is deferred (MATCH_DEFERRED, interrupt kept, title tried on the next run) instead of crashing the app. D2: a scan or local import whose wait for the lock is cut short is not a failure: it shows as queued and runs again from DeferredScans when the app is next in front. medialib-supernova158c-scan-rule: D14 (owner approved the rule, 26 Nov): coming back to the app imports local storage only when it was away 30 minutes or more and the last import is over 6 hours old; Android's files-changed and drive broadcasts still import at once. medialib-supernova158c-folder-missing: M4 (owner, 26 Nov): a scan reads every known file even when the app leaves the screen (a cut-short list made every file look new), and judges missing files folder by folder: only files under a folder that couldn't be read are held back; each source's counts are kept for Library Care. medialib-supernova158c-nova-220f573: NOVA aos-MediaLib 220f573 (25 Nov, unreverted): a stored episode is reused only when the show's premiere year matches, so two shows with the same title (Avatar 2005 / 2024) no longer swap episodes; NOVA's test included, its doc changes left out. medialib-supernova158c-trakt-java-6.22.0: NOVA b550e893 (N2, second half): trakt-java 6.21.0 to 6.22.0 (its new okio 3.6.0 floor is below ours; nothing else resolves differently). filecore-supernova158-open-failure: P54c (owner's diagnostics, 3 Dec): a failed network open records each cause's class and, when it names no server, path or account, its message, so an SFTP open that fails with no message shows why."
+  },
+  "supernova158d": {
+    "note": "0.158.19: medialib-supernova158d-matcher (P6 a, 4 Dec): an episode looked up again uses its show’s TMDB id, never its own; the stored show is kept only when it resembles the name in the file; a found show sharing no word with that name is never taken."
   }
 }

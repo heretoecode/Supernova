@@ -1079,6 +1079,8 @@ public final class FilesPage extends LinearLayout
             return;
         }
         heading(column, "Library Health", "health", false);
+        careNoticeRow(column);
+        selfRepairLine(column);
         boolean ready = counts != null;
         int missing = ready ? counts.missing : -1;
         int unmatched = ready ? notMatched().size() : -1;
@@ -1172,7 +1174,7 @@ public final class FilesPage extends LinearLayout
             }
             com.archos.mediacenter.video.browser.adapters.object.Video video =
                 (com.archos.mediacenter.video.browser.adapters.object.Video) item;
-            if (!skipped.contains(String.valueOf(video.getId())))
+            if (!skipped.contains(String.valueOf(video.getId())) && !acceptedIds.contains(video.getId()))
             {
                 found.add(video);
             }
@@ -1435,9 +1437,12 @@ public final class FilesPage extends LinearLayout
         List<com.archos.mediacenter.video.browser.adapters.object.Video> videos = notMatched();
         if (videos.isEmpty())
         {
+            careNoticeRow(column);
             column.addView(text("Every video has its movie or TV show", 16, Color.WHITE));
             return;
         }
+        careNoticeRow(column);
+        acceptAllRow(column, videos, java.util.Collections.emptyList());
         for (com.archos.mediacenter.video.browser.adapters.object.Video video : videos)
         {
             List<Action> actions = new java.util.ArrayList<>();
@@ -1979,7 +1984,7 @@ public final class FilesPage extends LinearLayout
             actions.add(new Action("Edit", "edit", () -> openForm(connection.root, connection.name)));
             if (!off)
             {
-                actions.add(new Action("Test", "done", () -> testConnection(connection.root, key)));
+                actions.add(new Action("Test", "done", () -> testConnection(connection, key)));
                 actions.add(new Action("Turn off", "pause", () -> setConnectionOff(connection, true)));
             }
             actions.add(new Action("Remove", "discard", () -> removeConnection(connection)));
@@ -2111,17 +2116,23 @@ public final class FilesPage extends LinearLayout
         openConnection(uri, name);
     }
 
-    private void testConnection(android.net.Uri root, String key)
+    /**
+     * Test (FILES.md tv/10; P61, owner 4 Dec): every folder of the connection is listed; the answer says Connected,
+     * and names a folder that is empty ("Connected · Media (2) is empty") rather than leaving it to a black screen.
+     */
+    private void testConnection(Connection connection, String key)
     {
-        if (root == null)
+        if (connection.root == null)
         {
             return;
         }
+        List<android.net.Uri> folders = connection.folders == null || connection.folders.isEmpty()
+            ? java.util.Collections.singletonList(connection.root) : new java.util.ArrayList<>(connection.folders);
         outcomes.put(key, "Testing…");
         show(CONNECTIONS);
-        ConnectionCheck.check(getContext(), java.util.Collections.singletonList(root), (checked, answered) -> post(() -> {
+        ConnectionCheck.checkFolders(getContext(), folders, results -> post(() -> {
             // FILES.md (tv/10): the answer in the row's second line, plainly.
-            outcomes.put(key, answered ? "Connected" : "Can't reach it · check it's switched on and on this network");
+            outcomes.put(key, ConnectionCheck.answer(folders, results));
             show(CONNECTIONS);
         }));
     }
@@ -2436,19 +2447,19 @@ public final class FilesPage extends LinearLayout
     /** The Check matches review page: each change old → new with Accept · Keep current · Fix match. */
     private void matchResults(LinearLayout column)
     {
+        careNoticeRow(column);
         if (changes.isEmpty() && looksWrong.isEmpty())
         {
             column.addView(text("No changes: every movie still finds its own match", 16, Color.WHITE));
             return;
         }
+        // P59 (owner, 4 Dec): one press accepts every best guess on this page, with Undo.
+        acceptAllRow(column, new java.util.ArrayList<>(looksWrong), new java.util.ArrayList<>(changes));
         wrongRows(column);
         if (changes.isEmpty())
         {
             return;
         }
-        List<Action> all = new java.util.ArrayList<>();
-        all.add(new Action("Accept all", "done", this::acceptAll));
-        actionRow(column, "done", "Accept all", "Use every new match below", null, all, false);
         for (MatchCheck.Change change : new java.util.ArrayList<>(changes))
         {
             List<Action> actions = new java.util.ArrayList<>();
@@ -2535,12 +2546,155 @@ public final class FilesPage extends LinearLayout
         }, "AcceptMatch").start();
     }
 
-    private void acceptAll()
+    // ---- Accept all best guesses (P59, owner, 4 Dec 2026; FILES.md › Library Care) -----------------------------
+    /** Titles accepted this session: they leave the lists at once, before the reload; Undo brings them back. */
+    private final java.util.Set<Long> acceptedIds = new java.util.HashSet<>();
+    private String careNotice;
+    private Runnable careUndo;
+    private boolean acceptingAll;
+
+    /** "Accept all best guesses" on top, the same place and style as Excluded from hero's "Include all again". */
+    private void acceptAllRow(LinearLayout column,
+                              List<com.archos.mediacenter.video.browser.adapters.object.Video> videos,
+                              List<MatchCheck.Change> found)
     {
-        for (MatchCheck.Change change : new java.util.ArrayList<>(changes))
+        int count = videos.size() + found.size();
+        if (count == 0 || acceptingAll)
         {
-            accept(change);
+            return;
         }
+        row(column, "done", "Accept all best guesses", count(count, "title"), null,
+            () -> acceptAllBestGuesses(videos, found), true);
+    }
+
+    /** The notice after Accept all: "32 titles matched to their best guess" with Understood · Undo. */
+    private void careNoticeRow(LinearLayout column)
+    {
+        if (careNotice == null)
+        {
+            return;
+        }
+        List<Action> actions = new java.util.ArrayList<>();
+        if (!acceptingAll)
+        {
+            actions.add(new Action("Understood", "check", () -> {
+                careNotice = null;
+                careUndo = null;
+                refreshMatches();
+            }));
+        }
+        if (careUndo != null)
+        {
+            actions.add(new Action("Undo", "history", () -> {
+                Runnable again = careUndo;
+                careUndo = null;
+                careNotice = "Putting them back as they were…";
+                refreshMatches();
+                again.run();
+            }));
+        }
+        actionRow(column, "done", careNotice, acceptingAll ? "Looking each one up from its file name"
+            : "Titles without a guess stay listed", null, actions, false);
+    }
+
+    private void acceptAllBestGuesses(List<com.archos.mediacenter.video.browser.adapters.object.Video> videos,
+                                      List<MatchCheck.Change> found)
+    {
+        if (acceptingAll)
+        {
+            return;
+        }
+        acceptingAll = true;
+        careUndo = null;
+        careNotice = "Matching " + count(videos.size() + found.size(), "title") + " to their best guess…";
+        refreshMatches();
+        Context app = getContext().getApplicationContext();
+        new Thread(() -> {
+            java.util.Map<Long, MatchRepair.Title> library = new java.util.HashMap<>();
+            for (MatchRepair.Title title : MatchRepair.library(app))
+            {
+                library.put(title.id(), title);
+            }
+            java.util.Map<Long, MatchCheck.Change> byId = new java.util.HashMap<>();
+            List<MatchRepair.Title> titles = new java.util.ArrayList<>();
+            for (com.archos.mediacenter.video.browser.adapters.object.Video video : videos)
+            {
+                MatchRepair.Title title = library.get(video.getId());
+                if (title != null)
+                {
+                    titles.add(title);
+                }
+            }
+            for (MatchCheck.Change change : found)
+            {
+                MatchRepair.Title title = library.get(change.movie.getId());
+                if (title != null)
+                {
+                    byId.put(title.id(), change);
+                    titles.add(title);
+                }
+            }
+            MatchRepair.Lookup online = MatchRepair.lookup(app);
+            MatchRepair.Lookup lookup = title -> {
+                MatchCheck.Change change = byId.get(title.id());
+                if (change == null)
+                {
+                    return online.find(title);
+                }
+                return new MatchRepair.Found()
+                {
+                    @Override public String name()
+                    {
+                        return change.newTitle;
+                    }
+
+                    @Override public boolean save()
+                    {
+                        return MatchCheck.accept(app, change);
+                    }
+                };
+            };
+            MatchRepair.Matches matches = MatchRepair.matches(app);
+            MatchRepair.Accepted accepted = MatchRepair.acceptAll(titles, lookup, matches);
+            com.archos.mediacenter.video.diagnostics.Diagnostics.event("library_accept_all", "listed", titles.size(),
+                                                                         "matched", accepted.matched.size());
+            post(() -> {
+                acceptingAll = false;
+                acceptedIds.addAll(accepted.matched);
+                looksWrong.removeIf(video -> acceptedIds.contains(video.getId()));
+                changes.removeIf(change -> acceptedIds.contains(change.movie.getId()));
+                careNotice = MatchRepair.notice(accepted.matched.size());
+                careUndo = accepted.matched.isEmpty() ? null : () -> new Thread(() -> {
+                    MatchRepair.undo(accepted, matches);
+                    app.getContentResolver().notifyChange(
+                        com.archos.mediaprovider.video.VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
+                    post(() -> {
+                        acceptedIds.removeAll(accepted.matched);
+                        careNotice = null;
+                        refreshMatches();
+                        publishBadge();
+                    });
+                }, "UndoAcceptAll").start();
+                app.getContentResolver().notifyChange(
+                    com.archos.mediaprovider.video.VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
+                refreshMatches();
+                publishBadge();
+            });
+        }, "AcceptAllBestGuesses").start();
+    }
+
+    /** Library Care, once: "Seedbox: an empty folder was tidied up · 23 titles found again" (RULES §24). */
+    private void selfRepairLine(LinearLayout column)
+    {
+        String said = SelfRepair.careLine(getContext());
+        if (said == null)
+        {
+            return;
+        }
+        TextView line = text(said, 14, SECOND_LINE);
+        line.setSingleLine(false);
+        line.setPadding(0, 0, 0, SupernovaStyle.dp(getContext(), 14));
+        column.addView(line);
     }
 
     /** P32: the nearest focusable row above this one inside the page, scrolled out of sight or not; null at the top. */

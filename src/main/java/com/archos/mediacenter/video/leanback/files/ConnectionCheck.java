@@ -12,6 +12,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /**
  * Whether a saved connection answers: its top folder is listed (saved logins apply), with a time limit, on a worker
@@ -51,6 +52,74 @@ public final class ConnectionCheck
                 done.accept(root, reachable);
             }
         });
+    }
+
+    /** A folder's state for Test: it answered with files, answered empty, or couldn't be reached. */
+    public enum Folder
+    {
+        HOLDS_FILES, EMPTY, UNREACHABLE
+    }
+
+    /** Lists each folder in turn (worker thread); {@code done} gets every folder's state, in order. */
+    public static void checkFolders(Context context, List<Uri> folders, Consumer<List<Folder>> done)
+    {
+        Context app = context.getApplicationContext();
+        WORK.execute(() -> {
+            List<Folder> states = new java.util.ArrayList<>();
+            for (Uri folder : folders)
+            {
+                Folder state = state(folder);
+                if (state != Folder.UNREACHABLE)
+                {
+                    prefs(app).edit().putLong(key(folder), System.currentTimeMillis()).apply();
+                }
+                states.add(state);
+            }
+            done.accept(states);
+        });
+    }
+
+    /** Test's words (P61): "Connected", "Connected · Media (2) is empty", or "Can't reach it · …". Pure. */
+    public static String answer(List<Uri> folders, List<Folder> states)
+    {
+        List<String> empty = new java.util.ArrayList<>();
+        boolean any = false;
+        for (int index = 0; index < states.size(); index++)
+        {
+            Folder state = states.get(index);
+            any |= state != Folder.UNREACHABLE;
+            if (state == Folder.EMPTY)
+            {
+                empty.add(folders.size() > 1 ? FilesPageData.folderName(folders.get(index)) + " (" + (index + 1) + ")"
+                                             : FilesPageData.folderName(folders.get(index)));
+            }
+        }
+        if (!any)
+        {
+            return "Can't reach it · check it's switched on and on this network";
+        }
+        if (empty.isEmpty())
+        {
+            return "Connected";
+        }
+        return "Connected · " + String.join(", ", empty) + (empty.size() == 1 ? " is empty" : " are empty");
+    }
+
+    private static Folder state(Uri folder)
+    {
+        Future<Integer> listing = LIST.submit(() -> {
+            List<?> files = RawListerFactoryWithUpnp.getRawListerForUrl(folder).getFileList();
+            return files == null ? 0 : files.size();
+        });
+        try
+        {
+            return listing.get(LIMIT_SECONDS, TimeUnit.SECONDS) == 0 ? Folder.EMPTY : Folder.HOLDS_FILES;
+        }
+        catch (Exception failed)
+        {
+            listing.cancel(true);
+            return Folder.UNREACHABLE;
+        }
     }
 
     public static long lastSeen(Context context, Uri root)

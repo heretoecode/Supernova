@@ -1,0 +1,257 @@
+package com.archos.mediacenter.video.leanback.files;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
+
+import com.archos.filecorelibrary.MetaFile2;
+import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
+import com.archos.mediacenter.video.player.FileListingOwner;
+import com.archos.mediaprovider.video.MissingMediaActions;
+import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
+import com.archos.mediaprovider.video.VideoStore;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
+
+/**
+ * RULES §24 "Supernova fixes itself" (owner, 4 Dec 2026): the library repairs itself on the Shield, with no press. At
+ * each start (a minute after the app opens), after each scan, and at once when a network title fails to open, each
+ * connection's folders are listed and titles stored under a folder that is now empty or gone are relinked to the same
+ * file in another folder of the connection (FolderRelink). Then the matcher repair runs (MatchRepair). One worker,
+ * never the main thread; at most every six hours unless a failed open asks.
+ */
+public final class SelfRepair
+{
+    static final String CARE = "files_library_care";
+    static final String CARE_LINE = "self_repair_line";
+    private static final String LAST_RUN = "self_repair_last_run";
+    private static final long EVERY_MS = 6L * 60 * 60 * 1000;
+    private static final int MOST_FILES = 20_000;
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "SupernovaSelfRepair");
+        thread.setDaemon(true);
+        thread.setPriority(Thread.MIN_PRIORITY);
+        return thread;
+    });
+
+    private SelfRepair()
+    {
+    }
+
+    /** At start and after a scan: runs when six hours have passed since the last run. */
+    public static void soon(Context context)
+    {
+        if (context == null || "robolectric".equals(android.os.Build.FINGERPRINT))
+            return;
+        Context app = context.getApplicationContext();
+        SharedPreferences care = app.getSharedPreferences(CARE, Context.MODE_PRIVATE);
+        if (System.currentTimeMillis() - care.getLong(LAST_RUN, 0) < EVERY_MS)
+            return;
+        care.edit().putLong(LAST_RUN, System.currentTimeMillis()).apply();
+        WORKER.execute(() -> {
+            relinkAll(app, null);
+            MatchRepair.run(app);
+        });
+    }
+
+    /**
+     * A network title failed to open: its connection is checked now. {@code found} gets the title's new address when
+     * it was found again in another folder, or null (on the worker thread).
+     */
+    public static void afterFailedOpen(Context context, Uri failed, Consumer<Uri> found)
+    {
+        if (context == null || failed == null || "file".equals(failed.getScheme()))
+        {
+            found.accept(null);
+            return;
+        }
+        Context app = context.getApplicationContext();
+        WORKER.execute(() -> found.accept(relinkAll(app, failed)));
+    }
+
+    /** Lists, plans and applies; returns the new address of {@code wanted} when it moved. Worker thread only. */
+    static Uri relinkAll(Context context, Uri wanted)
+    {
+        Uri movedTo = null;
+        try
+        {
+            List<FolderRelink.Stored> rows = new ArrayList<>();
+            for (MissingMediaActions.StoredFile file : MissingMediaActions.read(context))
+                rows.add(new FolderRelink.Stored(file.id(), file.path(), file.size()));
+            Map<String, List<Uri>> connections = FolderRelink.byConnection(LibraryChanges.inLibrary(context));
+            String only = wanted == null ? null : FolderRelink.connection(wanted);
+            for (Map.Entry<String, List<Uri>> connection : connections.entrySet())
+            {
+                if (only != null && !only.equals(connection.getKey()))
+                    continue;
+                Uri moved = repairConnection(context, connection.getValue(), rows, wanted);
+                if (moved != null)
+                    movedTo = moved;
+            }
+        }
+        catch (Exception unavailable)
+        {
+            Diagnostics.event("library_self_repair_skipped", "reason", unavailable.getClass().getSimpleName());
+        }
+        return movedTo;
+    }
+
+    private static Uri repairConnection(Context context, List<Uri> folders, List<FolderRelink.Stored> rows,
+                                        Uri wanted)
+    {
+        Map<Uri, List<FolderRelink.Found>> listings = new HashMap<>();
+        for (Uri folder : folders)
+            listings.put(folder, listAll(context, folder));
+        FolderRelink.Plan plan = FolderRelink.plan(folders, listings, rows);
+        if (plan.moves.isEmpty() && plan.missing.isEmpty() && plan.tidy.isEmpty())
+            return null;
+        Uri movedTo = null;
+        int found = 0;
+        for (FolderRelink.Move move : plan.moves)
+        {
+            try
+            {
+                if (apply(context, move, plan.duplicates.get(move.row().id()), rows))
+                {
+                    found++;
+                    if (wanted != null && ConnectionIdentity.key(wanted).equals(
+                            ConnectionIdentity.key(Uri.parse(move.row().path()))))
+                        movedTo = move.file();
+                }
+            }
+            catch (Exception notMoved)
+            {
+                Diagnostics.event("library_relink_failed", "reason", notMoved.getClass().getSimpleName());
+            }
+        }
+        SharedPreferences health = context.getSharedPreferences(SupernovaLibraryPolicy.HEALTH, 0);
+        SharedPreferences.Editor marks = health.edit();
+        int missing = 0;
+        for (FolderRelink.Stored row : plan.missing)
+        {
+            if (health.contains("media:" + row.id()))
+                continue;
+            marks.putString("media:" + row.id(), SupernovaLibraryPolicy.canonical(Uri.parse(row.path())))
+                .putLong("missing_since:" + row.id(), System.currentTimeMillis());
+            missing++;
+        }
+        marks.apply();
+        int tidied = 0;
+        for (Uri folder : plan.tidy)
+            if (LibraryChanges.apply(context, selection -> selection.remove(folder)))
+                tidied++;
+        String line = FolderRelink.careLine(FilesPageData.givenName(context, folders.get(0)), tidied, found);
+        if (line != null)
+            context.getSharedPreferences(CARE, Context.MODE_PRIVATE).edit().putString(CARE_LINE, line)
+                .remove(CARE_LINE + "_shown").apply();
+        Diagnostics.event("library_self_repair", "found_again", found, "missing", missing, "tidied", tidied,
+                          "folders", folders.size());
+        if (found > 0 || missing > 0)
+        {
+            PreviewLibraryLoader.invalidateHistoryCache(context);
+            context.getContentResolver().notifyChange(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
+        }
+        return movedTo;
+    }
+
+    /** Relinks one title; with a second row already at the new address, the two become one first. */
+    private static boolean apply(Context context, FolderRelink.Move move, Long duplicate,
+                                 List<FolderRelink.Stored> rows) throws Exception
+    {
+        FolderRelink.Stored row = move.row();
+        MissingMediaActions.StoredFile stored = new MissingMediaActions.StoredFile(row.id(), row.path(), row.size());
+        if (duplicate != null)
+        {
+            FolderRelink.Stored other = null;
+            for (FolderRelink.Stored candidate : rows)
+                if (candidate.id() == duplicate)
+                    other = candidate;
+            if (other == null)
+                return false;
+            MissingMediaActions.StoredFile second =
+                new MissingMediaActions.StoredFile(other.id(), other.path(), other.size());
+            if (!FolderRelink.keepStored(lastPlayed(context, row.id()), lastPlayed(context, other.id())))
+                return MissingMediaActions.remove(context, stored);
+            if (!MissingMediaActions.remove(context, second))
+                return false;
+        }
+        return MissingMediaActions.relinkAcrossSources(context, stored, null, move.to(), move.file().toString());
+    }
+
+    private static long lastPlayed(Context context, long id)
+    {
+        try (Cursor cursor = context.getContentResolver().query(VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
+                 new String[] {VideoStore.Video.VideoColumns.ARCHOS_LAST_TIME_PLAYED},
+                 VideoStore.Video.VideoColumns._ID + "=?", new String[] {String.valueOf(id)}, null))
+        {
+            return cursor != null && cursor.moveToFirst() && !cursor.isNull(0) ? cursor.getLong(0) : 0;
+        }
+        catch (RuntimeException unavailable)
+        {
+            return 0;
+        }
+    }
+
+    /** Every file under a folder, or null when it can't be listed (never counted as empty). */
+    private static List<FolderRelink.Found> listAll(Context context, Uri folder)
+    {
+        List<FolderRelink.Found> files = new ArrayList<>();
+        ArrayDeque<Uri> waiting = new ArrayDeque<>();
+        waiting.add(folder);
+        try
+        {
+            while (!waiting.isEmpty() && files.size() < MOST_FILES)
+            {
+                List<MetaFile2> listed = FileListingOwner.directory(context, waiting.remove(), () -> false);
+                if (listed == null)
+                    return null;
+                for (MetaFile2 file : listed)
+                {
+                    if (file.isDirectory())
+                        waiting.add(file.getUri());
+                    else if (file.isFile())
+                        files.add(new FolderRelink.Found(file.getUri(), file.length()));
+                }
+            }
+            return files;
+        }
+        catch (Exception unreachable)
+        {
+            return null;
+        }
+    }
+
+    /**
+     * Library Care's line: shown from the first time Library Care is drawn after the repair, for a day, then
+     * forgotten, so it says so once without vanishing at the next redraw. Main thread.
+     */
+    public static String careLine(Context context)
+    {
+        SharedPreferences care = context.getSharedPreferences(CARE, Context.MODE_PRIVATE);
+        String line = care.getString(CARE_LINE, null);
+        if (line == null)
+            return null;
+        long now = System.currentTimeMillis();
+        long shown = care.getLong(CARE_LINE + "_shown", 0);
+        if (shown == 0)
+        {
+            care.edit().putLong(CARE_LINE + "_shown", now).apply();
+            return line;
+        }
+        if (now - shown > 24L * 60 * 60 * 1000)
+        {
+            care.edit().remove(CARE_LINE).remove(CARE_LINE + "_shown").apply();
+            return null;
+        }
+        return line;
+    }
+}
