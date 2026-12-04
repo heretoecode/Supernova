@@ -64,3 +64,16 @@ Proposal (to approve), joining it to the J2 rule:
 - **The old copy missing, another found:** no chooser; play the found one and say once, in a notice: "Playing the copy
   on Seedbox · the copy on This device wasn't found" with a "Show" button leading to Library Care › Missing files.
 - Approved? Then it goes in the next build's brief, with its mock-up (one chooser screen).
+
+## Fourth report (saved 16:08 local time)
+A short session: one episode played about 7 minutes (13:00–13:07), back out at 13:13, then Settings at 16:07.
+- **R16 Settings written every second while playing.** In those 7 minutes the "viewed ranges" for the episode were
+  written to settings 472 times (about once a second), plus the last-played time and Home's journey every 10 s.
+  It is the same pattern that broke the backup (R3/R4) and a steady drip of disk writes. **Fix:** keep viewed ranges
+  in memory and the database, write them on pause, stop, every 30 s and when leaving; nothing per second in settings.
+  Test: 5 minutes of playback make at most 12 settings writes.
+- **Exits:** the helper process (`next_listing`) ended three times while the app was in front (13:00, 13:13): no harm
+  seen, but the summary should say which process ended. The app itself was ended by Android in the background at
+  13:48 holding 346 MB.
+- Self-repair ran again at 13:00: found again 0, missing 182, tidied 0 (R14 unchanged).
+- Nothing new on the Files tabs (not visited); the NullPointerExceptions are still the 3 Dec ones.

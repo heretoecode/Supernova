@@ -3,8 +3,7 @@
 Updated 4 December 2026. **Released: 0.158.18** (signed 3 Dec; 0.158.17 plus Also translate other languages). Coding
 run finished (report: `docs/0.158/REPORT_0158_C.md` › "Part C, the last run"). Waiting for the owner: the 0.158.18
 walkthrough (`docs/0.158/WALKTHROUGH_0158_18.md`) and a diagnostics report after playing a network file (SFTP opens
-still fail, P54c; now logged). Next: **0.158.19, a small fix build** (`docs/0.158/BRIEF_0158_D.md`: seedbox titles found again, Only Fools and Horses
-matches, Back up now, the sweep, exit records), waiting for the owner's go-ahead; then the full refinement build (walkthrough notes, SFTP fix, diagnostics faults, Stream buffer,
+still fail, P54c; now logged). 0.158.19 signed and checked by the owner 4 Dec (seedbox plays, Only Fools and Horses fixed; walkthrough `docs/0.158/REVIEW_0158_19.md`). Next: **0.158.20** (`docs/0.158/BRIEF_0158_E.md`: the 0.158.19 bugs, small walkthrough fixes, the player and Playback Settings, a Diagnostics folder); then **0.158.21, Settings to its approved design**; then the full refinement build (walkthrough notes, SFTP fix, diagnostics faults, Stream buffer,
 N3), then 0.159 (NOVA clean-out, performance pass) and 0.160 (NOVA catch-up, bug hunt, spring clean); see ROADMAP.md.
 Users and tags approved and Ready for deployment (`USERS_TAGS.md`). Keep this page short and current: update it at the
 end of every session.

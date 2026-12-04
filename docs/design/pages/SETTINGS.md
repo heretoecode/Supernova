@@ -169,7 +169,7 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   scan, whatever the choice.
 
 ## Newer than the pictures (apply these)
-- **Reports always go to Download › Supernova** (no Reports folder row); **Backups folder** uses Supernova's folder
+- **Reports always go to Download › Supernova › Diagnostics** (owner, 4 Dec; was Download › Supernova; no Reports folder row); **Backups folder** uses Supernova's folder
   picker with Android's grant once behind it (owner, 19 Nov).
 - Skipping has **four** choices (owner, 13 Nov round 2), not the three drawn in `04`.
 - Open videos in another player stays in **Playback › General** and opens Supernova's own Play With list.
