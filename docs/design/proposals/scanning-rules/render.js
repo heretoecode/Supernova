@@ -19,7 +19,7 @@ function sections(focus) {
     { ic: DEVICE, n: 'Watch this device', l: 'Looks when a video is copied on, never for Supernova\'s own files',
       k: 'sw', v: true },
     { ic: SMALL, n: 'Skip small files', l: 'Keeps samples and trailers out', k: 'step', v: 'Under 100 MB' },
-    { ic: F.I.folder, n: 'Skip folders named', l: 'On every drive and connection', k: 'go', v: 'Sample, Extras' },
+    { ic: F.I.folder, n: 'Skip folders named', l: 'On every drive and connection', k: 'go', v: 'Sample, Making of' },
   ]];
   find[2].forEach(r => {
     r.on = r.n === focus;
@@ -35,14 +35,18 @@ function s01() {
 const mark = ic => `<span style="width:40px;display:flex;justify-content:center;color:inherit;flex:none">${svg(ic, 28)}</span>`;
 
 function s02() {
-  const names = ['Sample', 'Extras', 'Featurettes', 'Behind the scenes'];
+  const common = [['Sample', true], ['Samples', false], ['Trailers', false], ['Featurettes', false],
+    ['Behind the Scenes', false], ['Deleted Scenes', false], ['Interviews', false], ['Extras', false]];
+  const fold = mark(F.I.folder);
   const rows = [[mark(F.I.plus || '<path d="M12 5v14M5 12h14"/>'), 'Add a name', '', false, false],
-    ...names.map((n, k) => [mark(F.I.folder), n, k === 1 ? '<span style="flex:1;text-align:right;padding-left:40px;font-weight:500">'
-      + 'Remove</span>' : '', false, k === 1]),
-    '<div style="padding:18px 24px 6px;font-size:24px;color:#c9d3e6;line-height:34px">Capital letters don\'t matter.<br>'
-      + 'Everything inside these folders is skipped too.</div>'];
+    S.grp('Common Names'),
+    ...common.map(([n, t], k) => [fold, n, '', t, k === 2]),
+    S.grp('Your Names'),
+    [fold, 'Making of', '', true, false],
+    '<div style="padding:18px 24px 6px;font-size:24px;color:#c9d3e6;line-height:34px">Ticked names are skipped.<br>'
+      + 'Capital letters don\'t matter.</div>'];
   return S.page('Library', sections('Skip folders named'), { cap: '', arrows: false,
-    extra: S.cl(rows, { top: 900, width: 640 }) });
+    extra: S.cl(rows, { top: 520, width: 640 }) });
 }
 
 function s03() {
