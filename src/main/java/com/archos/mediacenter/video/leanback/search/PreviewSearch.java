@@ -563,6 +563,10 @@ public final class PreviewSearch extends LinearLayout {
             row.addView(name, nameSize);
             TextView line2 = text(feature[2], 14);
             line2.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+            // P91 (0.158.20): a line too long for the column wraps under itself; it is never cut.
+            line2.setSingleLine(false);
+            line2.setMaxLines(2);
+            line2.setEllipsize(null);
             row.addView(line2, new LayoutParams(0, -2, 1));
             tips.addView(row);
         }

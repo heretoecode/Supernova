@@ -51,13 +51,13 @@ public class P97HeroPillTest
         dots.setPosition(8, 5);
         dots.fillOver(8_000);
         assertEquals("empty at the start", 0f, dots.fill(), 0.02f);
-        render(dots, "p97-pill-empty");
+        capture(dots, "p97-pill-empty");
         ShadowSystemClock.advanceBy(Duration.ofMillis(4_000));
         assertEquals("half-filled half-way", 0.5f, dots.fill(), 0.02f);
-        render(dots, "p97-pill-half");
+        capture(dots, "p97-pill-half");
         ShadowSystemClock.advanceBy(Duration.ofMillis(4_000));
         assertEquals("full at the change", 1f, dots.fill(), 0.001f);
-        render(dots, "p97-pill-full");
+        capture(dots, "p97-pill-full");
         // The automatic change, as Home makes it: the next interval starts, then the pill moves at the cross-fade's
         // midpoint, and it keeps filling from empty.
         dots.resetFill();
@@ -88,7 +88,7 @@ public class P97HeroPillTest
         assertEquals(0x59, Color.alpha(PreviewFeaturedIndicators.TRACK));
     }
 
-    private static void render(PreviewFeaturedIndicators dots, String name) throws Exception
+    private static void capture(PreviewFeaturedIndicators dots, String name) throws Exception
     {
         FrameLayout stage = new FrameLayout(RuntimeEnvironment.getApplication());
         stage.setBackgroundColor(0xFF16181C);

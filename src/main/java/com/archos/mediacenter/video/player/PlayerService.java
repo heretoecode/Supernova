@@ -1617,7 +1617,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             mPlaybackSession.coverageId = mVideoInfo.id;
             mPlaybackSession.coverage = PlaybackViewingCoverage.decode(
                 mPreferences.getString("supernova_viewed_ranges:" + mVideoInfo.id, "[]"));
-            mCoverageWrites.reset();
+            coverageWrites().reset();
             mPreferences.edit()
                 .putBoolean("supernova_viewed_eligible:" + mVideoInfo.id,
                             mPlaybackSession.coverage.eligible(getEffectiveDurationMs()))
@@ -1646,7 +1646,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     }
                     mPlaybackSession.coverage.add(mPlaybackSession.samplePosition, position);
                     // R16 (0.158.20): kept in memory; written with the 30 s checkpoint, and on pause, stop and leaving.
-                    mCoverageWrites.changed(now);
+                    coverageWrites().changed(now);
                 }
             }
         }
@@ -1659,8 +1659,15 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         saveVideoStateIfReady(false);
     }
 
-    /** R16: the viewed ranges, written only when due (see CoverageWrites). */
-    private final CoverageWrites mCoverageWrites = new CoverageWrites();
+    /** R16: the viewed ranges, written only when due (see CoverageWrites). Made on first use. */
+    private CoverageWrites mCoverageWrites;
+
+    private CoverageWrites coverageWrites()
+    {
+        if (mCoverageWrites == null)
+            mCoverageWrites = new CoverageWrites();
+        return mCoverageWrites;
+    }
 
     private void writeCoverage(long now)
     {
@@ -1671,13 +1678,13 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             .putBoolean("supernova_viewed_eligible:" + mVideoInfo.id,
                         mPlaybackSession.coverage.eligible(getEffectiveDurationMs()))
             .apply();
-        mCoverageWrites.written(now);
+        coverageWrites().written(now);
     }
 
     /** R16: pause, stop and leaving write what is not yet written. */
     private void flushCoverage()
     {
-        if (mCoverageWrites.flush() && !PrivateMode.isActive())
+        if (coverageWrites().flush() && !PrivateMode.isActive())
             writeCoverage(SystemClock.elapsedRealtime());
     }
 
@@ -1689,11 +1696,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         // R16: while playing, settings are written at one moment every 30 s (the 10 s checkpoints in between go to
         // the library only); pause, stop and leaving write at once.
         long checkpointAt = SystemClock.elapsedRealtime();
-        boolean settingsDue = !periodic || mCoverageWrites.due(checkpointAt);
+        boolean settingsDue = !periodic || coverageWrites().due(checkpointAt);
         if (settingsDue)
         {
             flushCoverage();
-            mCoverageWrites.checkpointed(checkpointAt);
+            coverageWrites().checkpointed(checkpointAt);
         }
         if (!mPlaybackSession.outputEstablished)
         {

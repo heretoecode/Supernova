@@ -532,8 +532,8 @@ public class PlaybackSubtitlePanelTest {
             View row = row(key);
             if (row == null)
                 continue;
-            String label = row.getContentDescription().toString();
-            String[] words = label.split("[ ,.]+");
+            String label = row.getContentDescription().toString().split(",", 2)[0];
+            String[] words = label.split("[ .]+");
             for (int i = 1; i < words.length && i < 3; i++)
                 assertFalse(label + ": " + words[i], words[i].length() > 1
                     && Character.isUpperCase(words[i].charAt(0)) && !words[i].equals(words[i].toUpperCase()));

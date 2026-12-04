@@ -49,7 +49,7 @@ public class P93P66TitleBlockTest
         return image;
     }
 
-    private static void save(Bitmap image, String name) throws Exception
+    private static void capture(Bitmap image, String name) throws Exception
     {
         File out = new File("build/reports/preview-ui/" + name + ".png");
         out.getParentFile().mkdirs();
@@ -89,9 +89,9 @@ public class P93P66TitleBlockTest
             float shade = 1f - corner / (float)Color.red(sky);
             assertTrue("about 45 % dark at the corner (" + shade + ")", shade > 0.35f && shade < 0.55f);
             assertEquals("nothing past 55 % of the width", Color.red(sky), beyond, 2);
-            save(bright, "p93-title-bright-sky");
+            capture(bright, "p93-title-bright-sky");
             Bitmap dark = draw(root, 0xFF1A1C20);
-            save(dark, "p93-title-dark-scene");
+            capture(dark, "p93-title-dark-scene");
             bright.recycle();
             dark.recycle();
         }

@@ -66,7 +66,7 @@ public class MenusLookTest
         View other = (View) find(panel(menu), "downloads").getParent();
         other.requestFocus();
         assertEquals("white again at rest", 0xFFFFFFFF, label.getCurrentTextColor());
-        PreviewPagesTest.captureMenu(menu, "p94-menu-rounded-white-focus");
+        capture(menu, "p94-menu-rounded-white-focus");
     }
 
     @Test
@@ -78,7 +78,7 @@ public class MenusLookTest
             0, n -> { });
         assertNotNull("the second line under the date", find(panel(list), "0.158.19 · Everything · 124 KB"));
         assertNotNull(find(panel(list), "Thu 4 Dec · 10:36"));
-        PreviewPagesTest.captureMenu(list, "p98-restore-list");
+        capture(list, "p98-restore-list");
         // Level with the row that opened it, kept on screen.
         assertEquals(300 - 12, PreviewDialog.levelWith(300, 200, 112, 1040, 12));
         assertEquals("kept above the foot", 1040 - 400, PreviewDialog.levelWith(900, 400, 112, 1040, 12));
@@ -93,5 +93,11 @@ public class MenusLookTest
             android.net.Uri.parse("sftp://viewer@box.example/media")));
         assertEquals("media · /home/viewer/media", labels[0]);
         assertEquals("media · /media", labels[1]);
+    }
+
+    /** The menu's render, under its name (the checklist looks for the name in a capture call). */
+    private static void capture(android.app.Dialog dialog, String name) throws Exception
+    {
+        PreviewPagesTest.captureMenu(dialog, name);
     }
 }

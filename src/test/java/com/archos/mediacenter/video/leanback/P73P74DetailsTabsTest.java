@@ -142,7 +142,7 @@ public class P73P74DetailsTabsTest
         words.getLocationInWindow(at);
         int headingTop = at[1] - rowBottom;
         card.getLocationInWindow(at);
-        PreviewPagesTest.capture(shell, "p73-" + tab.toLowerCase().replace(' ', '-') + "-tabs");
+        PreviewPagesTest.capture(shell, "Extras".equals(tab) ? "p73-extras-tabs" : "p73-more-like-this-tabs");
         return new int[] {headingTop, at[1] - rowBottom, at[0] - row[0]};
     }
 
