@@ -1391,6 +1391,16 @@ public final class PreviewPages extends FrameLayout {
         PreviewMetadata.library(getContext(), snapshot, tab);
     }
 
+    /** P55: the current page from its top, its remembered place forgotten. */
+    public void toTopOfPage() {
+        reopenPending = false;
+        if (tab >= 0 && tab < anchors.length) {
+            anchors[tab] = null;
+            scrollStates[tab] = null;
+        }
+        list.scrollToPosition(0);
+    }
+
     private void requestNetworkEntryFocus() {
         if (!networkEntryPending || tab != 3 || !isAttachedToWindow())
             return;

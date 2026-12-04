@@ -504,6 +504,14 @@ public class MainFragment extends ExperimentalBrowseFragment implements LoaderMa
             navigateTop(tab);
     }
 
+    /** P55: Home at its top, focus on Home in the top bar. */
+    void openHomeAfterLongAway() {
+        navigateTop(0);
+        mPreviewPages.toTopOfPage();
+        if (mNavigation != null)
+            mNavigation.focusSelectedTab();
+    }
+
     private static final String[] PAGE_NAMES = {"home", "movies", "tv", "files"};
 
     private static String pageName(int tab) {
@@ -748,6 +756,10 @@ public class MainFragment extends ExperimentalBrowseFragment implements LoaderMa
             log.debug("onResume");
         super.onResume();
         consumePreviewNavigation();
+        // P55 (RULES §16 Reopening): back after more than 30 minutes away while the app was still running: Home,
+        // focus on Home in the top bar (a fresh start already opens there).
+        if (ReopenMemory.takeHomeNext() && mPreviewPages != null && mPreviewHasResumed)
+            openHomeAfterLongAway();
         if (mPreviewPages != null) {
             Loader<Cursor> preview =
                 LoaderManager.getInstance(this).getLoader(PreviewLibraryLoader.ID);

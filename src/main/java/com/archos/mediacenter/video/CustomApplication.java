@@ -1980,6 +1980,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
     @Override
     public void onStart(@NonNull LifecycleOwner owner) {
         isForeground = true;
+        // P55 (RULES §16 Reopening): back after more than 30 minutes away opens Home.
+        com.archos.mediacenter.video.leanback.ReopenMemory.back(this, System.currentTimeMillis());
         // Handle foreground state
         if (log.isDebugEnabled())
             log.debug("onStart: lifecycle app now in ForeGround");
@@ -1990,6 +1992,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
     public void onStop(@NonNull LifecycleOwner owner) {
         // Handle background state
         isForeground = false;
+        com.archos.mediacenter.video.leanback.ReopenMemory.left(this, System.currentTimeMillis());
         if (log.isDebugEnabled())
             log.debug("onStop: lifecycle app now in BackGround");
         handleForeGround(false);

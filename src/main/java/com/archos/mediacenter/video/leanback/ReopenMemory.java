@@ -9,7 +9,9 @@ import androidx.preference.PreferenceManager;
 /**
  * Remembers the page and the focused item while the app is open, so that when Android ends the app in the
  * background it reopens where the owner was (owner decision 23.2). A restart of the device, or leaving with Back,
- * starts again on Home.
+ * starts again on Home. P55 (owner, 4 Dec 2026; RULES §16 Reopening): left more than 30 minutes ago, however it was
+ * left (closed, ended by Android or only in the background), it opens on Home; within 30 minutes it returns where
+ * the owner was.
  */
 public final class ReopenMemory
 {
@@ -22,6 +24,13 @@ public final class ReopenMemory
     private static final String POSITION = "reopen_position";
     private static final String INNER = "reopen_inner";
     private static final String BOOT = "reopen_boot_ms";
+    private static final String LEFT = "reopen_left_ms";
+
+    /** P55: away longer than this opens Home. */
+    static final long AWAY_MS = 30 * 60_000L;
+
+    /** P55: set when the app comes back after a long time away while it was still running; Home takes it. */
+    private static volatile boolean homeNext;
 
     public static final class Place
     {
@@ -55,6 +64,38 @@ public final class ReopenMemory
         return tab >= 0 && tab < 4;
     }
 
+    /** P55: true when the app was left (leftMs, wall clock; 0 for not known) more than 30 minutes before now. */
+    static boolean awayTooLong(long leftMs, long nowMs)
+    {
+        return leftMs > 0 && nowMs - leftMs > AWAY_MS;
+    }
+
+    /** P55: the whole app went to the background (every page hidden): remember when. */
+    public static void left(Context context, long nowMs)
+    {
+        PreferenceManager.getDefaultSharedPreferences(context).edit().putLong(LEFT, nowMs).apply();
+    }
+
+    /**
+     * P55: the app is in front again. If it was away too long while still running, Home is asked for (the page
+     * takes it with {@link #takeHomeNext()}); the mark is cleared either way.
+     */
+    public static void back(Context context, long nowMs)
+    {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        if (awayTooLong(prefs.getLong(LEFT, 0), nowMs))
+            homeNext = true;
+        prefs.edit().remove(LEFT).apply();
+    }
+
+    /** P55: true once after a long time away with the app still running. */
+    public static boolean takeHomeNext()
+    {
+        boolean home = homeNext;
+        homeNext = false;
+        return home;
+    }
+
     private static long bootMs()
     {
         return System.currentTimeMillis() - SystemClock.elapsedRealtime();
@@ -76,11 +117,23 @@ public final class ReopenMemory
         editor.apply();
     }
 
-    /** The remembered place, or null on a first launch, after a device restart or after leaving with Back. */
+    /**
+     * The remembered place, or null on a first launch, after a device restart, after leaving with Back, or when the
+     * app was left more than 30 minutes ago (P55).
+     */
     public static Place load(Context context)
+    {
+        return load(context, System.currentTimeMillis());
+    }
+
+    static Place load(Context context, long nowMs)
     {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         int tab = prefs.getInt(TAB, -1);
+        if (awayTooLong(prefs.getLong(LEFT, 0), nowMs))
+        {
+            return null;
+        }
         if (!validTab(tab) || !sameBoot(prefs.getLong(BOOT, 0), bootMs()))
         {
             return null;
