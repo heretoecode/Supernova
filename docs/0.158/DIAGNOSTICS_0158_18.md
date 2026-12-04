@@ -78,7 +78,7 @@ Also:
 - **Seedbox playback itself is healthy** when the address is right: opened in 0.14 s, first picture in about 2 s;
   a 333 ms hitch at the start.
 
-## Diagnostics upgrade: catch what this report missed (proposed 4 Dec, waiting for the owner)
+## Diagnostics upgrade: catch what this report missed (approved 4 Dec, all twelve, for the next refinement build)
 
 | # | Gap tonight | Upgrade |
 | --- | --- | --- |
@@ -92,5 +92,5 @@ Also:
 | G8 | Background busyness wasn't flagged | Health summary lines for background requests a minute, settings writes a minute, thread count and native memory, each with a limit |
 | G9 | The backup didn't say what changed | A failed backup names the setting that changed (its name, never its value) and what changed it |
 | G10 | Artwork failures "not known" | Record the reason (not found, timeout, decode, cancelled) |
-| G11 | You have to tell us the time | **Mark this moment** (parked idea): a long press of a remote button drops a marker ("owner marker 01:03") into the logs, so the report shows exactly where you saw something. Suggested as part of this upgrade; the owner decides |
+| G11 | You have to tell us the time | **Mark this moment** (parked idea): a long press of a remote button drops a marker ("owner marker 01:03") into the logs, so the report shows exactly where you saw something. Approved 4 Dec: RULES §24 |
 | G12 | The health summary mixes seven days | A "This session" block at the top (since the app last started) above the seven-day block |

@@ -123,7 +123,7 @@ Items already built or scheduled are left out (see the bottom of this file).
 - **Continue Watching on the Shield's home screen (NOVA 6.6.9 #2042; owner, 2 Dec: held back):** Supernova's
   in-progress titles and next episodes in the Shield's own Continue Watching row. To build with users and tags (per
   user), on our own design.
-- **Mark this moment (30 Nov, left out for now):** hold Play/Pause about two seconds to drop a marker (time, page,
+- **[Moved to the next refinement build, 4 Dec: RULES §24, DIAGNOSTICS_0158_18 G11]** **Mark this moment (30 Nov, left out for now):** hold Play/Pause about two seconds to drop a marker (time, page,
   focus) into the diagnostics, with a brief "Marked" notice. The Shield locks the Menu button.
 - **Rectangular QR codes** — not used because most phone cameras can't read them; square kept (item 32).
 

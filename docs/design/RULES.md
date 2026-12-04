@@ -517,6 +517,11 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 
 ## 24. Behaviour decisions (how things work)
 Latest decision only; the diary entry it came from is named so the reasoning can be found.
+- **Mark this moment (owner, 4 Dec; diagnostics G11):** hold Play/Pause about two seconds, anywhere in the app, to
+  drop a marker into the diagnostics: the time, page, focused item, and a snapshot like an error's (memory, threads,
+  what's running, the last minutes of detail kept with it). A small notice "Moment marked · 01:03" for two seconds,
+  in the standard notice style. In the player the hold doesn't pause or play (a short press still does). The report
+  lists markers at the top, each with what was happening around it.
 - **Streaming service order:** Your services is one ordered list (move gesture; "Your first choice goes at the top").
   Wherever a title is on more than one of your services, the top one is used: its logo shows and OK opens it.
   Replaces "Show first" (one preferred service, 0.155 notes) and "asks which when more than one has it" (0.157 §29).
