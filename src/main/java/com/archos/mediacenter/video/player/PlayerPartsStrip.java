@@ -79,6 +79,7 @@ final class PlayerPartsStrip implements PlayerController.Strip
     private final TextView chaptersTab;
     private final TextView episodesTab;
     private final HorizontalScrollView row;
+    private final View rule;
     private final LinearLayout cards;
     private final List<Card> shown = new ArrayList<>();
     private String mode = CHAPTERS;
@@ -110,7 +111,7 @@ final class PlayerPartsStrip implements PlayerController.Strip
         tabs.addView(episodesTab);
         root.addView(tabs, new LinearLayout.LayoutParams(-1, -2));
         // The shared tab row (RULES §3; player v8-v11): a faint line under the row, the open tab underlined on it.
-        View rule = new View(context);
+        rule = new View(context);
         // The line under the tabs is the library toolbar line (PLAYER.md): white 35%, fading at both ends.
         rule.setBackground(new com.archos.mediacenter.video.leanback.LiftedPenLine());
         LinearLayout.LayoutParams ruleSize = new LinearLayout.LayoutParams(-1, Math.max(1, dp(1)));
@@ -119,6 +120,8 @@ final class PlayerPartsStrip implements PlayerController.Strip
         // PL3 (owner, 18 Nov 2026): the tab line to the cards 35% closer (32 dp with the cards' padding, now 21).
         ruleSize.bottomMargin = dp(13);
         root.addView(rule, ruleSize);
+        // P64: at rest only the tabs wait under the controls (`tv/01`); the line and the cards come with Down (`02`).
+        rule.setVisibility(View.GONE);
         tabs.getViewTreeObserver().addOnGlobalFocusChangeListener((before, after) -> paintTabs());
         row = new HorizontalScrollView(context);
         row.setTag(TAG_ROW);
@@ -269,6 +272,7 @@ final class PlayerPartsStrip implements PlayerController.Strip
             return;
         expanded = false;
         row.setVisibility(View.GONE);
+        rule.setVisibility(View.GONE);
         chaptersTab.setSelected(false);
         episodesTab.setSelected(false);
         openTab(chaptersTab, false);
@@ -285,6 +289,7 @@ final class PlayerPartsStrip implements PlayerController.Strip
             expanded = true;
             signature = "";
             row.setVisibility(View.VISIBLE);
+            rule.setVisibility(View.VISIBLE);
             row.setTranslationY(dp(24));
             row.setAlpha(0f);
             row.animate().translationY(0).alpha(1f).setDuration(200).start();
@@ -618,7 +623,9 @@ final class PlayerPartsStrip implements PlayerController.Strip
         tab.setTag("player.strip.tab." + name);
         tab.setTextSize(15);
         tab.setGravity(Gravity.CENTER);
-        tab.setPadding(dp(10), dp(6), dp(10), dp(8));
+        // P64 (owner, 4 Dec; `refine-0158-19/tv/01`): the tab is the small box, 52 px at 1080p, its word centred.
+        tab.setIncludeFontPadding(false);
+        tab.setPadding(dp(10), 0, dp(10), 0);
         tab.setFocusable(true);
         tab.setFocusableInTouchMode(true);
         tab.setClickable(true);
@@ -635,7 +642,8 @@ final class PlayerPartsStrip implements PlayerController.Strip
             setMode(name);
             focusCurrentCard();
         });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        LinearLayout.LayoutParams lp =
+            new LinearLayout.LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
         lp.rightMargin = dp(20);
         tab.setLayoutParams(lp);
         return tab;
