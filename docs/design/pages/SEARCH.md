@@ -40,6 +40,10 @@ Rules: `docs/design/RULES.md` (§1, §2, §3, §5, §6, §7, §7b, §14, §14c, 
 - Cards are artwork: focus grows them with the 4 px ring (RULES §14), never a box.
 
 ## Results
+- **Searching (owner, 4 Dec, P78; `search-v7/tv/12`–`13`):** while a search runs, a line of its own at the top of the
+  right side: the ring and "Searching for "june"…" together, "Looking through 2,155 titles in your library" under it;
+  the landing (Genres, People) moves down below it. When results arrive they take the whole right side; focus stays
+  on the keyboard. Results within 2 s of the last key.
 - **The library is the key:** Search looks in the library. Nothing in the library matches → no streaming results.
 - **In your library** (books-and-films icon): every matching title as its own row; second line "2019 · TV show · 4
   seasons" / "2025 · Movie · 1 h 52 min"; a person match lists each title with the reason ("Mara Ellison · creator").
