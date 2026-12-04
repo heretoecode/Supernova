@@ -17,6 +17,8 @@ final class PreviewFeaturedIndicators extends View
 {
     static final float PILL_DP = 28f;
     static final float DOT_DP = 5f;
+    /** P97 (owner, 4 Dec): the empty pill is a dim track, white at about 35%; white fills it left to right. */
+    static final int TRACK = 0x59FFFFFF;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private float[] weights = new float[0];
@@ -31,6 +33,8 @@ final class PreviewFeaturedIndicators extends View
     private float fillFrom;
     private long fillStart;
     private long fillEnd;
+    /** P97: the last interval asked for, so an automatic change starts the new pill filling at once. */
+    private long fillMs;
 
     PreviewFeaturedIndicators(Context context)
     {
@@ -50,7 +54,14 @@ final class PreviewFeaturedIndicators extends View
         {
             morph.cancel();
         }
+        // P97 (owner's video, 4 Dec): after an automatic change the new pill starts empty and fills again at once;
+        // after a press it stays empty (the 30 s pause), as the press already stopped the fill.
+        boolean wasFilling = filling;
         resetFill();
+        if (wasFilling && count > 1)
+        {
+            fillOver(fillMs);
+        }
         if (count == 0)
         {
             weights = new float[0];
@@ -61,7 +72,9 @@ final class PreviewFeaturedIndicators extends View
         int actual = count;
         int position = Math.floorMod(selected, actual);
         int shown = Math.min(8, actual);
-        int target = actual <= 8 ? position : Math.min(7, Math.round(position * 7f / (actual - 1)));
+        // P97: the pill moves with every change. With more than eight heroes it used to be scaled onto eight dots, so
+        // several heroes in a row shared one dot and the pill seemed stuck; it now steps along and wraps round.
+        int target = position % shown;
         current = target;
         setContentDescription("Featured title " + (position + 1) + " of " + actual
                               + ", Left or Right on More to change title");
@@ -90,6 +103,10 @@ final class PreviewFeaturedIndicators extends View
     /** Fills the current pill from where it is to full over {@code remainingMs} (the time to the next hero). */
     void fillOver(long remainingMs)
     {
+        if (fill <= 0f)
+        {
+            fillMs = Math.max(1, remainingMs);
+        }
         fillFrom = fill;
         fillStart = android.os.SystemClock.uptimeMillis();
         fillEnd = fillStart + Math.max(1, remainingMs);
@@ -128,6 +145,12 @@ final class PreviewFeaturedIndicators extends View
         invalidate();
     }
 
+    /** P97: the dot the pill is on (tests). */
+    int currentDot()
+    {
+        return current;
+    }
+
     float fill()
     {
         advanceFill();
@@ -159,7 +182,7 @@ final class PreviewFeaturedIndicators extends View
             float weight = weights[i];
             float width = (DOT_DP + (PILL_DP - DOT_DP) * weight) * density;
             // Soft white for the rest and for the current pill's empty part; white as it fills (no blue, RULES §6).
-            paint.setColor(i == current ? 0x66FFFFFF : ColorUtils.blendARGB(0x66FFFFFF, 0xFFFFFFFF, weight));
+            paint.setColor(i == current ? TRACK : ColorUtils.blendARGB(0x66FFFFFF, 0xFFFFFFFF, weight));
             canvas.drawRoundRect(left, top, left + width, top + height, radius, radius, paint);
             if (i == current && fill > 0f)
             {

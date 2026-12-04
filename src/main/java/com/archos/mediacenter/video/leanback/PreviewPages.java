@@ -723,6 +723,15 @@ public final class PreviewPages extends FrameLayout {
             heroClock.suspend();
     }
 
+    /** P97: the per-minute Home line: hero changes made, and what held them when none. */
+    private final HeroMinute heroMinute = new HeroMinute();
+
+    private void heroMinute(long now, boolean changed, String held) {
+        String line = heroMinute.note(now, changed, held);
+        if (line != null)
+            com.archos.mediacenter.video.diagnostics.Diagnostics.event("home_hero_minute", "summary", line);
+    }
+
     private final Runnable rotateFeatured = new Runnable() {
         @Override
         public void run() {
@@ -734,11 +743,17 @@ public final class PreviewPages extends FrameLayout {
             boolean visible = tab == 0 && hasWindowFocus() && isShown() && !list.canScrollVertically(-1);
             int count = featuredCandidates().size();
             heroClock.interval(heroInterval());
-            if (heroClock.due(now, visible, motionAllowed(), count))
+            boolean changed = heroClock.due(now, visible, motionAllowed(), count);
+            if (changed)
                 changeFeatured(1, false);
             boolean idle = now - lastInteraction >= HeroRotationPolicy.IDLE_MS;
+            heroMinute(now, changed, HeroMinute.heldBy(tab == 0, hasWindowFocus(), !list.canScrollVertically(-1),
+                                                       idle, motionAllowed(), count));
             if (featuredIndicators != null) {
                 if (visible && idle && motionAllowed() && count > 1) {
+                    // P97: an automatic change starts the new pill empty and filling at once.
+                    if (changed)
+                        featuredIndicators.resetFill();
                     featuredIndicators.fillOver(heroClock.delay(now));
                     prefetchNextHero();
                 } else
