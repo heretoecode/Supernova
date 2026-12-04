@@ -481,8 +481,18 @@ public final class FilesPage extends LinearLayout
         show(tabs.openTab());
     }
 
+    /** G6: the tab shown last, so each switch is logged from one tab to the next. */
+    private int shownTab = -1;
+
     private void show(int tab)
     {
+        if (tab != shownTab && tab >= 0 && tab < TABS.length)
+        {
+            com.archos.mediacenter.video.diagnostics.DiagnosticTimings.filesTabSwitch(
+                this, shownTab < 0 ? "none" : TABS[shownTab], TABS[tab],
+                com.archos.mediacenter.video.leanback.RemoteIdle.lastKeyAt());
+        }
+        shownTab = tab;
         View focus = findFocus();
         String key = focus != null && isInside(body, focus) ? keyOf(focus) : null;
         boolean parked = park();

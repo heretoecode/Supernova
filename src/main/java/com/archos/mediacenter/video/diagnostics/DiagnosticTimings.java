@@ -76,6 +76,62 @@ public final class DiagnosticTimings
         page.invalidate();
     }
 
+    /** G6: the limit for a Files tab switch, key press to the new tab drawn. */
+    public static final long FILES_TAB_LIMIT_MS = 400;
+
+    /**
+     * G6 (owner, 4 Dec 2026; BRIEF_0158_D §3): each Files tab switch (This Device, Connections, Library Care, Your
+     * Library) is timed from the key press to the new tab drawn, with what was running in the background then, so a
+     * slow tab can be told apart from a busy Shield. {@code keyAt} is the press (elapsed realtime), or 0 if none.
+     */
+    public static void filesTabSwitch(View page, String from, String to, long keyAt)
+    {
+        if (page == null || !Diagnostics.enabled())
+            return;
+        long now = SystemClock.elapsedRealtime();
+        long started = keyAt > 0 && now - keyAt < 2000 ? keyAt : now;
+        ViewTreeObserver.OnPreDrawListener[] holder = {null};
+        holder[0] = () -> {
+            page.getViewTreeObserver().removeOnPreDrawListener(holder[0]);
+            page.post(() -> Diagnostics.event("files_tab_switch", "from", from, "to", to, "drawn_ms",
+                                              SystemClock.elapsedRealtime() - started, "background",
+                                              busy(threads())));
+            return true;
+        };
+        page.getViewTreeObserver().addOnPreDrawListener(holder[0]);
+        page.invalidate();
+    }
+
+    private static Thread[] threads()
+    {
+        ThreadGroup root = Thread.currentThread().getThreadGroup();
+        while (root != null && root.getParent() != null)
+            root = root.getParent();
+        if (root == null)
+            return new Thread[0];
+        Thread[] all = new Thread[root.activeCount() + 16];
+        int count = root.enumerate(all, true);
+        return java.util.Arrays.copyOf(all, count);
+    }
+
+    /** Supernova's own workers that were busy (running, not waiting for work), by name; "none" if none. Pure. */
+    static String busy(Thread[] threads)
+    {
+        java.util.TreeSet<String> names = new java.util.TreeSet<>();
+        for (Thread thread : threads)
+        {
+            if (thread == null || thread == Thread.currentThread())
+                continue;
+            String name = thread.getName();
+            boolean ours = name.startsWith("Supernova") || name.startsWith("MediaScanner")
+                || name.contains("Scrap") || name.startsWith("Preview");
+            Thread.State state = thread.getState();
+            if (ours && (state == Thread.State.RUNNABLE || state == Thread.State.BLOCKED))
+                names.add(name.replaceAll("[-#]?\\d+$", ""));
+        }
+        return names.isEmpty() ? "none" : String.join(", ", names);
+    }
+
     /**
      * A NOVA screen or piece that still starts (activities and fragments outside Supernova's own pages), once per
      * process with the page it ran on, so the clean-out works from a list.

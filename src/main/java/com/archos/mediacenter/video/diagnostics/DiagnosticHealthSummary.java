@@ -46,6 +46,9 @@ final class DiagnosticHealthSummary
         long focusSlips = 0;
         TreeSet<String> legacy = new TreeSet<>();
         Map<String, Integer> reasons = new java.util.HashMap<>();
+        Map<String, long[]> filesTabs = new TreeMap<>();
+        Map<String, String> filesTabWhile = new TreeMap<>();
+        JSONObject lastExit = null;
         for (JSONObject r : records)
         {
             String event = r.optString("event");
@@ -93,6 +96,25 @@ final class DiagnosticHealthSummary
                 case "focus_anomaly_suspected":
                     focusSlips++;
                     break;
+                case "files_tab_switch":
+                {
+                    String to = r.optString("to", "unknown");
+                    long[] slowest = filesTabs.computeIfAbsent(to, k -> new long[] {-1});
+                    if (r.optLong("drawn_ms") > slowest[0])
+                    {
+                        slowest[0] = r.optLong("drawn_ms");
+                        filesTabWhile.put(to, r.optString("from") + " → " + to + ", background: "
+                                              + r.optString("background", "none"));
+                    }
+                    break;
+                }
+                case "previous_session_unclean_exit":
+                case "android_process_exit":
+                case "android_process_exit_low_memory":
+                case "android_process_exit_user_stop":
+                    if (lastExit == null || r.optLong("exit_utc_ms") > lastExit.optLong("exit_utc_ms"))
+                        lastExit = r;
+                    break;
                 case "legacy_component_started":
                     legacy.add(r.optString("component") + " (" + r.optString("page") + ")");
                     break;
@@ -119,6 +141,11 @@ final class DiagnosticHealthSummary
         if (switchMax >= 0)
             line(switchMax > PAGE_SWITCH_LIMIT_MS, over, within, String.format(Locale.ROOT,
                 "Slowest page switch: %s, %d ms (limit %d ms)", switchWorst, switchMax, PAGE_SWITCH_LIMIT_MS));
+        // G6: each Files tab's slowest switch, key press to drawn, with what was running then.
+        for (Map.Entry<String, long[]> tab : filesTabs.entrySet())
+            line(tab.getValue()[0] > DiagnosticTimings.FILES_TAB_LIMIT_MS, over, within, String.format(Locale.ROOT,
+                "Files tab %s: slowest %d ms (%s; limit %d ms)", tab.getKey(), tab.getValue()[0],
+                filesTabWhile.get(tab.getKey()), DiagnosticTimings.FILES_TAB_LIMIT_MS));
         for (Map.Entry<String, long[]> f : frames.entrySet())
         {
             if (f.getValue()[0] <= 0)
@@ -134,6 +161,8 @@ final class DiagnosticHealthSummary
         line(!legacy.isEmpty(), over, within, "NOVA pieces that ran: " +
             (legacy.isEmpty() ? "none" : legacy.size() + ": " + android.text.TextUtils.join(", ", legacy)) + " (limit none)");
         StringBuilder text = new StringBuilder("Health summary (over the limit first)\n");
+        if (lastExit != null)
+            text.append(lastRunEnded(lastExit)).append('\n');
         List<Map.Entry<String, Integer>> top = new ArrayList<>(reasons.entrySet());
         top.sort((a, b) -> b.getValue() - a.getValue() != 0 ? b.getValue() - a.getValue()
                                                              : a.getKey().compareTo(b.getKey()));
@@ -152,6 +181,72 @@ final class DiagnosticHealthSummary
     }
 
     static final int TOP_REASONS = 8;
+
+    /**
+     * G1 (owner, 4 Dec 2026; BRIEF_0158_D §3): the top line says in plain words how the last run ended, for every
+     * reason Android gives, background kills included, with the memory held then: "Last run ended: Ended by Android
+     * while in the background, holding 590 MB". Pure.
+     */
+    static String lastRunEnded(JSONObject exit)
+    {
+        int reason = exit.optInt("reason", 0);
+        boolean background = exit.optInt("importance", 100) > 200;
+        String words;
+        switch (reason)
+        {
+            case 1:
+                words = "Supernova closed itself";
+                break;
+            case 2:
+                words = background ? "Ended by Android while in the background" : "Ended by Android";
+                break;
+            case 3:
+                words = "Ended by Android to free memory" + (background ? " while in the background" : "");
+                break;
+            case 4:
+                words = "Crashed (a fault in Supernova)";
+                break;
+            case 5:
+                words = "Crashed (a fault in the video engine)";
+                break;
+            case 6:
+                words = "Stopped answering, so Android closed it";
+                break;
+            case 7:
+                words = "Failed while starting";
+                break;
+            case 8:
+                words = "Ended because a permission changed";
+                break;
+            case 9:
+                words = "Ended by Android for using too much";
+                break;
+            case 10:
+                words = "Closed by you";
+                break;
+            case 11:
+                words = "Stopped by you (Force stop)";
+                break;
+            case 12:
+                words = "Ended because a part it needs stopped";
+                break;
+            case 14:
+                words = "Ended by Android while frozen in the background";
+                break;
+            case 15:
+            case 16:
+                words = "Ended for an update";
+                break;
+            default:
+                words = (background ? "Ended by Android while in the background" : "Ended by Android")
+                    + " (reason " + reason + ")";
+                break;
+        }
+        long kb = exit.optLong("pss_kb", 0);
+        if (kb <= 0)
+            kb = exit.optLong("rss_kb", 0);
+        return "Last run ended: " + words + (kb > 0 ? ", holding " + kb / 1024 + " MB" : "");
+    }
 
     /**
      * Item 9: "Delete failed ×: server refused (403)". The event in words, then its reason and the server's status

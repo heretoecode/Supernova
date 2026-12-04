@@ -23,6 +23,12 @@ public final class RemoteIdle
         lastKey = SystemClock.elapsedRealtime();
     }
 
+    /** When the last key was pressed (elapsed realtime), for timing what a press led to. */
+    public static long lastKeyAt()
+    {
+        return lastKey;
+    }
+
     /** Milliseconds to wait before background work may run: 0 when the remote has been still long enough. */
     public static long waitFor()
     {
