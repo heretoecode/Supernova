@@ -130,3 +130,20 @@ Also:
 - NOVA pieces now 10 (Subtitles downloader and the own-page shell added).
 - G1 already exists in part: Android's exit record and the not-responding stack are read at start. Extend it to every
   exit reason, background kills included, and put it at the top of the report.
+
+## Third report (saved 02:22 local time): after the walkthrough
+Window read: 01:46–02:22 (3,100 events, every minute kept: the streaming sweep was quiet, so nothing was pushed out,
+which supports R4/R6).
+- **Nothing new is broken.** Stick S1 E1 opened over SFTP at 01:49 in about a second and played; a local episode the
+  same. No errors, no crashes, no failed opens.
+- **The exit record works this time.** At the 02:22 start Supernova read Android's record of how the previous run ended:
+  killed by a signal (reason 2, status 9) at 02:22:35 while in the background, holding about 590 MB. That is either
+  Android freeing memory or the app being closed by hand; the report gives only codes. **Add to G1:** say it in words
+  ("Ended by Android while in the background, holding 590 MB" / "Closed by you") and keep the 590 MB beside it.
+- **Memory after playing (R8) again:** native memory stayed at 390–450 MB on Home and in the background after playback
+  (a fresh start is 200–300 MB).
+- **Coming back reopened the player for a moment (01:52):** returning to Supernova restored the player screen, which
+  cancelled two empty opens and fell back to the show page and Home (a 0.5 s stall). Part of P55/RULES §16: a return
+  should land on the page you left, never a dead player. For the full build.
+- **Settings took 0.8 s to open** (02:03, 02:22: 811 ms and 724 ms; limit 400 ms). It is still NOVA's settings shell
+  (0.159 clean-out); note for the performance pass.

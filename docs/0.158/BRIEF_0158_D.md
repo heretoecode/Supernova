@@ -46,7 +46,7 @@ holding the titles and one empty, and titles stored under the empty one; episode
   Horses with the right season and episode, the repair moves them back without a press, history kept; Accept all
   with Undo restores the list exactly.
 
-## 3. Essentials (Claude's recommendation)
+## 3. Essentials (Claude's recommendation; approved by the owner, 4 Dec)
 - **Back up now must work (P62, R3).** Leave caches and status values (streaming availability, scan, backup and
   diagnostics status) out of the backup and its consistency check; take the snapshot in one go; retry by itself up to
   three times. Test: a backup with settings being written alongside it finishes. *Why essential:* the repairs above
@@ -54,9 +54,13 @@ holding the titles and one empty, and titles stored under the empty one; episode
 - **Calm the streaming-availability sweep (R4).** Store its answers in the database, not settings; write in batches;
   run only when the remote has been idle a while; remember answers for days. Test: a sweep of 300 titles makes no
   settings writes. *Why:* it is what breaks the backup, and the likely cause of the Files tab lag (P58).
+  **With it, G2's first half:** summarise metadata requests per minute (count, service, slowest, failures) instead of
+  logging every request and answer, so the sweep can never again push the routine logs back to the last minute (R6).
+  Test: 300 metadata requests leave the routine logs' earlier minutes in place.
 - **Know how the last run ended (G1).** At each start, read Android's exit record for every reason (crash, native
   crash, not responding, killed for memory, in the background too) and put "Last run ended: …" at the top of the health
-  summary. *Why:* three of the walkthrough's four "crashes" were only explained by luck; this makes the next report
+  summary, **in plain words** ("Ended by Android while in the background, holding 590 MB", "Closed by you", "Stopped
+  responding in …"), never bare codes (the 02:22 report gave "reason 2, status 9"). *Why:* three of the walkthrough's four "crashes" were only explained by luck; this makes the next report
   say it plainly. Small.
 
 ## Not in this build (waiting for the full refinement build)
