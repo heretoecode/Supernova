@@ -50,6 +50,8 @@ and how the owner works. **If you are new: read this file, then the "Start here"
   seen together on one screen; never one picture per item. Applying agreed rules (`docs/design/RULES.md`) to an
   approved page needs no mock-up (at most one sample screen); only genuinely new pieces are drawn. With each picture,
   one line in the message (not on the picture) says what is new to look at.
+- **Colours from screenshots only (owner, 5 Dec 2026):** the TV gives photos and videos of the screen a colour cast;
+  judge colours from Hold-Home screenshots, never from photos or videos (use those for layout, focus and timing).
 - **Reviewing a page (owner, 17 Nov 2026):** one page at a time; when moving to a new page, first send its latest
   mock-ups (for a side-by-side look) and its checklist from the page sheet (`docs/design/pages/`).
 - **Signing: standing approval (owner, 17 Nov 2026).** Sign every version as soon as the conformance run of the exact
