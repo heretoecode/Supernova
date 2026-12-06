@@ -9,7 +9,7 @@ then Settings to `settings-v3/01`–`19`, every tab side by side with its mock-u
 Videos, Skip folders named, Look for videos per connection; approved 4 Dec).
 
 ## Step 2 → 0.158.22: speed and the rest of the 0.158.20 bugs
-R11 search index · R18 one library copy in memory · P97 hero pill fill · P105 seek box picture · P106 age badge on
+R11 search index · R18 one library copy in memory · R24 posters ready before they scroll in (card-sized copies, load ahead, bigger cache) · P113 dim behind the top bar on Android 11 · P97 hero pill fill · P105 seek box picture · P106 age badge on
 one line · P110 Preparing playback title block (approved 6 Dec) · P99 Playback Settings rows · P100/P104 Download subtitles · P101
 focused menu text · P102 Details picture at once · P103 one age rating · P107 Search column level · P108 Videos only
 / All files button · P109 headings back in view · Details' top bar marks where you came from (RULES §2, 6 Dec) · P98 Restore icon and padding · R14 empty folder record ·
