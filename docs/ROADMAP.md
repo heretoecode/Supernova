@@ -235,7 +235,7 @@ Shield; the bugs found are fixed along the way, in the next build, ahead of new 
 ## 0.160 — Fittings, snagging and the final clean (owner, 3 Dec)
 
 1. Fixes from the owner's 0.159 walkthrough, first.
-2. **NOVA 6.6.6–6.6.9 catch-up** (BRIEF_0158_C item 17), all but N3: TMDB reliability, plot and artwork on rescrape,
+2. [Moved forward to the next run, 0.158.21–0.158.23, owner 6 Dec, with NOVA's changes since 6.6.9: `docs/0.158/NOVA_SINCE_669.md`] **NOVA 6.6.6–6.6.9 catch-up** (BRIEF_0158_C item 17), all but N3: TMDB reliability, plot and artwork on rescrape,
    watched-status order, Trakt (stop at the credits, sign-outs, list IDs), credit markers, AC3 recoding, A/V sync
    drift, notification sounds, HDMI refresh changes, % in file names, IPv6 and long host names, same-title episode
    matches, local import notifications. First check NOVA for newer releases (CLAUDE.md).
