@@ -29,4 +29,4 @@ timings, overlaps, less noise, hero line, spot-checks, keep the whole week or tw
 looks with screen outlines · playback quality · Mark this moment · Claude's reading scripts in `tools/diagnostics/`.
 
 ## Waiting on the owner before the brief
-P85 screenshot while playing.
+The heading rule (P109) · P85 screenshot while playing.
