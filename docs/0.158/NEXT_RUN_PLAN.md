@@ -4,7 +4,7 @@ Each step ends signed, then stops for the owner's "continue" or "stop" (CLAUDE.m
 is written from this plan, `REVIEW_0158_20.md` and `NOVA_SINCE_669.md` when the owner is ready.
 
 ## Step 1 → 0.158.21: the two crashes, then Settings (owner, 6 Dec: Settings earlier)
-R17 Search crash · R19 Delete all episode files crash (crash fixes stay first: the walkthrough-bugs-first rule) ·
+R17 Search crash · R19 Delete all episode files crash · R20 the freeze after a local scan (1.2 GB held) with R21 and R22 (crash fixes stay first: the walkthrough-bugs-first rule) ·
 then Settings to `settings-v3/01`–`19`, every tab side by side with its mock-up (P79–P82) · Scanning rules (Finding
 Videos, Skip folders named, Look for videos per connection; approved 4 Dec).
 
