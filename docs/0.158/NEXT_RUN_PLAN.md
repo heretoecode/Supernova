@@ -17,7 +17,7 @@ self-repair never holds up Files · backup written once · Connections focus sli
 
 ## Step 3 → 0.158.23: connections and NOVA
 NOVA's five (keep titles when a source doesn't answer, jsch 2.28.9, TMDB rescrape reliability, same-title episodes,
-watched at the credits) · P54c SFTP opens · J2 Play which copy and P94 Top Folders (if approved) · N3 USB after
+watched at the credits) · P54c SFTP opens · J2 Play which copy and P94 Top Folders (approved 6 Dec, `versions-and-folders/tv/01`–`06`) · N3 USB after
 wake · Stream buffer stepper · **connection scans only read changed folders** (owner, 6 Dec): list each folder's
 subfolders with their dates and read the files only in folders changed since the last scan (a folder's date moves
 only for changes directly inside it, so every folder is still listed, but unchanged ones aren't read); test: a second
@@ -29,4 +29,4 @@ timings, overlaps, less noise, hero line, spot-checks, keep the whole week or tw
 looks with screen outlines · playback quality · Mark this moment · Claude's reading scripts in `tools/diagnostics/`.
 
 ## Waiting on the owner before the brief
-J2/P94 mock-ups (and Exclude or Remove) · the heading rule · P110 mock-up or not · P85 screenshot while playing.
+the heading rule · P110 mock-up or not · P85 screenshot while playing.
