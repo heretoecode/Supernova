@@ -193,6 +193,12 @@ is perfect** (owner, 26 Nov):
 - **Usage limit (owner, 2 Dec).** If the account's usage limit stops the run, book a `send_later` for just after the
   reset time the limit message gives (e.g. "resets 10:50pm (UTC)" → 22:52 UTC), with the brief and the next item in
   the message, so the run resumes by itself instead of when someone happens to look.
+- **Usage checkpoints (owner, 6 Dec).** A brief may set checkpoints between its phases. At each one: commit and push,
+  start conformance and signing of everything finished so far (as usual), then **pause**: tell the owner in one short
+  message what the phase finished, what the next phase holds, and the run's state; book no `send_later` and end the
+  turn. The owner checks their usage and answers **"continue"** (start the next phase) or **"stop"** (finish signing
+  what is built, write the not-built list and the final report, and end). This is the one place a run ends its turn
+  with work left; everywhere else the hands-free rules above hold.
 - **What the owner is waiting for comes first (owner, 26 Nov).** When a brief holds the owner's redesigned pages, build
   those first, one page at a time to its sheet, unless the brief says otherwise; fixes fit around them.
 - **Don't stop for questions.** Use best judgement, follow the rules and page sheets, and list every judgement call
