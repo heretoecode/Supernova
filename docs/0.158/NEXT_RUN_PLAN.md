@@ -12,7 +12,7 @@ Videos, Skip folders named, Look for videos per connection; approved 4 Dec).
 R11 search index · R18 one library copy in memory · P97 hero pill fill · P105 seek box picture · P106 age badge on
 one line · P110 Preparing playback title block (approved 6 Dec) · P99 Playback Settings rows · P100/P104 Download subtitles · P101
 focused menu text · P102 Details picture at once · P103 one age rating · P107 Search column level · P108 Videos only
-/ All files button · P109 headings back in view · P98 Restore icon and padding · R14 empty folder record ·
+/ All files button · P109 headings back in view · Details' top bar marks where you came from (RULES §2, 6 Dec) · P98 Restore icon and padding · R14 empty folder record ·
 self-repair never holds up Files · backup written once · Connections focus slips.
 
 ## Step 3 → 0.158.23: connections and NOVA
@@ -29,4 +29,4 @@ timings, overlaps, less noise, hero line, spot-checks, keep the whole week or tw
 looks with screen outlines · playback quality · Mark this moment · Claude's reading scripts in `tools/diagnostics/`.
 
 ## Waiting on the owner before the brief
-the heading rule · P85 screenshot while playing.
+P85 screenshot while playing.

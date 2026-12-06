@@ -57,6 +57,10 @@ Sizes are at 1080p. Sources: `docs/0.157/OWNER_NOTES.md` (§n), `docs/0.157/REVI
   centred on their letters** (owner, 18 Nov; `files-review-0157-1/09` A). Tabs elsewhere keep §3/§4 for now.
 - **Behind the top bar, every page (owner, 21 Nov):** content scrolled up runs behind the bar blurred and dimmed,
   fading out at the bar's foot; never a solid band or a hard line (Home, library pages, Details).
+- **Details marks where you came from (owner, 6 Dec):** on Details (and any page opened from another), the top bar's
+  open-page mark sits on the page it was opened from: **Home** from the Home hero or a Home row; **Movies, TV Shows or
+  your own page** from that library page; **Search** from Search. Never by the title's kind (a film opened from Home
+  marks Home, not Movies).
 - **Grey box follows focus at once (owner, 21 Nov):** when focus moves to another media page in the bar, the old
   page loses its grey box immediately, not when the new page has loaded. Resting on a tool (needs OK) leaves the
   open page's grey box where it is.
