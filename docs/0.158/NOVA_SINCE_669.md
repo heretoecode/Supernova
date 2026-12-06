@@ -2,8 +2,20 @@
 
 Our last catch-up covered NOVA up to **6.6.9** (30 Nov; BRIEF_0158_C item 17, mostly still to build). No newer release
 yet. Commits on NOVA's `v6.6` branches (aos-MediaLib, aos-FileCoreLibrary) and `nova` (aos-AVP) from 25 Nov to 5 Dec.
-**Owner (6 Dec): everything here that affects us goes into the next run (0.158.21–0.158.23), with the 6.6.6–6.6.9
-items (moved forward from 0.160).**
+**Owner (6 Dec): only the most relevant go into the next run (0.158.21–0.158.23); the rest wait for 0.160.**
+
+## Next run (Claude's pick, owner 6 Dec)
+1. Keep indexed rows when a source doesn't answer (1 Dec): the seedbox's titles survive a failed scan (R14).
+2. SFTP library jsch 2.28.9 (3 Dec): taken before tracing P54c.
+3. TMDB reliability on rescrape: caches per refresh, full-show cache only after every season, plot and artwork
+   refreshed on a whole-show rescrape (29 Nov): fewer wrong or stale matches.
+4. A show's episode never reused for another show of the same title (25 Nov): wrong episodes on same-named shows.
+5. Watched at the credits, kept apart from resume progress (29 Nov): episodes marked watched when the credits start.
+Plus N3 (USB after wake), already in 0.158.23.
+
+## Later (0.160)
+IPv6 and long host names, % in file names, jUPnP 3.0.6, the passthrough event, Trakt fixes, listing logs, provider
+credits, episode stills via the provider, the post-write callback, and the rest of 6.6.6–6.6.9.
 
 ## New since 6.6.9 (1–5 Dec): take
 | NOVA change | Repo | Why it matters to us | With |
