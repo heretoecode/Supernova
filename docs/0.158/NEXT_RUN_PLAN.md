@@ -18,7 +18,10 @@ self-repair never holds up Files · backup written once · Connections focus sli
 ## Step 3 → 0.158.23: connections and NOVA
 NOVA's five (keep titles when a source doesn't answer, jsch 2.28.9, TMDB rescrape reliability, same-title episodes,
 watched at the credits) · P54c SFTP opens · J2 Play which copy and P94 Top Folders (if approved) · N3 USB after
-wake · Stream buffer stepper.
+wake · Stream buffer stepper · **connection scans only read changed folders** (owner, 6 Dec): list each folder's
+subfolders with their dates and read the files only in folders changed since the last scan (a folder's date moves
+only for changes directly inside it, so every folder is still listed, but unchanged ones aren't read); test: a second
+scan of an unchanged 2,000-title connection reads no files and takes a fraction of the first.
 
 ## Step 4 → 0.158.24: diagnostics that find the faults
 The nine report improvements (this report's window, crashes first with the last ten actions, readable traces, step
