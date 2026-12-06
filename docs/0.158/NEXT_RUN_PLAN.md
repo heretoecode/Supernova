@@ -10,7 +10,7 @@ Videos, Skip folders named, Look for videos per connection; approved 4 Dec).
 
 ## Step 2 → 0.158.22: speed and the rest of the 0.158.20 bugs
 R11 search index · R18 one library copy in memory · P97 hero pill fill · P105 seek box picture · P106 age badge on
-one line · P110 Preparing playback title block · P99 Playback Settings rows · P100/P104 Download subtitles · P101
+one line · P110 Preparing playback title block (approved 6 Dec) · P99 Playback Settings rows · P100/P104 Download subtitles · P101
 focused menu text · P102 Details picture at once · P103 one age rating · P107 Search column level · P108 Videos only
 / All files button · P109 headings back in view · P98 Restore icon and padding · R14 empty folder record ·
 self-repair never holds up Files · backup written once · Connections focus slips.
@@ -29,4 +29,4 @@ timings, overlaps, less noise, hero line, spot-checks, keep the whole week or tw
 looks with screen outlines · playback quality · Mark this moment · Claude's reading scripts in `tools/diagnostics/`.
 
 ## Waiting on the owner before the brief
-the heading rule · P110 mock-up or not · P85 screenshot while playing.
+the heading rule · P85 screenshot while playing.
