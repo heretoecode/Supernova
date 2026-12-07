@@ -12,7 +12,7 @@ Videos, Skip folders named, Look for videos per connection; approved 4 Dec).
 R11 search index · R18 one library copy in memory · R24 posters ready before they scroll in (card-sized copies, load ahead, bigger cache) · P113 dim behind the top bar on Android 11 · P97 hero pill fill · P105 seek box picture · P106 age badge on
 one line · P110 Preparing playback title block (approved 6 Dec) · P99 Playback Settings rows · P100/P104 Download subtitles · P101
 focused menu text · P102 Details picture at once · P103 one age rating · P107 Search column level · P108 Videos only
-/ All files button · P109 headings back in view · Details' top bar marks where you came from (RULES §2, 6 Dec) · P98 Restore icon and padding · P114 network device names (`network-names/01`, approved 7 Dec) · R14 empty folder record ·
+/ All files button · P109 headings back in view · Details' top bar marks where you came from (RULES §2, 6 Dec) · P98 Restore icon and padding · P114 network device names (`network-names/01`, approved 7 Dec) · R25 Undo notice second button cut off · R14 empty folder record ·
 self-repair never holds up Files · backup written once · Connections focus slips.
 
 ## Step 3 → 0.158.23: connections and NOVA
