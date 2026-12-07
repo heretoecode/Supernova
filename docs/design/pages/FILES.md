@@ -80,6 +80,10 @@ and backup-nas.local found on the network; empty folders; long file and title na
 - **Add a connection** (last row of the section): no buttons; OK opens the form.
 - **Found on your network:** devices not yet added, pill New; focused: **Open · Add**. Once added, a device moves up
   into Your connections.
+  **Names (owner, 7 Dec; `network-names/01`):** line 1 a plain name: a speaker's room name from its own description
+  (else brand and model), a printer as "<brand> printer", a device with no name "Unnamed computer"; line 2, smaller and
+  softer: kind or protocol, model, address. Ids such as RINCON_… only in the device's details. Each kind has its own
+  icon (computer, speaker, printer, server).
 - **Advanced › Network options** (last section): moved here from Settings (`tv/15`).
 
 | Action | Leads to |
