@@ -29,4 +29,4 @@ timings, overlaps, less noise, hero line, spot-checks, keep the whole week or tw
 looks with screen outlines · playback quality · Mark this moment · Claude's reading scripts in `tools/diagnostics/`.
 
 ## Waiting on the owner before the brief
-The heading rule (P109) · P112 mock-up, if wanted. (P85 confirmed fixed, 7 Dec.)
+Nothing blocking: the heading rule approved 7 Dec (RULES §16). P112 mock-up only if wanted. (P85 confirmed fixed, 7 Dec.)

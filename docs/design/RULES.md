@@ -418,6 +418,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   minutes it returns where you left it, focus restored. (Replaces: closed fully → Home, background → where you were.)
 - **Age rating (owner, 18 Nov):** the badge is always the first item of a title's details line (Preparing playback,
   player, Details, heroes); no reasons line.
+- **Headings come back into view (owner, 7 Dec; P109):** focusing a section's first row always shows its heading; for
+  the page's first section the page scrolls right back to its top. Headings stay unfocusable. One shared piece for
+  every page (Files tabs, Library Care, Settings, Search and the rest).
 - Read-only pages (Details tab) have nothing focusable: Down/Up scroll, one more Up returns to the tabs (§1).
 - **Moving things (one gesture app-wide):** OK picks the item up (it lifts, with ⌃⌄), Up/Down moves it, the page behind
   follows live, OK or Back puts it down; focus is locked to the item meanwhile (Home rows, list-view columns) (§19).
