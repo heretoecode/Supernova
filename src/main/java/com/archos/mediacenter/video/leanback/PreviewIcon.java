@@ -424,6 +424,22 @@ public final class PreviewIcon extends Drawable {
             for (int y = 3; y <= 14; y += 11)
                 for (int x = 3; x <= 14; x += 11)
                     c.drawRoundRect(x, y, x + 7, y + 7, 1, 1, p);
+        } else if (kind.equals("key")) {
+            // OpenSubtitles' password row (`settings-v3/tv/05b`).
+            c.drawCircle(7, 17, 4, p);
+            line(c, 10, 14, 20, 4);
+            line(c, 17, 7, 20, 10);
+        } else if (kind.equals("swap")) {
+            // Change account (`05c`): two arrows, one each way.
+            line(c, 4, 8, 20, 8);
+            line(c, 16, 4, 20, 8, 16, 12);
+            line(c, 20, 16, 4, 16);
+            line(c, 8, 12, 4, 16, 8, 20);
+        } else if (kind.equals("sign out")) {
+            // Sign out (`05c`): a door with an arrow leaving it.
+            line(c, 10, 4, 4, 4, 4, 20, 10, 20);
+            line(c, 9, 12, 20, 12);
+            line(c, 16, 8, 20, 12, 16, 16);
         } else if (kind.equals("pause")) {
             line(c, 8, 5, 8, 19);
             line(c, 16, 5, 16, 19);
