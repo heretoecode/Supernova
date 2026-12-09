@@ -303,26 +303,113 @@ public class SettingsMockupPairsTest {
         prefs.edit().remove(BackupFolder.RESTORED_AT).commit();
     }
 
-    /** The page with a floating panel drawn where its window sits, as on the TV. */
-    private View overPage(Dialog dialog) {
+    /**
+     * Brief F step 2 item 0a: About › Services (`18`) and an item's pop-up (`18b`); Open-source licences, grouped with
+     * the search line (`19`), and a licence's pop-up with its one QR code (`19b`).
+     */
+    @Test
+    public void aboutListsAndPopUpsBesideTheirMockups() throws Exception {
+        workspace.open(7, null);
         layout(1080);
-        View shown = dialog.getWindow().getDecorView();
-        android.view.WindowManager.LayoutParams at = dialog.getWindow().getAttributes();
-        int width = at.width > 0 ? at.width : 700;
-        shown.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                      View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.AT_MOST));
-        shown.layout(0, 0, shown.getMeasuredWidth(), shown.getMeasuredHeight());
-        boolean fromRight = (at.gravity & android.view.Gravity.RIGHT) == android.view.Gravity.RIGHT;
-        int left = fromRight ? 1920 - at.x - shown.getMeasuredWidth() : at.x;
-        int top = at.y;
+        Dialog services = openAboutList("about.services");
+        View list = services.getWindow().getDecorView();
+        assertTrue(containsText(list, "TMDB"));
+        assertTrue(containsText(list, "Details, pictures, cast"));
+        assertTrue(containsText(list, "Built On"));
+        assertTrue(containsText(list, "NOVA Video Player"));
+        PreviewPagesTest.capture(beside(overPage(services), "18-credits"), "settings-pair-18-credits");
+        View tmdb = rowWith(list, "TMDB");
+        assertNotNull(tmdb);
+        tmdb.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        Dialog popup = ShadowDialog.getLatestDialog();
+        assertNotSame(services, popup);
+        assertTrue("the list stays behind the pop-up", services.isShowing());
+        View words = popup.getWindow().getDecorView();
+        assertTrue(containsText(words, "not endorsed or certified by TMDB"));
+        assertTrue(containsText(words, "themoviedb.org"));
+        PreviewPagesTest.capture(beside(overPage(services, popup), "18b-credits-tmdb"), "settings-pair-18b-credits-tmdb");
+        popup.dismiss();
+        services.dismiss();
+        Dialog licences = openAboutList("about.licences");
+        list = licences.getWindow().getDecorView();
+        assertTrue(containsText(list, "Search licences"));
+        assertTrue(containsText(list, "Player"));
+        assertTrue(containsText(list, "Network"));
+        assertTrue(containsText(list, "LGPL 2.1"));
+        PreviewPagesTest.capture(beside(overPage(licences), "19-licences"), "settings-pair-19-licences");
+        View ffmpeg = rowWith(list, "FFmpeg");
+        assertNotNull(ffmpeg);
+        ffmpeg.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        popup = ShadowDialog.getLatestDialog();
+        words = popup.getWindow().getDecorView();
+        assertTrue(containsText(words, "The licence's full text"));
+        assertNotNull(words.findViewWithTag("about.popup.code"));
+        PreviewPagesTest.capture(beside(overPage(licences, popup), "19b-licence-ffmpeg"),
+                                 "settings-pair-19b-licence-ffmpeg");
+        popup.dismiss();
+        licences.dismiss();
+    }
+
+    private Dialog openAboutList(String button) {
+        View opener = root.findViewWithTag(button);
+        assertNotNull(button, opener);
+        opener.requestFocus();
+        Dialog before = ShadowDialog.getLatestDialog();
+        opener.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        Dialog list = ShadowDialog.getLatestDialog();
+        assertNotSame(button + " opens its list", before, list);
+        return list;
+    }
+
+    /** The clickable row holding a label that reads exactly {@code name}. */
+    private static View rowWith(View view, String name) {
+        if (view instanceof android.widget.TextView
+            && ((android.widget.TextView)view).getText().toString().equals(name)) {
+            for (View at = view; at != null; at = at.getParent() instanceof View ? (View)at.getParent() : null)
+                if (at.isClickable())
+                    return at;
+            return null;
+        }
+        if (view instanceof android.view.ViewGroup)
+            for (int i = 0; i < ((android.view.ViewGroup)view).getChildCount(); i++) {
+                View found = rowWith(((android.view.ViewGroup)view).getChildAt(i), name);
+                if (found != null)
+                    return found;
+            }
+        return null;
+    }
+
+    /** The page with its floating panels drawn where their windows sit, as on the TV, the last in front. */
+    private View overPage(Dialog... dialogs) {
+        layout(1080);
+        View[] shown = new View[dialogs.length];
+        int[][] at = new int[dialogs.length][2];
+        for (int i = 0; i < dialogs.length; i++) {
+            shown[i] = dialogs[i].getWindow().getDecorView();
+            android.view.WindowManager.LayoutParams params = dialogs[i].getWindow().getAttributes();
+            int width = params.width > 0 ? params.width : 700;
+            int height = params.height > 0 ? params.height : 1080;
+            shown[i].measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                             View.MeasureSpec.makeMeasureSpec(height, params.height > 0 ? View.MeasureSpec.EXACTLY
+                                                                                         : View.MeasureSpec.AT_MOST));
+            shown[i].layout(0, 0, shown[i].getMeasuredWidth(), shown[i].getMeasuredHeight());
+            boolean fromRight = (params.gravity & android.view.Gravity.RIGHT) == android.view.Gravity.RIGHT;
+            at[i][0] = fromRight ? 1920 - params.x - shown[i].getMeasuredWidth() : params.x;
+            at[i][1] = params.y;
+        }
         View page = new View(root.getContext()) {
             @Override
             protected void onDraw(Canvas canvas) {
                 root.draw(canvas);
-                int saved = canvas.save();
-                canvas.translate(left, top);
-                shown.draw(canvas);
-                canvas.restoreToCount(saved);
+                for (int i = 0; i < shown.length; i++) {
+                    int saved = canvas.save();
+                    canvas.translate(at[i][0], at[i][1]);
+                    shown[i].draw(canvas);
+                    canvas.restoreToCount(saved);
+                }
             }
         };
         page.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),

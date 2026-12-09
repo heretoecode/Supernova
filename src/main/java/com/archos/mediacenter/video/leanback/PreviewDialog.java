@@ -481,6 +481,14 @@ public final class PreviewDialog {
     }
 
     /**
+     * A floating list that stays open behind the pop-up an item opens (About's Services and licences, `18`, `19`):
+     * an icon per item, "— " headings, "name\tdetail" rows, the search line when long. Back closes it.
+     */
+    public static Dialog list(Context c, String title, String[] labels, String[] icons, IntConsumer action) {
+        return choose(c, title, labels, icons, -1, Collections.emptySet(), false, null, action);
+    }
+
+    /**
      * A menu that drops down under the toolbar button that opened it (library pages: "menus open under the button
      * pressed"), with any number of ticks and the focus on {@code focus}. A label of just "— " is a plain line that
      * sets the foot action apart (RULES §10).
@@ -611,7 +619,9 @@ public final class PreviewDialog {
                 row.addView(icon, new LinearLayout.LayoutParams(dp(c, 18), dp(c, 18)));
             }
             // P98: a label "first\nsecond" is a two-line row: the second line quieter and smaller (Restore's backups).
-            String[] lines = (group ? labels[i].substring(2) : labels[i]).split("\n", 2);
+            // 18, 19 (About's lists): "name\tdetail" puts a quieter detail in a second column (e.g. the licence).
+            String[] columns = (group ? labels[i].substring(2) : labels[i]).split("\t", 2);
+            String[] lines = columns[0].split("\n", 2);
             TextView label = new TextView(c);
             label.setText(lines[0]);
             label.setTag("preview-label:" + i);
@@ -636,6 +646,16 @@ public final class PreviewDialog {
                 row.addView(both, lp);
             } else
                 row.addView(label, lp);
+            if (columns.length > 1) {
+                TextView detail = new TextView(c);
+                detail.setText(columns[1]);
+                detail.setTag("preview-detail:" + i);
+                detail.setTextSize(12);
+                detail.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+                detail.setSingleLine(true);
+                detail.setEllipsize(TextUtils.TruncateAt.END);
+                row.addView(detail, new LinearLayout.LayoutParams(0, -2, 1));
+            }
             if (!group) {
                 ImageView check = new ImageView(c);
                 check.setTag("preview-check:" + i);
@@ -681,7 +701,8 @@ public final class PreviewDialog {
         for (String label : labels)
             if (!label.startsWith("— ") && !label.startsWith(NOTE))
                 for (String line : label.split("\n"))
-                    longest = Math.max(longest, (int)Math.ceil(measure.measureText(line)));
+                    longest = Math.max(longest, (int)Math.ceil(measure.measureText(line.replace("\t", "      "))
+                                                               * (line.contains("\t") ? 1.6f : 1f)));
         // Approved global rule: width = longest item (icon + text + tick) + breathing room, between 360px and 40% of the screen.
         int width = SupernovaStyle.menuWidth(c, longest + dp(c, 18 + 10 + 18 + 6), pad + Math.round(pad * 1.2f));
         int chrome = pad * 2;

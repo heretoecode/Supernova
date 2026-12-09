@@ -194,19 +194,16 @@ final class SettingsAboutPage extends LinearLayout
         openList("Open-source licences", false);
     }
 
-    /** The floating list beside the page; OK on an item opens its pop-up in front of it. */
+    /**
+     * The floating list beside the page (`18` Services, `19` licences, grouped with the search line); OK on an item
+     * opens its pop-up in front of it (`18b`, `19b`).
+     */
     private void openList(String title, boolean wantServices)
     {
-        List<AboutCredits.Entry> entries = new ArrayList<>();
+        List<AboutCredits.Entry> all;
         try
         {
-            for (AboutCredits.Entry entry : AboutCredits.load(getContext()))
-            {
-                if (entry.service == wantServices)
-                {
-                    entries.add(entry);
-                }
-            }
+            all = AboutCredits.load(getContext());
         }
         catch (Exception unreadable)
         {
@@ -215,25 +212,82 @@ final class SettingsAboutPage extends LinearLayout
                                   });
             return;
         }
-        String[] names = new String[entries.size()];
-        for (int i = 0; i < names.length; i++)
+        List<AboutCredits.Entry> items = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
+        List<String> icons = new ArrayList<>();
+        String heading = null;
+        List<AboutCredits.Entry> shown = wantServices ? AboutLists.services(all) : AboutLists.licences(all);
+        if (wantServices)
         {
-            names[i] = entries.get(i).name;
+            AboutCredits.Entry nova = AboutLists.builtOn(all);
+            if (nova != null)
+            {
+                shown.add(nova);
+            }
         }
-        PreviewDialog.choose(getContext(), title, names, -1, index -> details(entries.get(index)));
+        for (AboutCredits.Entry entry : shown)
+        {
+            String group = wantServices ? (entry.service ? "Services" : AboutLists.BUILT_ON) : AboutLists.group(entry);
+            if (!group.equals(heading))
+            {
+                heading = group;
+                labels.add("— " + group);
+                icons.add(null);
+                items.add(null);
+            }
+            boolean nova = wantServices && !entry.service;
+            String name = nova ? "NOVA Video Player" : wantServices ? AboutLists.serviceName(entry) : entry.name;
+            String detail = nova ? "The player Supernova grew from"
+                            : wantServices ? AboutLists.serviceLine(name, entry.role)
+                                           : AboutLists.shortLicence(entry.licence);
+            labels.add(name + "\t" + detail);
+            icons.add(wantServices ? "favourite" : "read licence");
+            items.add(entry);
+        }
+        PreviewDialog.list(getContext(), title, labels.toArray(new String[0]), icons.toArray(new String[0]), index -> {
+            if (items.get(index) != null)
+            {
+                details(items.get(index));
+            }
+        });
     }
 
     /**
-     * An item's pop-up (RULES §20): its text with one 170 px QR code to its site (a service) or its licence text (a
-     * component), and for a component with the licence bundled, "Read the licence" opens the whole text.
+     * An item's pop-up (`18b`, `19b`; RULES §20): its words and one 170 px QR code to its site (a service) or its
+     * licence text (a component). A component whose licence is bundled also opens the whole text on OK.
      */
     void details(AboutCredits.Entry entry)
     {
         boolean readable = !entry.service && !TextUtils.isEmpty(entry.textAsset);
-        Runnable reader = readable ? () -> PreviewDialog.readText(getContext(), licenceText(entry)) : null;
-        PreviewDialog.withCode(getContext(), entry.name, describe(entry), qr(codeLink(entry)),
-                               codeSide(getResources().getDisplayMetrics().heightPixels),
-                               readable ? "Read the licence" : null, reader);
+        String words;
+        String codeTitle;
+        String codeLine;
+        if (entry.service)
+        {
+            words = entry.role;
+            if (entry.name.equals("TMDB"))
+            {
+                words = "Film and TV details, pictures and cast come from TMDB.\nThis product uses the TMDB API but "
+                        + "is not endorsed or certified by TMDB.";
+            }
+            codeTitle = AboutLists.site(entry.url);
+            codeLine = "Scan to visit. Back returns to the list.";
+        }
+        else
+        {
+            words = entry.licence + "\n" + entry.role;
+            codeTitle = "The licence's full text";
+            codeLine = readable ? "Scan to read it on your phone, or OK to read it here. Back returns to the list."
+                                : "Scan to read it on your phone. Back returns to the list.";
+        }
+        android.app.Dialog popup = AboutLists.popup(getContext(), entry.name, words, qr(codeLink(entry)), codeTitle,
+                                                    codeLine);
+        View code = popup.getWindow() == null ? null
+                    : popup.getWindow().getDecorView().findViewWithTag("about.popup.code");
+        if (readable && code != null)
+        {
+            code.setOnClickListener(v -> PreviewDialog.readText(getContext(), licenceText(entry)));
+        }
     }
 
     /** Where the item's QR code leads: a service's site, a component's licence text (its source, else its site). */

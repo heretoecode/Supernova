@@ -44,6 +44,10 @@ public final class ChoiceListSearch
         {
             noun = noun.substring(5);
         }
+        if (noun.startsWith("open-source "))
+        {
+            noun = noun.substring(12);
+        }
         if (noun.isEmpty())
         {
             return "Search";
