@@ -287,20 +287,10 @@ public final class FilesPageData
             {
                 continue;
             }
-            String line;
-            switch (row.kind())
-            {
-                case SMB_SERVER:
-                    line = "SMB · Shared folders";
-                    break;
-                case MEDIA_SERVER:
-                    line = "UPnP · Media server";
-                    break;
-                default:
-                    line = "Network device";
-                    break;
-            }
-            found.add(new FilesPage.Found(row.name(), line, row.uri()));
+            // P114 (approved 7 Dec, network-names/01): the plain name, then the kind, model and address.
+            boolean smb = row.kind() == com.archos.mediacenter.video.connections.NetworkDeviceDiscovery.Kind.SMB_SERVER;
+            DeviceNames.Shown shown = DeviceNames.shown(row.name(), smb, row.uri());
+            found.add(new FilesPage.Found(shown.name(), shown.line(), row.uri(), shown.icon(), row.name()));
         }
         return found;
     }

@@ -49,6 +49,15 @@ public class Review01572FilesTest
     private static final int WIDTH = 1920;
     private static final int HEIGHT = 1080;
 
+    private static com.archos.mediacenter.video.connections.NetworkDeviceDiscovery.Row found(String name, String uri,
+                                                                                         boolean smb)
+    {
+        return new com.archos.mediacenter.video.connections.NetworkDeviceDiscovery.Row(android.net.Uri.parse(uri),
+            name, smb ? com.archos.mediacenter.video.connections.NetworkDeviceDiscovery.Kind.SMB_SERVER
+                : com.archos.mediacenter.video.connections.NetworkDeviceDiscovery.Kind.MEDIA_SERVER,
+            com.archos.mediacenter.video.connections.NetworkDeviceDiscovery.Membership.NEW);
+    }
+
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     public void everyFilesActionPressed() throws Exception
@@ -203,9 +212,15 @@ public class Review01572FilesTest
                     "sftp://seedbox.example.net/TV"), false, 512, 0, "alex"),
                 new FilesPage.Connection("Home server", android.net.Uri.parse("smb://192.168.1.20/Media"), true, 0, 0,
                                          "")), null);
-            page.setFound(Arrays.asList(
-                new FilesPage.Found("DESKTOP-7Q", "Windows computer · SMB", android.net.Uri.parse("smb://desktop-7q/")),
-                new FilesPage.Found("Living-room speaker", "SMB", android.net.Uri.parse("smb://speaker/"))));
+            // P114: the names devices really announce, tidied as network-names/01 (made-up addresses and ids).
+            page.setFound(com.archos.mediacenter.video.leanback.files.FilesPageData.found(
+                new com.archos.mediacenter.video.connections.NetworkDeviceDiscovery.Snapshot(Arrays.asList(
+                    found("DESKTOP-7Q", "smb://desktop-7q/", true),
+                    found("192.168.1.20", "smb://192.168.1.20/", true),
+                    found("192.168.1.32 - Sonos One Media Server - RINCON_48A6B8C0FFEE01400", "upnp://192.168.1.32/",
+                          false),
+                    found("BRW1A2B3C4D5E6F", "smb://BRW1A2B3C4D5E6F/", true)),
+                    com.archos.mediacenter.video.connections.NetworkDeviceDiscovery.State.FINISHED, false)));
             tabs.tab(FilesPage.CONNECTIONS).requestFocus();
             settle(nav);
             save(nav, "01572-files-13-connections-tab");
@@ -216,6 +231,11 @@ public class Review01572FilesTest
             press(host, KeyEvent.KEYCODE_DPAD_DOWN, nav);
             press(host, KeyEvent.KEYCODE_DPAD_DOWN, nav);
             save(nav, "01572-files-14b-connections-found-focused");
+            assertNotNull("P114: a speaker by its model, not its long network name", byDescription(page,
+                                                                                                "Sonos One, New"));
+            assertNotNull("P114: a printer by its maker", byDescription(page, "Brother printer, New"));
+            assertNotNull("P114: a computer that gives no name", byDescription(page, "Unnamed computer, New"));
+            PreviewPagesTest.capture(nav, "p114-found-on-your-network");
 
             // Add a connection: the form as a page in the tab, the one keyboard beside it (F34, F39).
             View add = byDescription(page, "Add a connection");

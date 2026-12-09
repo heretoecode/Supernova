@@ -425,12 +425,23 @@ public final class FilesPage extends LinearLayout
         public final String name;
         public final String line;
         public final android.net.Uri uri;
+        /** P114: the kind's own icon (computer, speaker, printer). */
+        public final String icon;
+        /** The name the device announced, kept for its details. */
+        public final String original;
 
         public Found(String name, String line, android.net.Uri uri)
+        {
+            this(name, line, uri, "tv", name);
+        }
+
+        public Found(String name, String line, android.net.Uri uri, String icon, String original)
         {
             this.name = name;
             this.line = line;
             this.uri = uri;
+            this.icon = icon;
+            this.original = original;
         }
     }
 
@@ -2055,7 +2066,7 @@ public final class FilesPage extends LinearLayout
                 List<Action> actions = new java.util.ArrayList<>();
                 actions.add(new Action("Open", "folder", () -> openConnection(device.uri, device.name)));
                 actions.add(new Action("Add", "plus", () -> openFoundForm(device.uri)));
-                actionRow(column, "tv", device.name, device.line, "New", actions, true);
+                actionRow(column, device.icon, device.name, device.line, "New", actions, true);
             }
         }
         // Advanced › Network options, moved here from Settings (FILES.md, tv/15): the last section.

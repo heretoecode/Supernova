@@ -216,6 +216,16 @@ public final class PreviewIcon extends Drawable {
             }
         } else if (kind.equals("folder")) {
             line(c, 2, 7, 2, 4, 9, 4, 12, 7, 22, 7, 22, 20, 2, 20, 2, 7);
+        } else if (kind.equals("speaker")) {
+            // P114: a speaker, its two drivers.
+            line(c, 6, 2, 18, 2, 18, 22, 6, 22, 6, 2);
+            c.drawCircle(12, 15, 4, p);
+            c.drawCircle(12, 7, 1.5f, p);
+        } else if (kind.equals("printer")) {
+            // P114: a printer, paper in and out.
+            line(c, 7, 9, 7, 3, 17, 3, 17, 9);
+            line(c, 7, 17, 4, 17, 4, 9, 20, 9, 20, 17, 17, 17);
+            line(c, 7, 14, 17, 14, 17, 21, 7, 21, 7, 14);
         } else if (kind.equals("files-stack")) {
             // P108 (FILES.md): All files, two pages stacked.
             line(c, 8, 2, 16, 2, 20, 6, 20, 18, 8, 18, 8, 2);
