@@ -963,16 +963,16 @@
       "text_sha256": "d6d53d63c0f1cc23fe8a5571289594858877aaf8136b2657ddcf5c51f0bf1e11"
     },
     {
-      "id": "com.github.nova-video-player:jsch-mwiede:jsch-2.28.7-readahead3",
+      "id": "com.github.mwiede:jsch:2.28.9",
       "name": "jsch-mwiede",
-      "version": "jsch-2.28.7-readahead3",
+      "version": "2.28.9",
       "licence": "BSD-3-Clause AND ISC",
-      "url": "https://github.com/nova-video-player/jsch-mwiede",
+      "url": "https://github.com/mwiede/jsch",
       "role": "Runtime software support for jsch-mwiede.",
       "source": "docs/foundation/RUNTIME_SBOM.json",
-      "artifact_sha256": "968cfd89301028ae092faf12271c4c8aebed163edb235db5718c4bd40ee6350b",
+      "artifact_sha256": "c474d2eaebc8b7d9ff019d9bec37ede5d8d9a102ceae5fcec39b79cee0402c98",
       "text_asset": "foundation/legal/jsch-mwiede.txt",
-      "text_sha256": "5b56fd8e4853bf05f0c030bd51297792c545b9a40936196892edaa19d12476d2"
+      "text_sha256": "f6cc96550204fb846c633a22ffadbb8ad9007d26df127cc5a012bc1988f67ca0"
     },
     {
       "id": "com.github.nova-video-player:sardine-android:v0.9-nova",

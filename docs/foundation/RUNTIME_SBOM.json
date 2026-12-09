@@ -1244,18 +1244,18 @@
       "legal_family": "jcifs-ng"
     },
     {
-      "coordinate": "com.github.nova-video-player:jsch-mwiede:jsch-2.28.7-readahead3",
-      "filename": "jsch-mwiede-jsch-2.28.7-readahead3.jar",
-      "sha256": "968cfd89301028ae092faf12271c4c8aebed163edb235db5718c4bd40ee6350b",
+      "coordinate": "com.github.mwiede:jsch:2.28.9",
+      "filename": "jsch-2.28.9.jar",
+      "sha256": "c474d2eaebc8b7d9ff019d9bec37ede5d8d9a102ceae5fcec39b79cee0402c98",
       "configuration": "noamazonReleaseRuntimeClasspath",
-      "pom_sha256": "4ab4341f1585321da5f756a67579c0ad514827d7530c8ed018456805c2af98b6",
+      "pom_sha256": "f1e21f184bad33aad425b1467d025db8637cc3c74596fc339514471b04c85dcb",
       "declared_licences": [
         "Revised BSD",
         "Revised BSD",
         "ISC"
       ],
       "licence": "BSD-3-Clause AND ISC",
-      "official_url": "https://github.com/nova-video-player/jsch-mwiede",
+      "official_url": "https://github.com/mwiede/jsch",
       "archive_notices": [
         "META-INF/LICENSE.JZlib.txt",
         "META-INF/LICENSE.jBCrypt.txt",

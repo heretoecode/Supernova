@@ -80,6 +80,10 @@ def export(inventory, legal):
         elif module == 'jsch-mwiede':
             licence = 'BSD-3-Clause AND ISC'
             destination = 'https://github.com/nova-video-player/jsch-mwiede'
+        elif group == 'com.github.mwiede' and module == 'jsch':
+            # 0.158.23: the released jsch (mwiede) 2.28.9 replaces NOVA's 2.28.7 fork.
+            licence = 'BSD-3-Clause AND ISC'
+            destination = 'https://github.com/mwiede/jsch'
         elif module == 'javax.servlet-api':
             licence = 'CDDL-1.1 OR GPL-2.0-only WITH Classpath-exception-2.0'
             supplement = ['CDDL-1.1.txt', 'GPL-2.0-only.txt', 'Classpath-exception-2.0.txt']

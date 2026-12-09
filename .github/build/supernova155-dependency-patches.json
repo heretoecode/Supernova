@@ -378,6 +378,18 @@
       "module": "MediaLib",
       "path": ".github/build/medialib-supernova158f-local-import.patch",
       "sha256": "4122b50cfc4a158f9ee6a1318a2fae0b3b2d521d37aa5908c2b7f5626fa2c53b"
+    },
+    {
+      "kind": "patch",
+      "module": "FileCoreLibrary",
+      "path": ".github/build/filecore-supernova158g-jsch-2.28.9.patch",
+      "sha256": "fd6aa8cffb32dbe66b17d5084041231c70ad1941cfda8fad47440e6e492bfeb4"
+    },
+    {
+      "kind": "patch",
+      "module": "MediaLib",
+      "path": ".github/build/medialib-supernova158g-nova-keep-rows.patch",
+      "sha256": "157f319db5b408c1bbb759ca88b3c8a52e6a55bdeb9f1ca79e789d82fd3c0d28"
     }
   ],
   "supernova155": {
@@ -403,5 +415,8 @@
   },
   "supernova158f": {
     "note": "0.158.21: medialib-supernova158f-local-import (R20, owner 6 Dec; report 9 Dec): the local import asks Android only for videos, subtitles and companion files inside the added local folders, never an excluded folder (a storage with no added folder is not read); Supernova no longer builds NOVA's list of every MediaStore id; SQLite memory released after each import; an import row whose id and path disagree is left for the next reconciliation instead of throwing on the import worker (7 Dec 19:56 crash). Scanning rules (owner, 4 Dec): ScanRules — Skip small files, Skip folders named, Watch this device, and each connection's Look for videos, obeyed by the local import, the network scanner, the device watcher and the automatic network refresh."
+  },
+  "supernova158g": {
+    "note": "0.158.23 (step 3, NOVA since 6.6.9): filecore-supernova158g-jsch-2.28.9 moves the SFTP library to the released jsch (mwiede) 2.28.9 (NOVA 3 Dec); medialib-supernova158g-nova-keep-rows brings NOVA's 1 Dec 'keep indexed rows': a scan root that resolves as neither folder nor file is not reached, so its titles are kept (our earlier patches already keep rows under a failed or empty listing)."
   }
 }
