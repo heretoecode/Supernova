@@ -92,7 +92,7 @@ public class R26HeroFocusTest
     }
 
     @Test
-    public void leftAndRightOnMoreKeepFocusOnMore()
+    public void leftAndRightOnMoreKeepFocusOnMore() throws Exception
     {
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try

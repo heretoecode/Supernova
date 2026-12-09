@@ -377,7 +377,7 @@
       "kind": "patch",
       "module": "MediaLib",
       "path": ".github/build/medialib-supernova158f-local-import.patch",
-      "sha256": "23589929902b8a30d177bce75cdd4939a2a5bb07a03ade2a25cac60adefdb44f"
+      "sha256": "4122b50cfc4a158f9ee6a1318a2fae0b3b2d521d37aa5908c2b7f5626fa2c53b"
     }
   ],
   "supernova155": {
