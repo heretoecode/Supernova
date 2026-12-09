@@ -208,10 +208,7 @@ public final class SharedMetadata {
             facts.votes = data.optLong("vote_count");
         }
         if (!episode && entry.onlineId > 0) {
-            JSONObject ratings = PreviewMetadataCache.read(
-                c, kind, entry.onlineId, kind.equals("tv") ? "content_ratings" : "release_dates");
-            String local = certificate(ratings == null ? null : ratings.optJSONObject("data"),
-                StreamingRepository.country(c));
+            String local = countryCertificate(c, kind, entry.onlineId);
             if (!local.isEmpty())
                 facts.certificate = local;
         }
@@ -285,6 +282,18 @@ public final class SharedMetadata {
     /** FFmpeg's CAPTIONS flag verifies caption text; it does not establish a closed-caption transport codec. */
     public static String subtitleLabel(boolean sdh, boolean captions) {
         return captions ? (sdh ? "Captions/SDH" : "Captions") : sdh ? "SDH" : "Subtitles";
+    }
+
+    /**
+     * P103 (owner, 6 Dec: Home's hero said 12A, Details PG-13): the one age rating Home and Details both show, for the
+     * country set in Settings, from the kept TMDB ratings; "" when not known yet.
+     */
+    public static String countryCertificate(Context c, String kind, long onlineId) {
+        if (c == null || onlineId <= 0)
+            return "";
+        JSONObject ratings = PreviewMetadataCache.read(
+            c, kind, onlineId, "tv".equals(kind) ? "content_ratings" : "release_dates");
+        return certificate(ratings == null ? null : ratings.optJSONObject("data"), StreamingRepository.country(c));
     }
 
     public static String certificate(JSONObject data, String country) {

@@ -1298,6 +1298,9 @@ public final class PreviewMoviePage extends ScrollView {
             selectedEpisode == null && seasonNumber < 0 && enrichment != null
                 ? SharedMetadata.certificate(enrichment.classification, StreamingRepository.country(getContext()))
                 : "";
+        // P103: the country's rating Home shows, from the same kept ratings, before anything stored.
+        if (safe(certificate).isEmpty() && selectedEpisode == null && seasonNumber < 0)
+            certificate = SharedMetadata.countryCertificate(getContext(), ratingKind(), metadataIdentity());
         // The show's rating, else its first episode's (D11, notes §29); a movie's own stored rating last.
         if (safe(certificate).isEmpty() && selectedEpisode == null && seasonNumber < 0)
             certificate = storedRating();
@@ -3119,6 +3122,13 @@ public final class PreviewMoviePage extends ScrollView {
     /** Full description: only the text, sized to it (owner, 18 Nov 2026; DT7). */
     private void fullDescription() {
         PreviewDialog.readText(getContext(), String.valueOf(plot.getText()));
+    }
+
+    /** P103: "movie" or "tv", for the kept ratings Home and Details share. */
+    private String ratingKind() {
+        if (remoteDetails != null)
+            return "tv".equals(remoteKind) ? "tv" : "movie";
+        return movie != null ? "movie" : "tv";
     }
 
     private String storedRating() {
