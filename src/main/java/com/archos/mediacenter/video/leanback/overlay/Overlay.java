@@ -15,10 +15,8 @@
 package com.archos.mediacenter.video.leanback.overlay;
 
 import android.content.Context;
-import android.graphics.Typeface;
 import android.view.Gravity;
 import android.widget.FrameLayout;
-import android.widget.TextView;
 import androidx.leanback.app.BrowseSupportFragment;
 import androidx.leanback.app.DetailsSupportFragment;
 import androidx.leanback.app.GuidedStepSupportFragment;
@@ -93,14 +91,10 @@ public class Overlay {
         mClock = new Clock(mContext, mOverlayRoot);
         if (previewNav!=null) {
             TopNavigation nav = previewNav;
+            // P111 (owner, 6 Dec): the top bar keeps its own clock (one clock component, the same on every page and
+            // the player); the overlay's light-weight clock is not shown.
             View clock = mOverlayRoot.findViewById(R.id.clock);
             ((ViewGroup)clock.getParent()).removeView(clock);
-            int clockPadding=Math.round(6*mContext.getResources().getDisplayMetrics().density);clock.setPadding(0,clockPadding,0,clockPadding);
-            ((TextView)clock).setTextSize(19);((TextView)clock).setIncludeFontPadding(true);
-            ((TextView)clock).setGravity(Gravity.CENTER_VERTICAL|Gravity.END);
-            ((TextView)clock).setTypeface(Typeface.create("sans-serif-light",Typeface.NORMAL));
-            View fallbackClock=nav.getStatusContainer().findViewWithTag("preview-default-clock");if(fallbackClock!=null)nav.getStatusContainer().removeView(fallbackClock);
-            nav.getStatusContainer().addView(clock, new FrameLayout.LayoutParams(-1, -1));
             mScanProgress.useFloatingStyle();
             View progress = mOverlayRoot.findViewById(R.id.progress_group);
             ((ViewGroup)progress.getParent()).removeView(progress);

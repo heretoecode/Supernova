@@ -649,12 +649,16 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                     log.debug("initControllerView: FEATURE_LEANBACK");
                 mClock = (TextView)v.findViewById(R.id.clock);
                 if (mClock != null) {
-                    // in the player we change the typeface and add shadow to improve visibility over the video plane
+                    // P111 (owner, 6 Dec): one clock, the top bar's own, at the top bar's place.
+                    if (experimentalUi())
+                        mClock = com.archos.mediacenter.video.leanback.TopNavigation.useBarClock(mClock);
+                    else {
+                        mClock.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+                        mClock.setTextSize(19 * com.archos.mediacenter.video.leanback.TvLayout.scale(mContext));
+                        mClock.setTextColor(Color.WHITE);
+                    }
+                    // Over the video plane a soft shadow keeps it readable.
                     mClock.setShadowLayer(2, 0, 0, Color.BLACK);
-                    // PL2: the 0.158 top bar's clock: regular weight, the same size.
-                    mClock.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-                    mClock.setTextSize(19 * com.archos.mediacenter.video.leanback.TvLayout.scale(mContext));
-                    mClock.setTextColor(Color.WHITE);
                     if (DateFormat.is24HourFormat(mContext)) {
                         mDateFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
                     } else {
@@ -1828,8 +1832,8 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         mControlBar.setFocusable(false);
         mControlBar.setForeground(null);
         for (int id : new int[] {R.id.preview_audio_label, R.id.preview_subtitle_label, R.id.preview_more_label,
-                                 R.id.preview_pause_label, R.id.preview_scrub_time, R.id.time, R.id.preview_end_time,
-                                 R.id.clock}) {
+                                 R.id.preview_pause_label, R.id.preview_scrub_time, R.id.time,
+                                 R.id.preview_end_time}) {
             TextView label = mControllerViewLeft.findViewById(id);
             if (label != null) {
                 label.setTypeface(

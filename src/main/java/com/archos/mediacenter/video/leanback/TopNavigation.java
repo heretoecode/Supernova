@@ -178,17 +178,7 @@ public final class TopNavigation extends LinearLayout {
         group.addView(tabs[5], group.indexOfChild(tabs[4]), new LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP))));
         status = new FrameLayout(c);
         bar.addView(status, new LayoutParams(dp(64), dp(46)));
-        clock = new BarClock(c);
-        clock.setSingleLine(true);
-        clock.setTag("preview-default-clock");
-        clock.setFormat12Hour("h:mm");
-        clock.setFormat24Hour("HH:mm");
-        clock.setTypeface(barTypeface());
-        clock.setTextSize(19 * TvLayout.scale(c));
-        clock.setTextColor(Color.WHITE);
-        clock.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        clock.setIncludeFontPadding(false);
-        clock.setPadding(0, dp(6), 0, dp(6));
+        clock = newClock(c);
         status.addView(clock, new FrameLayout.LayoutParams(-1, -1));
         updateCustomPage();
         selected = tabs[0];
@@ -274,14 +264,80 @@ public final class TopNavigation extends LinearLayout {
         requestLayout();
     }
 
+    /**
+     * P111 (owner, 6 Dec): one clock, the top bar's, for every page and the player: the bar's regular weight, the
+     * words' size, white, centred on its digits.
+     */
+    public static TextClock newClock(Context c) {
+        BarClock clock = new BarClock(c);
+        clock.setId(com.archos.mediacenter.video.R.id.clock);
+        clock.setSingleLine(true);
+        clock.setTag("preview-default-clock");
+        clock.setFormat12Hour("h:mm");
+        clock.setFormat24Hour("HH:mm");
+        clock.setTypeface(barTypeface());
+        clock.setTextSize(19 * TvLayout.scale(c));
+        clock.setTextColor(Color.WHITE);
+        clock.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        clock.setIncludeFontPadding(false);
+        int padding = TvLayout.dimension(c, 6);
+        clock.setPadding(0, padding, 0, padding);
+        return clock;
+    }
+
+    /** A word's box height in the bar: the small box, or the word's own line with its padding if taller. */
+    static int wordHeight(Context c, TextView word) {
+        android.graphics.Paint.FontMetrics metrics = word.getPaint().getFontMetrics();
+        int line = Math.round(metrics.bottom - metrics.top) + word.getPaddingTop() + word.getPaddingBottom();
+        return Math.max(TvLayout.dimension(c, Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)), line);
+    }
+
+    /** The bar's height for words of that box height. */
+    static int barHeight(Context c, int wordHeight) {
+        return Math.max(TvLayout.dimension(c, 52), wordHeight + TvLayout.dimension(c, 12));
+    }
+
+    /** The bar's height on this screen, for a page without a bar of its own (the player's clock, P111). */
+    public static int barHeight(Context c) {
+        TextView probe = new TextView(c);
+        probe.setTextSize(19 * TvLayout.scale(c));
+        probe.setTypeface(barTypeface());
+        probe.setIncludeFontPadding(false);
+        probe.setPadding(0, TvLayout.dimension(c, 3), 0, TvLayout.dimension(c, 3));
+        return barHeight(c, wordHeight(c, probe));
+    }
+
+    /**
+     * P111: the player's clock becomes the bar's clock, at the bar's place: the same right edge (the side margin) and
+     * the same centre line (the middle of the bar). Returns the clock now in the layout.
+     */
+    public static TextView useBarClock(TextView old) {
+        if (!(old.getParent() instanceof android.widget.RelativeLayout))
+            return old;
+        Context c = old.getContext();
+        android.widget.RelativeLayout parent = (android.widget.RelativeLayout) old.getParent();
+        int index = parent.indexOfChild(old);
+        TextClock clock = newClock(c);
+        clock.setId(old.getId());
+        clock.setVisibility(old.getVisibility());
+        int width = Math.max(TvLayout.dimension(c, 64),
+                             (int) Math.ceil(clock.getPaint().measureText("00:00")) + TvLayout.dimension(c, 8));
+        android.widget.RelativeLayout.LayoutParams place =
+            new android.widget.RelativeLayout.LayoutParams(width, barHeight(c));
+        place.addRule(android.widget.RelativeLayout.ALIGN_PARENT_TOP);
+        place.addRule(android.widget.RelativeLayout.ALIGN_PARENT_END);
+        place.setMarginEnd(TvLayout.sideMargin(c));
+        parent.removeView(old);
+        parent.addView(clock, index, place);
+        return clock;
+    }
+
     @Override
     protected void onMeasure(int width, int height) {
-        int tabHeight = Math.max(
-            dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)), Math.round(tabs[0].getPaint().getFontMetrics().bottom - tabs[0].getPaint().getFontMetrics().top) +
-                        tabs[0].getPaddingTop() + tabs[0].getPaddingBottom());
+        int tabHeight = wordHeight(getContext(), tabs[0]);
         for (TextView tab : tabs)
             tab.getLayoutParams().height = tabHeight;
-        int inset = Math.max(dp(52), tabHeight + dp(12));
+        int inset = barHeight(getContext(), tabHeight);
         bar.getLayoutParams().height = inset;
         status.getLayoutParams().width =
             Math.max(dp(64), (int)Math.ceil(clock.getPaint().measureText("00:00")) + dp(8));
@@ -471,7 +527,7 @@ public final class TopNavigation extends LinearLayout {
 
     /** The clock, in the bar's one font and centred on its digits like the words. */
     @android.annotation.SuppressLint("AppCompatCustomView")
-    static final class BarClock extends TextClock {
+    public static final class BarClock extends TextClock {
         BarClock(Context context) {
             super(context);
         }
