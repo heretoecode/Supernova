@@ -113,6 +113,27 @@
    "destination": "Audio & Subtitles",
    "subsection": "When To Show",
    "disposition": "Owner, 27 Nov 2026 (SETTINGS.md round 2), decided for this run 3 Dec: Also translate other languages, Experimental, on by default"
+  },
+  {
+   "id": "N15817",
+   "key": "supernova_watch_device",
+   "destination": "Library & Home",
+   "subsection": "Finding Videos",
+   "disposition": "Owner, approved 4 Dec 2026 (scanning rules, `scanning-rules/tv/01`): Watch this device for new videos (on by default) in Library › Finding Videos"
+  },
+  {
+   "id": "N15818",
+   "key": "supernova_skip_small_mb",
+   "destination": "Library & Home",
+   "subsection": "Finding Videos",
+   "disposition": "Owner, approved 4 Dec 2026 (scanning rules, `scanning-rules/tv/01`): Skip files smaller than (Off · 50 MB · 100 MB · 300 MB, default Off) in Library › Finding Videos"
+  },
+  {
+   "id": "N15819",
+   "key": "supernova_skip_folders",
+   "destination": "Library & Home",
+   "subsection": "Finding Videos",
+   "disposition": "Owner, approved 4 Dec 2026 (scanning rules, `scanning-rules/tv/01`): Skip folders named (› common names ticked, your own names, Add a name) in Library › Finding Videos"
   }
  ]
 }
