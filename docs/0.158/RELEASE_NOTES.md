@@ -4,6 +4,47 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
+## 0.158.21 (code 1601) — 9 Dec 2026: crashes fixed, Settings as designed, and scanning rules
+Step 1 of `BRIEF_0158_F.md`: the crashes and walkthrough bugs from 0.158.20 first, then Settings to its approved
+mock-ups (`settings-v3/tv/`), then the scanning rules approved on 4 Dec (`scanning-rules/tv/01`–`04`). The faults the
+9 Dec diagnostics report showed are in `DIAGNOSTICS_0158_20.md`.
+
+**Crashes and bugs**
+- **Fix (R17):** Search closed the app when a title had no name. A missing name now sorts as "" and the title is
+  listed by its file name; anything else that goes wrong in a search says so instead of closing the app.
+- **Fix (R19):** Delete all episode files closed the app. The check now asks the database directly, off the screen's
+  thread; a delete that fails says "Couldn't delete … Nothing was removed."
+- **Fix (R20):** the app froze after a local scan. The scan used to read every file on every storage (97,068 rows)
+  and hold about 1.2 GB; it now reads only your added folders, only videos and their companion files, and frees its
+  memory afterwards. Memory over 800 MB becomes an incident in the diagnostics.
+- **Fix (new, 7 Dec report):** the scanner itself stopped when two files claimed the same place in the library. The
+  clash is now skipped and counted; the scan carries on.
+- **Speed (R21, R22):** the diagnostics' privacy filter no longer rebuilds its patterns for every line; library pages
+  share one date formatter.
+- **Fix (R26):** Left and Right on the Home hero's More dropped focus into the top bar. Focus now stays on More; a
+  `focus_lost` diagnostics line names anything that takes focus away.
+- **Fix (R25):** the Undo notice cut "Mark as unwatched" in half. Both buttons are measured first and never shrink; a
+  long title is shortened with "…" and "removed from Continue Watching" stays whole; the notice is at most 90 % of the
+  screen wide.
+
+**Settings (P79–P83)**
+- Three or more choices are one value stepped with ‹ › (soft at rest, full on the focused row); two choices are chips.
+- Every row has its own icon; the focused row is filled white with black words; no line under a section's last row.
+- What to back up › Choose opens only on OK (P82). The System language uses the new neutral mark, never the globe
+  (P81). Scroll arrows in lists are small chevrons (P80). The licence pop-up's Read the licence has a page icon and its
+  buttons take the panel's colour (P83).
+- Settings opens in Supernova's own page; NOVA's old Settings screen never opens.
+
+**Scanning rules (approved 4 Dec)**
+- **Settings › Library › Finding Videos:** Look for new videos (moved here), Watch this device, Skip small files (Off ·
+  Under 50 / 100 / 300 MB), Skip folders named (a list on the right: Add a name, Common Names all unticked to start,
+  Your Names; capital letters don't matter).
+- **Each connection's Edit page:** Look for videos for that connection alone: As in Settings · Every 3 hours · Every
+  12 hours · Daily · Only when I ask.
+- The scanner obeys them: small videos and ticked folders are left out on this device and on connections; Watch this
+  device off means a copied video waits for the next look; each connection keeps its own clock. Scan library and Scan
+  one source always look.
+
 ## 0.158.20 (code 1600) — 4 Dec 2026: a quicker Files page, counts that agree, and the player finished
 The refinement build from `BRIEF_0158_E.md`: the bugs found in 0.158.19 first, then the small fixes from the 0.158.18
 walkthrough, then the player and Playback Settings to the approved mock-ups (`refine-0158-19/tv/01`–`04`). Settings is
