@@ -372,6 +372,12 @@
       "module": "MediaLib",
       "path": ".github/build/medialib-supernova158e-scan-rest.patch",
       "sha256": "e4f9a6271d45b435a9a637c8837b6491fd7854bfafe778fbf8257815f3dbf690"
+    },
+    {
+      "kind": "patch",
+      "module": "MediaLib",
+      "path": ".github/build/medialib-supernova158f-local-import.patch",
+      "sha256": "b92f5a1d7dbb87a0c861d121c0ccc5e58bd23045feddc6789fd52b2377494969"
     }
   ],
   "supernova155": {
@@ -394,5 +400,8 @@
   },
   "supernova158e": {
     "note": "0.158.20: medialib-supernova158e-scan-rest (P96, 4 Dec): an automatic scan rests six hours after the last and never runs while a video plays; one process starts a scan at a time; local changes wait for 30 s of quiet and Supernova's own files and non-video files start none."
+  },
+  "supernova158f": {
+    "note": "0.158.21: medialib-supernova158f-local-import (R20, owner 6 Dec; report 9 Dec): the local import asks Android only for videos, subtitles and companion files inside the added local folders, never an excluded folder (a storage with no added folder is not read); Supernova no longer builds NOVA's list of every MediaStore id; SQLite memory released after each import; an import row whose id and path disagree is left for the next reconciliation instead of throwing on the import worker (7 Dec 19:56 crash)."
   }
 }

@@ -1057,7 +1057,7 @@ public final class Diagnostics
             }
             boolean anomaly = event.contains("error") || event.contains("failed") || event.contains("exception") ||
                               event.equals("manual_problem_marker") || event.equals("main_thread_stall_suspected") ||
-                              event.equals("focus_anomaly_suspected");
+                              event.equals("focus_anomaly_suspected") || event.equals("memory_over_limit");
             UiSnapshot failureState = anomaly ? new UiSnapshot() : null;
             if (anomaly && (event.equals("manual_problem_marker") || now >= captureUntil))
             {
@@ -1108,7 +1108,7 @@ public final class Diagnostics
             event.equals("playback_begin") || event.equals("playback_end") || event.equals("playback_attempt") ||
             event.equals("seek_callback_unattributed") || event.equals("stream_reconnect") ||
             event.equals("scan_started") || event.equals("scan_complete") || event.equals("scan_partial") ||
-            event.equals("incident_capture");
+            event.equals("incident_capture") || event.equals("memory_over_limit");
     }
 
     /** D15: repeats of the same event within this window are one action heard twice. */
@@ -1319,6 +1319,17 @@ public final class Diagnostics
         return out.toString();
     }
 
+    /** R20: the app's own memory (Java and native) above which an incident is captured. */
+    static final long MEMORY_INCIDENT_BYTES = 800L * 1024 * 1024;
+    /** One memory incident every ten minutes at most, so a long high stretch is one incident. */
+    static final long MEMORY_INCIDENT_GAP_MS = 10L * 60 * 1000;
+    private static long lastMemoryIncident = -MEMORY_INCIDENT_GAP_MS;
+
+    static boolean memoryIncidentDue(long heap, long nativeHeap, long now, long last)
+    {
+        return heap + nativeHeap > MEMORY_INCIDENT_BYTES && now - last >= MEMORY_INCIDENT_GAP_MS;
+    }
+
     private static void heartbeat()
     {
         try
@@ -1342,6 +1353,13 @@ public final class Diagnostics
             heapTotal += heap;
             nativeMax = Math.max(nativeMax, nativeHeap);
             trendSamples++;
+            // R20 (owner, 6 Dec: froze holding 1.2 GB): memory over 800 MB is an incident, with what ran before it.
+            if (memoryIncidentDue(heap, nativeHeap, now, lastMemoryIncident))
+            {
+                lastMemoryIncident = now;
+                event("memory_over_limit", "heap_used", heap, "native_heap", nativeHeap, "limit_bytes",
+                      MEMORY_INCIDENT_BYTES, "screen", uiScreen, "page", uiPage);
+            }
             event("heartbeat", "foreground", foreground, "heap_used", heap, "heap_max", runtime.maxMemory(),
                   "native_heap", nativeHeap, "cpu_delta_ms", Math.max(0, cpu - lastCpu), "queue_depth",
                   WORK.getQueue().size(), "dropped", DROPPED.get(), "routine_queue_rejected", ROUTINE_REJECTED.get(),

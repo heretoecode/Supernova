@@ -16,6 +16,10 @@ public final class DiagnosticRedactor
         Pattern.compile("(?i)(?<![a-z0-9_.-])([\\\"']?([a-z0-9_.-]++)[\\\"']?\\s*[:=]\\s*)");
     private static final Pattern HEADER = Pattern.compile(
         "(?im)(authorization\\s*[:=]\\s*)(?:bearer|basic)\\s+[^\\r\\n,;]+|\\b(?:bearer|basic)\\s+[A-Za-z0-9+/=_~.-]+");
+    /** R21: compiled once (it was compiled for every event, on the main thread: a 1.1 s freeze on Home). */
+    private static final Pattern PATH = Pattern.compile("(?m)(?:^|(?<=\\s))/[^\\s]+");
+    private static final Pattern SECRET_SETTING = Pattern.compile(
+        ".*(?:password|passwd|token|secret|api.?key|authorization|cookie|credential|username|login|account).*");
     private static final int MAX = 256 * 1024;
 
     private DiagnosticRedactor()
@@ -26,8 +30,7 @@ public final class DiagnosticRedactor
     {
         if (value == null)
             return "";
-        String clean =
-            LOCATION.matcher(value).replaceAll("[location]").replaceAll("(?m)(?:^|(?<=\\s))/[^\\s]+", "[path]");
+        String clean = PATH.matcher(LOCATION.matcher(value).replaceAll("[location]")).replaceAll("[path]");
         clean = HEADER.matcher(clean).replaceAll("[redacted]");
         clean = redactAssignments(clean);
         return clean.length() > MAX ? clean.substring(0, MAX) + "\n[diagnostic text truncated at 256 KiB]" : clean;
@@ -85,9 +88,7 @@ public final class DiagnosticRedactor
 
     public static boolean secretSetting(String key)
     {
-        return key == null || key.toLowerCase(Locale.ROOT)
-                                  .matches(".*(?:password|passwd|token|secret|api.?key|authorization|cookie|"
-                                           + "credential|username|login|account).*");
+        return key == null || SECRET_SETTING.matcher(key.toLowerCase(Locale.ROOT)).matches();
     }
 
     public static Object settingValue(String key, Object value)

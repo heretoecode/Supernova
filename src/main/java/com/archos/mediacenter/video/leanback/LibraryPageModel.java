@@ -156,6 +156,15 @@ final class LibraryPageModel
         return minutes % 60 == 0 ? minutes / 60 + " h" : minutes / 60 + " h " + minutes % 60 + " min";
     }
 
+    /**
+     * R22 (report of 6 Dec 19:05: tiny jobs like making a date format took seconds when memory was short): one shared
+     * formatter per thread, never a new one per card.
+     */
+    static final ThreadLocal<SimpleDateFormat> DAY_MONTH_YEAR =
+        ThreadLocal.withInitial(() -> new SimpleDateFormat("d MMM yyyy", Locale.UK));
+    static final ThreadLocal<SimpleDateFormat> ISO_DATE =
+        ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd", Locale.UK));
+
     /** Dates in words: "2 Nov 2026" (RULES §6). */
     static String date(long value)
     {
@@ -163,8 +172,7 @@ final class LibraryPageModel
         {
             return "";
         }
-        return new SimpleDateFormat("d MMM yyyy", Locale.UK)
-            .format(new Date(value < 100000000000L ? value * 1000 : value));
+        return DAY_MONTH_YEAR.get().format(new Date(value < 100000000000L ? value * 1000 : value));
     }
 
     /** "2024-03-14" to "14 Mar 2024"; a bare year stays a year. */
@@ -175,10 +183,10 @@ final class LibraryPageModel
         {
             try
             {
-                Date parsed = new SimpleDateFormat("yyyy-MM-dd", Locale.UK).parse(raw.substring(0, 10));
+                Date parsed = ISO_DATE.get().parse(raw.substring(0, 10));
                 if (parsed != null)
                 {
-                    return new SimpleDateFormat("d MMM yyyy", Locale.UK).format(parsed);
+                    return DAY_MONTH_YEAR.get().format(parsed);
                 }
             }
             catch (java.text.ParseException ignored)
