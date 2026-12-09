@@ -48,6 +48,9 @@ public final class PreviewSearch extends LinearLayout {
     private final List<Result> items = new ArrayList<>();
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    /** R11: online lookups have their own threads, so they never queue behind or ahead of a library search. */
+    private final ExecutorService online = Executors.newFixedThreadPool(2);
+    static final long ONLINE_LIMIT_MS = 8000;
     private CancellationSignal cancellation;
     private int generation;
     private long selectedId = -1;
@@ -1116,146 +1119,209 @@ public final class PreviewSearch extends LinearLayout {
         });
     }
 
+    /** R11: what a search shows for one indexed title or series. */
+    static final class Indexed {
+        Video video;
+        Tvshow show;
+        String genres = "";
+        Uri backdrop;
+        Uri showBackdrop;
+        long showId = -1;
+    }
+
     private void searchLibrary(String value, int request, String operation, long started, Uri uri,
                                String[] projection, String[] extra, String selection, String[] args, String sort,
                                CancellationSignal signal, Context app, Uri showUri, String[] showProjection,
                                String showSelection, String[] showArgs, String showSort) {
-        {
-            Map<Long, String[]> movieNames = metadata(app, false, signal), showNames = metadata(app, true, signal);
-            List<Result> found = new ArrayList<>();
-            Map<Long, Uri> showArt = new HashMap<>();
-            String error = null;
-            try (Cursor cursor = app.getContentResolver().query(uri, projection, selection, args, sort, signal)) {
-                if (cursor != null) {
-                    VideoCursorMapper mapper = new VideoCursorMapper();
-                    mapper.bindColumns(cursor);
-                    while (cursor.moveToNext()) {
-                        signal.throwIfCanceled();
-                        String name = cursor.getString(cursor.getColumnIndexOrThrow(VideoLoader.COLUMN_NAME));
-                        String episode = cursor.getString(
-                            cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_E_NAME));
-                        String path =
-                            cursor.getString(cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.DATA));
-                        Video video = (Video)mapper.bind(cursor);
-                        // P40 (owner, 30 Nov): a title shows nowhere, Search included, until it is matched.
-                        if (!ready(video))
-                            continue;
-                        long showOf = longCell(cursor, VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID);
-                        String showBackdrop = cell(cursor, VideoStore.Video.VideoColumns.SCRAPER_S_BACKDROP_URL);
-                        if (showOf > 0 && !showBackdrop.isEmpty())
-                            showArt.putIfAbsent(showOf, Uri.parse(showBackdrop));
-                        List<String> titles = new ArrayList<>(Arrays.asList(name, episode));
-                        List<String> searchable = new ArrayList<>();
-                        for (String column : extra)
-                            if (!column.endsWith("genres") &&
-                                !column.equals(VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID))
-                                searchable.add(cell(cursor, column));
-                        String[] local =
-                            video instanceof Movie ? movieNames.get(((Movie)video).getMovieId())
-                            : video instanceof Episode
-                                ? showNames.get(longCell(cursor, VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID))
-                                : null;
-                        if (local != null)
-                            Collections.addAll(titles, local);
-                        int rank = PreviewSearchText.rankFields(value, titles, searchable,
-                            path == null ? "" : Uri.parse(path).getLastPathSegment());
-                        if (rank == 0)
-                            continue;
-                        String genres = cursor.getString(cursor.getColumnIndexOrThrow(
-                            video instanceof Episode ? VideoStore.Video.VideoColumns.SCRAPER_S_GENRES
-                                                     : VideoStore.Video.VideoColumns.SCRAPER_M_GENRES));
-                        Result result = new Result(video, genres);
-                        result.rank = rank;
-                        String backdrop = cell(cursor, VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_URL);
-                        result.backdrop = backdrop.isEmpty() ? null : Uri.parse(backdrop);
-                        result.people = PreviewSearchText.rankFields(value, titles, Collections.emptyList(),
-                                                                     "") == 0 &&
-                                        PreviewSearchText.rankFields(value, Collections.emptyList(), searchable,
-                                                                     "") > 0;
-                        result.showId = longCell(cursor, VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID);
-                        if (result.people) {
-                            List<String> columns = new ArrayList<>();
-                            List<String> values = new ArrayList<>();
-                            for (String column : extra)
-                                if (!column.endsWith("genres") &&
-                                    !column.equals(VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID)) {
-                                    columns.add(column);
-                                    values.add(cell(cursor, column));
-                                }
-                            result.reason = reason(value, columns, values);
-                        }
-                        found.add(result);
-                    }
-                }
-            } catch (OperationCanceledException cancelled) {
-                Diagnostics.event("search_cancelled", "operation_id", operation);
-                Diagnostics.finishOperation(operation, "search", started);
-                return;
-            } catch (RuntimeException failure) {
-                Diagnostics.error("search_failed", failure);
-                error = "Library search is temporarily unavailable";
+        // R11: the library is read and cleaned once into a prepared index, kept until the library changes.
+        SearchIndex.watch(app);
+        boolean wantShows = mode != VideoSearchActivity.SEARCH_MODE_MOVIE
+                            && mode != VideoSearchActivity.SEARCH_MODE_NON_SCRAPED;
+        long readStart = SystemClock.elapsedRealtime();
+        boolean cached = true;
+        String error = null;
+        SearchIndex<Indexed> videos = null;
+        SearchIndex<Indexed> shows = null;
+        try {
+            String videoKey = "videos:" + mode;
+            videos = SearchIndex.kept(videoKey);
+            if (videos == null) {
+                cached = false;
+                videos = buildVideoIndex(app, uri, projection, extra, selection, args, sort, signal);
+                SearchIndex.keep(videoKey, videos);
             }
-            if (mode != VideoSearchActivity.SEARCH_MODE_MOVIE && mode != VideoSearchActivity.SEARCH_MODE_NON_SCRAPED) {
-                List<Result> parents = new ArrayList<>();
-                try (Cursor shows = app.getContentResolver().query(showUri, showProjection, showSelection, showArgs,
-                                                                   showSort, signal)) {
-                    if (shows != null) {
-                        TvshowCursorMapper mapper =
-                            new TvshowCursorMapper();
-                        mapper.bindColumns(shows);
-                        while (shows.moveToNext()) {
-                            signal.throwIfCanceled();
-                            Tvshow show = (Tvshow)mapper.bind(shows);
-                            List<String> names = new ArrayList<>();
-                            names.add(show.getName());
-                            names.add(show.getActors());
-                            names.add(show.getStudio());
-                            String[] local = showNames.get(show.getTvshowId());
-                            if (local != null)
-                                Collections.addAll(names, local);
-                            List<String> titles = new ArrayList<>();
-                            titles.add(show.getName());
-                            if (local != null) Collections.addAll(titles, local);
-                            int rank = PreviewSearchText.rankFields(value, titles,
-                                Arrays.asList(show.getActors(), show.getStudio()), "");
-                            for (Result result : found)
-                                if (result.showId == show.getTvshowId())
-                                    rank = Math.max(rank, result.rank);
-                            if (rank > 0) {
-                                Result result = new Result(show, "");
-                                result.rank = rank;
-                                result.backdrop = showArt.get(show.getTvshowId());
-                                result.reason = reason(value, Arrays.asList("actors", "studio"),
-                                                       Arrays.asList(show.getActors(), show.getStudio()));
-                                result.people = PreviewSearchText.rankFields(value, titles,
-                                                                             Collections.emptyList(), "") == 0 &&
-                                                PreviewSearchText.rankFields(value, Collections.emptyList(),
-                                                    Arrays.asList(show.getActors(), show.getStudio()), "") > 0;
-                                parents.add(result);
-                            }
-                        }
-                    }
-                } catch (OperationCanceledException cancelled) {
-                    Diagnostics.event("search_cancelled", "operation_id", operation);
-                    Diagnostics.finishOperation(operation, "search", started);
-                    return;
-                } catch (RuntimeException failure) {
-                    Diagnostics.error("search_series_failed", failure);
+            if (wantShows) {
+                String showKey = "shows:" + mode;
+                shows = SearchIndex.kept(showKey);
+                if (shows == null) {
+                    cached = false;
+                    shows = buildShowIndex(app, videos, showUri, showProjection, showSelection, showArgs, showSort,
+                                           signal);
+                    SearchIndex.keep(showKey, shows);
                 }
-                found.addAll(0, parents);
             }
-            // R17: a title with no name sorts as its file name (or ""), never a crash in the sort.
-            sortByRankThenName(found, item -> item.rank, PreviewSearch::sortName);
-            String message = error;
+        } catch (OperationCanceledException cancelled) {
+            Diagnostics.event("search_cancelled", "operation_id", operation);
             Diagnostics.finishOperation(operation, "search", started);
-            Diagnostics.event("search_results", "operation_id", operation,
-                                                                       "count", found.size());
-            main.post(() -> {
-                if (request != generation || !isAttachedToWindow())
-                    return;
-                present(found, value, message, request);
-            });
+            return;
+        } catch (RuntimeException failure) {
+            Diagnostics.error("search_failed", failure);
+            error = "Library search is temporarily unavailable";
         }
+        long rankStart = SystemClock.elapsedRealtime();
+        List<Result> found = rankAll(value, videos, shows);
+        long sortStart = SystemClock.elapsedRealtime();
+        // R17: a title with no name sorts as its file name (or ""), never a crash in the sort.
+        sortByRankThenName(found, item -> item.rank, PreviewSearch::sortName);
+        long done = SystemClock.elapsedRealtime();
+        String message = error;
+        Diagnostics.finishOperation(operation, "search", started);
+        Diagnostics.event("search_results", "operation_id", operation, "count", found.size(),
+                          "read_ms", rankStart - readStart, "rank_ms", sortStart - rankStart,
+                          "sort_ms", done - sortStart, "index", cached ? "kept" : "built");
+        main.post(() -> {
+            if (request != generation || !isAttachedToWindow())
+                return;
+            present(found, value, message, request);
+        });
+    }
+
+    /** R11: the search's results from the prepared index: series first, then titles, as before. */
+    static List<Result> rankAll(String value, SearchIndex<Indexed> videos, SearchIndex<Indexed> shows) {
+        List<Result> found = new ArrayList<>();
+        Map<Long, Integer> bestEpisode = new HashMap<>();
+        if (videos != null) {
+            for (SearchIndex.Hit<Indexed> hit : videos.search(value)) {
+                Indexed item = hit.entry.item;
+                Result result = new Result(item.video, item.genres);
+                result.rank = hit.rank;
+                result.backdrop = item.backdrop;
+                result.showId = item.showId;
+                result.people = hit.people;
+                if (hit.people)
+                    result.reason = reason(value, hit.entry.peopleColumns, hit.entry.peopleValues);
+                found.add(result);
+                if (item.showId > 0)
+                    bestEpisode.merge(item.showId, hit.rank, Math::max);
+            }
+        }
+        if (shows == null)
+            return found;
+        Map<Long, SearchIndex.Hit<Indexed>> showHits = new HashMap<>();
+        for (SearchIndex.Hit<Indexed> hit : shows.search(value))
+            showHits.put(hit.entry.item.show.getTvshowId(), hit);
+        List<Result> parents = new ArrayList<>();
+        for (SearchIndex.Entry<Indexed> entry : shows.entries) {
+            long id = entry.item.show.getTvshowId();
+            SearchIndex.Hit<Indexed> hit = showHits.get(id);
+            int rank = Math.max(hit == null ? 0 : hit.rank, bestEpisode.getOrDefault(id, 0));
+            if (rank <= 0)
+                continue;
+            Result result = new Result(entry.item.show, "");
+            result.rank = rank;
+            result.backdrop = entry.item.backdrop;
+            result.reason = reason(value, entry.peopleColumns, entry.peopleValues);
+            result.people = hit != null && hit.people;
+            parents.add(result);
+        }
+        found.addAll(0, parents);
+        return found;
+    }
+
+    private SearchIndex<Indexed> buildVideoIndex(Context app, Uri uri, String[] projection, String[] extra,
+                                                 String selection, String[] args, String sort,
+                                                 CancellationSignal signal) {
+        int version = SearchIndex.version();
+        Map<Long, String[]> movieNames = metadata(app, false, signal);
+        Map<Long, String[]> showNames = metadata(app, true, signal);
+        List<SearchIndex.Entry<Indexed>> entries = new ArrayList<>();
+        try (Cursor cursor = app.getContentResolver().query(uri, projection, selection, args, sort, signal)) {
+            if (cursor == null)
+                return new SearchIndex<>(entries, version);
+            VideoCursorMapper mapper = new VideoCursorMapper();
+            mapper.bindColumns(cursor);
+            List<String> peopleColumns = new ArrayList<>();
+            for (String column : extra)
+                if (!column.endsWith("genres") && !column.equals(VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID))
+                    peopleColumns.add(column);
+            while (cursor.moveToNext()) {
+                signal.throwIfCanceled();
+                Video video = (Video) mapper.bind(cursor);
+                // P40 (owner, 30 Nov): a title shows nowhere, Search included, until it is matched.
+                if (!ready(video))
+                    continue;
+                entries.add(videoEntry(cursor, video, peopleColumns, movieNames, showNames));
+            }
+        }
+        return new SearchIndex<>(entries, version);
+    }
+
+    private static SearchIndex.Entry<Indexed> videoEntry(Cursor cursor, Video video, List<String> peopleColumns,
+                                                         Map<Long, String[]> movieNames,
+                                                         Map<Long, String[]> showNames) {
+        String name = cell(cursor, VideoLoader.COLUMN_NAME);
+        String episode = cell(cursor, VideoStore.Video.VideoColumns.SCRAPER_E_NAME);
+        String path = cell(cursor, VideoStore.Video.VideoColumns.DATA);
+        Indexed item = new Indexed();
+        item.video = video;
+        item.showId = longCell(cursor, VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID);
+        item.genres = cell(cursor, video instanceof Episode ? VideoStore.Video.VideoColumns.SCRAPER_S_GENRES
+                                                            : VideoStore.Video.VideoColumns.SCRAPER_M_GENRES);
+        String backdrop = cell(cursor, VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_URL);
+        item.backdrop = backdrop.isEmpty() ? null : Uri.parse(backdrop);
+        String showBackdrop = cell(cursor, VideoStore.Video.VideoColumns.SCRAPER_S_BACKDROP_URL);
+        item.showBackdrop = showBackdrop.isEmpty() ? null : Uri.parse(showBackdrop);
+        List<String> titles = new ArrayList<>(Arrays.asList(name, episode));
+        String[] local = video instanceof Movie ? movieNames.get(((Movie) video).getMovieId())
+                         : video instanceof Episode ? showNames.get(item.showId) : null;
+        if (local != null)
+            Collections.addAll(titles, local);
+        List<String> people = new ArrayList<>();
+        for (String column : peopleColumns)
+            people.add(cell(cursor, column));
+        String file = path.isEmpty() ? "" : Uri.parse(path).getLastPathSegment();
+        PreviewSearchText.Fields fields = new PreviewSearchText.Fields(titles, people, file);
+        return new SearchIndex.Entry<>(item, fields, peopleColumns, people);
+    }
+
+    private SearchIndex<Indexed> buildShowIndex(Context app, SearchIndex<Indexed> videos, Uri showUri,
+                                                String[] showProjection, String showSelection, String[] showArgs,
+                                                String showSort, CancellationSignal signal) {
+        int version = SearchIndex.version();
+        Map<Long, String[]> showNames = metadata(app, true, signal);
+        Map<Long, Uri> showArt = new HashMap<>();
+        if (videos != null)
+            for (SearchIndex.Entry<Indexed> entry : videos.entries) {
+                Indexed item = entry.item;
+                Uri art = item.showBackdrop;
+                if (item.showId > 0 && art != null)
+                    showArt.putIfAbsent(item.showId, art);
+            }
+        List<SearchIndex.Entry<Indexed>> entries = new ArrayList<>();
+        List<String> columns = Arrays.asList("actors", "studio");
+        try (Cursor cursor = app.getContentResolver().query(showUri, showProjection, showSelection, showArgs,
+                                                            showSort, signal)) {
+            if (cursor == null)
+                return new SearchIndex<>(entries, version);
+            TvshowCursorMapper mapper = new TvshowCursorMapper();
+            mapper.bindColumns(cursor);
+            while (cursor.moveToNext()) {
+                signal.throwIfCanceled();
+                Tvshow show = (Tvshow) mapper.bind(cursor);
+                Indexed item = new Indexed();
+                item.show = show;
+                item.backdrop = showArt.get(show.getTvshowId());
+                List<String> titles = new ArrayList<>();
+                titles.add(show.getName());
+                String[] local = showNames.get(show.getTvshowId());
+                if (local != null)
+                    Collections.addAll(titles, local);
+                List<String> people = Arrays.asList(show.getActors(), show.getStudio());
+                PreviewSearchText.Fields fields = new PreviewSearchText.Fields(titles, people, "");
+                entries.add(new SearchIndex.Entry<>(item, fields, columns, people));
+            }
+        }
+        return new SearchIndex<>(entries, version);
     }
 
     /** R17: the name a result sorts and shows by: its title, else its file name, else "". Never null. */
@@ -1383,6 +1449,7 @@ public final class PreviewSearch extends LinearLayout {
         if (cancellation != null)
             cancellation.cancel();
         worker.shutdownNow();
+        online.shutdownNow();
         super.onDetachedFromWindow();
     }
 
@@ -1699,22 +1766,8 @@ public final class PreviewSearch extends LinearLayout {
         waiting.loading = true;
         items.add(waiting);
         Context app = activity.getApplicationContext();
-        worker.execute(() -> {
-            SearchStreaming.Group group = SearchStreaming.worldOf(app, film.getOnlineId(), film.getName(),
-                                                                  film.getYear(), owned, () -> request != generation);
-            main.post(() -> {
-                if (request != generation || !isAttachedToWindow())
-                    return;
-                if (group == null) {
-                    fadeOutLoading();
-                    return;
-                }
-                items.removeIf(item -> item.stream != null || item.loading);
-                for (SearchStreaming.Title title : group.titles)
-                    items.add(new Result(title, group.heading));
-                adapter.notifyDataSetChanged();
-            });
-        });
+        fetchOnline(request, () -> SearchStreaming.worldOf(app, film.getOnlineId(), film.getName(),
+                                                           film.getYear(), owned, () -> request != generation));
     }
 
     /**
@@ -1739,12 +1792,36 @@ public final class PreviewSearch extends LinearLayout {
         Context app = activity.getApplicationContext();
         long id = film.getOnlineId();
         String name = person;
-        worker.execute(() -> {
-            SearchStreaming.Group group = SearchStreaming.fromPerson(app, id, name, owned,
-                                                                     () -> request != generation);
+        fetchOnline(request, () -> SearchStreaming.fromPerson(app, id, name, owned, () -> request != generation));
+    }
+
+    /**
+     * R11: online results fill in after the library's, on their own threads (a slow service never holds up the next
+     * library search) and within {@link #ONLINE_LIMIT_MS}: past it the loading row fades out and a late answer is
+     * dropped.
+     */
+    private void fetchOnline(int request, java.util.function.Supplier<SearchStreaming.Group> fetch) {
+        java.util.concurrent.atomic.AtomicBoolean settled = new java.util.concurrent.atomic.AtomicBoolean();
+        long started = SystemClock.elapsedRealtime();
+        main.postDelayed(() -> {
+            if (!settled.compareAndSet(false, true) || request != generation || !isAttachedToWindow())
+                return;
+            Diagnostics.event("search_online_timeout", "limit_ms", ONLINE_LIMIT_MS);
+            fadeOutLoading();
+        }, ONLINE_LIMIT_MS);
+        online.execute(() -> {
+            SearchStreaming.Group fetched = null;
+            try {
+                fetched = fetch.get();
+            } catch (RuntimeException failure) {
+                Diagnostics.error("search_online_failed", failure);
+            }
+            SearchStreaming.Group group = fetched;
+            long took = SystemClock.elapsedRealtime() - started;
             main.post(() -> {
-                if (request != generation || !isAttachedToWindow())
+                if (!settled.compareAndSet(false, true) || request != generation || !isAttachedToWindow())
                     return;
+                Diagnostics.event("search_online", "ms", took, "count", group == null ? 0 : group.titles.size());
                 if (group == null) {
                     fadeOutLoading();
                     return;
