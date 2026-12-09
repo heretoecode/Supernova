@@ -12,6 +12,7 @@ import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.browser.loader.*;
 import com.archos.mediacenter.video.browser.adapters.mappers.*;
 import com.archos.mediacenter.video.browser.adapters.object.*;
+import com.archos.mediacenter.video.data.LibraryChanges;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.details.PreviewMediaInfo;
 import com.archos.mediacenter.video.player.PrivateMode;
@@ -377,6 +378,34 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
     public static volatile Snapshot cached;
     private static boolean cachePrivate;
 
+    /** R18: one library read at a time, app-wide (six to eight ran at once on 6 Dec, 4.8–8.5 s each). */
+    private static final java.util.concurrent.locks.ReentrantLock LIBRARY_READ =
+        new java.util.concurrent.locks.ReentrantLock();
+    /** R18: how many full library reads were made (diagnostics and the R18 test). */
+    static final java.util.concurrent.atomic.AtomicInteger READS = new java.util.concurrent.atomic.AtomicInteger();
+    /** R18: a kept snapshot is reused for at most this long, even when no change was heard. */
+    static final long FRESH_MS = 180_000;
+    private static int freshVersion = -1;
+    private static long freshGeneration = -1;
+    private static long freshAt;
+
+    /**
+     * R18: the snapshot of the last full read while the library is unchanged since (no change heard, nothing
+     * invalidated, same private mode, under {@link #FRESH_MS} old); otherwise null and the caller reads afresh.
+     */
+    static Snapshot freshSnapshot(long now) {
+        synchronized (CACHE_LOCK) {
+            Snapshot value = memoryCache();
+            if (value == null || freshVersion < 0)
+                return null;
+            if (!LibraryChanges.unchangedSince(freshVersion) || freshGeneration != CACHE_GENERATION.get())
+                return null;
+            if (now < freshAt || now - freshAt > FRESH_MS)
+                return null;
+            return value;
+        }
+    }
+
     public static Snapshot memoryCache() {
         return cachePrivate == PrivateMode.isActive() ? cached : null;
     }
@@ -413,6 +442,7 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
         synchronized (CACHE_LOCK) {
             CACHE_GENERATION.incrementAndGet();
             cached = null;
+            freshVersion = -1;
             new AtomicFile(new File(context.getCacheDir(), "preview-library-v42")).delete();
         }
         context.getContentResolver().notifyChange(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
@@ -561,6 +591,9 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
         long started = SystemClock.elapsedRealtime();
         Cursor c = null;
         loadWarning = null;
+        // R18: one library read at a time, app-wide; a page that waited reuses the read it waited for.
+        LibraryChanges.watch(getContext());
+        LIBRARY_READ.lock();
         try {
             try {
                 new PreferenceRestoreTransaction(getContext())
@@ -583,7 +616,15 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
                 loadWarning = "Some restored title choices are still pending. Refresh after source setup to retry.";
                 Diagnostics.error("title_restore_pending", pending);
             }
+            Snapshot fresh = freshSnapshot(SystemClock.elapsedRealtime());
+            if (fresh != null) {
+                snapshot = fresh;
+                Diagnostics.event("indexed_library_reused", "operation_id", operation);
+                return watchOnly();
+            }
             long generation = CACHE_GENERATION.get();
+            int libraryAt = LibraryChanges.version();
+            READS.incrementAndGet();
             Cursor loaded = super.loadInBackground();
             if (loaded == null)
                 throw new IllegalStateException("Library query unavailable");
@@ -690,6 +731,9 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
                 if (rejected == 0) {
                     cachePrivate = PrivateMode.isActive();
                     cached = result;
+                    freshVersion = libraryAt;
+                    freshGeneration = generation;
+                    freshAt = SystemClock.elapsedRealtime();
                     if (!cachePrivate)
                         cacheWriter.execute(() -> writeCache(result));
                 }
@@ -720,8 +764,23 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
             snapshot = previous != null ? previous : new Snapshot();
             return null;
         } finally {
+            LIBRARY_READ.unlock();
             Diagnostics.finishOperation(
                 operation, "indexed_library_load", started);
+        }
+    }
+
+    /**
+     * R18: an empty answer that still hears library changes, so the page reloads when the library changes; the rows
+     * come from the kept snapshot.
+     */
+    private Cursor watchOnly() {
+        String real = getSelection();
+        setSelection("0 AND (" + real + ")");
+        try {
+            return super.loadInBackground();
+        } finally {
+            setSelection(real);
         }
     }
 }

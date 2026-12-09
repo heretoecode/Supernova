@@ -1,0 +1,79 @@
+package com.archos.mediacenter.video.data;
+
+import android.content.Context;
+import android.database.ContentObserver;
+import android.net.Uri;
+
+import com.archos.mediaprovider.video.ScraperStore;
+import com.archos.mediaprovider.video.VideoStore;
+
+/**
+ * R11/R18 (0.158.22): one count of library changes (a scan, a match, a hide), heard from the library's own change
+ * notices. What is built from the library (Search's index, the pages' snapshot) is kept while the count is unchanged
+ * and built again only after a change. Until the notices are heard, nothing counts as unchanged.
+ */
+public final class LibraryChanges
+{
+    private static volatile int version;
+    private static volatile boolean listening;
+    /** The application the notices are heard for; a new one (a restart, each test) counts as a change. */
+    private static Context watched;
+
+    private LibraryChanges()
+    {
+    }
+
+    /** The change count: take it before reading, so a change during the read is not lost. */
+    public static int version()
+    {
+        return version;
+    }
+
+    /** Whether something built at {@code builtAt} still matches the library. */
+    public static boolean unchangedSince(int builtAt)
+    {
+        return listening && builtAt == version;
+    }
+
+    public static void changed()
+    {
+        version++;
+    }
+
+    /** Tests stand in for the change notices here. */
+    public static void listening()
+    {
+        listening = true;
+    }
+
+    /** Listens once per application for library changes: videos, film matches and series. */
+    public static synchronized void watch(Context context)
+    {
+        if (context == null)
+            return;
+        Context app = context.getApplicationContext() == null ? context : context.getApplicationContext();
+        if (app == watched)
+            return;
+        watched = app;
+        changed();
+        ContentObserver observer = new ContentObserver(null) {
+            @Override
+            public void onChange(boolean selfChange)
+            {
+                changed();
+            }
+        };
+        try
+        {
+            for (Uri uri : new Uri[] {VideoStore.Video.Media.EXTERNAL_CONTENT_URI, ScraperStore.Movie.URI.ALL,
+                                      ScraperStore.Show.URI.ALL})
+                app.getContentResolver().registerContentObserver(uri, true, observer);
+            listening = true;
+        }
+        catch (RuntimeException unavailable)
+        {
+            // Without the notices nothing is kept: every read is a fresh one, as before.
+            listening = false;
+        }
+    }
+}

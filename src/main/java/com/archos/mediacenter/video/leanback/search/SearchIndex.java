@@ -1,11 +1,8 @@
 package com.archos.mediacenter.video.leanback.search;
 
 import android.content.Context;
-import android.database.ContentObserver;
-import android.net.Uri;
 
-import com.archos.mediaprovider.video.ScraperStore;
-import com.archos.mediaprovider.video.VideoStore;
+import com.archos.mediacenter.video.data.LibraryChanges;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -56,8 +53,6 @@ public final class SearchIndex<T>
     }
 
     private static final Map<String, SearchIndex<?>> CACHE = new HashMap<>();
-    private static volatile int libraryVersion;
-    private static boolean watching;
 
     public final List<Entry<T>> entries;
     final int version;
@@ -91,7 +86,7 @@ public final class SearchIndex<T>
     public static synchronized <T> SearchIndex<T> kept(String key)
     {
         SearchIndex<?> index = CACHE.get(key);
-        if (!watching || index == null || index.version != libraryVersion)
+        if (index == null || !LibraryChanges.unchangedSince(index.version))
             return null;
         return (SearchIndex<T>) index;
     }
@@ -105,45 +100,24 @@ public final class SearchIndex<T>
     /** The library's change count: take it before reading, so a change during the read is not lost. */
     public static int version()
     {
-        return libraryVersion;
+        return LibraryChanges.version();
     }
 
     /** The library changed: every kept index is rebuilt on its next search. */
     public static void libraryChanged()
     {
-        libraryVersion++;
+        LibraryChanges.changed();
     }
 
     /** Kept indexes are used only while library changes are heard (tests stand in for the listener here). */
-    static synchronized void listening()
+    static void listening()
     {
-        watching = true;
+        LibraryChanges.listening();
     }
 
-    /** Listens once for library changes (videos, matches, series), so the index is rebuilt only when needed. */
-    public static synchronized void watch(Context context)
+    /** Listens once for library changes, so the index is rebuilt only when needed. */
+    public static void watch(Context context)
     {
-        if (watching || context == null)
-            return;
-        ContentObserver observer = new ContentObserver(null) {
-            @Override
-            public void onChange(boolean selfChange)
-            {
-                libraryChanged();
-            }
-        };
-        try
-        {
-            Context app = context.getApplicationContext();
-            for (Uri uri : new Uri[] {VideoStore.Video.Media.EXTERNAL_CONTENT_URI, ScraperStore.Movie.URI.ALL,
-                                      ScraperStore.Show.URI.ALL})
-                app.getContentResolver().registerContentObserver(uri, true, observer);
-            listening();
-        }
-        catch (RuntimeException unavailable)
-        {
-            // Without the listener the index is simply rebuilt for every search, as before.
-            libraryChanged();
-        }
+        LibraryChanges.watch(context);
     }
 }
