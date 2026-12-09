@@ -28,53 +28,180 @@ public final class SubtitleResultsPanel {
 
     public static Dialog show(Context context, List<OpenSubtitlesSearchResult> results,
                               Consumer<OpenSubtitlesSearchResult> download) {
-        List<OpenSubtitlesSearchResult> snapshot = new ArrayList<>(results);
-        Dialog dialog = PreviewDialog.create(context);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        int shadow = SupernovaStyle.dp(context, SupernovaStyle.PANEL_SHADOW_DP);
-        FrameLayout room = new FrameLayout(context);
-        room.setPadding(shadow, shadow, shadow, shadow);
-        room.setClipToPadding(false);
-        LinearLayout panel = new LinearLayout(context);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setTag("subtitles.download");
-        panel.setBackground(SupernovaStyle.glass(context, 14));
-        panel.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-        panel.setPadding(u(context, 16), u(context, 14), u(context, 16), u(context, 14));
-        room.addView(panel, new FrameLayout.LayoutParams(-1, -2));
-        List<String> languages = languages(snapshot);
-        int[] chosen = {0};
-        LinearLayout header = new LinearLayout(context);
-        header.setTag("subtitles.download.language");
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setFocusable(true);
-        header.setFocusableInTouchMode(true);
-        header.setPadding(u(context, 18), 0, u(context, 18), 0);
-        header.setBackground(SupernovaStyle.focusFill(context, SupernovaStyle.SMALL_BOX_RADIUS_DP));
-        ImageView globe = new ImageView(context);
-        globe.setImageDrawable(new SubtitlePanelStyle.Icon("language"));
-        header.addView(globe, new LinearLayout.LayoutParams(u(context, 28), u(context, 28)));
-        TextView label = text(context, "Language", 30);
-        label.setPadding(u(context, 20), 0, 0, 0);
-        header.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView value = text(context, "", 30);
-        value.setTag("subtitles.download.language.value");
-        value.setTypeface(Typeface.DEFAULT_BOLD);
-        header.addView(value, new LinearLayout.LayoutParams(-2, -2));
-        panel.addView(header, new LinearLayout.LayoutParams(-1, u(context, 76)));
-        ScrollView scroll = new ScrollView(context);
-        scroll.setSmoothScrollingEnabled(false);
-        scroll.setVerticalScrollBarEnabled(false);
-        LinearLayout rows = new LinearLayout(context);
-        rows.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(rows);
-        panel.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
-        boolean[] accepted = {false};
-        Runnable render = () -> {
+        Live live = open(context, null, null);
+        live.results(results, null, item -> {
+            live.dismiss();
+            download.accept(item);
+        });
+        return live.dialog;
+    }
+
+    /**
+     * P104 (owner, 5 Dec, video IMG_5837): the panel opens at once, its own list saying "Searching OpenSubtitles…"
+     * until the results arrive, then fills in place: no other window first, no fade. {@code message} null opens it
+     * empty (results follow at once); {@code cancel} runs on Back.
+     */
+    public static Live open(Context context, String message, Runnable cancel) {
+        Live live = new Live(context);
+        if (cancel != null)
+            live.dialog.setOnCancelListener(d -> cancel.run());
+        if (message != null)
+            live.working(message);
+        live.showWindow();
+        return live;
+    }
+
+    /** One Download subtitles panel: the Language row, then the list (a status line or the results). */
+    public static final class Live {
+        public final Dialog dialog;
+        private final Context context;
+        private final LinearLayout panel;
+        private final LinearLayout header;
+        private final TextView value;
+        private final View previous;
+        private final View next;
+        private final LinearLayout rows;
+        private final int shadow;
+        private List<OpenSubtitlesSearchResult> snapshot = new ArrayList<>();
+        private List<String> languages = new ArrayList<>();
+        private int chosen;
+        private String fallbackTitle;
+        private Consumer<OpenSubtitlesSearchResult> download;
+        private boolean accepted;
+
+        Live(Context context) {
+            this.context = context;
+            dialog = PreviewDialog.create(context);
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            shadow = SupernovaStyle.dp(context, SupernovaStyle.PANEL_SHADOW_DP);
+            FrameLayout room = new FrameLayout(context);
+            room.setPadding(shadow, shadow, shadow, shadow);
+            room.setClipToPadding(false);
+            panel = new LinearLayout(context);
+            panel.setOrientation(LinearLayout.VERTICAL);
+            panel.setTag("subtitles.download");
+            panel.setBackground(SupernovaStyle.glass(context, 14));
+            panel.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+            panel.setPadding(u(context, 16), u(context, 14), u(context, 16), u(context, 14));
+            room.addView(panel, new FrameLayout.LayoutParams(-1, -2));
+            // P100: one row, "Language ‹ English ›", every piece on one line and the row as tall as it needs.
+            header = new LinearLayout(context);
+            header.setTag("subtitles.download.language");
+            header.setOrientation(LinearLayout.HORIZONTAL);
+            header.setGravity(Gravity.CENTER_VERTICAL);
+            header.setFocusable(true);
+            header.setFocusableInTouchMode(true);
+            header.setMinimumHeight(u(context, 76));
+            header.setPadding(u(context, 18), u(context, 10), u(context, 18), u(context, 10));
+            header.setBackground(SupernovaStyle.focusFill(context, SupernovaStyle.SMALL_BOX_RADIUS_DP));
+            ImageView globe = new ImageView(context);
+            globe.setImageDrawable(new SubtitlePanelStyle.Icon("language"));
+            header.addView(globe, new LinearLayout.LayoutParams(u(context, 28), u(context, 28)));
+            TextView label = text(context, "Language", 30);
+            label.setSingleLine(true);
+            label.setPadding(u(context, 20), 0, 0, 0);
+            header.addView(label, new LinearLayout.LayoutParams(-2, -2));
+            header.addView(new View(context), new LinearLayout.LayoutParams(0, 1, 1));
+            previous = chevron(context, "‹");
+            header.addView(previous, new LinearLayout.LayoutParams(-2, -2));
+            value = text(context, "", 30);
+            value.setTag("subtitles.download.language.value");
+            value.setTypeface(Typeface.DEFAULT_BOLD);
+            value.setSingleLine(true);
+            value.setPadding(u(context, 22), 0, u(context, 22), 0);
+            header.addView(value, new LinearLayout.LayoutParams(-2, -2));
+            next = chevron(context, "›");
+            header.addView(next, new LinearLayout.LayoutParams(-2, -2));
+            panel.addView(header, new LinearLayout.LayoutParams(-1, -2));
+            ScrollView scroll = new ScrollView(context);
+            scroll.setSmoothScrollingEnabled(false);
+            scroll.setVerticalScrollBarEnabled(false);
+            rows = new LinearLayout(context);
+            rows.setOrientation(LinearLayout.VERTICAL);
+            rows.setTag("subtitles.download.list");
+            scroll.addView(rows);
+            panel.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
+            header.setOnKeyListener((v, key, event) -> {
+                if (event.getAction() != KeyEvent.ACTION_DOWN || languages.size() < 2)
+                    return false;
+                int step = key == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 0;
+                if (step == 0)
+                    return false;
+                chosen = (chosen + step + languages.size()) % languages.size();
+                render();
+                return true;
+            });
+            header.setOnFocusChangeListener((v, focused) -> tint(header, focused));
+            showLanguage("");
+            tint(header, false);
+            dialog.setContentView(room);
+        }
+
+        void showWindow() {
+            dialog.show();
+            place(context, dialog.getWindow(), shadow);
+            int max = context.getResources().getDisplayMetrics().heightPixels - u(context, 80) - 2 * shadow;
+            panel.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (b - t > max && dialog.getWindow() != null)
+                    dialog.getWindow().setLayout(dialog.getWindow().getAttributes().width, max + 2 * shadow);
+            });
+            if (!focusFirstRow())
+                header.requestFocus();
+        }
+
+        /** The list says what is happening ("Searching OpenSubtitles…", "Downloading selected subtitle…"). */
+        public void working(String message) {
             rows.removeAllViews();
-            String language = languages.get(chosen[0]);
-            value.setText(languages.size() > 1 ? "‹   " + language + "   ›" : language);
-            header.setContentDescription("Language, " + language);
+            LinearLayout line = new LinearLayout(context);
+            line.setTag("subtitles.download.status");
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            line.setMinimumHeight(u(context, 72));
+            line.setPadding(u(context, 18), u(context, 12), u(context, 18), u(context, 12));
+            ImageView ring = new ImageView(context);
+            com.archos.mediacenter.video.foundation.DoubleRingDrawable spin =
+                new com.archos.mediacenter.video.foundation.DoubleRingDrawable();
+            ring.setImageDrawable(spin);
+            spin.start();
+            LinearLayout.LayoutParams ringSize = new LinearLayout.LayoutParams(u(context, 36), u(context, 36));
+            ringSize.rightMargin = u(context, 18);
+            line.addView(ring, ringSize);
+            TextView words = text(context, message, 28);
+            words.setTag("subtitles.download.message");
+            words.setSingleLine(true);
+            words.setEllipsize(TextUtils.TruncateAt.END);
+            line.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+            rows.addView(line, new LinearLayout.LayoutParams(-1, -2));
+            if (dialog.isShowing() && !header.hasFocus())
+                header.requestFocus();
+        }
+
+        /** The results, in place of the status line; {@code fallback} names rows the provider sent no title for. */
+        public void results(List<OpenSubtitlesSearchResult> results, String fallback,
+                            Consumer<OpenSubtitlesSearchResult> download) {
+            snapshot = new ArrayList<>(results);
+            languages = languages(snapshot);
+            chosen = 0;
+            fallbackTitle = fallback;
+            this.download = download;
+            accepted = false;
+            render();
+            if (dialog.isShowing())
+                focusFirstRow();
+        }
+
+        public boolean showing() {
+            return dialog.isShowing();
+        }
+
+        public void dismiss() {
+            if (dialog.isShowing())
+                dialog.dismiss();
+        }
+
+        private void render() {
+            rows.removeAllViews();
+            String language = languages.get(chosen);
+            showLanguage(language);
             List<OpenSubtitlesSearchResult> shown = filter(snapshot, language);
             for (int i = 0; i < shown.size(); i++) {
                 OpenSubtitlesSearchResult item = shown.get(i);
@@ -86,12 +213,11 @@ public final class SubtitleResultsPanel {
                     l.rightMargin = u(context, 18);
                     rows.addView(line, l);
                 }
-                View row = row(context, item, i == 0, "subtitles.result." + snapshot.indexOf(item));
+                View row = row(context, item, i == 0, "subtitles.result." + snapshot.indexOf(item), fallbackTitle);
                 row.setOnClickListener(v -> {
-                    if (accepted[0])
+                    if (accepted || download == null)
                         return;
-                    accepted[0] = true;
-                    dialog.dismiss();
+                    accepted = true;
                     download.accept(item);
                 });
                 rows.addView(row, new LinearLayout.LayoutParams(-1, -2));
@@ -101,39 +227,36 @@ public final class SubtitleResultsPanel {
                 empty.setPadding(u(context, 18), u(context, 22), 0, u(context, 22));
                 rows.addView(empty);
             }
-        };
-        header.setOnKeyListener((v, key, event) -> {
-            if (event.getAction() != KeyEvent.ACTION_DOWN || languages.size() < 2)
-                return false;
-            int step = key == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 0;
-            if (step == 0)
-                return false;
-            chosen[0] = (chosen[0] + step + languages.size()) % languages.size();
-            render.run();
-            return true;
-        });
-        header.setOnFocusChangeListener((v, focused) -> tint(header, focused));
-        tint(header, false);
-        render.run();
-        dialog.setContentView(room);
-        dialog.show();
-        place(context, dialog.getWindow(), shadow);
-        int max = context.getResources().getDisplayMetrics().heightPixels - u(context, 80) - 2 * shadow;
-        panel.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (b - t > max && dialog.getWindow() != null)
-                dialog.getWindow().setLayout(dialog.getWindow().getAttributes().width, max + 2 * shadow);
-        });
-        if (rows.getChildCount() > 0 && rows.getChildAt(0).isFocusable())
-            rows.getChildAt(0).requestFocus();
-        else
-            header.requestFocus();
-        return dialog;
+        }
+
+        private void showLanguage(String language) {
+            boolean steps = languages.size() > 1;
+            value.setText(language);
+            previous.setVisibility(steps ? View.VISIBLE : View.INVISIBLE);
+            next.setVisibility(steps ? View.VISIBLE : View.INVISIBLE);
+            header.setContentDescription("Language, " + language);
+        }
+
+        private boolean focusFirstRow() {
+            if (rows.getChildCount() > 0 && rows.getChildAt(0).isFocusable())
+                return rows.getChildAt(0).requestFocus();
+            return false;
+        }
+    }
+
+    private static TextView chevron(Context context, String mark) {
+        TextView chevron = text(context, mark, 30);
+        chevron.setTag("subtitles.download.language.step");
+        chevron.setSingleLine(true);
+        return chevron;
     }
 
     /** Over Playback Settings: its right edge level with the panel's, a quarter of the way down. */
     private static void place(Context context, Window window, int shadow) {
         window.setBackgroundDrawableResource(android.R.color.transparent);
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        // P104: no fade in; the panel is simply there.
+        window.setWindowAnimations(0);
         window.setGravity(Gravity.TOP | Gravity.END);
         WindowManager.LayoutParams attrs = window.getAttributes();
         attrs.x = Math.max(0, u(context, 104) - shadow);
@@ -144,6 +267,14 @@ public final class SubtitleResultsPanel {
 
     /** One result: flag, "Title · S1 E27", pills, download mark; the release name only while focused. */
     static View row(Context context, OpenSubtitlesSearchResult item, boolean best, String tag) {
+        return row(context, item, best, tag, null);
+    }
+
+    /**
+     * P100 (owner, 5 Dec): rows of normal height, the title held to about half the row so the pills stay beside it,
+     * the release name only while focused.
+     */
+    static View row(Context context, OpenSubtitlesSearchResult item, boolean best, String tag, String fallback) {
         LinearLayout row = new LinearLayout(context);
         row.setTag(tag);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -162,8 +293,10 @@ public final class SubtitleResultsPanel {
         copy.setOrientation(LinearLayout.VERTICAL);
         LinearLayout top = new LinearLayout(context);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = text(context, title(item), 30);
+        String named = title(item, fallback);
+        TextView title = text(context, named, 30);
         title.setTag("subtitles.result.title");
+        title.setMaxWidth(u(context, 520));
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
@@ -192,7 +325,7 @@ public final class SubtitleResultsPanel {
         LinearLayout.LayoutParams m = new LinearLayout.LayoutParams(u(context, 28), u(context, 28));
         m.leftMargin = u(context, 16);
         row.addView(mark, m);
-        row.setContentDescription(title(item) + (words.isEmpty() ? "" : ", " + String.join(", ", words))
+        row.setContentDescription(named + (words.isEmpty() ? "" : ", " + String.join(", ", words))
                                   + ", " + languageName(item.getLanguage()) + ", Download");
         row.setOnFocusChangeListener((v, focused) -> {
             second.setVisibility(focused && !release.isEmpty() ? View.VISIBLE : View.GONE);
@@ -231,6 +364,14 @@ public final class SubtitleResultsPanel {
 
     /** "The Long Tide · S1 E27" for an episode; the film's name; else the file name as words. */
     static String title(OpenSubtitlesSearchResult item) {
+        return title(item, null);
+    }
+
+    /**
+     * P100: the provider often sends no title of its own; then the title being played ({@code fallback}, e.g.
+     * "Three-Body · S1 E27"), never the bare release name.
+     */
+    static String title(OpenSubtitlesSearchResult item, String fallback) {
         String show = item.getParentTitle();
         Integer season = item.getSeasonNumber();
         Integer episode = item.getEpisodeNumber();
@@ -240,6 +381,8 @@ public final class SubtitleResultsPanel {
         String name = item.getMovieName();
         if (name != null && !name.trim().isEmpty())
             return name.trim();
+        if (fallback != null && !fallback.trim().isEmpty())
+            return fallback.trim();
         return readable(safe(item.getFileName(), "Subtitle file"));
     }
 

@@ -104,6 +104,10 @@ public class SubtitlesDownloaderActivity2 extends AppCompatActivity {
 
     private NovaProgressDialog mDialog;
     private Dialog previewProgress;
+    /** From Playback Settings: the one Download subtitles panel, open from the first moment (P104). */
+    private com.archos.mediacenter.video.leanback.SubtitleResultsPanel.Live livePanel;
+    /** The title being played, for result rows the provider sent no title for (P100). */
+    private volatile String playingTitle;
     private Dialog previewMessage;
     private volatile String previewNotice;
 
@@ -193,6 +197,7 @@ public class SubtitlesDownloaderActivity2 extends AppCompatActivity {
         }
         logOut();
         closeDialog();
+        closeLivePanel();
         if (previewMessage != null) {
             previewMessage.setOnDismissListener(null);
             previewMessage.dismiss();
@@ -398,6 +403,7 @@ public class SubtitlesDownloaderActivity2 extends AppCompatActivity {
             ArrayList<String> subLanguageId = new ArrayList<String>(languages);
             String languagesString = TextUtils.join(",", subLanguageId);
             OpenSubtitlesQueryParams fileInfo = getFileInfo(fileUrl);
+            playingTitle = playingTitle(fileInfo);
             if (fileInfo != null)
                 if (log.isDebugEnabled())
                     log.debug("getSubtitle: tmdbId={}, imdbId={}, videoHash={}, fileName={}, languages={}",
@@ -628,6 +634,11 @@ public class SubtitlesDownloaderActivity2 extends AppCompatActivity {
                         }
                     }, "preview-subtitle-download").start();
                 };
+                if (livePanel != null && livePanel.showing()) {
+                    livePanel.results(searchResults, playingTitle, accept);
+                    livePanel.dialog.setOnCancelListener(dialog -> finish());
+                    return;
+                }
                 Dialog choices = getIntent().getBooleanExtra(PLAYBACK_SETTINGS_POPUP, false)
                     ? PreviewSubtitleResults.showPlayback(
                           SubtitlesDownloaderActivity2.this, searchResults, accept)
@@ -1000,6 +1011,8 @@ public class SubtitlesDownloaderActivity2 extends AppCompatActivity {
             }
             handler.post(() -> {
                 dismissPreviewProgress();
+                if (saved || isCancelled)
+                    closeLivePanel();
                 if (isCancelled || isFinishing() || isDestroyed())
                     return;
                 setResult(saved ? Activity.RESULT_OK : Activity.RESULT_CANCELED,
@@ -1041,13 +1054,26 @@ public class SubtitlesDownloaderActivity2 extends AppCompatActivity {
             finish();
         };
         if (getIntent().getBooleanExtra(PLAYBACK_SETTINGS_POPUP, false)) {
-            // From Playback Settings: the wait happens in the same side panel as the results (0.155 notes #5).
-            boolean searching = message.startsWith("Searching");
-            previewProgress = com.archos.mediacenter.video.leanback.SubtitleResultsPanel.working(this, message,
-                videoName(), searching ? "Back cancels the search" : "Back cancels the download", cancel);
+            // P104 (owner, 5 Dec): from Playback Settings the one panel opens at once and its own list says what is
+            // happening; no other window first. The results fill the same panel.
+            if (livePanel != null && livePanel.showing())
+                livePanel.working(message);
+            else
+                livePanel = com.archos.mediacenter.video.leanback.SubtitleResultsPanel.open(this, message, cancel);
             return;
         }
         previewProgress = PreviewOperationDialog.show(this, "Download Subtitles", message, cancel);
+    }
+
+    /** "Three-Body · S1 E27" for an episode, the film's name otherwise (P100: never the bare release name). */
+    private String playingTitle(OpenSubtitlesQueryParams query) {
+        Integer season = query == null ? null : query.getSeasonNumber();
+        Integer episode = query == null ? null : query.getEpisodeNumber();
+        String show = query == null ? null : query.getShowTitle();
+        if (show != null && !show.trim().isEmpty() && season != null && episode != null)
+            return show.trim() + " · S" + season + " E" + episode;
+        String name = getIntent().getStringExtra(FILE_NAME);
+        return name == null || name.trim().isEmpty() ? null : name.trim();
     }
 
     /** The video's file name, for the line under "Searching OpenSubtitles…". */
@@ -1066,8 +1092,17 @@ public class SubtitlesDownloaderActivity2 extends AppCompatActivity {
         }
     }
 
+    /** Closes the Download subtitles panel (the download is done, failed or was cancelled). */
+    private void closeLivePanel() {
+        if (livePanel != null) {
+            livePanel.dismiss();
+            livePanel = null;
+        }
+    }
+
     private void showPreviewMessage(String message) {
         dismissPreviewProgress();
+        closeLivePanel();
         if (isFinishing() || isDestroyed())
             return;
         previewMessage = PreviewOperationDialog.notice(
