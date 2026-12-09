@@ -200,14 +200,19 @@ final class BackupRows
             return;
         }
         List<String> labels = new ArrayList<>();
+        List<String> icons = new ArrayList<>();
         for (File backup : found)
         {
             labels.add(BackupFolder.describe(backup));
+            // P98 (owner, 6 Dec): a backup's own icon, the clock with its arrow, never the minus that reads "remove".
+            icons.add("history");
         }
+        icons.add(null);
+        icons.add(null);
         labels.add("— ");
         labels.add(PreviewDialog.NOTE + "Backups from another device: copy them into " + where
                    + " and they appear here.");
-        PreviewDialog.choose(c, "Restore", labels.toArray(new String[0]), 0, java.util.Collections.emptySet(),
+        PreviewDialog.choose(c, "Restore", labels.toArray(new String[0]), icons.toArray(new String[0]), 0,
                              index -> {
                                  if (index < found.size())
                                  {

@@ -86,6 +86,28 @@ public class MenusLookTest
     }
 
     @Test
+    public void restoreHasABackupIconAndNoSpaceUnderTheNote() throws Exception
+    {
+        // P98 (REVIEW_0158_20, owner 6 Dec): the minus-in-a-circle read as "remove"; about 90 px spare under the note.
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        Dialog list = PreviewDialog.choose(activity, "Restore", new String[] {
+            "Sun 6 Dec · 02:45\n0.158.20 · Everything · 124 KB", "Thu 4 Dec · 10:36\n0.158.19 · Settings only · 1.4 MB",
+            "— ", PreviewDialog.NOTE + "Backups from another device: copy them into Supernova Backups on the "
+                + "device's own storage and they appear here."},
+            new String[] {"history", "history", null, null}, 0, n -> { });
+        View row = (View) find(panel(list), "Sun 6 Dec").getParent().getParent();
+        android.widget.ImageView icon = (android.widget.ImageView) ((ViewGroup) row).getChildAt(0);
+        java.lang.reflect.Field kind = PreviewIcon.class.getDeclaredField("kind");
+        kind.setAccessible(true);
+        assertEquals("a backup's icon, not the minus", "history", kind.get(icon.getDrawable()));
+        ViewGroup rows = (ViewGroup) row.getParent();
+        View scroll = (View) rows.getParent();
+        assertEquals("nothing spare under the note: the bottom padding is the top padding",
+                     rows.getMeasuredHeight(), scroll.getLayoutParams().height);
+        capture(list, "p98-restore-backup-icon-and-padding");
+    }
+
+    @Test
     public void foldersOfOneNameAreToldApart()
     {
         String[] labels = FilesPage.folderLabelsForTest(java.util.Arrays.asList(

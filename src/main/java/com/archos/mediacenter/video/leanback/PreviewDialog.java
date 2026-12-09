@@ -470,6 +470,12 @@ public final class PreviewDialog {
         return choose(c, title, labels, null, selected, checked, dismissOnSelect, null, action);
     }
 
+    /** As {@link #choose(Context, String, String[], int, Set, IntConsumer)}, with an icon of its own per item. */
+    public static Dialog choose(Context c, String title, String[] labels, String[] icons, int selected,
+                                IntConsumer action) {
+        return choose(c, title, labels, icons, selected, Collections.emptySet(), true, null, action);
+    }
+
     /**
      * A menu beside the button that opened it (RULES §10; D1, F6, F16): an icon per item (no two alike), the tick on
      * the right for the current choice, as wide as its longest item. Labels starting with "— " are group headings.
@@ -707,7 +713,13 @@ public final class PreviewDialog {
         int width = SupernovaStyle.menuWidth(c, longest + dp(c, 18 + 10 + 18 + 6), pad + Math.round(pad * 1.2f));
         int chrome = pad * 2;
         int maxHeight = c.getResources().getDisplayMetrics().heightPixels - dp(c, 48);
-        int menuHeight = Math.min(dp(c, height - 60) + chrome, maxHeight);
+        // P98 (owner, 6 Dec; RULES §11): sized to what it holds, measured, so the space under the last line is the
+        // panel's own padding, the same as above the first (a wrapped note used to leave about 90 px spare).
+        rows.measure(View.MeasureSpec.makeMeasureSpec(width - pad - Math.round(pad * 1.2f), View.MeasureSpec.EXACTLY),
+                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int searchLine = search == null ? 0 : dp(c, 37);
+        int content = rows.getMeasuredHeight() + searchLine + footerHeight + chrome;
+        int menuHeight = Math.min(content, maxHeight);
         // Docked at the right below the top bar, sized to its content (owner rule: long lists open the side panel).
         int screenWidth = c.getResources().getDisplayMetrics().widthPixels;
         int screenHeight = c.getResources().getDisplayMetrics().heightPixels;

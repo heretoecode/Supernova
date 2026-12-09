@@ -66,6 +66,24 @@ public class R14SelfRepairTest
     }
 
     @Test
+    public void aSecondFolderWithFilesButNoVideosIsTidied()
+    {
+        // 0.158.21 report: the seedbox's second "media" answered with a few files that aren't videos, so it counted
+        // as holding titles and was never tidied; the titles all live in the first.
+        Map<Uri, List<FolderRelink.Found>> listings = listings();
+        listings.put(EMPTY, new ArrayList<>(Arrays.asList(
+            new FolderRelink.Found(Uri.parse(EMPTY + "/readme.txt"), 1_200L),
+            new FolderRelink.Found(Uri.parse(EMPTY + "/Old/cover.jpg"), 80_000L))));
+        List<FolderRelink.Stored> underMedia = Arrays.asList(
+            new FolderRelink.Stored(1, MEDIA + "/TV/Made.Up.Show.S01E01.1080p.mkv", 1_400_000_000L),
+            new FolderRelink.Stored(3, MEDIA + "/Films/A.Made.Up.Film.2024.2160p.mkv", 9_000_000_000L));
+        FolderRelink.Plan plan = FolderRelink.plan(Arrays.asList(MEDIA, EMPTY), listings, underMedia);
+        assertEquals("the folder with no videos is tidied", Collections.singletonList(EMPTY), plan.tidy);
+        assertTrue(plan.missing.isEmpty());
+        assertTrue("both titles are where they're stored", plan.present.containsAll(Arrays.asList(1L, 3L)));
+    }
+
+    @Test
     public void aRecordInsideAnotherOfTheSameConnectionIsMergedIntoIt()
     {
         Uri inner = Uri.parse(MEDIA + "/TV");

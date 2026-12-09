@@ -104,8 +104,8 @@ public final class FolderRelink
      * R14 (0.158.20): as above, and {@code incomplete} names folders whose listing stopped short (too many files):
      * while any folder holding titles is incomplete, a title not found is not yet counted missing, because it was not
      * looked for everywhere. A folder record inside another of the same connection is merged into the outer one (it
-     * is tidied: the outer already covers it). An empty or gone record that no title is stored under is tidied once
-     * another folder of the connection holds files.
+     * is tidied: the outer already covers it). An empty or gone record (or one with no videos, R14) that no title is
+     * stored under is tidied once another folder of the connection holds videos.
      */
     public static Plan plan(List<Uri> folders, Map<Uri, List<Found>> listings, List<Stored> rows,
                             java.util.Set<Uri> incomplete)
@@ -116,7 +116,9 @@ public final class FolderRelink
         for (Uri folder : folders)
         {
             List<Found> listed = listings.get(folder);
-            if (listed != null && !listed.isEmpty())
+            // R14 (0.158.21 report): the seedbox's second "media" folder answered with files but no videos, so it
+            // counted as holding and was never tidied. A folder holds titles only if it holds videos.
+            if (listed != null && holdsVideos(listed))
                 holding.add(folder);
             else
                 emptyOrGone.add(folder);
@@ -229,6 +231,17 @@ public final class FolderRelink
     public static boolean keepStored(long storedLastPlayed, long duplicateLastPlayed)
     {
         return duplicateLastPlayed <= storedLastPlayed;
+    }
+
+    static boolean holdsVideos(List<Found> listed)
+    {
+        for (Found found : listed)
+        {
+            String name = found.uri.getLastPathSegment();
+            if (name != null && FolderBrowser.videoName(name))
+                return true;
+        }
+        return false;
     }
 
     private static boolean moved(Plan plan, Stored row)
