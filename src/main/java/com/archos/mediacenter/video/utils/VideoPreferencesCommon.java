@@ -308,7 +308,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     private PreferenceCategory mAboutPreferences = null;
     private Preference mVersionPreference = null;
     private CheckBoxPreference mAdultScrape = null;
-    private EditTextPreference mStreamBufferSize = null;
+    private ListPreference mStreamBufferSize = null;
     private EditTextPreference mStreamMaxIFrameSize = null;
     private String mLastTraktUser = null;
     private Trakt.Status mTraktStatus = Trakt.Status.SUCCESS;
@@ -756,7 +756,8 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
             removeOwned(mDbExportManualPreference);
             removeOwned(mAdvancedPreferences);
             removeOwned(mAdultScrape);
-            removeOwned(mStreamBufferSize);
+            // Stream buffer shows to everyone (owner, 3 Dec; J53); Parser synchronisation stays advanced.
+            addOwned(prefCategory, mStreamBufferSize);
             removeOwned(mStreamMaxIFrameSize);
             // not needed since for fire10hd only UDP discovery is upsetting wifi drivers
             removeOwned(mSmbDisableTcpDiscovery);
@@ -1106,7 +1107,10 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
             });
         }
 
-        mStreamBufferSize = (EditTextPreference)findPreference(KEY_STREAM_BUFFER_SIZE);
+        mStreamBufferSize = (ListPreference)findPreference(KEY_STREAM_BUFFER_SIZE);
+        // Stream buffer (owner, 3 Dec): a size typed before into NOVA's box moves to the nearest of the three.
+        if (mStreamBufferSize != null)
+            mStreamBufferSize.setValue(StreamBuffer.snap(mStreamBufferSize.getValue()));
         mStreamMaxIFrameSize = (EditTextPreference)findPreference(KEY_STREAM_MAX_IFRAME_SIZE);
         mActivate3DTVSwitch = (CheckBoxPreference)findPreference(KEY_ACTIVATE_3D_SWITCH);
         mEnableCutoutModeShortEdge = (CheckBoxPreference)findPreference("enable_cutout_mode_short_edges");

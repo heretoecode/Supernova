@@ -254,7 +254,8 @@ final class SettingsLayout {
         copy("force_software_decoding", "Force software decoding", "For videos the hardware can’t play.");
         copy("dec_choice", "Video decoder", "Which decoder turns the file into pictures.");
         copy("parser_sync_mode", "Parser synchronisation", "How sound and picture are kept in step.");
-        copy("stream_buffer_size", "Stream buffer", "How much of a network video is loaded ahead.");
+        copy("stream_buffer_size", "Stream buffer",
+             "Reads ahead on network videos: more rides out a slow connection, uses more memory");
         copy("stream_max_iframe_size", "Max I-frame size", "For network videos with very large frames.");
         copy("audio_interface_choice", "Audio interface", "How sound reaches the device.");
         copy("enable_dynamic_audio_delay", "Automatic audio delay", "Keeps sound in step with the picture.");
@@ -278,6 +279,7 @@ final class SettingsLayout {
         choices("audio_decoder_choice", "0", "Automatic", "2", "Hardware", "1", "Software");
         choices("dec_choice", "0", "Automatic", "4", "Hardware", "1", "Software", "-1", "Android");
         choices("parser_sync_mode", "0", "Timestamps", "1", "Samples");
+        choices("stream_buffer_size", "24", "Standard", "48", "Large", "96", "Extra large");
         choices("audio_interface_choice", "0", "Automatic", "1", "AudioTrack", "2", "OpenSL");
         choices("supernova_pcm_speed_engine", "2", "FFmpeg", "3", "Sonic");
         choices("force_audio_passthrough_multiple", "0", "Off", "1", "Passthrough", "2", "Via Android", "3",

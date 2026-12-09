@@ -62,7 +62,7 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
 - **No Advanced section (owner, 2 Dec):** its settings move to the tab they belong to. Homes (Claude's, approved by the owner 2 Dec): **Playback ›
   Picture:** Projector mode, Force software decoding, Video decoder, Max I-frame size. **Playback › Streaming** (new
   section): Stream buffer, Parser synchronisation. **Stream buffer shows to everyone; Parser synchronisation stays
-  behind NOVA's hidden unlock (owner, 3 Dec; J53; mock-up `settings-v3/tv/20-playback-streaming`, approved 3 Dec; build in the next refinement pass).** Stream buffer is a stepper (NOVA's typed MB box replaced): **Standard (24 MB,
+  behind NOVA's hidden unlock (owner, 3 Dec; J53; mock-up `settings-v3/tv/20-playback-streaming`, approved 3 Dec; built in 0.158.23).** Stream buffer is a stepper (NOVA's typed MB box replaced): **Standard (24 MB,
   default) · Large (48 MB) · Extra large (96 MB)**; no larger, as playback memory already runs near its budget (owner,
   3 Dec). **Audio › Sound:** Audio interface, Sound when speed changes, Stereo
   downmix, Automatic audio delay. Each keeps its one-line explanation; owner to confirm the homes.

@@ -1246,7 +1246,7 @@ public class PlayerActivity extends AppCompatActivity
             int finalSize;
             try
             {
-                finalSize = Integer.parseInt(size);
+                finalSize = Integer.parseInt(com.archos.mediacenter.video.utils.StreamBuffer.snap(size));
             }
             catch (NumberFormatException | NullPointerException e)
             {

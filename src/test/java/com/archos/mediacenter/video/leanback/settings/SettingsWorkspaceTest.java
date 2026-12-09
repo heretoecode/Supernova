@@ -147,7 +147,9 @@ public class SettingsWorkspaceTest {
         assertNotNull(tagged("settings.heading.Picture"));
         assertNotNull(tagged("settings.preference.force_software_decoding"));
         assertNotNull(tagged("settings.preference.supernova_start_earlier"));
-        // Streaming's rows are NOVA's expert rows: they show once the hidden advanced mode is on, as before.
+        // Stream buffer shows to everyone (owner, 3 Dec; J53); Parser synchronisation waits for the advanced mode.
+        assertNotNull(tagged("settings.preference.stream_buffer_size"));
+        assertNull(root.findViewWithTag("settings.preference.parser_sync_mode"));
         androidx.preference.TwoStatePreference force = fragment.findPreference("force_software_decoding");
         for (int i = 0; i < 9 && force != null; i++)
             force.performClick();
@@ -412,6 +414,36 @@ public class SettingsWorkspaceTest {
         key(direction > 0 ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT);
         assertEquals(before + direction, level.findIndexOfValue(level.getValue()));
         assertTrue("focus stays on the row", row.hasFocus());
+    }
+
+    /** Stream buffer (owner, 3 Dec; settings-v3/tv/20): Standard · Large · Extra large on a stepper, for everyone. */
+    @Test
+    public void streamBufferIsAThreeSizeStepper() {
+        workspace.open(0, null);
+        layout();
+        ListPreference buffer = fragment.findPreference("stream_buffer_size");
+        assertNotNull(buffer);
+        assertTrue(SettingsWorkspace.stepper(buffer));
+        assertEquals("24", buffer.getValue());
+        assertEquals("Standard", buffer.getEntry().toString());
+        View row = tagged("settings.preference.stream_buffer_size");
+        assertNotNull(row.findViewWithTag("settings.stepper.value"));
+        assertTrue(row.requestFocus());
+        layout();
+        key(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals("48", buffer.getValue());
+        key(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals("96", buffer.getValue());
+        assertEquals("Extra large", buffer.getEntry().toString());
+    }
+
+    /** A size typed into NOVA's old box moves to the nearest of the three; nothing larger than 96 MB. */
+    @Test
+    public void anOldTypedSizeMovesToTheNearestStep() {
+        assertEquals("24", com.archos.mediacenter.video.utils.StreamBuffer.snap("30"));
+        assertEquals("48", com.archos.mediacenter.video.utils.StreamBuffer.snap("50"));
+        assertEquals("96", com.archos.mediacenter.video.utils.StreamBuffer.snap("400"));
+        assertEquals("24", com.archos.mediacenter.video.utils.StreamBuffer.snap("not a size"));
     }
 
     @Test
