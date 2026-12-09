@@ -62,6 +62,8 @@ public final class ConnectionFormPage extends LinearLayout
     private int type = 1;
     private boolean encryption = true;
     private boolean remember = true;
+    /** Scanning rules (owner, 4 Dec; `scanning-rules/tv/04`): this connection's Look for videos, an index. */
+    private int lookFor;
     private boolean showPassword;
     private boolean nameTouched;
     private int editing = -1;
@@ -150,6 +152,7 @@ public final class ConnectionFormPage extends LinearLayout
     public void startNew(Uri found)
     {
         editingUri = null;
+        lookFor = 0;
         title.setText("New connection");
         if (found != null)
         {
@@ -174,6 +177,8 @@ public final class ConnectionFormPage extends LinearLayout
         values[ADDRESS] = uri.getHost() == null ? "" : uri.getHost();
         values[PORT] = uri.getPort() > 0 ? String.valueOf(uri.getPort()) : "";
         values[FOLDER] = uri.getPath() == null ? "" : uri.getPath();
+        lookFor = lookForIndex(PreferenceManager.getDefaultSharedPreferences(getContext())
+                                   .getString(lookForKey(uri), "settings"));
         try
         {
             NetworkCredentialsDatabase.Credential credential =
@@ -283,6 +288,7 @@ public final class ConnectionFormPage extends LinearLayout
         field(USER);
         field(PASSWORD);
         toggle("Remember password", () -> remember, () -> remember = !remember);
+        lookForRow();
         LinearLayout buttons = new LinearLayout(getContext());
         buttons.setGravity(Gravity.CENTER_VERTICAL);
         buttons.addView(button("Test connection", "done", this::testConnection));
@@ -293,6 +299,81 @@ public final class ConnectionFormPage extends LinearLayout
         buttonsSize.topMargin = dp(10);
         fields.addView(buttons, buttonsSize);
         refreshValues();
+    }
+
+    static String lookForKey(Uri uri)
+    {
+        return com.archos.mediaprovider.video.ScanRules.CONNECTION_PREFIX
+            + com.archos.mediaprovider.video.SupernovaLibraryPolicy.canonical(uri);
+    }
+
+    public static int lookForIndex(String stored)
+    {
+        String[] values = com.archos.mediaprovider.video.ScanRules.CONNECTION_VALUES;
+        for (int i = 0; i < values.length; i++)
+        {
+            if (values[i].equals(stored))
+            {
+                return i;
+            }
+        }
+        return 0;
+    }
+
+    /** "As in Settings · every 6 hours" names what Settings says now; the other choices as they are. */
+    public static String lookForLabel(int index, String settingsChoice)
+    {
+        String[] names = com.archos.mediaprovider.video.ScanRules.CONNECTION_NAMES;
+        if (index != 0)
+        {
+            return names[index];
+        }
+        int hours = com.archos.mediacenter.video.scanning.LookForNewVideos.hours(settingsChoice);
+        String what = hours == 0 ? "only when you ask" : hours == 24 ? "daily" : "every " + hours + " hours";
+        return names[0] + " · " + what;
+    }
+
+    /** Look for videos: ‹ value › stepped with Left / Right (RULES §8), saved with the connection. */
+    private void lookForRow()
+    {
+        LinearLayout row = formRow("Look for videos");
+        row.setTag("files.form.lookfor");
+        TextView value = text("", 17, Color.WHITE);
+        value.setTag("files.form.lookfor.value");
+        value.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        row.addView(value, new LayoutParams(0, -2, 1));
+        Runnable show = () -> {
+            String settings = PreferenceManager.getDefaultSharedPreferences(getContext())
+                .getString(com.archos.mediacenter.video.scanning.LookForNewVideos.KEY,
+                           com.archos.mediacenter.video.scanning.LookForNewVideos.DEFAULT);
+            value.setText("‹   " + lookForLabel(lookFor, settings) + "   ›");
+            value.setTextColor(row.isFocused() ? SupernovaStyle.FOCUS_TEXT : Color.WHITE);
+            row.setContentDescription("Look for videos, " + lookForLabel(lookFor, settings));
+        };
+        row.setOnKeyListener((view, key, event) -> {
+            if (event.getAction() != KeyEvent.ACTION_DOWN)
+            {
+                return false;
+            }
+            if (key != KeyEvent.KEYCODE_DPAD_LEFT && key != KeyEvent.KEYCODE_DPAD_RIGHT)
+            {
+                return false;
+            }
+            int next = lookFor + (key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+            if (next >= 0 && next < com.archos.mediaprovider.video.ScanRules.CONNECTION_VALUES.length)
+            {
+                lookFor = next;
+                show.run();
+            }
+            return true;
+        });
+        row.setOnFocusChangeListener((view, focused) -> {
+            restyle(row, focused);
+            show.run();
+        });
+        show.run();
+        line();
+        fields.addView(row, new LayoutParams(-1, dp(ROW_DP)));
     }
 
     /** The four kinds with their lines (FILES.md, tv/12c). */
@@ -461,6 +542,8 @@ public final class ConnectionFormPage extends LinearLayout
                 return "eye";
             case "Remember password":
                 return "save";
+            case "Look for videos":
+                return "scan";
             default:
                 return "info";
         }
@@ -700,7 +783,10 @@ public final class ConnectionFormPage extends LinearLayout
             status.setText("The connection could not be saved. Try again in a moment.");
             return;
         }
-        String name = values[NAME].trim().isEmpty() ? suggestedName(address) : values[NAME].trim();
+        preferences.edit()
+            .putString(lookForKey(uri), com.archos.mediaprovider.video.ScanRules.CONNECTION_VALUES[lookFor])
+            .apply();
+                String name = values[NAME].trim().isEmpty() ? suggestedName(address) : values[NAME].trim();
         FilesPageData.rename(getContext(), uri, name);
         values[PASSWORD] = "";
         saved.accept(uri, name);

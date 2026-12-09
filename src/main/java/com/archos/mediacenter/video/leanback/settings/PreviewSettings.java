@@ -328,6 +328,29 @@ public final class PreviewSettings {
             return true;
         });
         categories.get("Home & Discovery").addPreference(look);
+        // Scanning rules (owner, approved 4 Dec; scanning-rules/tv/01–03): Settings › Library › Finding Videos.
+        SwitchPreferenceCompat watch = new SwitchPreferenceCompat(fragment.requireContext());
+        watch.setKey(com.archos.mediaprovider.video.ScanRules.WATCH_DEVICE);
+        watch.setTitle("Watch this device");
+        watch.setDefaultValue(true);
+        categories.get("Home & Discovery").addPreference(watch);
+        ListPreference small = new ListPreference(fragment.requireContext());
+        small.setKey(com.archos.mediaprovider.video.ScanRules.SKIP_SMALL);
+        small.setTitle("Skip small files");
+        small.setEntries(com.archos.mediaprovider.video.ScanRules.SKIP_SMALL_NAMES);
+        small.setEntryValues(com.archos.mediaprovider.video.ScanRules.SKIP_SMALL_VALUES);
+        small.setDefaultValue("0");
+        categories.get("Home & Discovery").addPreference(small);
+        Preference skipFolders = new Preference(fragment.requireContext());
+        skipFolders.setKey(com.archos.mediaprovider.video.ScanRules.SKIP_FOLDERS);
+        skipFolders.setTitle("Skip folders named");
+        skipFolders.setPersistent(false);
+        skipFolders.setOnPreferenceClickListener(p -> {
+            SkipFoldersPanel.show(fragment.requireContext(), () -> skipFolders.setSummary(
+                SkipFoldersPanel.summary(PreferenceManager.getDefaultSharedPreferences(fragment.requireContext()))));
+            return true;
+        });
+        categories.get("Home & Discovery").addPreference(skipFolders);
         ListPreference earlier = new ListPreference(fragment.requireContext());
         earlier.setKey(com.archos.mediacenter.video.player.StartEarlier.KEY);
         earlier.setTitle("Start a little earlier");

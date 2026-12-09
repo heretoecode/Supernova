@@ -1,8 +1,8 @@
 diff --git a/src/com/archos/mediaprovider/ArchosMediaFile.java b/src/com/archos/mediaprovider/ArchosMediaFile.java
-index 26e650c..d56518e 100644
+index 26e650c..61ff108 100644
 --- a/src/com/archos/mediaprovider/ArchosMediaFile.java
 +++ b/src/com/archos/mediaprovider/ArchosMediaFile.java
-@@ -305,6 +305,17 @@ public class ArchosMediaFile {
+@@ -305,6 +305,27 @@ public class ArchosMediaFile {
                  fileType <= LAST_AUDIO_FILE_TYPEA));
      }
  
@@ -17,15 +17,25 @@ index 26e650c..d56518e 100644
 +        return found;
 +    }
 +
++    /** Supernova scanning rules: the video extensions alone (Skip small files leaves subtitles alone). */
++    public static java.util.Set<String> videoExtensions() {
++        java.util.Set<String> found = new java.util.TreeSet<String>();
++        for (java.util.Map.Entry<String, MediaFileType> entry : sFileTypeMap.entrySet()) {
++            if (isVideoFileType(entry.getValue().fileType))
++                found.add(entry.getKey().toLowerCase(java.util.Locale.ROOT));
++        }
++        return found;
++    }
++
      public static boolean isVideoFileType(int fileType) {
          return fileType == FILE_TYPE_ANY_VIDEO ||
                  (fileType >= FIRST_VIDEO_FILE_TYPE &&
 diff --git a/src/com/archos/mediaprovider/video/LocalImportScope.java b/src/com/archos/mediaprovider/video/LocalImportScope.java
 new file mode 100644
-index 0000000..df08da1
+index 0000000..abfb733
 --- /dev/null
 +++ b/src/com/archos/mediaprovider/video/LocalImportScope.java
-@@ -0,0 +1,159 @@
+@@ -0,0 +1,201 @@
 +package com.archos.mediaprovider.video;
 +
 +import android.content.Context;
@@ -60,6 +70,27 @@ index 0000000..df08da1
 +        this.excluded = excluded == null ? new ArrayList<>() : new ArrayList<>(excluded);
 +    }
 +
++    /** Scanning rules (owner, 4 Dec): the smallest video kept and the ticked folder names. */
++    private long minimumBytes;
++    private java.util.Set<String> skippedNames = new java.util.HashSet<>();
++
++    LocalImportScope withRules(long minimum, java.util.Set<String> names)
++    {
++        minimumBytes = minimum;
++        skippedNames = names == null ? new java.util.HashSet<>() : new java.util.HashSet<>(names);
++        return this;
++    }
++
++    /**
++     * Scanning rules for the device's own list of files: small videos and ticked folders are left out, so they never
++     * enter the library and leave it if they were in it.
++     */
++    String ruleClause(String dataColumn, String sizeColumn)
++    {
++        return ScanRules.sizeClause(sizeColumn, dataColumn, minimumBytes)
++            + ScanRules.folderClause(dataColumn, skippedNames);
++    }
++
 +    /** The whole of every storage: the type rule only (no folder rule set yet, or not Supernova). */
 +    static LocalImportScope everything()
 +    {
@@ -73,10 +104,12 @@ index 0000000..df08da1
 +            return everything();
 +        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 +        List<String> excluded = localPaths(prefs.getStringSet("supernova_library_exclusions", Collections.emptySet()));
++        long minimum = ScanRules.minimumBytes(prefs);
++        Set<String> names = ScanRules.skippedNames(prefs);
 +        if (!prefs.getBoolean("supernova_library_policy_initialized", false))
-+            return new LocalImportScope(null, excluded);
++            return new LocalImportScope(null, excluded).withRules(minimum, names);
 +        List<String> roots = localPaths(prefs.getStringSet("supernova_library_roots", Collections.emptySet()));
-+        return new LocalImportScope(roots, excluded);
++        return new LocalImportScope(roots, excluded).withRules(minimum, names);
 +    }
 +
 +    /** "file:///storage/X/NVIDIA" and "/storage/X/NVIDIA" both give "/storage/X/NVIDIA"; network places none. */
@@ -167,6 +200,25 @@ index 0000000..df08da1
 +        return clause.append(")").toString();
 +    }
 +
++    /** "(_data LIKE '%.mkv' OR …)" for the video extensions alone (scanning rules: Skip small files). */
++    static String typeClauseVideos(String column)
++    {
++        StringBuilder clause = new StringBuilder("(");
++        boolean first = true;
++        for (String extension : ArchosMediaFile.videoExtensions())
++        {
++            if (!extension.matches("[a-z0-9]+"))
++                continue;
++            if (!first)
++                clause.append(" OR ");
++            clause.append(column).append(" LIKE '%.").append(extension).append("'");
++            first = false;
++        }
++        if (first)
++            return "0";
++        return clause.append(")").toString();
++    }
++
 +    /** " AND _data NOT LIKE '/excluded/%' ESCAPE '\'" for every excluded local folder. */
 +    String exclusionClause(String column)
 +    {
@@ -185,6 +237,59 @@ index 0000000..df08da1
 +        return roots != null;
 +    }
 +}
+diff --git a/src/com/archos/mediaprovider/video/NetworkAutoRefresh.java b/src/com/archos/mediaprovider/video/NetworkAutoRefresh.java
+index 278994b..cb0cca2 100644
+--- a/src/com/archos/mediaprovider/video/NetworkAutoRefresh.java
++++ b/src/com/archos/mediaprovider/video/NetworkAutoRefresh.java
+@@ -233,6 +233,14 @@ public class NetworkAutoRefresh extends BroadcastReceiver implements DefaultLife
+                         log.debug("onReceive: skip scan for inactive server {}", uri);
+                     continue;
+                 }
++                // Scanning rules (owner, 4 Dec): each connection's Look for videos; Scan library and Scan one source
++                // always look.
++                String ruleRoot = SupernovaLibraryPolicy.canonical(uri);
++                if (automatic && selected == null && ruleRoot != null && !ScanRules.connectionDue(
++                        PreferenceManager.getDefaultSharedPreferences(context), ruleRoot, System.currentTimeMillis()))
++                {
++                    continue;
++                }
+                 try
+                 {
+                     if ("upnp".equals(uri.getScheme()))
+@@ -254,6 +262,8 @@ public class NetworkAutoRefresh extends BroadcastReceiver implements DefaultLife
+                     continue;
+                 }
+                 eligible.add(uri);
++                if (ruleRoot != null)
++                    ScanRules.scanned(context, ruleRoot, System.currentTimeMillis());
+             }
+             if (eligible.isEmpty())
+             {
+diff --git a/src/com/archos/mediaprovider/video/NetworkScannerServiceVideo.java b/src/com/archos/mediaprovider/video/NetworkScannerServiceVideo.java
+index 9014d81..84a1862 100644
+--- a/src/com/archos/mediaprovider/video/NetworkScannerServiceVideo.java
++++ b/src/com/archos/mediaprovider/video/NetworkScannerServiceVideo.java
+@@ -1614,6 +1614,9 @@ public class NetworkScannerServiceVideo extends Service implements Handler.Callb
+                 return false;
+             if (mService != null && directory != null && ProviderDiscoveryGate.excludes(mService, directory.getUri()))
+                 return false;
++            // Scanning rules (owner, 4 Dec): folders named as a ticked name are never read.
++            if (mService != null && directory != null && ScanRules.skipsFolder(mService, directory.getName()))
++                return false;
+             // hidden directories are not scanned
+             if (ArchosMediaFile.isHiddenFile(directory))
+             {
+@@ -1655,6 +1658,10 @@ public class NetworkScannerServiceVideo extends Service implements Handler.Callb
+             int fileType = getFileType(file);
+             if (!isValidType(fileType))
+                 return;
++            // Scanning rules: videos under the chosen size are left out (samples, trailers); subtitles keep any size.
++            if (mService != null && ArchosMediaFile.isVideoFileType(fileType)
++                && ScanRules.tooSmall(mService, file.length()))
++                return;
+             if (ArchosMediaFile.isHiddenFile(file))
+                 return;
+             // shortcut for blacklist check for trailer/sample, full should be isBlacklisted
 diff --git a/src/com/archos/mediaprovider/video/PhysicalIndexOwnership.java b/src/com/archos/mediaprovider/video/PhysicalIndexOwnership.java
 index fab23bc..0963f80 100644
 --- a/src/com/archos/mediaprovider/video/PhysicalIndexOwnership.java
@@ -214,8 +319,204 @@ index fab23bc..0963f80 100644
              }
              long result;
              if (existing)
+diff --git a/src/com/archos/mediaprovider/video/ScanRules.java b/src/com/archos/mediaprovider/video/ScanRules.java
+new file mode 100644
+index 0000000..29cc0dc
+--- /dev/null
++++ b/src/com/archos/mediaprovider/video/ScanRules.java
+@@ -0,0 +1,190 @@
++package com.archos.mediaprovider.video;
++
++import android.content.Context;
++import android.content.SharedPreferences;
++import android.net.Uri;
++import androidx.preference.PreferenceManager;
++import java.util.Collections;
++import java.util.HashSet;
++import java.util.Locale;
++import java.util.Set;
++
++/**
++ * Supernova scanning rules (owner, approved 4 Dec 2026; mock-ups scanning-rules/tv/01–04): Settings › Library ›
++ * Finding Videos (Look for new videos, Watch this device, Skip small files, Skip folders named) and each connection's
++ * Look for videos. The scanner obeys them; Scan library and Scan one source still look, but they too skip what the
++ * rules skip.
++ */
++public final class ScanRules
++{
++    public static final String LOOK_FOR_NEW = "supernova_look_for_new";
++    public static final String WATCH_DEVICE = "supernova_watch_device";
++    public static final String SKIP_SMALL = "supernova_skip_small_mb";
++    public static final String[] SKIP_SMALL_VALUES = {"0", "50", "100", "300"};
++    public static final String[] SKIP_SMALL_NAMES = {"Off", "Under 50 MB", "Under 100 MB", "Under 300 MB"};
++    /** The ticked names, as shown; capital letters don't matter. */
++    public static final String SKIP_FOLDERS = "supernova_skip_folders";
++    /** The names the user added (Your Names), ticked or not. */
++    public static final String OWN_NAMES = "supernova_skip_folder_names";
++    /** Common Names, all unticked to start (owner, 4 Dec, `02` v2). */
++    public static final String[] COMMON_NAMES = {"Sample", "Samples", "Trailers", "Featurettes", "Behind the Scenes",
++                                                 "Deleted Scenes", "Interviews", "Extras"};
++    /** Each connection's Look for videos, keyed by its canonical root. */
++    public static final String CONNECTION_PREFIX = "supernova_look_for_videos:";
++    public static final String[] CONNECTION_VALUES = {"settings", "3", "12", "24", "0"};
++    public static final String[] CONNECTION_NAMES = {"As in Settings", "Every 3 hours", "Every 12 hours", "Daily",
++                                                     "Only when I ask"};
++    static final String SCANNED_PREFIX = "supernova_source_scanned:";
++    static final long HOUR_MS = 60L * 60L * 1000L;
++
++    private ScanRules()
++    {
++    }
++
++    static SharedPreferences prefs(Context context)
++    {
++        return PreferenceManager.getDefaultSharedPreferences(context);
++    }
++
++    public static boolean watchesDevice(Context context)
++    {
++        return prefs(context).getBoolean(WATCH_DEVICE, true);
++    }
++
++    /** Smallest video kept, in bytes; 0 keeps every size. */
++    public static long minimumBytes(SharedPreferences preferences)
++    {
++        String stored = preferences.getString(SKIP_SMALL, "0");
++        for (String value : SKIP_SMALL_VALUES)
++        {
++            if (value.equals(stored))
++            {
++                return Long.parseLong(value) * 1024L * 1024L;
++            }
++        }
++        return 0;
++    }
++
++    /** The ticked folder names, in lower case. */
++    public static Set<String> skippedNames(SharedPreferences preferences)
++    {
++        Set<String> names = new HashSet<>();
++        for (String name : preferences.getStringSet(SKIP_FOLDERS, Collections.emptySet()))
++        {
++            if (name != null && !name.trim().isEmpty())
++            {
++                names.add(name.trim().toLowerCase(Locale.ROOT));
++            }
++        }
++        return names;
++    }
++
++    public static boolean skipsFolder(Context context, String name)
++    {
++        return skipsFolder(skippedNames(prefs(context)), name);
++    }
++
++    /** Pure: a folder whose name is ticked, whatever its capital letters. */
++    public static boolean skipsFolder(Set<String> names, String name)
++    {
++        return name != null && names.contains(name.trim().toLowerCase(Locale.ROOT));
++    }
++
++    /** Pure: a path with any folder named as a ticked name. */
++    public static boolean inSkippedFolder(Set<String> names, String path)
++    {
++        if (path == null || names.isEmpty())
++        {
++            return false;
++        }
++        String[] parts = path.split("/");
++        for (int i = 0; i < parts.length - 1; i++)
++        {
++            if (skipsFolder(names, Uri.decode(parts[i])))
++            {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    public static boolean tooSmall(Context context, long bytes)
++    {
++        return tooSmall(minimumBytes(prefs(context)), bytes);
++    }
++
++    /** Pure: a known size under the minimum. An unknown size (0 or less) is kept. */
++    public static boolean tooSmall(long minimum, long bytes)
++    {
++        return minimum > 0 && bytes > 0 && bytes < minimum;
++    }
++
++    /** Hours between automatic looks at one connection: its own choice, or Settings'; 0 is "Only when I ask". */
++    public static int connectionHours(SharedPreferences preferences, String root)
++    {
++        String own = preferences.getString(CONNECTION_PREFIX + root, "settings");
++        if (!"settings".equals(own))
++        {
++            for (String value : CONNECTION_VALUES)
++            {
++                if (value.equals(own))
++                {
++                    return Integer.parseInt(value);
++                }
++            }
++        }
++        String global = preferences.getString(LOOK_FOR_NEW, "6");
++        for (String value : new String[] {"3", "6", "12", "24", "0"})
++        {
++            if (value.equals(global))
++            {
++                return Integer.parseInt(value);
++            }
++        }
++        return 6;
++    }
++
++    /** Whether an automatic scan may look at this connection now. Scan library and Scan one source always look. */
++    public static boolean connectionDue(SharedPreferences preferences, String root, long now)
++    {
++        int hours = connectionHours(preferences, root);
++        if (hours == 0)
++        {
++            return false;
++        }
++        long last = preferences.getLong(SCANNED_PREFIX + root, 0);
++        return last <= 0 || now - last >= hours * HOUR_MS || now < last;
++    }
++
++    public static void scanned(Context context, String root, long now)
++    {
++        prefs(context).edit().putLong(SCANNED_PREFIX + root, now).apply();
++    }
++
++    /** SQL for the local import: videos under the minimum size are left out (other files keep every size). */
++    static String sizeClause(String sizeColumn, String dataColumn, long minimum)
++    {
++        if (minimum <= 0)
++        {
++            return "";
++        }
++        return " AND NOT (" + sizeColumn + " > 0 AND " + sizeColumn + " < " + minimum + " AND "
++            + LocalImportScope.typeClauseVideos(dataColumn) + ")";
++    }
++
++    /** SQL for the local import: nothing inside a ticked folder (LIKE ignores capital letters). */
++    static String folderClause(String dataColumn, Set<String> names)
++    {
++        StringBuilder clause = new StringBuilder();
++        for (String name : names)
++        {
++            String safe = name.replace("'", "''").replace("%", "").replace("_", "");
++            if (safe.isEmpty())
++            {
++                continue;
++            }
++            clause.append(" AND ").append(dataColumn).append(" NOT LIKE '%/").append(safe).append("/%'");
++        }
++        return clause.toString();
++    }
++}
 diff --git a/src/com/archos/mediaprovider/video/VideoStoreImportImpl.java b/src/com/archos/mediaprovider/video/VideoStoreImportImpl.java
-index b5776a5..8774c18 100644
+index b5776a5..12bacef 100644
 --- a/src/com/archos/mediaprovider/video/VideoStoreImportImpl.java
 +++ b/src/com/archos/mediaprovider/video/VideoStoreImportImpl.java
 @@ -85,6 +85,8 @@ public class VideoStoreImportImpl
@@ -330,15 +631,16 @@ index b5776a5..8774c18 100644
          try
          {
              loadImportedIdentityPages(cr, location, storagePrefix, snapshot);
-@@ -585,6 +606,7 @@ public class VideoStoreImportImpl
+@@ -585,6 +606,8 @@ public class VideoStoreImportImpl
                  + " AND " + BaseColumns._ID + ">?";
              if (!TextUtils.isEmpty(BLACKLIST))
                  selection += BLACKLIST;
 +            selection += sScope.exclusionClause(MediaColumnsDATA);
++            selection += sScope.ruleClause(MediaColumnsDATA, MediaStore.MediaColumns.SIZE);
              loadMediaStoreIdentityPages(cr, location, storagePrefix, projection, selection, snapshot);
          }
          catch (RuntimeException e)
-@@ -611,7 +633,11 @@ public class VideoStoreImportImpl
+@@ -611,7 +634,11 @@ public class VideoStoreImportImpl
              long pageLastId = lastSeenId;
              try
              {
@@ -351,3 +653,17 @@ index b5776a5..8774c18 100644
                  String[] selectionArgs = {literalPrefix(storagePrefix) + "%", String.valueOf(lastSeenId)};
                  imported = queryIdentityPage(cr, VideoStoreInternal.FILES_IMPORT, IMPORT_IDENTITY_PROJECTION, selection,
                                               selectionArgs);
+diff --git a/src/com/archos/mediaprovider/video/VideoStoreImportService.java b/src/com/archos/mediaprovider/video/VideoStoreImportService.java
+index eb15c65..1eb77e2 100644
+--- a/src/com/archos/mediaprovider/video/VideoStoreImportService.java
++++ b/src/com/archos/mediaprovider/video/VideoStoreImportService.java
+@@ -1162,6 +1162,9 @@ public class VideoStoreImportService extends Service implements Handler.Callback
+         /** P96: Supernova's own files (backups, reports, saved subtitles) and files that aren't videos start nothing. */
+         @Override public void onChange(boolean selfChange, Uri uri)
+         {
++            // Scanning rules: Watch this device off means a copied video waits for Scan library or the next look.
++            if (mContext != null && !ScanRules.watchesDevice(mContext))
++                return;
+             if (uri != null && mContext != null && ignored(mContext, uri))
+                 return;
+             onChange(selfChange);

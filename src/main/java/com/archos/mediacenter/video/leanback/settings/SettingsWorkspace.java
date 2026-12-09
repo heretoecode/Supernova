@@ -489,6 +489,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "Downloading": return "sub";
             case "Default Appearance": return "edit";
             case "Your Library": return "library";
+            case "Finding Videos": return "scan";
             case "Details": return "details";
             case "Home Hero": return "home";
             case "Viewing History": return "history";
@@ -1011,6 +1012,11 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             } else if (preference instanceof MultiSelectListPreference) {
                 value.setText(((MultiSelectListPreference)preference).getValues().size() + " selected");
                 spoken = value.getText().toString();
+            } else if (com.archos.mediaprovider.video.ScanRules.SKIP_FOLDERS.equals(entry.key)) {
+                // `scanning-rules/tv/01`: the ticked names before ›, e.g. "Sample, Making of ›".
+                String names = SkipFoldersPanel.summary(prefs);
+                value.setText(names + "   ›");
+                spoken = names;
             } else if (BackupFolder.RESTORE.equals(entry.key)) {
                 // SETTINGS.md: Restore › "3 backups", counted in the backups folder.
                 int found = BackupFolder.backups(BackupFolder.folder(getContext())).size();

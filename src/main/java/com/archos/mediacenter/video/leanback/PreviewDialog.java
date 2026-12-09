@@ -445,6 +445,15 @@ public final class PreviewDialog {
         return dialog;
     }
 
+    /**
+     * A floating list where OK ticks and unticks, staying open (scanning rules `02` v2: Skip folders named), each row
+     * with its own icon; "— " labels are headings and NOTE labels plain help lines.
+     */
+    public static Dialog chooseMany(Context c, String title, String[] labels, String[] icons, Set<Integer> checked,
+                                    IntConsumer action) {
+        return choose(c, title, labels, icons, -1, checked, false, null, action);
+    }
+
     public static Dialog choose(Context c, String title, String[] labels, int selected, IntConsumer action) {
         return choose(c, title, labels, selected,
                       selected < 0 ? Collections.emptySet() : Collections.singleton(selected),

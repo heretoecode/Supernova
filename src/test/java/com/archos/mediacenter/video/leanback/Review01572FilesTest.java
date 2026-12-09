@@ -257,6 +257,15 @@ public class Review01572FilesTest
             edit.performClick();
             settle(nav);
             save(nav, "01572-files-14f-connection-edit");
+            // Scanning rules (owner, 4 Dec; `scanning-rules/tv/04`): the connection's own Look for videos.
+            View lookFor = page.findViewWithTag("files.form.lookfor");
+            assertNotNull("Look for videos is on the Edit page", lookFor);
+            android.widget.TextView looked = page.findViewWithTag("files.form.lookfor.value");
+            assertTrue(looked.getText().toString().contains("As in Settings · every 6 hours"));
+            lookFor.requestFocus();
+            press(host, KeyEvent.KEYCODE_DPAD_RIGHT, nav);
+            assertTrue("Right steps to the next choice", looked.getText().toString().contains("Every 3 hours"));
+            PreviewPagesTest.capture(nav, "scan-rules-04-connection-look-for-videos");
             press(host, KeyEvent.KEYCODE_BACK, nav);
             tabs.tab(FilesPage.THIS_DEVICE).requestFocus();
             settle(nav);

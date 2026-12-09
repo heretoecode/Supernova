@@ -92,8 +92,12 @@ final class SettingsLayout {
              "Default Appearance", new String[] {"subtitle_default_font", "subtitle_fonts_folder_uri",
                                                  "subtitle_use_margins", "codepage"});
         page(3,
-             "Your Library", new String[] {"sort_ignore_articles", "pref_create_remote_thumbs",
-                                           com.archos.mediacenter.video.scanning.LookForNewVideos.KEY},
+             "Your Library", new String[] {"sort_ignore_articles", "pref_create_remote_thumbs"},
+             // Scanning rules (owner, approved 4 Dec; `scanning-rules/tv/01`): Look for new videos moves here.
+             "Finding Videos", new String[] {com.archos.mediacenter.video.scanning.LookForNewVideos.KEY,
+                                             com.archos.mediaprovider.video.ScanRules.WATCH_DEVICE,
+                                             com.archos.mediaprovider.video.ScanRules.SKIP_SMALL,
+                                             com.archos.mediaprovider.video.ScanRules.SKIP_FOLDERS},
              "Details", new String[] {"enable_auto_scrap_key", "favScraperLang", "network_nfo_parse",
                                       "nfo_export_auto", "export_manual_prefkey"},
              "Home Hero", new String[] {"preview_featured_recent", "preview_featured_trending",
@@ -224,7 +228,12 @@ final class SettingsLayout {
         copy("preview_featured_because", "Because you watched", "In the Home hero.");
         copy("preview_featured_interval", "Change every", "Titles you’ve started leave the hero.");
         copy(com.archos.mediacenter.video.scanning.LookForNewVideos.KEY, "Look for new videos",
-             "Plugging in a drive and Scan always look at once.");
+             "Never sooner, never while you watch; Scan library always looks");
+        copy(com.archos.mediaprovider.video.ScanRules.WATCH_DEVICE, "Watch this device",
+             "Looks when a video is copied on, never for Supernova's own files");
+        copy(com.archos.mediaprovider.video.ScanRules.SKIP_SMALL, "Skip small files", "Keeps samples and trailers out");
+        copy(com.archos.mediaprovider.video.ScanRules.SKIP_FOLDERS, "Skip folders named",
+             "On every drive and connection");
         copy(com.archos.mediacenter.video.player.StartEarlier.KEY, "Start a little earlier",
              "A resumed video starts a few seconds back.");
         copy("trakt_signin", "Trakt", "Sign in to keep your watching in step.");
@@ -320,6 +329,9 @@ final class SettingsLayout {
         ICONS.put("sort_ignore_articles", "spelling");
         ICONS.put("pref_create_remote_thumbs", "film");
         ICONS.put(com.archos.mediacenter.video.scanning.LookForNewVideos.KEY, "scan");
+        ICONS.put(com.archos.mediaprovider.video.ScanRules.WATCH_DEVICE, "tv");
+        ICONS.put(com.archos.mediaprovider.video.ScanRules.SKIP_SMALL, "video-file");
+        ICONS.put(com.archos.mediaprovider.video.ScanRules.SKIP_FOLDERS, "folder");
         ICONS.put("enable_auto_scrap_key", "search");
         ICONS.put("favScraperLang", "language");
         ICONS.put("network_nfo_parse", "file");

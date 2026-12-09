@@ -133,6 +133,46 @@ public class SettingsMockupPairsTest {
         panel(BackupFolder.RESTORE, "14-restore", "settings-pair-14-restore");
     }
 
+    /**
+     * Scanning rules (owner, approved 4 Dec): Library › Finding Videos beside `scanning-rules/tv/01`, and Skip
+     * folders named beside `02` v2 (Sample and one of Your Names ticked).
+     */
+    @Test
+    public void findingVideosBesideTheScanningMockups() throws Exception {
+        android.content.SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(root.getContext());
+        prefs.edit().putString(com.archos.mediaprovider.video.ScanRules.SKIP_SMALL, "100").commit();
+        SkipFoldersPanel.add(prefs, "Making of");
+        SkipFoldersPanel.toggle(prefs, "Sample");
+        workspace.open(3, null);
+        layout(1080);
+        assertNotNull(root.findViewWithTag("settings.heading.Finding Videos"));
+        for (String key : new String[] {com.archos.mediacenter.video.scanning.LookForNewVideos.KEY,
+                                        com.archos.mediaprovider.video.ScanRules.WATCH_DEVICE,
+                                        com.archos.mediaprovider.video.ScanRules.SKIP_SMALL,
+                                        com.archos.mediaprovider.video.ScanRules.SKIP_FOLDERS})
+            assertNotNull(key, root.findViewWithTag("settings.preference." + key));
+        String skip = com.archos.mediaprovider.video.ScanRules.SKIP_FOLDERS;
+        View folders = root.findViewWithTag("settings.preference." + skip);
+        assertTrue(containsText(folders, "Sample, Making of"));
+        Bitmap design = mockup("../../scanning-rules/tv/01-library-finding-videos");
+        layout(design.getHeight());
+        PreviewPagesTest.capture(beside(root, "../../scanning-rules/tv/01-library-finding-videos"),
+                                 "scan-rules-pair-01-finding-videos");
+        layout(1080);
+        panel(skip, "../../scanning-rules/tv/02-skip-folders-named", "scan-rules-pair-02-skip-folders-named");
+    }
+
+    private static boolean containsText(View view, String text) {
+        if (view instanceof android.widget.TextView
+            && ((android.widget.TextView)view).getText().toString().contains(text))
+            return true;
+        if (view instanceof android.view.ViewGroup)
+            for (int i = 0; i < ((android.view.ViewGroup)view).getChildCount(); i++)
+                if (containsText(((android.view.ViewGroup)view).getChildAt(i), text))
+                    return true;
+        return false;
+    }
+
     /** P79: three or more choices step with ‹ ›; two are chips; no line under a section's last row. */
     @Test
     public void choicesAreSteppersOrChipsAndSectionsEndWithoutALine() {
