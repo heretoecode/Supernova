@@ -29,7 +29,8 @@ after every signing.
    10.9 s once; 51 focus slips; 25 player errors "file unreadable network"; slow frames on Details 31.8 % and the
    old TvshowActivity 18.5 %; NOVA pieces still opening (SubtitlesDownloaderActivity2, TvshowActivity,
    VideoSettingsActivity).
-3. NOVA is already checked (`NOVA_SINCE_669.md`): no new catch-up needed.
+3. NOVA is already checked (`NOVA_SINCE_669.md`): no new catch-up needed. **NOVA's newest releases (Dec 2026, incl.
+   the FFmpeg and other library updates) are not in this run (owner, 9 Dec):** they wait until this plan is done.
 
 ## Step 1 → 0.158.21: crashes and walkthrough bugs, then Settings
 Bugs first (the owner's rule), in this order:

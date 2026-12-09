@@ -13,6 +13,10 @@ yet. Commits on NOVA's `v6.6` branches (aos-MediaLib, aos-FileCoreLibrary) and `
 5. Watched at the credits, kept apart from resume progress (29 Nov): episodes marked watched when the credits start.
 Plus N3 (USB after wake), already in 0.158.23.
 
+## NOVA's newest releases (owner, 9 Dec)
+Two NOVA releases came out after this list, one updating many libraries (FFmpeg and others). **Held until the
+0.158.21–0.158.24 run is done**; then check them and plan their own build (with the 0.160 items below).
+
 ## Later (0.160)
 IPv6 and long host names, % in file names, jUPnP 3.0.6, the passthrough event, Trakt fixes, listing logs, provider
 credits, episode stills via the provider, the post-write callback, and the rest of 6.6.6–6.6.9.
