@@ -33,6 +33,8 @@ import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
 import java.lang.ref.WeakReference;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.Function;
+import java.util.function.ToIntFunction;
 
 /** Local Nova search, with recycled compact rows and no remote discovery result universe. */
 public final class PreviewSearch extends LinearLayout {
@@ -1098,6 +1100,27 @@ public final class PreviewSearch extends LinearLayout {
         String[] showProjection = showLoader.getProjection(), showArgs = showLoader.getSelectionArgs();
         String showSelection = showLoader.getSelection(), showSort = showLoader.getSortOrder();
         worker.execute(() -> {
+            try {
+                searchLibrary(value, request, operation, started, uri, projection, extra, selection, args, sort,
+                              signal, app, showUri, showProjection, showSelection, showArgs, showSort);
+            } catch (RuntimeException failure) {
+                // R17: one bad title can never end the app; the search says it couldn't finish.
+                Diagnostics.error("search_worker_failed", failure);
+                Diagnostics.finishOperation(operation, "search", started);
+                main.post(() -> {
+                    if (request != generation || !isAttachedToWindow())
+                        return;
+                    present(new ArrayList<>(), value, "Library search is temporarily unavailable", request);
+                });
+            }
+        });
+    }
+
+    private void searchLibrary(String value, int request, String operation, long started, Uri uri,
+                               String[] projection, String[] extra, String selection, String[] args, String sort,
+                               CancellationSignal signal, Context app, Uri showUri, String[] showProjection,
+                               String showSelection, String[] showArgs, String showSort) {
+        {
             Map<Long, String[]> movieNames = metadata(app, false, signal), showNames = metadata(app, true, signal);
             List<Result> found = new ArrayList<>();
             Map<Long, Uri> showArt = new HashMap<>();
@@ -1221,11 +1244,8 @@ public final class PreviewSearch extends LinearLayout {
                 }
                 found.addAll(0, parents);
             }
-            found.sort(Comparator.comparingInt((Result item) -> item.rank)
-                           .reversed()
-                           .thenComparing(item
-                                          -> item.show == null ? item.video.getName() : item.show.getName(),
-                                          String.CASE_INSENSITIVE_ORDER));
+            // R17: a title with no name sorts as its file name (or ""), never a crash in the sort.
+            sortByRankThenName(found, item -> item.rank, PreviewSearch::sortName);
             String message = error;
             Diagnostics.finishOperation(operation, "search", started);
             Diagnostics.event("search_results", "operation_id", operation,
@@ -1235,7 +1255,34 @@ public final class PreviewSearch extends LinearLayout {
                     return;
                 present(found, value, message, request);
             });
-        });
+        }
+    }
+
+    /** R17: the name a result sorts and shows by: its title, else its file name, else "". Never null. */
+    static String shownName(String name, String filePath) {
+        if (name != null && !name.trim().isEmpty())
+            return name;
+        if (filePath == null)
+            return "";
+        int slash = filePath.lastIndexOf('/');
+        return slash >= 0 ? filePath.substring(slash + 1) : filePath;
+    }
+
+    private static String sortName(Result item) {
+        if (item.show != null)
+            return shownName(item.show.getName(), null);
+        if (item.video != null)
+            return shownName(item.video.getName(), item.video.getFilePath());
+        return "";
+    }
+
+    /** R17: best rank first, then case-insensitive name; a missing name sorts as "" (never a crash). */
+    static <T> void sortByRankThenName(List<T> list, ToIntFunction<T> rank, Function<T, String> name) {
+        Function<T, String> safe = item -> {
+            String value = name.apply(item);
+            return value == null ? "" : value;
+        };
+        list.sort(Comparator.comparingInt(rank).reversed().thenComparing(safe, String.CASE_INSENSITIVE_ORDER));
     }
 
     /** Shows what a search found (main thread): results, the streaming group, or the nothing-found panel. */
@@ -1929,7 +1976,7 @@ public final class PreviewSearch extends LinearLayout {
                                               length(length)));
             } else {
                 int year = video instanceof Movie ? ((Movie)video).getYear() : 0;
-                h.title.setText(highlighted(video.getName(), typed));
+                h.title.setText(highlighted(shownName(video.getName(), video.getFilePath()), typed));
                 String about = secondLine(year, "Movie", length(length));
                 h.metadata.setText(r.reason.isEmpty() ? about : r.reason + " · " + about);
             }
