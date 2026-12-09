@@ -97,6 +97,8 @@ public class Review01572FilesTest
             settle(nav);
             FilesPage page = Review0157RenderTest.find(nav, FilesPage.class);
             assertNotNull(page);
+            assertTrue("Item 17: self-repair knows Files is on screen",
+                       com.archos.mediacenter.video.leanback.files.SelfRepair.filesShown());
             PageTabs tabs = Review0157RenderTest.find(page, PageTabs.class);
             assertEquals("Files opens on This Device (F2)", FilesPage.THIS_DEVICE, tabs.openTab());
 

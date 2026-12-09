@@ -312,15 +312,19 @@ public final class LogicalBackupArchive
             {
                 entry(zip, "manifest.json", bytes(manifest.toString()));
                 entry(zip, "RESTORE_INSTRUCTIONS.txt", bytes(INSTRUCTIONS));
+                // Item 17 (7 Dec report): one "write" line per backup, not one per category, which read as the
+                // backup being written twice in the same second.
+                long writtenRows = 0;
+                long writtenBytes = 0;
                 for (Map.Entry<BackupCategory, byte[]> item : data.entrySet())
                 {
                     cancelled(cancel);
-                    BackupDiagnostics.stage("write", item.getKey(),
-                                            com.archos.mediacenter.video.diagnostics.DiagnosticBackupState.rows(
-                                                payloads.get(item.getKey())),
-                                            item.getValue().length);
+                    writtenRows += com.archos.mediacenter.video.diagnostics.DiagnosticBackupState.rows(
+                        payloads.get(item.getKey()));
+                    writtenBytes += item.getValue().length;
                     entry(zip, "categories/" + item.getKey().name() + ".json", item.getValue());
                 }
+                BackupDiagnostics.stage("write", null, writtenRows, writtenBytes);
                 zip.finish();
                 zip.flush();
                 file.getFD().sync();

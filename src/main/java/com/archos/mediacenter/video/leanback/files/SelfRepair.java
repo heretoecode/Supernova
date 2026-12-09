@@ -44,8 +44,61 @@ public final class SelfRepair
         return thread;
     });
 
+    /** Item 17 (7–8 Dec reports): Files pages on screen; while any is, self-repair waits (never holds up Files). */
+    private static final java.util.concurrent.atomic.AtomicInteger FILES_SHOWN =
+        new java.util.concurrent.atomic.AtomicInteger();
+    /** The longest self-repair waits for Files before giving this pass up. */
+    private static final long LONGEST_WAIT_MS = 15L * 60 * 1000;
+    private static final long WAIT_STEP_MS = 250;
+
     private SelfRepair()
     {
+    }
+
+    /** Files came on screen (true) or left it (false). Main thread. */
+    public static void filesOnScreen(boolean shown)
+    {
+        if (shown)
+            FILES_SHOWN.incrementAndGet();
+        else
+            FILES_SHOWN.updateAndGet(count -> Math.max(0, count - 1));
+    }
+
+    /** Tests: no Files page counted (an earlier test's page may still be attached). */
+    static void forgetFilesPages()
+    {
+        FILES_SHOWN.set(0);
+    }
+
+    /** True while a Files page is on screen. */
+    public static boolean filesShown()
+    {
+        return FILES_SHOWN.get() > 0;
+    }
+
+    /**
+     * Waits while Files is on screen (worker thread only). False when Files stayed on screen past the longest wait or
+     * the worker was interrupted: the pass stops there and runs again later.
+     */
+    static boolean yieldToFiles()
+    {
+        long waited = 0;
+        while (filesShown())
+        {
+            if (waited >= LONGEST_WAIT_MS)
+                return false;
+            try
+            {
+                Thread.sleep(WAIT_STEP_MS);
+            }
+            catch (InterruptedException stop)
+            {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+            waited += WAIT_STEP_MS;
+        }
+        return true;
     }
 
     /** At start and after each finished scan: runs unless it ran in the last ten minutes. */
@@ -59,8 +112,11 @@ public final class SelfRepair
             return;
         care.edit().putLong(LAST_RUN, System.currentTimeMillis()).apply();
         WORKER.execute(() -> {
+            if (!yieldToFiles())
+                return;
             relinkAll(app, null);
-            MatchRepair.run(app);
+            if (yieldToFiles())
+                MatchRepair.run(app);
         });
     }
 
@@ -274,6 +330,9 @@ public final class SelfRepair
         {
             while (!waiting.isEmpty() && files.size() < MOST_FILES)
             {
+                // Never while Files is on screen: a listing that had to stop counts as not answered (null).
+                if (!yieldToFiles())
+                    return null;
                 List<MetaFile2> listed = FileListingOwner.directory(context, waiting.remove(), () -> false);
                 if (listed == null)
                     return null;

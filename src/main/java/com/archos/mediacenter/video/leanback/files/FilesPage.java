@@ -1676,6 +1676,7 @@ public final class FilesPage extends LinearLayout
     protected void onAttachedToWindow()
     {
         super.onAttachedToWindow();
+        onScreen(getWindowVisibility() == VISIBLE);
         com.archos.mediacenter.video.health.MissingFilesRepository.listen(inventoryChanged);
     }
 
@@ -1683,7 +1684,26 @@ public final class FilesPage extends LinearLayout
     protected void onDetachedFromWindow()
     {
         com.archos.mediacenter.video.health.MissingFilesRepository.stopListening(inventoryChanged);
+        onScreen(false);
         super.onDetachedFromWindow();
+    }
+
+    /** Item 17: self-repair waits while Files is on screen (attached and its window showing). */
+    private boolean counted;
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility)
+    {
+        super.onWindowVisibilityChanged(visibility);
+        onScreen(isAttachedToWindow() && visibility == VISIBLE);
+    }
+
+    private void onScreen(boolean shown)
+    {
+        if (shown == counted)
+            return;
+        counted = shown;
+        SelfRepair.filesOnScreen(shown);
     }
 
     /**
