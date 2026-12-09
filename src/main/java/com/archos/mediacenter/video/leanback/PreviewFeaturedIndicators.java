@@ -194,6 +194,11 @@ final class PreviewFeaturedIndicators extends View
         }
     }
 
+    /**
+     * P97 (owner's video, 6 Dec): the hero is redrawn on every change, which takes this view out and puts it back.
+     * Pausing the fill here left every new pill empty; the fill now follows the Home clock alone (it pauses on focus,
+     * a press, or the clock's own pause), so being re-attached changes nothing.
+     */
     @Override
     protected void onDetachedFromWindow()
     {
@@ -201,7 +206,16 @@ final class PreviewFeaturedIndicators extends View
         {
             morph.cancel();
         }
-        pauseFill();
         super.onDetachedFromWindow();
+    }
+
+    @Override
+    protected void onAttachedToWindow()
+    {
+        super.onAttachedToWindow();
+        if (filling)
+        {
+            postInvalidateOnAnimation();
+        }
     }
 }
