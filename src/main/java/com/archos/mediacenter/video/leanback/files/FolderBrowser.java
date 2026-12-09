@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback.files;
 
+import com.archos.mediacenter.video.leanback.HeadingReveal;
 import com.archos.mediacenter.video.leanback.TvLayout;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -171,6 +172,7 @@ public final class FolderBrowser extends LinearLayout
         FrameLayout frame = new FrameLayout(context);
         frame.setClipChildren(false);
         scroll = new BelowBarScroll(context);
+        HeadingReveal.watch(scroll);
         scroll.setClipChildren(false);
         scroll.setClipToPadding(false);
         scroll.setVerticalScrollBarEnabled(false);

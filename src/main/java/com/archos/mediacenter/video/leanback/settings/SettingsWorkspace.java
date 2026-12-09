@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback.settings;
 
+import com.archos.mediacenter.video.leanback.HeadingReveal;
 import android.annotation.SuppressLint;
 import android.content.*;
 import android.os.Bundle;
@@ -263,6 +264,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         cards.clear();
         fragment.requireActivity().getIntent().putExtra("supernova_settings_category", -1);
         ScrollView scroll = new ScrollView(getContext());
+        HeadingReveal.watch(scroll);
         scroll.setFillViewport(true);
         scroll.setClipChildren(false);
         scroll.setClipToPadding(false);
@@ -493,6 +495,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             return;
         }
         rightScroll = new ScrollView(getContext());
+        HeadingReveal.watch(rightScroll);
         rightScroll.setFillViewport(false);
         rightScroll.setVerticalScrollBarEnabled(false);
         body = new LinearLayout(getContext());

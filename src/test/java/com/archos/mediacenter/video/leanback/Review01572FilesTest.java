@@ -281,6 +281,9 @@ public class Review01572FilesTest
             settle(nav);
             press(host, KeyEvent.KEYCODE_DPAD_DOWN, nav);
             save(nav, "01572-files-16-library-care");
+            android.widget.ScrollView careScroll = Review0157RenderTest.find(page, android.widget.ScrollView.class);
+            assertNotNull("P109: Library Care's headings come back into view",
+                          careScroll.getTag(com.archos.mediacenter.video.R.id.heading_reveal));
             View check = byDescription(page, "Check matches");
             assertNotNull(check);
             check.requestFocus();

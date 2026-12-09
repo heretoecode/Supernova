@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback.files;
 
+import com.archos.mediacenter.video.leanback.HeadingReveal;
 import com.archos.mediacenter.video.leanback.TvLayout;
 import android.content.Context;
 import android.content.Intent;
@@ -519,6 +520,7 @@ public final class FilesPage extends LinearLayout
         scroll.setClipToPadding(false);
         scroll.setClipChildren(false);
         scroll.setVerticalScrollBarEnabled(false);
+        HeadingReveal.watch(scroll);
         LinearLayout column = new LinearLayout(getContext());
         column.setOrientation(VERTICAL);
         column.setClipChildren(false);

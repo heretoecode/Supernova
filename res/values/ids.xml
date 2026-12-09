@@ -13,4 +13,6 @@
     <item name="supernova_toolbar_icon" type="id"/>
     <!-- Shared helpers retain this ID after the phone layouts are retired. -->
     <item type="id" name="private_mode_indicator" />
+    <!-- P109: the HeadingReveal watching a page's scroll. -->
+    <item type="id" name="heading_reveal" />
 </resources>
