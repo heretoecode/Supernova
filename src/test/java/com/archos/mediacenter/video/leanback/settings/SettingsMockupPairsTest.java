@@ -352,6 +352,46 @@ public class SettingsMockupPairsTest {
         licences.dismiss();
     }
 
+    /**
+     * Brief F step 2 item 0a: Skip folders named › Add a name is a page with the keyboard beside it
+     * (`scanning-rules/tv/03`); Add puts the name in Your Names, ticked, and Skip folders named opens again.
+     */
+    @Test
+    public void addANameBesideItsMockup() throws Exception {
+        workspace.open(3, null);
+        layout(1080);
+        String skip = com.archos.mediaprovider.video.ScanRules.SKIP_FOLDERS;
+        View row = root.findViewWithTag("settings.preference." + skip);
+        assertNotNull(row);
+        row.requestFocus();
+        row.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        Dialog list = ShadowDialog.getLatestDialog();
+        View add = rowWith(list.getWindow().getDecorView(), SkipFoldersPanel.ADD);
+        assertNotNull("the list starts with Add a name", add);
+        add.performClick();
+        layout(1080);
+        assertFalse("the list closes for the page", list.isShowing());
+        for (String tag : new String[] {"addname.breadcrumb", "addname.field", "addname.add", "addname.keyboard",
+                                        "addname.help"})
+            assertNotNull(tag, root.findViewWithTag(tag));
+        assertTrue(containsText(root.findViewWithTag("addname.breadcrumb"), "Library › Skip folders named › Add a name"));
+        AddNamePage page = (AddNamePage)root.findViewWithTag("addname.breadcrumb").getParent();
+        page.type("Making of");
+        layout(1080);
+        PreviewPagesTest.capture(beside(root, "../../scanning-rules/tv/03-add-a-name"),
+                                 "scan-rules-pair-03-add-a-name");
+        root.findViewWithTag("addname.add").performClick();
+        layout(1080);
+        android.content.SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(root.getContext());
+        assertTrue("the name arrives ticked", SkipFoldersPanel.ticked(prefs, "Making of"));
+        Dialog again = ShadowDialog.getLatestDialog();
+        assertNotSame("Skip folders named opens again", list, again);
+        assertTrue(again.isShowing());
+        assertTrue(containsText(again.getWindow().getDecorView(), "Making of"));
+        again.dismiss();
+    }
+
     private Dialog openAboutList(String button) {
         View opener = root.findViewWithTag(button);
         assertNotNull(button, opener);

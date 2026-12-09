@@ -181,6 +181,26 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         });
     }
 
+    /** Library › Skip folders named › Add a name (`scanning-rules/tv/03`): a page of its own. */
+    static final String ADD_NAME_PAGE = "Add a name";
+    private AddNamePage addNamePage;
+
+    /** Opens the Add a name page; Done, Add, Cancel or Back return to Skip folders named, open again. */
+    void openAddName() {
+        select(ADD_NAME_PAGE);
+        enter();
+    }
+
+    private void backToSkipFolders() {
+        select(ALL);
+        String tag = "settings.preference." + com.archos.mediaprovider.video.ScanRules.SKIP_FOLDERS;
+        View row = right.findViewWithTag(tag);
+        if (row == null)
+            return;
+        row.requestFocus();
+        post(row::performClick);
+    }
+
     /** The OpenSubtitles sign-in page while it is open (`05b`). */
     private InlineOpenSubtitles subtitlesPage;
 
@@ -211,7 +231,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
 
     private boolean special() {
         return category == 7 || section.equals("Backup & restore") || section.equals("OpenSubtitles")
-            || section.equals(TRAKT_PAGE);
+            || section.equals(TRAKT_PAGE) || section.equals(ADD_NAME_PAGE);
     }
 
     private void clearPage() {
@@ -437,6 +457,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         }
         section = name;
         subtitlesPage = null;
+        addNamePage = null;
         sections.put(category, name);
         bindings.clear();
         right.removeAllViews();
@@ -478,6 +499,11 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         body.setOrientation(VERTICAL);
         rightScroll.addView(body);
         right.addView(rightScroll, new LayoutParams(-1, 0, 1));
+        if (section.equals(ADD_NAME_PAGE)) {
+            addNamePage = new AddNamePage(getContext(), this::backToSkipFolders);
+            body.addView(addNamePage, new LayoutParams(-1, -2));
+            return;
+        }
         if (section.equals(TRAKT_PAGE)) {
             body.addView(new SettingsTraktPage(getContext()), new LayoutParams(-1, -2));
             return;
@@ -1220,6 +1246,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             return;
         if (subtitlesPage != null && subtitlesPage.enter())
             return;
+        if (addNamePage != null && addNamePage.enter())
+            return;
         String anchor = anchors.get(category + ":" + section);
         View restore = anchor == null ? null : right.findViewWithTag(anchor);
         if (restore != null && restore.isShown() && restore.requestFocus())
@@ -1236,6 +1264,11 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             return backup.back();
         if (about != null && about.handleBack())
             return true;
+        // `scanning-rules/tv/03`: Back leaves Add a name without adding, back to Skip folders named.
+        if (ADD_NAME_PAGE.equals(section)) {
+            backToSkipFolders();
+            return true;
+        }
         // A backup or OpenSubtitles view opened from its row goes back to the tab's rows (page sheet).
         if (!ALL.equals(section) && category != 7) {
             select(ALL);
@@ -1269,7 +1302,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (category >= 0 && event.getAction() == KeyEvent.ACTION_DOWN &&
             event.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT && right.hasFocus() && !(findFocus() instanceof Row)
-            && !(subtitlesPage != null && subtitlesPage.handleLeft())) {
+            && !(subtitlesPage != null && subtitlesPage.handleLeft())
+            && !(addNamePage != null && addNamePage.handleLeft())) {
             if (about != null && about.handleBack())
                 return true;
             if (aboutPage != null && aboutPage.handleLeft())

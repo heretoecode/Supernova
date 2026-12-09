@@ -346,8 +346,11 @@ public final class PreviewSettings {
         skipFolders.setTitle("Skip folders named");
         skipFolders.setPersistent(false);
         skipFolders.setOnPreferenceClickListener(p -> {
+            SettingsWorkspace workspace = fragment instanceof VideoSettingsFragment.PrefsFragment
+                                              ? ((VideoSettingsFragment.PrefsFragment)fragment).workspace : null;
             SkipFoldersPanel.show(fragment.requireContext(), () -> skipFolders.setSummary(
-                SkipFoldersPanel.summary(PreferenceManager.getDefaultSharedPreferences(fragment.requireContext()))));
+                SkipFoldersPanel.summary(PreferenceManager.getDefaultSharedPreferences(fragment.requireContext()))),
+                workspace == null ? null : workspace::openAddName);
             return true;
         });
         categories.get("Home & Discovery").addPreference(skipFolders);

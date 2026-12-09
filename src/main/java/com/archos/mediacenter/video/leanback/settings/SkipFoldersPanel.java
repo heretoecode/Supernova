@@ -143,6 +143,15 @@ public final class SkipFoldersPanel
 
     public static Dialog show(Context context, Runnable changed)
     {
+        return show(context, changed, null);
+    }
+
+    /**
+     * As above; {@code addName}, when given, opens the Add a name page (`scanning-rules/tv/03`) in place of the
+     * keyboard pop-up.
+     */
+    public static Dialog show(Context context, Runnable changed, Runnable addName)
+    {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         List<String> labels = labels(prefs);
         String[] icons = new String[labels.size()];
@@ -163,6 +172,11 @@ public final class SkipFoldersPanel
             if (label.equals(ADD))
             {
                 shown[0].dismiss();
+                if (addName != null)
+                {
+                    addName.run();
+                    return;
+                }
                 PreviewTextInput.showFoundation(context, "Add a name", "", 60, typed -> {
                     add(prefs, typed);
                     changed.run();
