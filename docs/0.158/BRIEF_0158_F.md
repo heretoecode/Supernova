@@ -58,6 +58,16 @@ Then **Settings** (the owner has waited longest for it):
    and Your Names), each connection's **Look for videos**. The scanner obeys every rule (tests).
 
 ## Step 2 → 0.158.22: speed and the rest of the 0.158.20 bugs
+**First, before anything else in step 2 (owner, 9 Dec; carried over from step 1, passed on by the discussion
+session):**
+- **0a. The Settings panels not yet built or rendered to their mock-ups:** OpenSubtitles (`settings-v3/tv/05b`,
+  `05c`), In This Backup and Restore progress (`14b`, `15`), Credits and licences (`18`, `18b`, `19`, `19b`), Add a
+  name (`scanning-rules/tv/03`). Each built to its mock-up (SETTINGS.md) and proved with a render beside the mock-up
+  at the Shield's size, as for the tabs.
+- **0b. The R19 follow-up:** every place that builds a NOVA loader off the main thread (Library Care, self-repair,
+  search and any other) uses a plain database read instead; a failure there never ends the app. A test fails if a
+  loader is built off the main thread.
+
 Speed:
 1. **R11** search index (one cleaned text per title, stored), instant library results, online results after with
    time limits, per-stage timings. Tests as in R11.
