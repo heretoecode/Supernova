@@ -103,7 +103,7 @@ public class P109HeadingRevealTest
         return top >= scroll.getScrollY() && view.getBottom() <= scroll.getScrollY() + scroll.getHeight();
     }
 
-    private void backToTheFirstRow(String first, String second, String render) throws Exception
+    private ScrollView backToTheFirstRow(String first, String second)
     {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
         ScrollView scroll = page(activity, first, second);
@@ -115,19 +115,21 @@ public class P109HeadingRevealTest
         settle();
         assertEquals("Back to the first row, the page is at its top", 0, scroll.getScrollY());
         assertTrue(first + " shows again", shows(scroll, firstHeading));
-        PreviewPagesTest.capture(scroll, render);
+        return scroll;
     }
 
     @Test
     public void connectionsShowsYourConnectionsAgain() throws Exception
     {
-        backToTheFirstRow("Your Connections", "Found on your network", "p109-connections-heading-back");
+        ScrollView scroll = backToTheFirstRow("Your Connections", "Found on your network");
+        PreviewPagesTest.capture(scroll, "p109-connections-heading-back");
     }
 
     @Test
     public void libraryCareShowsLibraryHealthAgain() throws Exception
     {
-        backToTheFirstRow("Library Health", "Matching", "p109-library-care-heading-back");
+        ScrollView scroll = backToTheFirstRow("Library Health", "Matching");
+        PreviewPagesTest.capture(scroll, "p109-library-care-heading-back");
     }
 
     @Test
