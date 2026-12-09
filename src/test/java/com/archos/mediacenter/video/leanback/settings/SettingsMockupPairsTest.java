@@ -99,38 +99,46 @@ public class SettingsMockupPairsTest {
     @Test
     public void everyTabBesideItsMockup() throws Exception {
         workspace.open(0, null);
-        pair("01-playback", "settings-pair-01-playback");
-        pair("20-playback-streaming", "settings-pair-20-playback-streaming");
+        PreviewPagesTest.capture(pair("01-playback"), "settings-pair-01-playback");
+        PreviewPagesTest.capture(pair("20-playback-streaming"), "settings-pair-20-playback-streaming");
         workspace.open(1, null);
-        pair("02-audio", "settings-pair-02-audio");
+        PreviewPagesTest.capture(pair("02-audio"), "settings-pair-02-audio");
         workspace.open(2, null);
-        pair("03-subtitles", "settings-pair-03-subtitles");
+        PreviewPagesTest.capture(pair("03-subtitles"), "settings-pair-03-subtitles");
         workspace.open(3, null);
-        pair("07-library", "settings-pair-07-library");
+        PreviewPagesTest.capture(pair("07-library"), "settings-pair-07-library");
         workspace.open(4, null);
-        pair("09-services", "settings-pair-09-services");
+        PreviewPagesTest.capture(pair("09-services"), "settings-pair-09-services");
         workspace.open(5, null);
-        pair("12-system", "settings-pair-12-system");
+        PreviewPagesTest.capture(pair("12-system"), "settings-pair-12-system");
         workspace.open(7, null);
-        pair("16-about", "settings-pair-16-about");
+        PreviewPagesTest.capture(pair("16-about"), "settings-pair-16-about");
     }
 
     /** The panels a row opens, each beside its mock-up. */
     @Test
     public void everyPanelBesideItsMockup() throws Exception {
         workspace.open(2, null);
-        panel("languages_list", "04-subtitle-search-languages", "settings-pair-04-languages");
-        panel("subtitle_default_font", "06-font", "settings-pair-06-font");
+        PreviewPagesTest.capture(panel("languages_list", "04-subtitle-search-languages"), "settings-pair-04-languages");
+        closePanel();
+        PreviewPagesTest.capture(panel("subtitle_default_font", "06-font"), "settings-pair-06-font");
+        closePanel();
         workspace.open(3, null);
-        panel("supernova_clear_history", "08-clear-viewing-history", "settings-pair-08-clear-history");
+        PreviewPagesTest.capture(panel("supernova_clear_history", "08-clear-viewing-history"),
+                                 "settings-pair-08-clear-history");
+        closePanel();
         workspace.open(4, null);
-        panel("streaming_providers_{country}", "10-your-services", "settings-pair-10-your-services");
+        PreviewPagesTest.capture(panel("streaming_providers_{country}", "10-your-services"),
+                                 "settings-pair-10-your-services");
+        closePanel();
         workspace.open(5, null);
         PreferenceManager.getDefaultSharedPreferences(root.getContext()).edit()
             .putString(BackupFolder.WHAT, "choose").commit();
         workspace.open(5, null);
-        panel(BackupFolder.WHAT, "13-what-to-back-up", "settings-pair-13-what-to-back-up");
-        panel(BackupFolder.RESTORE, "14-restore", "settings-pair-14-restore");
+        PreviewPagesTest.capture(panel(BackupFolder.WHAT, "13-what-to-back-up"), "settings-pair-13-what-to-back-up");
+        closePanel();
+        PreviewPagesTest.capture(panel(BackupFolder.RESTORE, "14-restore"), "settings-pair-14-restore");
+        closePanel();
     }
 
     /**
@@ -159,7 +167,9 @@ public class SettingsMockupPairsTest {
         PreviewPagesTest.capture(beside(root, "../../scanning-rules/tv/01-library-finding-videos"),
                                  "scan-rules-pair-01-finding-videos");
         layout(1080);
-        panel(skip, "../../scanning-rules/tv/02-skip-folders-named", "scan-rules-pair-02-skip-folders-named");
+        PreviewPagesTest.capture(panel(skip, "../../scanning-rules/tv/02-skip-folders-named"),
+                                 "scan-rules-pair-02-skip-folders-named");
+        closePanel();
     }
 
     private static boolean containsText(View view, String text) {
@@ -195,14 +205,17 @@ public class SettingsMockupPairsTest {
         assertNotNull("every row has its icon", intro.findViewWithTag("settings.row.icon"));
     }
 
-    private void panel(String key, String mockup, String name) throws Exception {
+    private Dialog opened;
+    private Dialog before;
+
+    private View panel(String key, String mockup) throws Exception {
         layout(1080);
         View row = root.findViewWithTag("settings.preference." + resolved(key));
         assertNotNull(key + " row", row);
-        Dialog before = ShadowDialog.getLatestDialog();
+        before = ShadowDialog.getLatestDialog();
         row.performClick();
         Shadows.shadowOf(Looper.getMainLooper()).idle();
-        Dialog opened = ShadowDialog.getLatestDialog();
+        opened = ShadowDialog.getLatestDialog();
         View shown;
         if (opened != null && opened != before && opened.isShowing()) {
             shown = opened.getWindow().getDecorView();
@@ -213,7 +226,10 @@ public class SettingsMockupPairsTest {
             layout(1080);
             shown = root;
         }
-        PreviewPagesTest.capture(beside(shown, mockup), name);
+        return beside(shown, mockup);
+    }
+
+    private void closePanel() {
         if (opened != null && opened != before)
             opened.dismiss();
         workspace.back();
@@ -245,10 +261,10 @@ public class SettingsMockupPairsTest {
         return null;
     }
 
-    private void pair(String mockup, String name) throws Exception {
+    private View pair(String mockup) throws Exception {
         Bitmap design = mockup(mockup);
         layout(design.getHeight());
-        PreviewPagesTest.capture(beside(root, mockup), name);
+        return beside(root, mockup);
     }
 
     private static Bitmap mockup(String mockup) {
