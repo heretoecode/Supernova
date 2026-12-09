@@ -1142,11 +1142,20 @@ public final class PreviewPages extends FrameLayout {
         rememberFocus();
         if (anchors[tab] != null)
             anchors[tab].token = Diagnostics.focusEntry(v, "details");
+        handOverHero(e, v);
         click.open(new Presenter.ViewHolder(v), e.media);
         // Home hero to Details (HOME.md): both heroes have the same size and place (RULES §14), so the screen changes
         // without a slide or fade and the card stays exactly where it is.
         if (tab == 0 && inside(v, findViewWithTag("semantic:home.featured")) && getContext() instanceof Activity)
             ((Activity)getContext()).overridePendingTransition(0, 0);
+    }
+
+    /** P102: Details from the hero shows the hero's already-loaded backdrop in its first frame. */
+    private void handOverHero(Entry e, View v) {
+        View hero = findViewWithTag("semantic:home.featured");
+        if (tab != 0 || !(hero instanceof PreviewFeaturedCard) || !inside(v, hero) || !(e.media instanceof Video))
+            return;
+        HeroHandOff.give(((Video) e.media).getId(), ((PreviewFeaturedCard) hero).shownBackdrop());
     }
 
     private void play(Entry e, View v) {

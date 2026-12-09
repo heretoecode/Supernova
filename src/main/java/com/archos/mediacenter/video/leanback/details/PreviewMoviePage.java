@@ -1105,6 +1105,10 @@ public final class PreviewMoviePage extends ScrollView {
             plot.setText("Not matched · Synopsis unavailable");
         }
         play.setText(movie.getResumeMs() > 0 && !PreviewSeriesJourney.completed(movie) ? "Resume" : "Play");
+        // P102: from the Home hero, the picture Home already shows is on the card in the first frame.
+        Drawable handed = HeroHandOff.take(value.getId(), getResources());
+        if (handed != null && cardArtwork.getDrawable() == null)
+            cardArtwork.setImageDrawable(handed);
         if (movie.getPreviewBackdrop() != null)
             cardArtwork(movie.getPreviewBackdrop());
         renderDetails();

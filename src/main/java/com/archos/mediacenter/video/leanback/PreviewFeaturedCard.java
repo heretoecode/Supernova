@@ -30,6 +30,9 @@ final class PreviewFeaturedCard extends FrameLayout {
      * description on two lines (never the tagline), buttons fixed at the bottom left: Play (or "Resume S1 E5 · 16 min
      * left"), then More, which opens its menu beside the button.
      */
+    private ImageView activeArt;
+    private boolean activeBackdrop;
+
     PreviewFeaturedCard(Context c, List<Entry> entries, int index, Runnable info, Runnable play,
                         java.util.function.Consumer<View> more, java.util.function.Function<Entry, String> playLabel) {
         super(c);
@@ -54,7 +57,9 @@ final class PreviewFeaturedCard extends FrameLayout {
         rounded(card, c);
         card.setElevation(dp(8));
         addView(card, new LayoutParams(-1, -1, Gravity.CENTER));
-        card.addView(art(c, entry), new LayoutParams(-1, -1));
+        activeArt = art(c, entry);
+        activeBackdrop = entry != null && entry.backdrop != null;
+        card.addView(activeArt, new LayoutParams(-1, -1));
         card.addTextScrim(); // same readability shade as the Details hero
 
         // One hero, one text block (RULES §14d): the same anchored-to-the-foot layout as Details.
@@ -206,6 +211,11 @@ final class PreviewFeaturedCard extends FrameLayout {
             for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
                 resetMotion(((ViewGroup) view).getChildAt(i));
         requestLayout();
+    }
+
+    /** P102: the backdrop the hero is showing now, for Details' first frame; null for a poster or nothing yet. */
+    android.graphics.drawable.Drawable shownBackdrop() {
+        return activeBackdrop ? activeArt.getDrawable() : null;
     }
 
     void releaseArtwork() {
