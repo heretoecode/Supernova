@@ -216,6 +216,10 @@ public final class PreviewIcon extends Drawable {
             }
         } else if (kind.equals("folder")) {
             line(c, 2, 7, 2, 4, 9, 4, 12, 7, 22, 7, 22, 20, 2, 20, 2, 7);
+        } else if (kind.equals("files-stack")) {
+            // P108 (FILES.md): All files, two pages stacked.
+            line(c, 8, 2, 16, 2, 20, 6, 20, 18, 8, 18, 8, 2);
+            line(c, 8, 6, 4, 6, 4, 22, 16, 22, 16, 18);
         } else if (kind.equals("files") || kind.equals("file")) {
             line(c, 5, 2, 15, 2, 20, 7, 20, 22, 5, 22, 5, 2);
             line(c, 15, 2, 15, 7, 20, 7);

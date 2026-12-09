@@ -47,7 +47,9 @@ and backup-nas.local found on the network; empty folders; long file and title na
 ## Browsing a drive, folder or connection (`tv/02`–`08`)
 - Breadcrumb under the tabs ("Backup #2 › Movies"): signpost only, not focusable; Back goes up one level.
 - Toolbar on the right: **Grid / List** (shows the other view) · **Sort: Name ▾** · **Order** · **Videos only /
-  Show all files** (each with its icon). List is the default.
+  All files** (each with its icon). List is the default. Videos only / All files (P108, 6 Dec): a film strip for
+  Videos only, stacked files for All files (no funnel); the button is as wide as its longer words in both states, icon
+  pinned at the left, so nothing beside it moves (RULES §7).
 - **Sort** drops down under its button (`tv/03`): Name · Date modified · Size, tick on the current one. Order's words
   follow it: A → Z / Z → A, Newest / Oldest first, Largest / Smallest first. Folders always first.
 - **List rows:** folder: "Folder · 31 videos · 48.6 GB" + pill In library / Excluded / Not added. The size comes from

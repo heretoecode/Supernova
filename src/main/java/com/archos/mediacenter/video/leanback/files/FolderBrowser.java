@@ -157,7 +157,7 @@ public final class FolderBrowser extends LinearLayout
             render();
         });
         header.addView(orderButton, gap());
-        filterButton = button("filter", "Videos only", () -> {
+        filterButton = button(allFiles ? "files-stack" : "film", "Videos only", () -> {
             allFiles = !allFiles;
             preferences.edit().putBoolean(PREFS + "all", allFiles).apply();
             rememberFocused();
@@ -403,10 +403,26 @@ public final class FolderBrowser extends LinearLayout
         sortButton.setText("Sort: " + SORTS[sort] + "  ▾");
         orderButton.setText(orderLabel(sort, reversed));
         filterButton.setText(allFiles ? "All files" : "Videos only");
+        // P108 (owner, 6 Dec; FILES.md): each state its own icon, a film strip or stacked files (never the funnel),
+        // and the button as wide as its longer words in both states, so nothing beside it moves (RULES §7).
+        PreviewIcon.apply(filterButton, allFiles ? "files-stack" : "film", 14);
+        filterButton.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        filterButton.setMinWidth(widest(filterButton, "Videos only", "All files"));
         for (TextView button : new TextView[] {viewButton, sortButton, orderButton, filterButton})
         {
             SupernovaStyle.tintIcons(button);
         }
+    }
+
+    /** The button's width with the longest of these words: padding, icon, the gap and the words. */
+    static int widest(TextView button, String... words)
+    {
+        float longest = 0;
+        for (String word : words)
+            longest = Math.max(longest, button.getPaint().measureText(word));
+        android.graphics.drawable.Drawable[] icons = button.getCompoundDrawablesRelative();
+        int icon = icons[0] == null ? 0 : icons[0].getBounds().width() + button.getCompoundDrawablePadding();
+        return (int) Math.ceil(longest) + icon + button.getPaddingLeft() + button.getPaddingRight();
     }
 
     /** Order's words follow the sort (F25): A → Z / Z → A, Newest / Oldest first, Largest / Smallest first. */
