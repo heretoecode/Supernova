@@ -74,6 +74,7 @@ final class PreviewPlaybackLoading extends FrameLayout {
         episode.setPadding(0, dp(4), 0, dp(2));
         // PP1: the line keeps its height from the start, so the badge arriving never moves anything.
         episode.setMinLines(1);
+        TitleBlockLine.style(episode);
         labels.addView(episode);
         // PLAYER.md title block: the facts line under the episode line, the same as the player's.
         facts = text("", 13);
@@ -82,6 +83,7 @@ final class PreviewPlaybackLoading extends FrameLayout {
         facts.setEllipsize(TextUtils.TruncateAt.END);
         facts.setPadding(0, 0, 0, dp(10));
         facts.setMinLines(1);
+        TitleBlockLine.style(facts);
         labels.addView(facts);
         // The age rating in its outlined badge on its own line (owner, 12 Nov 2026; player title block).
         age = text("", 14);
@@ -134,6 +136,7 @@ final class PreviewPlaybackLoading extends FrameLayout {
             // The episode's title line; films have none (PLAYER.md title block).
             String line = selected == null ? ""
                 : episodeLine(selected.getSeasonNumber(), selected.getEpisodeNumber(), selected.getEpisodeName());
+            episodeText = line;
             episode.setText(line);
             episode.setVisibility(line.isEmpty() ? GONE : VISIBLE);
             details = TitleBlockLine.factsFor(video.getId(), video.getDurationMs());
@@ -150,6 +153,8 @@ final class PreviewPlaybackLoading extends FrameLayout {
     private TextView facts;
     /** The facts line without the badge ("2019 · 2 h 51 min · Drama · Crime"). */
     private String details = "";
+    /** The episode's title line without the badge; empty for a film. */
+    private String episodeText = "";
 
     /**
      * "Season 2 · Episode 8 · We Don't Talk Anymore", the same as Details and the player. P66: an episode with no
@@ -170,7 +175,8 @@ final class PreviewPlaybackLoading extends FrameLayout {
         boolean more = super.drawChild(canvas, child, drawingTime);
         if (child == artwork && getChildCount() > 1) {
             View labels = getChildAt(1);
-            titleShade.draw(canvas, getWidth(), labels.getBottom() + dp(24), 1f);
+            // P110: the shade reaches down past "Preparing playback…" (the last line of the labels).
+            titleShade.draw(canvas, getWidth(), labels.getBottom() + dp(48), 1f);
         }
         return more;
     }
@@ -198,9 +204,19 @@ final class PreviewPlaybackLoading extends FrameLayout {
             post(() -> {
                 boolean known = PlaybackAgeOverlay.valid(rating);
                 age.setText(known ? rating : "");
-                facts.setText(TitleBlockLine.line(getContext(), known ? rating : "", details));
+                showBadge(known ? rating : "");
             });
         });
+    }
+
+    /**
+     * P106 (owner, 5 Dec): the badge first on one line, never alone on a line of its own: an episode's title line
+     * ("[15] Season 1 · Episode 1 · Pilot"); a film's facts line ("[12A] 2026 · 2 h 8 min · Music · Drama").
+     */
+    void showBadge(String rating) {
+        CharSequence[] lines = TitleBlockLine.lines(getContext(), rating, episodeText, details);
+        episode.setText(lines[0]);
+        facts.setText(lines[1]);
     }
 
     private boolean waitingForFrame;
@@ -318,10 +334,9 @@ final class PreviewPlaybackLoading extends FrameLayout {
             id = Long.parseLong(info.isShow ? info.scraperShowId : info.scraperMovieId);
         } catch (Exception unavailable) {
         }
-        // Episodes: "Season 2 · Episode 8 · Title"; films keep their tagline.
-        episode.setText(show
-            ? episodeLine(info.scraperSeasonNr, info.scraperEpisodeNr, info.scraperEpisodeName)
-            : PreviewTaglines.cached(getContext(), false, id, 0, 0));
+        // Episodes: "Season 2 · Episode 8 · Title"; films have none and no tagline (PLAYER.md title block).
+        episodeText = show ? episodeLine(info.scraperSeasonNr, info.scraperEpisodeNr, info.scraperEpisodeName) : "";
+        episode.setText(episodeText);
         episode.setVisibility(episode.length() == 0 ? GONE : VISIBLE);
         loadAge(info.isShow, id);
         if (info.uri != null && !info.uri.equals(source) && !info.uri.equals(fileSource)) {

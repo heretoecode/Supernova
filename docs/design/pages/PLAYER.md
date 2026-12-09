@@ -20,7 +20,9 @@ older player mock-up or the review notes differ, this sheet wins. Faults seen on
 - One line near the foot: pause / play · seek bar with chapter ticks · "12:06 / 46:12 · Ends 22:14" · Settings, in the
   52 px small-box shape. Soft dark fade behind the controls and the title block.
 - **Seek preview** above the knob while seeking: the time box (time over the chapter name), with a picture only when
-  the setting allows and the picture is ready. **Never a grey box.**
+  the setting allows and the picture is ready. **Never a grey box.** One box (P105, owner, 6 Dec): the picture at
+  the top inside it, the time under it; the box grows to hold both and is never clipped. Times have no leading zeros
+  and no leading hour under an hour ("7:41").
 - **Skip button** (`tv/07`, `tv/08`): alone, at the right end of the controls' line; with the controls shown it takes
   the far right, Settings moves in beside it, the seek bar shortens.
 
@@ -34,9 +36,11 @@ older player mock-up or the review notes differ, this sheet wins. Faults seen on
 
 ## Title block readability (owner, 4 Dec, P93)
 The title block (logo, episode line, details line) uses the heroes' readability rule (approved 3 Nov): a soft text
-shadow under the small lines and a gentle dark shade from the top-left corner (about 45 % at the corner, gone by about
-55 % of the width and below the details line), on the controls and on Preparing playback alike. Readable over a bright
-sky as over a dark scene.
+shadow under the small lines and a dark shade from the top-left corner, on the controls and on Preparing playback
+alike. Readable over a bright sky as over a dark scene. **P110 (owner, approved 6 Dec):** the small lines one step
+larger (15) and medium weight; the shadow firmer (black about 60 %, a little wider); the shade about 60 % at the
+corner, gone by about 55 % of the width, holding its strength down past "Preparing playback…"; the logo drawn above the
+shade; no dot after the badge.
 
 ## Playback Settings (`tv/04`–`06`)
 Panel on the right, about **760 px** (owner, 4 Dec: wider for breathing room, `refine-0158-19/tv/03`), `#16181C` at 99% with the white outline at 70% and the dark shadow (also over

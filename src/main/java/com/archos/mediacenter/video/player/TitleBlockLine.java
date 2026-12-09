@@ -20,7 +20,25 @@ public final class TitleBlockLine
     {
     }
 
-    /** The line, with the badge first when the age rating is known. */
+    /** P110 (owner, approved 6 Dec): the small lines one step larger (13 → 15) and medium weight. */
+    static final int SMALL_LINE_SP = 15;
+    /** P110: a firmer shadow under the small lines, black about 60 %, a little wider. */
+    static final int SHADOW_COLOUR = 0x99000000;
+    static final int SHADOW_RADIUS_DP = 8;
+
+    /** The episode and facts lines' look, the same on Preparing playback and the player. */
+    public static void style(android.widget.TextView line)
+    {
+        float density = line.getResources().getDisplayMetrics().density;
+        line.setTextSize(SMALL_LINE_SP);
+        line.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        line.setShadowLayer(SHADOW_RADIUS_DP * density, 0, density, SHADOW_COLOUR);
+    }
+
+    /**
+     * The line, with the badge first when the age rating is known. P106/P110 (owner, 5–6 Dec): no dot after the
+     * badge ("[15] Season 1 · Episode 1 · Pilot", "[12A] 2026 · 2 h 8 min · Music · Drama").
+     */
     public static CharSequence line(Context context, String age, String details)
     {
         String rest = details == null ? "" : details.trim();
@@ -32,8 +50,21 @@ public final class TitleBlockLine
         out.setSpan(new Badge(context.getResources().getDisplayMetrics().density), 0, badge.length(),
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         if (!rest.isEmpty())
-            out.append(SEPARATOR).append(rest);
+            out.append(" ").append(rest);
         return out;
+    }
+
+    /**
+     * P106 (owner, 5 Dec): the episode's title line and the facts line, with the badge first on one of them: the
+     * episode's line when there is one, otherwise (a film) the facts line. Never a line of its own.
+     */
+    public static CharSequence[] lines(Context context, String age, String episode, String facts)
+    {
+        String own = episode == null ? "" : episode.trim();
+        String rest = facts == null ? "" : facts.trim();
+        if (!own.isEmpty())
+            return new CharSequence[] {line(context, age, own), rest};
+        return new CharSequence[] {"", line(context, age, rest)};
     }
 
     /**

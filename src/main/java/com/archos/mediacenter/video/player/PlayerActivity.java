@@ -4497,7 +4497,12 @@ public class PlayerActivity extends AppCompatActivity
     {
         long id = mVideoInfo != null && mVideoInfo.id > 0 ? mVideoInfo.id : mVideoId;
         long length = mVideoInfo != null && mVideoInfo.duration > 0 ? mVideoInfo.duration : 0;
-        return TitleBlockLine.factsFor(id, length);
+        String facts = TitleBlockLine.factsFor(id, length);
+        // Screenshots 21:11 (6 Dec): the player's block had no facts line while Preparing playback had one. With the
+        // library not in memory, the length the player knows still makes a line.
+        if (facts.isEmpty())
+            facts = TitleBlockLine.facts(0, length, null);
+        return facts;
     }
 
     public String previewEpisode()

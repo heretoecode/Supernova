@@ -87,7 +87,8 @@ public class P93P66TitleBlockTest
             int corner = Color.red(bright.getPixel(4, 4));
             int beyond = Color.red(bright.getPixel(700, 4));
             float shade = 1f - corner / (float)Color.red(sky);
-            assertTrue("about 45 % dark at the corner (" + shade + ")", shade > 0.35f && shade < 0.55f);
+            // P110 (owner, approved 6 Dec): about 60 % at the corner (was 45 %).
+            assertTrue("about 60 % dark at the corner (" + shade + ")", shade > 0.5f && shade < 0.7f);
             assertEquals("nothing past 55 % of the width", Color.red(sky), beyond, 2);
             capture(bright, "p93-title-bright-sky");
             Bitmap dark = draw(root, 0xFF1A1C20);

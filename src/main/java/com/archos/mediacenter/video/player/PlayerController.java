@@ -1749,18 +1749,19 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
             a.bindPreviewTitleArtwork(title);
         }
         TextView facts = mControllerViewLeft.findViewById(R.id.preview_playback_facts);
+        // PLAYER.md title block, the same as Preparing playback: the episode's title line ("Season 1 · Episode 5 ·
+        // Wind River"; films have none), then year · length · up to four genres; the age badge first on the episode's
+        // line, or on the facts line for a film (P106).
+        CharSequence[] lines = TitleBlockLine.lines(mContext, a.previewAge(), a.previewEpisode(), a.previewFacts());
         if (episode != null) {
-            // PLAYER.md title block: the episode's title line ("Season 1 · Episode 5 · Wind River"); films have none.
-            String line = a.previewEpisode();
-            episode.setText(line);
-            episode.setVisibility(mControlBarShowing && !line.isEmpty() ? View.VISIBLE : View.GONE);
+            TitleBlockLine.style(episode);
+            episode.setText(lines[0]);
+            episode.setVisibility(mControlBarShowing && lines[0].length() > 0 ? View.VISIBLE : View.GONE);
         }
         if (facts != null) {
-            // The facts line: the age badge first, then year · length · up to four genres (the same as Preparing
-            // playback).
-            CharSequence line = TitleBlockLine.line(mContext, a.previewAge(), a.previewFacts());
-            facts.setText(line);
-            facts.setVisibility(mControlBarShowing && line.length() > 0 ? View.VISIBLE : View.GONE);
+            TitleBlockLine.style(facts);
+            facts.setText(lines[1]);
+            facts.setVisibility(mControlBarShowing && lines[1].length() > 0 ? View.VISIBLE : View.GONE);
         }
     }
 
