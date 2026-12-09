@@ -138,6 +138,13 @@ public final class ReopenMemory
         {
             return null;
         }
+        // R23 (owner, 8 Dec: Home opened scrolled down, the hero's top under the bar): a cold start onto Home always
+        // opens it at its top with focus on Home in the bar (RULES §16 launch focus); only the other pages reopen
+        // on their remembered item within 30 minutes.
+        if (tab == 0)
+        {
+            return null;
+        }
         return new Place(tab, prefs.getString(CELL, null), prefs.getString(CHILD, null), prefs.getInt(POSITION, 0),
                          prefs.getInt(INNER, 0));
     }

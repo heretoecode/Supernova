@@ -416,6 +416,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Reopening (owner, 4 Dec; replaces 18 Nov, P55):** if you left Supernova **more than 30 minutes ago**, it opens on
   Home (launch focus as above), whether it was closed fully, ended by Android or left in the background; within 30
   minutes it returns where you left it, focus restored. (Replaces: closed fully → Home, background → where you were.)
+  **Home itself always opens at its top (R23, 9 Dec):** reopening onto Home never restores a row, so the hero sits
+  under the bar and focus is on Home in the bar.
 - **Age rating (owner, 18 Nov):** the badge is always the first item of a title's details line (Preparing playback,
   player, Details, heroes); no reasons line.
 - **Headings come back into view (owner, 7 Dec; P109):** focusing a section's first row always shows its heading; for
