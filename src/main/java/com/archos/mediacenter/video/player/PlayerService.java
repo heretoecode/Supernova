@@ -1600,6 +1600,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         {
             int position = mPlaybackSession.completed ? LAST_POSITION_END
                                                       : captureCurrentPosition(mPlayer != null && !mPlayer.isPaused());
+            if (stoppedInCredits(position))
+                position = LAST_POSITION_END;
             videoInfo.resume = position;
         }
         mIndexHelper.writeVideoInfo(videoInfo, mNetworkBookmarksEnabled);
@@ -1718,13 +1720,17 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 int resumePosition = mPlaybackSession.completed
                                          ? LAST_POSITION_END
                                          : captureCurrentPosition(mPlayer != null && !mPlayer.isPaused());
+                // NOVA's "watched at the credits" (step 3): stopping in the end credits marks it watched.
+                boolean finished = mPlaybackSession.completed || stoppedInCredits(resumePosition);
+                if (finished)
+                    resumePosition = LAST_POSITION_END;
                 if (log.isDebugEnabled())
                     log.debug("saveVideoStateIfReady: source={} position={} completed={}",
                               mPlaybackSession.selectedSource, resumePosition, mPlaybackSession.completed);
                 if (mVideoInfo != null && !PrivateMode.isActive())
                 {
                     mVideoInfo.resume = ViewingHistory.resumeEnabled(this) &&
-                                                (ViewingHistory.tracking(this) || !mPlaybackSession.completed)
+                                                (ViewingHistory.tracking(this) || !finished)
                                             ? resumePosition
                                             : 0;
                     int duration = mPlayer == null ? 0 : mPlayer.getDuration();
@@ -1929,6 +1935,14 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 mTraktWatching = true;
             }
         }
+    }
+
+    /** Step 3: playback stopped inside the end credits, after a real viewing (NOVA's watched at the credits). */
+    private boolean stoppedInCredits(int positionMs)
+    {
+        if (positionMs <= 0 || mPlaybackSession.completed)
+            return false;
+        return CreditsWatched.watched(positionMs, getIntroSegments(), getEffectiveDurationMs()) && realViewingEligible();
     }
 
     private boolean realViewingEligible()
