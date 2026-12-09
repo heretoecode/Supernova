@@ -41,7 +41,7 @@ public final class PreviewSeasonActivity extends LeanbackActivity {
             uri -> {
             });
         TopNavigation navigation = new TopNavigation(this, page, this::navigate, page::atTop);
-        navigation.selectTab(2);
+        navigation.selectOrigin();
         setContentView(navigation);
         library = PreviewLibraryLoader.memoryCache();
         if (library != null)

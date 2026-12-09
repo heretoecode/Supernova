@@ -271,7 +271,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     requireActivity().finish();
                 }
             }, () -> mPreviewMovie != null && mPreviewMovie.atTop());
-        mPreviewNavigation.selectTab(mVideo instanceof Episode ? 2 : 1);
+        mPreviewNavigation.selectOrigin();
         mPreviewMovie.bind(mVideo);
         mPreviewMovie.post(mPreviewMovie::focusPrimary);
         return mPreviewNavigation;

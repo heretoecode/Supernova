@@ -55,7 +55,7 @@ public final class PreviewRemoteDetailsActivity extends Activity {
                              .putExtra("preview_tab", index);
             startActivity(intent);
         }, page::atTop);
-        navigation.selectTab(kind.equals("movie") ? 1 : 2);
+        navigation.selectOrigin();
         setContentView(navigation);
         work = StreamingRepository.IO.submit(() -> {
             try {

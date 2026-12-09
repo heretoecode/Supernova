@@ -176,7 +176,7 @@ public class TvshowFragment extends DetailsFragmentWithLessTopOffset implements 
                     requireActivity().finish();
                 }
             }, () -> preview.atTop());
-        previewNavigation.selectTab(2);
+        previewNavigation.selectOrigin();
         preview.post(preview::focusPrimary);
         return previewNavigation;
     }

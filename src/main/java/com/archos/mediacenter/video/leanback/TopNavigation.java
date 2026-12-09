@@ -602,9 +602,31 @@ public final class TopNavigation extends LinearLayout {
         return selected != null && selected.requestFocus();
     }
 
+    /**
+     * RULES §2 (owner, 6 Dec): a page opened from another (Details, a season, a show) marks the page it was opened
+     * from, never the title's kind. Every page that is itself a place in the bar records itself here; pages opened
+     * from one call {@link #selectOrigin()} and leave the record alone, so Details, then More Like This, then Details
+     * still marks where the journey began.
+     */
+    private static int openPage = 0;
+    private boolean followsOrigin;
+
+    /** The page in the bar the user was last on (0 Home … 6 own page). */
+    public static int origin() {
+        return openPage;
+    }
+
+    /** For a page opened from another: mark the page it was opened from. */
+    public void selectOrigin() {
+        followsOrigin = true;
+        selectTab(openPage);
+    }
+
     public void selectTab(int index) {
         if (index < 0 || index >= 7)
             return;
+        if (!followsOrigin)
+            openPage = index;
         boolean moveNavigationFocus = bar.hasFocus() && selectedIndex != index;
         // D18: leaving Home or a library page for Files or Settings releases the artwork held in memory.
         boolean artworkPage = selectedIndex <= 2 || selectedIndex == 6;
