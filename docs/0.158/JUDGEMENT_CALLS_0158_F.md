@@ -4,6 +4,9 @@ Decisions made without the owner during the run (CLAUDE.md "Don't stop for quest
 can be changed later.
 
 ## Step 1 → 0.158.21
+**Owner, 9 Dec: all 17 kept as made** (passed on by the discussion session: "use your recommendations"; #3 stays
+in step 2).
+
 1. **R21: the patterns are compiled once, but the diagnostics line is still built on the caller's thread.** The 1.1 s
    freeze was the pattern compiling per event; building the line elsewhere would reorder events. Recheck in the next
    report's freezes.
