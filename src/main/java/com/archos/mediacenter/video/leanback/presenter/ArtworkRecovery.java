@@ -90,9 +90,55 @@ public final class ArtworkRecovery
             Diagnostics.event("artwork_recovery", "outcome", found == null ? "unavailable" : "fetched_again");
             if (found != null) {
                 remember(missing, found);
+                keepForGood(missing, found);
                 MAIN.post(() -> recovered.accept(found));
             }
         });
+    }
+
+    /**
+     * R24: a poster found again is saved over the missing file, so it doesn't fail (and wait ~900 ms) again on the
+     * next visit or after a restart. Only a local file found elsewhere is copied; nothing is overwritten.
+     */
+    static boolean keepForGood(Uri missing, Uri found)
+    {
+        if (!isLocalFile(missing) || !isLocalFile(found) || missing.getPath() == null || found.getPath() == null)
+            return false;
+        File target = new File(missing.getPath());
+        File source = new File(found.getPath());
+        if (target.exists() || !source.isFile() || target.equals(source))
+            return false;
+        File parent = target.getParentFile();
+        if (parent != null && !parent.isDirectory() && !parent.mkdirs())
+            return false;
+        File partial = new File(target.getPath() + ".part");
+        try
+        {
+            copy(source, partial);
+            if (partial.renameTo(target))
+            {
+                Diagnostics.event("artwork_recovery", "outcome", "kept_for_good");
+                return true;
+            }
+        }
+        catch (java.io.IOException | RuntimeException failed)
+        {
+            Diagnostics.error("artwork_keep_failed", failed);
+        }
+        partial.delete();
+        return false;
+    }
+
+    private static void copy(File source, File target) throws java.io.IOException
+    {
+        try (java.io.InputStream in = new java.io.FileInputStream(source);
+             java.io.OutputStream out = new java.io.FileOutputStream(target))
+        {
+            byte[] buffer = new byte[64 * 1024];
+            int read;
+            while ((read = in.read(buffer)) > 0)
+                out.write(buffer, 0, read);
+        }
     }
 
     private static Uri find(Context context, Base item, Uri missing)

@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback.presenter;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Path;
@@ -35,6 +36,10 @@ import java.util.Objects;
 
 /** Lightweight experimental cards: existing library objects and click actions are preserved. */
 public final class PreviewCardPresenter extends Presenter {
+    /** A library poster card's picture: 140 x 210 dp (the card grows to the grid's column width when laid out). */
+    public static final int POSTER_WIDTH_DP = 140;
+    public static final int POSTER_HEIGHT_DP = 210;
+
     public enum Style {
         POSTER, CONTINUE, CATEGORY, LIST,
         /** Home row cards: 16:9 at 400 × 225 px (1080p), the caption box under the picture (page sheet HOME.md). */
@@ -91,9 +96,9 @@ public final class PreviewCardPresenter extends Presenter {
             this.style = style;
             // Android TV's logical viewport is normally 960 x 540 dp.
             width = dp(style == Style.ROW ? ROW_WIDTH_DP : style == Style.LIST ? 860 : style == Style.CONTINUE ? 172
-                : style == Style.CATEGORY ? 174 : 140);
+                : style == Style.CATEGORY ? 174 : POSTER_WIDTH_DP);
             height = dp(style == Style.ROW ? ROW_PICTURE_DP : style == Style.LIST ? 62
-                : style == Style.CONTINUE ? 105 : style == Style.CATEGORY ? 86 : 210);
+                : style == Style.CONTINUE ? 105 : style == Style.CATEGORY ? 86 : POSTER_HEIGHT_DP);
             setFocusable(true);
             setFocusableInTouchMode(true);
             setCardType(CARD_TYPE_MAIN_ONLY);
@@ -407,6 +412,10 @@ public final class PreviewCardPresenter extends Presenter {
         }
         // D21: a poster whose kept file was replaced earlier goes straight to the replacement.
         uri = ArtworkRecovery.resolve(uri);
+        // R24: a library poster reads its card-sized copy when it has one.
+        final Uri original = uri;
+        if (style == Style.POSTER)
+            uri = CardPosters.prefer(c.getContext(), uri, c.width, c.height);
         c.hasArtwork |= uri != null;
         c.updateFocus();
         boolean letterbox = style == Style.POSTER || (style == Style.CONTINUE || style == Style.ROW || style == Style.LIST) && !landscape;
@@ -437,13 +446,19 @@ public final class PreviewCardPresenter extends Presenter {
                     style == Style.POSTER ? "poster" : "landscape",
                     Diagnostics.sourceType(uri));
             c.artworkTrace = trace;
-            RequestCreator request = Picasso.get().load(uri).resize(
-                style == Style.LIST ? Math.round(112 * c.getResources().getDisplayMetrics().density) : c.width,
-                c.height);
-            if (letterbox)
-                request.centerInside();
-            else
-                request.centerCrop();
+            RequestCreator request;
+            if (style == Style.POSTER) {
+                request = posterRequest(uri, c.width, c.height);
+            } else {
+                request = Picasso.get().load(uri).resize(
+                    style == Style.LIST ? Math.round(112 * c.getResources().getDisplayMetrics().density) : c.width,
+                    c.height);
+                if (letterbox)
+                    request.centerInside();
+                else
+                    request.centerCrop();
+            }
+            final long asked = android.os.SystemClock.uptimeMillis();
             final Uri requested = uri;
             final com.archos.mediacenter.video.browser.adapters.object.Base recoverable =
                 item instanceof com.archos.mediacenter.video.browser.adapters.object.Base
@@ -451,15 +466,21 @@ public final class PreviewCardPresenter extends Presenter {
                     : null;
             // P37 (c): a library poster whose picture arrives after its card fades in (Picasso fades only what
             // wasn't already in memory); other cards keep their instant swap.
+            // R24: no fade for a poster that arrives within 100 ms of its card; only a genuinely late one fades.
             request.noPlaceholder();
-            if (style != Style.POSTER)
-                request.noFade();
+            request.noFade();
             request.into(c.image, new Callback() {
                 @Override
                 public void onSuccess() {
                     if (generation == c.artworkGeneration) {
                         c.artworkReady = true;
                         trace.ready("picasso_unspecified");
+                        if (style == Style.POSTER && lateFade(android.os.SystemClock.uptimeMillis() - asked)) {
+                            c.image.setAlpha(0f);
+                            c.image.animate().alpha(1f).setDuration(LATE_FADE_MS).start();
+                        }
+                        if (style == Style.POSTER && requested.equals(original))
+                            CardPosters.make(c.getContext(), original, c.width, c.height);
                     }
                 }
                 @Override
@@ -499,6 +520,40 @@ public final class PreviewCardPresenter extends Presenter {
                 }
             });
         }
+    }
+
+    /** R24: a poster that arrives later than this after its card asked for it fades in; sooner, it simply shows. */
+    static final long LATE_MS = 100;
+    static final long LATE_FADE_MS = 200;
+
+    static boolean lateFade(long waitedMs) {
+        return waitedMs > LATE_MS;
+    }
+
+    /**
+     * R24: the one request a library poster makes, so a load-ahead fills the same memory entry the card then reads:
+     * the card's size, letterboxed, in the lighter colour format (posters have no transparency).
+     */
+    static RequestCreator posterRequest(Uri uri, int width, int height) {
+        return Picasso.get().load(uri).resize(width, height).centerInside().config(Bitmap.Config.RGB_565);
+    }
+
+    /**
+     * R24: loads a library poster ahead of its card (the rows below the screen), at the card's size, into memory, and
+     * makes its card-sized copy if it has none.
+     */
+    public static void loadAhead(Context context, PreviewLibraryLoader.Entry entry) {
+        if (context == null || entry == null || !(entry.media instanceof Base))
+            return;
+        Uri uri = ArtworkRecovery.resolve(((Base) entry.media).getPosterUri());
+        if (uri == null || ArtworkRecovery.missingLocal(uri))
+            return;
+        int width = PreviewDialog.dp(context, POSTER_WIDTH_DP);
+        int height = PreviewDialog.dp(context, POSTER_HEIGHT_DP);
+        Uri card = CardPosters.prefer(context, uri, width, height);
+        if (card.equals(uri))
+            CardPosters.make(context, uri, width, height);
+        posterRequest(card, width, height).priority(Picasso.Priority.LOW).fetch();
     }
 
     /**

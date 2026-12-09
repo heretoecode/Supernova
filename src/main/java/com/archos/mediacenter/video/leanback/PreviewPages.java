@@ -1215,6 +1215,14 @@ public final class PreviewPages extends FrameLayout {
                 }
                 return super.onRequestChildFocus(parent, state, child, focused);
             }
+
+            /** R24: library pages lay out one extra row below the screen, so it is ready before it scrolls in. */
+            @Override
+            protected void calculateExtraLayoutSpace(RecyclerView.State state, int[] extraLayoutSpace) {
+                super.calculateExtraLayoutSpace(state, extraLayoutSpace);
+                if (tab == 1 || tab == 2)
+                    extraLayoutSpace[1] = Math.max(extraLayoutSpace[1], dp(LOAD_AHEAD_ROW_DP));
+            }
         };
         layout.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override
@@ -1895,6 +1903,7 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private void render(String reason) {
+        loadedAheadTo = -1;
         setNavigationInset(navigationInset);
         if (tab == 1 || tab == 2)
             Diagnostics.libraryState(
@@ -3316,6 +3325,31 @@ public final class PreviewPages extends FrameLayout {
         return POSTERS_A_ROW;
     }
 
+    /** R24: one poster row with its caption, about 330 dp; the grid lays this much out below the screen. */
+    static final int LOAD_AHEAD_ROW_DP = 330;
+    /** R24: rows loaded ahead of the one being drawn (the two below it, the row above reloads from memory). */
+    static final int LOAD_AHEAD_ROWS = 2;
+    private int loadedAheadTo = -1;
+    private int loadedAheadTab = -1;
+
+    /**
+     * R24: when a library poster row is drawn, the posters of the next two rows are loaded into memory at the card's
+     * size, so a row is ready before it scrolls in. Each poster is asked for once per page.
+     */
+    private void loadAhead(int position) {
+        if (loadedAheadTab != tab) {
+            loadedAheadTab = tab;
+            loadedAheadTo = -1;
+        }
+        int end = Math.min(cells.size() - 1, LibraryLoadAhead.end(position, libraryColumns(), LOAD_AHEAD_ROWS));
+        for (int p = Math.max(position + 1, loadedAheadTo + 1); p <= end; p++) {
+            Cell cell = cells.get(p);
+            if (cell.type == POSTER && cell.value instanceof Entry)
+                PreviewCardPresenter.loadAhead(getContext(), (Entry) cell.value);
+        }
+        loadedAheadTo = Math.max(loadedAheadTo, end);
+    }
+
     private TextView button(String name, Runnable action) {
         return TvButton.create(getContext(), name, () -> {
             quietOrder.clear();
@@ -3418,6 +3452,7 @@ public final class PreviewPages extends FrameLayout {
                                                   : LibraryPageModel.progress(e, next),
                         LibraryPageModel.watched(e));
                     placeInRow(h.itemView, p);
+                    loadAhead(p);
                     h.itemView.setOnLongClickListener(v -> {
                         libraryMenu(e, v);
                         return true;

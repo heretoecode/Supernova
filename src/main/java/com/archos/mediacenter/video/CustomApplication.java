@@ -856,7 +856,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
      * D13 (0.158.8): artwork kept in memory is capped at 48 MB (Picasso's default is 15 % of the large heap, about
      * 77 MB on the Shield), and emptied when Android asks for memory back (26 trim requests in a week).
      */
-    static final int ARTWORK_CACHE_BYTES = 48 * 1024 * 1024;
+    /** R24 (0.158.22): 64 MB, enough for a library page's posters (held in the lighter colour format). */
+    static final int ARTWORK_CACHE_BYTES = 64 * 1024 * 1024;
     static final com.squareup.picasso.LruCache ARTWORK_CACHE = new com.squareup.picasso.LruCache(ARTWORK_CACHE_BYTES);
 
     @Override
