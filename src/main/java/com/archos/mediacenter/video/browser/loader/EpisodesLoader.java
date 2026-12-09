@@ -16,6 +16,7 @@ package com.archos.mediacenter.video.browser.loader;
 
 import android.content.Context;
 
+import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.VideoStore;
 
 /**
@@ -47,6 +48,26 @@ public class EpisodesLoader extends VideoLoader {
                     "WHEN " + VideoStore.Video.VideoColumns.SCRAPER_E_ONLINE_ID + ">0 THEN " + VideoStore.Video.VideoColumns.SCRAPER_E_ONLINE_ID+"\n" +
                     " ELSE "+VideoStore.Video.VideoColumns._ID+"\n" +
                     "END").build());
+    }
+
+    /**
+     * R19: the same rows as {@code new EpisodesLoader(context, show, -1, false)}, for code off the main thread, where
+     * building a loader throws (a CursorLoader needs a main-thread handler). Arguments: the show's id.
+     */
+    public static String plainSelection() {
+        StringBuilder sb = new StringBuilder(com.archos.mediaprovider.video.PersonalVideoActions.VISIBLE);
+        if (LoaderUtils.mustHideUserHiddenObjects()) {
+            sb.append(" AND ").append(LoaderUtils.HIDE_USER_HIDDEN_FILTER);
+        }
+        if (LoaderUtils.mustHideWatchedVideo()) {
+            sb.append(" AND ").append(LoaderUtils.HIDE_WATCHED_FILTER);
+        }
+        sb.append(" AND ").append(VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID).append("=?");
+        return sb.toString();
+    }
+
+    public static String plainSortOrder() {
+        return VideoStore.Video.VideoColumns.SCRAPER_E_SEASON + ", " + VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE;
     }
 
     @Override

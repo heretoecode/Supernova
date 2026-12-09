@@ -193,6 +193,9 @@ public class TvshowFragment extends DetailsFragmentWithLessTopOffset implements 
         artworkWorker().execute(() -> {
             List<Season> seasons =
                 new ArrayList<>();
+            // R19: a screen loader built off the main thread needs a Looper, or it throws.
+            if (Looper.myLooper() == null)
+                Looper.prepare();
             try (Cursor cursor = new SeasonsLoader(app, target.getTvshowId()).loadInBackground()) {
                 if (cursor != null) {
                     SeasonCursorMapper mapper =

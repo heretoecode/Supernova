@@ -6,8 +6,10 @@ import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.browser.loader.EpisodesLoader;
+import com.archos.mediacenter.video.browser.loader.VideoLoader;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
+import com.archos.mediaprovider.video.VideoStore;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,10 +26,12 @@ final class SearchShowEpisodes
     static List<PreviewLibraryLoader.Entry> of(Context context, long showId)
     {
         List<PreviewLibraryLoader.Entry> episodes = new ArrayList<>();
-        EpisodesLoader loader = new EpisodesLoader(context, showId, -1, false);
-        try (Cursor cursor = context.getContentResolver().query(loader.getUri(), loader.getProjection(),
-                                                                loader.getSelection(), loader.getSelectionArgs(),
-                                                                loader.getSortOrder()))
+        // R19: a plain query (no screen loader), so this is safe on any thread.
+        try (Cursor cursor = context.getContentResolver().query(VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
+                                                                VideoLoader.mProjection,
+                                                                EpisodesLoader.plainSelection(),
+                                                                new String[] {Long.toString(showId)},
+                                                                EpisodesLoader.plainSortOrder()))
         {
             if (cursor == null)
             {

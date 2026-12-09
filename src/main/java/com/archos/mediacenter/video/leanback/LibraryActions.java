@@ -152,14 +152,56 @@ public final class LibraryActions
             // A show's folders are listed too (network folders included), so read them away from the screen.
             android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
             new Thread(() -> {
-                List<DeleteWarning.File> files = warningFiles(context, media);
-                files = withFilesNotInLibrary(files);
-                List<DeleteWarning.File> found = files;
-                main.post(() -> confirmDelete(context, media, name, changed, found));
+                try
+                {
+                    List<DeleteWarning.File> files = warningFiles(context, media);
+                    files = withFilesNotInLibrary(files);
+                    List<DeleteWarning.File> found = files;
+                    main.post(() -> confirmDeleteSafely(context, media, name, changed, found));
+                }
+                catch (RuntimeException failure)
+                {
+                    // R19: any failure in the delete path is a plain message, never the end of the app.
+                    com.archos.mediacenter.video.diagnostics.Diagnostics.error("delete_warning_failed", failure);
+                    main.post(() -> PreviewNotice.show(context, couldNotDelete(failure), true));
+                }
             }, "delete-warning-files").start();
             return;
         }
-        confirmDelete(context, media, name, changed, warningFiles(context, media));
+        try
+        {
+            confirmDelete(context, media, name, changed, warningFiles(context, media));
+        }
+        catch (RuntimeException failure)
+        {
+            com.archos.mediacenter.video.diagnostics.Diagnostics.error("delete_warning_failed", failure);
+            PreviewNotice.show(context, couldNotDelete(failure), true);
+        }
+    }
+
+    private static void confirmDeleteSafely(Context context, Object media, String name, Runnable changed,
+                                            List<DeleteWarning.File> files)
+    {
+        try
+        {
+            confirmDelete(context, media, name, changed, files);
+        }
+        catch (RuntimeException failure)
+        {
+            com.archos.mediacenter.video.diagnostics.Diagnostics.error("delete_warning_failed", failure);
+            PreviewNotice.show(context, couldNotDelete(failure), true);
+        }
+    }
+
+    /** R19: "Couldn't delete: …" with the failure's own words when it has any. */
+    static String couldNotDelete(Throwable failure)
+    {
+        String why = failure == null ? null : failure.getMessage();
+        if (why == null || why.trim().isEmpty())
+        {
+            return "Couldn't delete: something went wrong. Nothing was removed.";
+        }
+        return "Couldn't delete: " + why.trim() + ". Nothing was removed.";
     }
 
     /**
@@ -290,13 +332,13 @@ public final class LibraryActions
         {
             return result;
         }
-        com.archos.mediacenter.video.browser.loader.EpisodesLoader loader =
-            new com.archos.mediacenter.video.browser.loader.EpisodesLoader(context, 0, -1, false);
+        // R19: a plain database query, never NOVA's EpisodesLoader: a screen loader needs a main-thread handler,
+        // and this runs on a background thread ("Can't create handler inside thread", 6 Dec 03:34).
         String sort = media instanceof Tvshow ? VideoStore.Video.VideoColumns.SCRAPER_E_SEASON + ", "
                                                     + VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE
                                               : null;
-        try (Cursor cursor = context.getContentResolver().query(loader.getUri(), loader.getProjection(), selection,
-                                                                args, sort))
+        try (Cursor cursor = context.getContentResolver().query(VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
+                                                                warningProjection(), selection, args, sort))
         {
             if (cursor == null)
             {
@@ -319,6 +361,12 @@ public final class LibraryActions
             return result;
         }
         return result;
+    }
+
+    /** The columns the delete warning reads: the library's usual video columns, no loader needed. */
+    static String[] warningProjection()
+    {
+        return com.archos.mediacenter.video.browser.loader.VideoLoader.mProjection;
     }
 
     private static DeleteWarning.File file(Context context, Video video)
