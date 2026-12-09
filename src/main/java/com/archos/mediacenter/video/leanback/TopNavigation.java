@@ -535,6 +535,16 @@ public final class TopNavigation extends LinearLayout {
     /** The speckle's base colour at its strongest behind the tabs, clear ~115dp down. */
     static final int FADE_COLOUR = 0x111215;
     static final float FADE_TOP = .88f, FADE_AT_TABS = .60f;
+    /**
+     * P113 (owner, 6 Dec): without live blur (Android 11 on the Shield) the dim does the work: a deeper charcoal fade,
+     * so the tab words and the open-page mark read on any poster. Colours to be checked from a Hold-Home screenshot.
+     */
+    static final float FADE_TOP_NO_BLUR = .92f, FADE_AT_TABS_NO_BLUR = .85f;
+
+    /** Whether this device blurs what runs behind the bar (Android 12 and later); otherwise the deeper fade. */
+    static boolean liveBlur(int sdk) {
+        return sdk >= 31;
+    }
     static final int FADE_HEIGHT_DP = 115, FADE_IN_DP = 60;
 
     /**
@@ -546,7 +556,9 @@ public final class TopNavigation extends LinearLayout {
         if (scrimAlpha <= 0)
             return;
         float height = dp(FADE_HEIGHT_DP);
-        int top = Math.round(255 * FADE_TOP), tabs = Math.round(255 * FADE_AT_TABS);
+        boolean blur = liveBlur(android.os.Build.VERSION.SDK_INT);
+        int top = Math.round(255 * (blur ? FADE_TOP : FADE_TOP_NO_BLUR));
+        int tabs = Math.round(255 * (blur ? FADE_AT_TABS : FADE_AT_TABS_NO_BLUR));
         fadePaint.setShader(new LinearGradient(0, 0, 0, height,
                                                new int[] {top << 24 | FADE_COLOUR, tabs << 24 | FADE_COLOUR,
                                                           FADE_COLOUR},
