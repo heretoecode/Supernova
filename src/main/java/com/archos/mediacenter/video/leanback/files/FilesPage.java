@@ -2877,7 +2877,37 @@ public final class FilesPage extends LinearLayout
             }
             return true;
         }
-        return super.dispatchKeyEvent(event);
+        if (super.dispatchKeyEvent(event))
+            return true;
+        return heldAtEdge(event, focus);
+    }
+
+    /**
+     * Item 17 (7–9 Dec reports: 51, then 54 focus slips, mostly on Connections): Down, Left or Right with nowhere to
+     * go inside the page is held on purpose (focus stays, the press is used), never passed on unhandled, so it
+     * neither counts as a slip nor lets focus jump out of the page unasked. Up keeps its own way to the tab.
+     */
+    boolean heldAtEdge(android.view.KeyEvent event, View focus)
+    {
+        if (event.getAction() != android.view.KeyEvent.ACTION_DOWN || focus == null || !isInside(body, focus))
+            return false;
+        int direction;
+        switch (event.getKeyCode())
+        {
+            case android.view.KeyEvent.KEYCODE_DPAD_DOWN:
+                direction = View.FOCUS_DOWN;
+                break;
+            case android.view.KeyEvent.KEYCODE_DPAD_LEFT:
+                direction = View.FOCUS_LEFT;
+                break;
+            case android.view.KeyEvent.KEYCODE_DPAD_RIGHT:
+                direction = View.FOCUS_RIGHT;
+                break;
+            default:
+                return false;
+        }
+        View next = focus.focusSearch(direction);
+        return next == null || !isInside(body, next);
     }
 
     /**
