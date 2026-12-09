@@ -38,6 +38,8 @@ final class BackupRows
     private File pending;
     /** R15: the file the press is saving now (taken from {@code pending} once). */
     private File saving;
+    /** The backup In This Backup is showing (`14b`). */
+    private File reviewing;
 
     private BackupRows(PreferenceFragmentCompat fragment)
     {
@@ -100,7 +102,20 @@ final class BackupRows
         restore.setTitle("Restore");
         restore.setSummary("Puts back what a backup holds.");
         restore.setOnPreferenceClickListener(p -> {
-            restoreList();
+            // `15`: while a restore runs, OK is Stop; once it is done, OK is Restart now.
+            if (restoring && model().isBusy())
+            {
+                model().cancel();
+            }
+            else if (prefs.getLong(BackupFolder.RESTORED_AT, 0) > 0)
+            {
+                prefs.edit().remove(BackupFolder.RESTORED_AT).apply();
+                restart(c);
+            }
+            else
+            {
+                restoreList();
+            }
             return true;
         });
         into.addPreference(restore);
@@ -165,7 +180,8 @@ final class BackupRows
         restoring = false;
         File folder = BackupFolder.folder(fragment.requireContext());
         pending = new File(folder, BackupFolder.fileName(System.currentTimeMillis()));
-        status(BackupFolder.STATUS, "Backing up… · OK to stop");
+        status(BackupFolder.STATUS, "Backing up…");
+        progress(BackupFolder.PROGRESS, 25);
         engine.create(selected);
     }
 
@@ -203,6 +219,8 @@ final class BackupRows
     private void open(File backup)
     {
         restoring = true;
+        reviewing = backup;
+        prefs.edit().remove(BackupFolder.RESTORED_AT).apply();
         status(BackupFolder.RESTORE_STATUS, "Reading the backup…");
         try
         {
@@ -214,36 +232,40 @@ final class BackupRows
         }
     }
 
-    /** "In This Backup" (`14b`): what it holds, then Restore this backup, asking first. */
+    /**
+     * "In This Backup" (`14b`): a panel beside the Restore row with what the backup holds, then Restore this backup,
+     * which asks first; Back closes it and nothing changes.
+     */
     private void inThisBackup(BackupOperationModel.State state, boolean legacy)
     {
-        StringBuilder holds = new StringBuilder();
-        Set<String> groups = new LinkedHashSet<>();
-        for (BackupCategory category : state.categories)
-        {
-            groups.add(BackupFolder.GROUP_NAMES[BackupFolder.group(category)]);
-        }
-        for (String group : groups)
-        {
-            holds.append("• ").append(group).append('\n');
-        }
-        if (legacy)
-        {
-            holds.append("• An older backup: everything it holds is replaced together\n");
-        }
-        holds.append("\nWhat it holds replaces what is here now. This can't be undone.");
-        PreviewDialog.review(fragment.requireContext(), "In This Backup", holds.toString().trim(),
-                             "Restore this backup", () -> {
-                                 status(BackupFolder.RESTORE_STATUS, "Restoring…");
-                                 if (legacy)
-                                 {
-                                     model().confirmLegacy();
-                                 }
-                                 else
-                                 {
-                                     model().preview(state.categories);
-                                 }
-                             });
+        Context c = fragment.requireContext();
+        status(BackupFolder.RESTORE_STATUS, "");
+        progress(BackupFolder.RESTORE_PROGRESS, -1);
+        long when = reviewing != null ? reviewing.lastModified() : System.currentTimeMillis();
+        long bytes = reviewing != null ? reviewing.length() : 0;
+        String[] made = reviewing != null ? BackupFolder.describe(reviewing).split("\n") : new String[0];
+        String line = made.length > 1 ? made[1] : BackupFolder.size(bytes);
+        String heading = InThisBackupPanel.heading(when, System.currentTimeMillis());
+        android.view.View row = fragment.getView() == null ? null
+            : fragment.getView().findViewWithTag("settings.preference." + BackupFolder.RESTORE);
+        InThisBackupPanel.show(c, row, heading, InThisBackupPanel.made(line),
+                               InThisBackupPanel.parts(state.categories), () -> {
+                                   status(BackupFolder.RESTORE_STATUS, "Restoring…");
+                                   progress(BackupFolder.RESTORE_PROGRESS, 30);
+                                   if (legacy)
+                                   {
+                                       model().confirmLegacy();
+                                   }
+                                   else
+                                   {
+                                       model().preview(state.categories);
+                                   }
+                               }, () -> model().closeReview());
+    }
+
+    private void progress(String key, int percent)
+    {
+        prefs.edit().putInt(key, percent).apply();
     }
 
     private void render(BackupOperationModel.State state)
@@ -261,11 +283,13 @@ final class BackupRows
                 {
                     saving = pending;
                     pending = null;
-                    status(BackupFolder.STATUS, "Saving… · OK to stop");
+                    status(BackupFolder.STATUS, "Saving…");
+                    progress(BackupFolder.PROGRESS, 60);
                     model().publish(BackupFolder.destination(saving));
                 }
                 break;
             case EXPORTED:
+                progress(BackupFolder.PROGRESS, -1);
                 status(BackupFolder.STATUS, "Done · saved at " + clock() + " · " + (saving == null ? ""
                                                                                    : saving.getName()));
                 saving = null;
@@ -277,16 +301,25 @@ final class BackupRows
                 inThisBackup(state, true);
                 break;
             case RESTORE_PREVIEW:
+                progress(BackupFolder.RESTORE_PROGRESS, 60);
                 model().confirm();
                 break;
+            case RESTORING:
+            case RESTORING_LEGACY:
+                progress(BackupFolder.RESTORE_PROGRESS, 80);
+                status(BackupFolder.RESTORE_STATUS, "Restoring…");
+                break;
             case RESTORED:
-                status(BackupFolder.RESTORE_STATUS, "Done · restored at " + clock());
-                restartNow();
+                // `15`: Done · restart to finish, Restart now in the row; the row's line says when it was restored.
+                progress(BackupFolder.RESTORE_PROGRESS, -1);
+                prefs.edit().putLong(BackupFolder.RESTORED_AT, System.currentTimeMillis()).apply();
+                status(BackupFolder.RESTORE_STATUS, "");
                 break;
             case FAILED:
             case CANCELLED:
                 String line = state.phase == BackupOperationModel.Phase.CANCELLED ? "Stopped" : "Didn't finish";
                 status(restoring ? BackupFolder.RESTORE_STATUS : BackupFolder.STATUS, line + " · " + state.message);
+                progress(restoring ? BackupFolder.RESTORE_PROGRESS : BackupFolder.PROGRESS, -1);
                 pending = null;
                 saving = null;
                 break;
@@ -297,19 +330,6 @@ final class BackupRows
                 }
                 break;
         }
-    }
-
-    /** `15`: the restore is done; Restart now starts Supernova again so every page reads what came back. */
-    private void restartNow()
-    {
-        Context c = fragment.requireContext();
-        PreviewDialog.message(c, "Restored", "Supernova starts again to use what came back.", false,
-                              new String[] {"Restart now", "Later"}, 0, index -> {
-                                  if (index == 0)
-                                  {
-                                      restart(c);
-                                  }
-                              });
     }
 
     static void restart(Context c)

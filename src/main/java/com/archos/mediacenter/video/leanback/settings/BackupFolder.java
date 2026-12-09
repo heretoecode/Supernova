@@ -35,6 +35,11 @@ final class BackupFolder
     static final String RESTORE_STATUS = "supernova_restore_status";
     static final String NOW = "supernova_backup_now";
     static final String RESTORE = "supernova_restore";
+    /** `15`: how far a backup or restore has gone (0–100), shown as a bar in its row; -1 when none is running. */
+    static final String PROGRESS = "supernova_backup_progress";
+    static final String RESTORE_PROGRESS = "supernova_restore_progress";
+    /** `15`: when the last restore finished; while set, the Restore row offers Restart now. */
+    static final String RESTORED_AT = "supernova_restore_done";
     static final String[] WHAT_VALUES = {"everything", "settings", "choose"};
     static final String[] WHAT_NAMES = {"Everything", "Settings only", "Choose"};
 

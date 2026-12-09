@@ -865,6 +865,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         final SettingsRegistry.Entry entry;
         final Preference preference;
         final TextView title, description, value;
+        /** `15`: what a running backup or restore is doing, and its bar, before Stop / Restart now. */
+        final TextView state;
+        final android.widget.ProgressBar bar;
         final LinearLayout segments;
         final SwitchCompat toggle;
         final android.widget.ImageView icon;
@@ -911,6 +914,19 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             addView(words, new LayoutParams(0, -2, 1));
             LinearLayout line = new LinearLayout(getContext());
             line.setGravity(Gravity.CENTER_VERTICAL);
+            state = text("", 10);
+            state.setTag("settings.state");
+            state.setSingleLine(true);
+            state.setVisibility(GONE);
+            line.addView(state, new LayoutParams(-2, -2));
+            bar = new android.widget.ProgressBar(getContext(), null, android.R.attr.progressBarStyleHorizontal);
+            bar.setTag("settings.progress");
+            bar.setMax(100);
+            bar.setIndeterminate(false);
+            bar.setVisibility(GONE);
+            LayoutParams barSize = new LayoutParams(dp(100), dp(4));
+            barSize.leftMargin = dp(10);
+            line.addView(bar, barSize);
             value = text("", 12);
             value.setTag("settings.value");
             value.setTextColor(0xFFDFE5F1);
@@ -1077,6 +1093,26 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                                    ? prefs.getString(BackupFolder.RESTORE_STATUS, "") : "";
             if (BackupFolder.KEY.equals(entry.key))
                 rowStatus = BackupFolder.label(BackupFolder.folder(getContext()));
+            // `15`: a running backup or restore shows what it is doing, its bar and Stop in the row; a finished
+            // restore shows "Done · restart to finish" and Restart now, its line saying when it was restored.
+            int running = BackupFolder.NOW.equals(entry.key) ? prefs.getInt(BackupFolder.PROGRESS, -1)
+                          : BackupFolder.RESTORE.equals(entry.key) ? prefs.getInt(BackupFolder.RESTORE_PROGRESS, -1)
+                                                                   : -1;
+            long restored = BackupFolder.RESTORE.equals(entry.key) ? prefs.getLong(BackupFolder.RESTORED_AT, 0) : 0;
+            state.setVisibility(running >= 0 || restored > 0 ? VISIBLE : GONE);
+            bar.setVisibility(running >= 0 ? VISIBLE : GONE);
+            if (running >= 0) {
+                state.setText(rowStatus.isEmpty() ? "Working…" : rowStatus);
+                bar.setProgress(running);
+                value.setText("Stop");
+                spoken = rowStatus + " · Stop";
+                rowStatus = "";
+            } else if (restored > 0) {
+                state.setText("Done · restart to finish");
+                value.setText("Restart now");
+                spoken = "Done · restart to finish · Restart now";
+                rowStatus = InThisBackupPanel.heading(restored, System.currentTimeMillis()) + " restored";
+            }
             if (!rowStatus.isEmpty())
                 help = rowStatus;
             if ("export_diagnostic_report".equals(entry.key)) {
@@ -1091,6 +1127,11 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             title.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFFFFFFF);
             description.setTextColor(focused ? 0xFF3A3F48 : SupernovaStyle.TEXT_SECONDARY);
             value.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFDFE5F1);
+            state.setTextColor(focused ? 0xFF3A3F48 : SupernovaStyle.TEXT_SECONDARY);
+            bar.setProgressTintList(android.content.res.ColorStateList.valueOf(
+                focused ? SupernovaStyle.FOCUS_TEXT : SupernovaStyle.TEXT));
+            bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                focused ? 0xFFC9CDD4 : 0x40FFFFFF));
             icon.setColorFilter(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFE1E9EF,
                                 android.graphics.PorterDuff.Mode.SRC_IN);
             setAlpha(1f);

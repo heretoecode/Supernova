@@ -238,6 +238,71 @@ public class SettingsMockupPairsTest {
         assertTrue("signed out again", containsText(row, "Not signed in"));
     }
 
+    /**
+     * Brief F step 2 item 0a: Restore › a backup › In This Backup beside `14b` (what it holds, Restore this backup,
+     * which asks first), then the restore's progress and Restart now in the Restore row beside `15`.
+     */
+    @Test
+    public void inThisBackupAndRestoreProgressBesideTheirMockups() throws Exception {
+        workspace.open(5, null);
+        layout(1080);
+        View restoreRow = root.findViewWithTag("settings.preference." + BackupFolder.RESTORE);
+        assertNotNull(restoreRow);
+        restoreRow.requestFocus();
+        java.util.Set<com.archos.mediacenter.video.utils.backup.BackupCategory> everything =
+            java.util.EnumSet.allOf(com.archos.mediacenter.video.utils.backup.BackupCategory.class);
+        boolean[] restored = {false};
+        long when = System.currentTimeMillis() - 60000L;
+        Dialog review = InThisBackupPanel.show(root.getContext(), restoreRow,
+                                               InThisBackupPanel.heading(when, System.currentTimeMillis()),
+                                               InThisBackupPanel.made("0.158.9 · Everything · 4.2 MB"),
+                                               InThisBackupPanel.parts(everything), () -> restored[0] = true, null);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        View panel = review.getWindow().getDecorView();
+        assertTrue(containsText(panel, "Everything · 4.2 MB · made on Supernova 0.158.9"));
+        assertTrue(containsText(panel.findViewWithTag("backup.review.part.Settings"), "All tabs"));
+        assertTrue(containsText(panel.findViewWithTag("backup.review.part.Subtitle fonts"), "Not in this backup"));
+        assertTrue(containsText(panel, "Restoring replaces what is here now with what is in this backup."));
+        assertTrue("Restore this backup is focused", panel.findViewWithTag("backup.review.restore").isFocused());
+        PreviewPagesTest.capture(beside(overPage(review), "14b-in-this-backup"), "settings-pair-14b-in-this-backup");
+        panel.findViewWithTag("backup.review.restore").performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertFalse("it asks first", restored[0]);
+        assertTrue("Keep it is focused first", panel.findViewWithTag("backup.review.keep").isFocused());
+        View undone = panel.findViewWithTag("backup.review.undone");
+        assertEquals(View.INVISIBLE, undone.getVisibility());
+        panel.findViewWithTag("backup.review.confirm").requestFocus();
+        assertEquals("beside the focused Restore", View.VISIBLE, undone.getVisibility());
+        panel.findViewWithTag("backup.review.confirm").performClick();
+        assertTrue(restored[0]);
+        assertFalse(review.isShowing());
+        android.content.SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(root.getContext());
+        prefs.edit().putInt(BackupFolder.RESTORE_PROGRESS, 55)
+            .putString(BackupFolder.RESTORE_STATUS, "Restoring…").commit();
+        workspace.open(5, null);
+        layout(1080);
+        restoreRow = root.findViewWithTag("settings.preference." + BackupFolder.RESTORE);
+        restoreRow.requestFocus();
+        layout(1080);
+        assertEquals(View.VISIBLE, restoreRow.findViewWithTag("settings.progress").getVisibility());
+        assertTrue(containsText(restoreRow, "Restoring…"));
+        assertTrue(containsText(restoreRow, "Stop"));
+        PreviewPagesTest.capture(beside(root, "15-restore-progress"), "settings-pair-15-restore-progress");
+        prefs.edit().putInt(BackupFolder.RESTORE_PROGRESS, -1).putString(BackupFolder.RESTORE_STATUS, "")
+            .putLong(BackupFolder.RESTORED_AT, System.currentTimeMillis()).commit();
+        workspace.open(5, null);
+        layout(1080);
+        restoreRow = root.findViewWithTag("settings.preference." + BackupFolder.RESTORE);
+        restoreRow.requestFocus();
+        layout(1080);
+        assertEquals(View.GONE, restoreRow.findViewWithTag("settings.progress").getVisibility());
+        assertTrue(containsText(restoreRow, "Done · restart to finish"));
+        assertTrue(containsText(restoreRow, "Restart now"));
+        assertTrue(containsText(restoreRow, "restored"));
+        PreviewPagesTest.capture(beside(root, "15-restore-progress"), "settings-pair-15-restart-now");
+        prefs.edit().remove(BackupFolder.RESTORED_AT).commit();
+    }
+
     /** The page with a floating panel drawn where its window sits, as on the TV. */
     private View overPage(Dialog dialog) {
         layout(1080);
