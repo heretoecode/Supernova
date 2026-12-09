@@ -143,17 +143,17 @@ public class NextHudTest {
         for (int id : new int[] {R.id.preview_pause_group, R.id.time, R.id.preview_end_time, R.id.preview_more_group})
             assertEquals("Shared transport centre " + id, centre(seek), centre(root.findViewById(id)), 2);
         TextView total = root.findViewById(R.id.time), finish = root.findViewById(R.id.preview_end_time);
-        assertEquals("02:00:00", total.getText().toString());
+        assertEquals("30:00 / 2:00:00", total.getText().toString());
         assertTrue("Finishing time has distinct separation",
                    finish.getLeft() - total.getRight() >= 24 * root.getResources().getDisplayMetrics().density);
-        assertTrue(finish.getText().toString().startsWith("Ends at "));
+        assertTrue(finish.getText().toString().startsWith("Ends "));
         for (TextView label : new TextView[] {total, finish})
             assertTrue(label.getLayout().getLineWidth(0) <= label.getWidth() + 1);
         root.findViewById(R.id.preview_more).requestFocus();
         ReflectionHelpers.callInstanceMethod(controller, "updatePreviewScrubber");
         assertEquals(View.VISIBLE, root.findViewById(R.id.preview_scrub_time).getVisibility());
         TextView bubble = root.findViewById(R.id.preview_scrub_time);
-        assertEquals("00:30:00", bubble.getText().toString());
+        assertEquals("30:00", bubble.getText().toString());
         assertNotNull(bubble.getLayout());
         assertEquals("Timestamp must actually fit its painted text layout", 0, bubble.getLayout().getEllipsisCount(0));
         assertTrue(bubble.getWidth() > bubble.getCompoundPaddingLeft() + bubble.getCompoundPaddingRight());
@@ -282,7 +282,7 @@ public class NextHudTest {
         assertEquals("00:17:16", PlayerController.scrubLabel("00:17:16", "").toString());
     }
 
-    /** Owner decision 2 Nov 2026: "01:02:26 · Ends at 12:05" with a middle dot that follows Ends at visibility. */
+    /** "12:06 / 46:12 · Ends 22:14" (PLAYER.md; first decided 2 Nov 2026) with a middle dot that follows Ends. */
     @Test
     public void middleDotSeparatesTotalRuntimeFromEndsAt() {
         controller.updateClock();
@@ -307,8 +307,8 @@ public class NextHudTest {
         when(player.isPlaying()).thenReturn(false);
         ReflectionHelpers.callInstanceMethod(controller, "updatePausePlay");
         assertEquals(View.VISIBLE, root.findViewById(R.id.preview_end_time).getVisibility());
-        assertTrue(((TextView)root.findViewById(R.id.preview_end_time)).getText().toString().startsWith("Ends at "));
-        assertEquals("02:00:00", ((TextView)root.findViewById(R.id.time)).getText());
+        assertTrue(((TextView)root.findViewById(R.id.preview_end_time)).getText().toString().startsWith("Ends "));
+        assertEquals("30:00 / 2:00:00", ((TextView)root.findViewById(R.id.time)).getText());
         when(player.isPlaying()).thenReturn(true);
         when(player.getDuration()).thenReturn(0);
         controller.updateClock();
@@ -393,7 +393,7 @@ public class NextHudTest {
             View seek = root.findViewById(R.id.seek_progress);
             assertTrue(bubble.getX() >= 0);
             assertTrue(bubble.getX() + bubble.getMeasuredWidth() <= seek.getWidth() + 1);
-            assertTrue(bubble.getText().toString().startsWith(PreviewHudTiming.timestamp(at)));
+            assertTrue(bubble.getText().toString().startsWith(PreviewHudTiming.clock(at)));
         }
         assertTrue(
             ((TextView)root.findViewById(R.id.preview_scrub_time)).getText().toString().contains("Final sequence"));

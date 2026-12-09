@@ -75,19 +75,19 @@ public class Supernova138PlaybackTest {
             root.findViewById(R.id.seek_progress).requestFocus();
             ReflectionHelpers.callInstanceMethod(controller, "updatePreviewScrubber");
             assertEquals(View.VISIBLE, pill.getVisibility());
-            assertEquals("00:00:20", pill.getText().toString());
+            assertEquals("0:20", pill.getText().toString());
             assertFalse(
                 root.findViewById(R.id.seek_progress).getDefaultFocusHighlightEnabled());
             assertNull(bar.getForeground());
             controller.updateClock();
-            assertEquals("00:01:40",
+            assertEquals("0:20 / 1:40",
                 ((TextView) root.findViewById(R.id.time))
                     .getText()
                     .toString());
             assertTrue(((TextView) root.findViewById(R.id.preview_end_time))
                     .getText()
                     .toString()
-                    .startsWith("Ends at "));
+                    .startsWith("Ends "));
             assertFalse(((TextView) root.findViewById(R.id.clock))
                     .getText()
                     .toString()

@@ -1901,37 +1901,64 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
     private SeekThumbnails seekPictureSource;
     private AutoCloseable seekPictureListener;
 
+    /** P105: the box's edge to the picture, and the picture to the time, at 1080p's half (dp). */
+    static final int SEEK_BOX_PAD_DP = 6;
+
     /**
-     * Seek previews (0.156 #26, experimental): while seeking, the nearest picture the engine has made sits above the
-     * time bubble; until one exists, just the time shows. Memory-only on this thread (engine rule).
+     * Seek previews (0.156 #26): the picture the engine has made for this position, or null. Only while seeking, only
+     * with Chapter pictures or Video frames on, only once it exists (PLAYER.md: never a grey box). Memory-only on this
+     * thread (engine rule).
      */
-    private void placeSeekPicture(TextView bubble, float centre, long position, float density) {
-        if (!(bubble.getParent() instanceof ViewGroup))
-            return;
-        ViewGroup parent = (ViewGroup)bubble.getParent();
-        ImageView picture = parent.findViewWithTag(SEEK_PICTURE_TAG);
+    private android.graphics.Bitmap seekFrame(TextView bubble, long position) {
         PlayerService service = PlayerService.sPlayerService;
         SeekThumbnails engine = service == null ? null : service.seekThumbnails();
         listenForSeekPictures(engine);
         boolean seeking = mNextSeek >= 0 || mPreviewKeySeeking;
-        // Seek preview: Off · Chapter pictures · Video frames (PLAYER.md).
         String mode = SeekThumbnailPreferences.mode(mContext);
+        if (!seeking || engine == null || SeekThumbnailPreferences.OFF.equals(mode)
+            || bubble.getVisibility() != View.VISIBLE)
+            return null;
         VideoMetadata playing = Player.sPlayer == null ? null : Player.sPlayer.getVideoMetadata();
         long at = SeekThumbnailPreferences.pictureAt(mode, position,
                                                      playing == null ? null : playing.getChapters());
-        android.graphics.Bitmap frame = seeking && engine != null && !SeekThumbnailPreferences.OFF.equals(mode)
-                                            ? engine.nearest(at)
-                                            : null;
-        if (bubble.getVisibility() != View.VISIBLE || frame == null) {
-            // Owner, 21 Nov (PLAYER.md): never a grey box. With the setting off, or before a picture is ready, the
-            // time box (time over the chapter name) shows alone, in its own small box.
-            if (picture != null)
-                picture.setVisibility(View.GONE);
-            bubble.setBackground(timeBoxAlone(density));
+        return engine.nearest(at);
+    }
+
+    /**
+     * P105 (owner, 6 Dec): one box. With a picture ready, the picture sits at the top inside the box and the time
+     * (over the chapter name) under it; the box grows to hold both, so nothing is pushed out or clipped. Without one,
+     * the time alone in its small box.
+     */
+    static void shapeTimeBox(TextView bubble, boolean picture, float density) {
+        bubble.setBackground(timeBoxAlone(density));
+        if (!picture) {
+            bubble.setPadding(Math.round(12 * density), Math.round(6 * density), Math.round(12 * density),
+                              Math.round(7 * density));
+            bubble.setMinWidth(0);
+            bubble.setMaxWidth(Math.round((SEEK_PICTURE_WIDTH_DP - 24) * density));
             bubble.setGravity(Gravity.CENTER);
             return;
         }
-        bubble.setBackground(null);
+        int pad = Math.round(SEEK_BOX_PAD_DP * density);
+        int width = Math.round(SEEK_PICTURE_WIDTH_DP * density) + 2 * pad;
+        int pictureHeight = Math.round(SEEK_PICTURE_HEIGHT_DP * density);
+        bubble.setPadding(pad, pad + pictureHeight + pad, pad, Math.round(7 * density));
+        bubble.setMinWidth(width);
+        bubble.setMaxWidth(width);
+        bubble.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
+    }
+
+    /** The picture inside the time box's top, once the box is measured and placed. */
+    private void placeSeekPicture(TextView bubble, android.graphics.Bitmap frame, float density) {
+        if (!(bubble.getParent() instanceof ViewGroup))
+            return;
+        ViewGroup parent = (ViewGroup)bubble.getParent();
+        ImageView picture = parent.findViewWithTag(SEEK_PICTURE_TAG);
+        if (frame == null) {
+            if (picture != null)
+                picture.setVisibility(View.GONE);
+            return;
+        }
         int width = Math.round(SEEK_PICTURE_WIDTH_DP * density);
         int height = Math.round(SEEK_PICTURE_HEIGHT_DP * density);
         if (picture == null) {
@@ -1939,33 +1966,21 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
             picture.setTag(SEEK_PICTURE_TAG);
             picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
             picture.setFocusable(false);
-            android.graphics.drawable.GradientDrawable edge = new android.graphics.drawable.GradientDrawable();
-            edge.setColor(Color.BLACK);
-            edge.setCornerRadius(8 * density);
-            edge.setStroke(Math.max(1, Math.round(density)), SupernovaStyle.GLASS_EDGE);
-            picture.setBackground(edge);
+            android.graphics.drawable.GradientDrawable corners = new android.graphics.drawable.GradientDrawable();
+            corners.setColor(Color.BLACK);
+            corners.setCornerRadius(6 * density);
+            picture.setBackground(corners);
             picture.setClipToOutline(true);
-            // A soft shade at the bottom for the time and chapter, and the artwork edge (owner, 12 Nov 2026).
-            android.graphics.drawable.GradientDrawable shade = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
-                new int[] {0xCC000000, 0x00000000, 0x00000000});
-            shade.setCornerRadius(8 * density);
-            picture.setForeground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {
-                shade, new com.archos.mediacenter.video.leanback.ArtworkEdge(mContext, 8, false)}));
+            // The artwork edge (owner, 12 Nov 2026).
+            picture.setForeground(new com.archos.mediacenter.video.leanback.ArtworkEdge(mContext, 6, false));
             parent.addView(picture, new FrameLayout.LayoutParams(width, height, Gravity.TOP | Gravity.START));
         }
         picture.setImageBitmap(frame);
         picture.setVisibility(View.VISIBLE);
-        float left = PreviewHudTiming.pillLeft(centre - width / 2f, mProgress.getWidth(), width);
-        picture.setTranslationX(left);
-        // The preview is a card like the row cards, its bottom where the time box sits; the time box (time over the
-        // chapter name) moves inside it, centred, on the shade (player v6–v7).
-        float bottom = bubble.getTranslationY() + bubble.getMeasuredHeight();
-        picture.setTranslationY(bottom - height);
-        // Time over the chapter name at the card's bottom left (player v8-v11).
-        bubble.setTranslationX(left + 12 * density);
-        bubble.setTranslationY(bottom - bubble.getMeasuredHeight() - 8 * density);
-        bubble.bringToFront();
+        int pad = Math.round(SEEK_BOX_PAD_DP * density);
+        picture.setTranslationX(bubble.getTranslationX() + pad);
+        picture.setTranslationY(bubble.getTranslationY() + pad);
+        picture.bringToFront();
     }
 
     /** The card behind the time while no seek picture exists yet (kept for older renders; no longer drawn). */
@@ -2043,18 +2058,15 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         if (partsStrip != null)
             partsStrip.refresh();
         if (Player.sPlayer != null)
-            bubble.setText(scrubLabel(PreviewHudTiming.timestamp(position),
+            bubble.setText(scrubLabel(PreviewHudTiming.clock(position),
                                       timeBoxWords(SeekThumbnailPreferences.mode(mContext), chapter)));
         else
             bubble.setText(mCurrentTime == null ? "" : mCurrentTime.getText());
         if (mProgress.getWidth() <= 0)
             return;
-        float cardDensity = mContext.getResources().getDisplayMetrics().density;
-        bubble.setMaxWidth(Math.round((SEEK_PICTURE_WIDTH_DP - 24) * cardDensity));
         float density = mContext.getResources().getDisplayMetrics().density;
-        // The time box is the card (player v8-v11): no tooltip; the card behind it is drawn by placeSeekPicture.
-        bubble.setBackground(null);
-        bubble.setGravity(Gravity.START | Gravity.BOTTOM);
+        android.graphics.Bitmap frame = seekFrame(bubble, position);
+        shapeTimeBox(bubble, frame != null, density);
         bubble.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
         keepUnclipped(bubble);
         ChapterMarkers markers = mControllerViewLeft.findViewById(R.id.preview_chapter_markers);
@@ -2075,7 +2087,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         // Raised clearly above the dot (approved 0.156 HUD), so the time never sits on it.
         bubble.setTranslationY(mProgress.getY() + mProgress.getHeight() / 2f - bubble.getMeasuredHeight() -
                                SCRUB_BUBBLE_GAP_DP * density);
-        placeSeekPicture(bubble, x + bubble.getMeasuredWidth() / 2f, position, density);
+        placeSeekPicture(bubble, frame, density);
         if (mControlBar.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
             ViewGroup.MarginLayoutParams safe = (ViewGroup.MarginLayoutParams)mControlBar.getLayoutParams();
             int inset = Math.max(Math.round(24 * density), Math.round(mControllerViewLeft.getHeight() * .04f));
@@ -3718,16 +3730,17 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         float speed = PlayerService.sPlayerService != null ? PlayerService.sPlayerService.getAudioSpeed() : 1f;
         if (experimentalUi()) {
             if (mEndTime != null)
-                mEndTime.setText(duration > 0 ? PreviewHudTiming.timestamp(duration) : "—");
+                // PLAYER.md: "7:41 / 46:30 · Ends 21:50" (owner, 6 Dec, screenshots 21:11).
+                mEndTime.setText(duration > 0 ? PreviewHudTiming.positionAndLength(position, duration) : "—");
             TextView finish =
                 mControllerViewLeft == null ? null : mControllerViewLeft.findViewById(R.id.preview_end_time);
             if (finish != null) {
                 long end = PreviewHudTiming.end(now, duration, position, speed);
                 boolean predicting = duration > 0;
                 finish.setVisibility(predicting ? View.VISIBLE : View.GONE);
-                finish.setText(predicting ? "Ends at " + getDateFormat().format(new Date(end)) : "");
+                finish.setText(predicting ? "Ends " + getDateFormat().format(new Date(end)) : "");
             }
-            // The "·" between total runtime and "Ends at" only shows when "Ends at" does.
+            // The "·" between the time and "Ends" only shows when "Ends" does.
             View separator =
                 mControllerViewLeft == null ? null : mControllerViewLeft.findViewById(R.id.preview_end_separator);
             if (separator != null)
