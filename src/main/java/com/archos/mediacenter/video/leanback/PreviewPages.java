@@ -437,6 +437,24 @@ public final class PreviewPages extends FrameLayout {
         setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
     }
 
+    /** R26: focus waits on the page itself (never the top bar) while the hero card is swapped. */
+    private boolean heroFocusParked;
+
+    private void parkFocusOnPage() {
+        heroFocusParked = true;
+        setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
+        requestFocus();
+        setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
+    }
+
+    /** R26: the new hero card's More takes the focus the old card's More had. */
+    private void handFocusToMore(View card) {
+        heroFocusParked = false;
+        View more = card.findViewWithTag("hero:info");
+        if (more != null && more.isFocusable())
+            more.requestFocus();
+    }
+
     private View tagged(View root, String tag) {
         if (tag != null && tag.equals(root.getTag()) && root.isFocusable())
             return root;
@@ -3426,6 +3444,11 @@ public final class PreviewPages extends FrameLayout {
             boolean changingHero = tab == 0 && c.type == HERO && featuredDirection != 0 && motionAllowed();
             android.graphics.drawable.BitmapDrawable outgoing = changingHero ? snapshot(v, false) : null;
             android.graphics.drawable.BitmapDrawable outgoingWords = changingHero ? snapshot(v, true) : null;
+            // R26 (owner, 7 Dec): removing the card that holds the focused More let Android give focus to the first
+            // focusable view on screen, Home in the top bar. Park it on the page first; the new card's More takes it.
+            boolean heroHadFocus = c.type == HERO && tab == 0 && v.hasFocus();
+            if (heroHadFocus)
+                parkFocusOnPage();
             v.removeAllViews();
             v.setFocusable(false);
             v.setOnClickListener(null);
@@ -3464,6 +3487,8 @@ public final class PreviewPages extends FrameLayout {
                         new LinearLayout.LayoutParams(TvLayout.heroWidth(getContext()), cardHeight);
                     cardSize.gravity = Gravity.CENTER_HORIZONTAL;
                     v.addView(featured, cardSize);
+                    if (heroHadFocus || restoringFocus && findFocus() == PreviewPages.this)
+                        handFocusToMore(featured);
                     // The dots sit at the hero's foot, centred, so the hero keeps its size and the row still peeks.
                     List<Entry> heroes = featuredCandidates();
                     if (featuredIndicators == null)

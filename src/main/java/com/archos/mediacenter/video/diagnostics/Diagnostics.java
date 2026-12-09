@@ -520,6 +520,17 @@ public final class Diagnostics
                 ViewTreeObserver.OnGlobalFocusChangeListener listener = (old, next) ->
                 {
                     uiFocus = viewId(next);
+                    // R26 (owner, 7 Dec): focus taken from a view that then left the screen logged nothing. Now
+                    // it is a focus_lost event naming what took it.
+                    if (enabled && old != null && next != null)
+                    {
+                        View lost = old;
+                        String lostId = viewId(old), takenBy = viewId(next), screen = a.getClass().getSimpleName();
+                        next.post(() -> {
+                            if (focusLost(lost.isAttachedToWindow(), lost.isShown()))
+                                event("focus_lost", "screen", screen, "lost", lostId, "taken_by", takenBy);
+                        });
+                    }
                     if (enabled && sessionState != null)
                         sessionState.edit()
                             .putString("last_screen", a.getClass().getSimpleName())
@@ -1317,6 +1328,12 @@ public final class Diagnostics
             written++;
         }
         return out.toString();
+    }
+
+    /** R26: focus counts as lost when the view that had it has left the screen. */
+    public static boolean focusLost(boolean attached, boolean shown)
+    {
+        return !attached || !shown;
     }
 
     /** R20: the app's own memory (Java and native) above which an incident is captured. */
