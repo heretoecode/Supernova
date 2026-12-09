@@ -17,6 +17,7 @@ package com.archos.mediacenter.video.info;
 import android.content.Context;
 
 import com.archos.mediaprovider.video.LoaderUtils;
+import com.archos.mediacenter.video.browser.loader.PlainQuery;
 import com.archos.mediacenter.video.browser.loader.VideoLoader;
 import com.archos.mediaprovider.video.VideoStore;
 
@@ -50,6 +51,15 @@ public class SingleVideoLoader extends VideoLoader {
         mVideoId = -1;
         mPath = path;
         init();
+    }
+
+    /** R19: the row of {@code new SingleVideoLoader(context, path)} as a plain read. */
+    public static PlainQuery plainByPath(String path) {
+        String selection = VideoStore.Video.VideoColumns.DATA + " = ?";
+        if (LoaderUtils.mustHideUserHiddenObjects()) {
+            selection = LoaderUtils.HIDE_USER_HIDDEN_FILTER + " AND " + selection;
+        }
+        return new PlainQuery(VideoLoader.mProjection, selection, new String[] {path}, null);
     }
 
     @Override

@@ -446,7 +446,7 @@ public final class LocalStorageView extends LinearLayout {
     private void lookUp(Uri target, int token) {
         Map<String, Video> found = new HashMap<>();
         try (Cursor cursor =
-                 new LibraryFileLookup(getContext().getApplicationContext(), target).loadInBackground()) {
+                 LibraryFileLookup.plain(target).read(getContext().getApplicationContext())) {
             if (cursor != null) {
                 VideoCursorMapper mapper = new VideoCursorMapper();
                 mapper.publicBindColumns(cursor);

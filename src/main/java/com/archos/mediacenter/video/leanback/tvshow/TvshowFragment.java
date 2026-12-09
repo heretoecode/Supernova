@@ -194,10 +194,8 @@ public class TvshowFragment extends DetailsFragmentWithLessTopOffset implements 
         artworkWorker().execute(() -> {
             List<Season> seasons =
                 new ArrayList<>();
-            // R19: a screen loader built off the main thread needs a Looper, or it throws.
-            if (Looper.myLooper() == null)
-                Looper.prepare();
-            try (Cursor cursor = new SeasonsLoader(app, target.getTvshowId()).loadInBackground()) {
+            // R19: a plain database read, never a screen loader, off the main thread.
+            try (Cursor cursor = SeasonsLoader.plain(target.getTvshowId()).read(app)) {
                 if (cursor != null) {
                     SeasonCursorMapper mapper =
                         new SeasonCursorMapper();
@@ -1198,9 +1196,7 @@ public class TvshowFragment extends DetailsFragmentWithLessTopOffset implements 
                     VideoLoader.GRIDVIDEO_THROTTLE_DELAY);
             }
             if (loader != null) {
-                // Using a CursorLoader but outside of the LoaderManager : need to make sure the Looper is ready
-                if (Looper.myLooper() == null)
-                    Looper.prepare();
+                // R19: key handling runs on the main thread, where a loader has its Looper.
                 Cursor c = loader.loadInBackground();
                 Tvshow tvshow = null;
                 for (int i = 0; i < c.getCount(); i++) {

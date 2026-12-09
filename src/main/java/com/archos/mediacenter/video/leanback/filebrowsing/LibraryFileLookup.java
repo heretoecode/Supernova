@@ -2,6 +2,8 @@ package com.archos.mediacenter.video.leanback.filebrowsing;
 
 import android.content.Context;
 import android.net.Uri;
+import com.archos.mediacenter.video.browser.loader.PlainQuery;
+import com.archos.mediacenter.video.browser.loader.VideoLoader;
 import com.archos.mediacenter.video.browser.loader.VideosInFolderLoader;
 import com.archos.mediaprovider.video.VideoStore;
 
@@ -28,20 +30,37 @@ public final class LibraryFileLookup extends VideosInFolderLoader
         return path.startsWith("/") ? "file:" + path : key(Uri.parse(path));
     }
 
-    @Override
-    public String getSelection()
+    /** R19: the rows of {@code new LibraryFileLookup(context, folder)} as a plain read, for worker threads. */
+    public static PlainQuery plain(Uri folder)
+    {
+        String path = VideosInFolderLoader.folderPath(databasePath(folder));
+        return new PlainQuery(VideoLoader.mProjection, lookupSelection(), lookupArgs(path), null);
+    }
+
+    private static String lookupSelection()
     {
         String data = VideoStore.MediaColumns.DATA;
         return data + " NOT LIKE ? ESCAPE '\\' AND " + data + " LIKE ? ESCAPE '\\'";
     }
 
+    private static String[] lookupArgs(String folder)
+    {
+        // Preserve literal '%' and '_' in real folder names.
+        String escaped = folder.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        return new String[] {escaped + "%/%", escaped + "%"};
+    }
+
+    @Override
+    public String getSelection()
+    {
+        return lookupSelection();
+    }
+
     @Override
     public String[] getSelectionArgs()
     {
-        // Parent loader adds the trailing slash. Preserve literal '%' and '_' in real folder names.
+        // Parent loader adds the trailing slash.
         String[] original = super.getSelectionArgs();
-        String folder = original[0].substring(0, original[0].length() - 3);
-        String escaped = folder.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-        return new String[] {escaped + "%/%", escaped + "%"};
+        return lookupArgs(original[0].substring(0, original[0].length() - 3));
     }
 }

@@ -22,7 +22,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.BaseColumns;
 
-import androidx.loader.content.CursorLoader;
 
 import com.archos.environment.ArchosUtils;
 import com.archos.filecorelibrary.FileComparator;
@@ -278,16 +277,17 @@ public class UpdateNextTask
                 // binge watch mode to find next episode
                 if (binge && currentEpisodeId != -1)
                 {
-                    CursorLoader loader = new NextEpisodeLoader(ArchosUtils.getGlobalContext(), (EpisodeTags)tags);
-                    Cursor c = loader.loadInBackground();
-                    if (c.getCount() > 0)
+                    // R19: a plain database read, never a screen loader, on this worker thread.
+                    Cursor c = NextEpisodeLoader.plain((EpisodeTags) tags).read(ArchosUtils.getGlobalContext());
+                    if (c != null && c.getCount() > 0)
                     {
                         c.moveToFirst();
                         int dataColumn = c.getColumnIndex(VideoStore.MediaColumns.DATA);
                         if (dataColumn >= 0)
                             nextUri = Uri.parse(c.getString(dataColumn));
                     }
-                    c.close();
+                    if (c != null)
+                        c.close();
                     if (log.isDebugEnabled())
                         log.debug("UpdateNextTask.Result binge mode {}", privateLocation(nextUri));
                     if (nextUri != null)

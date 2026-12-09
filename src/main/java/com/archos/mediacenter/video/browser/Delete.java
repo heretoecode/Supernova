@@ -767,14 +767,13 @@ public class Delete {
                 result.add(uri);
             }
         }
-        if (Looper.myLooper() == null)
-            Looper.prepare();
+        // R19: plain database reads, never screen loaders, on this worker thread.
+        Context app = ArchosUtils.getGlobalContext();
 
         //check if episode of a TV SHOW
         if("file".equals(fileUri.getScheme()))
             fileUri = Uri.parse(fileUri.getPath());
-        SingleVideoLoader videoLoader = new SingleVideoLoader(ArchosUtils.getGlobalContext(), fileUri.toString());
-        Cursor cursor = videoLoader.loadInBackground();
+        Cursor cursor = SingleVideoLoader.plainByPath(fileUri.toString()).read(app);
 
         if(cursor!=null&&cursor.getCount()>0){
             cursor.moveToFirst();
@@ -786,9 +785,8 @@ public class Delete {
 
                 EpisodeTags tags = (EpisodeTags) video.getFullScraperTags(ArchosUtils.getGlobalContext());
                 if (tags != null) {
-                    EpisodesLoader episodesLoader = new EpisodesLoader(ArchosUtils.getGlobalContext(), tags.getShowId(), tags.getSeason(), false);
                     boolean shouldDeleteSeasonExportedFiles = true;
-                    Cursor cursor2 = episodesLoader.loadInBackground();
+                    Cursor cursor2 = EpisodesLoader.plain(tags.getShowId(), tags.getSeason()).read(app);
                     if (cursor2 != null && cursor2.getCount() > 0) {
                         cursor2.moveToFirst();
                         VideoCursorMapper videoCursorMapper2 = new VideoCursorMapper();
@@ -800,14 +798,14 @@ public class Delete {
                                 break;
                             }
                         } while (cursor2.moveToNext());
-                        cursor2.close();
                     }
+                    if (cursor2 != null)
+                        cursor2.close();
                     if (shouldDeleteSeasonExportedFiles) {
                         //add nfo/jpg files to delete
 
-                        SeasonsLoader seasonLoader = new SeasonsLoader(ArchosUtils.getGlobalContext(), tags.getShowId());
                         boolean shouldDeleteShowExportedFiles = true;
-                        Cursor cursor3 = seasonLoader.loadInBackground();
+                        Cursor cursor3 = SeasonsLoader.plain(tags.getShowId()).read(app);
 
                         if (cursor3 != null && cursor3.getCount() > 0) {
 
@@ -821,8 +819,9 @@ public class Delete {
                                     break;
                                 }
                             } while (cursor3.moveToNext());
-                            cursor3.close();
                         }
+                        if (cursor3 != null)
+                            cursor3.close();
                         //add season poster file
                         String formatedName = parentUri + NfoParser.getCustomSeasonPosterName(tags.getShowTitle(), tags.getSeason());
                         if (formatedName != null)

@@ -607,8 +607,7 @@ public class CollectionFragment extends DetailsFragmentWithLessTopOffset impleme
                 loader = new AllCollectionsLoader(getActivity(), sortOrder, showWatched);
             }
             if (loader != null) {
-                // Using a CursorLoader but outside of the LoaderManager : need to make sure the Looper is ready
-                if (Looper.myLooper()==null) Looper.prepare();
+                // R19: key handling runs on the main thread, where a loader has its Looper.
                 Cursor c = loader.loadInBackground();
                 Collection collection = null;
                 for (int i = 0; i < c.getCount(); i++) {

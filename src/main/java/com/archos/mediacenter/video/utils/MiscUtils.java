@@ -82,9 +82,6 @@ public class MiscUtils {
 
     public static Handler getHandler() {
         if (handler == null) {
-            if (Looper.myLooper() == null) {
-                Looper.prepare(); // prepare lopper if necessary
-            }
             handler = new Handler(Looper.getMainLooper()); // use main lopper
         }
         return handler;

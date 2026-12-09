@@ -31,23 +31,33 @@ public class VideosInFolderLoader extends VideoLoader {
     public VideosInFolderLoader(Context context, String path) {
         super(context);
 
-        mPathForVideoDbQuery = path;
-        if (!mPathForVideoDbQuery.endsWith("/")&&!mPathForVideoDbQuery.startsWith("content")) {
-            mPathForVideoDbQuery += "/";
-        }
+        mPathForVideoDbQuery = folderPath(path);
         init();
+    }
+
+    /** The folder as the database stores it: a trailing slash, except for content uris. */
+    public static String folderPath(String path) {
+        if (!path.endsWith("/") && !path.startsWith("content")) {
+            return path + "/";
+        }
+        return path;
+    }
+
+    /** R19: the rows of {@code new VideosInFolderLoader(context, path)} as a plain read. */
+    public static PlainQuery plain(String path) {
+        String folder = folderPath(path);
+        return new PlainQuery(VideoLoader.mProjection, folderSelection(VideoLoader.visibleSelection(false)),
+            new String[] {folder + "%/%", folder + "%.%"}, null);
+    }
+
+    private static String folderSelection(String common) {
+        return common + " AND " + VideoStore.Video.VideoColumns.DATA + " NOT LIKE ?"
+            + " AND " + VideoStore.Video.VideoColumns.DATA + " LIKE ?";
     }
 
     @Override
     public String getSelection() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(super.getSelection()); // get common selection from the parent
-
-        sb.append(" AND ");
-        sb.append(VideoStore.Video.VideoColumns.DATA + " NOT LIKE ?");
-        sb.append(" AND ");
-        sb.append(VideoStore.Video.VideoColumns.DATA + " LIKE ?");
-        return sb.toString();
+        return folderSelection(super.getSelection());
     }
 
     @Override

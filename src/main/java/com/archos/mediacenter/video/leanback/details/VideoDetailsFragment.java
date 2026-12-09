@@ -2250,17 +2250,15 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                         mTrailers = null;
                     // Check if we have the next episode
                     if (tags instanceof EpisodeTags) {
-                        // Using a CursorLoader but outside of the LoaderManager : need to make sure the Looper is ready
-                        if (Looper.myLooper() == null)
-                            Looper.prepare();
-                        CursorLoader loader = new NextEpisodeLoader(getActivity(), (EpisodeTags) tags);
-                        Cursor c = loader.loadInBackground();
-                        if (c.getCount() > 0) {
+                        // R19: a plain database read, never a screen loader, off the main thread.
+                        Cursor c = NextEpisodeLoader.plain((EpisodeTags) tags).read(mActivity);
+                        if (c != null && c.getCount() > 0) {
                             c.moveToFirst();
                             mNextEpisode =
                                 (Episode) new CompatibleCursorMapperConverter(new VideoCursorMapper()).convert(c);
                         }
-                        c.close();
+                        if (c != null)
+                            c.close();
                     }
                     result = tags;
                 } catch (Exception e) {
@@ -3032,9 +3030,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 loader = new EpisodesLoader(getActivity(), tags.getShowId(), -1, true);
             }
             if (loader != null) {
-                // Using a CursorLoader but outside of the LoaderManager : need to make sure the Looper is ready
-                if (Looper.myLooper() == null)
-                    Looper.prepare();
+                // R19: key handling runs on the main thread, where a loader has its Looper.
                 Cursor c = loader.loadInBackground();
                 Video video = null;
                 for (int i = 0; i < c.getCount(); i++) {

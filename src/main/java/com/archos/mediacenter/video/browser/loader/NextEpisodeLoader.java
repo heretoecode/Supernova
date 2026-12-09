@@ -43,6 +43,27 @@ public class NextEpisodeLoader extends VideoLoader {
         init();
     }
 
+    /** R19: the rows of {@code new NextEpisodeLoader(context, tags)} as a plain read. */
+    public static PlainQuery plain(EpisodeTags episodeTags) {
+        long show = episodeTags.getShowId();
+        int season = episodeTags.getSeason();
+        int next = episodeTags.getEpisode() + 1;
+        String[] args = {
+            Long.toString(show),
+            Integer.toString(season),
+            Integer.toString(next),
+            Integer.toString(season + 1),
+            Integer.toString(1)
+        };
+        return new PlainQuery(VideoLoader.mProjection, nextSelection(VideoLoader.visibleSelection(false)), args,
+            nextSortOrder());
+    }
+
+    private static String nextSortOrder() {
+        return VideoStore.Video.VideoColumns.SCRAPER_E_SEASON + ", "
+            + VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE + " LIMIT 1";
+    }
+
     @Override
     public String getSortOrder() {
         // Optimized sort order using series_episode index
@@ -52,8 +73,12 @@ public class NextEpisodeLoader extends VideoLoader {
 
     @Override
     public String getSelection() {
+        return nextSelection(super.getSelection());
+    }
+
+    private static String nextSelection(String common) {
         StringBuilder sb = new StringBuilder();
-        sb.append(super.getSelection()); // get common selection from the parent
+        sb.append(common); // get common selection from the parent
 
         if (sb.length()>0) { sb.append(" AND "); }
         sb.append(VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID + "=?");

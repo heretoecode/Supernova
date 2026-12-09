@@ -52,8 +52,18 @@ public class SeasonsLoader extends VideoLoader {
 
     @Override
     public String[] getProjection() {
-        Log.d(TAG, "getProjection mShowId = " + mShowId);
+        return seasonProjection();
+    }
 
+    /** R19: the rows of {@code new SeasonsLoader(context, show)} as a plain read. */
+    public static PlainQuery plain(long showId) {
+        String selection = VideoLoader.visibleSelection(false) + " AND " + VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID
+            + "=?) GROUP BY (" + VideoStore.Video.VideoColumns.SCRAPER_E_SEASON;
+        String[] args = {Long.toString(showId)};
+        return new PlainQuery(seasonProjection(), selection, args, VideoStore.Video.VideoColumns.SCRAPER_E_SEASON);
+    }
+
+    private static String[] seasonProjection() {
         return new String[] {
                 VideoStore.MediaColumns.DATA,
                 VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID,

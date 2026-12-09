@@ -27,7 +27,7 @@ import android.content.Context;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ProcessLifecycleOwner;
-import androidx.loader.content.CursorLoader;
+import com.archos.mediacenter.video.browser.loader.PlainQuery;
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteException;
@@ -167,10 +167,11 @@ public class UpdateRecommendationsService extends Service implements DefaultLife
 		Cursor c = null;
 
 		try {
-			CursorLoader cursorloader = new CursorLoader(this,VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
-					mProjection, SELECT_LAST_PLAYED+HIDE_WATCHED_FILTER+" AND "+ LoaderUtils.HIDE_USER_HIDDEN_FILTER, null,
-					SORT_LAST_PLAYED);
-			c = cursorloader.loadInBackground();
+			// R19: a plain database read, never a screen loader, on the service's worker thread.
+			String selection = SELECT_LAST_PLAYED + HIDE_WATCHED_FILTER + " AND " + LoaderUtils.HIDE_USER_HIDDEN_FILTER;
+			c = new PlainQuery(mProjection, selection, null, SORT_LAST_PLAYED).read(this);
+			if (c == null)
+				return;
 			mNameColumn = c.getColumnIndex(Columns.NAME);
 			mIDColumns = c.getColumnIndex(Columns.ID);
 			mProgressColumns = c.getColumnIndex(VideoColumns.BOOKMARK);

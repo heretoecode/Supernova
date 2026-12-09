@@ -2298,7 +2298,7 @@ public final class UniversalFileBrowser extends LinearLayout {
     private void loadIndexed(Uri target, int token) {
         Map<String, Video> found = new HashMap<>();
         try (Cursor cursor =
-                 new VideosInFolderLoader(getContext().getApplicationContext(), target.toString()).loadInBackground()) {
+                 VideosInFolderLoader.plain(target.toString()).read(getContext().getApplicationContext())) {
             if (cursor != null) {
                 VideoCursorMapper mapper = new VideoCursorMapper();
                 mapper.publicBindColumns(cursor);

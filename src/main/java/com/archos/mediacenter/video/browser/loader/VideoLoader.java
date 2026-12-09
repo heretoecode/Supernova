@@ -247,17 +247,18 @@ public abstract class VideoLoader extends CursorLoader implements CompatAndSDKCu
 
     @Override
     public String getSelection() {
-        StringBuilder sb = new StringBuilder(com.archos.mediaprovider.video.PersonalVideoActions.VISIBLE);
+        return visibleSelection(mForceHideVideos);
+    }
 
+    /** The common selection every video loader starts from, without building a loader (R19). */
+    public static String visibleSelection(boolean hideWatched) {
+        StringBuilder sb = new StringBuilder(com.archos.mediaprovider.video.PersonalVideoActions.VISIBLE);
         if (LoaderUtils.mustHideUserHiddenObjects()) {
             sb.append(" AND ").append(LoaderUtils.HIDE_USER_HIDDEN_FILTER);
         }
-
-        if (LoaderUtils.mustHideWatchedVideo()||mForceHideVideos) {
-            if (sb.length()>0) { sb.append(" AND "); }
-            sb.append(LoaderUtils.HIDE_WATCHED_FILTER);
+        if (LoaderUtils.mustHideWatchedVideo() || hideWatched) {
+            sb.append(" AND ").append(LoaderUtils.HIDE_WATCHED_FILTER);
         }
-
         return sb.toString();
     }
 

@@ -55,15 +55,18 @@ public class EpisodesLoader extends VideoLoader {
      * building a loader throws (a CursorLoader needs a main-thread handler). Arguments: the show's id.
      */
     public static String plainSelection() {
-        StringBuilder sb = new StringBuilder(com.archos.mediaprovider.video.PersonalVideoActions.VISIBLE);
-        if (LoaderUtils.mustHideUserHiddenObjects()) {
-            sb.append(" AND ").append(LoaderUtils.HIDE_USER_HIDDEN_FILTER);
+        return VideoLoader.visibleSelection(false) + " AND " + VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID + "=?";
+    }
+
+    /** R19: the rows of {@code new EpisodesLoader(context, show, season, false)} as a plain read. */
+    public static PlainQuery plain(long showId, int seasonNumber) {
+        String selection = plainSelection();
+        String[] args = {Long.toString(showId)};
+        if (seasonNumber != -1) {
+            selection += " AND " + VideoStore.Video.VideoColumns.SCRAPER_E_SEASON + "=?";
+            args = new String[] {Long.toString(showId), Integer.toString(seasonNumber)};
         }
-        if (LoaderUtils.mustHideWatchedVideo()) {
-            sb.append(" AND ").append(LoaderUtils.HIDE_WATCHED_FILTER);
-        }
-        sb.append(" AND ").append(VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID).append("=?");
-        return sb.toString();
+        return new PlainQuery(VideoLoader.mProjection, selection, args, plainSortOrder());
     }
 
     public static String plainSortOrder() {
