@@ -136,6 +136,8 @@ public final class PreviewSearch extends LinearLayout {
     private boolean listening;
     private LinearLayout recentChips;
     private View recentLine;
+    private LinearLayout resultColumn;
+    private int levelShift;
     private String filter = ALL;
     private String lastQuery = "";
 
@@ -217,7 +219,7 @@ public final class PreviewSearch extends LinearLayout {
         keyboardColumn.addView(search, searchSize);
         query.setShowSoftInputOnFocus(false);
 
-        LinearLayout resultColumn = new LinearLayout(activity);
+        resultColumn = new LinearLayout(activity);
         resultColumn.setOrientation(VERTICAL);
         panel.addView(resultColumn, new LayoutParams(0, -1, .59f));
         LinearLayout top = new LinearLayout(activity);
@@ -287,6 +289,57 @@ public final class PreviewSearch extends LinearLayout {
         }
         if (!restoring)
             keyboard.focusLastKey();
+    }
+
+    /**
+     * P107 (owner, 5 Dec): the right-hand column's first line ("Searching for …" while a search runs, the first heading
+     * before typing) sits on the search box's centre line; everything under it moves up by the same amount. Measured
+     * after each layout, so it holds whatever the font and the size.
+     */
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        TextView first = firstRightLine();
+        if (first == null || searchBox == null || resultColumn == null || first.getHeight() == 0)
+            return;
+        int box = yIn(searchBox) + searchBox.getHeight() / 2;
+        int line = yIn(first) + (first.getPaddingTop() + first.getHeight() - first.getPaddingBottom()) / 2;
+        int delta = line - box;
+        if (Math.abs(delta) < 1)
+            return;
+        levelShift -= delta;
+        post(() -> {
+            LayoutParams size = (LayoutParams) resultColumn.getLayoutParams();
+            if (size.topMargin == levelShift)
+                return;
+            size.topMargin = levelShift;
+            resultColumn.setLayoutParams(size);
+        });
+    }
+
+    /** The right column's first line: the searching title, else the first heading of the landing, else none. */
+    private TextView firstRightLine() {
+        if (searchingLine != null && searchingLine.getVisibility() == VISIBLE)
+            return searchingTitle;
+        if (guidancePanel == null || guidancePanel.getVisibility() != VISIBLE)
+            return null;
+        if (recentLine != null && recentLine.getVisibility() == VISIBLE)
+            return (TextView) ((ViewGroup) recentLine).getChildAt(0);
+        if (genreHeading != null && genreHeading.getVisibility() == VISIBLE)
+            return genreHeading;
+        return null;
+    }
+
+    private int yIn(View view) {
+        int y = 0;
+        View at = view;
+        while (at != null && at != this) {
+            y += at.getTop();
+            at = at.getParent() instanceof View ? (View) at.getParent() : null;
+            if (at != null && at != this)
+                y -= at.getScrollY();
+        }
+        return y;
     }
 
     // ---- before typing: recent searches and "What you can search" ------------------------------------------
