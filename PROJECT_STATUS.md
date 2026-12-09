@@ -1,13 +1,13 @@
 # Supernova — project status
 
-Updated 7 December 2026. **Released: 0.158.20** (signed 4 Dec, run 47415143156). The owner's walkthrough is finished:
-every item checked (`docs/0.158/REVIEW_0158_20.md`). **Next run, ready to start when the owner's usage resets:**
-`docs/0.158/BRIEF_0158_F.md`, four steps with one signed APK each, stopping after each for "continue" or "stop":
-0.158.21 crashes, walkthrough bugs and Settings · 0.158.22 speed and the remaining bugs · 0.158.23 connections and
-NOVA's five · 0.158.24 diagnostics that find the faults. Planning is on `claude/stability-polish-planning-fbm9ta`
-(merge into the working branch first). Then 0.159 (NOVA clean-out, performance pass) and 0.160; see ROADMAP.md.
-Users and tags approved and Ready for deployment (`USERS_TAGS.md`). Keep this page short and current: update it at the
-end of every session.
+Updated 9 December 2026. **Released: 0.158.20** (signed 4 Dec); its walkthrough is complete (`docs/0.158/REVIEW_0158_20.md`).
+**In progress:** the four-step run `docs/0.158/BRIEF_0158_F.md` on the working branch: 0.158.21 (crashes, walkthrough
+bugs, Settings, scanning rules) in conformance; 0.158.22 (speed, the rest of the 0.158.20 bugs) and 0.158.23
+(connections, NOVA's five) built and waiting; 0.158.24 (diagnostics) next. **Coding stops for the week after 0.158.24**;
+then the owner's thorough walkthrough and bug finding, fixed before 0.159 (NOVA clean-out, performance pass) and
+0.160 (NOVA catch-up incl. NOVA's newest releases, held until now; bug hunt; spring clean). See ROADMAP.md and
+`docs/DISCUSSION_HANDOVER.md` (9 Dec). Users and tags approved and Ready for deployment (`USERS_TAGS.md`). Keep this
+page short and current: update it at the end of every session.
 
 ## 0.158 part C, the last run (3 Dec): **0.158.18 signed** (run 47201574501, from green conformance run 47193245592 on `c53be74`)
 Artifact `supernova-0157-signed-qa` (`Supernova_0.158.18.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47201574501/artifacts/15771138678.
