@@ -50,6 +50,8 @@ and how the owner works. **If you are new: read this file, then the "Start here"
   seen together on one screen; never one picture per item. Applying agreed rules (`docs/design/RULES.md`) to an
   approved page needs no mock-up (at most one sample screen); only genuinely new pieces are drawn. With each picture,
   one line in the message (not on the picture) says what is new to look at.
+- **Colours from screenshots only (owner, 5 Dec 2026):** the TV gives photos and videos of the screen a colour cast;
+  judge colours from Hold-Home screenshots, never from photos or videos (use those for layout, focus and timing).
 - **Reviewing a page (owner, 17 Nov 2026):** one page at a time; when moving to a new page, first send its latest
   mock-ups (for a side-by-side look) and its checklist from the page sheet (`docs/design/pages/`).
 - **Signing: standing approval (owner, 17 Nov 2026).** Sign every version as soon as the conformance run of the exact
@@ -191,6 +193,13 @@ is perfect** (owner, 26 Nov):
 - **Usage limit (owner, 2 Dec).** If the account's usage limit stops the run, book a `send_later` for just after the
   reset time the limit message gives (e.g. "resets 10:50pm (UTC)" → 22:52 UTC), with the brief and the next item in
   the message, so the run resumes by itself instead of when someone happens to look.
+- **Steps, one APK each (owner, 6 Dec).** A brief may split a run into steps, each ending in its own signed APK.
+  Per step: build everything in that step; run conformance, fix what fails, sign; while its runs go, **only watch
+  them and fix that step's failures: start nothing from the next step**. Once signed: push, write that APK's release
+  notes and walkthrough, bring `main` forward, then **stop**: one short message to the owner (the APK and where it
+  is, what the step built, what the next step holds); book no `send_later`; end the turn. The owner checks their usage
+  and answers **"continue"** (next step) or **"stop"** (write the not-built list and the final report, and end). These
+  rules override "never sit idle while a build runs" and "never end a turn while work remains" for that run only.
 - **What the owner is waiting for comes first (owner, 26 Nov).** When a brief holds the owner's redesigned pages, build
   those first, one page at a time to its sheet, unless the brief says otherwise; fixes fit around them.
 - **Don't stop for questions.** Use best judgement, follow the rules and page sheets, and list every judgement call

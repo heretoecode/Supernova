@@ -10,6 +10,8 @@ older player mock-up or the review notes differ, this sheet wins. Faults seen on
 - **Anchored to the facts line**, which sits at the same height for every title; above it the episode's title line
   ("Season 1 · Episode 5 · Wind River"; films have none and **no tagline**), above that the logo inside 900 × 240
   (RULES §19; a two-line logo grows upwards).
+- **Episodes: one line (owner, 5 Dec, P106):** the age badge comes first on the episode's title line ("[15] Season 1
+  · Episode 1 · Pilot"), never alone on a line of its own; films keep it first on the facts line.
 - Facts line: age badge (drawn whole, never clipped; no dot after it) · year · length · up to four genres (long-lists
   rule). No reasons line.
 - Clock top right, in the top bar's regular weight and size.

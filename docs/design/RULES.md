@@ -57,6 +57,10 @@ Sizes are at 1080p. Sources: `docs/0.157/OWNER_NOTES.md` (§n), `docs/0.157/REVI
   centred on their letters** (owner, 18 Nov; `files-review-0157-1/09` A). Tabs elsewhere keep §3/§4 for now.
 - **Behind the top bar, every page (owner, 21 Nov):** content scrolled up runs behind the bar blurred and dimmed,
   fading out at the bar's foot; never a solid band or a hard line (Home, library pages, Details).
+- **Details marks where you came from (owner, 6 Dec):** on Details (and any page opened from another), the top bar's
+  open-page mark sits on the page it was opened from: **Home** from the Home hero or a Home row; **Movies, TV Shows or
+  your own page** from that library page; **Search** from Search. Never by the title's kind (a film opened from Home
+  marks Home, not Movies).
 - **Grey box follows focus at once (owner, 21 Nov):** when focus moves to another media page in the bar, the old
   page loses its grey box immediately, not when the new page has loaded. Resting on a tool (needs OK) leaves the
   open page's grey box where it is.
@@ -414,6 +418,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   minutes it returns where you left it, focus restored. (Replaces: closed fully → Home, background → where you were.)
 - **Age rating (owner, 18 Nov):** the badge is always the first item of a title's details line (Preparing playback,
   player, Details, heroes); no reasons line.
+- **Headings come back into view (owner, 7 Dec; P109):** focusing a section's first row always shows its heading; for
+  the page's first section the page scrolls right back to its top. Headings stay unfocusable. One shared piece for
+  every page (Files tabs, Library Care, Settings, Search and the rest).
 - Read-only pages (Details tab) have nothing focusable: Down/Up scroll, one more Up returns to the tabs (§1).
 - **Moving things (one gesture app-wide):** OK picks the item up (it lifts, with ⌃⌄), Up/Down moves it, the page behind
   follows live, OK or Back puts it down; focus is locked to the item meanwhile (Home rows, list-view columns) (§19).

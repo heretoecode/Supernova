@@ -219,6 +219,11 @@ the owner's Shield check of 0.158 (stability first).
 **Owner's walkthrough every version (owner, 3 Dec):** after each version is signed the owner walks through it on the
 Shield; the bugs found are fixed along the way, in the next build, ahead of new items.
 1. **NOVA clean-out:** the remaining batches, the lock test and the measurements (map and batches 1–2 done in 0.158).
+   **Plus a loaders batch (owner, 6 Dec, after R19):** NOVA's screen loaders (`VideoLoader`, `EpisodesLoader` and
+   the rest) that Supernova code still borrows to read the library are replaced by plain database reads of its own;
+   a test fails the build if a loader is ever built off the main thread. One clean way of reading the library, the
+   same root as the search index (R11) and the one library copy kept in memory (R18); if those land in 0.158.21,
+   this batch finishes the job.
 2. **Performance pass,** measured on the slimmer app: faster everywhere (P42), faster playback start (P48), one shared
    connection pool (P49), the rest of the cheap diagnostics (P50). If the 0.158 SFTP fix (P54) already reworks the
    connection code, P48/P49 may come forward.
@@ -230,10 +235,12 @@ Shield; the bugs found are fixed along the way, in the next build, ahead of new 
 ## 0.160 — Fittings, snagging and the final clean (owner, 3 Dec)
 
 1. Fixes from the owner's 0.159 walkthrough, first.
-2. **NOVA 6.6.6–6.6.9 catch-up** (BRIEF_0158_C item 17), all but N3: TMDB reliability, plot and artwork on rescrape,
+2. [The five most relevant, with NOVA's changes since 6.6.9, moved to the next run, 0.158.21–0.158.23 (owner, 6 Dec); the rest stays here: `docs/0.158/NOVA_SINCE_669.md`] **NOVA 6.6.6–6.6.9 catch-up** (BRIEF_0158_C item 17), all but N3: TMDB reliability, plot and artwork on rescrape,
    watched-status order, Trakt (stop at the credits, sign-outs, list IDs), credit markers, AC3 recoding, A/V sync
    drift, notification sounds, HDMI refresh changes, % in file names, IPv6 and long host names, same-title episode
    matches, local import notifications. First check NOVA for newer releases (CLAUDE.md).
+   **NOVA's newest releases (Dec 2026, incl. FFmpeg and other library updates): held until the 0.158.21–0.158.24
+   run is done (owner, 9 Dec); then checked and planned, here or in their own build.**
 3. P47's subtitle listing for network folders back on, once SFTP playback is sound (held out in 0.158.17).
 4. **Bug hunt (P43),** over everything, after the clean-out, speed work and NOVA fixes.
 5. **Library spring clean (P51),** last.
