@@ -659,6 +659,13 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         }
         for (Row row : bindings.values())
             row.refresh();
+        for (int i = 0; i < body.getChildCount(); i++) {
+            View child = body.getChildAt(i);
+            if (child instanceof Row) {
+                View next = i + 1 < body.getChildCount() ? body.getChildAt(i + 1) : null;
+                ((Row)child).separated(next instanceof Row);
+            }
+        }
     }
 
     /**
@@ -803,19 +810,25 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         list.setEntries(sheet[1]);
     }
 
-    /** Short choices are shown inline as a segmented control and changed with Left/Right (owner rule: ≤ ~5). */
+    /**
+     * Up to five choices change on the row with Left / Right (RULES §8): two as chips, three to five as one value
+     * with ‹ › (P79, 0.158.21; before, up to five short choices were drawn as chips). More go to the choice list.
+     */
     static boolean inline(ListPreference list) {
         CharSequence[] entries = list.getEntries();
         if (entries == null || entries.length < 2 || entries.length > 5)
             return false;
-        int total = 0;
         for (CharSequence entry : entries) {
-            // "Skip when binge-watching" (24 letters) is the longest chip name in the sheet.
-            if (entry == null || entry.length() > 24)
+            // "Skip when binge-watching" (24 letters) is the longest choice in the sheet.
+            if (entry == null || entry.length() > 28)
                 return false;
-            total += entry.length();
         }
-        return total <= 44;
+        return true;
+    }
+
+    /** RULES §8: three or more choices are a stepper, two are chips. */
+    static boolean stepper(ListPreference list) {
+        return inline(list) && list.getEntries().length > 2;
     }
 
     private final class Row extends LinearLayout {
@@ -824,6 +837,13 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         final TextView title, description, value;
         final LinearLayout segments;
         final SwitchCompat toggle;
+        final android.widget.ImageView icon;
+        final android.graphics.drawable.Drawable separator;
+
+        /** RULES §5: lines go only between rows, never under the last row of a section (P79). */
+        void separated(boolean yes) {
+            setForeground(yes ? separator : null);
+        }
 
         // Intentional bridge to the pinned AndroidX 1.2.1 model: preserve its native click/dependency/action semantics.
         @SuppressLint("RestrictedApi")
@@ -841,8 +861,17 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             setFocusableInTouchMode(true);
             setTag("settings.preference." + entry.actualKey(getContext()));
             Diagnostics.semantic(this, "settings:preference:" + entry.actualKey(getContext()));
-            setBackground(SupernovaStyle.rowFocus(getContext()));
+            // The mock-ups (`settings-v3/tv/01`–`20`): the focused row is filled white with black words (P79).
+            setBackground(SupernovaStyle.focusFill(getContext(), SupernovaStyle.SMALL_BOX_RADIUS_DP));
             SharedThreePanel.rowSeparator(this);
+            separator = getForeground();
+            icon = new android.widget.ImageView(getContext());
+            icon.setTag("settings.row.icon");
+            PreviewIcon rowIcon = new PreviewIcon(SettingsLayout.icon(entry.key));
+            icon.setImageDrawable(rowIcon);
+            LayoutParams iconSize = new LayoutParams(dp(16), dp(16));
+            iconSize.rightMargin = dp(12);
+            addView(icon, iconSize);
             LinearLayout words = new LinearLayout(getContext());
             words.setOrientation(VERTICAL);
             words.setGravity(Gravity.CENTER_VERTICAL);
@@ -865,7 +894,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             segments.setTag("settings.segments");
             segments.setGravity(Gravity.CENTER_VERTICAL);
             segments.setPadding(dp(2), dp(2), dp(2), dp(2));
-            segments.setBackground(SupernovaStyle.rounded(getContext(), 0xFF1B1D22, 9));
             LayoutParams segmentsSize = new LayoutParams(-2, -2);
             segmentsSize.leftMargin = dp(12);
             line.addView(segments, segmentsSize);
@@ -895,8 +923,14 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 }
                 if (!preference.isEnabled() || !preference.isSelectable())
                     return;
-                if (preference instanceof ListPreference && inline((ListPreference)preference))
-                    return; // inline choices change with Left/Right
+                if (preference instanceof ListPreference && inline((ListPreference)preference)) {
+                    // Inline choices change with Left/Right; OK only runs a row's own click (P82: What to back up
+                    // opens its groups on OK when Choose is picked, never when focus or the value arrives).
+                    Preference.OnPreferenceClickListener own = preference.getOnPreferenceClickListener();
+                    if (own != null)
+                        own.onPreferenceClick(preference);
+                    return;
+                }
                 if (!PreviewPreferenceDialogs.show(fragment, preference))
                     preference.performClick();
                 refresh();
@@ -1002,6 +1036,12 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             }
             description.setText(help);
             description.setVisibility(help.isEmpty() ? GONE : VISIBLE);
+            boolean focused = hasFocus();
+            title.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFFFFFFF);
+            description.setTextColor(focused ? 0xFF3A3F48 : SupernovaStyle.TEXT_SECONDARY);
+            value.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFDFE5F1);
+            icon.setColorFilter(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFE1E9EF,
+                                android.graphics.PorterDuff.Mode.SRC_IN);
             setAlpha(1f);
             toggle.setAlpha(preference.isEnabled() ? 1f : .4f);
             setContentDescription(title.getText() + ". " + help + ". " + spoken);
@@ -1011,7 +1051,13 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             CharSequence[] entries = list.getEntries();
             int chosen = list.findIndexOfValue(list.getValue());
             boolean focused = hasFocus();
-            if (segments.getChildCount() != entries.length) {
+            if (stepper(list)) {
+                bindStepper(entries, chosen, focused);
+                return;
+            }
+            segments.setBackground(null);
+            boolean wasStepper = segments.findViewWithTag("settings.stepper.value") != null;
+            if (segments.getChildCount() != entries.length || wasStepper) {
                 segments.removeAllViews();
                 for (CharSequence label : entries) {
                     TextView option = text(label.toString(), 10);
@@ -1025,12 +1071,47 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 TextView option = (TextView)segments.getChildAt(i);
                 boolean on = i == chosen;
                 option.setTag(on ? "settings.segment.on" : "settings.segment");
-                option.setTextColor(on ? (focused ? SupernovaStyle.FOCUS_TEXT : SupernovaStyle.TEXT) : 0xFFAAB3C4);
-                option.setBackground(on ? SupernovaStyle.rounded(getContext(),
-                                                                 focused ? SupernovaStyle.FOCUS_FILL
-                                                                         : SupernovaStyle.TAB_OPEN, 7)
-                                        : null);
+                // RULES §8: the chosen chip light grey at rest; black with white words on the focused (white) row.
+                int restInk = focused ? 0xFF4A505C : 0xFFAAB3C4;
+                option.setTextColor(on ? SupernovaStyle.TEXT : restInk);
+                int chip = focused ? SupernovaStyle.FOCUS_TEXT : SupernovaStyle.TAB_OPEN;
+                option.setBackground(on ? SupernovaStyle.rounded(getContext(), chip, 7) : null);
             }
+        }
+
+        /**
+         * RULES §8: the current value with ‹ › beside it, always shown; soft (about 45 %) at rest, full strength on
+         * the focused row, where the row is white and the words black.
+         */
+        private void bindStepper(CharSequence[] entries, int chosen, boolean focused) {
+            segments.setBackground(null);
+            TextView shown = segments.findViewWithTag("settings.stepper.value");
+            if (shown == null) {
+                segments.removeAllViews();
+                segments.addView(arrow("‹", "settings.stepper.left"), new LayoutParams(-2, -2));
+                shown = text("", 12);
+                shown.setTag("settings.stepper.value");
+                shown.setTypeface(SupernovaStyle.LABEL);
+                shown.setSingleLine(true);
+                shown.setPadding(dp(8), 0, dp(8), 0);
+                segments.addView(shown, new LayoutParams(-2, -2));
+                segments.addView(arrow("›", "settings.stepper.right"), new LayoutParams(-2, -2));
+            }
+            shown.setText(chosen < 0 ? "Not set" : entries[chosen].toString());
+            int ink = focused ? SupernovaStyle.FOCUS_TEXT : SupernovaStyle.TEXT;
+            shown.setTextColor(ink);
+            for (String tag : new String[] {"settings.stepper.left", "settings.stepper.right"}) {
+                TextView side = segments.findViewWithTag(tag);
+                side.setTextColor(ink);
+                side.setAlpha(focused ? 1f : .45f);
+            }
+        }
+
+        private TextView arrow(String mark, String tag) {
+            TextView side = text(mark, 14);
+            side.setTag(tag);
+            side.setPadding(dp(4), 0, dp(4), 0);
+            return side;
         }
     }
 

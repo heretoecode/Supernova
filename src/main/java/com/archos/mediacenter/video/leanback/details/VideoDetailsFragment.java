@@ -31,6 +31,7 @@ import com.archos.mediacenter.video.leanback.PreviewVariants;
 import com.archos.mediacenter.video.leanback.PreviewVersionsDialog;
 import com.archos.mediacenter.video.leanback.TopNavigation;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediacenter.video.picasso.FidelityTransformation;
 import com.archos.mediacenter.video.streaming.StreamingActions;
@@ -257,7 +258,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             new TopNavigation(requireContext(), container, tab -> {
                 if (tab == 4)
                     startActivity(new Intent(
-                        requireContext(), VideoSettingsActivity.class));
+                        requireContext(), SettingsActivity.class));
                 else if (tab == 5)
                     startActivity(new Intent(
                         requireContext(), VideoSearchActivity.class));
@@ -332,7 +333,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     performSubtitleChoose();
                 else if (n == 4)
                     startActivity(new Intent(
-                        requireContext(), VideoSettingsActivity.class)
+                        requireContext(), SettingsActivity.class)
                             .putExtra("preview_settings_category", "Subtitles"));
                 else
                     showPreviewArtwork(n == 2 ? mPostersRow : mBackdropsRow);

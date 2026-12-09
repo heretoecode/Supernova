@@ -85,7 +85,7 @@ public class VideoSettingsActivity extends LeanbackActivity {
             if (savedInstanceState == null)
                 getSupportFragmentManager()
                     .beginTransaction()
-                    .replace(R.id.settingsFragment, new VideoSettingsFragment.PrefsFragment())
+                    .replace(R.id.settingsFragment, new SettingsPrefsFragment())
                     .commit();
         } else
             setContentView(R.layout.activity_video_settings);

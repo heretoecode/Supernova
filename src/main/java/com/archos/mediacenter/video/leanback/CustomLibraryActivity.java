@@ -8,6 +8,7 @@ import androidx.activity.OnBackPressedCallback;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import java.util.concurrent.*;
 
@@ -70,7 +71,7 @@ public final class CustomLibraryActivity extends LeanbackActivity {
         if (index == 6)
             return;
         if (index == 4)
-            startActivity(new Intent(this, VideoSettingsActivity.class));
+            startActivity(new Intent(this, SettingsActivity.class));
         else if (index == 5)
             startActivity(new Intent(this, VideoSearchActivity.class));
         else {

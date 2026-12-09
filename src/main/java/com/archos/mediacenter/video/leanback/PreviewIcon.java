@@ -37,7 +37,13 @@ public final class PreviewIcon extends Drawable {
         c.save();
         c.translate(getBounds().left, getBounds().top);
         c.scale(getBounds().width() / 24f, getBounds().height() / 24f);
-        if (kind.startsWith("settings.radio")) {
+        if (kind.startsWith("read ")) {
+            // P83: "Read the licence" is a page of text, not the minus-in-a-circle fallback.
+            line(c, 6, 2, 15, 2, 19, 6, 19, 22, 6, 22, 6, 2);
+            line(c, 9, 10, 16, 10);
+            line(c, 9, 14, 16, 14);
+            line(c, 9, 18, 13, 18);
+        } else if (kind.startsWith("settings.radio")) {
             c.drawCircle(12, 12, 8, p);
             if (kind.endsWith(".on")) {
                 p.setStyle(Paint.Style.FILL);
@@ -418,6 +424,9 @@ public final class PreviewIcon extends Drawable {
             for (int y = 3; y <= 14; y += 11)
                 for (int x = 3; x <= 14; x += 11)
                     c.drawRoundRect(x, y, x + 7, y + 7, 1, 1, p);
+        } else if (kind.equals("pause")) {
+            line(c, 8, 5, 8, 19);
+            line(c, 16, 5, 16, 19);
         } else {
             c.drawCircle(12, 12, 8, p);
             line(c, 8, 12, 16, 12);

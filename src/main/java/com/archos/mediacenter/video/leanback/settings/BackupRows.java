@@ -59,8 +59,9 @@ final class BackupRows
         what.setEntries(BackupFolder.WHAT_NAMES);
         what.setEntryValues(BackupFolder.WHAT_VALUES);
         what.setDefaultValue(BackupFolder.WHAT_VALUES[0]);
-        what.setOnPreferenceChangeListener((p, value) -> {
-            if (BackupFolder.WHAT_VALUES[2].equals(value))
+        // P82 (owner, 4 Dec): stepping onto Choose only picks it; OK on the row opens the groups.
+        what.setOnPreferenceClickListener(p -> {
+            if (BackupFolder.WHAT_VALUES[2].equals(what.getValue()))
             {
                 chooseGroups();
             }

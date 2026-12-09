@@ -396,6 +396,8 @@ public final class PreviewDialog {
             final int action = index;
             String label = actionLabels[index];
             TextView button = TvButton.create(c, label, () -> {}, false);
+            // P83 (0.158.21): buttons inside a pop-up take the panel's colour, not the page's black.
+            SupernovaStyle.applyButton(button, SupernovaStyle.Surface.PANEL);
             button.setSingleLine(false);
             button.setOnClickListener(v -> {
                 if (action == 0)

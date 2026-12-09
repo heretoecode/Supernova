@@ -106,7 +106,9 @@ public final class PreviewLanguageIcon extends Drawable {
     }
     private static final LruCache<String, Bitmap> FLAGS = new LruCache<>(32);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-    private final PreviewIcon neutral = new PreviewIcon("language");
+    private final Paint tile = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint letters = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final String mark;
     private final Bitmap flag;
 
     /** Contextless callers retain the neutral safe fallback. App consumers use bundled resources. */
@@ -132,6 +134,28 @@ public final class PreviewLanguageIcon extends Drawable {
             }
         }
         flag = bitmap;
+        mark = neutralMark(code);
+        tile.setColor(0xFF62656D);
+        letters.setColor(0xFFFFFFFF);
+        letters.setTextAlign(Paint.Align.CENTER);
+        letters.setFakeBoldText(true);
+    }
+
+    /**
+     * RULES §9 (P81, 0.158.21): the neutral mark's words: the two-letter code ("LA", "EO") for a language with no
+     * country, or "" for the sparkle (Automatic, System, the film's original language, Unknown). Never the globe.
+     */
+    static String neutralMark(String code) {
+        if (code == null)
+            return "";
+        String clean = code.trim().toLowerCase(Locale.ROOT);
+        if (clean.length() < 2 || !clean.substring(0, 2).matches("[a-z]{2}"))
+            return "";
+        for (String automatic : new String[] {"syst", "auto", "orig", "und", "unk", "default", "none"}) {
+            if (clean.startsWith(automatic))
+                return "";
+        }
+        return clean.substring(0, 2).toUpperCase(Locale.ROOT);
     }
 
     /** Flag key for {@code code} (see {@link #DEFAULT_COUNTRY}), or "" for the neutral globe. */
@@ -187,23 +211,49 @@ public final class PreviewLanguageIcon extends Drawable {
     public void draw(Canvas canvas) {
         Rect bounds = getBounds();
         if (flag == null) {
-            neutral.setBounds(bounds);
-            neutral.draw(canvas);
+            drawNeutral(canvas, bounds);
             return;
         }
         canvas.drawBitmap(flag, null, bounds, paint);
     }
 
+    /** A flag-shaped rounded tile in soft grey with the code in white, or a small sparkle (RULES §9). */
+    private void drawNeutral(Canvas canvas, Rect bounds) {
+        float radius = Math.max(1f, bounds.height() * .16f);
+        canvas.drawRoundRect(new RectF(bounds), radius, radius, tile);
+        float cx = bounds.exactCenterX();
+        float cy = bounds.exactCenterY();
+        if (!mark.isEmpty()) {
+            letters.setTextSize(bounds.height() * .62f);
+            Paint.FontMetrics metrics = letters.getFontMetrics();
+            canvas.drawText(mark, cx, cy - (metrics.ascent + metrics.descent) / 2f, letters);
+            return;
+        }
+        float arm = bounds.height() * .36f;
+        float waist = arm * .28f;
+        Path star = new Path();
+        star.moveTo(cx, cy - arm);
+        star.lineTo(cx + waist, cy - waist);
+        star.lineTo(cx + arm, cy);
+        star.lineTo(cx + waist, cy + waist);
+        star.lineTo(cx, cy + arm);
+        star.lineTo(cx - waist, cy + waist);
+        star.lineTo(cx - arm, cy);
+        star.lineTo(cx - waist, cy - waist);
+        star.close();
+        canvas.drawPath(star, letters);
+    }
+
     @Override
     public void setAlpha(int alpha) {
         paint.setAlpha(alpha);
-        neutral.setAlpha(alpha);
+        tile.setAlpha(alpha);
+        letters.setAlpha(alpha);
         invalidateSelf();
     }
 
     @Override
     public void setColorFilter(ColorFilter filter) {
-        neutral.setColorFilter(filter);
         invalidateSelf();
     }
 

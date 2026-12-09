@@ -32,6 +32,7 @@ import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import com.archos.mediacenter.video.leanback.TopNavigation;
 
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import java.util.ArrayList;
 import org.slf4j.Logger;
@@ -80,7 +81,7 @@ public class VideoSearchActivity extends FragmentActivity {
                     return;
                 }
                 if (index == 4) {
-                    startActivity(new Intent(this, VideoSettingsActivity.class));
+                    startActivity(new Intent(this, SettingsActivity.class));
                     return;
                 }
                 Intent home = new Intent(this, MainActivityLeanback.class)

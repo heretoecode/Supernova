@@ -273,6 +273,98 @@ final class SettingsLayout {
                 "Convert to AC3");
     }
 
+    /** Every row has its own icon (page sheet "Whole page"; `settings-v3/tv/01`–`20`; P79). */
+    private static final Map<String, String> ICONS = new LinkedHashMap<>();
+
+    static {
+        ICONS.put("hide_controls_on_pause", "pause");
+        ICONS.put("seek_preview_mode", "film");
+        ICONS.put("allow_3rd_party_player", "external");
+        ICONS.put("supernova_resume_choice", "resume");
+        ICONS.put("supernova_save_resume", "bookmark");
+        ICONS.put(com.archos.mediacenter.video.player.StartEarlier.KEY, "history");
+        ICONS.put("supernova_segment_enabled", "search");
+        ICONS.put("supernova_segment_intro", "play");
+        ICONS.put("supernova_segment_recap", "history");
+        ICONS.put("supernova_segment_preview", "eye");
+        ICONS.put("supernova_segment_outro", "next");
+        ICONS.put("supernova_segment_credits", "formatting");
+        ICONS.put("enable_tv_refreshrate_switch_mode", "health");
+        ICONS.put("dolby_vision_mode", "tv");
+        ICONS.put("player_projector_mode_key", "size");
+        ICONS.put("force_software_decoding", "cog");
+        ICONS.put("dec_choice", "chart");
+        ICONS.put("stream_max_iframe_size", "size");
+        ICONS.put("stream_buffer_size", "cloud");
+        ICONS.put("parser_sync_mode", "settings.nodes");
+        ICONS.put("favAudioLang", "language");
+        ICONS.put("prefer_original_audio_track", "audio");
+        ICONS.put("force_audio_passthrough_multiple", "audio");
+        ICONS.put("player_spatialization_enabled", "space");
+        ICONS.put("audio_decoder_choice", "chart");
+        ICONS.put("audio_interface_choice", "integration");
+        ICONS.put("supernova_pcm_speed_engine", "voice");
+        ICONS.put("enable_downmix_androidtv", "tray");
+        ICONS.put("enable_dynamic_audio_delay", "history");
+        ICONS.put("preview_subtitles_by_default", "sub");
+        ICONS.put("subtitles_show_full_for_local_audio", "sub");
+        ICONS.put(com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY, "language");
+        ICONS.put("favSubLang", "language");
+        ICONS.put("languages_list", "search");
+        ICONS.put("supernova_subtitle_discovery", "search");
+        ICONS.put("supernova_subtitle_season_prefetch", "save");
+        ICONS.put("subtitle_default_font", "formatting");
+        ICONS.put("subtitle_fonts_folder_uri", "folder");
+        ICONS.put("subtitle_use_margins", "size");
+        ICONS.put("codepage", "spelling");
+        ICONS.put("sort_ignore_articles", "spelling");
+        ICONS.put("pref_create_remote_thumbs", "film");
+        ICONS.put(com.archos.mediacenter.video.scanning.LookForNewVideos.KEY, "scan");
+        ICONS.put("enable_auto_scrap_key", "search");
+        ICONS.put("favScraperLang", "language");
+        ICONS.put("network_nfo_parse", "file");
+        ICONS.put("nfo_export_auto", "save");
+        ICONS.put("export_manual_prefkey", "files");
+        ICONS.put("preview_featured_recent", "plus");
+        ICONS.put("preview_featured_trending", "chart");
+        ICONS.put("preview_featured_popular", "trophy");
+        ICONS.put("preview_featured_because", "recommendation");
+        ICONS.put("preview_featured_interval", "history");
+        ICONS.put("supernova_track_viewing_history", "history");
+        ICONS.put("supernova_clear_history", "discard");
+        ICONS.put("supernova_keep_search_history", "search");
+        ICONS.put("supernova_clear_search_history", "discard");
+        ICONS.put("streaming_enabled", "streaming");
+        ICONS.put("streaming_country", "language");
+        ICONS.put("streaming_providers_{country}", "tv");
+        ICONS.put("trakt_signin", "people");
+        ICONS.put("trakt_live_scrobbling", "play");
+        ICONS.put("trakt_sync_resume", "bookmark");
+        ICONS.put("trakt_getfull", "library");
+        ICONS.put("trakt_force_push", "arrow-up");
+        ICONS.put("trakt_force_pull", "arrow-down");
+        ICONS.put("trakt_wipe", "discard");
+        ICONS.put("omdb_api_key", "trophy");
+        ICONS.put("ui_lang", "language");
+        ICONS.put("supernova_backup_what", "select");
+        ICONS.put(AutoBackup.KEY, "history");
+        ICONS.put("supernova_backups_folder", "folder");
+        ICONS.put("supernova_backup_now", "save");
+        ICONS.put("supernova_restore", "copy");
+        ICONS.put("supernova_diagnostic_logging", "health");
+        ICONS.put(Diagnostics.KEEP_WEEKS, "history");
+        ICONS.put("export_diagnostic_report", "save");
+        ICONS.put("supernova_diagnostic_clear", "discard");
+    }
+
+    /** The row's icon name; the segment and provider keys share theirs by template. */
+    static String icon(String key) {
+        String found = ICONS.get(key);
+        if (found == null && key != null && key.startsWith("streaming_providers_"))
+            found = ICONS.get("streaming_providers_{country}");
+        return found == null ? "settings.gear" : found;
+    }
+
     private static void choices(String key, String... valuesAndNames) {
         CHOICES.put(key, valuesAndNames);
     }

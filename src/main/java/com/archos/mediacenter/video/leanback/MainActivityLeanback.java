@@ -43,6 +43,7 @@ import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.UiModePolicy;
 import com.archos.mediacenter.video.browser.BootupRecommandationService;
 import com.archos.mediacenter.video.browser.PermissionChecker;
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediacenter.video.utils.ThemeManager;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
@@ -238,7 +239,7 @@ public class MainActivityLeanback extends LeanbackActivity {
     public void startPreferencesActivity() {
         // Save the uimode_leanback to check if it changed when back from preferences
         mCurrentUiModeLeanback = PreferenceManager.getDefaultSharedPreferences(this).getString(UiModePolicy.UI_CHOICE_LEANBACK_KEY, "-");
-        preferencesLauncher.launch(new Intent(this, VideoSettingsActivity.class));
+        preferencesLauncher.launch(new Intent(this, SettingsActivity.class));
     }
 
     // onKeyLongPress handles a BACK long-press (open settings shortcut), which has no

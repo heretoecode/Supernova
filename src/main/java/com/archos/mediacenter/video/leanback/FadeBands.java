@@ -21,6 +21,8 @@ public final class FadeBands extends Drawable
     /** 84 px at 1080p. */
     public static final int BAND_DP = 42;
     private static final int DARK = 0xFF16181C;
+    /** P80: the chevron's half-width as a share of the band's height (about 9 px at 1080p). */
+    public static final float CHEVRON_SHARE = 0.11f;
 
     private final View scroll;
     private final Paint band = new Paint();
@@ -33,7 +35,11 @@ public final class FadeBands extends Drawable
         this.scroll = scroll;
         bandHeight = BAND_DP * scroll.getResources().getDisplayMetrics().density;
         arrow.setColor(0xFFFFFFFF);
-        arrow.setStyle(Paint.Style.FILL);
+        // P80 (0.158.21): a small chevron, not a big filled triangle.
+        arrow.setStyle(Paint.Style.STROKE);
+        arrow.setStrokeWidth(Math.max(1.5f, 1.5f * scroll.getResources().getDisplayMetrics().density));
+        arrow.setStrokeCap(Paint.Cap.ROUND);
+        arrow.setStrokeJoin(Paint.Join.ROUND);
     }
 
     /** Gives a scrolling menu or panel its fade bands (and no scroll bar). */
@@ -75,20 +81,14 @@ public final class FadeBands extends Drawable
         band.setShader(new LinearGradient(0, top, 0, top + bandHeight,
                                           up ? dark : clear, up ? clear : dark, Shader.TileMode.CLAMP));
         canvas.drawRect(0, top, width, top + bandHeight, band);
-        float size = bandHeight * 0.22f;
+        float size = bandHeight * CHEVRON_SHARE;
         float centreX = width / 2f;
-        float centreY = top + bandHeight / 2f + (up ? -size / 4 : size / 4);
+        float centreY = top + bandHeight / 2f;
         Path path = new Path();
-        if (up) {
-            path.moveTo(centreX - size, centreY + size / 2);
-            path.lineTo(centreX + size, centreY + size / 2);
-            path.lineTo(centreX, centreY - size / 2);
-        } else {
-            path.moveTo(centreX - size, centreY - size / 2);
-            path.lineTo(centreX + size, centreY - size / 2);
-            path.lineTo(centreX, centreY + size / 2);
-        }
-        path.close();
+        float lean = up ? -size / 2 : size / 2;
+        path.moveTo(centreX - size, centreY - lean);
+        path.lineTo(centreX, centreY + lean);
+        path.lineTo(centreX + size, centreY - lean);
         arrow.setAlpha(alpha);
         canvas.drawPath(path, arrow);
     }

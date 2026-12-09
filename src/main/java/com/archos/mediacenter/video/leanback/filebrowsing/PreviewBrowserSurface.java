@@ -11,6 +11,7 @@ import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import java.util.List;
 import java.util.function.Consumer;
@@ -36,7 +37,7 @@ public final class PreviewBrowserSurface extends BrowseFrameLayout {
     public void providerItem(String title,String details,boolean folder,Runnable action){browser.providerInformation(title,details,folder,action);}
     public void providerPath(List<String> labels,List<Runnable> navigate){browser.providerPath(labels,navigate);}
     private void navigate(Activity activity,int index) {
-        if(index==4)activity.startActivity(new Intent(activity,VideoSettingsActivity.class));
+        if(index==4)activity.startActivity(new Intent(activity,SettingsActivity.class));
         else if(index==5)activity.startActivity(new Intent(activity,VideoSearchActivity.class));
         else {activity.startActivity(new Intent(activity,MainActivityLeanback.class).putExtra("preview_tab",index).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));activity.finish();}
     }

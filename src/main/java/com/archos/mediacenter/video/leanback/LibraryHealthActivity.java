@@ -11,6 +11,7 @@ import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import com.archos.mediacenter.video.leanback.details.*;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediaprovider.ImportState;
 import com.archos.mediaprovider.video.LoaderUtils;
@@ -31,7 +32,7 @@ public final class LibraryHealthActivity extends LeanbackActivity {
         TopNavigation shell = new TopNavigation(this, workspace, index -> {
             if (index == 4)
                 startActivity(
-                    new Intent(this, VideoSettingsActivity.class));
+                    new Intent(this, SettingsActivity.class));
             else if (index == 5)
                 startActivity(new Intent(this, VideoSearchActivity.class));
             else {

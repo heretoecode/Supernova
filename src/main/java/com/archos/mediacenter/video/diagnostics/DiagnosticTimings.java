@@ -175,7 +175,7 @@ public final class DiagnosticTimings
     }
 
     /** NOVA's own classes: in com.archos but not one of Supernova's pages, panels or hosts. */
-    static boolean legacy(String className)
+    public static boolean legacy(String className)
     {
         if (!className.startsWith("com.archos."))
             return false;

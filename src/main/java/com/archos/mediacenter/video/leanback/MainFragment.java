@@ -78,6 +78,7 @@ import com.archos.mediacenter.video.browser.loader.MoviesLoader;
 import com.archos.mediacenter.video.browser.loader.NonScrapedVideosCountLoader;
 import com.archos.mediacenter.video.browser.loader.VideoLoader;
 import com.archos.mediacenter.video.browser.loader.WatchingUpNextLoader;
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
@@ -534,7 +535,7 @@ public class MainFragment extends ExperimentalBrowseFragment implements LoaderMa
     private void navigateTop(int tab) {
         if (tab == 4) {
             startActivity(new Intent(
-                requireContext(), VideoSettingsActivity.class));
+                requireContext(), SettingsActivity.class));
         } else if (tab == 5) {
             Intent search = new Intent(requireContext(), VideoSearchActivity.class);
             search.putExtra(VideoSearchActivity.EXTRA_SEARCH_MODE, VideoSearchActivity.SEARCH_MODE_ALL);

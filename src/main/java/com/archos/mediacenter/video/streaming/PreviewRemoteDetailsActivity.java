@@ -9,6 +9,7 @@ import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import com.archos.mediacenter.video.leanback.details.PreviewMoviePage;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import java.util.Collections;
 import java.util.List;
@@ -46,7 +47,7 @@ public final class PreviewRemoteDetailsActivity extends Activity {
         navigation = new TopNavigation(this, page, index -> {
             Intent intent;
             if (index == 4)
-                intent = new Intent(this, VideoSettingsActivity.class);
+                intent = new Intent(this, SettingsActivity.class);
             else if (index == 5)
                 intent = new Intent(this, VideoSearchActivity.class);
             else

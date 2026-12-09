@@ -111,7 +111,9 @@ public class Supernova139LanguageFlagsTest {
         PreviewLanguageIcon generic = new PreviewLanguageIcon(context, "und");
         generic.setBounds(0, 0, 72, 72);
         generic.draw(new Canvas(neutral));
+        // RULES §9 (P81, 0.158.21): the neutral mark is a soft grey tile with a white sparkle, never the globe.
         int painted = 0;
+        int bright = 0;
         for (int y = 0; y < 72; y++)
             for (int x = 0; x < 72; x++) {
                 int color = neutral.getPixel(x, y);
@@ -119,11 +121,13 @@ public class Supernova139LanguageFlagsTest {
                     painted++;
                     float[] hsv = new float[3];
                     Color.colorToHSV(color, hsv);
-                    assertTrue("Neutral canonical soft-white stroke", hsv[1] <= .12f);
-                    assertTrue("Readable canonical stroke", hsv[2] >= .8f);
+                    assertTrue("Neutral grey and white only", hsv[1] <= .12f);
+                    if (hsv[2] >= .8f)
+                        bright++;
                 }
             }
-        assertTrue(painted > 0);
+        assertTrue("the tile fills the flag's space", painted > 72 * 72 * 3 / 4);
+        assertTrue("the white sparkle shows", bright > 0);
         File image = new File("build/reports/preview-ui/0139-regional-language-flags.png");
         image.getParentFile().mkdirs();
         try (FileOutputStream output = new FileOutputStream(image)) {

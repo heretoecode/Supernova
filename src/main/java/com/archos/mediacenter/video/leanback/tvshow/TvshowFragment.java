@@ -47,6 +47,7 @@ import com.archos.mediacenter.video.leanback.details.PreviewArtworkPanel;
 import com.archos.mediacenter.video.leanback.details.PreviewMoviePage;
 import com.archos.mediacenter.video.leanback.details.PreviewTvTrailers;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediacenter.video.streaming.StreamingActions;
 import android.os.Handler;
@@ -162,7 +163,7 @@ public class TvshowFragment extends DetailsFragmentWithLessTopOffset implements 
             new TopNavigation(requireContext(), container, tab -> {
                 if (tab == 4)
                     startActivity(new Intent(
-                        requireContext(), VideoSettingsActivity.class));
+                        requireContext(), SettingsActivity.class));
                 else if (tab == 5)
                     startActivity(new Intent(
                         requireContext(), VideoSearchActivity.class));

@@ -129,6 +129,7 @@ import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.PermissionChecker;
 import com.archos.mediacenter.video.info.VideoInfoContract;
 import com.archos.mediacenter.video.info.VideoInfoCommonClass;
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediacenter.video.leanback.wizard.SubtitlesWizardActivity;
 import com.archos.mediacenter.video.player.TrackInfoController.TrackInfoListener;
@@ -3740,7 +3741,7 @@ public class PlayerActivity extends AppCompatActivity
                 {
                     // TODO Auto-generated method stub
                     Intent p = new Intent(Intent.ACTION_MAIN);
-                    p.setComponent(new ComponentName(mActivity, VideoSettingsActivity.class));
+                    p.setComponent(new ComponentName(mActivity, SettingsActivity.class));
                     pauseForSettings();
                     startActivity(p);
                 }
@@ -4376,7 +4377,7 @@ public class PlayerActivity extends AppCompatActivity
         {
             pauseForSettings();
             Intent p = new Intent(Intent.ACTION_MAIN);
-            p.setComponent(new ComponentName(this, VideoSettingsActivity.class));
+            p.setComponent(new ComponentName(this, SettingsActivity.class));
             startActivity(p);
             return true;
         }

@@ -1,0 +1,245 @@
+package com.archos.mediacenter.video.leanback.settings;
+
+import android.app.Application;
+import android.app.Dialog;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.os.Looper;
+import android.view.View;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
+import com.archos.environment.ArchosUtils;
+import com.archos.mediacenter.video.CustomApplication;
+import com.archos.mediacenter.video.leanback.PreviewAsyncFixtures;
+import com.archos.mediacenter.video.leanback.PreviewPagesTest;
+import com.archos.mediacenter.video.leanback.TopNavigationTest;
+import com.squareup.picasso.Picasso;
+import java.io.File;
+import java.util.Locale;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.annotation.SQLiteMode;
+import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.util.ReflectionHelpers;
+import org.slf4j.LoggerFactory;
+import static org.junit.Assert.*;
+
+/**
+ * P79 (owner, 4 Dec; brief F step 1 item 7): every Settings tab and panel rendered beside its approved mock-up
+ * (`docs/design/proposals/settings-v3/tv/`), the render on the left, the mock-up on the right, the whole tab top to
+ * bottom. A "done" Settings row needs these pairs, not a render alone. The test also checks what P79 found wrong:
+ * three or more choices are a stepper with ‹ ›, two are chips, and no line runs under a section's last row.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = Application.class, sdk = 28, qualifiers = "w960dp-h540dp-land-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+public class SettingsMockupPairsTest {
+    static final String MOCKUPS = "docs/design/proposals/settings-v3/tv/";
+    private ActivityController<TopNavigationTest.Host> host;
+    private VideoSettingsFragment.PrefsFragment fragment;
+    private View root;
+    private SettingsWorkspace workspace;
+
+    @Before
+    public void setup() {
+        Application app = RuntimeEnvironment.getApplication();
+        Shadows.shadowOf(app.getPackageManager()).setSystemFeature("android.software.leanback", true);
+        PreviewAsyncFixtures.offlineTransport();
+        ReflectionHelpers.setStaticField(ViewModelProvider.AndroidViewModelFactory.class, "_instance", null);
+        ReflectionHelpers.setStaticField(CustomApplication.class, "systemLocale", Locale.getDefault());
+        ReflectionHelpers.setStaticField(CustomApplication.class, "mContext", app);
+        ReflectionHelpers.setStaticField(CustomApplication.class, "log",
+                                         LoggerFactory.getLogger(CustomApplication.class));
+        ArchosUtils.setGlobalContext(app);
+        PreferenceManager.getDefaultSharedPreferences(app).edit().clear().putBoolean("try_new_ui", true).commit();
+        try {
+            Picasso.get();
+        } catch (IllegalStateException absent) {
+            Picasso.setSingletonInstance(new Picasso.Builder(app).build());
+        }
+        host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        fragment = new SettingsPrefsFragment();
+        host.get().getSupportFragmentManager().beginTransaction().replace(android.R.id.content, fragment).commitNow();
+        root = fragment.requireView();
+        workspace = fragment.workspace;
+        layout(1080);
+    }
+
+    @After
+    public void close() throws Exception {
+        if (host != null)
+            host.pause().stop().destroy();
+        PreviewAsyncFixtures.drain();
+    }
+
+    private void layout(int height) {
+        for (int i = 0; i < 4; i++) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            root.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                         View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, 1920, height);
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    /** The seven tabs, each the height of its mock-up so the whole tab shows (CLAUDE.md "Whole picture"). */
+    @Test
+    public void everyTabBesideItsMockup() throws Exception {
+        workspace.open(0, null);
+        pair("01-playback", "settings-pair-01-playback");
+        pair("20-playback-streaming", "settings-pair-20-playback-streaming");
+        workspace.open(1, null);
+        pair("02-audio", "settings-pair-02-audio");
+        workspace.open(2, null);
+        pair("03-subtitles", "settings-pair-03-subtitles");
+        workspace.open(3, null);
+        pair("07-library", "settings-pair-07-library");
+        workspace.open(4, null);
+        pair("09-services", "settings-pair-09-services");
+        workspace.open(5, null);
+        pair("12-system", "settings-pair-12-system");
+        workspace.open(7, null);
+        pair("16-about", "settings-pair-16-about");
+    }
+
+    /** The panels a row opens, each beside its mock-up. */
+    @Test
+    public void everyPanelBesideItsMockup() throws Exception {
+        workspace.open(2, null);
+        panel("languages_list", "04-subtitle-search-languages", "settings-pair-04-languages");
+        panel("subtitle_default_font", "06-font", "settings-pair-06-font");
+        workspace.open(3, null);
+        panel("supernova_clear_history", "08-clear-viewing-history", "settings-pair-08-clear-history");
+        workspace.open(4, null);
+        panel("streaming_providers_{country}", "10-your-services", "settings-pair-10-your-services");
+        workspace.open(5, null);
+        PreferenceManager.getDefaultSharedPreferences(root.getContext()).edit()
+            .putString(BackupFolder.WHAT, "choose").commit();
+        workspace.open(5, null);
+        panel(BackupFolder.WHAT, "13-what-to-back-up", "settings-pair-13-what-to-back-up");
+        panel(BackupFolder.RESTORE, "14-restore", "settings-pair-14-restore");
+    }
+
+    /** P79: three or more choices step with ‹ ›; two are chips; no line under a section's last row. */
+    @Test
+    public void choicesAreSteppersOrChipsAndSectionsEndWithoutALine() {
+        workspace.open(0, null);
+        layout(2240);
+        View started = root.findViewWithTag("settings.preference.supernova_resume_choice");
+        assertNotNull(started);
+        assertNotNull("three choices: ‹ value ›", started.findViewWithTag("settings.stepper.value"));
+        assertNotNull(started.findViewWithTag("settings.stepper.left"));
+        assertNotNull(started.findViewWithTag("settings.stepper.right"));
+        assertNull("no chips", started.findViewWithTag("settings.segment"));
+        View rate = root.findViewWithTag("settings.preference.enable_tv_refreshrate_switch_mode");
+        if (rate != null)
+            assertNull("two choices are chips, not a stepper", rate.findViewWithTag("settings.stepper.value"));
+        View credits = root.findViewWithTag("settings.preference.supernova_segment_credits");
+        assertNotNull(credits);
+        assertNull("the last row of Skipping has no line under it", credits.getForeground());
+        View intro = root.findViewWithTag("settings.preference.supernova_segment_intro");
+        assertNotNull("rows between have the line", intro.getForeground());
+        assertNotNull("every row has its icon", intro.findViewWithTag("settings.row.icon"));
+    }
+
+    private void panel(String key, String mockup, String name) throws Exception {
+        layout(1080);
+        View row = root.findViewWithTag("settings.preference." + resolved(key));
+        assertNotNull(key + " row", row);
+        Dialog before = ShadowDialog.getLatestDialog();
+        row.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        Dialog opened = ShadowDialog.getLatestDialog();
+        View shown;
+        if (opened != null && opened != before && opened.isShowing()) {
+            shown = opened.getWindow().getDecorView();
+            shown.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.AT_MOST),
+                          View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.AT_MOST));
+            shown.layout(0, 0, shown.getMeasuredWidth(), shown.getMeasuredHeight());
+        } else {
+            layout(1080);
+            shown = root;
+        }
+        PreviewPagesTest.capture(beside(shown, mockup), name);
+        if (opened != null && opened != before)
+            opened.dismiss();
+        workspace.back();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private String resolved(String key) {
+        if (!key.contains("{country}"))
+            return key;
+        String country = PreferenceManager.getDefaultSharedPreferences(root.getContext())
+            .getString("streaming_country", Locale.getDefault().getCountry());
+        View found = findTagStarting(root, "settings.preference.streaming_providers_");
+        if (found != null)
+            return String.valueOf(found.getTag()).substring("settings.preference.".length());
+        return "streaming_providers_" + country;
+    }
+
+    private static View findTagStarting(View v, String prefix) {
+        if (v.getTag() != null && String.valueOf(v.getTag()).startsWith(prefix))
+            return v;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup)v;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = findTagStarting(group.getChildAt(i), prefix);
+                if (found != null)
+                    return found;
+            }
+        }
+        return null;
+    }
+
+    private void pair(String mockup, String name) throws Exception {
+        Bitmap design = mockup(mockup);
+        layout(design.getHeight());
+        PreviewPagesTest.capture(beside(root, mockup), name);
+    }
+
+    private static Bitmap mockup(String mockup) {
+        File file = new File(MOCKUPS + mockup + ".png");
+        assertTrue("mock-up " + file, file.isFile());
+        Bitmap design = BitmapFactory.decodeFile(file.getPath());
+        assertNotNull(design);
+        return design;
+    }
+
+    /** A view that draws the render on the left and the mock-up on the right, a grey gap between. */
+    static View beside(View render, String mockup) {
+        Bitmap design = mockup(mockup);
+        int gap = 40;
+        int width = render.getWidth() + gap + design.getWidth();
+        int height = Math.max(render.getHeight(), design.getHeight());
+        View pair = new View(render.getContext()) {
+            @Override
+            protected void onDraw(Canvas canvas) {
+                canvas.drawColor(0xFF9AA0A8);
+                int saved = canvas.save();
+                canvas.clipRect(0, 0, render.getWidth(), render.getHeight());
+                render.draw(canvas);
+                canvas.restoreToCount(saved);
+                Rect at = new Rect(render.getWidth() + gap, 0, width, design.getHeight());
+                canvas.drawBitmap(design, null, at, new Paint(Paint.FILTER_BITMAP_FLAG));
+            }
+        };
+        pair.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                     View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        pair.layout(0, 0, width, height);
+        return pair;
+    }
+}

@@ -9,6 +9,7 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.utils.PlayUtils;
@@ -95,7 +96,7 @@ public final class PreviewSeasonActivity extends LeanbackActivity {
 
     private void navigate(int tab) {
         if (tab == 4)
-            startActivity(new Intent(this, VideoSettingsActivity.class));
+            startActivity(new Intent(this, SettingsActivity.class));
         else if (tab == 5)
             startActivity(new Intent(this, VideoSearchActivity.class));
         else if (tab == 6)

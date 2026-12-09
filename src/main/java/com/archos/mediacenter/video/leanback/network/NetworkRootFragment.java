@@ -38,6 +38,7 @@ import com.archos.mediacenter.video.leanback.PreviewNetworkScanning;
 import com.archos.mediacenter.video.leanback.PreviewSources;
 import com.archos.mediacenter.video.leanback.TopNavigation;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediacenter.video.utils.ThemeManager;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
@@ -167,7 +168,7 @@ public class NetworkRootFragment extends BrowseSupportFragment {
             new TopNavigation(requireContext(), stage, tab -> {
                 if (tab == 4)
                     startActivity(new Intent(
-                        requireContext(), VideoSettingsActivity.class));
+                        requireContext(), SettingsActivity.class));
                 else if (tab == 5)
                     startActivity(new Intent(
                         requireContext(), VideoSearchActivity.class));

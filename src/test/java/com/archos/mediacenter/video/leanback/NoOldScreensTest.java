@@ -59,7 +59,7 @@ public class NoOldScreensTest
         List<String> found = new ArrayList<>();
         String workspace = read(Path.of(
             "src/main/java/com/archos/mediacenter/video/leanback/settings/SettingsWorkspace.java"));
-        check("SettingsWorkspace.page", between(workspace, "    void open(int index", "    /** Short choices"),
+        check("SettingsWorkspace.page", between(workspace, "    void open(int index", "    static boolean inline("),
               NEVER_FROM_SETTINGS, found);
         assertTrue("Old screens reachable from Settings: " + found, found.isEmpty());
     }
@@ -133,6 +133,38 @@ public class NoOldScreensTest
         String files = between(pages, "private void filesLayout(", "private Uri storageRoot(");
         assertTrue("A drive must browse inside Files, never through click.open(box)",
                    !files.contains("click.open(new Presenter.ViewHolder(container), box)"));
+    }
+
+    /**
+     * 0.158.21 (brief F, step 1 item 7): Settings never opens in NOVA's VideoSettingsActivity or its PrefsFragment.
+     * Every way in starts Supernova's SettingsActivity with SettingsPrefsFragment, which diagnostics do not count as
+     * NOVA pieces. Proof: no source starts the old ones, and the new names are not "legacy".
+     */
+    static final String[] NEVER_STARTED = {
+        "VideoSettingsActivity.class", "new VideoSettingsFragment.PrefsFragment()",
+    };
+
+    @Test
+    public void nothingOpensTheOldNovaSettings() throws IOException
+    {
+        List<String> found = new ArrayList<>();
+        try (Stream<Path> sources = Files.walk(Path.of("src/main/java")))
+        {
+            for (Path source : (Iterable<Path>) sources::iterator)
+            {
+                if (source.toString().endsWith(".java"))
+                {
+                    check(source.getFileName().toString(), read(source), NEVER_STARTED, found);
+                }
+            }
+        }
+        assertTrue("Old NOVA Settings still started: " + found, found.isEmpty());
+        assertTrue(!com.archos.mediacenter.video.diagnostics.DiagnosticTimings.legacy(
+            "com.archos.mediacenter.video.leanback.settings.SettingsActivity"));
+        assertTrue(!com.archos.mediacenter.video.diagnostics.DiagnosticTimings.legacy(
+            "com.archos.mediacenter.video.leanback.settings.SettingsPrefsFragment"));
+        assertTrue(com.archos.mediacenter.video.diagnostics.DiagnosticTimings.legacy(
+            "com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity"));
     }
 
     static void check(String name, String code, String[] forbidden, List<String> found)

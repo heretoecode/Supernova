@@ -1576,6 +1576,10 @@
         <activity
             android:name="com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity"
             android:theme="@style/MyLeanbackTheme.Preferences" />
+        <activity
+            android:name="com.archos.mediacenter.video.leanback.settings.SettingsActivity"
+            android:exported="false"
+            android:theme="@style/MyLeanbackTheme.Preferences" />
 
         <activity
             android:name="com.archos.mediacenter.video.leanback.settings.VideoSettingsLicencesActivity"

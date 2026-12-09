@@ -21,6 +21,7 @@ import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediacenter.video.player.PrivateMode;
 import com.archos.mediacenter.video.utils.ThemeManager;
@@ -136,7 +137,7 @@ public final class StreamingActions {
     private void setup() {
         Activity a = active();
         if (a != null)
-            a.startActivity(new Intent(a, VideoSettingsActivity.class).putExtra("show_streaming_settings", true));
+            a.startActivity(new Intent(a, SettingsActivity.class).putExtra("show_streaming_settings", true));
     }
 
     private void load() {
