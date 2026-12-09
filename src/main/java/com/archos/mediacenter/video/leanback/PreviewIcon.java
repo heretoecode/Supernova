@@ -424,6 +424,11 @@ public final class PreviewIcon extends Drawable {
             for (int y = 3; y <= 14; y += 11)
                 for (int x = 3; x <= 14; x += 11)
                     c.drawRoundRect(x, y, x + 7, y + 7, 1, 1, p);
+        } else if (kind.equals("download")) {
+            // OpenSubtitles' row (`settings-v3/tv/05c`): an arrow down onto a line.
+            line(c, 12, 4, 12, 16);
+            line(c, 7, 11, 12, 16, 17, 11);
+            line(c, 5, 20, 19, 20);
         } else if (kind.equals("key")) {
             // OpenSubtitles' password row (`settings-v3/tv/05b`).
             c.drawCircle(7, 17, 4, p);

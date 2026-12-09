@@ -172,6 +172,100 @@ public class SettingsMockupPairsTest {
         closePanel();
     }
 
+    /**
+     * Brief F step 2 item 0a: Subtitles › OpenSubtitles. Signed out, OK on the row opens the sign-in page straight
+     * away, the keyboard beside it (`05b`); signed in, the account panel beside the row (`05c`). Made-up account.
+     */
+    @Test
+    public void openSubtitlesBesideItsMockups() throws Exception {
+        workspace.open(2, null);
+        layout(1080);
+        View row = root.findViewWithTag("settings.preference." + InlineOpenSubtitles.KEY);
+        assertNotNull("OpenSubtitles is a row of Downloading", row);
+        assertTrue(containsText(row, "Not signed in"));
+        assertTrue(containsText(row, "Where subtitles are downloaded from"));
+        before = ShadowDialog.getLatestDialog();
+        row.performClick();
+        layout(1080);
+        assertSame("no panel first when signed out", before, ShadowDialog.getLatestDialog());
+        for (String tag : new String[] {"credential.breadcrumb", "credential.username", "credential.password",
+                                        "credential.reveal", "credential.save", "credential.signup",
+                                        "credential.keyboard.username", "credential.help"})
+            assertNotNull(tag, root.findViewWithTag(tag));
+        assertTrue(containsText(root.findViewWithTag("credential.breadcrumb"), "Subtitles › OpenSubtitles › Sign in"));
+        assertTrue(containsText(root, "A free account downloads 20 subtitles a day."));
+        assertTrue(containsText(root, "No account yet?"));
+        assertEquals(View.VISIBLE, root.findViewWithTag("credential.keyboard.username").getVisibility());
+        android.view.ViewGroup user = root.findViewWithTag("credential.username");
+        ((android.widget.EditText)user.getChildAt(1)).setText("cinephile_42");
+        android.view.ViewGroup secret = root.findViewWithTag("credential.password");
+        ((android.widget.EditText)secret.getChildAt(1)).setText("made-up-pass");
+        assertFalse("the password is hidden until the eye is pressed",
+                    containsText(secret, "made-up-pass"));
+        layout(1080);
+        PreviewPagesTest.capture(beside(root, "05b-opensubtitles-sign-in"),
+                                 "settings-pair-05b-opensubtitles-sign-in");
+        assertTrue(workspace.back());
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        root.getContext().getSharedPreferences("opensubtitles_credentials", 0).edit()
+            .putString("OPENSUBTITLES_USERNAME", "cinephile_42")
+            .putString("OPENSUBTITLES_PASSWORD", "made-up-pass")
+            .putInt(com.archos.mediacenter.video.utils.OpenSubtitlesApiHelper.PREF_LAST_REMAINING_DOWNLOADS, 17)
+            .putInt(com.archos.mediacenter.video.utils.OpenSubtitlesApiHelper.PREF_LAST_ALLOWED_DOWNLOADS, 20)
+            .commit();
+        workspace.open(2, null);
+        layout(1080);
+        row = root.findViewWithTag("settings.preference." + InlineOpenSubtitles.KEY);
+        assertTrue("signed in, the row names the account", containsText(row, "cinephile_42"));
+        before = ShadowDialog.getLatestDialog();
+        row.requestFocus();
+        row.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        opened = ShadowDialog.getLatestDialog();
+        assertNotSame("signed in, OK opens the account panel", before, opened);
+        View panel = opened.getWindow().getDecorView();
+        assertTrue(containsText(panel.findViewWithTag("opensubtitles.left"), "17 of 20"));
+        assertTrue(containsText(panel, "Signed in to OpenSubtitles"));
+        assertTrue(containsText(panel, "Next 20 from"));
+        assertNotNull(panel.findViewWithTag("opensubtitles.change"));
+        assertTrue("Change account is focused first", panel.findViewWithTag("opensubtitles.change").isFocused());
+        PreviewPagesTest.capture(beside(overPage(opened), "05c-opensubtitles-signed-in"),
+                                 "settings-pair-05c-opensubtitles-signed-in");
+        panel.findViewWithTag("opensubtitles.signout").performClick();
+        layout(1080);
+        assertFalse(InlineOpenSubtitles.signedIn(root.getContext()));
+        row = root.findViewWithTag("settings.preference." + InlineOpenSubtitles.KEY);
+        assertTrue("signed out again", containsText(row, "Not signed in"));
+    }
+
+    /** The page with a floating panel drawn where its window sits, as on the TV. */
+    private View overPage(Dialog dialog) {
+        layout(1080);
+        View shown = dialog.getWindow().getDecorView();
+        android.view.WindowManager.LayoutParams at = dialog.getWindow().getAttributes();
+        int width = at.width > 0 ? at.width : 700;
+        shown.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                      View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.AT_MOST));
+        shown.layout(0, 0, shown.getMeasuredWidth(), shown.getMeasuredHeight());
+        boolean fromRight = (at.gravity & android.view.Gravity.RIGHT) == android.view.Gravity.RIGHT;
+        int left = fromRight ? 1920 - at.x - shown.getMeasuredWidth() : at.x;
+        int top = at.y;
+        View page = new View(root.getContext()) {
+            @Override
+            protected void onDraw(Canvas canvas) {
+                root.draw(canvas);
+                int saved = canvas.save();
+                canvas.translate(left, top);
+                shown.draw(canvas);
+                canvas.restoreToCount(saved);
+            }
+        };
+        page.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                     View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY));
+        page.layout(0, 0, 1920, 1080);
+        return page;
+    }
+
     private static boolean containsText(View view, String text) {
         if (view instanceof android.widget.TextView
             && ((android.widget.TextView)view).getText().toString().contains(text))

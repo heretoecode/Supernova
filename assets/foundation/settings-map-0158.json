@@ -134,6 +134,13 @@
    "destination": "Library & Home",
    "subsection": "Finding Videos",
    "disposition": "Owner, approved 4 Dec 2026 (scanning rules, `scanning-rules/tv/01`): Skip folders named (› common names ticked, your own names, Add a name) in Library › Finding Videos"
+  },
+  {
+   "id": "N15820",
+   "key": "supernova_opensubtitles_account",
+   "destination": "Audio & Subtitles",
+   "subsection": "Downloading",
+   "disposition": "Owner, 27 Nov 2026 (SETTINGS.md round 2): OpenSubtitles (signed out › the sign-in page `05b`; signed in › the account panel `05c`) in Subtitles › Downloading"
   }
  ]
 }

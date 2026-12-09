@@ -53,6 +53,8 @@ import java.util.concurrent.TimeUnit;
  * today, when the next ones come, Change account and Sign out. The password never reaches backups or diagnostics.
  */
 final class InlineOpenSubtitles {
+    /** The row in Subtitles › Downloading. Not stored: it only opens the page or the panel. */
+    static final String KEY = "supernova_opensubtitles_account";
     static final String SIGN_UP = "https://www.opensubtitles.com/en/users/sign_up";
     private static final String CREDENTIALS = "opensubtitles_credentials";
     private final Context context;

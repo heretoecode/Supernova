@@ -181,6 +181,31 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         });
     }
 
+    /** The OpenSubtitles sign-in page while it is open (`05b`). */
+    private InlineOpenSubtitles subtitlesPage;
+
+    /** Signed in: back to Subtitles with the OpenSubtitles row focused and its account panel open (`05c`). */
+    private void showSubtitlesAccount() {
+        select(ALL);
+        View row = right.findViewWithTag("settings.preference." + InlineOpenSubtitles.KEY);
+        if (row == null)
+            return;
+        row.requestFocus();
+        post(() -> openSubtitlesAccount(row));
+    }
+
+    private void openSubtitlesAccount(View row) {
+        InlineOpenSubtitles.showAccount(getContext(), row, () -> {
+            select("OpenSubtitles");
+            enter();
+        }, () -> {
+            renderRows();
+            View again = right.findViewWithTag("settings.preference." + InlineOpenSubtitles.KEY);
+            if (again != null)
+                again.requestFocus();
+        });
+    }
+
     /** Services › Trakt opens as a page of its own (SETTINGS.md, `11a`, `11b`). */
     static final String TRAKT_PAGE = "Trakt account";
 
@@ -411,6 +436,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             about = null;
         }
         section = name;
+        subtitlesPage = null;
         sections.put(category, name);
         bindings.clear();
         right.removeAllViews();
@@ -463,12 +489,15 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                     text("OpenSubtitles is disabled. Enable it in Service integrations to use the account form.", 16));
                 return;
             }
-            TextView information = text("", 15);
+            // `05b`: the sign-in page, its own status line placed by the page under Sign in.
+            TextView information = text("", 13);
+            information.setTextColor(SupernovaStyle.TEXT_SECONDARY);
             LinearLayout form = new LinearLayout(getContext());
             form.setOrientation(VERTICAL);
-            body.addView(form);
-            body.addView(information);
-            new InlineOpenSubtitles(getContext(), form, information);
+            form.setPadding(dp(8), dp(4), dp(8), dp(8));
+            body.addView(form, new LayoutParams(-1, -2));
+            subtitlesPage = new InlineOpenSubtitles(getContext(), form, information);
+            subtitlesPage.onSignedIn(this::showSubtitlesAccount);
             return;
         }
         renderRows();
@@ -916,6 +945,17 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             description.setPadding(0, dp(3), dp(4), 0);
             words.addView(description, new LayoutParams(-1, -2));
             setOnClickListener(v -> {
+                if (InlineOpenSubtitles.KEY.equals(preference.getKey())) {
+                    // SETTINGS.md round 2: signed out, OK opens the sign-in page straight away (`05b`); signed in,
+                    // the account panel beside the row (`05c`).
+                    if (InlineOpenSubtitles.signedIn(getContext()))
+                        openSubtitlesAccount(this);
+                    else {
+                        select("OpenSubtitles");
+                        enter();
+                    }
+                    return;
+                }
                 if ("trakt_signin".equals(preference.getKey())) {
                     // Trakt is a page, not a panel or Android screen (owner, 27 Nov; `11a`, `11b`), signed in or out.
                     select(TRAKT_PAGE);
@@ -1017,6 +1057,11 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 String names = SkipFoldersPanel.summary(prefs);
                 value.setText(names + "   ›");
                 spoken = names;
+            } else if (InlineOpenSubtitles.KEY.equals(entry.key)) {
+                // `05c`: the account name, or "Not signed in", before ›.
+                String account = InlineOpenSubtitles.account(getContext());
+                spoken = account.isEmpty() ? "Not signed in" : account;
+                value.setText(spoken + "   ›");
             } else if (BackupFolder.RESTORE.equals(entry.key)) {
                 // SETTINGS.md: Restore › "3 backups", counted in the backups folder.
                 int found = BackupFolder.backups(BackupFolder.folder(getContext())).size();
@@ -1132,6 +1177,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         }
         if (aboutPage != null && aboutPage.enter())
             return;
+        if (subtitlesPage != null && subtitlesPage.enter())
+            return;
         String anchor = anchors.get(category + ":" + section);
         View restore = anchor == null ? null : right.findViewWithTag(anchor);
         if (restore != null && restore.isShown() && restore.requestFocus())
@@ -1180,7 +1227,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (category >= 0 && event.getAction() == KeyEvent.ACTION_DOWN &&
-            event.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT && right.hasFocus() && !(findFocus() instanceof Row)) {
+            event.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT && right.hasFocus() && !(findFocus() instanceof Row)
+            && !(subtitlesPage != null && subtitlesPage.handleLeft())) {
             if (about != null && about.handleBack())
                 return true;
             if (aboutPage != null && aboutPage.handleLeft())

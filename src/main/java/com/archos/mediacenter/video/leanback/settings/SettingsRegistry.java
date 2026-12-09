@@ -70,7 +70,8 @@ final class SettingsRegistry {
         // When a video was started (part B continued); Keep and Clear search history (part C).
         // Look for new videos (owner, 26 Nov; Settings › Library); Start a little earlier (owner, 27 Nov; Playback).
         // Scanning rules (owner, 4 Dec): Watch this device, Skip files smaller than, Skip folders named.
-        if (entries.size() != 190)
+        // The OpenSubtitles row in Subtitles › Downloading (`settings-v3/tv/05b`, `05c`).
+        if (entries.size() != 191)
             throw new IllegalStateException("Incomplete 0.158 Settings page extension");
     }
 

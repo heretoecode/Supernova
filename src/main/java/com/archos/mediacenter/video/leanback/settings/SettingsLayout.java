@@ -87,8 +87,9 @@ final class SettingsLayout {
              "When To Show", new String[] {"preview_subtitles_by_default", "subtitles_show_full_for_local_audio",
                                            com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY},
              "Languages", new String[] {"favSubLang", "languages_list"},
-             "Downloading", new String[] {"supernova_subtitle_discovery", "supernova_subtitle_season_prefetch"},
-             "OpenSubtitles", new String[] {},
+             // `05c`: OpenSubtitles is the first row of Downloading (signed out › `05b`, signed in › its panel).
+             "Downloading", new String[] {InlineOpenSubtitles.KEY, "supernova_subtitle_discovery",
+                                          "supernova_subtitle_season_prefetch"},
              "Default Appearance", new String[] {"subtitle_default_font", "subtitle_fonts_folder_uri",
                                                  "subtitle_use_margins", "codepage"});
         page(3,
@@ -236,6 +237,7 @@ final class SettingsLayout {
              "On every drive and connection");
         copy(com.archos.mediacenter.video.player.StartEarlier.KEY, "Start a little earlier",
              "A resumed video starts a few seconds back.");
+        copy(InlineOpenSubtitles.KEY, "OpenSubtitles", "Where subtitles are downloaded from");
         copy("trakt_signin", "Trakt", "Sign in to keep your watching in step.");
         copy("trakt_force_push", "Send everything to Trakt again", "Sends your whole watched history once more.");
         copy("trakt_force_pull", "Fetch everything from Trakt again", "Brings your Trakt history in once more.");
@@ -350,6 +352,7 @@ final class SettingsLayout {
         ICONS.put("streaming_country", "language");
         ICONS.put("streaming_providers_{country}", "tv");
         ICONS.put("trakt_signin", "people");
+        ICONS.put(InlineOpenSubtitles.KEY, "download");
         ICONS.put("trakt_live_scrobbling", "play");
         ICONS.put("trakt_sync_resume", "bookmark");
         ICONS.put("trakt_getfull", "library");

@@ -351,6 +351,12 @@ public final class PreviewSettings {
             return true;
         });
         categories.get("Home & Discovery").addPreference(skipFolders);
+        // Subtitles › Downloading › OpenSubtitles (`settings-v3/tv/05b`, `05c`): the workspace opens the page or panel.
+        Preference openSubtitles = new Preference(fragment.requireContext());
+        openSubtitles.setKey(InlineOpenSubtitles.KEY);
+        openSubtitles.setTitle("OpenSubtitles");
+        openSubtitles.setPersistent(false);
+        categories.get("Home & Discovery").addPreference(openSubtitles);
         ListPreference earlier = new ListPreference(fragment.requireContext());
         earlier.setKey(com.archos.mediacenter.video.player.StartEarlier.KEY);
         earlier.setTitle("Start a little earlier");
