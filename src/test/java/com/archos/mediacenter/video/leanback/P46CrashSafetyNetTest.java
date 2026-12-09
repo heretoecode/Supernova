@@ -55,4 +55,17 @@ public class P46CrashSafetyNetTest {
         assertFalse(CrashSafetyNet.mayReturn(1000, 1000 + 30_000));
         assertTrue(CrashSafetyNet.mayReturn(1000, 1000 + 61_000));
     }
+
+    /**
+     * A crash during shutdown (jcifs' hook closing its pool) must not call System.exit, which would wait forever for
+     * the exit already under way; the 0.158.21 conformance run hung on it. Outside shutdown the check says so.
+     */
+    @Test
+    public void aCrashWhileTheProcessEndsDoesNotEndItAgain() throws Exception {
+        assertFalse(CrashSafetyNet.shuttingDown());
+        String source = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(
+            "src/main/java/com/archos/mediacenter/video/diagnostics/Diagnostics.java")));
+        assertFalse("Diagnostics ends the process only through CrashSafetyNet.endProcess",
+                    source.contains("System.exit("));
+    }
 }

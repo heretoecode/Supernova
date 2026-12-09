@@ -161,7 +161,10 @@ public final class UndoNotice
             {
                 continue;
             }
-            child.measure(free, free);
+            // R25: a piece with a fixed size (the tick) counts at that size, not its drawable's.
+            int across = size.width > 0 ? View.MeasureSpec.makeMeasureSpec(size.width, View.MeasureSpec.EXACTLY)
+                                        : free;
+            child.measure(across, free);
             int width = child.getMeasuredWidth();
             child.setMinimumWidth(width);
             if (child instanceof TextView)

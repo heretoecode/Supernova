@@ -447,10 +447,7 @@ public final class Diagnostics
                 if (previous != null)
                     previous.uncaughtException(thread, error);
                 else
-                {
-                    Process.killProcess(Process.myPid());
-                    System.exit(10);
-                }
+                    com.archos.mediacenter.video.leanback.CrashSafetyNet.endProcess();
             }
         });
         app.registerComponentCallbacks(new ComponentCallbacks2() {

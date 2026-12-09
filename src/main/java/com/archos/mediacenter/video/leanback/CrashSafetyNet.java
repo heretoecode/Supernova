@@ -44,13 +44,40 @@ public final class CrashSafetyNet
                 returned = false;
             }
             if (returned)
-            {
-                Process.killProcess(Process.myPid());
-                System.exit(10);
-            }
+                endProcess();
             else if (system != null)
                 system.uncaughtException(thread, error);
         });
+    }
+
+    /**
+     * Ends the process after a crash, unless it is already ending. A crash inside a shutdown hook (a library closing
+     * its connections) that called System.exit would wait forever for the exit already under way: the 0.158.21
+     * conformance run hung for 40 minutes on exactly that.
+     */
+    public static void endProcess()
+    {
+        if (shuttingDown())
+            return;
+        Process.killProcess(Process.myPid());
+        System.exit(10);
+    }
+
+    /** Whether the process is already ending (no shutdown hook can be added any more). */
+    static boolean shuttingDown()
+    {
+        Thread probe = new Thread(() -> {
+        });
+        try
+        {
+            Runtime.getRuntime().addShutdownHook(probe);
+            Runtime.getRuntime().removeShutdownHook(probe);
+            return false;
+        }
+        catch (IllegalStateException ending)
+        {
+            return true;
+        }
     }
 
     /** Whether a crash at {@code now} may return to Home (false within the loop guard of the last return). */

@@ -99,7 +99,11 @@ public class P53FadeBandsTest {
         return bitmap;
     }
 
+    /** P80: the arrow is a small chevron (a V), so look for its white stroke a few rows either side of the centre. */
     private static boolean arrowAt(Bitmap bitmap, int y) {
-        return Color.red(bitmap.getPixel(150, y)) > 200;
+        for (int row = Math.max(0, y - 12); row <= Math.min(bitmap.getHeight() - 1, y + 12); row++)
+            if (Color.red(bitmap.getPixel(150, row)) > 200)
+                return true;
+        return false;
     }
 }
