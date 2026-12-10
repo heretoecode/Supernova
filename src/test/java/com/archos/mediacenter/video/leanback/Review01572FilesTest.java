@@ -241,9 +241,21 @@ public class Review01572FilesTest
             // Item 17: presses with nowhere to go on Connections are held, never passed on (no focus slips).
             settle(nav);
             // Found again after the page settles: a late refresh may have rebuilt the rows.
-            View lastRow = byDescription(page, "Network options");
-            assertNotNull(lastRow);
-            assertTrue("the last row takes focus", lastRow.requestFocus());
+            View firstRow = byDescription(page, "Network options");
+            assertNotNull(firstRow);
+            assertTrue("the row takes focus", firstRow.requestFocus());
+            // Down to the real foot of the page (found devices may sit below Network options).
+            for (int i = 0; i < 40; i++)
+            {
+                View at = page.findFocus();
+                page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN));
+                page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_DOWN));
+                settle(nav);
+                if (page.findFocus() == at)
+                    break;
+            }
+            View lastRow = page.findFocus();
+            assertNotNull("focus is still in Files", lastRow);
             // R37 (10 Dec): Left at a row's start stays put, never jumping to the Your Library tab.
             for (int key : new int[] {KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT,
                                       KeyEvent.KEYCODE_DPAD_DOWN})
