@@ -13,6 +13,13 @@
 - Next: when the owner has 0.158.24 installed, the full walkthrough from the four walkthrough lists, carrying on
   from P116 / R38, and the diagnostics report after a few days of use.
 
+
+**End of discussion 10 (10 Dec, about 16:00):** the owner has 0.158.22 installed and is waiting for 0.158.24 before
+any more Settings notes (the 15:43 screenshot is the "before": R27–R32 land in .24). Search on .22 is confirmed much
+faster (REVIEW_0158_24 › Confirmed working). The first .24 conformance run (48578534114) failed a test; coding fixed
+it and started 48582280164 at 15:35. The NOVA list since 6.6.5 is in `docs/0.158/NOVA_SINCE_669.md`, on hold.
+Next discussion: once .24 is signed and installed, the walkthrough from its not-proven list, R39 first.
+
 ## 9 Dec — START HERE (new discussion window)
 
 Read CLAUDE.md first (new since 4 Dec: "Steps, one APK each"), then this section, `PROJECT_STATUS.md`,
