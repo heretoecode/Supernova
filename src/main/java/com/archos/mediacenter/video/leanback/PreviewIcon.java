@@ -226,6 +226,18 @@ public final class PreviewIcon extends Drawable {
             line(c, 7, 9, 7, 3, 17, 3, 17, 9);
             line(c, 7, 17, 4, 17, 4, 9, 20, 9, 20, 17, 17, 17);
             line(c, 7, 14, 17, 14, 17, 21, 7, 21, 7, 14);
+        } else if (kind.equals("internal-storage")) {
+            // P115 (owner, 10 Dec): the device's own storage, a chip with its pins, not the This Device tab's icon.
+            line(c, 6, 6, 18, 6, 18, 18, 6, 18, 6, 6);
+            line(c, 9, 9, 15, 9, 15, 15, 9, 15, 9, 9);
+            line(c, 9, 2, 9, 6);
+            line(c, 15, 2, 15, 6);
+            line(c, 9, 18, 9, 22);
+            line(c, 15, 18, 15, 22);
+            line(c, 2, 9, 6, 9);
+            line(c, 2, 15, 6, 15);
+            line(c, 18, 9, 22, 9);
+            line(c, 18, 15, 22, 15);
         } else if (kind.equals("files-stack")) {
             // P108 (FILES.md): All files, two pages stacked.
             line(c, 8, 2, 16, 2, 20, 6, 20, 18, 8, 18, 8, 2);

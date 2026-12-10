@@ -43,6 +43,42 @@ public final class DeviceLine
         return line.toString();
     }
 
+    /** P115: what Android calls a drive before its own label. */
+    private static final java.util.regex.Pattern PREFIX =
+        java.util.regex.Pattern.compile("^(?i)(External drive|External storage|USB storage|USB drive)\\s*:\\s*");
+    /** P115: "(SanDisk USB drive)", "(Seagate Expansion)": the maker and model after the label. */
+    private static final java.util.regex.Pattern MODEL = java.util.regex.Pattern.compile("^(.*?)\\s*\\(([^()]*)\\)\\s*$");
+
+    /**
+     * P115 (owner, 10 Dec; as P114 tidies network names): "External drive: Films (SanDisk USB drive)" reads "Films ·
+     * SanDisk": the label, then the maker or model; "USB drive" stays on the second line only. Pure.
+     */
+    public static String driveName(String raw)
+    {
+        String name = raw == null ? "" : PREFIX.matcher(raw.trim()).replaceFirst("");
+        String label = name;
+        String model = "";
+        java.util.regex.Matcher parts = MODEL.matcher(name);
+        if (parts.matches())
+        {
+            label = parts.group(1).trim();
+            model = parts.group(2).replaceAll("(?i)\\s*\\b(USB (drive|device|storage)|drive)\\s*$", "").trim();
+        }
+        if (label.isEmpty())
+            return model.isEmpty() ? "USB drive" : model;
+        if (model.isEmpty() || model.equalsIgnoreCase(label))
+            return label;
+        return label + " · " + model;
+    }
+
+    /** P115: drives listed by name, ignoring case ("Backup #1" before "BackUp #2"); the device's own storage first. */
+    public static final java.util.Comparator<FilesPage.Device> ORDER = (a, b) -> {
+        if (a.removable != b.removable)
+            return a.removable ? 1 : -1;
+        int byName = String.CASE_INSENSITIVE_ORDER.compare(a.name, b.name);
+        return byName != 0 ? byName : a.name.compareTo(b.name);
+    };
+
     /** Share of the drive in use, 0–1000 for a progress bar. */
     public static int used(long freeBytes, long totalBytes)
     {

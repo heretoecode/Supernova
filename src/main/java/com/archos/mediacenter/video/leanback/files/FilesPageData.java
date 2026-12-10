@@ -51,10 +51,14 @@ public final class FilesPageData
             }
             boolean removable = id != Box.ID.FOLDERS;
             // The tab is already This Device, so its row is Internal storage (F19).
-            String name = id == Box.ID.FOLDERS ? "Internal storage" : box.getName();
-            String kind = id == Box.ID.USB ? "USB drive" : id == Box.ID.SDCARD ? "Memory card" : "";
+            // P115 (owner, 10 Dec): "<label> · <model>", the kind on the second line only; Internal storage's
+            // second line starts "This device".
+            String name = id == Box.ID.FOLDERS ? "Internal storage" : DeviceLine.driveName(box.getName());
+            String kind = id == Box.ID.USB ? "USB drive" : id == Box.ID.SDCARD ? "Memory card"
+                : id == Box.ID.FOLDERS ? "This device" : "";
             devices.add(new FilesPage.Device(name, kind, removable, countUnder(media, path), free, total));
         }
+        devices.sort(DeviceLine.ORDER);
         return devices;
     }
 

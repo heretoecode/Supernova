@@ -2018,7 +2018,7 @@ public final class FilesPage extends LinearLayout
         }
         for (Device device : devices)
         {
-            row(column, device.removable ? "usbdrive" : "tv", device.name,
+            row(column, device.removable ? "usbdrive" : "internal-storage", device.name,
                 DeviceLine.second(device.kind, device.videos, device.freeBytes, device.totalBytes), null,
                 () -> openDevice.accept(device), column.findViewWithTag("files.row.first") == null);
             View last = column.getChildAt(column.getChildCount() - 1);
