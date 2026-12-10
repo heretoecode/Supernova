@@ -1,12 +1,13 @@
 # Supernova — project status
 
 Updated 10 December 2026. **Released: 0.158.21** (signed 10 Dec, run 48511344723). **Running:**
-`docs/0.158/BRIEF_0158_F.md`, four steps with one signed APK each: 0.158.21 crashes, walkthrough bugs and Settings
-(signed) · 0.158.22 speed and the remaining bugs (built, on its conformance run) · 0.158.23 connections and NOVA
-(coded locally on top of 0.158.22) · 0.158.24 diagnostics that find the faults. After 0.158.24 coding stops for the
-week for the owner's walkthrough (owner, 9 Dec). Judgement calls: `JUDGEMENT_CALLS_0158_F.md`. Then 0.159 (NOVA
-clean-out, performance pass) and 0.160; see ROADMAP.md and `docs/DISCUSSION_HANDOVER.md` (9 Dec). Users and tags
-approved and Ready for deployment (`USERS_TAGS.md`). Keep this page short and current.
+`docs/0.158/BRIEF_0158_F.md`: 0.158.21 (signed) · 0.158.22 speed and the remaining bugs (fixed after two red runs,
+on conformance run 48568532026) · **0.158.24** steps 3 and 4 merged (owner, 10 Dec): connections and NOVA, R27–R39
+(R39 Home's memory leak first), P115, P116 and the diagnostics that find the faults; coded, built after 0.158.22 is
+signed. There is no 0.158.23 APK. After 0.158.24 coding stops for the owner's week of use and walkthrough. Report:
+`docs/0.158/REPORT_0158_F.md`; judgement calls: `JUDGEMENT_CALLS_0158_F.md` (27). Then 0.159 (NOVA clean-out,
+performance pass) and 0.160; see ROADMAP.md and `docs/DISCUSSION_HANDOVER.md`. Users and tags approved and Ready for
+deployment (`USERS_TAGS.md`). Keep this page short and current.
 
 ## 0.158.21 (10 Dec): **signed** (run 48511344723; artifact `supernova-0157-signed-qa`, `Supernova_0.158.21.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/48511344723/artifacts/16387485542
 Crashes fixed (R17 Search, R19 Delete all episode files), R20 the freeze after a local scan (the local import reads only
