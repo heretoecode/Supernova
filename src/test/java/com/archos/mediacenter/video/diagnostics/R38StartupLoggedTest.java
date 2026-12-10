@@ -31,7 +31,7 @@ public class R38StartupLoggedTest
     private Application app;
 
     @Before
-    public void enable()
+    public void enable() throws Exception
     {
         app = RuntimeEnvironment.getApplication();
         Diagnostics.setEnabled(app, true);
