@@ -1422,6 +1422,10 @@ public final class PreviewPages extends FrameLayout {
         carouselGeneration++;
         featuredMoving = false;
         this.tab = tab;
+        // R27: the gap under the bar depends on the page (none on Files), so it is worked out again on every switch,
+        // not only when the bar is measured (Files kept Home's extra 10 dp and sat 12 px low).
+        if (navigationInset > 0)
+            setNavigationInset(navigationInset);
         startHeroClock();
         setBackground(null);
         featuredIndex = tab >= 0 && tab < featuredByTab.length ? featuredByTab[tab] : 0;
