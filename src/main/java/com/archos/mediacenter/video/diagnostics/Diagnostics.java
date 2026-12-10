@@ -504,6 +504,8 @@ public final class Diagnostics
             public void onActivityResumed(Activity a)
             {
                 mainAck = SystemClock.elapsedRealtime();
+                if (enabled)
+                    watchKeys(a);
                 resumeUi(a);
                 life(a, "resumed");
                 Long opened = SCREEN_OPENED.remove(a);
@@ -526,9 +528,15 @@ public final class Diagnostics
                     {
                         View lost = old;
                         String lostId = viewId(old), takenBy = viewId(next), screen = a.getClass().getSimpleName();
+                        // P116 (10 Dec report: 8 of 10 were panels opening, 1 was Up into the tabs): a slip is focus
+                        // moved with no key press in the last 300 ms, or landing in the top bar or tabs unasked.
+                        long sinceKey = SystemClock.uptimeMillis() - lastKeyAt;
+                        boolean intoBar = inTopBarOrTabs(next);
+                        int key = lastKeyCode;
                         next.post(() -> {
-                            if (focusLost(lost.isAttachedToWindow(), lost.isShown()))
-                                event("focus_lost", "screen", screen, "lost", lostId, "taken_by", takenBy);
+                            if (focusLost(lost.isAttachedToWindow(), lost.isShown()) && slip(sinceKey, intoBar, key))
+                                event("focus_lost", "screen", screen, "lost", lostId, "taken_by", takenBy,
+                                      "after_key_ms", sinceKey, "into_top_bar", intoBar);
                         });
                     }
                     if (enabled && sessionState != null)
@@ -1337,6 +1345,67 @@ public final class Diagnostics
     public static boolean focusLost(boolean attached, boolean shown)
     {
         return !attached || !shown;
+    }
+
+    /** P116: when the remote's last key went down (uptime), and which key. */
+    private static volatile long lastKeyAt = -1_000_000;
+    private static volatile int lastKeyCode;
+    /** P116: a focus move this soon after a key press was asked for. */
+    static final long KEY_ASKED_MS = 300;
+    private static final java.util.Map<Activity, Boolean> KEY_CLOCKS = new java.util.WeakHashMap<>();
+
+    /**
+     * P116: a focus move is a slip when no key asked for it (none in the last 300 ms), or when it lands in the top bar
+     * or a page's tabs by any key but Up. Pure.
+     */
+    static boolean slip(long sinceKeyMs, boolean intoTopBarOrTabs, int lastKey)
+    {
+        if (sinceKeyMs < 0 || sinceKeyMs > KEY_ASKED_MS)
+            return true;
+        return intoTopBarOrTabs && lastKey != android.view.KeyEvent.KEYCODE_DPAD_UP;
+    }
+
+    /** P116: whether this view lies in the top bar's places or a page's tabs. */
+    static boolean inTopBarOrTabs(View view)
+    {
+        for (Object at = view; at instanceof View; at = ((View) at).getParent())
+        {
+            String name = at.getClass().getSimpleName();
+            if (name.equals("PreviewFocusRail") || name.equals("PageTabs"))
+                return true;
+        }
+        return false;
+    }
+
+    /** P116: notes every key press on this screen (the screen's own handling is unchanged). */
+    private static void watchKeys(Activity activity)
+    {
+        android.view.Window window = activity.getWindow();
+        if (window == null || KEY_CLOCKS.containsKey(activity))
+            return;
+        KEY_CLOCKS.put(activity, Boolean.TRUE);
+        android.view.Window.Callback original = window.getCallback();
+        if (original == null)
+            return;
+        window.setCallback((android.view.Window.Callback) java.lang.reflect.Proxy.newProxyInstance(
+            android.view.Window.Callback.class.getClassLoader(), new Class<?>[] {android.view.Window.Callback.class},
+            (proxy, method, arguments) -> {
+                if (method.getName().equals("dispatchKeyEvent") && arguments != null
+                    && arguments[0] instanceof android.view.KeyEvent
+                    && ((android.view.KeyEvent) arguments[0]).getAction() == android.view.KeyEvent.ACTION_DOWN)
+                {
+                    lastKeyAt = SystemClock.uptimeMillis();
+                    lastKeyCode = ((android.view.KeyEvent) arguments[0]).getKeyCode();
+                }
+                try
+                {
+                    return method.invoke(original, arguments);
+                }
+                catch (java.lang.reflect.InvocationTargetException thrown)
+                {
+                    throw thrown.getCause();
+                }
+            }));
     }
 
     /** R20: the app's own memory (Java and native) above which an incident is captured. */
