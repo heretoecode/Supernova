@@ -1,5 +1,18 @@
 # Discussion handover (updated 9 Dec 2026)
 
+## 10 Dec — discussion 10 (START HERE next time, then the 9 Dec section)
+
+- Branch: discussion 10 works on `claude/modest-rubin-x43t7z` (the working branch plus discussion 9's handover,
+  merged). Merge it into the working branch once the coding run has finished.
+- The owner did a short look at 0.158.21 and paused the walkthrough until 0.158.24 is installed. Notes:
+  `docs/0.158/REVIEW_0158_24.md` (R27–R38, P115, P116); first diagnostics look: `DIAGNOSTICS_0158_21.md` (R20 not
+  fixed on the Shield: still 97,068 rows read at start-up, 880 MB, closed by Android).
+- Sent to the coding session "0.158.21–0.158.24 release run": every item above goes into step 3 (0.158.23); the
+  run carries on without waiting for "continue"; steps 3 and 4 merged into one build, 0.158.24 (owner, 10 Dec),
+  then it stops. Bug hunt (P43) stays last, in 0.160 (owner, 10 Dec).
+- Next: when the owner has 0.158.24 installed, the full walkthrough from the four walkthrough lists, carrying on
+  from P116 / R38, and the diagnostics report after a few days of use.
+
 ## 9 Dec — START HERE (new discussion window)
 
 Read CLAUDE.md first (new since 4 Dec: "Steps, one APK each"), then this section, `PROJECT_STATUS.md`,
