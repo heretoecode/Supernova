@@ -41,3 +41,33 @@ in step 2).
 16. **A connection's Look for videos is saved with the connection** (Back leaves without saving, as the form does).
 17. **A newly skipped folder or small video leaves the library at the next local import** (it is treated as gone);
     on connections it leaves at that connection's next scan.
+
+## Step 2 → 0.158.22
+
+The owner asked for the recommendation on every call (9 Dec), so each is built as listed; any can be changed later.
+
+1. **OpenSubtitles uses two keyboards**, one per field (user name, password), each the one shared keyboard.
+2. **The licence pop-up's OK opens the reader** with the bundled licence text (its line reworded to say so).
+3. **TheIntroDB and IntroDB stay as two services** in Services, as in the mock-up.
+4. **In This Backup shows which parts are present, not counts** (the archive doesn't record counts per part).
+5. **Restore's status reads "Restoring…"** with the bar, without naming each category as it goes.
+6. **R11: the search index lives in memory** (rebuilt after a library change), not in the database; the online
+   search gives up after 8 s.
+7. **R18: one library load is reused for up to 3 minutes** before pages read it again.
+8. **R24: the poster copies are made on first view or load-ahead**, not all at once; not proven on the Shield.
+9. **P113: the fade values are 92% and 85%.**
+10. **P103: the stored rating is used only when no country rating is known.**
+11. **P102: only backdrop heroes hand their picture to Details** (a poster hero loads as before).
+12. **Item 7: Files and Settings count as origins too**, so Back returns to them.
+13. **P107: the alignment is measured after layout** (it may take one frame to settle).
+14. **P105: the box's width is fixed to the picture.**
+15. **P110: "a little wider" read as a corner radius of 8 dp.**
+16. **P100/P104: NOVA's subtitle downloader stays as an invisible worker**; only its own screens are gone from the
+    player's path.
+17. **P111: the player's clock keeps a soft shadow** so it reads on bright pictures.
+18. **R23 overrides P55 for Home only:** Home always opens at its top; other pages still reopen where you left them
+    within 30 minutes.
+19. **P114: speakers show "Sonos <model>" until their room names can be read** (that needs the speaker's own
+    description, which isn't read yet).
+20. **R14: a folder counts as in use only if it holds videos** (a folder of other files is tidied).
+21. **Self-repair gives up after 15 minutes if Files stays on screen**, and tries again later.
