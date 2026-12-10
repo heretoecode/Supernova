@@ -1090,6 +1090,12 @@ public final class PreviewPages extends FrameLayout {
         for (PreviewFeaturedCard card : heroWindow.values())
             card.releaseArtwork();
         heroWindow.clear();
+        finishHeroFade();
+        for (int i = 0; i < heroSnapshots.length; i++) {
+            if (heroSnapshots[i] != null)
+                heroSnapshots[i].recycle();
+            heroSnapshots[i] = null;
+        }
         removeCallbacks(rotateFeatured);
         heroClock.suspend();
         heroOwnsHorizontal = false;
@@ -2964,8 +2970,10 @@ public final class PreviewPages extends FrameLayout {
         View copy = hero.findViewWithTag("featured.copy");
         if (words && copy == null)
             return null;
-        android.graphics.Bitmap picture = android.graphics.Bitmap.createBitmap(
-            hero.getWidth(), hero.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+        // R39 (owner, 10 Dec): two new full-size bitmaps per change (about 11 MB) piled up in native memory while
+        // Home was left alone. The hero now keeps one pair and draws each change into it.
+        android.graphics.Bitmap picture = heroSnapshot(words, hero.getWidth(), hero.getHeight());
+        picture.eraseColor(Color.TRANSPARENT);
         Canvas canvas = new Canvas(picture);
         if (words) {
             Rect at = new Rect(0, 0, copy.getWidth(), copy.getHeight());
@@ -2996,6 +3004,38 @@ public final class PreviewPages extends FrameLayout {
      * new one and fades out over 600 ms on an ease-in-out curve, the new one drifting in slightly. The old words fade
      * out over the first half, the new ones in over the second (never overlapping); the dot moves at the midpoint.
      */
+    private final android.graphics.Bitmap[] heroSnapshots = new android.graphics.Bitmap[2];
+    private android.animation.ValueAnimator heroFade;
+
+    /** R39: the hero's one reusable snapshot bitmap (0 picture, 1 words), made again only when the size changes. */
+    private android.graphics.Bitmap heroSnapshot(boolean words, int width, int height) {
+        int slot = words ? 1 : 0;
+        android.graphics.Bitmap kept = heroSnapshots[slot];
+        if (kept != null && !kept.isRecycled() && kept.getWidth() == width && kept.getHeight() == height)
+            return kept;
+        if (kept != null && !kept.isRecycled())
+            kept.recycle();
+        heroSnapshots[slot] = android.graphics.Bitmap.createBitmap(width, height,
+                                                                   android.graphics.Bitmap.Config.ARGB_8888);
+        return heroSnapshots[slot];
+    }
+
+    /** R39: finish a cross-fade still running, so its overlay is gone before the snapshots are drawn again. */
+    private void finishHeroFade() {
+        if (heroFade != null && heroFade.isRunning())
+            heroFade.end();
+        heroFade = null;
+    }
+
+    /** R39: how many snapshot bitmaps the hero holds; never more than two, however often it changes. */
+    int heroSnapshotCount() {
+        int count = 0;
+        for (android.graphics.Bitmap kept : heroSnapshots)
+            if (kept != null && !kept.isRecycled())
+                count++;
+        return count;
+    }
+
     private void crossFade(LinearLayout hero, PreviewFeaturedCard incoming, android.graphics.drawable.BitmapDrawable
                            outgoing, android.graphics.drawable.BitmapDrawable outgoingWords, int direction,
                            Runnable moveDot) {
@@ -3031,17 +3071,15 @@ public final class PreviewPages extends FrameLayout {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
                 hero.getOverlay().remove(outgoing);
-                outgoing.getBitmap().recycle();
-                if (outgoingWords != null) {
+                if (outgoingWords != null)
                     hero.getOverlay().remove(outgoingWords);
-                    outgoingWords.getBitmap().recycle();
-                }
                 if (newWords != null)
                     newWords.setAlpha(1f);
                 if (!dotMoved[0])
                     moveDot.run();
             }
         });
+        heroFade = fade;
         fade.start();
     }
 
@@ -3206,13 +3244,7 @@ public final class PreviewPages extends FrameLayout {
             OfficialTitleArtwork.prefetch(getContext(), candidate.media);
             Uri uri = candidate.backdrop != null ? candidate.backdrop : candidate.media.getPosterUri();
             if (uri != null) {
-                RequestCreator request =
-                    Picasso.get().load(uri).resize(dp(960), dp(540));
-                if (candidate.backdrop != null)
-                    request.centerCrop();
-                else
-                    request.centerInside();
-                request.fetch();
+                PreviewFeaturedCard.heroArtwork(getContext(), uri, candidate.backdrop != null).fetch();
             }
         }
     };
@@ -3242,13 +3274,7 @@ public final class PreviewPages extends FrameLayout {
             OfficialTitleArtwork.prefetch(getContext(), candidate.media);
             Uri uri = candidate.backdrop != null ? candidate.backdrop : candidate.media.getPosterUri();
             if (uri != null) {
-                RequestCreator request =
-                    Picasso.get().load(uri).resize(dp(960), dp(540));
-                if (candidate.backdrop != null)
-                    request.centerCrop();
-                else
-                    request.centerInside();
-                request.fetch();
+                PreviewFeaturedCard.heroArtwork(getContext(), uri, candidate.backdrop != null).fetch();
             }
             if (!heroWindow.containsKey(key)) {
                 PreviewFeaturedCard card =
@@ -3487,6 +3513,8 @@ public final class PreviewPages extends FrameLayout {
             }
             // Changing hero (HOME.md): keep a picture of the outgoing one to fade out over the new one.
             boolean changingHero = tab == 0 && c.type == HERO && featuredDirection != 0 && motionAllowed();
+            if (c.type == HERO)
+                finishHeroFade();
             android.graphics.drawable.BitmapDrawable outgoing = changingHero ? snapshot(v, false) : null;
             android.graphics.drawable.BitmapDrawable outgoingWords = changingHero ? snapshot(v, true) : null;
             // R26 (owner, 7 Dec): removing the card that holds the focused More let Android give focus to the first

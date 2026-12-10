@@ -86,6 +86,10 @@ final class PreviewFeaturedIndicators extends View
             return;
         }
         float[] origin = weights.clone();
+        if (morph != null)
+        {
+            morph.cancel();
+        }
         morph = ValueAnimator.ofFloat(0, 1);
         morph.setDuration(200);
         morph.setInterpolator(new DecelerateInterpolator());
