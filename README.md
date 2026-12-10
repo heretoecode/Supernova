@@ -12,7 +12,7 @@ redesigned player.
 
 ## Current version
 
-**0.158.20** (code 1600), signed 4 December 2026. What each APK brought:
+**0.158.21** (code 1601), signed 10 December 2026. What each APK brought:
 [`docs/0.158/RELEASE_NOTES.md`](docs/0.158/RELEASE_NOTES.md) (one section per version).
 
 **0.158** is the redesign version:

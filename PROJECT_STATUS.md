@@ -1,13 +1,18 @@
 # Supernova — project status
 
-Updated 7 December 2026. **Released: 0.158.20** (signed 4 Dec, run 47415143156). The owner's walkthrough is finished:
-every item checked (`docs/0.158/REVIEW_0158_20.md`). **Next run, ready to start when the owner's usage resets:**
-`docs/0.158/BRIEF_0158_F.md`, four steps with one signed APK each, stopping after each for "continue" or "stop":
-0.158.21 crashes, walkthrough bugs and Settings · 0.158.22 speed and the remaining bugs · 0.158.23 connections and
-NOVA's five · 0.158.24 diagnostics that find the faults. Planning is on `claude/stability-polish-planning-fbm9ta`
-(merge into the working branch first). Then 0.159 (NOVA clean-out, performance pass) and 0.160; see ROADMAP.md.
-Users and tags approved and Ready for deployment (`USERS_TAGS.md`). Keep this page short and current: update it at the
-end of every session.
+Updated 10 December 2026. **Released: 0.158.21** (signed 10 Dec, run 48511344723). **Running:**
+`docs/0.158/BRIEF_0158_F.md`, four steps with one signed APK each: 0.158.21 crashes, walkthrough bugs and Settings
+(signed) · 0.158.22 speed and the remaining bugs (built, on its conformance run) · 0.158.23 connections and NOVA
+(coded locally on top of 0.158.22) · 0.158.24 diagnostics that find the faults. After 0.158.24 coding stops for the
+week for the owner's walkthrough (owner, 9 Dec). Judgement calls: `JUDGEMENT_CALLS_0158_F.md`. Then 0.159 (NOVA
+clean-out, performance pass) and 0.160; see ROADMAP.md. Keep this page short and current.
+
+## 0.158.21 (10 Dec): **signed** (run 48511344723; artifact `supernova-0157-signed-qa`, `Supernova_0.158.21.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/48511344723
+Crashes fixed (R17 Search, R19 Delete all episode files), R20 the freeze after a local scan (the local import reads only
+the added folders), R21/R22, R26 hero focus, R25 the Undo notice; Settings to its mock-ups (P79–P83) in Supernova's
+own page; the scanning rules (Finding Videos, each connection's Look for videos). From green conformance run
+48425285699 (attempt 2; attempt 1 hit a flaky library-scroll test) on `94fd62b`. Walkthrough:
+`docs/0.158/WALKTHROUGH_0158_21.md`.
 
 ## 0.158.20 (4 Dec): **signed** (run 47415143156; artifact `supernova-0157-signed-qa`, `Supernova_0.158.20.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/47415143156/artifacts/15885280425
 The 0.158.19 bugs (Files lag, Missing files count, self-repair, one backup per press, scans rest six hours, the hero
