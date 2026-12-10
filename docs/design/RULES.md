@@ -323,6 +323,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   row's heading; how much of its cards is free (5–20% is fine). Never only the hero.
   **Home hero: one button, More** (owner, 19 Nov): its menu holds Details and Play / Resume, so Left / Right change
   the hero at once. Details keeps Play / Resume then More.
+  **Home hero changing by itself (owner, 10 Dec; R40):** the first automatic change comes one interval (Settings'
+  hero interval, 8 s by default) after the last key press, not after 30 s; then one change per interval. Still paused
+  while focus is on the hero and never while a row is focused.
 - **Artwork picker by place:** Hero and rows · Library page (one backdrop for hero and rows; posters for library
   pages); no title; a side panel sliding in from the right, the hero previewing the picture you are on.
 - ~~Home row cards: caption box under the 16:9 picture~~ **Replaced 19 Nov: see §14c** (text over the artwork,

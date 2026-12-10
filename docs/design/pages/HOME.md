@@ -27,7 +27,8 @@ underline, this sheet wins.
 - **Changing hero (§11):** the frame, edge and buttons stay still; the next and previous artwork are loaded first, so
   there's never an empty frame; the picture cross-fades (about 450 ms) with a slight drift; text fades out and back in
   just after; focus stays on the same button; dots glide; presses during a change finish it at once; automatic changes
-  pause while focus is on the hero and never happen while a row is focused; follows "remove animations".
+  pause while focus is on the hero and never happen while a row is focused; the first comes one interval (8 s by
+  default) after the last key press, not 30 s (owner, 10 Dec; R40; RULES §14); follows "remove animations".
 - Going into Details from the hero, the card stays exactly where it is (the Home-to-Details glide).
 
 ## Rows
