@@ -32,6 +32,116 @@ public final class PageTabs extends LinearLayout
     static final int BRIGHT_LINE = 0xFFFFFFFF;
     static final int DULL_LINE = 0x59FFFFFF;
 
+    /**
+     * R27 (owner, 10 Dec 2026): one tab row for Files, Settings, Details and Search. Files' words and icons (18 sp,
+     * capitals about 22 px at 1080p), the small focus box (52 px, 20 px corners), the row's box centred about 130 px
+     * down (straight under the 104 px top bar), a line under the row.
+     */
+    public static final float TEXT_SP = 18f;
+    public static final int ICON = 16;
+    public static final float BOX_DP = SupernovaStyle.SMALL_BOX_HEIGHT_DP;
+    public static final float CORNER_DP = SupernovaStyle.SMALL_BOX_RADIUS_DP;
+    public static final float UNDERLINE_DP = 1.5f;
+    /** The thin line under the whole row (as on Files). */
+    public static final int ROW_LINE = 0x1FFFFFFF;
+
+    /** A tab's word as on every tab row: Files' size, regular weight, its icon. */
+    public static void styleWord(TextView label, String icon)
+    {
+        label.setTextSize(TEXT_SP);
+        label.setSingleLine(true);
+        label.setIncludeFontPadding(false);
+        label.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        PreviewIcon.apply(label, icon, ICON);
+    }
+
+    public static int boxHeight(Context context)
+    {
+        return SupernovaStyle.dp(context, BOX_DP);
+    }
+
+    public static int underlineHeight(Context context)
+    {
+        return Math.max(2, SupernovaStyle.dp(context, UNDERLINE_DP));
+    }
+
+    /** The line under the whole row, for a page that builds its own row of tabs. */
+    public static View rowLine(Context context)
+    {
+        View line = new View(context);
+        line.setTag("tabs.row-line");
+        line.setBackgroundColor(ROW_LINE);
+        return line;
+    }
+
+    /**
+     * A tab drawn on one TextView (Settings): the focus box in the top {@link #BOX_DP}, the open tab's underline
+     * right under it, exactly where {@link PageTabs} puts its own.
+     */
+    public static final class Face extends android.graphics.drawable.Drawable
+    {
+        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final int box;
+        private final int line;
+        private final float corner;
+        private final boolean focused;
+        private final Underline underline;
+
+        public Face(Context context, boolean focused, Underline underline)
+        {
+            box = boxHeight(context);
+            line = underlineHeight(context);
+            corner = SupernovaStyle.dp(context, CORNER_DP);
+            this.focused = focused;
+            this.underline = underline;
+        }
+
+        public boolean focused()
+        {
+            return focused;
+        }
+
+        public Underline underline()
+        {
+            return underline;
+        }
+
+        @Override
+        public void draw(android.graphics.Canvas canvas)
+        {
+            android.graphics.Rect b = getBounds();
+            if (focused)
+            {
+                paint.setColor(SupernovaStyle.FOCUS_FILL);
+                canvas.drawRoundRect(new android.graphics.RectF(b.left, b.top, b.right, b.top + box), corner, corner,
+                                     paint);
+            }
+            if (underline != Underline.NONE)
+            {
+                paint.setColor(underline == Underline.BRIGHT ? BRIGHT_LINE : DULL_LINE);
+                canvas.drawRect(b.left, b.top + box, b.right, b.top + box + line, paint);
+            }
+        }
+
+        @Override
+        public void setAlpha(int alpha)
+        {
+            paint.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(android.graphics.ColorFilter filter)
+        {
+            paint.setColorFilter(filter);
+        }
+
+        @Override
+        public int getOpacity()
+        {
+            return android.graphics.PixelFormat.TRANSLUCENT;
+        }
+    }
+
     private final List<LinearLayout> tabs = new ArrayList<>();
     private final List<TextView> labels = new ArrayList<>();
     private final List<View> lines = new ArrayList<>();
@@ -78,13 +188,12 @@ public final class PageTabs extends LinearLayout
         LinearLayout row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
         int pad = SupernovaStyle.dp(context, 12);
-        row.setPadding(pad, SupernovaStyle.dp(context, 6), pad, SupernovaStyle.dp(context, 6));
+        // R27: the small box, 52 px at 1080p (was 66 px: 6 dp above and below the word's own line).
+        row.setPadding(pad, 0, pad, 0);
+        row.setTag("tabs.box");
         TextView label = new TextView(context);
         label.setText(name);
-        label.setTextSize(18);
-        label.setSingleLine(true);
-        label.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        PreviewIcon.apply(label, icon, 16);
+        styleWord(label, icon);
         row.addView(label);
         TextView badge = new TextView(context);
         badge.setTextSize(11);
@@ -94,9 +203,9 @@ public final class PageTabs extends LinearLayout
         LayoutParams badgeSize = new LayoutParams(SupernovaStyle.dp(context, 18), SupernovaStyle.dp(context, 18));
         badgeSize.leftMargin = SupernovaStyle.dp(context, 6);
         row.addView(badge, badgeSize);
-        tab.addView(row);
+        tab.addView(row, new LayoutParams(-2, boxHeight(context)));
         View line = new TabLine(context);
-        tab.addView(line, new LayoutParams(-1, Math.max(2, SupernovaStyle.dp(context, 1.5f))));
+        tab.addView(line, new LayoutParams(-1, underlineHeight(context)));
         tab.setOnFocusChangeListener((view, hasFocus) -> {
             if (hasFocus && open != index)
             {
@@ -251,7 +360,7 @@ public final class PageTabs extends LinearLayout
     {
         GradientDrawable box = new GradientDrawable();
         box.setColor(colour);
-        box.setCornerRadius(SupernovaStyle.dp(getContext(), 8));
+        box.setCornerRadius(SupernovaStyle.dp(getContext(), CORNER_DP));
         return box;
     }
 

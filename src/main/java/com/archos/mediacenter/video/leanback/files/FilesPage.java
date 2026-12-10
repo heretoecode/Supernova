@@ -65,7 +65,8 @@ public final class FilesPage extends LinearLayout
         setClipToPadding(false);
         // Content lines up with the top bar's edges (one side margin, owner 18 Nov 2026; RULES §1).
         int side = TvLayout.sideMargin(context);
-        setPadding(0, SupernovaStyle.dp(context, 8), 0, 0);
+        // R27 (owner, 10 Dec): the tab row sits straight under the top bar, its box centred about 130 px down.
+        setPadding(0, 0, 0, 0);
         top = new LinearLayout(context);
         top.setPadding(side, 0, side, 0);
         top.setClipChildren(false);
@@ -81,8 +82,7 @@ public final class FilesPage extends LinearLayout
         holder.setFocusable(false);
         top.addView(holder, new LayoutParams(1, 1));
         addView(top, new LayoutParams(-1, -2));
-        View line = new View(context);
-        line.setBackgroundColor(LINE);
+        View line = com.archos.mediacenter.video.leanback.PageTabs.rowLine(context);
         LayoutParams lineSize = new LayoutParams(-1, Math.max(1, SupernovaStyle.dp(context, 1)));
         lineSize.leftMargin = side;
         lineSize.rightMargin = side;

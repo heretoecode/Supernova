@@ -1315,7 +1315,8 @@ public final class PreviewPages extends FrameLayout {
     public void setNavigationInset(int inset) {
         navigationInset = inset;
         int side = TvLayout.sideMargin(getContext());
-        list.setPadding(side, inset + (tab == 1 || tab == 2 ? 0 : dp(10)), side, dp(12));
+        // R27: Files' tab row starts straight under the bar (its box centred about 130 px down at 1080p).
+        list.setPadding(side, inset + (tab == 1 || tab == 2 || tab == 3 ? 0 : dp(10)), side, dp(12));
     }
 
     public void setScrollListener(Consumer<Boolean> listener) {

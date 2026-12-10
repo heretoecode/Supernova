@@ -76,12 +76,12 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         setTag("settings.workspace");
         setOrientation(VERTICAL);
         setBackground(new PreviewUtilityBackground(getContext()));
-        setPadding(dp(28), dp(20), dp(28), dp(27));
+        // R27 (owner, 10 Dec): the tab row sits straight under the top bar, as on Files (was 20 + 4 + 11 dp lower).
+        setPadding(dp(28), 0, dp(28), dp(27));
         setClipChildren(false);
         // Approved 2 Nov 2026: no page title on top-level pages; the top bar shows where you are.
         stage = new FrameLayout(getContext());
         LayoutParams area = new LayoutParams(-1, 0, 1);
-        area.topMargin = dp(4);
         addView(stage, area);
         prefs.registerOnSharedPreferenceChangeListener(preferenceObserver);
         post(() -> {
@@ -350,14 +350,16 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         panel.setTag("settings.category");
         panel.setOrientation(VERTICAL);
         panel.setBackground(null);
-        panel.setPadding(dp(14), dp(11), dp(14), dp(8));
+        panel.setPadding(dp(14), 0, dp(14), dp(8));
         stage.addView(panel, new FrameLayout.LayoutParams(-1, -1));
         rail = new LinearLayout(getContext());
         rail.setTag("settings.tabs");
         rail.setGravity(Gravity.CENTER_VERTICAL);
-        LayoutParams railSize = new LayoutParams(-1, -2);
-        railSize.bottomMargin = dp(13);
-        panel.addView(rail, railSize);
+        panel.addView(rail, new LayoutParams(-1, -2));
+        // R27: the line under the row, as on Files.
+        LayoutParams lineSize = new LayoutParams(-1, Math.max(1, dp(1)));
+        lineSize.bottomMargin = dp(13);
+        panel.addView(PageTabs.rowLine(getContext()), lineSize);
         right = new LinearLayout(getContext());
         right.setTag("settings.content");
         right.setOrientation(VERTICAL);
@@ -365,17 +367,19 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         for (int t = 0; t < SettingsLayout.TABS.length; t++) {
             final int tabCategory = SettingsLayout.TABS[t];
             String name = SettingsLayout.TAB_NAMES[t];
-            TextView tab = text(name, 12);
+            // R27 (owner, 10 Dec): the one tab row (PageTabs): Files' words and icons, the 52 px box with 20 px
+            // corners, the open tab's underline right under the box (was 12 sp words and a grey box).
+            TextView tab = new TextView(getContext());
+            tab.setText(name);
             tab.setTag("settings.tab." + tabCategory);
-            PreviewIcon.apply(tab, SettingsLayout.TAB_ICONS[t], Math.round(14 * scale()));
+            PageTabs.styleWord(tab, SettingsLayout.TAB_ICONS[t]);
+            tab.setTextSize(PageTabs.TEXT_SP * scale());
             tab.setFocusable(true);
             tab.setFocusableInTouchMode(true);
-            tab.setSingleLine(true);
-            SupernovaStyle.applyButton(tab, SupernovaStyle.Surface.STANDARD);
-            tab.setPadding(dp(11), 0, dp(11), 0);
+            tab.setPadding(dp(10), 0, dp(10), PageTabs.underlineHeight(getContext()));
             tab.setGravity(Gravity.CENTER_VERTICAL);
-            tab.setMinHeight(dp(SupernovaStyle.SMALL_BOX_HEIGHT_DP));
-            LayoutParams size = new LayoutParams(-2, dp(SupernovaStyle.SMALL_BOX_HEIGHT_DP));
+            int tabHeight = PageTabs.boxHeight(getContext()) + PageTabs.underlineHeight(getContext());
+            LayoutParams size = new LayoutParams(-2, tabHeight);
             if (!railButtons.isEmpty())
                 size.leftMargin = dp(6);
             rail.addView(tab, size);
@@ -433,21 +437,20 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
      */
     private void paintRail() {
         boolean inRail = rail != null && rail.hasFocus();
+        boolean inContent = right != null && right.hasFocus();
         for (TextView v : railButtons) {
             boolean open = ("settings.tab." + category).equals(v.getTag());
+            boolean focused = v.isFocused();
             v.setSelected(false);
-            if (v.isFocused()) {
-                SupernovaStyle.applyButton(v, SupernovaStyle.Surface.STANDARD);
-                v.setBackground(SupernovaStyle.focusFill(getContext(), SupernovaStyle.SMALL_BOX_RADIUS_DP));
-            } else if (open && !inRail) {
-                v.setBackground(SupernovaStyle.rounded(getContext(), 0x26FFFFFF, SupernovaStyle.SMALL_BOX_RADIUS_DP));
-                v.setTextColor(0xB8FFFFFF);
-                SupernovaStyle.inkIcons(v, 0xB8FFFFFF);
-            } else {
-                v.setBackground(null);
-                v.setTextColor(SupernovaStyle.buttonContent());
-                SupernovaStyle.tintIcons(v);
-            }
+            // R27: the same faces as Files (PageTabs): the white box where the remote is; the open tab's underline,
+            // bright while the remote is in its rows, dull otherwise.
+            PageTabs.Underline line = PageTabs.underline(open, focused, inContent && !inRail);
+            v.setBackground(focused || line != PageTabs.Underline.NONE
+                                ? new PageTabs.Face(getContext(), focused, line)
+                                : null);
+            int ink = focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE;
+            v.setTextColor(ink);
+            SupernovaStyle.inkIcons(v, ink);
         }
     }
 
