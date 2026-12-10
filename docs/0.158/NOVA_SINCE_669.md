@@ -77,3 +77,32 @@ Ended"), with NFO export and a database change (db v65) (6.6.11–6.6.12); a 50 
 
 **Leave:** floating-window playback (Supernova removed picture in picture), Android launcher Watch Next tuning,
 torrent fixes, content:// files, ID3 tags in audio, FAQ pages, translations, sshj 0.50.0 (Supernova's SFTP uses JSch).
+
+## Everything NOVA has done since our last catch-up, in one list (10 Dec, for the owner)
+Our last full intake was NOVA 6.6.5 (0.157). Since then: 6.6.6–6.6.12 and the branch commits to 9 Dec. Taken already:
+same-title episodes (27 Nov), and in 0.158.24 watched-at-the-credits, JSch 2.28.9 and keep-indexed-rows.
+**Include** = Claude's recommendation for Supernova; nothing here is decided (owner: held for now).
+
+| Area | NOVA change | Include? |
+| --- | --- | --- |
+| Playback | A/V sync drift recovery, fewer audio underruns, sync with PCM and other speeds, audio delay kept on PCM fallback | Yes |
+| Playback | AC3 recoding completes; decoded audio delayed correctly while recoding | Yes |
+| Playback | Keeps playing when a notification sounds; survives the TV changing refresh rate; refresh-rate choice fixed | Yes |
+| Playback | Clean exit when a video can't open; another copy tried; next episode prefers the same folder's copy | Yes |
+| Playback | Crash when the video ends; late video info ignored; MediaCodec release not retried | Yes |
+| Subtitles | UTF-16 subtitle files load; overlay subtitles properly transparent | Yes |
+| Library | TMDB caches per refresh; a show cached only when every season succeeds; plot and artwork refreshed on rescrape; original language kept; no extra scraper pass when nothing is left | Yes |
+| Library | Older viewings never overwrite newer watched status | Yes |
+| Library | Credit markers kept when a provider gives only an intro | Yes (skip buttons) |
+| Library | % in file names; directory listings logged | Yes |
+| Library | USB drives' videos kept after the TV wakes (N3) | Yes, careful merge, needs the owner's drives |
+| Network | IPv6 servers and long host names for every share | Yes |
+| Trakt | Stops at the credits; sign-outs fixed; 64-bit list IDs and paged lists (the Trakt row needs them); 100 % viewings as history; 422s not retried; never blocks the screen; resume progress sent reliably; scan metadata synced | Yes, within RULES §18b |
+| Libraries | FFmpeg 9.1, dav1d 1.5.5, OpenSSL 4.1.1, HarfBuzz 15.2, FreeType 2.15, FriBidi 1.0.18, zlib 1.4, Opus, jUPnP 3.0.6 | Yes, as its own build |
+| Features | Show status, end date and series run on Details (db v65); 50 Hz mode; manual Trakt upload and import; manual zoom and stretch per video; Dolby Vision 8-bit; PGS/VobSub scale | Park |
+| Features | Android TV home screen Continue Watching / Watch Next | Park (with users and tags) |
+| Leave | Floating window, phone gestures and brightness, NOVA's own settings and screens, torrents, content:// files, ID3 tags, local import notifications, sshj, FAQ, translations | No |
+
+Suggested grouping: (1) playback and subtitle fixes, a small, high-value batch; (2) library, matching, network and
+Trakt, as 0.160's catch-up; (3) the library bundle in its own build after the 0.159 clean-out, with a full playback
+check on the Shield.
