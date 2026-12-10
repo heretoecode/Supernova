@@ -21,7 +21,7 @@ P115 and P116; and the diagnostics that find the faults (step 4 items 1–14). J
 
 **Look (review of 10 Dec)**
 - **R27** Files, Settings and Details share one tab row: the same words, focus box and line under the row. Files'
-  row no longer sits 12 px low after Home (the gap under the top bar is worked out on every page switch).
+  row no longer sits 12 px low (it had kept the 6 dp cushion every row of Home's page gets).
 - **R28–R32** Settings: white 32 px section headings, General and Resume with their own icons, steps in full words
   ("5 seconds"), second lines as in the mock-ups without full stops, row names regular, a dimmer off switch.
 - **R33** Scan library's ⟳ sits at the right; its steps name the source, then the folder.
