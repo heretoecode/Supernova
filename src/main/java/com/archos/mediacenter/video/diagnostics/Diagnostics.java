@@ -475,7 +475,10 @@ public final class Diagnostics
                 SCREEN_OPENED.put(a, SystemClock.elapsedRealtime());
                 life(a, "created");
                 if (a.getClass().getSimpleName().equals("MainActivityLeanback"))
+                {
                     DiagnosticTimings.mainScreenCreated();
+                    DiagnosticTimings.watchStartup(a);
+                }
                 DiagnosticTimings.componentStarted(a, a.getClass().getSimpleName());
                 if (a instanceof androidx.fragment.app.FragmentActivity)
                     ((androidx.fragment.app.FragmentActivity) a).getSupportFragmentManager()
@@ -1118,7 +1121,8 @@ public final class Diagnostics
             event.equals("playback_begin") || event.equals("playback_end") || event.equals("playback_attempt") ||
             event.equals("seek_callback_unattributed") || event.equals("stream_reconnect") ||
             event.equals("scan_started") || event.equals("scan_complete") || event.equals("scan_partial") ||
-            event.equals("incident_capture") || event.equals("memory_over_limit");
+            event.equals("incident_capture") || event.equals("memory_over_limit") ||
+            event.equals("startup_ready") || event.equals("startup_focus_ready");
     }
 
     /** D15: repeats of the same event within this window are one action heard twice. */

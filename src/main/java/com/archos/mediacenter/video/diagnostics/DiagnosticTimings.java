@@ -29,16 +29,72 @@ public final class DiagnosticTimings
             warmStartAt = SystemClock.uptimeMillis();
     }
 
+    /** R38: the start-up check runs this long after the main screen opens, if Home has not reported by then. */
+    static final long STARTUP_CHECK_MS = 30_000;
+    /** R38: how far Home's start-up got, named by MainFragment, so a missing report says where it stopped. */
+    private static volatile String homeStep = "main screen not created";
+    private static volatile long windowFirstFrame;
+
+    /** R38: MainFragment names each start-up step it passes. */
+    public static void homeStep(String step)
+    {
+        if (!startupReported && step != null)
+            homeStep = step;
+    }
+
+    /**
+     * R38 (owner's report, 10 Dec: no startup_ready or startup_focus_ready since 7 Dec, on three cold starts). The
+     * main screen's first window frame is noted, and 30 s later, if Home never reported, the start-up is logged from
+     * that frame with the step Home stopped at, so a start-up is never missing from the report.
+     */
+    static void watchStartup(Activity activity)
+    {
+        if (startupReported || activity == null || activity.getWindow() == null)
+            return;
+        homeStep = "main screen created";
+        View decor = activity.getWindow().getDecorView();
+        ViewTreeObserver.OnPreDrawListener[] holder = {null};
+        holder[0] = () -> {
+            decor.getViewTreeObserver().removeOnPreDrawListener(holder[0]);
+            if (windowFirstFrame == 0)
+                windowFirstFrame = SystemClock.uptimeMillis();
+            return true;
+        };
+        decor.getViewTreeObserver().addOnPreDrawListener(holder[0]);
+        decor.postDelayed(DiagnosticTimings::startupCheck, STARTUP_CHECK_MS);
+    }
+
+    /** R38: Home has not reported by now: log the start-up from the window's first frame, naming where Home is. */
+    static void startupCheck()
+    {
+        if (startupReported)
+            return;
+        startupReported = true;
+        long processStart = android.os.Build.VERSION.SDK_INT >= 24 ? android.os.Process.getStartUptimeMillis() : 0;
+        long frame = windowFirstFrame == 0 || processStart <= 0 ? -1 : windowFirstFrame - processStart;
+        Diagnostics.event("startup_ready", "start", "cold", "first_frame_ms", frame, "measured_from",
+                          "window_first_frame", "home_reached", homeStep);
+    }
+
     /** Home is drawn (the start-up surface goes): launch to first frame, then to the first usable focus. */
     public static void homeReady(View page)
     {
         long now = SystemClock.uptimeMillis();
         boolean cold = !startupReported;
+        if (cold)
+            homeStep = "home drawn";
         long processStart = android.os.Build.VERSION.SDK_INT >= 24 ? android.os.Process.getStartUptimeMillis() : 0;
         long started = cold ? processStart : warmStartAt;
         startupReported = true;
-        if (started <= 0)
+        if (started <= 0 && !cold)
             return;
+        if (started <= 0)
+        {
+            // R38: never silent: a start whose beginning isn't known is still logged.
+            Diagnostics.event("startup_ready", "start", cold ? "cold" : "warm", "first_frame_ms", -1,
+                              "measured_from", "unknown start");
+            return;
+        }
         Diagnostics.event("startup_ready", "start", cold ? "cold" : "warm", "first_frame_ms", now - started);
         if (page == null)
             return;
