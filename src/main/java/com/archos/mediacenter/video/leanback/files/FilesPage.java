@@ -3042,7 +3042,8 @@ public final class FilesPage extends LinearLayout
                 return false;
         }
         View next = focus.focusSearch(direction);
-        return next == null || !isInside(body, next);
+        // At the foot of Connections the search can hand back the focused row itself: nowhere to go too.
+        return next == null || next == focus || !next.isShown() || !isInside(body, next);
     }
 
     /**
