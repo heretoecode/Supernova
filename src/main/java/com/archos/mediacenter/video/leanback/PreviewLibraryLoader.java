@@ -590,6 +590,7 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
         String operation = Diagnostics.operation("indexed_library_load");
         long started = SystemClock.elapsedRealtime();
         Cursor c = null;
+        com.archos.mediacenter.video.diagnostics.DiagnosticJobs.Job job = null;
         loadWarning = null;
         // R18: one library read at a time, app-wide; a page that waited reuses the read it waited for.
         LibraryChanges.watch(getContext());
@@ -625,7 +626,10 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
             long generation = CACHE_GENERATION.get();
             int libraryAt = LibraryChanges.version();
             READS.incrementAndGet();
+            // Step 4 items 4 and 5: the read's steps timed; a second read while one runs is flagged (R18).
+            job = com.archos.mediacenter.video.diagnostics.DiagnosticJobs.begin("Library read");
             Cursor loaded = super.loadInBackground();
+            job.step("query");
             if (loaded == null)
                 throw new IllegalStateException("Library query unavailable");
             c = new PreviewMappingCursor(loaded);
@@ -743,6 +747,10 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
             Diagnostics.event("indexed_library_counts", "operation_id",
                 operation, "visited", visited, "rejected", rejected, "movies", result.movies.size(), "shows",
                 result.shows.size(), "episodes", result.episodes.size());
+            if (job != null) {
+                job.step("build");
+                job.end();
+            }
             c.moveToPosition(-1);
             return c;
         } catch (android.os.OperationCanceledException | androidx.core.os.OperationCanceledException cancelled) {

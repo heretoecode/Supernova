@@ -747,7 +747,9 @@ public final class PreviewPages extends FrameLayout {
     private void heroMinute(long now, boolean changed, String held) {
         String line = heroMinute.note(now, changed, held);
         if (line != null)
-            com.archos.mediacenter.video.diagnostics.Diagnostics.event("home_hero_minute", "summary", line);
+            com.archos.mediacenter.video.diagnostics.Diagnostics.event(
+                "home_hero_minute", "summary", line, "changes", heroMinute.lastChanges, "held_by",
+                heroMinute.lastHeld, "pill_percent", heroMinute.lastFillPercent);
     }
 
     private final Runnable rotateFeatured = new Runnable() {
@@ -762,6 +764,8 @@ public final class PreviewPages extends FrameLayout {
             int count = featuredCandidates().size();
             heroClock.interval(heroInterval());
             boolean changed = heroClock.due(now, visible, motionAllowed(), count);
+            if (featuredIndicators != null)
+                heroMinute.fill(featuredIndicators.fillNow());
             if (changed)
                 changeFeatured(1, false);
             boolean idle = now - lastInteraction >= HeroRotationPolicy.IDLE_MS;

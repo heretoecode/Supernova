@@ -1330,6 +1330,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     if (!currentSubtitlePreparation(preparing, ready))
                         return;
                     mIsPreparingSubs = false;
+                    // Step 4 item 12: the report counts plays where no subtitles were found.
+                    com.archos.mediacenter.video.diagnostics.Diagnostics.event("subtitles_not_found");
                     if (log.isDebugEnabled())
                         log.debug("prepareSubs: onNoSubtitlesFound - signaling subtitles ready latch");
                     if (mSubtitlesReadyLatch != null)

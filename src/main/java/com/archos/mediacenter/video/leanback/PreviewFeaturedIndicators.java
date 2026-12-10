@@ -118,6 +118,13 @@ final class PreviewFeaturedIndicators extends View
         postInvalidateOnAnimation();
     }
 
+    /** Step 4 item 7: how full the pill is now (0 to 1), for the Home hero line. */
+    float fillNow()
+    {
+        advanceFill();
+        return fill;
+    }
+
     /** P8: where the fill is now, from the clock. */
     private void advanceFill()
     {

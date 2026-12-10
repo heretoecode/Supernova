@@ -37,7 +37,8 @@ public class DiagnosticsExpansion156Test
 
     @Test public void largerQueuesAndBudgetAndErrorCallSiteFallbackAreExplicit() throws Exception
     {
-        assertEquals(32 * 1024 * 1024, Diagnostics.STORAGE_LIMIT);
+        // Step 4 item 9 (owner, 6 Dec): raised from 32 MB to about 100 MB to keep a week or two.
+        assertEquals(100 * 1024 * 1024, Diagnostics.STORAGE_LIMIT);
         ThreadPoolExecutor routine = ReflectionHelpers.getStaticField(Diagnostics.class, "WORK");
         assertEquals(8192, routine.getQueue().size() + routine.getQueue().remainingCapacity());
         Method record = Diagnostics.class.getDeclaredMethod("record", String.class, Object[].class);

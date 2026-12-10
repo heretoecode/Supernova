@@ -106,7 +106,8 @@ public final class Diagnostics
     private static boolean heartbeatInstalled;
     public static final String KEY = "supernova_diagnostic_logging";
     static final int LIMIT = 256 * 1024, ROTATIONS = 4;
-    static final int STORAGE_LIMIT = 32 * 1024 * 1024;
+    /** Step 4 item 9 (owner, 6 Dec: keep the whole week or two): about 100 MB, oldest days dropped first. */
+    static final int STORAGE_LIMIT = 100 * 1024 * 1024;
     private static final AtomicLong RETENTION_PRUNED_BYTES = new AtomicLong();
     private static final Object LOCK = new Object();
     private static final Object EXPORT_LOCK = new Object();
@@ -1043,6 +1044,8 @@ public final class Diagnostics
         return next != null && !next.equals(previous) && (lastSaved == 0 || now - lastSaved >= 1000);
     }
 
+    private static final DiagnosticQuiet QUIET = new DiagnosticQuiet();
+
     public static synchronized void event(String event, Object... fields)
     {
         if (!enabled || context == null)
@@ -1050,6 +1053,12 @@ public final class Diagnostics
         try
         {
             long now = SystemClock.elapsedRealtime();
+            // Step 4 item 6: idle scanner states, artwork that arrived and quiet backup steps, one line a minute.
+            String quietLine = QUIET.due(now);
+            if (quietLine != null && !event.equals("quiet_minute"))
+                event("quiet_minute", "counts", quietLine);
+            if (QUIET.fold(event, fields, now))
+                return;
             // D15 (0.158.9 report): one action writes one event. The same event with the same fields again within
             // a quarter of a second is the same action heard twice (two listeners), so it is kept once.
             String signature = event + "|" + java.util.Arrays.deepToString(fields);
@@ -1499,6 +1508,8 @@ public final class Diagnostics
             SETTINGS_SEEN.remove(key);
         else
             SETTINGS_SEEN.put(key, after);
+        // Step 4 item 8: the spot-check "settings written while playing" counts these.
+        event("setting_written", "key", key, "playing", !playback.isEmpty());
         if (SETTING_CHANGES.changedBack(key, before, after, SystemClock.uptimeMillis()))
             event("frustration_signal", "kind", "setting_changed_back", "screen", "Settings", "item", key);
     }
@@ -1860,10 +1871,16 @@ public final class Diagnostics
             return;
         }
         String[] categories = {"Playback", "UI", "Network", "Other"};
+        // Step 4 item 13: the screen as it was when the owner asked, before the menu covers it.
+        String outline = c instanceof Activity && ((Activity) c).getWindow() != null
+            ? DiagnosticLooks.outline(((Activity) c).getWindow().getDecorView())
+            : "";
+        String screen = openPage;
         PreviewDialog.choose(c, "Report a Problem", categories, -1, n -> {
             String id = PROCESS.substring(0, 8) + "-" + SEQUENCE.incrementAndGet();
             long time = System.currentTimeMillis();
-            event("manual_problem_marker", "category", categories[n], "marker_id", id, "reported_at", time);
+            event("manual_problem_marker", "category", categories[n], "marker_id", id, "reported_at", time,
+                  "screen", screen, "outline", outline, "last_actions", DiagnosticActions.joined());
             c.getSharedPreferences("supernova_diagnostic_session", Context.MODE_PRIVATE)
                 .edit()
                 .putString("latest_manual_reference", id)
@@ -2058,6 +2075,18 @@ public final class Diagnostics
         if (active.length() + incoming <= LIMIT)
             return;
         File oldest = new File(dir, name + "." + copies);
+        // Step 4 item 9: the detailed log's oldest part is kept as dated history, not deleted; the storage cap and
+        // the "Keep diagnostics for" setting remove history later, oldest first.
+        if (oldest.exists() && name.equals("events.jsonl"))
+        {
+            String stamp = new java.text.SimpleDateFormat("yyyyMMddHHmmss", java.util.Locale.ROOT)
+                .format(new java.util.Date(oldest.lastModified()));
+            File history = new File(dir, "history-" + stamp + ".jsonl");
+            for (int n = 1; history.exists(); n++)
+                history = new File(dir, "history-" + (Long.parseLong(stamp) + n) + ".jsonl");
+            if (!oldest.renameTo(history) && !oldest.delete())
+                throw new IOException("rotation unavailable");
+        }
         if (oldest.exists() && !oldest.delete())
             throw new IOException("rotation unavailable");
         for (int i = copies - 1; i >= 0; i--)

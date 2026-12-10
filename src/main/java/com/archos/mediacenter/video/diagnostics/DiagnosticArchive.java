@@ -30,16 +30,49 @@ final class DiagnosticArchive
             for (File file : all)
                 if (file.isFile() &&
                     file.getName().matches("(?:(?:events|playback|flight)\\.jsonl(?:\\.[1-4])?|(?:important|incident-"
-                                           + "manual|incident-auto)-[0-9]{8}\\.jsonl(?:\\.[1-3])?)"))
+                                           + "manual|incident-auto)-[0-9]{8}\\.jsonl(?:\\.[1-3])?|history-[0-9]{14}"
+                                           + "\\.jsonl)"))
                     result.add(file);
         result.sort(Comparator.comparing(File::getName));
         return result;
     }
 
+    /**
+     * Step 4 item 9: the summary reads at most this much of the kept history (the newest files), so two weeks of
+     * detailed log (about 100 MB) never has to fit in memory at once; the export still carries all of it.
+     */
+    static final long READ_BUDGET = 24L * 1024 * 1024;
+
+    /** The files the summary reads: newest first until the read budget is spent, the live streams always. */
+    static List<File> readable(File directory)
+    {
+        List<File> all = files(directory);
+        List<File> history = new ArrayList<>();
+        List<File> chosen = new ArrayList<>();
+        long bytes = 0;
+        for (File file : all)
+            if (file.getName().startsWith("history-"))
+                history.add(file);
+            else
+            {
+                chosen.add(file);
+                bytes += file.length();
+            }
+        history.sort(Comparator.comparing(File::getName).reversed());
+        for (File file : history)
+        {
+            if (bytes + file.length() > READ_BUDGET)
+                break;
+            chosen.add(file);
+            bytes += file.length();
+        }
+        return chosen;
+    }
+
     static List<JSONObject> records(File directory)
     {
         Map<String, JSONObject> unique = new LinkedHashMap<>();
-        for (File file : files(directory))
+        for (File file : readable(directory))
         {
             try (BufferedReader reader =
                      new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)))

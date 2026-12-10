@@ -135,6 +135,26 @@ jobs:
             nova/supernova155-source-preparation.json
             test-thread-dumps.txt
           if-no-files-found: warn
+      - name: Name the R8 mapping file by its map id (step 4 item 3, readable crash traces)
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p r8-mapping
+          for map in nova/Video/build/outputs/mapping/*/mapping.txt; do
+            [ -f "$map" ] || continue
+            id=$(grep -m1 -oE 'pg_map_id: [0-9a-f]+' "$map" | awk '{print $2}' || true)
+            variant=$(basename "$(dirname "$map")")
+            cp "$map" "r8-mapping/mapping-${variant}-${id:-noid}.txt"
+          done
+          ls -l r8-mapping
+      - name: Preserve the R8 mapping files
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: supernova-r8-mapping
+          path: r8-mapping/*
+          if-no-files-found: warn
+          retention-days: 90
       - name: Preserve exact unsigned payload and conformance receipt
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

@@ -173,6 +173,8 @@ public final class DiagnosticTimings
             page.getViewTreeObserver().removeOnPreDrawListener(holder[0]);
             page.post(() -> Diagnostics.event("page_switch", "from", from, "to", to, "drawn_ms",
                                               SystemClock.uptimeMillis() - started));
+            // Step 4 item 11: the page's looks measured once it has settled.
+            DiagnosticLooks.checkLater(page, to);
             return true;
         };
         page.getViewTreeObserver().addOnPreDrawListener(holder[0]);
