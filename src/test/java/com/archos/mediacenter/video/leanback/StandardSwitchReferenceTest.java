@@ -70,9 +70,9 @@ public class StandardSwitchReferenceTest {
                     for (int y = 0; y < 104; y++)
                         for (int x = 0; x < 280; x++) {
                             int p = plain.getPixel(x, y);
-                            // The knob: white when off, dark on the white track when on (no blue).
-                            boolean knob = checked ? p == StandardSwitchDrawable.KNOB_ON
-                                                   : Color.red(p) > 245 && Color.green(p) > 245 && Color.blue(p) > 245;
+                            // The knob: dim when off (R32), dark on the white track when on (no blue).
+                            int want = checked ? StandardSwitchDrawable.KNOB_ON : StandardSwitchDrawable.KNOB_OFF;
+                            boolean knob = p == want;
                             if (knob && Color.alpha(p) > 240) {
                                 xSum += x;
                                 whites++;

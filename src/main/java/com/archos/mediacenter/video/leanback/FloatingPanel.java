@@ -453,7 +453,7 @@ public final class FloatingPanel
             int track = focused ? (on ? SupernovaStyle.FOCUS_TEXT : 0xFFC4C9D2)
                 : (on ? StandardSwitchDrawable.ON_TRACK : StandardSwitchDrawable.OFF);
             int knob = focused ? (on ? Color.WHITE : SupernovaStyle.FOCUS_TEXT)
-                : (on ? StandardSwitchDrawable.KNOB_ON : Color.WHITE);
+                : (on ? StandardSwitchDrawable.KNOB_ON : StandardSwitchDrawable.KNOB_OFF);
             paint.setColor(track);
             canvas.drawRoundRect(new android.graphics.RectF(b), r, r, paint);
             paint.setColor(knob);

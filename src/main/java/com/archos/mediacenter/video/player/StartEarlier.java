@@ -9,7 +9,8 @@ public final class StartEarlier
 {
     public static final String KEY = "supernova_start_earlier";
     public static final String DEFAULT = "5";
-    public static final String[] LABELS = {"Off", "5 s", "10 s", "30 s"};
+    // R30 (owner, 10 Dec): words in full, "5 seconds", not "5 s".
+    public static final String[] LABELS = {"Off", "5 seconds", "10 seconds", "30 seconds"};
     public static final String[] VALUES = {"0", "5", "10", "30"};
 
     private StartEarlier()

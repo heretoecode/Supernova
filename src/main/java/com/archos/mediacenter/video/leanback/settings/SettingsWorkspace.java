@@ -3,6 +3,8 @@ package com.archos.mediacenter.video.leanback.settings;
 import com.archos.mediacenter.video.leanback.HeadingReveal;
 import android.annotation.SuppressLint;
 import android.content.*;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.*;
@@ -536,8 +538,10 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     private String subsectionIcon(String name) {
         switch (name) {
             case "Playback": return "play";
-            case "General": return "settings.gear";
-            case "Resume": return "resume";
+            // R29 (owner, 10 Dec; settings-v3/tv/01): sliders for General (the cog is the System tab's) and the
+            // resume arrow for Resume (the play triangle is the Playback tab's and its first row's).
+            case "General": return "sliders";
+            case "Resume": return "resume-arrow";
             case "Picture": return "tv";
             case "Streaming": return "cloud";
             case "Language": return "audio";
@@ -800,17 +804,21 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         }
     }
 
+    /** R28: a section heading's size, 32 px at 1080p. */
+    static final int HEADING_SP = 16;
+
     /**
      * A section heading with its icon (RULES §5): clearly closer to its own rows (26 px) than to the section above
      * (64 px); never a line.
      */
     private View heading(String name, boolean first) {
-        TextView heading = text(SettingsLayout.label(name), 12);
+        // R28 (owner, 10 Dec; RULES §5): white, 32 px at 1080p, medium weight (was grey #B7BFCC and 24 px).
+        TextView heading = text(SettingsLayout.label(name), HEADING_SP);
         heading.setTag("settings.heading." + name);
-        heading.setTextColor(SupernovaStyle.HEADING);
-        heading.setTypeface(SupernovaStyle.LABEL);
-        PreviewIcon.apply(heading, subsectionIcon(name), Math.round(14 * scale()));
-        SupernovaStyle.inkIcons(heading, SupernovaStyle.HEADING);
+        heading.setTextColor(Color.WHITE);
+        heading.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        PreviewIcon.apply(heading, subsectionIcon(name), Math.round(18 * scale()));
+        SupernovaStyle.inkIcons(heading, Color.WHITE);
         heading.setCompoundDrawablePadding(dp(7));
         heading.setFocusable(false);
         heading.setPadding(dp(8), first ? dp(4) : dp(32), dp(8), dp(13));
@@ -938,7 +946,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             words.setOrientation(VERTICAL);
             words.setGravity(Gravity.CENTER_VERTICAL);
             title = text("", 13);
-            title.setTypeface(SupernovaStyle.LABEL);
+            // R31 (owner, 10 Dec): row names in regular weight; the values beside them stay a little bolder.
+            title.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+            title.setTag("settings.row.name");
             words.addView(title, new LayoutParams(-1, -2));
             addView(words, new LayoutParams(0, -2, 1));
             LinearLayout line = new LinearLayout(getContext());
