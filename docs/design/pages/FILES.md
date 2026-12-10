@@ -91,6 +91,8 @@ and backup-nas.local found on the network; empty folders; long file and title na
 | Action | Leads to |
 | --- | --- |
 | Open (or OK) on a connection | Browses it like a drive (breadcrumb from its name) |
+| Open on a connection with several folders (P94, `versions-and-folders/tv/04`, approved 6 Dec) | Its **Top Folders** page: each folder with its count and Included / Excluded; focused row **Open · Exclude** (Include on an excluded one); **Add a folder** opens the connection's form; the note "Each top folder is looked in on its own…". Back returns to Connections |
+| Exclude on a top folder (`tv/05`) | The folder stays listed, marked Excluded ("Excluded · not looked in"); notice "<folder> excluded: it was empty, so nothing leaves your library" (or "its videos leave your library, their history kept") with Undo |
 | Edit | The connection's form as a page in the tab, filled in (`tv/13`) |
 | Test | The answer in the row's second line: "Connected · 3 shared folders found" or why not ("Can't reach it · check it's switched on and on this network") (`tv/10`) |
 | Remove | Row goes at once; notice "Put.io · alex.morgan removed · Its videos leave your library. Nothing is deleted on Put.io." with Understood · Undo (`tv/11`) |

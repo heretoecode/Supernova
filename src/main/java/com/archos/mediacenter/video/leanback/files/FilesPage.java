@@ -102,6 +102,7 @@ public final class FilesPage extends LinearLayout
             if (index == CONNECTIONS)
             {
                 form = null;
+                topFolders = null;
             }
             show(index);
         });
@@ -123,6 +124,7 @@ public final class FilesPage extends LinearLayout
         browser = null;
         carePage = null;
         form = null;
+        topFolders = null;
         notice = null;
         undo = null;
         lastFocused = null;
@@ -186,6 +188,13 @@ public final class FilesPage extends LinearLayout
         {
             carePage = null;
             show(LIBRARY_CARE);
+            focusContent();
+            return true;
+        }
+        if (topFolders != null && tabs.openTab() == CONNECTIONS)
+        {
+            topFolders = null;
+            show(CONNECTIONS);
             focusContent();
             return true;
         }
@@ -482,6 +491,17 @@ public final class FilesPage extends LinearLayout
         connections.clear();
         connections.addAll(latest);
         connectionActions = actions;
+        // P94: an open Top Folders page follows its connection's latest counts, or closes if it has gone.
+        if (topFolders != null)
+        {
+            Connection same = null;
+            for (Connection connection : connections)
+            {
+                if (connection.root != null && connection.root.equals(topFolders.root))
+                    same = connection;
+            }
+            topFolders = same != null && same.folders.size() > 1 ? same : null;
+        }
         show(tabs.openTab());
     }
 
@@ -563,6 +583,10 @@ public final class FilesPage extends LinearLayout
         if (tab == LIBRARY_CARE)
         {
             libraryCare(column);
+        }
+        else if (tab == CONNECTIONS && topFolders != null)
+        {
+            topFoldersPage(column);
         }
         else if (tab == CONNECTIONS)
         {
@@ -2974,7 +2998,8 @@ public final class FilesPage extends LinearLayout
             return true;
         }
         boolean inside = browser != null || form != null && tabs.openTab() == CONNECTIONS
-            || carePage != null && tabs.openTab() == LIBRARY_CARE;
+            || carePage != null && tabs.openTab() == LIBRARY_CARE
+            || topFolders != null && tabs.openTab() == CONNECTIONS;
         if (inside && event.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK)
         {
             if (event.getAction() == android.view.KeyEvent.ACTION_UP)
