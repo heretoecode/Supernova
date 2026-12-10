@@ -44,6 +44,7 @@ switching, width and height stretch, keyboard shortcuts for manual zoom. The man
 not a fix: **parked** (polish phase), noted in REVISIT_LATER if the owner wants it.
 
 ## NOVA 6.6.10–6.6.12 (6–9 Dec), checked 10 Dec: Claude's recommendation, for the owner to decide
+**Owner (10 Dec): held for now (0.158.24 already building); decide when the next brief is planned.**
 Three releases (6.6.10 on 6 Dec, 6.6.11 on 7 Dec, 6.6.12 on 9 Dec) plus 15 MediaLib and 2 FileCore commits from 5–9
 Dec. Supernova is a fork of NOVA's app (aos-AVP), so its player fixes apply to our code; MediaLib is our fork too.
 
