@@ -71,3 +71,35 @@ The owner asked for the recommendation on every call (9 Dec), so each is built a
     description, which isn't read yet).
 20. **R14: a folder counts as in use only if it holds videos** (a folder of other files is tidied).
 21. **Self-repair gives up after 15 minutes if Files stays on screen**, and tries again later.
+
+## Step 3 → 0.158.23
+
+1. **NOVA's TMDB rescrape reliability waits for the NOVA catch-up build**: its three commits depend on NOVA's
+   "fetch all seasons" feature, which we don't have; our manual rescrape already uses a fresh (uncached) client.
+2. **The same-title episode guard was already in** (reviewed patch 158c), so nothing new was taken.
+3. **Watched at the credits is done in our player**, not with NOVA's database v63: stopping inside the end credits
+   (an outro or credits mark in the second half) marks the title watched and clears its resume point.
+4. **FileCore takes only jsch 2.28.9**, not NOVA's other 63 FileCore commits (too big a move for one item).
+5. **NOVA's "keep titles when a source doesn't answer": only the "neither folder nor file" piece was needed**; our
+   patches already keep rows under failed or empty listings.
+6. **P54c: a failed network open now waits for its file check** before it is logged, so the report says whether the
+   file was there. The 9 Dec failures point at stale rows under the second "media" folder record, not at SFTP.
+7. **Stream buffer: a size typed into NOVA's old box moves to the nearest of the three** (30 → Standard, 400 →
+   Extra large); the player never takes more than 96 MB.
+8. **P94: Top Folders opens only for a connection with several folders**; a one-folder connection still opens
+   straight into its folder (its folders are changed in Edit).
+9. **P94: the folder names show as on the connection row** ("media", "media2"), not with a leading "/".
+10. **P94: "looked in at" uses the last library scan's time**, as each folder's own scan time isn't stored.
+11. **P94 `tv/06`: opening a top folder uses the existing folder browser** (its pills read In library · Excluded ·
+    Not added, and Exclude is in its menu), not a second Included / Excluded page.
+12. **J2: "Always play the one I choose" is the menu's tick**, not a drawn switch, and "Last played" is the row's
+    quieter detail, not an outlined chip (the shared menu has no switch or chip).
+13. **J2 `tv/02`: the fall-back notice shows on Details as the player opens**, not on the player's loading screen.
+14. **N3 (NOVA's USB-after-wake fix) is not built**: 21 conflicts in the two import files that carry R20's freeze
+    fix from 0.158.21, and nothing can check it without USB drives on the Shield. Better a careful merge in the NOVA
+    catch-up build, with the owner's drives, than a risky one now.
+15. **"Connection scans read only changed folders" is not built**: on SFTP, SMB and WebDAV a folder's listing
+    returns its files and their dates in the same reply, so there is no cheaper "subfolders only" listing; the scan
+    already reads no file contents, and each unchanged file costs an in-memory lookup. Skipping folders by date would
+    save almost nothing and adds risk. The real cost is the listings themselves; cutting those needs a different
+    idea (e.g. scanning only folders the owner marks as still growing), which is for the owner to decide.
