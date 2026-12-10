@@ -963,6 +963,10 @@ public final class FilesPage extends LinearLayout
         control.setSingleLine(true);
         control.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         PreviewIcon.apply(control, "scan", 16);
+        // R33 (owner, 10 Dec; FILES.md): the ⟳ is pinned at the right margin and the words grow leftwards from it.
+        android.graphics.drawable.Drawable icon = control.getCompoundDrawables()[0];
+        control.setCompoundDrawables(null, null, icon, null);
+        control.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
         summary.addView(control);
         scanControl(control);
     }

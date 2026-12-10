@@ -42,10 +42,8 @@ final class ScanSourceLabels
         for (ShortcutDbAdapter.Shortcut source : shortcuts)
         {
             Uri uri = Uri.parse(source.getUri());
-            String label = safe(source.getName());
-            String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
-            String provider = host.equals("put.io") || host.endsWith(".put.io") ? "Put.io" : "";
-            next.add(new Source(id(uri.toString()), "", provider.isEmpty() ? label : provider + " › " + label));
+            String given = com.archos.mediacenter.video.leanback.files.FilesPageData.givenName(context, uri);
+            next.add(new Source(id(uri.toString()), "", networkLabel(given, uri, source.getName())));
         }
         if (Build.VERSION.SDK_INT >= 24)
         {
@@ -87,6 +85,28 @@ final class ScanSourceLabels
         String folder = location == null ? "" : location.substring(location.lastIndexOf('/') + 1);
         return (kind == null ? "Source" : kind.toUpperCase(Locale.ROOT)) +
             (folder.isEmpty() ? "" : " › " + safe(folder));
+    }
+
+    /**
+     * R33 (owner, 10 Dec; FILES.md): a step names the source, then the folder: "Seedbox › TV", never the folder
+     * alone ("media"). The source is the name given to the server on the form, else Put.io, else the server's address
+     * as Files shows it. Pure, for tests.
+     */
+    static String networkLabel(String givenServerName, Uri uri, String shortcutName)
+    {
+        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
+        String server = givenServerName != null && !givenServerName.trim().isEmpty() ? givenServerName.trim()
+                        : host.equals("put.io") || host.endsWith(".put.io") ? "Put.io"
+                        : host;
+        String path = uri.getPath() == null ? "" : uri.getPath().replaceAll("/+$", "");
+        String folder = path.substring(path.lastIndexOf('/') + 1);
+        if (folder.isEmpty())
+            folder = shortcutName == null ? "" : shortcutName.trim();
+        if (server.isEmpty())
+            return safe(folder.isEmpty() ? "Source" : folder);
+        if (folder.isEmpty() || folder.equalsIgnoreCase(server))
+            return safe(server);
+        return safe(server + " › " + Uri.decode(folder));
     }
 
     static String safe(String label)
