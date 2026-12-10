@@ -7,7 +7,7 @@ Updated 10 December 2026. **Released: 0.158.21** (signed 10 Dec, run 48511344723
 week for the owner's walkthrough (owner, 9 Dec). Judgement calls: `JUDGEMENT_CALLS_0158_F.md`. Then 0.159 (NOVA
 clean-out, performance pass) and 0.160; see ROADMAP.md. Keep this page short and current.
 
-## 0.158.21 (10 Dec): **signed** (run 48511344723; artifact `supernova-0157-signed-qa`, `Supernova_0.158.21.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/48511344723
+## 0.158.21 (10 Dec): **signed** (run 48511344723; artifact `supernova-0157-signed-qa`, `Supernova_0.158.21.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/48511344723/artifacts/16387485542
 Crashes fixed (R17 Search, R19 Delete all episode files), R20 the freeze after a local scan (the local import reads only
 the added folders), R21/R22, R26 hero focus, R25 the Undo notice; Settings to its mock-ups (P79–P83) in Supernova's
 own page; the scanning rules (Finding Videos, each connection's Look for videos). From green conformance run
