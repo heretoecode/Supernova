@@ -42,3 +42,37 @@ same title (25 Nov). N3 (USB after wake) still needs the careful merge with our 
 aos-AVP commits since 28 Nov are FAQ and release-tool changes: pinch zoom, brightness/volume swipes, gamepad X format
 switching, width and height stretch, keyboard shortcuts for manual zoom. The manual zoom itself is a player feature,
 not a fix: **parked** (polish phase), noted in REVISIT_LATER if the owner wants it.
+
+## NOVA 6.6.10–6.6.12 (6–9 Dec), checked 10 Dec: Claude's recommendation, for the owner to decide
+Three releases (6.6.10 on 6 Dec, 6.6.11 on 7 Dec, 6.6.12 on 9 Dec) plus 15 MediaLib and 2 FileCore commits from 5–9
+Dec. Supernova is a fork of NOVA's app (aos-AVP), so its player fixes apply to our code; MediaLib is our fork too.
+
+**Worth taking, playback and subtitles (stability first; the fix brief after 0.158.24, or 0.159's plumbing):**
+| NOVA change | Why it matters to us |
+| --- | --- |
+| A video that can't be opened exits playback cleanly; another copy is tried when a source or its encoding fails; the next episode prefers the copy in the same folder (6.6.10) | Our failed-open message (P54c), Play Which Copy (J2) and "fall back to another copy" (0.159 candidate) |
+| Crash when the video output ends; video info arriving after the player closed is ignored; no retried MediaCodec buffer releases (6.6.10) | Crash and freeze fixes in the player |
+| Refresh-rate choice no longer depends on the TV's mode order or rounding, and never falls below the film's rate (6.6.10) | Automatic refresh rate (Settings › Playback › Picture) picks the right mode |
+| A/V sync with plain PCM audio and at other speeds; a positive audio delay kept when falling back to PCM (6.6.10) | Lip sync |
+| UTF-16 subtitle files load; subtitles drawn on the OpenGL overlay are properly transparent (6.6.11) | The owner relies on subtitle files beside the video |
+| Original show language kept across episode saves (MediaLib, 9 Dec) | Matching and titles, with the TMDB reliability item already planned |
+
+**Worth taking, already planned:** keep indexed rows when a share doesn't answer, Trakt 100 % viewings as history and
+no retried 422 pauses, UI not blocked on Trakt shutdown (all in 6.6.10; the first is in 0.158.24, the rest in
+0.160's Trakt item); AC3 recoding delay (with 0.160's AC3 item).
+
+**Its own build, after the 0.159 clean-out (as planned 9 Dec):** the library bundle: FFmpeg 9.1, dav1d 1.5.5,
+OpenSSL 4.1.1, HarfBuzz 15.2, FreeType 2.15, FriBidi 1.0.18, zlib 1.4, Opus, jUPnP, JSch (6.6.10). Needs the native
+engine rebuilt (`native-archive-0146` workflows) and a full playback check on the Shield: codec and security fixes,
+but the riskiest change on the list.
+
+**Later (0.160), Trakt:** resume progress sent reliably on pause, leaving the player, Home, reopening and after
+metadata changes (6.6.11); metadata saved during scans synced to Trakt (6.6.12). Must respect RULES §18b (signing in
+never starts tracking).
+
+**Park (new features, polish phase):** show status, end date and an IMDb-style series run on Details ("2019–2023 ·
+Ended"), with NFO export and a database change (db v65) (6.6.11–6.6.12); a 50 Hz mode that plays 24 fps films at
+25 fps (6.6.10); manual Trakt upload and import (6.6.12).
+
+**Leave:** floating-window playback (Supernova removed picture in picture), Android launcher Watch Next tuning,
+torrent fixes, content:// files, ID3 tags in audio, FAQ pages, translations, sshj 0.50.0 (Supernova's SFTP uses JSch).
