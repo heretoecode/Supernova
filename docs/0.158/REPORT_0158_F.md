@@ -15,7 +15,7 @@ the merged build's first item.
 | --- | --- | --- | --- |
 | **0.158.21** (1601) | `94fd62b` | run 48425285699 (attempt 2) | **Signed 10 Dec**, run 48511344723 |
 | **0.158.22** (1602) | `151c96f` | run 48568532026, green. Earlier: 48523450146 and 48559686536 (2 failures each: Files' foot of Connections, Settings' Add a name; fixed on the third try, see below) | **Signed 10 Dec**, run 48577823054 |
-| **0.158.24** (1604) | `ccb5fa1` | run 48594323055. Earlier: 48578232294 (patch files kept out by `.gitignore`), 48578534114 (a test that would not compile), 48582280164 (14 failures, see below) | SIGNING |
+| **0.158.24** (1604) | `3b98d5b` | run 48602065064 (attempt 2; attempt 1 stopped by a download server's "too many requests"). Earlier: 48594323055 (1 failure: Files' tabs 12 px low, see below), 48578232294 (patch files kept out by `.gitignore`), 48578534114 (a test that would not compile), 48582280164 (14 failures, see below) | SIGNING |
 
 **The two 0.158.22 failures, and their causes:** (1) at the foot of Connections Android's search for the next row
 down handed back the focused row itself, which the "nowhere to go" rule did not count, so the press was passed on;
@@ -28,7 +28,9 @@ Home after P115 renamed drives, because Home looked for the box under the old na
 only partly into view (it now shows a block of rows whole); (4) the open-failed event lacked its reason; (5) a
 Diagnostics sentence ended in a full stop. The rest were tests: two needed Robolectric, two counted Settings' parts
 before R27's line, the search timing now takes the best of three fresh indexes, and the R35 fixture's notes files
-were `.txt` (NOVA reads those as subtitles), now `.log`. R39, R38 and all of step 4's tests passed first time.
+were `.txt` (NOVA reads those as subtitles), now `.log`. R39, R38 and all of step 4's tests passed first time. The next run's one failure was a real bug behind R27: the
+gap under the top bar was worked out only when the bar was measured (on Home, with Home's extra 10 dp), so Files kept
+it and sat 12 px low; it is now worked out on every page switch.
 
 ## Built
 - **Step 1 → 0.158.21:** crashes (R17, R19), R20 the freeze after a local scan, R21/R22, R25, R26; Settings to its

@@ -20,12 +20,14 @@ P115 and P116; and the diagnostics that find the faults (step 4 items 1–14). J
 - **R37** Left at the start of a Connections row stays on that row.
 
 **Look (review of 10 Dec)**
-- **R27** Files, Settings and Details share one tab row: the same words, focus box and line under the row.
+- **R27** Files, Settings and Details share one tab row: the same words, focus box and line under the row. Files'
+  row no longer sits 12 px low after Home (the gap under the top bar is worked out on every page switch).
 - **R28–R32** Settings: white 32 px section headings, General and Resume with their own icons, steps in full words
   ("5 seconds"), second lines as in the mock-ups without full stops, row names regular, a dimmer off switch.
 - **R33** Scan library's ⟳ sits at the right; its steps name the source, then the folder.
 - **R34** Files' clock is white like every other page's.
-- **P115** USB drives read "label · model", sorted by name; Internal storage says "This device" with its own icon.
+- **P115** USB drives read "label · model", sorted by name (and open from Home under their new names);
+  Internal storage says "This device" with its own icon.
 - **P116** focus_lost counts only real slips (no key asked for it, or into the top bar by any key but Up).
 
 **Diagnostics that find the faults (step 4)**
