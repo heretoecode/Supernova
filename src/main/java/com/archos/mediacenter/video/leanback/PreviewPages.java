@@ -3863,6 +3863,9 @@ public final class PreviewPages extends FrameLayout {
         private void filesLayout(LinearLayout container) {
             // Files fills the page itself, not a cell inside the old page's padding (F3): the old list's 28 dp each
             // side is cancelled here and Files keeps the same visible margin on its own, without clipping.
+            // R27: no row cushion either (6 dp above and below every row), or the tab row sits 12 px lower than
+            // Settings'.
+            container.setPadding(0, 0, 0, 0);
             RecyclerView.LayoutParams whole = new RecyclerView.LayoutParams(
                 -1, Math.max(dp(360), getHeight() - list.getPaddingTop() - list.getPaddingBottom()));
             whole.leftMargin = -list.getPaddingLeft();
