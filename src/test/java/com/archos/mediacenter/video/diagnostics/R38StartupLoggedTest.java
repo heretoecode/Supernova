@@ -37,6 +37,9 @@ public class R38StartupLoggedTest
         Diagnostics.setEnabled(app, true);
         Diagnostics.clearAll(app);
         ReflectionHelpers.setStaticField(DiagnosticTimings.class, "startupReported", false);
+        ReflectionHelpers.setStaticField(DiagnosticTimings.class, "firstScreen", "");
+        ReflectionHelpers.setStaticField(DiagnosticTimings.class, "firstScreenAt", 0L);
+        ReflectionHelpers.setStaticField(DiagnosticTimings.class, "checkPosted", false);
     }
 
     @After
@@ -82,6 +85,45 @@ public class R38StartupLoggedTest
         assertEquals(1, lines("startup_ready").size());
         DiagnosticTimings.startupCheck();
         assertEquals("the check adds nothing once Home reported", 1, lines("startup_ready").size());
+    }
+
+    /** R38 narrowed (owner, 10 Dec): the player opened first from the TV's home screen, Home never shown. */
+    @Test
+    public void aStartThatOpensAnotherScreenFirstIsLoggedByTheCheck() throws Exception
+    {
+        org.robolectric.android.controller.ActivityController<android.app.Activity> player =
+            org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup();
+        DiagnosticTimings.firstScreen(player.get());
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofMillis(DiagnosticTimings.STARTUP_CHECK_MS + 1000));
+        List<JSONObject> ready = lines("startup_ready");
+        assertEquals("the check ran from the main thread's queue", 1, ready.size());
+        assertEquals("Activity", ready.get(0).optString("first_screen"));
+        player.destroy();
+    }
+
+    /** R38 narrowed: the window closing before the check no longer loses it. */
+    @Test
+    public void theCheckRunsEvenIfTheFirstWindowClosed() throws Exception
+    {
+        org.robolectric.android.controller.ActivityController<android.app.Activity> first =
+            org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup();
+        DiagnosticTimings.firstScreen(first.get());
+        first.pause().stop().destroy();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofMillis(DiagnosticTimings.STARTUP_CHECK_MS + 1000));
+        assertEquals(1, lines("startup_ready").size());
+    }
+
+    /** R38 narrowed: a process a scan had started long before is timed from its first screen, and says so. */
+    @Test
+    public void aProcessAlreadyRunningIsTimedFromItsFirstScreen()
+    {
+        ReflectionHelpers.setStaticField(DiagnosticTimings.class, "firstScreenAt", 60_000L);
+        assertEquals("already_running", DiagnosticTimings.process(1_000L));
+        assertEquals(60_000L, DiagnosticTimings.coldStart(1_000L));
+        assertEquals("launch", DiagnosticTimings.process(58_000L));
+        assertEquals(58_000L, DiagnosticTimings.coldStart(58_000L));
     }
 
     @Test

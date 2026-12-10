@@ -483,6 +483,8 @@ public final class Diagnostics
                     DiagnosticTimings.mainScreenCreated();
                     DiagnosticTimings.watchStartup(a);
                 }
+                // R38: whichever screen the process opens first starts the start-up watch.
+                DiagnosticTimings.firstScreen(a);
                 DiagnosticTimings.componentStarted(a, a.getClass().getSimpleName());
                 if (a instanceof androidx.fragment.app.FragmentActivity)
                     ((androidx.fragment.app.FragmentActivity) a).getSupportFragmentManager()

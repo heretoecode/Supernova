@@ -51,7 +51,8 @@ public final class DiagnosticTimings
     {
         if (startupReported || activity == null || activity.getWindow() == null)
             return;
-        homeStep = "main screen created";
+        if (activity.getClass().getSimpleName().equals("MainActivityLeanback"))
+            homeStep = "main screen created";
         View decor = activity.getWindow().getDecorView();
         ViewTreeObserver.OnPreDrawListener[] holder = {null};
         holder[0] = () -> {
@@ -61,7 +62,48 @@ public final class DiagnosticTimings
             return true;
         };
         decor.getViewTreeObserver().addOnPreDrawListener(holder[0]);
-        decor.postDelayed(DiagnosticTimings::startupCheck, STARTUP_CHECK_MS);
+        // R38 (narrowed, 10 Dec): a delay posted on the window is lost if that window closes first; the main
+        // thread's own queue always runs it.
+        if (checkPosted)
+            return;
+        checkPosted = true;
+        new android.os.Handler(android.os.Looper.getMainLooper())
+            .postDelayed(DiagnosticTimings::startupCheck, STARTUP_CHECK_MS);
+    }
+
+    /** R38: a process already running this long before its first screen was started by something else. */
+    static final long ALREADY_RUNNING_MS = 5_000;
+    private static volatile String firstScreen = "";
+    private static boolean checkPosted;
+    private static volatile long firstScreenAt;
+
+    /**
+     * R38 (narrowed by the owner, 10 Dec: start-ups were still missing at 09:58, 10:07, 10:09 and 10:29). Every cold
+     * start is logged whatever started the process: Home, the player or Details opened from the TV's home screen, or
+     * a process a scan or the system had already started. The first screen of the process starts the watch, and a
+     * process that was already running is timed from that screen, not from when the process began.
+     */
+    static void firstScreen(Activity activity)
+    {
+        if (activity == null || !firstScreen.isEmpty())
+            return;
+        firstScreen = activity.getClass().getSimpleName();
+        firstScreenAt = SystemClock.uptimeMillis();
+        watchStartup(activity);
+    }
+
+    /** R38: "launch" when the process began for this start, "already_running" when something else began it. */
+    static String process(long processStart)
+    {
+        if (processStart <= 0 || firstScreenAt <= 0)
+            return "unknown";
+        return firstScreenAt - processStart > ALREADY_RUNNING_MS ? "already_running" : "launch";
+    }
+
+    /** R38: where a cold start is timed from: the process start, or the first screen if the process was running. */
+    static long coldStart(long processStart)
+    {
+        return "already_running".equals(process(processStart)) ? firstScreenAt : processStart;
     }
 
     /** R38: Home has not reported by now: log the start-up from the window's first frame, naming where Home is. */
@@ -71,9 +113,11 @@ public final class DiagnosticTimings
             return;
         startupReported = true;
         long processStart = android.os.Build.VERSION.SDK_INT >= 24 ? android.os.Process.getStartUptimeMillis() : 0;
-        long frame = windowFirstFrame == 0 || processStart <= 0 ? -1 : windowFirstFrame - processStart;
+        long from = coldStart(processStart);
+        long frame = windowFirstFrame == 0 || from <= 0 ? -1 : windowFirstFrame - from;
         Diagnostics.event("startup_ready", "start", "cold", "first_frame_ms", frame, "measured_from",
-                          "window_first_frame", "home_reached", homeStep);
+                          "window_first_frame", "home_reached", homeStep, "first_screen", firstScreen, "process",
+                          process(processStart));
     }
 
     /** Home is drawn (the start-up surface goes): launch to first frame, then to the first usable focus. */
@@ -84,7 +128,8 @@ public final class DiagnosticTimings
         if (cold)
             homeStep = "home drawn";
         long processStart = android.os.Build.VERSION.SDK_INT >= 24 ? android.os.Process.getStartUptimeMillis() : 0;
-        long started = cold ? processStart : warmStartAt;
+        long started = cold ? coldStart(processStart) : warmStartAt;
+        String process = cold ? process(processStart) : "warm";
         startupReported = true;
         if (started <= 0 && !cold)
             return;
@@ -92,10 +137,11 @@ public final class DiagnosticTimings
         {
             // R38: never silent: a start whose beginning isn't known is still logged.
             Diagnostics.event("startup_ready", "start", cold ? "cold" : "warm", "first_frame_ms", -1,
-                              "measured_from", "unknown start");
+                              "measured_from", "unknown start", "first_screen", firstScreen, "process", process);
             return;
         }
-        Diagnostics.event("startup_ready", "start", cold ? "cold" : "warm", "first_frame_ms", now - started);
+        Diagnostics.event("startup_ready", "start", cold ? "cold" : "warm", "first_frame_ms", now - started,
+                          "first_screen", firstScreen, "process", process);
         if (page == null)
             return;
         View focused = page.findFocus();
