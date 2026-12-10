@@ -8,7 +8,8 @@
   `docs/0.158/REVIEW_0158_24.md` (R27–R38, P115, P116); first diagnostics look: `DIAGNOSTICS_0158_21.md` (R20 not
   fixed on the Shield: still 97,068 rows read at start-up, 880 MB, closed by Android).
 - Sent to the coding session "0.158.21–0.158.24 release run": every item above goes into step 3 (0.158.23); the
-  run carries on through steps 3 and 4 without waiting for "continue", then stops after 0.158.24 (owner, 10 Dec).
+  run carries on without waiting for "continue"; steps 3 and 4 merged into one build, 0.158.24 (owner, 10 Dec),
+  then it stops. Bug hunt (P43) stays last, in 0.160 (owner, 10 Dec).
 - Next: when the owner has 0.158.24 installed, the full walkthrough from the four walkthrough lists, carrying on
   from P116 / R38, and the diagnostics report after a few days of use.
 
