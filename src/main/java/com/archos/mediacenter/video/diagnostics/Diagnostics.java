@@ -561,6 +561,8 @@ public final class Diagnostics
                 life(a, "stopped");
                 if (foreground == 0)
                 {
+                    // R35 (10 Dec: Android closed the app at 880 MB between two heartbeats): a reading on leaving.
+                    memorySample("backgrounded");
                     event("app_session_end");
                     appSession = "";
                     if (enabled && sessionState != null)
@@ -1342,6 +1344,36 @@ public final class Diagnostics
     static boolean memoryIncidentDue(long heap, long nativeHeap, long now, long last)
     {
         return heap + nativeHeap > MEMORY_INCIDENT_BYTES && now - last >= MEMORY_INCIDENT_GAP_MS;
+    }
+
+    /**
+     * R35 (owner's report, 10 Dec): Android closed the app in the background at 880 MB, 11 s after the owner left it,
+     * between two heartbeat samples, so no memory incident was caught. A reading is also taken when the app goes to the
+     * background and after each import or scan; over the limit it is an incident as in the heartbeat.
+     */
+    public static void memorySample(String why)
+    {
+        try
+        {
+            if (!enabled || context == null)
+                return;
+            Runtime runtime = Runtime.getRuntime();
+            long heap = runtime.totalMemory() - runtime.freeMemory();
+            long nativeHeap = Debug.getNativeHeapAllocatedSize();
+            long now = SystemClock.elapsedRealtime();
+            event("memory_sample", "reason", why, "heap_used", heap, "native_heap", nativeHeap, "foreground",
+                  foreground);
+            if (memoryIncidentDue(heap, nativeHeap, now, lastMemoryIncident))
+            {
+                lastMemoryIncident = now;
+                event("memory_over_limit", "heap_used", heap, "native_heap", nativeHeap, "limit_bytes",
+                      MEMORY_INCIDENT_BYTES, "screen", uiScreen, "page", uiPage, "reason", why);
+            }
+        }
+        catch (RuntimeException ignored)
+        {
+            // Diagnostics never stop the app.
+        }
     }
 
     private static void heartbeat()

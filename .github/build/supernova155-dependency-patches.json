@@ -390,6 +390,12 @@
       "module": "MediaLib",
       "path": ".github/build/medialib-supernova158g-nova-keep-rows.patch",
       "sha256": "157f319db5b408c1bbb759ca88b3c8a52e6a55bdeb9f1ca79e789d82fd3c0d28"
+    },
+    {
+      "kind": "patch",
+      "module": "MediaLib",
+      "path": ".github/build/medialib-supernova158h-scan-scope.patch",
+      "sha256": "3c0c62384b07d4c14111bd4b014240f5a80c41e0c0c6fc1e5fe625aa1b173967"
     }
   ],
   "supernova155": {
@@ -418,5 +424,8 @@
   },
   "supernova158g": {
     "note": "0.158.23 (step 3, NOVA since 6.6.9): filecore-supernova158g-jsch-2.28.9 moves the SFTP library to the released jsch (mwiede) 2.28.9 (NOVA 3 Dec); medialib-supernova158g-nova-keep-rows brings NOVA's 1 Dec 'keep indexed rows': a scan root that resolves as neither folder nor file is not reached, so its titles are kept (our earlier patches already keep rows under a failed or empty listing)."
+  },
+  "supernova158h": {
+    "note": "0.158.23 (R35, owner's report 10 Dec): medialib-supernova158h-scan-scope: NOVA's metadata pass after a local import obeys the import's added folders, video and companion types and exclusions for local rows (rows written before R20 were re-checked on every import: 97,068 on the Shield); the import's diagnostics name the storages and folders it reads and why."
   }
 }

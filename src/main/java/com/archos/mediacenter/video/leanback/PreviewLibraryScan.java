@@ -127,6 +127,8 @@ public final class PreviewLibraryScan
                             .apply();
                     if (next.startsWith("batch_"))
                     {
+                        // R35: a memory reading after each network scan batch.
+                        Diagnostics.memorySample("after_network_scan");
                         LibraryScanRecord.record(
                             c, "network",
                             progress.total(4) > 0 || metadataOutcome.equals("metadata_failed") ? "partial" : next);
