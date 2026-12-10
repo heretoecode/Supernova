@@ -375,6 +375,17 @@ public final class FilesPage extends LinearLayout
         public final String account;
         /** The folders chosen on this server with this login (F52); one row shows them all. */
         public final List<android.net.Uri> folders;
+        /** P94: each folder's videos, by ConnectionIdentity.key; a folder not here is counted as the whole. */
+        public final java.util.Map<String, Long> folderVideos;
+
+        /** P94: one folder's videos (with one folder, the connection's count). */
+        public long videosIn(android.net.Uri folder)
+        {
+            Long count = folder == null ? null : folderVideos.get(ConnectionIdentity.key(folder));
+            if (count != null)
+                return count;
+            return folders.size() <= 1 ? videos : 0;
+        }
 
         public Connection(String name, android.net.Uri root, Boolean reachable, long videos, long lastSeenMs)
         {
@@ -391,6 +402,15 @@ public final class FilesPage extends LinearLayout
         public Connection(String name, android.net.Uri root, Boolean reachable, long videos, long lastSeenMs,
                           String account, List<android.net.Uri> folders)
         {
+            this(name, root, reachable, videos, lastSeenMs, account, folders, null);
+        }
+
+        /** P94: with each folder's own count of videos (keyed by ConnectionIdentity.key), for Top Folders. */
+        public Connection(String name, android.net.Uri root, Boolean reachable, long videos, long lastSeenMs,
+                          String account, List<android.net.Uri> folders, java.util.Map<String, Long> folderVideos)
+        {
+            this.folderVideos = folderVideos == null ? java.util.Collections.emptyMap()
+                : java.util.Collections.unmodifiableMap(new java.util.HashMap<>(folderVideos));
             this.folders = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(folders));
             this.account = account == null ? "" : account;
             this.name = name;
@@ -2110,7 +2130,10 @@ public final class FilesPage extends LinearLayout
     }
 
     /** Open (or OK) on a connection or a found device: browse it like a drive (F33, F40). */
-    /** Open: one folder opens straight away; several (F52) ask which, in a menu beside the row. */
+    /**
+     * Open: one folder opens straight away; several open the connection's Top Folders page (P94, mock-up
+     * versions-and-folders/tv/04, approved 6 Dec; replaces the F52 menu).
+     */
     private void openServer(Connection connection)
     {
         if (connection.folders.size() <= 1)
@@ -2118,13 +2141,96 @@ public final class FilesPage extends LinearLayout
             openConnection(connection.root, connection.name);
             return;
         }
+        topFolders = connection;
+        show(CONNECTIONS);
+        focusContent();
+    }
+
+    /** P94: the connection whose Top Folders page is open on the Connections tab, or null. */
+    private Connection topFolders;
+
+    /**
+     * P94 Top Folders (versions-and-folders/tv/04, 05): each folder with Included / Excluded; the focused row shows
+     * Open · Exclude (Include on an excluded one); Add a folder; the note. Exclude leaves the folder listed, marked
+     * Excluded, with a notice and Undo.
+     */
+    private void topFoldersPage(LinearLayout column)
+    {
+        Connection connection = topFolders;
+        TextView crumb = text("Connections  ›  " + connection.name, 15, SECOND_LINE);
+        LayoutParams crumbSize = new LayoutParams(-2, -2);
+        crumbSize.bottomMargin = SupernovaStyle.dp(getContext(), 12);
+        column.addView(crumb, crumbSize);
+        heading(column, "Top Folders", "folder", false);
         String[] labels = folderLabels(connection.folders);
-        String[] icons = new String[labels.length];
-        // P94 (owner, 4 Dec): a list of folders uses the folder icon on every row ("no two icons alike" is for
-        // menus of actions).
-        java.util.Arrays.fill(icons, "folder");
-        com.archos.mediacenter.video.leanback.PreviewDialog.menu(getContext(), findFocus(), connection.name, labels,
-            icons, -1, n -> openConnection(connection.folders.get(n), labels[n]));
+        for (int i = 0; i < connection.folders.size(); i++)
+        {
+            android.net.Uri folder = connection.folders.get(i);
+            String label = labels[i];
+            boolean out = LibraryChanges.excluded(getContext(), folder);
+            List<Action> actions = new java.util.ArrayList<>();
+            actions.add(new Action("Open", "right", () -> {
+                topFolders = connection;
+                openConnection(folder, label);
+            }));
+            if (out)
+                actions.add(new Action("Include", "plus", () -> setFolderExcluded(connection, folder, label, false)));
+            else
+                actions.add(new Action("Exclude", "hero-exclude", () -> setFolderExcluded(connection, folder, label, true)));
+            actionRow(column, "folder", label, topFolderLine(connection.videosIn(folder), out, lookedInAt()),
+                      out ? "Excluded" : "Included", actions, true);
+        }
+        row(column, "plus", "Add a folder", "Another folder on this connection",
+            null, () -> openForm(connection.root, connection.name), false);
+        TextView note = text("Each top folder is looked in on its own. Exclude keeps a folder out without removing it "
+                             + "from the connection.", 14, SECOND_LINE);
+        note.setSingleLine(false);
+        note.setPadding(0, SupernovaStyle.dp(getContext(), 14), 0, 0);
+        column.addView(note);
+    }
+
+    /** P94: a top folder's second line. Pure, for tests. */
+    static String topFolderLine(long videos, boolean excluded, String lookedInAt)
+    {
+        if (excluded)
+            return "Excluded · not looked in";
+        if (videos <= 0)
+            return "Empty · nothing to play";
+        String count = videos + (videos == 1 ? " video" : " videos");
+        return lookedInAt == null ? count : count + " · looked in at " + lookedInAt;
+    }
+
+    /** The last scan's local time ("10:32"), or null before the first. */
+    private String lookedInAt()
+    {
+        if (lastScanMs <= 0)
+            return null;
+        return android.text.format.DateFormat.getTimeFormat(getContext()).format(new java.util.Date(lastScanMs));
+    }
+
+    /** P94: Exclude / Include a top folder, with the notice and Undo (tv/05). */
+    private void setFolderExcluded(Connection connection, android.net.Uri folder, String label, boolean out)
+    {
+        boolean saved = LibraryChanges.apply(getContext(), selection -> {
+            if (out)
+                selection.exclude(folder);
+            else
+                selection.restore(folder);
+        });
+        if (!saved)
+            return;
+        long videos = connection.videosIn(folder);
+        String second = !out ? "it is looked in again at the next scan"
+            : videos <= 0 ? "it was empty, so nothing leaves your library"
+            : "its videos leave your library, their history kept";
+        com.archos.mediacenter.video.leanback.UndoNotice.show(getContext(),
+            label + (out ? " excluded: " : " included: ") + second,
+            () -> setFolderExcluded(connection, folder, label, !out));
+        if (topFolders != null)
+        {
+            show(CONNECTIONS);
+            focusContent();
+        }
     }
 
     /** Tests outside this package. */
