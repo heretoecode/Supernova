@@ -4,6 +4,47 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
+## 0.158.22 (code 1602) — 10 Dec 2026: speed, and the rest of the 0.158.20 bugs
+Step 2 of `BRIEF_0158_F.md`: first the Settings panels carried over from step 1 and the R19 loader audit, then speed
+(search, the library read, posters), then Home, Details, Search, the player and Files. Every judgement call is in
+`JUDGEMENT_CALLS_0158_F.md` › Step 2, built as recommended on the owner's word (9 Dec).
+
+**Carried over from step 1**
+- Settings panels to their mock-ups, each rendered beside its mock-up: OpenSubtitles sign-in and account (`05b`,
+  `05c`), In This Backup and restore progress (`14b`, `15`), the Services and licence lists and their pop-ups (`18`,
+  `18b`, `19`, `19b`), Add a name (`scanning-rules/tv/03`).
+- **R19 follow-up:** no NOVA loader is built off the screen's thread any more; those places read the database
+  directly, and a failure there never closes the app. A test fails if one comes back.
+
+**Speed**
+- **R11 Search:** a prepared index (one cleaned text per title, kept until the library changes); library results at
+  once, online results after on their own threads, within 8 s; timings in the diagnostics.
+- **R18:** one library read at a time across the app, reused while nothing changes (at most 3 minutes).
+- **R24 Posters:** card-sized copies, the next two rows loaded ahead, a 64 MB cache; a fade only when late.
+- **P113:** a deeper charcoal fade behind the top bar on the Shield (no live blur on Android 11).
+
+**Home, Details, Search**
+- **P97:** the hero pill keeps filling when Home redraws the hero. **R23:** Home always opens at its top.
+- **P102:** Details opened from the hero shows the hero's picture in its first frame. **P103:** one age rating, the
+  same on Home and Details. The top bar marks where you came from (RULES §2).
+- **P107:** Search's right column starts level with the search box.
+
+**The player**
+- **P105:** the seek box has the picture (Video frames or Chapter pictures) above the time, never clipped; times
+  without leading zeros. **P106:** the age badge first, on one line. **P110:** the approved title block, the same on
+  Preparing playback and the player.
+- **P101:** the focused menu row is black on white. **P100/P104:** Download subtitles is one panel from the first
+  moment; NOVA's downloader no longer shows its own screens. **P111:** one clock, the top bar's, everywhere.
+
+**Files and the rest**
+- **P108:** Videos only / All files keeps one width, with its own icon in each state.
+- **P109:** headings come back into view, on Files and Settings (one shared piece).
+- **P98:** each backup in Restore has the backup icon; the list is sized to what it holds. **R14:** a folder record
+  with files but no videos is tidied.
+- **P114:** devices found on your network show plain names, the kind, model and address underneath, an icon each.
+- **Item 17:** self-repair waits while Files is on screen (giving up after 15 minutes); one backup writes one line;
+  presses with nowhere to go inside Files stay put instead of slipping focus.
+
 ## 0.158.21 (code 1601) — 9 Dec 2026: crashes fixed, Settings as designed, and scanning rules
 Step 1 of `BRIEF_0158_F.md`: the crashes and walkthrough bugs from 0.158.20 first, then Settings to its approved
 mock-ups (`settings-v3/tv/`), then the scanning rules approved on 4 Dec (`scanning-rules/tv/01`–`04`). The faults the
