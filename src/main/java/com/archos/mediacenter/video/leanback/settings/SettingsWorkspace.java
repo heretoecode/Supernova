@@ -462,7 +462,12 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         addNamePage = null;
         sections.put(category, name);
         bindings.clear();
+        // Clearing the page while one of its rows holds focus lets Android give focus to the first tab, which would
+        // switch tabs and drop this page (Add a name came back as the tab's rows); that pass-over is ignored.
+        boolean wasRebuilding = rebuilding;
+        rebuilding = true;
         right.removeAllViews();
+        rebuilding = wasRebuilding;
         fragment.requireActivity()
             .getIntent()
             .putExtra("supernova_settings_category", category)
