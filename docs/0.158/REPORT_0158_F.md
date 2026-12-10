@@ -14,7 +14,7 @@ the merged build's first item.
 | APK | Source | Conformance | Signing |
 | --- | --- | --- | --- |
 | **0.158.21** (1601) | `94fd62b` | run 48425285699 (attempt 2) | **Signed 10 Dec**, run 48511344723 |
-| **0.158.22** (1602) | `151c96f` | run 48568532026 — RESULT. Earlier: 48523450146 and 48559686536 (2 failures each: Files' foot of Connections, Settings' Add a name; fixed on the third try, see below) | SIGNING |
+| **0.158.22** (1602) | `151c96f` | run 48568532026, green. Earlier: 48523450146 and 48559686536 (2 failures each: Files' foot of Connections, Settings' Add a name; fixed on the third try, see below) | **Signed 10 Dec**, run 48577823054 |
 | **0.158.24** (1604) | SOURCE | RUNS | SIGNING |
 
 **The two 0.158.22 failures, and their causes:** (1) at the foot of Connections Android's search for the next row
