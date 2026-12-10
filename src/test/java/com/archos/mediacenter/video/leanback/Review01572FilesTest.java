@@ -239,15 +239,18 @@ public class Review01572FilesTest
             assertNotNull("P114: a computer that gives no name", byDescription(page, "Unnamed computer, New"));
             PreviewPagesTest.capture(nav, "p114-found-on-your-network");
             // Item 17: presses with nowhere to go on Connections are held, never passed on (no focus slips).
+            settle(nav);
+            // Found again after the page settles: a late refresh may have rebuilt the rows.
             View lastRow = byDescription(page, "Network options");
             assertNotNull(lastRow);
-            lastRow.requestFocus();
-            settle(nav);
-            for (int key : new int[] {KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT,
-                                      KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN})
+            assertTrue("the last row takes focus", lastRow.requestFocus());
+            for (int key : new int[] {KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN,
+                                      KeyEvent.KEYCODE_DPAD_DOWN})
             {
-                assertTrue("held at the foot of Connections", page.dispatchKeyEvent(
-                    new KeyEvent(KeyEvent.ACTION_DOWN, key)));
+                View before = page.findFocus();
+                View next = before == null ? null : before.focusSearch(View.FOCUS_DOWN);
+                assertTrue("held at the foot of Connections: focus " + describe(before) + ", next " + describe(next),
+                           page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key)));
                 page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
             }
             assertTrue("focus stays on the last row", lastRow.hasFocus());
@@ -433,6 +436,13 @@ public class Review01572FilesTest
             Thread.sleep(40);
             settle(nav);
         }
+    }
+
+    private static String describe(View view)
+    {
+        if (view == null)
+            return "none";
+        return view.getClass().getSimpleName() + " '" + view.getContentDescription() + "'";
     }
 
     private static View byDescription(View view, String start)

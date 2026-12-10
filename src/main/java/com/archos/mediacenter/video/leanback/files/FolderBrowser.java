@@ -423,6 +423,8 @@ public final class FolderBrowser extends LinearLayout
         for (String word : words)
             longest = Math.max(longest, button.getPaint().measureText(word));
         android.graphics.drawable.Drawable[] icons = button.getCompoundDrawablesRelative();
+        if (icons[0] == null)
+            icons = button.getCompoundDrawables();
         int icon = icons[0] == null ? 0 : icons[0].getBounds().width() + button.getCompoundDrawablePadding();
         return (int) Math.ceil(longest) + icon + button.getPaddingLeft() + button.getPaddingRight();
     }

@@ -4,6 +4,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import org.robolectric.Shadows;
+import java.time.Duration;
+import android.os.Looper;
 import android.app.Application;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -35,11 +38,18 @@ public class P113TopBarFadeTest
         ScrollView scroll = new ScrollView(host);
         View white = new View(host);
         white.setBackgroundColor(Color.WHITE);
+        // A ScrollView measures its child unbounded, so the height comes from the minimum, not the layout params.
+        white.setMinimumHeight(1200);
         scroll.addView(white, new ScrollView.LayoutParams(-1, 1200));
         TopNavigation nav = new TopNavigation(host, scroll, index -> {
         }, () -> false);
         host.setContentView(nav);
         nav.selectTab(1);
+        nav.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
+        nav.layout(0, 0, 960, 540);
+        // Finish the Activity's posted first layout before scrolling the fixture (as PreviewNavigationShadeTest).
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(220));
         nav.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
         nav.layout(0, 0, 960, 540);

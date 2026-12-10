@@ -166,7 +166,16 @@ public class P105SeekBoxTest
         int inner = box.getMeasuredHeight() - box.getPaddingTop() - box.getPaddingBottom();
         assertTrue("every line of the time box fits (" + box.getLayout().getHeight() + " in " + inner + ")",
                    box.getLayout().getHeight() <= inner + 1);
-        assertTrue("the box is on the screen", box.getY() >= 0 && boxBottom <= box.getRootView().getHeight());
+        // On the screen, in the player's own coordinates (the box sits in the control bar, raised above the bar).
+        int[] at = new int[2];
+        int[] screen = new int[2];
+        box.getLocationInWindow(at);
+        View player = box.getRootView();
+        player.getLocationInWindow(screen);
+        int top = at[1] - screen[1];
+        int bottom = top + box.getMeasuredHeight();
+        assertTrue("the box is on the screen (" + top + " to " + bottom + " in " + player.getHeight() + ")",
+                   top >= 0 && bottom <= player.getHeight());
     }
 
     private void layout()

@@ -200,8 +200,9 @@ public class SettingsMockupPairsTest {
         ((android.widget.EditText)user.getChildAt(1)).setText("cinephile_42");
         android.view.ViewGroup secret = root.findViewWithTag("credential.password");
         ((android.widget.EditText)secret.getChildAt(1)).setText("made-up-pass");
-        assertFalse("the password is hidden until the eye is pressed",
-                    containsText(secret, "made-up-pass"));
+        assertTrue("the password is hidden until the eye is pressed",
+                   ((android.widget.EditText)secret.getChildAt(1)).getTransformationMethod()
+                       instanceof android.text.method.PasswordTransformationMethod);
         layout(1080);
         PreviewPagesTest.capture(beside(root, "05b-opensubtitles-sign-in"),
                                  "settings-pair-05b-opensubtitles-sign-in");
@@ -372,6 +373,10 @@ public class SettingsMockupPairsTest {
         add.performClick();
         layout(1080);
         assertFalse("the list closes for the page", list.isShowing());
+        Object section = ReflectionHelpers.getField(workspace, "section");
+        assertSame("no keyboard pop-up in place of the page (section " + section + ")", list,
+                   ShadowDialog.getLatestDialog());
+        assertEquals("the workspace shows Add a name", SettingsWorkspace.ADD_NAME_PAGE, section);
         for (String tag : new String[] {"addname.breadcrumb", "addname.field", "addname.add", "addname.keyboard",
                                         "addname.help"})
             assertNotNull(tag, root.findViewWithTag(tag));

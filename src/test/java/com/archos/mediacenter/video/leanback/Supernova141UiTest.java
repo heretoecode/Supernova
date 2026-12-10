@@ -172,7 +172,15 @@ public class Supernova141UiTest {
                     settle(pages);
                     View item = manager.findViewByPosition(position);
                     assertNotNull(item);
-                    assertTrue(item.requestFocus());
+                    // The card can be re-bound while its poster arrives (failed three runs in four on 9-10 Dec):
+                    // find it again and ask once more, so the test measures the settling, not that race.
+                    boolean focused = item.requestFocus();
+                    for (int retry = 0; retry < 5 && !focused; retry++) {
+                        settle(pages);
+                        item = manager.findViewByPosition(position);
+                        focused = item != null && item.requestFocus();
+                    }
+                    assertTrue("row " + position + " takes focus (list=" + listMode + ")", focused);
                     settle(pages);
                     item = manager.findViewByPosition(position);
                     float centre = (list.getPaddingTop() + list.getHeight() - PreviewDialog.dp(host.get(), 12)) / 2f;

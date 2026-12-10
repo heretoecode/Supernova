@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import android.app.Activity;
 import android.app.Application;
+import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import java.time.Duration;
@@ -50,7 +51,12 @@ public class P97PillSurvivesRedrawTest
             ShadowSystemClock.advanceBy(Duration.ofMillis(4_000));
             assertEquals("change " + change + ": half full four seconds in", 0.5f, dots.fill(), 0.05f);
             if (change == 2)
-                PreviewPagesTest.capture(hero, "p97-pill-half-after-redraw");
+            {
+                page.measure(View.MeasureSpec.makeMeasureSpec(480, View.MeasureSpec.EXACTLY),
+                             View.MeasureSpec.makeMeasureSpec(60, View.MeasureSpec.EXACTLY));
+                page.layout(0, 0, 480, 60);
+                PreviewPagesTest.capture(page, "p97-pill-half-after-redraw");
+            }
             ShadowSystemClock.advanceBy(Duration.ofMillis(4_000));
         }
         host.finish();
