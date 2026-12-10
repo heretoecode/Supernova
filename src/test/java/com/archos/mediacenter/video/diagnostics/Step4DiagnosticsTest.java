@@ -19,6 +19,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 
 /**
  * Step 4 (owner, 6 Dec 2026: "a week without reporting: diagnostics that find the faults"), items 1, 2, 4–13: the
@@ -27,6 +28,7 @@ import org.robolectric.annotation.Config;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, sdk = 30)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class Step4DiagnosticsTest
 {
     private static JSONObject record(String event, long utc, Object... fields) throws Exception

@@ -52,7 +52,6 @@ import com.archos.mediaprovider.video.NetworkScannerReceiver;
 import com.archos.mediaprovider.video.NetworkScannerServiceVideo;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.squareup.picasso.Picasso;
-import com.squareup.picasso.RequestCreator;
 import java.util.*;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import java.util.Iterator;
