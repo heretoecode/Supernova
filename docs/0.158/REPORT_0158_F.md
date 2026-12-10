@@ -15,7 +15,7 @@ the merged build's first item.
 | --- | --- | --- | --- |
 | **0.158.21** (1601) | `94fd62b` | run 48425285699 (attempt 2) | **Signed 10 Dec**, run 48511344723 |
 | **0.158.22** (1602) | `151c96f` | run 48568532026, green. Earlier: 48523450146 and 48559686536 (2 failures each: Files' foot of Connections, Settings' Add a name; fixed on the third try, see below) | **Signed 10 Dec**, run 48577823054 |
-| **0.158.24** (1604) | `3831d3b` | run 48614616656. Earlier: 48602065064 (attempt 1 stopped by a download server's "too many requests"; attempt 2 and 48594323055: 1 failure each, Files' tabs 12 px low, see below), 48578232294 (patch files kept out by `.gitignore`), 48578534114 (a test that would not compile), 48582280164 (14 failures, see below) | SIGNING |
+| **0.158.24** (1604) | `3831d3b` | run 48614616656. Earlier: 48602065064 (attempt 1 stopped by a download server's "too many requests"; attempt 2 and 48594323055: 1 failure each, Files' tabs 12 px low, see below), 48578232294 (patch files kept out by `.gitignore`), 48578534114 (a test that would not compile), 48582280164 (14 failures, see below) | **Signed 10 Dec**, run 48623485912 |
 
 **The two 0.158.22 failures, and their causes:** (1) at the foot of Connections Android's search for the next row
 down handed back the focused row itself, which the "nowhere to go" rule did not count, so the press was passed on;
