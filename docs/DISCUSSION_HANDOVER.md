@@ -1,6 +1,49 @@
-# Discussion handover (updated 26 Nov 2026)
+# Discussion handover (updated 9 Dec 2026)
 
-## 4 Dec — START HERE (new discussion window)
+## 9 Dec — START HERE (new discussion window)
+
+Read CLAUDE.md first (new since 4 Dec: "Steps, one APK each"), then this section, `PROJECT_STATUS.md`,
+`docs/ROADMAP.md` and `docs/design/RULES.md`. Polish phase, stability first.
+
+**Branches.** The coding run works on `claude/supernova-github-access-yfhe89` (it holds everything, including all
+planning merged from `claude/stability-polish-planning-fbm9ta`, discussion 9). Start a new discussion from the working
+branch's latest state (`git fetch origin claude/supernova-github-access-yfhe89`), and read coding's newest
+`docs/0.158/` files there (REPORT, WALKTHROUGH, JUDGEMENT_CALLS, DIAGNOSTICS).
+
+**Where things stand (9 Dec evening):**
+- **The four-step run** (`docs/0.158/BRIEF_0158_F.md`, plan `NEXT_RUN_PLAN.md`) is under way in session
+  "0.158.21–0.158.24 release run": 0.158.21 (crashes, walkthrough bugs, Settings, scanning rules) in its fourth
+  conformance run; step 2 (0.158.22) and step 3 (0.158.23) built on local branches, kept separate (owner); step 4
+  (0.158.24, diagnostics) not started. Owner decisions passed to it: all 17 step-1 judgement calls kept; step 2 starts
+  with the unfinished Settings panels (05b/05c, 14b/15, 18/18b/19/19b, Add a name) and the R19 loader follow-up;
+  steps may build while the previous one runs; **coding stops for the week after 0.158.24 is signed** (final report).
+- **0.158.20's walkthrough is complete** (`REVIEW_0158_20.md`, every item checked; P95 untestable until something
+  goes missing). New items there since: R24 late posters, P113 top-bar fade on Android 11, P114 network device names
+  (approved, `network-names/01`), R25 Undo notice, R26 hero focus, P109 heading rule (RULES §16).
+- **NOVA's newest releases** (Dec 2026, incl. FFmpeg and other library updates): **held until this run is done**
+  (owner, 9 Dec; `NOVA_SINCE_669.md`, ROADMAP 0.160 item 2).
+
+**Next in discussion:** the owner's thorough walkthrough of 0.158.21–0.158.24 on the Shield (install 0.158.24, work
+from the four walkthrough lists, not-proven items first). Write each note into `docs/0.158/REVIEW_0158_24.md` (P/R
+numbers carry on from P114 / R26), read the diagnostics report after a few days of normal use (it is the first test
+of step 4's "week without reporting"), then brief the fixes before 0.159. Optional, offered: a P112 mock-up (the
+player's clock, logo box and Playback Settings on one top line at 42 px).
+
+**How the owner sends things (Google Drive):** Shield screenshots and NVIDIA Share recordings arrive in **"For Claude
+(screenshots and videos from the Shield)"**; mock-ups for the owner go to **"From Claude (to view on the TV)"** (both
+under the owner's Supernova folder). Share recordings and Hold-Home screenshots are true colour (use them for colours);
+photos and phone videos of the TV are not. Diagnostics zips arrive as chat uploads.
+
+**Ways of working that paid off (discussion 9):**
+- Videos: an ffmpeg contact sheet (`fps=2,scale=640:-1,tile=3x5`), then a finer strip or a per-frame measurement
+  (OpenCV) of the moment in question gives timings (R24's 0.4 s per row came from per-column contrast per frame).
+- Diagnostics: dedupe events by (process, sequence, event), run reading scripts with `python3 -I`, look at
+  `focus_navigation` / `focus` around the owner's time (UTC in the files equals local time); R26 was found that way.
+- Mock-ups: Playwright with Roboto from the npm fonts package; made-up names only; thin grey frame.
+- Commit and push as two separate commands (combined commands were refused by the permission check).
+- Relay owner decisions to the coding session with `send_message`, clearly marked as from the discussion session.
+
+## 4 Dec (history)
 
 Read CLAUDE.md first (two new rules: the owner's walkthrough after every version; the final report comes last and the
 usage-limit restart for coding runs), then this section, `PROJECT_STATUS.md`, `docs/ROADMAP.md` and

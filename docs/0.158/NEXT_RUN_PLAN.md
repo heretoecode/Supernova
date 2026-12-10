@@ -30,3 +30,7 @@ looks with screen outlines · playback quality · Mark this moment · Claude's r
 
 ## Waiting on the owner before the brief
 Nothing blocking: the heading rule approved 7 Dec (RULES §16). P112 mock-up only if wanted. (P85 confirmed fixed, 7 Dec.)
+
+## After step 4 (owner, 9 Dec)
+Coding stops for the week once 0.158.24 is signed (final report, not-built list). The owner then does a thorough
+walkthrough, refinement and bug finding on the Shield; those findings come before 0.159.
