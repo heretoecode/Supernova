@@ -56,7 +56,7 @@ public class R35ScanScopeTest
             insert(files, ++id, "smb://server/share/Network film " + i + ".mkv");
         String[] others = {INTERNAL + "/DCIM/Photo %d.jpg", INTERNAL + "/Android/data/cache %d.bin",
                            INTERNAL + "/Movies/Home video %d.mp4", FIRST_DRIVE + "/Backups/Part %d.zip",
-                           SECOND_DRIVE + "/Music/Track %d.mp3", FIRST_DRIVE + "/Media/Film 1/notes %d.txt"};
+                           SECOND_DRIVE + "/Music/Track %d.mp3", FIRST_DRIVE + "/Media/Film 1/notes %d.log"};
         while (id < 97_068)
         {
             insert(files, ++id, String.format(others[id % others.length], id));
@@ -89,7 +89,7 @@ public class R35ScanScopeTest
             assertEquals("before: every old row is checked", 97_068, count(files, ""));
             // 1,500 films and 500 episodes (one drive's paths stored as file:// URIs), 200 subtitles, and the
             // network's 300, which are not local and pass untouched; nothing on internal storage, no zip, mp3 or
-            // txt, nothing in the excluded folder.
+            // log, nothing in the excluded folder (a .txt would be checked: NOVA reads .txt as a subtitle).
             assertEquals(2_500, count(files, shieldScope().scanClause("_data")));
         }
         finally

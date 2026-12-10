@@ -73,7 +73,10 @@ public final class FilesPage extends LinearLayout
         top.setClipToPadding(false);
         top.setGravity(Gravity.CENTER_VERTICAL);
         tabs = new PageTabs(context, TABS, TAB_ICONS, this::show);
-        top.addView(tabs, new LayoutParams(-2, -2));
+        // R27: the tabs keep to the row's top, so a taller summary beside them never pushes them down.
+        LayoutParams tabsAt = new LayoutParams(-2, -2);
+        tabsAt.gravity = Gravity.TOP;
+        top.addView(tabs, tabsAt);
         top.addView(new View(context), new LayoutParams(0, 1, 1));
         summary = new LinearLayout(context);
         summary.setGravity(Gravity.CENTER_VERTICAL);

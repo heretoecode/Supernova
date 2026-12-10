@@ -188,8 +188,8 @@ final class SettingsLayout {
         copy("trakt_wipe", "Remove Supernova’s data from Trakt",
              "Asks first");
         copy("export_diagnostic_report", "Save a diagnostic report",
-             "A ZIP of everything Supernova has recorded, saved in Download › Supernova › Diagnostics. Never "
-                 + "includes passwords.");
+             "A ZIP of everything Supernova has recorded, saved in Download › Supernova › Diagnostics; never "
+                 + "your passwords");
         copy("seek_preview_mode", "Seek preview",
              "Off, the chapter's picture, or the nearest frame, above the seek bar while you skip");
         copy("supernova_diagnostic_logging", "Diagnostic logging", "Records what happens so problems can be found");

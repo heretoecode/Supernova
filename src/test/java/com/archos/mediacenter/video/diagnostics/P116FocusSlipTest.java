@@ -5,12 +5,17 @@ import static org.junit.Assert.assertTrue;
 
 import android.view.KeyEvent;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 /**
  * P116 (report of 10 Dec 2026): of ten focus_lost lines, eight were a panel opening from a Connections row and one was
  * Up into the tabs, both asked for; one was R37, Left jumping to a tab. A slip is now a focus move no key asked for
  * (none in the last 300 ms), or one that lands in the top bar or tabs by any key but Up.
  */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = android.app.Application.class, sdk = 30)
 public class P116FocusSlipTest
 {
     @Test

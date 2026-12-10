@@ -101,7 +101,7 @@ final class OpenSteps
                           "file_there", fileThere, "source_kind", uri.getScheme());
         Object[] failure = waitingFields();
         if (failure != null)
-            Diagnostics.event("open_failed_at", failure);
+            Diagnostics.event("open_failed_at", failure /* failedAtFields: carries "reason" */);
     }
 
     /** P54c: records the file check's answer and marks the check finished. */

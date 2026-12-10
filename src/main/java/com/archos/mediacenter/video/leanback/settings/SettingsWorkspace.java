@@ -761,8 +761,11 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     private boolean moveVertically(View from, boolean up) {
         List<View> order = verticalOrder();
         int n = order.indexOf(from) + (up ? -1 : 1);
-        if (n >= 0 && n < order.size())
+        if (n >= 0 && n < order.size()) {
             order.get(n).requestFocus(up ? View.FOCUS_UP : View.FOCUS_DOWN);
+            // A block of rows (the subtitle style block) is shown whole when it fits, not only its first row.
+            reveal(order.get(n));
+        }
         else if (n < 0)
             selectedRail().requestFocus();
         return true;
@@ -786,7 +789,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             int margin = dp(24);
             int top = scroll.getScrollY();
             int bottom = top + scroll.getHeight();
-            if (bounds.top - margin < top)
+            if (bounds.top - margin < top || bounds.height() + 2 * margin > scroll.getHeight())
                 scroll.scrollTo(0, Math.max(0, bounds.top - margin));
             else if (bounds.bottom + margin > bottom)
                 scroll.scrollTo(0, bounds.bottom + margin - scroll.getHeight());

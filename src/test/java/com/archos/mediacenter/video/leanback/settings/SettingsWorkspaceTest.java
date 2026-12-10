@@ -742,7 +742,7 @@ public class SettingsWorkspaceTest {
         for (int i : SettingsLayout.TABS) {
             workspace.open(i, null);
             layout();
-            assertEquals("tabs, content", 2, ((ViewGroup)tagged("settings.category")).getChildCount());
+            assertEquals("tabs, the line under them, content", 3, ((ViewGroup)tagged("settings.category")).getChildCount());
         }
     }
 

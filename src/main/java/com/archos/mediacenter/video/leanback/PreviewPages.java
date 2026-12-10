@@ -3901,7 +3901,11 @@ public final class PreviewPages extends FrameLayout {
                              lastScan, scanning);
             filesPage.setDevices(devices, device -> {
                 for (Box box : files)
-                    if (device.name.equals(box.getName()) || !device.removable && box.getBoxId() == Box.ID.FOLDERS) {
+                    // P115 shows a drive as "label · model": match it the same way, or no drive opens.
+                    if (device.removable && device.name.equals(
+                            com.archos.mediacenter.video.leanback.files.DeviceLine.driveName(box.getName()))
+                        || device.name.equals(box.getName())
+                        || !device.removable && box.getBoxId() == Box.ID.FOLDERS) {
                         Uri root = storageRoot(box);
                         // A drive without a folder to open stays where it is: never the old browser.
                         if (root == null)
