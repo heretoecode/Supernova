@@ -72,7 +72,7 @@ The owner asked for the recommendation on every call (9 Dec), so each is built a
 20. **R14: a folder counts as in use only if it holds videos** (a folder of other files is tidied).
 21. **Self-repair gives up after 15 minutes if Files stays on screen**, and tries again later.
 
-## Step 3 → 0.158.23
+## Step 3 → 0.158.23 (signed as part of 0.158.24)
 
 1. **NOVA's TMDB rescrape reliability waits for the NOVA catch-up build**: its three commits depend on NOVA's
    "fetch all seasons" feature, which we don't have; our manual rescrape already uses a fresh (uncached) client.
@@ -103,3 +103,32 @@ The owner asked for the recommendation on every call (9 Dec), so each is built a
     already reads no file contents, and each unchanged file costs an in-memory lookup. Skipping folders by date would
     save almost nothing and adds risk. The real cost is the listings themselves; cutting those needs a different
     idea (e.g. scanning only folders the owner marks as still growing), which is for the owner to decide.
+
+## Steps 3 (additions) and 4 → 0.158.24
+16. **One build, numbered 0.158.24** (owner, 10 Dec: merge steps 3 and 4; numbering my call). 0.158.23 was never
+    signed, so its version code 1603 is skipped and its What's New entry, release notes, walkthrough and checklist
+    rows are relabelled 0.158.24 (1604), keeping the review notes' name `REVIEW_0158_24.md`.
+17. **Search has no tab row** (R27): only Files, Settings and Details have tabs; Search keeps its own layout.
+18. **Back up now keeps the app's own second line** (R31): the mock-up's wording describes an older flow.
+19. **R39: the snapshot pair is kept, not made per change.** A change arriving while the last fade runs finishes that
+    fade first, so the kept pictures are never drawn into while on screen. The test proves the pair, the released
+    pictures and focus; native memory itself can only be measured on the Shield (the next report's memory line).
+20. **R39: hero artwork at the hero's size** (1816 × 820 at 1080p, RULES §14d), not 1776 × 820 as the report said
+    (that was the old width).
+21. **R38: a process that was already running** (started by a scan or the system) more than 5 s before its first
+    screen is timed from that screen, and the line says "process: already_running"; from the process start it
+    would have read minutes.
+22. **Step 4 item 6: artwork_ready is not folded** into the minute's line: it is R24's measure of how fast posters
+    arrive. Folded: the scanner's idle state, cards binding artwork, skipped backup settings.
+23. **Step 4 item 9: history kept as dated files** (`history-<time>.jsonl`, 256 KB each) up to 100 MB and the Keep
+    diagnostics for setting; the report's summary reads only the newest 24 MB so the phone-sized memory of the
+    Shield is never stretched; the export carries everything.
+24. **Step 4 item 11: every "…" is reported**, not only where a page sheet says the text fits: the app can't read the
+    sheets. Each look is logged once per screen and item in ten minutes, with the outline (words cut at 40 letters).
+25. **Step 4 item 13: Mark this moment stays in Settings › Report a Problem**, now with the screen outline taken
+    before the menu opens and the last ten actions. A one-press remote key is not built: every key on the Shield
+    remote already does something, and stealing one (say a long press of Menu) needs the owner's say.
+26. **Step 4 item 8: settings written while playing** counts every change to the app's settings during playback,
+    including ones the owner made in Playback Settings; a finding means "look", not "fault".
+27. **Step 4 item 3: the mapping file stays with the conformance run** (artifact `supernova-r8-mapping`, 90 days),
+    not copied into the signing run: the signed APK is the conformance build, so the map id matches.
