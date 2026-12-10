@@ -26,3 +26,28 @@ addresses, drive names, folders) are left out. Times are local time.
 - **9 Dec 22:03: the import-identity crash again** (the 7 Dec 19:56 one: two files claim one import identity, the
   import thread dies). Fixed in 0.158.21 by skipping the row (judgement call F 6); none on 0.158.21 so far.
 - Nothing else new: no player errors, no other crashes.
+
+## Second report, 10 Dec 10:46 (10:12–10:46 on 0.158.21)
+
+**R39 (serious): Home leaks memory while the hero changes by itself, then freezes and is closed.** With Home left
+alone (the hero changing about 8 times a minute), memory climbs by about **88 MB a minute**, roughly 11 MB per hero
+change, all native (pictures):
+
+| Time | Memory (PSS) | What happened |
+| --- | --- | --- |
+| 10:34 | 362 MB | fresh start on Home (cold start drawn in 2.0 s) |
+| 10:40 | 917 MB | over the 800 MB limit (`memory_over_limit` fired) |
+| 10:42–10:45 | 1,105–1,268 MB | the screen froze again and again: 2–27 s each, "stalled" 21 s and 37 s |
+| 10:45:37 | 1,627 MB | Android closed the app |
+
+The same happened in the run before (10:13–10:28: 860 → 1,171 MB, freezes up to 18 s, a 17.7 s stall) and in a short
+run at 10:29–10:31 (580 MB native after two minutes; the owner closed it from Recents at 879 MB). So the start-up
+import (R35) is not the only cause of the high memory: the hero is. Likely cause: each hero change binds new artwork
+(backdrop, logo, the three-card window) and the old pictures are never released. 0.158.20 added the three-card hero
+window and 0.158.21's R26 fix replaces the card's artwork views on each change (judgement call F 4). Fix: reuse the
+hero's views and release the outgoing pictures (or recycle them through the shared picture cache with a size cap);
+decode backdrops at the hero's size, not the file's. **Test:** Home left alone for 60 automatic hero changes, native
+memory within 50 MB of where it started; the same after 60 Left / Right presses on More.
+
+**R38 narrowed:** start-up times are logged again on some starts (10:33: 2.0 s; 10:45: 2.8 s, both well under the 4 s
+limit) but not on others (09:58, 10:07, 10:09, 10:29). Log them on every cold start, whatever starts the process.
