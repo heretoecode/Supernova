@@ -301,8 +301,32 @@ public final class LibraryActions
         });
     }
 
-    /** The files the warning lists: every version of a film (same TMDB title), or every episode file of a show. */
+    /**
+     * The files the warning lists: every version of a film (same TMDB title), or every episode file of a show. R36:
+     * never a copy on a connection the owner no longer has, and one copy of a file recorded twice.
+     */
     static List<DeleteWarning.File> warningFiles(Context context, Object media)
+    {
+        List<DeleteWarning.File> all = everyWarningFile(context, media);
+        List<Uri> connections = com.archos.mediacenter.video.leanback.files.StaleConnections.connections(context);
+        List<DeleteWarning.File> reachable =
+            com.archos.mediacenter.video.leanback.files.StaleConnections.reachable(connections, all, file -> file.uri);
+        List<Uri> addresses = new ArrayList<>();
+        for (DeleteWarning.File file : reachable)
+            addresses.add(file.uri);
+        List<Uri> once = com.archos.mediacenter.video.leanback.files.StaleConnections.oneCopyEach(addresses,
+                                                                                                  connections);
+        List<DeleteWarning.File> result = new ArrayList<>();
+        for (DeleteWarning.File file : reachable)
+            if (once.contains(file.uri))
+            {
+                result.add(file);
+                once.remove(file.uri);
+            }
+        return result;
+    }
+
+    private static List<DeleteWarning.File> everyWarningFile(Context context, Object media)
     {
         List<DeleteWarning.File> result = new ArrayList<>();
         String selection;
@@ -428,6 +452,10 @@ public final class LibraryActions
                                            + com.archos.mediacenter.video.browser.Delete.serverName(videoFile)
                                            + ", so it's been removed from your library.", false);
                     }
+                    // R36: the same file's other records (a hidden second source) leave the library with it.
+                    Context app = context.getApplicationContext();
+                    new Thread(() -> com.archos.mediacenter.video.leanback.files.StaleConnections.forgetOtherRecords(
+                        app, videoFile), "SupernovaForgetRecords").start();
                     changed.run();
                 }
 
