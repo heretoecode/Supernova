@@ -412,6 +412,9 @@ public final class Diagnostics
             HEARTBEAT.scheduleWithFixedDelay(Diagnostics::freezeWatch, 1, FREEZE_TICK_MS, TimeUnit.MILLISECONDS);
         }
         PreferenceManager.getDefaultSharedPreferences(app).registerOnSharedPreferenceChangeListener(CONFIG);
+        for (Map.Entry<String, ?> setting : PreferenceManager.getDefaultSharedPreferences(app).getAll().entrySet())
+            if (setting.getValue() != null)
+                SETTINGS_SEEN.put(setting.getKey(), setting.getValue());
         sessionState = processSessionState(app, currentProcessName(app));
         if (enabled)
         {
@@ -421,7 +424,8 @@ public final class Diagnostics
                       sessionState.getInt("pid", 0), "previous_operation",
                       sessionState.getString("last_operation", "unknown"), "previous_screen",
                       sessionState.getString("last_screen", "unknown"), "previous_focus",
-                      sessionState.getString("last_focus", "unknown"));
+                      sessionState.getString("last_focus", "unknown"), "last_actions",
+                      sessionState.getString("last_actions", ""));
             sessionState.edit()
                 .putString("process", PROCESS)
                 .putInt("pid", Process.myPid())
@@ -1225,8 +1229,11 @@ public final class Diagnostics
         if (KEEP_WEEKS.equals(key))
             keepMs = keepWeeks(prefs.getAll().get(KEEP_WEEKS)) * WEEK_MS;
         if (key != null && !key.startsWith("supernova_diagnostic_session"))
+        {
             event("configuration_changed", "setting", key, "value",
                   DiagnosticRedactor.settingValue(key, prefs.getAll().get(key)));
+            settingChanged(prefs, key);
+        }
     };
     private static final ThreadLocal<String> OPERATION_PARENT = new ThreadLocal<>();
 
@@ -1391,11 +1398,15 @@ public final class Diagnostics
             android.view.Window.Callback.class.getClassLoader(), new Class<?>[] {android.view.Window.Callback.class},
             (proxy, method, arguments) -> {
                 if (method.getName().equals("dispatchKeyEvent") && arguments != null
-                    && arguments[0] instanceof android.view.KeyEvent
-                    && ((android.view.KeyEvent) arguments[0]).getAction() == android.view.KeyEvent.ACTION_DOWN)
+                    && arguments[0] instanceof android.view.KeyEvent)
                 {
-                    lastKeyAt = SystemClock.uptimeMillis();
-                    lastKeyCode = ((android.view.KeyEvent) arguments[0]).getKeyCode();
+                    android.view.KeyEvent key = (android.view.KeyEvent) arguments[0];
+                    if (key.getAction() == android.view.KeyEvent.ACTION_DOWN)
+                    {
+                        lastKeyAt = SystemClock.uptimeMillis();
+                        lastKeyCode = key.getKeyCode();
+                    }
+                    keyAction(activity, key);
                 }
                 try
                 {
@@ -1406,6 +1417,88 @@ public final class Diagnostics
                     throw thrown.getCause();
                 }
             }));
+    }
+
+    private static final DiagnosticActions.Presses PRESSES = new DiagnosticActions.Presses();
+    private static final DiagnosticActions.Settings SETTING_CHANGES = new DiagnosticActions.Settings();
+    private static final Map<String, Object> SETTINGS_SEEN = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile String openPage = "";
+    private static volatile long openPageAt;
+
+    /**
+     * Step 4 items 2 and 10: a key press becomes one of the last ten actions (OK and long press when released, Back,
+     * Play, Menu), and a run of presses with nowhere to go, or Back pressed again and again, is a frustration signal.
+     */
+    private static void keyAction(Activity activity, android.view.KeyEvent key)
+    {
+        try
+        {
+            if (!enabled || key.getRepeatCount() > 0)
+                return;
+            View focused = activity.getCurrentFocus();
+            String screen = activity.getClass().getSimpleName() + (openPage.isEmpty() ? "" : " › " + openPage);
+            int code = key.getKeyCode();
+            boolean ok = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
+                || code == KeyEvent.KEYCODE_NUMPAD_ENTER;
+            if (key.getAction() == android.view.KeyEvent.ACTION_DOWN)
+            {
+                String signal = PRESSES.press(code, focused, SystemClock.uptimeMillis());
+                if (signal != null)
+                    event("frustration_signal", "kind", signal, "key", android.view.KeyEvent.keyCodeToString(code),
+                          "screen", screen, "item", DiagnosticActions.item(focused));
+                if (!ok)
+                    action(DiagnosticActions.words(code, false, DiagnosticActions.item(focused), screen));
+                return;
+            }
+            if (key.getAction() == android.view.KeyEvent.ACTION_UP && ok)
+            {
+                boolean longPress = key.getEventTime() - key.getDownTime() >= LONG_PRESS_MS;
+                action(DiagnosticActions.words(code, longPress, DiagnosticActions.item(focused), screen));
+            }
+        }
+        catch (RuntimeException ignored)
+        {
+            WRITE_ERRORS.incrementAndGet();
+        }
+    }
+
+    static final long LONG_PRESS_MS = 500;
+
+    /** One of the last ten actions, kept across a crash (in the session state, read at the next start). */
+    public static void action(String words)
+    {
+        if (words == null)
+            return;
+        DiagnosticActions.add(words, System.currentTimeMillis());
+        SharedPreferences state = sessionState;
+        if (state != null)
+            state.edit().putString("last_actions", DiagnosticActions.joined()).apply();
+    }
+
+    /** A page opened (Home, Movies, TV Shows, own pages, Files tabs): an action, and left within a second, a signal. */
+    public static void pageOpened(String from, String to, long uptimeMs)
+    {
+        if (!enabled)
+            return;
+        if (DiagnosticActions.leftQuickly(openPageAt, uptimeMs) && from != null && from.equals(openPage))
+            event("frustration_signal", "kind", "page_left_quickly", "screen", from, "item", to,
+                  "after_ms", uptimeMs - openPageAt);
+        openPage = to == null ? "" : to;
+        openPageAt = uptimeMs;
+        action("opened " + openPage);
+    }
+
+    /** A setting put back to what it was within a minute: a frustration signal. */
+    private static void settingChanged(SharedPreferences prefs, String key)
+    {
+        Object after = prefs.getAll().get(key);
+        Object before = SETTINGS_SEEN.get(key);
+        if (after == null)
+            SETTINGS_SEEN.remove(key);
+        else
+            SETTINGS_SEEN.put(key, after);
+        if (SETTING_CHANGES.changedBack(key, before, after, SystemClock.uptimeMillis()))
+            event("frustration_signal", "kind", "setting_changed_back", "screen", "Settings", "item", key);
     }
 
     /** R20: the app's own memory (Java and native) above which an incident is captured. */
@@ -1549,7 +1642,8 @@ public final class Diagnostics
                 if (info.getTimestamp() <= since)
                     continue;
                 latest = Math.max(latest, info.getTimestamp());
-                event(exitEventName(info.getReason()), "reason", info.getReason(), "status", info.getStatus(),
+                event(exitEventName(info.getReason()), "last_actions", sessionState.getString("last_actions", ""),
+                      "reason", info.getReason(), "status", info.getStatus(),
                       "importance", info.getImportance(), "pss_kb", info.getPss(), "rss_kb", info.getRss(),
                       "exit_utc_ms", info.getTimestamp(), "exit_pid", info.getPid(), "evidence", "android_os",
                       "description", info.getDescription(), "process_name", info.getProcessName());
@@ -1856,7 +1950,7 @@ public final class Diagnostics
         return record("uncaught_exception", "thread", thread == null ? "unknown" : thread.getName(), "failure_class",
                       error.getClass().getName(), "message", message.isEmpty() ? "(no message)" : message,
                       "cause_class", root.getClass().getName(), "cause_message", rootMessage, "top_frame",
-                      topFrame(error), "reason", reason, "trace", stack);
+                      topFrame(error), "reason", reason, "trace", stack, "last_actions", DiagnosticActions.joined());
     }
 
     /** The first stack frame in Supernova's own code, else the first frame. */
@@ -1901,6 +1995,8 @@ public final class Diagnostics
             json.put("session", capturedSession);
             json.put("app_session", capturedAppSession);
             json.put("event", safe(event));
+            // Step 4 item 1: each record carries its version, so a report's summary leaves older versions out.
+            json.put("app_version", BuildConfig.VERSION_CODE);
             for (int i = 0; i + 1 < fields.length; i += 2)
             {
                 String key = String.valueOf(fields[i]);
@@ -1911,7 +2007,7 @@ public final class Diagnostics
                     key = "duration_ms";
                 else if (java.util.Arrays
                              .asList("utc_ms", "severity", "sequence", "pid", "last_operation", "process", "session",
-                                     "app_session", "event")
+                                     "app_session", "event", "app_version")
                              .contains(key))
                     continue;
                 Object value = fields[i + 1];
@@ -2267,7 +2363,15 @@ public final class Diagnostics
         {
             linked = "\nLinked summary unavailable; raw evidence retained.\n";
         }
-        return DiagnosticHealthSummary.build(retainedRecords) + linked +
+        long lastReport = sessionState == null ? 0 : sessionState.getLong(LAST_REPORT, 0);
+        long start = DiagnosticReportWindow.start(lastReport, first == Long.MAX_VALUE ? 0 : first);
+        List<JSONObject> window = DiagnosticReportWindow.window(retainedRecords, start, BuildConfig.VERSION_CODE);
+        String top = DiagnosticReportWindow.header(BuildConfig.VERSION_NAME, start, last,
+                                                   first == Long.MAX_VALUE ? 0 : first, keepMs / WEEK_MS)
+            + DiagnosticReportWindow.crashes(window) + DiagnosticReportWindow.frustration(window)
+            + DiagnosticFindings.all(window);
+        return top + DiagnosticHealthSummary.build(window)
+            + "\nHistory: everything kept, older versions included\n" + linked +
             "Supernova diagnostic summary\nCompleteness: PARTIAL (native/direct transport coverage is incomplete)\n" +
             retained + "Current logger dropped: " + DROPPED.get() + "; write errors: " + WRITE_ERRORS.get() +
             "\nBuild: " + BuildConfig.VERSION_NAME + "\nSource: " + BuildConfig.PREVIEW_GIT_SHA +
@@ -2278,6 +2382,17 @@ public final class Diagnostics
             "Native A/V drift and decoder dropped-frame counters are unavailable in the current Java bridge.\n"
             + "Dropped by event type in this process: " + droppedTypes() + "\n" +
             DiagnosticExpandedSummary.build(retainedRecords);
+    }
+
+    /** When the last report was saved: the next report's summary starts there (step 4 item 1). */
+    static final String LAST_REPORT = "last_report_utc";
+
+    /** A report was saved: the next one covers what happens from now. */
+    public static void reportSaved()
+    {
+        SharedPreferences state = sessionState;
+        if (state != null)
+            state.edit().putLong(LAST_REPORT, System.currentTimeMillis()).apply();
     }
 
     private static void entry(ZipOutputStream zip, String name, byte[] bytes) throws IOException

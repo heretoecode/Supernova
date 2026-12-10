@@ -121,6 +121,7 @@ public final class DiagnosticTimings
         if (page == null)
             return;
         long started = SystemClock.uptimeMillis();
+        Diagnostics.pageOpened(from, to, started);
         ViewTreeObserver.OnPreDrawListener[] holder = {null};
         holder[0] = () -> {
             page.getViewTreeObserver().removeOnPreDrawListener(holder[0]);
