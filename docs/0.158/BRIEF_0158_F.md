@@ -111,6 +111,18 @@ Files and the rest:
 6. **Connection scans read only changed folders** (NEXT_RUN_PLAN Step 3). Test: a second scan of an unchanged
    2,000-title connection reads no files.
 
+**Added 10 Dec (owner's decision, passed on by the discussion session; report of 10 Dec 10:12 on 0.158.21, notes in
+`DIAGNOSTICS_0158_21.md` and `REVIEW_0158_24.md`):**
+
+- **R35: R20 not fixed on the Shield.** The start-up local import (full) still checked 97,068 rows in 87 s; the app
+  reached 796 MB and Android closed it in the background at 880 MB. Find why the narrowing isn't used on a layout of
+  internal storage plus two USB drives; log which storages and folders the import reads and why; prove it with a test
+  on that layout. Also sample memory when the app goes to the background and after each import (the 800 MB incident
+  missed the kill between two samples).
+- **R38: startup_ready and startup_focus_ready** have not been logged since 7 Dec; log them again (R23 needs them).
+
+Not in this run: R36, R37, P116, R27–R34, P115 (the fix brief before 0.159).
+
 ## Step 4 → 0.158.24: diagnostics that find the faults
 Items 1–14 under "Diagnostics improvements" and "A week without reporting" in `REVIEW_0158_20.md`: this report's
 window only, crashes first with the last ten actions, R8 mapping files kept, step timings, overlaps and repeats,
