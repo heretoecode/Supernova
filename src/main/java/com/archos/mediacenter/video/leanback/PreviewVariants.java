@@ -110,6 +110,26 @@ public final class PreviewVariants {
             + BrowserSelection.canonical(video.getFileUri()));
     }
 
+    /** J2: the copy picked by hand for this title, if it is among {@code variants} (available or not), else null. */
+    public static Video pickedByHand(Context context, List<? extends Video> variants) {
+        initialize(context);
+        String picked = null;
+        for (Video candidate : variants) {
+            if (picked == null)
+                picked = PreferenceManager.getDefaultSharedPreferences(context).getString(
+                    "preview_version_choice:" + choiceKey(candidate), "");
+            if (picked.equals(candidate.getId() + "|" + BrowserSelection.canonical(candidate.getFileUri())))
+                return candidate;
+        }
+        return null;
+    }
+
+    /** J2: false when the library knows this copy's file is not there (or its drive or connection is away). */
+    public static boolean reachable(Context context, Video video) {
+        initialize(context);
+        return availabilityRank(video) == 0;
+    }
+
     public static Video resolve(Context context, Video requested) {
         initialize(context);
         PreviewLibraryLoader.Snapshot snapshot = PreviewLibraryLoader.memoryCache();
