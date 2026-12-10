@@ -91,8 +91,8 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
 - Every tab fits its rows top to bottom; long tabs scroll with the arrows in the right margin (RULES §16).
 
 ## Playback (`04-v2-playback`)
-- **General:** Hide controls when paused (switch) · Seek previews **Experimental** (switch; moved here from
-  Advanced) · Open videos in another player (switch; when on, Play shows Supernova's **Play With** list, `08`).
+- **General:** Hide controls when paused (switch) · Seek preview, stepped Off · Chapter pictures · Video
+  frames (RULES §19, 21 Nov; replaces the mock-up's Experimental switch) · Open videos in another player (switch; when on, Play shows Supernova's **Play With** list, `08`).
 - **Resume:** When a video was started (Ask · Resume · Start over) · Remember where you stopped (switch; on this device
   and network files, one setting).
 - **Skipping:** Look up skip times online (switch: TheIntroDB and IntroDB, when the file doesn't mark its parts) ·
