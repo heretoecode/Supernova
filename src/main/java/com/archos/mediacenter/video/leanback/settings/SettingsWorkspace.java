@@ -1070,14 +1070,14 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             String help = summary == null ? "" : summary.toString();
             if (!preference.isEnabled())
                 help += (help.isEmpty() ? "" : "\n") + "Unavailable for the current device or account configuration.";
-            boolean state = preference instanceof TwoStatePreference;
+            boolean twoState = preference instanceof TwoStatePreference;
             boolean choices = preference instanceof ListPreference && inline((ListPreference)preference);
-            toggle.setVisibility(state ? VISIBLE : GONE);
+            toggle.setVisibility(twoState ? VISIBLE : GONE);
             segments.setVisibility(choices ? VISIBLE : GONE);
-            value.setVisibility(state || choices ? GONE : VISIBLE);
+            value.setVisibility(twoState || choices ? GONE : VISIBLE);
             toggle.setEnabled(preference.isEnabled());
             String spoken;
-            if (state) {
+            if (twoState) {
                 toggle.setChecked(((TwoStatePreference)preference).isChecked());
                 spoken = toggle.isChecked() ? "On" : "Off";
             } else if (choices) {
