@@ -244,11 +244,13 @@ public class Review01572FilesTest
             View lastRow = byDescription(page, "Network options");
             assertNotNull(lastRow);
             assertTrue("the last row takes focus", lastRow.requestFocus());
-            for (int key : new int[] {KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN,
+            // R37 (10 Dec): Left at a row's start stays put, never jumping to the Your Library tab.
+            for (int key : new int[] {KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT,
                                       KeyEvent.KEYCODE_DPAD_DOWN})
             {
                 View before = page.findFocus();
-                View next = before == null ? null : before.focusSearch(View.FOCUS_DOWN);
+                int direction = key == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : View.FOCUS_DOWN;
+                View next = before == null ? null : before.focusSearch(direction);
                 assertTrue("held at the foot of Connections: focus " + describe(before) + ", next " + describe(next),
                            page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key)));
                 page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
