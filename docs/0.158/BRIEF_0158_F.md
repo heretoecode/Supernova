@@ -111,17 +111,29 @@ Files and the rest:
 6. **Connection scans read only changed folders** (NEXT_RUN_PLAN Step 3). Test: a second scan of an unchanged
    2,000-title connection reads no files.
 
-**Added 10 Dec (owner's decision, passed on by the discussion session; report of 10 Dec 10:12 on 0.158.21, notes in
-`DIAGNOSTICS_0158_21.md` and `REVIEW_0158_24.md`):**
+**Added 10 Dec (owner's decisions, passed on by the discussion session; full text with measurements in
+`REVIEW_0158_24.md` and `DIAGNOSTICS_0158_21.md`):** run straight on through steps 3 and 4 without waiting for
+"continue" (a short message at each signing); stop after 0.158.24 is signed. Step 3 also holds:
 
-- **R35: R20 not fixed on the Shield.** The start-up local import (full) still checked 97,068 rows in 87 s; the app
-  reached 796 MB and Android closed it in the background at 880 MB. Find why the narrowing isn't used on a layout of
-  internal storage plus two USB drives; log which storages and folders the import reads and why; prove it with a test
-  on that layout. Also sample memory when the app goes to the background and after each import (the 800 MB incident
-  missed the kill between two samples).
-- **R38: startup_ready and startup_focus_ready** have not been logged since 7 Dec; log them again (R23 needs them).
+- **R27** one shared tab row on Files, Settings, Details and Search: Files' words and icons, the 52 px box with
+  20 px corners, centred about 130 px down, the line under it. Test: Files' and Settings' rows measure the same.
+- **R28** Settings section headings white, 32 px, medium (RULES §5). **R29** General: sliders icon; Resume: the
+  resume arrow. **R30** "5 s" reads "5 seconds". **R31** row names regular, values a little bolder; second lines
+  worded as `settings-v3`, no full stops; Start a little earlier gets its second line back. **R32** an off switch is
+  a dim knob on a dark track.
+- **R33** Scan library: ⟳ pinned at the right margin, words growing leftwards, steps name the source with a
+  percentage. **R34** the clock on Files the same white as Settings (check P111).
+- **P115** USB drives "<label> · <model>", sorted by name ignoring case; Internal storage's second line starts
+  "This device ·", with its own icon.
+- **R35** the start-up import still read 97,068 rows on internal storage plus two USB drives: find why, log which
+  storages and folders it reads and why, test on that layout; sample memory on going to the background and after each
+  import. **R36** self-repair removes records of connections that no longer exist (old WebDAV, a hidden second SFTP),
+  their copies and scans; a delete only tries existing connections, and no error when the file itself was deleted.
+  **R37** Left on a Connections row's first button stays put; Up into the tabs lands on the open tab.
+  **R38** log startup_ready and startup_focus_ready again. **P116** (may go with step 4) a slip is focus moving with
+  no key press in about the last 300 ms, or into the top bar unasked.
 
-Not in this run: R36, R37, P116, R27–R34, P115 (the fix brief before 0.159).
+Not in this run: the other notes in `REVIEW_0158_24.md` wait for the fix brief before 0.159.
 
 ## Step 4 → 0.158.24: diagnostics that find the faults
 Items 1–14 under "Diagnostics improvements" and "A week without reporting" in `REVIEW_0158_20.md`: this report's
