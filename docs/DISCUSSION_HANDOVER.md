@@ -104,8 +104,9 @@ spoiler-proof notifications, cinema mode, sleep detective, watch party, soundtra
 library rewind; star ratings, episode roulette, language learner mode, fan-cut playlists, favourite moments,
 weather-aware Home, house rules, commentary mixer, ambient channel, library family tree): not parked yet; ask.
 
-**Drive:** the owner asked Gemini to tidy the Supernova folder into 1 APKs · 2 Mock-ups · 3 Research · 4 Reference ·
-9 Archive; "2 Mock-ups" exists, the rest wasn't checked. The Drive connector can only move files it made.
+**Drive (re-tidied 11 Dec):** Supernova › **2 Screenshots and mock-ups** › "For Claude (screenshots and videos from
+the Shield)" and "From Claude (mock-ups, by date)", every mock-up in a dated folder. The old top-level "2 Mock-ups" is
+empty (the owner deletes it: the connector can only move, rename or bin what it made itself).
 
 **Coding sessions:** check them with get_session/list_events; nudge with send_message (priority "next" when mid-turn).
 
