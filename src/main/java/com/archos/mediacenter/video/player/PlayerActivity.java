@@ -4889,6 +4889,12 @@ public class PlayerActivity extends AppCompatActivity
 
     public void setVideoInfo(VideoDbInfo info)
     {
+        // NOVA 6.6.10 (3191b8eb): video info arriving after the player closed is ignored (it crashed on a null player).
+        if (mPlayer == null)
+        {
+            log.warn("setVideoInfo: player is null, ignoring update");
+            return;
+        }
         mVideoInfo = info;
         if (ageOverlay != null)
         {
@@ -6454,6 +6460,13 @@ public class PlayerActivity extends AppCompatActivity
         {
             refreshPlayModeIntroSummary();
             refreshPhonePlayModeIntroSummary();
+        }
+
+        /** NOVA 6.6.10 (b8d59b7c): another copy plays where the opening one failed; the notice says so (J2). */
+        @Override public void onPlayingAnotherCopy(String notice)
+        {
+            if (!isFinishing())
+                com.archos.mediacenter.video.leanback.PreviewNotice.show(PlayerActivity.this, notice, false);
         }
 
         @Override public void onShowSkipPrompt(final IntroSegments.Type type, final long targetMs)

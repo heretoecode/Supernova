@@ -380,13 +380,63 @@ public final class PreviewVariants {
                 continue;
             int comparison = selected == null ? 0 : order.compare(candidate, selected);
             if (selected == null || (direction > 0 ? comparison < 0 : comparison > 0)
-                || comparison == 0
-                    && (manuallySelected(candidate) && !manuallySelected(selected)
-                        || manuallySelected(candidate) == manuallySelected(selected)
-                            && BEST_FIRST.compare(candidate, selected) < 0))
+                || comparison == 0 && copyFirst(candidate, selected, now) < 0)
                 selected = candidate;
         }
         return selected;
+    }
+
+    /**
+     * Which of two copies of one episode plays: the copy chosen by hand first (J2), then the copy in the folder that
+     * just played (NOVA 6.6.10, 49039740: the next episode prefers the same folder's copy), then the best. Negative
+     * when {@code a} goes first.
+     */
+    static int copyFirst(Episode a, Episode b, Video playing) {
+        if (manuallySelected(a) != manuallySelected(b))
+            return manuallySelected(a) ? -1 : 1;
+        boolean aHere = sameFolder(a, playing);
+        if (aHere != sameFolder(b, playing))
+            return aHere ? -1 : 1;
+        return BEST_FIRST.compare(a, b);
+    }
+
+    /** True when the two files sit in the same folder. Pure apart from the videos' paths. */
+    static boolean sameFolder(Video a, Video b) {
+        String left = folderOf(a == null ? null : a.getFilePath());
+        return left != null && left.equals(folderOf(b == null ? null : b.getFilePath()));
+    }
+
+    static String folderOf(String path) {
+        if (path == null)
+            return null;
+        int slash = path.lastIndexOf('/');
+        return slash <= 0 ? null : path.substring(0, slash);
+    }
+
+    /**
+     * The other copies of an episode, in the order to try them when one can't be played (NOVA 6.6.10, b8d59b7c): the
+     * same folder as the failed one first, then the best. The failed copy itself is left out.
+     */
+    public static List<Episode> otherCopies(List<Entry> source, long failedId) {
+        List<Episode> copies = new ArrayList<>();
+        Entry failed = null;
+        for (Entry entry : source)
+            if (entry.media instanceof Episode && ((Video) entry.media).getId() == failedId)
+                failed = entry;
+        if (failed == null)
+            return copies;
+        Episode was = (Episode) failed.media;
+        for (Entry entry : source) {
+            if (!(entry.media instanceof Episode) || entry.show != failed.show)
+                continue;
+            Episode copy = (Episode) entry.media;
+            if (copy.getId() == failedId || copy.isUserHidden() || copy.getFileUri() == null)
+                continue;
+            if (copy.getSeasonNumber() == was.getSeasonNumber() && copy.getEpisodeNumber() == was.getEpisodeNumber())
+                copies.add(copy);
+        }
+        copies.sort((a, b) -> copyFirst(a, b, was));
+        return copies;
     }
 
     private PreviewVariants() {
