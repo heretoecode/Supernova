@@ -41,10 +41,10 @@ public class R50ScanSourcesTest
     public void theOldRecordIsNeverScannedAgain()
     {
         Context context = RuntimeEnvironment.getApplication();
-        ShortcutDbAdapter.VIDEO.addShortcut(context, new ShortcutDbAdapter.Shortcut("Seedbox",
-                                                                                     "sftp://seedbox.example.net/media"));
-        ShortcutDbAdapter.VIDEO.addShortcut(context, new ShortcutDbAdapter.Shortcut("Seedbox",
-                                                                                     "sshj://seedbox.example.net:22/media/"));
+        String shown = "sftp://seedbox.example.net/media";
+        String old = "sshj://seedbox.example.net:22/media/";
+        ShortcutDbAdapter.VIDEO.addShortcut(context, new ShortcutDbAdapter.Shortcut("Seedbox", shown));
+        ShortcutDbAdapter.VIDEO.addShortcut(context, new ShortcutDbAdapter.Shortcut("Seedbox", old));
         for (ShortcutDbAdapter.Shortcut shortcut : shortcuts(context))
             ShortcutDbAdapter.VIDEO.setRescanShortcut(context, true, shortcut.getName());
         assertEquals(2, ShortcutDbAdapter.VIDEO.getRescanUris(context).size());

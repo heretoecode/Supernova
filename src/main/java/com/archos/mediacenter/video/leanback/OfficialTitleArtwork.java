@@ -86,7 +86,7 @@ public final class OfficialTitleArtwork {
         return null;
     }
 
-    /** The show's catalogue (TMDB) id for an episode, from the library in memory or the episode's tags; 0 if unknown. */
+    /** The show's catalogue (TMDB) id for an episode, from the library in memory; 0 if unknown. */
     public static long showCatalogueId(Episode episode) {
         PreviewLibraryLoader.Snapshot snapshot = PreviewLibraryLoader.memoryCache();
         if (snapshot != null)
