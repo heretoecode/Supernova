@@ -1,0 +1,55 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}
+body{margin:0;width:1920px;background:#16181C;font-family:Inter,sans-serif;color:#fff;padding:40px 48px 24px}
+.hdr{display:grid;grid-template-columns:420px repeat(3,1fr);margin-bottom:12px;color:#C9D3E6;font-size:22px}
+.row{display:grid;grid-template-columns:420px repeat(3,1fr);align-items:center;margin-bottom:22px}
+.cap{font-size:26px;font-weight:600;line-height:1.25;padding-right:20px}
+.cap small{display:block;font-size:19px;font-weight:400;color:#C9D3E6;margin-top:6px}
+.cell{height:150px;margin-right:18px;border-radius:14px;position:relative;overflow:hidden;
+ background:radial-gradient(120% 140% at 20% 10%,#6b5440 0%,#2e2620 45%,#0d0c0b 100%)}
+.row:nth-child(odd) .cell{background:radial-gradient(120% 140% at 75% 0%,#3d5a78 0%,#1c2735 50%,#08090c 100%)}
+.cell::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0) 85%)}
+.ctl{position:absolute;left:28px;right:28px;bottom:34px;display:flex;align-items:center;gap:22px;z-index:1}
+.bar{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.35);position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:38%;background:#fff;border-radius:3px}
+.bar b{position:absolute;left:38%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#fff}
+svg{display:block}
+/* 1 today */
+.t1 .pp{width:52px;height:52px;border-radius:12px;background:rgba(22,24,28,.85);display:grid;place-items:center}
+.t1 .st{height:52px;padding:0 18px;border-radius:12px;background:rgba(22,24,28,.85);display:flex;align-items:center;gap:10px;font-size:24px}
+.t1 .f{background:#fff;color:#000}
+/* 2 bare */
+.t2 .pp{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}
+.t2 .st{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}
+.t2 .f{background:#fff;color:#000;filter:none}
+/* 3 glass circles */
+.t3 .pp,.t3 .st{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.t3 .f{background:#fff;color:#000;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+/* 4 ring */
+.t4 .pp,.t4 .st{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.t4 .f{background:#fff;color:#000;box-shadow:none;transform:scale(1.08)}
+/* 5 big play */
+.t5 .pp{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.t5 .st{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.t5 .f{background:#fff;color:#000;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.t5 .st.f{width:auto;padding:0 18px 0 12px;border-radius:24px;gap:8px;display:flex;align-items:center;font-size:22px;font-weight:500}
+.t5 .st:not(.f) span{display:none}
+.t2 .st span,.t3 .st span,.t4 .st span{display:none}
+.lab{font-size:22px}
+.frame{outline:2px solid #bdbdbd;outline-offset:-2px}
+</style></head><body class="frame">
+<div class="hdr"><div></div><div>At rest</div><div>Pause focused</div><div>Settings focused</div></div>
+<div id="rows"></div>
+<script>
+const P='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14.5" y="4" width="4.5" height="16" rx="1.2"/></svg>';
+const P5='<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14.5" y="4" width="4.5" height="16" rx="1.2"/></svg>';
+const G=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
+const R=[
+["t1","1 · Today","Dark square boxes, “Settings” in words",P,G(24),true],
+["t2","2 · Just the icons","No box at rest; a white circle on focus",P,G(28),false],
+["t3","3 · Glass circles","Soft see-through circles; white on focus",P,G(28),false],
+["t4","4 · Thin rings","A white outline ring; filled white on focus",P,G(28),false],
+["t5","5 · Big pause, small Settings","Pause leads; Settings is an icon, its word shows on focus",P5,G(26),false]];
+const cell=(t,pp,g,word,fp,fs)=>`<div class="cell"><div class="ctl ${t}"><div class="pp${fp?' f':''}">${pp}</div><div class="bar"><i></i><b></b></div><div class="st${fs?' f':''}">${g}<span class="lab">Settings</span></div></div></div>`;
+document.getElementById('rows').innerHTML=R.map(([t,a,b,pp,g])=>`<div class="row"><div class="cap">${a}<small>${b}</small></div>${cell(t,pp,g,1,0,0)}${cell(t,pp,g,1,1,0)}${cell(t,pp,g,1,0,1)}</div>`).join('');
+</script></body></html>
