@@ -505,6 +505,13 @@ public final class FilesPage extends LinearLayout
         connections.clear();
         connections.addAll(latest);
         connectionActions = actions;
+        // P118: once the library has caught up with a Remove, the folder is forgotten here (so adding it again shows).
+        java.util.Iterator<android.net.Uri> removed = removedTopFolders.iterator();
+        while (removed.hasNext())
+        {
+            if (!listed(removed.next()))
+                removed.remove();
+        }
         // P94: an open Top Folders page follows its connection's latest counts, or closes if it has gone.
         if (topFolders != null)
         {
@@ -514,7 +521,8 @@ public final class FilesPage extends LinearLayout
                 if (connection.root != null && connection.root.equals(topFolders.root))
                     same = connection;
             }
-            topFolders = same != null && same.folders.size() > 1 ? same : null;
+            // P118: a page left with one folder after a Remove stays until Back; Open then browses it at once.
+            topFolders = same != null && !same.folders.isEmpty() ? same : null;
         }
         show(tabs.openTab());
     }
@@ -2195,9 +2203,16 @@ public final class FilesPage extends LinearLayout
      */
     private void openServer(Connection connection)
     {
-        if (connection.folders.size() <= 1)
+        if (foldersLeft(connection.folders, removedTopFolders) <= 1)
         {
-            openConnection(connection.root, connection.name);
+            // P118: with one folder left (after a Remove too), Open browses that folder straight away.
+            android.net.Uri only = connection.root;
+            for (android.net.Uri folder : connection.folders)
+            {
+                if (!removedTopFolders.contains(folder))
+                    only = folder;
+            }
+            openConnection(connection.folders.size() <= 1 ? connection.root : only, connection.name);
             return;
         }
         topFolders = connection;
@@ -2210,8 +2225,8 @@ public final class FilesPage extends LinearLayout
 
     /**
      * P94 Top Folders (versions-and-folders/tv/04, 05): each folder with Included / Excluded; the focused row shows
-     * Open · Exclude (Include on an excluded one); Add a folder; the note. Exclude leaves the folder listed, marked
-     * Excluded, with a notice and Undo.
+     * Open · Exclude · Remove (Include on an excluded one; Remove from P118); Add a folder; the note. Exclude leaves
+     * the folder listed, marked Excluded, with a notice and Undo; Remove takes it off the connection.
      */
     private void topFoldersPage(LinearLayout column)
     {
@@ -2226,6 +2241,8 @@ public final class FilesPage extends LinearLayout
         {
             android.net.Uri folder = connection.folders.get(i);
             String label = labels[i];
+            if (removedTopFolders.contains(folder))
+                continue;
             boolean out = LibraryChanges.excluded(getContext(), folder);
             List<Action> actions = new java.util.ArrayList<>();
             actions.add(new Action("Open", "right", () -> {
@@ -2236,6 +2253,7 @@ public final class FilesPage extends LinearLayout
                 actions.add(new Action("Include", "plus", () -> setFolderExcluded(connection, folder, label, false)));
             else
                 actions.add(new Action("Exclude", "hero-exclude", () -> setFolderExcluded(connection, folder, label, true)));
+            actions.add(new Action("Remove", "discard", () -> removeTopFolder(connection, folder, label)));
             actionRow(column, "folder", label, topFolderLine(connection.videosIn(folder), out, lookedInAt()),
                       out ? "Excluded" : "Included", actions, true);
         }
@@ -2290,6 +2308,64 @@ public final class FilesPage extends LinearLayout
             show(CONNECTIONS);
             focusContent();
         }
+    }
+
+    /** P118: top folders removed on this page, hidden at once while the library catches up (Undo shows them). */
+    private final java.util.Set<android.net.Uri> removedTopFolders = new java.util.HashSet<>();
+
+    /**
+     * P118 (owner, 11 Dec): Remove on a top folder, exactly as Remove on a folder in the connection's form (P61): the
+     * row goes at once, the notice says what leaves the library, Undo puts the folder back.
+     */
+    private void removeTopFolder(Connection connection, android.net.Uri folder, String label)
+    {
+        boolean saved = LibraryChanges.apply(getContext(), selection -> selection.remove(folder));
+        if (!saved)
+            return;
+        removedTopFolders.add(folder);
+        com.archos.mediacenter.video.leanback.UndoNotice.show(getContext(),
+            removedFolderNotice(label, connection.name, connection.videosIn(folder)),
+            () -> undoRemoveTopFolder(folder), "Understood", "check", () -> { });
+        show(CONNECTIONS);
+        focusContent();
+    }
+
+    private void undoRemoveTopFolder(android.net.Uri folder)
+    {
+        if (!LibraryChanges.apply(getContext(), selection -> selection.include(folder)))
+            return;
+        removedTopFolders.remove(folder);
+        show(tabs.openTab());
+    }
+
+    private boolean listed(android.net.Uri folder)
+    {
+        for (Connection connection : connections)
+        {
+            if (connection.folders.contains(folder))
+                return true;
+        }
+        return false;
+    }
+
+    /** P118 / P61: the notice after Remove on a folder. Pure, for tests. */
+    static String removedFolderNotice(String folder, String connection, long videos)
+    {
+        String leaves = videos <= 0 ? "It was empty, so nothing leaves your library."
+            : videos + (videos == 1 ? " title leaves" : " titles leave") + " your library.";
+        return folder + " removed from " + connection + " · " + leaves + " Nothing is deleted on the server.";
+    }
+
+    /** P118: the folders a Top Folders page still lists (removed ones go at once). Pure, for tests. */
+    static int foldersLeft(List<android.net.Uri> folders, java.util.Set<android.net.Uri> removed)
+    {
+        int left = 0;
+        for (android.net.Uri folder : folders)
+        {
+            if (!removed.contains(folder))
+                left++;
+        }
+        return left;
     }
 
     /** Tests outside this package. */
