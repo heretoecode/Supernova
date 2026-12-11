@@ -26,7 +26,8 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   below the top bar; R81 icon picker per mock-up `customise-home-0158-25/tv/01` (approved).
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
-  refresh-rate setting and every switch attempt (asked, granted, refused).
+  refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);
+  each stop's "counted as watched: yes/no, and why" (R67); seek-preview pictures shown vs missed (R61).
 - **Carried from 0.158.25 (not built, `JUDGEMENT_CALLS_0158_G.md`):** official white logos for OpenSubtitles,
   JustWatch, OMDb, TheIntroDB, IntroDB, ChaptersDB and Put.io (monograms shipped; the owner asked for the real marks);
   R49's Settings list off the main thread; NOVA a9a5e043 (survive the TV changing refresh rate) and 43e3d29 (older
