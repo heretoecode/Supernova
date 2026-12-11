@@ -21,7 +21,6 @@ import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.*;
 import android.view.ViewParent;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.*;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.*;
@@ -339,6 +338,18 @@ public final class PreviewPages extends FrameLayout {
         }
     }
 
+    /** R41: a held key paces the grid evenly; letting it go eases the last row out from where it is. */
+    private void libraryKey(KeyEvent event) {
+        long now = android.os.SystemClock.uptimeMillis();
+        boolean wasHeld = scrollPace.held(now);
+        scrollPace.key(event.getAction() == KeyEvent.ACTION_DOWN, event.getRepeatCount(), now);
+        if (wasHeld && event.getAction() == KeyEvent.ACTION_UP && list != null && (tab == 1 || tab == 2)) {
+            lastCentred = null;
+            lastCentredOffset = -1;
+            scheduleCentre();
+        }
+    }
+
     private void scheduleCentre() {
         if (list == null || tab != 1 && tab != 2)
             return;
@@ -347,6 +358,12 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private final Runnable centreLibraryRow = this::centreFocusedLibraryRow;
+    /** R41: how each row's scroll is paced (even while a key is held). */
+    final LibraryScrollPace scrollPace = new LibraryScrollPace();
+
+    private static android.view.animation.Interpolator asInterpolator(android.animation.TimeInterpolator pace) {
+        return pace::getInterpolation;
+    }
     /** The card the last centring scroll was for, and where the list was then (see centreFocusedLibraryRow). */
     private View lastCentred;
     private int lastCentredOffset = -1;
@@ -376,7 +393,10 @@ public final class PreviewPages extends FrameLayout {
         if (Math.abs(delta) > 1 && list.canScrollVertically(delta > 0 ? 1 : -1)) {
             list.stopScroll();
             list.removeCallbacks(centreLibraryRow);
-            list.smoothScrollBy(0, delta, new DecelerateInterpolator(), 180);
+            // R41: even speed from row to row while Up or Down is held; the eased glide for one press.
+            long now = android.os.SystemClock.uptimeMillis();
+            int duration = scrollPace.durationMs(now);
+            list.smoothScrollBy(0, delta, asInterpolator(scrollPace.interpolator(now)), duration);
         }
     }
 
@@ -1764,6 +1784,8 @@ public final class PreviewPages extends FrameLayout {
         }
         if (event.getAction() == KeyEvent.ACTION_DOWN || event.getAction() == KeyEvent.ACTION_UP)
             recordRemoteInput();
+        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN || event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP)
+            libraryKey(event);
         if ((tab == 1 || tab == 2) && event.getKeyCode() == KeyEvent.KEYCODE_MENU) {
             // The remote's Menu button opens the same menu as a long-press (sheet).
             View focused = list.findFocus();
