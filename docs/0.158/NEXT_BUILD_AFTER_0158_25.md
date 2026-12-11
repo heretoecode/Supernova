@@ -23,7 +23,7 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   (pause state, last played, watched ranges) held until playback ends (R47 not fixed in 0.158.25).
 - **Customise Home (approved 11 Dec, `REVIEW_0158_25.md`):** R74 button centred, R75 panels sized to content, R76/R77
   icon colours on focus, R78 Move without a jump, R79 focus flicker, R80 keyboard outline, R83 distinct icons, R84 panels
-  below the top bar; R81 icon picker per mock-up `customise-home-0158-25/tv/01` once the owner confirms.
+  below the top bar; R81 icon picker per mock-up `customise-home-0158-25/tv/01` (approved).
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused).
