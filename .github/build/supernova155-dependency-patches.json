@@ -396,6 +396,12 @@
       "module": "MediaLib",
       "path": ".github/build/medialib-supernova158h-scan-scope.patch",
       "sha256": "3c0c62384b07d4c14111bd4b014240f5a80c41e0c0c6fc1e5fe625aa1b173967"
+    },
+    {
+      "kind": "patch",
+      "module": "MediaLib",
+      "path": ".github/build/medialib-supernova158i-nova-matching.patch",
+      "sha256": "133a5854c5a88692b37235ddfc156da686db437253bcc0ee11b7eb9a0f1bb8b1"
     }
   ],
   "supernova155": {
@@ -427,5 +433,8 @@
   },
   "supernova158h": {
     "note": "0.158.23 (R35, owner's report 10 Dec): medialib-supernova158h-scan-scope: NOVA's metadata pass after a local import obeys the import's added folders, video and companion types and exclusions for local rows (rows written before R20 were re-checked on every import: 97,068 on the Shield); the import's diagnostics name the storages and folders it reads and why."
+  },
+  "supernova158i": {
+    "note": "0.158.25 (brief G item 20, NOVA 6.6.10): medialib-supernova158i-nova-matching brings NOVA's library-matching fixes: TMDB responses are cached for one refresh pass (67a1fc8); a whole show is cached only once every season succeeds (15a48b1); a whole-show rescrape refreshes the series plot and adds new artwork, keeping the chosen poster (729be3f); an episode save keeps the show's original language, title and spoken languages (463b52c); no extra scraper pass when no files are left (dabb532). NOVA's 43e3d29 (superseded viewings) is not brought in: it rests on NOVA's newer viewing-history database, which Supernova does not have."
   }
 }
