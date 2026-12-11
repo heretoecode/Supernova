@@ -171,7 +171,8 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   code on screen at a time (RULES §20). Services with no official mark in a single colour get a white mark traced
   from their logo.
 - **Open-source licences (`11`):** one row per component: name, what it does, licence. The focused row opens in place
-  with **Read the licence** then "Source <site>" on one line, and a QR code to the project's official site. Read the
+  with **Read the licence** and "Source <site>" below it (two lines, owner 11 Dec), and a QR code to the project's
+  official site (QR codes here 128 px at 1080p, 15% smaller than before). Read the
   licence fills the right column with the text (`09`), Back to the list on top.
 - **Old wording, replaced:** What's New: the last five versions (number, date) and **All versions** (back to 0.135); OK opens a pop-up like
   Full description, one change per line (from `assets/foundation/release-history.json`).
