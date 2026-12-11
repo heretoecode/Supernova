@@ -13,7 +13,7 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   hero has the backdrop, every button and the final genre line.
 - **Player refinement (owner approved 11 Dec, `REVIEW_0158_25.md`):** R57–R59 + P122 (player pop-ups: §11 outline,
   clipped rounded corners, sized to content; Download results a little wider than Best match); P123 (cut-short text
-  scrolls on the focused row, every choice list); R60 (no sparkle tile on Subtitle track "Off"); R61 (seek preview
+  scrolls on the focused row, every choice list); R60 (no sparkle tile on Subtitle track "Off"); R61 + R69 (seek preview
   actually shows pictures: chapter cards' pictures for Chapter pictures, fast keyframe grabs for Video frames);
   R62 + P124 (chapter card pictures: TMDB still for the 0:00 card, skip black/flat/logo frames, one picture per card).
 - **Also approved 11 Dec (`REVIEW_0158_25.md`):** P125 (pop-ups grow smoothly to a new size), P126 (age rating
