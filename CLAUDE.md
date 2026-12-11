@@ -84,6 +84,10 @@ and how the owner works. **If you are new: read this file, then the "Start here"
   **Also ask about NOVA (owner, 21 Nov 2026):** at the same moment, ask the owner whether to check NOVA Video Player
   for new releases and unreleased code changes since our last catch-up (e.g. the new IntroDB API), and list anything
   worth bringing in for that version.
+  **NOVA in small helpings (owner, 11 Dec 2026):** no separate NOVA catch-up builds. Keep each build small and add a
+  few of NOVA's most useful changes to it (Claude picks the top few from the list in the version's NOVA file; the owner
+  approves). The library bundle (FFmpeg and the other native libraries) needs the engine rebuilt, so it still goes in
+  a build of its own unless the owner says otherwise.
 - **Polish phase (owner, 20 Nov 2026):** the current work is improving what exists, page by page, element by element
   ("does that look right? should I tweak that?"), not adding features. New features wait until this phase is done:
   onboarding, the Trakt list row and users and tags are under ROADMAP › Ready for deployment; Media Transfers waits for a refresh. Required improvements
