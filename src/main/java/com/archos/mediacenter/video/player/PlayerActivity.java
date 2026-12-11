@@ -4497,7 +4497,13 @@ public class PlayerActivity extends AppCompatActivity
     {
         long id = mVideoInfo != null && mVideoInfo.id > 0 ? mVideoInfo.id : mVideoId;
         long length = mVideoInfo != null && mVideoInfo.duration > 0 ? mVideoInfo.duration : 0;
-        String facts = TitleBlockLine.factsFor(id, length);
+        // R45 (owner, 11 Dec): the player read only "55 min" where Preparing playback read "2025 · Drama · …": the
+        // player's block is the same block, so it draws the line Preparing playback drew for this video.
+        String facts = TitleBlockLine.remembered(id);
+        if (facts.isEmpty())
+            facts = TitleBlockLine.remembered(mVideoId);
+        if (facts.isEmpty())
+            facts = TitleBlockLine.factsFor(id, length);
         // Screenshots 21:11 (6 Dec): the player's block had no facts line while Preparing playback had one. With the
         // library not in memory, the length the player knows still makes a line.
         if (facts.isEmpty())

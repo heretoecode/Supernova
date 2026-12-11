@@ -20,6 +20,7 @@ import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.utils.videodb.VideoDbInfo;
+import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
 import com.archos.mediacenter.video.leanback.OfficialTitleArtwork;
 import com.archos.mediacenter.video.leanback.PreviewAccent;
@@ -49,7 +50,7 @@ final class PreviewPlaybackLoading extends FrameLayout {
         addView(artwork, new LayoutParams(-1, -1));
         // Owner decision (2 Nov 2026): the artwork is shown crystal clear, with no tint or
         // gradient over it. Text legibility comes from a shadow on the text itself (see text()).
-        LinearLayout labels = new LinearLayout(context);
+        labels = new LinearLayout(context);
         labels.setOrientation(LinearLayout.VERTICAL);
         // PP3 / PL1 (agreed 18 Nov 2026): one title block for Preparing playback and the player, in the player's
         // place (top left) and sizes: the title or logo in a two-line box, then the details line, badge first.
@@ -121,11 +122,12 @@ final class PreviewPlaybackLoading extends FrameLayout {
             source = video.getUri();
             fileSource = video.getFileUri();
             cachedArtwork = video.getPreviewBackdrop();
-            OfficialTitleArtwork.bind(title, video, true);
             title.setText(video instanceof Episode ? ((Episode) video).getShowName() : video.getName());
             long online = video instanceof Movie ? ((Movie) video).getOnlineId() : 0;
             PreviewLibraryLoader.Snapshot library =
                 PreviewLibraryLoader.memoryCache();
+            if (cachedArtwork == null)
+                cachedArtwork = libraryBackdrop(library, video.getId());
             if (online <= 0 && library != null)
                 for (PreviewLibraryLoader.Entry entry : library.episodes)
                     if (((Video) entry.media).getId() == video.getId()) {
@@ -143,14 +145,77 @@ final class PreviewPlaybackLoading extends FrameLayout {
             if (details.isEmpty() && video instanceof Movie && ((Movie) video).getYear() > 0)
                 details = String.valueOf(((Movie) video).getYear());
             facts.setText(details);
-            loadAge(selected != null, selected != null ? showOnlineId(library, video) : online);
+            TitleBlockLine.remember(video.getId(), details);
+            long catalogue = selected != null ? showOnlineId(library, video) : online;
+            logoKey = catalogue > 0 ? (selected != null ? "tv/" : "movie/") + catalogue : null;
+            startReveal(cachedArtwork != null, catalogue > 0, true);
+            OfficialTitleArtwork.bindCatalogue(title, logoKey, () -> partReady("logo"));
+            loadAge(selected != null, catalogue);
         }
-        else
+        else {
             episode.setVisibility(VISIBLE);
+            startReveal(false, false, false);
+        }
     }
 
+    /**
+     * R45: the words, badge and backdrop stay hidden until all are ready (at most about 300 ms), then appear together
+     * with one fade; the corner shade fades with them. Logs prepare_ready with what was missing, if anything.
+     */
+    private void startReveal(boolean backdrop, boolean age, boolean logo) {
+        labels.setAlpha(0f);
+        artwork.setAlpha(0f);
+        reveal = new PreparingReveal(createdAt, (why, missing, waited) -> {
+            Diagnostics.event("prepare_ready", "why", why, "missing", missing, "waited_ms", waited,
+                              "logo", logoKey != null, "backdrop_cached", cachedArtwork != null);
+            fadeIn(waited);
+        }, logo ? "logo" : null, backdrop ? "backdrop" : null, age ? "age" : null);
+        main.postDelayed(() -> reveal.timeout(SystemClock.uptimeMillis()), PreparingReveal.LONGEST_WAIT_MS);
+        reveal.start(SystemClock.uptimeMillis());
+    }
+
+    private void partReady(String part) {
+        if (reveal != null)
+            reveal.ready(part, SystemClock.uptimeMillis());
+    }
+
+    private void fadeIn(long waited) {
+        for (View part : new View[] {labels, artwork}) {
+            if (waited < 20) {
+                // Nothing to wait for: it is all there from the first frame.
+                part.setAlpha(1f);
+                continue;
+            }
+            part.animate().cancel();
+            part.animate().alpha(1f).setDuration(180).setUpdateListener(a -> invalidate()).start();
+        }
+    }
+
+    private static Uri libraryBackdrop(PreviewLibraryLoader.Snapshot library, long videoId) {
+        if (library == null)
+            return null;
+        for (java.util.List<PreviewLibraryLoader.Entry> list : java.util.Arrays.asList(library.movies,
+                                                                                         library.episodes))
+            for (PreviewLibraryLoader.Entry entry : list)
+                if (entry.media instanceof Video && ((Video) entry.media).getId() == videoId)
+                    return entry.backdrop;
+        return null;
+    }
+
+    private final LinearLayout labels;
     private TextView age;
     private TextView facts;
+    /** R45: the parts Preparing playback waits for before it shows, all at once. */
+    private PreparingReveal reveal;
+    /** R51: the one catalogue key the logo is bound with ("tv/123"); null when there is none. */
+    private String logoKey;
+    /** The age rating shown in the badge, kept so a later rebind draws the same lines. */
+    private String rating = "";
+    /** The catalogue id the age rating was read for, so it is read once per play. */
+    private long ageFor = -1;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final long createdAt = SystemClock.uptimeMillis();
+    private long begunAt = SystemClock.uptimeMillis();
     /** The facts line without the badge ("2019 · 2 h 51 min · Drama · Crime"). */
     private String details = "";
     /** The episode's title line without the badge; empty for a film. */
@@ -176,7 +241,7 @@ final class PreviewPlaybackLoading extends FrameLayout {
         if (child == artwork && getChildCount() > 1) {
             View labels = getChildAt(1);
             // P110: the shade reaches down past "Preparing playback…" (the last line of the labels).
-            titleShade.draw(canvas, getWidth(), labels.getBottom() + dp(48), 1f);
+            titleShade.draw(canvas, getWidth(), labels.getBottom() + dp(48), labels.getAlpha());
         }
         return more;
     }
@@ -192,8 +257,15 @@ final class PreviewPlaybackLoading extends FrameLayout {
 
     /** Reads the age rating from the metadata cache only: Preparing playback never waits on the network for it. */
     private void loadAge(boolean show, long onlineId) {
-        if (onlineId <= 0)
+        if (onlineId <= 0) {
+            partReady("age");
             return;
+        }
+        if (onlineId == ageFor) {
+            showBadge(rating);
+            return;
+        }
+        ageFor = onlineId;
         Context app = getContext().getApplicationContext();
         String kind = show ? "tv" : "movie";
         String country = com.archos.mediacenter.video.streaming.StreamingRepository.country(app);
@@ -201,10 +273,12 @@ final class PreviewPlaybackLoading extends FrameLayout {
             org.json.JSONObject cached = com.archos.mediacenter.video.leanback.PreviewMetadataCache.read(
                 app, kind, onlineId, show ? "content_ratings" : "release_dates");
             String rating = PlaybackAgeOverlay.loadCertificate(cached, country, () -> null);
-            post(() -> {
+            main.post(() -> {
                 boolean known = PlaybackAgeOverlay.valid(rating);
                 age.setText(known ? rating : "");
-                showBadge(known ? rating : "");
+                if (reveal == null || reveal.mayDraw("age"))
+                    showBadge(known ? rating : "");
+                partReady("age");
             });
         });
     }
@@ -214,6 +288,7 @@ final class PreviewPlaybackLoading extends FrameLayout {
      * ("[15] Season 1 · Episode 1 · Pilot"); a film's facts line ("[12A] 2026 · 2 h 8 min · Music · Drama").
      */
     void showBadge(String rating) {
+        this.rating = rating == null ? "" : rating;
         CharSequence[] lines = TitleBlockLine.lines(getContext(), rating, episodeText, details);
         episode.setText(lines[0]);
         facts.setText(lines[1]);
@@ -229,6 +304,7 @@ final class PreviewPlaybackLoading extends FrameLayout {
         }
         generation++;
         waitingForFrame = false;
+        begunAt = SystemClock.uptimeMillis();
         animate().cancel();
         setAlpha(1f);
         setVisibility(VISIBLE);
@@ -251,7 +327,7 @@ final class PreviewPlaybackLoading extends FrameLayout {
                     return;
                 }
                 if (Player.sPlayer != null && Player.sPlayer.hasRenderedPreviewFrame()) {
-                    reveal();
+                    reveal("rendered_frame");
                     return;
                 }
                 if (Build.VERSION.SDK_INT >= 26 && surface != null && surface.isShown()
@@ -280,7 +356,7 @@ final class PreviewPlaybackLoading extends FrameLayout {
                             }
                             probe.recycle();
                             if (frame)
-                                reveal();
+                                reveal("picture_on_surface");
                             else
                                 retry(this, started);
                         }, new Handler(Looper.getMainLooper()));
@@ -295,24 +371,32 @@ final class PreviewPlaybackLoading extends FrameLayout {
     }
 
     private void retry(Runnable check, long started) {
+        // R45: the screen went black for about 0.3 s before the first picture: this fall-back let go as soon as the
+        // clock passed 250 ms, before the picture was on the screen. It now waits until playback is well under way.
         if (SystemClock.uptimeMillis() - started > 600 && Player.sPlayer != null
-            && Player.sPlayer.isPlaying() && Player.sPlayer.getCurrentPosition() > 250) {
-            reveal();
+            && Player.sPlayer.isPlaying() && Player.sPlayer.getCurrentPosition() > FALLBACK_POSITION_MS) {
+            reveal("playing_past_" + FALLBACK_POSITION_MS + "_ms");
             return;
         }
         if (SystemClock.uptimeMillis() - started > 8000) {
             Log.w(
                 "NovaPreview", "No first-frame signal; releasing loading overlay to preserve playback controls");
-            reveal();
+            reveal("timed_out");
         } else
             postDelayed(check, 80);
     }
 
-    private void reveal() {
+    /** The fall-back's playback position: by then the first picture is on the screen. */
+    static final long FALLBACK_POSITION_MS = 700;
+    /** R45: Preparing playback cross-fades into the first picture (it is already under it), never to black. */
+    static final long CROSS_FADE_MS = 250;
+
+    private void reveal(String signal) {
         waitingForFrame = false;
+        Diagnostics.event("first_frame", "signal", signal, "ms", SystemClock.uptimeMillis() - begunAt);
         animate()
             .alpha(0f)
-            .setDuration(120)
+            .setDuration(CROSS_FADE_MS)
             .withEndAction(() -> {
                 setVisibility(GONE);
                 setAlpha(1f);
@@ -326,7 +410,12 @@ final class PreviewPlaybackLoading extends FrameLayout {
                 title.setText(fallback);
             return;
         }
-        OfficialTitleArtwork.bind(title, info);
+        String key = catalogueKey(info);
+        // R51: one id for the logo: the same catalogue key makes no second request; a different video rebinds.
+        if (key == null || !key.equals(logoKey)) {
+            logoKey = key;
+            OfficialTitleArtwork.bindCatalogue(title, key, () -> partReady("logo"));
+        }
         title.setText(info.isScraped && info.scraperTitle != null ? info.scraperTitle : fallback);
         boolean show = info.isShow && info.scraperSeasonNr >= 0 && info.scraperEpisodeNr >= 0;
         long id = 0;
@@ -336,15 +425,25 @@ final class PreviewPlaybackLoading extends FrameLayout {
         }
         // Episodes: "Season 2 · Episode 8 · Title"; films have none and no tagline (PLAYER.md title block).
         episodeText = show ? episodeLine(info.scraperSeasonNr, info.scraperEpisodeNr, info.scraperEpisodeName) : "";
-        episode.setText(episodeText);
-        episode.setVisibility(episode.length() == 0 ? GONE : VISIBLE);
+        episode.setVisibility(episodeText.isEmpty() ? GONE : VISIBLE);
+        // The lines are drawn with the badge already known, so nothing moves when they are bound again.
+        showBadge(rating);
         loadAge(info.isShow, id);
         if (info.uri != null && !info.uri.equals(source) && !info.uri.equals(fileSource)) {
             requestedArtwork = false;
             cachedArtwork = null;
+            partReady("backdrop");
             Picasso.get().cancelRequest(artwork);
             artwork.setImageDrawable(null);
         }
+    }
+
+    /** "tv/123" or "movie/45" for the video being played, or null when it has no catalogue id. */
+    static String catalogueKey(VideoDbInfo info) {
+        String id = info.isShow ? info.scraperShowId : info.scraperMovieId;
+        if (id == null || !id.matches("[1-9][0-9]*"))
+            return null;
+        return (info.isShow ? "tv/" : "movie/") + id;
     }
 
     @Override
@@ -356,8 +455,25 @@ final class PreviewPlaybackLoading extends FrameLayout {
             RequestCreator request = cachedRequest(Picasso.get(), cachedArtwork);
             if (request != null) {
                 requestedArtwork = true;
-                request.into(artwork);
-            }
+                final long asked = SystemClock.uptimeMillis();
+                // R51: the backdrop request is logged, with where it came from and how long it took.
+                request.into(artwork, new com.squareup.picasso.Callback() {
+                    @Override
+                    public void onSuccess() {
+                        Diagnostics.event("prepare_backdrop", "result", "cache", "ms",
+                                          SystemClock.uptimeMillis() - asked);
+                        partReady("backdrop");
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        Diagnostics.event("prepare_backdrop", "result", "not_in_cache", "ms",
+                                          SystemClock.uptimeMillis() - asked);
+                        partReady("backdrop");
+                    }
+                });
+            } else
+                partReady("backdrop");
         } else if (visibility != VISIBLE) {
             Picasso.get().cancelRequest(artwork);
             requestedArtwork = false;
