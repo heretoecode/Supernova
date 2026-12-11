@@ -156,7 +156,24 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
 
 ## About (`24-b4-about`, `25`, `27`)
 - Header: "Supernova 0.158.x" and "Built <date> · based on NOVA 6.6.x · Android TV <n>" (no App information row).
-- **What's New:** the last five versions (number, date) and **All versions** (back to 0.135); OK opens a pop-up like
+- **Replaced 11 Dec (P120): the About page is two columns, `about-redesign/tv/05`–`09`, refined `10`, `11`.** The
+  lines below are history.
+- **Two columns (owner, 11 Dec; P120):** under the header, the left third holds This version (What's New in 0.158.x,
+  Earlier versions) and Credits (Services, Open-source licences); the right two-thirds shows the chosen one. No pop-ups:
+  everything opens in the right column. Moving down the left column shows each one on the right; Right goes into it.
+- **What's New (`05`):** the version, its date and one summary line, then its notes **grouped by page**, each group
+  with its icon: Home · Library pages · Files · Search · Details · Player · Preparing playback · Settings · General
+  (the app as a whole). Only groups with notes show. Earlier versions (`06`): the same, version after version, back to
+  0.133 (P119).
+- **Services (`10`):** one row per service with its **official logo in white, line-icon style** (not full colour, an
+  exception to RULES §13 for this list), name and what it supplies. The focused row opens in place: what it supplies,
+  any required wording (TMDB's notice), its site and a QR code to it. Moving on closes it and opens the next; one QR
+  code on screen at a time (RULES §20). Services with no official mark in a single colour get a white mark traced
+  from their logo.
+- **Open-source licences (`11`):** one row per component: name, what it does, licence. The focused row opens in place
+  with **Read the licence** then "Source <site>" on one line, and a QR code to the project's official site. Read the
+  licence fills the right column with the text (`09`), Back to the list on top.
+- **Old wording, replaced:** What's New: the last five versions (number, date) and **All versions** (back to 0.135); OK opens a pop-up like
   Full description, one change per line (from `assets/foundation/release-history.json`).
 - **More:** Credits (› a floating list of every service and component; each service opens a pop-up with what it
   supplies, any required wording and a QR code to its site) · Open-source licences (› a floating grouped list of the
@@ -194,9 +211,9 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
 | Restore › a backup | In This Backup → Restore this backup (warning) → progress in the Restore row → Restart now |
 | OpenSubtitles / Trakt › | Their panel (sign in, account, sign out); sign-in fields use the one keyboard beside the panel |
 | OMDb ratings key › | The key field with the keyboard beside; saved shows "Key saved", never the key |
-| A version in What's New / All versions | Its release notes pop-up / the full list |
-| Credits › a service | Its pop-up with the QR code |
-| Open-source licences › a component | Its pop-up with the QR code |
+| Down / Up in About's left column | Shows that item in the right column (P120) |
+| Right, or OK, on an About item | Into the right column; the focused row opens in place (services, licences) |
+| Read the licence | The licence text in the right column; Back to the list (or Back) returns to the row |
 | Back | From a panel to its row; from the rows to the open tab; from the tabs to the top bar |
 
 ## Never opens from Settings
