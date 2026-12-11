@@ -458,6 +458,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   Supernova read your lists. Telling Trakt what you watch stays off; turn it on in Settings › Services › Trakt."
 
 ## 19. Player
+- **Pause / play and Settings on the player's controls line (owner, 11 Dec; P117; `player-buttons/tv/01`, option 3):**
+  round glass buttons, 60 px at 1080p: white at 16% with a thin white line at 25% on the edge, a white icon; focused,
+  solid white with a black icon and a soft shadow. Settings is the cog alone, no word. Only these two buttons; the
+  rest of the app keeps its own buttons.
 - **Title logo:** wherever a title is shown large (Home and Details heroes, the compact Details logo, Preparing playback,
   the player) it is the title's **official logo artwork**; when a title has none, its name in the house style (owner, 18
   Nov: **style A Modern block**: heavy capitals, white, no glow; a colon title splits as C, the part before the colon

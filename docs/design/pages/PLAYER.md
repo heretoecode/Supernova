@@ -17,8 +17,9 @@ older player mock-up or the review notes differ, this sheet wins. Faults seen on
 - Clock top right, in the top bar's regular weight and size.
 
 ## Controls (`tv/01`)
-- One line near the foot: pause / play · seek bar with chapter ticks · "12:06 / 46:12 · Ends 22:14" · Settings, in the
-  52 px small-box shape. Soft dark fade behind the controls and the title block.
+- One line near the foot: pause / play · seek bar with chapter ticks · "12:06 / 46:12 · Ends 22:14" · Settings (the cog alone),
+  pause / play and Settings as round glass buttons (RULES §19, P117, `player-buttons/tv/01` option 3; replaces the
+  52 px small box, 11 Dec). Soft dark fade behind the controls and the title block.
 - **Seek preview** above the knob while seeking: the time box (time over the chapter name), with a picture only when
   the setting allows and the picture is ready. **Never a grey box.** One box (P105, owner, 6 Dec): the picture at
   the top inside it, the time under it; the box grows to hold both and is never clipped. Times have no leading zeros
