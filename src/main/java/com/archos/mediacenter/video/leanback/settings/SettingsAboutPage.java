@@ -332,6 +332,21 @@ final class SettingsAboutPage extends LinearLayout
         return handleLeft();
     }
 
+    /**
+     * Empties the right column. If the remote is in it, focus first moves to the left row it belongs to (quietly):
+     * otherwise Android hands it to the first thing on the screen, the Settings tabs, which open About afresh.
+     */
+    private void clearRight()
+    {
+        rebuilding = true;
+        LinearLayout row = leftRows.get(lastLeft);
+        if (right.hasFocus() && row != null)
+        {
+            row.requestFocus();
+        }
+        right.removeAllViews();
+    }
+
     /** What the right column shows: whatsnew, earlier, services, licences or licence:<name>. For tests. */
     String shown()
     {
@@ -347,8 +362,7 @@ final class SettingsAboutPage extends LinearLayout
         }
         shown = key;
         reading = null;
-        rebuilding = true;
-        right.removeAllViews();
+        clearRight();
         rebuilding = false;
         openPanels.clear();
         if (WHATS_NEW.equals(key))
@@ -738,8 +752,7 @@ final class SettingsAboutPage extends LinearLayout
         reading = entry;
         // The focused Read button goes with the old views: while they go, a left row taking focus must not redraw the
         // column over the licence (it did, in the 11 Dec conformance run).
-        rebuilding = true;
-        right.removeAllViews();
+        clearRight();
         openPanels.clear();
         LinearLayout top = new LinearLayout(getContext());
         top.setOrientation(HORIZONTAL);
