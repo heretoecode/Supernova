@@ -3,7 +3,7 @@
 Approved items waiting for the next brief. First in the brief, as always: the bugs the owner finds in the 0.158.25
 walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA in small helpings".
 
-- **Bugs first: R73 (long-press menu: the More menu's gap, measured from the grown card's ring), R70 (hero edge always on, focus only on More), R67, R68 (`REVIEW_0158_25.md`):** stopping inside the end credits counts as watched (no resume,
+- **Bugs first: R82 app-wide (no square corners on any panel, top or underneath; one shared panel piece), R73 (long-press menu: the More menu's gap, measured from the grown card's ring), R70 (hero edge always on, focus only on More), R67, R68 (`REVIEW_0158_25.md`):** stopping inside the end credits counts as watched (no resume,
   Continue Watching moves on); nothing writes a resume point after playback has completed.
 - **Bugs first: R54, R55, R56** (`REVIEW_0158_24.md` › Walkthrough of 0.158.25; fix approved by the owner, 11 Dec):
   Details and Preparing playback drawn from what the pressed card or hero already holds in memory (backdrop, logo,
@@ -21,6 +21,9 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   P127 (Details first in every Home row's long-press menu); P128 (the hero slides like a row, about 600 ms,
   mock-up `hero-slide/01`); R72 (Home rows get R24's artwork loading: card-sized copies, load ahead both ways). **Bug R66:** automatic settings writes while playing
   (pause state, last played, watched ranges) held until playback ends (R47 not fixed in 0.158.25).
+- **Customise Home (approved 11 Dec, `REVIEW_0158_25.md`):** R74 button centred, R75 panels sized to content, R76/R77
+  icon colours on focus, R78 Move without a jump, R79 focus flicker, R80 keyboard outline, R83 distinct icons, R84 panels
+  below the top bar; R81 icon picker per mock-up `customise-home-0158-25/tv/01` once the owner confirms.
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused).
