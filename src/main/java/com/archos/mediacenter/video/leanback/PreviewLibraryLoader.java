@@ -379,8 +379,8 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
     private static boolean cachePrivate;
 
     /** R18: one library read at a time, app-wide (six to eight ran at once on 6 Dec, 4.8–8.5 s each). */
-    private static final java.util.concurrent.locks.ReentrantLock LIBRARY_READ =
-        new java.util.concurrent.locks.ReentrantLock();
+    /** R46: requests that waited are served by the read that started after they arrived. */
+    static final LibraryReadQueue LIBRARY_READ = new LibraryReadQueue();
     /** R18: how many full library reads were made (diagnostics and the R18 test). */
     static final java.util.concurrent.atomic.AtomicInteger READS = new java.util.concurrent.atomic.AtomicInteger();
     /** R18: a kept snapshot is reused for at most this long, even when no change was heard. */
@@ -575,6 +575,10 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
         }
     }
 
+    private static String cell(Cursor cursor, int index) {
+        return index < 0 || cursor.isNull(index) ? "" : cursor.getString(index);
+    }
+
     private static String cell(Cursor cursor, String column) {
         int index = cursor.getColumnIndex(column);
         return index < 0 || cursor.isNull(index) ? "" : cursor.getString(index);
@@ -594,6 +598,8 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
         loadWarning = null;
         // R18: one library read at a time, app-wide; a page that waited reuses the read it waited for.
         LibraryChanges.watch(getContext());
+        long ticket = LIBRARY_READ.arrive();
+        long waitStarted = SystemClock.elapsedRealtime();
         LIBRARY_READ.lock();
         try {
             try {
@@ -617,6 +623,14 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
                 loadWarning = "Some restored title choices are still pending. Refresh after source setup to retry.";
                 Diagnostics.error("title_restore_pending", pending);
             }
+            long waited = SystemClock.elapsedRealtime() - waitStarted;
+            // R46: a read that started after this request arrived has finished: its answer is this one's.
+            if (LIBRARY_READ.servedSince(ticket) && memoryCache() != null) {
+                snapshot = memoryCache();
+                Diagnostics.event("indexed_library_reused", "operation_id", operation, "reason", "waited",
+                                  "waited_ms", waited);
+                return watchOnly();
+            }
             Snapshot fresh = freshSnapshot(SystemClock.elapsedRealtime());
             if (fresh != null) {
                 snapshot = fresh;
@@ -626,6 +640,7 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
             long generation = CACHE_GENERATION.get();
             int libraryAt = LibraryChanges.version();
             READS.incrementAndGet();
+            long read = LIBRARY_READ.begin();
             // Step 4 items 4 and 5: the read's steps timed; a second read while one runs is flagged (R18).
             job = com.archos.mediacenter.video.diagnostics.DiagnosticJobs.begin("Library read");
             Cursor loaded = super.loadInBackground();
@@ -641,39 +656,43 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
             int mg = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_M_GENRES),
                 sg = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_GENRES);
             int visited = 0, rejected = 0, expected = c.getCount();
+            // R46: the columns are looked up once, not on every row (the "build" step took about 5 s).
+            int backdropFile = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_FILE);
+            int backdropUrl = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_URL);
+            int sortName = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_SORT_NAME);
+            int modified = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.DATE_MODIFIED);
+            int bitrate = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.ARCHOS_VIDEO_BITRATE);
+            int showPremiered = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_PREMIERED);
+            int movieReleased = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_M_RELEASE_DATE);
+            int showOnline = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_ONLINE_ID);
+            int language = c.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_ORIGINAL_LANGUAGE);
+            int studios = c.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_STUDIOS);
+            int collection = c.getColumnIndex("m_coll_name");
             while (c.moveToNext()) {
                 visited++;
                 try {
                     Video v = (Video) mapper.bind(c);
                     if (SupernovaLibraryPolicy.excluded(getContext(), v.getFileUri()))
                         continue;
-                    String backdrop =
-                        c.getString(c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_FILE));
+                    String backdrop = c.getString(backdropFile);
                     if (backdrop != null && !backdrop.isEmpty())
                         v.setPreviewBackdrop(Uri.fromFile(new File(backdrop)).toString());
                     else {
-                        String remote = c.getString(
-                            c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_URL));
+                        String remote = c.getString(backdropUrl);
                         if (remote != null && (remote.startsWith("https://") || remote.startsWith("http://")))
                             v.setPreviewBackdrop(remote);
                     }
                     Entry entry =
                         new Entry(v, c.getLong(added), c.getLong(show), c.getString(v instanceof Episode ? sg : mg));
-                    entry.language = cell(c, VideoStore.Video.VideoColumns.SCRAPER_ORIGINAL_LANGUAGE);
-                    entry.studio = cell(c, VideoStore.Video.VideoColumns.SCRAPER_STUDIOS);
-                    entry.collection = cell(c, "m_coll_name");
-                    entry.sortTitle =
-                        c.getString(c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_SORT_NAME));
-                    entry.modified = c.getLong(c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.DATE_MODIFIED));
-                    entry.bitrate = 1000L
-                        * Math.max(
-                            0, c.getLong(c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.ARCHOS_VIDEO_BITRATE)));
-                    entry.releaseDate = c.getString(c.getColumnIndexOrThrow(v instanceof Episode
-                            ? VideoStore.Video.VideoColumns.SCRAPER_S_PREMIERED
-                            : VideoStore.Video.VideoColumns.SCRAPER_M_RELEASE_DATE));
+                    entry.language = cell(c, language);
+                    entry.studio = cell(c, studios);
+                    entry.collection = cell(c, collection);
+                    entry.sortTitle = c.getString(sortName);
+                    entry.modified = c.getLong(modified);
+                    entry.bitrate = 1000L * Math.max(0, c.getLong(bitrate));
+                    entry.releaseDate = c.getString(v instanceof Episode ? showPremiered : movieReleased);
                     if (v instanceof Episode)
-                        entry.onlineId =
-                            c.getLong(c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_ONLINE_ID));
+                        entry.onlineId = c.getLong(showOnline);
                     videos.add(entry);
                 } catch (SQLiteException databaseFailure) {
                     throw databaseFailure;
@@ -685,6 +704,7 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
             }
             if (visited != expected)
                 throw new IllegalStateException("Library cursor ended before its reported count");
+            job.step("rows");
             AllTvshowsLoader loader = showsQuery;
             try (Cursor sc = getContext().getContentResolver().query(loader.getUri(), loader.getProjection(),
                      loader.getSelection(), loader.getSelectionArgs(), loader.getSortOrder())) {
@@ -719,13 +739,18 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
                     }
                 }
             }
+            job.step("shows");
             Map<String, ViewingHistory.Record> history = ViewingHistory.reconcile(getContext(), videos);
+            job.step("history");
             PreviewMetadata.hydrate(getContext(), videos);
+            job.step("metadata");
             Snapshot result = build(videos, shows);
             refreshTechnicalSummaries(result);
+            job.step("build");
             if (rejected == 0) {
                 applyJourneys(result, videos);
                 buildFeatured(result, history);
+                job.step("featured");
             } else
                 loadWarning =
                     "Some library records could not be read. Library data was not changed. Please export diagnostics and retry.";
@@ -738,6 +763,7 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
                     freshVersion = libraryAt;
                     freshGeneration = generation;
                     freshAt = SystemClock.elapsedRealtime();
+                    LIBRARY_READ.succeeded(read);
                     if (!cachePrivate)
                         cacheWriter.execute(() -> writeCache(result));
                 }
@@ -748,7 +774,7 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
                 operation, "visited", visited, "rejected", rejected, "movies", result.movies.size(), "shows",
                 result.shows.size(), "episodes", result.episodes.size());
             if (job != null) {
-                job.step("build");
+                job.step("finish");
                 job.end();
             }
             c.moveToPosition(-1);
