@@ -24,6 +24,11 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
 - **Customise Home (approved 11 Dec, `REVIEW_0158_25.md`):** R74 button centred, R75 panels sized to content, R76/R77
   icon colours on focus, R78 Move without a jump, R79 focus flicker, R80 keyboard outline, R83 distinct icons, R84 panels
   below the top bar; R81 icon picker per mock-up `customise-home-0158-25/tv/01` (approved).
+- **Library pages (approved 11 Dec, `REVIEW_0158_25.md`, mock-ups `library-filters-0158-25/tv/01`–`03`):** R85 row
+  icons keep their colour; R86 filter lists beside the Filters menu; R87 Match chips Any · All with a ticked-list icon;
+  R88 Your Own Range first, counts and only decades with titles; R89 service logos stay in colour; R90 keyboard over
+  the Customise panel; R91 genre icons on own pages, Drama its own icon; R92 languages A to Z with flags; R93 Sort by
+  ‹ ›, no shared icons; R94 studio and network logos in white.
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);

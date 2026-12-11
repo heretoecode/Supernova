@@ -29,9 +29,10 @@ margin to margin, **white at 35%**, about 2 px in the middle and **thinning towa
 **24 px** from the bottom of a focused button's box to the line, **24 px** from the line to the posters at rest (the
 focused top-row poster and its ring still clear it). In list view the column headings sit 24 px below the line.
 
-- **Filters** (`23`, `24`; redrawn on today's rules `tv/35`–`40`, owner 20 Nov): Watched (All · Unwatched · In progress · Watched; icons are the poster badge: grid, empty ring, pie, tick, `tv/41`) · Genre (row icon: shapes; genre icons; Match: Any · All at the top, its icon a ticked list) · Year (Any year · Recent · Your Own Range with From / To, Left / Right stepping only through years that hold titles; `tv/43`) · Streaming services
+- **Filters** (`23`, `24`; redrawn on today's rules `tv/35`–`40`, owner 20 Nov): Watched (All · Unwatched · In progress · Watched; icons are the poster badge: grid, empty ring, pie, tick, `tv/41`) · Genre (row icon: shapes; genre icons, no two alike; Match at the top, its icon a ticked list, its two choices as chips Any · All in the row, R87) · Year (**Your Own Range first** with From / To, then Quick Choices: Any year · Recent · decades holding titles, each with its count, R88; Left / Right stepping only through years that hold titles; `tv/43`) · Streaming services
   (several); Clear filters at the bottom in its own group, apart by a line. Every list shows only values present, with
-  counts. Lists use the shared choice list (RULES §9).
+  counts. **Each list opens beside the Filters menu, its top level with the row that opened it** (R86, mock-up
+  `library-filters-0158-25/tv/01`). Streaming services' logos in full colour, never tinted on focus (R89). Lists use the shared choice list (RULES §9).
 - **Sort** (`25`; final `tv/48`, owner 20 Nov): grouped menu, no search row, **never scrolls**: General (Date added:
   when the title first arrived, a show's first episode · Title · Release date / Air date) · Trakt (Trending · Popular;
   hidden when Trakt isn't connected) · Series (Last episode added · Number of seasons · Number of episodes, the
@@ -75,8 +76,11 @@ Left / Right (RULES §8); two choices are chips.
 - **What To Show:** Page name (the one keyboard floats over the panel straight under this row, the panel's width;
   the text appears in the row; Done returns) · Includes (‹ Movies and TV shows · Movies · TV shows ›) · Genres (shapes
   icon; Match: Any · All inside the list) · Years (the Year list: Any year · Recent · Your Own Range; value "From
-  1990") · Minimum rating (‹ Any · 6+ · 7+ · 8+ · 9+ ›) · Original language · Studio / Network (search only above 12).
-- **How To Show It** (in this order, owner 21 Nov: no staircase of widths): Sort by (opens the Sort list on top) ·
+  1990") · Minimum rating (‹ Any · 6+ · 7+ · 8+ · 9+ ›) · Original language (A to Z by name, Any first, a flag beside each: the language's home country; English the British
+  flag; R92) · Studio / Network (search only above 12; the studio's or network's TMDB logo drawn white, else a building
+  or TV icon; R94; mock-up `library-filters-0158-25/tv/03`). Every row's icon white at rest, black only when focused
+  (R85); no two rows share an icon (Includes: layers; Studio / Network: a building; R93).
+- **How To Show It** (in this order, owner 21 Nov: no staircase of widths): Sort by (‹ Title · Release date · Date added › in the row, R93, mock-up `library-filters-0158-25/tv/02`) ·
   Order (two chips that follow the sort) · View (Grid · List) · Show (‹ All · Unwatched · In progress · Watched ›) —
   how the page **opens**.
 - **Delete this page** at the foot after a plain line, no heading. While focused it shows "Your videos stay in your
@@ -146,7 +150,7 @@ Left / Right (RULES §8); two choices are chips.
 | Filters / Sort / Columns | Menu under the button; choices apply live; Back closes, focus back on the button |
 | Order / List view / Grid view | Switches at once, in place; focus stays on the same title |
 | Customise page | Side panel on the right; the page behind updates live; Back closes, focus back on the button |
-| Page name | Keyboard panel beside Customise page; Done returns to the row |
+| Page name | The one keyboard over the Customise panel, just below the Page name row, the panel's width (R90); Done returns to the row |
 | Add your videos (empty page) | Home's Add your videos step while setting up, otherwise Files › This Device |
 | Back from the posters | First to the toolbar / top of the page, then to the top bar (RULES §16) |
 
