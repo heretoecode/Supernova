@@ -86,6 +86,10 @@ final class PreviewFeaturedIndicators extends View
             return;
         }
         float[] origin = weights.clone();
+        if (morph != null)
+        {
+            morph.cancel();
+        }
         morph = ValueAnimator.ofFloat(0, 1);
         morph.setDuration(200);
         morph.setInterpolator(new DecelerateInterpolator());
@@ -112,6 +116,13 @@ final class PreviewFeaturedIndicators extends View
         fillEnd = fillStart + Math.max(1, remainingMs);
         filling = true;
         postInvalidateOnAnimation();
+    }
+
+    /** Step 4 item 7: how full the pill is now (0 to 1), for the Home hero line. */
+    float fillNow()
+    {
+        advanceFill();
+        return fill;
     }
 
     /** P8: where the fill is now, from the clock. */

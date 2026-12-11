@@ -35,6 +35,10 @@ final class OpenSteps
     private volatile String folderId = "unknown";
     private volatile String fileThere = "not_checked";
     private boolean ended;
+    /** P54c (9 Dec report): the network check is done (or there was none to do). */
+    private boolean checked;
+    /** P54c: a failure that ended before the check finished; the check reports it when it finishes. */
+    private Object[] waitingFailure;
 
     /** The first step not reached: where an open that failed stopped. Pure. */
     synchronized Step failedAt()
@@ -68,6 +72,7 @@ final class OpenSteps
             steps.folderId = "local";
             steps.reached(Step.FOLDER_RECORD);
             steps.reached(Step.FILE_THERE);
+            steps.checked = true;
             return steps;
         }
         Context app = context.getApplicationContext();
@@ -91,10 +96,42 @@ final class OpenSteps
         {
             fileThere = com.archos.mediacenter.video.browser.Delete.alreadyGone(missing) ? "no" : "unknown";
         }
-        if ("yes".equals(fileThere))
-            reached(Step.FILE_THERE);
+        checkDone(fileThere);
         Diagnostics.event("open_step", "step", "file_check", "connection", connectionId, "folder_record", folderId,
                           "file_there", fileThere, "source_kind", uri.getScheme());
+        Object[] failure = waitingFields();
+        if (failure != null)
+            Diagnostics.event("open_failed_at", failure /* failedAtFields: carries "reason" */);
+    }
+
+    /** P54c: records the file check's answer and marks the check finished. */
+    void checkDone(String there)
+    {
+        fileThere = there;
+        if ("yes".equals(there))
+            reached(Step.FILE_THERE);
+        synchronized (this)
+        {
+            checked = true;
+        }
+    }
+
+    /** P54c: the fields of a failure that waited for the check (null if none), taken once. */
+    synchronized Object[] waitingFields()
+    {
+        if (!checked || waitingFailure == null)
+            return null;
+        Object[] fields = failedAtFields(waitingFailure);
+        waitingFailure = null;
+        return fields;
+    }
+
+    /** The failure's fields, with the connection, folder record and file check as they now stand. */
+    private Object[] failedAtFields(Object[] failure)
+    {
+        return new Object[] {"step", failedAt().name().toLowerCase(java.util.Locale.ROOT), "connection", connectionId,
+                             "folder_record", folderId, "file_there", fileThere, "reason", failure[0], "source_kind",
+                             failure[1], "waited_for_check", failure[2]};
     }
 
     /** One event for the whole open when it ends: done, or failed at a named step. */
@@ -105,6 +142,13 @@ final class OpenSteps
             if (ended)
                 return;
             ended = true;
+            // P54c (9 Dec report): the seedbox's failures were logged before their file check finished ("unknown",
+            // "not_checked"); a failure now waits for the check and is reported with what it found.
+            if (failed && !checked)
+            {
+                waitingFailure = new Object[] {reason == null ? "" : reason, scheme == null ? "unknown" : scheme, true};
+                return;
+            }
         }
         Diagnostics.event(failed ? "open_failed_at" : "open_steps_done", "step",
                           (failed ? failedAt() : Step.FIRST_BYTES).name().toLowerCase(java.util.Locale.ROOT),

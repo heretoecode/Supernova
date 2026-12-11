@@ -1,5 +1,5 @@
-com.github.nova-video-player:jsch-mwiede:jsch-2.28.7-readahead3
-Archive SHA-256: 968cfd89301028ae092faf12271c4c8aebed163edb235db5718c4bd40ee6350b
+com.github.mwiede:jsch:2.28.9
+Archive SHA-256: c474d2eaebc8b7d9ff019d9bec37ede5d8d9a102ceae5fcec39b79cee0402c98
 Licence: BSD-3-Clause AND ISC
 
 Archive META-INF/LICENSE.JZlib.txt

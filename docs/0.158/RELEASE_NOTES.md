@@ -4,6 +4,72 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
+## 0.158.24 (code 1604) — 10 Dec 2026: connections, NOVA, today's fixes and diagnostics that find the faults
+Steps 3 and 4 of `BRIEF_0158_F.md` in one build (owner, 10 Dec: there is no separate 0.158.23 APK): NOVA's fixes,
+the SFTP diagnostics, Play Which Copy and the connection's Top Folders, the Stream buffer; the review fixes R27–R39,
+P115 and P116; and the diagnostics that find the faults (step 4 items 1–14). Judgement calls in
+`JUDGEMENT_CALLS_0158_F.md` › Step 3 and › Step 4.
+
+**Fixes from the 10 Dec reports**
+- **R39 Home's memory:** Home left alone grew by about 11 MB with every hero change until Android closed it. The
+  cross-fade now draws each change into one kept pair of pictures (it made two new full-screen ones each time), a
+  card leaving the hero's window lets go of its pictures, and hero artwork is decoded at the hero's own size.
+- **R38 Start-up times** are logged on every cold start, however the app was opened.
+- **R35** the local scan's metadata pass keeps to your added folders and video types (it re-checked 97,068 rows).
+- **R36** copies on connections you no longer have leave the library at self-repair; a delete never tries them.
+- **R37** Left at the start of a Connections row stays on that row.
+
+**Look (review of 10 Dec)**
+- **R27** Files, Settings and Details share one tab row: the same words, focus box and line under the row. Files'
+  row no longer sits 12 px low (it had kept the 6 dp cushion every row of Home's page gets).
+- **R28–R32** Settings: white 32 px section headings, General and Resume with their own icons, steps in full words
+  ("5 seconds"), second lines as in the mock-ups without full stops, row names regular, a dimmer off switch.
+- **R33** Scan library's ⟳ sits at the right; its steps name the source, then the folder.
+- **R34** Files' clock is white like every other page's.
+- **P115** USB drives read "label · model", sorted by name (and open from Home under their new names);
+  Internal storage says "This device" with its own icon.
+- **P116** focus_lost counts only real slips (no key asked for it, or into the top bar by any key but Up).
+
+**Diagnostics that find the faults (step 4)**
+- The summary covers **this report only** (this version, since the last report), with the hours covered and how far
+  back history reaches; **crashes first**, in plain words, with the last ten things you did.
+- **Findings**: native memory climb, the Home hero line (never "None"; how full the pill got), spot-checks (library
+  reads per visit, settings written while playing), jobs timed step by step and repeats flagged, playback quality
+  (time to start per source, rebuffering, late frames, subtitles not found), measured looks (text cut short or
+  clipped, blank pictures) each with a **screen outline**, and marked moments with an outline.
+- **Frustration signals:** a key pressed with nowhere to go, Back pressed quickly, a page left within a second, a
+  setting changed back within a minute.
+- **Less noise:** the scanner's idle state and card binds become one line a minute.
+- **A week or two kept** (about 100 MB, older parts kept as dated history).
+- Each build keeps its **R8 mapping file** (artifact `supernova-r8-mapping`, 90 days), so crash traces can be read.
+- `tools/diagnostics/read_report.py`: Claude's reading routine, findings first.
+
+**Connections**
+- **P94 Top Folders** (`versions-and-folders/tv/04`, `05`): Open on a connection with several folders shows its top
+  folders, each with its count and Included / Excluded; Open · Exclude on the focused row; Add a folder; Exclude keeps
+  the folder listed, marked Excluded, with a notice and Undo.
+- **P54c:** a failed open on a connection now waits for its file check, so the diagnostics say whether the file was
+  there. The 9 Dec failures point at stale rows under the seedbox's second "media" folder record.
+
+**Playing**
+- **J2 Play Which Copy** (`tv/01`): two-line rows (the copy's facts; where it lives), the last played first and
+  marked, then Always play the one I choose. With that on, Play plays the chosen copy; if its file can't be found, the
+  other plays and a notice says so (`tv/02`).
+- **Watched at the credits** (from NOVA, done in our player): stopping inside the end credits counts as watched.
+- **Stream buffer** (`settings-v3/tv/20`): Standard (24 MB) · Large (48 MB) · Extra large (96 MB), on Playback ›
+  Streaming for everyone; an old typed size moves to the nearest step.
+
+**From NOVA**
+- **jsch 2.28.9** for SFTP (licences and credits updated).
+- **Keep titles when a source doesn't answer:** a scan whose folder is neither a folder nor a file now counts as
+  failed and keeps your titles.
+- The same-title episode guard was already in; TMDB rescrape reliability waits for the NOVA catch-up build.
+
+**Not built:** N3 (USB after wake), changed-folders-only scans, Top Folders `tv/06`, Missing files `tv/03`'s pill and
+buttons; from step 4: a one-press Mark this moment key, items out of line by 4 px, the same fact shown two ways,
+dropped frames and audio drift (the engine doesn't report them), three of the seven frustration signals; reasons in
+the walkthrough and the judgement calls.
+
 ## 0.158.22 (code 1602) — 10 Dec 2026: speed, and the rest of the 0.158.20 bugs
 Step 2 of `BRIEF_0158_F.md`: first the Settings panels carried over from step 1 and the R19 loader audit, then speed
 (search, the library read, posters), then Home, Details, Search, the player and Files. Every judgement call is in

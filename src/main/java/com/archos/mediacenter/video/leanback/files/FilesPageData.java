@@ -51,10 +51,14 @@ public final class FilesPageData
             }
             boolean removable = id != Box.ID.FOLDERS;
             // The tab is already This Device, so its row is Internal storage (F19).
-            String name = id == Box.ID.FOLDERS ? "Internal storage" : box.getName();
-            String kind = id == Box.ID.USB ? "USB drive" : id == Box.ID.SDCARD ? "Memory card" : "";
+            // P115 (owner, 10 Dec): "<label> · <model>", the kind on the second line only; Internal storage's
+            // second line starts "This device".
+            String name = id == Box.ID.FOLDERS ? "Internal storage" : DeviceLine.driveName(box.getName());
+            String kind = id == Box.ID.USB ? "USB drive" : id == Box.ID.SDCARD ? "Memory card"
+                : id == Box.ID.FOLDERS ? "This device" : "";
             devices.add(new FilesPage.Device(name, kind, removable, countUnder(media, path), free, total));
         }
+        devices.sort(DeviceLine.ORDER);
         return devices;
     }
 
@@ -233,12 +237,18 @@ public final class FilesPageData
             long seen = 0;
             Boolean reachable = Boolean.FALSE;
             java.util.Set<String> places = new java.util.HashSet<>();
+            java.util.Map<String, Long> perFolder = new java.util.HashMap<>();
             for (FilesPage.Connection member : members)
             {
                 // R14/P94: one place spelt two ways is one folder ("SFTP · media", never "media, media").
                 for (Uri folder : member.folders)
                     if (folder == null || places.add(ConnectionIdentity.key(folder)))
                         folders.add(folder);
+                // P94 Top Folders: each folder's own count (a member holds one folder).
+                for (Uri folder : member.folders)
+                    if (folder != null)
+                        perFolder.merge(ConnectionIdentity.key(folder), Math.max(0, member.videosIn(folder)),
+                                        Long::sum);
                 videos += Math.max(0, member.videos);
                 seen = Math.max(seen, member.lastSeenMs);
                 if (Boolean.TRUE.equals(member.reachable))
@@ -251,7 +261,7 @@ public final class FilesPageData
                 }
             }
             result.add(new FilesPage.Connection(first.name, first.root, reachable, videos, seen, first.account,
-                                                folders));
+                                                folders, perFolder));
         }
         return result;
     }

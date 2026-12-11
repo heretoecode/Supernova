@@ -9,6 +9,7 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import com.archos.environment.ArchosUtils;
@@ -83,6 +84,14 @@ public class SettingsMockupPairsTest {
         if (host != null)
             host.pause().stop().destroy();
         PreviewAsyncFixtures.drain();
+    }
+
+    private static int countTagged(View view, String tag) {
+        int found = tag.equals(view.getTag()) ? 1 : 0;
+        if (view instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup)view).getChildCount(); i++)
+                found += countTagged(((ViewGroup)view).getChildAt(i), tag);
+        return found;
     }
 
     private void layout(int height) {
@@ -200,8 +209,9 @@ public class SettingsMockupPairsTest {
         ((android.widget.EditText)user.getChildAt(1)).setText("cinephile_42");
         android.view.ViewGroup secret = root.findViewWithTag("credential.password");
         ((android.widget.EditText)secret.getChildAt(1)).setText("made-up-pass");
-        assertFalse("the password is hidden until the eye is pressed",
-                    containsText(secret, "made-up-pass"));
+        assertTrue("the password is hidden until the eye is pressed",
+                   ((android.widget.EditText)secret.getChildAt(1)).getTransformationMethod()
+                       instanceof android.text.method.PasswordTransformationMethod);
         layout(1080);
         PreviewPagesTest.capture(beside(root, "05b-opensubtitles-sign-in"),
                                  "settings-pair-05b-opensubtitles-sign-in");
@@ -372,6 +382,14 @@ public class SettingsMockupPairsTest {
         add.performClick();
         layout(1080);
         assertFalse("the list closes for the page", list.isShowing());
+        // The fragment's own workspace now (the one the Skip folders row reaches), and how many are on screen.
+        SettingsWorkspace live = fragment.workspace;
+        int workspaces = countTagged(root, "settings.workspace");
+        Object section = ReflectionHelpers.getField(live, "section");
+        assertSame("no keyboard pop-up in place of the page (section " + section + ")", list,
+                   ShadowDialog.getLatestDialog());
+        assertEquals("the workspace shows Add a name (same as the test's: " + (live == workspace) + ", workspaces "
+                         + workspaces + ")", SettingsWorkspace.ADD_NAME_PAGE, section);
         for (String tag : new String[] {"addname.breadcrumb", "addname.field", "addname.add", "addname.keyboard",
                                         "addname.help"})
             assertNotNull(tag, root.findViewWithTag(tag));

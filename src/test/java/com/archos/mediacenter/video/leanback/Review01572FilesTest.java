@@ -239,15 +239,32 @@ public class Review01572FilesTest
             assertNotNull("P114: a computer that gives no name", byDescription(page, "Unnamed computer, New"));
             PreviewPagesTest.capture(nav, "p114-found-on-your-network");
             // Item 17: presses with nowhere to go on Connections are held, never passed on (no focus slips).
-            View lastRow = byDescription(page, "Network options");
-            assertNotNull(lastRow);
-            lastRow.requestFocus();
             settle(nav);
-            for (int key : new int[] {KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT,
-                                      KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN})
+            // Found again after the page settles: a late refresh may have rebuilt the rows.
+            View firstRow = byDescription(page, "Network options");
+            assertNotNull(firstRow);
+            assertTrue("the row takes focus", firstRow.requestFocus());
+            // Down to the real foot of the page (found devices may sit below Network options).
+            for (int i = 0; i < 40; i++)
             {
-                assertTrue("held at the foot of Connections", page.dispatchKeyEvent(
-                    new KeyEvent(KeyEvent.ACTION_DOWN, key)));
+                View at = page.findFocus();
+                page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN));
+                page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_DOWN));
+                settle(nav);
+                if (page.findFocus() == at)
+                    break;
+            }
+            View lastRow = page.findFocus();
+            assertNotNull("focus is still in Files", lastRow);
+            // R37 (10 Dec): Left at a row's start stays put, never jumping to the Your Library tab.
+            for (int key : new int[] {KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT,
+                                      KeyEvent.KEYCODE_DPAD_DOWN})
+            {
+                View before = page.findFocus();
+                int direction = key == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : View.FOCUS_DOWN;
+                View next = before == null ? null : before.focusSearch(direction);
+                assertTrue("held at the foot of Connections: focus " + describe(before) + ", next " + describe(next),
+                           page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key)));
                 page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
             }
             assertTrue("focus stays on the last row", lastRow.hasFocus());
@@ -433,6 +450,13 @@ public class Review01572FilesTest
             Thread.sleep(40);
             settle(nav);
         }
+    }
+
+    private static String describe(View view)
+    {
+        if (view == null)
+            return "none";
+        return view.getClass().getSimpleName() + " '" + view.getContentDescription() + "'";
     }
 
     private static View byDescription(View view, String start)

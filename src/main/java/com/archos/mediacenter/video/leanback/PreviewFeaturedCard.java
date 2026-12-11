@@ -171,10 +171,11 @@ final class PreviewFeaturedCard extends FrameLayout {
                 detached = true;
                 super.onDetachedFromWindow();
             }
+            private final Path mask = new Path();
             @Override
             protected void onDraw(Canvas canvas) {
                 int saved = canvas.save();
-                Path mask = new Path();
+                mask.reset();
                 mask.addRoundRect(new RectF(0, 0, getWidth(), getHeight()), dp(12), dp(12),
                     Path.Direction.CW);
                 canvas.clipPath(mask);
@@ -189,12 +190,22 @@ final class PreviewFeaturedCard extends FrameLayout {
         return image;
     }
 
-    private void loadArtwork(ImageView image, Uri uri, boolean backdrop) {
-        RequestCreator request = Picasso.get().load(uri).resize(dp(960), dp(540)).noFade();
+    /**
+     * R39 (owner, 10 Dec): hero artwork decoded at the hero's own size (1816 x 820 at 1080p), not 1920 x 1080, and the
+     * same request everywhere (warm-up, window, card) so all three share one entry in the capped artwork cache.
+     */
+    static RequestCreator heroArtwork(Context context, Uri uri, boolean backdrop) {
+        RequestCreator request = Picasso.get().load(uri).resize(TvLayout.heroWidth(context),
+                                                                TvLayout.heroHeight(context));
         if (backdrop)
             request.centerCrop();
         else
             request.centerInside();
+        return request;
+    }
+
+    private void loadArtwork(ImageView image, Uri uri, boolean backdrop) {
+        RequestCreator request = heroArtwork(getContext(), uri, backdrop).noFade();
         ArtworkRequest.load(
             image, uri, 0, "home.featured", backdrop ? "backdrop" : "poster", request, true);
     }
@@ -218,9 +229,19 @@ final class PreviewFeaturedCard extends FrameLayout {
         return activeBackdrop ? activeArt.getDrawable() : null;
     }
 
+    /** R39: a card leaving the hero's window lets go of its pictures, not only its requests. */
     void releaseArtwork() {
         resetMotion();
         cancel(this);
+        drop(this);
+    }
+
+    private void drop(View v) {
+        if (v instanceof ImageView)
+            ((ImageView) v).setImageDrawable(null);
+        if (v instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++)
+                drop(((ViewGroup) v).getChildAt(i));
     }
 
     private void rounded(View v, Context c) {

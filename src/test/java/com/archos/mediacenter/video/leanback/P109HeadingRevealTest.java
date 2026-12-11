@@ -34,6 +34,7 @@ public class P109HeadingRevealTest
     private View firstRow;
     private View secondSectionFirstRow;
     private View lastRow;
+    private View root;
 
     private ScrollView page(Activity activity, String first, String second)
     {
@@ -68,6 +69,7 @@ public class P109HeadingRevealTest
         FrameLayout root = new FrameLayout(activity);
         root.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
         activity.setContentView(root);
+        this.root = root;
         settle();
         return scroll;
     }
@@ -87,14 +89,21 @@ public class P109HeadingRevealTest
         row.setText(words);
         row.setTextColor(Color.WHITE);
         row.setFocusable(true);
+        row.setFocusableInTouchMode(true);
         row.setOnFocusChangeListener((v, focused) -> v.setBackgroundColor(focused ? Color.WHITE : 0));
         return row;
     }
 
-    private static void settle()
+    /** Lays the page out at the screen's size (no layout pass is left pending), then lets posted work run. */
+    private void settle()
     {
         for (int i = 0; i < 4; i++)
+        {
+            root.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY),
+                         View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, 960, 540);
             Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300));
+        }
     }
 
     private static boolean shows(ScrollView scroll, View view)

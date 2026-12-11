@@ -64,6 +64,7 @@ public final class DiagnosticReportSaver {
         values.clear();
         values.put(MediaStore.MediaColumns.IS_PENDING, 0);
         resolver.update(target, values, null, null);
+        Diagnostics.reportSaved();
         return true;
     }
 

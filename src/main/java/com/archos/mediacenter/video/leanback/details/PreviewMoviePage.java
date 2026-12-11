@@ -497,7 +497,8 @@ public final class PreviewMoviePage extends ScrollView {
         sectionTabs.clear();
         for (String label : labels) {
             TextView tab = button(label, () -> showSection(label, true));
-            tab.setTextSize(12 * TvLayout.scale(getContext()));
+            // R27 (owner, 10 Dec): the one tab row's words: Files' size and regular weight (was 12 sp).
+            tab.setTextSize(com.archos.mediacenter.video.leanback.PageTabs.TEXT_SP * TvLayout.scale(getContext()));
             tab.setSingleLine(true);
             PreviewIcon.apply(tab,
                               label.equals("Details")              ? "info"
@@ -509,6 +510,7 @@ public final class PreviewMoviePage extends ScrollView {
             tab.setContentDescription(label);
             // Approved global button style: tab icons follow the text colour (white at rest, black on the white focus box).
             SupernovaStyle.applyButton(tab, SupernovaStyle.Surface.STANDARD);
+            tab.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL));
             // The shared tab row (RULES §3; details-background/21): no box at rest, the white box when focused; the
             // open tab's underline is drawn by the frame below the row.
             tab.setBackground(null);

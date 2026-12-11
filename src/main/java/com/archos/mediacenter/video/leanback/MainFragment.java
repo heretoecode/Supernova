@@ -455,15 +455,21 @@ public class MainFragment extends ExperimentalBrowseFragment implements LoaderMa
         launch.setBackground(new PreviewStartupSurface(requireContext()));
         launch.setClickable(true);
         composed.addView(launch, new FrameLayout.LayoutParams(-1, -1));
+        com.archos.mediacenter.video.diagnostics.DiagnosticTimings.homeStep("waiting for the library");
         mPreviewPages.setReadyListener(() -> {
             if (launch.getParent() == null)
+            {
+                com.archos.mediacenter.video.diagnostics.DiagnosticTimings.homeStep("start-up surface already gone");
                 return;
+            }
+            com.archos.mediacenter.video.diagnostics.DiagnosticTimings.homeStep("library read, composing Home");
             composed.post(new Runnable() {
                 @Override
                 public void run() {
                     if (launch.getParent() == null || mPreviewPages == null || mNavigation == null)
                         return;
                     if (!mPreviewPages.hasComposedContent()) {
+                        com.archos.mediacenter.video.diagnostics.DiagnosticTimings.homeStep("waiting for Home's rows");
                         composed.postOnAnimation(this);
                         return;
                     }
@@ -486,6 +492,7 @@ public class MainFragment extends ExperimentalBrowseFragment implements LoaderMa
                                 return true;
                             }
                         });
+                    com.archos.mediacenter.video.diagnostics.DiagnosticTimings.homeStep("waiting for Home's first draw");
                     composed.invalidate();
                 }
             });

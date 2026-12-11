@@ -195,10 +195,10 @@
     },
     {
       "name": "jsch-mwiede",
-      "version": "jsch-2.28.7-readahead3",
+      "version": "2.28.9",
       "role": "Runtime software",
       "licence": "BSD-3-Clause AND ISC",
-      "url": "https://github.com/nova-video-player/jsch-mwiede",
+      "url": "https://github.com/mwiede/jsch",
       "text_asset": "foundation/legal/jsch-mwiede.txt"
     },
     {

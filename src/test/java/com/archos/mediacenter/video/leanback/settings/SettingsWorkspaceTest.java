@@ -108,6 +108,68 @@ public class SettingsWorkspaceTest {
         layout();
     }
 
+    /** R28 (owner, 10 Dec; RULES §5): section headings are white, 32 px at 1080p, medium weight. */
+    @Test
+    public void r28HeadingsAreWhite32pxMedium() {
+        TextView heading = (TextView)tagged("settings.heading.General");
+        assertEquals(android.graphics.Color.WHITE, heading.getCurrentTextColor());
+        float density = root.getResources().getDisplayMetrics().density;
+        // The Shield's 1080p is 540 dp tall: 32 px there is 16 sp.
+        assertEquals(16f, heading.getTextSize() / density, 0.01f);
+        assertEquals(com.archos.mediacenter.video.leanback.SupernovaStyle.LABEL, heading.getTypeface());
+    }
+
+    /** R29 (owner, 10 Dec): General has the sliders icon (not the cog), Resume the resume arrow (not play). */
+    @Test
+    public void r29GeneralHasSlidersAndResumeTheResumeArrow() {
+        assertEquals("sliders", ReflectionHelpers.callInstanceMethod(workspace, "subsectionIcon",
+            ReflectionHelpers.ClassParameter.from(String.class, "General")));
+        assertEquals("resume-arrow", ReflectionHelpers.callInstanceMethod(workspace, "subsectionIcon",
+            ReflectionHelpers.ClassParameter.from(String.class, "Resume")));
+        assertFalse("sliders drawn as its own shape", sameIcon("sliders", "settings.gear"));
+        assertFalse("sliders drawn at all", sameIcon("sliders", "no-such-icon"));
+        assertFalse("resume arrow is not the play triangle", sameIcon("resume-arrow", "play"));
+        assertFalse("resume arrow drawn at all", sameIcon("resume-arrow", "no-such-icon"));
+    }
+
+    private static boolean sameIcon(String a, String b) {
+        return java.util.Arrays.equals(iconPixels(a), iconPixels(b));
+    }
+
+    private static int[] iconPixels(String name) {
+        com.archos.mediacenter.video.leanback.PreviewIcon icon =
+            new com.archos.mediacenter.video.leanback.PreviewIcon(name);
+        icon.setBounds(0, 0, 48, 48);
+        Bitmap image = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888);
+        icon.draw(new Canvas(image));
+        int[] pixels = new int[48 * 48];
+        image.getPixels(pixels, 0, 48, 0, 0, 48, 48);
+        return pixels;
+    }
+
+    /** R30 (owner, 10 Dec): Start a little earlier reads "5 seconds", not "5 s". */
+    @Test
+    public void r30StepsReadInFullWords() {
+        assertArrayEquals(new String[] {"Off", "5 seconds", "10 seconds", "30 seconds"},
+                          com.archos.mediacenter.video.player.StartEarlier.LABELS);
+    }
+
+    /**
+     * R31 (owner, 10 Dec): second lines as in settings-v3, never ending in a full stop; Start a little earlier has
+     * its second line back; row names are regular weight, lighter than the values.
+     */
+    @Test
+    public void r31SecondLinesHaveNoFullStopsAndNamesAreRegular() {
+        java.util.Map<String, String[]> copy = ReflectionHelpers.getStaticField(SettingsLayout.class, "COPY");
+        for (java.util.Map.Entry<String, String[]> row : copy.entrySet())
+            assertFalse(row.getKey() + ": " + row.getValue()[1], row.getValue()[1].endsWith("."));
+        assertEquals("Goes back a few seconds when you resume",
+                     SettingsLayout.copy(com.archos.mediacenter.video.player.StartEarlier.KEY)[1]);
+        TextView name = (TextView)tagged("settings.row.name");
+        assertNotEquals(com.archos.mediacenter.video.leanback.SupernovaStyle.LABEL, name.getTypeface());
+        assertFalse(name.getTypeface() != null && name.getTypeface().isBold());
+    }
+
     /** P44 (owner approved, 30 Nov): the focus walker on Settings: no press from any item loses focus. */
     @Test
     public void settingsNeverLosesFocus() throws Exception {
@@ -147,7 +209,9 @@ public class SettingsWorkspaceTest {
         assertNotNull(tagged("settings.heading.Picture"));
         assertNotNull(tagged("settings.preference.force_software_decoding"));
         assertNotNull(tagged("settings.preference.supernova_start_earlier"));
-        // Streaming's rows are NOVA's expert rows: they show once the hidden advanced mode is on, as before.
+        // Stream buffer shows to everyone (owner, 3 Dec; J53); Parser synchronisation waits for the advanced mode.
+        assertNotNull(tagged("settings.preference.stream_buffer_size"));
+        assertNull(root.findViewWithTag("settings.preference.parser_sync_mode"));
         androidx.preference.TwoStatePreference force = fragment.findPreference("force_software_decoding");
         for (int i = 0; i < 9 && force != null; i++)
             force.performClick();
@@ -414,6 +478,36 @@ public class SettingsWorkspaceTest {
         assertTrue("focus stays on the row", row.hasFocus());
     }
 
+    /** Stream buffer (owner, 3 Dec; settings-v3/tv/20): Standard · Large · Extra large on a stepper, for everyone. */
+    @Test
+    public void streamBufferIsAThreeSizeStepper() {
+        workspace.open(0, null);
+        layout();
+        ListPreference buffer = fragment.findPreference("stream_buffer_size");
+        assertNotNull(buffer);
+        assertTrue(SettingsWorkspace.stepper(buffer));
+        assertEquals("24", buffer.getValue());
+        assertEquals("Standard", buffer.getEntry().toString());
+        View row = tagged("settings.preference.stream_buffer_size");
+        assertNotNull(row.findViewWithTag("settings.stepper.value"));
+        assertTrue(row.requestFocus());
+        layout();
+        key(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals("48", buffer.getValue());
+        key(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals("96", buffer.getValue());
+        assertEquals("Extra large", buffer.getEntry().toString());
+    }
+
+    /** A size typed into NOVA's old box moves to the nearest of the three; nothing larger than 96 MB. */
+    @Test
+    public void anOldTypedSizeMovesToTheNearestStep() {
+        assertEquals("24", com.archos.mediacenter.video.utils.StreamBuffer.snap("30"));
+        assertEquals("48", com.archos.mediacenter.video.utils.StreamBuffer.snap("50"));
+        assertEquals("96", com.archos.mediacenter.video.utils.StreamBuffer.snap("400"));
+        assertEquals("24", com.archos.mediacenter.video.utils.StreamBuffer.snap("not a size"));
+    }
+
     @Test
     public void switchTrackRemainsDistinctWithWhiteAndBlackCustomAccents() {
         var prefs = PreferenceManager.getDefaultSharedPreferences(host.get());
@@ -466,12 +560,13 @@ public class SettingsWorkspaceTest {
                 for (int x = 0; x < 60; x++)
                     if (Color.alpha(image.getPixel(x, y)) > 240)
                         colours.add(image.getPixel(x, y));
-            // No blue (RULES; player v10): on = white track, dark knob; off = dark track, white knob.
+            // No blue (RULES; player v10): on = white track, dark knob; off = dark track, dim knob (R32).
             if (checked) {
                 assertTrue(colours.contains(StandardSwitchDrawable.ON_TRACK));
                 assertTrue(colours.contains(StandardSwitchDrawable.KNOB_ON));
             } else {
-                assertTrue(colours.contains(Color.WHITE));
+                assertTrue(colours.contains(StandardSwitchDrawable.KNOB_OFF));
+                assertFalse("R32: no bright knob on an off switch", colours.contains(Color.WHITE));
                 assertTrue(colours.contains(StandardSwitchDrawable.OFF));
             }
             box.setEnabled(false);
@@ -647,7 +742,7 @@ public class SettingsWorkspaceTest {
         for (int i : SettingsLayout.TABS) {
             workspace.open(i, null);
             layout();
-            assertEquals("tabs, content", 2, ((ViewGroup)tagged("settings.category")).getChildCount());
+            assertEquals("tabs, the line under them, content", 3, ((ViewGroup)tagged("settings.category")).getChildCount());
         }
     }
 

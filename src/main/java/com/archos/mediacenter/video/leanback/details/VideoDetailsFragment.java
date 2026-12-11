@@ -28,6 +28,8 @@ import com.archos.mediacenter.video.leanback.PreviewArtworkPicker;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewVariants;
+import com.archos.mediacenter.video.leanback.PreviewNotice;
+import com.archos.mediacenter.video.leanback.PlayWhichCopy;
 import com.archos.mediacenter.video.leanback.PreviewVersionsDialog;
 import com.archos.mediacenter.video.leanback.TopNavigation;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
@@ -282,30 +284,72 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     }
 
     /**
-     * R5 (owner, 18 Nov 2026; review-0157-2/01 4): Play opens a small menu beside it, one row per file
-     * ("4K · HDR · 18.2 GB"); the version last chosen for this title has the tick; choosing one plays it.
+     * J2 Play Which Copy (owner, 6 Dec 2026; versions-and-folders/tv/01, 02; replaces R5's one-line menu): Play opens
+     * a list beside it, one two-line row per copy (facts; where it is), the last played first and marked so, then
+     * "Always play the one I choose". With that on, Play plays the chosen copy straight away; if its file can't be
+     * found, the best other copy plays and a notice says so.
      */
     private void playVersionMenu(View anchor) {
-        List<Video> variants = new ArrayList<>(mVideoList);
-        variants.sort(PreviewVariants.BEST_FIRST);
-        String[] labels = new String[variants.size()];
-        String[] icons = new String[variants.size()];
-        int ticked = -1;
-        for (int i = 0; i < variants.size(); i++) {
-            labels[i] = PreviewVariants.shortName(requireContext(), variants.get(i));
-            icons[i] = i == 0 ? "play" : "film";
-            if (mVideo != null && variants.get(i).getId() == mVideo.getId())
-                ticked = i;
-        }
-        PreviewDialog.menu(requireContext(), anchor, "Play", labels, icons, ticked, n -> {
-            Video chosen = variants.get(n);
-            PreviewVariants.remember(requireActivity(), chosen);
-            if (mVideo != null && chosen.getId() != mVideo.getId()) {
-                chosen.setAutomaticResumeMs(mVideo.getResumeMs());
-                chosen.setRemoteResumeMs(mVideo.getRemoteResumeMs());
+        PreviewVariants.initialize(requireContext());
+        List<Video> copies = new ArrayList<>(mVideoList);
+        Video picked = PreviewVariants.pickedByHand(requireContext(), copies);
+        if (PlayWhichCopy.always(requireContext()) && picked != null) {
+            if (PreviewVariants.reachable(requireContext(), picked)) {
+                playCopy(picked);
+                return;
             }
-            PlayUtils.startVideo(requireActivity(), chosen, PlayerActivity.RESUME_FROM_LAST_POS, false, -1, null, -1);
+            List<Video> others = new ArrayList<>(copies);
+            others.remove(picked);
+            others.sort(PreviewVariants.BEST_FIRST);
+            if (!others.isEmpty() && PreviewVariants.reachable(requireContext(), others.get(0))) {
+                Video other = others.get(0);
+                com.archos.mediacenter.video.diagnostics.Diagnostics.event("copy_fell_back", "missing",
+                    PreviewVariants.safeLocation(picked.getFileUri()).startsWith("Local") ? "local" : "network");
+                PreviewNotice.show(requireContext(), PlayWhichCopy.fellBackNotice(
+                    PlayWhichCopy.where(requireContext(), other.getFileUri()),
+                    PlayWhichCopy.where(requireContext(), picked.getFileUri())), false);
+                playCopy(other);
+                return;
+            }
+        }
+        List<Video> variants = PlayWhichCopy.order(copies, PreviewVariants.BEST_FIRST);
+        Video last = PlayWhichCopy.lastPlayed(variants);
+        String[] labels = new String[variants.size() + 1];
+        String[] icons = new String[labels.length];
+        for (int i = 0; i < variants.size(); i++) {
+            Video copy = variants.get(i);
+            String sound = PreviewMediaInfo.format(copy.getCalculatedBestAudioFormat());
+            labels[i] = PlayWhichCopy.label(
+                PlayWhichCopy.facts(copy.getMeasuredHeight(), PreviewVariants.dynamicRange(requireContext(), copy),
+                                    sound),
+                PlayWhichCopy.place(PlayWhichCopy.where(requireContext(), copy.getFileUri()), copy.getFileUri(),
+                                    copy.getSize()),
+                copy == last);
+            icons[i] = "film";
+        }
+        int always = variants.size();
+        labels[always] = PlayWhichCopy.alwaysLabel();
+        icons[always] = "check";
+        int ticked = PlayWhichCopy.always(requireContext()) ? always : -1;
+        PreviewDialog.menu(requireContext(), anchor, "Play Which Copy", labels, icons, ticked, n -> {
+            if (n == always) {
+                // The switch row: turning it on or off reopens the list with the new state.
+                PlayWhichCopy.setAlways(requireContext(), !PlayWhichCopy.always(requireContext()));
+                anchor.post(() -> playVersionMenu(anchor));
+                return;
+            }
+            playCopy(variants.get(n));
         });
+    }
+
+    /** Plays one copy, remembering it as the chosen one and carrying the title's place across copies. */
+    private void playCopy(Video chosen) {
+        PreviewVariants.remember(requireActivity(), chosen);
+        if (mVideo != null && chosen.getId() != mVideo.getId()) {
+            chosen.setAutomaticResumeMs(mVideo.getResumeMs());
+            chosen.setRemoteResumeMs(mVideo.getRemoteResumeMs());
+        }
+        PlayUtils.startVideo(requireActivity(), chosen, PlayerActivity.RESUME_FROM_LAST_POS, false, -1, null, -1);
     }
 
     private void showPreviewVersions() {

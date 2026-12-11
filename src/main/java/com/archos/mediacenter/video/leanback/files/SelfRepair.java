@@ -114,6 +114,8 @@ public final class SelfRepair
         WORKER.execute(() -> {
             if (!yieldToFiles())
                 return;
+            // R36: records of connections the owner no longer has go first, so nothing below works on them.
+            StaleConnections.sweep(app);
             relinkAll(app, null);
             if (yieldToFiles())
                 MatchRepair.run(app);

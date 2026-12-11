@@ -7,7 +7,9 @@ import android.graphics.drawable.Drawable;
 /** The owner's Gemini switch face; focus is drawn separately by the containing row. */
 public final class StandardSwitchDrawable extends Drawable {
     /** No blue (RULES): "on" is a white track with a dark knob; "off" a dark track with a white knob (player v10). */
-    public static final int ON_TRACK = 0xfff4f6fb, KNOB_ON = 0xff16181c, OFF = 0xff3a3e45;
+    public static final int ON_TRACK = 0xfff4f6fb, KNOB_ON = 0xff16181c, OFF = 0xff26292f;
+    /** R32 (owner, 10 Dec 2026): an off switch is a dim knob on a dark track, so on and off read apart at a glance. */
+    public static final int KNOB_OFF = 0xff7d838d;
     /**
      * Switch proportions shared by every toggle in the app. Owner decision 2 Nov 2026: the former
      * 70x26dp (2.7:1) face was too wide; 44x26dp (~1.7:1) matches familiar Android/iOS switches.
@@ -132,7 +134,7 @@ public final class StandardSwitchDrawable extends Drawable {
         c.drawRoundRect(track, radius, radius, paint);
         if (thumb) {
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(checked ? KNOB_ON : Color.WHITE);
+            paint.setColor(checked ? KNOB_ON : KNOB_OFF);
             paint.setAlpha(Math.round(alpha * (enabled ? 1f : .4f)));
             c.drawCircle(checked ? track.right - radius : track.left + radius, track.centerY(), h * 10f / 26f, paint);
         }

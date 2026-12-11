@@ -132,132 +132,133 @@ final class SettingsLayout {
         TAB_LABELS.put("Subtitle style", "Style");
 
         copy("hide_controls_on_pause", "Hide controls when paused",
-             "Shows the paused picture without the controls on top.");
+             "Only the picture shows while you pause");
         copy("allow_3rd_party_player", "Open videos in another player",
-             "Offers your other video apps when you press Play.");
-        copy("supernova_segment_intro", "Intro", "Opening titles and theme tune.");
+             "Play shows your other players to choose from");
+        copy("supernova_segment_intro", "Intro", "Opening titles and theme tune");
         copy("supernova_segment_recap", "Recap", "“Previously on…”");
-        copy("supernova_segment_preview", "Preview", "Scenes from the next episode.");
-        copy("supernova_segment_outro", "Outro", "Closing scene after the story ends.");
-        copy("supernova_segment_credits", "Credits", "End credits. Safe skip never cuts a scene after them.");
-        copy("favAudioLang", "Preferred audio language", "Chosen first when a video has more than one.");
+        copy("supernova_segment_preview", "Preview", "Scenes from the next episode");
+        copy("supernova_segment_outro", "Outro", "Closing scene after the story ends");
+        copy("supernova_segment_credits", "Credits", "End credits. Safe skip never cuts a scene after them");
+        copy("favAudioLang", "Preferred audio language", "Chosen first when a file has several");
         copy("prefer_original_audio_track", "Prefer the original language",
-             "Plays a film in its original language when that track exists, even if it isn’t your preferred one.");
+             "Original audio first when there is one");
         copy("force_audio_passthrough_multiple", "Surround sound",
-             "How 5.1 and 7.1 sound is sent to your TV or receiver.");
+             "Passthrough sends it to your amplifier as it is");
         copy("player_spatialization_enabled", "Virtual surround",
-             "Spreads stereo sound for headphones and TV speakers.");
-        copy("preview_subtitles_by_default", "Show subtitles", "When a video starts.");
-        copy("favSubLang", "Preferred subtitle language", "Chosen first when there is more than one.");
-        copy("languages_list", "Languages to search online", "Used by Download Subtitles.");
+             "Surround on stereo speakers or headphones");
+        copy("preview_subtitles_by_default", "Show subtitles", "Turn on when a video starts");
+        copy("favSubLang", "Preferred subtitle language", "Chosen first when a file has several");
+        copy("languages_list", "Languages to search online", "Asked for when you download");
         copy("supernova_subtitle_season_prefetch", "Prepare subtitles for the next episodes",
-             "Looks them up ahead of time while you watch a series.");
+             "Looks them up ahead of time while you watch a series");
         copy("supernova_subtitle_discovery", "Find subtitles when none are included",
-             "Searches OpenSubtitles automatically.");
+             "Looks online when the file has none");
         copy("subtitle_fonts_folder_uri", "Custom fonts folder",
-             "Used by styled (ASS/SSA) subtitles that ask for fonts that aren’t built in.");
-        copy("hide_watched", "Hide watched titles", "In Movies, TV Shows and your own library pages.");
-        copy("sort_ignore_articles", "Ignore “The” and “A” when sorting", "“The Batman” sorts under B.");
+             "Your own fonts for subtitles");
+        copy("hide_watched", "Hide watched titles", "In Movies, TV Shows and your own library pages");
+        copy("sort_ignore_articles", "Ignore “The” and “A” when sorting", "“The Batman” sorts under B");
         copy("enable_auto_scrap_key", "Find details automatically",
-             "Looks up posters, synopsis and cast for new files.");
-        copy("favScraperLang", "Details language", "Language used for titles and synopses where available.");
-        copy("network_nfo_parse", "Use .nfo files", "Reads details saved next to your files on network shares.");
+             "Titles, pictures and cast from TMDB");
+        copy("favScraperLang", "Details language", "Titles and descriptions in this language");
+        copy("network_nfo_parse", "Use .nfo files", "Details saved beside your videos come first");
         copy("nfo_export_auto", "Save details as .nfo files",
-             "Writes them next to your files so other apps can use them.");
+             "Writes them next to your files so other apps can use them");
         copy("pref_create_remote_thumbs", "Make thumbnails for network videos",
-             "Takes a frame from videos with no artwork. Uses some network time.");
-        copy("preview_home_editor", "Customise Home…", "Add, hide, move and edit rows; manage Watch Next.");
+             "A still from the video when there is no artwork");
+        copy("preview_home_editor", "Customise Home…", "Add, hide, move and edit rows; manage Watch Next");
         copy("supernova_track_viewing_history", "Keep viewing history",
-             "Used for Continue Watching, Recently Watched and suggestions.");
+             "Where you stopped and what you have watched");
         copy("supernova_clear_history", "Clear viewing history",
-             "Removes what you watched and when. Your library and files are kept.");
+             "Your library and files are kept");
         copy("supernova_keep_search_history", "Keep search history",
-             "Shows your recent searches in Search. Off: nothing is kept and the list is cleared.");
+             "Off: nothing is kept and Recent searches is hidden");
         copy("supernova_clear_search_history", "Clear search history",
-             "Removes your recent searches. Your library is kept.");
+             "Removes your recent searches. Your library is kept");
         copy("streaming_enabled", "Show where to watch",
-             "On a title’s Details page, shows which of your services carry it.");
-        copy("streaming_country", "Country", "Services and availability differ by country.");
-        copy("streaming_providers_{country}", "Your services", "The ones you subscribe to.");
+             "Off removes every streaming button and row");
+        copy("streaming_country", "Country", "Which services are offered where you are");
+        copy("streaming_providers_{country}", "Your services", "Shown first, in your order");
         copy("streaming_preferred_{country}", "Show first",
-             "Listed first when a title is on several of your services.");
-        copy("ui_lang", "Interface language", "Language of Supernova’s menus and labels.");
-        copy("trakt_live_scrobbling", "Scrobble while watching", "Tells Trakt what you’re watching as you watch it.");
-        copy("trakt_sync_resume", "Sync resume points", "Carries on where you stopped on another device.");
-        copy("trakt_getfull", "Sync your library to Trakt", "Adds the titles you own to your Trakt collection.");
+             "Listed first when a title is on several of your services");
+        copy("ui_lang", "Interface language", "The words in Supernova");
+        copy("trakt_live_scrobbling", "Scrobble while watching", "Trakt shows what you are watching now");
+        copy("trakt_sync_resume", "Sync resume points", "Carry on where you stopped on another device");
+        copy("trakt_getfull", "Sync your library to Trakt", "Your films and shows appear in your Trakt collection");
         copy("trakt_wipe", "Remove Supernova’s data from Trakt",
-             "Deletes watched history Supernova sent. Your library is not affected.");
+             "Asks first");
         copy("export_diagnostic_report", "Save a diagnostic report",
-             "A ZIP of everything Supernova has recorded, saved in Download › Supernova › Diagnostics. Never "
-                 + "includes passwords.");
+             "A ZIP of everything Supernova has recorded, saved in Download › Supernova › Diagnostics; never "
+                 + "your passwords");
         copy("seek_preview_mode", "Seek preview",
-             "Off, the chapter's picture, or the nearest frame, above the seek bar while you skip.");
-        copy("supernova_diagnostic_logging", "Diagnostic logging", "Records everything the app does in full detail.");
+             "Off, the chapter's picture, or the nearest frame, above the seek bar while you skip");
+        copy("supernova_diagnostic_logging", "Diagnostic logging", "Records what happens so problems can be found");
         // 0.158 page sheet wording (SETTINGS.md).
         copy("supernova_segment_enabled", "Look up skip times online",
-             "TheIntroDB and IntroDB, when the file doesn’t mark its parts.");
-        copy("display_resume_box", "When a video was started", "Ask, resume, or start over.");
-        copy("supernova_save_resume", "Remember where you stopped", "On this device and network files.");
+             "TheIntroDB and IntroDB, when the file doesn’t mark its parts");
+        copy("display_resume_box", "When a video was started", "What Play does on a video you have started");
+        copy("supernova_save_resume", "Remember where you stopped", "On this device and on network files");
         copy("supernova_subtitle_season_prefetch", "Have subtitles ready",
-             "Fetched while a video prepares, and for the next two episodes.");
-        copy("sort_ignore_articles", "Ignore “The” and “A” when sorting", "Sort titles rebuild by themselves.");
+             "Fetched while a video prepares, and for the next two episodes");
+        copy("sort_ignore_articles", "Ignore “The” and “A” when sorting", "Sort titles rebuild by themselves");
         copy("pref_create_remote_thumbs", "Make thumbnails for network videos",
-             "Pictures for network files that have no artwork.");
-        copy("supernova_pcm_speed_engine", "Sound when speed changes", "FFmpeg or Sonic.");
-        copy("enable_downmix_androidtv", "Stereo downmix", "Turns surround sound into two channels.");
-        copy("player_projector_mode_key", "Projector mode", "Flips the picture for rear projection.");
+             "A still from the video when there is no artwork");
+        copy("supernova_pcm_speed_engine", "Sound when speed changes", "Sonic keeps voices natural");
+        copy("enable_downmix_androidtv", "Stereo downmix", "Surround squeezed into two speakers");
+        copy("player_projector_mode_key", "Projector mode", "Mirrors the picture for rear projection");
         // 0.158.5: every row's wording checked against the page sheet (SETTINGS.md, owner 19 Nov 2026).
-        copy("supernova_resume_choice", "When a video was started", "Ask, resume, or start over.");
+        copy("supernova_resume_choice", "When a video was started", "What Play does on a video you have started");
         copy("supernova_subtitle_season_prefetch", "Have subtitles ready",
-             "Fetched while a video prepares, and for the next two episodes.");
+             "Fetched while a video prepares, and for the next two episodes");
         copy("enable_tv_refreshrate_switch_mode", "Automatic refresh rate",
-             "Switches the TV to the video’s frame rate, so motion stays smooth.");
-        copy("dolby_vision_mode", "Dolby Vision", "How Dolby Vision videos are sent to your TV.");
-        copy("audio_decoder_choice", "Audio decoder", "Which decoder turns the sound into audio.");
+             "The TV follows the video’s frame rate");
+        copy("dolby_vision_mode", "Dolby Vision", "When the TV and the file both have it");
+        copy("audio_decoder_choice", "Audio decoder", "Leave on Automatic unless a file has no sound");
         copy("subtitles_show_full_for_local_audio", "Full subtitles when the audio is in your language",
-             "Shows every line, not only signs and songs.");
-        copy("subtitle_default_font", "Font", "Used for plain subtitles.");
-        copy("subtitle_use_margins", "Use the black bars", "Places subtitles in the bars above and below the picture.");
-        copy("codepage", "Text encoding", "For older subtitle files whose letters show wrongly.");
+             "Shows every line, not only signs and songs");
+        copy("subtitle_default_font", "Font", "Used for plain subtitles");
+        copy("subtitle_use_margins", "Use the black bars", "Subtitles sit in the bars under a wide film");
+        copy("codepage", "Text encoding", "Only for old files whose letters look wrong");
         copy("nfo_export_auto", "Write .nfo files for new titles",
-             "Saves details next to new files so other apps can use them.");
+             "Saves details beside each new video");
         copy("export_manual_prefkey", "Write .nfo files for the whole library",
-             "Saves details next to every file in your library.");
-        copy("preview_featured_recent", "Recently added", "In the Home hero.");
-        copy("preview_featured_trending", "Trending on Trakt", "In the Home hero.");
-        copy("preview_featured_popular", "Popular on Trakt", "In the Home hero.");
-        copy("preview_featured_because", "Because you watched", "In the Home hero.");
-        copy("preview_featured_interval", "Change every", "Titles you’ve started leave the hero.");
+             "Once, for every title you have");
+        copy("preview_featured_recent", "Recently added", "In the Home hero");
+        copy("preview_featured_trending", "Trending on Trakt", "In the Home hero");
+        copy("preview_featured_popular", "Popular on Trakt", "In the Home hero");
+        copy("preview_featured_because", "Because you watched", "In the Home hero");
+        copy("preview_featured_interval", "Change every", "Titles you have started leave the hero");
         copy(com.archos.mediacenter.video.scanning.LookForNewVideos.KEY, "Look for new videos",
-             "Never sooner, never while you watch; Scan library always looks");
+             "Plugging in a drive or Scan library always looks at once");
         copy(com.archos.mediaprovider.video.ScanRules.WATCH_DEVICE, "Watch this device",
              "Looks when a video is copied on, never for Supernova's own files");
         copy(com.archos.mediaprovider.video.ScanRules.SKIP_SMALL, "Skip small files", "Keeps samples and trailers out");
         copy(com.archos.mediaprovider.video.ScanRules.SKIP_FOLDERS, "Skip folders named",
              "On every drive and connection");
         copy(com.archos.mediacenter.video.player.StartEarlier.KEY, "Start a little earlier",
-             "A resumed video starts a few seconds back.");
+             "Goes back a few seconds when you resume");
         copy(InlineOpenSubtitles.KEY, "OpenSubtitles", "Where subtitles are downloaded from");
-        copy("trakt_signin", "Trakt", "Sign in to keep your watching in step.");
-        copy("trakt_force_push", "Send everything to Trakt again", "Sends your whole watched history once more.");
-        copy("trakt_force_pull", "Fetch everything from Trakt again", "Brings your Trakt history in once more.");
-        copy("omdb_api_key", "OMDb ratings key", "Shows IMDb, Rotten Tomatoes and Metacritic ratings.");
-        copy("supernova_backup_what", "What to back up", "Everything, settings only, or the groups you choose.");
+        copy("trakt_signin", "Trakt", "Your watched history and lists");
+        copy("trakt_force_push", "Send everything to Trakt again", "Fixes Trakt when it has missed something");
+        copy("trakt_force_pull", "Fetch everything from Trakt again", "Fixes Supernova when it has missed something");
+        copy("omdb_api_key", "OMDb ratings key", "For Rotten Tomatoes and Metacritic scores");
+        copy("supernova_backup_what", "What to back up", "Choose picks the parts");
         copy(com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY, "Also translate other languages · Experimental",
-             "Shows a foreign-parts subtitle file beside the video together with your subtitles.");
-        copy(AutoBackup.KEY, "Back up automatically", "Keeps the last five; never removes a backup you made.");
-        copy("supernova_backups_folder", "Backups folder", "Where backups are saved and found.");
-        copy("supernova_backup_now", "Back up now", "Saves a backup in the backups folder.");
-        copy("supernova_restore", "Restore", "Puts back what a backup holds.");
-        copy(Diagnostics.KEEP_WEEKS, "Keep diagnostics for", "Older records are removed by themselves.");
-        copy("supernova_diagnostic_clear", "Clear diagnostics", "Removes everything recorded so far.");
-        copy("force_software_decoding", "Force software decoding", "For videos the hardware can’t play.");
-        copy("dec_choice", "Video decoder", "Which decoder turns the file into pictures.");
-        copy("parser_sync_mode", "Parser synchronisation", "How sound and picture are kept in step.");
-        copy("stream_buffer_size", "Stream buffer", "How much of a network video is loaded ahead.");
-        copy("stream_max_iframe_size", "Max I-frame size", "For network videos with very large frames.");
-        copy("audio_interface_choice", "Audio interface", "How sound reaches the device.");
-        copy("enable_dynamic_audio_delay", "Automatic audio delay", "Keeps sound in step with the picture.");
+             "Shows a foreign-parts subtitle file beside the video together with your subtitles");
+        copy(AutoBackup.KEY, "Back up automatically", "Keeps the last five; your own backups are never removed");
+        copy("supernova_backups_folder", "Backups folder", "Restore lists the backups in this folder");
+        copy("supernova_backup_now", "Back up now", "Saves a backup in the backups folder");
+        copy("supernova_restore", "Restore", "Puts a backup back in place");
+        copy(Diagnostics.KEEP_WEEKS, "Keep diagnostics for", "Older records are removed by themselves");
+        copy("supernova_diagnostic_clear", "Clear diagnostics", "Asks first");
+        copy("force_software_decoding", "Force software decoding", "Only if a video shows the wrong colours or freezes");
+        copy("dec_choice", "Video decoder", "Leave on Automatic");
+        copy("parser_sync_mode", "Parser synchronisation", "Relaxed helps damaged files keep playing");
+        copy("stream_buffer_size", "Stream buffer",
+             "Larger rides out slow networks, starts later");
+        copy("stream_max_iframe_size", "Max I-frame size", "Only for very high bit-rate files");
+        copy("audio_interface_choice", "Audio interface", "Change only if sound drops out");
+        copy("enable_dynamic_audio_delay", "Automatic audio delay", "Lines sound up with the picture on this TV");
 
         VERBS.put("export_diagnostic_report", "Save");
         VERBS.put("supernova_backup_now", "Back up");
@@ -278,6 +279,7 @@ final class SettingsLayout {
         choices("audio_decoder_choice", "0", "Automatic", "2", "Hardware", "1", "Software");
         choices("dec_choice", "0", "Automatic", "4", "Hardware", "1", "Software", "-1", "Android");
         choices("parser_sync_mode", "0", "Timestamps", "1", "Samples");
+        choices("stream_buffer_size", "24", "Standard", "48", "Large", "96", "Extra large");
         choices("audio_interface_choice", "0", "Automatic", "1", "AudioTrack", "2", "OpenSL");
         choices("supernova_pcm_speed_engine", "2", "FFmpeg", "3", "Sonic");
         choices("force_audio_passthrough_multiple", "0", "Off", "1", "Passthrough", "2", "Via Android", "3",

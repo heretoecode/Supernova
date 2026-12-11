@@ -52,7 +52,6 @@ import com.archos.mediaprovider.video.NetworkScannerReceiver;
 import com.archos.mediaprovider.video.NetworkScannerServiceVideo;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.squareup.picasso.Picasso;
-import com.squareup.picasso.RequestCreator;
 import java.util.*;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import java.util.Iterator;
@@ -747,7 +746,9 @@ public final class PreviewPages extends FrameLayout {
     private void heroMinute(long now, boolean changed, String held) {
         String line = heroMinute.note(now, changed, held);
         if (line != null)
-            com.archos.mediacenter.video.diagnostics.Diagnostics.event("home_hero_minute", "summary", line);
+            com.archos.mediacenter.video.diagnostics.Diagnostics.event(
+                "home_hero_minute", "summary", line, "changes", heroMinute.lastChanges, "held_by",
+                heroMinute.lastHeld, "pill_percent", heroMinute.lastFillPercent);
     }
 
     private final Runnable rotateFeatured = new Runnable() {
@@ -762,6 +763,8 @@ public final class PreviewPages extends FrameLayout {
             int count = featuredCandidates().size();
             heroClock.interval(heroInterval());
             boolean changed = heroClock.due(now, visible, motionAllowed(), count);
+            if (featuredIndicators != null)
+                heroMinute.fill(featuredIndicators.fillNow());
             if (changed)
                 changeFeatured(1, false);
             boolean idle = now - lastInteraction >= HeroRotationPolicy.IDLE_MS;
@@ -1090,6 +1093,12 @@ public final class PreviewPages extends FrameLayout {
         for (PreviewFeaturedCard card : heroWindow.values())
             card.releaseArtwork();
         heroWindow.clear();
+        finishHeroFade();
+        for (int i = 0; i < heroSnapshots.length; i++) {
+            if (heroSnapshots[i] != null)
+                heroSnapshots[i].recycle();
+            heroSnapshots[i] = null;
+        }
         removeCallbacks(rotateFeatured);
         heroClock.suspend();
         heroOwnsHorizontal = false;
@@ -1315,7 +1324,8 @@ public final class PreviewPages extends FrameLayout {
     public void setNavigationInset(int inset) {
         navigationInset = inset;
         int side = TvLayout.sideMargin(getContext());
-        list.setPadding(side, inset + (tab == 1 || tab == 2 ? 0 : dp(10)), side, dp(12));
+        // R27: Files' tab row starts straight under the bar (its box centred about 130 px down at 1080p).
+        list.setPadding(side, inset + (tab == 1 || tab == 2 || tab == 3 ? 0 : dp(10)), side, dp(12));
     }
 
     public void setScrollListener(Consumer<Boolean> listener) {
@@ -1412,6 +1422,10 @@ public final class PreviewPages extends FrameLayout {
         carouselGeneration++;
         featuredMoving = false;
         this.tab = tab;
+        // R27: the gap under the bar depends on the page (none on Files), so it is worked out again on every switch,
+        // not only when the bar is measured (Files kept Home's extra 10 dp and sat 12 px low).
+        if (navigationInset > 0)
+            setNavigationInset(navigationInset);
         startHeroClock();
         setBackground(null);
         featuredIndex = tab >= 0 && tab < featuredByTab.length ? featuredByTab[tab] : 0;
@@ -2963,8 +2977,10 @@ public final class PreviewPages extends FrameLayout {
         View copy = hero.findViewWithTag("featured.copy");
         if (words && copy == null)
             return null;
-        android.graphics.Bitmap picture = android.graphics.Bitmap.createBitmap(
-            hero.getWidth(), hero.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+        // R39 (owner, 10 Dec): two new full-size bitmaps per change (about 11 MB) piled up in native memory while
+        // Home was left alone. The hero now keeps one pair and draws each change into it.
+        android.graphics.Bitmap picture = heroSnapshot(words, hero.getWidth(), hero.getHeight());
+        picture.eraseColor(Color.TRANSPARENT);
         Canvas canvas = new Canvas(picture);
         if (words) {
             Rect at = new Rect(0, 0, copy.getWidth(), copy.getHeight());
@@ -2995,6 +3011,38 @@ public final class PreviewPages extends FrameLayout {
      * new one and fades out over 600 ms on an ease-in-out curve, the new one drifting in slightly. The old words fade
      * out over the first half, the new ones in over the second (never overlapping); the dot moves at the midpoint.
      */
+    private final android.graphics.Bitmap[] heroSnapshots = new android.graphics.Bitmap[2];
+    private android.animation.ValueAnimator heroFade;
+
+    /** R39: the hero's one reusable snapshot bitmap (0 picture, 1 words), made again only when the size changes. */
+    private android.graphics.Bitmap heroSnapshot(boolean words, int width, int height) {
+        int slot = words ? 1 : 0;
+        android.graphics.Bitmap kept = heroSnapshots[slot];
+        if (kept != null && !kept.isRecycled() && kept.getWidth() == width && kept.getHeight() == height)
+            return kept;
+        if (kept != null && !kept.isRecycled())
+            kept.recycle();
+        heroSnapshots[slot] = android.graphics.Bitmap.createBitmap(width, height,
+                                                                   android.graphics.Bitmap.Config.ARGB_8888);
+        return heroSnapshots[slot];
+    }
+
+    /** R39: finish a cross-fade still running, so its overlay is gone before the snapshots are drawn again. */
+    private void finishHeroFade() {
+        if (heroFade != null && heroFade.isRunning())
+            heroFade.end();
+        heroFade = null;
+    }
+
+    /** R39: how many snapshot bitmaps the hero holds; never more than two, however often it changes. */
+    int heroSnapshotCount() {
+        int count = 0;
+        for (android.graphics.Bitmap kept : heroSnapshots)
+            if (kept != null && !kept.isRecycled())
+                count++;
+        return count;
+    }
+
     private void crossFade(LinearLayout hero, PreviewFeaturedCard incoming, android.graphics.drawable.BitmapDrawable
                            outgoing, android.graphics.drawable.BitmapDrawable outgoingWords, int direction,
                            Runnable moveDot) {
@@ -3030,17 +3078,15 @@ public final class PreviewPages extends FrameLayout {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
                 hero.getOverlay().remove(outgoing);
-                outgoing.getBitmap().recycle();
-                if (outgoingWords != null) {
+                if (outgoingWords != null)
                     hero.getOverlay().remove(outgoingWords);
-                    outgoingWords.getBitmap().recycle();
-                }
                 if (newWords != null)
                     newWords.setAlpha(1f);
                 if (!dotMoved[0])
                     moveDot.run();
             }
         });
+        heroFade = fade;
         fade.start();
     }
 
@@ -3205,13 +3251,7 @@ public final class PreviewPages extends FrameLayout {
             OfficialTitleArtwork.prefetch(getContext(), candidate.media);
             Uri uri = candidate.backdrop != null ? candidate.backdrop : candidate.media.getPosterUri();
             if (uri != null) {
-                RequestCreator request =
-                    Picasso.get().load(uri).resize(dp(960), dp(540));
-                if (candidate.backdrop != null)
-                    request.centerCrop();
-                else
-                    request.centerInside();
-                request.fetch();
+                PreviewFeaturedCard.heroArtwork(getContext(), uri, candidate.backdrop != null).fetch();
             }
         }
     };
@@ -3241,13 +3281,7 @@ public final class PreviewPages extends FrameLayout {
             OfficialTitleArtwork.prefetch(getContext(), candidate.media);
             Uri uri = candidate.backdrop != null ? candidate.backdrop : candidate.media.getPosterUri();
             if (uri != null) {
-                RequestCreator request =
-                    Picasso.get().load(uri).resize(dp(960), dp(540));
-                if (candidate.backdrop != null)
-                    request.centerCrop();
-                else
-                    request.centerInside();
-                request.fetch();
+                PreviewFeaturedCard.heroArtwork(getContext(), uri, candidate.backdrop != null).fetch();
             }
             if (!heroWindow.containsKey(key)) {
                 PreviewFeaturedCard card =
@@ -3486,6 +3520,8 @@ public final class PreviewPages extends FrameLayout {
             }
             // Changing hero (HOME.md): keep a picture of the outgoing one to fade out over the new one.
             boolean changingHero = tab == 0 && c.type == HERO && featuredDirection != 0 && motionAllowed();
+            if (c.type == HERO)
+                finishHeroFade();
             android.graphics.drawable.BitmapDrawable outgoing = changingHero ? snapshot(v, false) : null;
             android.graphics.drawable.BitmapDrawable outgoingWords = changingHero ? snapshot(v, true) : null;
             // R26 (owner, 7 Dec): removing the card that holds the focused More let Android give focus to the first
@@ -3827,6 +3863,9 @@ public final class PreviewPages extends FrameLayout {
         private void filesLayout(LinearLayout container) {
             // Files fills the page itself, not a cell inside the old page's padding (F3): the old list's 28 dp each
             // side is cancelled here and Files keeps the same visible margin on its own, without clipping.
+            // R27: no row cushion either (6 dp above and below every row), or the tab row sits 12 px lower than
+            // Settings'.
+            container.setPadding(0, 0, 0, 0);
             RecyclerView.LayoutParams whole = new RecyclerView.LayoutParams(
                 -1, Math.max(dp(360), getHeight() - list.getPaddingTop() - list.getPaddingBottom()));
             whole.leftMargin = -list.getPaddingLeft();
@@ -3869,7 +3908,11 @@ public final class PreviewPages extends FrameLayout {
                              lastScan, scanning);
             filesPage.setDevices(devices, device -> {
                 for (Box box : files)
-                    if (device.name.equals(box.getName()) || !device.removable && box.getBoxId() == Box.ID.FOLDERS) {
+                    // P115 shows a drive as "label · model": match it the same way, or no drive opens.
+                    if (device.removable && device.name.equals(
+                            com.archos.mediacenter.video.leanback.files.DeviceLine.driveName(box.getName()))
+                        || device.name.equals(box.getName())
+                        || !device.removable && box.getBoxId() == Box.ID.FOLDERS) {
                         Uri root = storageRoot(box);
                         // A drive without a folder to open stays where it is: never the old browser.
                         if (root == null)

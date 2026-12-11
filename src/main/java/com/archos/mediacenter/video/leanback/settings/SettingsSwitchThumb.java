@@ -13,7 +13,8 @@ import com.archos.mediacenter.video.leanback.StandardSwitchDrawable;
 
 /**
  * The switch knob. SwitchCompat gives thumbs the track's full height; this keeps the visible knob circular. Its
- * colour follows the switch (player v10 mock-up): dark on the white "on" track, white on the dark "off" track.
+ * colour follows the switch (player v10 mock-up): dark on the white "on" track, dim on the dark "off"
+ * track (R32).
  */
 final class SettingsSwitchThumb extends Drawable
 {
@@ -68,7 +69,7 @@ final class SettingsSwitchThumb extends Drawable
     {
         Rect b = getBounds();
         int alpha = paint.getAlpha();
-        paint.setColor(checked ? StandardSwitchDrawable.KNOB_ON : Color.WHITE);
+        paint.setColor(checked ? StandardSwitchDrawable.KNOB_ON : StandardSwitchDrawable.KNOB_OFF);
         paint.setAlpha(alpha);
         canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), Math.min(b.width(), b.height()) / 2f, paint);
     }

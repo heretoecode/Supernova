@@ -24,13 +24,23 @@ final class PreviewLocalScanState
         long lastProgress = started;
     }
 
+    /** R35: which storages and folders the import reads, and why (no file names; at most 400 characters). */
+    static String scope(Intent intent)
+    {
+        String words = intent.getStringExtra("scope");
+        if (words == null)
+            return "";
+        words = words.replaceAll("[\\p{Cntrl}]", "");
+        return words.length() > 400 ? words.substring(0, 400) : words;
+    }
+
     static synchronized void accept(Context context, Intent intent)
     {
         String id = intent.getStringExtra("batch_id"), phase = intent.getStringExtra("phase"),
                mode = intent.getStringExtra("mode");
         if (id == null || !id.matches("[A-Za-z0-9-]{1,100}") || !Arrays.asList("full", "incremental").contains(mode) ||
             !Arrays
-                 .asList("requested", "queued", "started", "indexing", "reconciled", "metadata_queued",
+                 .asList("requested", "queued", "started", "scope", "indexing", "reconciled", "metadata_queued",
                          "metadata_failed", "metadata_skipped", "complete", "partial", "failed", "cancelled")
                  .contains(phase) ||
             ended.contains(id))
@@ -62,13 +72,18 @@ final class PreviewLocalScanState
                           intent.getStringExtra("failure_class"), "failure_message",
                           intent.getStringExtra("failure_message"), "failure_trace",
                           intent.getStringExtra("failure_trace"), "count_kind", "technical_rows_checked", "checked",
-                          checked, "new", added, "updated", updated, "counts_known", known, "elapsed_ms", elapsed);
+                          checked, "new", added, "updated", updated, "counts_known", known, "elapsed_ms", elapsed,
+                          "scope", scope(intent));
+        if (phase.equals("scope"))
+            return;
         summary = "Local library · " + phase.replace('_', ' ') + "\n" + checked + " media rows checked" +
                   (known ? " · " + added + " new · " + updated + " updated" : " · new/updated counts unavailable") +
                   " · " + elapsed / 1000 + " seconds";
         if (Arrays.asList("complete", "partial", "failed", "cancelled").contains(phase))
         {
             LibraryScanRecord.record(context, "local", phase);
+            // R35: a memory reading after each import.
+            Diagnostics.memorySample("after_local_import");
             PreferenceManager.getDefaultSharedPreferences(context)
                 .edit()
                 .putString("preview_local_scan_result", summary)

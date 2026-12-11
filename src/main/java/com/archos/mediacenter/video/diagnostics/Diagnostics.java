@@ -106,7 +106,8 @@ public final class Diagnostics
     private static boolean heartbeatInstalled;
     public static final String KEY = "supernova_diagnostic_logging";
     static final int LIMIT = 256 * 1024, ROTATIONS = 4;
-    static final int STORAGE_LIMIT = 32 * 1024 * 1024;
+    /** Step 4 item 9 (owner, 6 Dec: keep the whole week or two): about 100 MB, oldest days dropped first. */
+    static final int STORAGE_LIMIT = 100 * 1024 * 1024;
     private static final AtomicLong RETENTION_PRUNED_BYTES = new AtomicLong();
     private static final Object LOCK = new Object();
     private static final Object EXPORT_LOCK = new Object();
@@ -412,6 +413,9 @@ public final class Diagnostics
             HEARTBEAT.scheduleWithFixedDelay(Diagnostics::freezeWatch, 1, FREEZE_TICK_MS, TimeUnit.MILLISECONDS);
         }
         PreferenceManager.getDefaultSharedPreferences(app).registerOnSharedPreferenceChangeListener(CONFIG);
+        for (Map.Entry<String, ?> setting : PreferenceManager.getDefaultSharedPreferences(app).getAll().entrySet())
+            if (setting.getValue() != null)
+                SETTINGS_SEEN.put(setting.getKey(), setting.getValue());
         sessionState = processSessionState(app, currentProcessName(app));
         if (enabled)
         {
@@ -421,7 +425,8 @@ public final class Diagnostics
                       sessionState.getInt("pid", 0), "previous_operation",
                       sessionState.getString("last_operation", "unknown"), "previous_screen",
                       sessionState.getString("last_screen", "unknown"), "previous_focus",
-                      sessionState.getString("last_focus", "unknown"));
+                      sessionState.getString("last_focus", "unknown"), "last_actions",
+                      sessionState.getString("last_actions", ""));
             sessionState.edit()
                 .putString("process", PROCESS)
                 .putInt("pid", Process.myPid())
@@ -475,7 +480,12 @@ public final class Diagnostics
                 SCREEN_OPENED.put(a, SystemClock.elapsedRealtime());
                 life(a, "created");
                 if (a.getClass().getSimpleName().equals("MainActivityLeanback"))
+                {
                     DiagnosticTimings.mainScreenCreated();
+                    DiagnosticTimings.watchStartup(a);
+                }
+                // R38: whichever screen the process opens first starts the start-up watch.
+                DiagnosticTimings.firstScreen(a);
                 DiagnosticTimings.componentStarted(a, a.getClass().getSimpleName());
                 if (a instanceof androidx.fragment.app.FragmentActivity)
                     ((androidx.fragment.app.FragmentActivity) a).getSupportFragmentManager()
@@ -501,6 +511,8 @@ public final class Diagnostics
             public void onActivityResumed(Activity a)
             {
                 mainAck = SystemClock.elapsedRealtime();
+                if (enabled)
+                    watchKeys(a);
                 resumeUi(a);
                 life(a, "resumed");
                 Long opened = SCREEN_OPENED.remove(a);
@@ -523,9 +535,15 @@ public final class Diagnostics
                     {
                         View lost = old;
                         String lostId = viewId(old), takenBy = viewId(next), screen = a.getClass().getSimpleName();
+                        // P116 (10 Dec report: 8 of 10 were panels opening, 1 was Up into the tabs): a slip is focus
+                        // moved with no key press in the last 300 ms, or landing in the top bar or tabs unasked.
+                        long sinceKey = SystemClock.uptimeMillis() - lastKeyAt;
+                        boolean intoBar = inTopBarOrTabs(next);
+                        int key = lastKeyCode;
                         next.post(() -> {
-                            if (focusLost(lost.isAttachedToWindow(), lost.isShown()))
-                                event("focus_lost", "screen", screen, "lost", lostId, "taken_by", takenBy);
+                            if (focusLost(lost.isAttachedToWindow(), lost.isShown()) && slip(sinceKey, intoBar, key))
+                                event("focus_lost", "screen", screen, "lost", lostId, "taken_by", takenBy,
+                                      "after_key_ms", sinceKey, "into_top_bar", intoBar);
                         });
                     }
                     if (enabled && sessionState != null)
@@ -561,6 +579,8 @@ public final class Diagnostics
                 life(a, "stopped");
                 if (foreground == 0)
                 {
+                    // R35 (10 Dec: Android closed the app at 880 MB between two heartbeats): a reading on leaving.
+                    memorySample("backgrounded");
                     event("app_session_end");
                     appSession = "";
                     if (enabled && sessionState != null)
@@ -1024,6 +1044,8 @@ public final class Diagnostics
         return next != null && !next.equals(previous) && (lastSaved == 0 || now - lastSaved >= 1000);
     }
 
+    private static final DiagnosticQuiet QUIET = new DiagnosticQuiet();
+
     public static synchronized void event(String event, Object... fields)
     {
         if (!enabled || context == null)
@@ -1031,6 +1053,12 @@ public final class Diagnostics
         try
         {
             long now = SystemClock.elapsedRealtime();
+            // Step 4 item 6: idle scanner states, artwork that arrived and quiet backup steps, one line a minute.
+            String quietLine = QUIET.due(now);
+            if (quietLine != null && !event.equals("quiet_minute"))
+                event("quiet_minute", "counts", quietLine);
+            if (QUIET.fold(event, fields, now))
+                return;
             // D15 (0.158.9 report): one action writes one event. The same event with the same fields again within
             // a quarter of a second is the same action heard twice (two listeners), so it is kept once.
             String signature = event + "|" + java.util.Arrays.deepToString(fields);
@@ -1116,7 +1144,8 @@ public final class Diagnostics
             event.equals("playback_begin") || event.equals("playback_end") || event.equals("playback_attempt") ||
             event.equals("seek_callback_unattributed") || event.equals("stream_reconnect") ||
             event.equals("scan_started") || event.equals("scan_complete") || event.equals("scan_partial") ||
-            event.equals("incident_capture") || event.equals("memory_over_limit");
+            event.equals("incident_capture") || event.equals("memory_over_limit") ||
+            event.equals("startup_ready") || event.equals("startup_focus_ready");
     }
 
     /** D15: repeats of the same event within this window are one action heard twice. */
@@ -1211,8 +1240,11 @@ public final class Diagnostics
         if (KEEP_WEEKS.equals(key))
             keepMs = keepWeeks(prefs.getAll().get(KEEP_WEEKS)) * WEEK_MS;
         if (key != null && !key.startsWith("supernova_diagnostic_session"))
+        {
             event("configuration_changed", "setting", key, "value",
                   DiagnosticRedactor.settingValue(key, prefs.getAll().get(key)));
+            settingChanged(prefs, key);
+        }
     };
     private static final ThreadLocal<String> OPERATION_PARENT = new ThreadLocal<>();
 
@@ -1333,6 +1365,155 @@ public final class Diagnostics
         return !attached || !shown;
     }
 
+    /** P116: when the remote's last key went down (uptime), and which key. */
+    private static volatile long lastKeyAt = -1_000_000;
+    private static volatile int lastKeyCode;
+    /** P116: a focus move this soon after a key press was asked for. */
+    static final long KEY_ASKED_MS = 300;
+    private static final java.util.Map<Activity, Boolean> KEY_CLOCKS = new java.util.WeakHashMap<>();
+
+    /**
+     * P116: a focus move is a slip when no key asked for it (none in the last 300 ms), or when it lands in the top bar
+     * or a page's tabs by any key but Up. Pure.
+     */
+    static boolean slip(long sinceKeyMs, boolean intoTopBarOrTabs, int lastKey)
+    {
+        if (sinceKeyMs < 0 || sinceKeyMs > KEY_ASKED_MS)
+            return true;
+        return intoTopBarOrTabs && lastKey != android.view.KeyEvent.KEYCODE_DPAD_UP;
+    }
+
+    /** P116: whether this view lies in the top bar's places or a page's tabs. */
+    static boolean inTopBarOrTabs(View view)
+    {
+        for (Object at = view; at instanceof View; at = ((View) at).getParent())
+        {
+            String name = at.getClass().getSimpleName();
+            if (name.equals("PreviewFocusRail") || name.equals("PageTabs"))
+                return true;
+        }
+        return false;
+    }
+
+    /** P116: notes every key press on this screen (the screen's own handling is unchanged). */
+    private static void watchKeys(Activity activity)
+    {
+        android.view.Window window = activity.getWindow();
+        if (window == null || KEY_CLOCKS.containsKey(activity))
+            return;
+        KEY_CLOCKS.put(activity, Boolean.TRUE);
+        android.view.Window.Callback original = window.getCallback();
+        if (original == null)
+            return;
+        window.setCallback((android.view.Window.Callback) java.lang.reflect.Proxy.newProxyInstance(
+            android.view.Window.Callback.class.getClassLoader(), new Class<?>[] {android.view.Window.Callback.class},
+            (proxy, method, arguments) -> {
+                if (method.getName().equals("dispatchKeyEvent") && arguments != null
+                    && arguments[0] instanceof android.view.KeyEvent)
+                {
+                    android.view.KeyEvent key = (android.view.KeyEvent) arguments[0];
+                    if (key.getAction() == android.view.KeyEvent.ACTION_DOWN)
+                    {
+                        lastKeyAt = SystemClock.uptimeMillis();
+                        lastKeyCode = key.getKeyCode();
+                    }
+                    keyAction(activity, key);
+                }
+                try
+                {
+                    return method.invoke(original, arguments);
+                }
+                catch (java.lang.reflect.InvocationTargetException thrown)
+                {
+                    throw thrown.getCause();
+                }
+            }));
+    }
+
+    private static final DiagnosticActions.Presses PRESSES = new DiagnosticActions.Presses();
+    private static final DiagnosticActions.Settings SETTING_CHANGES = new DiagnosticActions.Settings();
+    private static final Map<String, Object> SETTINGS_SEEN = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile String openPage = "";
+    private static volatile long openPageAt;
+
+    /**
+     * Step 4 items 2 and 10: a key press becomes one of the last ten actions (OK and long press when released, Back,
+     * Play, Menu), and a run of presses with nowhere to go, or Back pressed again and again, is a frustration signal.
+     */
+    private static void keyAction(Activity activity, android.view.KeyEvent key)
+    {
+        try
+        {
+            if (!enabled || key.getRepeatCount() > 0)
+                return;
+            View focused = activity.getCurrentFocus();
+            String screen = activity.getClass().getSimpleName() + (openPage.isEmpty() ? "" : " › " + openPage);
+            int code = key.getKeyCode();
+            boolean ok = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
+                || code == KeyEvent.KEYCODE_NUMPAD_ENTER;
+            if (key.getAction() == android.view.KeyEvent.ACTION_DOWN)
+            {
+                String signal = PRESSES.press(code, focused, SystemClock.uptimeMillis());
+                if (signal != null)
+                    event("frustration_signal", "kind", signal, "key", android.view.KeyEvent.keyCodeToString(code),
+                          "screen", screen, "item", DiagnosticActions.item(focused));
+                if (!ok)
+                    action(DiagnosticActions.words(code, false, DiagnosticActions.item(focused), screen));
+                return;
+            }
+            if (key.getAction() == android.view.KeyEvent.ACTION_UP && ok)
+            {
+                boolean longPress = key.getEventTime() - key.getDownTime() >= LONG_PRESS_MS;
+                action(DiagnosticActions.words(code, longPress, DiagnosticActions.item(focused), screen));
+            }
+        }
+        catch (RuntimeException ignored)
+        {
+            WRITE_ERRORS.incrementAndGet();
+        }
+    }
+
+    static final long LONG_PRESS_MS = 500;
+
+    /** One of the last ten actions, kept across a crash (in the session state, read at the next start). */
+    public static void action(String words)
+    {
+        if (words == null)
+            return;
+        DiagnosticActions.add(words, System.currentTimeMillis());
+        SharedPreferences state = sessionState;
+        if (state != null)
+            state.edit().putString("last_actions", DiagnosticActions.joined()).apply();
+    }
+
+    /** A page opened (Home, Movies, TV Shows, own pages, Files tabs): an action, and left within a second, a signal. */
+    public static void pageOpened(String from, String to, long uptimeMs)
+    {
+        if (!enabled)
+            return;
+        if (DiagnosticActions.leftQuickly(openPageAt, uptimeMs) && from != null && from.equals(openPage))
+            event("frustration_signal", "kind", "page_left_quickly", "screen", from, "item", to,
+                  "after_ms", uptimeMs - openPageAt);
+        openPage = to == null ? "" : to;
+        openPageAt = uptimeMs;
+        action("opened " + openPage);
+    }
+
+    /** A setting put back to what it was within a minute: a frustration signal. */
+    private static void settingChanged(SharedPreferences prefs, String key)
+    {
+        Object after = prefs.getAll().get(key);
+        Object before = SETTINGS_SEEN.get(key);
+        if (after == null)
+            SETTINGS_SEEN.remove(key);
+        else
+            SETTINGS_SEEN.put(key, after);
+        // Step 4 item 8: the spot-check "settings written while playing" counts these.
+        event("setting_written", "key", key, "playing", !playback.isEmpty());
+        if (SETTING_CHANGES.changedBack(key, before, after, SystemClock.uptimeMillis()))
+            event("frustration_signal", "kind", "setting_changed_back", "screen", "Settings", "item", key);
+    }
+
     /** R20: the app's own memory (Java and native) above which an incident is captured. */
     static final long MEMORY_INCIDENT_BYTES = 800L * 1024 * 1024;
     /** One memory incident every ten minutes at most, so a long high stretch is one incident. */
@@ -1342,6 +1523,36 @@ public final class Diagnostics
     static boolean memoryIncidentDue(long heap, long nativeHeap, long now, long last)
     {
         return heap + nativeHeap > MEMORY_INCIDENT_BYTES && now - last >= MEMORY_INCIDENT_GAP_MS;
+    }
+
+    /**
+     * R35 (owner's report, 10 Dec): Android closed the app in the background at 880 MB, 11 s after the owner left it,
+     * between two heartbeat samples, so no memory incident was caught. A reading is also taken when the app goes to the
+     * background and after each import or scan; over the limit it is an incident as in the heartbeat.
+     */
+    public static void memorySample(String why)
+    {
+        try
+        {
+            if (!enabled || context == null)
+                return;
+            Runtime runtime = Runtime.getRuntime();
+            long heap = runtime.totalMemory() - runtime.freeMemory();
+            long nativeHeap = Debug.getNativeHeapAllocatedSize();
+            long now = SystemClock.elapsedRealtime();
+            event("memory_sample", "reason", why, "heap_used", heap, "native_heap", nativeHeap, "foreground",
+                  foreground);
+            if (memoryIncidentDue(heap, nativeHeap, now, lastMemoryIncident))
+            {
+                lastMemoryIncident = now;
+                event("memory_over_limit", "heap_used", heap, "native_heap", nativeHeap, "limit_bytes",
+                      MEMORY_INCIDENT_BYTES, "screen", uiScreen, "page", uiPage, "reason", why);
+            }
+        }
+        catch (RuntimeException ignored)
+        {
+            // Diagnostics never stop the app.
+        }
     }
 
     private static void heartbeat()
@@ -1444,7 +1655,8 @@ public final class Diagnostics
                 if (info.getTimestamp() <= since)
                     continue;
                 latest = Math.max(latest, info.getTimestamp());
-                event(exitEventName(info.getReason()), "reason", info.getReason(), "status", info.getStatus(),
+                event(exitEventName(info.getReason()), "last_actions", sessionState.getString("last_actions", ""),
+                      "reason", info.getReason(), "status", info.getStatus(),
                       "importance", info.getImportance(), "pss_kb", info.getPss(), "rss_kb", info.getRss(),
                       "exit_utc_ms", info.getTimestamp(), "exit_pid", info.getPid(), "evidence", "android_os",
                       "description", info.getDescription(), "process_name", info.getProcessName());
@@ -1659,10 +1871,16 @@ public final class Diagnostics
             return;
         }
         String[] categories = {"Playback", "UI", "Network", "Other"};
+        // Step 4 item 13: the screen as it was when the owner asked, before the menu covers it.
+        String outline = c instanceof Activity && ((Activity) c).getWindow() != null
+            ? DiagnosticLooks.outline(((Activity) c).getWindow().getDecorView())
+            : "";
+        String screen = openPage;
         PreviewDialog.choose(c, "Report a Problem", categories, -1, n -> {
             String id = PROCESS.substring(0, 8) + "-" + SEQUENCE.incrementAndGet();
             long time = System.currentTimeMillis();
-            event("manual_problem_marker", "category", categories[n], "marker_id", id, "reported_at", time);
+            event("manual_problem_marker", "category", categories[n], "marker_id", id, "reported_at", time,
+                  "screen", screen, "outline", outline, "last_actions", DiagnosticActions.joined());
             c.getSharedPreferences("supernova_diagnostic_session", Context.MODE_PRIVATE)
                 .edit()
                 .putString("latest_manual_reference", id)
@@ -1751,7 +1969,7 @@ public final class Diagnostics
         return record("uncaught_exception", "thread", thread == null ? "unknown" : thread.getName(), "failure_class",
                       error.getClass().getName(), "message", message.isEmpty() ? "(no message)" : message,
                       "cause_class", root.getClass().getName(), "cause_message", rootMessage, "top_frame",
-                      topFrame(error), "reason", reason, "trace", stack);
+                      topFrame(error), "reason", reason, "trace", stack, "last_actions", DiagnosticActions.joined());
     }
 
     /** The first stack frame in Supernova's own code, else the first frame. */
@@ -1796,6 +2014,8 @@ public final class Diagnostics
             json.put("session", capturedSession);
             json.put("app_session", capturedAppSession);
             json.put("event", safe(event));
+            // Step 4 item 1: each record carries its version, so a report's summary leaves older versions out.
+            json.put("app_version", BuildConfig.VERSION_CODE);
             for (int i = 0; i + 1 < fields.length; i += 2)
             {
                 String key = String.valueOf(fields[i]);
@@ -1806,7 +2026,7 @@ public final class Diagnostics
                     key = "duration_ms";
                 else if (java.util.Arrays
                              .asList("utc_ms", "severity", "sequence", "pid", "last_operation", "process", "session",
-                                     "app_session", "event")
+                                     "app_session", "event", "app_version")
                              .contains(key))
                     continue;
                 Object value = fields[i + 1];
@@ -1855,6 +2075,18 @@ public final class Diagnostics
         if (active.length() + incoming <= LIMIT)
             return;
         File oldest = new File(dir, name + "." + copies);
+        // Step 4 item 9: the detailed log's oldest part is kept as dated history, not deleted; the storage cap and
+        // the "Keep diagnostics for" setting remove history later, oldest first.
+        if (oldest.exists() && name.equals("events.jsonl"))
+        {
+            String stamp = new java.text.SimpleDateFormat("yyyyMMddHHmmss", java.util.Locale.ROOT)
+                .format(new java.util.Date(oldest.lastModified()));
+            File history = new File(dir, "history-" + stamp + ".jsonl");
+            for (int n = 1; history.exists(); n++)
+                history = new File(dir, "history-" + (Long.parseLong(stamp) + n) + ".jsonl");
+            if (!oldest.renameTo(history) && !oldest.delete())
+                throw new IOException("rotation unavailable");
+        }
         if (oldest.exists() && !oldest.delete())
             throw new IOException("rotation unavailable");
         for (int i = copies - 1; i >= 0; i--)
@@ -2162,7 +2394,15 @@ public final class Diagnostics
         {
             linked = "\nLinked summary unavailable; raw evidence retained.\n";
         }
-        return DiagnosticHealthSummary.build(retainedRecords) + linked +
+        long lastReport = sessionState == null ? 0 : sessionState.getLong(LAST_REPORT, 0);
+        long start = DiagnosticReportWindow.start(lastReport, first == Long.MAX_VALUE ? 0 : first);
+        List<JSONObject> window = DiagnosticReportWindow.window(retainedRecords, start, BuildConfig.VERSION_CODE);
+        String top = DiagnosticReportWindow.header(BuildConfig.VERSION_NAME, start, last,
+                                                   first == Long.MAX_VALUE ? 0 : first, keepMs / WEEK_MS)
+            + DiagnosticReportWindow.crashes(window) + DiagnosticReportWindow.frustration(window)
+            + DiagnosticFindings.all(window);
+        return top + DiagnosticHealthSummary.build(window)
+            + "\nHistory: everything kept, older versions included\n" + linked +
             "Supernova diagnostic summary\nCompleteness: PARTIAL (native/direct transport coverage is incomplete)\n" +
             retained + "Current logger dropped: " + DROPPED.get() + "; write errors: " + WRITE_ERRORS.get() +
             "\nBuild: " + BuildConfig.VERSION_NAME + "\nSource: " + BuildConfig.PREVIEW_GIT_SHA +
@@ -2173,6 +2413,17 @@ public final class Diagnostics
             "Native A/V drift and decoder dropped-frame counters are unavailable in the current Java bridge.\n"
             + "Dropped by event type in this process: " + droppedTypes() + "\n" +
             DiagnosticExpandedSummary.build(retainedRecords);
+    }
+
+    /** When the last report was saved: the next report's summary starts there (step 4 item 1). */
+    static final String LAST_REPORT = "last_report_utc";
+
+    /** A report was saved: the next one covers what happens from now. */
+    public static void reportSaved()
+    {
+        SharedPreferences state = sessionState;
+        if (state != null)
+            state.edit().putLong(LAST_REPORT, System.currentTimeMillis()).apply();
     }
 
     private static void entry(ZipOutputStream zip, String name, byte[] bytes) throws IOException

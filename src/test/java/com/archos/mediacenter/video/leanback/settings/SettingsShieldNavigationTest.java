@@ -137,7 +137,7 @@ public class SettingsShieldNavigationTest {
         assertNotNull(findType(root, SettingsAboutPage.class));
         openDiagnostics();
         assertNull(findType(root, SettingsAboutPage.class));
-        assertEquals("tabs, content", 2, ((ViewGroup) root.findViewWithTag("settings.category")).getChildCount());
+        assertEquals("tabs, the line under them, content", 3, ((ViewGroup) root.findViewWithTag("settings.category")).getChildCount());
         assertNotNull(root.findViewWithTag("settings.heading.Diagnostics"));
         key(KeyEvent.KEYCODE_DPAD_DOWN);
         assertTrue(String.valueOf(root.findFocus().getTag()).startsWith("settings.preference."));

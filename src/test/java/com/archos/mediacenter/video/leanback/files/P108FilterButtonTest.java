@@ -8,6 +8,7 @@ import android.widget.TextView;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.leanback.PreviewPagesTest;
+import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import java.lang.reflect.Field;
 import java.time.Duration;
 import org.junit.Test;
@@ -79,6 +80,8 @@ public class P108FilterButtonTest
         Object icon = button.getCompoundDrawablesRelative()[0];
         if (icon == null)
             icon = button.getCompoundDrawables()[0];
+        if (icon instanceof SupernovaStyle.StateIcon)
+            icon = ((SupernovaStyle.StateIcon) icon).icon();
         Field kind = icon.getClass().getDeclaredField("kind");
         kind.setAccessible(true);
         return (String) kind.get(icon);

@@ -65,14 +65,18 @@ public final class FilesPage extends LinearLayout
         setClipToPadding(false);
         // Content lines up with the top bar's edges (one side margin, owner 18 Nov 2026; RULES §1).
         int side = TvLayout.sideMargin(context);
-        setPadding(0, SupernovaStyle.dp(context, 8), 0, 0);
+        // R27 (owner, 10 Dec): the tab row sits straight under the top bar, its box centred about 130 px down.
+        setPadding(0, 0, 0, 0);
         top = new LinearLayout(context);
         top.setPadding(side, 0, side, 0);
         top.setClipChildren(false);
         top.setClipToPadding(false);
         top.setGravity(Gravity.CENTER_VERTICAL);
         tabs = new PageTabs(context, TABS, TAB_ICONS, this::show);
-        top.addView(tabs, new LayoutParams(-2, -2));
+        // R27: the tabs keep to the row's top, so a taller summary beside them never pushes them down.
+        LayoutParams tabsAt = new LayoutParams(-2, -2);
+        tabsAt.gravity = Gravity.TOP;
+        top.addView(tabs, tabsAt);
         top.addView(new View(context), new LayoutParams(0, 1, 1));
         summary = new LinearLayout(context);
         summary.setGravity(Gravity.CENTER_VERTICAL);
@@ -81,8 +85,7 @@ public final class FilesPage extends LinearLayout
         holder.setFocusable(false);
         top.addView(holder, new LayoutParams(1, 1));
         addView(top, new LayoutParams(-1, -2));
-        View line = new View(context);
-        line.setBackgroundColor(LINE);
+        View line = com.archos.mediacenter.video.leanback.PageTabs.rowLine(context);
         LayoutParams lineSize = new LayoutParams(-1, Math.max(1, SupernovaStyle.dp(context, 1)));
         lineSize.leftMargin = side;
         lineSize.rightMargin = side;
@@ -102,6 +105,7 @@ public final class FilesPage extends LinearLayout
             if (index == CONNECTIONS)
             {
                 form = null;
+                topFolders = null;
             }
             show(index);
         });
@@ -123,6 +127,7 @@ public final class FilesPage extends LinearLayout
         browser = null;
         carePage = null;
         form = null;
+        topFolders = null;
         notice = null;
         undo = null;
         lastFocused = null;
@@ -186,6 +191,13 @@ public final class FilesPage extends LinearLayout
         {
             carePage = null;
             show(LIBRARY_CARE);
+            focusContent();
+            return true;
+        }
+        if (topFolders != null && tabs.openTab() == CONNECTIONS)
+        {
+            topFolders = null;
+            show(CONNECTIONS);
             focusContent();
             return true;
         }
@@ -375,6 +387,17 @@ public final class FilesPage extends LinearLayout
         public final String account;
         /** The folders chosen on this server with this login (F52); one row shows them all. */
         public final List<android.net.Uri> folders;
+        /** P94: each folder's videos, by ConnectionIdentity.key; a folder not here is counted as the whole. */
+        public final java.util.Map<String, Long> folderVideos;
+
+        /** P94: one folder's videos (with one folder, the connection's count). */
+        public long videosIn(android.net.Uri folder)
+        {
+            Long count = folder == null ? null : folderVideos.get(ConnectionIdentity.key(folder));
+            if (count != null)
+                return count;
+            return folders.size() <= 1 ? videos : 0;
+        }
 
         public Connection(String name, android.net.Uri root, Boolean reachable, long videos, long lastSeenMs)
         {
@@ -391,6 +414,15 @@ public final class FilesPage extends LinearLayout
         public Connection(String name, android.net.Uri root, Boolean reachable, long videos, long lastSeenMs,
                           String account, List<android.net.Uri> folders)
         {
+            this(name, root, reachable, videos, lastSeenMs, account, folders, null);
+        }
+
+        /** P94: with each folder's own count of videos (keyed by ConnectionIdentity.key), for Top Folders. */
+        public Connection(String name, android.net.Uri root, Boolean reachable, long videos, long lastSeenMs,
+                          String account, List<android.net.Uri> folders, java.util.Map<String, Long> folderVideos)
+        {
+            this.folderVideos = folderVideos == null ? java.util.Collections.emptyMap()
+                : java.util.Collections.unmodifiableMap(new java.util.HashMap<>(folderVideos));
             this.folders = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(folders));
             this.account = account == null ? "" : account;
             this.name = name;
@@ -462,6 +494,17 @@ public final class FilesPage extends LinearLayout
         connections.clear();
         connections.addAll(latest);
         connectionActions = actions;
+        // P94: an open Top Folders page follows its connection's latest counts, or closes if it has gone.
+        if (topFolders != null)
+        {
+            Connection same = null;
+            for (Connection connection : connections)
+            {
+                if (connection.root != null && connection.root.equals(topFolders.root))
+                    same = connection;
+            }
+            topFolders = same != null && same.folders.size() > 1 ? same : null;
+        }
         show(tabs.openTab());
     }
 
@@ -543,6 +586,10 @@ public final class FilesPage extends LinearLayout
         if (tab == LIBRARY_CARE)
         {
             libraryCare(column);
+        }
+        else if (tab == CONNECTIONS && topFolders != null)
+        {
+            topFoldersPage(column);
         }
         else if (tab == CONNECTIONS)
         {
@@ -919,6 +966,10 @@ public final class FilesPage extends LinearLayout
         control.setSingleLine(true);
         control.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         PreviewIcon.apply(control, "scan", 16);
+        // R33 (owner, 10 Dec; FILES.md): the ⟳ is pinned at the right margin and the words grow leftwards from it.
+        android.graphics.drawable.Drawable icon = control.getCompoundDrawables()[0];
+        control.setCompoundDrawables(null, null, icon, null);
+        control.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
         summary.addView(control);
         scanControl(control);
     }
@@ -1974,7 +2025,7 @@ public final class FilesPage extends LinearLayout
         }
         for (Device device : devices)
         {
-            row(column, device.removable ? "usbdrive" : "tv", device.name,
+            row(column, device.removable ? "usbdrive" : "internal-storage", device.name,
                 DeviceLine.second(device.kind, device.videos, device.freeBytes, device.totalBytes), null,
                 () -> openDevice.accept(device), column.findViewWithTag("files.row.first") == null);
             View last = column.getChildAt(column.getChildCount() - 1);
@@ -2110,7 +2161,10 @@ public final class FilesPage extends LinearLayout
     }
 
     /** Open (or OK) on a connection or a found device: browse it like a drive (F33, F40). */
-    /** Open: one folder opens straight away; several (F52) ask which, in a menu beside the row. */
+    /**
+     * Open: one folder opens straight away; several open the connection's Top Folders page (P94, mock-up
+     * versions-and-folders/tv/04, approved 6 Dec; replaces the F52 menu).
+     */
     private void openServer(Connection connection)
     {
         if (connection.folders.size() <= 1)
@@ -2118,13 +2172,96 @@ public final class FilesPage extends LinearLayout
             openConnection(connection.root, connection.name);
             return;
         }
+        topFolders = connection;
+        show(CONNECTIONS);
+        focusContent();
+    }
+
+    /** P94: the connection whose Top Folders page is open on the Connections tab, or null. */
+    private Connection topFolders;
+
+    /**
+     * P94 Top Folders (versions-and-folders/tv/04, 05): each folder with Included / Excluded; the focused row shows
+     * Open · Exclude (Include on an excluded one); Add a folder; the note. Exclude leaves the folder listed, marked
+     * Excluded, with a notice and Undo.
+     */
+    private void topFoldersPage(LinearLayout column)
+    {
+        Connection connection = topFolders;
+        TextView crumb = text("Connections  ›  " + connection.name, 15, SECOND_LINE);
+        LayoutParams crumbSize = new LayoutParams(-2, -2);
+        crumbSize.bottomMargin = SupernovaStyle.dp(getContext(), 12);
+        column.addView(crumb, crumbSize);
+        heading(column, "Top Folders", "folder", false);
         String[] labels = folderLabels(connection.folders);
-        String[] icons = new String[labels.length];
-        // P94 (owner, 4 Dec): a list of folders uses the folder icon on every row ("no two icons alike" is for
-        // menus of actions).
-        java.util.Arrays.fill(icons, "folder");
-        com.archos.mediacenter.video.leanback.PreviewDialog.menu(getContext(), findFocus(), connection.name, labels,
-            icons, -1, n -> openConnection(connection.folders.get(n), labels[n]));
+        for (int i = 0; i < connection.folders.size(); i++)
+        {
+            android.net.Uri folder = connection.folders.get(i);
+            String label = labels[i];
+            boolean out = LibraryChanges.excluded(getContext(), folder);
+            List<Action> actions = new java.util.ArrayList<>();
+            actions.add(new Action("Open", "right", () -> {
+                topFolders = connection;
+                openConnection(folder, label);
+            }));
+            if (out)
+                actions.add(new Action("Include", "plus", () -> setFolderExcluded(connection, folder, label, false)));
+            else
+                actions.add(new Action("Exclude", "hero-exclude", () -> setFolderExcluded(connection, folder, label, true)));
+            actionRow(column, "folder", label, topFolderLine(connection.videosIn(folder), out, lookedInAt()),
+                      out ? "Excluded" : "Included", actions, true);
+        }
+        row(column, "plus", "Add a folder", "Another folder on this connection",
+            null, () -> openForm(connection.root, connection.name), false);
+        TextView note = text("Each top folder is looked in on its own. Exclude keeps a folder out without removing it "
+                             + "from the connection.", 14, SECOND_LINE);
+        note.setSingleLine(false);
+        note.setPadding(0, SupernovaStyle.dp(getContext(), 14), 0, 0);
+        column.addView(note);
+    }
+
+    /** P94: a top folder's second line. Pure, for tests. */
+    static String topFolderLine(long videos, boolean excluded, String lookedInAt)
+    {
+        if (excluded)
+            return "Excluded · not looked in";
+        if (videos <= 0)
+            return "Empty · nothing to play";
+        String count = videos + (videos == 1 ? " video" : " videos");
+        return lookedInAt == null ? count : count + " · looked in at " + lookedInAt;
+    }
+
+    /** The last scan's local time ("10:32"), or null before the first. */
+    private String lookedInAt()
+    {
+        if (lastScanMs <= 0)
+            return null;
+        return android.text.format.DateFormat.getTimeFormat(getContext()).format(new java.util.Date(lastScanMs));
+    }
+
+    /** P94: Exclude / Include a top folder, with the notice and Undo (tv/05). */
+    private void setFolderExcluded(Connection connection, android.net.Uri folder, String label, boolean out)
+    {
+        boolean saved = LibraryChanges.apply(getContext(), selection -> {
+            if (out)
+                selection.exclude(folder);
+            else
+                selection.restore(folder);
+        });
+        if (!saved)
+            return;
+        long videos = connection.videosIn(folder);
+        String second = !out ? "it is looked in again at the next scan"
+            : videos <= 0 ? "it was empty, so nothing leaves your library"
+            : "its videos leave your library, their history kept";
+        com.archos.mediacenter.video.leanback.UndoNotice.show(getContext(),
+            label + (out ? " excluded: " : " included: ") + second,
+            () -> setFolderExcluded(connection, folder, label, !out));
+        if (topFolders != null)
+        {
+            show(CONNECTIONS);
+            focusContent();
+        }
     }
 
     /** Tests outside this package. */
@@ -2868,7 +3005,8 @@ public final class FilesPage extends LinearLayout
             return true;
         }
         boolean inside = browser != null || form != null && tabs.openTab() == CONNECTIONS
-            || carePage != null && tabs.openTab() == LIBRARY_CARE;
+            || carePage != null && tabs.openTab() == LIBRARY_CARE
+            || topFolders != null && tabs.openTab() == CONNECTIONS;
         if (inside && event.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK)
         {
             if (event.getAction() == android.view.KeyEvent.ACTION_UP)
@@ -2907,7 +3045,8 @@ public final class FilesPage extends LinearLayout
                 return false;
         }
         View next = focus.focusSearch(direction);
-        return next == null || !isInside(body, next);
+        // At the foot of Connections the search can hand back the focused row itself: nowhere to go too.
+        return next == null || next == focus || !next.isShown() || !isInside(body, next);
     }
 
     /**

@@ -135,6 +135,13 @@ Bug fixes only (owner, 17 Nov): as many as possible before 0.158. Findings in `d
 
 ## 0.158
 
+**Brief F (10 Dec; `docs/0.158/BRIEF_0158_F.md`, report `REPORT_0158_F.md`):** **finished, all signed 10 Dec.**
+0.158.21 (crashes, Settings, scanning rules); 0.158.22 (speed, the rest of the 0.158.20 bugs); **0.158.24**, steps 3
+and 4 merged (owner, 10 Dec): connections and NOVA, today's review fixes R27–R39 (R39 Home's memory first), P115,
+P116 and the diagnostics that find the faults. Now coding stops for the owner's week of use and walkthrough. Not built, carried
+to the fix brief or 0.159: N3, Top Folders `tv/06`, Missing files `tv/03`'s pill, a one-press Mark this moment key,
+two look checks, three frustration signals (`REPORT_0158_F.md` › Not built).
+
 **Part C (owner go-ahead, 26 Nov; `docs/0.158/BRIEF_0158_C.md`):** fixes from the 0.158.7 diagnostics (two crashes,
 the hidden grid stealing focus, scans failing at the lock, the Put.io delete, TV posters, TMDB TV where-to-watch,
 freezes), the Settings Backup bug, the refined library pages, Home, Details (with the next-episode label), Player and

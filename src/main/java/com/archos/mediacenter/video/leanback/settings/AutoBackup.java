@@ -118,12 +118,17 @@ public final class AutoBackup
     {
         File folder = BackupFolder.folder(app);
         File target = new File(folder, fileName(now));
+        // Step 4 items 4 and 5: the backup's steps timed, and a second backup at once flagged.
+        com.archos.mediacenter.video.diagnostics.DiagnosticJobs.Job job =
+            com.archos.mediacenter.video.diagnostics.DiagnosticJobs.begin("Backup");
         try
         {
             Set<BackupCategory> selected = BackupFolder.selected(prefs);
             File archive = LogicalBackupExporter.preparePrivate(app, selected, () -> false);
+            job.step("collect");
             VerifiedBackupPublication.Prepared prepared = VerifiedBackupPublication.prepare(archive, () -> false);
             VerifiedBackupPublication.publish(prepared, BackupFolder.destination(target), () -> false);
+            job.step("write");
             if (!archive.delete())
             {
                 archive.deleteOnExit();
@@ -143,6 +148,10 @@ public final class AutoBackup
         {
             prefs.edit().putString(BackupFolder.STATUS, "The automatic backup didn't finish").apply();
             Diagnostics.event("backup_auto_failed", "reason", failed.getClass().getSimpleName());
+        }
+        finally
+        {
+            job.end();
         }
     }
 }

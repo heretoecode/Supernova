@@ -273,7 +273,8 @@ public final class LogicalBackupArchive
                     cancelled(cancel);
                     if (payloads.get(category) == null)
                         throw new JSONException("Missing selected category");
-                    BackupDiagnostics.payload("write", category, payloads.get(category));
+                    // Each category is checked first ("check"); the archive's one "write" line comes after.
+                    BackupDiagnostics.payload("check", category, payloads.get(category));
                     JSONObject payload = new JSONObject(payloads.get(category).toString());
                     validate(category, payload);
                     byte[] content = bytes(payload.toString());
