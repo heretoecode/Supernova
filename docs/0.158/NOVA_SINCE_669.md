@@ -106,3 +106,20 @@ same-title episodes (27 Nov), and in 0.158.24 watched-at-the-credits, JSch 2.28.
 Suggested grouping: (1) playback and subtitle fixes, a small, high-value batch; (2) library, matching, network and
 Trakt, as 0.160's catch-up; (3) the library bundle in its own build after the 0.159 clean-out, with a full playback
 check on the Shield.
+
+## Checked again 11 Dec 2026 (for 0.158.25)
+Nothing newer than **6.6.12** (9 Dec). On 9 Dec: MediaLib five commits, all in 6.6.12 (original show language kept,
+extra scraper pass skipped, Trakt syncs scan metadata, series run refreshed on rescrape, manual Trakt upload and
+import restored); FileCore sshj 0.50.0 (we use JSch: leave); aos-AVP only FAQ changes. The list above stands.
+
+**Claude's top five for the owner (11 Dec), none taken yet:**
+1. Playback that can't fail silently: clean exit when a video can't open, another copy tried, next episode prefers
+   the same folder's copy; crash when the video ends, late video info ignored, MediaCodec release not retried.
+2. Lip sync: A/V drift recovery, fewer audio underruns, sync with PCM and other speeds, audio delay kept on PCM
+   fallback; AC3 recoding completes with the right delay.
+3. Refresh rate: the choice no longer depends on the TV's mode order or rounding and never falls below the film's
+   rate; playback survives the TV changing rate and a notification sound.
+4. Subtitles: UTF-16 subtitle files load; overlay subtitles properly transparent.
+5. Library matching: TMDB caches per refresh, a show cached only when every season succeeds, plot and artwork
+   refreshed on rescrape, original language kept; older viewings never overwrite newer watched status.
+Still its own build: the library bundle (FFmpeg 9.1, dav1d, OpenSSL, HarfBuzz, FreeType, FriBidi …).
