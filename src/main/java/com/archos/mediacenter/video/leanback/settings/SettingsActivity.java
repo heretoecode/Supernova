@@ -14,14 +14,14 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 public class SettingsActivity extends VideoSettingsActivity
 {
     @Override
-    protected void onResume()
+    public void onResume()
     {
         super.onResume();
         Diagnostics.settingsShown(true);
     }
 
     @Override
-    protected void onPause()
+    public void onPause()
     {
         Diagnostics.settingsShown(false);
         super.onPause();
