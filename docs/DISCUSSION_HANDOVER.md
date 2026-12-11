@@ -1,6 +1,22 @@
 # Discussion handover (updated 9 Dec 2026)
 
-## 10 Dec — discussion 10 (START HERE next time, then the 9 Dec section)
+## 11 Dec — end of discussion 10 (START HERE next time)
+
+- **0.158.25 is signed and installed** (brief G). Review notes: `docs/0.158/REVIEW_0158_24.md` (R40–R56, P117–P121;
+  R54–R56 are the 0.158.25 walkthrough's Details and Preparing playback pop-ins). Next build's list:
+  `docs/0.158/NEXT_BUILD_AFTER_0158_25.md` (R54–R56 first, P121 diagnostics, carried items).
+- **Next: the page-by-page refinement pass (owner, 12 Dec):** `docs/0.158/REFINEMENT_PASS_12_DEC.md`. The owner says
+  which page they're on; give that page's checklist only. Order: Player, Playback Settings, Home, Library pages,
+  Files, Search, Settings. Walkthrough ticks: artifact https://claude.ai/artifact/KkqgAL9ZqwsKGAUjjngz6W (db
+  collection `ticks`; read with db_list).
+- Drive is tidied: Supernova › 1 APKs · 2 Screenshots and mock-ups (For Claude / From Claude by date) · 3 Research ·
+  4 Reference · 5 Archive. APKs straight to Drive is parked (REVISIT_LATER, top).
+- NOVA: a few changes per build (CLAUDE.md, 11 Dec); the engine build (lip sync, UTF-16 subtitles, FFmpeg bundle)
+  stays separate.
+- Branch `claude/modest-rubin-x43t7z` holds all of this (the working branch merged in after 0.158.25); merge it into
+  the working branch before the next coding run.
+
+## 10 Dec — discussion 10 (history)
 
 - Branch: discussion 10 works on `claude/modest-rubin-x43t7z` (the working branch plus discussion 9's handover,
   merged). Merge it into the working branch once the coding run has finished.
