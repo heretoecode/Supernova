@@ -1296,6 +1296,10 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                         log.debug("prepareSubs: onSuccess request player to check subs if {} = {}",
                                   logUri(mUri), logUri(uri));
                     mIsPreparingSubs = false;
+                    // R53: the report says whether subtitle files were found next to the video, not only when not.
+                    com.archos.mediacenter.video.diagnostics.Diagnostics.event(
+                        "subtitles_found", "looked_for", "files_next_to_the_video", "source",
+                        com.archos.mediacenter.video.diagnostics.Diagnostics.sourceType(mUri));
                     if (mUri.equals(uri))
                     {
                         // Check if AVOS metadata is cached (within 10 second TTL)
@@ -1331,7 +1335,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                         return;
                     mIsPreparingSubs = false;
                     // Step 4 item 12: the report counts plays where no subtitles were found.
-                    com.archos.mediacenter.video.diagnostics.Diagnostics.event("subtitles_not_found");
+                    // R53: "not found" means no subtitle file next to the video (subtitles inside the file are not
+                    // looked for here); the source says which kind of place was looked in.
+                    com.archos.mediacenter.video.diagnostics.Diagnostics.event(
+                        "subtitles_not_found", "looked_for", "files_next_to_the_video", "source",
+                        com.archos.mediacenter.video.diagnostics.Diagnostics.sourceType(mUri));
                     if (log.isDebugEnabled())
                         log.debug("prepareSubs: onNoSubtitlesFound - signaling subtitles ready latch");
                     if (mSubtitlesReadyLatch != null)
