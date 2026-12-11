@@ -1697,10 +1697,10 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         Diagnostics.event("checkpoint_attempt", "periodic", periodic, "state", String.valueOf(mPlayerState),
                           "has_played", mPlaybackSession.hasPlayed, "failed", mPlaybackSession.failed);
         sampleJourneyTime();
-        // R16: while playing, settings are written at one moment every 30 s (the 10 s checkpoints in between go to
-        // the library only); pause, stop and leaving write at once.
+        // R47 (replaces R16's 30 s moment): while playing no setting is written; the periodic checkpoints go to the
+        // library only. Pause, stop and leaving write what is held in memory.
         long checkpointAt = SystemClock.elapsedRealtime();
-        boolean settingsDue = !periodic || coverageWrites().due(checkpointAt);
+        boolean settingsDue = PlaybackSettingsWrites.due(periodic);
         if (settingsDue)
         {
             flushCoverage();

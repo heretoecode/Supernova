@@ -1589,8 +1589,16 @@ public class PlayerActivity extends AppCompatActivity
         super.onVisibleBehindCanceled();
     }
 
+    /** R47: settings held while playing, written on pause, stop or leaving. */
+    private final PlaybackSettingsWrites mSettingsWrites = new PlaybackSettingsWrites();
+
     @Override protected void onStop()
     {
+        if (mSettingsWrites.clearOnLeave() && !mUserPausedVideo && mPreferences != null)
+            mPreferences.edit()
+                .putBoolean(PlayerService.PREFERENCE_USER_PAUSED_VIDEO, false)
+                .remove(PlayerService.PREFERENCE_USER_PAUSED_URI)
+                .apply();
         if (ageOverlay != null)
             ageOverlay.stop();
         if (previewUpNext != null)
@@ -6431,11 +6439,8 @@ public class PlayerActivity extends AppCompatActivity
                     log.debug("onPlay: user initiated play, setting mPlayOnResume = true and mUserPausedVideo = false");
                 mUserPausedVideo = false;
                 PlayerService.sPlayerService.setPlayOnResume(true);
-                // Clear the pause state preference
-                mPreferences.edit()
-                    .putBoolean(PlayerService.PREFERENCE_USER_PAUSED_VIDEO, false)
-                    .remove(PlayerService.PREFERENCE_USER_PAUSED_URI)
-                    .apply();
+                // R47: the stored pause is cleared when the player is left (onStop), not while it plays.
+                mSettingsWrites.played();
             }
         }
 
@@ -6482,6 +6487,7 @@ public class PlayerActivity extends AppCompatActivity
                 if (log.isDebugEnabled())
                     log.debug("onPause: user paused, setting mPlayOnResume = false and mUserPausedVideo = true");
                 mUserPausedVideo = true;
+                mSettingsWrites.paused();
                 PlayerService.sPlayerService.setPlayOnResume(false);
                 // Save pause state to preferences to survive activity recreation
                 mPreferences.edit()
