@@ -3,7 +3,7 @@
 Approved items waiting for the next brief. First in the brief, as always: the bugs the owner finds in the 0.158.25
 walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA in small helpings".
 
-- **Bugs first: R70 (hero edge always on, focus only on More), R67, R68 (`REVIEW_0158_25.md`):** stopping inside the end credits counts as watched (no resume,
+- **Bugs first: R73 (24 px gap between a long-press menu and its card), R70 (hero edge always on, focus only on More), R67, R68 (`REVIEW_0158_25.md`):** stopping inside the end credits counts as watched (no resume,
   Continue Watching moves on); nothing writes a resume point after playback has completed.
 - **Bugs first: R54, R55, R56** (`REVIEW_0158_24.md` › Walkthrough of 0.158.25; fix approved by the owner, 11 Dec):
   Details and Preparing playback drawn from what the pressed card or hero already holds in memory (backdrop, logo,
