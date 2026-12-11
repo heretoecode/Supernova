@@ -9,6 +9,11 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   screen); nothing swapped or removed once drawn; one genre order everywhere (TMDB's); Details' buttons known before
   the first frame. Tests: first drawn frame equals the last (apart from the ring); first frame of Details from the
   hero has the backdrop, every button and the final genre line.
+- **Player refinement (owner approved 11 Dec, `REVIEW_0158_25.md`):** R57–R59 + P122 (player pop-ups: §11 outline,
+  clipped rounded corners, sized to content; Download results a little wider than Best match); P123 (cut-short text
+  scrolls on the focused row, every choice list); R60 (no sparkle tile on Subtitle track "Off"); R61 (seek preview
+  actually shows pictures: chapter cards' pictures for Chapter pictures, fast keyframe grabs for Video frames);
+  R62 + P124 (chapter card pictures: TMDB still for the 0:00 card, skip black/flat/logo frames, one picture per card).
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header.
 - **Carried from 0.158.25 (not built, `JUDGEMENT_CALLS_0158_G.md`):** official white logos for OpenSubtitles,
