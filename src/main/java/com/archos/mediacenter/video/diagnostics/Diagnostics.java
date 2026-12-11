@@ -1529,7 +1529,12 @@ public final class Diagnostics
     public static void pageOpened(String from, String to, long uptimeMs)
     {
         if (!enabled)
+        {
+            // The page open is still known (R52's checks ask for it), with nothing logged.
+            openPage = to == null ? "" : to;
+            openPageAt = uptimeMs;
             return;
+        }
         if (DiagnosticActions.leftQuickly(openPageAt, uptimeMs) && from != null && from.equals(openPage))
             event("frustration_signal", "kind", "page_left_quickly", "screen", from, "item", to,
                   "after_ms", uptimeMs - openPageAt);
