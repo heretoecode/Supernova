@@ -12,3 +12,8 @@ before the next one starts. Approved fixes go into `NEXT_BUILD_AFTER_0158_25.md`
 and the player.)
 
 Notes go into `REVIEW_0158_25.md` (new file for this pass), numbered on from R56 / P121.
+
+**Reminder (owner, 11 Dec): Details hasn't been reviewed yet.** When the owner reaches it (or before Files is closed,
+if forgotten), remind them of its walkthrough items: the age rating matches Home's for the same film (det-age), and the
+top bar marks the page you came from (det-bar). The "rescrape a whole show" check (n25-match) goes with the library
+pages: TV Shows › long-press a show › Fix match › pick its current match › Match and return.
