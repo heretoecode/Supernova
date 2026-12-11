@@ -1280,12 +1280,24 @@ public final class FilesPage extends LinearLayout
         return MismatchStore.looksWrong(video);
     }
 
+    /**
+     * R49 (11 Dec report): the folder-name patterns were built again every time a folder opened (a freeze of about
+     * 1 s on the main thread); each is built once.
+     */
+    static final java.util.regex.Pattern SEASON_FOLDER =
+        java.util.regex.Pattern.compile("(?i)(season|series|specials)[ ._-]*\\d*");
+    private static final java.util.regex.Pattern EXTENSION = java.util.regex.Pattern.compile("\\.[A-Za-z0-9]{2,4}$");
+    private static final java.util.regex.Pattern EPISODE =
+        java.util.regex.Pattern.compile("(?i)[ ._-]s(\\d{1,2})[ ._-]?e(\\d{1,3})");
+    private static final java.util.regex.Pattern YEAR = java.util.regex.Pattern.compile("[ ._(\\[-](19|20)\\d\\d");
+    private static final java.util.regex.Pattern SEPARATORS = java.util.regex.Pattern.compile("[._]+");
+
     /** The folder that names the title: the parent, or the grandparent when the parent is "Season 01". */
     static String showFolder(android.net.Uri uri)
     {
         android.net.Uri folder = uri == null ? null : parent(uri);
         String name = folder == null ? null : folder.getLastPathSegment();
-        if (name != null && name.matches("(?i)(season|series|specials)[ ._-]*\\d*"))
+        if (name != null && SEASON_FOLDER.matcher(name).matches())
         {
             android.net.Uri above = parent(folder);
             return above == null ? name : above.getLastPathSegment();
@@ -1578,9 +1590,8 @@ public final class FilesPage extends LinearLayout
      */
     static String bestGuess(String fileName, String where)
     {
-        String name = fileName == null ? "" : fileName.replaceAll("\\.[A-Za-z0-9]{2,4}$", "");
-        java.util.regex.Matcher episode =
-            java.util.regex.Pattern.compile("(?i)[ ._-]s(\\d{1,2})[ ._-]?e(\\d{1,3})").matcher(name);
+        String name = fileName == null ? "" : EXTENSION.matcher(fileName).replaceAll("");
+        java.util.regex.Matcher episode = EPISODE.matcher(name);
         String title = name;
         String tail = "";
         if (episode.find())
@@ -1590,13 +1601,13 @@ public final class FilesPage extends LinearLayout
         }
         else
         {
-            java.util.regex.Matcher year = java.util.regex.Pattern.compile("[ ._(\\[-](19|20)\\d\\d").matcher(name);
+            java.util.regex.Matcher year = YEAR.matcher(name);
             if (year.find())
             {
                 title = name.substring(0, year.start());
             }
         }
-        title = title.replaceAll("[._]+", " ").trim();
+        title = SEPARATORS.matcher(title).replaceAll(" ").trim();
         if (title.isEmpty() || title.length() < 2)
         {
             return "No guess yet" + (where == null || where.isEmpty() ? "" : " · " + where);

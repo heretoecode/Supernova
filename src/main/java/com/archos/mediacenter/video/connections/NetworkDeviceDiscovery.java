@@ -57,6 +57,19 @@ public final class NetworkDeviceDiscovery
         return thread;
     });
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static Handler discovery;
+
+    /** R49: the thread discovery starts on (it has a looper, as the discovery classes expect); never the main one. */
+    static synchronized Handler discoveryThread()
+    {
+        if (discovery == null)
+        {
+            android.os.HandlerThread thread = new android.os.HandlerThread("NetworkDiscovery");
+            thread.start();
+            discovery = new Handler(thread.getLooper());
+        }
+        return discovery;
+    }
 
     public static Job start(Context context, Executor callbacks, Consumer<Snapshot> listener)
     {
@@ -72,7 +85,9 @@ public final class NetworkDeviceDiscovery
                 List<Uri> roots = new ArrayList<>();
                 for (ShortcutDbAdapter.Shortcut shortcut : saved)
                     roots.add(Uri.parse(shortcut.getUri()));
-                MAIN.post(() -> {
+                // R49 (11 Dec report): starting discovery (UPnP and Samba) froze the main thread for about 1 s on
+                // the network page. It starts on its own thread; results still reach the page through callbacks.
+                discoveryThread().post(() -> {
                     job.saved(roots);
                     if (!job.accepting())
                         return;
