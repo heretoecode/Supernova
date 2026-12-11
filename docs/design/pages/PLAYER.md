@@ -22,7 +22,8 @@ older player mock-up or the review notes differ, this sheet wins. Faults seen on
   52 px small box, 11 Dec). Soft dark fade behind the controls and the title block.
 - **Seek preview** above the knob while seeking: the time box (time over the chapter name), with a picture only when
   the setting allows and the picture is ready. **Never a grey box.** One box (P105, owner, 6 Dec): the picture at
-  the top inside it, the time under it; the box grows to hold both and is never clipped. Times have no leading zeros
+  the top inside it, the time under it, the chapter name under that (stacked, never overlaid; confirmed 11 Dec,
+  mock-up `seek-box/tv/01`); the box grows to hold them all and is never clipped. Times have no leading zeros
   and no leading hour under an hour ("7:41").
 - **Skip button** (`tv/07`, `tv/08`): alone, at the right end of the controls' line; with the controls shown it takes
   the far right, Settings moves in beside it, the seek bar shortens.
