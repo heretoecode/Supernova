@@ -18,7 +18,8 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   R62 + P124 (chapter card pictures: TMDB still for the 0:00 card, skip black/flat/logo frames, one picture per card).
 - **Also approved 11 Dec (`REVIEW_0158_25.md`):** P125 (pop-ups grow smoothly to a new size), P126 (age rating
   fallback: other countries on TMDB, then OMDb with the owner's key, converted to the chosen country's scale),
-  P127 (Details first on Continue Watching's long-press). **Bug R66:** automatic settings writes while playing
+  P127 (Details first in every Home row's long-press menu); P128 (the hero slides like a row, about 600 ms,
+  mock-up `hero-slide/01`); R72 (Home rows get R24's artwork loading: card-sized copies, load ahead both ways). **Bug R66:** automatic settings writes while playing
   (pause state, last played, watched ranges) held until playback ends (R47 not fixed in 0.158.25).
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
