@@ -156,7 +156,7 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
 
 ## About (`24-b4-about`, `25`, `27`)
 - Header: "Supernova 0.158.x" and "Built <date> · based on NOVA 6.6.x · Android TV <n>" (no App information row).
-- **Replaced 11 Dec (P120): the About page is two columns, `about-redesign/tv/05`–`09`, refined `10`, `11`.** The
+- **Replaced 11 Dec (P120): the About page is two columns, `about-redesign/tv/05`–`09`, refined `10`, `11`; all approved 11 Dec.** The
   lines below are history.
 - **Two columns (owner, 11 Dec; P120):** under the header, the left third holds This version (What's New in 0.158.x,
   Earlier versions) and Credits (Services, Open-source licences); the right two-thirds shows the chosen one. No pop-ups:
