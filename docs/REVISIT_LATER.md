@@ -8,6 +8,15 @@ Gathered 4 Nov 2026 from this session and the older registers (`docs/Future Deve
 `docs/archive/early-planning/project-decisions/POST_0139_NON_MAINTENANCE_FEATURE_BACKLOG.md`, `docs/design/CODEX_WORK_QUEUE_2026-10-27.md`).
 Items already built or scheduled are left out (see the bottom of this file).
 
+## Signed APKs straight to Google Drive (owner, 11 Dec 2026) — parked, owner to set up
+- The signing workflow already has the step (`.github/delivery/drive_upload.py`); it skips with "not configured"
+  because three repository secrets are missing: `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET`, `GDRIVE_REFRESH_TOKEN`
+  (a Google Cloud OAuth client with the narrow `drive.file` scope). About 15 minutes for the owner, guided one step
+  at a time; secrets go straight into GitHub's settings, never into chat.
+- With `drive.file` it can only see what it made, so it creates its own "Supernova APKs" folder on the first upload;
+  the owner drags that folder into Drive › Supernova › 1 APKs once, and later uploads still find it there.
+- Saves downloading the APK to the phone and sending it on to the Shield. Same as FD-032 below.
+
 ## Release notes, properly (owner, 14 Nov 2026) — to discuss
 - 0.156's notes are two vague lines. Rethink how notes are written and shown, and whether to rewrite older
   versions' notes from their records. 0.157's own notes will already be written properly.
