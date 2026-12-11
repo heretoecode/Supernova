@@ -33,6 +33,8 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   **Bugs:** R95 Watched / In progress counts for shows; R96 held-key scrolling (two rows built ahead, one steady
   speed while held, no swallowed presses); R97 metadata refreshed only when old or new, paused while scrolling or
   playing; R98 no Home "featured" step when opening a library page.
+  **Proposed, waiting for the owner:** R99 delete warning built to its sheet (fits the screen), R100 the poster goes at
+  once and files delete in the background, R101 no overlap when the grid closes up.
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);
