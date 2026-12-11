@@ -91,8 +91,9 @@ and backup-nas.local found on the network; empty folders; long file and title na
 | Action | Leads to |
 | --- | --- |
 | Open (or OK) on a connection | Browses it like a drive (breadcrumb from its name) |
-| Open on a connection with several folders (P94, `versions-and-folders/tv/04`, approved 6 Dec) | Its **Top Folders** page: each folder with its count and Included / Excluded; focused row **Open · Exclude** (Include on an excluded one); **Add a folder** opens the connection's form; the note "Each top folder is looked in on its own…". Back returns to Connections |
+| Open on a connection with several folders (P94, `versions-and-folders/tv/04`, approved 6 Dec) | Its **Top Folders** page: each folder with its count and Included / Excluded; focused row **Open · Exclude · Remove** (Include on an excluded one; Remove added by the owner 11 Dec, P118); **Add a folder** opens the connection's form; the note "Each top folder is looked in on its own…". Back returns to Connections |
 | Exclude on a top folder (`tv/05`) | The folder stays listed, marked Excluded ("Excluded · not looked in"); notice "<folder> excluded: it was empty, so nothing leaves your library" (or "its videos leave your library, their history kept") with Undo |
+| Remove on a top folder (P118, owner 11 Dec) | Exactly as Remove on a folder in the connection's form (P61): the row goes at once; notice "<folder> removed from <connection> · It was empty, so nothing leaves your library. Nothing is deleted on the server." (or "<n> titles leave your library") with Understood · Undo. With one folder left, Back returns to Connections, and from then on Open on the connection browses that folder straight away (no Top Folders page with a single folder) |
 | Edit | The connection's form as a page in the tab, filled in (`tv/13`) |
 | Test | The answer in the row's second line: "Connected · 3 shared folders found" or why not ("Can't reach it · check it's switched on and on this network") (`tv/10`) |
 | Remove | Row goes at once; notice "Put.io · alex.morgan removed · Its videos leave your library. Nothing is deleted on Put.io." with Understood · Undo (`tv/11`) |
