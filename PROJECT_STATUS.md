@@ -1,13 +1,18 @@
 # Supernova — project status
 
-Updated 10 December 2026. **Released: 0.158.24** (signed 10 Dec, run 48623485912). **Brief F is finished:**
-`docs/0.158/BRIEF_0158_F.md`: 0.158.21 · 0.158.22 · **0.158.24** (steps 3 and 4 merged, owner 10 Dec: connections and
-NOVA, R27–R39 with R39 Home's memory leak first, P115, P116 and the diagnostics that find the faults), all signed.
-There is no 0.158.23 APK. Coding now stops for the owner's week of use and walkthrough
-(`docs/0.158/WALKTHROUGH_0158_24.md`). Report: `docs/0.158/REPORT_0158_F.md`; judgement calls:
-`JUDGEMENT_CALLS_0158_F.md` (27). Then 0.159 (NOVA clean-out, performance pass) and 0.160; see ROADMAP.md and
-`docs/DISCUSSION_HANDOVER.md`. Users and tags approved and Ready for deployment (`USERS_TAGS.md`). Keep this page
-short and current.
+Updated 11 December 2026. **Released: 0.158.24** (signed 10 Dec, run 48623485912). **Brief G is coded, not yet
+signed:** `docs/0.158/BRIEF_0158_G.md` → 0.158.25 (code 1605). Every item is built and pushed on
+`claude/supernova-github-access-yfhe89` (bugs R42, R41, R45+R51, R50; diagnostics R46–R49, R52, R53; R40, P117–P120;
+NOVA items 16, 18 and 20 in Java). **Blocked: GitHub Actions is disabled for the repository** ("Actions has been
+disabled for this repository", 11 Dec), so conformance can't run and nothing can be signed. Once the owner turns
+Actions back on: run conformance on the branch, fix what fails, sign, then `main` and README forward. Release notes
+(`RELEASE_NOTES.md` › 0.158.25), What's New, walkthrough (`WALKTHROUGH_0158_25.md`), done checklist and judgement
+calls (`JUDGEMENT_CALLS_0158_G.md`, 12) are written. Not built: NOVA items 17 and 19 and item 16's engine parts
+(engine build), NOVA a9a5e043 and 43e3d29, R49's Settings list. Then 0.159 (NOVA clean-out, performance pass); see
+ROADMAP.md and `docs/DISCUSSION_HANDOVER.md`. Keep this page short and current.
+
+## 0.158.25 (11 Dec): **coded, waiting for GitHub Actions** (not signed)
+Brief G. Nothing has compiled on CI yet: expect a round of compile and test fixes on the first conformance run.
 
 ## 0.158.24 (10 Dec): **signed** (run 48623485912; artifact `supernova-0157-signed-qa`, `Supernova_0.158.24.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/48623485912/artifacts/16442652703
 Steps 3 and 4 of Brief F: connections and NOVA, the 10 Dec review fixes R27–R39, P115, P116 and diagnostics that find
