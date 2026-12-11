@@ -10,7 +10,7 @@
   Files, Search, Settings. Walkthrough ticks: artifact https://claude.ai/artifact/KkqgAL9ZqwsKGAUjjngz6W (db
   collection `ticks`; read with db_list).
 - Drive is tidied: Supernova › 1 APKs · 2 Screenshots and mock-ups (For Claude / From Claude by date) · 3 Research ·
-  4 Reference · 5 Archive. APKs straight to Drive is parked (REVISIT_LATER, top).
+  4 Reference · 5 Archive · 6 Diagnostics (owner, 11 Dec: every diagnostics zip goes here). APKs straight to Drive is parked (REVISIT_LATER, top).
 - NOVA: a few changes per build (CLAUDE.md, 11 Dec); the engine build (lip sync, UTF-16 subtitles, FFmpeg bundle)
   stays separate.
 - Branch `claude/modest-rubin-x43t7z` holds all of this (the working branch merged in after 0.158.25); merge it into
@@ -68,7 +68,7 @@ player's clock, logo box and Playback Settings on one top line at 42 px).
 **How the owner sends things (Google Drive):** Shield screenshots and NVIDIA Share recordings arrive in **"For Claude
 (screenshots and videos from the Shield)"**; mock-ups for the owner go to **"From Claude (to view on the TV)"** (both
 under the owner's Supernova folder). Share recordings and Hold-Home screenshots are true colour (use them for colours);
-photos and phone videos of the TV are not. Diagnostics zips arrive as chat uploads.
+photos and phone videos of the TV are not. Diagnostics zips go in Supernova › **6 Diagnostics** (from 11 Dec; before that, chat uploads).
 
 **Ways of working that paid off (discussion 9):**
 - Videos: an ffmpeg contact sheet (`fps=2,scale=640:-1,tile=3x5`), then a finer strip or a per-frame measurement
