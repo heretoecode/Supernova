@@ -14,7 +14,6 @@ What's New for the APK, `main` and the README forward at signing, a walkthrough 
   after signing.
 - Don't stop for questions: use RULES.md and the page sheets; list judgement calls in `JUDGEMENT_CALLS_0158_G.md`.
 - Usage limit hit: `send_later` just after the reset, naming this brief and the next item.
-- The owner may send a short NOVA list during the run (their pick from `NOVA_SINCE_669.md`): add it after item 12.
 
 ## Before item 1
 1. Merge `claude/modest-rubin-x43t7z` (discussion 10: review notes, page sheets, mock-ups, this brief) into the
@@ -73,6 +72,24 @@ What's New for the APK, `main` and the README forward at signing, a walkthrough 
     licence and "Source <site>" on two lines and a QR code to the project's site; licence text in the right column
     with Back to the list. Replaces R43 and R44 (no shrinking panels, no stray corners). Old About screens stay on the
     no-old-screens list. Renders beside each frame. Release notes for 0.158.25 already grouped by page.
+
+## NOVA fixes (owner approved all five, 11 Dec; `NOVA_SINCE_669.md` › "Checked again 11 Dec")
+Bring in NOVA's own commits (6.6.10–6.6.12, aos-AVP `nova`, aos-MediaLib and aos-FileCoreLibrary `v6.6`) for these
+only; keep our changes where they overlap; a test for each, as NOVA's tests or our own. Not the library bundle
+(FFmpeg 9.1 etc.), not N3, not sshj.
+16. **Playback that doesn't fail silently:** clean exit when a video can't open; another copy tried when a source or
+    its encoding fails (fits Play Which Copy, J2: the chosen copy first, a notice when the other plays); the next
+    episode prefers the copy in the same folder; crash when the video output ends; late video info ignored after the
+    player closed; MediaCodec buffer release not retried.
+17. **Lip sync:** A/V drift recovery, fewer audio underruns, sync with plain PCM and at other speeds, a positive
+    audio delay kept on PCM fallback; AC3 recoding completes and decoded audio is delayed correctly while recoding.
+18. **Refresh rate:** the choice no longer depends on the TV's mode order or rounding and never falls below the
+    film's rate; playback survives the TV changing refresh rate and a notification sound.
+19. **Subtitles:** UTF-16 subtitle files load; subtitles drawn on the OpenGL overlay are properly transparent.
+20. **Library matching:** TMDB caches per refresh; a show cached only when every season succeeds; plot and artwork
+    refreshed on a whole-show rescrape; original show language kept across episode saves; no extra scraper pass when
+    nothing is left; older viewings never overwrite a newer watched status. If this item keeps the build red, sign
+    without it and list it as not built.
 
 ## After signing
 - Release notes, What's New (grouped by page, P120), walkthrough list, `main` and README forward, PROJECT_STATUS.
