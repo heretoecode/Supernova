@@ -71,6 +71,11 @@ to the row. Rows: flag (real locales) or globe, **language in words**, pills, ti
 **Seek preview: Off · Chapter pictures · Video frames** (Settings › Playback). Off = the time box only: the time alone
 in a small dark box with the 1 px white edge, over the knob (owner, 4 Dec, `refine-0158-19/tv/01b`); never "Episode"
 or any other word when there is no chapter name.
+What each choice shows while scrubbing (spelled out 11 Dec, R61): **Chapter pictures** = the picture of the chapter
+you're scrubbing through (the same picture as its card in the Chapters strip); it changes only when you cross into the
+next chapter; instant, costs nothing. **Video frames** = a picture of (nearly) the moment you're on: the nearest frame
+the app has made (one every few seconds to a minute, depending on length), changing as you move; costs some work in
+the background while you watch.
 - **Controls position (owner, 4 Dec, P64, `refine-0158-19/tv/01`, `02`):** at rest the control line sits near the foot
 (about 900 px at 1080p) with the Chapters · Episodes tabs waiting under it; Down opens the strip and the controls ride
 up with it. Pause and Settings are 52 px small boxes, their icon and word centred.
