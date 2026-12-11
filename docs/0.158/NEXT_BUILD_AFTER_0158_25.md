@@ -28,7 +28,11 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   icons keep their colour; R86 filter lists beside the Filters menu; R87 Match chips Any · All with a ticked-list icon;
   R88 Your Own Range first, counts and only decades with titles; R89 service logos stay in colour; R90 keyboard over
   the Customise panel; R91 genre icons on own pages, Drama its own icon; R92 languages A to Z with flags; R93 Sort by
-  ‹ ›, no shared icons; R94 studio and network logos in white.
+  ‹ ›, no shared icons; R94 studio and network logos in white. R91 also: TV's joint genres counted under the film ones (Action &
+  Adventure → Action and Adventure; Sci-Fi & Fantasy → Science Fiction and Fantasy; War & Politics → War).
+  **Bugs:** R95 Watched / In progress counts for shows; R96 held-key scrolling (two rows built ahead, one steady
+  speed while held, no swallowed presses); R97 metadata refreshed only when old or new, paused while scrolling or
+  playing; R98 no Home "featured" step when opening a library page.
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);
