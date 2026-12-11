@@ -1,6 +1,6 @@
 # Walkthrough: 0.158.25 (11 Dec 2026)
 
-Install **0.158.25** once it is signed (Settings › About must say 0.158.25). The items not proven first, then page by
+Install **0.158.25** (signed 11 Dec, run 48792311779) (Settings › About must say 0.158.25). The items not proven first, then page by
 page in the app's order. Note anything that looks or behaves wrong; judge colours from Hold-Home screenshots only.
 **★ = built but not proven by a render or test on the Shield: look hardest at these.**
 
