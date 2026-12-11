@@ -64,6 +64,25 @@ public class NoOldScreensTest
         assertTrue("Old screens reachable from Settings: " + found, found.isEmpty());
     }
 
+    /**
+     * P120 (SETTINGS.md › About): About opens nothing over itself: not NOVA's old About and licence screens, nor the
+     * 27 Nov page's floating lists, pop-ups and reader. Everything opens in its right column.
+     */
+    static final String[] NEVER_FROM_ABOUT = {
+        "FoundationAboutActivity", "FoundationAboutWorkspace", "VideoSettingsLicencesFragment", "AboutLists.popup",
+        "PreviewDialog.list(", "PreviewDialog.readText(", "PreviewDialog.message(", "startActivity(",
+    };
+
+    @Test
+    public void p120AboutOpensNothingOverItself() throws IOException
+    {
+        List<String> found = new ArrayList<>();
+        String about = read(Path.of(
+            "src/main/java/com/archos/mediacenter/video/leanback/settings/SettingsAboutPage.java"));
+        check("SettingsAboutPage", about, NEVER_FROM_ABOUT, found);
+        assertTrue("Old screens reachable from About: " + found, found.isEmpty());
+    }
+
     /** Never opens from Details (DETAILS.md), including a streaming title's own Supernova page (RULES §18). */
     static final String[] NEVER_FROM_DETAILS = {
         "PreviewRemoteDetailsActivity", "InputMethodManager", "showSoftInput", "LibraryHealthActivity",

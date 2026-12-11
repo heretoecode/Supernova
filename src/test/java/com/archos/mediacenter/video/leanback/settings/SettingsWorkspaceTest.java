@@ -235,66 +235,93 @@ public class SettingsWorkspaceTest {
     }
 
     /**
-     * Stage 5 (SETTINGS.md › About, mock-ups settings-v3/tv/16 v5): the version line, Services › and Open-source
-     * licences ›, then What's New in two columns: versions on the left, the focused version's notes on the right;
-     * Right moves into the notes, Left back to the version.
+     * P120 (SETTINGS.md › About; about-redesign/tv/05, 06): two columns. Moving down the left column shows each item
+     * on the right; Right goes into it and Left comes back; the left row keeps its underline while the remote is on
+     * the right. Before P120: two buttons, then a list of versions beside their notes.
      */
     @Test
-    public void aboutShowsTwoButtonsAndWhatsNewInTwoColumns() throws Exception {
+    public void p120AboutIsTwoColumnsAndTheLeftItemShowsOnTheRight() throws Exception {
         workspace.open(7, null);
         layout();
         assertNotNull(tagged("about.version"));
-        assertNotNull(tagged("about.services"));
-        assertNotNull(tagged("about.licences"));
+        assertNotNull(tagged("about.mark"));
         workspace.enter();
         layout();
-        assertTrue("Down from the tab lands on Services", tagged("about.services").hasFocus());
-        View first = tagged("about.version.0"), second = tagged("about.version.1");
-        TextView notes = (TextView)tagged("about.notes");
-        assertTrue(second.requestFocus());
-        layout();
-        String secondNotes = notes.getText().toString();
-        assertTrue(first.requestFocus());
-        layout();
-        assertNotEquals("the notes follow the focused version", secondNotes, notes.getText().toString());
+        View whatsNew = tagged("about.left.whatsnew");
+        assertTrue("Down from the tab lands on What's New", whatsNew.hasFocus());
+        SettingsAboutPage page = (SettingsAboutPage)tagged("about.columns").getParent();
+        assertEquals(SettingsAboutPage.WHATS_NEW, page.shown());
+        key(KeyEvent.KEYCODE_DPAD_DOWN);
+        assertTrue(tagged("about.left.earlier").hasFocus());
+        assertEquals("Down shows Earlier versions", SettingsAboutPage.EARLIER, page.shown());
         key(KeyEvent.KEYCODE_DPAD_RIGHT);
-        assertTrue("Right moves into the notes", notes.hasFocus());
+        assertTrue("Right moves into the right column", tagged("about.earlier").hasFocus());
+        assertEquals("the path underline on the row it came from", View.VISIBLE,
+                     tagged("about.path.earlier").getVisibility());
         key(KeyEvent.KEYCODE_DPAD_LEFT);
-        assertTrue("Left goes back to the version", first.hasFocus());
+        assertTrue("Left goes back to the row", tagged("about.left.earlier").hasFocus());
+        assertEquals(View.INVISIBLE, tagged("about.path.earlier").getVisibility());
+        key(KeyEvent.KEYCODE_DPAD_DOWN);
+        assertEquals(SettingsAboutPage.SERVICES, page.shown());
+        key(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertTrue("into the first service", tagged("about.service.TMDB").hasFocus());
+        assertTrue("Back from the right column to its row", workspace.back());
+        layout();
+        assertTrue(tagged("about.left.services").hasFocus());
         com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(root, "s5-about");
     }
 
-    /**
-     * RULES §20, `19b`: each item's pop-up has one 170 px QR code and no buttons; a bundled licence opens in the
-     * reader on OK.
-     */
+    /** P120: QR codes in About are 128 px at 1080p; a service with no single-colour mark gets a monogram. */
     @Test
-    public void aboutPopUpsHaveOneQrCodeAndALicenceReader() throws Exception {
-        workspace.open(7, null);
-        layout();
-        SettingsAboutPage page = (SettingsAboutPage)tagged("about.version").getParent();
-        com.archos.mediacenter.video.about.AboutCredits.Entry component = null;
-        for (com.archos.mediacenter.video.about.AboutCredits.Entry entry
-             : com.archos.mediacenter.video.about.AboutCredits.load(host.get()))
-            if (!entry.service && !entry.textAsset.isEmpty()) {
-                component = entry;
-                break;
-            }
-        assertNotNull("a component with its licence bundled", component);
-        page.details(component);
-        Dialog dialog = ShadowDialog.getLatestDialog();
-        View decor = dialog.getWindow().getDecorView();
-        View codeRow = decor.findViewWithTag("about.popup.code");
-        assertNotNull("one QR code in the pop-up", codeRow);
-        ImageView code = (ImageView)((android.view.ViewGroup)codeRow).getChildAt(0);
-        int side = SettingsAboutPage.codeSide(host.get().getResources().getDisplayMetrics().heightPixels);
-        assertEquals(side, code.getLayoutParams().width);
+    public void p120AboutCodesAre128pxAndLogosAreWhite() throws Exception {
+        assertEquals(128, SettingsAboutPage.aboutCodeSide(1080));
         assertEquals(170, SettingsAboutPage.codeSide(1080));
-        com.archos.mediacenter.video.leanback.PreviewPagesTest.captureMenu(dialog, "s5-about-licence");
-        codeRow.performClick();
-        Dialog text = ShadowDialog.getLatestDialog();
-        assertNotSame("the licence opens in the reader", dialog, text);
-        text.dismiss();
+        assertEquals("OS", SettingsAboutPage.monogram("OpenSubtitles"));
+        assertEquals("JW", SettingsAboutPage.monogram("JustWatch"));
+        assertEquals("TI", SettingsAboutPage.monogram("TheIntroDB"));
+        assertTrue(SettingsAboutPage.logoId("TMDB") != 0);
+        assertTrue(SettingsAboutPage.logoId("Trakt") != 0);
+        assertEquals(0, SettingsAboutPage.logoId("OpenSubtitles"));
+        assertEquals("Walkthrough fixes", SettingsAboutPage.sentence("walkthrough fixes"));
+        java.util.List<com.archos.mediacenter.video.about.AboutCredits.Entry> rows =
+            SettingsAboutPage.components(com.archos.mediacenter.video.about.AboutCredits.load(host.get()));
+        int androidx = 0;
+        for (com.archos.mediacenter.video.about.AboutCredits.Entry row : rows)
+            if (row.name.equals("AndroidX"))
+                androidx++;
+        assertEquals("the AndroidX libraries are one row", 1, androidx);
+        assertEquals("Player components first", "Player", AboutLists.group(rows.get(0)));
+    }
+
+    /** P120: notes grouped by page with "### Page"; every version keeps a date; parts of one version are one. */
+    @Test
+    public void p120VersionsAreGroupedByPageAndDated() throws Exception {
+        org.json.JSONObject history = new org.json.JSONObject(
+            "{\"current\":{\"version\":\"0.3.2\",\"date\":\"2026-12-11\",\"notes\":["
+            + "\"## 0.3.2 (11 Dec 2026): fixes\",\"### Home\",\"One\",\"### Files\",\"Two\","
+            + "\"## 0.3.1 (9 Dec 2026): first\",\"Three\",\"## 0.3.1: more\",\"Four\"]},"
+            + "\"history\":[{\"version\":\"0.2\",\"date\":\"2026-11-19\",\"notes\":[\"Five\"]}]}");
+        java.util.List<AboutHistory.Release> releases = AboutHistory.releases(history);
+        assertEquals(3, releases.size());
+        AboutHistory.Release newest = releases.get(0);
+        assertEquals("0.3.2", newest.version);
+        assertEquals("11 Dec 2026", newest.date);
+        assertEquals("fixes", newest.summary);
+        assertEquals(java.util.Arrays.asList("Home", "Files"), newest.pages());
+        assertEquals(java.util.Arrays.asList("One"), newest.groups.get("Home"));
+        assertEquals("0.3.1", releases.get(1).version);
+        assertEquals(java.util.Arrays.asList("Three", "Four"), releases.get(1).allNotes());
+        assertEquals("first, more", releases.get(1).summary);
+        assertEquals("19 Nov 2026", releases.get(2).date);
+        assertEquals("home", AboutHistory.iconOf("Home"));
+        // The shipped history: every version has a date and it starts at 0.133 (P119).
+        java.io.InputStream in = host.get().getAssets().open("foundation/release-history.json");
+        String json = new java.util.Scanner(in, "UTF-8").useDelimiter("\\A").next();
+        java.util.List<AboutHistory.Release> shipped =
+            AboutHistory.releases(new org.json.JSONObject(json));
+        for (AboutHistory.Release release : shipped)
+            assertFalse("a date for " + release.version, release.date.isEmpty());
+        assertEquals("0.133", shipped.get(shipped.size() - 1).version);
     }
 
     /**

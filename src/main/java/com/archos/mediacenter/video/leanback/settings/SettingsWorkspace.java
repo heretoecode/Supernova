@@ -1288,6 +1288,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             return backup.back();
         if (about != null && about.handleBack())
             return true;
+        // P120: Back in About's right column goes to its left row (from a licence's text, to the list first).
+        if (aboutPage != null && aboutPage.handleBack())
+            return true;
         // `scanning-rules/tv/03`: Back leaves Add a name without adding, back to Skip folders named.
         if (ADD_NAME_PAGE.equals(section)) {
             backToSkipFolders();

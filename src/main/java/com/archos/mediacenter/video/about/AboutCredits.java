@@ -38,6 +38,25 @@ public final class AboutCredits
                 throw new JSONException("Incomplete credit");
             }
         }
+
+        private Entry(Entry from, String newName)
+        {
+            id = from.id;
+            name = newName;
+            version = from.version;
+            licence = from.licence;
+            url = from.url;
+            role = from.role;
+            textAsset = from.textAsset;
+            licenceSource = from.licenceSource;
+            service = from.service;
+        }
+
+        /** The same credit under another name (About shows the AndroidX libraries as one row, P120). */
+        public Entry renamed(String newName)
+        {
+            return new Entry(this, newName);
+        }
     }
 
     public static List<Entry> load(Context context) throws IOException
