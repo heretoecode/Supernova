@@ -155,6 +155,17 @@ public final class LibraryScanController
                            number(event, "added", 0), number(event, "removed", -1), number(event, "updated", 0),
                            System.currentTimeMillis(), SystemClock.elapsedRealtime(),
                            failure(event.getStringExtra("failure_class"), event.getStringExtra("failure_stage")));
+        // R50: three sign-in failures in a row pause a source; a scan that signs in clears the count.
+        if (accepted && application != null && ("complete".equals(phase) || "failed".equals(phase)
+                                                 || "partial".equals(phase)))
+        {
+            boolean signIn = failure(event.getStringExtra("failure_class"), event.getStringExtra("failure_stage"))
+                             == ScanProgress.Failure.SIGN_IN && event.getStringExtra("failure_class") != null;
+            final Context app = application;
+            final String scanned = source;
+            final boolean complete = "complete".equals(phase);
+            IO.execute(() -> ScanSourceHealth.scanned(app, scanned, signIn, complete));
+        }
         if (accepted)
         {
             DESCRIPTIONS.put(batch + ":" + source, new SourceDescription(kind, location));

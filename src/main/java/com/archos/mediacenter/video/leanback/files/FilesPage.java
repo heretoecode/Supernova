@@ -375,6 +375,17 @@ public final class FilesPage extends LinearLayout
     }
 
     /** A saved connection on the Connections tab. */
+    /** R50: true when any of the connection's folders is paused after three sign-in failures. */
+    private boolean pausedFolder(Connection connection)
+    {
+        for (android.net.Uri folder : connection.folders)
+        {
+            if (com.archos.mediacenter.video.scanning.ScanSourceHealth.paused(getContext(), folder))
+                return true;
+        }
+        return com.archos.mediacenter.video.scanning.ScanSourceHealth.paused(getContext(), connection.root);
+    }
+
     public static final class Connection
     {
         public final String name;
@@ -2107,7 +2118,10 @@ public final class FilesPage extends LinearLayout
             actions.add(new Action("Edit", "edit", () -> openForm(connection.root, connection.name)));
             if (!off)
             {
-                actions.add(new Action("Test", "done", () -> testConnection(connection, key)));
+                actions.add(new Action("Test", "done", () -> {
+                    com.archos.mediacenter.video.scanning.ScanSourceHealth.resume(getContext(), connection.folders);
+                    testConnection(connection, key);
+                }));
                 actions.add(new Action("Turn off", "pause", () -> setConnectionOff(connection, true)));
             }
             actions.add(new Action("Remove", "discard", () -> removeConnection(connection)));
@@ -2118,7 +2132,10 @@ public final class FilesPage extends LinearLayout
                 : outcomes.containsKey(key) ? outcomes.get(key)
                 : ConnectionLine.kind(scheme) + " · " + (connection.folders.size() > 1
                     ? FilesPageData.folderNames(connection.folders) : count(connection.videos, "video"));
-            String pill = off ? "Off" : connection.reachable == null ? null : ConnectionLine.pill(connection.reachable);
+            // R50: a folder that failed sign-in three scans in a row is paused: the row says Needs a look.
+            boolean paused = !off && pausedFolder(connection);
+            String pill = off ? "Off" : paused ? ConnectionLine.NEEDS_A_LOOK
+                : connection.reachable == null ? null : ConnectionLine.pill(connection.reachable);
             actionRow(column, ConnectionLine.kind(scheme).equals("WebDAV") ? "cloud" : "integration", title, second,
                       pill, actions, true);
             if (off)
