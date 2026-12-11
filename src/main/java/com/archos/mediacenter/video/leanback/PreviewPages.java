@@ -734,10 +734,16 @@ public final class PreviewPages extends FrameLayout {
         lastInteraction = SystemClock.elapsedRealtime();
         if (featuredIndicators != null)
             featuredIndicators.resetFill();
+        heroClock.interval(heroInterval());
         heroClock.input(lastInteraction);
         removeCallbacks(rotateFeatured);
-        if (tab == 0 && isAttachedToWindow())
-            postDelayed(rotateFeatured, HeroRotationPolicy.IDLE_MS);
+        if (tab == 0 && isAttachedToWindow()) {
+            postDelayed(rotateFeatured, heroClock.interval());
+            // R40: the first change is one interval away, so the pill fills over it from the press.
+            if (featuredIndicators != null && list != null && !list.canScrollVertically(-1) && motionAllowed()
+                && featuredCandidates().size() > 1)
+                featuredIndicators.fillOver(heroClock.interval());
+        }
     }
 
     /** Settings › Library › Home Hero › Change every; 8 seconds unless chosen. */
@@ -754,8 +760,9 @@ public final class PreviewPages extends FrameLayout {
     private void startHeroClock() {
         removeCallbacks(rotateFeatured);
         if (tab == 0 && isAttachedToWindow()) {
+            heroClock.interval(heroInterval());
             heroClock.resume(SystemClock.elapsedRealtime());
-            postDelayed(rotateFeatured, HeroRotationPolicy.IDLE_MS);
+            postDelayed(rotateFeatured, heroClock.interval());
         } else
             heroClock.suspend();
     }
@@ -777,8 +784,8 @@ public final class PreviewPages extends FrameLayout {
             if (!isAttachedToWindow())
                 return;
             long now = SystemClock.elapsedRealtime();
-            // Judgement call (HOME.md reads both ways): the hero keeps changing after 30 s idle even with focus on
-            // it, as tested since 0.158; the dot fills whenever a change is coming.
+            // Judgement call (HOME.md reads both ways): the hero keeps changing with focus on it (its More button),
+            // as tested since 0.158; R40: the first change one interval after the last key press.
             boolean visible = tab == 0 && hasWindowFocus() && isShown() && !list.canScrollVertically(-1);
             int count = featuredCandidates().size();
             heroClock.interval(heroInterval());
@@ -787,7 +794,7 @@ public final class PreviewPages extends FrameLayout {
                 heroMinute.fill(featuredIndicators.fillNow());
             if (changed)
                 changeFeatured(1, false);
-            boolean idle = now - lastInteraction >= HeroRotationPolicy.IDLE_MS;
+            boolean idle = heroClock.idle(now);
             heroMinute(now, changed, HeroMinute.heldBy(tab == 0, hasWindowFocus(), !list.canScrollVertically(-1),
                                                        idle, motionAllowed(), count));
             if (featuredIndicators != null) {

@@ -8,7 +8,11 @@ import java.util.function.Predicate;
 
 /** Deterministic hero policy, independent of rendering, Android clocks and playback launch intent. */
 public final class HeroRotationPolicy {
-    public static final long IDLE_MS = 30_000, INTERVAL_MS = 8_000;
+    /**
+     * R40 (owner, 10 Dec; RULES §14): the first automatic change comes one interval after the last key press (it
+     * waited 30 s, never an owner decision), then one per interval.
+     */
+    public static final long INTERVAL_MS = 8_000;
     public static final int TARGET = 10, PER_TYPE = 5;
     private static final int[] WEIGHTED_TURNS = {0, 0, 1, 2, 3};
     private HeroRotationPolicy() { }
@@ -69,10 +73,27 @@ public final class HeroRotationPolicy {
 
         public void resume(long elapsed) { active = true; input(elapsed); }
         public void suspend() { active = false; }
-        public void input(long elapsed) { inputAt = elapsed; nextAt = elapsed + IDLE_MS; }
+        public void input(long elapsed) {
+            inputAt = elapsed;
+            nextAt = elapsed + interval;
+        }
+
+        /** R40: true once a whole interval has passed since the last key press. */
+        public boolean idle(long elapsed) {
+            return elapsed - inputAt >= interval;
+        }
+
+        public long interval() {
+            return interval;
+        }
+
         public boolean due(long elapsed, boolean homeAndHeroVisible, boolean motionAllowed, int poolSize) {
-            if (!active || !homeAndHeroVisible || !motionAllowed || poolSize < 2 || elapsed - inputAt < IDLE_MS || elapsed < nextAt) return false;
-            nextAt = elapsed + interval; return true;
+            if (!active || !homeAndHeroVisible || !motionAllowed || poolSize < 2)
+                return false;
+            if (!idle(elapsed) || elapsed < nextAt)
+                return false;
+            nextAt = elapsed + interval;
+            return true;
         }
         public long delay(long elapsed) { return Math.max(1, nextAt - elapsed); }
     }

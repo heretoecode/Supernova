@@ -40,15 +40,27 @@ public class HeroRotationPolicyTest {
         assertEquals(1,HeroRotationPolicy.select(tiny,Collections.emptyList(),row->true).size());
         assertTrue(HeroRotationPolicy.select(sources,Collections.emptyList(),row->false).isEmpty());
     }
-    @Test public void thirtySecondIdleEightSecondCadenceAndRemoteResetAreExact(){
-        HeroRotationPolicy.Clock clock=new HeroRotationPolicy.Clock();clock.resume(100);
-        assertFalse(clock.due(30099,true,true,10));assertTrue(clock.due(30100,true,true,10));
-        assertFalse(clock.due(38099,true,true,10));assertTrue(clock.due(38100,true,true,10));
-        clock.input(39000);assertFalse(clock.due(46000,true,true,10));assertTrue(clock.due(69000,true,true,10));
+    /** R40 (owner, 10 Dec): the first change one interval after the last key press (it was 30 s), then each interval. */
+    @Test
+    public void r40FirstChangeOneIntervalAfterTheLastPressThenEveryInterval() {
+        HeroRotationPolicy.Clock clock = new HeroRotationPolicy.Clock();
+        clock.resume(100);
+        assertFalse(clock.due(8_099, true, true, 10));
+        assertTrue("8 s after the last press", clock.due(8_100, true, true, 10));
+        assertFalse(clock.due(16_099, true, true, 10));
+        assertTrue("then every interval", clock.due(16_100, true, true, 10));
+        clock.input(17_000);
+        assertFalse("a press starts the wait again", clock.due(24_999, true, true, 10));
+        assertTrue(clock.due(25_000, true, true, 10));
+        clock.interval(12_000);
+        clock.input(30_000);
+        assertFalse(clock.due(41_999, true, true, 10));
+        assertTrue("the chosen interval, 12 s", clock.due(42_000, true, true, 10));
     }
+
     @Test public void lifecycleHiddenHeroReducedMotionAndSingleTitleNeverAutoAdvance(){
         HeroRotationPolicy.Clock clock=new HeroRotationPolicy.Clock();clock.resume(0);clock.suspend();assertFalse(clock.due(30000,true,true,10));
         clock.resume(40000);assertFalse(clock.due(70000,false,true,10));assertFalse(clock.due(70000,true,false,10));assertFalse(clock.due(70000,true,true,1));
-        assertTrue(clock.due(70000,true,true,10));clock.resume(80000);assertFalse(clock.due(90000,true,true,10));
+        assertTrue(clock.due(70000,true,true,10));clock.resume(80000);assertFalse(clock.due(87999,true,true,10));
     }
 }

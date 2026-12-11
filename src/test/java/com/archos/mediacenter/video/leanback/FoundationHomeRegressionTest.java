@@ -448,7 +448,8 @@ public class FoundationHomeRegressionTest {
         HeroRotationPolicy.Clock clock = ReflectionHelpers.getField(pages, "heroClock");
         long input = ReflectionHelpers.getField(clock, "inputAt"),
              next = ReflectionHelpers.getField(clock, "nextAt");
-        assertEquals(30000, next - input);
+        // R40: the first change one interval (8 s by default) after the last key press.
+        assertEquals(8000, next - input);
         heroTime(root, Math.max(0, next - SystemClock.elapsedRealtime() - 1));
     }
 
