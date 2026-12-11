@@ -43,6 +43,9 @@ public final class ConnectionLine
         return kind + " · " + videos + (videos == 1 ? " video" : " videos") + " in your library";
     }
 
+    /** R50: a connection whose folder failed sign-in three scans in a row and is paused. */
+    public static final String NEEDS_A_LOOK = "Needs a look";
+
     public static String pill(Boolean reachable)
     {
         if (reachable == null)

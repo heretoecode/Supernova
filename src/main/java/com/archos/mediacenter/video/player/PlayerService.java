@@ -94,6 +94,10 @@ import com.archos.environment.ArchosUtils;
 
 import java.io.IOException;
 import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.Set;
+import com.archos.medialib.IMediaPlayer;
+import com.archos.mediacenter.video.leanback.PlayWhichCopy;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -813,6 +817,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         mPlayMode = mPreferences.getInt(KEY_PLAY_MODE, PLAYMODE_SINGLE);
         // Any start clears the binge-transition flag; onCompletion re-sets it when auto-advancing.
         mArrivedViaBingeTransition = false;
+        mPreparedThisSource = false;
         mSegmentOverride = null;
         mSegmentPrompt = null;
         mResume = intent.getIntExtra(RESUME, RESUME_NO);
@@ -1296,6 +1301,10 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                         log.debug("prepareSubs: onSuccess request player to check subs if {} = {}",
                                   logUri(mUri), logUri(uri));
                     mIsPreparingSubs = false;
+                    // R53: the report says whether subtitle files were found next to the video, not only when not.
+                    com.archos.mediacenter.video.diagnostics.Diagnostics.event(
+                        "subtitles_found", "looked_for", "files_next_to_the_video", "source",
+                        com.archos.mediacenter.video.diagnostics.Diagnostics.sourceType(mUri));
                     if (mUri.equals(uri))
                     {
                         // Check if AVOS metadata is cached (within 10 second TTL)
@@ -1331,7 +1340,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                         return;
                     mIsPreparingSubs = false;
                     // Step 4 item 12: the report counts plays where no subtitles were found.
-                    com.archos.mediacenter.video.diagnostics.Diagnostics.event("subtitles_not_found");
+                    // R53: "not found" means no subtitle file next to the video (subtitles inside the file are not
+                    // looked for here); the source says which kind of place was looked in.
+                    com.archos.mediacenter.video.diagnostics.Diagnostics.event(
+                        "subtitles_not_found", "looked_for", "files_next_to_the_video", "source",
+                        com.archos.mediacenter.video.diagnostics.Diagnostics.sourceType(mUri));
                     if (log.isDebugEnabled())
                         log.debug("prepareSubs: onNoSubtitlesFound - signaling subtitles ready latch");
                     if (mSubtitlesReadyLatch != null)
@@ -1437,6 +1450,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         void onFrontendDetached();
 
         void onFirstPlay();
+
+        /** NOVA 6.6.10 (b8d59b7c): the copy that was opening failed and another copy of it now plays. */
+        default void onPlayingAnotherCopy(String notice)
+        {
+        }
 
         // Called on the main thread once intro/outro segments have been fetched, so the
         // UI (e.g. the Play mode tile summary) can refresh if it is already displayed.
@@ -1697,10 +1715,10 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         Diagnostics.event("checkpoint_attempt", "periodic", periodic, "state", String.valueOf(mPlayerState),
                           "has_played", mPlaybackSession.hasPlayed, "failed", mPlaybackSession.failed);
         sampleJourneyTime();
-        // R16: while playing, settings are written at one moment every 30 s (the 10 s checkpoints in between go to
-        // the library only); pause, stop and leaving write at once.
+        // R47 (replaces R16's 30 s moment): while playing no setting is written; the periodic checkpoints go to the
+        // library only. Pause, stop and leaving write what is held in memory.
         long checkpointAt = SystemClock.elapsedRealtime();
-        boolean settingsDue = !periodic || coverageWrites().due(checkpointAt);
+        boolean settingsDue = PlaybackSettingsWrites.due(periodic);
         if (settingsDue)
         {
             flushCoverage();
@@ -2838,6 +2856,9 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                               : diagnosticMetadata.getVideoTrack().decoder);
         if (log.isDebugEnabled())
             log.debug("onPrepared()");
+        // A later failure belongs to this playback: switching copies then would lose its place (NOVA b8d59b7c).
+        mPreparedThisSource = true;
+        mTriedCopies.clear();
         mPlayerState = PlayerState.PREPARED;
         startSeekThumbnails();
         VideoMetadata.VideoTrack decoder = diagnosticMetadata == null ? null : diagnosticMetadata.getVideoTrack();
@@ -3115,8 +3136,75 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         mNextVideoId = -1;
     }
 
+    /** NOVA 6.6.10 (b8d59b7c): copies of the episode now opening that were already tried; cleared once one plays. */
+    private final Set<Long> mTriedCopies = new HashSet<>();
+    private boolean mPreparedThisSource;
+
+    /**
+     * Whether another copy may play where this one failed: a source that can't be reached or an encoding this
+     * device can't play. Player-wide failures go straight to the message (NOVA 6.6.10, b8d59b7c). Pure.
+     */
+    static boolean canTryAnotherCopy(int errorCode, int extra)
+    {
+        switch (errorCode)
+        {
+        case IMediaPlayer.MEDIA_ERROR_VE_FILE_ERROR:
+        case IMediaPlayer.MEDIA_ERROR_VE_CONNECTION_ERROR:
+        case IMediaPlayer.MEDIA_ERROR_VE_VIDEO_NOT_SUPPORTED:
+        case IMediaPlayer.MEDIA_ERROR_VE_AUDIO_NOT_SUPPORTED:
+        case IMediaPlayer.MEDIA_ERROR_VE_TOO_BIG_FOR_STREAM:
+        case IMediaPlayer.MEDIA_ERROR_VE_TOO_BIG_FOR_CODEC:
+        case IMediaPlayer.MEDIA_ERROR_VE_NOT_INTERLEAVED:
+        case IMediaPlayer.MEDIA_ERROR_NOT_VALID_FOR_PROGRESSIVE_PLAYBACK:
+            return true;
+        case IMediaPlayer.MEDIA_ERROR_VE_ERROR:
+            return extra == IMediaPlayer.MEDIA_ERROR_VEQ_MPG4_UNSUPPORTED
+                || extra == IMediaPlayer.MEDIA_ERROR_VEQ_PROFILE_AND_LEVEL_UNSUPPORTED
+                || extra == IMediaPlayer.MEDIA_ERROR_VEQ_AUDIO_PROFILE_AND_LEVEL_UNSUPPORTED
+                || extra == IMediaPlayer.MEDIA_ERROR_VEQ_INTERLACED_NOT_SUPPORTED;
+        case IMediaPlayer.MEDIA_ERROR_UNKNOWN:
+            return extra == android.media.MediaPlayer.MEDIA_ERROR_IO
+                || extra == android.media.MediaPlayer.MEDIA_ERROR_TIMED_OUT
+                || extra == android.media.MediaPlayer.MEDIA_ERROR_MALFORMED
+                || extra == android.media.MediaPlayer.MEDIA_ERROR_UNSUPPORTED;
+        default:
+            return false;
+        }
+    }
+
+    /** Plays the next untried copy of the episode that failed to open; false when none is left. */
+    private boolean tryAnotherCopy()
+    {
+        Episode failed = null;
+        for (PreviewLibraryLoader.Entry entry : playerEpisodes())
+            if (entry.media instanceof Episode && ((Video)entry.media).getId() == mVideoId)
+                failed = (Episode)entry.media;
+        mTriedCopies.add(mVideoId);
+        for (Episode copy : PreviewVariants.otherCopies(playerEpisodes(), mVideoId))
+        {
+            if (!mTriedCopies.add(copy.getId()))
+                continue;
+            String notice = PlayWhichCopy.failedCopyNotice(PlayWhichCopy.where(this, copy.getFileUri()),
+                failed == null ? "this device" : PlayWhichCopy.where(this, failed.getFileUri()));
+            Diagnostics.event("copy_fell_back", "reason", "failed_to_open", "tried", mTriedCopies.size());
+            mNextUri = copy.getUri();
+            mNextVideoId = copy.getId();
+            advancePlayback(false);
+            if (mPlayerFrontend != null)
+                mPlayerFrontend.onPlayingAnotherCopy(notice);
+            return true;
+        }
+        mTriedCopies.clear();
+        return false;
+    }
+
     @Override public boolean onError(int errorCode, int errorQualCode, String msg)
     {
+        if (!mPreparedThisSource && canTryAnotherCopy(errorCode, errorQualCode) && tryAnotherCopy())
+        {
+            log.warn("Playback failure code={} qualifier={}: playing another copy", errorCode, errorQualCode);
+            return true;
+        }
         closeSeekThumbnails(false);
         log.warn("Playback failure code={} qualifier={} source={} lastPosition={} duration={} state={}", errorCode,
                  errorQualCode, mPlaybackSession.selectedSource, mPlaybackSession.lastKnownPositionMs,
@@ -3130,7 +3218,9 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         }
         if (mPlayerFrontend != null)
         {
-            mPlayerFrontend.onError(errorCode, errorQualCode, msg);
+            // NOVA 6.6.10 (c0a2af12): a failure the player handled (message shown, playback closed) is not also
+            // treated as the video finishing.
+            return mPlayerFrontend.onError(errorCode, errorQualCode, msg);
         }
         return false;
     }

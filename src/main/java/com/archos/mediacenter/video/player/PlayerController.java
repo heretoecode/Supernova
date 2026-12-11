@@ -167,7 +167,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         FLAG_SIDE_CONTROL_BAR | FLAG_SIDE_SYSTEM_BAR | FLAG_SIDE_ACTION_BAR | FLAG_SIDE_VOLUME_BAR;
     private static final int FLAG_SIDE_ALL = FLAG_SIDE_ALL_EXCEPT_UNLOCK_INSTRUCTIONS | FLAG_SIDE_UNLOCK_INSTRUCTIONS;
 
-    /** Owner 2 Nov 2026: Play/Pause and Settings are rounded rectangles (corner 12), matching buttons elsewhere. */
+    /** Small boxes elsewhere on the HUD; pause / play and Settings are GlassCircle since P117 (11 Dec). */
     static final float HUD_BUTTON_RADIUS_DP = SupernovaStyle.SMALL_BOX_RADIUS_DP;
     private static final int STATUS_BAR_DISABLE_NOTIFICATION_ICONS = 0x00020000;
     private static final int STATUS_BAR_DISABLE_NOTIFICATION_ALERTS = 0x00040000;
@@ -1816,6 +1816,11 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         if (moreGroup instanceof ViewGroup)
             SupernovaStyle.applyButtonGroup(
                 (ViewGroup)moreGroup, SupernovaStyle.Surface.HUD);
+        // P117 (owner, 11 Dec; RULES §19): pause / play and Settings are round glass buttons, 60 px at 1080p.
+        if (pauseGroup != null)
+            GlassCircle.apply(pauseGroup);
+        if (moreGroup != null)
+            GlassCircle.apply(moreGroup);
         mProgress.setFocusable(true);
         mProgress.setFocusableInTouchMode(true);
         mProgress.setBackgroundColor(Color.TRANSPARENT);

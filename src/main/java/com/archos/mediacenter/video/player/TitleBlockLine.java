@@ -94,6 +94,25 @@ public final class TitleBlockLine
      * The facts for a video from the library in memory: a film's year, length and genres; an episode's length with
      * its show's year and genres. "" while the library has not been read.
      */
+    /** R45: the facts line Preparing playback drew for a video, so the player draws the very same line. */
+    private static long rememberedId = -1;
+    private static String rememberedFacts = "";
+
+    /** Preparing playback keeps the line it drew ("2025 · 55 min · Drama · Mystery · Crime"). */
+    public static synchronized void remember(long videoId, String facts)
+    {
+        if (videoId <= 0 || facts == null || facts.isEmpty())
+            return;
+        rememberedId = videoId;
+        rememberedFacts = facts;
+    }
+
+    /** The line Preparing playback drew for this video, or "" if it drew none. */
+    public static synchronized String remembered(long videoId)
+    {
+        return videoId > 0 && videoId == rememberedId ? rememberedFacts : "";
+    }
+
     public static String factsFor(long videoId, long durationMs)
     {
         com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot library =

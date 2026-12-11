@@ -375,6 +375,17 @@ public final class FilesPage extends LinearLayout
     }
 
     /** A saved connection on the Connections tab. */
+    /** R50: true when any of the connection's folders is paused after three sign-in failures. */
+    private boolean pausedFolder(Connection connection)
+    {
+        for (android.net.Uri folder : connection.folders)
+        {
+            if (com.archos.mediacenter.video.scanning.ScanSourceHealth.paused(getContext(), folder))
+                return true;
+        }
+        return com.archos.mediacenter.video.scanning.ScanSourceHealth.paused(getContext(), connection.root);
+    }
+
     public static final class Connection
     {
         public final String name;
@@ -494,6 +505,13 @@ public final class FilesPage extends LinearLayout
         connections.clear();
         connections.addAll(latest);
         connectionActions = actions;
+        // P118: once the library has caught up with a Remove, the folder is forgotten here (so adding it again shows).
+        java.util.Iterator<android.net.Uri> removed = removedTopFolders.iterator();
+        while (removed.hasNext())
+        {
+            if (!listed(removed.next()))
+                removed.remove();
+        }
         // P94: an open Top Folders page follows its connection's latest counts, or closes if it has gone.
         if (topFolders != null)
         {
@@ -503,7 +521,8 @@ public final class FilesPage extends LinearLayout
                 if (connection.root != null && connection.root.equals(topFolders.root))
                     same = connection;
             }
-            topFolders = same != null && same.folders.size() > 1 ? same : null;
+            // P118: a page left with one folder after a Remove stays until Back; Open then browses it at once.
+            topFolders = same != null && !same.folders.isEmpty() ? same : null;
         }
         show(tabs.openTab());
     }
@@ -1269,12 +1288,24 @@ public final class FilesPage extends LinearLayout
         return MismatchStore.looksWrong(video);
     }
 
+    /**
+     * R49 (11 Dec report): the folder-name patterns were built again every time a folder opened (a freeze of about
+     * 1 s on the main thread); each is built once.
+     */
+    static final java.util.regex.Pattern SEASON_FOLDER =
+        java.util.regex.Pattern.compile("(?i)(season|series|specials)[ ._-]*\\d*");
+    private static final java.util.regex.Pattern EXTENSION = java.util.regex.Pattern.compile("\\.[A-Za-z0-9]{2,4}$");
+    private static final java.util.regex.Pattern EPISODE =
+        java.util.regex.Pattern.compile("(?i)[ ._-]s(\\d{1,2})[ ._-]?e(\\d{1,3})");
+    private static final java.util.regex.Pattern YEAR = java.util.regex.Pattern.compile("[ ._(\\[-](19|20)\\d\\d");
+    private static final java.util.regex.Pattern SEPARATORS = java.util.regex.Pattern.compile("[._]+");
+
     /** The folder that names the title: the parent, or the grandparent when the parent is "Season 01". */
     static String showFolder(android.net.Uri uri)
     {
         android.net.Uri folder = uri == null ? null : parent(uri);
         String name = folder == null ? null : folder.getLastPathSegment();
-        if (name != null && name.matches("(?i)(season|series|specials)[ ._-]*\\d*"))
+        if (name != null && SEASON_FOLDER.matcher(name).matches())
         {
             android.net.Uri above = parent(folder);
             return above == null ? name : above.getLastPathSegment();
@@ -1567,9 +1598,8 @@ public final class FilesPage extends LinearLayout
      */
     static String bestGuess(String fileName, String where)
     {
-        String name = fileName == null ? "" : fileName.replaceAll("\\.[A-Za-z0-9]{2,4}$", "");
-        java.util.regex.Matcher episode =
-            java.util.regex.Pattern.compile("(?i)[ ._-]s(\\d{1,2})[ ._-]?e(\\d{1,3})").matcher(name);
+        String name = fileName == null ? "" : EXTENSION.matcher(fileName).replaceAll("");
+        java.util.regex.Matcher episode = EPISODE.matcher(name);
         String title = name;
         String tail = "";
         if (episode.find())
@@ -1579,13 +1609,13 @@ public final class FilesPage extends LinearLayout
         }
         else
         {
-            java.util.regex.Matcher year = java.util.regex.Pattern.compile("[ ._(\\[-](19|20)\\d\\d").matcher(name);
+            java.util.regex.Matcher year = YEAR.matcher(name);
             if (year.find())
             {
                 title = name.substring(0, year.start());
             }
         }
-        title = title.replaceAll("[._]+", " ").trim();
+        title = SEPARATORS.matcher(title).replaceAll(" ").trim();
         if (title.isEmpty() || title.length() < 2)
         {
             return "No guess yet" + (where == null || where.isEmpty() ? "" : " · " + where);
@@ -2107,7 +2137,10 @@ public final class FilesPage extends LinearLayout
             actions.add(new Action("Edit", "edit", () -> openForm(connection.root, connection.name)));
             if (!off)
             {
-                actions.add(new Action("Test", "done", () -> testConnection(connection, key)));
+                actions.add(new Action("Test", "done", () -> {
+                    com.archos.mediacenter.video.scanning.ScanSourceHealth.resume(getContext(), connection.folders);
+                    testConnection(connection, key);
+                }));
                 actions.add(new Action("Turn off", "pause", () -> setConnectionOff(connection, true)));
             }
             actions.add(new Action("Remove", "discard", () -> removeConnection(connection)));
@@ -2118,7 +2151,10 @@ public final class FilesPage extends LinearLayout
                 : outcomes.containsKey(key) ? outcomes.get(key)
                 : ConnectionLine.kind(scheme) + " · " + (connection.folders.size() > 1
                     ? FilesPageData.folderNames(connection.folders) : count(connection.videos, "video"));
-            String pill = off ? "Off" : connection.reachable == null ? null : ConnectionLine.pill(connection.reachable);
+            // R50: a folder that failed sign-in three scans in a row is paused: the row says Needs a look.
+            boolean paused = !off && pausedFolder(connection);
+            String pill = off ? "Off" : paused ? ConnectionLine.NEEDS_A_LOOK
+                : connection.reachable == null ? null : ConnectionLine.pill(connection.reachable);
             actionRow(column, ConnectionLine.kind(scheme).equals("WebDAV") ? "cloud" : "integration", title, second,
                       pill, actions, true);
             if (off)
@@ -2167,9 +2203,16 @@ public final class FilesPage extends LinearLayout
      */
     private void openServer(Connection connection)
     {
-        if (connection.folders.size() <= 1)
+        if (foldersLeft(connection.folders, removedTopFolders) <= 1)
         {
-            openConnection(connection.root, connection.name);
+            // P118: with one folder left (after a Remove too), Open browses that folder straight away.
+            android.net.Uri only = connection.root;
+            for (android.net.Uri folder : connection.folders)
+            {
+                if (!removedTopFolders.contains(folder))
+                    only = folder;
+            }
+            openConnection(connection.folders.size() <= 1 ? connection.root : only, connection.name);
             return;
         }
         topFolders = connection;
@@ -2182,8 +2225,8 @@ public final class FilesPage extends LinearLayout
 
     /**
      * P94 Top Folders (versions-and-folders/tv/04, 05): each folder with Included / Excluded; the focused row shows
-     * Open · Exclude (Include on an excluded one); Add a folder; the note. Exclude leaves the folder listed, marked
-     * Excluded, with a notice and Undo.
+     * Open · Exclude · Remove (Include on an excluded one; Remove from P118); Add a folder; the note. Exclude leaves
+     * the folder listed, marked Excluded, with a notice and Undo; Remove takes it off the connection.
      */
     private void topFoldersPage(LinearLayout column)
     {
@@ -2198,6 +2241,8 @@ public final class FilesPage extends LinearLayout
         {
             android.net.Uri folder = connection.folders.get(i);
             String label = labels[i];
+            if (removedTopFolders.contains(folder))
+                continue;
             boolean out = LibraryChanges.excluded(getContext(), folder);
             List<Action> actions = new java.util.ArrayList<>();
             actions.add(new Action("Open", "right", () -> {
@@ -2208,6 +2253,7 @@ public final class FilesPage extends LinearLayout
                 actions.add(new Action("Include", "plus", () -> setFolderExcluded(connection, folder, label, false)));
             else
                 actions.add(new Action("Exclude", "hero-exclude", () -> setFolderExcluded(connection, folder, label, true)));
+            actions.add(new Action("Remove", "discard", () -> removeTopFolder(connection, folder, label)));
             actionRow(column, "folder", label, topFolderLine(connection.videosIn(folder), out, lookedInAt()),
                       out ? "Excluded" : "Included", actions, true);
         }
@@ -2262,6 +2308,64 @@ public final class FilesPage extends LinearLayout
             show(CONNECTIONS);
             focusContent();
         }
+    }
+
+    /** P118: top folders removed on this page, hidden at once while the library catches up (Undo shows them). */
+    private final java.util.Set<android.net.Uri> removedTopFolders = new java.util.HashSet<>();
+
+    /**
+     * P118 (owner, 11 Dec): Remove on a top folder, exactly as Remove on a folder in the connection's form (P61): the
+     * row goes at once, the notice says what leaves the library, Undo puts the folder back.
+     */
+    private void removeTopFolder(Connection connection, android.net.Uri folder, String label)
+    {
+        boolean saved = LibraryChanges.apply(getContext(), selection -> selection.remove(folder));
+        if (!saved)
+            return;
+        removedTopFolders.add(folder);
+        com.archos.mediacenter.video.leanback.UndoNotice.show(getContext(),
+            removedFolderNotice(label, connection.name, connection.videosIn(folder)),
+            () -> undoRemoveTopFolder(folder), "Understood", "check", () -> { });
+        show(CONNECTIONS);
+        focusContent();
+    }
+
+    private void undoRemoveTopFolder(android.net.Uri folder)
+    {
+        if (!LibraryChanges.apply(getContext(), selection -> selection.include(folder)))
+            return;
+        removedTopFolders.remove(folder);
+        show(tabs.openTab());
+    }
+
+    private boolean listed(android.net.Uri folder)
+    {
+        for (Connection connection : connections)
+        {
+            if (connection.folders.contains(folder))
+                return true;
+        }
+        return false;
+    }
+
+    /** P118 / P61: the notice after Remove on a folder. Pure, for tests. */
+    static String removedFolderNotice(String folder, String connection, long videos)
+    {
+        String leaves = videos <= 0 ? "It was empty, so nothing leaves your library."
+            : videos + (videos == 1 ? " title leaves" : " titles leave") + " your library.";
+        return folder + " removed from " + connection + " · " + leaves + " Nothing is deleted on the server.";
+    }
+
+    /** P118: the folders a Top Folders page still lists (removed ones go at once). Pure, for tests. */
+    static int foldersLeft(List<android.net.Uri> folders, java.util.Set<android.net.Uri> removed)
+    {
+        int left = 0;
+        for (android.net.Uri folder : folders)
+        {
+            if (!removed.contains(folder))
+                left++;
+        }
+        return left;
     }
 
     /** Tests outside this package. */

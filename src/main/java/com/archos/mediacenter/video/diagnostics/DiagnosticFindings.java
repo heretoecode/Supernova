@@ -212,6 +212,7 @@ final class DiagnosticFindings
             stalls.add(end.optLong("duration_ms"));
         int late = named(window, "playback_late_frame_notice").size();
         int noSubtitles = named(window, "subtitles_not_found").size();
+        int subtitles = named(window, "subtitles_found").size();
         int plays = named(window, "playback_begin").size();
         if (plays == 0 && starts.isEmpty())
             return "Playback: nothing played in this report\n\n";
@@ -228,7 +229,9 @@ final class DiagnosticFindings
             text.append(" · FINDING: one stall of ").append(most(stalls) / 1000).append(" s");
         text.append('\n');
         text.append("  Late or dropped frames reported: ").append(late).append('\n');
-        text.append("  Subtitles looked for and not found: ").append(noSubtitles).append('\n');
+        // R53: found and not found, so "none found" is told apart from "not looked for".
+        text.append("  Subtitle files next to the video: ").append(subtitles).append(" found, ").append(noSubtitles)
+            .append(" not found, ").append(Math.max(0, plays - subtitles - noSubtitles)).append(" not looked for\n");
         return text.append('\n').toString();
     }
 

@@ -4,6 +4,59 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
+## 0.158.25 (code 1605) — 11 Dec 2026: walkthrough fixes, a new About page and five of NOVA's fixes
+`BRIEF_0158_G.md` in one build: the bugs from the 0.158.24 walkthrough, the 11 Dec diagnostics fixes, the approved
+changes (R40, P117–P120) and NOVA 6.6.10's Java fixes (items 16, 18, 20; their native parts and items 17 and 19 wait
+for an engine build). Judgement calls in `JUDGEMENT_CALLS_0158_G.md`.
+
+**Home**
+- **R40** the big picture changes for the first time one interval (8 s by default) after your last key press, then
+  every interval; the pill fills over the wait.
+
+**Library pages**
+- **R42** Movies and TV Shows have no Customise page; only your own pages do.
+- **R41** holding Down or Up scrolls the grid evenly row to row, easing out on the last row; one press still glides.
+- **R46** the library is read one request at a time, and a page that waited reuses the read that just finished.
+
+**Files**
+- **P118** Top Folders: Open · Exclude · Remove. Remove takes the folder out at once, with a notice (Undo ·
+  Understood); with one folder left, Open browses it straight away.
+- **R50** a connection's old second record leaves the scanner's list; a source that refuses its sign-in three times
+  in a row is paused and marked Needs a look on Connections, and Test brings it back.
+- **R49** looking for devices runs on its own thread, so the page no longer waits for it.
+
+**Player**
+- **P117** pause / play and Settings are 60 px round glass buttons (solid white with a black icon on focus);
+  Settings is the cog alone.
+- **R47** playback settings are written when a video pauses or stops, never while it plays.
+- **NOVA (16)** when a copy can't be opened, another copy of the same episode is tried, with a notice; the next
+  episode plays from the same folder as the last when there are several copies; a late video-info call after the
+  player closes is ignored, and the player's error reaches its message.
+- **NOVA (18)** the TV's refresh rate is chosen to match the film whatever order the TV lists its modes in, and never
+  below the film's rate.
+
+**Preparing playback**
+- **R45 + R51** the title, picture and age badge appear together, at once or within a third of a second; an episode
+  shows its show's logo; it cross-fades into the first picture, and the player draws the same facts line.
+
+**Settings**
+- **P120** About is two columns: This version (What's New, Earlier versions) and Credits (Services, Open-source
+  licences) on the left, the chosen item on the right. Notes are grouped by page and every version is dated; services
+  and licences open in place with white logos and 128 px QR codes; licence text reads in the right column.
+- **P119** What's New starts at 0.133.
+
+**General**
+- **R48 + R52** the diagnostics report names the right page even with diagnostics off, counts each exit once, counts
+  only Settings changes as "changed back", and leaves out the hero's two-line synopsis, which is meant to look that way.
+- **R53** subtitle files next to a video are counted as found, not found or not looked for.
+- **NOVA (20)** library matching: TMDB answers are kept for one refresh; a whole show is cached only once every season
+  succeeds; a whole-show rescrape refreshes the plot and artwork and keeps your chosen poster; an episode save keeps the
+  show's original language; no empty extra scraper pass.
+
+**Not in this build:** NOVA's lip-sync and subtitle fixes (items 17, 19) and item 16's two engine fixes (native: an
+engine build of their own); the TV changing refresh rate by itself (NOVA a9a5e043); older viewings never overwriting a
+newer watched status (NOVA 43e3d29, needs NOVA's newer viewing history); R49's Settings list.
+
 ## 0.158.24 (code 1604) — 10 Dec 2026: connections, NOVA, today's fixes and diagnostics that find the faults
 Steps 3 and 4 of `BRIEF_0158_F.md` in one build (owner, 10 Dec: there is no separate 0.158.23 APK): NOVA's fixes,
 the SFTP diagnostics, Play Which Copy and the connection's Top Folders, the Stream buffer; the review fixes R27–R39,

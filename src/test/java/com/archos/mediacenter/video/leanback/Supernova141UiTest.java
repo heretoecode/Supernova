@@ -69,6 +69,19 @@ public class Supernova141UiTest {
         return s;
     }
 
+    private static boolean saysCustomisePage(View v) {
+        if (v instanceof TextView && "Customise page".contentEquals(((TextView) v).getText()))
+            return v.isShown();
+        if (!(v instanceof ViewGroup))
+            return false;
+        ViewGroup group = (ViewGroup) v;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            if (saysCustomisePage(group.getChildAt(i)))
+                return true;
+        }
+        return false;
+    }
+
     private void settle(View root) {
         for (int i = 0; i < 6; i++) {
             PreviewPagesTest.layout(root);
@@ -191,6 +204,42 @@ public class Supernova141UiTest {
             } finally {
                 host.pause().stop().destroy();
             }
+        }
+    }
+
+    /**
+     * R42 (owner, 11 Dec): Movies and TV Shows have no Customise page in their toolbar (LIBRARY.md); only your own
+     * pages (Documentaries is one) keep it. Failed on 0.158.24: both built-in pages showed "control:customise".
+     */
+    @Test
+    public void r42BuiltInPagesHaveNoCustomisePageAndOwnPagesDo() throws Exception {
+        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        try {
+            for (int tab : new int[] {1, 2}) {
+                PreviewPages pages = new PreviewPages(host.get(), (h, item) -> {});
+                host.get().setContentView(pages);
+                Snapshot library = source(8);
+                for (int id = 100; id < 106; id++)
+                    library.shows.add(new Entry(new Tvshow(id, "Series " + id, null, 1, 4, 0, "/fixture/tv/" + id), id,
+                                                id, "Drama"));
+                pages.setSnapshot(library);
+                pages.setTab(tab);
+                settle(pages);
+                assertNotNull("the toolbar is there on tab " + tab, pages.findViewWithTag("control:0"));
+                assertNull("no Customise page on tab " + tab, pages.findViewWithTag("control:customise"));
+                assertNull("no Customise page on tab " + tab, pages.findViewWithTag("custom.control.edit"));
+                assertFalse("no Customise page words on tab " + tab, saysCustomisePage(pages));
+                PreviewPagesTest.capture(pages, tab == 1 ? "r42-movies-toolbar" : "r42-tv-shows-toolbar");
+            }
+            PreviewPages own = new PreviewPages(host.get(), (h, item) -> {});
+            host.get().setContentView(own);
+            own.setSnapshot(source(8));
+            own.configureCustomLibrary(new CustomLibraryPage(), () -> {});
+            settle(own);
+            assertNotNull("your own page keeps Customise page", own.findViewWithTag("custom.control.edit"));
+            PreviewPagesTest.capture(own, "r42-own-page-toolbar");
+        } finally {
+            host.pause().stop().destroy();
         }
     }
 

@@ -158,6 +158,13 @@ public final class PlayWhichCopy
         return file.getHost() == null ? "Unknown" : file.getHost();
     }
 
+    /** NOVA 6.6.10 (b8d59b7c): the notice when the copy that was opening couldn't be played and another plays. */
+    public static String failedCopyNotice(String playingWhere, String failedWhere)
+    {
+        return "Playing the copy on " + playingWhere + ": the copy on " + failedWhere
+            + " couldn't be played. Your place and history carry on.";
+    }
+
     /** The copy notice's words (tv/02). */
     public static String fellBackNotice(String playingWhere, String missingWhere)
     {

@@ -71,6 +71,50 @@ public final class StaleConnections
         return found;
     }
 
+    /**
+     * R50: the scanner's folders that name a place another folder already names, spelt another way (sshj:// and
+     * sftp://, port 22 written or not): the first spelling stays, the others are the hidden second source the
+     * scanner went through (and whose sign-in failed). Order kept. Pure.
+     */
+    static List<String> duplicateScanRoots(Collection<String> rescan)
+    {
+        List<String> duplicates = new ArrayList<>();
+        java.util.Map<String, String> first = new java.util.HashMap<>();
+        if (rescan == null)
+            return duplicates;
+        for (String root : rescan)
+        {
+            if (root == null || root.isEmpty())
+                continue;
+            Uri address = Uri.parse(root);
+            if (address.getScheme() == null || !NETWORK.contains(address.getScheme().toLowerCase(Locale.ROOT)))
+                continue;
+            String key = ConnectionIdentity.key(address);
+            String kept = first.putIfAbsent(key, root);
+            // The very same spelling twice is one record to the database: deleting it would take both.
+            if (kept != null && !kept.equals(root) && !duplicates.contains(root))
+                duplicates.add(root);
+        }
+        return duplicates;
+    }
+
+    /** R50: takes the duplicate folder records out of the scanner's list (records only). Worker thread only. */
+    static int sweepScanner(Context context)
+    {
+        List<String> rescan = new ArrayList<>();
+        for (Uri uri : ShortcutDbAdapter.VIDEO.getRescanUris(context))
+            rescan.add(uri.toString());
+        int removed = 0;
+        for (String duplicate : duplicateScanRoots(rescan))
+        {
+            if (ShortcutDbAdapter.VIDEO.deleteShortcut(context, duplicate))
+                removed++;
+        }
+        if (removed > 0)
+            Diagnostics.event("scan_duplicate_sources_removed", "count", removed);
+        return removed;
+    }
+
     /** The owner's connections, as Files › Connections lists them; empty when they can't be read. */
     public static List<Uri> connections(Context context)
     {
@@ -189,6 +233,14 @@ public final class StaleConnections
         List<Uri> connections = connections(context);
         if (connections.isEmpty())
             return 0;
+        try
+        {
+            sweepScanner(context);
+        }
+        catch (RuntimeException unavailable)
+        {
+            Diagnostics.event("scan_duplicate_sources_skipped", "reason", unavailable.getClass().getSimpleName());
+        }
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         Set<String> sources = new LinkedHashSet<>(prefs.getStringSet(BrowserSelection.ROOTS, new HashSet<>()));
         List<String> staleSources = staleSources(sources, connections);

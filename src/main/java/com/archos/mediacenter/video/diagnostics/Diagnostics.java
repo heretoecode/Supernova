@@ -1486,11 +1486,55 @@ public final class Diagnostics
             state.edit().putString("last_actions", DiagnosticActions.joined()).apply();
     }
 
+    /** R48: a setting put back within a minute counts only when it was changed on a settings page. Pure. */
+    static boolean changedBackSignal(DiagnosticActions.Settings changes, boolean onSettingsPage, String key,
+                                     Object before, Object after, long now)
+    {
+        return onSettingsPage && changes.changedBack(key, before, after, now);
+    }
+
+    /** R48: true while a settings page is on the screen. */
+    private static volatile boolean settingsPageShown;
+    /** R52: the page under Settings, given back when Settings closes. */
+    private static volatile String underSettings = "";
+
+    /**
+     * R48 and R52: Settings is on the screen (or has gone). Only changes made while it shows count as the owner's,
+     * and time in Settings is labelled Settings, not "unknown".
+     */
+    public static void settingsShown(boolean shown)
+    {
+        long now = SystemClock.uptimeMillis();
+        if (shown && !settingsPageShown)
+        {
+            underSettings = openPage;
+            settingsPageShown = true;
+            pageOpened(openPage, "Settings", now);
+            uiState("settings", "none", "list", "none", "none", 0);
+        }
+        else if (!shown && settingsPageShown)
+        {
+            settingsPageShown = false;
+            pageOpened("Settings", underSettings, now);
+        }
+    }
+
+    /** R52: the page now open ("home", "movies" …, "Settings"). */
+    static String openPage()
+    {
+        return openPage;
+    }
+
     /** A page opened (Home, Movies, TV Shows, own pages, Files tabs): an action, and left within a second, a signal. */
     public static void pageOpened(String from, String to, long uptimeMs)
     {
         if (!enabled)
+        {
+            // The page open is still known (R52's checks ask for it), with nothing logged.
+            openPage = to == null ? "" : to;
+            openPageAt = uptimeMs;
             return;
+        }
         if (DiagnosticActions.leftQuickly(openPageAt, uptimeMs) && from != null && from.equals(openPage))
             event("frustration_signal", "kind", "page_left_quickly", "screen", from, "item", to,
                   "after_ms", uptimeMs - openPageAt);
@@ -1510,7 +1554,9 @@ public final class Diagnostics
             SETTINGS_SEEN.put(key, after);
         // Step 4 item 8: the spot-check "settings written while playing" counts these.
         event("setting_written", "key", key, "playing", !playback.isEmpty());
-        if (SETTING_CHANGES.changedBack(key, before, after, SystemClock.uptimeMillis()))
+        // R48 (11 Dec report): 90 "changed back" signals, all from the player's own resume-point writes. Only a
+        // setting changed by the owner on a settings page counts.
+        if (changedBackSignal(SETTING_CHANGES, settingsPageShown, key, before, after, SystemClock.uptimeMillis()))
             event("frustration_signal", "kind", "setting_changed_back", "screen", "Settings", "item", key);
     }
 
@@ -1649,10 +1695,16 @@ public final class Diagnostics
         {
             android.app.ActivityManager manager =
                 (android.app.ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);
+            // R52 (11 Dec report): the same exits were logged again at every start. Only the main process reads
+            // them, each exit is remembered by its process and time, and the record is written at once.
+            if (!context.getPackageName().equals(android.app.Application.getProcessName()))
+                return;
             long since = sessionState.getLong("exit_evidence_time", 0), latest = since;
+            java.util.Set<String> seen = new java.util.HashSet<>(
+                sessionState.getStringSet("exits_logged", java.util.Collections.emptySet()));
             for (ApplicationExitInfo info : manager.getHistoricalProcessExitReasons(context.getPackageName(), 0, 4))
             {
-                if (info.getTimestamp() <= since)
+                if (!DiagnosticExits.firstTime(seen, info.getPid(), info.getTimestamp(), since))
                     continue;
                 latest = Math.max(latest, info.getTimestamp());
                 event(exitEventName(info.getReason()), "last_actions", sessionState.getString("last_actions", ""),
@@ -1692,7 +1744,10 @@ public final class Diagnostics
                         event("android_exit_trace_unavailable");
                     }
             }
-            sessionState.edit().putLong("exit_evidence_time", latest).apply();
+            sessionState.edit()
+                .putLong("exit_evidence_time", latest)
+                .putStringSet("exits_logged", DiagnosticExits.trimmed(seen))
+                .commit();
         }
         catch (RuntimeException unavailable)
         {

@@ -2,157 +2,300 @@ package com.archos.mediacenter.video.leanback.settings;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import com.archos.mediacenter.video.BuildConfig;
+import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.about.AboutCredits;
+import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
 import com.archos.mediacenter.video.leanback.FadeBands;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
+import com.archos.mediacenter.video.leanback.PreviewIcon;
+import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Settings › About (owner, 27 Nov 2026; SETTINGS.md, mock-ups {@code settings-v3/tv/16} v5, {@code 18}, {@code 19}):
- * the version lines, two small buttons (Services ›, Open-source licences ›) whose lists float beside the page with
- * each item's pop-up in front, and What's New in two columns: every version on the left, the focused version's notes
- * on the right. Right moves into the notes (Down / Up scroll them); Left goes back to the version.
+ * Settings › About (P120, owner 11 Dec 2026; SETTINGS.md › About; mock-ups about-redesign/tv/05, 06, 09, 10, 11):
+ * the version header, then two columns. The left third holds This version (What's New, Earlier versions) and Credits
+ * (Services, Open-source licences); the right two-thirds shows the chosen one. No pop-ups: moving down the left
+ * column shows each item on the right, Right goes into it, a focused service or licence opens in place, and Read the
+ * licence fills the right column with its text. Replaces the 27 Nov page (buttons, floating lists and pop-ups).
  */
 final class SettingsAboutPage extends LinearLayout
 {
     static final String NOVA_LINE = "based on NOVA 6.6.4";
-    private final List<TextView> versionRows = new ArrayList<>();
-    private final TextView notes;
-    private final ScrollView notesScroll;
-    private final TextView services;
-    private TextView lastVersion;
+    /** P120: QR codes in About are 128 px at 1080p (15% smaller than RULES §20's 170 px). */
+    static final int ABOUT_CODE_PX = 128;
+    static final String WHATS_NEW = "whatsnew";
+    static final String EARLIER = "earlier";
+    static final String SERVICES = "services";
+    static final String LICENCES = "licences";
+    private static final int SECOND = SupernovaStyle.TEXT_SECONDARY;
+    private static final int LINE = 0x2EFFFFFF;
+
+    private final List<AboutHistory.Release> releases;
+    private final Map<String, LinearLayout> leftRows = new LinkedHashMap<>();
+    private boolean rebuilding;
+    private final Map<String, View> leftMarks = new LinkedHashMap<>();
+    private final ScrollView rightScroll;
+    private final LinearLayout right;
+    private List<AboutCredits.Entry> credits;
+    private String shown;
+    private String lastLeft = WHATS_NEW;
+    private AboutCredits.Entry reading;
+    private final List<LinearLayout> openPanels = new ArrayList<>();
 
     SettingsAboutPage(Context context)
     {
         super(context);
         setOrientation(VERTICAL);
         setPadding(0, dp(8), 0, 0);
-        TextView title = text("Supernova " + BuildConfig.VERSION_NAME, 28, Color.WHITE, true);
-        title.setTag("about.version");
-        addView(title);
-        String day = BuildConfig.PREVIEW_BUILD_UTC.length() >= 10 ? BuildConfig.PREVIEW_BUILD_UTC.substring(0, 10)
-                                                                  : BuildConfig.PREVIEW_BUILD_UTC;
-        TextView built = text("Built " + day + " · " + NOVA_LINE + " · Android TV "
-                                  + Build.VERSION.RELEASE, 16, 0xFFC9D3E6, false);
-        addView(built);
-        LinearLayout buttons = new LinearLayout(context);
-        buttons.setOrientation(HORIZONTAL);
-        LayoutParams buttonsAt = new LayoutParams(-2, -2);
-        buttonsAt.topMargin = dp(16);
-        addView(buttons, buttonsAt);
-        services = button("Services ›", "about.services", this::openServices);
-        buttons.addView(services);
-        TextView licences = button("Open-source licences ›", "about.licences", this::openLicences);
-        LayoutParams gap = new LayoutParams(-2, -2);
-        gap.leftMargin = dp(12);
-        buttons.addView(licences, gap);
-        TextView heading = text("What's New", 16, Color.WHITE, true);
-        heading.setTag("about.heading");
-        LayoutParams headingAt = new LayoutParams(-2, -2);
-        headingAt.topMargin = dp(32);
-        headingAt.bottomMargin = dp(13);
-        addView(heading, headingAt);
+        releases = AboutHistory.releases(readHistory(context));
+        addView(header(context));
         LinearLayout columns = new LinearLayout(context);
         columns.setOrientation(HORIZONTAL);
-        addView(columns, new LayoutParams(-1, 0, 1));
-        ScrollView versionsScroll = new ScrollView(context);
-        versionsScroll.setVerticalScrollBarEnabled(false);
-        FadeBands.attach(versionsScroll);
-        LinearLayout versionList = new LinearLayout(context);
-        versionList.setOrientation(VERTICAL);
-        versionList.setTag("about.versions");
-        versionsScroll.addView(versionList);
-        columns.addView(versionsScroll, new LayoutParams(0, -1, 1));
-        notesScroll = new ScrollView(context);
-        notesScroll.setVerticalScrollBarEnabled(false);
-        FadeBands.attach(notesScroll);
-        notes = text("", 16, Color.WHITE, false);
-        notes.setTag("about.notes");
-        notes.setLineSpacing(dp(6), 1f);
-        notes.setFocusable(true);
-        notes.setFocusableInTouchMode(true);
-        notes.setPadding(dp(16), dp(4), dp(16), dp(4));
-        notes.setBackground(PreviewDialog.focus(context));
-        notes.setOnKeyListener((view, key, event) -> notesKeys(key, event));
-        notesScroll.addView(notes);
-        LayoutParams notesAt = new LayoutParams(0, -1, 2);
-        notesAt.leftMargin = dp(24);
-        columns.addView(notesScroll, notesAt);
-        for (String[] version : versions(readHistory(context)))
+        columns.setTag("about.columns");
+        LayoutParams columnsAt = new LayoutParams(-1, 0, 1);
+        columnsAt.topMargin = dp(14);
+        addView(columns, columnsAt);
+        LinearLayout left = new LinearLayout(context);
+        left.setOrientation(VERTICAL);
+        left.setTag("about.left");
+        columns.addView(left, new LayoutParams(0, -1, 1));
+        View divider = new View(context);
+        divider.setBackgroundColor(LINE);
+        LayoutParams dividerAt = new LayoutParams(Math.max(1, dp(1) / 2), -1);
+        dividerAt.leftMargin = dp(16);
+        dividerAt.rightMargin = dp(16);
+        columns.addView(divider, dividerAt);
+        rightScroll = new ScrollView(context);
+        rightScroll.setVerticalScrollBarEnabled(false);
+        rightScroll.setTag("about.rightScroll");
+        FadeBands.attach(rightScroll);
+        right = new LinearLayout(context);
+        right.setOrientation(VERTICAL);
+        right.setTag("about.right");
+        rightScroll.addView(right, new ScrollView.LayoutParams(-1, -2));
+        columns.addView(rightScroll, new LayoutParams(0, -1, 2));
+        String newest = releases.isEmpty() ? BuildConfig.VERSION_NAME : releases.get(0).version;
+        String pages = releases.isEmpty() ? "" : TextUtils.join(", ", releases.get(0).pages());
+        String oldest = releases.isEmpty() ? "" : releases.get(releases.size() - 1).version;
+        heading(left, "This version", "star", false);
+        leftRow(left, WHATS_NEW, "list", "What's New in " + newest, pages.isEmpty() ? "This version's changes" : pages);
+        leftRow(left, EARLIER, "history", "Earlier versions", "Back to " + oldest);
+        heading(left, "Credits", "favourite", true);
+        leftRow(left, SERVICES, "integrations", "Services", servicesLine());
+        leftRow(left, LICENCES, "file", "Open-source licences", "The software inside Supernova");
+        getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> markPath());
+        show(WHATS_NEW);
+    }
+
+    private View header(Context context)
+    {
+        LinearLayout header = new LinearLayout(context);
+        header.setOrientation(HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView mark = new ImageView(context);
+        mark.setTag("about.mark");
+        mark.setImageDrawable(new DoubleRingDrawable());
+        int pad = dp(6);
+        mark.setPadding(pad, pad, pad, pad);
+        GradientDrawable frame = new GradientDrawable();
+        frame.setCornerRadius(dp(8));
+        frame.setStroke(Math.max(1, dp(1)), Color.WHITE);
+        mark.setBackground(frame);
+        header.addView(mark, new LayoutParams(dp(36), dp(36)));
+        LinearLayout words = new LinearLayout(context);
+        words.setOrientation(VERTICAL);
+        TextView title = text("Supernova " + BuildConfig.VERSION_NAME, 22, Color.WHITE, true);
+        title.setTag("about.version");
+        words.addView(title);
+        String day = BuildConfig.PREVIEW_BUILD_UTC.length() >= 10 ? BuildConfig.PREVIEW_BUILD_UTC.substring(0, 10)
+                                                                  : BuildConfig.PREVIEW_BUILD_UTC;
+        TextView built = text("Built " + AboutHistory.day(day) + " · " + NOVA_LINE + " · Android TV "
+                              + Build.VERSION.RELEASE, 13, SECOND, false);
+        built.setTag("about.built");
+        words.addView(built);
+        LayoutParams wordsAt = new LayoutParams(-2, -2);
+        wordsAt.leftMargin = dp(12);
+        header.addView(words, wordsAt);
+        return header;
+    }
+
+    private String servicesLine()
+    {
+        int count = AboutLists.services(credits()).size();
+        return count + (count == 1 ? " service" : " services") + " Supernova uses";
+    }
+
+    private List<AboutCredits.Entry> credits()
+    {
+        if (credits == null)
         {
-            TextView row = button(version[0], "about.version." + versionRows.size(), null);
-            row.setOnFocusChangeListener((view, focused) -> {
-                if (focused)
-                {
-                    lastVersion = row;
-                    notes.setText(version[1]);
-                    notesScroll.scrollTo(0, 0);
-                }
-            });
-            row.setOnKeyListener((view, key, event) -> {
-                if (event.getAction() == KeyEvent.ACTION_DOWN && key == KeyEvent.KEYCODE_DPAD_RIGHT)
-                {
-                    return notes.requestFocus();
-                }
-                return false;
-            });
-            LayoutParams rowAt = new LayoutParams(-1, -2);
-            rowAt.bottomMargin = dp(4);
-            versionList.addView(row, rowAt);
-            versionRows.add(row);
+            try
+            {
+                credits = AboutCredits.load(getContext());
+            }
+            catch (Exception unreadable)
+            {
+                credits = new ArrayList<>();
+            }
         }
-        if (!versionRows.isEmpty())
+        return credits;
+    }
+
+    private void heading(LinearLayout column, String words, String icon, boolean gapAbove)
+    {
+        TextView heading = text(words, 16, Color.WHITE, false);
+        PreviewIcon.apply(heading, icon, 14);
+        LayoutParams at = new LayoutParams(-2, -2);
+        at.topMargin = gapAbove ? dp(32) : 0;
+        at.bottomMargin = dp(8);
+        at.leftMargin = dp(6);
+        column.addView(heading, at);
+    }
+
+    /** A left-column row: icon, title over its line, a chevron; filled white while focused (RULES §11). */
+    private void leftRow(LinearLayout column, String key, String icon, String title, String line)
+    {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setOrientation(HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setTag("about.left." + key);
+        row.setFocusable(true);
+        row.setFocusableInTouchMode(true);
+        row.setPadding(dp(12), dp(7), dp(10), dp(7));
+        row.setContentDescription(title + ", " + line);
+        ImageView mark = new ImageView(getContext());
+        mark.setImageDrawable(new PreviewIcon(icon));
+        row.addView(mark, new LayoutParams(dp(13), dp(13)));
+        LinearLayout words = new LinearLayout(getContext());
+        words.setOrientation(VERTICAL);
+        TextView name = text(title, 14, Color.WHITE, false);
+        name.setSingleLine(true);
+        name.setEllipsize(TextUtils.TruncateAt.END);
+        words.addView(name);
+        TextView second = text(line, 11, SECOND, false);
+        second.setSingleLine(true);
+        second.setEllipsize(TextUtils.TruncateAt.END);
+        words.addView(second);
+        LayoutParams wordsAt = new LayoutParams(0, -2, 1);
+        wordsAt.leftMargin = dp(12);
+        row.addView(words, wordsAt);
+        ImageView chevron = new ImageView(getContext());
+        chevron.setImageDrawable(new PreviewIcon("right"));
+        row.addView(chevron, new LayoutParams(dp(10), dp(10)));
+        PreviewDialog.whiteFillFocus(getContext(), row);
+        View.OnFocusChangeListener painted = row.getOnFocusChangeListener();
+        row.setOnFocusChangeListener((view, focused) -> {
+            painted.onFocusChange(view, focused);
+            if (focused && !rebuilding)
+            {
+                lastLeft = key;
+                show(key);
+            }
+        });
+        row.setOnClickListener(view -> enterRight());
+        row.setOnKeyListener((view, code, event) -> {
+            if (event.getAction() != KeyEvent.ACTION_DOWN)
+            {
+                return false;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_RIGHT)
+            {
+                return enterRight();
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_DPAD_UP)
+            {
+                return stepLeft(key, code == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : -1);
+            }
+            return false;
+        });
+        LinearLayout holder = new LinearLayout(getContext());
+        holder.setOrientation(VERTICAL);
+        holder.addView(row, new LayoutParams(-1, -2));
+        View underline = new View(getContext());
+        underline.setBackgroundColor(Color.WHITE);
+        underline.setVisibility(INVISIBLE);
+        underline.setTag("about.path." + key);
+        holder.addView(underline, new LayoutParams(-1, Math.max(1, dp(1))));
+        LayoutParams holderAt = new LayoutParams(-1, -2);
+        holderAt.bottomMargin = dp(4);
+        column.addView(holder, holderAt);
+        leftRows.put(key, row);
+        leftMarks.put(key, underline);
+    }
+
+    /**
+     * Down and Up move along the left rows in order (Android's own search could land in the right column). Up from
+     * the first row is left to the page, so it reaches the tabs; Down on the last row stays.
+     */
+    private boolean stepLeft(String from, int step)
+    {
+        List<String> keys = new ArrayList<>(leftRows.keySet());
+        int to = keys.indexOf(from) + step;
+        if (to < 0)
         {
-            notes.setText(versions(readHistory(context)).get(0)[1]);
+            return false;
+        }
+        if (to >= keys.size())
+        {
+            return true;
+        }
+        return leftRows.get(keys.get(to)).requestFocus();
+    }
+
+    /** RULES focus and path: the left row you came from keeps a bright underline while the remote is on the right. */
+    private void markPath()
+    {
+        boolean inRight = right.hasFocus();
+        for (Map.Entry<String, View> mark : leftMarks.entrySet())
+        {
+            mark.getValue().setVisibility(inRight && mark.getKey().equals(lastLeft) ? VISIBLE : INVISIBLE);
         }
     }
 
-    /** Down from the tabs lands on the first button. */
+    /** Down from the tabs lands on What's New. */
     boolean enter()
     {
-        return services.requestFocus();
+        LinearLayout first = leftRows.get(WHATS_NEW);
+        return first != null && first.requestFocus();
     }
 
-    /** Left in the notes goes back to the version they belong to (the workspace would otherwise leave the page). */
-    boolean handleLeft()
+    /** Right or OK on a left row: into the right column, on its first focusable item. */
+    boolean enterRight()
     {
-        if (notes.hasFocus() && lastVersion != null)
+        for (View view : right.getFocusables(FOCUS_FORWARD))
         {
-            return lastVersion.requestFocus();
-        }
-        View focus = findFocus();
-        View next = focus == null ? null : focus.focusSearch(View.FOCUS_LEFT);
-        if (next != null && isInside(next) && next != focus)
-        {
-            return next.requestFocus();
-        }
-        return false;
-    }
-
-    private boolean isInside(View view)
-    {
-        for (Object at = view; at instanceof View; at = ((View) at).getParent())
-        {
-            if (at == this)
+            if (view.isShown() && view.requestFocus())
             {
                 return true;
             }
@@ -160,150 +303,611 @@ final class SettingsAboutPage extends LinearLayout
         return false;
     }
 
-    private boolean notesKeys(int key, KeyEvent event)
+    /** Left in the right column goes back to the left row it belongs to; Left in the left column leaves (false). */
+    boolean handleLeft()
+    {
+        if (right.hasFocus())
+        {
+            LinearLayout row = leftRows.get(lastLeft);
+            return row != null && row.requestFocus();
+        }
+        return false;
+    }
+
+    /** Back: from a licence's text to the list, from the right column to its left row; false otherwise. */
+    boolean handleBack()
+    {
+        if (reading != null)
+        {
+            AboutCredits.Entry was = reading;
+            reading = null;
+            show(LICENCES);
+            View row = right.findViewWithTag("about.licence." + was.name);
+            if (row != null)
+            {
+                row.requestFocus();
+            }
+            return true;
+        }
+        return handleLeft();
+    }
+
+    /**
+     * Empties the right column. If the remote is in it, focus first moves to the left row it belongs to (quietly):
+     * otherwise Android hands it to the first thing on the screen, the Settings tabs, which open About afresh.
+     */
+    private void clearRight()
+    {
+        rebuilding = true;
+        LinearLayout row = leftRows.get(lastLeft);
+        if (right.hasFocus() && row != null)
+        {
+            row.requestFocus();
+        }
+        right.removeAllViews();
+    }
+
+    /** What the right column shows: whatsnew, earlier, services, licences or licence:<name>. For tests. */
+    String shown()
+    {
+        return shown;
+    }
+
+    /** Fills the right column with one of the left items. */
+    void show(String key)
+    {
+        if (key.equals(shown) && reading == null)
+        {
+            return;
+        }
+        shown = key;
+        reading = null;
+        clearRight();
+        rebuilding = false;
+        openPanels.clear();
+        if (WHATS_NEW.equals(key))
+        {
+            whatsNew();
+        }
+        else if (EARLIER.equals(key))
+        {
+            earlier();
+        }
+        else if (SERVICES.equals(key))
+        {
+            services();
+        }
+        else
+        {
+            licences();
+        }
+        rightScroll.scrollTo(0, 0);
+    }
+
+    /** `05`: the newest version, its date, summary and notes grouped by page, each group with its icon. */
+    private void whatsNew()
+    {
+        if (releases.isEmpty())
+        {
+            right.addView(text("This build could not read its version notes.", 15, SECOND, false));
+            return;
+        }
+        LinearLayout notes = scrollingNotes("about.whatsnew");
+        release(notes, releases.get(0), true);
+    }
+
+    /** `06`: every earlier version, newest first, back to 0.133 (P119). */
+    private void earlier()
+    {
+        LinearLayout notes = scrollingNotes("about.earlier");
+        for (int i = 1; i < releases.size(); i++)
+        {
+            release(notes, releases.get(i), false);
+        }
+    }
+
+    /** The notes block: focusable so Right can go into it; Down / Up scroll it (no focus box: RULES path). */
+    private LinearLayout scrollingNotes(String tag)
+    {
+        LinearLayout notes = new LinearLayout(getContext());
+        notes.setOrientation(VERTICAL);
+        notes.setTag(tag);
+        notes.setFocusable(true);
+        notes.setFocusableInTouchMode(true);
+        if (Build.VERSION.SDK_INT >= 26)
+        {
+            notes.setDefaultFocusHighlightEnabled(false);
+        }
+        notes.setOnKeyListener((view, code, event) -> scrollKeys(code, event));
+        right.addView(notes, new LayoutParams(-1, -2));
+        return notes;
+    }
+
+    private boolean scrollKeys(int code, KeyEvent event)
     {
         if (event.getAction() != KeyEvent.ACTION_DOWN)
         {
             return false;
         }
         int step = dp(120);
-        if (key == KeyEvent.KEYCODE_DPAD_DOWN)
+        if (code == KeyEvent.KEYCODE_DPAD_DOWN)
         {
-            notesScroll.smoothScrollBy(0, step);
+            rightScroll.smoothScrollBy(0, step);
             return true;
         }
-        if (key == KeyEvent.KEYCODE_DPAD_UP)
+        if (code == KeyEvent.KEYCODE_DPAD_UP)
         {
-            notesScroll.smoothScrollBy(0, -step);
+            rightScroll.smoothScrollBy(0, -step);
             return true;
         }
-        if (key == KeyEvent.KEYCODE_DPAD_LEFT)
+        if (code == KeyEvent.KEYCODE_DPAD_LEFT)
         {
             return handleLeft();
         }
-        return key == KeyEvent.KEYCODE_DPAD_RIGHT;
+        return code == KeyEvent.KEYCODE_DPAD_RIGHT;
     }
 
-    private void openServices()
+    private void release(LinearLayout into, AboutHistory.Release release, boolean grouped)
     {
-        openList("Services", true);
+        LinearLayout title = new LinearLayout(getContext());
+        title.setOrientation(HORIZONTAL);
+        title.setGravity(Gravity.CENTER_VERTICAL);
+        title.setTag("about.release." + release.version);
+        ImageView mark = new ImageView(getContext());
+        mark.setImageDrawable(new PreviewIcon("source"));
+        title.addView(mark, new LayoutParams(dp(12), dp(12)));
+        TextView number = text(release.version, 16, Color.WHITE, true);
+        LayoutParams numberAt = new LayoutParams(-2, -2);
+        numberAt.leftMargin = dp(8);
+        title.addView(number, numberAt);
+        TextView date = text(release.date.isEmpty() ? "" : " · " + release.date, 12, SECOND, false);
+        date.setTag("about.date." + release.version);
+        title.addView(date);
+        LayoutParams titleAt = new LayoutParams(-1, -2);
+        titleAt.topMargin = into.getChildCount() == 0 ? 0 : dp(20);
+        into.addView(title, titleAt);
+        if (!release.summary.isEmpty())
+        {
+            TextView summary = text(sentence(release.summary), 12, SECOND, false);
+            summary.setSingleLine(false);
+            into.addView(summary);
+        }
+        for (Map.Entry<String, List<String>> group : release.groups.entrySet())
+        {
+            String icon = AboutHistory.iconOf(group.getKey());
+            if (grouped && icon != null)
+            {
+                TextView page = text(group.getKey(), 12, SECOND, true);
+                page.setTag("about.group." + group.getKey());
+                PreviewIcon.apply(page, icon, 11);
+                LayoutParams pageAt = new LayoutParams(-2, -2);
+                pageAt.topMargin = dp(12);
+                pageAt.bottomMargin = dp(2);
+                into.addView(page, pageAt);
+            }
+            for (String line : group.getValue())
+            {
+                TextView note = text(line, 14, Color.WHITE, false);
+                note.setSingleLine(false);
+                note.setLineSpacing(dp(2), 1f);
+                LayoutParams noteAt = new LayoutParams(-1, -2);
+                noteAt.topMargin = dp(3);
+                into.addView(note, noteAt);
+            }
+        }
     }
 
-    private void openLicences()
+    /** "walkthrough fixes, …" → "Walkthrough fixes, …". Pure. */
+    static String sentence(String words)
     {
-        openList("Open-source licences", false);
+        if (words == null || words.isEmpty())
+        {
+            return "";
+        }
+        return Character.toUpperCase(words.charAt(0)) + words.substring(1);
+    }
+
+    /** `10`: one row per service with its white logo, name and what it supplies; the focused row opens in place. */
+    private void services()
+    {
+        TextView intro = text("Supernova gets its information from these services.", 13, SECOND, false);
+        LayoutParams introAt = new LayoutParams(-2, -2);
+        introAt.bottomMargin = dp(8);
+        right.addView(intro, introAt);
+        for (AboutCredits.Entry entry : AboutLists.services(credits()))
+        {
+            String name = AboutLists.serviceName(entry);
+            LinearLayout panel = panel();
+            TextView words = text(serviceWords(entry), 14, Color.WHITE, false);
+            words.setSingleLine(false);
+            words.setLineSpacing(dp(3), 1f);
+            words.setTag("about.service.words");
+            LinearLayout left = new LinearLayout(getContext());
+            left.setOrientation(VERTICAL);
+            left.addView(words);
+            TextView site = text(AboutLists.site(entry.url), 14, Color.WHITE, true);
+            LayoutParams siteAt = new LayoutParams(-2, -2);
+            siteAt.topMargin = dp(12);
+            left.addView(site, siteAt);
+            left.addView(text("Scan to visit", 12, SECOND, false));
+            panel.addView(left, new LayoutParams(0, -2, 1));
+            panel.addView(code(entry.url));
+            itemRow("about.service." + name, logo(name), name, AboutLists.serviceLine(name, entry.role), null, panel);
+        }
+    }
+
+    /** What a service supplies, and any wording it requires (TMDB's notice). Pure apart from the entry. */
+    static String serviceWords(AboutCredits.Entry entry)
+    {
+        String name = AboutLists.serviceName(entry);
+        if ("TMDB".equals(name))
+        {
+            return "Film and TV details, pictures and cast come from TMDB. This product uses the TMDB API but is not "
+                   + "endorsed or certified by TMDB.";
+        }
+        if ("Trakt".equals(name))
+        {
+            return "Your watch history, lists and what's trending come from Trakt, once you sign in under "
+                   + "Settings › Services.";
+        }
+        return TextUtils.isEmpty(entry.role) ? AboutLists.serviceLine(name, entry.role) : entry.role;
+    }
+
+    /** `11`: one row per component (name, what it does, licence); the focused row opens in place. */
+    private void licences()
+    {
+        TextView intro = text("Open-source software inside Supernova.", 13, SECOND, false);
+        LayoutParams introAt = new LayoutParams(-2, -2);
+        introAt.bottomMargin = dp(8);
+        right.addView(intro, introAt);
+        for (AboutCredits.Entry entry : components(credits()))
+        {
+            LinearLayout panel = panel();
+            LinearLayout left = new LinearLayout(getContext());
+            left.setOrientation(VERTICAL);
+            TextView read = text("Read the licence", 14, Color.WHITE, false);
+            read.setTag("about.read." + entry.name);
+            read.setFocusable(true);
+            read.setFocusableInTouchMode(true);
+            read.setPadding(dp(12), dp(6), dp(14), dp(6));
+            SupernovaStyle.applyButton(read, SupernovaStyle.Surface.STANDARD);
+            PreviewIcon.apply(read, "file", 12);
+            read.setOnClickListener(view -> readLicence(entry));
+            left.addView(read, new LayoutParams(-2, -2));
+            TextView source = text("Source", 12, SECOND, false);
+            LayoutParams sourceAt = new LayoutParams(-2, -2);
+            sourceAt.topMargin = dp(12);
+            left.addView(source, sourceAt);
+            TextView site = text(AboutLists.site(entry.url), 14, Color.WHITE, true);
+            site.setTag("about.source." + entry.name);
+            left.addView(site);
+            panel.addView(left, new LayoutParams(0, -2, 1));
+            // The QR code goes to the project's own site (P120), not its licence page.
+            panel.addView(code("https://" + AboutLists.site(entry.url)));
+            itemRow("about.licence." + entry.name, new PreviewIcon("codec"), entry.name, entry.role,
+                    AboutLists.shortLicence(entry.licence), panel);
+        }
     }
 
     /**
-     * The floating list beside the page (`18` Services, `19` licences, grouped with the search line); OK on an item
-     * opens its pop-up in front of it (`18b`, `19b`).
+     * The components as one row each: entries sharing a project site and licence text are one row (the AndroidX
+     * libraries, JUPnP's parts), in the licence list's groups (Player first). Pure apart from the entries.
      */
-    private void openList(String title, boolean wantServices)
+    static List<AboutCredits.Entry> components(List<AboutCredits.Entry> all)
     {
-        List<AboutCredits.Entry> all;
-        try
+        List<AboutCredits.Entry> rows = new ArrayList<>();
+        Map<String, AboutCredits.Entry> seen = new LinkedHashMap<>();
+        for (AboutCredits.Entry entry : AboutLists.licences(all))
         {
-            all = AboutCredits.load(getContext());
-        }
-        catch (Exception unreadable)
-        {
-            PreviewDialog.message(getContext(), title, "This build could not read its credits.", false,
-                                  new String[] {"Close"}, 0, index -> {
-                                  });
-            return;
-        }
-        List<AboutCredits.Entry> items = new ArrayList<>();
-        List<String> labels = new ArrayList<>();
-        List<String> icons = new ArrayList<>();
-        String heading = null;
-        List<AboutCredits.Entry> shown = wantServices ? AboutLists.services(all) : AboutLists.licences(all);
-        if (wantServices)
-        {
-            AboutCredits.Entry nova = AboutLists.builtOn(all);
-            if (nova != null)
+            if (entry.name.contains("NOVA Video Player"))
             {
-                shown.add(nova);
+                continue;
+            }
+            String key = entry.url + "|" + entry.textAsset + "|" + entry.licence;
+            AboutCredits.Entry first = seen.get(key);
+            if (first == null)
+            {
+                seen.put(key, entry);
+                rows.add(entry);
+            }
+            else if (entry.name.length() < first.name.length())
+            {
+                rows.set(rows.indexOf(first), entry);
+                seen.put(key, entry);
             }
         }
-        for (AboutCredits.Entry entry : shown)
+        for (int i = 0; i < rows.size(); i++)
         {
-            String group = wantServices ? (entry.service ? "Services" : AboutLists.BUILT_ON) : AboutLists.group(entry);
-            if (!group.equals(heading))
+            AboutCredits.Entry entry = rows.get(i);
+            if (entry.url != null && entry.url.endsWith("/androidx"))
             {
-                heading = group;
-                labels.add("— " + group);
-                icons.add(null);
-                items.add(null);
+                rows.set(i, entry.renamed("AndroidX"));
             }
-            boolean nova = wantServices && !entry.service;
-            String name = nova ? "NOVA Video Player" : wantServices ? AboutLists.serviceName(entry) : entry.name;
-            String detail = nova ? "The player Supernova grew from"
-                            : wantServices ? AboutLists.serviceLine(name, entry.role)
-                                           : AboutLists.shortLicence(entry.licence);
-            labels.add(name + "\t" + detail);
-            icons.add(wantServices ? "favourite" : "read licence");
-            items.add(entry);
         }
-        PreviewDialog.list(getContext(), title, labels.toArray(new String[0]), icons.toArray(new String[0]), index -> {
-            if (items.get(index) != null)
+        return rows;
+    }
+
+    /** The open part under a focused row: a shade with the words on the left and the QR code on the right. */
+    private LinearLayout panel()
+    {
+        LinearLayout panel = new LinearLayout(getContext());
+        panel.setOrientation(HORIZONTAL);
+        panel.setGravity(Gravity.CENTER_VERTICAL);
+        panel.setPadding(dp(14), dp(12), dp(12), dp(12));
+        panel.setTag("about.panel");
+        panel.setVisibility(GONE);
+        return panel;
+    }
+
+    private View code(String link)
+    {
+        ImageView code = new ImageView(getContext());
+        code.setTag("about.code");
+        code.setImageBitmap(qr(link));
+        GradientDrawable paper = new GradientDrawable();
+        paper.setColor(Color.WHITE);
+        paper.setCornerRadius(dp(5));
+        code.setBackground(paper);
+        int pad = dp(3);
+        code.setPadding(pad, pad, pad, pad);
+        int side = aboutCodeSide(getResources().getDisplayMetrics().heightPixels);
+        LayoutParams at = new LayoutParams(side, side);
+        at.leftMargin = dp(12);
+        code.setLayoutParams(at);
+        return code;
+    }
+
+    /** P120: About's QR codes are 128 px at 1080p, scaled with the screen's height. */
+    static int aboutCodeSide(int screenHeight)
+    {
+        return Math.round((float) ABOUT_CODE_PX * screenHeight / 1080f);
+    }
+
+    /**
+     * A service or licence row: icon, name, what it does and (licences) the licence on the right. Focus fills it
+     * white and opens its panel under it; another row's focus closes it (one QR code on screen, RULES §20).
+     */
+    private void itemRow(String tag, Drawable icon, String name, String what, String licence, LinearLayout panel)
+    {
+        LinearLayout box = new LinearLayout(getContext());
+        box.setOrientation(VERTICAL);
+        box.setTag(tag + ".box");
+        LinearLayout row = new LinearLayout(getContext());
+        row.setOrientation(HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setTag(tag);
+        row.setFocusable(true);
+        row.setFocusableInTouchMode(true);
+        row.setPadding(dp(10), dp(8), dp(12), dp(8));
+        row.setContentDescription(name + ", " + what);
+        ImageView mark = new ImageView(getContext());
+        mark.setImageDrawable(icon);
+        mark.setTag("about.logo");
+        row.addView(mark, new LayoutParams(dp(14), dp(14)));
+        TextView title = text(name, 15, Color.WHITE, false);
+        title.setSingleLine(true);
+        LayoutParams titleAt = new LayoutParams(0, -2, licence == null ? 3 : 2);
+        titleAt.leftMargin = dp(12);
+        row.addView(title, titleAt);
+        TextView second = text(what == null ? "" : what, 12, SECOND, false);
+        second.setSingleLine(true);
+        second.setEllipsize(TextUtils.TruncateAt.END);
+        row.addView(second, new LayoutParams(0, -2, licence == null ? 2 : 4));
+        if (licence != null)
+        {
+            TextView kind = text(licence, 12, Color.WHITE, true);
+            kind.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+            kind.setSingleLine(true);
+            row.addView(kind, new LayoutParams(0, -2, 2));
+        }
+        PreviewDialog.whiteFillFocus(getContext(), row);
+        View.OnFocusChangeListener painted = row.getOnFocusChangeListener();
+        row.setOnFocusChangeListener((view, focused) -> {
+            painted.onFocusChange(view, focused);
+            if (focused)
             {
-                details(items.get(index));
+                open(panel, box);
             }
         });
+        row.setOnKeyListener((view, code, event) -> {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_DPAD_LEFT)
+            {
+                return handleLeft();
+            }
+            return false;
+        });
+        box.addView(row, new LayoutParams(-1, -2));
+        box.addView(panel, new LayoutParams(-1, -2));
+        View line = new View(getContext());
+        line.setBackgroundColor(LINE);
+        line.setTag("about.rowline");
+        box.addView(line, new LayoutParams(-1, Math.max(1, dp(1) / 2)));
+        right.addView(box, new LayoutParams(-1, -2));
+    }
+
+    private void open(LinearLayout panel, LinearLayout box)
+    {
+        for (LinearLayout other : openPanels)
+        {
+            if (other != panel)
+            {
+                other.setVisibility(GONE);
+                ((View) other.getParent()).setBackground(null);
+            }
+        }
+        openPanels.clear();
+        panel.setVisibility(VISIBLE);
+        openPanels.add(panel);
+        GradientDrawable shade = new GradientDrawable();
+        shade.setColor(0xFF1E2128);
+        shade.setCornerRadius(SupernovaStyle.dp(getContext(), SupernovaStyle.SMALL_BOX_RADIUS_DP));
+        shade.setStroke(Math.max(1, dp(1) / 2), 0xB3FFFFFF);
+        box.setBackground(shade);
+    }
+
+    /** `09`: the licence's text fills the right column, Back to the list on top. */
+    void readLicence(AboutCredits.Entry entry)
+    {
+        shown = "licence:" + entry.name;
+        reading = entry;
+        // The focused Read button goes with the old views: while they go, a left row taking focus must not redraw the
+        // column over the licence (it did, in the 11 Dec conformance run).
+        clearRight();
+        openPanels.clear();
+        LinearLayout top = new LinearLayout(getContext());
+        top.setOrientation(HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView back = text("Back to the list", 14, Color.WHITE, false);
+        back.setTag("about.backToList");
+        back.setFocusable(true);
+        back.setFocusableInTouchMode(true);
+        back.setPadding(dp(10), dp(6), dp(14), dp(6));
+        SupernovaStyle.applyButton(back, SupernovaStyle.Surface.STANDARD);
+        PreviewIcon.apply(back, "chevrons", 12);
+        back.setOnClickListener(view -> handleBack());
+        back.setOnKeyListener((view, code, event) -> {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_DPAD_LEFT)
+            {
+                return handleLeft();
+            }
+            return false;
+        });
+        top.addView(back, new LayoutParams(-2, -2));
+        TextView title = text(entry.name + " · " + AboutLists.shortLicence(entry.licence), 16, Color.WHITE, true);
+        LayoutParams titleAt = new LayoutParams(-2, -2);
+        titleAt.leftMargin = dp(14);
+        top.addView(title, titleAt);
+        right.addView(top);
+        LinearLayout notes = scrollingNotes("about.licenceText");
+        TextView body = text(licenceText(entry), 13, Color.WHITE, false);
+        body.setTag("about.licenceBody");
+        body.setSingleLine(false);
+        body.setLineSpacing(dp(4), 1f);
+        LayoutParams bodyAt = new LayoutParams(-1, -2);
+        bodyAt.topMargin = dp(14);
+        notes.addView(body, bodyAt);
+        rightScroll.scrollTo(0, 0);
+        back.requestFocus();
+        rebuilding = false;
     }
 
     /**
-     * An item's pop-up (`18b`, `19b`; RULES §20): its words and one 170 px QR code to its site (a service) or its
-     * licence text (a component). A component whose licence is bundled also opens the whole text on OK.
+     * A service's mark in white (RULES §13 exception, P120): the official single-colour mark where one exists (TMDB,
+     * Trakt, YouTube, Sentry), otherwise a white monogram in a rounded square, as drawn in `10`.
      */
-    void details(AboutCredits.Entry entry)
+    Drawable logo(String service)
     {
-        boolean readable = !entry.service && !TextUtils.isEmpty(entry.textAsset);
-        String words;
-        String codeTitle;
-        String codeLine;
-        if (entry.service)
+        int id = logoId(service);
+        if (id != 0)
         {
-            words = entry.role;
-            if (entry.name.equals("TMDB"))
+            Drawable mark = getContext().getDrawable(id);
+            if (mark != null)
             {
-                words = "Film and TV details, pictures and cast come from TMDB.\nThis product uses the TMDB API but "
-                        + "is not endorsed or certified by TMDB.";
+                return mark.mutate();
             }
-            codeTitle = AboutLists.site(entry.url);
-            codeLine = "Scan to visit. Back returns to the list.";
         }
-        else
+        return new Monogram(monogram(service), getResources().getDisplayMetrics().density);
+    }
+
+    static int logoId(String service)
+    {
+        switch (service)
         {
-            words = entry.licence + "\n" + entry.role;
-            codeTitle = "The licence's full text";
-            codeLine = readable ? "Scan to read it on your phone, or OK to read it here. Back returns to the list."
-                                : "Scan to read it on your phone. Back returns to the list.";
-        }
-        android.app.Dialog popup = AboutLists.popup(getContext(), entry.name, words, qr(codeLink(entry)), codeTitle,
-                                                    codeLine);
-        View code = popup.getWindow() == null ? null
-                    : popup.getWindow().getDecorView().findViewWithTag("about.popup.code");
-        if (readable && code != null)
-        {
-            code.setOnClickListener(v -> PreviewDialog.readText(getContext(), licenceText(entry)));
+            case "TMDB":
+                return R.drawable.about_logo_tmdb;
+            case "Trakt":
+                return R.drawable.about_logo_trakt;
+            case "YouTube":
+                return R.drawable.about_logo_youtube;
+            case "Sentry":
+                return R.drawable.about_logo_sentry;
+            default:
+                return 0;
         }
     }
 
-    /** Where the item's QR code leads: a service's site, a component's licence text (its source, else its site). */
-    static String codeLink(AboutCredits.Entry entry)
+    /** The letters of a service's monogram (as drawn in `10`): "OpenSubtitles" → "OS". Pure. */
+    static String monogram(String service)
     {
-        if (!entry.service && !TextUtils.isEmpty(entry.licenceSource) && entry.licenceSource.startsWith("https://"))
+        switch (service)
         {
-            return entry.licenceSource;
+            case "OpenSubtitles":
+                return "OS";
+            case "JustWatch":
+                return "JW";
+            case "OMDb":
+                return "OM";
+            case "TheIntroDB":
+                return "TI";
+            case "IntroDB":
+                return "ID";
+            case "ChaptersDB":
+                return "CD";
+            case "Put.io":
+                return "PI";
+            default:
+                String letters = service.replaceAll("[^A-Za-z]", "");
+                return letters.length() >= 2 ? letters.substring(0, 2).toUpperCase(java.util.Locale.ROOT) : letters;
         }
-        return entry.url;
     }
 
-    /** RULES §20: a QR code is 170 px square at 1080p, scaled with the screen's height. */
-    static int codeSide(int screenHeight)
+    /** A white monogram in a thin rounded square: a service's mark where it has no single-colour one. */
+    static final class Monogram extends Drawable
     {
-        return Math.round(170f * screenHeight / 1080f);
+        private final String letters;
+        private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float line;
+
+        Monogram(String letters, float density)
+        {
+            this.letters = letters;
+            line = Math.max(1f, density * 0.9f);
+            ink.setColor(Color.WHITE);
+            ink.setTextAlign(Paint.Align.CENTER);
+            ink.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+            edge.setColor(Color.WHITE);
+            edge.setStyle(Paint.Style.STROKE);
+            edge.setStrokeWidth(line);
+        }
+
+        String letters()
+        {
+            return letters;
+        }
+
+        @Override
+        public void draw(Canvas canvas)
+        {
+            Rect b = getBounds();
+            RectF box = new RectF(b.left + line, b.top + line, b.right - line, b.bottom - line);
+            float corner = b.width() * 0.22f;
+            canvas.drawRoundRect(box, corner, corner, edge);
+            ink.setTextSize(b.height() * (letters.length() > 1 ? 0.42f : 0.55f));
+            float y = b.exactCenterY() - (ink.descent() + ink.ascent()) / 2f;
+            canvas.drawText(letters, b.exactCenterX(), y, ink);
+        }
+
+        @Override
+        public void setAlpha(int alpha)
+        {
+            ink.setAlpha(alpha);
+            edge.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(ColorFilter filter)
+        {
+            ink.setColorFilter(filter);
+            edge.setColorFilter(filter);
+            invalidateSelf();
+        }
+
+        @Override
+        public int getOpacity()
+        {
+            return PixelFormat.TRANSLUCENT;
+        }
     }
 
     private String licenceText(AboutCredits.Entry entry)
@@ -323,6 +927,22 @@ final class SettingsAboutPage extends LinearLayout
         {
             return entry.name + "\n\nLicence: " + entry.licence + "\n" + entry.url;
         }
+    }
+
+    /** Where the item's QR code leads: a service's site, a component's licence text (its source, else its site). */
+    static String codeLink(AboutCredits.Entry entry)
+    {
+        if (!entry.service && !TextUtils.isEmpty(entry.licenceSource) && entry.licenceSource.startsWith("https://"))
+        {
+            return entry.licenceSource;
+        }
+        return entry.url;
+    }
+
+    /** RULES §20: a QR code is 170 px square at 1080p, scaled with the screen's height. */
+    static int codeSide(int screenHeight)
+    {
+        return Math.round(170f * screenHeight / 1080f);
     }
 
     static Bitmap qr(String link)
@@ -418,6 +1038,11 @@ final class SettingsAboutPage extends LinearLayout
                 String heading = line.substring(3);
                 int colon = heading.indexOf(':');
                 title = colon > 0 ? heading.substring(0, colon).trim() : heading.trim();
+                int dated = title.indexOf(" (");
+                if (dated > 0)
+                {
+                    title = title.substring(0, dated);
+                }
                 body.setLength(0);
                 any = true;
                 continue;
@@ -459,21 +1084,6 @@ final class SettingsAboutPage extends LinearLayout
         {
             return null;
         }
-    }
-
-    private TextView button(String label, String tag, Runnable action)
-    {
-        TextView button = text(label, 16, Color.WHITE, false);
-        button.setTag(tag);
-        button.setFocusable(true);
-        button.setFocusableInTouchMode(true);
-        button.setPadding(dp(14), dp(6), dp(14), dp(6));
-        button.setBackground(PreviewDialog.focus(getContext()));
-        if (action != null)
-        {
-            button.setOnClickListener(view -> action.run());
-        }
-        return button;
     }
 
     private TextView text(String value, int size, int colour, boolean bold)

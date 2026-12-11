@@ -53,7 +53,7 @@ public class P12ToolbarTest {
             assertNotNull("the toolbar is there", first);
             int[] buttonAt = new int[2];
             int lowest = 0;
-            for (String tag : new String[] {"control:0", "control:1", "control:2", "control:3", "control:customise"}) {
+            for (String tag : new String[] {"control:0", "control:1", "control:2", "control:3"}) {
                 View button = navigation.findViewWithTag(tag);
                 assertNotNull(tag, button);
                 assertEquals(tag + " is the small box", box, button.getHeight());

@@ -159,8 +159,10 @@ public class P64ControlsTest
         float at = centre(seek) / (float)height;
         assertTrue("the control line near the foot (mock-up 928 of 1080 = 0.86): " + at, at >= 0.83f);
         int small = Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP * density());
-        assertEquals("Pause is the 52 px small box", small, root.findViewById(R.id.preview_pause_group).getHeight());
-        assertEquals("Settings is the 52 px small box", small, root.findViewById(R.id.preview_more_group).getHeight());
+        int glass = Math.round(GlassCircle.SIZE_DP * density());
+        // P117 (11 Dec): pause and Settings are the 60 px round glass buttons; the tabs keep the small box.
+        assertEquals("Pause is the 60 px glass circle", glass, root.findViewById(R.id.preview_pause_group).getHeight());
+        assertEquals("Settings is the 60 px glass circle", glass, root.findViewById(R.id.preview_more_group).getHeight());
         View tab = strip.tabView(PlayerPartsStrip.EPISODES);
         assertEquals("the Episodes tab is the small box", small, tab.getHeight());
         assertTrue("the tabs wait under the controls", centre(tab) > centre(seek));

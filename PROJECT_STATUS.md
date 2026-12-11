@@ -1,13 +1,18 @@
 # Supernova — project status
 
-Updated 10 December 2026. **Released: 0.158.24** (signed 10 Dec, run 48623485912). **Brief F is finished:**
-`docs/0.158/BRIEF_0158_F.md`: 0.158.21 · 0.158.22 · **0.158.24** (steps 3 and 4 merged, owner 10 Dec: connections and
-NOVA, R27–R39 with R39 Home's memory leak first, P115, P116 and the diagnostics that find the faults), all signed.
-There is no 0.158.23 APK. Coding now stops for the owner's week of use and walkthrough
-(`docs/0.158/WALKTHROUGH_0158_24.md`). Report: `docs/0.158/REPORT_0158_F.md`; judgement calls:
-`JUDGEMENT_CALLS_0158_F.md` (27). Then 0.159 (NOVA clean-out, performance pass) and 0.160; see ROADMAP.md and
-`docs/DISCUSSION_HANDOVER.md`. Users and tags approved and Ready for deployment (`USERS_TAGS.md`). Keep this page
-short and current.
+Updated 11 December 2026. **Released: 0.158.25** (signed 11 Dec, run 48792311779). **Brief G is finished:**
+`docs/0.158/BRIEF_0158_G.md` in one build: bugs R42, R41, R45+R51, R50; diagnostics R46–R49, R52, R53; R40, P117–P120
+(the new About); NOVA 6.6.10 items 16, 18 and 20 in Java. Coding now stops for the owner's walkthrough
+(`docs/0.158/WALKTHROUGH_0158_25.md`). Judgement calls: `JUDGEMENT_CALLS_0158_G.md` (12). Not built: NOVA items 17
+and 19 and item 16's engine parts (engine build), NOVA a9a5e043 and 43e3d29, R49's Settings list. Then 0.159 (NOVA
+clean-out, performance pass); see ROADMAP.md and `docs/DISCUSSION_HANDOVER.md`. Keep this page short and current.
+
+## 0.158.25 (11 Dec): **signed** (run 48792311779; artifact `supernova-0157-signed-qa`, `Supernova_0.158.25.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/48792311779/artifacts/16525757214
+Brief G. From green conformance run 48783438046 on `501006b`. Six earlier runs on 11 Dec: Actions was off (the owner
+turned it back on); the new MediaLib patch was caught by the `build/` ignore rule; the pre-build history check expected
+0.1 (P119 starts at 0.133); GitHub's download server rate-limited the Jetty source twice (the download now waits
+longer); then one compile slip and eight tests, two of them real About bugs (Down on the left list; Read the licence
+redrawn over by the Settings tabs), all fixed. Walkthrough: `docs/0.158/WALKTHROUGH_0158_25.md`.
 
 ## 0.158.24 (10 Dec): **signed** (run 48623485912; artifact `supernova-0157-signed-qa`, `Supernova_0.158.24.apk`), the one to install: https://github.com/heretoecode/Supernova/actions/runs/48623485912/artifacts/16442652703
 Steps 3 and 4 of Brief F: connections and NOVA, the 10 Dec review fixes R27–R39, P115, P116 and diagnostics that find

@@ -9,15 +9,26 @@ from pathlib import Path
 MODULES=['util','io','http','server','client','security','servlet']
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def fetch(url,target):
- """A rate limit or a dropped connection is retried with a growing pause (a 429 sank two runs on 2 Dec 2026)."""
+ """A rate limit or a dropped connection is retried with a growing pause (a 429 sank two runs on 2 Dec 2026).
+
+ 11 Dec 2026: GitHub's download server rate-limited the shared runner for longer than the old four minutes, so the
+ pause now honours its Retry-After and the attempts span about a quarter of an hour.
+ """
  import time,urllib.error
- for attempt in range(6):
+ attempts=9
+ for attempt in range(attempts):
   try:
    urllib.request.urlretrieve(url,target);return
   except (urllib.error.HTTPError,urllib.error.URLError,ConnectionError,TimeoutError) as failure:
    status=getattr(failure,'code',None)
-   if attempt==5 or status not in (None,429,500,502,503,504):raise
-   time.sleep(15*(attempt+1))
+   if attempt==attempts-1 or status not in (None,429,500,502,503,504):raise
+   pause=20*(attempt+1)
+   headers=getattr(failure,'headers',None)
+   wanted=headers.get('Retry-After') if headers is not None else None
+   if wanted is not None and str(wanted).strip().isdigit():
+    pause=max(pause,min(int(str(wanted).strip()),300))
+   print('Download refused ('+str(status)+'), trying again in '+str(pause)+' s: '+url,flush=True)
+   time.sleep(pause)
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--workspace',type=Path,required=True);a=p.parse_args();work=a.workspace.resolve();work.mkdir(parents=True,exist_ok=True)
  here=Path(__file__).resolve().parent;lock=json.loads((here/'jetty-supernova146.lock.json').read_text());inputs=work/'inputs';inputs.mkdir(exist_ok=True)

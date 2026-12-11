@@ -145,13 +145,27 @@ public class AboutCreditsTest
     public void releaseHistoryHasBothVersionsWithoutClaimingAnUnsignedReleaseIsShipped() throws Exception
     {
         JSONObject history = json("assets/foundation/release-history.json");
-        assertEquals("0.158.24", history.getJSONObject("current").getString("version"));
+        assertEquals("0.158.25", history.getJSONObject("current").getString("version"));
         assertEquals("docs/0.158/", history.getJSONObject("current").getString("documentation"));
         JSONObject previous = history.getJSONArray("history").getJSONObject(0);
         assertEquals("0.158", previous.getString("version"));
         assertEquals("docs/0.158/", previous.getString("documentation"));
         assertTrue(Files.isDirectory(Path.of(previous.getString("documentation"))));
         assertTrue(Files.isDirectory(Path.of("docs/0.157/")));
+    }
+
+    /** P119 (owner, 11 Dec): What's New starts at 0.133; 0.1 to 0.132 said nothing and are gone. */
+    @Test
+    public void p119WhatsNewStartsAt0133() throws Exception
+    {
+        JSONObject history = json("assets/foundation/release-history.json");
+        org.json.JSONArray versions = history.getJSONArray("history");
+        assertEquals("0.133", versions.getJSONObject(versions.length() - 1).getString("version"));
+        for (int i = 0; i < versions.length(); i++) {
+            String version = versions.getJSONObject(i).getString("version");
+            assertTrue(version + " is 0.133 or later", Integer.parseInt(version.split("\\.")[1]) >= 133);
+        }
+        assertEquals(26, versions.length());
     }
 
     @Test

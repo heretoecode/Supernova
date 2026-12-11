@@ -21,7 +21,6 @@ import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.*;
 import android.view.ViewParent;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.*;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.*;
@@ -339,6 +338,18 @@ public final class PreviewPages extends FrameLayout {
         }
     }
 
+    /** R41: a held key paces the grid evenly; letting it go eases the last row out from where it is. */
+    private void libraryKey(KeyEvent event) {
+        long now = android.os.SystemClock.uptimeMillis();
+        boolean wasHeld = scrollPace.held(now);
+        scrollPace.key(event.getAction() == KeyEvent.ACTION_DOWN, event.getRepeatCount(), now);
+        if (wasHeld && event.getAction() == KeyEvent.ACTION_UP && list != null && (tab == 1 || tab == 2)) {
+            lastCentred = null;
+            lastCentredOffset = -1;
+            scheduleCentre();
+        }
+    }
+
     private void scheduleCentre() {
         if (list == null || tab != 1 && tab != 2)
             return;
@@ -347,6 +358,12 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private final Runnable centreLibraryRow = this::centreFocusedLibraryRow;
+    /** R41: how each row's scroll is paced (even while a key is held). */
+    final LibraryScrollPace scrollPace = new LibraryScrollPace();
+
+    private static android.view.animation.Interpolator asInterpolator(android.animation.TimeInterpolator pace) {
+        return pace::getInterpolation;
+    }
     /** The card the last centring scroll was for, and where the list was then (see centreFocusedLibraryRow). */
     private View lastCentred;
     private int lastCentredOffset = -1;
@@ -376,7 +393,10 @@ public final class PreviewPages extends FrameLayout {
         if (Math.abs(delta) > 1 && list.canScrollVertically(delta > 0 ? 1 : -1)) {
             list.stopScroll();
             list.removeCallbacks(centreLibraryRow);
-            list.smoothScrollBy(0, delta, new DecelerateInterpolator(), 180);
+            // R41: even speed from row to row while Up or Down is held; the eased glide for one press.
+            long now = android.os.SystemClock.uptimeMillis();
+            int duration = scrollPace.durationMs(now);
+            list.smoothScrollBy(0, delta, asInterpolator(scrollPace.interpolator(now)), duration);
         }
     }
 
@@ -714,10 +734,16 @@ public final class PreviewPages extends FrameLayout {
         lastInteraction = SystemClock.elapsedRealtime();
         if (featuredIndicators != null)
             featuredIndicators.resetFill();
+        heroClock.interval(heroInterval());
         heroClock.input(lastInteraction);
         removeCallbacks(rotateFeatured);
-        if (tab == 0 && isAttachedToWindow())
-            postDelayed(rotateFeatured, HeroRotationPolicy.IDLE_MS);
+        if (tab == 0 && isAttachedToWindow()) {
+            postDelayed(rotateFeatured, heroClock.interval());
+            // R40: the first change is one interval away, so the pill fills over it from the press.
+            if (featuredIndicators != null && list != null && !list.canScrollVertically(-1) && motionAllowed()
+                && featuredCandidates().size() > 1)
+                featuredIndicators.fillOver(heroClock.interval());
+        }
     }
 
     /** Settings › Library › Home Hero › Change every; 8 seconds unless chosen. */
@@ -734,8 +760,9 @@ public final class PreviewPages extends FrameLayout {
     private void startHeroClock() {
         removeCallbacks(rotateFeatured);
         if (tab == 0 && isAttachedToWindow()) {
+            heroClock.interval(heroInterval());
             heroClock.resume(SystemClock.elapsedRealtime());
-            postDelayed(rotateFeatured, HeroRotationPolicy.IDLE_MS);
+            postDelayed(rotateFeatured, heroClock.interval());
         } else
             heroClock.suspend();
     }
@@ -757,8 +784,8 @@ public final class PreviewPages extends FrameLayout {
             if (!isAttachedToWindow())
                 return;
             long now = SystemClock.elapsedRealtime();
-            // Judgement call (HOME.md reads both ways): the hero keeps changing after 30 s idle even with focus on
-            // it, as tested since 0.158; the dot fills whenever a change is coming.
+            // Judgement call (HOME.md reads both ways): the hero keeps changing with focus on it (its More button),
+            // as tested since 0.158; R40: the first change one interval after the last key press.
             boolean visible = tab == 0 && hasWindowFocus() && isShown() && !list.canScrollVertically(-1);
             int count = featuredCandidates().size();
             heroClock.interval(heroInterval());
@@ -767,7 +794,7 @@ public final class PreviewPages extends FrameLayout {
                 heroMinute.fill(featuredIndicators.fillNow());
             if (changed)
                 changeFeatured(1, false);
-            boolean idle = now - lastInteraction >= HeroRotationPolicy.IDLE_MS;
+            boolean idle = heroClock.idle(now);
             heroMinute(now, changed, HeroMinute.heldBy(tab == 0, hasWindowFocus(), !list.canScrollVertically(-1),
                                                        idle, motionAllowed(), count));
             if (featuredIndicators != null) {
@@ -1764,6 +1791,8 @@ public final class PreviewPages extends FrameLayout {
         }
         if (event.getAction() == KeyEvent.ACTION_DOWN || event.getAction() == KeyEvent.ACTION_UP)
             recordRemoteInput();
+        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN || event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP)
+            libraryKey(event);
         if ((tab == 1 || tab == 2) && event.getKeyCode() == KeyEvent.KEYCODE_MENU) {
             // The remote's Menu button opens the same menu as a long-press (sheet).
             View focused = list.findFocus();
@@ -2536,10 +2565,20 @@ public final class PreviewPages extends FrameLayout {
             controls.addView(control, lp);
             keepOwnLook(control);
         }
-        TextView customise = toolbarButton("Customise page", "edit", b -> customisePage());
-        customise.setTag(customLibrary == null ? "control:customise" : "custom.control.edit");
-        v.addView(PreviewToolbar.withTrailingAction(controls, customise));
-        keepOwnLook(customise);
+        // R42 (owner, 11 Dec; LIBRARY.md): Customise page belongs only on your own pages (Documentaries is one);
+        // Movies and TV Shows have none, so their toolbar is the controls alone.
+        if (customLibrary != null) {
+            TextView customise = toolbarButton("Customise page", "edit", b -> customisePage());
+            customise.setTag("custom.control.edit");
+            v.addView(PreviewToolbar.withTrailingAction(controls, customise));
+            keepOwnLook(customise);
+        } else {
+            LinearLayout row = new LinearLayout(getContext());
+            row.setClipChildren(false);
+            row.setClipToPadding(false);
+            row.addView(PreviewToolbar.viewport(controls), new LinearLayout.LayoutParams(0, -2, 1));
+            v.addView(row);
+        }
         View divider = new View(getContext());
         divider.setTag("library.toolbar.divider");
         // The lifted-pen line (LIBRARY.md: white 35%, about 2 px, thinning at both ends), 12 px under the buttons.

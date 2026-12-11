@@ -1,0 +1,917 @@
+diff --git a/src/com/archos/mediascraper/AutoScrapeService.java b/src/com/archos/mediascraper/AutoScrapeService.java
+index f5660c8..bad14cf 100644
+--- a/src/com/archos/mediascraper/AutoScrapeService.java
++++ b/src/com/archos/mediascraper/AutoScrapeService.java
+@@ -1113,6 +1113,7 @@ public class AutoScrapeService extends Service implements DefaultLifecycleObserv
+                         // Process in windowed batches using keyset pagination (_ID > lastSeenId)
+                         // to avoid CursorWindow overflow and ensure stable pagination
+                         // even when rows are modified during iteration
++                        ShowScraper4 batchShowScraper = null;
+                         long lastSeenId = -1;
+                         boolean hasMoreRows = true;
+                         while (hasMoreRows && isEnable(AutoScrapeService.this) &&
+@@ -1365,7 +1366,13 @@ public class AutoScrapeService extends Service implements DefaultLifecycleObserv
+                                         SearchResult searchResult =
+                                             new SearchResult(SearchResult.tvshow, title, (int)videoID);
+                                         searchResult.setFile(fileUri);
+-                                        searchResult.setScraper(new ShowScraper4(AutoScrapeService.this));
++                                        if (shouldRescrapAll && batchShowScraper == null)
++                                        {
++                                            batchShowScraper = new ShowScraper4(AutoScrapeService.this);
++                                            batchShowScraper.beginMetadataRefreshPass();
++                                        }
++                                        searchResult.setScraper(batchShowScraper != null ? batchShowScraper
++                                                                : new ShowScraper4(AutoScrapeService.this));
+                                         searchResult.setOriginalTitle(showTitle == null ? title : showTitle);
+                                         searchResult.setLanguage(Scraper.getLanguage(AutoScrapeService.this));
+                                         Bundle searchExtra = new Bundle();
+@@ -1614,7 +1621,8 @@ public class AutoScrapeService extends Service implements DefaultLifecycleObserv
+                         {
+                             restartOnNextRound = true;
+                         }
+-                        else if (persistenceRetryRound || scrapStatusParam == PARAM_SCRAPED_NOT_FOUND ||
++                        else if (numberOfRows == 0 || persistenceRetryRound ||
++                                 scrapStatusParam == PARAM_SCRAPED_NOT_FOUND ||
+                                  scrapStatusParam == PARAM_NOT_SCRAPED_AND_RETRY)
+                         {
+                             restartOnNextRound = false;
+diff --git a/src/com/archos/mediascraper/ShowTags.java b/src/com/archos/mediascraper/ShowTags.java
+index 9447ef3..6ee227e 100644
+--- a/src/com/archos/mediascraper/ShowTags.java
++++ b/src/com/archos/mediascraper/ShowTags.java
+@@ -45,6 +45,7 @@ import java.text.SimpleDateFormat;
+ import java.util.ArrayList;
+ import java.util.Calendar;
+ import java.util.Date;
++import java.util.HashSet;
+ import java.util.LinkedHashSet;
+ import java.util.LinkedList;
+ import java.util.List;
+@@ -86,7 +87,7 @@ public class ShowTags extends VideoTags {
+     @Override
+     public void setCover(File file) {
+         if (file == null) return;
+-        if (getPosters() == null) {
++        if (getPosters() == null || getPosters().isEmpty()) {
+             setPosters(ScraperImage.fromExistingCover(file.getPath(), Type.SHOW_POSTER).asList());
+         }
+     }
+@@ -167,9 +168,28 @@ public class ShowTags extends VideoTags {
+     boolean updateBackdrop = false;
+     boolean postersChanged = false;
+     boolean backdropsChanged = false;
++    private long storedPosterId;
++    private long storedBackdropId;
+     long showId = -1;
+     String newCover, newBackdrop;
+ 
++    public void mergeSeriesDescriptionAndArtwork(String plot, List<ScraperImage> posters, List<ScraperImage> backdrops) {
++        if (plot != null && !plot.trim().isEmpty()) setPlot(plot);
++        setPosters(appendNewImages(getPosters(), posters));
++        setBackdrops(appendNewImages(getBackdrops(), backdrops));
++    }
++
++    private static List<ScraperImage> appendNewImages(List<ScraperImage> stored, List<ScraperImage> fetched) {
++        // TagsFactory puts the selected image first. Keep that order, including local artwork.
++        List<ScraperImage> merged = new ArrayList<>(safeList(stored));
++        HashSet<String> knownFiles = new HashSet<>();
++        for (ScraperImage image : merged) knownFiles.add(image.getLargeFile());
++        for (ScraperImage image : safeList(fetched)) {
++            if (knownFiles.add(image.getLargeFile())) merged.add(image);
++        }
++        return merged;
++    }
++
+     /** Prepare a new canonical parent with no receiving pin or existing provider/name owner. */
+     public OwnedCanonicalBatch prepareNewRestore(long videoId,long fileType,long fileMetadataId,long metadataId,String canonicalName) {
+         if(videoId<=0||metadataId<=0||mOnlineId<=0||canonicalName==null||canonicalName.trim().isEmpty()||fileMetadataId< -1
+@@ -289,9 +309,10 @@ public class ShowTags extends VideoTags {
+             values.put(ScraperStore.Show.PREMIERED, mPremiered == null ? null : Long.valueOf(mPremiered.getTime()));
+             values.put(ScraperStore.Show.RATING, Float.valueOf(mRating));
+             values.put(ScraperStore.Show.PLOT, mPlot);
+-            values.put(ScraperStore.Show.ORIGINAL_LANGUAGE, mOriginalLanguage);
+-            values.put(ScraperStore.Show.ORIGINAL_TITLE, mOriginalTitle);
+-            values.put(ScraperStore.Show.SPOKEN_LANGUAGES, mSpokenLanguages);
++            // NOVA 463b52c: an episode save that doesn't know the show's original language keeps the stored one.
++            if (!"und".equals(mOriginalLanguage)) values.put(ScraperStore.Show.ORIGINAL_LANGUAGE, mOriginalLanguage);
++            if (!mOriginalTitle.isEmpty()) values.put(ScraperStore.Show.ORIGINAL_TITLE, mOriginalTitle);
++            if (!mSpokenLanguages.isEmpty()) values.put(ScraperStore.Show.SPOKEN_LANGUAGES, mSpokenLanguages);
+             values.put(ScraperStore.Show.TITLE_LANGUAGE, mTitleLanguage);
+             values.put(ScraperStore.Show.SORT_NAME, com.archos.mediascraper.preprocess.SortTitleUtils.extractSortTitle(finalTitle, mTitleLanguage));
+ 
+@@ -413,17 +434,17 @@ public class ShowTags extends VideoTags {
+         }
+ 
+         ContentValues backRef = null;
+-        if (posterId != -1) {
++        if (posterId != -1 && (!showFound || (updateCover && storedPosterId <= 0))) {
+             backRef = new ContentValues();
+             backRef.put(ScraperStore.Show.POSTER_ID, Integer.valueOf(posterId));
+         }
+-        if (backdropId != -1) {
++        if (backdropId != -1 && (!showFound || (updateBackdrop && storedBackdropId <= 0))) {
+             if (backRef == null) backRef = new ContentValues();
+             backRef.put(ScraperStore.Show.BACKDROP_ID, Integer.valueOf(backdropId));
+         }
+ 
+         // set a default poster id if there was none
+-        if (!showFound && backRef != null) {
++        if (backRef != null) {
+             if (log.isDebugEnabled()) log.debug("Updating poster/backdrop id.");
+             allOperations.add(
+                     ContentProviderOperation.newUpdate(ScraperStore.Show.URI.BASE)
+@@ -735,6 +756,8 @@ public class ShowTags extends VideoTags {
+                 String storedBD = cursor.getString(4);
+                 String storedImdb = cursor.getString(5);
+                 long storedOnlineId = cursor.getLong(6);
++                storedPosterId = cursor.getLong(7);
++                storedBackdropId = cursor.getLong(8);
+                 String storedPlot = cursor.getString(9);
+                 String storedOriginalLanguage = cursor.getString(10);
+                 String storedOriginalTitle = cursor.getString(11);
+@@ -765,7 +788,7 @@ public class ShowTags extends VideoTags {
+                                 newStringIsBetter(storedImdb, mImdbId) ||
+                                 newLongIsBetter(storedOnlineId, mOnlineId) ||
+                                 newStringIsBetter(storedPlot, mPlot) ||
+-                                newStringIsBetter(storedOriginalLanguage, mOriginalLanguage) ||
++                                (!"und".equals(mOriginalLanguage) && newStringIsBetter(storedOriginalLanguage, mOriginalLanguage)) ||
+                                 newStringIsBetter(storedOriginalTitle, mOriginalTitle) ||
+                                 newStringIsBetter(storedSpokenLanguages, mSpokenLanguages) ||
+                                 newStringIsBetter(storedTitleLanguage, mTitleLanguage);
+diff --git a/src/com/archos/mediascraper/TagsFactory.java b/src/com/archos/mediascraper/TagsFactory.java
+index 9dbac23..70692fa 100644
+--- a/src/com/archos/mediascraper/TagsFactory.java
++++ b/src/com/archos/mediascraper/TagsFactory.java
+@@ -663,6 +663,14 @@ public class TagsFactory {
+         return new ArrayList<MovieTags>(tags.values());
+     }
+ 
++    private static void readOriginalShowMetadata(Cursor cursor, ShowTags show) {
++        show.setOriginalLanguage(getStringCol(cursor, ScraperStore.Show.ORIGINAL_LANGUAGE));
++        show.setOriginalTitle(getStringCol(cursor, ScraperStore.Show.ORIGINAL_TITLE));
++        String spokenLanguages = getStringCol(cursor, ScraperStore.Show.SPOKEN_LANGUAGES);
++        show.setSpokenLanguages(spokenLanguages == null || spokenLanguages.isEmpty() ? null :
++                java.util.Arrays.asList(spokenLanguages.split(",")));
++    }
++
+     public static List<ShowTags> buildShowFromCursor(Cursor cur) {
+         Hashtable<Long, ShowTags> tags = new Hashtable<Long, ShowTags>();
+         if(DBG) Log.d(TAG, "Building ShowTags from Cursor");
+@@ -1087,6 +1095,9 @@ public class TagsFactory {
+                         ScraperStore.Show.BACKDROP_ID,          // 8
+                         ScraperStore.Show.COVER,                // 9
+                         ScraperStore.Show.BACKDROP,             // 10
++                        ScraperStore.Show.ORIGINAL_LANGUAGE,
++                        ScraperStore.Show.ORIGINAL_TITLE,
++                        ScraperStore.Show.SPOKEN_LANGUAGES,
+                 }, null, null, null);
+         return buildShowTagsFromCursor(context, c, showId);
+     }
+@@ -1109,6 +1120,11 @@ public class TagsFactory {
+                         ScraperStore.Show.ID,                   // 9
+                         ScraperStore.Show.COVER,                // 10
+                         ScraperStore.Show.BACKDROP,             // 11
++                        ScraperStore.Show.TITLE_LANGUAGE,
++                        ScraperStore.Show.GENRE_IDS,
++                        ScraperStore.Show.ORIGINAL_LANGUAGE,
++                        ScraperStore.Show.ORIGINAL_TITLE,
++                        ScraperStore.Show.SPOKEN_LANGUAGES,
+                 }, null, null, null);
+         if (c != null && c.moveToFirst())
+             showId = c.getLong(9);
+@@ -1132,6 +1148,11 @@ public class TagsFactory {
+                 showTags.setPlot(c.getString(4));
+                 showTags.setOnlineId(c.getLong(5));
+                 showTags.setImdbId(c.getString(6));
++                readOriginalShowMetadata(c, showTags);
++                int titleLanguage = c.getColumnIndex(ScraperStore.Show.TITLE_LANGUAGE);
++                if (titleLanguage >= 0) showTags.setTitleLanguage(c.getString(titleLanguage));
++                int genreIds = c.getColumnIndex(ScraperStore.Show.GENRE_IDS);
++                if (genreIds >= 0) showTags.setGenreIds(c.getString(genreIds));
+                 posterId = c.getLong(7);
+                 backdropId = c.getLong(8);
+                 int coverIdx = c.getColumnIndex(ScraperStore.Show.COVER);
+diff --git a/src/com/archos/mediascraper/themoviedb3/MyTmdb.java b/src/com/archos/mediascraper/themoviedb3/MyTmdb.java
+index 7459a82..2c6bcd5 100644
+--- a/src/com/archos/mediascraper/themoviedb3/MyTmdb.java
++++ b/src/com/archos/mediascraper/themoviedb3/MyTmdb.java
+@@ -14,6 +14,8 @@
+ 
+ package com.archos.mediascraper.themoviedb3;
+ 
++import android.util.LruCache;
++
+ import com.archos.mediascraper.ScraperCache;
+ import com.uwetrottmann.tmdb2.Tmdb;
+ 
+@@ -32,6 +34,12 @@ public class MyTmdb extends Tmdb {
+     private final static boolean CACHE = true;
+     private final Cache mCache;
+ 
++    // The automatic scraper shares a client. Each manual refresh gets its own response caches,
++    // including for per-episode retries and English fallbacks within the same request.
++    final LruCache<String, ShowIdTvSearchResult> showResponses = new LruCache<>(100);
++    final LruCache<String, ShowIdSeasonSearchResult> seasonResponses = new LruCache<>(50);
++    final LruCache<String, ShowIdEpisodeSearchResult> episodeResponses = new LruCache<>(10);
++
+     public MyTmdb(String apiKey, Cache cache) {
+         super(apiKey);
+         this.mCache = cache;
+diff --git a/src/com/archos/mediascraper/themoviedb3/ShowIdEpisodeSearch.java b/src/com/archos/mediascraper/themoviedb3/ShowIdEpisodeSearch.java
+index 183ae62..16236bb 100644
+--- a/src/com/archos/mediascraper/themoviedb3/ShowIdEpisodeSearch.java
++++ b/src/com/archos/mediascraper/themoviedb3/ShowIdEpisodeSearch.java
+@@ -36,9 +36,6 @@ import retrofit2.Response;
+ public class ShowIdEpisodeSearch {
+     private static final Logger log = LoggerFactory.getLogger(ShowIdEpisodeSearch.class);
+ 
+-    // In theory this is to buffer two consecutive requests in ShowScraper (or 4 if there is english)
+-    private final static LruCache<String, ShowIdEpisodeSearchResult> sShowCache = new LruCache<>(10);
+-
+     public static ShowIdEpisodeSearchResult getEpisodeShowResponse(String episodeKey, int showId, int season, int episode, String language, final boolean adultScrape, MyTmdb tmdb) {
+         // Build image language filter: current language + "en" + "null" (language-neutral)
+         // Avoid duplicates if current language is already "en"
+@@ -50,8 +47,8 @@ public class ShowIdEpisodeSearch {
+ 
+         if (log.isDebugEnabled()) log.debug("getEpisodeShowResponse: quering tmdb for showId {} season {} episode {} in {}", showId, season, episode, language);
+ 
+-        ShowIdEpisodeSearchResult myResult = sShowCache.get(episodeKey);
+-        if (log.isTraceEnabled()) debugLruCache(sShowCache);
++        ShowIdEpisodeSearchResult myResult = tmdb.episodeResponses.get(episodeKey);
++        if (log.isTraceEnabled()) debugLruCache(tmdb.episodeResponses);
+ 
+         if (myResult == null) {
+             myResult = new ShowIdEpisodeSearchResult();
+@@ -74,7 +71,7 @@ public class ShowIdEpisodeSearch {
+                         }
+                         if (log.isDebugEnabled()) log.debug("getEpisodeShowResponse: showId {} not found", showId);
+                         // record valid answer
+-                        sShowCache.put(episodeKey, myResult);
++                        tmdb.episodeResponses.put(episodeKey, myResult);
+                         break;
+                     default:
+                         if (seriesResponse.isSuccessful()) {
+@@ -89,7 +86,7 @@ public class ShowIdEpisodeSearch {
+                                 myResult.status = ScrapeStatus.NOT_FOUND;
+                             }
+                             // record valid answer
+-                            sShowCache.put(episodeKey, myResult);
++                            tmdb.episodeResponses.put(episodeKey, myResult);
+                         } else { // an error at this point is PARSER related
+                             if (log.isDebugEnabled()) log.debug("getEpisodeShowResponse: error {}", seriesResponse.code());
+                             myResult.status = ScrapeStatus.ERROR_PARSER;
+diff --git a/src/com/archos/mediascraper/themoviedb3/ShowIdImagesParser.java b/src/com/archos/mediascraper/themoviedb3/ShowIdImagesParser.java
+index ceded32..506f1d2 100644
+--- a/src/com/archos/mediascraper/themoviedb3/ShowIdImagesParser.java
++++ b/src/com/archos/mediascraper/themoviedb3/ShowIdImagesParser.java
+@@ -38,6 +38,11 @@ public class ShowIdImagesParser {
+ 
+     public static ShowIdImagesResult getResult(String showTitle, TvShow tvShow, String language, Context context) {
+ 
++        return getResult(showTitle, tvShow, language, context, false);
++    }
++
++    public static ShowIdImagesResult getResult(String showTitle, TvShow tvShow, String language,
++                                                Context context, boolean separateSeasonPosters) {
+         Images images = tvShow.images;
+ 
+         ShowIdImagesResult result = new ShowIdImagesResult();
+@@ -52,18 +57,10 @@ public class ShowIdImagesParser {
+ 
+         if (log.isDebugEnabled()) log.debug("getResult: global {} poster {}, backdrop {}", showTitle, tvShow.poster_path, tvShow.backdrop_path);
+ 
+-        posters.add(genPoster(showTitle, tvShow.poster_path, language, true, context));
+-        backdrops.add(genBackdrop(showTitle, tvShow.backdrop_path, language, context));
+-
+-        int i = 0;
+-        for (TvSeason season : tvShow.seasons) {
+-            i += 1;
+-            if (season != null) {
+-                if (log.isDebugEnabled()) log.debug("getResult: {} s{} poster {}", showTitle, i, season.poster_path);
+-                if (season.poster_path != null && !"null".equals(season.poster_path))
+-                    posters.add(genPoster(showTitle, season.poster_path, language, false, context));
+-            }
+-        }
++        if (tvShow.poster_path != null)
++            posters.add(genPoster(showTitle, tvShow.poster_path, language, true, context));
++        if (tvShow.backdrop_path != null)
++            backdrops.add(genBackdrop(showTitle, tvShow.backdrop_path, language, context));
+ 
+         if (images != null && images.posters != null)
+             for (Image poster : images.posters)
+@@ -106,6 +103,18 @@ public class ShowIdImagesParser {
+         }
+         tempBackdrops = new ArrayList<>(uniqueBackdrops.values());
+ 
++        if (tvShow.seasons != null) {
++            for (TvSeason season : tvShow.seasons) {
++                if (season == null || season.poster_path == null || "null".equals(season.poster_path)) continue;
++                // The database has one row per image file. A poster offered for the whole
++                // series must remain available in its picker even if a season also uses it.
++                if (separateSeasonPosters && uniquePosters.containsKey(season.poster_path)) continue;
++                ScraperImage poster = genPoster(showTitle, season.poster_path, language, false, context);
++                if (separateSeasonPosters && season.season_number != null) poster.setSeason(season.season_number);
++                posters.add(poster);
++            }
++        }
++
+         for(Pair<Image, String> poster : tempPosters) {
+             if (log.isDebugEnabled()) log.debug("getResult: generating ScraperImage for poster for {}, large={}{}", showTitle, ScraperImage.TMPL, poster.first.file_path);
+             posters.add(genPoster(showTitle, poster.first.file_path, poster.second, true, context));
+diff --git a/src/com/archos/mediascraper/themoviedb3/ShowIdSeasonSearch.java b/src/com/archos/mediascraper/themoviedb3/ShowIdSeasonSearch.java
+index adb2ff1..0bf0b99 100644
+--- a/src/com/archos/mediascraper/themoviedb3/ShowIdSeasonSearch.java
++++ b/src/com/archos/mediascraper/themoviedb3/ShowIdSeasonSearch.java
+@@ -36,10 +36,6 @@ import retrofit2.Response;
+ public class ShowIdSeasonSearch {
+     private static final Logger log = LoggerFactory.getLogger(ShowIdSeasonSearch.class);
+ 
+-    // Cache season API responses to reduce redundant TMDb calls
+-    // Key format: showId|season|language
+-    private final static LruCache<String, ShowIdSeasonSearchResult> sShowCache = new LruCache<>(50);
+-
+     public static ShowIdSeasonSearchResult getSeasonShowResponse(String seasonKey, int showId, int season, String language, final boolean adultScrape, MyTmdb tmdb) {
+         // Build image language filter: current language + "en" + "null" (language-neutral)
+         // Avoid duplicates if current language is already "en"
+@@ -51,8 +47,8 @@ public class ShowIdSeasonSearch {
+ 
+         if (log.isDebugEnabled()) log.debug("getSeasonShowResponse: quering tmdb for showId {} season {} in {}", showId, season, language);
+ 
+-        ShowIdSeasonSearchResult myResult = sShowCache.get(seasonKey);
+-        if (log.isTraceEnabled()) debugLruCache(sShowCache);
++        ShowIdSeasonSearchResult myResult = tmdb.seasonResponses.get(seasonKey);
++        if (log.isTraceEnabled()) debugLruCache(tmdb.seasonResponses);
+ 
+         if (myResult == null) {
+             if (log.isDebugEnabled()) log.debug("getSeasonShowResponse: not in cache fetching s{} for showId {}", season, showId);
+@@ -77,7 +73,7 @@ public class ShowIdSeasonSearch {
+                         if (log.isDebugEnabled()) log.debug("getSeasonShowResponse: showId {} not found", showId);
+                         // record INVALID answer
+                         // Caching the NOT FOUND to save scrape again and getting same answer
+-                        sShowCache.put(seasonKey, myResult);
++                        tmdb.seasonResponses.put(seasonKey, myResult);
+                         break;
+                     default:
+                         if (seriesResponse.isSuccessful()) {
+@@ -92,7 +88,7 @@ public class ShowIdSeasonSearch {
+                                 myResult.status = ScrapeStatus.NOT_FOUND;
+                             }
+                             // record valid answer
+-                            sShowCache.put(seasonKey, myResult);
++                            tmdb.seasonResponses.put(seasonKey, myResult);
+                         } else { // an error at this point is PARSER related
+                             if (log.isDebugEnabled()) log.debug("getSeasonShowResponse: error {}", seriesResponse.code());
+                             myResult.status = ScrapeStatus.ERROR_PARSER;
+diff --git a/src/com/archos/mediascraper/themoviedb3/ShowIdTvSearch.java b/src/com/archos/mediascraper/themoviedb3/ShowIdTvSearch.java
+index 2ba6281..07bb91b 100644
+--- a/src/com/archos/mediascraper/themoviedb3/ShowIdTvSearch.java
++++ b/src/com/archos/mediascraper/themoviedb3/ShowIdTvSearch.java
+@@ -35,12 +35,6 @@ import retrofit2.Response;
+ public class ShowIdTvSearch {
+     private static final Logger log = LoggerFactory.getLogger(ShowIdTvSearch.class);
+ 
+-    // Cache API responses to reduce redundant TMDb calls for show metadata
+-    // Complements ShowScraper4.sShowMetadataCache by caching at the API response level
+-    // Key format: showId|language
+-    private final static LruCache<String, ShowIdTvSearchResult> sShowCache = new LruCache<>(100);
+-
+-
+     public static ShowIdTvSearchResult getTvShowResponse(String showKey, int showId, String language, final boolean adultScrape, MyTmdb tmdb) {
+         // Build image language filter: current language + "en" + "null" (language-neutral)
+         // Avoid duplicates if current language is already "en"
+@@ -51,8 +45,8 @@ public class ShowIdTvSearch {
+             put("include_adult", String.valueOf(adultScrape));
+         }};
+ 
+-        ShowIdTvSearchResult myResult = sShowCache.get(showKey);
+-        if (log.isTraceEnabled()) debugLruCache(sShowCache);
++        ShowIdTvSearchResult myResult = tmdb.showResponses.get(showKey);
++        if (log.isTraceEnabled()) debugLruCache(tmdb.showResponses);
+ 
+         if (myResult == null) {
+             myResult = new ShowIdTvSearchResult();
+@@ -75,7 +69,7 @@ public class ShowIdTvSearch {
+                         }
+                         if (log.isDebugEnabled()) log.debug("getTvShowResponse: showId {} not found", showId);
+                         // record valid answer
+-                        sShowCache.put(showKey, myResult);
++                        tmdb.showResponses.put(showKey, myResult);
+                         break;
+                     default:
+                         if (seriesResponse.isSuccessful()) {
+@@ -90,7 +84,7 @@ public class ShowIdTvSearch {
+                                 myResult.status = ScrapeStatus.NOT_FOUND;
+                             }
+                             // record valid answer
+-                            sShowCache.put(showKey, myResult);
++                            tmdb.showResponses.put(showKey, myResult);
+                         } else { // an error at this point is PARSER related
+                             if (log.isDebugEnabled()) log.debug("getTvShowResponse: error {}", seriesResponse.code());
+                             myResult.status = ScrapeStatus.ERROR_PARSER;
+diff --git a/src/com/archos/mediascraper/xml/ShowScraper4.java b/src/com/archos/mediascraper/xml/ShowScraper4.java
+index 493d0aa..b153511 100644
+--- a/src/com/archos/mediascraper/xml/ShowScraper4.java
++++ b/src/com/archos/mediascraper/xml/ShowScraper4.java
+@@ -105,6 +105,8 @@ public class ShowScraper4 extends BaseScraper2 {
+     private static volatile MyTmdb tmdb = null;
+     static String apiKey = null;
+ 
++    private MyTmdb batchRefreshClient;
++
+     public ShowScraper4(Context context) {
+         super(context);
+         // ensure cache is initialized
+@@ -122,6 +124,15 @@ public class ShowScraper4 extends BaseScraper2 {
+         tmdb = new MyTmdb(apiKey, cache);
+     }
+     
++    /** Share TMDB responses between the files in one Settings metadata refresh. */
++    public void beginMetadataRefreshPass() {
++        batchRefreshClient = newRefreshClient();
++    }
++
++    MyTmdb newRefreshClient() {
++        return new MyTmdb(apiKey, null);
++    }
++
+     public static synchronized MyTmdb getTmdb() {
+         if (tmdb == null) reauth();
+         return tmdb;
+@@ -341,10 +352,10 @@ public class ShowScraper4 extends BaseScraper2 {
+         // same UI, makes the fetch loop over every season the show actually has instead.
+         boolean fetchAllSeasons = options != null
+                 && options.getBoolean(Scraper.ITEM_REQUEST_ALL_SEASONS, false);
+-        // Manual requests use an uncached client and separate LRU keys. This keeps automatic
+-        // scans on the shared cache while making an explicit re-scrape genuinely current.
+-        MyTmdb requestTmdb = refreshShowMetadata ? new MyTmdb(apiKey, null) : getTmdb();
+-        String requestCacheSuffix = refreshShowMetadata ? "|manual-refresh" : "";
++        MyTmdb requestTmdb;
++        if (!refreshShowMetadata) requestTmdb = getTmdb();
++        else if (batchRefreshClient != null && !fetchAllSeasons) requestTmdb = batchRefreshClient;
++        else requestTmdb = newRefreshClient();
+         int season = -1;
+         int episode = -1;
+         if (options != null) {
+@@ -383,7 +394,7 @@ public class ShowScraper4 extends BaseScraper2 {
+ 
+                 // Try matching in the configured language first
+                 String season0Key = cleanShowName0 + "|" + showId + "|0|all|" + resultLanguage0;
+-                ShowIdSeasonSearchResult season0Result = ShowIdSeasonSearch.getSeasonShowResponse(season0Key + requestCacheSuffix, showId, 0, resultLanguage0, adultScrape, requestTmdb);
++                ShowIdSeasonSearchResult season0Result = ShowIdSeasonSearch.getSeasonShowResponse(season0Key, showId, 0, resultLanguage0, adultScrape, requestTmdb);
+                 if (season0Result.status == ScrapeStatus.OKAY && season0Result.tvSeason != null && season0Result.tvSeason.episodes != null) {
+                     matchedEpisode = fuzzyMatchEpisodeByTitle(episodeTitle, season0Result.tvSeason.episodes);
+                 }
+@@ -393,7 +404,7 @@ public class ShowScraper4 extends BaseScraper2 {
+                 if (matchedEpisode < 0 && !"en".equals(resultLanguage0)) {
+                     if (log.isDebugEnabled()) log.debug("getDetailsInternal: no match in {}, retrying season 0 in English", resultLanguage0);
+                     String season0KeyEn = cleanShowName0 + "|" + showId + "|0|all|en";
+-                    ShowIdSeasonSearchResult season0ResultEn = ShowIdSeasonSearch.getSeasonShowResponse(season0KeyEn + requestCacheSuffix, showId, 0, "en", adultScrape, requestTmdb);
++                    ShowIdSeasonSearchResult season0ResultEn = ShowIdSeasonSearch.getSeasonShowResponse(season0KeyEn, showId, 0, "en", adultScrape, requestTmdb);
+                     if (season0ResultEn.status == ScrapeStatus.OKAY && season0ResultEn.tvSeason != null && season0ResultEn.tvSeason.episodes != null) {
+                         matchedEpisode = fuzzyMatchEpisodeByTitle(episodeTitle, season0ResultEn.tvSeason.episodes);
+                     }
+@@ -480,7 +491,7 @@ public class ShowScraper4 extends BaseScraper2 {
+                 if (cachedMetadata == null || refreshShowMetadata) {
+                     if (log.isDebugEnabled()) log.debug("getDetailsInternal: show metadata cache miss, fetching from API");
+                     // query first tmdb
+-                    showIdTvSearchResult = ShowIdTvSearch.getTvShowResponse(showKey + requestCacheSuffix, showId, resultLanguage, adultScrape, requestTmdb);
++                    showIdTvSearchResult = ShowIdTvSearch.getTvShowResponse(showKey, showId, resultLanguage, adultScrape, requestTmdb);
+ 
+                     // parse result to get global show basic info
+                     if (showIdTvSearchResult.status != ScrapeStatus.OKAY)
+@@ -506,7 +517,7 @@ public class ShowScraper4 extends BaseScraper2 {
+                         // with the localized (empty) result, reusing it here would just return that same
+                         // cached entry instead of querying tmdb in English
+                         String fallbackShowKey = cleanShowName + "|" + showId + "|en";
+-                        ShowIdTvSearchResult enShowIdTvSearchResult = ShowIdTvSearch.getTvShowResponse(fallbackShowKey + requestCacheSuffix, showId, "en", adultScrape, requestTmdb);
++                        ShowIdTvSearchResult enShowIdTvSearchResult = ShowIdTvSearch.getTvShowResponse(fallbackShowKey, showId, "en", adultScrape, requestTmdb);
+                         if (enShowIdTvSearchResult.status == ScrapeStatus.OKAY) {
+                             ShowTags enShowTags = ShowIdParser.getResult(enShowIdTvSearchResult.tvShow, result.getYear(), mContext, "en");
+                             // merge only the missing fields, preserve the rest of the localized showTags (images, etc.)
+@@ -520,12 +531,14 @@ public class ShowScraper4 extends BaseScraper2 {
+                     // now we have the number of seasons if we need getAllEpisodes
+                     number_of_seasons = showIdTvSearchResult.tvShow.number_of_seasons;
+                     if (number_of_seasons < season) log.warn("getDetailsInternal: season ({}) > number_of_seasons ({})", season, number_of_seasons);
+-                    // no need to do this if show known
+-                    if (!isShowKnown) {
++                    if (!isShowKnown || fetchAllSeasons) {
+                         if (log.isDebugEnabled()) log.debug("getDetailsInternal: get all images for show {}", showId);
+ 
+                         // get show posters and backdrops
+-                        searchImages = ShowIdImagesParser.getResult(showTags.getTitle(), showIdTvSearchResult.tvShow, lang, mContext);
++                        searchImages = ShowIdImagesParser.getResult(showTags.getTitle(), showIdTvSearchResult.tvShow,
++                                lang, mContext, fetchAllSeasons);
++                    }
++                    if (!isShowKnown) {
+                         if (!searchImages.backdrops.isEmpty())
+                             showTags.setBackdrops(searchImages.backdrops);
+                         else if (log.isDebugEnabled()) log.debug("getDetailsInternal: backdrops empty!");
+@@ -549,8 +562,9 @@ public class ShowScraper4 extends BaseScraper2 {
+                     }
+ 
+                     // Cache the show metadata (including number_of_seasons) for future scrapes
+-                    sShowMetadataCache.put(showKey, new ShowMetadata(showTags, number_of_seasons));
+-                    if (log.isDebugEnabled()) log.debug("getDetailsInternal: cached show metadata for show {} with {} seasons", showId, number_of_seasons);
++                    if (!fetchAllSeasons) {
++                        sShowMetadataCache.put(showKey, new ShowMetadata(showTags, number_of_seasons));
++                    }
+                 } else {
+                     if (log.isDebugEnabled()) log.debug("getDetailsInternal: show metadata cache hit for show {}", showId);
+                     // Extract cached data
+@@ -572,6 +586,14 @@ public class ShowScraper4 extends BaseScraper2 {
+                     return new ScrapeDetailResult(null, true, null, ScrapeStatus.ERROR_PARSER, null);
+                 }
+                 if (refreshedShowMetadata != null) {
++                    if (searchImages != null) {
++                        boolean hadPoster = showTags.getDefaultPoster() != null;
++                        boolean hadBackdrop = showTags.getDefaultBackdrop() != null;
++                        showTags.mergeSeriesDescriptionAndArtwork(refreshedShowMetadata.getPlot(),
++                                searchImages.posters, searchImages.backdrops);
++                        if (!hadPoster && showTags.getDefaultPoster() != null) showTags.downloadPoster(mContext);
++                        if (!hadBackdrop && showTags.getDefaultBackdrop() != null) showTags.downloadBackdrop(mContext);
++                    }
+                     showTags.setOriginalLanguage(refreshedShowMetadata.getOriginalLanguage());
+                     showTags.setOriginalTitle(refreshedShowMetadata.getOriginalTitle());
+                     showTags.setSpokenLanguages(refreshedShowMetadata.getSpokenLanguages().isEmpty()
+@@ -617,16 +639,17 @@ public class ShowScraper4 extends BaseScraper2 {
+                 // miss every episode of the failed season(s) and overwrite them with blank
+                 // placeholder tags on save, i.e. the exact destructive behavior of aos-AVP#1838
+                 // this fetch mode exists to fix.
++                Map<String, Map<String, EpisodeTags>> fetchedSeasons = new HashMap<>();
+                 boolean allSeasonsOkay = true;
+                 for (int seasonNumber : allShowSeasonNumbers) {
+                     String perSeasonKey = cleanShowName + "|" + showId + "|" + seasonNumber + "|all|" + resultLanguage;
+-                    ShowIdSeasonSearchResult perSeasonResult = ShowIdSeasonSearch.getSeasonShowResponse(perSeasonKey + requestCacheSuffix, showId, seasonNumber, resultLanguage, adultScrape, requestTmdb);
++                    ShowIdSeasonSearchResult perSeasonResult = ShowIdSeasonSearch.getSeasonShowResponse(perSeasonKey, showId, seasonNumber, resultLanguage, adultScrape, requestTmdb);
+                     if (perSeasonResult.status == ScrapeStatus.OKAY && perSeasonResult.tvSeason != null && perSeasonResult.tvSeason.episodes != null) {
+                         Map<Integer, TvSeason> singleSeasonMap = new HashMap<>();
+                         singleSeasonMap.put(perSeasonResult.tvSeason.season_number, perSeasonResult.tvSeason);
+-                        Map<String, EpisodeTags> seasonEpisodeTags = ShowIdEpisodes.getEpisodes(perSeasonKey + requestCacheSuffix, showId, perSeasonResult.tvSeason.episodes, singleSeasonMap, showTags, resultLanguage, adultScrape, requestTmdb, mContext);
++                        Map<String, EpisodeTags> seasonEpisodeTags = ShowIdEpisodes.getEpisodes(perSeasonKey, showId, perSeasonResult.tvSeason.episodes, singleSeasonMap, showTags, resultLanguage, adultScrape, requestTmdb, mContext);
+                         allSeasonsMergedEpisodes.putAll(seasonEpisodeTags);
+-                        sEpisodeCache.put(perSeasonKey, seasonEpisodeTags);
++                        fetchedSeasons.put(perSeasonKey, seasonEpisodeTags);
+                         if (log.isDebugEnabled()) log.debug("getDetailsInternal: full-show refresh fetched season {} for show {} ({} episodes)", seasonNumber, showId, seasonEpisodeTags.size());
+                     } else {
+                         allSeasonsOkay = false;
+@@ -641,9 +664,14 @@ public class ShowScraper4 extends BaseScraper2 {
+                     episodeTag.setEpisode(requestedEpisode);
+                     return new ScrapeDetailResult(episodeTag, true, null, ScrapeStatus.ERROR_NETWORK, null);
+                 }
++                // A failed whole-show refresh must not publish partial episode or series data
++                // to subsequent automatic scrapes.
++                for (Map.Entry<String, Map<String, EpisodeTags>> entry : fetchedSeasons.entrySet()) {
++                    sEpisodeCache.put(entry.getKey(), entry.getValue());
++                }
+             } else if (getAllEpisodes) {
+                 //I WILL GET EACH EASON AS NEEDED, I ONLY HAVE SOME SEASONS OF SOME SHOWS
+-                ShowIdSeasonSearchResult showIdSeason = ShowIdSeasonSearch.getSeasonShowResponse(seasonKey + requestCacheSuffix, showId, requestedSeason, resultLanguage, adultScrape, requestTmdb);
++                ShowIdSeasonSearchResult showIdSeason = ShowIdSeasonSearch.getSeasonShowResponse(seasonKey, showId, requestedSeason, resultLanguage, adultScrape, requestTmdb);
+                 if (showIdSeason.status == ScrapeStatus.OKAY) {
+                     tvEpisodes.addAll(showIdSeason.tvSeason.episodes);
+                     if (! tvSeasons.containsKey(showIdSeason.tvSeason.season_number))
+@@ -658,7 +686,7 @@ public class ShowScraper4 extends BaseScraper2 {
+                 if (episode != -1) {
+                     // get a single episode: should never get there since it means that we cannot infer poster/backdrop from single episode (need season)
+                     if (log.isDebugEnabled()) log.debug("getDetailsInternal: get single episode for show {} s{}e{}", showId, season, episode);
+-                    ShowIdEpisodeSearchResult showIdEpisode = ShowIdEpisodeSearch.getEpisodeShowResponse(episodeKey + requestCacheSuffix, showId, season, episode, resultLanguage, adultScrape, requestTmdb);
++                    ShowIdEpisodeSearchResult showIdEpisode = ShowIdEpisodeSearch.getEpisodeShowResponse(episodeKey, showId, season, episode, resultLanguage, adultScrape, requestTmdb);
+                     if (showIdEpisode.status == ScrapeStatus.OKAY)
+                         tvEpisodes.add(showIdEpisode.tvEpisode);
+                     else if (showIdEpisode.status == ScrapeStatus.NOT_FOUND) {
+@@ -669,7 +697,7 @@ public class ShowScraper4 extends BaseScraper2 {
+                         // full season and checking whether its first episode is numbered 1; if
+                         // not, remap the requested episode to the equivalent absolute number.
+                         if (log.isDebugEnabled()) log.debug("getDetailsInternal: s{}e{} not found, checking for absolute episode numbering", season, episode);
+-                        ShowIdSeasonSearchResult showIdSeason = ShowIdSeasonSearch.getSeasonShowResponse(seasonKey + requestCacheSuffix, showId, season, resultLanguage, adultScrape, requestTmdb);
++                        ShowIdSeasonSearchResult showIdSeason = ShowIdSeasonSearch.getSeasonShowResponse(seasonKey, showId, season, resultLanguage, adultScrape, requestTmdb);
+                         TvEpisode matched = null;
+                         if (showIdSeason.status == ScrapeStatus.OKAY && showIdSeason.tvSeason != null
+                                 && showIdSeason.tvSeason.episodes != null && !showIdSeason.tvSeason.episodes.isEmpty()) {
+@@ -726,7 +754,7 @@ public class ShowScraper4 extends BaseScraper2 {
+                         return new ScrapeDetailResult(episodeTag, true, null, ScrapeStatus.ERROR_PARSER, null);
+                     }
+                     if (log.isDebugEnabled()) log.debug("getDetailsInternal: get full season for show {} s{}", showId, season);
+-                    ShowIdSeasonSearchResult showIdSeason = ShowIdSeasonSearch.getSeasonShowResponse(seasonKey + requestCacheSuffix, showId, season, resultLanguage, adultScrape, requestTmdb);
++                    ShowIdSeasonSearchResult showIdSeason = ShowIdSeasonSearch.getSeasonShowResponse(seasonKey, showId, season, resultLanguage, adultScrape, requestTmdb);
+                     if (showIdSeason.status == ScrapeStatus.OKAY) {
+                         tvEpisodes.addAll(showIdSeason.tvSeason.episodes);
+                         tvSeasons.putIfAbsent(showIdSeason.tvSeason.season_number, showIdSeason.tvSeason);
+@@ -769,7 +797,7 @@ public class ShowScraper4 extends BaseScraper2 {
+             // built above when fetchAllSeasons was honored, skipping this redundant call)
+             Map<String, EpisodeTags> searchEpisodes = allSeasonsMergedEpisodes != null
+                     ? allSeasonsMergedEpisodes
+-                    : ShowIdEpisodes.getEpisodes(seasonKey + requestCacheSuffix, showId, tvEpisodes, tvSeasons, showTags, resultLanguage, adultScrape, requestTmdb, mContext);
++                    : ShowIdEpisodes.getEpisodes(seasonKey, showId, tvEpisodes, tvSeasons, showTags, resultLanguage, adultScrape, requestTmdb, mContext);
+             if (!searchEpisodes.isEmpty()) {
+                 allEpisodes = searchEpisodes;
+                 if (allSeasonsMergedEpisodes != null) {
+@@ -867,13 +895,13 @@ public class ShowScraper4 extends BaseScraper2 {
+             if (log.isDebugEnabled()) log.debug("getDetailsInternal: s{}e{} '{}' not found by number or title, trying season 0 fallback", requestedSeason, requestedEpisode, episodeTitleHint);
+             int matchedSpecial = -1;
+             String season0Key = cleanShowName + "|" + showId + "|0|all|" + resultLanguage;
+-            ShowIdSeasonSearchResult season0Result = ShowIdSeasonSearch.getSeasonShowResponse(season0Key + requestCacheSuffix, showId, 0, resultLanguage, adultScrape, requestTmdb);
++            ShowIdSeasonSearchResult season0Result = ShowIdSeasonSearch.getSeasonShowResponse(season0Key, showId, 0, resultLanguage, adultScrape, requestTmdb);
+             if (season0Result.status == ScrapeStatus.OKAY && season0Result.tvSeason != null && season0Result.tvSeason.episodes != null) {
+                 matchedSpecial = fuzzyMatchEpisodeByTitle(episodeTitleHint, season0Result.tvSeason.episodes);
+             }
+             if (matchedSpecial < 0 && !"en".equals(resultLanguage)) {
+                 String season0KeyEn = cleanShowName + "|" + showId + "|0|all|en";
+-                ShowIdSeasonSearchResult season0ResultEn = ShowIdSeasonSearch.getSeasonShowResponse(season0KeyEn + requestCacheSuffix, showId, 0, "en", adultScrape, requestTmdb);
++                ShowIdSeasonSearchResult season0ResultEn = ShowIdSeasonSearch.getSeasonShowResponse(season0KeyEn, showId, 0, "en", adultScrape, requestTmdb);
+                 if (season0ResultEn.status == ScrapeStatus.OKAY && season0ResultEn.tvSeason != null && season0ResultEn.tvSeason.episodes != null) {
+                     matchedSpecial = fuzzyMatchEpisodeByTitle(episodeTitleHint, season0ResultEn.tvSeason.episodes);
+                     season0Result = season0ResultEn;
+@@ -892,7 +920,7 @@ public class ShowScraper4 extends BaseScraper2 {
+                     specialList.add(matchedTvEpisode);
+                     Map<Integer, TvSeason> specialSeasons = new HashMap<>();
+                     specialSeasons.put(0, season0Result.tvSeason);
+-                    Map<String, EpisodeTags> specialEpisodes = ShowIdEpisodes.getEpisodes(season0Key + requestCacheSuffix, showId, specialList, specialSeasons, showTags, resultLanguage, adultScrape, requestTmdb, mContext);
++                    Map<String, EpisodeTags> specialEpisodes = ShowIdEpisodes.getEpisodes(season0Key, showId, specialList, specialSeasons, showTags, resultLanguage, adultScrape, requestTmdb, mContext);
+                     String specialKey = showId + "|0|" + matchedSpecial + "|" + resultLanguage;
+                     EpisodeTags specialTag = specialEpisodes.get(specialKey);
+                     if (specialTag != null) {
+diff --git a/test/java/com/archos/mediascraper/xml/ManualShowRefreshTest.java b/test/java/com/archos/mediascraper/xml/ManualShowRefreshTest.java
+new file mode 100644
+index 0000000..80875a2
+--- /dev/null
++++ b/test/java/com/archos/mediascraper/xml/ManualShowRefreshTest.java
+@@ -0,0 +1,278 @@
++package com.archos.mediascraper.xml;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertTrue;
++
++import android.app.Application;
++import android.database.DatabaseUtils;
++import android.os.Bundle;
++
++import com.archos.environment.ArchosUtils;
++import com.archos.mediaprovider.VideoDb;
++import com.archos.mediaprovider.video.ScraperStore;
++import com.archos.mediaprovider.video.ScraperTables;
++import com.archos.mediaprovider.video.VideoProvider;
++import com.archos.mediascraper.EpisodeTags;
++import com.archos.mediascraper.ScrapeDetailResult;
++import com.archos.mediascraper.Scraper;
++import com.archos.mediascraper.SearchResult;
++import com.archos.mediascraper.ShowTags;
++import com.archos.mediascraper.ShowUtils;
++import com.archos.mediascraper.TagsFactory;
++import com.archos.mediascraper.themoviedb3.MyTmdb;
++import com.archos.mediascraper.themoviedb3.ShowIdImagesParser;
++
++import okhttp3.MediaType;
++import okhttp3.OkHttpClient;
++import okhttp3.Protocol;
++import okhttp3.Response;
++import okhttp3.ResponseBody;
++
++import org.junit.Before;
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.Robolectric;
++import org.robolectric.RobolectricTestRunner;
++import org.robolectric.RuntimeEnvironment;
++import org.robolectric.annotation.Config;
++
++@RunWith(RobolectricTestRunner.class)
++@Config(sdk = 33)
++public class ManualShowRefreshTest {
++    private int revision;
++    private int showRequests;
++    private int seasonRequests;
++    private int episodeRequests;
++
++    private Application app;
++    private ShowScraper4 scraper;
++    private SearchResult result;
++    private ShowTags initial;
++    private long showId;
++    private boolean failSecondSeason;
++
++    @Before
++    public void setUp() throws Exception {
++        app = RuntimeEnvironment.getApplication();
++        ArchosUtils.setGlobalContext(app);
++        Robolectric.setupContentProvider(VideoProvider.class, ScraperStore.AUTHORITY);
++        VideoDb.get(app).delete(ScraperTables.SHOW_TABLE_NAME,
++                ScraperStore.Show.ONLINE_ID + "=?", new String[] { "1838" });
++        initial = new ShowTags();
++        initial.setTitle("Example");
++        initial.setOnlineId(1838);
++        initial.setPlot("Stored plot");
++        initial.setTitleLanguage("fr");
++        initial.setGenreIds("18");
++        initial.addDefaultPosterTMDB(app, "/selected.jpg");
++        initial.getDefaultPoster().getLargeFileF().createNewFile();
++        showId = initial.save(app, 0);
++        assertTrue(showId > 0);
++
++        scraper = new ShowScraper4(app) {
++            @Override MyTmdb newRefreshClient() {
++                return fixtureClient();
++            }
++        };
++        result = new SearchResult(SearchResult.tvshow, "Example", 1838);
++        result.setOriginalTitle("Example");
++        result.setLanguage("en");
++        Bundle episode = new Bundle();
++        episode.putString(ShowUtils.SEASON, "1");
++        episode.putString(ShowUtils.EPNUM, "1");
++        result.setExtra(episode);
++        EpisodeTags still = new EpisodeTags();
++        still.setEpisodePicture("/still.jpg", app, false);
++        still.getEpisodePicture().getLargeFileF().createNewFile();
++        ShowIdImagesParser.genBackdrop("Example", "/bd1.jpg", "en", app).getLargeFileF().createNewFile();
++    }
++
++    @Test
++    public void confirmedRefreshPersistsNewSeriesDetailsAndKeepsSelectedArtwork() throws Exception {
++        Bundle options = new Bundle();
++        options.putBoolean(Scraper.ITEM_REQUEST_ALL_EPISODES, true);
++        options.putBoolean(Scraper.ITEM_REQUEST_REFRESH_SHOW_METADATA, true);
++        assertTrue(scraper.getDetailsInternal(result, options).isOkay()); // preview
++
++        options.putBoolean(Scraper.ITEM_REQUEST_ALL_SEASONS, true);
++        for (revision = 1; revision <= 2; revision++) {
++            ShowIdImagesParser.genBackdrop("Example", "/bd" + revision + ".jpg", "en", app)
++                    .getLargeFileF().createNewFile();
++            ScrapeDetailResult detail = scraper.getDetailsInternal(result, options);
++            assertTrue(detail.isOkay());
++            EpisodeTags refreshed = (EpisodeTags) detail.tag;
++            assertEquals("Episode " + revision, refreshed.getPlot());
++            assertEquals(showId, refreshed.getShowTags().save(app, 0));
++
++            ShowTags saved = TagsFactory.buildShowTagsOnlineId(app, 1838);
++            assertEquals("Series " + revision, saved.getPlot());
++            assertOriginalMetadata(saved);
++            assertEquals("fr", saved.getTitleLanguage());
++            assertEquals("18", saved.getGenreIds());
++            assertEquals(initial.getDefaultPoster().getLargeUrl(), saved.getDefaultPoster().getLargeUrl());
++            assertEquals(1 + revision, saved.getAllPostersInDb(app).size());
++            assertTrue(saved.getPosters().stream().anyMatch(image ->
++                    image.getSeason() == 1 && image.getLargeUrl().endsWith("/season.jpg")));
++            assertEquals(revision, saved.getBackdrops().size());
++            assertTrue(saved.getDefaultBackdrop().getLargeUrl().endsWith("/bd1.jpg"));
++            assertTrue(saved.getBackdrops().stream().anyMatch(image ->
++                    image.getLargeUrl().endsWith("/bd" + revision + ".jpg")));
++        }
++        assertEquals(3, showRequests);
++        assertEquals(3, seasonRequests);
++    }
++
++    @Test
++    public void episodeSavePreservesOriginalMetadataOnKnownShow() {
++        VideoDb.get(app).beginTransaction();
++        try {
++            initial.setOriginalLanguage("en");
++            initial.setOriginalTitle("Original series title");
++            initial.setSpokenLanguages(java.util.Arrays.asList("en", "fr"));
++            initial.save(app, 0);
++
++            ShowTags rebuilt = TagsFactory.buildShowTagsOnlineId(app, 1838);
++            assertOriginalMetadata(rebuilt);
++            VideoDb.get(app).execSQL("INSERT INTO files(_id,remote_id,_data,title,media_type,volume_hidden) "
++                    + "VALUES(2,2,'smb://test/Example.S01E02.mkv','Second episode',3,0)");
++            EpisodeTags episode = new EpisodeTags();
++            episode.setTitle("Second episode");
++            episode.setSeason(1);
++            episode.setEpisode(2);
++            episode.setShowTags(rebuilt);
++            assertTrue(episode.save(app, 2) > 0);
++            assertOriginalMetadata(TagsFactory.buildShowTags(app, showId));
++
++            ShowTags partial = new ShowTags();
++            partial.setOnlineId(1838);
++            partial.setTitle("Example");
++            partial.setPlot("Updated plot");
++            assertEquals(showId, partial.save(app, 0));
++            ShowTags updated = TagsFactory.buildShowTags(app, showId);
++            assertEquals("Updated plot", updated.getPlot());
++            assertOriginalMetadata(updated);
++            assertEquals("en", DatabaseUtils.stringForQuery(VideoDb.get(app),
++                    "SELECT scraper_original_language FROM video WHERE _data=?",
++                    new String[] { "smb://test/Example.S01E02.mkv" }));
++        } finally {
++            VideoDb.get(app).endTransaction();
++        }
++    }
++
++    private static void assertOriginalMetadata(ShowTags show) {
++        assertEquals("en", show.getOriginalLanguage());
++        assertEquals("Original series title", show.getOriginalTitle());
++        assertEquals("en,fr", show.getSpokenLanguages());
++    }
++
++    @Test
++    public void settingsReusesResponsesWithinOnePassAndStartsFreshOnTheNext() {
++        Bundle settings = new Bundle();
++        settings.putInt(Scraper.ITEM_REQUEST_BASIC_VIDEO, 1);
++        settings.putInt(Scraper.ITEM_REQUEST_ALL_EPISODES, 1);
++        settings.putInt(Scraper.ITEM_REQUEST_SEASON, 1);
++        settings.putBoolean(Scraper.ITEM_REQUEST_REFRESH_SHOW_METADATA, true);
++        for (revision = 1; revision <= 2; revision++) {
++            scraper.beginMetadataRefreshPass();
++            for (int episode = 1; episode <= 2; episode++) {
++                result.getExtra().putString(ShowUtils.EPNUM, String.valueOf(episode));
++                settings.putInt(Scraper.ITEM_REQUEST_EPISODE, episode);
++                ScrapeDetailResult detail = scraper.getDetailsInternal(result, settings);
++                assertTrue(detail.isOkay());
++                EpisodeTags tags = (EpisodeTags) detail.tag;
++                assertEquals(episode, tags.getEpisode());
++                assertEquals("Episode " + revision, tags.getPlot());
++                assertEquals("Stored plot", tags.getShowTags().getPlot());
++                assertTrue(tags.getShowTags().getBackdrops().isEmpty());
++            }
++            assertEquals(revision, showRequests);
++            assertEquals(revision, seasonRequests);
++        }
++    }
++
++    @Test
++    public void individualEpisodeRefreshFetchesOnlyItsRequestedDetails() {
++        Bundle options = new Bundle();
++        options.putBoolean(Scraper.ITEM_REQUEST_BASIC_VIDEO, true);
++        options.putBoolean(Scraper.ITEM_REQUEST_REFRESH_SHOW_METADATA, true);
++        options.putInt(Scraper.ITEM_REQUEST_SEASON, 1);
++        options.putInt(Scraper.ITEM_REQUEST_EPISODE, 1);
++        ScrapeDetailResult detail = scraper.getDetailsInternal(result, options);
++        assertTrue(detail.isOkay());
++        EpisodeTags tags = (EpisodeTags) detail.tag;
++        assertEquals("Episode 0", tags.getPlot());
++        assertEquals("Stored plot", tags.getShowTags().getPlot());
++        assertTrue(tags.getShowTags().getBackdrops().isEmpty());
++        assertEquals(1, showRequests);
++        assertEquals(1, episodeRequests);
++        assertEquals(0, seasonRequests);
++    }
++
++    @Test
++    public void failedWholeShowRefreshKeepsNormalSeasonCacheIntact() {
++        Bundle options = new Bundle();
++        options.putBoolean(Scraper.ITEM_REQUEST_ALL_EPISODES, true);
++        options.putBoolean(Scraper.ITEM_REQUEST_REFRESH_SHOW_METADATA, true);
++        assertTrue(scraper.getDetailsInternal(result, options).isOkay());
++
++        revision = 1;
++        failSecondSeason = true;
++        options.putBoolean(Scraper.ITEM_REQUEST_ALL_SEASONS, true);
++        assertFalse(scraper.getDetailsInternal(result, options).isOkay());
++
++        Bundle automatic = new Bundle();
++        automatic.putInt(Scraper.ITEM_REQUEST_ALL_EPISODES, 1);
++        ScrapeDetailResult cached = scraper.getDetailsInternal(result, automatic);
++        assertTrue(cached.isOkay());
++        EpisodeTags tags = (EpisodeTags) cached.tag;
++        assertEquals("Episode 0", tags.getPlot());
++        assertEquals("Stored plot", tags.getShowTags().getPlot());
++        assertEquals(2, showRequests);
++        assertEquals(3, seasonRequests);
++    }
++
++    private MyTmdb fixtureClient() {
++        return new MyTmdb("test", null) {
++            @Override protected void setOkHttpClientDefaults(OkHttpClient.Builder builder) {
++                builder.addInterceptor(chain -> {
++                    String path = chain.request().url().encodedPath();
++                    String json;
++                    int status = 200;
++                    if (path.endsWith("/tv/1838")) {
++                        showRequests++;
++                        json = "{\"id\":1838,\"name\":\"Example\",\"original_name\":\"Original series title\",\"original_language\":\"en\","
++                                + "\"spoken_languages\":[{\"iso_639_1\":\"en\"},{\"iso_639_1\":\"fr\"}],"
++                                + "\"overview\":\"Series " + revision + "\",\"vote_average\":5,"
++                                + "\"genres\":[],\"networks\":[],\"external_ids\":{},\"number_of_seasons\":1,"
++                                + "\"seasons\":[{\"season_number\":1,\"poster_path\":\"/season.jpg\"}"
++                                + (failSecondSeason ? ",{\"season_number\":2}" : "") + "],"
++                                + "\"images\":{\"posters\":[{\"file_path\":\"/po" + revision + ".jpg\"}],"
++                                + "\"backdrops\":[{\"file_path\":\"/bd" + revision + ".jpg\"}]}}";
++                    } else if (path.endsWith("/tv/1838/season/1")) {
++                        seasonRequests++;
++                        json = "{\"season_number\":1,\"episodes\":[" + episodeJson(1) + "," + episodeJson(2) + "]}";
++                    } else if (path.endsWith("/tv/1838/season/1/episode/1")) {
++                        episodeRequests++;
++                        json = episodeJson(1);
++                    } else if (failSecondSeason && path.endsWith("/tv/1838/season/2")) {
++                        seasonRequests++;
++                        status = 503;
++                        json = "{}";
++                    } else {
++                        throw new AssertionError("Unexpected TMDB request " + path);
++                    }
++                    return new Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
++                            .code(status).message("fixture")
++                            .body(ResponseBody.create(json, MediaType.get("application/json"))).build();
++                });
++            }
++        };
++    }
++
++    private String episodeJson(int episode) {
++        return "{\"id\":" + episode + ",\"name\":\"Episode\",\"season_number\":1,"
++                + "\"episode_number\":" + episode + ",\"vote_average\":5,"
++                + "\"overview\":\"Episode " + revision + "\",\"still_path\":\"/still.jpg\"}";
++    }
++}

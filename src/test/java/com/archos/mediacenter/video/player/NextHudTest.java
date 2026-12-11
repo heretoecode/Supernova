@@ -12,6 +12,7 @@ import android.view.*;
 import android.widget.*;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.leanback.PreviewPagesTest;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.archos.mediacenter.video.utils.VideoMetadata;
 import java.io.File;
@@ -240,34 +241,50 @@ public class NextHudTest {
                      ((ViewGroup.MarginLayoutParams)bar.getLayoutParams()).bottomMargin);
     }
 
-    /** Owner decision 2 Nov 2026: Play/Pause and Settings are rounded rectangles (corner 12), not a circle and a pill. */
+    /**
+     * P117 (owner, 11 Dec; RULES §19; player-buttons/tv/01 option 3): pause / play and Settings are round glass
+     * buttons, 60 px at 1080p: white 16% with a 25% edge at rest, solid white with a black icon on focus. Settings
+     * is the cog alone. Before P117 they were the 52 px small box with "Settings" in words.
+     */
     @Test
-    public void playPauseAndSettingsAreRoundedRectangles() {
-        ReflectionHelpers.callInstanceMethod(controller, "configurePreviewTransport");
+    public void p117PauseAndSettingsAreRoundGlassButtons() throws Exception {
+        layout();
         float density = root.getResources().getDisplayMetrics().density;
+        int size = Math.round(GlassCircle.SIZE_DP * density);
         for (int id : new int[] {R.id.preview_pause_group, R.id.preview_more_group}) {
-            Drawable background = root.findViewById(id).getBackground();
-            assertNotNull(background);
-            Drawable face = background instanceof StateListDrawable
-                                                          ? background.getCurrent()
-                                                          : background;
-            assertTrue("shared rounded-rectangle button",
-                       face instanceof SupernovaStyle.Box);
-            // One shape for every small box (RULES §3): 20 px corners at 1080p.
-            assertEquals(SupernovaStyle.SMALL_BOX_RADIUS_DP * density, ((SupernovaStyle.Box)face).radius(),
-                         0.5f);
+            View group = root.findViewById(id);
+            assertTrue("glass circle behind " + group, group.getBackground() instanceof GlassCircle);
+            assertEquals("60 px wide", size, group.getWidth());
+            assertEquals("60 px tall", size, group.getHeight());
+            GlassCircle glass = (GlassCircle)group.getBackground();
+            assertFalse(glass.focused());
+            assertEquals(GlassCircle.REST_FILL, glass.fillColour());
         }
+        assertEquals(41, Color.alpha(GlassCircle.REST_FILL));
+        assertEquals(64, Color.alpha(GlassCircle.REST_EDGE));
+        assertEquals("Settings is the cog alone", View.GONE, root.findViewById(R.id.preview_more_label).getVisibility());
+        PreviewPagesTest.capture(root, "p117-player-buttons-rest");
+        assertTrue(root.findViewById(R.id.pause).requestFocus());
+        layout();
+        GlassCircle pause = (GlassCircle)root.findViewById(R.id.preview_pause_group).getBackground();
+        assertTrue("the focused pause turns solid white", pause.focused());
+        assertEquals(Color.WHITE, pause.fillColour());
+        assertTrue("lifted for the soft shadow", root.findViewById(R.id.preview_pause_group).getTranslationZ() > 0f);
+        ImageButton icon = root.findViewById(R.id.pause);
+        int ink = icon.getImageTintList().getColorForState(icon.getDrawableState(), Color.WHITE);
+        assertEquals("the shared focus ink (near-black) on white", SupernovaStyle.FOCUS_TEXT, ink | 0xFF000000);
+        PreviewPagesTest.capture(root, "p117-player-buttons-pause-focused");
+        assertTrue(root.findViewById(R.id.preview_more).requestFocus());
+        layout();
+        assertTrue(((GlassCircle)root.findViewById(R.id.preview_more_group).getBackground()).focused());
+        assertFalse(pause.focused());
+        assertEquals(0f, root.findViewById(R.id.preview_pause_group).getTranslationZ(), 0.01f);
+        PreviewPagesTest.capture(root, "p117-player-buttons-settings-focused");
     }
 
-    /** Approved 0.156 HUD: glass buttons with a faint edge, the time large above a grey chapter name. */
+    /** Approved 0.156 HUD: the time large above a grey chapter name in the bubble. */
     @Test
-    public void hudButtonsAreGlassAndTheBubbleShowsALargeTimeOverTheChapter() {
-        ReflectionHelpers.callInstanceMethod(controller, "configurePreviewTransport");
-        for (int id : new int[] {R.id.preview_pause_group, R.id.preview_more_group}) {
-            Drawable background = root.findViewById(id).getBackground();
-            Drawable face = background instanceof StateListDrawable ? background.getCurrent() : background;
-            assertTrue(face instanceof SupernovaStyle.Box);
-        }
+    public void theBubbleShowsALargeTimeOverTheChapter() {
         CharSequence label = PlayerController.scrubLabel("00:17:16", "Chapter 2");
         assertEquals("00:17:16\nChapter 2", label.toString());
         android.text.Spanned spanned = (android.text.Spanned)label;

@@ -79,7 +79,7 @@ public class P97HeroPillTest
         dots.resetFill();
         dots.setPosition(8, 3);
         ShadowSystemClock.advanceBy(Duration.ofMillis(4_000));
-        assertEquals("the 30 s pause after a key press: empty", 0f, dots.fill(), 0.001f);
+        assertEquals("a press empties the pill (Home then fills it over the interval, R40)", 0f, dots.fill(), 0.001f);
     }
 
     @Test

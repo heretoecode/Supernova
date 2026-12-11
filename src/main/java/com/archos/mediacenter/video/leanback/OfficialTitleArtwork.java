@@ -61,6 +61,12 @@ public final class OfficialTitleArtwork {
     }
 
     private static String providerIdentity(Base media) {
+        // R51 (11 Dec report): an episode asked for its logo under its file's library number first, then under its
+        // show's catalogue number (the swap the owner saw). An episode's logo is its show's: one id, the catalogue's.
+        if (media instanceof Episode) {
+            long show = showCatalogueId((Episode) media);
+            return show > 0 ? "tv/" + show : null;
+        }
         if (media instanceof Movie) {
             long id = ((Movie) media).getOnlineId();
             return id > 0 ? "movie/" + id : null;
@@ -78,6 +84,47 @@ public final class OfficialTitleArtwork {
                         return "tv/" + entry.onlineId;
         }
         return null;
+    }
+
+    /** The show's catalogue (TMDB) id for an episode, from the library in memory; 0 if unknown. */
+    public static long showCatalogueId(Episode episode) {
+        PreviewLibraryLoader.Snapshot snapshot = PreviewLibraryLoader.memoryCache();
+        if (snapshot != null)
+            for (PreviewLibraryLoader.Entry entry : snapshot.episodes)
+                if (entry.media instanceof Video && ((Video) entry.media).getId() == episode.getId()
+                    && entry.onlineId > 0)
+                    return entry.onlineId;
+        return 0;
+    }
+
+    /**
+     * R45 / R51: binds a logo by its catalogue key ("tv/123", "movie/45") from the cache only, and tells
+     * {@code settled} once, on the main thread, when the logo is drawn or known to be absent. The same key bound
+     * again makes no new request.
+     */
+    public static void bindCatalogue(TextView view, String key, Runnable settled) {
+        if (key == null || !key.matches("(?:movie|tv)/[1-9][0-9]*")) {
+            clear(view);
+            if (settled != null)
+                settled.run();
+            return;
+        }
+        if (settled != null)
+            SETTLED.put(view, settled);
+        request(view, key, true, () -> key, null);
+        SETTLED_ONCE.put(view, true);
+        if (readyForFirstFrame(view))
+            settle(view);
+    }
+
+    private static final Map<TextView, Runnable> SETTLED = new WeakHashMap<>();
+    /** Views bound by catalogue key for Preparing playback: one request per play, even when no logo exists. */
+    private static final Map<TextView, Boolean> SETTLED_ONCE = new WeakHashMap<>();
+
+    private static void settle(TextView view) {
+        Runnable settled = SETTLED.remove(view);
+        if (settled != null)
+            settled.run();
     }
 
     private static String identity(Base media) {
@@ -216,7 +263,8 @@ public final class OfficialTitleArtwork {
         String language = Locale.getDefault().getLanguage();
         boolean knownProvider = identity.matches("(?:movie|tv)/[1-9][0-9]*");
         String binding = identity + ":" + language + (knownProvider ? "" : ":" + UUID.randomUUID());
-        if (binding.equals(BOUND.get(view)) && (!readyForFirstFrame(view) || view.getForeground() != null))
+        if (binding.equals(BOUND.get(view)) && (!readyForFirstFrame(view) || view.getForeground() != null
+                                                || SETTLED_ONCE.containsKey(view)))
             return;
         clear(view);
         BOUND.put(view, binding);
@@ -351,8 +399,10 @@ public final class OfficialTitleArtwork {
                 if (target != null)
                     target.post(() -> {
                         TextView current = weak.get();
-                        if (current != null && binding.equals(BOUND.get(current)))
+                        if (current != null && binding.equals(BOUND.get(current))) {
                             READY.put(current, true);
+                            settle(current);
+                        }
                     });
             }
         });

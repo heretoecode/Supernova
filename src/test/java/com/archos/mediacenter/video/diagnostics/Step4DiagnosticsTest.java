@@ -199,7 +199,9 @@ public class Step4DiagnosticsTest
         String playback = DiagnosticFindings.playback(window);
         assertTrue(playback, playback.contains("Time to start, smb: 1800 ms median"));
         assertTrue(playback, playback.contains("FINDING: one stall of 7 s"));
-        assertTrue(playback, playback.contains("Subtitles looked for and not found: 1"));
+        // R53: found, not found and not looked for, told apart.
+        assertTrue(playback,
+                   playback.contains("Subtitle files next to the video: 0 found, 1 not found, 0 not looked for"));
         assertTrue(DiagnosticFindings.marks(window).contains("Movies"));
         assertTrue(DiagnosticFindings.all(window).startsWith("Memory"));
     }

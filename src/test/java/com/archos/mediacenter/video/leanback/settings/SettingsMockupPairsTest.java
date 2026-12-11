@@ -49,6 +49,8 @@ import static org.junit.Assert.*;
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 public class SettingsMockupPairsTest {
     static final String MOCKUPS = "docs/design/proposals/settings-v3/tv/";
+    /** P120's About frames, reached from MOCKUPS. */
+    static final String ABOUT = "../../about-redesign/tv/";
     private ActivityController<TopNavigationTest.Host> host;
     private VideoSettingsFragment.PrefsFragment fragment;
     private View root;
@@ -121,7 +123,8 @@ public class SettingsMockupPairsTest {
         workspace.open(5, null);
         PreviewPagesTest.capture(pair("12-system"), "settings-pair-12-system");
         workspace.open(7, null);
-        PreviewPagesTest.capture(pair("16-about"), "settings-pair-16-about");
+        // P120 (11 Dec): About is the two-column page; its frames are paired in p120AboutBesideItsMockups.
+        PreviewPagesTest.capture(pair(ABOUT + "05-whats-new"), "settings-pair-16-about");
     }
 
     /** The panels a row opens, each beside its mock-up. */
@@ -314,52 +317,79 @@ public class SettingsMockupPairsTest {
     }
 
     /**
-     * Brief F step 2 item 0a: About › Services (`18`) and an item's pop-up (`18b`); Open-source licences, grouped with
-     * the search line (`19`), and a licence's pop-up with its one QR code (`19b`).
+     * P120 (owner, 11 Dec; SETTINGS.md › About): two columns, no pop-ups. What's New grouped by page (`05`), Earlier
+     * versions (`06`), Services opening in place with a white logo and a 128 px QR code (`10`), licences opening in
+     * place with Read the licence and "Source <site>" (`11`), and the licence text in the right column (`09`). Before
+     * P120 About had two buttons whose lists and pop-ups floated over the page.
      */
     @Test
-    public void aboutListsAndPopUpsBesideTheirMockups() throws Exception {
+    public void p120AboutBesideItsMockups() throws Exception {
         workspace.open(7, null);
         layout(1080);
-        Dialog services = openAboutList("about.services");
-        View list = services.getWindow().getDecorView();
-        assertTrue(containsText(list, "TMDB"));
-        assertTrue(containsText(list, "Details, pictures, cast"));
-        assertTrue(containsText(list, "Built On"));
-        assertTrue(containsText(list, "NOVA Video Player"));
-        PreviewPagesTest.capture(beside(overPage(services), "18-credits"), "settings-pair-18-credits");
-        View tmdb = rowWith(list, "TMDB");
+        int before = ShadowDialog.getShownDialogs().size();
+        workspace.enter();
+        layout(1080);
+        View whatsNew = root.findViewWithTag("about.left.whatsnew");
+        assertNotNull(whatsNew);
+        assertTrue("Down from the tab lands on What's New", whatsNew.hasFocus());
+        assertNotNull("the newest version on the right", root.findViewWithTag("about.whatsnew"));
+        assertNotNull("its notes grouped by page", root.findViewWithTag("about.group.Home"));
+        PreviewPagesTest.capture(beside(root, ABOUT + "05-whats-new"), "p120-about-05-whats-new");
+        View earlier = root.findViewWithTag("about.left.earlier");
+        assertTrue(earlier.requestFocus());
+        layout(1080);
+        assertNotNull("Down shows Earlier versions on the right", root.findViewWithTag("about.earlier"));
+        assertNotNull("back to 0.133", root.findViewWithTag("about.release.0.133"));
+        PreviewPagesTest.capture(beside(root, ABOUT + "06-earlier-versions"), "p120-about-06-earlier-versions");
+        View services = root.findViewWithTag("about.left.services");
+        assertTrue(services.requestFocus());
+        layout(1080);
+        View tmdb = root.findViewWithTag("about.service.TMDB");
         assertNotNull(tmdb);
-        tmdb.performClick();
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
-        Dialog popup = ShadowDialog.getLatestDialog();
-        assertNotSame(services, popup);
-        assertTrue("the list stays behind the pop-up", services.isShowing());
-        View words = popup.getWindow().getDecorView();
-        assertTrue(containsText(words, "not endorsed or certified by TMDB"));
-        assertTrue(containsText(words, "themoviedb.org"));
-        PreviewPagesTest.capture(beside(overPage(services, popup), "18b-credits-tmdb"), "settings-pair-18b-credits-tmdb");
-        popup.dismiss();
-        services.dismiss();
-        Dialog licences = openAboutList("about.licences");
-        list = licences.getWindow().getDecorView();
-        assertTrue(containsText(list, "Search licences"));
-        assertTrue(containsText(list, "Player"));
-        assertTrue(containsText(list, "Network"));
-        assertTrue(containsText(list, "LGPL 2.1"));
-        PreviewPagesTest.capture(beside(overPage(licences), "19-licences"), "settings-pair-19-licences");
-        View ffmpeg = rowWith(list, "FFmpeg");
+        View trakt = root.findViewWithTag("about.service.Trakt");
+        assertNotNull(trakt);
+        assertTrue(trakt.requestFocus());
+        layout(1080);
+        View traktBox = root.findViewWithTag("about.service.Trakt.box");
+        View panel = traktBox.findViewWithTag("about.panel");
+        assertEquals("the focused service opens in place", View.VISIBLE, panel.getVisibility());
+        assertTrue(containsText(panel, "trakt.tv"));
+        assertEquals(1, countShown(root, "about.code"));
+        PreviewPagesTest.capture(beside(root, ABOUT + "10-services-v2"), "p120-about-10-services");
+        assertTrue(tmdb.requestFocus());
+        layout(1080);
+        assertEquals("moving on closes it", View.GONE, panel.getVisibility());
+        assertTrue(containsText(root.findViewWithTag("about.service.TMDB.box"), "not endorsed or certified by TMDB"));
+        assertEquals("one QR code on screen", 1, countShown(root, "about.code"));
+        View licences = root.findViewWithTag("about.left.licences");
+        assertTrue(licences.requestFocus());
+        layout(1080);
+        View ffmpeg = root.findViewWithTag("about.licence.FFmpeg");
         assertNotNull(ffmpeg);
-        ffmpeg.performClick();
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
-        popup = ShadowDialog.getLatestDialog();
-        words = popup.getWindow().getDecorView();
-        assertTrue(containsText(words, "The licence's full text"));
-        assertNotNull(words.findViewWithTag("about.popup.code"));
-        PreviewPagesTest.capture(beside(overPage(licences, popup), "19b-licence-ffmpeg"),
-                                 "settings-pair-19b-licence-ffmpeg");
-        popup.dismiss();
-        licences.dismiss();
+        assertTrue(ffmpeg.requestFocus());
+        layout(1080);
+        View read = root.findViewWithTag("about.read.FFmpeg");
+        assertTrue("Read the licence shows", read.isShown());
+        assertTrue(root.findViewWithTag("about.source.FFmpeg").isShown());
+        PreviewPagesTest.capture(beside(root, ABOUT + "11-licences-v2"), "p120-about-11-licences");
+        read.performClick();
+        layout(1080);
+        assertNotNull("the licence text in the right column", root.findViewWithTag("about.licenceBody"));
+        assertTrue(root.findViewWithTag("about.backToList").hasFocus());
+        PreviewPagesTest.capture(beside(root, ABOUT + "09-licence-text"), "p120-about-09-licence-text");
+        assertTrue("Back returns to the list", workspace.back());
+        layout(1080);
+        assertNull(root.findViewWithTag("about.licenceBody"));
+        assertTrue("on the licence's row", root.findViewWithTag("about.licence.FFmpeg").hasFocus());
+        assertEquals("no pop-ups anywhere in About", before, ShadowDialog.getShownDialogs().size());
+    }
+
+    private static int countShown(View view, String tag) {
+        int found = tag.equals(view.getTag()) && view.isShown() ? 1 : 0;
+        if (view instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup)view).getChildCount(); i++)
+                found += countShown(((ViewGroup)view).getChildAt(i), tag);
+        return found;
     }
 
     /**
@@ -408,18 +438,6 @@ public class SettingsMockupPairsTest {
         assertTrue(again.isShowing());
         assertTrue(containsText(again.getWindow().getDecorView(), "Making of"));
         again.dismiss();
-    }
-
-    private Dialog openAboutList(String button) {
-        View opener = root.findViewWithTag(button);
-        assertNotNull(button, opener);
-        opener.requestFocus();
-        Dialog before = ShadowDialog.getLatestDialog();
-        opener.performClick();
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
-        Dialog list = ShadowDialog.getLatestDialog();
-        assertNotSame(button + " opens its list", before, list);
-        return list;
     }
 
     /** The clickable row holding a label that reads exactly {@code name}. */

@@ -77,8 +77,10 @@ def sources(root, ready=False):
         if path.suffix in ('.java','.xml') and 'build' not in path.relative_to(root/'MediaLib').parts and any(x in path.read_text() for x in LEGACY):
             raise ValueError('Foundation sibling authority mismatch')
     history=json.loads((video/'assets/foundation/release-history.json').read_text())
-    expected=[f'0.{i}' for i in range(1,len(history['history'])+1)]
-    if [x['version'] for x in reversed(history['history'])] != expected or not current_follows(history['current'], expected[-1], len(expected)):
+    # P119 (owner, 11 Dec 2026): the history the app shows starts at 0.133; it stays contiguous from there.
+    first=int(history['history'][-1]['version'].split('.')[1]) if history['history'] else 1
+    expected=[f'0.{i}' for i in range(first,first+len(history['history']))]
+    if first>133 or [x['version'] for x in reversed(history['history'])] != expected or not current_follows(history['current'], expected[-1], first-1+len(expected)):
         raise ValueError('Literal Foundation version counter is inconsistent')
     for entry in history['history']:
         if verified_135_ci_record(video,entry) or verified_136_ci_record(video,entry) or verified_143_delivery_record(video,entry) or verified_144_delivery_record(video,entry):continue

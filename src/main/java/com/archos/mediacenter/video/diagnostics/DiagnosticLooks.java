@@ -56,6 +56,9 @@ public final class DiagnosticLooks
     {
         if (!page.isShown())
             return;
+        // R52: a check for a page that has since been left (Movies, then Home) measured Home under Movies' name.
+        if (screen != null && !screen.equals(Diagnostics.openPage()))
+            return;
         List<Issue> issues = issues(page);
         if (issues.isEmpty())
             return;
@@ -92,6 +95,9 @@ public final class DiagnosticLooks
             TextView text = (TextView) view;
             if (text.getText() != null && text.getText().length() > 0)
             {
+                // R52: the hero's synopsis is two lines ending in "…" by design (HOME.md): not a fault.
+                if (cutShort(text) && byDesign(text))
+                    return;
                 if (cutShort(text))
                     found.add(new Issue("text ends in …", name(text)));
                 else if (clipped(text))
@@ -105,6 +111,12 @@ public final class DiagnosticLooks
         if (view instanceof ViewGroup)
             for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
                 collect(((ViewGroup) view).getChildAt(i), found);
+    }
+
+    /** R52: text that is cut short on purpose (the hero's two-line synopsis). */
+    static boolean byDesign(TextView text)
+    {
+        return "semantic:featured.synopsis".equals(text.getTag());
     }
 
     static boolean cutShort(TextView text)
