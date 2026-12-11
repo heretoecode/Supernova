@@ -35,6 +35,8 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   playing; R98 no Home "featured" step when opening a library page.
   **Approved 11 Dec:** R99 delete warning built to its sheet (fits the screen), R100 the poster goes at once and files
   delete in the background, R101 no overlap when the grid closes up and every gap recalculated after a removal.
+  **Proposed from the 23:27 report:** R102 faster cold start (no featured step; time the query again); R103 less memory
+  in the background, and P121 names each ended process.
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);
