@@ -220,13 +220,8 @@ public class Review0158LibraryTest
                 Review0158Fixture.byText(page.pages, "Grid view").performClick();
                 Review0158Fixture.settle(nav);
 
-                // Customise page: the side panel on the right (Movies: How To Show It).
-                View customise = Review0158Fixture.byText(page.pages, "Customise page");
-                assertNotNull(customise);
-                customise.performClick();
-                Review0158Fixture.settle(nav);
-                Review0158Fixture.saveWithDialog(nav, "0158-lib-13-customise-movies");
-                Review0158Fixture.dismissDialog(nav);
+                // R42 (owner, 11 Dec): Movies has no Customise page; only your own pages keep it.
+                assertNull("Movies has no Customise page", Review0158Fixture.byText(page.pages, "Customise page"));
 
                 // Long-press on a poster: its menu beside it.
                 View started = Review0158Fixture.byDescription(page.pages, "Anora");

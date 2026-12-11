@@ -2536,10 +2536,20 @@ public final class PreviewPages extends FrameLayout {
             controls.addView(control, lp);
             keepOwnLook(control);
         }
-        TextView customise = toolbarButton("Customise page", "edit", b -> customisePage());
-        customise.setTag(customLibrary == null ? "control:customise" : "custom.control.edit");
-        v.addView(PreviewToolbar.withTrailingAction(controls, customise));
-        keepOwnLook(customise);
+        // R42 (owner, 11 Dec; LIBRARY.md): Customise page belongs only on your own pages (Documentaries is one);
+        // Movies and TV Shows have none, so their toolbar is the controls alone.
+        if (customLibrary != null) {
+            TextView customise = toolbarButton("Customise page", "edit", b -> customisePage());
+            customise.setTag("custom.control.edit");
+            v.addView(PreviewToolbar.withTrailingAction(controls, customise));
+            keepOwnLook(customise);
+        } else {
+            LinearLayout row = new LinearLayout(getContext());
+            row.setClipChildren(false);
+            row.setClipToPadding(false);
+            row.addView(PreviewToolbar.viewport(controls), new LinearLayout.LayoutParams(0, -2, 1));
+            v.addView(row);
+        }
         View divider = new View(getContext());
         divider.setTag("library.toolbar.divider");
         // The lifted-pen line (LIBRARY.md: white 35%, about 2 px, thinning at both ends), 12 px under the buttons.
