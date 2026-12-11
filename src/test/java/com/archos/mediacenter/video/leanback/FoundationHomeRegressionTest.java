@@ -550,13 +550,16 @@ public class FoundationHomeRegressionTest {
             assertTrue(info.requestFocus());
             RecyclerView list = (RecyclerView) pages.getChildAt(0);
             int offset = list.computeVerticalScrollOffset();
+            // R40: the hero has been changing by itself every 8 s, so Right moves one along from where it is.
+            int before = heroIndex(pages);
             nav.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
             nav.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_RIGHT));
             heroTime(nav, 400);
             int manual = heroIndex(pages);
-            assertEquals(1, manual);
+            assertEquals(before + 1, manual);
             assertEquals(offset, list.computeVerticalScrollOffset());
-            heroTime(nav, 29000);
+            // R40: the next change comes one interval (8 s by default) after the press, not 30 s.
+            heroTime(nav, 7000);
             assertEquals(manual, heroIndex(pages));
             heroTime(nav, 1000);
             assertEquals(heroMetrics(pages), manual + 1, heroIndex(pages));

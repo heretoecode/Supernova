@@ -272,7 +272,7 @@ public class NextHudTest {
         assertTrue("lifted for the soft shadow", root.findViewById(R.id.preview_pause_group).getTranslationZ() > 0f);
         ImageButton icon = root.findViewById(R.id.pause);
         int ink = icon.getImageTintList().getColorForState(icon.getDrawableState(), Color.WHITE);
-        assertEquals("black icon on white", Color.BLACK, ink | 0xFF000000);
+        assertEquals("the shared focus ink (near-black) on white", SupernovaStyle.FOCUS_TEXT, ink | 0xFF000000);
         PreviewPagesTest.capture(root, "p117-player-buttons-pause-focused");
         assertTrue(root.findViewById(R.id.preview_more).requestFocus());
         layout();

@@ -63,6 +63,7 @@ final class SettingsAboutPage extends LinearLayout
 
     private final List<AboutHistory.Release> releases;
     private final Map<String, LinearLayout> leftRows = new LinkedHashMap<>();
+    private boolean rebuilding;
     private final Map<String, View> leftMarks = new LinkedHashMap<>();
     private final ScrollView rightScroll;
     private final LinearLayout right;
@@ -216,7 +217,7 @@ final class SettingsAboutPage extends LinearLayout
         View.OnFocusChangeListener painted = row.getOnFocusChangeListener();
         row.setOnFocusChangeListener((view, focused) -> {
             painted.onFocusChange(view, focused);
-            if (focused)
+            if (focused && !rebuilding)
             {
                 lastLeft = key;
                 show(key);
@@ -224,9 +225,17 @@ final class SettingsAboutPage extends LinearLayout
         });
         row.setOnClickListener(view -> enterRight());
         row.setOnKeyListener((view, code, event) -> {
-            if (event.getAction() == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_DPAD_RIGHT)
+            if (event.getAction() != KeyEvent.ACTION_DOWN)
+            {
+                return false;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_RIGHT)
             {
                 return enterRight();
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_DPAD_UP)
+            {
+                return stepLeft(key, code == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : -1);
             }
             return false;
         });
@@ -243,6 +252,25 @@ final class SettingsAboutPage extends LinearLayout
         column.addView(holder, holderAt);
         leftRows.put(key, row);
         leftMarks.put(key, underline);
+    }
+
+    /**
+     * Down and Up move along the left rows in order (Android's own search could land in the right column). Up from
+     * the first row is left to the page, so it reaches the tabs; Down on the last row stays.
+     */
+    private boolean stepLeft(String from, int step)
+    {
+        List<String> keys = new ArrayList<>(leftRows.keySet());
+        int to = keys.indexOf(from) + step;
+        if (to < 0)
+        {
+            return false;
+        }
+        if (to >= keys.size())
+        {
+            return true;
+        }
+        return leftRows.get(keys.get(to)).requestFocus();
     }
 
     /** RULES focus and path: the left row you came from keeps a bright underline while the remote is on the right. */
@@ -319,7 +347,9 @@ final class SettingsAboutPage extends LinearLayout
         }
         shown = key;
         reading = null;
+        rebuilding = true;
         right.removeAllViews();
+        rebuilding = false;
         openPanels.clear();
         if (WHATS_NEW.equals(key))
         {
@@ -706,6 +736,9 @@ final class SettingsAboutPage extends LinearLayout
     {
         shown = "licence:" + entry.name;
         reading = entry;
+        // The focused Read button goes with the old views: while they go, a left row taking focus must not redraw the
+        // column over the licence (it did, in the 11 Dec conformance run).
+        rebuilding = true;
         right.removeAllViews();
         openPanels.clear();
         LinearLayout top = new LinearLayout(getContext());
@@ -742,6 +775,7 @@ final class SettingsAboutPage extends LinearLayout
         notes.addView(body, bodyAt);
         rightScroll.scrollTo(0, 0);
         back.requestFocus();
+        rebuilding = false;
     }
 
     /**

@@ -218,7 +218,11 @@ public class Supernova141UiTest {
             for (int tab : new int[] {1, 2}) {
                 PreviewPages pages = new PreviewPages(host.get(), (h, item) -> {});
                 host.get().setContentView(pages);
-                pages.setSnapshot(source(8));
+                Snapshot library = source(8);
+                for (int id = 100; id < 106; id++)
+                    library.shows.add(new Entry(new Tvshow(id, "Series " + id, null, 1, 4, 0, "/fixture/tv/" + id), id,
+                                                id, "Drama"));
+                pages.setSnapshot(library);
                 pages.setTab(tab);
                 settle(pages);
                 assertNotNull("the toolbar is there on tab " + tab, pages.findViewWithTag("control:0"));

@@ -9,11 +9,16 @@ import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 /**
  * R45 + R51 (owner, 11 Dec): Preparing playback appeared with a stand-in title, swapped in the logo (asked for under
  * two ids), the badge pushed the lines down and the backdrop popped in; the player's block read only "55 min".
  */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = android.app.Application.class, sdk = 28)
 public class R45PreparingRevealTest
 {
     @Test
