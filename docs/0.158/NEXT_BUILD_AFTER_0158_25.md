@@ -3,6 +3,12 @@
 Approved items waiting for the next brief. First in the brief, as always: the bugs the owner finds in the 0.158.25
 walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA in small helpings".
 
+- **Bugs first: R54, R55, R56** (`REVIEW_0158_24.md` › Walkthrough of 0.158.25; fix approved by the owner, 11 Dec):
+  Details and Preparing playback drawn from what the pressed card or hero already holds in memory (backdrop, logo,
+  facts handed over, never fetched again), whole on the first frame; Preparing playback shown at once on OK (no empty
+  screen); nothing swapped or removed once drawn; one genre order everywhere (TMDB's); Details' buttons known before
+  the first frame. Tests: first drawn frame equals the last (apart from the ring); first frame of Details from the
+  hero has the backdrop, every button and the final genre line.
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header.
 - **Carried from 0.158.25 (not built, `JUDGEMENT_CALLS_0158_G.md`):** official white logos for OpenSubtitles,
