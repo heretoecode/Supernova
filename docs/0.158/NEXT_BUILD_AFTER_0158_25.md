@@ -43,6 +43,12 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   §9 arrows, no scroll bar; R110 Fix match recorded in the report; R111 one library read at a time; R112 cancelled
   requests are not faults. **Page restructure approved 12 Dec:** build to `fix-match-0158-25/tv/01`–`03` and
   FILES.md › Fix match page.
+- **Details (proposed 12 Dec, `REVIEW_0158_25.md` › Details review; waiting for the owner):** R113 card keeps its
+  ring under its long-press menu (everywhere); R114 episode menu adds Subtitles; R115–R116 no NOVA subtitle screens
+  (the player's Download subtitles list); R117 no names under artwork; R118 Artwork panel fixed For row, fades and
+  arrows (`details-0158-25/tv/02`); R119 Reception always five rows, level (`tv/01`); R120 streaming opens the title;
+  R121 whole service logos; R122 hero buttons blurred behind the bar; R123 QR and description as the sheet; R124
+  technical details read at scan; R125–R126 memory and freezes. P121 adds which streaming link was sent.
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);
