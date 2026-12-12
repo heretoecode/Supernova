@@ -46,7 +46,10 @@ and backup-nas.local found on the network; empty folders; long file and title na
 
 ## This Device (`tv/01`)
 - Rows: **Internal storage** and each USB drive: name, "USB drive · 1,203 videos · 1.1 TB free of 2 TB", and the
-  storage bar on every row. USB-stick icon for drives. OK opens the drive.
+  storage bar on every row; the status pill (In library / Not added / Excluded) in the pill column after the name;
+  focused: **Open · Add to library** or **Exclude** (Include on an excluded drive) inline on the right (R156,
+  `files-0158-25/tv/2`, owner 12 Dec). Exclude acts at once: notice with the number of titles leaving, Understood ·
+  Undo. USB-stick icon for drives. OK opens the drive.
 
 ## Browsing a drive, folder or connection (`tv/02`–`08`)
 - Breadcrumb under the tabs ("Backup #2 › Movies"): signpost only, not focusable; Back goes up one level.
@@ -56,9 +59,20 @@ and backup-nas.local found on the network; empty folders; long file and title na
   pinned at the left, so nothing beside it moves (RULES §7).
 - **Sort** drops down under its button (`tv/03`): Name · Date modified · Size, tick on the current one. Order's words
   follow it: A → Z / Z → A, Newest / Oldest first, Largest / Smallest first. Folders always first.
-- **List rows:** folder: "Folder · 31 videos · 48.6 GB" + pill In library / Excluded / Not added. The size comes from
-  the library at once for folders in it; for folders not yet added it fills in quietly once counted. File: title,
-  second line "2024 · 14.2 GB" + pill.
+- **List rows (R155, `files-0158-25/tv/1`, owner 12 Dec):** folder: "Folder · 31 videos · 48.6 GB"; the status
+  pill (In library / Excluded / Not added) sits in a fixed column straight after the name block, so pills line up;
+  the focused row shows **Open · Add to library · Exclude** inline on the right (Include instead of Exclude on an
+  excluded folder; Add only when not added), then ›. White focus, black ink. File: title, second line "2024 · 14.2
+  GB" + pill.
+- **Count and size on every folder, always (owner, 12 Dec; R158, R164):** one figure only, the library's (titles) for
+  folders in it; for folders not added, one count made in the background (never on the key press, never on the
+  drawing thread), kept per folder and reused on every return, switch and re-entry. A recount only changes a row
+  when the answer differs; it never blanks a row or drops its size. Same in the grid's second line.
+- **Supernova backups (R157, `files-0158-25/tv/3`):** a zip holding Supernova's backup record shows a backup icon,
+  "Supernova backup · 12 Dec 2026 19:55 · 110 KB", pill Backup, and focused **Restore · Details**; both open
+  Settings' In This Backup page for that file (SETTINGS.md › Restore), then Restore this backup (warning) → progress
+  → Restart now. Back returns to the folder. Other non-video files stay greyed, "Not a video", and are skipped by
+  focus.
 - **Grid cards** (16:9, `tv/04`): folder: mosaic of the artwork inside, or the plain card with a folder icon; library
   file: its artwork; other file: a still from the video, or the plain card with a film icon; pill top right.
 - **A folder with no videos** says so (`tv/08`): "No videos in this folder" with **Show all files**.
@@ -67,9 +81,11 @@ and backup-nas.local found on the network; empty folders; long file and title na
 | Action | Leads to |
 | --- | --- |
 | OK on a folder | Opens it below the same tab (breadcrumb grows); focus on its first item |
+| Open · Add to library · Exclude on a focused folder (R155) | As the menu items of the same name below |
+| Restore or Details on a Supernova backup (R157) | In This Backup for that file (Settings); Back returns here |
 | OK on a file | Plays it |
 | Menu (or long-press) on a file (`tv/05`) | Menu beside it: Play · Details · Mark as watched · Exclude · Fix match; Tags on a matched file once users and tags is built (USERS_TAGS.md) |
-| Menu on a folder (`tv/04`) | Open · Add to library · Scan this folder · Fix match · Exclude. Add / Scan only when they apply; **Fix match only on a folder holding one title** (a film's or a show's folder): it re-matches everything inside in one go |
+| Menu on a folder (`tv/04`) | Open · Add to library · Scan this folder · Fix match · Exclude (the first, second and last also inline on the row, R155). Add / Scan only when they apply; **Fix match only on a folder holding one title** (a film's or a show's folder): it re-matches everything inside in one go |
 | Details | The title's Details page; Back returns here |
 | Fix match | The Fix match page (below) for that title or folder; Back returns here |
 | Exclude (`tv/06`) | At once; the pill becomes Excluded; notice with Understood · Undo |
@@ -84,7 +100,7 @@ and backup-nas.local found on the network; empty folders; long file and title na
   second line "WebDAV · 1,204 videos" or "SMB · 3 folders · 2,140 videos", pill Reachable / Not reachable.
   Focused: **Open · Edit · Test · Remove**.
 - **Add a connection** (last row of the section): no buttons; OK opens the form.
-- **Found on your network:** devices not yet added, pill New; focused: **Open · Add**. Once added, a device moves up
+- **Found on your network** (sentence case, R162; speakers and printers stay listed, owner 12 Dec): devices not yet added, pill New; focused: **Open · Add**. Once added, a device moves up
   into Your connections.
   **Names (owner, 7 Dec; `network-names/01`):** line 1 a plain name: a speaker's room name from its own description
   (else brand and model), a printer as "<brand> printer", a device with no name "Unnamed computer"; line 2, smaller and

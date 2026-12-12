@@ -76,6 +76,17 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
 - **Streaming hand-off (approved 12 Dec, R154 with R120):** a per-service link table (Netflix: `?source=30` in the
   address itself), a "Test streaming links" action in Settings › Diagnostics, each hand-off recorded with service,
   route and the address's form, and "Open <service>" where no title link works. Details and Search alike.
+- **Files (approved 12 Dec, `REVIEW_0158_25.md` › Page 8, mock-ups `files-0158-25/tv/1`–`3`):** R155 folder rows:
+  status pill in a fixed column after the name, **Open · Add to library · Exclude** inline on the focused row, white
+  focus; R156 the same pill and buttons on This Device's drives (Exclude at once with Undo); R157 Supernova backups
+  recognised in Files with **Restore · Details** into In This Backup; **count and size on every folder by default**
+  (owner); R160 All scans rows focusable, each scan once, pill in its column; R161 Encryption and Remember password
+  as switches; R162 "Found on your network" in sentence case (speakers stay).
+  **Bugs:** R158/R164 one figure per folder (the library's), counted once in the background and kept, never on the
+  key press or drawing thread, never blanked; R159/R166 grid and list not rebuilt from blank on a switch or return,
+  mosaics decoded at card size with a small cache; R165 rebuild only when a drive comes or goes, one library read at
+  a time; R167 each scan recorded once, Local library counts what it checked; R168 no dead Down keys on Library Care
+  and Your Library; R169 (later) backup data gathering 9 s, worth a look when backups next change.
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);
