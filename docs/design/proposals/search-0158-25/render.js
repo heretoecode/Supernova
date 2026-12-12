@@ -235,20 +235,25 @@ const split = (focusRow, focusCard) => {
   const cards = [['Tidelands: The Crossing', '2023 · TV show · spin-off', 'Novaflix', '#2a6a7a', '#0a1a20'],
     ['Before the Tide', '2020 · Movie · prequel', 'Streamly', '#5a3a2a', '#1a0e0a'],
     ['Tidelands: Origins', '2025 · TV show · prequel', 'Novaflix', '#3a4a6a', '#0e1220']];
-  h += '<div class="a" style="left:810px;right:53px;top:770px;height:300px;overflow:hidden">';
+  let sy = 790;
   cards.forEach(([n, s_, svc, c1, c2], i) => {
-    h += `<div class="scard${i === focusCard ? ' f' : ''}" style="left:${20 + i * 444}px;top:36px;` +
-      `${art(c1, c2)}"><div class="svc">${svc}${sv(I.open, 16, 2)}</div><div class="ft">${n}<div>${s_}</div></div></div>`;
+    if (i > 1) return;
+    h += `<div class="res${i === focusCard ? ' f' : ''}" style="top:${sy}px"><div class="th" style="${art(c1, c2)}">` +
+      `</div><div><div class="n">${n}</div><div class="s">${s_}</div></div>` +
+      `<div class="pill"${i === focusCard ? ' style="box-shadow:inset 0 0 0 1.5px #000"' : ''}>${svc}` +
+      `${sv(I.open, 18)}</div></div>`;
+    if (i === 0 && focusCard < 0) h += `<div class="ln" style="top:${sy + 108}px"></div>`;
+    sy += 116;
   });
-  h += '</div>';
-  h += `<div class="a" style="left:1878px;top:904px">${sv('<path d="M9 6l6 6-6 6"/>', 30, 2.2)}</div>`;
+  h += `<div class="band" style="top:${sy - 48}px;height:84px;background:${fadeBot};align-items:flex-end;` +
+    `padding-bottom:4px">${sv(I.dn, 30, 2.2)}</div>`;
   return h;
 };
 const frames = [
   ['1 Landing - wider cards, seven people, heading on the field line', left('', 't') + landing()],
   ['2 Searching - Supernova mark, line level with the field text', left('tide', 'e') + searching()],
-  ['3 Results split - library on top, streaming below, library focused', left('tide', null) + split(1, -1)],
-  ['4 Results split - streaming row focused', left('tide', null) + split(-1, 0)],
+  ['3 Results split - library on top, streaming list below, library focused', left('tide', null) + split(1, -1)],
+  ['4 Results split - streaming list focused', left('tide', null) + split(-1, 0)],
 ];
 (async () => {
   const b = await chromium.launch();
