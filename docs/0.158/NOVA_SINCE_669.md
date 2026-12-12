@@ -123,3 +123,22 @@ import restored); FileCore sshj 0.50.0 (we use JSch: leave); aos-AVP only FAQ ch
 5. Library matching: TMDB caches per refresh, a show cached only when every season succeeds, plot and artwork
    refreshed on rescrape, original language kept; older viewings never overwrite newer watched status.
 Still its own build: the library bundle (FFmpeg 9.1, dav1d, OpenSSL, HarfBuzz, FreeType, FriBidi …).
+
+## Checked again 12 Dec 2026 (for the build after 0.158.25)
+NOVA tagged **6.6.13** on aos-AVP (7 Dec commit, no app-code change; its own changelog stops at 6.4.51). New code
+since 11 Dec is only in the libraries:
+| NOVA change | Repo | Why it matters to us | Include? |
+| --- | --- | --- | --- |
+| `.sami` subtitle files recognised in the library (11 Dec) and found beside videos on network shares (11 Dec) | MediaLib, FileCore | One more subtitle format beside the video | Yes, small |
+| jcifs-ng 2.1.11-nova13/14, an SMB fix for Freebox routers (12 Dec) | FileCore | SMB only; the owner's sources are SFTP and WebDAV | Later, with the SMB items |
+| The movie's year exposed to the app (11 Dec) | MediaLib | Lets the app show and check the parsed year; fits R107 (id, then year) | Yes, with R107 |
+| Library change notices sent under Nova's own identity (11 Dec); SCRAPE.md updated | MediaLib | Internal; our fork keeps Supernova's identity | No |
+No commits on aos-AVP `nova` or any `master` branch since 7 Dec.
+
+**Taken already:** same-title episodes (0.158.20), watched at the credits, JSch 2.28.9, keep indexed rows (0.158.24);
+refresh-rate mode choice, clean exit and another copy before start, next episode from the same folder, the five
+matching fixes (0.158.25).
+
+**Claude's pick for the next build (Java only, no engine; owner to approve):** `.sami` subtitles; the movie year
+(with R107); credit markers kept when a provider gives only an intro (skip buttons); `%` in file names; directory
+listings logged with source and count (helps R167's "0 checked").
