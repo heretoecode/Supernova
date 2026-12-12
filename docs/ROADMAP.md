@@ -27,6 +27,8 @@ those; then they are built. Not done earlier, so nothing is approved twice.
 ### Designed, needs a refresh before deployment
 
 Approved earlier, on older rules: redraw on today's rules, the owner checks, write the page sheet; then it moves up.
+**Not before its turn (owner, 12 Dec):** each is refreshed only when it is about to be built (after the three ready
+features), with a full walkthrough with the owner then, so it is drawn on the rules as they stand at that point.
 
 - **Media Transfers** (designed 16 Nov): copy, checks, resilience, keep free, While you watch, full speed hours, Boost,
   per-series "Bring new episodes" (`docs/0.158/MEDIA_TRANSFERS.md`, mock-ups `transfers-settings/`).
