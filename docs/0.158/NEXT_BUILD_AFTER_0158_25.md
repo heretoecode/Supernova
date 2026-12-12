@@ -95,9 +95,10 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   history; 422s not retried; shutdown off the screen's thread; resume progress sent reliably; scan metadata synced;
   all within RULES §18b (signing in never starts tracking). **Watch-history store** (NOVA's watch sessions and
   revisions, incl. 43e3d29: older viewings never overwrite a newer watched status): groundwork for users and tags.
-  Existing history may be lost (owner: the current install is a test base); still try to carry it across, start
-  fresh if that fails. **Backups must save the new store, and a backup made before it must still restore**,
-  converting the old watched and resume notes.
+  Starts fresh: no carrying across of existing history, and no converting of older backups' watched and resume
+  notes (owner, 12 Dec: the current install is a test base; the restore after the fresh install is only a test).
+  **Backups must save the new store.** A backup made before it still restores everything else, skipping its old
+  watch notes and saying so plainly; it never fails or crashes over them.
   The engine changes (lip sync, AC3, UTF-16 subtitles, overlay, the two crash fixes, the library bundle) are the
   build after this one, on their own.
 - **Proposed shape (owner to approve with the brief):** steps, one signed APK each (CLAUDE.md "Steps"): 1 bugs and
