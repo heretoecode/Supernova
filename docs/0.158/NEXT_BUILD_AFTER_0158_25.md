@@ -37,6 +37,11 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   delete in the background, R101 no overlap when the grid closes up and every gap recalculated after a removal.
   **Approved 11 Dec, from the 23:27 report:** R102 faster cold start (no featured step; time the query again); R103 less memory
   in the background, and P121 names each ended process.
+- **Fix match (proposed 12 Dec, `REVIEW_0158_25.md` › Page 4b; waiting for the owner's approval):** R104 keyboard
+  wholly on screen; R105 Match Preview sized to content with distinct icons; R106 no clipped text; R107 a TMDB/IMDb id
+  in the name is Best match, then the year; R108 from a library page or Details a show matches the whole show; R109
+  §9 arrows, no scroll bar; R110 Fix match recorded in the report; R111 one library read at a time; R112 cancelled
+  requests are not faults. The page's restructure: mock-ups to come.
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);
