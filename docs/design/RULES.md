@@ -412,7 +412,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   subtitles search, everything. Any change or fix is made once, in it, and applies everywhere (owner, 12 Nov). No
   screen builds its own keyboard or its own keyboard focus handling.
 - Layout: number row always shown; lower-case QWERTY; `/` after L; `. @` after M; Shift; `#+=` opens the symbols
-  page (ABC returns); bottom row `#+=` · Voice · Space · Delete · Clear. Forms add Done · Cancel; Search does
+  page (ABC returns); bottom row `#+=` · Voice · Space · Delete · Clear. **Bottom row look (owner, 12 Dec, R147;
+  `search-0158-25/tv/1`):** `#+=` · Voice = the microphone alone, centred · **Space** = the word alone · **Delete** =
+  the word (the backspace icon wasn't recognisable) · **Clear**; no other icons on these keys. Made once in
+  `PreviewKeyboard`, so every text box in the app gets it; replaces R134's "delete is its icon alone". Forms add Done · Cancel; Search does
   not. **No Phone key (owner, 25 Nov; replaces the key of 14 Nov):** typing or pasting from the phone app works as in
   any other app, with no button: while our keyboard is open, the box keeps a real Android text session (Android's own
   keyboard kept out of sight), so the phone app offers its typing box by itself and the text lands in the box. **Password boxes have a show/hide eye** beside the box (owner, 14 Nov).

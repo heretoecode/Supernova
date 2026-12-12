@@ -90,6 +90,14 @@ padding-right:14px}.res.f .s{color:#4b5260}
 box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.8);font-size:19px}
 .ln{position:absolute;left:830px;right:53px;height:1px;
 background:linear-gradient(90deg,transparent,rgba(255,255,255,.14) 12%,rgba(255,255,255,.14) 88%,transparent)}
+.scard{position:absolute;width:400px;height:225px;border-radius:14px;overflow:hidden;
+box-shadow:inset 0 0 0 1px #fff}
+.scard .ft{position:absolute;left:0;right:0;bottom:0;padding:0 18px 14px;
+background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:24px;font-weight:600}
+.scard .ft div{font-size:18px;font-weight:400;color:#dfe3ea;margin-top:4px}
+.scard .svc{position:absolute;right:12px;top:12px;display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;
+border-radius:17px;background:rgba(17,18,21,.8);font-size:17px;font-weight:600}
+.scard.f{box-shadow:0 0 0 4px #fff;transform:scale(1.1)}
 .band{position:absolute;left:830px;right:53px;height:84px;display:flex;justify-content:center;z-index:4}
 `;
 const art = (h1, h2) => `background:linear-gradient(135deg,${h1},${h2})`;
@@ -156,9 +164,10 @@ const landing = () => {
   });
   return h;
 };
-const ring = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" ` +
-  'fill="none" stroke="rgba(255,255,255,.2)" stroke-width="4"/><path d="M20 4a16 16 0 0 1 16 16" fill="none" ' +
-  'stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+const ring = (sz) => `<svg width="${sz}" height="${sz}" viewBox="0 0 40 40" fill="none" stroke="#fff" ` +
+  'stroke-linecap="round"><circle cx="20" cy="20" r="16" stroke-width="3.6" stroke-dasharray="82 18.5" ' +
+  'transform="rotate(78 20 20)"/><circle cx="20" cy="20" r="8.5" stroke-width="3.6" stroke-dasharray="42 11.4" ' +
+  'transform="rotate(-101 20 20)"/></svg>';
 const searching = () => {
   let h = `<div class="a" style="left:830px;top:${181.5 - 20}px;display:flex;align-items:center;gap:18px">` +
     `${ring(36)}<span style="font-size:27px;font-weight:600">Searching for “tide”…</span></div>` +
@@ -205,16 +214,41 @@ const results = () => {
     `${sv(I.dn, 30, 2.2)}</div>`;
   return h;
 };
+const split = (focusRow, focusCard) => {
+  // library: its own list, rows 222-686, scrolls on its own
+  let h = head('books', 'In your library', 181.5) + '<div class="a" style="left:1700px;top:164px;font-size:19px;' +
+    'color:#aab2c0">12 titles</div>';
+  let y = 212;
+  rows.slice(0, 4).forEach(([n, s_, c1, c2, pill], i) => {
+    h += `<div class="res${i === focusRow ? ' f' : ''}" style="top:${y}px"><div class="th" style="${art(c1, c2)}">` +
+      `</div><div><div class="n">${n}</div><div class="s">${s_}</div></div>` +
+      (pill ? `<div class="pill"${i === focusRow ? ' style="box-shadow:inset 0 0 0 1.5px #000"' : ''}>` +
+        `${sv(I.play, 18)}${pill}</div>` : '') + '</div>';
+    if (i < 3 && i !== focusRow && i + 1 !== focusRow) h += `<div class="ln" style="top:${y + 108}px"></div>`;
+    y += 116;
+  });
+  h += `<div class="band" style="top:610px;background:${fadeBot};align-items:flex-end;padding-bottom:4px">` +
+    `${sv(I.dn, 30, 2.2)}</div>`;
+  // streaming: bottom third, one row of cards per group, moves on its own
+  h += `<div class="a hd" style="left:830px;top:742px">${sv(I.cloud, 32)}Stream more from the world of Tidelands</div>`;
+  h += '<div class="a" style="left:1700px;top:750px;font-size:19px;color:#aab2c0">On your services</div>';
+  const cards = [['Tidelands: The Crossing', '2023 · TV show · spin-off', 'Novaflix', '#2a6a7a', '#0a1a20'],
+    ['Before the Tide', '2020 · Movie · prequel', 'Streamly', '#5a3a2a', '#1a0e0a'],
+    ['Tidelands: Origins', '2025 · TV show · prequel', 'Novaflix', '#3a4a6a', '#0e1220']];
+  h += '<div class="a" style="left:810px;right:53px;top:770px;height:300px;overflow:hidden">';
+  cards.forEach(([n, s_, svc, c1, c2], i) => {
+    h += `<div class="scard${i === focusCard ? ' f' : ''}" style="left:${20 + i * 444}px;top:36px;` +
+      `${art(c1, c2)}"><div class="svc">${svc}${sv(I.open, 16, 2)}</div><div class="ft">${n}<div>${s_}</div></div></div>`;
+  });
+  h += '</div>';
+  h += `<div class="a" style="left:1878px;top:904px">${sv('<path d="M9 6l6 6-6 6"/>', 30, 2.2)}</div>`;
+  return h;
+};
 const frames = [
   ['1 Landing - wider cards, seven people, heading on the field line', left('', 't') + landing()],
-  ['2 Searching - line level with the field text', left('tide', 'e') + searching()],
-  ['3 Results scrolled - fade bands with arrows, keyboard bottom row', left('tide', null) +
-    results().replace('<div class="res" style="top:576px">', '<div class="res f" style="top:576px">')],
-  ['4 Results arrive - In your library level with the field text', left('tide', 'e') +
-    head('books', 'In your library', 181.5) +
-    results().replace(/top:(\d+)px">/g, (m, v) => `top:${+v + 110}px">`).split('<div class="band"')[0] +
-    `<div class="band" style="top:996px;background:${fadeBot};align-items:flex-end;padding-bottom:10px">` +
-    `${sv(I.dn, 30, 2.2)}</div>`],
+  ['2 Searching - Supernova mark, line level with the field text', left('tide', 'e') + searching()],
+  ['3 Results split - library on top, streaming below, library focused', left('tide', null) + split(1, -1)],
+  ['4 Results split - streaming row focused', left('tide', null) + split(-1, 0)],
 ];
 (async () => {
   const b = await chromium.launch();
