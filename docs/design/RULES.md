@@ -97,8 +97,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 ## 4. Tabs
 - Plain words on one line, each with its own icon (Details tabs, Files tabs; §18), under the top bar, **about 48 px
   below it at 1080p** (owner, 12 Dec, R127; Settings, Files and Details share the tab row).
-- **A line under the tab row, always visible** (owner, 12 Dec): 2 px, white at about 28 %, full width of the page's
-  content; about 12 px below the focus box, the open tab's underline in that gap, never on the line.
+- **The line under every tab row is the library toolbar line (LIBRARY.md, `LiftedPenLine`): margin to margin, white at 35%, about 2 px in the middle,
+  thinning and fading out towards both ends like a lifted pen (owner, 12 Dec: Files, Settings, Details
+  and the player alike, one shared piece; never a flat line of even width).** About 12 px below the focus box; the
+  open tab's underline sits in that gap, never on the line.
 - Focus and path as section 3: focused tab = white box; open tab while you are below = bright underline; open tab
   ahead of the remote = dull underline. The underline never overlaps a separator line.
 - **Moving along tabs switches the page** straight away.
