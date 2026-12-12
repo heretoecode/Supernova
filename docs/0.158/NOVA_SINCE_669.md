@@ -135,7 +135,7 @@ since 11 Dec is only in the libraries:
 | Library change notices sent under Nova's own identity (11 Dec); SCRAPE.md updated | MediaLib | Internal; our fork keeps Supernova's identity | No |
 No commits on aos-AVP `nova` or any `master` branch since 7 Dec.
 
-**Taken already:** same-title episodes (0.158.20), watched at the credits, JSch 2.28.9, keep indexed rows (0.158.24);
+**Taken already:** same-title episodes (27 Nov), watched at the credits, JSch 2.28.9, keep indexed rows (0.158.24);
 refresh-rate mode choice, clean exit and another copy before start, next episode from the same folder, the five
 matching fixes (0.158.25).
 
