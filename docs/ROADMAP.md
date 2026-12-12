@@ -36,6 +36,12 @@ features), with a full walkthrough with the owner then, so it is drawn on the ru
 
 ### To discuss (owner, 16 Nov)
 
+- **Supernova on the Shield's home screen (owner, 12 Dec; joins FD-004 and NOVA 6.6.9's Continue Watching, #2042):**
+  Supernova's own rows on the Shield home screen and its titles in the Shield's Continue Watching row, so pressing a
+  title launches Supernova straight to it. **Designed and built with users and tags** (rows follow who's watching).
+  To design: which rows; what a press does (Details or play at once); on/off switches in Settings; several users.
+  Meanwhile NOVA's old channel code still runs (`ChannelManager`) and may open old screens: decided in 0.159.1.
+
 - [Given a version, 20 Nov: 0.159] NOVA clean-out.
 
 - [Moved to 0.158 part B, 19 Nov] Episodes (answered 18 Nov): OK on an episode card plays it; long-press opens the same menu as More;
@@ -247,6 +253,10 @@ the owner's Shield check of 0.158 (stability first).
 **Owner's walkthrough every version (owner, 3 Dec):** after each version is signed the owner walks through it on the
 Shield; the bugs found are fixed along the way, in the next build, ahead of new items.
 1. **NOVA clean-out:** the remaining batches, the lock test and the measurements (map and batches 1–2 done in 0.158).
+   **NOVA's old channel code (owner, 12 Dec):** `ChannelManager` still publishes rows to the Shield home screen and
+   can open old screens (`TvshowActivity`). Either switch it off until "Supernova on the Shield's home screen" is
+   built, or make every press open Supernova's own Details; Claude recommends off (no half-built feature), the owner
+   decides when the 0.159.1 brief is written.
    **Plus a loaders batch (owner, 6 Dec, after R19):** NOVA's screen loaders (`VideoLoader`, `EpisodesLoader` and
    the rest) that Supernova code still borrows to read the library are replaced by plain database reads of its own;
    a test fails the build if a loader is ever built off the main thread. One clean way of reading the library, the
@@ -325,7 +335,7 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
 
 ### Old ideas (concept only)
 
-- Launcher channels on the home screen
+- Launcher channels on the home screen [now a feature to discuss, 12 Dec: "Supernova on the Shield's home screen"]
 - [Replaced by users and tags, 2 Dec: now under Ready, `USERS_TAGS.md`] Profiles
 - Person pages
 - More than one custom library page

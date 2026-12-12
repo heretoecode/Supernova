@@ -129,7 +129,7 @@ Items already built or scheduled are left out (see the bottom of this file).
   5. **Rate it when it ends:** a small star rating as the credits start, sent to Trakt; improves Trakt's picks and
      Because you watched.
   1–3 build on Seerr / Sonarr / Radarr (with the Seerr requests); 4 and 5 stand alone.
-- **Continue Watching on the Shield's home screen (NOVA 6.6.9 #2042; owner, 2 Dec: held back):** Supernova's
+- **[Now on the roadmap, 12 Dec: "Supernova on the Shield's home screen", with users and tags]** **Continue Watching on the Shield's home screen (NOVA 6.6.9 #2042; owner, 2 Dec: held back):** Supernova's
   in-progress titles and next episodes in the Shield's own Continue Watching row. To build with users and tags (per
   user), on our own design.
 - **[Moved to the next refinement build, 4 Dec: RULES §24, DIAGNOSTICS_0158_18 G11]** **Mark this moment (30 Nov, left out for now):** hold Play/Pause about two seconds to drop a marker (time, page,
@@ -139,7 +139,7 @@ Items already built or scheduled are left out (see the bottom of this file).
 ## Parked ideas from the older registers
 | ID | Idea | Where it stands |
 |---|---|---|
-| FD-004 | Shield Home / Android TV launcher channels (rows on the Shield home screen) | Parked; which rows, consent and on/off controls undecided |
+| FD-004 | Shield Home / Android TV launcher channels (rows on the Shield home screen) | On the roadmap (owner, 12 Dec): "Supernova on the Shield's home screen", with users and tags |
 | FD-011 | Profiles (separate history, Continue Watching, settings per person) | Parked; discussion below (15 Nov) |
 | FD-013 | Discovery / Coming Soon page | Parked; Home must not become advertising |
 | FD-016 | Person pages (cast and crew filmographies) | Parked |
