@@ -96,7 +96,16 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 
 ## 4. Tabs
 - Plain words on one line, each with its own icon (Details tabs, Files tabs; §18), under the top bar, **about 48 px
-  below it at 1080p** (owner, 12 Dec, R127; Settings, Files and Details share the tab row).
+  below it at 1080p** (owner, 12 Dec, R127).
+- **Files and Settings: one identical tab row (owner, 12 Dec), measured from `settings-0158-25/tv/03`.** Moving
+  between the two pages, nothing in the tab row moves or changes size. At 1080p: the tab boxes' top 116 px from the
+  top of the screen (about 46 px under the top bar's words); words 28 px, regular weight; icons 26 px, 12 px before
+  the word; each tab the one small-box shape (52 px tall, 20 px corners, 22 px sides), 16 px apart; the first tab's
+  box starts at the page's left margin (64 px); the lifted-pen line 12 px below the boxes, from margin to margin;
+  the first heading or row about 48 px below the line. Unfocused words soft grey-blue `#9AA4B6`, the open tab's word
+  white. Files' Scan library at the right end of the same row, on the boxes' centre line. One shared tab-row piece
+  builds both pages, with a test that their tab rows match to the pixel.
+  **Details** uses the same words, icons, boxes, gaps and line; only its height differs, set by the hero (§14d).
 - **The line under every tab row is the library toolbar line (LIBRARY.md, `LiftedPenLine`): margin to margin, white at 35%, about 2 px in the middle,
   thinning and fading out towards both ends like a lifted pen (owner, 12 Dec: Files, Settings, Details
   and the player alike, one shared piece; never a flat line of even width).** About 12 px below the focus box; the

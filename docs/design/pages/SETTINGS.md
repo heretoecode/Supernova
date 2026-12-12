@@ -188,7 +188,8 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
 
 ## Settings review 12 Dec (owner approved; `REVIEW_0158_25.md` › Page 6, mock-ups `settings-0158-25/tv/01`–`03`)
 These win over anything older on this sheet.
-- **Tab row** about 48 px under the top bar (RULES §4). **Line under it (owner, 12 Dec):** the library toolbar line (LIBRARY.md, `LiftedPenLine`): margin to margin, white at 35%, about 2 px in the middle,
+- **Tab row** about 48 px under the top bar, **identical to Files' to the pixel** (RULES §4: height, word and icon
+  sizes, boxes, gaps). **Line under it (owner, 12 Dec):** the library toolbar line (LIBRARY.md, `LiftedPenLine`): margin to margin, white at 35%, about 2 px in the middle,
   thinning and fading out towards both ends like a lifted pen, exactly as on the
   library pages and Details; not a flat line (the mock-ups `tv/01`–`03` draw it flat: build to this line). **Switches on a focused row:** on = black track, white knob;
   off = light grey track, white knob (RULES §3).

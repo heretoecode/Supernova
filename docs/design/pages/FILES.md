@@ -22,7 +22,8 @@ and backup-nas.local found on the network; empty folders; long file and title na
 - **Tab row:** This Device · Connections · Library Care (count badge) · Your Library. Focused tab = the white box; the
   open tab keeps a white underline (RULES focus and path). Moving along the tabs switches the page at once. Up into the
   tab row lands on the open tab (F17); Up again reaches the top bar (F1). Focus never jumps to the top bar by itself.
-  **Line under the tab row (owner, 12 Dec):** the library toolbar line (LIBRARY.md, `LiftedPenLine`): margin to margin, white at 35%, about 2 px in the middle,
+  **Same tab row as Settings, to the pixel (owner, 12 Dec; RULES §4):** same height on the page, word and icon
+  sizes, boxes and gaps. **Line under the tab row (owner, 12 Dec):** the library toolbar line (LIBRARY.md, `LiftedPenLine`): margin to margin, white at 35%, about 2 px in the middle,
   thinning and fading out towards both ends like a lifted pen, exactly as on the library pages and Details (RULES §4); not a
   flat line of even width.
 - **Scan library** (right end of the tab row): OK scans every source; OK while running stops it. **It narrates every
