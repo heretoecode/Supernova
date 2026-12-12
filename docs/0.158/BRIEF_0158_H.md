@@ -78,8 +78,11 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
     choice and refresh (R110).
 14. **Every event once:** scans (R167), app exits (three lines for one exit on 12 Dec), and any other doubled event a
     test can find. Test: one scan writes one start, one finish, one tally.
-15. **R171 Report saves:** one rolling history with a size cap instead of 221 files (saves now 15–21 s); a
-    `report_saved` event with time taken, size and file count. Test: ten saves keep the report under the cap.
+15. **R171 Report saves:** one rolling history instead of 221 files (saves now 15–21 s); a `report_saved` event with
+    time taken, size and file count. **"Keep diagnostics for" (1 · 2 · 4 weeks) always wins (owner, 12 Dec):** the
+    whole chosen period is kept; any size cap only stops runaway growth (set for 4 weeks of heavy use) and, if ever
+    reached, thins repeated routine events, never drops days inside the period. Test: four weeks of simulated use at
+    the 4-week setting are all in the report; a save stays quick.
 16. **Hand-offs and lookups recorded:** each streaming hand-off with service, route and the address's form, never
     the full address (R154); each streaming search asked and its count (R152); each scan's checked count (R167).
 17. **R169** Backups: time each stage; if gathering (9 s of 11 s) has a cheap fix, take it, else note it.
