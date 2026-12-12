@@ -101,9 +101,8 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   watch notes and saying so plainly; it never fails or crashes over them.
   The engine changes (lip sync, AC3, UTF-16 subtitles, overlay, the two crash fixes, the library bundle) are the
   build after this one, on their own.
-- **Proposed shape (owner to approve with the brief):** steps, one signed APK each (CLAUDE.md "Steps"): 1 bugs and
-  P121 · 2 Player · 3 Home, Customise Home, library pages · 4 Details, Fix match, streaming hand-off · 5 Settings and
-  Search · 6 Files · 7 NOVA app fixes · 8 NOVA Trakt · 9 watch-history store.
+- **Written up as `BRIEF_0158_H.md` (12 Dec, owner approved the shape):** five steps, each ending build-ready
+  (conformance green) and pausing for the owner's "continue"; one signed APK, 0.158.26, at the end.
 - **After the review (12 Dec, `REVIEW_0158_25.md`):** **bug R170** the top bar's blur gone at the top of every page
   after scrolling back (Home seen); R171 diagnostic report saves: one rolling history with a size cap (saves now
   15–21 s, 221 files), and a "report_saved" event with time, size and file count (with P121).

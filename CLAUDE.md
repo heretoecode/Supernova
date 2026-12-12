@@ -7,7 +7,7 @@ and how the owner works. **If you are new: read this file, then the "Start here"
 
 - An Android TV media player for the owner's **NVIDIA Shield** (52" TV), forked from **NOVA Video Player**
   (Archos). TV only: no phone or tablet layouts.
-- Package `app.supernova.player`. Current released version **0.158.25** (code 1605), signed 11 Dec 2026 (run 48792311779; brief `docs/0.158/BRIEF_0158_G.md`, finished); 0.158 was signed by
+- Package `app.supernova.player`. Current released version **0.158.25** (code 1605), signed 11 Dec 2026 (run 48792311779; brief `docs/0.158/BRIEF_0158_G.md`, finished). **Next: `docs/0.158/BRIEF_0158_H.md`** (ready 12 Dec; five steps, one APK 0.158.26; waits for the owner's go); 0.158 was signed by
   run 44426716646 of `.github/workflows/supernova-0157-qa.yml` (artifact `supernova-0157-signed-qa`); see
   `PROJECT_STATUS.md`. Google Drive
   delivery is not configured.
@@ -190,20 +190,23 @@ is perfect** (owner, 26 Nov):
   Before any turn ends, ask: is everything in the brief built, signed and reported? If not, book the wake-up first.
 - **Signing is not the finish line (owner, 26 Nov).** A signed APK means "there is something to install", not "done".
   After each signing carry straight on with the brief until its list is empty, day or night; sign each finished page
-  as the next point release so the newest work is always installable. Stop only when nothing in the brief is left.
+  as the next point release so the newest work is always installable (not in a run split into steps: see below). Stop only when nothing in the brief is left.
 - **The final report comes last (owner, 2 Dec).** Write the run's final report (and remove any "run active" marker)
   only when the brief's list is empty, or when every item left is genuinely blocked, each with its reason. A signed
   APK, a red build or a long wait is never a reason to wrap up: the 2 Dec run nearly finished after stage 1 of 8.
 - **Usage limit (owner, 2 Dec).** If the account's usage limit stops the run, book a `send_later` for just after the
   reset time the limit message gives (e.g. "resets 10:50pm (UTC)" → 22:52 UTC), with the brief and the next item in
   the message, so the run resumes by itself instead of when someone happens to look.
-- **Steps, one APK each (owner, 6 Dec).** A brief may split a run into steps, each ending in its own signed APK.
-  Per step: build everything in that step; run conformance, fix what fails, sign; while its runs go, **only watch
-  them and fix that step's failures: start nothing from the next step**. Once signed: push, write that APK's release
-  notes and walkthrough, bring `main` forward, then **stop**: one short message to the owner (the APK and where it
-  is, what the step built, what the next step holds); book no `send_later`; end the turn. The owner checks their usage
-  and answers **"continue"** (next step) or **"stop"** (write the not-built list and the final report, and end). These
-  rules override "never sit idle while a build runs" and "never end a turn while work remains" for that run only.
+- **Steps with build-ready pauses, one APK at the end (owner, 12 Dec; replaces "one APK each step", 6 Dec).** A
+  brief may split a run into a few steps. Per step: build everything in it; run conformance on that exact source,
+  fix what fails; while its runs go, **only watch them and fix that step's failures: start nothing from the next
+  step**. When green: update the done checklist and PROJECT_STATUS, push, then **stop**: one short message ("Step n
+  of m done, conformance green (run …), next: …"); book no `send_later`; end the turn. **No signing, release notes or
+  walkthrough between steps** (owner: a mid-way APK can't be reviewed, because its faults may be booked for a later
+  step). The owner checks their usage and answers **"continue"** or **"stop"** (write the not-built list and the
+  final report, and end). After the last step: sign, release notes, What's New, walkthrough, `main` forward. Only
+  if the owner asks, sign the last green step as a partial build marked "not for review". These rules override
+  "never sit idle while a build runs" and "never end a turn while work remains" for that run only.
 - **What the owner is waiting for comes first (owner, 26 Nov).** When a brief holds the owner's redesigned pages, build
   those first, one page at a time to its sheet, unless the brief says otherwise; fixes fit around them.
 - **Don't stop for questions.** Use best judgement, follow the rules and page sheets, and list every judgement call
