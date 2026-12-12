@@ -58,6 +58,8 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   folder › the one folder picker; R138 About: no icon box, a dot per note, Earlier versions grouped by page (`tv/02`);
   R139 licence text full width, no button, Back or Left returns; R140 plain reasons instead of "Unavailable for the
   current device…", Font "Default"; R141 every icon its own; R142 wording ("Choose ›", "Search languages").
+  **Tab-row line (owner, 12 Dec):** Files and Settings use the library's lifted-pen line (`LiftedPenLine`, fading
+  at both ends), as Details does (RULES §4).
   **Bugs:** R143 About's QR codes drawn off the main thread, cached, only the focused row's (timing test under
   100 ms per focus move); R144 the licence text split into pages (with R139).
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
