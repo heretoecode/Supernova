@@ -73,6 +73,9 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   R151 matching only on title, original title, person, genre or year, with the reason shown, typos only in words of
   five letters or more, a single letter only at a word's start; R152 the streaming lookup actually asked, and
   recorded in the report.
+- **Streaming hand-off (approved 12 Dec, R154 with R120):** a per-service link table (Netflix: `?source=30` in the
+  address itself), a "Test streaming links" action in Settings › Diagnostics, each hand-off recorded with service,
+  route and the address's form, and "Open <service>" where no title link works. Details and Search alike.
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);
