@@ -104,6 +104,9 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
 - **Proposed shape (owner to approve with the brief):** steps, one signed APK each (CLAUDE.md "Steps"): 1 bugs and
   P121 · 2 Player · 3 Home, Customise Home, library pages · 4 Details, Fix match, streaming hand-off · 5 Settings and
   Search · 6 Files · 7 NOVA app fixes · 8 NOVA Trakt · 9 watch-history store.
+- **After the review (12 Dec, `REVIEW_0158_25.md`):** **bug R170** the top bar's blur gone at the top of every page
+  after scrolling back (Home seen); R171 diagnostic report saves: one rolling history with a size cap (saves now
+  15–21 s, 221 files), and a "report_saved" event with time, size and file count (with P121).
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);
