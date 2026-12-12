@@ -11,6 +11,12 @@ Not given a version yet. **Ready** = fully discussed, mocked up and approved; it
 
 Fully designed on today's rules, page sheet written, approved: each needs only the owner's go-ahead and a version.
 (Stability first: they wait until the base is solid, CLAUDE.md.)
+**Rules check before building (owner, 12 Dec):** all three were last updated 4 Dec, before later rules (switches,
+keyboard bottom row, the shared tab row and lifted-pen line, folder and drive rows with pill and inline buttons,
+flags and "Same as the TV", service logos in colour, the Trakt sign-in pop-up, the Supernova mark) and Brief H's
+watch-history store. When their turn comes (after the polish build that follows 0.160): Claude reads each sheet
+against RULES.md as it then stands and lists every difference; redraws only the screens that changed; the owner checks
+those; then they are built. Not done earlier, so nothing is approved twice.
 
 - **Onboarding** — `docs/design/pages/ONBOARDING.md`, mock-ups `onboarding-v4/tv/01`–`10` (approved 30 Nov).
 - **Trakt list row on Home** — `docs/design/pages/TRAKT_ROW.md`, mock-ups `trakt-list-row/tv-v3/01`–`05` (approved
