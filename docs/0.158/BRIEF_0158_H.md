@@ -1,4 +1,8 @@
-# Brief 0.158.26: the whole 0.158.25 review, diagnostics, and NOVA's app-side changes (owner, 12 Dec 2026)
+# Brief 0.158.26: the whole 0.158.25 review, diagnostics, NOVA's app-side changes and the easy clean-out (owner, 12 Dec 2026)
+
+**The last refinement build of 0.158 (owner, 12 Dec).** After it: 0.159 (clean-out, engine, speed, as three
+builds), then 0.160 (bug hunt, spring clean). New tweaks from then on go on `docs/POLISH_AFTER_0160.md`, not into
+those builds; real bugs are still fixed first.
 
 **Not started. The owner says when to start coding.** One signed APK at the end: **0.158.26 (code 1606)**. Written
 from `REVIEW_0158_25.md` (every R number below is a section there; P121 is in `REVIEW_0158_24.md`),
@@ -9,19 +13,19 @@ Follow CLAUDE.md throughout: Definition of done (every item a line in `DONE_CHEC
 before and passes after, and a render **beside its approved mock-up** for every visual item, at the Shield's size and
 density), "not proven" items never stop the run, one keyboard, RULES.md first, made-up names in tests and renders.
 
-## How this run works (owner, 12 Dec: five steps, build-ready pauses, one APK)
-- **Five steps.** Each ends **build-ready**: everything in it coded and pushed, and a **green conformance run** of
+## How this run works (owner, 12 Dec: six steps, build-ready pauses, one APK)
+- **Six steps.** Each ends **build-ready**: everything in it coded and pushed, and a **green conformance run** of
   that exact source (`.github/workflows/supernova-0157-conformance.yml`). Fix what fails within the step.
 - **No signing, release notes, What's New or walkthrough between steps.** When a step is green: update
-  `DONE_CHECKLIST.md` and `PROJECT_STATUS.md`, push, then **stop**: one short message to the owner ("Step 2 of 5 done,
+  `DONE_CHECKLIST.md` and `PROJECT_STATUS.md`, push, then **stop**: one short message to the owner ("Step 2 of 6 done,
   conformance green (run …), next: step 3 …"). Book no `send_later`; end the turn. The owner checks their usage and
   answers **"continue"** (next step) or **"stop"** (write the not-built list and the final report, and end).
 - **While a conformance run goes,** watch it with a background watcher (CLAUDE.md) and fix that step's failures only;
   start nothing from the next step.
-- **After step 5 only:** sign (standing approval, `supernova-0157-qa.yml` with the green run's id), release notes
+- **After step 6 only:** sign (standing approval, `supernova-0157-qa.yml` with the green run's id), release notes
   (`docs/0.158/RELEASE_NOTES.md` › 0.158.26, grouped by page), What's New entry, the walkthrough list (page by page,
   "not proven" first), the not-built list, `main` and the README forward, `PROJECT_STATUS.md`, then the final report.
-- **Safety net, on the owner's word only:** if the owner asks for something to install before step 5, sign the last
+- **Safety net, on the owner's word only:** if the owner asks for something to install before step 6, sign the last
   green step as "0.158.26 partial", labelled "not for review" in its notes. Never automatic.
 - Don't stop for questions inside a step: use RULES.md and the sheets; list judgement calls in
   `JUDGEMENT_CALLS_0158_H.md`. Usage limit mid-step: `send_later` just after the reset, naming this brief and the
@@ -166,7 +170,28 @@ overlap; port by hand where they don't apply; a test for each. Not the engine (i
     and Trakt all read from it. **Backups save it; a backup made before it restores everything else, skips its old
     watch notes and says so plainly, and never fails over them.** Groundwork for users and tags.
 
-**Not in this brief (the engine build, next, on its own):** lip sync (A/V drift, underruns, PCM and speeds, audio
+## Step 6 — The easy part of the NOVA clean-out (owner, 12 Dec)
+From `NOVA_CLEANOUT_MAP.md`. Map first, then delete; each removal proven safe by a test before it goes; the
+no-old-screens test grows to cover every route removed. Batch notes go in the map's Batches table.
+42. **Old screens this brief replaced:** once steps 1–4 are green, delete what they made unreachable: the old match
+    screens (`ManualVideoScrappingActivity`, `ManualShowScrappingActivity` and their fragments, after the Fix match
+    restructure), NOVA's subtitle screens (`SubtitlesDownloaderActivity2`, `SubtitlesWizardActivity`, after R115–R116),
+    the old settings screens the About redesign replaced (`VideoSettingsLicencesActivity`,
+    `VideoSettingsMoreLeanbackActivity`). If one is still reachable, leave it for 0.159.1 and say why.
+43. **The old home page's screens:** prove with a test that NOVA's old home (`MainFragment`'s routes) can never open
+    in Supernova, then remove the screens reachable only from it (about 30: the old by-genre, by-year, by-rating and
+    A–Z lists for films, shows and anime, collections, `VideosByListActivity`, `NonScrapedVideosActivity`,
+    `EpisodesByDateActivity`, `DocumentaryTvshowsGridActivity`, `ExtStorageListingActivity` and the like) with their
+    fragments, adapters and layouts.
+44. **The unused files:** re-run the reachability walk (902 files, 90 unreachable on 2 Dec); delete what is still
+    unreachable after items 42–43, checked by hand for reflection, manifest and library use (FileCore, MediaLib).
+45. **Shield check list** for the walkthrough: every page opens, Files browses each kind of source, the player's menus
+    open, Settings' pages open. Record the app's size and method count before and after.
+**Left for 0.159.1:** the screens Supernova still leans on (the old show page `TvshowActivity` and its season and
+more-details screens, the player's `VideoDetailsOverlayActivity`, the network listing screens, `NetworkRootActivity`,
+`NetworkShortcutDetailsActivity`, the Put.io browser, `WebViewActivity`, `CollectionActivity`) and the loaders batch.
+
+**Not in this brief (the engine build, 0.159.2, on its own):** lip sync (A/V drift, underruns, PCM and speeds, audio
 delay on PCM fallback), AC3 recoding and its Java side, UTF-16 subtitles and overlay transparency, the video-output
 crash and MediaCodec release, and the library bundle (FFmpeg 9.1, dav1d 1.5.5, OpenSSL 4.1.1, HarfBuzz 15.2,
 FreeType 2.15, FriBidi 1.0.18, zlib 1.4, Opus, JSch). Parked features stay parked (`NOVA_SINCE_669.md`).

@@ -3,8 +3,10 @@
 Updated 12 December 2026. **Discussion 10–12 Dec:** the 0.158.25 page-by-page review is done (Player to Files,
 R54–R169, `docs/0.158/REVIEW_0158_25.md`); everything approved is in `docs/0.158/NEXT_BUILD_AFTER_0158_25.md`, with
 every relevant NOVA change except the engine (app fixes, Trakt, the watch-history store) and a proposed nine-step
-shape. **Brief H is ready** (`docs/0.158/BRIEF_0158_H.md`: five steps, build-ready pauses, one APK 0.158.26 at the
-end). No coding until the owner says go. **Owner's plan (12 Dec):** the current Shield install is a test base, so
+shape. **Brief H is ready** (`docs/0.158/BRIEF_0158_H.md`: six steps, the last the easy NOVA clean-out; build-ready pauses; one APK 0.158.26 at
+the end; **the last refinement build of 0.158**). No coding until the owner says go: **planned start Wednesday 16 Dec
+when the owner's usage resets (Tuesday if usage is left), with a fresh diagnostics report.** Then 0.159 as three builds
+(clean-out, engine, speed), 0.160 (bug hunt, spring clean); new tweaks meanwhile go on `docs/POLISH_AFTER_0160.md`. **Owner's plan (12 Dec):** the current Shield install is a test base, so
 existing history may be lost; once happy, the owner does a fresh install, walks through onboarding (still to be
 built) and restores a backup to test it.
 

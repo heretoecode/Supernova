@@ -135,6 +135,11 @@ Bug fixes only (owner, 17 Nov): as many as possible before 0.158. Findings in `d
 
 ## 0.158
 
+**0.158.26 (Brief H, ready 12 Dec, waits for the owner's go) is the last refinement build of 0.158 (owner, 12 Dec):**
+the whole 0.158.25 review, diagnostics, every relevant NOVA change except the engine, and the easy part of the
+clean-out (old screens its redesigns replaced, the old home page's screens, unused files). After it, new tweaks go on
+`docs/POLISH_AFTER_0160.md` until 0.160 is done.
+
 **Brief F (10 Dec; `docs/0.158/BRIEF_0158_F.md`, report `REPORT_0158_F.md`):** **finished, all signed 10 Dec.**
 0.158.21 (crashes, Settings, scanning rules); 0.158.22 (speed, the rest of the 0.158.20 bugs); **0.158.24**, steps 3
 and 4 merged (owner, 10 Dec): connections and NOVA, today's review fixes R27–R39 (R39 Home's memory first), P115,
@@ -216,7 +221,15 @@ gets its page sheet before coding (CLAUDE.md, Definition of done).
 - The owner's notes on 0.158.3/0.158.4 (`docs/0.158/REVIEW_0158.md`): the delete bug first, About, Home hero one
   button, Settings tab size and scroll arrows; the NOVA app-side catch-up; release notes for every APK
 
-## 0.159 — Demolition and plumbing: NOVA clean-out, then the performance pass (owner, 3 Dec) — [the clean-out was first brought forward to the 0.158 run, 27 Nov: BRIEF_0158_C item 14; its remaining batches moved back here, 3 Dec]
+## 0.159 — Demolition and plumbing: NOVA clean-out, then the performance pass (owner, 3 Dec)
+
+**Three builds, each with the owner's walkthrough (owner, 12 Dec):** **0.159.1** the rest of the clean-out (the
+screens Supernova still leans on, the old show page above all, and the loaders batch; the easy part goes in
+0.158.26); **0.159.2** the engine (lip sync, AC3, UTF-16 subtitles, overlay, crash fixes, FFmpeg 9.1 and the library
+bundle; a full playback check on the Shield); **0.159.3** the speed pass. Kept apart so a fault can be traced to one.
+
+<!-- heading kept below for history -->
+### Earlier plan — [the clean-out was first brought forward to the 0.158 run, 27 Nov: BRIEF_0158_C item 14; its remaining batches moved back here, 3 Dec]
 
 **Order like building a house (owner, 3 Dec):** knock out the old walls first (clean-out), then plumbing and wiring
 (speed, connections, NOVA's engine fixes), then the snagging list (bug hunt), then the final clean (spring clean).
