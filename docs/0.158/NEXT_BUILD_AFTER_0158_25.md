@@ -37,7 +37,7 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   delete in the background, R101 no overlap when the grid closes up and every gap recalculated after a removal.
   **Approved 11 Dec, from the 23:27 report:** R102 faster cold start (no featured step; time the query again); R103 less memory
   in the background, and P121 names each ended process.
-- **Fix match (proposed 12 Dec, `REVIEW_0158_25.md` › Page 4b; waiting for the owner's approval):** R104 keyboard
+- **Fix match (approved 12 Dec, `REVIEW_0158_25.md` › Page 4b):** R104 keyboard
   wholly on screen; R105 Match Preview sized to content with distinct icons; R106 no clipped text; R107 a TMDB/IMDb id
   in the name is Best match, then the year; R108 from a library page or Details a show matches the whole show; R109
   §9 arrows, no scroll bar; R110 Fix match recorded in the report; R111 one library read at a time; R112 cancelled
@@ -45,7 +45,8 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);
-  each stop's "counted as watched: yes/no, and why" (R67); seek-preview pictures shown vs missed (R61).
+  each stop's "counted as watched: yes/no, and why" (R67); seek-preview pictures shown vs missed (R61); each Fix match search (what, how many results, how long), the match
+  chosen, saved, and what was refreshed (R110).
 - **Carried from 0.158.25 (not built, `JUDGEMENT_CALLS_0158_G.md`):** official white logos for OpenSubtitles,
   JustWatch, OMDb, TheIntroDB, IntroDB, ChaptersDB and Put.io (monograms shipped; the owner asked for the real marks);
   R49's Settings list off the main thread; NOVA a9a5e043 (survive the TV changing refresh rate) and 43e3d29 (older
