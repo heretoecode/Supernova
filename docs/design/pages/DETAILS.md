@@ -107,7 +107,7 @@ library (crossed-off list) · Files & Media: Subtitles, Artwork, Full descriptio
 | Streaming button | The title in that service's app; the top service in Your services when several |
 | Restart | Preparing playback from the start |
 | Mark as watched / unwatched | Changes at once, no notice; the menu row flips |
-| Fix match | Files › Library Care's Fix match page (Match and return · Match and stay); redesign at the Files review |
+| Fix match | Files › Library Care's Fix match page (`fix-match-0158-25/tv/01`–`03`, approved 12 Dec): a movie matches the movie, a show the whole show, an episode that episode; Back returns here |
 | Remove from library | Removed at once; back to the page you came from, the poster gone; Undo notice (`tv/07`) |
 | Subtitles | Side panel about 560 px (`tv/08`): Built In · Subtitle Files · Online; OK ticks |
 | Find subtitles online | On top of Subtitles (`tv/08b`): Language ‹ English › (stepper), Results (release name, downloads; pills Best match · SDH · Forced); OK downloads and ticks |
