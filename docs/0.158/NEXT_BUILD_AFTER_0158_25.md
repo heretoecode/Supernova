@@ -41,7 +41,8 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   wholly on screen; R105 Match Preview sized to content with distinct icons; R106 no clipped text; R107 a TMDB/IMDb id
   in the name is Best match, then the year; R108 from a library page or Details a show matches the whole show; R109
   §9 arrows, no scroll bar; R110 Fix match recorded in the report; R111 one library read at a time; R112 cancelled
-  requests are not faults. The page's restructure: mock-ups to come.
+  requests are not faults. **Page restructure approved 12 Dec:** build to `fix-match-0158-25/tv/01`–`03` and
+  FILES.md › Fix match page.
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);

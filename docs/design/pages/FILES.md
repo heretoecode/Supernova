@@ -164,16 +164,29 @@ and backup-nas.local found on the network; empty folders; long file and title na
 | --- | --- |
 | OK on Missing files / Couldn't be read / Not matched / To fix / Excluded from hero | Its list as a page in the tab ("Library Care › Not matched  3 videos") |
 | OK on Missing files with none listed (P5, owner 27 Nov) | Check now runs in the row: "Check now" · "Checking…" · "Done · none missing" (a scan of every source; missing files are marked folder by folder) |
-| Fix match (any list, any page in the app) | **Fix match page** (`tv/18`) |
+| Fix match (any list, any page in the app) | **Fix match page** (`fix-match-0158-25/tv/01`–`03`) |
 | OK on Check matches | Runs in the row; "No changes · 17 Nov", or "4 to review" and OK opens the review page |
 | OK on Scan one source | **Menu** (`tv/21`): This device, each USB drive, then for each connection a group heading ("Seedbox · SFTP") with "All of Seedbox" and each of its folders; each line shows where it stands on the right: last scan time · Waiting · Scanning · 42% · Couldn't connect · 17:28. OK queues it; several can wait their turn. Scrolls, arrows in its right margin |
 | OK on a recent scan, or on a scan in Show all scans | **Scan details** (`tv/24`) |
 | Show all scans | The last ten scans, same rows |
 
-- **Fix match page** (`tv/18`), "Fix match  from <where> · <page>": left column **This file**: the file name, its
-  location and size, and "Matched now as Dine Out (2023) · TV show · 1 episode"; under it the search box and the one
-  keyboard (narrow column). Right: **Matches**, the first marked "Best match"; the focused match carries **Match and
-  return · Match and stay** on its own line, at normal row height. Back returns to where Fix match was opened.
+- **Fix match page** (approved 12 Dec 2026, `fix-match-0158-25/tv/01`–`03`; replaces `tv/18`), "Library Care ›
+  Fix match · <title>", right: "From <page> · Back returns there". One layout, three kinds:
+  - **Left:** a section **This movie / This show / This episode** (icon heading): artwork, the title, "Matched now as
+    …", the file (a show: "In your library 3 seasons · 24 episodes"), and where it lives. An episode has **Change show**
+    beside its heading (opens the show layout). Then the search box and the one keyboard, **no Done / Cancel** (a
+    search, RULES §15), wholly on screen, and a help line that fits (a movie: "Any style: capitals, dots, dashes and a
+    leading "The" are ignored. A TMDB or IMDb number finds that exact title."; a show: "A new match applies to all N
+    episodes. One episode wrong? Use Fix match on that episode in Files or on Details.").
+  - **Right:** "Matches on TMDB" (an episode: "Episodes of <show>"), artwork on every row, pills **Best match** and
+    **Current** in a fixed column on the right, RULES §9 arrows (no scroll bar, also while loading). A TMDB or IMDb
+    id in the file or folder name makes that title Best match ("Matches the number in the file name"); failing that,
+    the year in the name ranks first.
+  - **The focused row** shows its buttons on their own line: **Match and return · Match and stay**; on the current
+    match **Refresh and return · Refresh and stay** (fetch its details and artwork again). A show's row adds "Matches
+    all 24 episodes · 6 not in your library"; an episode's row shows its description (no Match Preview pop-up).
+  - **From a library page or Details:** a show matches the whole show (every episode in one go), a film the film. A
+    single episode is matched from Files or on that episode's own menu. After a match, the Undo notice (RULES §7b).
 - **Scan details** (`tv/24`), a whole page, "Library Care › Recent scans › Seedbox  Today 18:28":
   - **Summary** (read-only): When (what started it; "Today 18:24 – 18:28 · 4 min 8 s") · Folders looked in ("2 of 3 ·
     1 held back") · Files listed · Result ("3 new · 1 updated · 1 missing · 1 not matched").
