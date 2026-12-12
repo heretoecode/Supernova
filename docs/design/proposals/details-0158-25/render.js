@@ -65,9 +65,9 @@ const meta = '<div style="width:34px;height:34px;border-radius:50%;border:4px so
 const tmdb = '<div style="color:#21b4e2;font-weight:800;font-size:22px">TMDB</div>';
 const recRows = [[imdb, '<span class="big">7.9/10</span><span class="sm">8.2K votes</span>'],
   [tom, '<span class="big">94%</span><span class="sm">Tomatometer</span>'],
-  [meta, '<span class="u">Unknown</span>'],
+  [meta, '<span class="u">Unavailable</span>'],
   [tmdb, '<span class="big">7.6/10</span><span class="sm">212 votes</span>'],
-  [`<div style="color:#e0b84a">${sv(I.trophy, 34)}</div>`, '<span class="u">Unknown</span>']];
+  [`<div style="color:#e0b84a">${sv(I.trophy, 34)}</div>`, '<span class="u">Unavailable</span>']];
 const rec = `<div class="a" style="left:96px;top:300px;width:520px">
 <div class="hd">${sv(I.star, 28)}Reception</div><div style="margin-top:22px">` +
   recRows.map(([lg, v]) => `<div class="rec" style="height:74px"><div class="logo">${lg}</div>${v}</div>`).join('') +

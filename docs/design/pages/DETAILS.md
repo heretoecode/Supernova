@@ -54,6 +54,9 @@ on the open tab; Down goes to the tab's first row.
 - Three columns with icon headings: **Reception** (IMDb, Rotten Tomatoes, Metacritic, TMDB, awards; rows about 76 px,
   28 px values) · **Key information** · **Technical information**; soft labels, white values, quiet "Unknown",
   faint fading row lines; both right-hand columns the same number of rows.
+- **Reception (owner, 12 Dec, R119, `details-0158-25/tv/01`):** always five rows, IMDb · Rotten Tomatoes · Metacritic ·
+  TMDB · Awards; a missing score reads "Unavailable" in the quieter colour; spaced so its first and last rows line up
+  with the two columns beside it.
 - Then **Cast** and **Crew** side by side, seven each, 2:3 portraits 112 × 168 with the artwork edge, name and role
   under (show: "Main cast"; season: "Season cast"; episode: guests included).
 - **Long lists** (studios, countries, languages, subtitles, mixed formats): at most two, then "and N more"; mixed
@@ -78,7 +81,8 @@ episode shows its own scores where they exist, otherwise "Unknown".
   a season page's own Episodes tab.
 - Episode cards: row design A, corner badge. **OK plays the episode.** **Long-press** (`tv/17`), beside the card on
   whichever side has room: Playback (Resume · n min left / Play, Play from the start) · Library (Mark as watched ⇄
-  Mark as unwatched, Mark earlier episodes as watched) · Files & Media (Subtitles, Delete episode file).
+  Mark as unwatched, Mark earlier episodes as watched, Fix match (this episode), Remove from library) · Files & Media
+  (Subtitles, Delete episode file) (R114, 12 Dec). The card keeps its focus ring while its menu is open (R113).
 
 ## Extras tab (`tv/18`, `tv/19`)
 Shared rows, one per kind, Trailers first; most specific first (episode, season, show). YouTube's red mark the size
@@ -104,14 +108,14 @@ library (crossed-off list) · Files & Media: Subtitles, Artwork, Full descriptio
 | Action | Leads to |
 | --- | --- |
 | Play / Resume | Preparing playback, then the player; Back returns here, focus on the same button |
-| Streaming button | The title in that service's app; the top service in Your services when several |
+| Streaming button / service card | The title's own page in that service's app; failing that, the app's search for the title; never only the app's front page (R120) |
 | Restart | Preparing playback from the start |
 | Mark as watched / unwatched | Changes at once, no notice; the menu row flips |
 | Fix match | Files › Library Care's Fix match page (`fix-match-0158-25/tv/01`–`03`, approved 12 Dec): a movie matches the movie, a show the whole show, an episode that episode; Back returns here |
 | Remove from library | Removed at once; back to the page you came from, the poster gone; Undo notice (`tv/07`) |
-| Subtitles | Side panel about 560 px (`tv/08`): Built In · Subtitle Files · Online; OK ticks |
-| Find subtitles online | On top of Subtitles (`tv/08b`): Language ‹ English › (stepper), Results (release name, downloads; pills Best match · SDH · Forced); OK downloads and ticks |
-| Artwork | Side panel (`tv/09`), no title or footer: For (Hero and rows · Library page) fixed at the top; pictures scroll beneath it with arrows in the margin; **Suggested** badge; tick on the current; the hero previews the focused picture |
+| Subtitles | Side panel about 560 px (`tv/08`): Built In · Subtitle Files ("None beside the video", no ›, when there are none) · Online; OK ticks |
+| Find subtitles online | On top of Subtitles: **the player's Download subtitles list** (PLAYER.md, P69/P100, `refine-0158-19/tv/04`; R116): Language ‹ English ›, "Searching OpenSubtitles…" in the list, title and pills, release name on the focused row only; OK downloads and ticks |
+| Artwork | Side panel (`tv/09`; scrolling `details-0158-25/tv/02`), no title or footer, **no names under the pictures**; the For row stays fixed, pictures pass under it with a fade and arrow top and bottom (R117–R118): For (Hero and rows · Library page) fixed at the top; pictures scroll beneath it with arrows in the margin; **Suggested** badge; tick on the current; the hero previews the focused picture |
 | Full description | The text alone, page blurred; Back closes (`tv/10`) |
 | Delete file | Warning (`tv/21`): "Delete <title>?"; the file name on its own line, its facts under it; Clean Up (history, Trakt when connected, empty folder on); Keep file focused |
 | Delete episode file | The same warning; with earlier episodes in the library (`tv/28`): **Also delete ‹ None · Watched only (n) · All earlier (n) ›** naming the range ("E1 – E10 except E7"), starts on Watched only when any is watched; total; "Delete n files" |
@@ -125,7 +129,7 @@ library (crossed-off list) · Files & Media: Subtitles, Artwork, Full descriptio
 
 ## Never opens from Details
 NOVA's old Details screens, the old "Change info of all episodes" panel, the old Fix match side panel, NOVA's
-subtitle dialogs, Android's keyboard, YouTube's own player controls.
+subtitle dialogs (the subtitle wizard and the old downloader, R115–R116), Android's keyboard, YouTube's own player controls.
 
 ## Bugs to fix on 0.158.7 (owner's photos, 21 Nov)
 Hero clipped left and right by an invisible frame (DT3); rows cut off at both ends (More Like This); a solid band

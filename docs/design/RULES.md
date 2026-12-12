@@ -124,6 +124,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Label / value pairs:** labels soft near-white `#C9D3E6`, values pure white and a little bolder. Difference by
   weight, not dimness. Second lines also `#C9D3E6`.
 - **Missing information says "Unknown"** (quieter than real values); a row is never removed (§1).
+  **Exception (owner, 12 Dec 2026, R119):** a missing score in Details › Reception reads "Unavailable"; all five
+  Reception rows always show.
 - **No blue for text or values** anywhere (§6). Single values (steppers, lists) are plain white.
 - Dates: day month year, e.g. "12 Nov 2026"; with a time "5 Nov · 14:40". Say "local time", never a place or zone.
 - Dots (·) separate facts in a line of text, never places or buttons.
