@@ -59,11 +59,14 @@ background:#111215}
 .a{position:absolute}
 .top{left:56px;right:56px;top:16px;height:56px;display:flex;align-items:center;gap:44px;font-size:30px;z-index:3}
 .top .on{background:rgba(255,255,255,.14);padding:6px 22px;border-radius:14px}
-.tabs{left:64px;right:64px;top:112px;height:58px;display:flex;gap:40px;font-size:30px;
-border-bottom:1px solid rgba(255,255,255,.12)}
-.tabs span{display:flex;gap:12px;align-items:center;padding:0 16px;height:56px;border-radius:14px}
+.tabs{left:64px;right:64px;top:116px;display:flex;gap:16px;align-items:center;font-size:28px;
+padding-bottom:12px;border-bottom:2px solid rgba(255,255,255,.28)}
+.tabs span{position:relative;display:flex;gap:12px;align-items:center;padding:0 22px;height:52px;border-radius:20px;
+color:#9aa4b6}
 .tabs .on{background:#fff;color:#000}
-.tabs .path{box-shadow:inset 0 -3px 0 #fff;border-radius:0}
+.tabs .path{color:#fff}
+.tabs .path:after{content:'';position:absolute;left:22px;right:22px;bottom:-5px;height:3px;border-radius:2px;
+background:#fff}
 .hd{display:flex;align-items:center;gap:16px;font-size:26px;font-weight:600}
 .row{display:flex;align-items:center;gap:26px;height:100px;padding:0 22px;border-radius:16px;position:relative}
 .row .ic{width:30px;display:flex;justify-content:center;flex:none}
@@ -175,9 +178,9 @@ enter:</div>
 itself once you have signed in.</div></div>`;
 };
 const p1 = [
-  `${top('12:34')}${tabs('Services')}<div class="blur">${page(190, servicesRows(false))}</div>${traktPop(false)}`,
-  `${top('12:44')}${tabs('Services')}<div class="blur">${page(190, servicesRows(false))}</div>${traktPop(true)}`,
-  `${top('12:35')}${tabs('Services')}${page(190, servicesRows(true).replace('<div class="row f">',
+  `${top('12:34')}${tabs('Services')}<div class="blur">${page(228, servicesRows(false))}</div>${traktPop(false)}`,
+  `${top('12:44')}${tabs('Services')}<div class="blur">${page(228, servicesRows(false))}</div>${traktPop(true)}`,
+  `${top('12:35')}${tabs('Services')}${page(228, servicesRows(true).replace('<div class="row f">',
     '<div class="row">').replace('people', 'people'))}` +
     `<div class="panel" style="left:760px;top:950px;padding:18px 30px;font-size:20px;display:flex;gap:14px;
 align-items:center">${sv(I.check, 26)}Signed in to Trakt as river_fox</div>`,
@@ -191,7 +194,7 @@ const leftCol = (focus) => {
   const r = (ic, n, s, k) => `<div class="row${focus === k ? ' f' : ''}" style="height:88px">` +
     `<div class="ic">${sv(I[ic], 28)}</div><div><div class="n">${n}</div><div class="s">${s}</div></div>` +
     `<div class="val"><span class="ar">›</span></div></div>`;
-  return `<div class="a" style="left:64px;top:300px;width:560px">
+  return `<div class="a" style="left:64px;top:338px;width:560px">
 <div class="hd" style="margin:0 22px 20px">${sv(I.star, 28)}This version</div>
 ${r('list', 'What’s New in 0.158.26', 'Home, Details, Settings, Player', 'new')}
 ${r('hist', 'Earlier versions', 'Back to 0.133', 'old')}
@@ -199,7 +202,7 @@ ${r('hist', 'Earlier versions', 'Back to 0.133', 'old')}
 ${r('wifi', 'Services', '11 services Supernova uses', 'svc')}
 ${r('doc', 'Open-source licences', 'The software inside Supernova', 'lic')}</div>`;
 };
-const header = `<div class="a" style="left:86px;top:200px;display:flex;gap:24px;align-items:center">
+const header = `<div class="a" style="left:86px;top:238px;display:flex;gap:24px;align-items:center">
 <div style="width:72px;height:72px;display:flex;align-items:center;justify-content:center">
 ${sv('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16M12 8a4 4 0 0 1 0 8"/>', 64, 1.6)}</div>
 <div><div style="font-size:40px;font-weight:700">Supernova 0.158.26</div>
@@ -207,7 +210,7 @@ ${sv('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16M12 8a4 4 0 0 
 </div></div><div class="a" style="left:655px;top:300px;bottom:60px;width:1px;background:rgba(255,255,255,.12)"></div>`;
 const grp = (ic, t, items) => `<div class="gh">${sv(I[ic], 22)}${t}</div>` +
   items.map((x) => `<div class="li"><b></b><span>${x}</span></div>`).join('');
-const right = (inner) => `<div class="a" style="left:690px;top:300px;right:64px;bottom:40px;overflow:hidden">${inner}` +
+const right = (inner) => `<div class="a" style="left:690px;top:338px;right:64px;bottom:40px;overflow:hidden">${inner}` +
   '</div><div class="a" style="left:1260px;top:1010px;color:#fff">' + sv(I.dn, 30) + '</div>';
 const vhead = (v, d, sum) => `<div class="vh"><span style="font-size:28px;font-weight:700">${v}</span>` +
   `<span style="font-size:20px;color:#C9D3E6">· ${d}</span></div>` +
@@ -252,17 +255,17 @@ const p2 = [
   `${top('12:36')}${tabs('About')}${header}${leftCol('new')}${right(whatsNew)}`,
   `${top('12:37')}${tabs('About')}${header}${leftCol('old')}${right(earlier)}`,
   `${top('12:37')}${tabs('About')}${header}${leftCol('')}` +
-    `<div class="a" style="left:64px;top:300px;width:560px">` +
+    `<div class="a" style="left:64px;top:338px;width:560px">` +
     `<div style="position:absolute;left:0;right:0;top:${20 + 88 * 2 + 56 + 46 + 20 + 88 + 96}px;height:3px;` +
     'background:#fff"></div></div>' +
-    `<div class="a" style="left:690px;top:300px;right:64px;bottom:40px;overflow:hidden;border-radius:16px;
+    `<div class="a" style="left:690px;top:338px;right:64px;bottom:40px;overflow:hidden;border-radius:16px;
 box-shadow:inset 0 0 0 3px #fff;padding:22px 26px;box-sizing:border-box">${lic}</div>` +
     '<div class="a" style="left:1260px;top:1010px;color:#fff">' + sv(I.dn, 30) + '</div>',
 ];
 
 // ---------- Picture 3: Settings rows sample (gap under the top bar, switch on a focused row, Default appearance) ----
 const p3 = [
-  `${top('12:28')}${tabs('Playback')}${page(190,
+  `${top('12:28')}${tabs('Playback')}${page(228,
     heading('sliders', 'General', 34) +
     row('pause', 'Hide controls when paused', 'Only the picture shows while you pause', sw(true, true), true) +
     '<div class="ln"></div>' +
@@ -275,14 +278,14 @@ const p3 = [
     row('bookmark', 'Remember where you stopped', 'On this device and on network files', sw(true, false)) +
     '<div class="ln"></div>' +
     row('hist', 'Start a little earlier', 'Goes back a few seconds when you resume', step('5 seconds')))}`,
-  `${top('12:28')}${tabs('Playback')}${page(190,
+  `${top('12:28')}${tabs('Playback')}${page(228,
     heading('sliders', 'General', 34) +
     row('pause', 'Hide controls when paused', 'Only the picture shows while you pause', sw(false, true), true) +
     '<div class="ln"></div>' +
     row('film', 'Seek preview', 'Off, the chapter’s picture, or the nearest frame, above the seek bar while you skip',
       step('Off')) + '<div class="ln"></div>' +
     row('ext', 'Open videos in another player', 'Play shows your other players to choose from', sw(false, false)))}`,
-  `${top('12:31')}${tabs('Subtitles')}${page(190,
+  `${top('12:31')}${tabs('Subtitles')}${page(228,
     heading('palette', 'Default appearance', 34) +
     '<div style="height:130px;margin:0 22px 10px;border-radius:16px;background:#07080b;display:flex;align-items:flex-end;' +
     'justify-content:center;padding-bottom:26px;box-sizing:border-box;font-size:34px;' +

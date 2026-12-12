@@ -49,6 +49,17 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   arrows (`details-0158-25/tv/02`); R119 Reception always five rows, level, missing scores "Unavailable" (`tv/01`); R120 streaming opens the title;
   R121 whole service logos; R122 hero buttons blurred behind the bar; R123 QR and description as the sheet; R124
   technical details read at scan; R125–R126 memory and freezes. P121 adds which streaming link was sent.
+- **Settings (approved 12 Dec, `REVIEW_0158_25.md` › Page 6, mock-ups `settings-0158-25/tv/01`–`03`):** R127 tab
+  row about 48 px under the top bar (Settings, Files, Details); R128 switch on a focused row (on = black track, white
+  knob; off = light grey track, white knob); R129 + R131 a flag for every language and country, with a test that fails
+  on any missing one; R130 Default appearance as standard rows, headings in sentence case; R132 Your services: colour
+  logos, no Done; R133 Trakt sign-in pop-up with a working New code (`tv/01`); R134 keyboard corners, Space and delete
+  keys; R135 JustWatch a plain credit line; R136 interface language names capitalised, "Same as the TV"; R137 Backups
+  folder › the one folder picker; R138 About: no icon box, a dot per note, Earlier versions grouped by page (`tv/02`);
+  R139 licence text full width, no button, Back or Left returns; R140 plain reasons instead of "Unavailable for the
+  current device…", Font "Default"; R141 every icon its own; R142 wording ("Choose ›", "Search languages").
+  **Bugs:** R143 About's QR codes drawn off the main thread, cached, only the focused row's (timing test under
+  100 ms per focus move); R144 the licence text split into pages (with R139).
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);

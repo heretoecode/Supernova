@@ -79,8 +79,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   never crowds a line or heading. **Hero cards** show focus on their first button instead.
 - **Exactly one focus on screen.** E.g. on Search results the remote is on a result, so the keyboard shows no focus.
 - Inside a focused row everything turns to dark ink: labels and icons black; the chosen chip black with white text;
-  switches: on = dark track, white knob; off = light grey track, dark knob; colour dots keep their colours, the chosen
-  one gets a black ring (§5, §6).
+  switches: on = black track, white knob; off = light grey track, white knob (owner, 12 Dec, R128,
+  `settings-0158-25/tv/03`; was a dark knob when off); colour dots keep their colours, the chosen one gets a black ring
+  (§5, §6).
 - Focus never disappears and never jumps somewhere unexpected: holding Down must not lose it; a hidden view must
   never take it (diagnostics, NOVA's hidden grid); after an action it stays on the item you pressed.
 - Mock-ups showing focus are checked by the owner reading them **without captions**.
@@ -94,7 +95,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   (`background-speckle/tv3-*`; corners `background-speckle/corners-A-B-C`, B chosen).
 
 ## 4. Tabs
-- Plain words on one line, each with its own icon (Details tabs, Files tabs; §18), under the top bar.
+- Plain words on one line, each with its own icon (Details tabs, Files tabs; §18), under the top bar, **about 48 px
+  below it at 1080p** (owner, 12 Dec, R127; Settings, Files and Details share the tab row).
+- **A line under the tab row, always visible** (owner, 12 Dec): 2 px, white at about 28 %, full width of the page's
+  content; about 12 px below the focus box, the open tab's underline in that gap, never on the line.
 - Focus and path as section 3: focused tab = white box; open tab while you are below = bright underline; open tab
   ahead of the remote = dull underline. The underline never overlaps a separator line.
 - **Moving along tabs switches the page** straight away.

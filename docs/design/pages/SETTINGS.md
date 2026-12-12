@@ -186,6 +186,32 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   and the "opened after longer than this" check in BRIEF_0158_C D14; plugging in a drive and the Scan buttons always
   scan, whatever the choice.
 
+## Settings review 12 Dec (owner approved; `REVIEW_0158_25.md` › Page 6, mock-ups `settings-0158-25/tv/01`–`03`)
+These win over anything older on this sheet.
+- **Tab row** about 48 px under the top bar (RULES §4). **Switches on a focused row:** on = black track, white knob;
+  off = light grey track, white knob (RULES §3).
+- **Headings in sentence case:** When to show, Default appearance, Where to watch, Your library, Home hero, Viewing
+  history. Every heading and row has its own icon (RULES §10; R141).
+- **Default appearance** uses the standard Settings row: icon, name, second line without a full stop, value on the
+  centre line, white focus fill; Outline and Background are switches (`tv/03`). Font shows "Default" when none is set.
+- **Rows that can't be used** say why in plain words, no full stop: "Sign in to Trakt first", "Needs an amplifier that
+  decodes surround" (R140); never "Unavailable for the current device or account configuration".
+- **Choice lists:** a flag on every language and country (R129, R131); searches read "Search languages", "Search
+  countries", "Search services". Your services: colour logos, no Done row (ticking saves; Back closes).
+- **Trakt › (signed out)** opens a **pop-up** over the blurred page (`tv/01`): heading, one line, the code, a QR code,
+  a status line and **New code** (focused, works). A code that runs out says so and dims. On sign-in it closes by
+  itself with "Signed in to Trakt as …"; Back closes it.
+- **JustWatch:** "Streaming availability from JustWatch" with its logo under Where to watch, plain text, not focusable.
+- **Interface language:** native names capitalised; the first choice is **"Same as the TV"** with a TV icon.
+- **What to back up:** "Choose ›" (it opens a menu); second line "Everything, settings only, or pick the parts".
+  **Backups folder › Change** opens the one folder picker (RULES §7b).
+- **About** (`tv/02`): our icon with no box round it; What's New and Earlier versions show a dot before each note;
+  Earlier versions grouped by page with icons, like What's New (notes with no page under General). QR codes drawn
+  off the main thread, once, only the focused row's (R143).
+- **Licence text** (`tv/02` frame 3): fills the right column, reflowed to its full width, split into pages; no Back
+  to the list button, only the quiet line "Back returns to the list · Up and Down scroll a page at a time"; Back or
+  Left returns to the row.
+
 ## Newer than the pictures (apply these)
 - **Reports always go to Download › Supernova › Diagnostics** (owner, 4 Dec; was Download › Supernova; no Reports folder row); **Backups folder** uses Supernova's folder
   picker with Android's grant once behind it (owner, 19 Nov).
@@ -210,11 +236,11 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
 | OK on an action (Send, Fetch, Clear, Save, Back up now, Write .nfo …) | Runs in the row with progress and Stop; "Done · …" after; warning first where data is lost |
 | What to back up › Choose | The six groups with ticks, floating on the right |
 | Restore › a backup | In This Backup → Restore this backup (warning) → progress in the Restore row → Restart now |
-| OpenSubtitles / Trakt › | Their panel (sign in, account, sign out); sign-in fields use the one keyboard beside the panel |
+| OpenSubtitles / Trakt › | Their panel (sign in, account, sign out); OpenSubtitles' sign-in fields use the one keyboard; Trakt signed out opens the sign-in pop-up (code, QR, New code) |
 | OMDb ratings key › | The key field with the keyboard beside; saved shows "Key saved", never the key |
 | Down / Up in About's left column | Shows that item in the right column (P120) |
 | Right, or OK, on an About item | Into the right column; the focused row opens in place (services, licences) |
-| Read the licence | The licence text in the right column; Back to the list (or Back) returns to the row |
+| Read the licence | The licence text in the right column, a page at a time; Back or Left returns to the row |
 | Back | From a panel to its row; from the rows to the open tab; from the tabs to the top bar |
 
 ## Never opens from Settings
