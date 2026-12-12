@@ -87,6 +87,22 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   mosaics decoded at card size with a small cache; R165 rebuild only when a drive comes or goes, one library read at
   a time; R167 each scan recorded once, Local library counts what it checked; R168 no dead Down keys on Library Care
   and Your Library; R169 (later) backup data gathering 9 s, worth a look when backups next change.
+- **NOVA, everything relevant except the engine (owner, 12 Dec; `NOVA_SINCE_669.md` › "Checked again 12 Dec"):**
+  **app fixes:** `.sami` subtitles; the film's year (with R107); credit markers kept when a provider gives only an
+  intro; `%` in file names; IPv6 servers and long host names; directory listings logged; the passthrough event;
+  jUPnP 3.0.6; surviving the TV changing refresh rate (a9a5e043); USB videos kept after the TV wakes (N3, needs the
+  owner's drives). **Trakt:** stops at the credits; sign-outs; 64-bit list ids and paged lists; 100 % viewings as
+  history; 422s not retried; shutdown off the screen's thread; resume progress sent reliably; scan metadata synced;
+  all within RULES §18b (signing in never starts tracking). **Watch-history store** (NOVA's watch sessions and
+  revisions, incl. 43e3d29: older viewings never overwrite a newer watched status): groundwork for users and tags.
+  Existing history may be lost (owner: the current install is a test base); still try to carry it across, start
+  fresh if that fails. **Backups must save the new store, and a backup made before it must still restore**,
+  converting the old watched and resume notes.
+  The engine changes (lip sync, AC3, UTF-16 subtitles, overlay, the two crash fixes, the library bundle) are the
+  build after this one, on their own.
+- **Proposed shape (owner to approve with the brief):** steps, one signed APK each (CLAUDE.md "Steps"): 1 bugs and
+  P121 · 2 Player · 3 Home, Customise Home, library pages · 4 Details, Fix match, streaming hand-off · 5 Settings and
+  Search · 6 Files · 7 NOVA app fixes · 8 NOVA Trakt · 9 watch-history store.
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);
