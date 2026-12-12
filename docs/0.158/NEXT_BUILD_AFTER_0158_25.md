@@ -63,6 +63,16 @@ walkthrough (CLAUDE.md), then these. Add a few NOVA changes per CLAUDE.md "NOVA 
   (height, sizes, gaps; RULES §4), with a test.
   **Bugs:** R143 About's QR codes drawn off the main thread, cached, only the focused row's (timing test under
   100 ms per focus move); R144 the licence text split into pages (with R139).
+- **Search (approved 12 Dec, `REVIEW_0158_25.md` › Page 7, mock-ups `search-0158-25/tv/1`–`4`):** R145 landing: right
+  side to the clock's edge, four genres across, seven people the same width; R146 first heading on the right, the
+  Searching line (with the Supernova mark) and In your library on the field text's centre line; R147 keyboard bottom
+  row `#+=` · microphone · Space · Delete · Clear, everywhere (one keyboard); R153 results split: In your library
+  three rows on top, Stream more three rows below, each scrolling on its own with a fade band and arrow (R148), Right
+  from a library row or Down from its last goes to streaming, Up returns to the row left.
+  **Bugs:** R150 search index built once in the background and kept (no rebuild per key; results within 300 ms);
+  R151 matching only on title, original title, person, genre or year, with the reason shown, typos only in words of
+  five letters or more, a single letter only at a word's start; R152 the streaming lookup actually asked, and
+  recorded in the report.
 - **P121 Diagnostics upgrade** (`REVIEW_0158_24.md` › P121): mark-this-moment marker, smoothness per page, artwork
   timing, search timings, events written once and the UTC offset in the header; plus each video's frame rate, the
   refresh-rate setting and every switch attempt (asked, granted, refused); why a title shows no age badge (R71);

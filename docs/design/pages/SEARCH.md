@@ -10,6 +10,26 @@ key, `08` progress A (left half), `09` landing with recent searches, `10` landin
 Rules: `docs/design/RULES.md` (§1, §2, §3, §5, §6, §7, §7b, §14, §14c, §15, §16, §18, §21). Older history: 0.157 notes
 §18, §22–§23, §26; `search-flat/17`–`21` (12 Nov).
 
+## Search review 12 Dec (owner approved; `REVIEW_0158_25.md` › Page 7, mock-ups `search-0158-25/tv/1`–`4`)
+These win over anything older on this sheet.
+- **Right side** runs from 64 px after the field to the clock's right edge. Its first heading (Genres in your
+  library, the Searching line, In your library) sits on the **field text's centre line**.
+- **Landing (`tv/1`):** Genres four across, filling the width (about 241 × 136); People **seven** across, exactly the
+  same width (about 127 × 190).
+- **Searching (`tv/2`):** the Supernova mark (the loading ring, RULES §21), "Searching for "tide"…" and "Looking
+  through 2,155 titles in your library" under it.
+- **Results split (`tv/3`–`4`; R153):** **In your library** on top, **three rows**, with the count ("12 titles") on
+  the right of its heading; **Stream more from …** below, **three rows** of the same kind (pill: the service's name
+  with the open-in-app icon; several groups follow in that list, each under its heading). Each list scrolls on its
+  own with a **fade band and arrow** at its foot (and top once scrolled; RULES §16) while there is more. Right from
+  any library row, or Down from its last, goes to the streaming list; Up from its first row returns to the library
+  row you left. No library match: no streaming list.
+- **Keyboard bottom row:** `#+=` · microphone · Space · Delete · Clear (RULES §15).
+- **Speed and matching (R150–R152):** the index is built once and kept; results within 300 ms of a key; a title shows
+  only if its title, original title, a person, a genre or a year matches, any match that isn't the title saying why;
+  typos only in words of five letters or more; a single letter matches only the start of a word; the streaming
+  lookup is really asked.
+
 ## Whole page
 - Speckled background; side margin 52 px on the top bar's edges (RULES §1). Search is a tool: it opens on OK in the
   top bar, which shows Search in its grey box while focus is on the page (RULES §2).

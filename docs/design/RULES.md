@@ -457,7 +457,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   **In a menu, panel or pop-up list that scrolls: a fade band (owner, 30 Nov; replaces the arrows in the menu's right
   margin of 20 Nov):** the full width of the list, about 84 px at 1080p, fading from the list into dark, with a down
   arrow in its middle at the foot; the same with an up arrow at the top once there is something above; each band only
-  while there is more that way (`trakt-list-row/tv-v3/02`). Pages keep the small arrows in the right margin.
+  while there is more that way (`trakt-list-row/tv-v3/02`). Pages keep the small arrows in the right margin, **except
+  Search's two result lists** (owner, 12 Dec, R148/R153), which use the fade band.
 - Rows a left arrow appears beside: move the whole row right to make room; never just the first card (§19).
 
 ## 17. Motion
