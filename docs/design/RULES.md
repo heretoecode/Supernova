@@ -419,6 +419,7 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   not. **No Phone key (owner, 25 Nov; replaces the key of 14 Nov):** typing or pasting from the phone app works as in
   any other app, with no button: while our keyboard is open, the box keeps a real Android text session (Android's own
   keyboard kept out of sight), so the phone app offers its typing box by itself and the text lands in the box. **Password boxes have a show/hide eye** beside the box (owner, 14 Nov).
+- **The keyboard's own box (owner, 13 Dec 2026; Shield screenshot `Supernova_20261213_233825`, drawn as Drive "E/F Search - box round keys only"):** the keys sit in one thin white outline (70% white, as §11's outline), its corners a little rounder than a key's, round the keys only, never the text box. The text box sits above it with a clear gap (about 30 px at 1080p). It is the same everywhere: on a flat page (Search, Fix match), in a form, and when it opens from a pop-up or panel row (e.g. the search box of a long genre list); only its size changes, scaled as one piece, so the ratios and the look never change. Keys stay dark grey with white letters (white is the focus, §3); the text box stays dark too.
 - **Focus starts on T** (the most common first letter of film and series titles).
 - **Focus stays on the key you pressed,** however fast you type. Results arriving or the page refreshing never take
   it away (Fix match bug, §27).

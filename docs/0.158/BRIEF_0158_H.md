@@ -64,6 +64,8 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
 **Shared pieces (one each, with a pixel test; RULES §3, §4, §11, §15)**
 8. **R147 + R134 One keyboard:** bottom row `#+=` · microphone (alone, centred) · Space (word) · Delete (word) ·
    Clear; corners as RULES §15. Every text box, including the connection form and Fix match.
+   **Plus (owner, 13 Dec):** the keyboard's own thin white outline round the keys only, with a clear gap (about
+   30 px) below the text box, the same everywhere and scaled as one piece (RULES §15).
 9. **R127 One tab row** for Files and Settings, identical to the pixel (top 116 px, 28 px words, 26 px icons, 52 px
    boxes, 20 px corners, 16 px apart), with the library's lifted-pen line (`LiftedPenLine`) about 12 px below;
    Details uses the same piece.
