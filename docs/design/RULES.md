@@ -320,7 +320,7 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   Details tab cards, the player strip, library posters, Search thumbnails (§18 v17). **Sizes (owner, 19 Nov, judged
   on the TV, `rows-captions/tv/01`, `02`):** the line at rest is **solid white, 1 px at 1080p** (was 1.5 px at 60%:
   washed out). **The inner shade fades (owner, 27 Nov):** a soft gradient from about 35 % black at the
-  white line to nothing about 24 px in (1080p), never a flat band with a visible inner edge. **The focus ring is solid white, 4 px at 1080p** (was 6 px: too
+  white line to nothing about 24 px in (1080p), never a flat band with a visible inner edge. **The shade is on the artwork only (owner, 13 Dec 2026, R174):** a card's caption panel (library cards' title lines) stays flat right up to the white line, with no shade over it; on the 0.158.25 Movies page the shade ran round the caption too and read as a second line inside the edge. **The focus ring is solid white, 4 px at 1080p** (was 6 px: too
   thick).
 - Focused artwork grows and gets the solid thick white ring (section 3). **Library posters:** the poster and its two
   lines underneath are one card; the whole card grows and the ring goes round both (owner, 13 Nov).
