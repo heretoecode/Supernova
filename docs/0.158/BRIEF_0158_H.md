@@ -56,7 +56,8 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
    (R47 was not fixed in 0.158.25; find why its test passed).
 4. **R70** Home hero: the white edge and inner shade always on; focus shows only on More.
 4b. **R174** Library cards: the inner shade only over the artwork, never over the caption panel (flat to the
-   white line); the shade a smooth fade with no visible steps (RULES §14). Test: the caption panel's pixels next to
+   white line); and on every piece of artwork everywhere (one shared edge piece: rows, heroes, Details tabs,
+   player strip, posters) the shade is a smooth fade with no visible steps (RULES §14). Test: the caption panel's pixels next to
    the white line match its middle.
 5. **R73 + R113** Long-press menus: the gap measured from the grown card's ring; the card keeps its ring under the
    menu, everywhere.
