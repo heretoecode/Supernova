@@ -59,6 +59,9 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
    white line); and on every piece of artwork everywhere (one shared edge piece: rows, heroes, Details tabs,
    player strip, posters) the shade is a smooth fade with no visible steps (RULES §14). Test: the caption panel's pixels next to
    the white line match its middle.
+4c. **R175** Library poster captions: the three lines spread evenly over the caption panel (about 12 px top and
+   bottom at 1080p, the middle line halfway; RULES §14, Drive "I"/"J" of 13 Dec). Test: top and bottom margins
+   equal within 2 px, the middle line's centre halfway within 2 px, on a resting and a focused card.
 5. **R73 + R113** Long-press menus: the gap measured from the grown card's ring; the card keeps its ring under the
    menu, everywhere.
 6. **R82** No square corners on any panel, on top or underneath: one shared panel piece, app-wide.

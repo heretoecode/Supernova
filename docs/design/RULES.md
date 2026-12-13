@@ -330,6 +330,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   TV show's size: not started "3 seasons · 30 episodes" (one season: "10 episodes"), started "S2 E3 · 18 of 30
   left" (progress shows in the corner badge, §14c; no "Resume", no minutes left for shows); films started:
   "42 min left"; line three follows the sort.
+  **Spacing (owner, 13 Dec 2026, R175; Drive "I"/"J" in the 13 Dec background folder):** the three lines spread
+  evenly over the caption panel, not bunched in the middle: about 12 px (1080p) from the panel's top to the title and
+  from the last line to the white edge, with the middle line exactly halfway between the other two (about 16-18 px
+  gaps). The same on the focused, grown card, scaled with it.
 - **One row card size:** 16:9, 400×225 (focused 440×248), 24 px gap, a sliver of the next card at the edge (§9).
   Title and details inside the picture on a shade; no blue caption bars. Library posters keep one portrait size on
   every library page, with a plain white title and grey line underneath.
