@@ -1,7 +1,7 @@
 # Starting prompt for Brief H (owner pastes this into a new coding session)
 
 ```
-Supernova coding: Brief H, 0.158.26, the last refinement build of 0.158. You have my go-ahead to code.
+Supernova coding: Brief H, 0.158.26 (one refinement round, 0.158.27, follows it). You have my go-ahead to code.
 
 1. Read CLAUDE.md first, then PROJECT_STATUS.md, then docs/0.158/BRIEF_0158_H.md. The brief is the job; the page
    sheets in docs/design/pages/ and docs/design/RULES.md hold the detail.

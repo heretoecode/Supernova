@@ -149,10 +149,14 @@ Bug fixes only (owner, 17 Nov): as many as possible before 0.158. Findings in `d
 
 ## 0.158
 
-**0.158.26 (Brief H, ready 12 Dec, waits for the owner's go) is the last refinement build of 0.158 (owner, 12 Dec):**
+**0.158.26 (Brief H, ready 12 Dec, waits for the owner's go; owner, 12 Dec):**
 the whole 0.158.25 review, diagnostics, every relevant NOVA change except the engine, and the easy part of the
-clean-out (old screens its redesigns replaced, the old home page's screens, unused files). After it, new tweaks go on
-`docs/POLISH_AFTER_0160.md` until 0.160 is done.
+clean-out (old screens its redesigns replaced, the old home page's screens, unused files), plus the pure black
+background (R176) and the artwork caption fixes (R174, R175).
+
+**0.158.27, the last refinement build of 0.158 (owner, 13 Dec):** after the 0.158.26 walkthrough, one more
+refinement round for what it finds: the black background's refinements across the app and any other tweaks. After
+it, new tweaks go on `docs/POLISH_AFTER_0160.md` until 0.160 is done.
 
 **Brief F (10 Dec; `docs/0.158/BRIEF_0158_F.md`, report `REPORT_0158_F.md`):** **finished, all signed 10 Dec.**
 0.158.21 (crashes, Settings, scanning rules); 0.158.22 (speed, the rest of the 0.158.20 bugs); **0.158.24**, steps 3

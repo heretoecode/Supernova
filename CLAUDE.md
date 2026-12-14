@@ -7,7 +7,7 @@ and how the owner works. **If you are new: read this file, then the "Start here"
 
 - An Android TV media player for the owner's **NVIDIA Shield** (52" TV), forked from **NOVA Video Player**
   (Archos). TV only: no phone or tablet layouts.
-- Package `app.supernova.player`. Current released version **0.158.25** (code 1605), signed 11 Dec 2026 (run 48792311779; brief `docs/0.158/BRIEF_0158_G.md`, finished). **Next: `docs/0.158/BRIEF_0158_H.md`** (ready 12 Dec; six steps, one APK 0.158.26, the last refinement build of 0.158; waits for the owner's go); 0.158 was signed by
+- Package `app.supernova.player`. Current released version **0.158.25** (code 1605), signed 11 Dec 2026 (run 48792311779; brief `docs/0.158/BRIEF_0158_G.md`, finished). **Next: `docs/0.158/BRIEF_0158_H.md`** (ready 12 Dec; six steps, one APK 0.158.26; then one more refinement round, 0.158.27, before 0.159; waits for the owner's go); 0.158 was signed by
   run 44426716646 of `.github/workflows/supernova-0157-qa.yml` (artifact `supernova-0157-signed-qa`); see
   `PROJECT_STATUS.md`. Google Drive
   delivery is not configured.
@@ -88,12 +88,14 @@ and how the owner works. **If you are new: read this file, then the "Start here"
   few of NOVA's most useful changes to it (Claude picks the top few from the list in the version's NOVA file; the owner
   approves). The library bundle (FFmpeg and the other native libraries) needs the engine rebuilt, so it still goes in
   a build of its own unless the owner says otherwise.
-- **Foundation phase (owner, 12 Dec 2026):** 0.158.26 (Brief H) is the last refinement build. Then 0.159 as three
+- **Foundation phase (owner, 12 Dec 2026; 13 Dec: one more refinement round):** 0.158.26 (Brief H, with the pure
+  black background), then the owner's walkthrough and **one last refinement build, 0.158.27**, for what it finds
+  (the black background's refinements and any other tweaks). Then 0.159 as three
   builds, each with the owner's walkthrough: 0.159.1 the rest of the NOVA clean-out, 0.159.2 the engine, 0.159.3
   the speed pass; then 0.160, the bug hunt and spring clean; then one polish build, onboarding and the owner's fresh
   install. **During 0.159–0.160, new tweaks (looks, wording) are written on `docs/POLISH_AFTER_0160.md`, not built;**
   real bugs (something broken) are still fixed first in the next build. A genuinely broken page is always a bug.
-- **Polish phase (owner, 20 Nov 2026; ends with 0.158.26):** the current work is improving what exists, page by page, element by element
+- **Polish phase (owner, 20 Nov 2026; ends with 0.158.27):** the current work is improving what exists, page by page, element by element
   ("does that look right? should I tweak that?"), not adding features. New features wait until this phase is done:
   onboarding, the Trakt list row and users and tags are under ROADMAP › Ready for deployment; Media Transfers waits for a refresh. Required improvements
   (the diagnostics upgrade, the NOVA clean-out, bug fixes) go ahead. When something new comes up, park it.

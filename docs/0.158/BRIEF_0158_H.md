@@ -1,8 +1,9 @@
 # Brief 0.158.26: the whole 0.158.25 review, diagnostics, NOVA's app-side changes and the easy clean-out (owner, 12 Dec 2026)
 
-**The last refinement build of 0.158 (owner, 12 Dec).** After it: 0.159 (clean-out, engine, speed, as three
-builds), then 0.160 (bug hunt, spring clean). New tweaks from then on go on `docs/POLISH_AFTER_0160.md`, not into
-those builds; real bugs are still fixed first.
+**Then one more refinement round (owner, 13 Dec):** the owner walks through 0.158.26 (on the new black background)
+and 0.158.27, the last refinement build of 0.158, fixes what that finds. After it: 0.159 (clean-out, engine, speed,
+as three builds), then 0.160 (bug hunt, spring clean). New tweaks from then on go on `docs/POLISH_AFTER_0160.md`, not
+into those builds; real bugs are still fixed first.
 
 **Not started. The owner says when to start coding.** One signed APK at the end: **0.158.26 (code 1606)**. Written
 from `REVIEW_0158_25.md` (every R number below is a section there; P121 is in `REVIEW_0158_24.md`),
