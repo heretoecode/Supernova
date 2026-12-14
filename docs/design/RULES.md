@@ -30,6 +30,12 @@ Sizes are at 1080p. Sources: `docs/0.157/OWNER_NOTES.md` (§n), `docs/0.157/REVI
   the screen's own size with a fixed pattern, never moving, never smoothed (`background-speckle/tv3-2`). Content
   sits straight on it: **no pane behind lists** (tried and declined, 18 Nov). The tone to aim for: **elegant and
   cinematic**. Panels, menus and caption boxes stay solid as before. After it lands, every page is checked on it.
+- **Pure black base (owner, 13 Dec 2026, R176; replaces the `#111215` base):** the page base is **`#000000`**, with the
+  same speckle on it (same grains, same pattern; a grain's white is what it was, so it shows a little more on
+  black). Everything that fades into the page or stands in for it fades to black too (hero and Details fades, the
+  top bar's band, edges of lists that fade out). Panels, menus, caption boxes, keys and buttons keep their own
+  colours. Judged on Shield screenshots (Drive "2026-12-13 Background - pure black with speckle", B, D, F, G, M):
+  everything pops more, no tint. Refinements it shows up are reviewed in the 0.158.26 walkthrough.
 - No page title on a top-level page: the top bar already says where you are.
 - TV safe margins: about 56 px at the sides, 54 px at the bottom. **One side margin (owner, 18 Nov):** every page's
   content lines up with the top bar's edges (the clock's right edge); Home's rows alone run off the edge.

@@ -65,6 +65,12 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
    the box keeps its height (RULES §14, Drive "M"/"N" of 13 Dec). Test: top and bottom margins equal within 2 px;
    the gap from the title's baseline to line two equals the gap from line two to line three within 2 px; sizes as
    above; on a resting and a focused card.
+4d. **R176 Pure black background (RULES §1):** the page base `#111215` → `#000000`
+   (`PreviewUtilityBackground.SPECKLE_BASE`), same speckle. Then find every colour that fades into or copies the page
+   base (hero and Details fades, the top bar's band, fading list edges, any hard-coded `#111215`/`#16181C` page fills)
+   and make it fade to black. Panels, menus, caption boxes, keys and buttons unchanged. Test: no page-base colour
+   other than black left in the code (a search test), and a render of Home, a library page, Search and Details on
+   black beside the Drive pictures. In the walkthrough, list every page under "look at on black".
 5. **R73 + R113** Long-press menus: the gap measured from the grown card's ring; the card keeps its ring under the
    menu, everywhere.
 6. **R82** No square corners on any panel, on top or underneath: one shared panel piece, app-wide.
