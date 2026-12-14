@@ -61,7 +61,10 @@ These win over anything older on this sheet.
   icon and words, so they read on any picture.
 - **People in your library** (person icon): as Details' cast cards (2:3, 112 × 168), name and "6 titles" under.
   **Only people with a photo are shown (owner, 14 Dec, R188):** no initials cards here. Not simply the people with
-  the most titles (that always shows the same documentary narrator first): see R188 for the order.
+  the most titles: the cast of what was **watched or added recently**, people in more than one of those first,
+  refreshed as viewing changes; anyone without a photo is skipped and the next one takes the place (owner, 14 Dec).
+- **Whole landing with everything agreed (14 Dec):** Drive "2026-12-14 Search - whole page, everything agreed" 1.
+  Drama's icon: a drop (proposed; Comedy keeps the mask).
 - Cards are artwork: focus grows them with the 4 px ring (RULES §14), never a box.
 
 ## Results
