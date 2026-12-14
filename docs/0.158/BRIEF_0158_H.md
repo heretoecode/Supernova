@@ -112,6 +112,19 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
 6. **R82** No square corners on any panel, on top or underneath: one shared panel piece, app-wide.
 7. **R170** The top bar's blur follows the scroll and is fully gone at the top of every page (Home, library pages,
    Details). Test: scroll down then up, the band's opacity is 0 at the top.
+4k. **R189–R193 Restored screenshots (owner approved 14 Dec; REVIEW_0158_25.md):**
+   - **R189** Panel and menu headings (What to show, How to show it, Quick choices, Your own range) in the §5 style:
+     sentence case, white, left, an icon, no lines.
+   - **R190** Icons only where they tell items apart (RULES §15 note): Restore shows an automatic backup with the
+     clock-arrow, your own with the save icon; the year list keeps Any year (∞) and Recent (clock), decades and
+     From / To without icons.
+   - **R191** Restore list headed "Restore which backup?" (§5).
+   - **R192** Fix match (with item 26): "Movie" not "Film"; no artwork → the standard no-artwork card and
+     "Unknown · Movie"; "Matches on TMDB" white with an icon; faint lines between match rows.
+   - **R193** TV captions: a trailing year dropped from the shown title; third line "New episode 11 Dec 2026"
+     when sorted by last episode added, "Added …" otherwise.
+   Tests: heading style on the panels; no two icons alike in a menu unless it is a list of values without icons;
+   Restore heading; Fix match wording and placeholder; caption title without a year.
 
 **Shared pieces (one each, with a pixel test; RULES §3, §4, §11, §15)**
 8. **R147 + R134 One keyboard:** bottom row `#+=` · microphone (alone, centred) · Space (word) · Delete (word) ·

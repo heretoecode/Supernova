@@ -273,6 +273,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 
 ## 10. Menus (pop-up and context menus)
 - **Every item has its own icon; no two alike in one menu**; opposites get mirrored icons (A–Z / Z–A) (§15).
+  **Lists of values (owner, 14 Dec, R190):** an icon only where it tells items apart (Restore: automatic backup
+  clock-arrow, your own the save icon; Years: Any year ∞, Recent clock); plain values (decades, From / To) have none,
+  never one icon repeated down a list.
 - **The current choice is a tick on the right.**
 - **Only as wide as the longest item plus the standard padding** (24 px each side), never a fixed width.
 - **Group headings in menus and side panels** (More menu, long-press, Playback Settings, every one): the words
