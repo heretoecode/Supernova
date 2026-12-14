@@ -72,6 +72,9 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
    and make it fade to black. Panels, menus, caption boxes, keys and buttons unchanged. Test: no page-base colour
    other than black left in the code (a search test), and a render of Home, a library page, Search and Details on
    black beside the Drive pictures. In the walkthrough, list every page under "look at on black".
+4e. **R177 Hero buttons at rest (Home More; Details Play / Resume, streaming, More):** a thin white outline at 70%
+   (RULES §12), the white box when focused. Size: see R178 (to be decided). Test: a resting hero button draws the
+   outline; focused, the white box with no outline.
 5. **R73 + R113** Long-press menus: the gap measured from the grown card's ring; the card keeps its ring under the
    menu, everywhere.
 6. **R82** No square corners on any panel, on top or underneath: one shared panel piece, app-wide.

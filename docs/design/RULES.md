@@ -305,7 +305,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   screen edges, sized to its content and scrolling inside, like Playback Settings (Customise page, Artwork, …).
 
 ## 12. Buttons
-- Rest: plain (no grey box that could read as focus) — on artwork, a dark box at about 72% so text stays readable.
+- Rest: plain (no grey box that could read as focus). **On artwork (Home and Details heroes): a thin white outline at
+  70%** (owner, 14 Dec 2026, R177; replaces "a dark box at about 72%", invisible on dark heroes), the same white as
+  menus and the keyboard; Drive "2026-12-14 Home hero - More button" 3. Focus turns it into the white box.
   Focused: the white box. Disabled: the rest look at 40%.
 - **Size never changes** between states. One shape: rounded rectangle, 12 dp corners. Buttons fit their content.
 - Icons are one size and invert with the text on focus.
