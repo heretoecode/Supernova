@@ -89,6 +89,11 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
    to the very end (softened over the last few pixels). One shared piece (`LiftedPenLine`) everywhere a line sits
    under tabs or a toolbar; boxes in those rows 16 px apart (library was 8). Test: the line's brightness at the
    middle, a quarter and the margin on every page's render; the gap between boxes is 16 px.
+4i. **R181 Tab rows and toolbars start on the page margin** (RULES §1 "one side margin"; R127 "identical to the
+   pixel"): the first box's left edge on the top bar's left edge (Home's box) on every page. Measured 14 Dec at
+   1080p: top bar 52, Files 52, player 56, Library 58, Details 77, Settings 84. Also Files' Scan library sits about
+   6 px below the tabs' centre line (should be on it). Test: the first box's left edge equals the top bar's on all
+   five pages; Scan library's centre on the boxes' centre line.
 5. **R73 + R113** Long-press menus: the gap measured from the grown card's ring; the card keeps its ring under the
    menu, everywhere.
 6. **R82** No square corners on any panel, on top or underneath: one shared panel piece, app-wide.

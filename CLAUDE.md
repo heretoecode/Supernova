@@ -52,6 +52,14 @@ and how the owner works. **If you are new: read this file, then the "Start here"
   one line in the message (not on the picture) says what is new to look at.
 - **Colours from screenshots only (owner, 5 Dec 2026):** the TV gives photos and videos of the screen a colour cast;
   judge colours from Hold-Home screenshots, never from photos or videos (use those for layout, focus and timing).
+- **Check the whole picture (owner, 14 Dec 2026):** every screenshot or video the owner sends is checked as a whole,
+  not only the part they point at. Answer their point first, then compare everything visible against what it should
+  be (`docs/design/RULES.md` and the page sheet in `docs/design/pages/`): sizes, gaps, margins, alignment, line and
+  box styles, focus, wording, icons, artwork edges. **Measure, don't eyeball:** on Hold-Home screenshots, measure the
+  pixels (gaps, heights, brightness) and compare with the numbers in the rules; colours only from screenshots, not
+  photos. List what differs under "Also spotted", each with its R number in the version's review notes and a
+  proposed fix, so the owner can approve. (The tab-to-line gaps differed on every page for weeks and were only
+  found once measured.)
 - **Reviewing a page (owner, 17 Nov 2026):** one page at a time; when moving to a new page, first send its latest
   mock-ups (for a side-by-side look) and its checklist from the page sheet (`docs/design/pages/`).
 - **Signing: standing approval (owner, 17 Nov 2026).** Sign every version as soon as the conformance run of the exact
