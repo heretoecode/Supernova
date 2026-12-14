@@ -60,8 +60,11 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
    player strip, posters) the shade is a smooth fade with no visible steps (RULES §14). Test: the caption panel's pixels next to
    the white line match its middle.
 4c. **R175** Library poster captions: the three lines spread evenly over the caption panel (about 12 px top and
-   bottom at 1080p, the middle line halfway; RULES §14, Drive "I"/"J" of 13 Dec). Test: top and bottom margins
-   equal within 2 px, the middle line's centre halfway within 2 px, on a resting and a focused card.
+   bottom at 1080p, the middle line halfway measured from the title's baseline), and the text a size up: title
+   24 px (was 22: `title.setTextSize(11)` → 12 in `PreviewCardPresenter`), lines two and three 20 px (were 18: 9 → 10);
+   the box keeps its height (RULES §14, Drive "M"/"N" of 13 Dec). Test: top and bottom margins equal within 2 px;
+   the gap from the title's baseline to line two equals the gap from line two to line three within 2 px; sizes as
+   above; on a resting and a focused card.
 5. **R73 + R113** Long-press menus: the gap measured from the grown card's ring; the card keeps its ring under the
    menu, everywhere.
 6. **R82** No square corners on any panel, on top or underneath: one shared panel piece, app-wide.

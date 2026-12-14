@@ -61,7 +61,9 @@ focused top-row poster and its ring still clear it). In list view the column hea
   12 o'clock inside a white rim; watched = black tick; not started = none). Every caption the same height.
   **Caption spacing (owner, 19 Nov; `rows-captions/08-caption-spacing.png`, After):** a shorter box (about 100 px
   at 1080p, was about 108) with the three lines spread evenly: equal small gaps above, between and below; title kept
-  (owner asked; Claude's view: keep it, small change later if wanted).
+  (owner asked; Claude's view: keep it, small change later if wanted). **13 Dec (R174, R175):** the three lines evenly spread
+  measured from the title's baseline (about 11 px top and bottom, 18 px between); title 24 px, lines two and three
+  20 px; no shade over the caption box (shade on the artwork only). RULES §14.
 - Focus: the whole card grows about 8%, the thick white ring exactly on the card's edge, round artwork and caption.
 
 ## List view (`26`, `28`)

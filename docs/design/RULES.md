@@ -332,8 +332,11 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   "42 min left"; line three follows the sort.
   **Spacing (owner, 13 Dec 2026, R175; Drive "I"/"J" in the 13 Dec background folder):** the three lines spread
   evenly over the caption panel, not bunched in the middle: about 12 px (1080p) from the panel's top to the title and
-  from the last line to the white edge, with the middle line exactly halfway between the other two (about 16-18 px
-  gaps). The same on the focused, grown card, scaled with it.
+  from the last line to the white edge, with the middle line exactly halfway between the other two (about 18 px
+  gaps), **measured from the title's baseline** (the tails of g, p and y don't count, or the gap above looks bigger;
+  owner spotted it on `K`, 13 Dec). **Text a size up (owner, 13 Dec):** title 24 px (was 22), the two lines under it
+  20 px (were 18), at 1080p; the caption box keeps its height. Drive `M`/`N`. The same on the focused, grown card,
+  scaled with it.
 - **One row card size:** 16:9, 400×225 (focused 440×248), 24 px gap, a sliver of the next card at the edge (§9).
   Title and details inside the picture on a shade; no blue caption bars. Library posters keep one portrait size on
   every library page, with a plain white title and grey line underneath.
