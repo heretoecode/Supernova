@@ -19,7 +19,7 @@ older player mock-up or the review notes differ, this sheet wins. Faults seen on
 ## Controls (`tv/01`)
 - One line near the foot: pause / play · seek bar with chapter ticks · "12:06 / 46:12 · Ends 22:14" · Settings (the cog alone),
   pause / play and Settings as round glass buttons (RULES §19, P117, `player-buttons/tv/01` option 3; replaces the
-  52 px small box, 11 Dec). Soft dark fade behind the controls and the title block.
+  66 px small box, 11 Dec). Soft dark fade behind the controls and the title block.
 - **Seek preview** above the knob while seeking: the time box (time over the chapter name), with a picture only when
   the setting allows and the picture is ready. **Never a grey box.** One box (P105, owner, 6 Dec): the picture at
   the top inside it, the time under it, the chapter name under that (stacked, never overlaid; confirmed 11 Dec,
@@ -29,7 +29,7 @@ older player mock-up or the review notes differ, this sheet wins. Faults seen on
   the far right, Settings moves in beside it, the seek bar shortens.
 
 ## Chapters · Episodes (`tv/01`–`03`)
-- Tabs: **the reference tab behaviour for the app**: focused = white box (52 px, sized to its word) clear of the line;
+- Tabs: **the reference tab behaviour for the app**: focused = white box (66 px, sized to its word) clear of the line;
   inside a tab, a white underline under the open tab's word. Line under the tabs = the library toolbar line (white
   35%, about 2 px, fading at both ends). A film shows Chapters only.
 - Cards: the shared row card (400 × 225, 40 px apart, focus grows 8%, no overlap), the artwork edge, title and one line
@@ -79,7 +79,7 @@ the app has made (one every few seconds to a minute, depending on length), chang
 the background while you watch.
 - **Controls position (owner, 4 Dec, P64, `refine-0158-19/tv/01`, `02`):** at rest the control line sits near the foot
 (about 900 px at 1080p) with the Chapters · Episodes tabs waiting under it; Down opens the strip and the controls ride
-up with it. Pause and Settings are 52 px small boxes, their icon and word centred.
+up with it. Pause and Settings are 66 px small boxes, their icon and word centred.
 
 ## Actions and where they lead
 

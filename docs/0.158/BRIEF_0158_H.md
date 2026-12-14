@@ -73,8 +73,12 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
    other than black left in the code (a search test), and a render of Home, a library page, Search and Details on
    black beside the Drive pictures. In the walkthrough, list every page under "look at on black".
 4e. **R177 Hero buttons at rest (Home More; Details Play / Resume, streaming, More):** a thin white outline at 70%
-   (RULES §12), the white box when focused. Size: see R178 (to be decided). Test: a resting hero button draws the
-   outline; focused, the white box with no outline.
+   (RULES §12), the white box when focused.
+4f. **R178 The one small-box shape 52 → 66 px tall** (22 px above, below and at the sides, 20 px corners; RULES §3,
+   §12): the top bar, every tab row, the hero buttons (were about 87 px) and every small box using the shape, changed
+   once in the shared piece. Things below the top bar move down about 14 px; leave the knock-on layout to 0.158.27
+   unless something overlaps or clips (that is a bug: fix it). Test: the shared shape measures 66 px; a hero button,
+   a top-bar item and a tab measure the same height; a resting hero button draws the outline; focused, the white box.
 5. **R73 + R113** Long-press menus: the gap measured from the grown card's ring; the card keeps its ring under the
    menu, everywhere.
 6. **R82** No square corners on any panel, on top or underneath: one shared panel piece, app-wide.
@@ -86,7 +90,7 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
    Clear; corners as RULES §15. Every text box, including the connection form and Fix match.
    **Plus (owner, 13 Dec):** the keyboard's own thin white outline round the keys only, with a clear gap (about
    30 px) below the text box, the same everywhere and scaled as one piece (RULES §15).
-9. **R127 One tab row** for Files and Settings, identical to the pixel (top 116 px, 28 px words, 26 px icons, 52 px
+9. **R127 One tab row** for Files and Settings, identical to the pixel (top 116 px, 28 px words, 26 px icons, 66 px (R178)
    boxes, 20 px corners, 16 px apart), with the library's lifted-pen line (`LiftedPenLine`) about 12 px below;
    Details uses the same piece.
 10. **R128 One switch:** on a focused row, on = black track, white knob; off = light grey track, white knob.

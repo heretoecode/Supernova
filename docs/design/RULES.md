@@ -96,7 +96,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   each with a build and tests; anything not obviously dead goes to the owner as a list first.
 
 - **One shape for every small box (owner, 18 Nov; 0.158 part B):** buttons, pills, chips and the focus and open boxes
-  in tabs and the top bar share one height on a row (52 px), **20 px corners** and tight side padding (about 22 px);
+  in tabs and the top bar share one height on a row (66 px; **owner, 14 Dec 2026, R178: was 52**, too flat: the word now has
+  equal space all round, 22 px above, below and at the sides; Drive "2026-12-14 Home hero - More button" 5), **20 px corners** and tight side padding (about 22 px);
   solid fill = something to press, outline = information. Rows, cards and heroes keep their own corners
   (`background-speckle/tv3-*`; corners `background-speckle/corners-A-B-C`, B chosen).
 
@@ -106,7 +107,7 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Files and Settings: one identical tab row (owner, 12 Dec), measured from `settings-0158-25/tv/03`.** Moving
   between the two pages, nothing in the tab row moves or changes size. At 1080p: the tab boxes' top 116 px from the
   top of the screen (about 46 px under the top bar's words); words 28 px, regular weight; icons 26 px, 12 px before
-  the word; each tab the one small-box shape (52 px tall, 20 px corners, 22 px sides), 16 px apart; the first tab's
+  the word; each tab the one small-box shape (66 px tall, 20 px corners, 22 px sides), 16 px apart; the first tab's
   box starts at the page's left margin (64 px); the lifted-pen line 12 px below the boxes, from margin to margin;
   the first heading or row about 48 px below the line. Unfocused words soft grey-blue `#9AA4B6`, the open tab's word
   white. Files' Scan library at the right end of the same row, on the boxes' centre line. One shared tab-row piece
@@ -202,7 +203,7 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Undo notice (owner, 20 Nov; `rows-captions/tv/20`, `21`):** after an instant action that can be put back (Remove
   from library, Hide a row, Clear history, Remove a connection): a box at the foot, centred, in the menu look (§11);
   a monochrome icon for what it was (film, TV show, row …) left of "<Title> removed from your library"; two buttons
-  in the 52 px shape, **Understood** (focused; closes it, focus back to the next item) and **Undo** (owner, 20 Nov: an
+  in the 66 px shape, **Understood** (focused; closes it, focus back to the next item) and **Undo** (owner, 20 Nov: an
   accidental OK can never undo); Back or six seconds close it too, focus back to the page; a thin line along its foot runs down over 6 seconds, with clear room between it and the
   button. Not for harmless toggles such as Mark as watched, which flip in their own menu instead.
 - **Technical facts line (owner, 20 Nov):** wherever files are told apart (delete, choose a version, Files), show the
@@ -309,6 +310,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   70%** (owner, 14 Dec 2026, R177; replaces "a dark box at about 72%", invisible on dark heroes), the same white as
   menus and the keyboard; Drive "2026-12-14 Home hero - More button" 3. Focus turns it into the white box.
   Focused: the white box. Disabled: the rest look at 40%.
+- **Hero buttons** (Home More; Details Play / Resume, streaming, More) use the one small-box shape: **66 px tall, 22 px
+  at the sides, 20 px corners** (owner, 14 Dec, R178; were about 87 px with 35 px above and below).
 - **Size never changes** between states. One shape: rounded rectangle, 12 dp corners. Buttons fit their content.
 - Icons are one size and invert with the text on focus.
 - **Streaming button:** the service's name with the **open-in-app icon** (a box with an arrow leaving it); OK opens
@@ -387,7 +390,7 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   its neighbours** (as library posters): it grows 8% (432 × 243, was 10%) and cards sit 40 px apart (was 24), so
   the grown card and its 4 px ring keep about 20 px clear. **Text block bottom-left** (owner, 21 Nov), anchored as above.
 - **Next episode label (owner, 25 Nov; `next-episode/tv/01`, `03`):** a running TV show whose next episode airs
-  within 7 days gets a small outlined label (52 px shape, calendar icon) on its own line 22 px above the logo:
+  within 7 days gets a small outlined label (66 px shape, calendar icon) on its own line 22 px above the logo:
   "New episode today / tomorrow / Sunday", or "every Sunday" once the last three aired that weekday. Never moves the
   facts line or buttons; not focusable; Home and Details alike.
 - **Pickers opened from a panel row** (icon picker, like the keyboard, §15) open under that row, the panel's width;
@@ -610,7 +613,7 @@ below the bar. Movies and TV Shows (0.158.4) are the reference.
 bar, a line under the tab row, the white focus box; never a plain row of words that reads as a second top bar.
 Panels (Playback Settings) keep their own. Details' tabs: decided at the full walk-through.
 **One tab behaviour everywhere (owner, 21 Nov; reference: the player's Chapters · Episodes tabs as built today):**
-focused tab = the white box in the one small-box shape (52 px, 20 px corners), sized to its word, with a clear gap
+focused tab = the white box in the one small-box shape (66 px, 20 px corners), sized to its word, with a clear gap
 above the line under the tab row: **the box never touches or overlaps that line**. When focus goes down into the
 tab's content, the open tab shows a **white underline** under its word (no grey box); the underline sits above the
 line, never on it. Moving along the tabs switches at once. Same on Details, Files, Settings and the player: copy
