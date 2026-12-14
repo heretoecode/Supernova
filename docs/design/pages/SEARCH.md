@@ -55,8 +55,13 @@ These win over anything older on this sheet.
 - **Genres in your library** (tag icon): 16:9 artwork cards 214 × 120 (a backdrop from a library title of that genre,
   the artwork edge), the genre and "42 titles" over the foot; four across, most titles first; one row with Recent
   searches, two rows without.
-- **People in your library** (person icon): the six people with the most titles in the library, as Details' cast cards
-  (2:3, 112 × 168, initials when no photo), name and "6 titles" under.
+- **Genre cards (owner, 14 Dec, R187; Drive "2026-12-14 Search - genre cards" 3):** each card a different title's
+  backdrop: **no artwork shown twice on the page**; the genre's own icon before its name; a dark shade behind the
+  text from the bottom-left (stronger than today, like the heroes' shade from the left) and a soft shadow round the
+  icon and words, so they read on any picture.
+- **People in your library** (person icon): as Details' cast cards (2:3, 112 × 168), name and "6 titles" under.
+  **Only people with a photo are shown (owner, 14 Dec, R188):** no initials cards here. Not simply the people with
+  the most titles (that always shows the same documentary narrator first): see R188 for the order.
 - Cards are artwork: focus grows them with the 4 px ring (RULES §14), never a box.
 
 ## Results

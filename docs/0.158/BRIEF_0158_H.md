@@ -179,6 +179,11 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
     headings and the Searching line (Supernova mark) on the field text's centre line; results split: three library
     rows on top, three streaming rows below, each scrolling on its own with fade band and arrow; Right or Down into
     streaming, Up back to the row left.
+28b. **R187 Genre cards** (SEARCH.md, Drive "2026-12-14 Search - genre cards" 3): a different backdrop for every
+    genre, no artwork twice on the page; the genre icon before the name; stronger shade from the bottom-left and a
+    soft shadow behind the words; Drama gets its own icon (not Comedy's mask frowning). **R188 People:** only people
+    with a photo (no initials cards); order per SEARCH.md. Tests: no two cards on the landing share a picture; no
+    person card without a photo.
 29. **Search bugs:** R150 index built once in the background and kept (results within 300 ms); R151 matching on
     title, original title, person, genre or year only, typos only in words of five letters or more, a single letter
     only at a word's start; R152 the streaming lookup actually asked.
