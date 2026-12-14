@@ -94,6 +94,19 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
    1080p: top bar 52, Files 52, player 56, Library 58, Details 77, Settings 84. Also Files' Scan library sits about
    6 px below the tabs' centre line (should be on it). Test: the first box's left edge equals the top bar's on all
    five pages; Scan library's centre on the boxes' centre line.
+4j. **R182–R186 Also spotted on the owner's screenshots of 13–14 Dec (bugs against the rules):**
+   - **R182** Home and Details heroes show a dot after the age badge ("16 · 2026"); RULES §14b / DETAILS.md: no dot
+     after the badge (the player already gets it right).
+   - **R183** The two heroes differ: Home 1816 × 819 from y 124, Details 1816 × 843 from y 112 (1080p); RULES §14d:
+     one size, 1816 × 820 at y 112, on both.
+   - **R184** Player Chapters / Episodes cards draw a white bar along their foot; PLAYER.md: "no bars" (the corner
+     badge only).
+   - **R185** Settings' content (its row lines) is inset about 70 px from the page margin on both sides
+     (123–1798 px instead of 52–1866); RULES §1: one side margin, on the top bar's edges (with R181).
+   - **R186** Search › People in your library shows a person named "Jr.)" with the initial "J": a credited name
+     split at the wrong place (e.g. "… Jr."); keep suffixes with the name and drop stray brackets.
+   Tests: one each (badge row has no dot; both heroes measure 1816 × 820 at y 112; no bar under a strip card;
+   Settings rows span the margins; a cast name ending "Jr." stays whole).
 5. **R73 + R113** Long-press menus: the gap measured from the grown card's ring; the card keeps its ring under the
    menu, everywhere.
 6. **R82** No square corners on any panel, on top or underneath: one shared panel piece, app-wide.
