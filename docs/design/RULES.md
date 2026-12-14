@@ -118,7 +118,12 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   and the player alike, one shared piece; never a flat line of even width).** **Exactly 12 px below the bottom of the
   focus box on every page with tabs or a toolbar (owner, 14 Dec 2026, R179: measured on the Shield Details 22, Library
   13, player 9, Files 7, Settings 4-5; the owner liked Library and the player); the line the same brightness
-  everywhere (Files and Settings drew it at about half).** The
+  everywhere (Files and Settings drew it at about half).** **The line's own shape (owner, 14 Dec, R180; Drive
+  "2026-12-14 Line under tabs - lifted pen" 2):** brightest and thickest in the middle, **60% white and 2.5 px** at
+  1080p, thinning and dimming smoothly towards both ends but **still visible right to both margins** (about 13% white
+  and over 1 px at the ends, softened over the last few pixels); replaces the even 35% line the build drew. Wherever
+  a separator line sits under tabs or a toolbar, it is this one line. **Boxes in a tab row or toolbar 16 px apart**
+  everywhere (library toolbar was 8). The
   open tab's underline sits in that gap, never on the line.
 - Focus and path as section 3: focused tab = white box; open tab while you are below = bright underline; open tab
   ahead of the remote = dull underline. The underline never overlaps a separator line.

@@ -83,7 +83,12 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
    player): exactly 12 px from the bottom of the (66 px) boxes to the line, and one line drawn by the one shared
    piece at the same brightness everywhere (Files and Settings drew it at half). Measured on the Shield 14 Dec:
    Details 22, Library 13, player 9, Files 7, Settings 4-5. Test: on a render of each of the five pages, the gap
-   is 12 px and the line's middle brightness matches. The line's own look: see R180.
+   is 12 px and the line's middle brightness matches.
+4h. **R180 The lifted-pen line, redrawn (RULES §4; Drive "2026-12-14 Line under tabs - lifted pen" 2):** 60% white and
+   2.5 px in the middle, thinning and dimming smoothly to about 13% and just over 1 px at both margins, still visible
+   to the very end (softened over the last few pixels). One shared piece (`LiftedPenLine`) everywhere a line sits
+   under tabs or a toolbar; boxes in those rows 16 px apart (library was 8). Test: the line's brightness at the
+   middle, a quarter and the margin on every page's render; the gap between boxes is 16 px.
 5. **R73 + R113** Long-press menus: the gap measured from the grown card's ring; the card keeps its ring under the
    menu, everywhere.
 6. **R82** No square corners on any panel, on top or underneath: one shared panel piece, app-wide.

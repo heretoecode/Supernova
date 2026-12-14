@@ -24,8 +24,8 @@ the view button without anything moving). Right, locked: **Customise page, on yo
 repeated Filters' Show and the toolbar's View, Sort and Order, so it is removed there). Focus is the white box; a button whose menu
 is open returns to rest. Menus open under the button pressed.
 **Sizes (owner, 19 Nov, judged on the TV, `rows-captions/tv/08-toolbar-line-35.png`):** the buttons use the one
-small-box shape (66 px tall, 20 px corners, about 22 px sides; RULES §3), about 8 px apart. Under them a line from
-margin to margin, **white at 35%**, about 2 px in the middle and **thinning towards both ends like a lifted pen**.
+small-box shape (66 px tall, 20 px corners, about 22 px sides; RULES §3), 16 px apart (owner, 14 Dec; was 8). Under them the one lifted-pen line (RULES §4, R180: 60% white and 2.5 px
+in the middle, still visible right to both margins).
 **12 px** (owner, 14 Dec, R179; was written 24, built 13) from the bottom of a focused button's box to the line, **24 px** from the line to the posters at rest (the
 focused top-row poster and its ring still clear it). In list view the column headings sit 24 px below the line.
 
