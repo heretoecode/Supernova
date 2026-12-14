@@ -26,7 +26,7 @@ is open returns to rest. Menus open under the button pressed.
 **Sizes (owner, 19 Nov, judged on the TV, `rows-captions/tv/08-toolbar-line-35.png`):** the buttons use the one
 small-box shape (66 px tall, 20 px corners, about 22 px sides; RULES §3), about 8 px apart. Under them a line from
 margin to margin, **white at 35%**, about 2 px in the middle and **thinning towards both ends like a lifted pen**.
-**24 px** from the bottom of a focused button's box to the line, **24 px** from the line to the posters at rest (the
+**12 px** (owner, 14 Dec, R179; was written 24, built 13) from the bottom of a focused button's box to the line, **24 px** from the line to the posters at rest (the
 focused top-row poster and its ring still clear it). In list view the column headings sit 24 px below the line.
 
 - **Filters** (`23`, `24`; redrawn on today's rules `tv/35`–`40`, owner 20 Nov): Watched (All · Unwatched · In progress · Watched; icons are the poster badge: grid, empty ring, pie, tick, `tv/41`) · Genre (row icon: shapes; genre icons, no two alike; TV's joint genres counted under the film ones, each genre once (R91); Match at the top, its icon a ticked list, its two choices as chips Any · All in the row, R87) · Year (**Your Own Range first** with From / To, then Quick Choices: Any year · Recent · decades holding titles, each with its count, R88; Left / Right stepping only through years that hold titles; `tv/43`) · Streaming services

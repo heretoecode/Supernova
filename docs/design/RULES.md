@@ -115,7 +115,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   **Details** uses the same words, icons, boxes, gaps and line; only its height differs, set by the hero (§14d).
 - **The line under every tab row is the library toolbar line (LIBRARY.md, `LiftedPenLine`): margin to margin, white at 35%, about 2 px in the middle,
   thinning and fading out towards both ends like a lifted pen (owner, 12 Dec: Files, Settings, Details
-  and the player alike, one shared piece; never a flat line of even width).** About 12 px below the focus box; the
+  and the player alike, one shared piece; never a flat line of even width).** **Exactly 12 px below the bottom of the
+  focus box on every page with tabs or a toolbar (owner, 14 Dec 2026, R179: measured on the Shield Details 22, Library
+  13, player 9, Files 7, Settings 4-5; the owner liked Library and the player); the line the same brightness
+  everywhere (Files and Settings drew it at about half).** The
   open tab's underline sits in that gap, never on the line.
 - Focus and path as section 3: focused tab = white box; open tab while you are below = bright underline; open tab
   ahead of the remote = dull underline. The underline never overlaps a separator line.

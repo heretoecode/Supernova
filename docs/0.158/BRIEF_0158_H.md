@@ -79,6 +79,11 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
    once in the shared piece. Things below the top bar move down about 14 px; leave the knock-on layout to 0.158.27
    unless something overlaps or clips (that is a bug: fix it). Test: the shared shape measures 66 px; a hero button,
    a top-bar item and a tab measure the same height; a resting hero button draws the outline; focused, the white box.
+4g. **R179 One gap and one line under every tab row and toolbar** (Details, Files, Settings, library pages, the
+   player): exactly 12 px from the bottom of the (66 px) boxes to the line, and one line drawn by the one shared
+   piece at the same brightness everywhere (Files and Settings drew it at half). Measured on the Shield 14 Dec:
+   Details 22, Library 13, player 9, Files 7, Settings 4-5. Test: on a render of each of the five pages, the gap
+   is 12 px and the line's middle brightness matches. The line's own look: see R180.
 5. **R73 + R113** Long-press menus: the gap measured from the grown card's ring; the card keeps its ring under the
    menu, everywhere.
 6. **R82** No square corners on any panel, on top or underneath: one shared panel piece, app-wide.
