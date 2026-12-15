@@ -1108,7 +1108,7 @@ public final class PreviewMoviePage extends ScrollView {
         }
         play.setText(movie.getResumeMs() > 0 && !PreviewSeriesJourney.completed(movie) ? "Resume" : "Play");
         // P102: from the Home hero, the picture Home already shows is on the card in the first frame.
-        Drawable handed = HeroHandOff.take(value.getId(), getResources());
+        Drawable handed = HeroHandOff.take("video:" + value.getId(), getResources());
         if (handed != null && cardArtwork.getDrawable() == null)
             cardArtwork.setImageDrawable(handed);
         if (movie.getPreviewBackdrop() != null)
@@ -1248,7 +1248,21 @@ public final class PreviewMoviePage extends ScrollView {
             episodeDate = ((EpisodeTags)tags).getAired().getTime();
         if (movie != null && !movie.hasScraperData())
             fact(key, "Metadata", "Not matched");
-        String genre = tags instanceof VideoTags ? ((VideoTags)tags).getGenresFormatted() : "";
+        // R54 (owner, 11 Dec: three genre orders on the way into Details): one order everywhere, the one Home and
+        // the library pages show (the library's, as TMDB gave it); the database tags and the live TMDB answer only
+        // fill in when the library has none, and a line once drawn for this title is never reordered.
+        String genre = "";
+        Snapshot local = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
+        if (local != null)
+            for (Entry entry : movie != null ? local.technical : local.shows)
+                if (movie != null && entry.media instanceof Video &&
+                        ((Video)entry.media).getId() == movie.getId() ||
+                    show != null && entry.show == show.getTvshowId()) {
+                    genre = safe(entry.genres).replace("|", ", ").replaceAll("\\s*,\\s*", ", ");
+                    break;
+                }
+        if (safe(genre).isEmpty() && tags instanceof VideoTags)
+            genre = ((VideoTags)tags).getGenresFormatted();
         if (safe(genre).isEmpty() && tags instanceof EpisodeTags) {
             ShowTags parent = ((EpisodeTags)tags).getShowTags();
             if (parent != null)
@@ -1256,17 +1270,7 @@ public final class PreviewMoviePage extends ScrollView {
         }
         if (safe(genre).isEmpty() && enriched != null)
             genre = jsonNames(enriched.optJSONArray("genres"), "name");
-        if (safe(genre).isEmpty()) {
-            Snapshot local = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
-            if (local != null)
-                for (Entry entry : movie != null ? local.technical : local.shows)
-                    if (movie != null && entry.media instanceof Video &&
-                            ((Video)entry.media).getId() == movie.getId() ||
-                        show != null && entry.show == show.getTvshowId()) {
-                        genre = entry.genres.replace('|', ',');
-                        break;
-                    }
-        }
+        genre = GenreOrder.keep(boundTitle, genre);
         // Title line under the logo, the same as the player (owner, 12 Nov 2026; notes §29):
         // "Season 2" or "Season 2 · Episode 8 · We Don't Talk Anymore".
         context.setText(seasonNumber >= 0 ? "Season " + seasonNumber
@@ -1989,6 +1993,10 @@ public final class PreviewMoviePage extends ScrollView {
         showPlay = playAction;
         OfficialTitleArtwork.bind(title, value, false);
         title.setText(value.getName());
+        // R54: a show from the Home hero shows the hero's picture in the first frame too (only films did).
+        Drawable handed = HeroHandOff.take("show:" + value.getTvshowId(), getResources());
+        if (handed != null && cardArtwork.getDrawable() == null)
+            cardArtwork.setImageDrawable(handed);
         if (seasonNumber < 0 && (plot.length() == 0 || !safe(value.getPlot()).isEmpty()))
             plot.setText(value.getPlot());
         rebuildTabs();

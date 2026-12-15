@@ -1189,9 +1189,13 @@ public final class PreviewPages extends FrameLayout {
     /** P102: Details from the hero shows the hero's already-loaded backdrop in its first frame. */
     private void handOverHero(Entry e, View v) {
         View hero = findViewWithTag("semantic:home.featured");
-        if (tab != 0 || !(hero instanceof PreviewFeaturedCard) || !inside(v, hero) || !(e.media instanceof Video))
+        if (tab != 0 || !(hero instanceof PreviewFeaturedCard) || !inside(v, hero))
             return;
-        HeroHandOff.give(((Video) e.media).getId(), ((PreviewFeaturedCard) hero).shownBackdrop());
+        // R54: shows too (they open the show's Details), not only films and episodes.
+        String key = e.media instanceof Tvshow ? "show:" + ((Tvshow) e.media).getTvshowId()
+                     : e.media instanceof Video ? "video:" + ((Video) e.media).getId() : null;
+        if (key != null)
+            HeroHandOff.give(key, ((PreviewFeaturedCard) hero).shownBackdrop());
     }
 
     private void play(Entry e, View v) {

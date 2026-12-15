@@ -14,7 +14,7 @@ import android.os.SystemClock;
 public final class HeroHandOff {
     static final long KEEP_MS = 5000;
 
-    private static long mediaId = -1;
+    private static String mediaKey = "";
     private static Bitmap picture;
     private static long givenAt;
 
@@ -22,28 +22,57 @@ public final class HeroHandOff {
     }
 
     /** Home: the hero's backdrop for this title, if it is showing. */
-    public static synchronized void give(long id, Drawable showing) {
-        mediaId = -1;
+    public static synchronized void give(String key, Drawable showing) {
+        mediaKey = "";
         picture = null;
-        if (!(showing instanceof BitmapDrawable))
-            return;
-        Bitmap bitmap = ((BitmapDrawable) showing).getBitmap();
+        Bitmap bitmap = bitmapOf(showing);
         if (bitmap == null || bitmap.isRecycled())
             return;
-        mediaId = id;
+        mediaKey = key == null ? "" : key;
         picture = bitmap;
         givenAt = SystemClock.elapsedRealtime();
     }
 
     /** Details: the picture Home handed over for this title, or null. Taken once. */
-    public static synchronized Drawable take(long id, Resources resources) {
+    public static synchronized Drawable take(String key, Resources resources) {
         Bitmap bitmap = picture;
         boolean fresh = SystemClock.elapsedRealtime() - givenAt <= KEEP_MS;
-        boolean same = id == mediaId;
-        mediaId = -1;
+        boolean same = key != null && !key.isEmpty() && key.equals(mediaKey);
+        mediaKey = "";
         picture = null;
         if (bitmap == null || !fresh || !same || bitmap.isRecycled())
             return null;
         return new BitmapDrawable(resources, bitmap);
+    }
+
+    /**
+     * R54: the hero's picture is often not a plain bitmap (a cross-fade between slides is a layered drawable, which
+     * the hand-off used to refuse): the top picture of a layered drawable, else the drawable drawn into a bitmap.
+     */
+    static Bitmap bitmapOf(Drawable showing) {
+        if (showing == null)
+            return null;
+        if (showing instanceof BitmapDrawable)
+            return ((BitmapDrawable) showing).getBitmap();
+        if (showing instanceof android.graphics.drawable.LayerDrawable) {
+            android.graphics.drawable.LayerDrawable layers = (android.graphics.drawable.LayerDrawable) showing;
+            for (int i = layers.getNumberOfLayers() - 1; i >= 0; i--) {
+                Bitmap top = bitmapOf(layers.getDrawable(i));
+                if (top != null)
+                    return top;
+            }
+            return null;
+        }
+        int width = showing.getIntrinsicWidth() > 0 ? showing.getIntrinsicWidth() : showing.getBounds().width();
+        int height = showing.getIntrinsicHeight() > 0 ? showing.getIntrinsicHeight() : showing.getBounds().height();
+        if (width <= 0 || height <= 0)
+            return null;
+        Bitmap drawn = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(drawn);
+        android.graphics.Rect bounds = new android.graphics.Rect(showing.getBounds());
+        showing.setBounds(0, 0, width, height);
+        showing.draw(canvas);
+        showing.setBounds(bounds);
+        return drawn;
     }
 }

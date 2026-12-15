@@ -64,7 +64,7 @@ public class P102HeroArtworkFirstFrameTest
         try {
             Bitmap backdrop = Bitmap.createBitmap(192, 108, Bitmap.Config.ARGB_8888);
             backdrop.eraseColor(Color.rgb(180, 120, 60));
-            HeroHandOff.give(41, new BitmapDrawable(host.get().getResources(), backdrop));
+            HeroHandOff.give("video:41", new BitmapDrawable(host.get().getResources(), backdrop));
             PreviewMoviePage page = page(host);
             page.bind(film(41));
             Drawable first = artwork(page).getDrawable();
@@ -84,13 +84,13 @@ public class P102HeroArtworkFirstFrameTest
             Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             Bitmap backdrop = Bitmap.createBitmap(16, 9, Bitmap.Config.ARGB_8888);
-            HeroHandOff.give(41, new BitmapDrawable(host.get().getResources(), backdrop));
+            HeroHandOff.give("video:41", new BitmapDrawable(host.get().getResources(), backdrop));
             PreviewMoviePage other = page(host);
             other.bind(film(42));
             assertNull("another title never gets the hero's picture", artwork(other).getDrawable());
-            HeroHandOff.give(41, new BitmapDrawable(host.get().getResources(), backdrop));
-            assertNotNull(HeroHandOff.take(41, host.get().getResources()));
-            assertNull("taken once", HeroHandOff.take(41, host.get().getResources()));
+            HeroHandOff.give("video:41", new BitmapDrawable(host.get().getResources(), backdrop));
+            assertNotNull(HeroHandOff.take("video:41", host.get().getResources()));
+            assertNull("taken once", HeroHandOff.take("video:41", host.get().getResources()));
         } finally {
             host.pause().stop().destroy();
         }
@@ -104,8 +104,8 @@ public class P102HeroArtworkFirstFrameTest
         int handOver = home.indexOf("handOverHero(e, v);");
         int open = home.indexOf("click.open(new Presenter.ViewHolder(v), e.media);");
         assertTrue("Home hands over before Details opens", handOver > 0 && handOver < open);
-        assertTrue(home.contains("HeroHandOff.give(((Video) e.media).getId(), "
-                                 + "((PreviewFeaturedCard) hero).shownBackdrop());"));
+        assertTrue(home.contains("HeroHandOff.give(key, ((PreviewFeaturedCard) hero).shownBackdrop());"));
+        assertTrue("R54: shows are handed over too", home.contains("\"show:\" + ((Tvshow) e.media).getTvshowId()"));
     }
 
     private static PreviewMoviePage page(ActivityController<TopNavigationTest.Host> host)
