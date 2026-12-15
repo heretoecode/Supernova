@@ -10,6 +10,8 @@ when the owner's usage resets (Tuesday if usage is left), with a fresh diagnosti
 existing history may be lost; once happy, the owner does a fresh install, walks through onboarding (still to be
 built) and restores a backup to test it.
 
+**15 December 2026 (end of discussion 10).** Brief H grew on 13–15 Dec (items 4b–4k, 28b: black background, keyboard box, captions, 66 px boxes, 12 px to the line, the lifted-pen line, one margin, Search genre cards and people, R182–R193); coding starts when the owner pastes `docs/0.158/START_PROMPT_BRIEF_H.md` (with a fresh diagnostics report). Then 0.158.27 (last refinement build), 0.159.1–.3, 0.160. Roadmap additions for 0.159.1 and 0.160 (diagnostics catchers, R194 passwords, clean-up, Put.io removed) and parked items (Google developer verification, Obtainium updates): `docs/DISCUSSION_HANDOVER.md` › 15 Dec.
+
 Earlier, 11 December 2026. **Released: 0.158.25** (signed 11 Dec, run 48792311779). **Brief G is finished:**
 `docs/0.158/BRIEF_0158_G.md` in one build: bugs R42, R41, R45+R51, R50; diagnostics R46–R49, R52, R53; R40, P117–P120
 (the new About); NOVA 6.6.10 items 16, 18 and 20 in Java. Coding now stops for the owner's walkthrough

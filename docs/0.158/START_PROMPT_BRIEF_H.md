@@ -4,7 +4,8 @@
 Supernova coding: Brief H, 0.158.26 (one refinement round, 0.158.27, follows it). You have my go-ahead to code.
 
 1. Read CLAUDE.md first, then PROJECT_STATUS.md, then docs/0.158/BRIEF_0158_H.md. The brief is the job; the page
-   sheets in docs/design/pages/ and docs/design/RULES.md hold the detail.
+   sheets in docs/design/pages/ and docs/design/RULES.md hold the detail. The brief gained items 4b–4k and 28b on
+   13–15 Dec (REVIEW_0158_25.md R173–R193): they are part of it.
 2. Merge claude/modest-rubin-x43t7z into the working branch claude/supernova-github-access-yfhe89 and work there.
 3. Diagnostics: read the newest report in my Drive's "6 Diagnostics" folder (I exported it just before this; if you
    can't reach Drive, say so and I'll attach it). End the read with what I didn't see on screen. Real faults it shows

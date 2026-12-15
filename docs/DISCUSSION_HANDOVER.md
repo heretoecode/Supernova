@@ -1,4 +1,35 @@
-# Discussion handover (updated 9 Dec 2026)
+# Discussion handover (updated 15 Dec 2026)
+
+## 15 Dec — end of discussion 10 (START HERE next time)
+
+- **Coding starts with Brief H** (`docs/0.158/BRIEF_0158_H.md`, prompt `docs/0.158/START_PROMPT_BRIEF_H.md`), from
+  branch `claude/modest-rubin-x43t7z` merged into the working branch. 0.158.26 then the owner's walkthrough, then
+  **0.158.27**, the last refinement build (owner, 13 Dec), then 0.159.1 / .2 / .3, then 0.160.
+- **Added to Brief H on 13–15 Dec:** pure black background R176; keyboard box R173; artwork shade and library captions
+  R174–R175; hero buttons outlined R177; one 66 px small-box shape R178; 12 px to the line R179; the redrawn
+  lifted-pen line R180; one left margin R181; R182–R186 (4j); Search genre cards and people with photos R187–R188
+  (28b; whole-page mock-up on Drive "2026-12-14 Search - whole page, everything agreed"); restored-screenshot
+  findings R189–R193 (4k). All in `docs/0.158/REVIEW_0158_25.md`.
+- **Roadmap (sent 15 Dec):** 0.159.1 gains the slow-work catcher (StrictMode into diagnostics), memory over a long
+  session, R194 saved passwords (properly encrypted, old ones dropped), two unused libraries out, dead-code list,
+  warning ratchets, giant files may only shrink, AsyncTask out, and **the Put.io account feature removed**. Start
+  of 0.159.2: library patches into forked branches. 0.160: area-by-area code audit and garbage-data tests.
+- **Parked:** Google's developer verification for sideloaded apps (look into before the 2027 rollout; top of
+  REVISIT_LATER, also in memory); updates through Obtainium (publish APKs as GitHub Releases, owner's yes needed);
+  in-app update check after 0.160.
+- **New standing rules (CLAUDE.md):** "Check the whole picture" (measure every screenshot against the rules, list
+  "Also spotted" with R numbers); "Only the media matters" (no safeguards or migrations for old settings, logins,
+  history or backups; never touch media files).
+- Next discussion: whatever the owner brings; while Brief H runs, answer its step messages ("continue" / "stop")
+  from the coding session, not here. New tweaks after 0.158.27 go on `docs/POLISH_AFTER_0160.md`.
+
+## Starting prompt for the next discussion chat
+
+```
+Supernova discussion (no coding). Read CLAUDE.md, then docs/DISCUSSION_HANDOVER.md from "15 Dec — end of
+discussion 10", then PROJECT_STATUS.md. Work on branch claude/modest-rubin-x43t7z (fetch it first; merge the working
+branch claude/supernova-github-access-yfhe89 into it if that has moved on). Then ask me what we're looking at.
+```
 
 ## 11 Dec — end of discussion 10 (START HERE next time)
 
