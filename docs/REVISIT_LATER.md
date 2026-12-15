@@ -8,6 +8,15 @@ Gathered 4 Nov 2026 from this session and the older registers (`docs/Future Deve
 `docs/archive/early-planning/project-decisions/POST_0139_NON_MAINTENANCE_FEATURE_BACKLOG.md`, `docs/design/CODEX_WORK_QUEUE_2026-10-27.md`).
 Items already built or scheduled are left out (see the bottom of this file).
 
+## Saved passwords (R194, checked 15 Dec 2026) — fix in 0.159.1 (owner approved)
+- SMB / FTP / SFTP passwords live in `credentials_db` (NetworkCredentialsDatabase, from NOVA's FileCoreLibrary),
+  scrambled with Blowfish and a fixed key that is printed in NOVA's public source: anyone with the file can read
+  them. The app sets no `allowBackup` rule, so Android's own backup may copy that file off the device (Supernova's
+  own backups already leave it out). Put.io's token, by contrast, is properly locked with the Android Keystore.
+- Fix: encrypt with a key in the Android Keystore (as PutioTokenStore does), moving existing passwords over once on
+  first start; exclude `credentials_db` from Android backup (or turn Android backup off: Supernova has its own).
+  Tests: no readable password in the database; old entries still work after the move; backup rules exclude it.
+
 ## Google's developer verification for sideloaded apps (owner, 15 Dec 2026) — parked, MUST look into before 2027
 - Google now requires apps on certified Android devices (TV boxes with Google built in, likely the Shield) to come
   from a developer registered and verified with Google, wherever the APK comes from (file manager, Obtainium,

@@ -246,6 +246,16 @@ screens Supernova still leans on, the old show page above all, and the loaders b
 0.158.26); **0.159.2** the engine (lip sync, AC3, UTF-16 subtitles, overlay, crash fixes, FFmpeg 9.1 and the library
 bundle; a full playback check on the Shield); **0.159.3** the speed pass. Kept apart so a fault can be traced to one.
 
+**Added 15 Dec (owner approved; from the audit prompts discussion):**
+- **0.159.1:** (a) **slow-work catcher**: StrictMode records file or network work on the main thread into the
+  diagnostics report, so the walkthroughs of 0.159.1–0.159.2 show which screens do slow work and 0.159.3 fixes what
+  was measured; (b) **memory over a long session**: memory sampled every few minutes, shown as a trend in the report;
+  (c) **R194 saved passwords** (bug, first in the build): see REVISIT_LATER › Saved passwords.
+- **0.160:** (d) **area-by-area code audit** with a Supernova checklist (player and engine, network shares,
+  database and Continue Watching, pictures and memory, focus and navigation), one area per step, findings proven
+  before fixing; (e) **garbage-data tests** (broken names, missing artwork, odd TMDB answers, a share dropping
+  mid-scan; scanning cases may move to 0.159.2).
+
 <!-- heading kept below for history -->
 ### Earlier plan — [the clean-out was first brought forward to the 0.158 run, 27 Nov: BRIEF_0158_C item 14; its remaining batches moved back here, 3 Dec]
 
