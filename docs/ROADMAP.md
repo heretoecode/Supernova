@@ -255,6 +255,12 @@ bundle; a full playback check on the Shield); **0.159.3** the speed pass. Kept a
   database and Continue Watching, pictures and memory, focus and navigation), one area per step, findings proven
   before fixing; (e) **garbage-data tests** (broken names, missing artwork, odd TMDB answers, a share dropping
   mid-scan; scanning cases may move to 0.159.2).
+- **Clean-up (owner approved 15 Dec):** 0.159.1: remove the two unused libraries (Sentry, switched off; the
+  observable-scroll library, never called); list dead code with the build's own usage report and delete from that
+  list; ratchets so build and lint warnings may only go down; giant files (PlayerActivity 6,934 lines, PlayerService,
+  PreviewPages, PlayerController, FilesPage) may only shrink, split along seams when a build works in them; the 21
+  AsyncTask uses moved to the shared background worker with the loaders batch. **Start of 0.159.2:** the
+  library patch files (about 152,000 lines) moved into proper forked branches, like aos-MediaLib.
 
 <!-- heading kept below for history -->
 ### Earlier plan — [the clean-out was first brought forward to the 0.158 run, 27 Nov: BRIEF_0158_C item 14; its remaining batches moved back here, 3 Dec]
