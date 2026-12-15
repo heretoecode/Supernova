@@ -1633,6 +1633,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                     || NetworkState.isNetworkConnected(CustomApplication.this))
                 && !NetworkScannerServiceVideo.isScannerAlive()
                 && AutoScrapeService.getNetworkScanCount() == 0
+                // R66: no automatic scan starts (or writes its attempt time) while a video plays; it waits.
+                && !com.archos.mediacenter.video.utils.PlaybackWriteHold.playing()
                 && (previewRefreshAt == 0 || SystemClock.elapsedRealtime() - previewRefreshAt >= 60000)) {
                 previewRefreshAt = SystemClock.elapsedRealtime();
                 previewRefreshRequestedWallTime = now;

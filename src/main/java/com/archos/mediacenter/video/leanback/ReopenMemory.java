@@ -1,5 +1,7 @@
 package com.archos.mediacenter.video.leanback;
 
+import com.archos.mediacenter.video.utils.PlaybackWriteHold;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.SystemClock;
@@ -73,7 +75,9 @@ public final class ReopenMemory
     /** P55: the whole app went to the background (every page hidden): remember when. */
     public static void left(Context context, long nowMs)
     {
-        PreferenceManager.getDefaultSharedPreferences(context).edit().putLong(LEFT, nowMs).apply();
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        // R66: no setting written while a video plays; held until it ends.
+        PlaybackWriteHold.write(LEFT, () -> prefs.edit().putLong(LEFT, nowMs).apply());
     }
 
     /**
@@ -85,7 +89,7 @@ public final class ReopenMemory
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         if (awayTooLong(prefs.getLong(LEFT, 0), nowMs))
             homeNext = true;
-        prefs.edit().remove(LEFT).apply();
+        PlaybackWriteHold.write(LEFT, () -> prefs.edit().remove(LEFT).apply());
     }
 
     /** P55: true once after a long time away with the app still running. */
@@ -107,14 +111,17 @@ public final class ReopenMemory
         {
             return;
         }
-        SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
-        editor.putInt(TAB, place.tab);
-        editor.putString(CELL, place.cell);
-        editor.putString(CHILD, place.child);
-        editor.putInt(POSITION, place.position);
-        editor.putInt(INNER, place.inner);
-        editor.putLong(BOOT, bootMs());
-        editor.apply();
+        long boot = bootMs();
+        PlaybackWriteHold.write(TAB, () -> {
+            SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
+            editor.putInt(TAB, place.tab);
+            editor.putString(CELL, place.cell);
+            editor.putString(CHILD, place.child);
+            editor.putInt(POSITION, place.position);
+            editor.putInt(INNER, place.inner);
+            editor.putLong(BOOT, boot);
+            editor.apply();
+        });
     }
 
     /**
@@ -151,13 +158,15 @@ public final class ReopenMemory
 
     public static void clear(Context context)
     {
-        SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
-        editor.remove(TAB);
-        editor.remove(CELL);
-        editor.remove(CHILD);
-        editor.remove(POSITION);
-        editor.remove(INNER);
-        editor.remove(BOOT);
-        editor.apply();
+        PlaybackWriteHold.write(TAB, () -> {
+            SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
+            editor.remove(TAB);
+            editor.remove(CELL);
+            editor.remove(CHILD);
+            editor.remove(POSITION);
+            editor.remove(INNER);
+            editor.remove(BOOT);
+            editor.apply();
+        });
     }
 }

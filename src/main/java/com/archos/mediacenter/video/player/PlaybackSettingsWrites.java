@@ -9,8 +9,31 @@ package com.archos.mediacenter.video.player;
 final class PlaybackSettingsWrites
 {
     private boolean clearPausedOnLeave;
+    /** R66: the address of the video paused by you (empty for none known), null when not paused; memory only. */
+    private static volatile String pausedUri;
 
-    /** True when a checkpoint may write settings: only the ones made on pause, stop or leaving, never periodic. */
+    static void rememberPause(String uri)
+    {
+        pausedUri = uri == null ? "" : uri;
+    }
+
+    static void forgetPause()
+    {
+        pausedUri = null;
+    }
+
+    static boolean pausedInMemory()
+    {
+        return pausedUri != null;
+    }
+
+    static String pausedUriInMemory()
+    {
+        String uri = pausedUri;
+        return uri == null || uri.isEmpty() ? null : uri;
+    }
+
+    /** True when a checkpoint may write settings (never periodic); R66 then holds them until playback ends. */
     static boolean due(boolean periodic)
     {
         return !periodic;

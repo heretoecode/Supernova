@@ -14,6 +14,8 @@
 
 package com.archos.mediacenter.video.player;
 
+import com.archos.mediacenter.video.utils.PlaybackWriteHold;
+
 import android.media.AudioManager;
 import android.annotation.SuppressLint;
 
@@ -838,6 +840,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         mUri = intent.getData();
         if (!Objects.equals(mPlaybackSession.uri, mUri))
             Diagnostics.beginPlayback(mUri);
+        PlaybackWriteHold.begin();
         mUri = Uri.parse(removeFileSlashSlash(mUri.toString())); // we need to remove "file://"
 
         boolean hasCurrentSession = mPlaybackSession.uri != null;
@@ -851,6 +854,12 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
 
         boolean userPausedVideo = mPreferences.getBoolean(PREFERENCE_USER_PAUSED_VIDEO, false);
         String pausedUri = mPreferences.getString(PREFERENCE_USER_PAUSED_URI, null);
+        // R66: a pause made during this playback is held in memory, not yet in the settings.
+        if (PlaybackSettingsWrites.pausedInMemory())
+        {
+            userPausedVideo = true;
+            pausedUri = PlaybackSettingsWrites.pausedUriInMemory();
+        }
         // A scoped checkpoint distinguishes lifecycle recreation from a fresh launch of the
         // same URI, so an old paused preference cannot pause a later independent playback.
         boolean pausedSession =
@@ -1695,11 +1704,15 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     {
         if (mVideoInfo == null || mPlaybackSession.coverage == null || mPlaybackSession.coverageId != mVideoInfo.id)
             return;
-        mPreferences.edit()
-            .putString("supernova_viewed_ranges:" + mVideoInfo.id, mPlaybackSession.coverage.encode())
-            .putBoolean("supernova_viewed_eligible:" + mVideoInfo.id,
-                        mPlaybackSession.coverage.eligible(getEffectiveDurationMs()))
-            .apply();
+        final long id = mVideoInfo.id;
+        final String ranges = mPlaybackSession.coverage.encode();
+        final boolean eligible = mPlaybackSession.coverage.eligible(getEffectiveDurationMs());
+        final SharedPreferences prefs = mPreferences;
+        // R66: held until playback ends.
+        PlaybackWriteHold.write("viewed:" + id, () -> prefs.edit()
+            .putString("supernova_viewed_ranges:" + id, ranges)
+            .putBoolean("supernova_viewed_eligible:" + id, eligible)
+            .apply());
         coverageWrites().written(now);
     }
 
@@ -1760,10 +1773,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     // Save UTC seconds only if the video has been scraped (has media information)
                     if (settingsDue && mVideoInfo.scraperTitle != null && !mVideoInfo.scraperTitle.isEmpty())
                     {
-                        PreferenceManager.getDefaultSharedPreferences(this)
-                            .edit()
+                        final SharedPreferences lastPlayed = PreferenceManager.getDefaultSharedPreferences(this);
+                        // R66: held until playback ends.
+                        PlaybackWriteHold.write(PREFERENCE_LAST_TIME_VIDEO_PLAYED_UTC, () -> lastPlayed.edit()
                             .putLong(PREFERENCE_LAST_TIME_VIDEO_PLAYED_UTC, utcSeconds)
-                            .apply();
+                            .apply());
                         if (log.isDebugEnabled())
                             log.debug("saveVideoStateIfReady: saved last video played UTC timestamp {}", utcSeconds);
                     }
@@ -1771,8 +1785,15 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     // traktResume is set to -resume unless synced
                     mVideoInfo.lastTimePlayed = utcSeconds;
                     if (settingsDue && ViewingHistory.tracking(this))
-                        PreviewSeriesJourney.record(this, mVideoInfo, mPlaybackSession.completed,
-                                                    mPlaybackSession.viewedMs);
+                    {
+                        final Context journeyContext = getApplicationContext();
+                        final VideoDbInfo journeyInfo = mVideoInfo;
+                        final boolean journeyCompleted = mPlaybackSession.completed;
+                        final long journeyViewed = mPlaybackSession.viewedMs;
+                        // R66: held until playback ends.
+                        PlaybackWriteHold.write("journey:" + journeyInfo.id, () -> PreviewSeriesJourney.record(
+                            journeyContext, journeyInfo, journeyCompleted, journeyViewed));
+                    }
                     ViewingHistory.record(this, mVideoInfo, mPlaybackSession.completed);
                     log.info("saveVideoStateIfReady: save bookmark at {} for videoId {}", mVideoInfo.lastTimePlayed,
                              mVideoInfo.id);
@@ -2407,6 +2428,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         Diagnostics.endPlayback(mPlaybackSession.completed ? "completed"
                                 : mPlaybackSession.failed  ? "player_error"
                                                            : "service_destroyed");
+        // R66: playback is over; the held settings are written now (the checkpoint below writes at once).
+        PlaybackWriteHold.end();
         super.onDestroy();
         if (log.isDebugEnabled())
             log.debug("onDestroy");

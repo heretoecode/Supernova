@@ -13,6 +13,8 @@
 // limitations under the License.
 
 package com.archos.mediacenter.video.player;
+
+import com.archos.mediacenter.video.utils.PlaybackWriteHold;
 import android.widget.RelativeLayout;
 import com.archos.mediacenter.utils.BitmapUtils;
 import com.archos.mediacenter.video.BuildConfig;
@@ -1592,13 +1594,21 @@ public class PlayerActivity extends AppCompatActivity
     /** R47: settings held while playing, written on pause, stop or leaving. */
     private final PlaybackSettingsWrites mSettingsWrites = new PlaybackSettingsWrites();
 
+    /** R66: the stored pause cleared, in memory now and in the settings once playback ends. */
+    private void clearPausedSetting()
+    {
+        PlaybackSettingsWrites.forgetPause();
+        final SharedPreferences prefs = mPreferences;
+        PlaybackWriteHold.write(PlayerService.PREFERENCE_USER_PAUSED_VIDEO, () -> prefs.edit()
+            .putBoolean(PlayerService.PREFERENCE_USER_PAUSED_VIDEO, false)
+            .remove(PlayerService.PREFERENCE_USER_PAUSED_URI)
+            .apply());
+    }
+
     @Override protected void onStop()
     {
         if (mSettingsWrites.clearOnLeave() && !mUserPausedVideo && mPreferences != null)
-            mPreferences.edit()
-                .putBoolean(PlayerService.PREFERENCE_USER_PAUSED_VIDEO, false)
-                .remove(PlayerService.PREFERENCE_USER_PAUSED_URI)
-                .apply();
+            clearPausedSetting();
         if (ageOverlay != null)
             ageOverlay.stop();
         if (previewUpNext != null)
@@ -1718,10 +1728,7 @@ public class PlayerActivity extends AppCompatActivity
         // System/screensaver recreation must retain a user pause. A deliberate finish ends it.
         if (isFinishing())
         {
-            mPreferences.edit()
-                .putBoolean(PlayerService.PREFERENCE_USER_PAUSED_VIDEO, false)
-                .remove(PlayerService.PREFERENCE_USER_PAUSED_URI)
-                .apply();
+            clearPausedSetting();
             if (log.isDebugEnabled())
                 log.debug("onDestroy: cleared finished paused session");
         }
@@ -6502,11 +6509,14 @@ public class PlayerActivity extends AppCompatActivity
                 mUserPausedVideo = true;
                 mSettingsWrites.paused();
                 PlayerService.sPlayerService.setPlayOnResume(false);
-                // Save pause state to preferences to survive activity recreation
-                mPreferences.edit()
+                // R66: the pause survives activity recreation in memory; the settings get it when playback ends.
+                final String pausedUri = mUri != null ? mUri.toString() : null;
+                PlaybackSettingsWrites.rememberPause(pausedUri);
+                final SharedPreferences pausePrefs = mPreferences;
+                PlaybackWriteHold.write(PlayerService.PREFERENCE_USER_PAUSED_VIDEO, () -> pausePrefs.edit()
                     .putBoolean(PlayerService.PREFERENCE_USER_PAUSED_VIDEO, true)
-                    .putString(PlayerService.PREFERENCE_USER_PAUSED_URI, mUri != null ? mUri.toString() : null)
-                    .apply();
+                    .putString(PlayerService.PREFERENCE_USER_PAUSED_URI, pausedUri)
+                    .apply());
             }
         }
 
