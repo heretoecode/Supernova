@@ -102,6 +102,12 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
     private SeekLoadingSignal seekLoading;
     private java.util.List<PlaybackChapters.Chapter> seekChapters = java.util.List.of();
 
+    /** R67: the file's own chapters (for its credits chapter). */
+    java.util.List<PlaybackChapters.Chapter> fileChapters()
+    {
+        return seekChapters;
+    }
+
     public synchronized SeekLoadingSignal seekLoading()
     {
         if (seekLoading == null)

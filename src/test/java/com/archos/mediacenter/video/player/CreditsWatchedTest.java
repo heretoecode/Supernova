@@ -33,8 +33,9 @@ public class CreditsWatchedTest
     @Test
     public void noSegmentsOrCreditsInTheFirstHalfChangeNothing()
     {
-        assertFalse(CreditsWatched.watched(45 * 60_000L, null, LENGTH));
-        assertFalse(CreditsWatched.watched(45 * 60_000L, new IntroSegments(), LENGTH));
+        // R67: without credits data the last 5 % counts as watched (2:18 of 46 minutes), so test before it.
+        assertFalse(CreditsWatched.watched(40 * 60_000L, null, LENGTH));
+        assertFalse(CreditsWatched.watched(40 * 60_000L, new IntroSegments(), LENGTH));
         assertEquals("credits marked in the first half are bad data", -1,
                      CreditsWatched.creditsStart(credits(10 * 60_000L), LENGTH));
     }

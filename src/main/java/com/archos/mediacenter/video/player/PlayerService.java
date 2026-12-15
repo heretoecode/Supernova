@@ -241,6 +241,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         private int selectedStartPositionMs = 0;
         private int lastKnownPositionMs = LAST_POSITION_UNKNOWN;
         private boolean completed;
+        /** R68: counted as watched (credits or the end); later saves write the end, never a position. */
+        private boolean countedWatched;
         private boolean startPositionApplied;
         private long viewedMs, sampleTime;
         private PlaybackViewingCoverage coverage = new PlaybackViewingCoverage();
@@ -258,6 +260,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             selectedStartPositionMs = 0;
             lastKnownPositionMs = LAST_POSITION_UNKNOWN;
             completed = false;
+            countedWatched = false;
             startPositionApplied = false;
             coverage = new PlaybackViewingCoverage();
             coverageId = -1;
@@ -1978,12 +1981,25 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         }
     }
 
-    /** Step 3: playback stopped inside the end credits, after a real viewing (NOVA's watched at the credits). */
+    /**
+     * R67 + R68: playback stopped inside the end credits, or near the end with no credits data, counts as watched
+     * (the 11 Dec Dexter stop after a jump to the Credits chapter didn't, because a real viewing was also asked for).
+     * Once counted, every later save of this playback writes the end, never a resume point.
+     */
     private boolean stoppedInCredits(int positionMs)
     {
+        if (mPlaybackSession.countedWatched)
+            return true;
         if (positionMs <= 0 || mPlaybackSession.completed)
             return false;
-        return CreditsWatched.watched(positionMs, getIntroSegments(), getEffectiveDurationMs()) && realViewingEligible();
+        java.util.List<PlaybackChapters.Chapter> chapters = mPlayer == null ? null : mPlayer.fileChapters();
+        String why = CreditsWatched.why(positionMs, getIntroSegments(), chapters, getEffectiveDurationMs());
+        Diagnostics.event("counted_as_watched", "watched", why != null, "why", why == null ? "before_credits" : why,
+                          "position_ms", positionMs, "duration_ms", getEffectiveDurationMs());
+        if (why == null)
+            return false;
+        mPlaybackSession.countedWatched = true;
+        return true;
     }
 
     private boolean realViewingEligible()
