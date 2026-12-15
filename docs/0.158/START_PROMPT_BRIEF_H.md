@@ -9,7 +9,7 @@ Supernova coding: Brief H, 0.158.26 (one refinement round, 0.158.27, follows it)
 2. Merge claude/modest-rubin-x43t7z into the working branch claude/supernova-github-access-yfhe89 and work there.
 3. Diagnostics: read the newest report in my Drive's "6 Diagnostics" folder (I exported it just before this; if you
    can't reach Drive, say so and I'll attach it). End the read with what I didn't see on screen. Real faults it shows
-   go into step 1; tweaks go on docs/POLISH_AFTER_0160.md.
+   go into step 1; tweaks are listed for 0.158.27 (a "For 0.158.27" section in docs/0.158/REVIEW_0158_25.md).
 4. NOVA: check once for commits after 12 Dec at the start of step 5, as the brief says.
 5. Six steps. Each ends build-ready: coded, pushed, conformance green on that exact source. Then stop with one short
    message ("Step n of 6 done, conformance green (run …), next: …") and wait for me to say "continue" or "stop".
