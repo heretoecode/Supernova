@@ -8,6 +8,20 @@ Gathered 4 Nov 2026 from this session and the older registers (`docs/Future Deve
 `docs/archive/early-planning/project-decisions/POST_0139_NON_MAINTENANCE_FEATURE_BACKLOG.md`, `docs/design/CODEX_WORK_QUEUE_2026-10-27.md`).
 Items already built or scheduled are left out (see the bottom of this file).
 
+## Google's developer verification for sideloaded apps (owner, 15 Dec 2026) — parked, MUST look into before 2027
+- Google now requires apps on certified Android devices (TV boxes with Google built in, likely the Shield) to come
+  from a developer registered and verified with Google, wherever the APK comes from (file manager, Obtainium,
+  Downloader). Live since 30 Sep 2026 in four countries only; a worldwide rollout is expected in 2027 (reports
+  differ). Reported escape hatches: installs over ADB exempt; an "advanced user" route (developer options,
+  warnings, restart, a one-time 24-hour wait). Campaign against it: Keep Android Open.
+- For Supernova: the owner (as developer) registering and tying `app.supernova.player` and its signing certificate
+  to the account is the tidy answer; Google is said to offer a free limited-distribution option for hobbyists
+  (not yet checked on Google's own pages). Registration asks for identity: owner's decision.
+- Before deciding: read Google's official developer verification page and FAQ (this session's network could not
+  reach them), confirm whether the Shield is covered and the dates. Raise it when planning each version until done.
+- Related: updates through Obtainium (one press of Install per update) needs each signed APK published as a
+  GitHub Release (owner's yes needed); an in-app "Check for updates" is parked until after 0.160.
+
 ## Signed APKs straight to Google Drive (owner, 11 Dec 2026) — parked, owner to set up
 - The signing workflow already has the step (`.github/delivery/drive_upload.py`); it skips with "not configured"
   because three repository secrets are missing: `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET`, `GDRIVE_REFRESH_TOKEN`

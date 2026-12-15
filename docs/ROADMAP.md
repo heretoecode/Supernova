@@ -331,6 +331,8 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
 
 ### Parked by you
 
+- **Google developer verification for sideloading: look into before the 2027 worldwide rollout** (15 Dec)
+- Updates through Obtainium (publish APKs as GitHub Releases) · in-app update check after 0.160
 - Supernova screensaver (designed)
 - Picture in picture could return
 - Documentation website
