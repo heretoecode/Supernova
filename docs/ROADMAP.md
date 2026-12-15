@@ -263,8 +263,8 @@ bundle; a full playback check on the Shield); **0.159.3** the speed pass. Kept a
   library patch files (about 152,000 lines) moved into proper forked branches, like aos-MediaLib.
 - **Put.io account feature removed in 0.159.1 (owner, 15 Dec):** the owner no longer uses Put.io and would add it
   as an ordinary WebDAV connection. Remove `streaming/putio/` (18 files), `PutioServiceRow`, the manifest entry and
-  the hooks in scanning and backup; older backups that mention Put.io still restore cleanly without that part
-  (test). WebDAV untouched. Not parked: no Put.io-specific code wanted.
+  the hooks in scanning and backup; no safeguards for old Put.io data or backups (owner: not needed). WebDAV
+  untouched. Not parked: no Put.io-specific code wanted.
 
 <!-- heading kept below for history -->
 ### Earlier plan — [the clean-out was first brought forward to the 0.158 run, 27 Nov: BRIEF_0158_C item 14; its remaining batches moved back here, 3 Dec]

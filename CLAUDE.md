@@ -81,6 +81,10 @@ and how the owner works. **If you are new: read this file, then the "Start here"
 - **Never paste keys, passwords or OAuth secrets** anywhere (chat, commits, issues). The OMDb key is not built into
   the app (owner decision; see `docs/REVISIT_LATER.md`).
 - **No AI model names** in commits, code, comments, issues or PRs.
+- **Only the media matters (owner, 12 and 15 Dec 2026):** the owner is happy to refresh everything and lose
+  everything except their media files; settings, logins, history and old backups are "a switch here, a login
+  there". So removing or reworking a feature needs no safeguards or migrations for old data or backups, unless the
+  owner asks. Never touch, move or delete media files.
 - **Readable code:** one statement per line, lines ≤ 120 characters, no crammed one-line methods.
   `tools/test_code_layout.py` enforces it; `docs/codex/REFORMAT_QUEUE.txt` lists old files still to reformat (their
   counts may only go down).
