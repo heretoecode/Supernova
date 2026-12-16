@@ -107,7 +107,7 @@ public final class Diagnostics
     public static final String KEY = "supernova_diagnostic_logging";
     static final int LIMIT = 256 * 1024, ROTATIONS = 4;
     /** Step 4 item 9 (owner, 6 Dec: keep the whole week or two): about 100 MB, oldest days dropped first. */
-    static final int STORAGE_LIMIT = 100 * 1024 * 1024;
+    static final long STORAGE_LIMIT = DiagnosticRetention.CAP;
     private static final AtomicLong RETENTION_PRUNED_BYTES = new AtomicLong();
     private static final Object LOCK = new Object();
     private static final Object EXPORT_LOCK = new Object();
@@ -2132,16 +2132,9 @@ public final class Diagnostics
         File oldest = new File(dir, name + "." + copies);
         // Step 4 item 9: the detailed log's oldest part is kept as dated history, not deleted; the storage cap and
         // the "Keep diagnostics for" setting remove history later, oldest first.
+        // R171: one rolling history, a file a day, instead of a file per rotation (221 files by 15 Dec).
         if (oldest.exists() && name.equals("events.jsonl"))
-        {
-            String stamp = new java.text.SimpleDateFormat("yyyyMMddHHmmss", java.util.Locale.ROOT)
-                .format(new java.util.Date(oldest.lastModified()));
-            File history = new File(dir, "history-" + stamp + ".jsonl");
-            for (int n = 1; history.exists(); n++)
-                history = new File(dir, "history-" + (Long.parseLong(stamp) + n) + ".jsonl");
-            if (!oldest.renameTo(history) && !oldest.delete())
-                throw new IOException("rotation unavailable");
-        }
+            DiagnosticRetention.joinHistory(dir, oldest);
         if (oldest.exists() && !oldest.delete())
             throw new IOException("rotation unavailable");
         for (int i = copies - 1; i >= 0; i--)
@@ -2170,7 +2163,13 @@ public final class Diagnostics
             }
             return;
         }
-        trimStorage(dir, STORAGE_LIMIT - bytes.length);
+        boolean full = trimStorage(dir, STORAGE_LIMIT - bytes.length);
+        // R171: at the cap, repeated routine events wait; everything else is still written.
+        if (full && DiagnosticRetention.routine(new String(bytes, StandardCharsets.UTF_8)))
+        {
+            DROPPED.incrementAndGet();
+            return;
+        }
         rotate(dir, name, copies, bytes.length);
         try (FileOutputStream stream = new FileOutputStream(new File(dir, name), true))
         {
@@ -2178,36 +2177,20 @@ public final class Diagnostics
         }
     }
 
-    /** Only recorder-owned files are eligible for eviction. A failed eviction prevents further growth. */
-    private static void trimStorage(File dir, long budget) throws IOException
+    private static final Set<String> THINNED = java.util.Collections.newSetFromMap(
+        new java.util.concurrent.ConcurrentHashMap<>());
+
+    /**
+     * R171: "Keep diagnostics for" always wins: files older than the chosen weeks go; inside the period nothing is
+     * removed, and at the size cap the oldest files are thinned of routine events instead. True while still full.
+     */
+    private static boolean trimStorage(File dir, long budget)
     {
         List<RetentionSnapshot.Entry> files = RetentionSnapshot.oldestFirst(DiagnosticArchive.files(dir));
         long oldest = System.currentTimeMillis() - keepMs;
-        List<RetentionSnapshot.Entry> kept = new ArrayList<>();
-        for (RetentionSnapshot.Entry entry : files)
-        {
-            // Older than the chosen weeks: removed by age; a file that cannot be removed now is tried next time.
-            if (entry.modified > 0 && entry.modified < oldest && entry.file.delete())
-                RETENTION_PRUNED_BYTES.addAndGet(entry.bytes);
-            else
-                kept.add(entry);
-        }
-        files = kept;
-        long total = 0;
-        for (RetentionSnapshot.Entry entry : files)
-            total += entry.bytes;
-        for (RetentionSnapshot.Entry entry : files)
-        {
-            if (total <= budget)
-                return;
-            long length = entry.bytes;
-            if (!entry.file.delete())
-                throw new IOException("Diagnostic retention cleanup unavailable");
-            total -= length;
-            RETENTION_PRUNED_BYTES.addAndGet(length);
-        }
-        if (total > budget)
-            throw new IOException("Diagnostic storage exceeds retention limit");
+        DiagnosticRetention.Result result = DiagnosticRetention.trim(files, budget, oldest, THINNED);
+        RETENTION_PRUNED_BYTES.addAndGet(result.removedByAge + result.thinnedBytes);
+        return result.full;
     }
 
     /** Bounded immutable copy; parsing, capability queries and ZIP compression happen after releasing LOCK. */
@@ -2229,8 +2212,9 @@ public final class Diagnostics
                     {
                         byte[] buffer = new byte[8192];
                         int read, total = 0;
-                        while (total < LIMIT &&
-                               (read = input.read(buffer, 0, Math.min(buffer.length, LIMIT - total))) != -1)
+                        int cap = fileCap(file.getName());
+                        while (total < cap &&
+                               (read = input.read(buffer, 0, Math.min(buffer.length, cap - total))) != -1)
                         {
                             output.write(buffer, 0, read);
                             total += read;
@@ -2275,15 +2259,35 @@ public final class Diagnostics
         }
     }
 
-    /** Called on a worker. Only our bounded, sanitised files and allow-listed device fields are exported. */
-    public static void export(Context c, OutputStream destination) throws IOException
+    /** R171: a day's history file is copied whole (up to this), not cut at one stream's size. */
+    static final int HISTORY_FILE_LIMIT = 64 * 1024 * 1024;
+
+    static int fileCap(String name)
+    {
+        return name.startsWith("history-") ? HISTORY_FILE_LIMIT : LIMIT;
+    }
+
+    /** P121: the clock's offset from UTC in minutes at {@code utcMs} (a number, never a place). */
+    static int utcOffsetMinutes(long utcMs)
+    {
+        return java.util.TimeZone.getDefault().getOffset(utcMs) / 60000;
+    }
+
+    /**
+     * Called on a worker. Only our bounded, sanitised files and allow-listed device fields are exported. Returns the
+     * number of files in the report (R171's report_saved).
+     */
+    public static int export(Context c, OutputStream destination) throws IOException
     {
         context = c.getApplicationContext();
+        int entries = 0;
         synchronized (EXPORT_LOCK)
         {
             File snapshot = exportSnapshot(c);
             try (ZipOutputStream zip = new ZipOutputStream(destination))
             {
+                // R171: saves took 15-21 s; the fastest compression keeps a save quick (logs still shrink about 8x).
+                zip.setLevel(java.util.zip.Deflater.BEST_SPEED);
                 JSONObject info = new JSONObject();
                 try
                 {
@@ -2298,7 +2302,9 @@ public final class Diagnostics
                     info.put("sdk", Build.VERSION.SDK_INT);
                     info.put("abis", Arrays.toString(Build.SUPPORTED_ABIS));
                     info.put("logging_enabled", enabled);
-                    info.put("utc_ms", System.currentTimeMillis());
+                    long now = System.currentTimeMillis();
+                    info.put("utc_ms", now);
+                    info.put("utc_offset_minutes", utcOffsetMinutes(now));
                 }
                 catch (JSONException failure)
                 {
@@ -2346,16 +2352,19 @@ public final class Diagnostics
                        DROPPED.get() + "; write errors: " + WRITE_ERRORS.get() + "; queued: " + WORK.getQueue().size() +
                        "; retention-pruned bytes: " + RETENTION_PRUNED_BYTES.get() + "\n")
                           .getBytes(StandardCharsets.UTF_8));
+                entries = 6;
                 for (File file : DiagnosticArchive.files(snapshot))
                 {
                     String name = file.getName();
                     zip.putNextEntry(new ZipEntry(name));
+                    entries++;
                     try (InputStream in = new FileInputStream(file))
                     {
                         byte[] buffer = new byte[8192];
                         int read, total = 0;
-                        while (total < LIMIT &&
-                               (read = in.read(buffer, 0, Math.min(buffer.length, LIMIT - total))) != -1)
+                        int cap = fileCap(name);
+                        while (total < cap &&
+                               (read = in.read(buffer, 0, Math.min(buffer.length, cap - total))) != -1)
                         {
                             zip.write(buffer, 0, read);
                             total += read;
@@ -2373,6 +2382,7 @@ public final class Diagnostics
                 removeLogs(snapshot);
             }
         }
+        return entries;
     }
 
     private static String summary()

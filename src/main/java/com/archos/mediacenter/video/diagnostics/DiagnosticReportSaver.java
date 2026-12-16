@@ -56,16 +56,45 @@ public final class DiagnosticReportSaver {
         Uri target = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
         if (target == null)
             return false;
-        try (OutputStream out = resolver.openOutputStream(target, "w")) {
-            if (out == null)
+        long started = android.os.SystemClock.elapsedRealtime();
+        int files;
+        long bytes;
+        try (OutputStream raw = resolver.openOutputStream(target, "w")) {
+            if (raw == null)
                 return false;
-            Diagnostics.export(app, out);
+            Counted out = new Counted(raw);
+            files = Diagnostics.export(app, out);
+            bytes = out.bytes;
         }
         values.clear();
         values.put(MediaStore.MediaColumns.IS_PENDING, 0);
         resolver.update(target, values, null, null);
         Diagnostics.reportSaved();
+        // R171: one event per save with its time taken, size and file count (was only the status line's text).
+        Diagnostics.event("report_saved", "took_ms", android.os.SystemClock.elapsedRealtime() - started,
+                          "bytes", bytes, "files", files);
         return true;
+    }
+
+    /** Counts the bytes written to the report. */
+    static final class Counted extends java.io.FilterOutputStream {
+        long bytes;
+
+        Counted(OutputStream out) {
+            super(out);
+        }
+
+        @Override
+        public void write(int value) throws java.io.IOException {
+            out.write(value);
+            bytes++;
+        }
+
+        @Override
+        public void write(byte[] data, int offset, int length) throws java.io.IOException {
+            out.write(data, offset, length);
+            bytes += length;
+        }
     }
 
     /** Where the report goes: Download › Supernova › Diagnostics (Android makes the folder if it is missing). */
