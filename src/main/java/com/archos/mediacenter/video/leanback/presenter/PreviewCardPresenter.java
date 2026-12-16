@@ -291,7 +291,18 @@ public final class PreviewCardPresenter extends Presenter {
         }
 
         void updateFocus() {
-            setPresentationFocus(isFocused());
+            setPresentationFocus(showsFocus());
+        }
+
+        /**
+         * R113 (owner, 12 Dec): a card held inside another (Details' landscape cards) takes its focus from its holder.
+         * Every redraw of state (as when a long-press menu opens and the page's window loses focus) asked the inner
+         * card, which is never focused itself, and the ring went while the menu was open.
+         */
+        boolean showsFocus() {
+            if (isFocused())
+                return true;
+            return !isFocusable() && getParent() instanceof View && ((View) getParent()).isFocused();
         }
 
         public void setPresentationFocus(boolean focused) {

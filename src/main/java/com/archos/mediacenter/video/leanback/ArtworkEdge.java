@@ -94,6 +94,12 @@ public final class ArtworkEdge extends Drawable
         return path;
     }
 
+    /** Whether this edge is the focused ring (tests). */
+    public boolean focused()
+    {
+        return focused;
+    }
+
     /** Line width in dp: hairline at rest, thick when focused. */
     static float lineDp(boolean focused)
     {

@@ -744,11 +744,11 @@ public final class PreviewDialog {
             menuHeight = Math.min(menuHeight, screenHeight - below - dp(c, 14));
         } else if (anchor != null && anchor.isAttachedToWindow()) {
             // Beside its button, never in a corner (D1): to the right if there is room, else left, below, above.
-            int[] at = new int[2];
-            anchor.getLocationOnScreen(at);
-            int[] place = PreviewMenuPlacement.place(width, menuHeight, at[0], at[1], at[0] + anchor.getWidth(),
-                                                     at[1] + anchor.getHeight(), screenWidth, screenHeight,
-                                                     dp(c, 14), dp(c, 8));
+            // R73: from what is seen (a focused card's grown artwork and its ring), with the hero More menu's gap.
+            int[] seen = PreviewMenuPlacement.visibleFrame(anchor);
+            int[] place = PreviewMenuPlacement.place(width, menuHeight, seen[0], seen[1], seen[2], seen[3],
+                                                     screenWidth, screenHeight, dp(c, 14),
+                                                     dp(c, Math.round(PreviewMenuPlacement.GAP_DP)));
             params.x = place[0];
             params.y = place[1];
             menuHeight = Math.min(menuHeight, place[3]);
