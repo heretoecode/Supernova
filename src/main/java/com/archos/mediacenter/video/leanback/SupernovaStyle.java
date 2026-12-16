@@ -62,11 +62,12 @@ public final class SupernovaStyle {
     public static final float RADIUS_DP = 12f;
     /**
      * One shape for every small box (RULES §3, owner 18 Nov 2026; corners B): buttons, pills, chips and the focus
-     * and open boxes in tabs and the top bar are 52 px high on a row with 20 px corners and about 22 px side padding
-     * (at 1080p). Rows, cards and heroes keep their own corners.
+     * and open boxes in tabs and the top bar are 66 px high on a row (owner, 14 Dec, R178; was 52: the word now has
+     * 22 px above, below and at the sides) with 20 px corners and about 22 px side padding (at 1080p). Rows, cards
+     * and heroes keep their own corners.
      */
     public static final float SMALL_BOX_RADIUS_DP = 10f;
-    public static final float SMALL_BOX_HEIGHT_DP = 26f;
+    public static final float SMALL_BOX_HEIGHT_DP = 33f;
     public static final float SMALL_BOX_SIDE_DP = 11f;
     public static final float PANEL_RADIUS_DP = 13f;
     public static final float ROW_FOCUS_STROKE_DP = 1.5f;
@@ -100,13 +101,37 @@ public final class SupernovaStyle {
      * selected (not focused) = resting box + thin white outline; disabled = resting at 40%;
      * otherwise resting. The box never changes size between states.
      */
-    /** On artwork (hero buttons): a dark box at about 72% at rest (RULES §12; D13). */
+    /** Kept for older callers; hero buttons now rest as an outline (R177). */
     public static final int ON_ARTWORK_REST = 0xB816181C;
+    /** R177 (owner, 14 Dec; RULES §12): a hero button at rest is a thin white outline at 70%, nothing filled. */
+    public static final int ON_ARTWORK_OUTLINE = 0xB3FFFFFF;
 
-    /** A button on artwork: the standard button with a dark box at about 72% at rest (RULES §12). */
+    /**
+     * A button on artwork (Home More; Details Play / Resume, streaming, More): R177, at rest a thin white outline at
+     * 70% with no fill, focused the white box; R178, the one small-box shape: 66 px tall, 22 px at the sides, 20 px
+     * corners (they were about 87 px).
+     */
     public static void applyArtworkButton(View view) {
-        view.setBackground(button(view.getContext(), Surface.STANDARD, ON_ARTWORK_REST));
+        Context c = view.getContext();
+        float radius = dp(c, SMALL_BOX_RADIUS_DP);
+        StateListDrawable states = new ButtonStates();
+        Drawable focused = new Box(FOCUS_FILL, 0, 0, radius, 0);
+        states.addState(new int[] {android.R.attr.state_focused}, focused);
+        states.addState(new int[] {android.R.attr.state_pressed}, focused);
+        states.addState(new int[] {-android.R.attr.state_enabled},
+                        new Box(0, withAlpha(ON_ARTWORK_OUTLINE, DISABLED_ALPHA), Math.max(1, dp(c, 1)), radius, 0));
+        states.addState(new int[] {}, new Box(0, ON_ARTWORK_OUTLINE, Math.max(1, dp(c, 1)), radius, 0));
+        view.setBackground(states);
         applyContent(view, true);
+        if (view instanceof TextView) {
+            TextView text = (TextView) view;
+            int side = dp(c, SMALL_BOX_SIDE_DP);
+            text.setPadding(side, 0, side, 0);
+            text.setMinimumHeight(0);
+            text.setMinHeight(0);
+            text.setHeight(dp(c, SMALL_BOX_HEIGHT_DP));
+            text.setGravity(Gravity.CENTER);
+        }
     }
 
     /** Rest: plain, no box that could read as focus; focused: the white box (RULES §3, §12). */

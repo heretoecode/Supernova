@@ -919,10 +919,9 @@ public final class PreviewMoviePage extends ScrollView {
             t, "details.action." + s.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "."));
         PreviewIcon.apply(t, s, 16);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(dp(14), dp(9), dp(14), dp(9));
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
-        // Hero buttons sit on artwork: a dark box at about 72% at rest, not solid black (D13).
+        // R177 + R178: hero buttons rest as a thin white outline, in the one 66 px small-box shape.
         SupernovaStyle.applyArtworkButton(t);
         t.setOnClickListener(v -> run.run());
         return t;

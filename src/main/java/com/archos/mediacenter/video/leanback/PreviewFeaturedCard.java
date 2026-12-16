@@ -264,7 +264,10 @@ final class PreviewFeaturedCard extends FrameLayout {
     }
 
     private TextView action(String label, Runnable run) {
-        return TvButton.create(getContext(), label, run, false);
+        TextView button = TvButton.create(getContext(), label, run, false);
+        // R177 + R178: the hero's More rests as a thin white outline, in the one 66 px small-box shape.
+        SupernovaStyle.applyArtworkButton(button);
+        return button;
     }
 
     @Override
