@@ -28,21 +28,9 @@ public final class CinematicCard extends FrameLayout {
         background.setCornerRadius(PreviewDialog.dp(c, 12));
         setBackground(background);
         setClipToOutline(true);
-    }
-
-    @Override
-    public void requestChildFocus(View child, View focused) {
-        super.requestChildFocus(child, focused);
-        setForeground(new ArtworkEdge(getContext(), 12, false));
-    }
-
-    @Override
-    public void clearChildFocus(View child) {
-        super.clearChildFocus(child);
-        post(() -> {
-            // RULES: hero cards always keep the artwork edge; focus shows on their first button, never a glow.
-            setForeground(new ArtworkEdge(getContext(), 12, false));
-        });
+        // R70 (owner, 11 Dec): the white edge and inner shade are on from the start, focused or not, before and after
+        // every change; they used to appear only when a button inside took focus. Focus shows on the button alone.
+        setForeground(new ArtworkEdge(c, 12, false));
     }
 
     /**
