@@ -107,12 +107,16 @@ public final class PreviewArtworkPanel
         chooseSize.topMargin = 0;
         chooseSize.bottomMargin = dp(12);
         panel.addView(choose, chooseSize);
+        // R118 (owner, 114235 / 115045; `details-0158-25/tv/02`): the For row stays fixed on its own background and
+        // the pictures pass under it, cut at the list's edge, with a fade and a small arrow at the top and bottom
+        // while there is more (RULES §9). The padding leaves room for a focused picture's growth and ring.
         ScrollView scroll = new ScrollView(context);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setClipChildren(false);
-        scroll.setClipToPadding(false);
-        scroll.setPadding(dp(6), dp(6), dp(6), dp(6));
+        scroll.setTag("artwork.scroll");
+        scroll.setClipChildren(true);
+        scroll.setClipToPadding(true);
+        scroll.setPadding(dp(10), dp(10), dp(10), dp(10));
         scroll.addView(grid);
+        com.archos.mediacenter.video.leanback.FadeBands.attach(scroll);
         panel.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         hint.setTextSize(14);
         hint.setTextColor(SupernovaStyle.TEXT_SECONDARY);
@@ -230,6 +234,7 @@ public final class PreviewArtworkPanel
         };
         card.setFocusable(true);
         card.setFocusableInTouchMode(true);
+        // R117 (owner): no "Poster 1" / "Backdrop 1" under the pictures; the name stays for talkback only.
         String name = (poster ? "Poster " : "Backdrop ") + (index + 1);
         card.setTag("artwork:" + (poster ? "poster:" : "backdrop:") + index);
         card.setContentDescription(name);
@@ -281,12 +286,9 @@ public final class PreviewArtworkPanel
             suggestedAt.setMargins(dp(8), dp(8), 0, 0);
             card.addView(suggested, suggestedAt);
         }
-        TextView label = text(name, 14, Color.WHITE);
         card.setOnFocusChangeListener((view, focused) -> {
             view.animate().scaleX(focused ? 1.05f : 1f).scaleY(focused ? 1.05f : 1f).setDuration(120).start();
             view.setForeground(focused ? ring() : null);
-            label.setTypeface(android.graphics.Typeface.create(focused ? "sans-serif-medium" : "sans-serif",
-                                                               android.graphics.Typeface.NORMAL));
             if (focused && !poster)
             {
                 // The hero previews the backdrop you are on.
@@ -295,9 +297,6 @@ public final class PreviewArtworkPanel
         });
         card.setOnClickListener(view -> choose(image, poster));
         holder.addView(card, new LinearLayout.LayoutParams(-1, -2));
-        LinearLayout.LayoutParams labelSize = new LinearLayout.LayoutParams(-1, -2);
-        labelSize.topMargin = dp(6);
-        holder.addView(label, labelSize);
         return holder;
     }
 

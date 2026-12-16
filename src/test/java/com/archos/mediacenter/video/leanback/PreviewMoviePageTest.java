@@ -230,7 +230,7 @@ public class PreviewMoviePageTest {
             assertNotNull(PreviewPagesTest.findText(page, "Technical information"));
             assertNotNull(PreviewPagesTest.findText(page, "Unknown"));
             assertNotNull(PreviewPagesTest.findText(page, "Reception"));
-            assertNotNull(PreviewPagesTest.findText(page, "Ratings unavailable"));
+            assertNotNull(PreviewPagesTest.findText(page, "Unavailable"));
             assertNull(PreviewPagesTest.findText(page, "Reviews unavailable"));
             assertNull(PreviewPagesTest.findText(page, "No rating available"));
             // Details v20: the description is in the hero, so the tab has no Description section.

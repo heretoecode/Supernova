@@ -131,6 +131,8 @@ final class PreviewEpisodeMenu {
             refresh(activity);
         });
         add(labels, icons, commands, "— Files & Media", null, null);
+        // R114 (owner, 12 Dec): Subtitles, the same panel as a film's More › Subtitles.
+        add(labels, icons, commands, "Subtitles", "sub", () -> EpisodeSubtitles.show(activity, episode));
         add(labels, icons, commands, "Delete episode", "delete", () -> delete(activity, episode, season));
         return PreviewDialog.menu(activity, card, name(episode), labels.toArray(new String[0]),
                                   icons.toArray(new String[0]), -1, n -> {

@@ -63,6 +63,15 @@ public final class PreviewProviderIcons {
         }
     }
 
+    /** R121: the whole wordmark for a service whose usual mark is its symbol alone. Pure, for tests. */
+    public static int whole(int resource) {
+        if (resource == R.drawable.provider_disneyplus_symbol)
+            return R.drawable.provider_disneyplus;
+        if (resource == R.drawable.provider_primevideo_symbol)
+            return R.drawable.provider_primevideo;
+        return resource;
+    }
+
     /** The service's brand colour for its mark; 0 keeps it white (Apple TV, MUBI, HBO). Pure, for tests. */
     public static int brand(String name) {
         int resource = resource(name);
@@ -130,11 +139,19 @@ public final class PreviewProviderIcons {
         icon.setBackground(null);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int resource = provider == null ? 0 : resource(provider.name);
+        // R121 (owner, 114337): More Like This shows the service's whole official logo (RULES §13), not the symbol
+        // alone (Disney+ showed only its blue arc).
+        if (surface != null && surface.startsWith("details.related"))
+            resource = whole(resource);
         // Approved 2 Nov 2026: official single-colour symbol in a uniform tile; a monogram tile is the last resort.
         if (resource != 0) {
             icon.setImageResource(resource);
             // Service logos in their own colour, no background (D20, RULES §13): each mark in its brand colour.
             int colour = brand(provider.name);
+            if (colour == 0 && resource == R.drawable.provider_disneyplus)
+                colour = 0xFF1A73E8;
+            if (colour == 0 && resource == R.drawable.provider_primevideo)
+                colour = 0xFF00A8E1;
             if (colour != 0)
                 icon.setColorFilter(new android.graphics.PorterDuffColorFilter(
                     colour, android.graphics.PorterDuff.Mode.SRC_IN));

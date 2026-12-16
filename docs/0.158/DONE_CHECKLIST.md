@@ -326,6 +326,18 @@ came with the MediaLib patch (`ManualShowRefreshTest`, MediaLib; run by conforma
 | 0.158.26 24 R101 — even gaps after a removal | `R99R103DeletingTest.r101AfterARemovalEveryRowKeepsEvenGaps` | `r101-grid-after-removal` | done |
 | 0.158.26 24 R102 — faster cold start | `R95R98LibraryBugsTest.r98HistoryIsIndexedOnceForEveryShowWithThatId` | — | not proven (timing; the next report's cold start) |
 | 0.158.26 24 R103 — less memory in the background | `R99R103DeletingTest.r103LeavingTheScreenGivesTheArtworkBack` | — | not proven (memory; the next report's `memory_trimmed`) |
+| 0.158.26 25 R114 — Subtitles in an episode's menu | `R114R124DetailsTest.r114AnEpisodeMenuHasSubtitles` | — | not proven (the panel needs a real episode's tracks; source check only) |
+| 0.158.26 25 R115 — Subtitle files says what is beside the video | `R114R124DetailsTest.r115SubtitleFilesSaysWhatIsBesideTheVideo`, `NoOldScreensTest.r115r116DetailsSubtitlesNameNoOldScreen` | — | not proven (no render of the panel yet) |
+| 0.158.26 25 R116 — Online opens the new download screen | `NoOldScreensTest.r115r116DetailsSubtitlesNameNoOldScreen` | — | not proven (the download screen needs the network) |
+| 0.158.26 25 R117 — artwork without names | `R114R124DetailsTest.r117r118ArtworkHasNoNamesAndClipsInside` | — | not proven (source check; no render) |
+| 0.158.26 25 R118 — artwork clipped inside its frame, fades at the edge | `R114R124DetailsTest.r117r118ArtworkHasNoNamesAndClipsInside` | — | not proven (source check; no render) |
+| 0.158.26 25 R119 — five reception rows, "Unavailable" when missing | `ReceptionSupplementTest.reviewsAreAbsentEvenWhenLegacyCallerSuppliesReader`, `PreviewMoviePageTest.remotePanelsKeepSixRegionsWithHonestMissingRatings` | — | not proven (no new render) |
+| 0.158.26 25 R121 — whole service logos in More Like This | `R114R124DetailsTest.r121MoreLikeThisUsesTheWholeLogo` | — | not proven (no render) |
+| 0.158.26 25 R122 — hero buttons fade under the top bar | `R114R124DetailsTest.r122HeroButtonsFadeAsTheySlideUnderTheBar` | — | not proven (movement; on the Shield) |
+| 0.158.26 25 R123 — TMDB code alone, page blurred behind | `R114R124DetailsTest.r123ThePageBlursBehindTheTmdbCode` | `r123-blur-behind-code` | done |
+| 0.158.26 25 R124 — technical facts read from the file | `R114R124DetailsTest.r124TechnicalFactsComeFromTheFile` | — | not proven (needs a real file read) |
+| 0.158.26 25 R125 — memory | `R99R103DeletingTest.r103LeavingTheScreenGivesTheArtworkBack` | — | not proven (covered by R103; the next report) |
+| 0.158.26 25 R126 — freezes | `R95R98LibraryBugsTest.r98HistoryIsIndexedOnceForEveryShowWithThatId` | — | not proven (covered by R98 and R111; the next report) |
 
 ## Proof notes
 - **R2:** `R2OwnPageTopBarTest` failed on 77fcb1fa8 ("the own page scrolls behind the bar"; `proof/r2-before-77fcb1fa8.txt`)

@@ -319,35 +319,29 @@ final class DetailsBlueprintPanel extends LinearLayout {
     static final int TMDB_ROW = 4;
     private String tmdbScore = "", tmdbVotes = "";
 
+    /** R119 (owner, 12 Dec): a missing score reads this, in the quieter colour. */
+    static final String UNAVAILABLE = "Unavailable";
+
+    /**
+     * R119 (owner, 12 Dec; `details-0158-25/tv/01`): always five rows, IMDb, Rotten Tomatoes, Metacritic, TMDB and
+     * Awards; a missing score reads "Unavailable" in the quieter colour. The rows share the column's height, so the
+     * first and last line up with Key information's and Technical information's.
+     */
     private void reception(LinearLayout reception, Map<String, String> existing, OmdbSupplement.Ratings supplied) {
         boolean suppliedData = false;
         for (int slot = 0; slot < 4; slot++)
             suppliedData |= supplied.hasData(slot);
         tmdbScore = existing.containsKey("TMDB Rating") ? existing.get("TMDB Rating").replace(" / ", "/") : "";
+        if (tmdbScore.isEmpty() && existing.containsKey("Indexed Rating"))
+            tmdbScore = existing.get("Indexed Rating") + "/10";
         tmdbVotes = existing.getOrDefault("TMDb votes", "");
-        boolean hasReception = !tmdbScore.isEmpty() || existing.containsKey("Indexed Rating") || suppliedData;
-        if (tmdbScore.isEmpty() && existing.containsKey("Indexed Rating") && !suppliedData) {
-            TextView score = text("Indexed rating " + existing.get("Indexed Rating"), 14, Color.WHITE, true);
-            score.setTag("details.reception.primary");
-            score.setSingleLine(true);
-            reception.addView(score, new LayoutParams(-1, -2));
-        }
-        if (!hasReception) {
-            TextView unavailable = text("Ratings unavailable", 14, UNKNOWN, false);
-            unavailable.setTag("details.reception.unavailable");
-            reception.addView(unavailable, new LayoutParams(-1, -2));
-        }
         if (suppliedData)
             reception.setContentDescription("Reception. Supplementary data via OMDb");
-        // Owner decision 2 Nov 2026: every rating with real data, in this order: IMDb, Rotten Tomatoes, Metacritic,
-        // TMDb, Awards. Rows without data are left out.
         String[] providers = {"IMDb", "Rotten Tomatoes", "Metacritic", "Awards", "TMDb"};
         int[] order = {0, 1, 2, TMDB_ROW, 3};
-        int shown = 0;
-        for (int n : order) {
-            if (n == TMDB_ROW ? tmdbScore.isEmpty() : !supplied.hasData(n))
-                continue;
-            if (shown++ > 0)
+        for (int i = 0; i < order.length; i++) {
+            int n = order[i];
+            if (i > 0)
                 line(reception);
             LinearLayout rating = new LinearLayout(getContext());
             rating.setGravity(Gravity.CENTER_VERTICAL);
@@ -358,14 +352,12 @@ final class DetailsBlueprintPanel extends LinearLayout {
             LayoutParams valueSize = new LayoutParams(0, -2, 1);
             valueSize.leftMargin = dp(12);
             rating.addView(ratingValue(n, supplied), valueSize);
-            reception.addView(rating, new LayoutParams(-1, -2));
+            reception.addView(rating, new LayoutParams(-1, 0, 1));
         }
-        if (shown > 0 && shown < 4) {
-            // Rows keep their own height; nothing is stretched to fill the column.
-            View spacer = new View(getContext());
-            spacer.setTag("details.reception.spacer");
-            reception.addView(spacer, new LayoutParams(-1, 0));
-        }
+        // The column takes the height of its neighbours (see the constructor), and the rows share it.
+        ViewGroup.LayoutParams size = reception.getLayoutParams();
+        if (size != null)
+            size.height = LayoutParams.MATCH_PARENT;
     }
 
     /** TMDb mark: its name in TMDb's own teal. */
@@ -414,6 +406,13 @@ final class DetailsBlueprintPanel extends LinearLayout {
         LinearLayout box = new LinearLayout(getContext());
         box.setGravity(Gravity.CENTER_VERTICAL);
         String supplied = row == TMDB_ROW ? tmdbScore : ratings.value(row);
+        if (supplied == null || supplied.trim().isEmpty()) {
+            TextView missing = text(UNAVAILABLE, 13, UNKNOWN, false);
+            missing.setTag("details.reception.score." + row);
+            missing.setSingleLine(true);
+            box.addView(missing, new LayoutParams(-2, -2));
+            return box;
+        }
         if (row == 3) {
             box.setOrientation(VERTICAL);
             box.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);

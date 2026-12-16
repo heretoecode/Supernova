@@ -336,6 +336,8 @@ public final class PreviewDialog {
         text.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                      View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         w.setLayout(width, Math.min(maximum, text.getMeasuredHeight()));
+        // R123 (owner, 115147): Full description blurs the page behind, not only dims it.
+        BlurBehind.under(dialog);
         scroll.requestFocus();
         return dialog;
     }

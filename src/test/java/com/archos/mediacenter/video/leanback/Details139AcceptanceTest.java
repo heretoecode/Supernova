@@ -258,7 +258,7 @@ public class Details139AcceptanceTest {
             }
             assertNotNull("Reception remains explicit without reliable ratings",
                 page.findViewWithTag("semantic:details.panel.reception"));
-            assertNotNull(page.findViewWithTag("details.reception.unavailable"));
+            assertNotNull(page.findViewWithTag("details.reception.slot.0"));
             TextView full = page.findViewWithTag("details.full.synopsis");
             assertEquals(synopsis, full.getText().toString());
             assertFalse(full.isFocusable());

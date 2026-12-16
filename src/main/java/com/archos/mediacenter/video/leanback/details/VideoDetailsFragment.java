@@ -255,6 +255,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         mPreviewMovie.setArtworkPanel(this::showArtworkPanel);
         // DETAILS.md › Subtitles: the side panel's Subtitle Files and Find subtitles online.
         mPreviewMovie.setSubtitleActions(this::performSubtitleChoose, this::performSubtitleDownload);
+        mPreviewMovie.setSubtitleFiles(this::subtitleFileNames);
         container.addView(mPreviewMovie, new FrameLayout.LayoutParams(-1, -1));
         mPreviewNavigation =
             new TopNavigation(requireContext(), container, tab -> {
@@ -2242,8 +2243,9 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         if (mVideo.getMetadata() != null) {
             // Tell presenter to update the badges according to the metadata
             mDescriptionPresenter.displayActualVideoBadges(mVideo);
-            if (mPreviewMovie != null && mVideo instanceof Movie)
-                mPreviewMovie.bind((Movie) mVideo);
+            // R124: episodes re-bind too, so their technical facts fill in once the file has been read.
+            if (mPreviewMovie != null)
+                mPreviewMovie.bind(mVideo);
 
             // update the details row and replace it in the adapter
             mFileDetailsRow = new FileDetailsRow(getActivity(), mVideo, mPlayerType);
@@ -2577,9 +2579,25 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
 
     /** Implements SubtitleInterface */
     @Override
+    /** R115: the subtitle files beside the video, "English · Film.en.srt"; null while still being listed. */
+    private List<String> subtitleFileNames() {
+        if (mExternalSubtitles == null)
+            return null;
+        List<String> names = new ArrayList<>();
+        for (SubtitleManager.SubtitleFile file : mExternalSubtitles) {
+            String fileName = file.mFile == null ? "" : file.mFile.getName();
+            String language = file.mName == null ? "" : file.mName;
+            names.add(language.isEmpty() || language.equals(fileName) ? fileName : language + " · " + fileName);
+        }
+        return names;
+    }
+
     public void performSubtitleDownload() {
         Intent intent = new Intent(Intent.ACTION_MAIN);
         intent.setClass(getActivity(), SubtitlesDownloaderActivity2.class);
+        // R116 (owner, recording 114844): the player's Download subtitles list (one panel, "Searching OpenSubtitles…"
+        // inside it), never NOVA's old downloader box.
+        intent.putExtra(SubtitlesDownloaderActivity2.PLAYBACK_SETTINGS_POPUP, true);
         intent.putExtra(SubtitlesDownloaderActivity2.FILE_URL, mVideo.getFilePath());
         if (mVideo != null && mVideo.getName() != null) {
             intent.putExtra(SubtitlesDownloaderActivity2.FILE_NAME, mVideo.getName());

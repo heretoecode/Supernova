@@ -105,3 +105,15 @@ can be changed later.
 50. **R103: when the app leaves the screen, the Files stills and title logos are released too** (posters already
     were). The report builder's memory while saving is left for 0.159's speed pass.
 51. **R71 (update to 22): the age badge's "converted" reason is now recorded** by P126.
+52. **R114: an episode's Subtitles panel matches the film's** (Built in, Subtitle files, Online), reached from the
+    episode's menu under Files & Media; no separate page.
+53. **R115: Subtitle files says "None beside the video" with no chevron when there are none**, and lists the files
+    when there are; it never opens the old wizard.
+54. **R119: the TMDB score uses the library's own rating** when TMDB's live figure isn't to hand; every missing
+    score says "Unavailable" in the quieter Unknown colour.
+55. **R121: Disney+ and Prime Video use their whole logos** in More Like This (the symbols were unreadable small).
+56. **R122: the hero buttons fade in proportion** to how far they have slid under the top bar, not all at once.
+57. **R123: the blur is a softened picture of the page** (the Shield's Android 11 has no live blur), dimmed, laid
+    under the TMDB code and the text box, and taken away when they close.
+58. **R124: Details fills Video, HDR and Audio languages from the file when it opens**; a read video track with no
+    HDR flag says SDR. Episodes now refresh too once the file is read.
