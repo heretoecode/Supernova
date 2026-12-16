@@ -3567,6 +3567,11 @@ public final class PreviewPages extends FrameLayout {
                 if (tab == 1 || tab == 2) {
                     // One card: artwork and a three-line caption (sheet; RULES §14).
                     Entry next = e.media instanceof Tvshow ? nextEpisodes.get(((Tvshow)e.media).getTvshowId()) : null;
+                    // R193: a show's caption title without a trailing year.
+                    if (e.media instanceof Tvshow && h.card.view instanceof PreviewCardPresenter.Card) {
+                        TextView name = ((PreviewCardPresenter.Card) h.card.view).titleView();
+                        name.setText(LibraryPageModel.shownTitle(String.valueOf(name.getText())));
+                    }
                     PreviewCardPresenter.bindLibraryCaption(
                         h.card, LibraryPageModel.secondLine(e, next),
                         LibraryPageModel.thirdLine(getContext(), columns[tab], sortKey(), e),

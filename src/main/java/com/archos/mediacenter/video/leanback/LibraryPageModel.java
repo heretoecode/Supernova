@@ -360,7 +360,31 @@ final class LibraryPageModel
             return modified.isEmpty() ? "Unknown" : "Modified " + modified;
         }
         String value = columns.value(e, column);
+        // R193 (owner, 14 Dec): a bare date says nothing; say what it is, as Movies' "Added 8 Dec 2026" does.
+        if (column == Column.LATEST && !value.isEmpty())
+        {
+            return "New episode " + value;
+        }
+        if (column == Column.ADDED && !value.isEmpty())
+        {
+            return "Added " + value;
+        }
         return value.isEmpty() ? "Unknown" : value;
+    }
+
+    /**
+     * R193 (owner, 14 Dec): some show names carry a year ("Nocturne 2026", "The Agency (2024)") and others don't; the
+     * caption shows the name without a trailing year (the year is in Details). A name that is only a year stays.
+     */
+    static String shownTitle(String name)
+    {
+        if (name == null)
+        {
+            return "";
+        }
+        String trimmed = name.trim();
+        String without = trimmed.replaceFirst("\\s+\\(?(19|20)\\d{2}\\)?$", "").trim();
+        return without.isEmpty() ? trimmed : without;
     }
 
     /** How far into the film, or into the show's current episode, for the inset bar (0 = none). */
