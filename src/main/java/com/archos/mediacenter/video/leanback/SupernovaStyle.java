@@ -766,37 +766,69 @@ public final class SupernovaStyle {
      * Case (owner, 12 Nov 2026; RULES §10). The caller's size is kept only if it is larger than the rule's.
      */
     public static View groupHeading(Context c, String title, float textSizeSp) {
+        return groupHeading(c, title, textSizeSp, headingIcon(title));
+    }
+
+    /**
+     * R189 (owner, 14 Dec; RULES §5, replaces the centred Title Case words on a line): a heading in a panel or menu
+     * is in sentence case, white, on the left, with its icon, and no lines.
+     */
+    public static View groupHeading(Context c, String title, float textSizeSp, String icon) {
         LinearLayout heading = new LinearLayout(c);
-        heading.setGravity(Gravity.CENTER_VERTICAL);
+        heading.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         heading.setFocusable(false);
         heading.setPadding(dp(c, ROW_INSET_DP), dp(c, 6), dp(c, ROW_INSET_DP), dp(c, 2));
-        heading.addView(headingLine(c), headingLineSize(c, false));
         TextView label = new TextView(c);
-        label.setText(titleCase(title));
+        String words = sentence(title);
+        label.setText(words);
         label.setTextSize(Math.max(textSizeSp, GROUP_HEADING_SP));
-        label.setTextColor(HEADING);
+        label.setTextColor(Color.WHITE);
+        label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         label.setSingleLine(true);
-        heading.addView(label);
-        heading.addView(headingLine(c), headingLineSize(c, true));
-        heading.setContentDescription(titleCase(title));
+        label.setEllipsize(TextUtils.TruncateAt.END);
+        label.setCompoundDrawablePadding(dp(c, 8));
+        PreviewIcon.apply(label, icon, 16);
+        heading.addView(label, new LinearLayout.LayoutParams(-2, -2));
+        heading.setContentDescription(words);
         heading.setTag("menu.heading");
         return heading;
     }
 
-    private static View headingLine(Context c) {
-        View line = new View(c);
-        line.setBackgroundColor(HEADING_LINE);
-        return line;
+    /** Sentence case for a heading: the first word as written, later words lower case unless in capitals (TV). */
+    public static String sentence(String title) {
+        if (title == null || title.isEmpty())
+            return "";
+        String[] words = title.trim().split(" ", -1);
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < words.length; i++) {
+            String word = words[i];
+            boolean capitals = word.length() > 1 && word.equals(word.toUpperCase(java.util.Locale.ROOT))
+                               && !word.equals(word.toLowerCase(java.util.Locale.ROOT));
+            if (i > 0)
+                out.append(' ');
+            if (i == 0)
+                out.append(word.isEmpty() ? word : Character.toUpperCase(word.charAt(0)) + word.substring(1));
+            else
+                out.append(capitals || word.isEmpty() ? word
+                               : Character.toLowerCase(word.charAt(0)) + word.substring(1));
+        }
+        return out.toString();
     }
 
-    private static LinearLayout.LayoutParams headingLineSize(Context c, boolean afterText) {
-        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, Math.max(1, dp(c, .75f)), 1);
-        if (afterText) {
-            size.leftMargin = dp(c, 10);
-        } else {
-            size.rightMargin = dp(c, 10);
-        }
-        return size;
+    /** Each group heading's own icon (RULES §5: every heading has one), from its words. */
+    public static String headingIcon(String title) {
+        String t = title == null ? "" : title.toLowerCase(java.util.Locale.ROOT);
+        String[][] table = {
+            {"playback", "play"}, {"picture", "video"}, {"speed", "speed"}, {"audio", "audio"},
+            {"subtitle", "sub"}, {"associated", "sub"}, {"library", "library"}, {"files", "files"},
+            {"selected", "check"}, {"shown", "eye"}, {"hidden", "eye-off"}, {"what to show", "filter"},
+            {"how to show", "grid"}, {"quick", "time"}, {"own range", "edit"}, {"provider", "streaming"},
+            {"names", "folder"}, {"clean", "delete"}, {"sort", "sort"}, {"restore", "history"},
+            {"backup", "save"}, {"match", "search"}, {"this file", "file"}, {"genre", "genre"}};
+        for (String[] pair : table)
+            if (t.contains(pair[0]))
+                return pair[1];
+        return "list";
     }
 
     /** Each word starts with a capital ("files & media" becomes "Files & Media"); the rest is kept, so "TV" stays. */

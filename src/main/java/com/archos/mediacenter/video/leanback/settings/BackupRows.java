@@ -201,24 +201,38 @@ final class BackupRows
         }
         List<String> labels = new ArrayList<>();
         List<String> icons = new ArrayList<>();
+        // R191 (owner, 14 Dec): the list says what it is for, in the §5 heading style.
+        labels.add(RESTORE_HEADING);
+        icons.add(null);
         for (File backup : found)
         {
             labels.add(BackupFolder.describe(backup));
-            // P98 (owner, 6 Dec): a backup's own icon, the clock with its arrow, never the minus that reads "remove".
-            icons.add("history");
+            icons.add(restoreIcon(backup.getName()));
         }
         icons.add(null);
         icons.add(null);
         labels.add("— ");
         labels.add(PreviewDialog.NOTE + "Backups from another device: copy them into " + where
                    + " and they appear here.");
-        PreviewDialog.choose(c, "Restore", labels.toArray(new String[0]), icons.toArray(new String[0]), 0,
+        PreviewDialog.choose(c, "Restore", labels.toArray(new String[0]), icons.toArray(new String[0]), 1,
                              index -> {
-                                 if (index < found.size())
+                                 int backup = index - 1;
+                                 if (backup >= 0 && backup < found.size())
                                  {
-                                     open(found.get(index));
+                                     open(found.get(backup));
                                  }
                              });
+    }
+
+    static final String RESTORE_HEADING = "— Restore which backup?";
+
+    /**
+     * R190 (owner, 14 Dec): which backup is which at a glance: one made automatically has the clock with its arrow,
+     * one you made the save icon (they all had the same clock).
+     */
+    static String restoreIcon(String fileName)
+    {
+        return fileName != null && fileName.startsWith(AutoBackup.PREFIX) ? "history" : "save";
     }
 
     private void open(File backup)

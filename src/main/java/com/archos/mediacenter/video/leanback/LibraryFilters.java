@@ -106,9 +106,27 @@ final class LibraryFilters
      * Quick choices (mock-up `24`): Any year, This year, Last 5 years, then each decade that holds titles. Adds a
      * label (with its year span) and a range {from, to} for each; only ranges that hold titles.
      */
+    /**
+     * R190 (owner, 14 Dec; RULES §15 note): in a list of values icons go only where they tell items apart: Any year
+     * (no limit) and the recent years (clock); This year, the decades and From / To have none.
+     */
+    static String yearIcon(String label)
+    {
+        if (label == null || label.startsWith("— "))
+            return null;
+        if (label.startsWith("Any year"))
+            return "infinity";
+        if (label.startsWith("Last 5 years"))
+            return "time";
+        return NO_ICON;
+    }
+
+    /** A row with no icon in {@link PreviewDialog}'s menus. */
+    static final String NO_ICON = "";
+
     static void quickYears(List<Integer> present, List<String> labels, List<int[]> ranges)
     {
-        labels.add("— Quick Choices");
+        labels.add("— Quick choices");
         ranges.add(null);
         labels.add("Any year");
         ranges.add(new int[] {0, 0});

@@ -2812,7 +2812,7 @@ public final class PreviewPages extends FrameLayout {
             if (range != null && (range[0] > 0 || range[1] > 0))
                 labels.set(i, labels.get(i) + " · " + titles(LibraryFilters.count(pool, range[0], range[1])));
         }
-        labels.add("— Your Own Range");
+        labels.add("— Your own range");
         ranges.add(null);
         labels.add("From · " + (yearFrom[tab] > 0 ? yearFrom[tab] : "Any"));
         ranges.add(new int[] {-1, 0});
@@ -2822,7 +2822,7 @@ public final class PreviewPages extends FrameLayout {
         Set<Integer> ticked = new HashSet<>();
         for (int i = 0; i < labels.size(); i++) {
             int[] range = ranges.get(i);
-            icons[i] = range == null ? null : range[0] < 0 || range[1] < 0 ? "edit" : "year";
+            icons[i] = LibraryFilters.yearIcon(labels.get(i));
             if (range != null && range[0] >= 0 && range[1] >= 0 && range[0] == yearFrom[tab] &&
                 range[1] == yearTo[tab])
                 ticked.add(i);

@@ -109,6 +109,10 @@ public final class PreviewIcon extends Drawable {
             c.drawArc(4, 4, 20, 20, 20, 130, false, p);
             line(c, 18, 3, 18, 7, 14, 7);
             line(c, 6, 21, 6, 17, 10, 17);
+        } else if (kind.equals("infinity")) {
+            // R190: Any year, the one choice with no limit.
+            c.drawCircle(7.5f, 12, 4.5f, p);
+            c.drawCircle(16.5f, 12, 4.5f, p);
         } else if (kind.equals("history")) {
             c.drawArc(3, 3, 21, 21, -90, 290, false, p);
             line(c, 3, 4, 3, 10, 8, 10);

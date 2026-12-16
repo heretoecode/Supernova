@@ -85,7 +85,7 @@ final class LibraryCustomisePanel
             whatToShow(page);
         }
         // How To Show It (owner, 21 Nov): Sort by · Order · View · Show, so Sort by and its Order sit together.
-        panel.heading("How To Show It");
+        panel.heading("How to show it");
         String[] sortLabels = {"Title", page == null || "movies".equals(page.type) ? "Release date"
                                    : "tv".equals(page.type) ? "Air date" : "Release date", "Date added"};
         int sort = indexOf(SORTS, host.sort());
@@ -162,7 +162,7 @@ final class LibraryCustomisePanel
 
     private void whatToShow(CustomLibraryPage page)
     {
-        panel.heading("What To Show");
+        panel.heading("What to show");
         TextView[] name = {null};
         name[0] = panel.opener("customise.name", "title", "Page name", page.name, () -> {
             // The one keyboard in its own panel beside this one (RULES §15); the text appears in the row.
@@ -287,7 +287,7 @@ final class LibraryCustomisePanel
         List<String> labels = new ArrayList<>();
         List<int[]> ranges = new ArrayList<>();
         LibraryFilters.quickYears(present, labels, ranges);
-        labels.add("— Your Own Range");
+        labels.add("— Your own range");
         ranges.add(null);
         labels.add("From · " + (page.year > 0 ? page.year : "Any"));
         ranges.add(new int[] {-1, 0});
@@ -298,7 +298,7 @@ final class LibraryCustomisePanel
         for (int i = 0; i < ranges.size(); i++)
         {
             int[] range = ranges.get(i);
-            icons[i] = labels.get(i).startsWith("— ") ? null : i < labels.size() - 2 ? "year" : "edit";
+            icons[i] = LibraryFilters.yearIcon(labels.get(i));
             if (range != null && range[0] >= 0 && range[1] >= 0 && range[0] == page.year && range[1] == page.yearTo)
             {
                 ticked.add(i);

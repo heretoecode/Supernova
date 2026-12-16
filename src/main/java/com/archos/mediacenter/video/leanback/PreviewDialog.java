@@ -625,7 +625,9 @@ public final class PreviewDialog {
             row.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
             row.setAlpha(enabled ? 1f : group ? 1f : .4f);
             Diagnostics.semantic(row, "dialog.choice." + i);
-            if (!group) {
+            // R190: an empty icon name means a value that needs no icon (a list of values, RULES §15 note).
+            boolean noIcon = icons != null && i < icons.length && icons[i] != null && icons[i].isEmpty();
+            if (!group && !noIcon) {
                 ImageView icon = new ImageView(c);
                 String iconLabel = title.equals(c.getString(com.archos.mediacenter.video.R.string.menu_audio)) ? "Audio"
                                    : title.equals(c.getString(com.archos.mediacenter.video.R.string.menu_subtitles))
