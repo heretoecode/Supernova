@@ -380,8 +380,9 @@ public final class PreviewMoviePage extends ScrollView {
             // not from an intermediate layout size, so the lower-content teaser stays visible.
             if (heroPage.getLayoutParams().height != heroHeight)
                 heroPage.getLayoutParams().height = heroHeight;
-            tabBar.getLayoutParams().height = Math.max(dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)) + tabGap(),
-                                                       Math.round(available * 5f / 72));
+            // R179 (owner, 14 Dec): the line exactly 12 px under the boxes, as under every tab row (it was 22).
+            tabBar.getLayoutParams().height = dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)) + tabGap()
+                + LiftedPenLine.height(getContext());
             ((LinearLayout.LayoutParams)sectionFrame.getLayoutParams()).topMargin = dp(22);
             // The frame runs from where the tabs land (under the bar and the hero's foot) to 4 % above the foot.
             sectionFrame.getLayoutParams().height =
@@ -528,7 +529,8 @@ public final class PreviewMoviePage extends ScrollView {
             LinearLayout.LayoutParams lp =
                 new LinearLayout.LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
             lp.gravity = Gravity.TOP;
-            lp.rightMargin = dp(16);
+            // R180: boxes 16 px apart, as on every tab row.
+            lp.rightMargin = com.archos.mediacenter.video.leanback.PageTabs.boxGap(getContext());
             tabBar.addView(tab, lp);
             tab.setForeground(null);
             if (Build.VERSION.SDK_INT >= 26)
@@ -935,7 +937,8 @@ public final class PreviewMoviePage extends ScrollView {
 
     /** P17: the clear gap between a focused tab's box and the line under the tabs, about 12 px at 1080p. */
     int tabGap() {
-        return Math.max(dp(4), Math.round(12f * getResources().getDisplayMetrics().widthPixels / 1920f));
+        return com.archos.mediacenter.video.leanback.PageTabs.lineGap(getContext())
+            + com.archos.mediacenter.video.leanback.PageTabs.underlineHeight(getContext());
     }
 
     /**
@@ -996,7 +999,8 @@ public final class PreviewMoviePage extends ScrollView {
 
     /** DT3: the margins live on the innermost containers; their parents all span the screen. */
     private void applyPageMargins() {
-        int margin = pageMargin();
+        // R181 (owner, 14 Dec): the tab row and its line on the one side margin, the top bar's edges (were at 4 %).
+        int margin = TvLayout.sideMargin(getContext());
         LinearLayout.LayoutParams tabs = (LinearLayout.LayoutParams)tabBar.getLayoutParams();
         if (tabs.leftMargin != margin || tabs.rightMargin != margin) {
             tabs.leftMargin = margin;
@@ -1251,9 +1255,9 @@ public final class PreviewMoviePage extends ScrollView {
         // the library pages show (the library's, as TMDB gave it); the database tags and the live TMDB answer only
         // fill in when the library has none, and a line once drawn for this title is never reordered.
         String genre = "";
-        Snapshot local = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
-        if (local != null)
-            for (Entry entry : movie != null ? local.technical : local.shows)
+        Snapshot library = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
+        if (library != null)
+            for (Entry entry : movie != null ? library.technical : library.shows)
                 if (movie != null && entry.media instanceof Video &&
                         ((Video)entry.media).getId() == movie.getId() ||
                     show != null && entry.show == show.getTvshowId()) {

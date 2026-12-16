@@ -104,7 +104,10 @@ final class PlayerPartsStrip implements PlayerController.Strip
         tabs = new LinearLayout(context);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
         // PL3: the controls to the Chapters tab line 30% closer.
-        tabs.setPadding(0, dp(2), 0, dp(4));
+        // R179 (owner, 14 Dec): the line exactly 12 px under the boxes, as under every tab row (it was 9).
+        tabs.setPadding(0, dp(2), 0, com.archos.mediacenter.video.leanback.PageTabs.lineGapUnderBoxes(context));
+        // R181: the first box on the page margin, the top bar's left edge, wherever the control bar puts the strip.
+        tabs.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> alignTabsToMargin());
         chaptersTab = tab(CHAPTERS);
         episodesTab = tab(EPISODES);
         tabs.addView(chaptersTab);
@@ -114,7 +117,8 @@ final class PlayerPartsStrip implements PlayerController.Strip
         rule = new View(context);
         // The line under the tabs is the library toolbar line (PLAYER.md): white 35%, fading at both ends.
         rule.setBackground(new com.archos.mediacenter.video.leanback.LiftedPenLine());
-        LinearLayout.LayoutParams ruleSize = new LinearLayout.LayoutParams(-1, Math.max(1, dp(1)));
+        LinearLayout.LayoutParams ruleSize = new LinearLayout.LayoutParams(-1,
+            com.archos.mediacenter.video.leanback.LiftedPenLine.height(context));
         // The card row sits centred between the tab line and the screen's bottom edge (player v11, approved 13 Nov):
         // 24dp here + the cards' 8dp padding matches the 8dp padding + the control bar's 24dp bottom inset below.
         // PL3 (owner, 18 Nov 2026): the tab line to the cards 35% closer (32 dp with the cards' padding, now 21).
@@ -615,6 +619,19 @@ final class PlayerPartsStrip implements PlayerController.Strip
         return label;
     }
 
+    /** R181: shifts the tab row so its first box starts on the top bar's left edge. */
+    private void alignTabsToMargin()
+    {
+        if (chaptersTab == null || !chaptersTab.isAttachedToWindow())
+            return;
+        int[] at = new int[2];
+        tabs.getLocationOnScreen(at);
+        int side = com.archos.mediacenter.video.leanback.TvLayout.sideMargin(context);
+        float shift = side - (at[0] - tabs.getTranslationX());
+        if (Math.abs(tabs.getTranslationX() - shift) >= 1f)
+            tabs.setTranslationX(shift);
+    }
+
     private TextView tab(String name)
     {
         TextView tab = new TextView(context);
@@ -625,7 +642,8 @@ final class PlayerPartsStrip implements PlayerController.Strip
         tab.setGravity(Gravity.CENTER);
         // P64 (owner, 4 Dec; `refine-0158-19/tv/01`): the tab is the small box, 52 px at 1080p, its word centred.
         tab.setIncludeFontPadding(false);
-        tab.setPadding(dp(10), 0, dp(10), 0);
+        int side = com.archos.mediacenter.video.leanback.PageTabs.boxSide(context);
+        tab.setPadding(side, 0, side, 0);
         tab.setFocusable(true);
         tab.setFocusableInTouchMode(true);
         tab.setClickable(true);
@@ -644,7 +662,8 @@ final class PlayerPartsStrip implements PlayerController.Strip
         });
         LinearLayout.LayoutParams lp =
             new LinearLayout.LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
-        lp.rightMargin = dp(20);
+        // R180: boxes 16 px apart, as on every tab row.
+        lp.rightMargin = com.archos.mediacenter.video.leanback.PageTabs.boxGap(context);
         tab.setLayoutParams(lp);
         return tab;
     }
@@ -674,11 +693,13 @@ final class PlayerPartsStrip implements PlayerController.Strip
             tab.setTextColor(ink);
             SupernovaStyle.inkIcons(tab, ink);
             if (focused)
-                tab.setBackground(SupernovaStyle.rounded(context, SupernovaStyle.FOCUS_FILL, 8));
+                tab.setBackground(SupernovaStyle.rounded(context, SupernovaStyle.FOCUS_FILL,
+                                                         Math.round(SupernovaStyle.SMALL_BOX_RADIUS_DP)));
             else if (tab.isActivated())
                 tab.setBackground(new com.archos.mediacenter.video.leanback.TabUnderline(
                     inRow ? com.archos.mediacenter.video.leanback.TabUnderline.DULL
-                          : com.archos.mediacenter.video.leanback.TabUnderline.BRIGHT, Math.max(2, dp(2))));
+                          : com.archos.mediacenter.video.leanback.TabUnderline.BRIGHT,
+                    com.archos.mediacenter.video.leanback.PageTabs.underlineHeight(context)));
             else
                 tab.setBackground(null);
         }

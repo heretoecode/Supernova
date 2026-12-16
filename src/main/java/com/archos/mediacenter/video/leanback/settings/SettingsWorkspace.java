@@ -77,7 +77,10 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         setOrientation(VERTICAL);
         setBackground(new PreviewUtilityBackground(getContext()));
         // R27 (owner, 10 Dec): the tab row sits straight under the top bar, as on Files (was 20 + 4 + 11 dp lower).
-        setPadding(dp(28), 0, dp(28), dp(27));
+        // R181 + R185 (owner, 14 Dec; RULES §1): the tabs and the rows on the one side margin, the top bar's edges
+        // (they were 84 px in: 28 dp here and 14 dp on the panel).
+        int side = TvLayout.sideMargin(getContext());
+        setPadding(side, 0, side, dp(27));
         setClipChildren(false);
         // Approved 2 Nov 2026: no page title on top-level pages; the top bar shows where you are.
         stage = new FrameLayout(getContext());
@@ -350,14 +353,15 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         panel.setTag("settings.category");
         panel.setOrientation(VERTICAL);
         panel.setBackground(null);
-        panel.setPadding(dp(14), 0, dp(14), dp(8));
+        panel.setPadding(0, 0, 0, dp(8));
         stage.addView(panel, new FrameLayout.LayoutParams(-1, -1));
         rail = new LinearLayout(getContext());
         rail.setTag("settings.tabs");
         rail.setGravity(Gravity.CENTER_VERTICAL);
         panel.addView(rail, new LayoutParams(-1, -2));
-        // R27: the line under the row, as on Files.
-        LayoutParams lineSize = new LayoutParams(-1, Math.max(1, dp(1)));
+        // R179 + R180: the one lifted-pen line, 12 px under the boxes (the underline is part of the gap).
+        LayoutParams lineSize = new LayoutParams(-1, LiftedPenLine.height(getContext()));
+        lineSize.topMargin = PageTabs.lineGap(getContext());
         lineSize.bottomMargin = dp(13);
         panel.addView(PageTabs.rowLine(getContext()), lineSize);
         right = new LinearLayout(getContext());
@@ -376,12 +380,13 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             tab.setTextSize(PageTabs.TEXT_SP * scale());
             tab.setFocusable(true);
             tab.setFocusableInTouchMode(true);
-            tab.setPadding(dp(10), 0, dp(10), PageTabs.underlineHeight(getContext()));
+            int pad = PageTabs.boxSide(getContext());
+            tab.setPadding(pad, 0, pad, PageTabs.underlineHeight(getContext()));
             tab.setGravity(Gravity.CENTER_VERTICAL);
             int tabHeight = PageTabs.boxHeight(getContext()) + PageTabs.underlineHeight(getContext());
             LayoutParams size = new LayoutParams(-2, tabHeight);
             if (!railButtons.isEmpty())
-                size.leftMargin = dp(6);
+                size.leftMargin = PageTabs.boxGap(getContext());
             rail.addView(tab, size);
             railButtons.add(tab);
             tab.setOnFocusChangeListener((v, yes) -> {

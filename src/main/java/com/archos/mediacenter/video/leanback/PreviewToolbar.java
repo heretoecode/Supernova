@@ -50,7 +50,9 @@ public final class PreviewToolbar extends LinearLayout {
         viewport.setClipToPadding(false);
         viewport.setClipChildren(false);
         int outline = PreviewDialog.dp(c, 3);
-        viewport.setPadding(outline, outline, outline, outline);
+        // R181 (owner, 14 Dec): the first box starts on the page margin, so no room is left on the left (it sat
+        // 6 px in); the focus box draws outside its bounds anyway.
+        viewport.setPadding(0, outline, outline, outline);
         toolbar.setMinimumWidth(0);
         viewport.addView(toolbar, new FrameLayout.LayoutParams(-2, -2));
         return viewport;
@@ -65,7 +67,7 @@ public final class PreviewToolbar extends LinearLayout {
         row.setGravity(Gravity.TOP);
         row.addView(viewport(controls), new LinearLayout.LayoutParams(0, -2, 1));
         PreviewToolbar trailing = new PreviewToolbar(c, true);
-        trailing.setPadding(PreviewDialog.dp(c, 8), PreviewDialog.dp(c, 3), PreviewDialog.dp(c, 3),
+        trailing.setPadding(PreviewDialog.dp(c, 8), PreviewDialog.dp(c, 3), 0,
                             PreviewDialog.dp(c, 3));
         trailing.addView(action, new LinearLayout.LayoutParams(-2, -2));
         row.addView(trailing, new LinearLayout.LayoutParams(-2, -2));

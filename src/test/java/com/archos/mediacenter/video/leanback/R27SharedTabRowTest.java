@@ -51,6 +51,9 @@ public class R27SharedTabRowTest
         int box;
         int centre;
         int lineBelow;
+        int left;
+        int contentLeft;
+        int contentRight;
 
         @Override
         public String toString()
@@ -91,12 +94,19 @@ public class R27SharedTabRowTest
         String both = "Files: " + files + "; Settings: " + settings;
         assertEquals("Same words: " + both, files.words, settings.words, 0.5f);
         assertEquals("Files' words (18 sp): " + both, 36f, files.words, 0.5f);
-        assertEquals("The 52 px box on Files: " + both, 52, files.box);
-        assertEquals("The 52 px box on Settings: " + both, 52, settings.box);
+        // R178 (owner, 14 Dec): the one small box is 66 px; its top stays where the 52 px box's was.
+        assertEquals("The 66 px box on Files: " + both, 66, files.box);
+        assertEquals("The 66 px box on Settings: " + both, 66, settings.box);
         assertEquals("Same place: " + both, files.centre, settings.centre, 4);
-        assertEquals("Centred about 130 px down: " + both, 130, files.centre, 8);
-        assertTrue("A line under Files' row: " + both, files.lineBelow >= 0 && files.lineBelow < 12);
-        assertTrue("A line under Settings' row: " + both, settings.lineBelow >= 0 && settings.lineBelow < 12);
+        assertEquals("Box top about 116 px down (R127): " + both, 149, files.centre, 14);
+        // R179: the line exactly 12 px under the boxes on both (Files had 7, Settings 4-5).
+        assertEquals("12 px from Files' boxes to the line: " + both, 12, files.lineBelow, 1);
+        assertEquals("12 px from Settings' boxes to the line: " + both, 12, settings.lineBelow, 1);
+        // R181 + R185: the first box, and Settings' rows, on the top bar's left edge (52 px at 1080p).
+        assertEquals("Files' first box on the margin: " + both, 52, files.left);
+        assertEquals("Settings' first box on the margin: " + both, 52, settings.left);
+        assertEquals("Settings' rows span the margins: " + both, 52, settings.contentLeft);
+        assertEquals("Settings' rows span the margins: " + both, 1920 - 52, settings.contentRight);
     }
 
     private Row files() throws Exception
@@ -127,7 +137,8 @@ public class R27SharedTabRowTest
             row.words = ((TextView)box.getChildAt(0)).getTextSize();
             row.box = box.getHeight();
             row.centre = top(nav, box) + box.getHeight() / 2;
-            row.lineBelow = top(nav, nav.findViewWithTag("tabs.row-line")) - (top(nav, tab) + tab.getHeight());
+            row.lineBelow = top(nav, nav.findViewWithTag("tabs.row-line")) - (top(nav, box) + box.getHeight());
+            row.left = left(nav, box);
             Review0158Fixture.save(nav, "r27-files-tabs");
             return row;
         }
@@ -166,7 +177,11 @@ public class R27SharedTabRowTest
             assertEquals("The tab holds the box and its underline",
                          row.box + PageTabs.underlineHeight(tab.getContext()), tab.getHeight());
             row.centre = top(nav, tab) + row.box / 2;
-            row.lineBelow = top(nav, nav.findViewWithTag("tabs.row-line")) - (top(nav, tab) + tab.getHeight());
+            row.lineBelow = top(nav, nav.findViewWithTag("tabs.row-line")) - (top(nav, tab) + row.box);
+            row.left = left(nav, tab);
+            View content = nav.findViewWithTag("settings.content");
+            row.contentLeft = left(nav, content);
+            row.contentRight = left(nav, content) + content.getWidth();
             Review0158Fixture.save(nav, "r27-settings-tabs");
             return row;
         }
@@ -174,6 +189,16 @@ public class R27SharedTabRowTest
         {
             host.pause().stop().destroy();
         }
+    }
+
+    private static int left(View root, View view)
+    {
+        assertNotNull(view);
+        int[] at = new int[2];
+        int[] base = new int[2];
+        view.getLocationInWindow(at);
+        root.getLocationInWindow(base);
+        return at[0] - base[0];
     }
 
     private static int top(View root, View view)

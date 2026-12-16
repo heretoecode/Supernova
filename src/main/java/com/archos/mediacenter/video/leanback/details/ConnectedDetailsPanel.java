@@ -54,12 +54,13 @@ final class ConnectedDetailsPanel extends LinearLayout {
         if (selected == null || !(selected.getParent() instanceof View))
             return;
         View row = (View) selected.getParent();
-        float density = getResources().getDisplayMetrics().density;
         float line = row.getBottom();
-        float thickness = Math.max(1, density);
+        // R180: the one lifted-pen line; the open tab's underline (the shared tab row's) sits on it.
+        int pen = com.archos.mediacenter.video.leanback.LiftedPenLine.height(getContext());
+        float thickness = com.archos.mediacenter.video.leanback.PageTabs.underlineHeight(getContext()) / 2f;
         paint.setStyle(Paint.Style.FILL);
-        pen.setBounds(edgeInset, Math.round(line - thickness), getWidth() - edgeInset, Math.round(line));
-        pen.draw(canvas);
+        this.pen.setBounds(edgeInset, Math.round(line - pen), getWidth() - edgeInset, Math.round(line));
+        this.pen.draw(canvas);
         if (selected.isFocused())
             return;
         int[] at = new int[2];

@@ -42,8 +42,10 @@ public final class PageTabs extends LinearLayout
     public static final float BOX_DP = SupernovaStyle.SMALL_BOX_HEIGHT_DP;
     public static final float CORNER_DP = SupernovaStyle.SMALL_BOX_RADIUS_DP;
     public static final float UNDERLINE_DP = 1.5f;
-    /** The thin line under the whole row (as on Files). */
-    public static final int ROW_LINE = 0x1FFFFFFF;
+    /** R180 + R181: boxes in a tab row or toolbar are 16 px apart at 1080p. */
+    public static final float BOX_GAP_DP = 8f;
+    /** R179: the line sits 12 px under the boxes at 1080p. */
+    public static final float LINE_GAP_DP = 6f;
 
     /** A tab's word as on every tab row: Files' size, regular weight, its icon. */
     public static void styleWord(TextView label, String icon)
@@ -65,13 +67,37 @@ public final class PageTabs extends LinearLayout
         return Math.max(2, SupernovaStyle.dp(context, UNDERLINE_DP));
     }
 
-    /** The line under the whole row, for a page that builds its own row of tabs. */
+    /** The line under the whole row, for a page that builds its own row of tabs: the one lifted-pen line (R180). */
     public static View rowLine(Context context)
     {
-        View line = new View(context);
-        line.setTag("tabs.row-line");
-        line.setBackgroundColor(ROW_LINE);
-        return line;
+        return LiftedPenLine.view(context, "tabs.row-line");
+    }
+
+    /** The space between boxes in a row (R180: 16 px at 1080p). */
+    public static int boxGap(Context context)
+    {
+        return SupernovaStyle.dp(context, BOX_GAP_DP);
+    }
+
+    /** A tab box's side padding, the same on every tab row (R127). */
+    public static int boxSide(Context context)
+    {
+        return SupernovaStyle.dp(context, 12);
+    }
+
+    /** R179: the 12 px from the bottom of the boxes to the line, at 1080p. */
+    public static int lineGapUnderBoxes(Context context)
+    {
+        return SupernovaStyle.dp(context, LINE_GAP_DP);
+    }
+
+    /**
+     * R179: what to leave between a tab row's bottom and its line so the line sits 12 px under the boxes; the
+     * underline already sits right under each box and takes part of the gap.
+     */
+    public static int lineGap(Context context)
+    {
+        return Math.max(0, SupernovaStyle.dp(context, LINE_GAP_DP) - underlineHeight(context));
     }
 
     /**
@@ -187,7 +213,7 @@ public final class PageTabs extends LinearLayout
         tab.setContentDescription(name);
         LinearLayout row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        int pad = SupernovaStyle.dp(context, 12);
+        int pad = boxSide(context);
         // R27: the small box, 52 px at 1080p (was 66 px: 6 dp above and below the word's own line).
         row.setPadding(pad, 0, pad, 0);
         row.setTag("tabs.box");
@@ -233,7 +259,7 @@ public final class PageTabs extends LinearLayout
             return false;
         });
         LayoutParams size = new LayoutParams(-2, -2);
-        size.rightMargin = SupernovaStyle.dp(context, 8);
+        size.rightMargin = boxGap(context);
         addView(tab, size);
         tabs.add(tab);
         labels.add(label);

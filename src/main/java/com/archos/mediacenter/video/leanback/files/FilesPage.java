@@ -1,5 +1,7 @@
 package com.archos.mediacenter.video.leanback.files;
 
+import com.archos.mediacenter.video.leanback.LiftedPenLine;
+
 import com.archos.mediacenter.video.leanback.HeadingReveal;
 import com.archos.mediacenter.video.leanback.TvLayout;
 import android.content.Context;
@@ -80,13 +82,19 @@ public final class FilesPage extends LinearLayout
         top.addView(new View(context), new LayoutParams(0, 1, 1));
         summary = new LinearLayout(context);
         summary.setGravity(Gravity.CENTER_VERTICAL);
-        top.addView(summary, new LayoutParams(-2, -2));
+        // R181 (owner, 14 Dec): Scan library on the tabs' centre line: both keep to the row's top, so the boxes'
+        // tops (and, being the one 66 px shape, their centres) line up.
+        LayoutParams summaryAt = new LayoutParams(-2, -2);
+        summaryAt.gravity = Gravity.TOP;
+        top.addView(summary, summaryAt);
         holder = new View(context);
         holder.setFocusable(false);
         top.addView(holder, new LayoutParams(1, 1));
         addView(top, new LayoutParams(-1, -2));
         View line = com.archos.mediacenter.video.leanback.PageTabs.rowLine(context);
-        LayoutParams lineSize = new LayoutParams(-1, Math.max(1, SupernovaStyle.dp(context, 1)));
+        // R179 + R180: the one lifted-pen line, 12 px under the boxes.
+        LayoutParams lineSize = new LayoutParams(-1, LiftedPenLine.height(context));
+        lineSize.topMargin = com.archos.mediacenter.video.leanback.PageTabs.lineGap(context);
         lineSize.leftMargin = side;
         lineSize.rightMargin = side;
         addView(line, lineSize);

@@ -2563,7 +2563,8 @@ public final class PreviewPages extends FrameLayout {
         for (int i = 0; i < buttons.size(); i++) {
             TextView control = buttons.get(i);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            lp.leftMargin = i == 0 ? 0 : dp(4);
+            // R180 (owner, 14 Dec): boxes 16 px apart, as on every tab row (was 8).
+            lp.leftMargin = i == 0 ? 0 : PageTabs.boxGap(getContext());
             control.setTag(customLibrary == null ? "control:" + i : "custom.control." + controlIds[i]);
             Diagnostics.semantic(control, "library.toolbar." + controlIds[i]);
             controls.addView(control, lp);
@@ -2587,7 +2588,7 @@ public final class PreviewPages extends FrameLayout {
         divider.setTag("library.toolbar.divider");
         // The lifted-pen line (LIBRARY.md: white 35%, about 2 px, thinning at both ends), 12 px under the buttons.
         divider.setBackground(new LiftedPenLine());
-        LinearLayout.LayoutParams dividerSize = new LinearLayout.LayoutParams(-1, Math.max(1, dp(1)));
+        LinearLayout.LayoutParams dividerSize = new LinearLayout.LayoutParams(-1, LiftedPenLine.height(getContext()));
         // P30 (owner, 27 Nov): about 12 px under the buttons at 1080p (the same gap as Details' tab line, P17).
         // The toolbar already leaves 6 dp under its buttons (3 dp + 3 dp of room for the focus outline).
         int gap = Math.round(12f * getResources().getDisplayMetrics().widthPixels / 1920f);
