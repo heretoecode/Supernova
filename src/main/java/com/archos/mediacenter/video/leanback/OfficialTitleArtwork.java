@@ -118,6 +118,12 @@ public final class OfficialTitleArtwork {
     }
 
     private static final Map<TextView, Runnable> SETTLED = new WeakHashMap<>();
+
+    /** R55: a logo not ready when Preparing playback showed is never drawn later; the binding is dropped. */
+    public static void forget(TextView view) {
+        BOUND.remove(view);
+        SETTLED.remove(view);
+    }
     /** Views bound by catalogue key for Preparing playback: one request per play, even when no logo exists. */
     private static final Map<TextView, Boolean> SETTLED_ONCE = new WeakHashMap<>();
 

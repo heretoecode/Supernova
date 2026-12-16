@@ -39,7 +39,13 @@ final class PreviewPlaybackLoading extends FrameLayout {
     private boolean requestedArtwork;
 
     PreviewPlaybackLoading(Context context, Intent intent) {
+        this(context, intent, false);
+    }
+
+    /** R55: {@code curtain} is the copy raised over the pressed page on OK; it hands its parts to the player's. */
+    PreviewPlaybackLoading(Context context, Intent intent, boolean curtain) {
         super(context);
+        this.curtain = curtain;
         setId(R.id.progress_indicator);
         setVisibility(VISIBLE);
         setBackground(new PreviewUtilityBackground(context));
@@ -148,6 +154,13 @@ final class PreviewPlaybackLoading extends FrameLayout {
             TitleBlockLine.remember(video.getId(), details);
             long catalogue = selected != null ? showOnlineId(library, video) : online;
             logoKey = catalogue > 0 ? (selected != null ? "tv/" : "movie/") + catalogue : null;
+            videoId = video.getId();
+            PlaybackHandOff.Parts handed = curtain ? null : PlaybackHandOff.take(videoId);
+            if (handed != null) {
+                // R55 + R56: the curtain's finished screen, drawn whole in the first frame; nothing is waited for.
+                drawHanded(handed, catalogue);
+                return;
+            }
             startReveal(cachedArtwork != null, catalogue > 0, true);
             OfficialTitleArtwork.bindCatalogue(title, logoKey, () -> partReady("logo"));
             loadAge(selected != null, catalogue);
@@ -167,7 +180,12 @@ final class PreviewPlaybackLoading extends FrameLayout {
         artwork.setAlpha(0f);
         reveal = new PreparingReveal(createdAt, (why, missing, waited) -> {
             Diagnostics.event("prepare_ready", "why", why, "missing", missing, "waited_ms", waited,
-                              "logo", logoKey != null, "backdrop_cached", cachedArtwork != null);
+                              "logo", logoKey != null, "backdrop_cached", cachedArtwork != null, "curtain", curtain);
+            // R55: a logo that wasn't ready in time is left out for the whole showing, never drawn over the title.
+            if (missing.contains("logo"))
+                OfficialTitleArtwork.forget(title);
+            if (curtain)
+                handOver();
             fadeIn(waited);
         }, logo ? "logo" : null, backdrop ? "backdrop" : null, age ? "age" : null);
         main.postDelayed(() -> reveal.timeout(SystemClock.uptimeMillis()), PreparingReveal.LONGEST_WAIT_MS);
@@ -201,6 +219,43 @@ final class PreviewPlaybackLoading extends FrameLayout {
                     return entry.backdrop;
         return null;
     }
+
+    /** R55: true for the copy raised over the pressed page on OK. */
+    private final boolean curtain;
+    /** The library id of the video shown, or -1. */
+    private long videoId = -1;
+
+    /** R55: the curtain's finished parts go to the player's Preparing playback. */
+    private void handOver() {
+        Bitmap picture = null;
+        android.graphics.drawable.Drawable showing = artwork.getDrawable();
+        if (showing instanceof android.graphics.drawable.BitmapDrawable)
+            picture = ((android.graphics.drawable.BitmapDrawable) showing).getBitmap();
+        PlaybackHandOff.give(videoId, picture, title.getForeground(), rating);
+    }
+
+    /** R55 + R56: draws the handed-over parts at once; later binds never take them away (see bind). */
+    private void drawHanded(PlaybackHandOff.Parts handed, long catalogue) {
+        if (handed.backdrop != null) {
+            artwork.setImageBitmap(handed.backdrop);
+            requestedArtwork = true;
+        }
+        if (handed.logo != null) {
+            title.setForeground(handed.logo);
+            title.setTextColor(Color.TRANSPARENT);
+        }
+        ageFor = catalogue;
+        showBadge(handed.rating);
+        reveal = new PreparingReveal(createdAt, (why, missing, waited) ->
+            Diagnostics.event("prepare_ready", "why", "handed_over", "missing", "", "waited_ms", 0,
+                              "logo", handed.logo != null, "backdrop_cached", handed.backdrop != null,
+                              "curtain", false));
+        reveal.start(SystemClock.uptimeMillis());
+        handedOver = true;
+    }
+
+    /** R56: true once the curtain's parts were drawn; nothing then replaces or removes them. */
+    private boolean handedOver;
 
     private final LinearLayout labels;
     private TextView age;
@@ -298,7 +353,8 @@ final class PreviewPlaybackLoading extends FrameLayout {
     private int generation;
 
     void begin() {
-        if (cachedArtwork == null) {
+        // R56: the backdrop on the screen is never taken away once Preparing playback has shown.
+        if (cachedArtwork == null && !shownAlready()) {
             Picasso.get().cancelRequest(artwork);
             artwork.setImageDrawable(null);
         }
@@ -404,10 +460,21 @@ final class PreviewPlaybackLoading extends FrameLayout {
             .start();
     }
 
+    /** R56: true once the screen has shown (or the curtain's parts were drawn). */
+    private boolean shownAlready() {
+        return handedOver || reveal != null && reveal.shown();
+    }
+
     void bind(VideoDbInfo info, String fallback) {
         if (info == null) {
-            if (fallback != null)
+            if (fallback != null && !shownAlready())
                 title.setText(fallback);
+            return;
+        }
+        if (shownAlready() && (info.uri == null || info.uri.equals(source) || info.uri.equals(fileSource)
+                               || videoId >= 0 && info.id == videoId)) {
+            // R56 (Three-Body: the backdrop came and went, the text title was swapped for the logo): the same video
+            // bound again once shown changes nothing on the screen.
             return;
         }
         String key = catalogueKey(info);

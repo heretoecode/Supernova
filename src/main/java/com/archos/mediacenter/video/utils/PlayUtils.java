@@ -490,6 +490,9 @@ public class PlayUtils implements IndexHelper.Listener {
         try {
             if (externalPlayerWithResultStarter == null || !allow3rdPartyPlayer(context)) {
                 if (!((Activity) context).isFinishing()) {
+                    // R55: Preparing playback at once on OK, over this page, while the player starts.
+                    if (!allow3rdPartyPlayer(context))
+                        com.archos.mediacenter.video.player.PreparingCurtain.raise((Activity) context, intent);
                     context.startActivity(intent);
                 }
             } else {
