@@ -2820,13 +2820,13 @@ public final class PreviewPages extends FrameLayout {
     private void chooseGenres(Runnable refreshMenu) {
         Map<String, Integer> counts = new TreeMap<>();
         for (Entry e : source())
-            for (String genre : PreviewGenres.parse(e.genres))
+            for (String genre : PreviewGenres.parseJoined(e.genres))
                 counts.merge(genre, 1, Integer::sum);
         List<String> names = new ArrayList<>(counts.keySet());
         List<String> labels = new ArrayList<>();
         List<String> icons = new ArrayList<>();
-        labels.add(genreAll[tab] ? "Match: All" : "Match: Any");
-        icons.add("checkbox"); // Match: a ticked list (LIBRARY.md)
+        labels.add("Match");
+        icons.add("ticked-list"); // R87: a ticked list, its two choices as chips in the row
         for (String name : names) {
             labels.add(name + " · " + titles(counts.get(name)));
             icons.add(name);
@@ -2841,7 +2841,7 @@ public final class PreviewPages extends FrameLayout {
                                           icons.toArray(new String[0]), ticked, 0, false, true, n -> {
             if (n == 0) {
                 genreAll[tab] = !genreAll[tab];
-                PreviewDialog.updateLabel(list[0], 0, genreAll[tab] ? "Match: All" : "Match: Any");
+                PreviewDialog.setChip(list[0], 0, genreAll[tab] ? 1 : 0);
             } else if (!chosen.add(names.get(n - 1))) {
                 chosen.remove(names.get(n - 1));
             }
@@ -2855,6 +2855,12 @@ public final class PreviewPages extends FrameLayout {
             render("filter_genres");
             refreshMenu.run();
         });
+        PreviewDialog.inlineChips(list[0], 0, LibraryFilters.MATCH, genreAll[tab] ? 1 : 0, chip -> {
+            genreAll[tab] = chip == 1;
+            quietOrder.clear();
+            render("filter_genres");
+            refreshMenu.run();
+        });
     }
 
     /** Year: quick choices that hold titles (with counts), then From / To (`library-pages/24`). */
@@ -2863,18 +2869,8 @@ public final class PreviewPages extends FrameLayout {
         List<Integer> present = LibraryFilters.years(pool);
         List<String> labels = new ArrayList<>();
         List<int[]> ranges = new ArrayList<>();
-        LibraryFilters.quickYears(present, labels, ranges);
-        for (int i = 0; i < labels.size(); i++) {
-            int[] range = ranges.get(i);
-            if (range != null && (range[0] > 0 || range[1] > 0))
-                labels.set(i, labels.get(i) + " · " + titles(LibraryFilters.count(pool, range[0], range[1])));
-        }
-        labels.add("— Your own range");
-        ranges.add(null);
-        labels.add("From · " + (yearFrom[tab] > 0 ? yearFrom[tab] : "Any"));
-        ranges.add(new int[] {-1, 0});
-        labels.add("To · " + (yearTo[tab] > 0 ? yearTo[tab] : "Any"));
-        ranges.add(new int[] {0, -1});
+        // R88: Your Own Range first, then Quick Choices with their counts.
+        int[] rangeRows = LibraryFilters.yearRows(pool, yearFrom[tab], yearTo[tab], labels, ranges);
         String[] icons = new String[labels.size()];
         Set<Integer> ticked = new HashSet<>();
         for (int i = 0; i < labels.size(); i++) {
@@ -2884,8 +2880,8 @@ public final class PreviewPages extends FrameLayout {
                 range[1] == yearTo[tab])
                 ticked.add(i);
         }
-        int fromRow = labels.size() - 2;
-        int toRow = labels.size() - 1;
+        int fromRow = rangeRows[0];
+        int toRow = rangeRows[1];
         Dialog yearMenu = PreviewDialog.menuBelow(getContext(), null, "Year", labels.toArray(new String[0]), icons,
                                                   ticked, 1, true, n -> {
             int[] range = ranges.get(n);

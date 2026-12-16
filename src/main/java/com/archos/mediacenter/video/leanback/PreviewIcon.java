@@ -47,6 +47,26 @@ public final class PreviewIcon extends Drawable {
             // R83: Add a row › Row name, a text "T".
             line(c, 5, 5, 19, 5);
             line(c, 12, 5, 12, 20);
+        } else if (kind.equals("ticked-list")) {
+            // R87: Genre › Match, a ticked list (three ticks, three lines).
+            for (int y = 6; y <= 18; y += 6) {
+                line(c, 3, y, 4.5f, y + 1.5f, 7.5f, y - 1.5f);
+                line(c, 11, y, 21, y);
+            }
+        } else if (kind.equals("layers")) {
+            // R93: Includes, three stacked layers.
+            line(c, 12, 3, 21, 8, 12, 13, 3, 8, 12, 3);
+            line(c, 3, 12, 12, 17, 21, 12);
+            line(c, 3, 16, 12, 21, 21, 16);
+        } else if (kind.equals("building")) {
+            // R93/R94: Studio / Network (and a studio with no logo), a building with windows.
+            line(c, 4, 21, 4, 4, 14, 4, 14, 21);
+            line(c, 14, 10, 20, 10, 20, 21);
+            line(c, 2, 21, 22, 21);
+            for (int y = 7; y <= 15; y += 4) {
+                line(c, 7, y, 7.5f, y);
+                line(c, 10.5f, y, 11, y);
+            }
         } else if (kind.equals("shapes")) {
             // R83: Add a row › Icon, a circle, a square and a triangle.
             c.drawCircle(7.5f, 7.5f, 3.5f, p);

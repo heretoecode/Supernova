@@ -160,7 +160,8 @@ public final class FloatingPanel
         for (int i = 0; i < row.getChildCount(); i++)
         {
             View child = row.getChildAt(i);
-            if (child instanceof ImageView && ((ImageView) child).getDrawable() != null)
+            if (child instanceof ImageView && ((ImageView) child).getDrawable() != null
+                && !PreviewDialog.keepsColour(child))
             {
                 ((ImageView) child).getDrawable().setColorFilter(
                     new android.graphics.PorterDuffColorFilter(ink, android.graphics.PorterDuff.Mode.SRC_IN));

@@ -86,9 +86,9 @@ final class HomeGenrePicker {
         Snapshot initial = PreviewLibraryLoader.memoryCache();
         if (initial != null) {
             for (Entry entry : initial.movies)
-                vocabulary.addAll(PreviewGenres.parse(entry.genres));
+                vocabulary.addAll(PreviewGenres.parseJoined(entry.genres));
             for (Entry entry : initial.shows)
-                vocabulary.addAll(PreviewGenres.parse(entry.genres));
+                vocabulary.addAll(PreviewGenres.parseJoined(entry.genres));
         }
         List<String> names = new ArrayList<>();
         names.add("All Genres");
@@ -309,7 +309,7 @@ final class HomeGenrePicker {
             for (Entry entry : entries) {
                 String identity = entry.onlineId > 0 ? kind + entry.onlineId : kind + entry.key();
                 titles.add(identity);
-                for (String genre : PreviewGenres.parse(entry.genres))
+                for (String genre : PreviewGenres.parseJoined(entry.genres))
                     genres.computeIfAbsent(genre, key -> new LinkedHashSet<>()).add(identity);
             }
         }

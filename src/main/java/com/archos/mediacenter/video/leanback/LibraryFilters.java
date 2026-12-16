@@ -121,8 +121,46 @@ final class LibraryFilters
         return NO_ICON;
     }
 
+    /** R87: Genre › Match's two chips. */
+    static final String[] MATCH = {"Any", "All"};
+
     /** A row with no icon in {@link PreviewDialog}'s menus. */
     static final String NO_ICON = "";
+
+    /**
+     * R88 (owner, 11 Dec; `library-filters-0158-25/tv/01`, picture 2): the Year list, the same on Filters and on an
+     * own page. Your Own Range first (From, To), then Quick Choices with their counts, only those that hold titles in
+     * {@code pool}. Returns the rows of From and To.
+     */
+    static int[] yearRows(List<Entry> pool, int from, int to, List<String> labels, List<int[]> ranges)
+    {
+        labels.add("— Your own range");
+        ranges.add(null);
+        labels.add("From · " + (from > 0 ? from : "Any"));
+        ranges.add(new int[] {-1, 0});
+        labels.add("To · " + (to > 0 ? to : "Any"));
+        ranges.add(new int[] {0, -1});
+        List<String> quick = new ArrayList<>();
+        List<int[]> spans = new ArrayList<>();
+        quickYears(years(pool), quick, spans);
+        for (int i = 0; i < quick.size(); i++)
+        {
+            int[] span = spans.get(i);
+            String label = quick.get(i);
+            if (span != null && (span[0] > 0 || span[1] > 0))
+            {
+                int count = count(pool, span[0], span[1]);
+                if (count == 0)
+                {
+                    continue;
+                }
+                label = label + " · " + count + (count == 1 ? " title" : " titles");
+            }
+            labels.add(label);
+            ranges.add(span);
+        }
+        return new int[] {1, 2};
+    }
 
     static void quickYears(List<Integer> present, List<String> labels, List<int[]> ranges)
     {

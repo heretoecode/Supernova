@@ -183,6 +183,35 @@ public final class PreviewTextInput {
         return d;
     }
 
+    /**
+     * R90 (owner, 11 Dec; `library-filters-0158-25/tv/02`, picture 3): the one keyboard over a side panel, starting
+     * just below the row it edits, the panel's width, so the row stays in view. Done returns to the row.
+     */
+    public static Dialog showLiveOver(Context c, String prompt, String previous, View row,
+                                      Consumer<String> changed) {
+        View sidePanel = row.getRootView();
+        int[] panelAt = new int[2];
+        sidePanel.getLocationOnScreen(panelAt);
+        int[] rowAt = new int[2];
+        row.getLocationOnScreen(rowAt);
+        ViewGroup.LayoutParams window = sidePanel.getLayoutParams();
+        int panelWidth = window != null && window.width > 0 ? window.width : sidePanel.getWidth();
+        int width = Math.max(dp(c, 320), panelWidth);
+        Dialog d = showLive(c, prompt, previous, panelAt[0] + width, changed);
+        Window keyboardWindow = d.getWindow();
+        if (keyboardWindow == null)
+            return d;
+        View panel = ((ViewGroup) keyboardWindow.getDecorView().findViewById(android.R.id.content)).getChildAt(0);
+        panel.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                      View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        WindowManager.LayoutParams params = keyboardWindow.getAttributes();
+        params.x = panelAt[0];
+        params.y = rowAt[1] + row.getHeight() + dp(c, 4);
+        keyboardWindow.setAttributes(params);
+        keyboardWindow.setLayout(width, panel.getMeasuredHeight());
+        return d;
+    }
+
     /** A password box with the show/hide eye beside it, so a pasted password can be checked (owner, 14 Nov 2026). */
     private static View withEye(Context c, EditText input) {
         LinearLayout row = new LinearLayout(c);

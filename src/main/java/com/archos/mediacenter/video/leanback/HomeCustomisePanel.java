@@ -446,7 +446,7 @@ final class HomeCustomisePanel
         all.addAll(snapshot.shows);
         for (Entry entry : all)
         {
-            for (String genre : PreviewGenres.parse(entry.genres))
+            for (String genre : PreviewGenres.parseJoined(entry.genres))
             {
                 counts.merge(genre, 1, Integer::sum);
             }
@@ -459,8 +459,8 @@ final class HomeCustomisePanel
         List<String> names = new ArrayList<>(counts.keySet());
         List<String> labels = new ArrayList<>();
         List<String> icons = new ArrayList<>();
-        labels.add(row.matchAll ? "Match: All" : "Match: Any");
-        icons.add("chevrons");
+        labels.add("Match");
+        icons.add("ticked-list"); // R87: as on the library pages, two chips in the row
         for (String genre : names)
         {
             int count = counts.get(genre);
@@ -481,8 +481,7 @@ final class HomeCustomisePanel
                                               if (n == 0)
                                               {
                                                   row.matchAll = !row.matchAll;
-                                                  PreviewDialog.updateLabel(list[0], 0, row.matchAll ? "Match: All"
-                                                                                                     : "Match: Any");
+                                                  PreviewDialog.setChip(list[0], 0, row.matchAll ? 1 : 0);
                                               }
                                               else if (!chosen.add(names.get(n - 1)))
                                               {
@@ -500,6 +499,10 @@ final class HomeCustomisePanel
                                               row.genreRule = String.join("|", chosen);
                                               done.run();
                                           });
+        PreviewDialog.inlineChips(list[0], 0, LibraryFilters.MATCH, row.matchAll ? 1 : 0, chip -> {
+            row.matchAll = chip == 1;
+            done.run();
+        });
     }
 
     private void chooseYears(Row row, Runnable done)

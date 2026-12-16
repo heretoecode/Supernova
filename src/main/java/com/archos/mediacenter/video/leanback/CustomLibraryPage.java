@@ -155,7 +155,7 @@ public final class CustomLibraryPage {
         if (!type.equals("movies"))
             source.addAll(snapshot.shows);
         for (Entry entry : source) {
-            Set<String> available = PreviewGenres.parse(entry.genres);
+            Set<String> available = PreviewGenres.parseJoined(entry.genres);
             boolean match = genres.isEmpty()
                 || (allGenres ? available.containsAll(genres) : genres.stream().anyMatch(available::contains));
             if (!match || !inYears(entry.year()) || !language.isEmpty() && !language.equals(entry.language)

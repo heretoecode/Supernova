@@ -532,6 +532,14 @@ public final class PreviewDialog {
         }
     }
 
+    /** R86: the list's left edge beside a menu at {@code menuLeft}: on its right, else on its left. */
+    static int[] besideMenu(int menuLeft, int menuWidth, int width, int screenWidth, int margin, int gap) {
+        int right = menuLeft + menuWidth + gap;
+        if (right + width <= screenWidth - margin)
+            return new int[] {right};
+        return new int[] {Math.max(margin, menuLeft - gap - width)};
+    }
+
     /** Set only while {@link #menuBelow} builds its menu. */
     private static boolean dropBelow;
     /** Grouped menus such as Sort never get the search line (RULES §9). */
@@ -541,6 +549,10 @@ public final class PreviewDialog {
                                  Set<Integer> checked, boolean dismissOnSelect, View anchor, IntConsumer action) {
         // P98 (RULES §9): the shared choice list floats on the right, level with the row that opened it.
         View opener = anchor == null ? anchor(c) : null;
+        // R86: a list opened from a row of another menu (Filters › Genre) opens beside that menu.
+        Dialog parentMenu = anchor == null ? top(c) : null;
+        boolean besideMenu = dropBelow && parentMenu != null && opener != null && parentMenu.getWindow() != null
+            && opener.getRootView() == parentMenu.getWindow().getDecorView();
         Dialog d = create(c, "choice");
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout panel = new LinearLayout(c);
@@ -752,7 +764,19 @@ public final class PreviewDialog {
             opener.getLocationOnScreen(at);
             params.y = levelWith(at[1], menuHeight, top, screenHeight - dp(c, 20), pad);
         }
-        if (dropBelow && anchor != null && anchor.isAttachedToWindow()) {
+        if (besideMenu && opener.isAttachedToWindow()) {
+            // R86 (owner, 11 Dec; `library-filters-0158-25/tv/01`): beside the menu that opened it, its top level
+            // with the row pressed, the R73 gap between them; to the left if there is no room on the right.
+            View menuPanel = opener.getRootView();
+            int[] menuAt = new int[2];
+            menuPanel.getLocationOnScreen(menuAt);
+            int[] rowAt = new int[2];
+            opener.getLocationOnScreen(rowAt);
+            int[] place = besideMenu(menuAt[0], menuPanel.getWidth(), width, screenWidth, dp(c, 14),
+                                     dp(c, Math.round(PreviewMenuPlacement.GAP_DP)));
+            params.x = place[0];
+            params.y = levelWith(rowAt[1], menuHeight, top, screenHeight - dp(c, 20), pad);
+        } else if (dropBelow && anchor != null && anchor.isAttachedToWindow()) {
             // Under the toolbar button pressed, its left edge on the button's (library pages).
             int[] at = new int[2];
             anchor.getLocationOnScreen(at);
@@ -886,6 +910,8 @@ public final class PreviewDialog {
                     text.setTag(com.archos.mediacenter.video.R.id.supernova_rest_colour, rest);
                 }
                 text.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : (Integer)rest);
+            } else if (child instanceof ImageView && keepsColour(child)) {
+                continue;
             } else if (child instanceof ImageView) {
                 if (focused)
                     ((ImageView)child).setColorFilter(SupernovaStyle.FOCUS_TEXT,
@@ -896,6 +922,11 @@ public final class PreviewDialog {
                 paintRow((ViewGroup)child, focused);
             }
         }
+    }
+
+    /** R89: logos (streaming services) keep their colours; the focus colour never reaches them. */
+    static boolean keepsColour(View view) {
+        return Boolean.TRUE.equals(view.getTag(com.archos.mediacenter.video.R.id.supernova_keep_colour));
     }
 
     public static Drawable menuSurface(Context c) {
@@ -1005,6 +1036,99 @@ public final class PreviewDialog {
         if (view instanceof ViewGroup)
             for (int i = 0; i < ((ViewGroup)view).getChildCount(); i++)
                 updateChecks(((ViewGroup)view).getChildAt(i), checked);
+    }
+
+    /**
+     * R87 (owner, 11 Dec: Match as two chips, Any · All, P79's rule for two choices): adds the chips to row
+     * {@code index} of a choice list, right-aligned; Left / Right or OK moves between them and reports the choice.
+     * The chosen chip is filled (dark on the focused white row, soft white at rest); the other is plain.
+     */
+    public static View inlineChips(Dialog dialog, int index, String[] names, int chosen, IntConsumer changed) {
+        if (dialog == null || dialog.getWindow() == null)
+            return null;
+        View label = dialog.getWindow().getDecorView().findViewWithTag("preview-label:" + index);
+        if (label == null || !(label.getParent() instanceof LinearLayout))
+            return null;
+        LinearLayout row = (LinearLayout) label.getParent();
+        Context c = row.getContext();
+        LinearLayout chips = new LinearLayout(c);
+        chips.setTag("preview-chips:" + index);
+        chips.setGravity(Gravity.CENTER_VERTICAL);
+        int[] picked = {chosen};
+        Runnable paint = () -> {
+            boolean focused = row.hasFocus() || row.isFocused();
+            for (int n = 0; n < chips.getChildCount(); n++) {
+                TextView chip = (TextView) chips.getChildAt(n);
+                boolean on = n == picked[0];
+                GradientDrawable fill = new GradientDrawable();
+                fill.setCornerRadius(dp(c, 7));
+                fill.setColor(on ? (focused ? SupernovaStyle.FOCUS_TEXT : FloatingPanel.CHIP_REST) : Color.TRANSPARENT);
+                chip.setBackground(fill);
+                chip.setTextColor(on && focused ? Color.WHITE : focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE);
+            }
+        };
+        for (String name : names) {
+            TextView chip = new TextView(c);
+            chip.setText(name);
+            chip.setTag("preview-chip:" + name);
+            chip.setTextSize(13);
+            chip.setSingleLine(true);
+            chip.setIncludeFontPadding(false);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(dp(c, 10), 0, dp(c, 10), 0);
+            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, dp(c, 23));
+            size.leftMargin = dp(c, 4);
+            chips.addView(chip, size);
+        }
+        View check = row.findViewWithTag("preview-check:" + index);
+        int at = check == null ? row.getChildCount() : row.indexOfChild(check);
+        row.addView(chips, at, new LinearLayout.LayoutParams(-2, -1));
+        if (check != null)
+            check.setVisibility(View.GONE);
+        View.OnFocusChangeListener before = row.getOnFocusChangeListener();
+        row.setOnFocusChangeListener((v, has) -> {
+            if (before != null)
+                before.onFocusChange(v, has);
+            paint.run();
+        });
+        row.setOnKeyListener((v, key, event) -> {
+            if (key != KeyEvent.KEYCODE_DPAD_LEFT && key != KeyEvent.KEYCODE_DPAD_RIGHT)
+                return false;
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                int next = key == KeyEvent.KEYCODE_DPAD_LEFT ? 0 : names.length - 1;
+                if (next != picked[0]) {
+                    picked[0] = next;
+                    paint.run();
+                    changed.accept(next);
+                }
+            }
+            return true;
+        });
+        chips.setTag(com.archos.mediacenter.video.R.id.panel_button_picked, picked);
+        paint.run();
+        return chips;
+    }
+
+    /** R87: the chip a row's inline chips have chosen (for tests and OK presses), or -1. */
+    public static int chipChosen(Dialog dialog, int index) {
+        View chips = dialog == null || dialog.getWindow() == null ? null
+            : dialog.getWindow().getDecorView().findViewWithTag("preview-chips:" + index);
+        Object state = chips == null ? null : chips.getTag(com.archos.mediacenter.video.R.id.panel_button_picked);
+        return state instanceof int[] ? ((int[]) state)[0] : -1;
+    }
+
+    /** R87: sets the chosen chip (OK on the row moves to the other) and repaints. */
+    public static void setChip(Dialog dialog, int index, int chosen) {
+        View chips = dialog == null || dialog.getWindow() == null ? null
+            : dialog.getWindow().getDecorView().findViewWithTag("preview-chips:" + index);
+        Object state = chips == null ? null : chips.getTag(com.archos.mediacenter.video.R.id.panel_button_picked);
+        if (!(state instanceof int[]))
+            return;
+        ((int[]) state)[0] = chosen;
+        View row = (View) chips.getParent();
+        View.OnFocusChangeListener look = row.getOnFocusChangeListener();
+        if (look != null)
+            look.onFocusChange(row, row.hasFocus());
     }
 
     public static void updateLabel(Dialog dialog, int index, String label) {

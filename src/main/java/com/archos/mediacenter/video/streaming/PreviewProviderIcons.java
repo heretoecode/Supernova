@@ -125,6 +125,8 @@ public final class PreviewProviderIcons {
     public static void bindProvider(ImageView icon, StreamingRepository.Provider provider, long media, String surface) {
         ArtworkRequest.cancel(icon);
         icon.clearColorFilter();
+        // R89 (owner, 11 Dec; RULES §23.9): a service logo keeps its own colour, focused or not; focus paints skip it.
+        icon.setTag(com.archos.mediacenter.video.R.id.supernova_keep_colour, Boolean.TRUE);
         icon.setBackground(null);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int resource = provider == null ? 0 : resource(provider.name);

@@ -30,7 +30,7 @@ public final class PreviewGenres {
     public static boolean matches(String genres, Set<String> selected) {
         if (selected.isEmpty())
             return true;
-        Set<String> values = parse(genres);
+        Set<String> values = parseJoined(genres);
         for (String genre : selected)
             for (String value : values)
                 if (value.equalsIgnoreCase(genre))
@@ -41,11 +41,40 @@ public final class PreviewGenres {
     public static boolean matches(String genres, Set<String> selected, boolean all) {
         if (!all)
             return matches(genres, selected);
-        Set<String> available = parse(genres);
+        Set<String> available = parseJoined(genres);
         for (String expected : selected)
             if (available.stream().noneMatch(value -> value.equalsIgnoreCase(expected)))
                 return false;
         return true;
+    }
+
+    /**
+     * R91 (owner, 11 Dec): TMDB's joint TV genres counted under the film ones, so each genre appears once in a list:
+     * Action & Adventure → Action and Adventure; Sci-Fi & Fantasy → Science Fiction and Fantasy; War & Politics → War.
+     */
+    public static Set<String> joined(String genre) {
+        Set<String> names = new LinkedHashSet<>();
+        String value = genre == null ? "" : genre.trim();
+        if (value.equalsIgnoreCase("Action & Adventure")) {
+            names.add("Action");
+            names.add("Adventure");
+        } else if (value.equalsIgnoreCase("Sci-Fi & Fantasy")) {
+            names.add("Science Fiction");
+            names.add("Fantasy");
+        } else if (value.equalsIgnoreCase("War & Politics")) {
+            names.add("War");
+        } else if (!value.isEmpty()) {
+            names.add(value);
+        }
+        return names;
+    }
+
+    /** R91: a title's genres with the joint TV ones split into the film ones. */
+    public static Set<String> parseJoined(String value) {
+        Set<String> names = new LinkedHashSet<>();
+        for (String genre : parse(value))
+            names.addAll(joined(genre));
+        return names;
     }
 
     public static boolean known(String label) {
@@ -148,6 +177,12 @@ public final class PreviewGenres {
                 c.drawCircle(16, 10, 1, paint);
                 c.drawArc(7, kind.equals("comedy") ? 10 : 15, 17, kind.equals("comedy") ? 18 : 21,
                     kind.equals("comedy") ? 0 : 180, 180, false, paint);
+                if (kind.equals("drama")) {
+                    // R91 (owner, 11 Dec: Comedy and Drama read alike): the sad mask has sloping brows and a tear.
+                    line(c, 6, 8.5f, 10, 7);
+                    line(c, 18, 8.5f, 14, 7);
+                    line(c, 16, 12, 15, 14.5f, 16, 15.5f, 17, 14.5f, 16, 12);
+                }
             } else if (kind.equals("crime")) {
                 line(c, 12, 2, 21, 6, 19, 16, 12, 22, 5, 16, 3, 6, 12, 2);
                 c.drawCircle(12, 11, 3, paint);
@@ -352,11 +387,14 @@ public final class PreviewGenres {
         @Override
         public void setAlpha(int a) {
             paint.setAlpha(a);
+            invalidateSelf();
         }
 
         @Override
         public void setColorFilter(ColorFilter f) {
+            // R85: a new colour must redraw the icon, or the row keeps the focused (black) one after focus leaves.
             paint.setColorFilter(f);
+            invalidateSelf();
         }
 
         @Override

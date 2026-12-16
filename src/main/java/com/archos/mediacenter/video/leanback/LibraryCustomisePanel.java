@@ -89,20 +89,14 @@ final class LibraryCustomisePanel
         String[] sortLabels = {"Title", page == null || "movies".equals(page.type) ? "Release date"
                                    : "tv".equals(page.type) ? "Air date" : "Release date", "Date added"};
         int sort = indexOf(SORTS, host.sort());
-        // Sort by is a row that opens the Sort list on top (library-pages/tv/61); Order follows it.
-        TextView[] sortValue = {null};
-        String shown = sort >= 0 ? sortLabels[sort] : sortLabel(host.sort(), sortLabels[0]);
-        sortValue[0] = panel.opener("customise.sort", "sort", "Sort by", shown, () -> {
-            int now = Math.max(0, indexOf(SORTS, host.sort()));
-            PreviewDialog.menuBelow(context, null, "Sort by", sortLabels, new String[] {"title", "year", "added"},
-                                    java.util.Collections.singleton(now), now, true, n -> {
-                                        String key = SORTS[n];
-                                        host.setSort(key);
-                                        host.setAscending(LibraryPageModel.startsAscending(key));
-                                        sortValue[0].setText(sortLabels[n]);
-                                        order.setOptions(orderWords(key));
-                                        order.choose(0, false);
-                                    });
+        // R93 (owner, 11 Dec; `library-filters-0158-25/tv/02`, picture 4): three choices, so ‹ Title · Release date ·
+        // Date added › stepped in the row (RULES §8, P79), no list; Order follows it.
+        panel.chips("customise.sort", "sort", "Sort by", sortLabels, Math.max(0, sort), n -> {
+            String chosen = SORTS[n];
+            host.setSort(chosen);
+            host.setAscending(LibraryPageModel.startsAscending(chosen));
+            order.setOptions(orderWords(chosen));
+            order.choose(0, false);
         });
         String key = host.sort() == null ? LibraryPageModel.TITLE : host.sort();
         order = panel.chips("customise.order", LibraryPageModel.orderIcon(host.ascending()), "Order",
@@ -164,9 +158,10 @@ final class LibraryCustomisePanel
     {
         panel.heading("What to show");
         TextView[] name = {null};
-        name[0] = panel.opener("customise.name", "title", "Page name", page.name, () -> {
-            // The one keyboard in its own panel beside this one (RULES §15); the text appears in the row.
-            PreviewTextInput.showLive(context, "Page name", page.name, panel.leftEdge() - panel.dp(12), typed -> {
+        name[0] = panel.opener("customise.name", "letter-t", "Page name", page.name, () -> {
+            // R90: the one keyboard over this panel, just below the Page name row, the panel's width (RULES §15).
+            View nameRow = (View) name[0].getParent();
+            PreviewTextInput.showLiveOver(context, "Page name", page.name, nameRow, typed -> {
                 String value = typed.trim();
                 if (value.isEmpty() || value.length() > 40)
                 {
@@ -178,7 +173,8 @@ final class LibraryCustomisePanel
             });
         });
         String[] types = {"both", "movies", "tv"};
-        panel.chips("customise.includes", "tv", "Includes", new String[] {"Movies and TV shows", "Movies", "TV shows"},
+        panel.chips("customise.includes", "layers", "Includes",
+                    new String[] {"Movies and TV shows", "Movies", "TV shows"},
                     Math.max(0, indexOf(types, page.type)), n -> {
                         page.type = types[n];
                         host.pageChanged();
@@ -199,7 +195,7 @@ final class LibraryCustomisePanel
                                    page.language.isEmpty() ? "Any" : languageName(page.language),
                                    () -> chooseOne(page, true, language[0]));
         TextView[] studio = {null};
-        studio[0] = panel.opener("customise.studio", "tv", "Studio / Network",
+        studio[0] = panel.opener("customise.studio", "building", "Studio / Network",
                                  page.studio.isEmpty() ? "Any" : page.studio, () -> chooseOne(page, false, studio[0]));
     }
 
@@ -228,7 +224,7 @@ final class LibraryCustomisePanel
         all.addAll(host.snapshot().shows);
         for (Entry entry : all)
         {
-            for (String genre : PreviewGenres.parse(entry.genres))
+            for (String genre : PreviewGenres.parseJoined(entry.genres))
             {
                 counts.merge(genre, 1, Integer::sum);
             }
@@ -236,13 +232,14 @@ final class LibraryCustomisePanel
         List<String> labels = new ArrayList<>();
         List<String> icons = new ArrayList<>();
         List<String> names = new ArrayList<>();
-        labels.add(page.allGenres ? "Match: All" : "Match: Any");
-        icons.add("checkbox"); // Match: a ticked list (LIBRARY.md)
+        labels.add("Match");
+        icons.add("ticked-list"); // R87: a ticked list, its two choices as chips in the row
         names.add(null);
         for (Map.Entry<String, Integer> genre : counts.entrySet())
         {
             labels.add(genre.getKey() + " · " + genre.getValue() + (genre.getValue() == 1 ? " title" : " titles"));
-            icons.add(PreviewGenres.known(genre.getKey()) ? null : "genre");
+            // R91: each genre's own icon, as on Filters.
+            icons.add(PreviewGenres.known(genre.getKey()) ? genre.getKey() : "genre");
             names.add(genre.getKey());
         }
         Set<Integer> ticked = new HashSet<>();
@@ -259,8 +256,7 @@ final class LibraryCustomisePanel
                                               if (n == 0)
                                               {
                                                   page.allGenres = !page.allGenres;
-                                                  PreviewDialog.updateLabel(list[0], 0, page.allGenres
-                                                      ? "Match: All" : "Match: Any");
+                                                  PreviewDialog.setChip(list[0], 0, page.allGenres ? 1 : 0);
                                               }
                                               else if (!page.genres.add(names.get(n)))
                                               {
@@ -278,21 +274,23 @@ final class LibraryCustomisePanel
                                               value.setText(genreSummary(page));
                                               host.pageChanged();
                                           });
+        PreviewDialog.inlineChips(list[0], 0, LibraryFilters.MATCH, page.allGenres ? 1 : 0, chip -> {
+            page.allGenres = chip == 1;
+            value.setText(genreSummary(page));
+            host.pageChanged();
+        });
     }
 
     /** Quick choices, then From and To from the years that hold titles (sheet: only ranges that hold titles). */
     private void chooseYears(CustomLibraryPage page, TextView value)
     {
-        List<Integer> present = LibraryFilters.years(host.snapshot());
+        // R88: the Filters version: Your Own Range first, then Quick Choices with counts, only those holding titles.
+        List<Entry> pool = new ArrayList<>(host.snapshot().movies);
+        pool.addAll(host.snapshot().shows);
+        List<Integer> present = LibraryFilters.years(pool);
         List<String> labels = new ArrayList<>();
         List<int[]> ranges = new ArrayList<>();
-        LibraryFilters.quickYears(present, labels, ranges);
-        labels.add("— Your own range");
-        ranges.add(null);
-        labels.add("From · " + (page.year > 0 ? page.year : "Any"));
-        ranges.add(new int[] {-1, 0});
-        labels.add("To · " + (page.yearTo > 0 ? page.yearTo : "Any"));
-        ranges.add(new int[] {0, -1});
+        LibraryFilters.yearRows(pool, page.year, page.yearTo, labels, ranges);
         String[] icons = new String[labels.size()];
         Set<Integer> ticked = new HashSet<>();
         for (int i = 0; i < ranges.size(); i++)
@@ -304,8 +302,12 @@ final class LibraryCustomisePanel
                 ticked.add(i);
             }
         }
-        PreviewDialog.menuBelow(context, null, "Years", labels.toArray(new String[0]), icons, ticked, 0, true, n -> {
+        PreviewDialog.menuBelow(context, null, "Years", labels.toArray(new String[0]), icons, ticked, 1, true, n -> {
             int[] range = ranges.get(n);
+            if (range == null)
+            {
+                return;
+            }
             if (range[0] < 0 || range[1] < 0)
             {
                 boolean from = range[0] < 0;
@@ -362,18 +364,23 @@ final class LibraryCustomisePanel
         List<String> keys = new ArrayList<>();
         labels.add("Any");
         keys.add("");
-        for (Map.Entry<String, Integer> item : counts.entrySet())
+        // R92 (owner, 11 Dec): A to Z by the name shown, not by the hidden two-letter code.
+        List<String> order = new ArrayList<>(counts.keySet());
+        order.sort((a, b) -> (languages ? languageName(a) : a).compareToIgnoreCase(languages ? languageName(b) : b));
+        for (String item : order)
         {
-            String shown = languages ? languageName(item.getKey()) : item.getKey();
-            labels.add(shown + " · " + item.getValue() + (item.getValue() == 1 ? " title" : " titles"));
-            keys.add(item.getKey());
+            String shown = languages ? languageName(item) : item;
+            int count = counts.get(item);
+            labels.add(shown + " · " + count + (count == 1 ? " title" : " titles"));
+            keys.add(item);
         }
         String current = languages ? page.language : page.studio;
         int at = Math.max(0, keys.indexOf(current));
         String[] icons = new String[labels.size()];
-        java.util.Arrays.fill(icons, languages ? "language" : "tv");
+        // R94: a studio or network with no logo shows a building, never the screen icon.
+        java.util.Arrays.fill(icons, languages ? "language" : "building");
         icons[0] = "close";
-        PreviewDialog.menuBelow(context, null, languages ? "Original language" : "Studio / Network",
+        Dialog list = PreviewDialog.menuBelow(context, null, languages ? "Original language" : "Studio / Network",
                                 labels.toArray(new String[0]), icons, Collections.singleton(at), at, true, true, n -> {
                                     if (languages)
                                     {
@@ -386,6 +393,14 @@ final class LibraryCustomisePanel
                                     value.setText(n == 0 ? "Any" : labels.get(n).replaceFirst(" · .*$", ""));
                                     host.pageChanged();
                                 });
+        if (languages)
+        {
+            // R92: the flag of the country each language mainly comes from (English: the British flag).
+            for (int i = 1; i < keys.size(); i++)
+            {
+                PreviewLanguageIcon.bind(list, i, keys.get(i));
+            }
+        }
     }
 
     /** For tests: the panel's root view. */
