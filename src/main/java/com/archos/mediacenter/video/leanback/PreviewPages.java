@@ -3025,11 +3025,20 @@ public final class PreviewPages extends FrameLayout {
      * Files & Media; no "More info" (OK opens Details), no Restart on an unstarted title.
      */
     private void libraryMenu(Entry e, View anchor) {
+        libraryMenu(e, anchor, false);
+    }
+
+    /** P127: {@code homeRow} puts Details first, as on every Home row (OK on Continue Watching plays instead). */
+    private void libraryMenu(Entry e, View anchor, boolean homeRow) {
         LibraryItemMenu.Spec spec = new LibraryItemMenu.Spec();
         spec.title = displayName(e);
         spec.show = e.media instanceof Tvshow;
         spec.watched = LibraryPageModel.watched(e);
         spec.details = heroDetails;
+        if (homeRow) {
+            spec.details = () -> open(e, anchor);
+            spec.detailsFirst = true;
+        }
         if (spec.show) {
             Entry next = nextEpisodes.get(((Tvshow)e.media).getTvshowId());
             if (next != null && next.media instanceof Episode) {
@@ -4251,9 +4260,9 @@ public final class PreviewPages extends FrameLayout {
                 else
                     open(e, v);
             });
-            // The library long-press menu beside the card (HOME.md, LIBRARY.md).
+            // The library long-press menu beside the card (HOME.md, LIBRARY.md); P127: Details first.
             h.itemView.setOnLongClickListener(v -> {
-                libraryMenu(e, v);
+                libraryMenu(e, v, true);
                 return true;
             });
         }

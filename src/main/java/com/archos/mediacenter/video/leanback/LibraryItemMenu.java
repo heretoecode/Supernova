@@ -26,6 +26,8 @@ public final class LibraryItemMenu
         public Runnable playFromStart;
         /** Home's hero only: OK already opens Details elsewhere (LIBRARY.md: no "More info"). */
         public Runnable details;
+        /** P127 (owner, 11 Dec): every Home row's menu starts with Details (info icon), above Playback. */
+        public boolean detailsFirst;
         public Runnable markWatched;
         public Runnable fixMatch;
         public Runnable remove;
@@ -64,6 +66,10 @@ public final class LibraryItemMenu
     public static Rows rows(Spec spec)
     {
         Rows rows = new Rows();
+        if (spec.detailsFirst && spec.details != null)
+        {
+            rows.add("Details", "details", spec.details);
+        }
         rows.group("Playback");
         if (spec.play != null)
         {
@@ -73,7 +79,7 @@ public final class LibraryItemMenu
         {
             rows.add("Play from the start", "history", spec.playFromStart);
         }
-        if (spec.details != null)
+        if (spec.details != null && !spec.detailsFirst)
         {
             rows.add("Details", "details", spec.details);
         }
