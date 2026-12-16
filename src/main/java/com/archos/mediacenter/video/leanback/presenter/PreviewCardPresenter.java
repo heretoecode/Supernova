@@ -137,7 +137,8 @@ public final class PreviewCardPresenter extends Presenter {
             body.addView(image,
                 new FrameLayout.LayoutParams(style == Style.LIST ? dp(112) : -1,
                     style == Style.POSTER || style == Style.ROW ? height : -1));
-            caption = new LinearLayout(c);
+            // R175: a poster's three caption lines are spread evenly over the panel (PosterCaption).
+            caption = style == Style.POSTER ? new PosterCaption(c) : new LinearLayout(c);
             caption.setOrientation(LinearLayout.VERTICAL);
             caption.setPadding(dp(8), dp(style == Style.POSTER ? 2 : 16), dp(8),
                 dp(style == Style.POSTER ? 3
@@ -167,7 +168,8 @@ public final class PreviewCardPresenter extends Presenter {
                 // artwork, the title the only bright line.
                 caption.setGravity(Gravity.CENTER_VERTICAL);
                 title.setLines(1);
-                title.setTextSize(11);
+                // R175 (owner, 13 Dec; RULES §14): a size up: title 24 px at 1080p (was 22), lines two and three 20.
+                title.setTextSize(PosterCaption.TITLE_SP);
                 title.setIncludeFontPadding(false);
                 caption.setPadding(dp(7), dp(3), dp(7), dp(3));
                 caption.setBackgroundColor(POSTER_CAPTION_FILL);
@@ -175,7 +177,7 @@ public final class PreviewCardPresenter extends Presenter {
             title.setEllipsize(TextUtils.TruncateAt.END);
             caption.addView(title, new LinearLayout.LayoutParams(-1, -2));
             subtitle = new TextView(c);
-            subtitle.setTextSize(style == Style.POSTER ? 9 : 11);
+            subtitle.setTextSize(style == Style.POSTER ? PosterCaption.LINE_SP : 11);
             subtitle.setTextColor(0xffa4b6c7);
             subtitle.setIncludeFontPadding(false);
             subtitle.setSingleLine(true);
@@ -193,7 +195,7 @@ public final class PreviewCardPresenter extends Presenter {
             caption.addView(subtitle, secondSize);
             if (style == Style.POSTER) {
                 third = new TextView(c);
-                third.setTextSize(9);
+                third.setTextSize(PosterCaption.LINE_SP);
                 third.setTextColor(SupernovaStyle.TEXT_SECONDARY);
                 third.setIncludeFontPadding(false);
                 third.setSingleLine(true);
@@ -298,7 +300,11 @@ public final class PreviewCardPresenter extends Presenter {
             View unit = getChildAt(0);
             setForeground(null);
             // The artwork edge at rest, the thick white ring when focused (RULES §14).
-            unit.setForeground(new ArtworkEdge(getContext(), 6, focused));
+            ArtworkEdge edge = new ArtworkEdge(getContext(), 6, focused);
+            // R174: on a poster the shade stays over the artwork, never over the caption panel.
+            if (style == Style.POSTER)
+                edge.shadeAbove(dp(POSTER_CAPTION_DP));
+            unit.setForeground(edge);
             // Cheap GPU alpha keeps Shield scrolling fluid. Captions are never softened.
             image.setAlpha(1f);
             // One row card size: 400 × 225, focused 440 × 248 (RULES §14).
