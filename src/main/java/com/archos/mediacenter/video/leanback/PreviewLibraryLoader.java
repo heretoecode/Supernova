@@ -599,9 +599,23 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
         // R18: one library read at a time, app-wide; a page that waited reuses the read it waited for.
         LibraryChanges.watch(getContext());
         long ticket = LIBRARY_READ.arrive();
+        long place = LIBRARY_READ.join();
         long waitStarted = SystemClock.elapsedRealtime();
         LIBRARY_READ.lock();
         try {
+            // R111/R165: a newer waiting request takes this one's place; its read then serves this one.
+            boolean steppedAside = false;
+            while (!LIBRARY_READ.servedSince(ticket) && LIBRARY_READ.newerWaiting(place)) {
+                steppedAside = true;
+                LIBRARY_READ.stepAside();
+            }
+            LIBRARY_READ.leave(place);
+            if (steppedAside)
+                Diagnostics.event("library_read_replaced", "operation_id", operation);
+            if (isLoadInBackgroundCanceled()) {
+                Diagnostics.event("library_read_skipped", "operation_id", operation, "reason", "page_left");
+                throw new androidx.core.os.OperationCanceledException();
+            }
             try {
                 new PreferenceRestoreTransaction(getContext())
                     .reconcilePlaylists();
@@ -798,6 +812,7 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
             snapshot = previous != null ? previous : new Snapshot();
             return null;
         } finally {
+            LIBRARY_READ.leave(place);
             LIBRARY_READ.unlock();
             Diagnostics.finishOperation(
                 operation, "indexed_library_load", started);
