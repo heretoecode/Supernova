@@ -1753,7 +1753,8 @@ public final class PreviewSearch extends LinearLayout {
         shape.setCornerRadius(dp(12));
         shape.setColor(Color.TRANSPARENT);
         shape.setStroke(Math.max(1, dp(1)), 0x80FFFFFF);
-        h.pill.setText(title.service);
+        // R154: the pill promises only what the hand-off does ("Open Disney Plus" where no title link is known).
+        h.pill.setText(com.archos.mediacenter.video.streaming.StreamingLinks.pill(title.service));
         h.pill.setTextColor(SupernovaStyle.TEXT);
         h.pill.setBackground(shape);
         PreviewIcon.apply(h.pill, "external", 12);
@@ -1766,10 +1767,9 @@ public final class PreviewSearch extends LinearLayout {
         h.itemView.setOnFocusChangeListener(null);
         h.itemView.setOnClickListener(v -> {
             remember(activity, lastQuery);
-            if (!title.link.isEmpty())
-                com.archos.mediacenter.video.streaming.StreamingActions.openWeb(activity, title.link);
-            else
-                com.archos.mediacenter.video.streaming.StreamingActions.openApp(activity, title.service);
+            // R120 / R154: the title in the service's app (its link, then its search, then the app), not a browser.
+            com.archos.mediacenter.video.streaming.StreamingActions.openTitle(activity, title.service,
+                "TV show".equals(title.kind) ? "tv" : "movie", title.id, title.name, title.link);
         });
     }
 

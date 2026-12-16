@@ -347,6 +347,8 @@ came with the MediaLib patch (`ManualShowRefreshTest`, MediaLib; run by conforma
 | 0.158.26 26 R110 — Fix match in the report | `R104R112FixMatchTest.r110r112FixMatchIsInTheReportAndCancelsAreNotFaults` | — | not proven (the next report's `fix_match_*` lines) |
 | 0.158.26 26 R111 — one library read at a time | `R104R112FixMatchTest.r110r112FixMatchIsInTheReportAndCancelsAreNotFaults` | — | not proven (built earlier with R18/R165; the next report) |
 | 0.158.26 26 R112 — a cancelled request is not a fault | `R104R112FixMatchTest.r110r112FixMatchIsInTheReportAndCancelsAreNotFaults` | — | not proven (nothing to render; the next report shows no `metadata_network_failed` on leaving Details) |
+| 0.158.26 27 R120 — a streaming title opens the title, not the app | `R120R154StreamingHandoffTest.r120ATitleOpensByItsLinkBeforeTheAppsFrontPage`, `R120R154StreamingHandoffTest.r120r154DetailsSearchAndSettingsUseTheOneHandOff` | — | not proven (needs each service's app on the Shield) |
+| 0.158.26 27 R154 — per-service links, honest pill, Test streaming links, route in the report | `R120R154StreamingHandoffTest.r154NetflixGetsItsSourceInTheAddress`, `R120R154StreamingHandoffTest.r154ThePillPromisesOnlyWhatTheHandOffDoes`, `R120R154StreamingHandoffTest.r120r154DetailsSearchAndSettingsUseTheOneHandOff` | — | not proven (the owner's test on the Shield fills the table) |
 
 ## Proof notes
 - **R2:** `R2OwnPageTopBarTest` failed on 77fcb1fa8 ("the own page scrolls behind the bar"; `proof/r2-before-77fcb1fa8.txt`)

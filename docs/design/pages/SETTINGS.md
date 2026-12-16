@@ -149,7 +149,7 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   Backups folder (› Change: folder picker) · Back up now (action, progress and Stop in the row) · Restore (› "3
   backups": the list → In This Backup → Restore this backup, asks first → progress in the Restore row → **Restart
   now** when done, `18` right, `23`).
-- **Diagnostics:** Diagnostic logging (switch) · Keep diagnostics for (1 · 2 · 4 weeks; default 2) · Save a diagnostic report (Save; "Done · saved at 23:51 · never includes passwords") · Clear diagnostics
+- **Diagnostics:** Diagnostic logging (switch) · Keep diagnostics for (1 · 2 · 4 weeks; default 2) · Save a diagnostic report (Save; "Done · saved at 23:51 · never includes passwords") · Clear diagnostics · Test streaming links (R154: a list of services, each with a long-running title; choosing one opens it through the normal hand-off and the report records the route)
   (Clear, asks first).
 - **Advanced: removed (owner, 2 Dec);** its rows move to Playback › Picture, Playback › Streaming and Audio › Sound
   (see the review's 2 Dec note).

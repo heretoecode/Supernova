@@ -52,6 +52,25 @@ import java.util.function.Consumer;
 /** Organizes and styles TV Settings preferences, navigation and focus handling. */
 public final class PreviewSettings {
     static final String DIAGNOSTIC_CLEAR = "supernova_diagnostic_clear";
+    /** R154: opens a known title in each service's app, one at a time, to see which land on the title. */
+    static final String STREAMING_LINKS_TEST = "supernova_streaming_links_test";
+
+    /**
+     * R154 (owner, 12 Dec): one row per service with a long-running title on it; choosing a row opens that title
+     * through the same hand-off as Details and Search, and the report records the route each one took.
+     */
+    static void testStreamingLinks(PreferenceFragmentCompat fragment) {
+        String[][] titles = com.archos.mediacenter.video.streaming.StreamingLinks.TEST_TITLES;
+        String[] rows = new String[titles.length];
+        for (int i = 0; i < titles.length; i++)
+            rows[i] = titles[i][0] + " · " + titles[i][3];
+        PreviewDialog.choose(fragment.requireContext(), "Test streaming links", rows, -1, i -> {
+            String[] title = titles[i];
+            Diagnostics.event("streaming_link_test", "provider", title[0]);
+            com.archos.mediacenter.video.streaming.StreamingActions.openTitle(
+                fragment.requireActivity(), title[0], title[1], Long.parseLong(title[2]), title[3], "");
+        });
+    }
 
     private static void confirmClearDiagnostics(PreferenceFragmentCompat fragment) {
         android.content.Context context = fragment.requireContext();
@@ -392,6 +411,15 @@ public final class PreviewSettings {
             confirmClearDiagnostics(fragment);
             return true;
         });
+        Preference linksTest = new Preference(fragment.requireContext());
+        linksTest.setKey(STREAMING_LINKS_TEST);
+        linksTest.setTitle("Test streaming links");
+        linksTest.setSummary("Open a known title in each service's app and see which land on the title.");
+        linksTest.setOnPreferenceClickListener(p -> {
+            testStreamingLinks(fragment);
+            return true;
+        });
+        categories.get("Advanced").addPreference(linksTest);
         ListPreference keep = new ListPreference(fragment.requireContext());
         keep.setKey(Diagnostics.KEEP_WEEKS);
         keep.setTitle("Keep diagnostics for");
@@ -595,7 +623,7 @@ public final class PreviewSettings {
             advanced.addPreference(diagnosticGroup);
             for (String key : new String[] {
                 Diagnostics.KEY,
-                 Diagnostics.KEEP_WEEKS, DIAGNOSTIC_CLEAR, "preview_diagnostic_Report a Problem",
+                 Diagnostics.KEEP_WEEKS, DIAGNOSTIC_CLEAR, STREAMING_LINKS_TEST, "preview_diagnostic_Report a Problem",
                  "preview_diagnostic_Show Latest Reference",
                  "export_diagnostic_report"
             })

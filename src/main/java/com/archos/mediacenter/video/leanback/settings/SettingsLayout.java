@@ -117,7 +117,8 @@ final class SettingsLayout {
              "Backup", new String[] {"supernova_backup_what", AutoBackup.KEY, "supernova_backups_folder",
                                      "supernova_backup_now", "supernova_restore"},
              "Diagnostics", new String[] {"supernova_diagnostic_logging", Diagnostics.KEEP_WEEKS,
-                                          "export_diagnostic_report", "supernova_diagnostic_clear"});
+                                          "export_diagnostic_report", "supernova_diagnostic_clear",
+                                          "supernova_streaming_links_test"});
 
         TAB_LABELS.put("Backup & restore", "Backup");
         TAB_LABELS.put("Resume & Progress", "Resume");

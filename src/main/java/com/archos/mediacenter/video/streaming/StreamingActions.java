@@ -384,14 +384,82 @@ public final class StreamingActions {
         return form.toString();
     }
 
-    /** P36 (c): which way a launch went, for the diagnostics. */
+    /** P36 (c) / R154: which way a launch went (title link, app search, front page), for the diagnostics. */
     private static void handoff(String provider, String how) {
+        handoff(provider, how, null);
+    }
+
+    private static void handoff(String provider, String how, Uri address) {
         com.archos.mediacenter.video.diagnostics.Diagnostics.event("streaming_handoff", "provider", provider, "how",
-                                                                  how);
+                                                                  how, "address_form", addressForm(address));
+    }
+
+    /**
+     * R120 / R154 (owner, 12 Dec): a title on a service opens that title in the service's app, from More Like This,
+     * Search's streaming list or anywhere else: the title link from the service's table (or JustWatch's address),
+     * then the app's search with the title, then the app; never only the front page when more is possible.
+     * {@code knownLink} is the title's address on the service when the caller already has it, else "".
+     */
+    public static void openTitle(Activity activity, String service, String kind, long id, String title,
+                                 String knownLink) {
+        Context app = activity.getApplicationContext();
+        Handler main = new Handler(Looper.getMainLooper());
+        Diagnostics.event("provider_handoff_requested", "provider", service, "kind", kind);
+        StreamingRepository.IO.submit(() -> {
+            String link = knownLink == null ? "" : knownLink;
+            if (link.isEmpty() && id > 0)
+                link = lookUpLink(app, service, kind, id);
+            String resolved = StreamingRepository.resolveTitleUrl(link);
+            main.post(() -> {
+                if (activity.isFinishing() || activity.isDestroyed())
+                    return;
+                if (!launchTitle(activity, service, resolved, title))
+                    com.archos.mediacenter.video.leanback.PreviewNotice.show(
+                        activity, "The " + service + " app isn't on this device", true);
+            });
+        });
+    }
+
+    private static String lookUpLink(Context app, String service, String kind, long id) {
+        try {
+            String country = StreamingRepository.country(app);
+            StreamingRepository.Availability availability = StreamingRepository.load(app, kind, id, country);
+            for (StreamingRepository.Offer offer : availability.offers)
+                if (offer.provider.name.equalsIgnoreCase(service))
+                    return StreamingRepository.titleLink(app, kind, id, country, availability, offer.provider.id);
+        } catch (Exception unavailable) {
+            // No link: the app's search with the title, then the app.
+        }
+        return "";
+    }
+
+    /** Tries the title link, then the app's search, then the app; false when the service's app isn't here. */
+    static boolean launchTitle(Activity activity, String service, String url, String title) {
+        String link = StreamingLinks.forApp(service, url);
+        if (StreamingRepository.safeWebUrl(link))
+            for (String pkg : packages(service))
+                if (start(activity, titleIntent(link, pkg))) {
+                    handoff(service, StreamingLinks.TITLE_LINK, Uri.parse(link));
+                    return true;
+                }
+        for (String pkg : packages(service))
+            for (Intent search : searchIntents(title, pkg))
+                if (start(activity, search)) {
+                    handoff(service, StreamingLinks.APP_SEARCH);
+                    return true;
+                }
+        if (openApp(activity, service)) {
+            handoff(service, StreamingLinks.APP_HOME);
+            return true;
+        }
+        return false;
     }
 
     static Intent titleIntent(String url, String pkg) {
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(pkg);
+        // R154: the service's own title form (Netflix's ?source=30 in the address itself).
+        String provider = pkg.startsWith("com.netflix") ? "Netflix" : "";
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(StreamingLinks.forApp(provider, url)))
+                            .setPackage(pkg);
         if (pkg.startsWith("com.netflix"))
             intent.putExtra("source", "30");
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

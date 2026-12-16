@@ -1872,7 +1872,9 @@ public final class PreviewMoviePage extends ScrollView {
                 offer instanceof StreamingActionPresenter.LogoAction
                     ? ((StreamingActionPresenter.LogoAction)offer).provider.name
                     : String.valueOf(offer.getLabel1());
-            TextView open = button(provider, () -> action.accept(offer));
+            // R154: "Open Disney Plus" where no title link is known, so the button never promises the title.
+            TextView open = button(com.archos.mediacenter.video.streaming.StreamingLinks.pill(provider),
+                                   () -> action.accept(offer));
             PreviewIcon.apply(open, "external", 16);
             SupernovaStyle.tintIcons(open);
             open.setTag(offer.getId());
@@ -2282,14 +2284,14 @@ public final class PreviewMoviePage extends ScrollView {
                     card.setTag("remote:" + id);
                     Diagnostics.semantic(card, "details.related.remote." + id);
                     card.setContentDescription(name + " · " + recommendation.provider.name);
-                    // A title on a service opens that service's app straight away, never a Supernova page (D8).
+                    // A title on a service opens that service's app straight away, never a Supernova page (D8);
+                    // R120: on the title itself where the service allows, never only the app's front page.
                     String service = recommendation.provider.name;
+                    String relatedKind = television ? "tv" : "movie";
                     card.setOnClickListener(v -> {
-                        if (!(getContext() instanceof Activity) ||
-                            !com.archos.mediacenter.video.streaming.StreamingActions.openApp(
-                                (Activity)getContext(), service))
-                            com.archos.mediacenter.video.leanback.PreviewNotice.show(
-                                getContext(), "The " + service + " app isn't on this device", true);
+                        if (getContext() instanceof Activity)
+                            com.archos.mediacenter.video.streaming.StreamingActions.openTitle(
+                                (Activity)getContext(), service, relatedKind, id, name, "");
                     });
                     addRecommendation(card, recommendation.provider);
                     shown.add("id:" + id);

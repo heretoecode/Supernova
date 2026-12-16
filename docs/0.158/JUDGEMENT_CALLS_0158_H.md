@@ -130,3 +130,10 @@ can be changed later.
     nothing new in this step.
 64. **R112: interrupted or cancelled requests are "cancelled"**, logged as `metadata_request_cancelled`, no incident;
     a timeout is still a failure.
+65. **R154: only Netflix's form is in the link table** (documented); every other service passes JustWatch's address
+    through, then its search, then the app, and its pill reads "Open <service>" until the owner's test shows a
+    form that lands on the title.
+66. **R154: Test streaming links uses six long-running titles** (one per supported service, by TMDB number) and the
+    same hand-off as Details and Search; the owner presses each row in turn.
+67. **R120: Search's streaming rows now open the service's app, not the browser** (they used to open the web
+    address).
