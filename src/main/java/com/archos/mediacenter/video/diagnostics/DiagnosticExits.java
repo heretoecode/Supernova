@@ -24,6 +24,15 @@ final class DiagnosticExits
         return seen.add(timestamp + ":" + pid);
     }
 
+    /** Item 14: the app's processes that end within this of each other are one exit (12 Dec: three lines for one). */
+    static final long SAME_EXIT_MS = 3000;
+
+    /** True when two process exits are the same exit of the app. */
+    static boolean sameExit(long first, long other)
+    {
+        return Math.abs(first - other) <= SAME_EXIT_MS;
+    }
+
     /** The newest {@link #KEPT} exits, so the record never grows. */
     static Set<String> trimmed(Set<String> seen)
     {

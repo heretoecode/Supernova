@@ -66,7 +66,12 @@ final class PreviewLocalScanState
         String trigger = intent.getStringExtra("trigger");
         if (!Arrays.asList("startup", "resume", "content_change", "android_scan").contains(trigger))
             trigger = "native_import";
+        boolean terminal = Arrays.asList("complete", "partial", "failed", "cancelled").contains(phase);
+        // R167: the import walks every local file but counts only those it had to read again ("checked 0" for a
+        // 42 s scan). Its finish also says how many local files the library holds, the files it compared.
+        long compared = terminal ? localFiles(context) : -1;
         Diagnostics.event("scan_" + phase, "operation_id", state.operation, "batch_id", id, "domain", "local_import",
+                          "local_files_compared", compared,
                           "trigger", trigger, "mode", mode, "source_kind", "local", "stage",
                           intent.getStringExtra("failure_stage"), "failure_class",
                           intent.getStringExtra("failure_class"), "failure_message",
@@ -93,6 +98,24 @@ final class PreviewLocalScanState
             ended.add(id);
             if (ended.size() > 64)
                 ended.remove(ended.iterator().next());
+        }
+    }
+
+    /** How many local (on-device storage) files the library holds; -1 when it can't be read. */
+    static long localFiles(Context context)
+    {
+        try (android.database.Cursor rows = context.getContentResolver().query(
+                 com.archos.mediaprovider.video.VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
+                 new String[] {android.provider.BaseColumns._ID},
+                 com.archos.mediaprovider.video.VideoStore.MediaColumns.DATA + " LIKE '/storage/%' OR "
+                     + com.archos.mediaprovider.video.VideoStore.MediaColumns.DATA + " LIKE '/mnt/%'",
+                 null, null))
+        {
+            return rows == null ? -1 : rows.getCount();
+        }
+        catch (RuntimeException unavailable)
+        {
+            return -1;
         }
     }
 

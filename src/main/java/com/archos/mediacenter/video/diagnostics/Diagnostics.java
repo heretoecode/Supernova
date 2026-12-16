@@ -1702,47 +1702,40 @@ public final class Diagnostics
             long since = sessionState.getLong("exit_evidence_time", 0), latest = since;
             java.util.Set<String> seen = new java.util.HashSet<>(
                 sessionState.getStringSet("exits_logged", java.util.Collections.emptySet()));
-            for (ApplicationExitInfo info : manager.getHistoricalProcessExitReasons(context.getPackageName(), 0, 4))
+            List<ApplicationExitInfo> fresh = new ArrayList<>();
+            for (ApplicationExitInfo info : manager.getHistoricalProcessExitReasons(context.getPackageName(), 0, 8))
             {
                 if (!DiagnosticExits.firstTime(seen, info.getPid(), info.getTimestamp(), since))
                     continue;
                 latest = Math.max(latest, info.getTimestamp());
+                fresh.add(info);
+            }
+            fresh.sort((a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
+            // Item 14 (12 Dec: three lines for one exit): the app's processes ending together are one exit, one line.
+            for (int first = 0; first < fresh.size();)
+            {
+                int end = first + 1;
+                while (end < fresh.size()
+                       && DiagnosticExits.sameExit(fresh.get(first).getTimestamp(), fresh.get(end).getTimestamp()))
+                    end++;
+                List<ApplicationExitInfo> together = fresh.subList(first, end);
+                ApplicationExitInfo info = together.get(0);
+                for (ApplicationExitInfo candidate : together)
+                    if (context.getPackageName().equals(candidate.getProcessName()))
+                        info = candidate;
+                StringBuilder others = new StringBuilder();
+                for (ApplicationExitInfo other : together)
+                    if (other != info)
+                        others.append(others.length() == 0 ? "" : ", ").append(other.getProcessName());
                 event(exitEventName(info.getReason()), "last_actions", sessionState.getString("last_actions", ""),
                       "reason", info.getReason(), "status", info.getStatus(),
                       "importance", info.getImportance(), "pss_kb", info.getPss(), "rss_kb", info.getRss(),
                       "exit_utc_ms", info.getTimestamp(), "exit_pid", info.getPid(), "evidence", "android_os",
-                      "description", info.getDescription(), "process_name", info.getProcessName());
-                // OS ANR/native trace streams may contain file paths and account data.
-                // Export bounded method frames only.
-                if (info.getReason() == ApplicationExitInfo.REASON_ANR)
-                    try (java.io.InputStream input = info.getTraceInputStream())
-                    {
-                        if (input != null)
-                        {
-                            BufferedReader reader =
-                                new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
-                            String line;
-                            StringBuilder frames = new StringBuilder();
-                            int bytes = 0, count = 0;
-                            while ((line = reader.readLine()) != null && bytes < 65536 && count < 40)
-                            {
-                                bytes += line.length();
-                                String trimmed = line.trim();
-                                if (trimmed.matches("at [A-Za-z0-9_.$]+\\([^)]*\\)"))
-                                {
-                                    frames.append(trimmed.replaceAll("\\([^)]*\\)", "(location withheld)"))
-                                        .append('\n');
-                                    count++;
-                                }
-                            }
-                            event("android_anr_stack", "trace", frames.toString(), "frames", count, "evidence",
-                                  "android_os");
-                        }
-                    }
-                    catch (java.io.IOException unavailable)
-                    {
-                        event("android_exit_trace_unavailable");
-                    }
+                      "description", info.getDescription(), "process_name", info.getProcessName(),
+                      "processes", together.size(), "other_processes", others.toString());
+                first = end;
+                for (ApplicationExitInfo ended : together)
+                    anrTrace(ended);
             }
             sessionState.edit()
                 .putLong("exit_evidence_time", latest)
@@ -1753,6 +1746,43 @@ public final class Diagnostics
         {
             error("android_exit_evidence_unavailable", unavailable);
         }
+    }
+
+    /** The bounded method frames of an ANR exit (OS trace streams may contain file paths and account data). */
+    @androidx.annotation.RequiresApi(30)
+    private static void anrTrace(ApplicationExitInfo ended)
+    {
+        // OS ANR/native trace streams may contain file paths and account data.
+        // Export bounded method frames only.
+        if (ended.getReason() == ApplicationExitInfo.REASON_ANR)
+            try (java.io.InputStream input = ended.getTraceInputStream())
+            {
+                if (input != null)
+                {
+                    BufferedReader reader =
+                        new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
+                    String line;
+                    StringBuilder frames = new StringBuilder();
+                    int bytes = 0, count = 0;
+                    while ((line = reader.readLine()) != null && bytes < 65536 && count < 40)
+                    {
+                        bytes += line.length();
+                        String trimmed = line.trim();
+                        if (trimmed.matches("at [A-Za-z0-9_.$]+\\([^)]*\\)"))
+                        {
+                            frames.append(trimmed.replaceAll("\\([^)]*\\)", "(location withheld)"))
+                                .append('\n');
+                            count++;
+                        }
+                    }
+                    event("android_anr_stack", "trace", frames.toString(), "frames", count, "evidence",
+                          "android_os");
+                }
+            }
+            catch (java.io.IOException unavailable)
+            {
+                event("android_exit_trace_unavailable");
+            }
     }
 
     private static synchronized void freeze(String reason)
@@ -2257,6 +2287,15 @@ public final class Diagnostics
                 WRITE_ERRORS.incrementAndGet(); /* Instrumentation must not affect playback or storage operations. */
             }
         }
+    }
+
+    /** True in the app's main process (helper processes share the receivers but must not log twice). */
+    public static boolean mainProcess(Context c)
+    {
+        if (Build.VERSION.SDK_INT < 28)
+            return true;
+        String name = android.app.Application.getProcessName();
+        return name == null || name.equals(c.getPackageName());
     }
 
     /** R171: a day's history file is copied whole (up to this), not cut at one stream's size. */

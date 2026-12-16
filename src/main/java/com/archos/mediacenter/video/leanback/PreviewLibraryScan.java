@@ -104,8 +104,14 @@ public final class PreviewLibraryScan
                     added = progress.total(1);
                     updated = progress.total(2);
                     completed = progress.total(3);
+                    // R195: a scan stopped part-way (the app went to the background, the connection was closed
+                    // under it) is cancelled, not failed, and raises no incident; it resumes at the next scan.
+                    boolean stopped = ScanStopped.interrupted(intent.getStringExtra("failure_class"),
+                                                              intent.getStringExtra("failure_message"),
+                                                              intent.getStringExtra("failure_trace"));
+                    String logged = stopped && next.endsWith("failed") ? next.replace("failed", "cancelled") : next;
                     Diagnostics.event(
-                        "scan_" + next, "operation_id", operation, "batch_id", batch, "trigger", trigger, "source_id",
+                        "scan_" + logged, "operation_id", operation, "batch_id", batch, "trigger", trigger, "source_id",
                         source, "source_kind", intent.getStringExtra("source_kind"), "stage",
                         intent.getStringExtra("failure_stage"), "failure_class", intent.getStringExtra("failure_class"),
                         "failure_message", intent.getStringExtra("failure_message"), "failure_trace",
@@ -118,7 +124,8 @@ public final class PreviewLibraryScan
                             .edit()
                             .putString(
                                 "preview_scan_result",
-                                (progress.total(4) > 0 || next.equals("batch_failed") ? "Partial / failed sources"
+                                (stopped ? "Stopped, resumes next scan"
+                                 : progress.total(4) > 0 || next.equals("batch_failed") ? "Partial / failed sources"
                                                                                       : phase) +
                                     " · " + checked + " checked · " + added + " new · " + updated + " updated" +
                                     (metadataOutcome.equals("metadata_failed") ? " · Metadata could not be queued"
@@ -137,6 +144,10 @@ public final class PreviewLibraryScan
                 }
             }
         };
+        // R167 / item 14: every process of the app heard each scan broadcast and wrote it, so each scan's start,
+        // finish and tally were in the report twice. Only the main process listens and records.
+        if (!Diagnostics.mainProcess(app))
+            return;
         IntentFilter filter = new IntentFilter(app.getPackageName() + ".SCAN_LIFECYCLE");
         filter.addAction(app.getPackageName() + ".LOCAL_IMPORT_LIFECYCLE");
         if (Build.VERSION.SDK_INT >= 33)
