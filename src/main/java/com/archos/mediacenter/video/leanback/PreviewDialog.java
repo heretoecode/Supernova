@@ -173,8 +173,22 @@ public final class PreviewDialog {
             boolean behind = top != null && dialog != top;
             float scale = behind ? BEHIND_SCALE : 1f;
             root.animate().scaleX(scale).scaleY(scale).setDuration(180).start();
-            root.setForeground(behind ? new android.graphics.drawable.ColorDrawable(BEHIND_SHADE) : null);
+            shadeBehind(root, behind);
         }
+    }
+
+    /** R82: the darkening sits on the panel itself, inside its rounded shape (never a square over its window). */
+    static void shadeBehind(View root, boolean behind) {
+        View content = root.findViewById(android.R.id.content);
+        View panel = content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0
+            ? ((ViewGroup) content).getChildAt(0)
+            : null;
+        root.setForeground(null);
+        if (panel == null) {
+            root.setForeground(behind ? SupernovaStyle.behindShade(root, BEHIND_SHADE) : null);
+            return;
+        }
+        panel.setForeground(behind ? SupernovaStyle.behindShade(panel, BEHIND_SHADE) : null);
     }
 
     private static void modalState(List<WeakReference<Dialog>> windows) {

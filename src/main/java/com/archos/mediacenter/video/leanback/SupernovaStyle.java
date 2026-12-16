@@ -602,6 +602,53 @@ public final class SupernovaStyle {
      * P94/P98 (0.158.20): a view whose background is a rounded panel is clipped to it, so nothing (the shadow, a row's
      * fill) shows in the square corners outside the outline. True when it was clipped.
      */
+    /**
+     * R82 (owner, 11 Dec, app-wide): the darkening of a panel behind another is drawn inside the panel's own rounded
+     * shape, never as a rectangle (dark square corners showed outside the white outline). The one piece for every
+     * panel, pop-up and menu.
+     */
+    public static Drawable behindShade(View panel, int colour) {
+        float radius = panel.getBackground() instanceof Box ? ((Box) panel.getBackground()).radius()
+                                                            : dp(panel.getContext(), PANEL_RADIUS_DP);
+        return new RoundShade(colour, radius);
+    }
+
+    /** A rounded, filled shade (R82). */
+    public static final class RoundShade extends Drawable {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float radius;
+
+        RoundShade(int colour, float radius) {
+            paint.setColor(colour);
+            this.radius = radius;
+        }
+
+        public float radius() {
+            return radius;
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            canvas.drawRoundRect(new RectF(getBounds()), radius, radius, paint);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            paint.setAlpha(alpha);
+            invalidateSelf();
+        }
+
+        @Override
+        public void setColorFilter(ColorFilter filter) {
+            paint.setColorFilter(filter);
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
+    }
+
     public static boolean clipToRadius(View view) {
         if (view == null || !(view.getBackground() instanceof Box))
             return false;
