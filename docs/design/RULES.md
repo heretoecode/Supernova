@@ -278,9 +278,12 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   never one icon repeated down a list.
 - **The current choice is a tick on the right.**
 - **Only as wide as the longest item plus the standard padding** (24 px each side), never a fixed width.
-- **Group headings in menus and side panels** (More menu, long-press, Playback Settings, every one): the words
-  **centred on a thin line** ("——— Files & Media ———"), **Title Case** (each word capitalised), a little larger than the
-  rows' second lines (28 px). Pages use icon headings and gaps (owner, 12 Nov).
+- **Group headings in menus and side panels** (More menu, long-press, Playback Settings, every one; R189, owner 14 Dec,
+  replaces the centred Title Case words on a line): **sentence case, white, on the left, with an icon, no lines**, as
+  §5, a little larger than the rows' second lines (28 px). One shared heading piece (`SupernovaStyle.groupHeading`).
+- **Icons in lists of values (R190, owner 14 Dec):** only where they tell items apart: Restore shows an automatic
+  backup with the clock-arrow, your own with the save icon; the year list keeps Any year (∞) and Last 5 years (clock);
+  This year, decades and From / To have none.
 - **A single action at the foot of a panel (Delete row, Delete page, Clear filters) has no heading:** a plain line
   sets it apart (owner, 13 Nov).
 - No menu title; a single list has no heading. **Anything opened from a named item has no title** (menus, side panels

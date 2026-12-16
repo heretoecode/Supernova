@@ -1,5 +1,10 @@
 # Supernova — project status
 
+**16 December 2026: Brief H coding (0.158.26), step 1 of 6.** All step 1 items coded and pushed on
+`claude/supernova-github-access-yfhe89` (bugs R54–R193, the shared keyboard, tab row, switch and flags, one library
+read, diagnostics P121 / every event once / R171). Checklist: `docs/0.158/DONE_CHECKLIST.md` › Brief H, step 1;
+judgement calls: `docs/0.158/JUDGEMENT_CALLS_0158_H.md`. Waiting for conformance green, then the step-1 pause.
+
 Updated 12 December 2026. **Discussion 10–12 Dec:** the 0.158.25 page-by-page review is done (Player to Files,
 R54–R169, `docs/0.158/REVIEW_0158_25.md`); everything approved is in `docs/0.158/NEXT_BUILD_AFTER_0158_25.md`, with
 every relevant NOVA change except the engine (app fixes, Trakt, the watch-history store) and a proposed nine-step
