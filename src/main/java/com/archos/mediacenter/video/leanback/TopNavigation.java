@@ -588,8 +588,8 @@ public final class TopNavigation extends LinearLayout {
         return super.drawChild(canvas, child, time);
     }
 
-    /** The speckle's base colour at its strongest behind the tabs, clear ~115dp down. */
-    static final int FADE_COLOUR = 0x111215;
+    /** The page base (black, R176) at its strongest behind the tabs, clear ~115dp down. */
+    static final int FADE_COLOUR = 0x000000;
     static final float FADE_TOP = .88f, FADE_AT_TABS = .60f;
     /**
      * P113 (owner, 6 Dec): without live blur (Android 11 on the Shield) the dim does the work: a deeper charcoal fade,

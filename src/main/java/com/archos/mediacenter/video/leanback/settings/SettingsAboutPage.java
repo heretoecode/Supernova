@@ -99,7 +99,7 @@ final class SettingsAboutPage extends LinearLayout
         rightScroll = new ScrollView(context);
         rightScroll.setVerticalScrollBarEnabled(false);
         rightScroll.setTag("about.rightScroll");
-        FadeBands.attach(rightScroll);
+        FadeBands.attachOnPage(rightScroll);
         right = new LinearLayout(context);
         right.setOrientation(VERTICAL);
         right.setTag("about.right");

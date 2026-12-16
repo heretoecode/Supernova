@@ -67,7 +67,7 @@ public class PreviewNavigationShadeTest {
         nav.selectTab(4);
         nav.setScrollOffset(10_000);
         assertEquals("utility pages have no fade", 0, nav.fadeAlpha());
-        assertEquals("the speckle's base (RULES §1)", 0x11, TopNavigation.FADE_COLOUR >> 16 & 255);
+        assertEquals("the page base, black (RULES §1, R176)", 0x000000, TopNavigation.FADE_COLOUR);
         assertTrue("no blue cast", (TopNavigation.FADE_COLOUR & 255) - (TopNavigation.FADE_COLOUR >> 16 & 255) < 8);
         host.finish();
     }

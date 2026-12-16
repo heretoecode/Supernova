@@ -11,8 +11,8 @@ import com.archos.mediacenter.video.R;
 public final class PreviewUtilityBackground extends Drawable {
     /** The one page colour (RULES.md). */
     public static final int CHARCOAL = 0xFF16181C;
-    /** The speckled background's base (RULES §1, 0.158 part B). */
-    public static final int SPECKLE_BASE = 0xFF111215;
+    /** The speckled background's base: pure black (owner, 13 Dec, R176; RULES §1; was #111215). */
+    public static final int SPECKLE_BASE = 0xFF000000;
     private static Bitmap image;
     private static Bitmap speckle;
     private final Paint speckPaint = new Paint();

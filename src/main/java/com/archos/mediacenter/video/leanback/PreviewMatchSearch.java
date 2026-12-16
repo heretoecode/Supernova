@@ -174,7 +174,8 @@ public final class PreviewMatchSearch extends LinearLayout {
     }
 
     /** The page's colour: plain charcoal, as every page (RULES). */
-    static final int PAGE = 0xFF16181C;
+    /** R176: the page base is black. */
+    static final int PAGE = 0xFF000000;
 
     /** What the search understands, under the keyboard (mock-up network-files-tabs/14b). */
     private void tips(LinearLayout parent) {

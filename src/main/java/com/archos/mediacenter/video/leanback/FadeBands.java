@@ -20,7 +20,10 @@ public final class FadeBands extends Drawable
 {
     /** 84 px at 1080p. */
     public static final int BAND_DP = 42;
+    /** Panels and pop-ups fade into their own charcoal. */
     private static final int DARK = 0xFF16181C;
+    /** R176: a list on a page fades into the page's black. */
+    public static final int PAGE = 0xFF000000;
     /** P80: the chevron's half-width as a share of the band's height (about 9 px at 1080p). */
     public static final float CHEVRON_SHARE = 0.11f;
 
@@ -28,11 +31,13 @@ public final class FadeBands extends Drawable
     private final Paint band = new Paint();
     private final Paint arrow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float bandHeight;
+    private final int colour;
     private int alpha = 255;
 
-    private FadeBands(View scroll)
+    private FadeBands(View scroll, int colour)
     {
         this.scroll = scroll;
+        this.colour = colour;
         bandHeight = BAND_DP * scroll.getResources().getDisplayMetrics().density;
         arrow.setColor(0xFFFFFFFF);
         // P80 (0.158.21): a small chevron, not a big filled triangle.
@@ -47,7 +52,15 @@ public final class FadeBands extends Drawable
     {
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setVerticalFadingEdgeEnabled(false);
-        scroll.setForeground(new FadeBands(scroll));
+        scroll.setForeground(new FadeBands(scroll, DARK));
+    }
+
+    /** R176: a list straight on a page fades into the page's black, not a panel's charcoal. */
+    public static void attachOnPage(View scroll)
+    {
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setVerticalFadingEdgeEnabled(false);
+        scroll.setForeground(new FadeBands(scroll, PAGE));
     }
 
     /** Which bands show (pure, for tests): {top, foot}. */
@@ -76,8 +89,8 @@ public final class FadeBands extends Drawable
 
     private void drawBand(Canvas canvas, int width, float top, boolean up)
     {
-        int clear = DARK & 0x00FFFFFF;
-        int dark = (DARK & 0x00FFFFFF) | (Math.round(alpha * 0.96f) << 24);
+        int clear = colour & 0x00FFFFFF;
+        int dark = (colour & 0x00FFFFFF) | (Math.round(alpha * 0.96f) << 24);
         band.setShader(new LinearGradient(0, top, 0, top + bandHeight,
                                           up ? dark : clear, up ? clear : dark, Shader.TileMode.CLAMP));
         canvas.drawRect(0, top, width, top + bandHeight, band);
