@@ -12,6 +12,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import org.json.JSONArray;
+import com.archos.mediacenter.video.metadata.AgeRatingFallback;
+import com.archos.mediacenter.video.metadata.OmdbSupplement;
 import org.json.JSONObject;
 
 /** Passive FD-001 overlay, using only territory-scoped cached provider classification. */
@@ -65,10 +67,12 @@ final class PlaybackAgeOverlay extends View {
         StreamingRepository.IO.submit(() -> {
             JSONObject cached = PreviewMetadataCache.read(
                 getContext(), kind, providerId, kind.equals("tv") ? "content_ratings" : "release_dates");
+            String omdb = OmdbSupplement.rated(getContext(), kind, providerId);
             String value = loadCertificate(cached, country,
                 ()
                     -> StreamingRepository.metadata(
-                        getContext(), kind, providerId, kind.equals("tv") ? "content_ratings" : "release_dates"));
+                        getContext(), kind, providerId, kind.equals("tv") ? "content_ratings" : "release_dates"),
+                omdb);
             post(() -> {
                 if (expected != generation)
                     return;
@@ -80,6 +84,11 @@ final class PlaybackAgeOverlay extends View {
 
     /** Direct playback may precede the background queue's last (classification) stage. */
     static String loadCertificate(JSONObject cached, String country, Callable<JSONObject> fetch) {
+        return loadCertificate(cached, country, fetch, null);
+    }
+
+    /** P126: {@code omdbRated} is OMDb's kept rating (only there when the owner entered a key), or null. */
+    static String loadCertificate(JSONObject cached, String country, Callable<JSONObject> fetch, String omdbRated) {
         JSONObject data = cached == null ? null : cached.optJSONObject("data");
         if (data == null)
             try {
@@ -87,7 +96,18 @@ final class PlaybackAgeOverlay extends View {
             } catch (Exception unavailable) {
                 return "";
             }
-        return certificate(data, country);
+        String own = certificate(data, country);
+        if (!own.isEmpty())
+            return own;
+        AgeRatingFallback.Rating other = AgeRatingFallback.choose(data, country, omdbRated, isShow(data));
+        return other == null || !valid(other.rating) ? "" : other.rating;
+    }
+
+    /** TMDB answers a show's ratings with "rating" rows, a film's with release dates. */
+    private static boolean isShow(JSONObject data) {
+        JSONArray regions = data == null ? null : data.optJSONArray("results");
+        JSONObject first = regions == null ? null : regions.optJSONObject(0);
+        return first != null && first.has("rating");
     }
 
     static String certificate(JSONObject data, String country) {

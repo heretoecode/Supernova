@@ -327,7 +327,8 @@ final class PreviewPlaybackLoading extends FrameLayout {
         com.archos.mediacenter.video.streaming.StreamingRepository.IO.submit(() -> {
             org.json.JSONObject cached = com.archos.mediacenter.video.leanback.PreviewMetadataCache.read(
                 app, kind, onlineId, show ? "content_ratings" : "release_dates");
-            String rating = PlaybackAgeOverlay.loadCertificate(cached, country, () -> null);
+            String omdb = com.archos.mediacenter.video.metadata.OmdbSupplement.rated(app, kind, onlineId);
+            String rating = PlaybackAgeOverlay.loadCertificate(cached, country, () -> null, omdb);
             main.post(() -> {
                 boolean known = PlaybackAgeOverlay.valid(rating);
                 age.setText(known ? rating : "");

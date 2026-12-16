@@ -48,7 +48,7 @@ public class P103OneAgeRatingTest
     {
         String page = new String(Files.readAllBytes(Path.of(
             "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewMoviePage.java")));
-        int country = page.indexOf("SharedMetadata.countryCertificate(getContext(), ratingKind(), metadataIdentity())");
+        int country = page.indexOf("SharedMetadata.countryRating(getContext(), ratingKind(), metadataIdentity())");
         int stored = page.indexOf("certificate = storedRating();");
         assertTrue("Details reads the country rating", country > 0);
         assertTrue("before the stored rating", country < stored);

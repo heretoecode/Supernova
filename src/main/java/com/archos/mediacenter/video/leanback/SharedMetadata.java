@@ -17,6 +17,7 @@ import com.archos.mediacenter.video.streaming.StreamingRepository;
 import com.archos.mediacenter.video.utils.SubtitleDiscovery;
 import com.archos.mediacenter.video.utils.VideoMetadata;
 import java.io.Serializable;
+import com.archos.mediacenter.video.metadata.AgeRatingFallback;
 import org.json.*;
 import java.util.*;
 
@@ -294,16 +295,29 @@ public final class SharedMetadata {
      * country set in Settings, from the kept TMDB ratings; "" when not known yet.
      */
     public static String countryCertificate(Context c, String kind, long onlineId) {
+        AgeRatingFallback.Rating rating = countryRating(c, kind, onlineId);
+        return rating == null ? "" : rating.rating;
+    }
+
+    /** P126: the badge for the chosen country, converted from another country's (or OMDb's) when it has none. */
+    public static AgeRatingFallback.Rating countryRating(Context c, String kind, long onlineId) {
         if (c == null || onlineId <= 0)
-            return "";
+            return null;
         JSONObject ratings = PreviewMetadataCache.read(
             c, kind, onlineId, "tv".equals(kind) ? "content_ratings" : "release_dates");
         JSONObject data = ratings == null ? null : ratings.optJSONObject("data");
         String country = StreamingRepository.country(c);
         String found = certificate(data, country);
-        if (found.isEmpty())
-            noBadge(kind, onlineId, noBadgeReason(data, country));
-        return found;
+        if (!found.isEmpty())
+            return AgeRatingFallback.own(found);
+        String omdb = com.archos.mediacenter.video.metadata.OmdbSupplement.rated(c, kind, onlineId);
+        AgeRatingFallback.Rating other = AgeRatingFallback.choose(data, country, omdb, "tv".equals(kind));
+        if (other != null) {
+            converted(kind, onlineId, other);
+            return other;
+        }
+        noBadge(kind, onlineId, noBadgeReason(data, country));
+        return null;
     }
 
     private static final java.util.Set<String> NO_BADGE_LOGGED =
@@ -315,6 +329,15 @@ public final class SharedMetadata {
             return;
         com.archos.mediacenter.video.diagnostics.Diagnostics.event("age_badge_missing", "kind", kind,
             "online_id", onlineId, "reason", reason);
+    }
+
+    /** P126: a badge converted from another country's rating, once per title in each run of the app. */
+    private static void converted(String kind, long onlineId, AgeRatingFallback.Rating rating) {
+        if (NO_BADGE_LOGGED.size() > 2000 || !NO_BADGE_LOGGED.add(kind + onlineId + "converted"))
+            return;
+        com.archos.mediacenter.video.diagnostics.Diagnostics.event("age_badge", "kind", kind,
+            "online_id", onlineId, "reason", "converted", "from", rating.fromCountry,
+            "from_rating", rating.fromRating, "shown", rating.rating);
     }
 
     /**

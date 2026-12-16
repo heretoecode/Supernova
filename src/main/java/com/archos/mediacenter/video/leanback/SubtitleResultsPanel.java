@@ -134,6 +134,8 @@ public final class SubtitleResultsPanel {
                 return true;
             });
             header.setOnFocusChangeListener((v, focused) -> tint(header, focused));
+            // P125: Searching… → results grows to the new size over 150 ms instead of jumping.
+            GrowSmoothly.apply(panel, SupernovaStyle.dp(context, 14));
             showLanguage("");
             tint(header, false);
             dialog.setContentView(room);

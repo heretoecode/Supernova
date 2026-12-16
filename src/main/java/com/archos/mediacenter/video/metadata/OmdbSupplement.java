@@ -186,6 +186,25 @@ public final class OmdbSupplement
         return data == null ? Ratings.EMPTY : parse(data, data.optString("imdbID"), omdbKind(kind));
     }
 
+    /**
+     * P126: OMDb's "Rated" (a US rating) from the kept answer, or null. Only kept when the owner has entered an OMDb
+     * key, so without one this is always null.
+     */
+    public static String rated(Context context, String kind, long titleId)
+    {
+        if (context == null || titleId <= 0 || !("movie".equals(kind) || "tv".equals(kind)))
+        {
+            return null;
+        }
+        JSONObject data = new OmdbRatingsCache(context, kind, titleId).cached();
+        String value = data == null ? "" : data.optString("Rated").trim();
+        if (value.isEmpty() || "N/A".equalsIgnoreCase(value))
+        {
+            return null;
+        }
+        return value;
+    }
+
     private static String omdbKind(String kind)
     {
         return "tv".equals(kind) ? "series" : kind;

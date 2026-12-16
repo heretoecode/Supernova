@@ -210,7 +210,7 @@ public class PlaybackAgeOverlayTest {
     }
 
     @Test
-    public void coldDirectPlaybackLoadsClassificationButCachedMissingRegionStaysHidden() throws Exception {
+    public void coldDirectPlaybackLoadsClassificationAndAMissingRegionIsConverted() throws Exception {
         JSONObject data = new JSONObject("{results:[{iso_3166_1:'GB',rating:'15'}]}");
         int[] requests = {
             0
@@ -221,7 +221,8 @@ public class PlaybackAgeOverlayTest {
         }));
         assertEquals(1, requests[0]);
         JSONObject cached = new JSONObject().put("data", data);
-        assertEquals("", PlaybackAgeOverlay.loadCertificate(cached, "IE", () -> {
+        // P126 (replaces "a missing region stays hidden"): Ireland has none, so the UK's 15 on the common scale.
+        assertEquals("16", PlaybackAgeOverlay.loadCertificate(cached, "IE", () -> {
             fail("A complete cached response must not trigger a regional guess or retry");
             return data;
         }));

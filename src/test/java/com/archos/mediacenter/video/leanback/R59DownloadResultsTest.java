@@ -55,6 +55,9 @@ public class R59DownloadResultsTest
         decor.layout(0, 0, decor.getMeasuredWidth(), decor.getMeasuredHeight());
         ViewGroup panel = decor.findViewWithTag("subtitles.download");
         assertTrue("clipped to its rounded outline", panel.getClipToOutline());
+        // P125: Searching… → results grows to its new size over 150 ms instead of jumping.
+        assertTrue(GrowSmoothly.grows(panel));
+        assertEquals(150, GrowSmoothly.DURATION_MS);
         int shadow = SupernovaStyle.dp(host, SupernovaStyle.PANEL_SHADOW_DP);
         assertTrue("narrower than the old 1,042 px (" + (windowWidth - 2 * shadow) + ")",
                    windowWidth - 2 * shadow < 1042);
