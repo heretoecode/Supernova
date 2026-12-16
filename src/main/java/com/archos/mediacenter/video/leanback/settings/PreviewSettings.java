@@ -948,6 +948,14 @@ public final class PreviewSettings {
         toggle.setThumbTintList(ColorStateList.valueOf(Color.WHITE));
     }
 
+    /** R128: tells a Settings switch whether its row is focused, so it shows the one focused-row look. */
+    public static void focusSwitch(SwitchCompat toggle, boolean focusedRow) {
+        if (toggle.getTrackDrawable() instanceof StandardSwitchDrawable)
+            ((StandardSwitchDrawable) toggle.getTrackDrawable()).setOnFocusedRow(focusedRow);
+        if (toggle.getThumbDrawable() instanceof SettingsSwitchThumb)
+            ((SettingsSwitchThumb) toggle.getThumbDrawable()).setOnFocusedRow(focusedRow);
+    }
+
     static void tintSwitches(View view) {
         int colour = PreviewAccent.color(view.getContext());
         ColorStateList tint = new ColorStateList(

@@ -1191,6 +1191,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                                 android.graphics.PorterDuff.Mode.SRC_IN);
             setAlpha(1f);
             toggle.setAlpha(preference.isEnabled() ? 1f : .4f);
+            PreviewSettings.focusSwitch(toggle, focused);
             setContentDescription(title.getText() + ". " + help + ". " + spoken);
         }
 

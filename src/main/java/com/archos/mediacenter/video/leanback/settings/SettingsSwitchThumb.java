@@ -21,6 +21,18 @@ final class SettingsSwitchThumb extends Drawable
     private final int size;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private boolean checked;
+    private boolean focusedRow;
+
+    /** R128: on a focused row the knob is white. */
+    void setOnFocusedRow(boolean value)
+    {
+        if (focusedRow == value)
+        {
+            return;
+        }
+        focusedRow = value;
+        invalidateSelf();
+    }
 
     SettingsSwitchThumb(Context context)
     {
@@ -69,7 +81,7 @@ final class SettingsSwitchThumb extends Drawable
     {
         Rect b = getBounds();
         int alpha = paint.getAlpha();
-        paint.setColor(checked ? StandardSwitchDrawable.KNOB_ON : StandardSwitchDrawable.KNOB_OFF);
+        paint.setColor(StandardSwitchDrawable.knob(checked, focusedRow));
         paint.setAlpha(alpha);
         canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), Math.min(b.width(), b.height()) / 2f, paint);
     }

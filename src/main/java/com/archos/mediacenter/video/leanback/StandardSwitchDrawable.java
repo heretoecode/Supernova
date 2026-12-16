@@ -64,6 +64,31 @@ public final class StandardSwitchDrawable extends Drawable {
         return onFocusedRow;
     }
 
+    /** A live switch told whether its row is focused (Settings: the row takes focus, never the switch). */
+    public void setOnFocusedRow(boolean value) {
+        if (onFocusedRow == value)
+            return;
+        onFocusedRow = value;
+        invalidateSelf();
+    }
+
+    /**
+     * R128 (owner, 12 Dec; `settings-0158-25/tv/03`): the one switch's track. On a focused (white) row: on = black
+     * track, off = light grey track; at rest as before.
+     */
+    public static int track(boolean on, boolean focusedRow) {
+        if (focusedRow)
+            return on ? FOCUSED_ON_TRACK : FOCUSED_OFF_TRACK;
+        return on ? ON_TRACK : OFF;
+    }
+
+    /** R128: the knob is white on a focused row, on or off (it was dark on the grey track, hollow in Settings). */
+    public static int knob(boolean on, boolean focusedRow) {
+        if (focusedRow)
+            return Color.WHITE;
+        return on ? KNOB_ON : KNOB_OFF;
+    }
+
     public boolean checked() {
         return checked;
     }
@@ -114,16 +139,16 @@ public final class StandardSwitchDrawable extends Drawable {
         RectF track = new RectF(left, b.exactCenterY() - radius, left + w, b.exactCenterY() + radius);
         paint.setStyle(Paint.Style.FILL);
         paint.setShader(null);
-        if (onFocusedRow)
-            paint.setColor(checked ? FOCUSED_ON_TRACK : FOCUSED_OFF_TRACK);
-        else
-            paint.setColor(checked ? ON_TRACK : OFF);
+        paint.setColor(track(checked, onFocusedRow));
         paint.setAlpha(Math.round(alpha * (enabled ? 1f : .4f)));
         c.drawRoundRect(track, radius, radius, paint);
         if (onFocusedRow) {
-            paint.setColor(checked ? Color.WHITE : FOCUSED_ON_TRACK);
-            paint.setAlpha(Math.round(alpha * (enabled ? 1f : .4f)));
-            c.drawCircle(checked ? track.right - radius : track.left + radius, track.centerY(), h * 10f / 26f, paint);
+            if (thumb) {
+                paint.setColor(knob(checked, true));
+                paint.setAlpha(Math.round(alpha * (enabled ? 1f : .4f)));
+                c.drawCircle(checked ? track.right - radius : track.left + radius, track.centerY(), h * 10f / 26f,
+                             paint);
+            }
             return;
         }
         paint.setShader(null);
@@ -134,7 +159,7 @@ public final class StandardSwitchDrawable extends Drawable {
         c.drawRoundRect(track, radius, radius, paint);
         if (thumb) {
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(checked ? KNOB_ON : KNOB_OFF);
+            paint.setColor(knob(checked, false));
             paint.setAlpha(Math.round(alpha * (enabled ? 1f : .4f)));
             c.drawCircle(checked ? track.right - radius : track.left + radius, track.centerY(), h * 10f / 26f, paint);
         }
