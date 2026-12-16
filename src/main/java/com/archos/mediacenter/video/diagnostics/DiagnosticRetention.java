@@ -28,7 +28,8 @@ final class DiagnosticRetention
 
     /** Repeated routine events: thinned when the cap is reached, and not written while it still is. */
     static final Set<String> ROUTINE = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-        "operation_begin", "operation_end", "metadata_package_stage", "artwork_request", "artwork_ready",
+        "operation_begin", "operation_end", "metadata_package_stage", "metadata_package_complete", "artwork_request",
+        "artwork_ready",
         "artwork_operation_begin", "artwork_cancelled", "heartbeat", "focus_navigation", "focus", "transport_read",
         "configuration_changed")));
 

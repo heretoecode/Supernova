@@ -26,7 +26,14 @@ public final class PreviewEnrichmentQueue {
     private static final String[] SECTIONS = {
         "", "credits", "images", "videos", "recommendations", "external_ids", "providers", "seasons", "classification"
     };
-    private static final long STALE = 6L * 60 * 60 * 1000;
+    /**
+     * R97 (0.158.25 report: every start re-staged ~300 titles × 9 parts, about 20 minutes of work and 60–90 garbage
+     * collections a minute): a finished package is refreshed only once it is a week old (was 6 hours); a new title is
+     * always fetched.
+     */
+    static final long STALE = 7L * 24 * 60 * 60 * 1000;
+    /** R97: background work waits this long while a video plays, then looks again. */
+    static final long PLAYING_WAIT_MS = 60_000;
 
     private static Store store(Context context) {
         if (store == null)
@@ -166,6 +173,11 @@ public final class PreviewEnrichmentQueue {
             });
     }
 
+    /** R97: how long background work waits: while playing a minute at a time, else the remote's quiet time. */
+    static long backgroundWait(long remoteWait, boolean playing) {
+        return playing ? Math.max(remoteWait, PLAYING_WAIT_MS) : remoteWait;
+    }
+
     private static void start(Context app) {
         if (retry != null) {
             retry.cancel(false);
@@ -278,7 +290,11 @@ public final class PreviewEnrichmentQueue {
                 id = cursor.getLong(2);
                 stage = cursor.getInt(3);
                 seasonCursor = cursor.getInt(4);
-                long wait = RemoteIdle.background(cursor.getInt(5)) ? RemoteIdle.waitFor() : 0;
+                boolean background = RemoteIdle.background(cursor.getInt(5));
+                // R97: background refreshes wait while the remote is in use (scrolling) and while a video plays.
+                long wait = background ? backgroundWait(RemoteIdle.waitFor(),
+                                                        com.archos.mediacenter.video.utils.PlaybackWriteHold.playing())
+                                       : 0;
                 if (wait > 0) {
                     // R4: background work waits while the remote is in use; the page on screen never does.
                     // A request for the page on screen (start) cancels the wait and runs at once.
@@ -351,8 +367,10 @@ public final class PreviewEnrichmentQueue {
                     stage + 1, stage + 1 == SECTIONS.length ? System.currentTimeMillis() : 0,
                     stage + 1 == SECTIONS.length ? 1 : 0, BACKGROUND, key
                 });
-            Diagnostics.event("metadata_package_stage", "operation_id", operation, "media_id", key, "section",
-                SECTIONS[stage], "complete", stage + 1 == SECTIONS.length);
+            // R97: one summary line per finished title, not an event for every part.
+            if (stage + 1 == SECTIONS.length)
+                Diagnostics.event("metadata_package_complete", "operation_id", operation, "media_id", key,
+                    "parts", SECTIONS.length);
         } catch (Exception failure) {
             // D16 (0.158.9 report): TMDB no longer knows the title itself (404 on its own details, not its extras):
             // stop asking every half hour, record it plainly and put it in Library Care › To fix.

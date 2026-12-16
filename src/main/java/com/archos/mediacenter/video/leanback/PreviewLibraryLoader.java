@@ -36,7 +36,6 @@ import java.util.Calendar;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
-import org.json.JSONObject;
 
 /** Builds an immutable UI snapshot on the loader worker, never querying per card. */
 public final class PreviewLibraryLoader extends AllVideosLoader {
@@ -85,6 +84,8 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
         public String tagline = "";
         public SharedMetadata.Facts homeMetadata;
         public String language = "", studio = "", collection = "";
+        /** R95: a show's episodes watched to the end, counted from its episodes (the show's own count can be 0). */
+        public int watchedEpisodes;
         public String secondary = "";
         public boolean active;
         /** Played at all (any episode, for a series): such a title has left Recently Added. */
@@ -270,12 +271,18 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
             if (group == null)
                 continue;
             Set<String> episodeKeys = new HashSet<>();
+            Set<String> watchedKeys = new HashSet<>();
             Set<Integer> seasonKeys = new HashSet<>();
             Set<String> resolutions = new TreeSet<>(), audios = new TreeSet<>(), codecs = new TreeSet<>();
             for (Entry e : group) {
                 Episode ep = (Episode) e.media;
                 episodeKeys.add(ep.getSeasonNumber() + ":" + ep.getEpisodeNumber());
                 seasonKeys.add(ep.getSeasonNumber());
+                // R95: a show with any episode played is In progress; with every episode watched, Watched.
+                if (watched(ep))
+                    watchedKeys.add(ep.getSeasonNumber() + ":" + ep.getEpisodeNumber());
+                if (ep.getResumeMs() > 0 || ep.getLastPlayed() > 0 || watched(ep))
+                    show.started = true;
                 show.files++;
                 show.bytes += e.bytes;
                 show.knownSizes += e.knownSizes;
@@ -289,6 +296,7 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
                     codecs.add(e.codec);
             }
             show.episodes = episodeKeys.size();
+            show.watchedEpisodes = watchedKeys.size();
             show.seasons = seasonKeys.size();
             show.resolution = resolutions.size() == 1 ? resolutions.iterator().next()
                 : resolutions.isEmpty() ? ""
@@ -504,26 +512,30 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
         s.continuingShows.sort(Comparator.comparingLong((Entry e) -> e.playedAt).reversed());
     }
 
+    /**
+     * R98 (0.158.26): the featured step took 2.9 s of a 5.4 s read when a library page opened. History and episodes
+     * are now indexed once (it scanned every episode and history record for every show), and only the first heroes
+     * get their Home metadata ahead; the hero card reads the rest when it shows them. No taglines (RULES §14).
+     */
+    static final int HOME_METADATA_AHEAD = 8;
+
     private void buildFeatured(Snapshot s, Map<String, ViewingHistory.Record> history) {
         boolean tracking = ViewingHistory.tracking(getContext());
         Set<Long> startedShows = new HashSet<>();
         Map<Long, Set<String>> completed = new HashMap<>();
         Map<Long, Long> times = new HashMap<>();
-        for (Entry show : s.shows)
-            if (tracking && show.onlineId > 0) {
-                String prefix = "tmdb:tv:" + show.onlineId + ":";
-                for (Map.Entry<String, ViewingHistory.Record> record : history.entrySet())
-                    if (record.getKey().startsWith(prefix)) {
-                        ViewingHistory.Record value = record.getValue();
-                        if (value.started || value.completed || value.position > 0)
-                            startedShows.add(show.show);
-                        if (value.completed) {
-                            completed.computeIfAbsent(show.show, k -> new HashSet<>())
-                                .add(record.getKey().substring(prefix.length()));
-                            times.put(show.show, Math.max(times.getOrDefault(show.show, 0L), value.completedAt));
-                        }
-                    }
-            }
+        if (tracking) {
+            Map<Long, List<Long>> byOnline = new HashMap<>();
+            for (Entry show : s.shows)
+                if (show.onlineId > 0)
+                    byOnline.computeIfAbsent(show.onlineId, k -> new ArrayList<>()).add(show.show);
+            for (Map.Entry<String, ViewingHistory.Record> record : history.entrySet())
+                indexHistory(record.getKey(), record.getValue(), byOnline, startedShows, completed, times);
+        }
+        Set<Long> resumedShows = new HashSet<>();
+        for (Entry episode : s.episodes)
+            if (((Video) episode.media).getResumeMs() > 0)
+                resumedShows.add(episode.show);
         for (Entry movie : s.movies) {
             Video video = (Video) movie.media;
             ViewingHistory.Record record = history.get(ViewingHistory.identity(movie));
@@ -533,10 +545,7 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
                 s.featured.add(movie);
         }
         for (Entry show : s.shows) {
-            show.heroEligible = tracking
-                ? !startedShows.contains(show.show)
-                    && s.episodes.stream().noneMatch(e -> e.show == show.show && ((Video) e.media).getResumeMs() > 0)
-                : s.episodes.stream().noneMatch(e -> e.show == show.show && ((Video) e.media).getResumeMs() > 0);
+            show.heroEligible = !resumedShows.contains(show.show) && !(tracking && startedShows.contains(show.show));
             if (show.heroEligible)
                 s.featured.add(show);
         }
@@ -559,19 +568,35 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
             }
         s.featured.sort(Comparator.comparing((Entry e) -> !e.heroSequential)
                 .thenComparing(Comparator.comparingLong((Entry e) -> e.added).reversed()));
-        for (Entry entry : s.featured) {
-            entry.homeMetadata = SharedMetadata.entry(getContext(), entry, true);
-            if (entry.onlineId <= 0)
+        int ahead = Math.min(HOME_METADATA_AHEAD, s.featured.size());
+        for (int i = 0; i < ahead; i++)
+            s.featured.get(i).homeMetadata = SharedMetadata.entry(getContext(), s.featured.get(i), true);
+    }
+
+    /** One pass over history: "tmdb:tv:<id>:<episode>" records mark their show started or completed. */
+    static void indexHistory(String key, ViewingHistory.Record value, Map<Long, List<Long>> byOnline,
+                             Set<Long> startedShows, Map<Long, Set<String>> completed, Map<Long, Long> times) {
+        if (!key.startsWith("tmdb:tv:"))
+            return;
+        int colon = key.indexOf(':', 8);
+        if (colon < 0)
+            return;
+        List<Long> shows;
+        try {
+            shows = byOnline.get(Long.parseLong(key.substring(8, colon)));
+        } catch (NumberFormatException unreadable) {
+            return;
+        }
+        if (shows == null)
+            return;
+        String episode = key.substring(colon + 1);
+        for (Long show : shows) {
+            if (value.started || value.completed || value.position > 0)
+                startedShows.add(show);
+            if (!value.completed)
                 continue;
-            try {
-                JSONObject cache = PreviewMetadataCache.read(
-                    getContext(), entry.media instanceof Movie ? "movie" : "tv", entry.onlineId, "");
-                if (cache != null)
-                    entry.tagline =
-                        cache.optJSONObject("data") == null ? "" : cache.getJSONObject("data").optString("tagline", "");
-            } catch (Exception unavailable) {
-                /* Real indexed synopsis remains available. */
-            }
+            completed.computeIfAbsent(show, k -> new HashSet<>()).add(episode);
+            times.put(show, Math.max(times.getOrDefault(show, 0L), value.completedAt));
         }
     }
 

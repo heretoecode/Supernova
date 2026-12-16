@@ -204,11 +204,24 @@ final class LibraryPageModel
         return Math.max(0, total - show.getEpisodeWatchedCount());
     }
 
+    /** R95: a show's episode count, from the show or (when it says 0) from the episodes found. */
+    static int showEpisodes(Entry e)
+    {
+        int own = ((Tvshow) e.media).getEpisodeCount();
+        return own > 0 ? own : e.episodes;
+    }
+
+    /** R95: a show's watched episodes, the larger of the show's own count and the episodes counted. */
+    static int showWatched(Entry e)
+    {
+        return Math.max(((Tvshow) e.media).getEpisodeWatchedCount(), e.watchedEpisodes);
+    }
+
     static boolean started(Entry e)
     {
         if (e.media instanceof Tvshow)
         {
-            return e.started || ((Tvshow) e.media).getEpisodeWatchedCount() > 0;
+            return e.started || showWatched(e) > 0;
         }
         return e.media instanceof Video && ((Video) e.media).getResumeMs() > 0;
     }
@@ -217,8 +230,8 @@ final class LibraryPageModel
     {
         if (e.media instanceof Tvshow)
         {
-            Tvshow show = (Tvshow) e.media;
-            return show.getEpisodeCount() > 0 && show.getEpisodeWatchedCount() >= show.getEpisodeCount();
+            int episodes = showEpisodes(e);
+            return episodes > 0 && showWatched(e) >= episodes;
         }
         return e.media instanceof Video && PreviewLibraryLoader.watched((Video) e.media);
     }
@@ -291,8 +304,8 @@ final class LibraryPageModel
     {
         if (e.media instanceof Tvshow)
         {
-            Tvshow show = (Tvshow) e.media;
-            return show.getEpisodeCount() <= 0 ? 0f : (float) show.getEpisodeWatchedCount() / show.getEpisodeCount();
+            int episodes = showEpisodes(e);
+            return episodes <= 0 ? 0f : Math.min(1f, (float) showWatched(e) / episodes);
         }
         return rowProgress(e) / 100f;
     }

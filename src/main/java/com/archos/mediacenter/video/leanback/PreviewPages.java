@@ -1269,8 +1269,9 @@ public final class PreviewPages extends FrameLayout {
             @Override
             protected void calculateExtraLayoutSpace(RecyclerView.State state, int[] extraLayoutSpace) {
                 super.calculateExtraLayoutSpace(state, extraLayoutSpace);
+                // R96: two rows built below the screen at all times, so a held key never reaches the last built row.
                 if (tab == 1 || tab == 2)
-                    extraLayoutSpace[1] = Math.max(extraLayoutSpace[1], dp(LOAD_AHEAD_ROW_DP));
+                    extraLayoutSpace[1] = Math.max(extraLayoutSpace[1], dp(RowBuiltAhead.ROWS * LOAD_AHEAD_ROW_DP));
                 // R72: Home lays out the next row down (and keeps the one above), so its cards load before it shows.
                 if (tab == 0) {
                     extraLayoutSpace[0] = Math.max(extraLayoutSpace[0], dp(HomeLoadAhead.ROW_DP));
@@ -1479,8 +1480,14 @@ public final class PreviewPages extends FrameLayout {
         startHeroClock();
         setBackground(null);
         featuredIndex = tab >= 0 && tab < featuredByTab.length ? featuredByTab[tab] : 0;
+        long opening = SystemClock.elapsedRealtime();
         render("tab_change");
         switchingTab = false;
+        // R98: how long a page takes to open, from the press to its first frame.
+        if (tab >= 1 && tab <= 2)
+            list.post(() -> Diagnostics.event("library_page_opened", "tab", tab == 1 ? "movies" : "tv_shows",
+                                              "ms", SystemClock.elapsedRealtime() - opening,
+                                              "loaded", loaded));
         // RULES §16 (owner, 18 Nov 2026): a page left for another one reopens at its top, focus on its first item.
         // Going deeper and back (a poster → Details → Back) does not pass here and keeps its place.
         scrollStates[tab] = null;
@@ -1812,9 +1819,11 @@ public final class PreviewPages extends FrameLayout {
     }
 
     /**
-     * Holding Down or Up on Movies or TV Shows repeats faster than the grid can scroll. A repeat that arrives while
-     * the grid is still moving, or while the focused poster is not on screen, used to send focus to the top; such
-     * repeats now wait for the grid to settle.
+     * Holding Down or Up on Movies or TV Shows repeats faster than the grid can scroll. R96 (owner, 11 Dec: still in
+     * steps, three half-second stops): a repeat no longer waits for the grid to stop moving; two rows are always
+     * built below the screen, so the next row is there to move to and each repeat moves one row at the R41 pace.
+     * Only when the next row is genuinely not built yet does a repeat wait, and then it is kept, not swallowed: it
+     * moves focus as soon as the row is laid out.
      */
     private boolean heldVerticalMustWait(KeyEvent event) {
         if (tab != 1 && tab != 2)
@@ -1830,11 +1839,38 @@ public final class PreviewPages extends FrameLayout {
         View focused = list.findFocus();
         if (focused == null)
         {
+            // Focus between posters (a row being recycled): wait rather than let it fall to the top bar.
             return list.hasFocus() || list.getScrollState() != RecyclerView.SCROLL_STATE_IDLE;
         }
-        return list.getScrollState() != RecyclerView.SCROLL_STATE_IDLE || list.hasPendingAdapterUpdates()
-            || list.isComputingLayout();
+        View item = list.findContainingItemView(focused);
+        int position = item == null ? RecyclerView.NO_POSITION : list.getChildAdapterPosition(item);
+        int step = tab < 3 && listMode[tab] ? 1 : libraryColumns();
+        int next = position + (key == KeyEvent.KEYCODE_DPAD_DOWN ? step : -step);
+        boolean built = position != RecyclerView.NO_POSITION && list.findViewHolderForAdapterPosition(next) != null;
+        boolean wait = RowBuiltAhead.mustWait(position != RecyclerView.NO_POSITION, next >= 0 && next < cells.size(),
+                                              built, list.hasPendingAdapterUpdates() || list.isComputingLayout());
+        if (wait)
+        {
+            keepPress(key == KeyEvent.KEYCODE_DPAD_DOWN ? View.FOCUS_DOWN : View.FOCUS_UP);
+            Diagnostics.event("library_key_waited", "position", position, "next", next, "built", built);
+        }
+        return wait;
     }
+
+    /** R96: a press that had to wait moves focus once the next row is laid out (one try, never two moves). */
+    private void keepPress(int direction) {
+        list.removeCallbacks(keptPress);
+        keptDirection = direction;
+        list.postOnAnimation(keptPress);
+    }
+
+    private int keptDirection;
+    private final Runnable keptPress = () -> {
+        View focused = list.findFocus();
+        View next = focused == null ? null : focused.focusSearch(keptDirection);
+        if (next != null && next != focused && inside(next, list))
+            next.requestFocus(keptDirection);
+    };
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
