@@ -4,6 +4,10 @@
 `claude/supernova-github-access-yfhe89` (bugs R54–R193, the shared keyboard, tab row, switch and flags, one library
 read, diagnostics P121 / every event once / R171). Checklist: `docs/0.158/DONE_CHECKLIST.md` › Brief H, step 1;
 judgement calls: `docs/0.158/JUDGEMENT_CALLS_0158_H.md`. Waiting for conformance green, then the step-1 pause.
+**Step 2 coded too (owner, 16 Dec: "move on to step 2 while the build runs"):** player pop-ups and seek pictures
+(R57–R62, R69, P122–P125), P126 age-rating fallback, Home (P127, P128, R72), Customise Home (R74–R84), library pages
+(R85–R94; R94's logos not built), library bugs (R95–R98) and deleting (R99–R103). Checklist rows 18–24, judgement
+calls 23–51. Needs its own green conformance run on the latest head before the step-2 pause.
 
 Updated 12 December 2026. **Discussion 10–12 Dec:** the 0.158.25 page-by-page review is done (Player to Files,
 R54–R169, `docs/0.158/REVIEW_0158_25.md`); everything approved is in `docs/0.158/NEXT_BUILD_AFTER_0158_25.md`, with

@@ -121,6 +121,13 @@ Left / Right (RULES §8); two choices are chips.
 - **Clean Up** (a heading centred on a thin line, on every delete warning): Also clear viewing history in Supernova (the
   official mark, monochrome; off) · Also remove it from your Trakt history (Trakt's official one-colour logo; off) ·
   Delete the folder if it's left empty (folder icon; **on**; the folder goes only if nothing at all is left in it).
+- **Layout (R99, owner 11 Dec):** the warning sits just under the top bar and never runs past the screen's foot;
+  heading "Delete <title>?" with the bin for a film or a show alike; Select all is one switch (no icon); four episodes
+  show, with the list's arrows in the right margin, fewer rows (no gap) when there are fewer; then Clean Up, then the
+  total, then the buttons. An episode with no TMDB name reads "S2026 E1202 · Episode 1202".
+- **After Delete (R100):** when the whole title goes, its poster leaves at once and the others close up; a notice
+  says "Deleting <title> · n files", then "Deleted". If a file can't be deleted, the title comes back and the notice
+  names the file and why. The grid's gaps are worked out again after every removal (R101).
 - **"This can't be undone."** appears **only while Delete is focused**, beside the button, in white, with a full stop
   (owner, 20 Nov: no exclamation mark). Left-aligned throughout (RULES §7b).
 
