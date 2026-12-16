@@ -27,7 +27,7 @@ public class R174ArtworkShadeTest
     private static final int GREY = 0xFF808080;
 
     @Test
-    public void theCaptionPanelStaysFlatToTheLine()
+    public void theCaptionPanelStaysFlatToTheLine() throws Exception
     {
         int caption = 100;
         Bitmap bitmap = Bitmap.createBitmap(280, 520, Bitmap.Config.ARGB_8888);
@@ -44,6 +44,12 @@ public class R174ArtworkShadeTest
         }
         assertTrue("the artwork above still has its shade",
                    Color.red(bitmap.getPixel(2, 200)) < Color.red(bitmap.getPixel(140, 200)) - 20);
+        android.widget.ImageView shown = new android.widget.ImageView(RuntimeEnvironment.getApplication());
+        shown.setImageBitmap(bitmap);
+        shown.measure(android.view.View.MeasureSpec.makeMeasureSpec(280, android.view.View.MeasureSpec.EXACTLY),
+                      android.view.View.MeasureSpec.makeMeasureSpec(520, android.view.View.MeasureSpec.EXACTLY));
+        shown.layout(0, 0, 280, 520);
+        PreviewPagesTest.capture(shown, "r174-caption-flat");
     }
 
     @Test

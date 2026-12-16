@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config;
 public class R70HeroEdgeAlwaysTest
 {
     @Test
-    public void theHeroHasItsEdgeAtRestFocusedAndAfter()
+    public void theHeroHasItsEdgeAtRestFocusedAndAfter() throws Exception
     {
         CinematicCard card = new CinematicCard(RuntimeEnvironment.getApplication());
         assertTrue("at rest, straight after a change", card.getForeground() instanceof ArtworkEdge);
@@ -31,5 +31,10 @@ public class R70HeroEdgeAlwaysTest
         assertTrue("More focused", card.getForeground() instanceof ArtworkEdge);
         card.clearChildFocus(more);
         assertTrue("focus gone to the top bar", card.getForeground() instanceof ArtworkEdge);
+        card.setBackgroundColor(0xFF2A3A55);
+        card.measure(android.view.View.MeasureSpec.makeMeasureSpec(908, android.view.View.MeasureSpec.EXACTLY),
+                     android.view.View.MeasureSpec.makeMeasureSpec(410, android.view.View.MeasureSpec.EXACTLY));
+        card.layout(0, 0, 908, 410);
+        PreviewPagesTest.capture(card, "r70-hero-edge-after-focus");
     }
 }

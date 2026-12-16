@@ -44,7 +44,7 @@ public class R177R178HeroButtonTest
     }
 
     @Test
-    public void restingIsAnOutlineFocusedIsTheWhiteBox()
+    public void restingIsAnOutlineFocusedIsTheWhiteBox() throws Exception
     {
         Context c = RuntimeEnvironment.getApplication();
         TextView more = TvButton.create(c, "More", () -> { }, false);
@@ -59,5 +59,21 @@ public class R177R178HeroButtonTest
         Drawable focused = states.getCurrent();
         assertTrue(focused instanceof SupernovaStyle.Box);
         assertEquals(SupernovaStyle.FOCUS_FILL, ((SupernovaStyle.Box) focused).fill());
+        android.widget.LinearLayout row = new android.widget.LinearLayout(c);
+        row.setBackgroundColor(0xFF3A4250);
+        row.setPadding(24, 24, 24, 24);
+        TextView resting = TvButton.create(c, "More", () -> { }, false);
+        SupernovaStyle.applyArtworkButton(resting);
+        TextView play = TvButton.create(c, "Play", () -> { }, false);
+        SupernovaStyle.applyArtworkButton(play);
+        play.getBackground().setState(new int[] {android.R.attr.state_enabled, android.R.attr.state_focused});
+        row.addView(play, new android.widget.LinearLayout.LayoutParams(-2, -2));
+        android.widget.LinearLayout.LayoutParams gap = new android.widget.LinearLayout.LayoutParams(-2, -2);
+        gap.leftMargin = 24;
+        row.addView(resting, gap);
+        row.measure(android.view.View.MeasureSpec.makeMeasureSpec(480, android.view.View.MeasureSpec.EXACTLY),
+                    android.view.View.MeasureSpec.makeMeasureSpec(140, android.view.View.MeasureSpec.EXACTLY));
+        row.layout(0, 0, 480, 140);
+        PreviewPagesTest.capture(row, "r177-hero-buttons");
     }
 }

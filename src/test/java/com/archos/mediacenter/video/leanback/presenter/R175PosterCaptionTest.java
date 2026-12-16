@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config;
 public class R175PosterCaptionTest
 {
     @Test
-    public void theThreeLinesAreEvenlySpacedOnARestingAndAFocusedCard()
+    public void theThreeLinesAreEvenlySpacedOnARestingAndAFocusedCard() throws Exception
     {
         for (boolean focused : new boolean[] {false, true})
         {
@@ -35,6 +35,8 @@ public class R175PosterCaptionTest
             card.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                          View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
             card.layout(0, 0, card.getMeasuredWidth(), card.getMeasuredHeight());
+            com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(card,
+                focused ? "r175-poster-caption-focused" : "r175-poster-caption-rest");
             ViewGroup caption = card.caption;
             TextView title = (TextView) caption.getChildAt(0);
             TextView second = (TextView) caption.getChildAt(1);
