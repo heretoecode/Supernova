@@ -126,16 +126,33 @@ public final class SearchLanding
         {
             return result;
         }
-        for (String part : value.split("[,|]"))
+        // R186 (owner, 14 Dec: a person called "Jr.)"): roles go first, whole, even with a comma inside them, so a
+        // split never lands inside brackets; stray brackets are dropped; "Jr." and the like stay with their name.
+        String plain = value.replaceAll("\\([^()]*\\)", "").replaceAll("[()]", "");
+        for (String part : plain.split("[,|]"))
         {
-            String name = part.replaceAll("\\(.*?\\)", "").trim();
-            if (!name.isEmpty() && !result.contains(name))
+            String name = part.trim();
+            if (name.isEmpty())
+            {
+                continue;
+            }
+            if (SUFFIX.matcher(name).matches() && !result.isEmpty())
+            {
+                int last = result.size() - 1;
+                result.set(last, result.get(last) + " " + name);
+                continue;
+            }
+            if (!result.contains(name))
             {
                 result.add(name);
             }
         }
         return result;
     }
+
+    /** Name endings that follow a comma but belong to the name before it ("Robert Downey, Jr."). */
+    private static final java.util.regex.Pattern SUFFIX =
+        java.util.regex.Pattern.compile("(?i)(jr|sr|jnr|snr)\\.?|i{2,3}|iv|v|vi");
 
     private static List<Card> ranked(Map<String, Set<String>> keys, Map<String, String> names,
                                      Map<String, String> art, int most)

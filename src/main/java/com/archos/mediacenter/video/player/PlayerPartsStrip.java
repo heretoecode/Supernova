@@ -419,6 +419,7 @@ final class PlayerPartsStrip implements PlayerController.Strip
                          : playing ? (float)(position - part.startMs) / (part.endMs - part.startMs)
                                    : 0f;
         card.progress.set(fraction);
+        showProgress(card, fraction, position >= part.endMs);
     }
 
     private void updateEpisode(Card card, PlaybackEpisodes.Item item, long currentId, long position)
@@ -435,6 +436,14 @@ final class PlayerPartsStrip implements PlayerController.Strip
         else if (item.resumeMs > 0 && item.durationMs > 0)
             fraction = Math.min(1f, (float)item.resumeMs / item.durationMs);
         card.progress.set(fraction);
+        showProgress(card, fraction, !playing && item.watched);
+    }
+
+    /** R184: the shared corner badge (RULES §14c), the only sign of progress on a strip card. */
+    private static void showProgress(Card card, float fraction, boolean watched)
+    {
+        com.archos.mediacenter.video.leanback.ProgressBadge.apply(
+            card.view, fraction, watched, com.archos.mediacenter.video.leanback.ProgressBadge.SIZE_PX_1080);
     }
 
     private void jumpTo(PlaybackParts.Part part)
@@ -596,12 +605,9 @@ final class PlayerPartsStrip implements PlayerController.Strip
         text.addView(card.title);
         text.addView(card.subtitle);
         card.view.addView(text, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        // R184 (owner, 14 Dec; PLAYER.md "no bars"): the card keeps how far through it is, but shows it only as the
+        // corner badge (tick for watched, pie for the current), never as a bar along its foot.
         card.progress = new ProgressLine(context);
-        FrameLayout.LayoutParams line = new FrameLayout.LayoutParams(-1, dp(2), Gravity.BOTTOM);
-        line.leftMargin = dp(7);
-        line.rightMargin = dp(7);
-        line.bottomMargin = dp(4);
-        card.view.addView(card.progress, line);
         card.view.setContentDescription(name);
         return card;
     }

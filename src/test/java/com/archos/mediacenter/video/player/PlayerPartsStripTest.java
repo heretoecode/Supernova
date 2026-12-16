@@ -226,6 +226,50 @@ public class PlayerPartsStripTest
         }
     }
 
+    /**
+     * R184 (owner, 14 Dec; PLAYER.md "no bars"): the cards drew a white bar along their foot. Now the only sign of
+     * progress is the corner badge: a pie on the part playing, a tick on one already played.
+     */
+    @Test
+    public void cardsShowTheCornerBadgeAndNoBar() throws Exception
+    {
+        Fixture fixture = new Fixture();
+        fixture.parts = parts();
+        fixture.position = 700000;
+        Host host = host(fixture);
+        try {
+            assertTrue(host.strip.open());
+            for (View card : host.strip.cardViews())
+                assertFalse("no bar along a card's foot", holdsBar(card));
+            View played = host.strip.cardViews().get(0).findViewWithTag("progress.badge");
+            View playing = host.strip.cardViews().get(1).findViewWithTag("progress.badge");
+            View ahead = host.strip.cardViews().get(2).findViewWithTag("progress.badge");
+            assertTrue("a tick on the part already played", played != null);
+            assertTrue("a pie on the part playing", playing != null);
+            assertTrue("nothing on a part not reached", ahead == null);
+            View root = host.strip.view().getRootView();
+            root.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                         View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, 1920, 600);
+            com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(root, "r184-strip-cards-no-bar");
+        } finally {
+            host.controller.pause().stop().destroy();
+        }
+    }
+
+    private static boolean holdsBar(View view)
+    {
+        if (view instanceof PlayerPartsStrip.ProgressLine)
+            return true;
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++)
+                if (holdsBar(group.getChildAt(i)))
+                    return true;
+        }
+        return false;
+    }
+
     @Test
     public void timesReadLikeTheMockUps()
     {
