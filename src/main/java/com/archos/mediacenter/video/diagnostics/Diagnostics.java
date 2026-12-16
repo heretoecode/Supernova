@@ -1431,6 +1431,17 @@ public final class Diagnostics
     }
 
     private static final DiagnosticActions.Presses PRESSES = new DiagnosticActions.Presses();
+    private static final DiagnosticMark MARK = new DiagnosticMark();
+
+    /** P121 (1): Menu pressed three times quickly drops a marker: the page, the focused item and the time. */
+    private static void markMoment(Activity activity, String screen, View focused)
+    {
+        long now = System.currentTimeMillis();
+        String time = new java.text.SimpleDateFormat("HH:mm:ss", Locale.UK).format(new Date(now));
+        event("owner_mark", "screen", screen, "item", DiagnosticActions.item(focused), "local_time", time,
+              "utc_offset_minutes", utcOffsetMinutes(now), "last_actions", DiagnosticActions.joined());
+        android.widget.Toast.makeText(activity, "Moment marked at " + time, android.widget.Toast.LENGTH_SHORT).show();
+    }
     private static final DiagnosticActions.Settings SETTING_CHANGES = new DiagnosticActions.Settings();
     private static final Map<String, Object> SETTINGS_SEEN = new java.util.concurrent.ConcurrentHashMap<>();
     private static volatile String openPage = "";
@@ -1451,6 +1462,8 @@ public final class Diagnostics
             int code = key.getKeyCode();
             boolean ok = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
                 || code == KeyEvent.KEYCODE_NUMPAD_ENTER;
+            if (key.getAction() == android.view.KeyEvent.ACTION_DOWN && MARK.press(code, SystemClock.uptimeMillis()))
+                markMoment(activity, screen, focused);
             if (key.getAction() == android.view.KeyEvent.ACTION_DOWN)
             {
                 String signal = PRESSES.press(code, focused, SystemClock.uptimeMillis());
@@ -1541,6 +1554,9 @@ public final class Diagnostics
         openPage = to == null ? "" : to;
         openPageAt = uptimeMs;
         action("opened " + openPage);
+        // P121 (2): smoothness per page: the frame summary is cut where the page changes and names the page.
+        for (DiagnosticFrameSampler sampler : FRAME_SAMPLERS.values())
+            sampler.page(openPage);
     }
 
     /** A setting put back to what it was within a minute: a frustration signal. */

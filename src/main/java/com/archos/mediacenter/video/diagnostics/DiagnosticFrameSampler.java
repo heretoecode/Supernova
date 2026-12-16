@@ -31,6 +31,13 @@ final class DiagnosticFrameSampler implements Choreographer.FrameCallback, AutoC
         Choreographer.getInstance().postFrameCallback(this);
     }
 
+    /** P121 (2): the page shown changed; frames so far belong to the page before. */
+    void page(String page)
+    {
+        if (!closed)
+            metrics.page(System.nanoTime(), page);
+    }
+
     @Override public void close()
     {
         closed = true;

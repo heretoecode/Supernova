@@ -8,6 +8,7 @@ public final class DiagnosticFrameMetrics
     private final String screen;
     private final BiConsumer<String, Object[]> sink;
     private long previous, frames, slow, longest, started;
+    private String page = "";
 
     public DiagnosticFrameMetrics(String screen, long openedNanos, BiConsumer<String, Object[]> sink)
     {
@@ -31,9 +32,18 @@ public final class DiagnosticFrameMetrics
             flush(nanos, "minute");
     }
 
+    /** P121 (2): the frames so far are summarised for the page before; later frames count for {@code next}. */
+    public void page(long nanos, String next)
+    {
+        if (frames > 0)
+            flush(nanos, "page_changed");
+        page = next == null ? "" : next;
+    }
+
     public void flush(long nanos, String reason)
     {
-        sink.accept("ui_frame_summary", new Object[] {"screen", screen, "frames", frames, "slow_frames", slow,
+        sink.accept("ui_frame_summary", new Object[] {"screen", screen, "page", page, "frames", frames,
+                                                      "slow_frames", slow,
                                                       "threshold_ms", 32, "longest_ms", longest / 1_000_000.0,
                                                       "window_ms", Math.max(0, nanos - started) / 1_000_000, "reason",
                                                       reason, "measurement", "choreographer_callback_delta"});

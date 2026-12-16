@@ -298,7 +298,41 @@ public final class SharedMetadata {
             return "";
         JSONObject ratings = PreviewMetadataCache.read(
             c, kind, onlineId, "tv".equals(kind) ? "content_ratings" : "release_dates");
-        return certificate(ratings == null ? null : ratings.optJSONObject("data"), StreamingRepository.country(c));
+        JSONObject data = ratings == null ? null : ratings.optJSONObject("data");
+        String country = StreamingRepository.country(c);
+        String found = certificate(data, country);
+        if (found.isEmpty())
+            noBadge(kind, onlineId, noBadgeReason(data, country));
+        return found;
+    }
+
+    private static final java.util.Set<String> NO_BADGE_LOGGED =
+        java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
+    /** P121 (R71): why a title shows no age badge, once per title and reason in each run of the app. */
+    private static void noBadge(String kind, long onlineId, String reason) {
+        if (NO_BADGE_LOGGED.size() > 2000 || !NO_BADGE_LOGGED.add(kind + onlineId + reason))
+            return;
+        com.archos.mediacenter.video.diagnostics.Diagnostics.event("age_badge_missing", "kind", kind,
+            "online_id", onlineId, "reason", reason);
+    }
+
+    /**
+     * R71: "not_fetched" (the ratings aren't kept yet), "none_for_country" (other countries have one) or
+     * "none_anywhere".
+     */
+    public static String noBadgeReason(JSONObject data, String country) {
+        JSONArray regions = data == null ? null : data.optJSONArray("results");
+        if (regions == null)
+            return "not_fetched";
+        for (int i = 0; i < regions.length(); i++) {
+            JSONObject region = regions.optJSONObject(i);
+            if (region == null || country.equals(region.optString("iso_3166_1")))
+                continue;
+            if (!certificate(data, region.optString("iso_3166_1")).isEmpty())
+                return "none_for_country";
+        }
+        return "none_anywhere";
     }
 
     public static String certificate(JSONObject data, String country) {

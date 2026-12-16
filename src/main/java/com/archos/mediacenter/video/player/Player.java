@@ -531,6 +531,9 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                 if (log.isDebugEnabled())
                     log.debug("CONFIG modeId before video start is {}", currentModeId);
                 mCurrentRefreshRate = d.getRefreshRate();
+                // P121: every switch attempt and how it ended.
+                Diagnostics.event("refresh_rate_switch_result", "outcome", "switched", "refresh_hz",
+                                  d.getRefreshRate(), "retries_left", numberRetries);
             }
             else
             {
@@ -544,6 +547,8 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                     return;
                 }
                 log.warn("CONFIG failed to set modeId to {} it is still {}", wantedModeId, currentModeId);
+                Diagnostics.event("refresh_rate_switch_result", "outcome", "failed", "refresh_hz",
+                                  d.getRefreshRate(), "wanted_mode", wantedModeId, "mode", currentModeId);
                 Toast.makeText(mContext, R.string.refreshrate_failed, Toast.LENGTH_SHORT).show();
             }
         }
@@ -2207,6 +2212,14 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
             {
                 float wantedFps = (float)((double)video.fpsRate / (double)video.fpsScale);
                 mCurrentFps = wantedFps;
+                // P121: the film's frame rate, the refresh-rate setting and what the switch will try.
+                Display shown = mWindow == null || mWindow.getDecorView() == null ? null
+                                                                                   : mWindow.getDecorView().getDisplay();
+                Diagnostics.event("refresh_rate_switch", "video_fps", wantedFps, "setting", refreshRateSwitchMode,
+                                  "route", !refreshRateSwitchEnabled ? "off"
+                                           : refreshRateSwitchMode == 2 && Build.VERSION.SDK_INT >= 31
+                                               ? "set_frame_rate" : "display_mode",
+                                  "refresh_hz_before", shown == null ? -1 : shown.getRefreshRate());
 
                 if (refreshRateSwitchEnabled)
                 {

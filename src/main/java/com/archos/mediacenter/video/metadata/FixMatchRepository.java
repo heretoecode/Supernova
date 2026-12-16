@@ -117,6 +117,7 @@ public final class FixMatchRepository
     public List<Candidate> search(String query, String scope, String currentKind, long currentId,
                                    BooleanSupplier cancelled) throws Exception
     {
+        long started = android.os.SystemClock.elapsedRealtime();
         List<ForgivingMatchSearch.Hit> hits = ForgivingMatchSearch.search(query, scope,
             new ForgivingMatchSearch.Gateway() {
                 @Override public JSONObject tmdb(String path, Map<String, String> parameters) throws Exception
@@ -136,11 +137,37 @@ public final class FixMatchRepository
                                                   hit.score(), hit.bestMatch());
             result.add(candidate);
         }
+        // P121 (R110): each Fix match search: what was searched, how many came back and how long it took.
+        com.archos.mediacenter.video.diagnostics.Diagnostics.event("fix_match_search", "query", query, "scope", scope,
+            "results", result.size(), "ms", android.os.SystemClock.elapsedRealtime() - started, "cancelled",
+            cancelled.getAsBoolean());
         return List.copyOf(result);
     }
 
     /** TV candidates require the file's known season/episode. This API never guesses episode numbers. */
     public void apply(long videoId, Candidate candidate, int season, int episode, BooleanSupplier cancelled)
+        throws Exception
+    {
+        long started = android.os.SystemClock.elapsedRealtime();
+        try
+        {
+            int refreshed = applyMatch(videoId, candidate, season, episode, cancelled);
+            // P121 (R110): the match chosen, "saved", and what was refreshed.
+            com.archos.mediacenter.video.diagnostics.Diagnostics.event("fix_match_saved", "kind", candidate.kind,
+                "tmdb_id", candidate.id, "best_match", candidate.bestMatch, "was_current", candidate.currentMatch,
+                "season", season, "episode", episode, "records_refreshed", refreshed, "ms",
+                android.os.SystemClock.elapsedRealtime() - started);
+        }
+        catch (Exception failure)
+        {
+            com.archos.mediacenter.video.diagnostics.Diagnostics.event("fix_match_not_saved", "kind",
+                candidate == null ? "" : candidate.kind, "why", failure.getClass().getSimpleName(), "ms",
+                android.os.SystemClock.elapsedRealtime() - started);
+            throw failure;
+        }
+    }
+
+    private int applyMatch(long videoId, Candidate candidate, int season, int episode, BooleanSupplier cancelled)
         throws Exception
     {
         if (com.archos.mediaprovider.video.PersonalVideoActions.isPersonal(context, videoId))
@@ -205,6 +232,7 @@ public final class FixMatchRepository
             com.archos.mediaprovider.video.LibraryHealthEvidence.Kind.NOT_MATCHED);
         PreviewLibraryLoader.invalidateHistoryCache(context);
         context.getContentResolver().notifyChange(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
+        return batches.size();
     }
 
     private static Map<String, Object> userState(SQLiteDatabase database, long id) throws IOException

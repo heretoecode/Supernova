@@ -1819,7 +1819,7 @@ public final class PreviewSearch extends LinearLayout {
         waiting.loading = true;
         items.add(waiting);
         Context app = activity.getApplicationContext();
-        fetchOnline(request, () -> SearchStreaming.worldOf(app, film.getOnlineId(), film.getName(),
+        fetchOnline(request, "related_titles", () -> SearchStreaming.worldOf(app, film.getOnlineId(), film.getName(),
                                                            film.getYear(), owned, () -> request != generation));
     }
 
@@ -1845,7 +1845,7 @@ public final class PreviewSearch extends LinearLayout {
         Context app = activity.getApplicationContext();
         long id = film.getOnlineId();
         String name = person;
-        fetchOnline(request, () -> SearchStreaming.fromPerson(app, id, name, owned, () -> request != generation));
+        fetchOnline(request, "person_titles", () -> SearchStreaming.fromPerson(app, id, name, owned, () -> request != generation));
     }
 
     /**
@@ -1853,7 +1853,8 @@ public final class PreviewSearch extends LinearLayout {
      * library search) and within {@link #ONLINE_LIMIT_MS}: past it the loading row fades out and a late answer is
      * dropped.
      */
-    private void fetchOnline(int request, java.util.function.Supplier<SearchStreaming.Group> fetch) {
+    private void fetchOnline(int request, String asked,
+                             java.util.function.Supplier<SearchStreaming.Group> fetch) {
         java.util.concurrent.atomic.AtomicBoolean settled = new java.util.concurrent.atomic.AtomicBoolean();
         long started = SystemClock.elapsedRealtime();
         main.postDelayed(() -> {
@@ -1874,7 +1875,9 @@ public final class PreviewSearch extends LinearLayout {
             main.post(() -> {
                 if (!settled.compareAndSet(false, true) || request != generation || !isAttachedToWindow())
                     return;
-                Diagnostics.event("search_online", "ms", took, "count", group == null ? 0 : group.titles.size());
+                // R152 / item 16: what the streaming search asked, how long it took and how many came back.
+                Diagnostics.event("search_online", "asked", asked, "ms", took, "count",
+                                  group == null ? 0 : group.titles.size());
                 if (group == null) {
                     fadeOutLoading();
                     return;

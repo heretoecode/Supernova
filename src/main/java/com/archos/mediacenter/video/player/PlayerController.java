@@ -1931,7 +1931,36 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         VideoMetadata playing = Player.sPlayer == null ? null : Player.sPlayer.getVideoMetadata();
         long at = SeekThumbnailPreferences.pictureAt(mode, position,
                                                      playing == null ? null : playing.getChapters());
-        return engine.nearest(at);
+        android.graphics.Bitmap picture = engine.nearest(at);
+        seekPictureTally(mode, picture != null);
+        return picture;
+    }
+
+    /** P121 (R61): each seek's pictures shown against those missed, written when the next seek starts. */
+    private int seekShown;
+    private int seekMissed;
+    private long seekLastAt;
+    private String seekMode = "";
+
+    private void seekPictureTally(String mode, boolean shown) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - seekLastAt > 2000)
+            flushSeekPictureTally();
+        seekLastAt = now;
+        seekMode = mode;
+        if (shown)
+            seekShown++;
+        else
+            seekMissed++;
+    }
+
+    private void flushSeekPictureTally() {
+        if (seekShown + seekMissed == 0)
+            return;
+        com.archos.mediacenter.video.diagnostics.Diagnostics.event("seek_preview_pictures", "mode", seekMode,
+            "shown", seekShown, "missed", seekMissed);
+        seekShown = 0;
+        seekMissed = 0;
     }
 
     /**

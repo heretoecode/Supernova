@@ -116,6 +116,9 @@ public final class LogicalBackupExporter
         EnumSet<BackupCategory> categories = EnumSet.copyOf(selected);
         if (!LogicalBackupArchive.registered().containsAll(categories))
             throw new IOException("Selected backup category is not implemented yet; no backup was created");
+        // R169 (15 Dec report: 9.4 s of 11 s went on gathering): each stage of the gathering is timed.
+        com.archos.mediacenter.video.diagnostics.DiagnosticJobs.Job job =
+            com.archos.mediacenter.video.diagnostics.DiagnosticJobs.begin("Backup gathering");
         try
         {
             LogicalBackupCatalog catalog =
@@ -125,16 +128,20 @@ public final class LogicalBackupExporter
                                                    categories.contains(BackupCategory.TITLE_PLAYBACK),
                                                    categories.contains(BackupCategory.MATCHES));
             // Allocate the private opaque origin before the consistency snapshot; this is never an archive setting.
+            job.step("library catalogue");
             if (catalog != null || categories.contains(BackupCategory.BOOKMARKS))
                 new PortableTitleReferences(context, catalog == null ? null : catalog.snapshot);
+            job.step("title references");
             var preferences = PreferenceManager.getDefaultSharedPreferences(context);
             Map<String, Object> before = steady(preferences.getAll());
             var health = context.getSharedPreferences(SupernovaLibraryPolicy.HEALTH, 0);
             Map<String, Object> healthBefore = steady(health.getAll());
             PortablePhysicalReferences physical =
                 catalog == null ? null : new PortablePhysicalReferences(context, catalog.physical);
+            job.step("file references");
             MediaMatchInventory matchInventory =
                 categories.contains(BackupCategory.MATCHES) ? MediaMatchInventory.capture(context) : null;
+            job.step("match inventory");
             if (matchInventory != null)
             {
                 matchInventory.validatePhysical(physical);
@@ -152,6 +159,7 @@ public final class LogicalBackupExporter
                         throw new IOException("Identification changed during backup; retry");
                 }
             }
+            job.step("match check");
             Map<String, ViewingHistory.Record> viewing = Collections.emptyMap();
             if (categories.contains(BackupCategory.HISTORY) || categories.contains(BackupCategory.POSITIONS))
             {
@@ -163,6 +171,7 @@ public final class LogicalBackupExporter
                 categories.contains(BackupCategory.BOOKMARKS) ? BookmarkStoreRecovery.capture(context) : null;
             JSONObject sources =
                 categories.contains(BackupCategory.SOURCES) ? IndexedSourceStoreRecovery.capture(context) : null;
+            job.step("viewing, bookmarks and sources");
             Set<String> locations = new TreeSet<>();
             if (categories.contains(BackupCategory.LOCATIONS))
             {
@@ -236,6 +245,7 @@ public final class LogicalBackupExporter
                     }
                 BackupDiagnostics.payload("collect", category, payload);
                 payloads.put(category, payload);
+                job.step(category.name().toLowerCase(java.util.Locale.ROOT));
             }
             if (!before.equals(steady(preferences.getAll())) || !healthBefore.equals(steady(health.getAll())))
                 throw new IOException("Configuration changed during backup; retry to capture a consistent selection");
@@ -246,6 +256,7 @@ public final class LogicalBackupExporter
             if (matchInventory != null &&
                 !matchInventory.signature.equals(MediaMatchInventory.capture(context).signature))
                 throw new IOException("Identification changed during backup; retry");
+            job.step("unchanged check");
             LogicalBackupCatalog.cancelled(cancel);
             return Collections.unmodifiableMap(payloads);
         }
@@ -253,6 +264,10 @@ public final class LogicalBackupExporter
         {
             throw new IOException("Selected configuration failed logical backup validation; no backup was created",
                                   invalid);
+        }
+        finally
+        {
+            job.end();
         }
     }
 

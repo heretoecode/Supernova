@@ -360,6 +360,30 @@ public final class StreamingActions {
         return intents;
     }
 
+    /**
+     * R154: the address's form for the report: scheme, host and path shape with numbers as # and long parts as *,
+     * e.g. "https://www.netflix.com/title/#"; never the full address or its query.
+     */
+    public static String addressForm(android.net.Uri address) {
+        if (address == null)
+            return "none";
+        StringBuilder form = new StringBuilder(String.valueOf(address.getScheme())).append("://");
+        if (address.getHost() != null)
+            form.append(address.getHost());
+        for (String part : address.getPathSegments()) {
+            form.append('/');
+            if (part.matches("[0-9]+"))
+                form.append('#');
+            else if (part.length() > 24 || part.matches(".*[0-9].*"))
+                form.append('*');
+            else
+                form.append(part);
+        }
+        if (address.getQuery() != null)
+            form.append("?…");
+        return form.toString();
+    }
+
     /** P36 (c): which way a launch went, for the diagnostics. */
     private static void handoff(String provider, String how) {
         com.archos.mediacenter.video.diagnostics.Diagnostics.event("streaming_handoff", "provider", provider, "how",
@@ -389,7 +413,10 @@ public final class StreamingActions {
     private static boolean start(Activity activity, Intent intent) {
         try {
             activity.startActivity(intent);
-            Diagnostics.event("provider_handoff_dispatched");
+            // R154 / item 16: which app, which route and the address's form, never the full address.
+            Diagnostics.event("provider_handoff_dispatched", "package", String.valueOf(intent.getPackage()),
+                              "action", String.valueOf(intent.getAction()), "address_form",
+                              addressForm(intent.getData()));
             return true;
         } catch (ActivityNotFoundException | SecurityException e) {
             Diagnostics.error("provider_handoff_failed", e);
