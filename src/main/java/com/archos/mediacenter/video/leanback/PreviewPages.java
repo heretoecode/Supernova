@@ -3112,11 +3112,7 @@ public final class PreviewPages extends FrameLayout {
         return drawable;
     }
 
-    /**
-     * The changing hero (page sheet HOME.md; owner §11; P28): the frame stays still; the old picture stays over the
-     * new one and fades out over 600 ms on an ease-in-out curve, the new one drifting in slightly. The old words fade
-     * out over the first half, the new ones in over the second (never overlapping); the dot moves at the midpoint.
-     */
+    /** The changing hero (page sheet HOME.md; P128): the outgoing card's pictures, reused for every change (R39). */
     private final android.graphics.Bitmap[] heroSnapshots = new android.graphics.Bitmap[2];
     private android.animation.ValueAnimator heroFade;
 
@@ -3149,51 +3145,44 @@ public final class PreviewPages extends FrameLayout {
         return count;
     }
 
-    private void crossFade(LinearLayout hero, PreviewFeaturedCard incoming, android.graphics.drawable.BitmapDrawable
-                           outgoing, android.graphics.drawable.BitmapDrawable outgoingWords, int direction,
-                           Runnable moveDot) {
+    /**
+     * P128: the hero slides like a row (HeroSlide). The outgoing card is its picture (and words) drawn in the overlay,
+     * moving one card's step ahead of the new card, which carries its own words and More.
+     */
+    private void slide(LinearLayout hero, PreviewFeaturedCard incoming, android.graphics.drawable.BitmapDrawable
+                       outgoing, android.graphics.drawable.BitmapDrawable outgoingWords, int direction,
+                       Runnable moveDot) {
+        int width = outgoing.getBounds().width();
+        int height = outgoing.getBounds().height();
+        int step = TvLayout.heroWidth(getContext()) + Math.round(HeroSlide.GAP_1080P * width / 1920f);
         hero.getOverlay().add(outgoing);
         if (outgoingWords != null)
             hero.getOverlay().add(outgoingWords);
-        View newWords = incoming.findViewWithTag("featured.copy");
-        if (newWords != null)
-            newWords.setAlpha(0f);
-        incoming.setTranslationX(dp(10) * direction);
-        incoming.animate()
-            .translationX(0)
-            .setDuration(HeroFade.DURATION_MS)
-            .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
-            .start();
-        boolean[] dotMoved = {false};
-        android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        fade.setDuration(HeroFade.DURATION_MS);
-        fade.setInterpolator(new android.view.animation.LinearInterpolator());
-        fade.addUpdateListener(step -> {
-            float t = step.getAnimatedFraction();
-            outgoing.setAlpha(HeroFade.oldPicture(t));
+        incoming.setTranslationX(HeroSlide.incoming(0f, step, direction));
+        moveDot.run();
+        android.animation.ValueAnimator move = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        move.setDuration(HeroSlide.DURATION_MS);
+        move.setInterpolator(new android.view.animation.LinearInterpolator());
+        move.addUpdateListener(frame -> {
+            float t = frame.getAnimatedFraction();
+            incoming.setTranslationX(HeroSlide.incoming(t, step, direction));
+            int left = HeroSlide.outgoing(t, step, direction);
+            outgoing.setBounds(left, 0, left + width, height);
             if (outgoingWords != null)
-                outgoingWords.setAlpha(HeroFade.oldWords(t));
-            if (newWords != null)
-                newWords.setAlpha(HeroFade.newWords(t));
-            if (!dotMoved[0] && HeroFade.dotMoved(t)) {
-                dotMoved[0] = true;
-                moveDot.run();
-            }
+                outgoingWords.setBounds(left, 0, left + width, height);
+            hero.invalidate();
         });
-        fade.addListener(new android.animation.AnimatorListenerAdapter() {
+        move.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
                 hero.getOverlay().remove(outgoing);
                 if (outgoingWords != null)
                     hero.getOverlay().remove(outgoingWords);
-                if (newWords != null)
-                    newWords.setAlpha(1f);
-                if (!dotMoved[0])
-                    moveDot.run();
+                incoming.setTranslationX(0);
             }
         });
-        heroFade = fade;
-        fade.start();
+        heroFade = move;
+        move.start();
     }
 
     /** "Play", "Resume · 42 min left" or "Resume S1 E5 · 16 min left" (RULES §6 wording). */
@@ -3629,7 +3618,7 @@ public final class PreviewPages extends FrameLayout {
                     return;
                 }
             }
-            // Changing hero (HOME.md): keep a picture of the outgoing one to fade out over the new one.
+            // Changing hero (HOME.md; P128): keep a picture of the outgoing card to slide out beside the new one.
             boolean changingHero = tab == 0 && c.type == HERO && featuredDirection != 0 && motionAllowed();
             if (c.type == HERO)
                 finishHeroFade();
@@ -3702,7 +3691,7 @@ public final class PreviewPages extends FrameLayout {
                     v.setAlpha(1f);
                     v.setTranslationX(0);
                     if (outgoing != null) {
-                        crossFade(v, featured, outgoing, outgoingWords, featuredDirection, moveDot);
+                        slide(v, featured, outgoing, outgoingWords, featuredDirection, moveDot);
                     } else {
                         moveDot.run();
                     }

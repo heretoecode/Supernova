@@ -495,7 +495,7 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - Rows a left arrow appears beside: move the whole row right to make room; never just the first card (§19).
 
 ## 17. Motion
-- Smooth, never popping: tabs drawn at once (§12); the hero changes by cross-fade with artwork pre-loaded (§11); the
+- Smooth, never popping: tabs drawn at once (§12); the hero slides like a row with artwork pre-loaded (§11; P128); the
   title logo glides to the compact logo going into the tabs (§1); player controls linger about 3 s after resuming
   (P9); the HUD shade is a soft full-width gradient (P13).
 - Follows the system "remove animations" setting.

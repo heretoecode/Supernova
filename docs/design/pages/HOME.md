@@ -24,9 +24,11 @@ underline, this sheet wins.
   Decided (owner, 19 Nov): (1) a recently added show you haven't started stays a candidate **as the show** (from
   Recently added); (2) **a new season counts**: finish season 2 and S3 E1 is the next episode, "Next Episode · S3
   E1"; (3) **no time limit** on "watching": a show you followed long ago still gets its next-episode hero.
-- **Changing hero (§11):** the frame, edge and buttons stay still; the next and previous artwork are loaded first, so
-  there's never an empty frame; the picture cross-fades (about 450 ms) with a slight drift; text fades out and back in
-  just after; focus stays on the same button; dots glide; presses during a change finish it at once; automatic changes
+- **Changing hero (§11; P128, owner 11 Dec, replaces the cross-fade):** the whole card slides like a row (picture,
+  edge, logo, facts and More together): the next comes in from the right as the current one leaves to the left (Left
+  on the remote: the other way), about 600 ms, easing out, a sliver of the next hero showing at the right edge during
+  the move only (`hero-slide/01`). The next and previous artwork are loaded first, so there's never an empty card;
+  focus stays on More, which arrives with the new card; dots glide; presses during a change finish it at once; automatic changes
   pause while focus is on the hero and never happen while a row is focused; the first comes one interval (8 s by
   default) after the last key press, not 30 s (owner, 10 Dec; R40; RULES §14); follows "remove animations".
 - Going into Details from the hero, the card stays exactly where it is (the Home-to-Details glide).
