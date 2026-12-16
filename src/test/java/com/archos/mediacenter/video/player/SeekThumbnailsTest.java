@@ -73,8 +73,9 @@ import org.robolectric.annotation.Config;
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         assertEquals(List.of(2000L), positions);
         assertEquals(2, callbacks.size());
-        assertNotNull(engine.nearest(12000));
-        assertNull(engine.nearest(12001));
+        // R61: the nearest picture within about 30 s is shown.
+        assertNotNull(engine.nearest(32000));
+        assertNull(engine.nearest(32001));
         engine.close();
         io.drain();
     }

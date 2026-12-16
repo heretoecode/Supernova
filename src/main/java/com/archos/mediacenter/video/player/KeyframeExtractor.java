@@ -15,6 +15,7 @@ final class KeyframeExtractor implements SeekThumbnails.FrameExtractor
     private final AtomicBoolean cancelled = new AtomicBoolean();
     private volatile AndroidMediaMetadataRetriever retriever;
     private volatile SeekThumbnails.Source activeSource;
+    private SeekThumbnails.Source openedFor;
 
     KeyframeExtractor(Context context)
     {
@@ -29,18 +30,27 @@ final class KeyframeExtractor implements SeekThumbnails.FrameExtractor
         {
             if (cancelled.get())
                 throw new InterruptedIOException("Thumbnail cancelled");
-            AndroidMediaMetadataRetriever current = new HeaderSafeRetriever();
-            retriever = current;
-            if (cancelled.get())
+            // R61 (owner, 11 Dec): the file is opened once and kept for every picture of this play; opening it for
+            // each picture was most of the 1.2-1.8 s each one took on the Shield.
+            AndroidMediaMetadataRetriever current = retriever;
+            if (current == null || openedFor != source)
             {
-                current.release();
-                throw new InterruptedIOException("Thumbnail cancelled before source open");
+                if (current != null)
+                    current.release();
+                current = new HeaderSafeRetriever();
+                retriever = current;
+                if (cancelled.get())
+                {
+                    current.release();
+                    throw new InterruptedIOException("Thumbnail cancelled before source open");
+                }
+                // The MediaLib wrapper resolves SMB/WebDAV/SFTP/content/UPnP with its own FileCore proxy.
+                android.net.Uri input = source.resolvedUri == null ? source.uri : source.resolvedUri;
+                if (input.getScheme() == null)
+                    input = android.net.Uri.fromFile(new File(input.toString()));
+                current.setDataSource(context, input);
+                openedFor = source;
             }
-            // The MediaLib wrapper resolves SMB/WebDAV/SFTP/content/UPnP with its own FileCore proxy.
-            android.net.Uri input = source.resolvedUri == null ? source.uri : source.resolvedUri;
-            if (input.getScheme() == null)
-                input = android.net.Uri.fromFile(new File(input.toString()));
-            current.setDataSource(context, input);
             Bitmap frame = current.getScaledSyncFrame(Math.multiplyExact(positionMs, 1000), 320, 180);
             if (frame == null)
                 throw new SeekThumbnails.NoFrame("Platform sync-frame decoder returned no frame");
@@ -99,6 +109,8 @@ final class KeyframeExtractor implements SeekThumbnails.FrameExtractor
     @Override public void close() throws Exception
     {
         AndroidMediaMetadataRetriever current = retriever;
+        retriever = null;
+        openedFor = null;
         if (current != null)
             current.release();
     }

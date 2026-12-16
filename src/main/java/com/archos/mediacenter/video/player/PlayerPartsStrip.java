@@ -469,13 +469,19 @@ final class PlayerPartsStrip implements PlayerController.Strip
         PlaybackParts all = source.parts();
         PartPictures.FrameSource frames = source.frames();
         Uri still = currentStill();
-        for (Card card : shown)
-            if (still != null)
-                Picasso.get().load(still).fit().centerCrop().into(card.image);
+        // P124 (owner, 11 Dec): the episode's still goes on the opening card only; every other card gets its own
+        // frame (they all showed the same still).
+        boolean openingStill = false;
+        if (still != null && all != null)
+            for (int i = 0; i < shown.size() && i < all.parts().size(); i++)
+                if (PartPictures.opening(all.parts().get(i))) {
+                    Picasso.get().load(still).fit().centerCrop().into(shown.get(i).image);
+                    openingStill = true;
+                }
         if (all == null || frames == null)
             return;
         List<Card> targets = new ArrayList<>(shown);
-        pictures = new PartPictures(all, null, frames, picture -> handler.post(() -> {
+        pictures = new PartPictures(all, null, openingStill, frames, picture -> handler.post(() -> {
             int index = all.parts().indexOf(picture.part);
             Bitmap bitmap = picture.bitmap;
             if (index < 0 || index >= targets.size() || bitmap == null || !expanded)

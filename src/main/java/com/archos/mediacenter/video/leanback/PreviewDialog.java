@@ -688,6 +688,8 @@ public final class PreviewDialog {
             row.setTag(i);
             if (!group)
                 whiteFillFocus(c, row);
+            if (!group)
+                Marquee.follow(row, rowLines(row));
             row.setContentDescription(labels[i] + (checked.contains(i) ? ", selected" : ""));
             row.setOnClickListener(v -> {
                 if (dismissOnSelect)
@@ -790,6 +792,24 @@ public final class PreviewDialog {
         if (initial != null)
             initial.requestFocus();
         return d;
+    }
+
+    /** Every line of words in a choice row (label, second line, detail), for P123's scrolling. */
+    static TextView[] rowLines(ViewGroup row) {
+        java.util.List<TextView> lines = new java.util.ArrayList<>();
+        collectLines(row, lines);
+        return lines.toArray(new TextView[0]);
+    }
+
+    private static void collectLines(ViewGroup group, java.util.List<TextView> lines) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child instanceof TextView && child.getTag() instanceof String
+                && ((String) child.getTag()).startsWith("preview-"))
+                lines.add((TextView) child);
+            else if (child instanceof ViewGroup)
+                collectLines((ViewGroup) child, lines);
+        }
     }
 
     /** The search line at the top of a long choice list: OK opens the keyboard beside the list. */

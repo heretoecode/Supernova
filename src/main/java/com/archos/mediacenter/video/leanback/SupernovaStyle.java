@@ -599,10 +599,6 @@ public final class SupernovaStyle {
     }
 
     /**
-     * P94/P98 (0.158.20): a view whose background is a rounded panel is clipped to it, so nothing (the shadow, a row's
-     * fill) shows in the square corners outside the outline. True when it was clipped.
-     */
-    /**
      * R82 (owner, 11 Dec, app-wide): the darkening of a panel behind another is drawn inside the panel's own rounded
      * shape, never as a rectangle (dark square corners showed outside the white outline). The one piece for every
      * panel, pop-up and menu.
@@ -649,6 +645,10 @@ public final class SupernovaStyle {
         }
     }
 
+    /**
+     * P94/P98 (0.158.20): a view whose background is a rounded panel is clipped to it, so nothing (the shadow, a row's
+     * fill) shows in the square corners outside the outline. True when it was clipped.
+     */
     public static boolean clipToRadius(View view) {
         if (view == null || !(view.getBackground() instanceof Box))
             return false;

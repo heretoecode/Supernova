@@ -117,6 +117,10 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
     private ThumbnailDiskCache disk;
     private ScheduledFuture<?> ticker;
     private volatile FrameExtractor active;
+    /** R61: one reader kept open for the whole play (opening the file for each picture took most of 1.2-1.8 s). */
+    private FrameExtractor reader;
+    /** R61: positions already tried by the background build, so a failed one is not tried again and again. */
+    private final java.util.TreeSet<Long> tried = new java.util.TreeSet<>();
     private volatile boolean closed;
     private boolean initialized;
     private boolean busy;
@@ -130,6 +134,7 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
     private Long previewTarget;
     private long nextDue;
     private long backoffUntil;
+    private long lastPictureAt = -1;
     private String lastSkip = "";
 
     public SeekThumbnails(Context context, Source source, LongSupplier position)
@@ -208,7 +213,7 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
                                           : after == null                                               ? before
                                           : positionMs - before.getKey() <= after.getKey() - positionMs ? before
                                                                                                         : after;
-        boolean hit = nearest != null && Math.abs(nearest.getKey() - positionMs) <= policy.intervalMs();
+        boolean hit = nearest != null && Math.abs(nearest.getKey() - positionMs) <= SeekThumbnailPolicy.REACH_MS;
         telemetry.scrub(hit, hit ? Math.abs(nearest.getKey() - positionMs) : -1);
         if (hit)
         {
@@ -243,7 +248,7 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
         {
             if (closed)
                 return;
-            Map.Entry<Long, File> frame = disk.nearest(target, policy.intervalMs());
+            Map.Entry<Long, File> frame = disk.nearest(target, SeekThumbnailPolicy.REACH_MS);
             if (frame != null)
             {
                 Bitmap bitmap = BitmapFactory.decodeFile(frame.getValue().toString());
@@ -267,7 +272,7 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
 
     @Override public synchronized void frameAt(long positionMs, Consumer<Bitmap> callback)
     {
-        if (closed || source.durationMs <= 0 || !SeekThumbnailPreferences.enabled(context))
+        if (closed || source.durationMs <= 0)
         {
             if (!closed)
                 main.post(() -> {
@@ -303,7 +308,7 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
     {
         if (closed || busy || !initialized || source.durationMs <= 0)
             return;
-        policy.state(SeekThumbnailPreferences.enabled(context), buffering, seeking, foreground, pip, playing);
+        policy.state(SeekThumbnailPreferences.framesWanted(context), buffering, seeking, foreground, pip, playing);
         boolean explicit = !priority.isEmpty();
         String reason = policy.skipReason(explicit);
         if (!reason.isEmpty())
@@ -335,6 +340,14 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
         }
         boolean explicit = request != null;
         long target = request == null ? samplePosition() : request.getKey();
+        if (target < 0) {
+            // Every planned picture exists: nothing to build until a seek asks for one.
+            synchronized (this) {
+                busy = false;
+                nextDue = clock.getAsLong() + policy.intervalMs();
+            }
+            return;
+        }
         Bitmap bitmap = null;
         String stage = "cache_read";
         try
@@ -347,29 +360,37 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
             if (bitmap == null)
             {
                 stage = "sync_frame_extract";
-                FrameExtractor extractor = factory.create();
+                FrameExtractor extractor;
+                synchronized (this)
+                {
+                    if (reader == null)
+                        reader = factory.create();
+                    extractor = reader;
+                }
                 active = extractor;
                 long started = clock.getAsLong();
                 Frame frame;
                 ScheduledFuture<?> deadline = CLOCK.schedule(extractor::cancel, 20, TimeUnit.SECONDS);
-                try (FrameExtractor owned = extractor)
+                boolean worked = false;
+                try
                 {
-                    frame = owned.extract(source, target);
+                    frame = extractor.extract(source, target);
+                    worked = true;
                 }
                 finally
                 {
                     deadline.cancel(false);
                     active = null;
+                    if (!worked)
+                        dropReader(extractor);
                 }
                 long elapsed = Math.max(0, clock.getAsLong() - started);
+                // R61: a slow picture no longer stops the build (it made one picture per play); a stutter does.
                 policy.extracted(elapsed);
-                if (elapsed > 400)
-                    synchronized (this)
-                    {
-                        backoffUntil = clock.getAsLong() + policy.intervalMs();
-                        telemetry.event("thumb_skip", "reason", "slow_extraction_backoff", "interval_ms",
-                                        policy.intervalMs());
-                    }
+                synchronized (this)
+                {
+                    lastPictureAt = clock.getAsLong();
+                }
                 if (closed || !policy.skipReason(explicit).isEmpty())
                     return;
                 bitmap = frame.bitmap;
@@ -457,17 +478,78 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
         return position - before.getKey() <= after.getKey() - position ? before.getValue() : after.getValue();
     }
 
+    /**
+     * R61 (owner, 11 Dec): the next picture the background build makes: first a rough set across the whole file
+     * (every three minutes), then the gaps filled in, nearest the playhead first. -1 when every one exists.
+     */
     private long samplePosition()
     {
+        long playhead;
         try
         {
-            return Math.max(
-                0, Math.min(source.durationMs - 1, position.getAsLong() / policy.intervalMs() * policy.intervalMs()));
+            playhead = position.getAsLong();
         }
         catch (RuntimeException unavailable)
         {
             error("position", unavailable);
-            return 0;
+            playhead = 0;
+        }
+        long next = plan(source.durationMs, policy.intervalMs(), playhead, at -> {
+            synchronized (this)
+            {
+                if (tried.contains(at))
+                    return true;
+            }
+            return disk != null && disk.exact(at) != null;
+        });
+        if (next >= 0)
+            synchronized (this)
+            {
+                tried.add(next);
+            }
+        return next;
+    }
+
+    /**
+     * R61: the build order. The rough set (every {@link SeekThumbnailPolicy#ROUGH_STEP_MS}) from the start, then each
+     * {@code step} outwards from the playhead, then -1.
+     */
+    static long plan(long duration, long step, long playhead, java.util.function.LongPredicate made)
+    {
+        if (duration <= 0 || step <= 0)
+            return -1;
+        for (long at = 0; at < duration; at += SeekThumbnailPolicy.ROUGH_STEP_MS)
+            if (!made.test(at))
+                return at;
+        long centre = Math.max(0, Math.min(duration - 1, playhead)) / step * step;
+        for (long reach = 0; reach < duration; reach += step) {
+            long after = centre + reach;
+            long before = centre - reach;
+            if (after < duration && !made.test(after))
+                return after;
+            if (before >= 0 && reach > 0 && !made.test(before))
+                return before;
+            if (after >= duration && before < 0)
+                break;
+        }
+        return -1;
+    }
+
+    /** A reader that failed or was cancelled is closed and a fresh one made next time. */
+    private void dropReader(FrameExtractor failed)
+    {
+        synchronized (this)
+        {
+            if (reader == failed)
+                reader = null;
+        }
+        try
+        {
+            failed.close();
+        }
+        catch (Exception ignored)
+        {
+            // Already broken; nothing more to release.
         }
     }
 
@@ -550,15 +632,30 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
         this.foreground = foreground;
         this.pip = pip;
         this.playing = playing;
-        policy.state(SeekThumbnailPreferences.enabled(context), buffering, seeking, foreground, pip, playing);
+        policy.state(SeekThumbnailPreferences.framesWanted(context), buffering, seeking, foreground, pip, playing);
         if (!policy.skipReason(true).isEmpty() && active != null)
             active.cancel();
         tick();
     }
 
+    /** Frames dropped in a sample this big while pictures are being made count as a stutter (R61). */
+    static final long STUTTER_FRAMES = 6;
+
     public void droppedFrames(long delta)
     {
-        telemetry.dropped(delta, active != null);
+        boolean building;
+        synchronized (this)
+        {
+            building = active != null || (lastPictureAt >= 0 && clock.getAsLong() - lastPictureAt < 6000);
+            if (building && delta >= STUTTER_FRAMES)
+            {
+                policy.stuttered();
+                backoffUntil = clock.getAsLong() + policy.intervalMs();
+                telemetry.event("thumb_skip", "reason", "playback_stutter_backoff", "interval_ms",
+                                policy.intervalMs(), "dropped", delta);
+            }
+        }
+        telemetry.dropped(delta, building);
     }
 
     public void watched()
@@ -588,6 +685,19 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
             ticker.cancel(false);
         if (active != null)
             active.cancel();
+        FrameExtractor open = reader;
+        reader = null;
+        if (open != null)
+            io.execute(() -> {
+                try
+                {
+                    open.close();
+                }
+                catch (Exception ignored)
+                {
+                    // Closing at the end of a play; nothing more to do.
+                }
+            });
         priority.clear();
         memory.clear();
         lru.clear();

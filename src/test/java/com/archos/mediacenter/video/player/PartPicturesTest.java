@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config;
 
 @RunWith(RobolectricTestRunner.class) @Config(application = Application.class, sdk = 30) public class PartPicturesTest
 {
-    @Test public void requestsTwoSecondsInUsesStillAndIgnoresLateFramesAfterClose()
+    @Test public void p124ASingleShortPartIsTakenAtItsMiddleUsesStillAndIgnoresLateFramesAfterClose()
     {
         List<Consumer<Bitmap>> callbacks = new ArrayList<>();
         Bitmap still = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config;
                                  callbacks.add(callback);
                              },
                              picture -> {});
-        assertEquals(List.of(2000L), positions);
+        assertEquals(List.of(5000L), positions);
         assertSame(still, pictures.pictures().get(0).bitmap);
         pictures.close();
         callbacks.get(0).accept(frame);

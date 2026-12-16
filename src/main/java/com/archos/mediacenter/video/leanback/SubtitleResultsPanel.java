@@ -82,6 +82,8 @@ public final class SubtitleResultsPanel {
             panel.setTag("subtitles.download");
             panel.setBackground(SupernovaStyle.glass(context, 14));
             panel.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+            // R59 (owner, 11 Dec): clipped to its rounded shape, so no square corners show outside the outline.
+            SupernovaStyle.clipToRadius(panel);
             panel.setPadding(u(context, 16), u(context, 14), u(context, 16), u(context, 14));
             room.addView(panel, new FrameLayout.LayoutParams(-1, -2));
             // P100: one row, "Language ‹ English ›", every piece on one line and the row as tall as it needs.
@@ -227,6 +229,15 @@ public final class SubtitleResultsPanel {
                 empty.setPadding(u(context, 18), u(context, 22), 0, u(context, 22));
                 rows.addView(empty);
             }
+            fitWidth();
+        }
+
+        /** R59: the panel a little wider than its widest result line (Best match included), never wider than before. */
+        private void fitWidth() {
+            if (dialog.getWindow() == null)
+                return;
+            int width = fittedWidth(context, header, rows);
+            dialog.getWindow().setLayout(width + 2 * shadow, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
         private void showLanguage(String language) {
@@ -249,6 +260,36 @@ public final class SubtitleResultsPanel {
         chevron.setTag("subtitles.download.language.step");
         chevron.setSingleLine(true);
         return chevron;
+    }
+
+    static final String R59_TOP_LINE = "subtitles.result.top";
+
+    /** The narrowest the results panel gets at 1080p (the language row and a short result). */
+    static final int MIN_WIDTH_1080P = 640;
+
+    /** How much wider than its widest result line (title and pills) the panel is: "a little wider" (R59). */
+    static final int SPARE_1080P = 48;
+
+    /**
+     * R59: the panel's width from its content: the widest result's title line (flag, title, pills, download mark)
+     * plus a little room, at least the language row, at most the old fixed width.
+     */
+    static int fittedWidth(Context context, View header, LinearLayout rows) {
+        int unbounded = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        header.measure(unbounded, unbounded);
+        int widest = header.getMeasuredWidth();
+        for (int i = 0; i < rows.getChildCount(); i++) {
+            View row = rows.getChildAt(i);
+            View top = row.findViewWithTag(R59_TOP_LINE);
+            if (top == null || !(row instanceof ViewGroup))
+                continue;
+            top.measure(unbounded, unbounded);
+            int around = row.getPaddingLeft() + row.getPaddingRight() + u(context, 42 + 18) + u(context, 16 + 28);
+            widest = Math.max(widest, top.getMeasuredWidth() + around + u(context, SPARE_1080P));
+        }
+        int panelPadding = u(context, 16) * 2;
+        int width = widest + panelPadding;
+        return Math.max(u(context, MIN_WIDTH_1080P), Math.min(u(context, PANEL_WIDTH_1080P), width));
     }
 
     /** Over Playback Settings: its right edge level with the panel's, a quarter of the way down. */
@@ -310,12 +351,13 @@ public final class SubtitleResultsPanel {
             pl.leftMargin = u(context, 12);
             top.addView(pill, pl);
         }
+        top.setTag(R59_TOP_LINE);
         copy.addView(top, new LinearLayout.LayoutParams(-1, -2));
         String release = release(item);
         TextView second = text(context, release, 22);
         second.setTag("subtitles.result.release");
         second.setSingleLine(true);
-        second.setEllipsize(TextUtils.TruncateAt.END);
+        Marquee.onFocus(second);
         second.setPadding(0, u(context, 6), 0, 0);
         second.setVisibility(View.GONE);
         copy.addView(second, new LinearLayout.LayoutParams(-1, -2));
@@ -329,6 +371,7 @@ public final class SubtitleResultsPanel {
                                   + ", " + languageName(item.getLanguage()) + ", Download");
         row.setOnFocusChangeListener((v, focused) -> {
             second.setVisibility(focused && !release.isEmpty() ? View.VISIBLE : View.GONE);
+            Marquee.focus(second, focused);
             tint(row, focused);
         });
         tint(row, false);

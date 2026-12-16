@@ -2,7 +2,9 @@ package com.archos.mediacenter.video.player;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 import android.app.Application;
 import android.graphics.Bitmap;
 import java.util.ArrayList;
@@ -29,14 +31,17 @@ public class PartPicturesBTest
         assertEquals(3, pictures.pictures().size());
         assertNull(pictures.pictures().get(0).bitmap);
         List<Long> requested = new ArrayList<>();
-        Bitmap bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888);
+        List<Bitmap> made = new ArrayList<>();
         deferred.attach((position, callback) -> {
             requested.add(position);
-            callback.accept(bitmap);
+            Bitmap frame = PartPicturesP124Test.lively(requested.size());
+            made.add(frame);
+            callback.accept(frame);
         });
-        assertEquals(List.of(2000L, 12000L, 62000L), requested);
-        for (PartPictures.Picture picture : pictures.pictures())
-            assertSame(bitmap, picture.bitmap);
+        // P124: about 10% in, at least 10 s, at most half a short part: Intro 0-10 s at 5 s, then 10 s into each.
+        assertEquals(List.of(5000L, 20000L, 70000L), requested);
+        for (int i = 0; i < 3; i++)
+            assertSame(made.get(i), pictures.pictures().get(i).bitmap);
         pictures.close();
         deferred.close();
     }
@@ -51,14 +56,14 @@ public class PartPicturesBTest
         DeferredPartFrames deferred = new DeferredPartFrames();
         PartPictures pictures = new PartPictures(parts, null, deferred, picture -> {});
         List<Long> requests = new ArrayList<>();
-        Bitmap bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
         deferred.attach((position, callback) -> {
             requests.add(position);
-            callback.accept(bitmap);
+            callback.accept(PartPicturesP124Test.lively(requests.size()));
         });
-        assertEquals(300, requests.size());
+        // Each card asks at least once and at most five times (P124's retries for a repeated picture).
+        assertTrue(requests.size() >= 300 && requests.size() <= 300 * PartPictures.TRIES);
         for (PartPictures.Picture picture : pictures.pictures())
-            assertSame(bitmap, picture.bitmap);
+            assertNotNull(picture.bitmap);
         pictures.close();
         deferred.close();
     }

@@ -540,6 +540,69 @@ public class PlaybackSubtitlePanelTest {
         }
     }
 
+    /** P122 + R57/R58 (owner, 11 Dec): a list from the player is sized to its rows, with the §11 outline. */
+    @Test
+    public void p122TrackListIsSizedToItsRowsWithTheOutline() throws Exception {
+        model.trackCount = 2;
+        row("track").performClick();
+        layout(main);
+        layout(main);
+        View last = tagged("subtitles.track.1");
+        int[] at = new int[2];
+        int[] origin = new int[2];
+        last.getLocationInWindow(at);
+        panel.getLocationInWindow(origin);
+        int lastBottom = at[1] - origin[1] + last.getHeight();
+        int card = panel.stackedCardBottom();
+        assertTrue("the card ends under its last row (" + card + " vs " + lastBottom + ")", card >= lastBottom);
+        assertTrue("and not much lower: standard padding only (" + card + " vs " + lastBottom + ")",
+                   card - lastBottom <= 120);
+        assertTrue("never as tall as the panel behind it", card < panel.getHeight() - 100);
+        capture(main, "p122-track-list-sized");
+        Bitmap shot = Bitmap.createBitmap(panel.getWidth(), panel.getHeight(), Bitmap.Config.ARGB_8888);
+        panel.draw(new Canvas(shot));
+        int edge = shot.getPixel(panel.getWidth() / 2, card - 1);
+        assertTrue("the white outline along the card's foot", Color.red(edge) > 120);
+    }
+
+    /** R60 (owner, 11 Dec): "Off" is not a language: no tile, just the word. */
+    @Test
+    public void r60OffShowsNoTile() {
+        model.selected = -1;
+        panel.refresh();
+        layout(main);
+        TextView value = (TextView) row("track").findViewWithTag("value");
+        assertEquals("Off", value.getText().toString());
+        assertNull("no tile before Off", value.getCompoundDrawables()[0]);
+        model.selected = 1;
+        panel.refresh();
+        layout(main);
+        assertTrue("a chosen track keeps its flag",
+                   value.getCompoundDrawables()[0] instanceof PreviewLanguageIcon);
+    }
+
+    /** P123: a cut-short track name scrolls while its row has focus, "…" when it hasn't. */
+    @Test
+    public void p123CutShortTrackNamesScrollOnFocus() {
+        row("track").performClick();
+        layout(main);
+        ViewGroup focused = (ViewGroup) tagged("subtitles.track.1");
+        ViewGroup other = (ViewGroup) tagged("subtitles.track.2");
+        assertTrue(focused.hasFocus() || focused.requestFocus());
+        TextView focusedName = firstText(focused);
+        TextView otherName = firstText(other);
+        assertTrue("the focused row scrolls", Marquee.scrolling(focusedName));
+        assertFalse("the others end in …", Marquee.scrolling(otherName));
+        assertEquals(android.text.TextUtils.TruncateAt.END, otherName.getEllipsize());
+    }
+
+    private static TextView firstText(ViewGroup row) {
+        for (int i = 0; i < row.getChildCount(); i++)
+            if (row.getChildAt(i) instanceof TextView)
+                return (TextView) row.getChildAt(i);
+        throw new AssertionError("no words in the row");
+    }
+
     @Test
     public void subtitleTrackIsAStepperWithItsFlag() {
         assertEquals("English", value(row("track")));

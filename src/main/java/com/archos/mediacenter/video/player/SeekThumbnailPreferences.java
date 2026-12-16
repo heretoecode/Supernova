@@ -47,6 +47,12 @@ public final class SeekThumbnailPreferences
         return !OFF.equals(mode(context));
     }
 
+    /** R61: the background build of video frames runs only for Video frames (Chapter pictures use the cards'). */
+    public static boolean framesWanted(Context context)
+    {
+        return FRAMES.equals(mode(context));
+    }
+
     /** True for a change that affects seek pictures (the new setting or the old switch). */
     public static boolean affects(String key)
     {

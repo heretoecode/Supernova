@@ -1678,13 +1678,24 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             if (t.selected)
                 selected = t;
         value.setText(selected == null ? none : selected.label);
-        PreviewLanguageIcon.apply(value, selected == null ? null : selected.language, s(30));
+        // R60 (owner, 11 Dec): "Off" (no track) is not a language, so it shows no tile, just the word; the neutral
+        // mark is only for Automatic / the film's own language (§9).
+        if (offTrack(selected)) {
+            Drawable[] existing = value.getCompoundDrawables();
+            value.setCompoundDrawables(null, existing[1], existing[2], existing[3]);
+        } else
+            PreviewLanguageIcon.apply(value, selected.language, s(30));
         value.setCompoundDrawablePadding(s(10));
         showTrackPills(value, selected == null || selected.pills == null ? Collections.emptyList() : selected.pills);
         String pills = selected == null || selected.pills == null || selected.pills.isEmpty() ? ""
             : ", " + String.join(", ", selected.pills);
         row.setContentDescription(title + ", " + value.getText() + pills +
                                   ". Left and Right change track; OK shows all tracks.");
+    }
+
+    /** No track chosen, or the "Off" choice itself (R60). */
+    static boolean offTrack(Track selected) {
+        return selected == null || "Off".equalsIgnoreCase(selected.label == null ? "" : selected.label.trim());
     }
 
     /**
@@ -1807,8 +1818,37 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         // (about 96%); the list in front is the same width, a little lower. The panel never collapses to a strip.
         setMinimumHeight(getHeight());
         int top = restingPadding[1] + header.getHeight();
-        setBackground(new StackedList(behind, 0, top, 0, s(26), 0, s(18)));
+        setBackground(new StackedList(behind, 0, top, 0, s(26), outline(), s(18)));
         setPadding(restingPadding[0], top + s(12), restingPadding[2], restingPadding[3] + s(18));
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        super.onLayout(changed, l, t, r, b);
+        if (getBackground() instanceof StackedList) {
+            StackedList stacked = (StackedList) getBackground();
+            int end = listContentBottom();
+            if (stacked.contentBottom != end) {
+                stacked.contentBottom = end;
+                invalidate();
+            }
+        }
+    }
+
+    /** The bottom of the list's last visible child plus the standard padding (P122). */
+    int listContentBottom() {
+        int end = 0;
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            if (child.getVisibility() != GONE)
+                end = Math.max(end, child.getBottom());
+        }
+        return end + s(18);
+    }
+
+    /** The list card's bottom edge as drawn, for tests (-1 when no list is open). */
+    int stackedCardBottom() {
+        return getBackground() instanceof StackedList ? ((StackedList) getBackground()).contentBottom : -1;
     }
 
     private void unstack() {
@@ -1825,6 +1865,8 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         private final Bitmap behind;
         private final int left, top, right, radius, edge, shadow;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        /** Where the list's own content ends (its last row plus padding); -1 until laid out. */
+        int contentBottom = -1;
 
         StackedList(Bitmap behind, int left, int top, int right, int radius, int edge, int shadow) {
             this.behind = behind;
@@ -1847,7 +1889,12 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             paint.setColor(com.archos.mediacenter.video.leanback.PreviewDialog.BEHIND_SHADE);
             canvas.drawRoundRect(new RectF(0, 0, behind.getWidth(), behind.getHeight()), radius, radius, paint);
             canvas.restoreToCount(saved);
-            RectF card = new RectF(left, top, b.right - right, b.bottom - shadow);
+            // R57/R58 + P122 (owner, 11 Dec): the list in front is sized to its rows plus padding, never as tall as
+            // the panel behind, with the §11 white outline.
+            int bottom = b.bottom - shadow;
+            if (contentBottom > top)
+                bottom = Math.min(bottom, contentBottom);
+            RectF card = new RectF(left, top, b.right - right, bottom);
             paint.setColor(PANEL | 0xFF000000);
             paint.setShadowLayer(shadow, 0, shadow / 3f, 0xAA000000);
             canvas.drawRoundRect(card, radius, radius, paint);
@@ -1855,8 +1902,10 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             if (edge > 0) {
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(edge);
-                paint.setColor(SupernovaStyle.GLASS_EDGE);
-                canvas.drawRoundRect(card, radius, radius, paint);
+                paint.setColor(SupernovaStyle.PANEL_EDGE);
+                RectF inside = new RectF(card);
+                inside.inset(edge / 2f, edge / 2f);
+                canvas.drawRoundRect(inside, radius, radius, paint);
                 paint.setStyle(Paint.Style.FILL);
             }
         }
@@ -1900,6 +1949,9 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         ImageView flag = new ImageView(owner);
         flag.setImageDrawable(new PreviewLanguageIcon(owner, PreviewLanguageIcon.providerCode(track.language)));
         flag.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        // R60: the "Off" row has no tile (its place kept, so the words line up).
+        if (offTrack(track))
+            flag.setVisibility(INVISIBLE);
         LayoutParams f = new LayoutParams(s(34), s(34));
         f.rightMargin = s(14);
         row.addView(flag, f);
@@ -1934,6 +1986,8 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             dismissPopup();
         });
         row.setOnKeyListener((v, key, event) -> rowKeys(row, key, event, null));
+        // P123: a track name cut short scrolls while its row has focus.
+        com.archos.mediacenter.video.leanback.Marquee.follow(row, label);
         body.addView(row, new LayoutParams(-1, -2));
         return row;
     }

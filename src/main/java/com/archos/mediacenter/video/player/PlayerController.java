@@ -1928,12 +1928,58 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         if (!seeking || engine == null || SeekThumbnailPreferences.OFF.equals(mode)
             || bubble.getVisibility() != View.VISIBLE)
             return null;
+        if (SeekThumbnailPreferences.CHAPTERS.equals(mode) && mContext instanceof PlayerActivity) {
+            // R61: Chapter pictures shows the chapter cards' own pictures at once, no frame grabbing.
+            android.graphics.Bitmap card = chapterSeekPictures().at(position);
+            seekPictureTally(mode, card != null);
+            return card;
+        }
         VideoMetadata playing = Player.sPlayer == null ? null : Player.sPlayer.getVideoMetadata();
         long at = SeekThumbnailPreferences.pictureAt(mode, position,
                                                      playing == null ? null : playing.getChapters());
         android.graphics.Bitmap picture = engine.nearest(at);
         seekPictureTally(mode, picture != null);
         return picture;
+    }
+
+    private ChapterSeekPictures chapterSeek;
+
+    /** The chapter cards' pictures for the seek box, made again when the chapters change (a new episode). */
+    private ChapterSeekPictures chapterSeekPictures() {
+        PlayerStripSource source = new PlayerStripSource((PlayerActivity) mContext);
+        if (chapterSeek == null || !chapterSeek.madeFor(source.parts())) {
+            if (chapterSeek != null)
+                chapterSeek.close();
+            chapterSeek = new ChapterSeekPictures(source, PlayerController::loadStill,
+                                                  () -> mHandler.post(this::updatePreviewScrubber));
+        }
+        return chapterSeek;
+    }
+
+    /** Holds Picasso's targets until each still arrives (Picasso keeps only weak references). */
+    private static final java.util.Set<com.squareup.picasso.Target> STILL_TARGETS =
+        java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
+    private static void loadStill(android.net.Uri still,
+                                  java.util.function.Consumer<android.graphics.Bitmap> done) {
+        com.squareup.picasso.Target target = new com.squareup.picasso.Target() {
+            @Override
+            public void onBitmapLoaded(android.graphics.Bitmap bitmap, com.squareup.picasso.Picasso.LoadedFrom from) {
+                STILL_TARGETS.remove(this);
+                done.accept(bitmap);
+            }
+
+            @Override
+            public void onBitmapFailed(Exception failure, android.graphics.drawable.Drawable error) {
+                STILL_TARGETS.remove(this);
+            }
+
+            @Override
+            public void onPrepareLoad(android.graphics.drawable.Drawable placeholder) {
+            }
+        };
+        STILL_TARGETS.add(target);
+        com.squareup.picasso.Picasso.get().load(still).resize(320, 180).centerCrop().into(target);
     }
 
     /** P121 (R61): each seek's pictures shown against those missed, written when the next seek starts. */
@@ -1974,7 +2020,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
             bubble.setPadding(Math.round(12 * density), Math.round(6 * density), Math.round(12 * density),
                               Math.round(7 * density));
             bubble.setMinWidth(0);
-            bubble.setMaxWidth(Math.round((SEEK_PICTURE_WIDTH_DP - 24) * density));
+            bubble.setMaxWidth(Math.round(TIME_BOX_WIDEST_DP * density));
             bubble.setGravity(Gravity.CENTER);
             return;
         }
@@ -1986,6 +2032,28 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         bubble.setMaxWidth(width);
         bubble.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
     }
+
+    /**
+     * R69 (owner, 11 Dec): the time box measures both its lines (the time, the chapter name) and keeps that size.
+     * It sits in the 40 dp seek row, whose next layout pass squeezed it back to 40 dp and cut the chapter name off
+     * along its bottom; a fixed size is kept by the row whatever its own height.
+     */
+    static void measureTimeBox(TextView bubble, int widthLimit) {
+        bubble.measure(View.MeasureSpec.makeMeasureSpec(Math.max(1, widthLimit), View.MeasureSpec.AT_MOST),
+                       View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int width = bubble.getMeasuredWidth();
+        int height = bubble.getMeasuredHeight();
+        ViewGroup.LayoutParams size = bubble.getLayoutParams();
+        if (size != null && (size.width != width || size.height != height)) {
+            size.width = width;
+            size.height = height;
+            bubble.setLayoutParams(size);
+        }
+        bubble.layout(bubble.getLeft(), bubble.getTop(), bubble.getLeft() + width, bubble.getTop() + height);
+    }
+
+    /** R69: with no picture the box may grow to this width for a long chapter name (dp), then wraps to two lines. */
+    static final int TIME_BOX_WIDEST_DP = 300;
 
     /** The picture inside the time box's top, once the box is measured and placed. */
     private void placeSeekPicture(TextView bubble, android.graphics.Bitmap frame, float density) {
@@ -2113,9 +2181,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
             markers.bind(chapters, Player.sPlayer == null ? 0 : Player.sPlayer.getDuration(),
                          mProgress.getPaddingLeft(), mProgress.getPaddingRight());
 
-        bubble.measure(View.MeasureSpec.makeMeasureSpec(mProgress.getWidth(), View.MeasureSpec.AT_MOST),
-                       View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        bubble.layout(0, 0, bubble.getMeasuredWidth(), bubble.getMeasuredHeight());
+        measureTimeBox(bubble, mProgress.getWidth());
         long duration = Player.sPlayer == null ? 0 : Player.sPlayer.getDuration();
         float fraction = duration > 0 ? Math.max(0f, Math.min(1f, (float)position / duration)) : 0;
         float x = mProgress.getPaddingLeft() +
