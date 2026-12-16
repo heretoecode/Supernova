@@ -92,7 +92,10 @@ public final class PreviewMatchSearch extends LinearLayout {
         keyboard.setLeaveDown(this::focusResults);
         tips(left);
         status = text("Searching…", 15);
-        status.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+        // R192 (owner, 14 Dec): the right side's heading as "This file" is on the left: white, with an icon.
+        status.setTextColor(android.graphics.Color.WHITE);
+        status.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        PreviewIcon.apply(status, "search", 14);
         status.setPadding(dp(2), 0, 0, dp(10));
         right.addView(status);
         scroll = new ScrollView(context);
@@ -217,11 +220,19 @@ public final class PreviewMatchSearch extends LinearLayout {
     private View poster(BaseTags tags) {
         ImageView image = new ImageView(getContext());
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        image.setBackgroundColor(0xFF2A2D33);
+        image.setBackgroundColor(NO_ARTWORK);
+        // Every piece of artwork has its edge (RULES §14).
+        image.setForeground(new ArtworkEdge(getContext(), 4, false));
         com.archos.mediascraper.ScraperImage art = tags.getDefaultPoster();
         String url = art == null ? null : art.getThumbUrl();
-        if (url == null || url.isEmpty())
+        if (url == null || url.isEmpty()) {
+            // R192: a match with no artwork shows the no-artwork card (charcoal, its kind's icon), not a blank box.
+            image.setTag("semantic:match.no-artwork");
+            image.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            image.setPadding(dp(10), dp(18), dp(10), dp(18));
+            image.setImageDrawable(new PreviewIcon(tags instanceof MovieTags ? "movie" : "tv"));
             return image;
+        }
         try {
             com.squareup.picasso.Picasso.get().load(url).resize(dp(40), dp(60)).centerCrop().into(image);
         } catch (RuntimeException unavailable) {
@@ -236,11 +247,14 @@ public final class PreviewMatchSearch extends LinearLayout {
         return label(tags);
     }
 
-    /** "2026 · Film", "TV series", "Episode". */
+    /** The card behind a match with no artwork. */
+    static final int NO_ARTWORK = 0xFF22262D;
+
+    /** R192 (owner, 14 Dec): "2026 · Movie", "Unknown · Movie" (the app says Movie, never Film), "TV series". */
     static String about(BaseTags tags) {
         if (tags instanceof MovieTags) {
             int year = ((MovieTags) tags).getYear();
-            return year > 0 ? year + " · Film" : "Film";
+            return (year > 0 ? String.valueOf(year) : "Unknown") + " · Movie";
         }
         if (tags instanceof ShowTags)
             return "TV series";
@@ -417,7 +431,8 @@ public final class PreviewMatchSearch extends LinearLayout {
             TextView[] actions = matchButtons(buttonLine);
             row.setOnFocusChangeListener((v, focused) -> {
                 // The focused match is the white box with black text (RULES §3; fix-match-from-details/v2).
-                v.setBackground(focused ? SupernovaStyle.rounded(getContext(), SupernovaStyle.FOCUS_FILL, 10) : null);
+                v.setBackground(focused ? SupernovaStyle.rounded(getContext(), SupernovaStyle.FOCUS_FILL, 10)
+                                        : rule(rows.indexOfChild(v)));
                 inkWords(words, focused);
                 paintMatchButtons(actions, focused, choice[0]);
                 buttonLine.setVisibility(focused && actions.length > 0 ? VISIBLE : GONE);
@@ -459,7 +474,56 @@ public final class PreviewMatchSearch extends LinearLayout {
             rows.addView(row, cell);
             rendered.add(tags);
         }
+        ruleRows();
         status.setText(results.isEmpty() ? "No matches" : "Matches on TMDB");
+    }
+
+    /** R192 (RULES §5): faint lines between the match rows, never under the last. */
+    private void ruleRows() {
+        for (int i = 0; i < rows.getChildCount(); i++) {
+            View row = rows.getChildAt(i);
+            if (!row.hasFocus() && !row.isFocused())
+                row.setBackground(rule(i));
+        }
+    }
+
+    private android.graphics.drawable.Drawable rule(int index) {
+        if (index < 0 || index >= rows.getChildCount() - 1)
+            return null;
+        return new RowRule(Math.max(1, dp(1) / 2));
+    }
+
+    /** A faint line along a row's foot (about 8% white, RULES §5). */
+    static final class RowRule extends android.graphics.drawable.Drawable {
+        static final int COLOUR = 0x14FFFFFF;
+        private final android.graphics.Paint paint = new android.graphics.Paint();
+        private final int height;
+
+        RowRule(int height) {
+            this.height = height;
+            paint.setColor(COLOUR);
+        }
+
+        @Override
+        public void draw(android.graphics.Canvas canvas) {
+            android.graphics.Rect b = getBounds();
+            canvas.drawRect(b.left, b.bottom - height, b.right, b.bottom, paint);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            paint.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(android.graphics.ColorFilter filter) {
+            paint.setColorFilter(filter);
+        }
+
+        @Override
+        public int getOpacity() {
+            return android.graphics.PixelFormat.TRANSLUCENT;
+        }
     }
 
     public void focusInput() {
