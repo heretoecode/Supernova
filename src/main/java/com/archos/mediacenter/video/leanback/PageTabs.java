@@ -37,8 +37,10 @@ public final class PageTabs extends LinearLayout
      * capitals about 22 px at 1080p), the small focus box (52 px, 20 px corners), the row's box centred about 130 px
      * down (straight under the 104 px top bar), a line under the row.
      */
-    public static final float TEXT_SP = 18f;
-    public static final int ICON = 16;
+    /** R127 (RULES §4, measured from settings-0158-25/tv/03): words 28 px, icons 26 px, 12 px before the word. */
+    public static final float TEXT_SP = 14f;
+    public static final int ICON = 13;
+    public static final int ICON_GAP_DP = 6;
     public static final float BOX_DP = SupernovaStyle.SMALL_BOX_HEIGHT_DP;
     public static final float CORNER_DP = SupernovaStyle.SMALL_BOX_RADIUS_DP;
     public static final float UNDERLINE_DP = 1.5f;
@@ -55,6 +57,7 @@ public final class PageTabs extends LinearLayout
         label.setIncludeFontPadding(false);
         label.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         PreviewIcon.apply(label, icon, ICON);
+        label.setCompoundDrawablePadding(SupernovaStyle.dp(label.getContext(), ICON_GAP_DP));
     }
 
     public static int boxHeight(Context context)
@@ -80,9 +83,10 @@ public final class PageTabs extends LinearLayout
     }
 
     /** A tab box's side padding, the same on every tab row (R127). */
+    /** R127: 22 px sides at 1080p, as every small box (RULES §3). */
     public static int boxSide(Context context)
     {
-        return SupernovaStyle.dp(context, 12);
+        return SupernovaStyle.dp(context, 11);
     }
 
     /** R179: the 12 px from the bottom of the boxes to the line, at 1080p. */

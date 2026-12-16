@@ -509,7 +509,10 @@ public final class PreviewMoviePage extends ScrollView {
                               : label.equals("Extras")             ? "play"
                               : label.equals("Episodes") ? "tv"
                                                                    : "recommendation",
-                              Math.round(16 * TvLayout.scale(getContext())));
+                              Math.round(com.archos.mediacenter.video.leanback.PageTabs.ICON
+                                         * TvLayout.scale(getContext())));
+            tab.setCompoundDrawablePadding(Math.round(PreviewDialog.dp(getContext(),
+                com.archos.mediacenter.video.leanback.PageTabs.ICON_GAP_DP) * TvLayout.scale(getContext())));
             tab.setTag("section:" + label);
             tab.setContentDescription(label);
             // Approved global button style: tab icons follow the text colour (white at rest, black on the white focus box).

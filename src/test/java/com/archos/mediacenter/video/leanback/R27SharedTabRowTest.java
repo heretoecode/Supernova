@@ -54,6 +54,8 @@ public class R27SharedTabRowTest
         int left;
         int contentLeft;
         int contentRight;
+        int icon;
+        int iconGap;
 
         @Override
         public String toString()
@@ -93,7 +95,12 @@ public class R27SharedTabRowTest
         Row settings = settings();
         String both = "Files: " + files + "; Settings: " + settings;
         assertEquals("Same words: " + both, files.words, settings.words, 0.5f);
-        assertEquals("Files' words (18 sp): " + both, 36f, files.words, 0.5f);
+        // R127 (RULES §4): words 28 px and icons 26 px at 1080p, identical on both.
+        assertEquals("Words 28 px: " + both, 28f, files.words, 0.5f);
+        assertEquals("Icons 26 px on Files: " + both, 26, files.icon);
+        assertEquals("Icons 26 px on Settings: " + both, 26, settings.icon);
+        assertEquals("12 px from icon to word: " + both, 12, files.iconGap);
+        assertEquals("12 px from icon to word: " + both, 12, settings.iconGap);
         // R178 (owner, 14 Dec): the one small box is 66 px; its top stays where the 52 px box's was.
         assertEquals("The 66 px box on Files: " + both, 66, files.box);
         assertEquals("The 66 px box on Settings: " + both, 66, settings.box);
@@ -134,7 +141,10 @@ public class R27SharedTabRowTest
             assertTrue("Files' focus box", face instanceof GradientDrawable);
             assertEquals("20 px corners", 20f, ((GradientDrawable)face).getCornerRadius(), 0.5f);
             Row row = new Row();
-            row.words = ((TextView)box.getChildAt(0)).getTextSize();
+            TextView word = (TextView)box.getChildAt(0);
+            row.words = word.getTextSize();
+            row.icon = word.getCompoundDrawables()[0].getBounds().width();
+            row.iconGap = word.getCompoundDrawablePadding();
             row.box = box.getHeight();
             row.centre = top(nav, box) + box.getHeight() / 2;
             row.lineBelow = top(nav, nav.findViewWithTag("tabs.row-line")) - (top(nav, box) + box.getHeight());
@@ -173,6 +183,8 @@ public class R27SharedTabRowTest
             assertTrue("Settings' focus box is the shared face", tab.getBackground() instanceof PageTabs.Face);
             Row row = new Row();
             row.words = tab.getTextSize();
+            row.icon = tab.getCompoundDrawables()[0].getBounds().width();
+            row.iconGap = tab.getCompoundDrawablePadding();
             row.box = PageTabs.boxHeight(tab.getContext());
             assertEquals("The tab holds the box and its underline",
                          row.box + PageTabs.underlineHeight(tab.getContext()), tab.getHeight());
