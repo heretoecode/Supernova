@@ -1258,9 +1258,9 @@ public final class PreviewMoviePage extends ScrollView {
         // the library pages show (the library's, as TMDB gave it); the database tags and the live TMDB answer only
         // fill in when the library has none, and a line once drawn for this title is never reordered.
         String genre = "";
-        Snapshot library = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
-        if (library != null)
-            for (Entry entry : movie != null ? library.technical : library.shows)
+        Snapshot genreLibrary = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
+        if (genreLibrary != null)
+            for (Entry entry : movie != null ? genreLibrary.technical : genreLibrary.shows)
                 if (movie != null && entry.media instanceof Video &&
                         ((Video)entry.media).getId() == movie.getId() ||
                     show != null && entry.show == show.getTvshowId()) {
