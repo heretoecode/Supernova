@@ -57,9 +57,9 @@ public final class PreviewLanguageIcon extends Drawable {
     /**
      * Default flag key for a language with no explicit region. Keys are ISO countries ("GB"),
      * subdivisions ("GB-WLS", "ES-CT"), the Arab League ("ARAB") or Supernova-drawn language
-     * flags ("L-EO"). Owner 2 Nov 2026: a unique flag wherever possible; the globe remains only
-     * for languages without a fitting flag (e.g. Asturian, Aragonese, Navajo, Abkhazian, Syriac,
-     * Interlingua, Toki Pona, und).
+     * flags ("L-EO"). Owner 2 Nov 2026: a unique flag wherever possible. R129 (12 Dec): every
+     * language in the app's lists has a flag (Asturian, Aragonese, Abkhazian, Interlingua and Toki
+     * Pona included); only und, mul and the like keep the neutral mark.
      */
     static final Map<String, String> DEFAULT_COUNTRY;
     static {
@@ -73,7 +73,17 @@ public final class PreviewLanguageIcon extends Drawable {
                        + "tg=TJ ky=KG fo=FO kl=GL "
                        + "cy=GB-WLS gd=GB-SCT ca=ES-CT gl=ES-GA eu=ES-PV ar=ARAB sw=KE "
                        + "eo=L-EO se=L-SE tt=L-TT ku=L-KU kmr=L-KU ckb=L-KU br=L-BR oc=L-OC "
-                       + "kaa=UZ sat=IN yue=HK";
+                       + "kaa=UZ sat=IN yue=HK "
+                       // R129 (owner, 12 Dec; RULES §9): every language gets a flag. The region's own flag where
+                       // there is one, the language's own emblem flag where there is one, else the country where
+                       // most speakers live.
+                       + "ab=GE-AB an=ES-AR ast=ES-AS kw=GB-CON ia=L-IA ie=L-IE io=L-IO vo=L-VO "
+                       + "aa=ET ae=IR ak=GH av=RU ay=BO ba=RU bi=VU bm=ML bo=CN ce=RU ch=GU co=FR cr=CA cu=RU "
+                       + "cv=RU dv=MV dz=BT ee=GH ff=NG fj=FJ fy=NL gn=PY gv=IM ho=PG ht=HT hz=NA ii=CN ik=US "
+                       + "iu=CA jv=ID kg=CD ki=KE kj=AO kr=NG ks=IN kv=RU la=VA lg=UG li=NL ln=CD lu=CD mg=MG "
+                       + "mh=MH na=NR nd=ZW ng=NA nr=ZA nv=US ny=MW oj=CA om=ET os=RU pi=LK qu=PE rm=CH rn=BI "
+                       + "rw=RW sa=IN sc=IT sg=CF sh=BA sm=WS sn=ZW ss=SZ st=LS su=ID ti=ER tn=BW to=TO ts=ZA "
+                       + "tw=GH ty=PF ug=CN ve=ZA wa=BE wo=SN yi=IL ji=IL za=CN syr=SY";
         for (String entry : table.split(" ")) {
             String[] kv = entry.split("=");
             map.put(kv[0], kv[1]);
@@ -102,6 +112,10 @@ public final class PreviewLanguageIcon extends Drawable {
         map.put("ze", "CN");    // Chinese bilingual
         map.put("ex", "L-EXT"); // Extremaduran
         map.put("zh-ca", "HK"); // OpenSubtitles Cantonese (not Canada)
+        map.put("at", "ES-AS"); // Asturian (R129)
+        map.put("tp", "L-TP");  // Toki Pona's sun (R129)
+        map.put("sx", "IN");    // Santali
+        map.put("sy", "SY");    // Syriac
         PROVIDER_COUNTRY = Collections.unmodifiableMap(map);
     }
     private static final LruCache<String, Bitmap> FLAGS = new LruCache<>(32);
@@ -158,10 +172,22 @@ public final class PreviewLanguageIcon extends Drawable {
         return clean.substring(0, 2).toUpperCase(Locale.ROOT);
     }
 
+    /** R131: a country list's row: "@GB" draws the country's own flag, never a language's. */
+    public static final String COUNTRY_PREFIX = "@";
+
+    /** The code that shows {@code countryCode}'s flag (R131, the Where to watch country list). */
+    public static String countryCode(String countryCode) {
+        return COUNTRY_PREFIX + (countryCode == null ? "" : countryCode.trim().toUpperCase(Locale.ROOT));
+    }
+
     /** Flag key for {@code code} (see {@link #DEFAULT_COUNTRY}), or "" for the neutral globe. */
     static String country(String code) {
         if (code == null)
             return "";
+        if (code.startsWith(COUNTRY_PREFIX)) {
+            String region = code.substring(COUNTRY_PREFIX.length()).trim().toUpperCase(Locale.ROOT);
+            return COUNTRIES.contains(region) ? region : "";
+        }
         code = code.trim().toLowerCase(Locale.ROOT).replace('_', '-');
         if (code.isEmpty())
             return "";

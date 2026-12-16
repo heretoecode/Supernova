@@ -44,12 +44,15 @@ final class InlinePreferenceChoices {
 
     private static void language(TextView row, Preference preference, String value) {
         String key = preference.getKey();
-        if (!Arrays
+        boolean country = com.archos.mediacenter.video.streaming.StreamingRepository.COUNTRY.equals(key);
+        if (!country && !Arrays
                 .asList("ui_lang", "favSubLang", "favAudioLang", "languages_list",
                     VideoPreferencesCommon.KEY_SCRAPER_FAV_LANG)
                 .contains(key))
             return;
-        PreviewLanguageIcon icon = new PreviewLanguageIcon(row.getContext(), PreviewLanguageIcon.providerCode(value));
+        // R131: the country list shows each country's own flag.
+        String code = country ? PreviewLanguageIcon.countryCode(value) : PreviewLanguageIcon.providerCode(value);
+        PreviewLanguageIcon icon = new PreviewLanguageIcon(row.getContext(), code);
         int size = SharedThreePanel.dp(row.getContext(), 22);
         icon.setBounds(0, 0, size, size);
         row.setCompoundDrawablePadding(SharedThreePanel.dp(row.getContext(), 8));

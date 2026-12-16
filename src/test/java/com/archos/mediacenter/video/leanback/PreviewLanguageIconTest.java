@@ -60,11 +60,11 @@ public class PreviewLanguageIconTest {
         assertEquals("GB", PreviewLanguageIcon.country("en-001"));
     }
 
-    /** Owner 2 Nov 2026: a unique flag wherever possible; the globe only where no fitting flag exists. */
+    /** R129 (owner, 12 Dec; replaces 2 Nov): every language has a flag; only non-languages keep the neutral mark. */
     @Test
     public void onlyGenuinelyUnflaggableLanguagesKeepTheGlobe() {
-        for (String value : new String[] {null, "", "und", "und-US", "qqq-US", "xx", "commentary", "default", "system",
-                                          "ab", "an", "at", "ia", "tp", "sy", "nv"}) {
+        for (String value : new String[] {null, "", "und", "und-US", "qqq-US", "xx", "commentary", "default",
+                                          "system"}) {
             assertEquals("globe for " + value, "", PreviewLanguageIcon.country(value));
         }
     }

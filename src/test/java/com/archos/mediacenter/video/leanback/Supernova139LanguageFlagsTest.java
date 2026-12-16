@@ -24,7 +24,7 @@ public class Supernova139LanguageFlagsTest {
     @Test
     public void unknownTrackMetadataStillGetsVisibleNeutralInlineIcon() {
         Application c = RuntimeEnvironment.getApplication();
-        for (String code : new String[] {null, "", "und", "ab", "tp", "unknown"}) {
+        for (String code : new String[] {null, "", "und", "unknown"}) {
             CharSequence value = PreviewLanguageIcon.inline(c, code, "Track label");
             assertTrue(value instanceof Spanned);
             ImageSpan[] icons =

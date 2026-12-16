@@ -8,6 +8,7 @@ import android.widget.ImageView;
 import androidx.preference.ListPreference;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewLanguageIcon;
+import com.archos.mediacenter.video.streaming.StreamingRepository;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import java.util.Arrays;
 import java.util.Collections;
@@ -55,8 +56,12 @@ final class SettingsChoiceDialog {
             if (!(row instanceof ViewGroup))
                 continue;
             ViewGroup group = (ViewGroup)row;
-            if (language(key) && group.getChildCount() > 0 && group.getChildAt(0) instanceof ImageView) {
-                String code = PreviewLanguageIcon.providerCode(values[i].toString());
+            boolean country = StreamingRepository.COUNTRY.equals(key);
+            if ((language(key) || country) && group.getChildCount() > 0
+                && group.getChildAt(0) instanceof ImageView) {
+                // R131: the country list shows each country's own flag.
+                String code = country ? PreviewLanguageIcon.countryCode(values[i].toString())
+                                      : PreviewLanguageIcon.providerCode(values[i].toString());
                 ((ImageView)group.getChildAt(0)).setImageDrawable(new PreviewLanguageIcon(row.getContext(), code));
             }
         }

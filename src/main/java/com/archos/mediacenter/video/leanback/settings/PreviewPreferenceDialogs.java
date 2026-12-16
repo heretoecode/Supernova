@@ -135,6 +135,13 @@ final class PreviewPreferenceDialogs {
 
     private static void languageIcons(Dialog dialog, Preference preference, CharSequence[] values) {
         String key = preference.getKey();
+        if (com.archos.mediacenter.video.streaming.StreamingRepository.COUNTRY.equals(key)) {
+            // R131: the country list shows each country's own flag.
+            for (int i = 0; i < values.length; i++)
+                PreviewLanguageIcon.bind(dialog, i,
+                    values[i] == null ? null : PreviewLanguageIcon.countryCode(values[i].toString()));
+            return;
+        }
         if (!"ui_lang".equals(key) && !"favSubLang".equals(key) && !"favAudioLang".equals(key)
             && !VideoPreferencesCommon.KEY_SCRAPER_FAV_LANG.equals(key)
             && !"languages_list".equals(key))
