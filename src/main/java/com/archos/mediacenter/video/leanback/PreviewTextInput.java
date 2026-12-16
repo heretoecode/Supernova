@@ -45,7 +45,8 @@ public final class PreviewTextInput {
         if (secret)
             Diagnostics.semantic(panel, "private.credential");
         panel.setPadding(dp(c, 20), dp(c, 16), dp(c, 20), dp(c, 16));
-        panel.setBackground(foundation ? MenuFoundation.surface(c, false) : PreviewDialog.dialogSurface(c));
+        // R80 (owner, 11 Dec): the keyboard's panel has §11's outline and shadow, like every other panel.
+        panel.setBackground(foundation ? SupernovaStyle.glass(c) : PreviewDialog.dialogSurface(c));
         TextView heading = new TextView(c);
         heading.setText(title.equalsIgnoreCase("Page name") ? "Page Name" : title);
         heading.setGravity(Gravity.CENTER);
@@ -127,7 +128,7 @@ public final class PreviewTextInput {
         LinearLayout panel = new MenuFoundation.WindowPanel(c);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(c, 20), dp(c, 16), dp(c, 20), dp(c, 16));
-        panel.setBackground(MenuFoundation.surface(c, false));
+        panel.setBackground(SupernovaStyle.glass(c)); // R80: §11's outline and shadow
         EditText input = new KeyboardInput(c);
         input.setSingleLine(true);
         input.setShowSoftInputOnFocus(false);

@@ -1739,6 +1739,40 @@ public final class PreviewPages extends FrameLayout {
     }
 
     /** The row's card rail: the item's only child, or its last child while the row controls are showing. */
+    /**
+     * R74 (owner, 11 Dec: 72 px above, 34 below): moves the Customise Home button so it sits half way between the
+     * bottom of the last row's cards and the bottom of the screen, as it rests when Home is scrolled to its end.
+     */
+    private void centreCustomise(View cell, View button) {
+        int index = list.indexOfChild(cell);
+        View previous = index > 0 ? list.getChildAt(index - 1) : null;
+        RecyclerView rail = previous == null ? null : railIn(previous);
+        if (rail == null || rail.getChildCount() == 0)
+            return;
+        View card = rail.getChildAt(0);
+        int[] at = new int[2];
+        card.getLocationInWindow(at);
+        int cardBottom = at[1] + card.getHeight();
+        cell.getLocationInWindow(at);
+        int cellTop = at[1];
+        list.getLocationInWindow(at);
+        int belowList = getRootView().getHeight() - (at[1] + list.getHeight());
+        int offset = customiseOffset(cellTop - cardBottom, button.getTop(), button.getBottom(), cell.getHeight(),
+                                     list.getPaddingBottom() + Math.max(0, belowList));
+        if (Math.round(button.getTranslationY()) != offset)
+            button.setTranslationY(offset);
+    }
+
+    /**
+     * R74: how far to move the button. {@code aboveCell} is the space from the cards to the cell's top; below the cell
+     * lie {@code belowCell} pixels to the screen's foot when scrolled to the end.
+     */
+    static int customiseOffset(int aboveCell, int buttonTop, int buttonBottom, int cellHeight, int belowCell) {
+        int span = aboveCell + cellHeight + belowCell;
+        int wanted = (span - (buttonBottom - buttonTop)) / 2;
+        return wanted - (aboveCell + buttonTop);
+    }
+
     static RecyclerView railIn(View item) {
         if (!(item instanceof ViewGroup))
             return null;
@@ -3716,10 +3750,13 @@ public final class PreviewPages extends FrameLayout {
                           new LinearLayout.LayoutParams(-1, dp(125)));
             } else if (c.type == CUSTOMISE) {
                 v.setGravity(Gravity.CENTER);
+                v.setClipChildren(false);
                 TextView custom =
                     button("Customise Home", () -> PreviewHomeRows.customise(getContext(), () -> { render(); }));
                 custom.setTag("home:customise");
                 v.addView(custom);
+                // R74: centred between the last row's cards and the screen's foot (once scrolled to the end).
+                custom.addOnLayoutChangeListener((b, l, t, r, bottom, ol, ot, or, ob) -> centreCustomise(v, custom));
             } else if (c.type == NETWORK) {
                 networkLayout(v);
             } else if (c.type == NETWORK_PANEL) {

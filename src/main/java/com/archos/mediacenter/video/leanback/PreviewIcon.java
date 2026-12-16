@@ -43,6 +43,21 @@ public final class PreviewIcon extends Drawable {
             line(c, 9, 10, 16, 10);
             line(c, 9, 14, 16, 14);
             line(c, 9, 18, 13, 18);
+        } else if (kind.equals("letter-t")) {
+            // R83: Add a row › Row name, a text "T".
+            line(c, 5, 5, 19, 5);
+            line(c, 12, 5, 12, 20);
+        } else if (kind.equals("shapes")) {
+            // R83: Add a row › Icon, a circle, a square and a triangle.
+            c.drawCircle(7.5f, 7.5f, 3.5f, p);
+            c.drawRect(13.5f, 4, 20.5f, 11, p);
+            line(c, 12, 13, 18, 21, 6, 21, 12, 13);
+        } else if (kind.equals("hash-count")) {
+            // R83: Add a row › Maximum items, a "#".
+            line(c, 9, 4, 7, 20);
+            line(c, 17, 4, 15, 20);
+            line(c, 4, 9, 20, 9);
+            line(c, 4, 15, 20, 15);
         } else if (kind.startsWith("settings.radio")) {
             c.drawCircle(12, 12, 8, p);
             if (kind.endsWith(".on")) {
@@ -501,11 +516,17 @@ public final class PreviewIcon extends Drawable {
     @Override
     public void setAlpha(int a) {
         p.setAlpha(a);
+        invalidateSelf();
     }
 
+    /**
+     * R76/R77 (owner, 11 Dec: the focused row's icon stayed white on the white fill, and Continue Watching's stayed
+     * black after focus left): a new colour must redraw the icon, or its view keeps the old picture.
+     */
     @Override
     public void setColorFilter(ColorFilter f) {
         p.setColorFilter(f);
+        invalidateSelf();
     }
 
     @Override

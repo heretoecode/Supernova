@@ -281,7 +281,7 @@ final class HomeCustomisePanel
             save();
         };
         TextView[] name = {null};
-        name[0] = settings.opener("home.row.name", "title", "Row name", row.name, () ->
+        name[0] = settings.opener("home.row.name", "letter-t", "Row name", row.name, () ->
             PreviewTextInput.showLive(context, "Row name", row.name, settings.leftEdge() - settings.dp(12), typed -> {
                 String value = typed.trim();
                 if (value.isEmpty() || value.length() > 40)
@@ -293,7 +293,7 @@ final class HomeCustomisePanel
                 apply.run();
             }));
         TextView[] icon = {null};
-        icon[0] = settings.opener("home.row.icon", PreviewHomeRows.iconName(row), "Icon",
+        icon[0] = settings.opener("home.row.icon", "shapes", "Icon",
                                   PreviewGenres.known(row.icon) ? row.icon : "Automatic", () -> chooseIcon(row, () -> {
                                       icon[0].setText(PreviewGenres.known(row.icon) ? row.icon : "Automatic");
                                       apply.run();
@@ -355,7 +355,7 @@ final class HomeCustomisePanel
         {
             counts[i] = String.valueOf(MAXIMUM[i]);
         }
-        settings.chips("home.row.maximum", "list", "Maximum items", counts, maximum, n -> {
+        settings.chips("home.row.maximum", "hash-count", "Maximum items", counts, maximum, n -> {
             row.maximum = MAXIMUM[n];
             apply.run();
         });

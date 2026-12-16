@@ -18,14 +18,25 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * The icon picker for a Home row (page sheet HOME.md; mock-up `home-v2/07`): a grid of icons with their names, five a
- * row, a tick on the current one, no box on tiles at rest, the white box on the focused tile. Automatic first (the
- * first genre chosen gives its icon). OK chooses and returns; Back closes.
+ * The icon picker for a Home row (page sheet HOME.md). R81 (owner, 11 Dec; `customise-home-0158-25/tv/01`): about the
+ * Add a row panel's size, opening over it just under its Row name row, four icons across, about three and a half rows
+ * showing (the half row says "more below"), scrolling as focus moves, with the long lists' fade and chevron (§9). Each
+ * icon with its name, a tick on the current one, the white box on the focused tile. Automatic first (the first genre
+ * chosen gives its icon). OK chooses and returns; Back closes.
  */
 final class HomeIconPicker
 {
-    static final int COLUMNS = 5;
+    static final int COLUMNS = 4;
     static final String AUTOMATIC = "Automatic";
+    /** R81: a tile, about 150 × 120 px at 1080p. */
+    static final int TILE_WIDTH_DP = 75;
+    static final int TILE_HEIGHT_DP = 60;
+    /** R81: rows showing at once; the half row says there is more below. */
+    static final float ROWS_SHOWN = 3.5f;
+    static final int PAD_DP = 10;
+    /** R81: where it opens, from the Add a row panel's top right (just under its Row name row). */
+    static final int INSET_RIGHT_DP = 21;
+    static final int INSET_TOP_DP = 39;
 
     private HomeIconPicker()
     {
@@ -38,9 +49,17 @@ final class HomeIconPicker
         LinearLayout grid = new LinearLayout(context);
         grid.setOrientation(LinearLayout.VERTICAL);
         grid.setTag("home.icon.picker");
-        int pad = SupernovaStyle.dp(context, 12);
+        int pad = SupernovaStyle.dp(context, PAD_DP);
         grid.setPadding(pad, pad, pad, pad);
-        grid.setBackground(SupernovaStyle.glass(context));
+        grid.setClipChildren(false);
+        grid.setClipToPadding(false);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(context);
+        scroll.setTag("home.icon.picker.scroll");
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setBackground(SupernovaStyle.glass(context));
+        scroll.setClipToPadding(false);
+        scroll.addView(grid);
+        FadeBands.attach(scroll);
         List<String> names = new ArrayList<>();
         names.add(AUTOMATIC);
         for (String genre : PreviewGenres.NAMES)
@@ -62,30 +81,43 @@ final class HomeIconPicker
                 dialog.dismiss();
                 chosen.accept(AUTOMATIC.equals(name) ? "" : name);
             });
-            // Part A's "not built": tiles wide enough for the longest genre names ("Action & Adventure").
-            line.addView(tile, new LinearLayout.LayoutParams(SupernovaStyle.dp(context, 124),
-                                                             SupernovaStyle.dp(context, 76)));
+            line.addView(tile, new LinearLayout.LayoutParams(SupernovaStyle.dp(context, TILE_WIDTH_DP),
+                                                             SupernovaStyle.dp(context, TILE_HEIGHT_DP)));
             if (name.equals(selected))
             {
                 focus = tile;
             }
         }
-        dialog.setContentView(grid);
+        dialog.setContentView(scroll);
         dialog.show();
         Window window = dialog.getWindow();
         window.setBackgroundDrawableResource(android.R.color.transparent);
         window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         window.setDimAmount(.35f);
         WindowManager.LayoutParams at = window.getAttributes();
-        at.gravity = Gravity.CENTER;
-        at.width = WindowManager.LayoutParams.WRAP_CONTENT;
-        at.height = WindowManager.LayoutParams.WRAP_CONTENT;
+        at.gravity = Gravity.TOP | Gravity.RIGHT;
+        at.x = TvLayout.sideMargin(context) + SupernovaStyle.dp(context, INSET_RIGHT_DP);
+        at.y = TvLayout.heroTop(context) + SupernovaStyle.dp(context, INSET_TOP_DP);
+        at.width = width(context);
+        at.height = height(context);
         window.setAttributes(at);
         if (focus != null)
         {
             focus.requestFocus();
         }
         return dialog;
+    }
+
+    /** R81: four tiles across and the padding either side. */
+    static int width(Context context)
+    {
+        return SupernovaStyle.dp(context, COLUMNS * TILE_WIDTH_DP + 2 * PAD_DP);
+    }
+
+    /** R81: three and a half rows and the top padding. */
+    static int height(Context context)
+    {
+        return SupernovaStyle.dp(context, ROWS_SHOWN * TILE_HEIGHT_DP + PAD_DP);
     }
 
     private static View tile(Context context, String name, boolean current, Runnable choose)
@@ -106,7 +138,7 @@ final class HomeIconPicker
                                                           SupernovaStyle.dp(context, 20)));
         TextView label = new TextView(context);
         label.setText(name);
-        label.setTextSize(12);
+        label.setTextSize(11);
         label.setMaxLines(2);
         label.setEllipsize(android.text.TextUtils.TruncateAt.END);
         label.setGravity(Gravity.CENTER);

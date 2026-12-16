@@ -510,13 +510,12 @@ public final class FloatingPanel
     {
         moving = row;
         mover = how;
-        TextView label = row.findViewWithTag("label");
-        if (label != null && !label.getText().toString().endsWith("  ⌃⌄"))
+        // R78: only the arrows appear, in their kept room; the row keeps its size and place.
+        View arrows = row.findViewWithTag("move-arrows");
+        if (arrows != null)
         {
-            label.setText(label.getText() + "  ⌃⌄");
+            arrows.setVisibility(View.VISIBLE);
         }
-        row.setTranslationY(-dp(2));
-        row.setElevation(dp(6));
     }
 
     private void putDown()
@@ -524,13 +523,11 @@ public final class FloatingPanel
         View row = moving;
         moving = null;
         mover = null;
-        TextView label = row.findViewWithTag("label");
-        if (label != null)
+        View arrows = row.findViewWithTag("move-arrows");
+        if (arrows != null)
         {
-            label.setText(label.getText().toString().replace("  ⌃⌄", ""));
+            arrows.setVisibility(View.INVISIBLE);
         }
-        row.setTranslationY(0);
-        row.setElevation(0);
         row.requestFocus();
     }
 
@@ -573,6 +570,16 @@ public final class FloatingPanel
     View buttons(String tag, String icon, String label, String second, String[] names, IntConsumer pressed)
     {
         LinearLayout row = row(tag, icon, label, second);
+        // R78 (owner, 11 Dec; `customise-home-0158-25/tv/01`): the ⌃⌄ of a picked-up row, icon-sized (28 px at
+        // 1080p), between the words and the buttons, in room kept for them so nothing moves when Move is pressed.
+        ImageView arrows = new ImageView(context);
+        arrows.setImageDrawable(new PreviewIcon("chevrons"));
+        arrows.setTag("move-arrows");
+        arrows.setVisibility(View.INVISIBLE);
+        LinearLayout.LayoutParams arrowsSize = new LinearLayout.LayoutParams(dp(14), dp(14));
+        arrowsSize.leftMargin = dp(8);
+        arrowsSize.rightMargin = dp(4);
+        row.addView(arrows, arrowsSize);
         LinearLayout buttons = new LinearLayout(context);
         buttons.setTag("buttons");
         buttons.setGravity(Gravity.CENTER_VERTICAL);
@@ -657,33 +664,63 @@ public final class FloatingPanel
         return row;
     }
 
-    /** Shows the panel floating on the right; the page behind stays in view, not dimmed (RULES §10). */
+    /** R75: the room added to the content's own width, so the panel is comfortable, not tight (about 32 px). */
+    static final int SPARE_DP = 16;
+    /** R75: the narrowest panel, about 560 px at 1080p. */
+    static final int MIN_WIDTH_DP = 280;
+    private int shownWidth = -1;
+
+    /**
+     * Shows the panel floating on the right; the page behind stays in view, not dimmed (RULES §10). R75 (owner, 11
+     * Dec): as wide as its longest row (with the buttons a focused row shows) plus standard padding, never the old
+     * fixed 45%. R84: it starts below the top bar, so the bar's words are never half covered.
+     */
     public void show(View focus)
     {
         dialog.show();
         Window window = dialog.getWindow();
         window.setBackgroundDrawableResource(android.R.color.transparent);
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-        int width = context.getResources().getDisplayMetrics().widthPixels;
         int height = context.getResources().getDisplayMetrics().heightPixels;
-        int gap = dp(16);
-        body.measure(View.MeasureSpec.makeMeasureSpec(Math.round(width * WIDTH_SHARE), View.MeasureSpec.EXACTLY),
+        int top = TvLayout.heroTop(context);
+        int width = width();
+        body.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                      View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         WindowManager.LayoutParams at = window.getAttributes();
         at.gravity = Gravity.TOP | Gravity.RIGHT;
-        at.x = gap;
-        at.y = gap;
-        at.width = Math.round(width * WIDTH_SHARE);
-        at.height = Math.min(body.getMeasuredHeight(), height - 2 * gap);
+        at.x = TvLayout.sideMargin(context);
+        at.y = top;
+        at.width = width;
+        at.height = Math.min(body.getMeasuredHeight(), height - top - dp(16));
         window.setAttributes(at);
         (focus != null ? focus : first()).requestFocus();
+    }
+
+    /** R75: the content's natural width (buttons, arrows and second lines included) plus spare, within limits. */
+    int width()
+    {
+        if (shownWidth > 0)
+        {
+            return shownWidth;
+        }
+        int screen = context.getResources().getDisplayMetrics().widthPixels;
+        body.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        shownWidth = fitted(body.getMeasuredWidth(), dp(SPARE_DP), dp(MIN_WIDTH_DP), Math.round(screen * WIDTH_SHARE));
+        return shownWidth;
+    }
+
+    /** R75: content plus spare, no narrower than the minimum, no wider than the old 45% of the screen. */
+    static int fitted(int content, int spare, int min, int max)
+    {
+        return Math.max(min, Math.min(max, content + spare));
     }
 
     /** The panel's left edge on the screen, for the keyboard beside it (RULES §15). */
     int leftEdge()
     {
         int width = context.getResources().getDisplayMetrics().widthPixels;
-        return width - dp(16) - Math.round(width * WIDTH_SHARE);
+        return width - TvLayout.sideMargin(context) - width();
     }
 
     View first()
