@@ -1286,8 +1286,11 @@ public final class PreviewPages extends FrameLayout {
         list.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrollStateChanged(RecyclerView rv, int state) {
-                if (state == RecyclerView.SCROLL_STATE_IDLE)
+                if (state == RecyclerView.SCROLL_STATE_IDLE) {
                     scheduleCentre();
+                    // R170: once the list rests, the band follows where it came to rest.
+                    notifyScroll();
+                }
             }
             @Override
             public void onScrolled(RecyclerView rv, int dx, int dy) {
@@ -1374,8 +1377,19 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private void notifyScroll() {
-        scrollListener.accept(list.canScrollVertically(-1));
-        scrollOffsetListener.accept(Math.max(0, list.computeVerticalScrollOffset()));
+        boolean below = list.canScrollVertically(-1);
+        scrollListener.accept(below);
+        scrollOffsetListener.accept(scrollOffset(below, list.computeVerticalScrollOffset()));
+    }
+
+    /**
+     * R170 (owner, 14 Dec: the band stayed over the hero after scrolling back up): the list's offset is an estimate
+     * that can stay above 0 at the top, so the top of the page is told as exactly 0 and the band is fully gone.
+     */
+    static int scrollOffset(boolean below, int estimated) {
+        if (!below)
+            return 0;
+        return Math.max(1, estimated);
     }
 
     public boolean atTop() {
