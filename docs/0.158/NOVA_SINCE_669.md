@@ -142,3 +142,22 @@ matching fixes (0.158.25).
 **Claude's pick for the next build (Java only, no engine; owner to approve):** `.sami` subtitles; the movie year
 (with R107); credit markers kept when a provider gives only an intro (skip buttons); `%` in file names; directory
 listings logged with source and count (helps R167's "0 checked").
+
+## Checked again 16 Dec 2026 (NOVA 6.6.14 and 6.6.15, 13–14 Dec)
+The app code lives in **aos-Video** (`v6.6`); the 12 Dec check looked at aos-AVP only, so aos-Video's 10–11 Dec
+commits are listed here too. Claude's recommendation; the owner decides.
+| NOVA change | Repo | Recommendation |
+| --- | --- | --- |
+| An external-player hand-off that Android refuses shows the launch error instead of crashing (a5077f5) | Video | **Take, 0.158.27** (small; we keep the external-player route) |
+| Audio route listeners detached before the audio track is released: a crash on closing or changing the audio (940df10) | MediaLib (Java) | **Take, 0.159.2** with the playback check |
+| A metadata scan stops retrying once its reader has gone; scans page by file and stop on stalled writes (4c516d6) | MediaLib | **Take, 0.159.3** speed pass (scan robustness) |
+| No fallback search on a number-only movie title; French title test cases (5dddcd0, 53e51df) | MediaLib | **Take, 0.158.27** (small matching fix) |
+| SAMI captions chosen by their declared language (several languages in one file) (5a13770) | Video | **Take with Brief H item 37** (`.sami`) |
+| Subtitles beside a local video no longer copied to the cache (45f1e6e) | Video | Take, 0.158.27 (small, local files only) |
+| Subtitles placed right in projector mode and for 4:3 PGS (21b9201, 6f5ee30) | Video + engine (aos-avos) | **0.159.2**, the engine build |
+| The movie's year after the title in the player overlay (4e2ba42) | Video | Owner to decide (a look: Supernova's player shows the title logo) |
+| 50 Hz film adaptation for AC3 recoding and PCM (4b4207b, 949696e) | Video | Stays parked with the 50 Hz mode |
+| Library provider made private (fbdfb20) | Video | Already ours (`exported="false"`) |
+| Search, widgets and Watch Next under the private provider; launcher artwork kept (bee2895, 17d331e) | Video | With the Shield home-screen idea (ROADMAP › To discuss) and 0.159.1's ChannelManager decision |
+| Widgets, the phone poster grid, translations, test-only commits | Video | Leave |
+| jcifs-ng nova13/14 (Freebox SMB) | FileCore | Unchanged: later, with the SMB items |
