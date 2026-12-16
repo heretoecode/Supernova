@@ -261,7 +261,8 @@ public class Supernova141UiTest {
             assertTrue(edit.getGlobalVisibleRect(e));
             assertTrue(filters.getGlobalVisibleRect(f));
             assertTrue(e.left > f.right);
-            assertEquals(960 - PreviewDialog.dp(host.get(), 31), e.right, 3);
+            // R181 (owner, 14 Dec): the last box ends on the one side margin, the top bar's right edge.
+            assertEquals(960 - TvLayout.sideMargin(host.get()), e.right, 3);
             view.requestFocus();
             view.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
             assertTrue(edit.hasFocus());
@@ -328,7 +329,9 @@ public class Supernova141UiTest {
                 tab.getGlobalVisibleRect(tabBounds);
                 assertEquals("Card retains its original bottom alignment inside the hero", 0,
                              ((View)card.getParent()).getPaddingBottom());
-                assertEquals(PreviewDialog.dp(host.get(), 22), tabBounds.top - cardBounds.bottom, 2);
+                // R178 (owner, 14 Dec): the 66 px boxes sit lower under the hero (the knock-on spacing is
+                // 0.158.27's: JUDGEMENT_CALLS_0158_H); the tabs still never touch the card.
+                assertEquals(PreviewDialog.dp(host.get(), 34), tabBounds.top - cardBounds.bottom, 2);
                 assertTrue(tab.requestFocus());
                 PreviewPagesTest.capture(page, "0141-details-gap-" + television);
             }

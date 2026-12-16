@@ -578,8 +578,9 @@ public class DiagnosticsTest {
                            .filter(file -> file.getName().matches("(?:events|playback)\\.jsonl(?:\\.[1-4])?"))
                            .count();
         assertTrue(routine <= 7);
+        // R171: rotated pieces join one history file a day, bounded by its own (larger) limit.
         for (File file : files)
-            assertTrue(file.length() <= Diagnostics.LIMIT);
+            assertTrue(file.getName() + " " + file.length(), file.length() <= Diagnostics.fileCap(file.getName()));
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         Diagnostics.export(c, bytes);
         boolean playback = false;

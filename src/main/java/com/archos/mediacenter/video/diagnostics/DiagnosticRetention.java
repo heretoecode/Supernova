@@ -159,4 +159,13 @@ final class DiagnosticRetention
     private DiagnosticRetention()
     {
     }
+
+    /** R171: a day's history file is exported whole up to this size (other streams keep their own limit). */
+    static final int HISTORY_FILE_LIMIT = 64 * 1024 * 1024;
+
+    /** The export size limit for one file: a day's history whole, any other stream at {@code streamLimit}. */
+    static int fileCap(String name, int streamLimit)
+    {
+        return name.startsWith("history-") ? HISTORY_FILE_LIMIT : streamLimit;
+    }
 }

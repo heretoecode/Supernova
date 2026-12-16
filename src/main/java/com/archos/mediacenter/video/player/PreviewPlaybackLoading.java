@@ -471,8 +471,9 @@ final class PreviewPlaybackLoading extends FrameLayout {
                 title.setText(fallback);
             return;
         }
-        if (shownAlready() && (info.uri == null || info.uri.equals(source) || info.uri.equals(fileSource)
-                               || videoId >= 0 && info.id == videoId)) {
+        boolean sameVideo = info.uri != null && (info.uri.equals(source) || info.uri.equals(fileSource))
+                            || videoId >= 0 && info.id == videoId;
+        if (shownAlready() && sameVideo) {
             // R56 (Three-Body: the backdrop came and went, the text title was swapped for the logo): the same video
             // bound again once shown changes nothing on the screen.
             return;

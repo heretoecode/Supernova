@@ -32,16 +32,27 @@ public class PreviewDialogPushBackTest
             Dialog panel = PreviewDialog.choose(activity, "Panel", new String[] {"One", "Two"}, 0, index -> { });
             Dialog list = PreviewDialog.choose(activity, "List", new String[] {"A", "B"}, 0, index -> { });
             Shadows.shadowOf(Looper.getMainLooper()).idle();
-            assertNotNull(panel.getWindow().getDecorView().getForeground());
-            assertNull(list.getWindow().getDecorView().getForeground());
+            // R82: the shade sits on the panel itself, inside its rounded shape, not on its square window.
+            assertNotNull(shade(panel));
+            assertNull(shade(list));
             list.dismiss();
             Shadows.shadowOf(Looper.getMainLooper()).idle();
-            assertNull(panel.getWindow().getDecorView().getForeground());
+            assertNull(shade(panel));
             panel.dismiss();
         }
         finally
         {
             host.pause().stop().destroy();
         }
+    }
+
+    private static android.graphics.drawable.Drawable shade(Dialog dialog)
+    {
+        android.view.View root = dialog.getWindow().getDecorView();
+        android.view.View content = root.findViewById(android.R.id.content);
+        android.view.View panel = content instanceof android.view.ViewGroup
+            && ((android.view.ViewGroup) content).getChildCount() > 0
+            ? ((android.view.ViewGroup) content).getChildAt(0) : root;
+        return panel.getForeground() != null ? panel.getForeground() : root.getForeground();
     }
 }

@@ -76,7 +76,7 @@ public class PreviewMatchPanelTest
         page.setCurrentOnlineId(1234);
         page.setResults(Arrays.asList(current, other));
         PreviewPagesTest.layout(page);
-        assertNotNull(PreviewPagesTest.findText(page, "2026 · Film"));
+        assertNotNull(PreviewPagesTest.findText(page, "2026 · Movie"));
         assertNotNull(PreviewPagesTest.findText(page, "Matches on TMDB"));
         View first = page.findViewWithTag("semantic:match.result:0");
         View second = page.findViewWithTag("semantic:match.result:1");

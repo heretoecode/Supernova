@@ -2622,7 +2622,25 @@ public final class PreviewPages extends FrameLayout {
         int off = at[1] - TvLayout.heroTop(getContext());
         if (off == 0)
             return;
-        int top = Math.max(0, holder.getPaddingTop() - off);
+        int wanted = holder.getPaddingTop() - off;
+        int top = Math.max(0, wanted);
+        // When the list itself starts below the hero's place, the card is lifted by a negative margin into the
+        // list's top padding (seen on the Shield: y 124 instead of 112).
+        if (card.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
+            android.view.ViewGroup.MarginLayoutParams margins =
+                (android.view.ViewGroup.MarginLayoutParams) card.getLayoutParams();
+            int lift = Math.min(0, wanted) + Math.min(0, margins.topMargin);
+            if (margins.topMargin != lift) {
+                margins.topMargin = lift;
+                holder.setClipChildren(false);
+                holder.setClipToPadding(false);
+                if (list != null) {
+                    list.setClipToPadding(false);
+                    list.setClipChildren(false);
+                }
+                card.setLayoutParams(margins);
+            }
+        }
         if (top == holder.getPaddingTop())
             return;
         holder.setPadding(holder.getPaddingLeft(), top, holder.getPaddingRight(), holder.getPaddingBottom());

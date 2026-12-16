@@ -39,7 +39,7 @@ public class R189R190HeadingsTest
             TextView label = (TextView) heading.getChildAt(0);
             assertEquals(expected[i], label.getText().toString());
             assertEquals(Color.WHITE, label.getCurrentTextColor());
-            assertEquals(Gravity.START, heading.getGravity() & Gravity.HORIZONTAL_GRAVITY_MASK);
+            assertEquals(Gravity.LEFT, heading.getGravity() & Gravity.HORIZONTAL_GRAVITY_MASK);
             assertNotNull(titles[i] + " has an icon", label.getCompoundDrawablesRelative()[0] != null
                           ? label.getCompoundDrawablesRelative()[0] : label.getCompoundDrawables()[0]);
             assertTrue(titles[i] + " has its own icon", SupernovaStyle.headingIcon(titles[i]) != null);

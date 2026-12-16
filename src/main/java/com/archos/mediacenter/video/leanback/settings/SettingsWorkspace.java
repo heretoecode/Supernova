@@ -794,7 +794,13 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             int margin = dp(24);
             int top = scroll.getScrollY();
             int bottom = top + scroll.getHeight();
-            if (bounds.top - margin < top || bounds.height() + 2 * margin > scroll.getHeight())
+            if (bounds.height() > scroll.getHeight())
+                scroll.scrollTo(0, Math.max(0, bounds.top - margin));
+            else if (bounds.height() + 2 * margin > scroll.getHeight())
+                // A row that fits only without the room round it (the 66 px boxes made the page shorter): whole,
+                // with what room there is shared above and below.
+                scroll.scrollTo(0, Math.max(0, bounds.top - (scroll.getHeight() - bounds.height()) / 2));
+            else if (bounds.top - margin < top)
                 scroll.scrollTo(0, Math.max(0, bounds.top - margin));
             else if (bounds.bottom + margin > bottom)
                 scroll.scrollTo(0, bounds.bottom + margin - scroll.getHeight());

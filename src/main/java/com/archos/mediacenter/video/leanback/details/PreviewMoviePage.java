@@ -936,7 +936,8 @@ public final class PreviewMoviePage extends ScrollView {
     }
 
     private void margin(LinearLayout row, View view) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        LinearLayout.LayoutParams lp =
+            new LinearLayout.LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
         lp.leftMargin = dp(18);
         row.addView(view, lp);
     }
@@ -1831,7 +1832,9 @@ public final class PreviewMoviePage extends ScrollView {
             SupernovaStyle.tintIcons(open);
             open.setTag(offer.getId());
             open.setContentDescription("Open " + provider);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            // R178: the same 66 px small box as Play and More (it wrapped its icon at 88 px).
+            LinearLayout.LayoutParams lp =
+                new LinearLayout.LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
             lp.leftMargin = dp(18);
             providerActions.addView(open, lp);
         }

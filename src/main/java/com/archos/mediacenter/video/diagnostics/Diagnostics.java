@@ -2315,11 +2315,11 @@ public final class Diagnostics
     }
 
     /** R171: a day's history file is copied whole (up to this), not cut at one stream's size. */
-    static final int HISTORY_FILE_LIMIT = 64 * 1024 * 1024;
+    static final int HISTORY_FILE_LIMIT = DiagnosticRetention.HISTORY_FILE_LIMIT;
 
     static int fileCap(String name)
     {
-        return name.startsWith("history-") ? HISTORY_FILE_LIMIT : LIMIT;
+        return DiagnosticRetention.fileCap(name, LIMIT);
     }
 
     /** P121: the clock's offset from UTC in minutes at {@code utcMs} (a number, never a place). */

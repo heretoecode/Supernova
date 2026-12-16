@@ -78,8 +78,8 @@ public class R171KeepPeriodWinsTest
         List<File> files = DiagnosticArchive.files(dir);
         assertEquals("one history file for the day, not five", 1, files.size());
         assertEquals(5, Files.readAllLines(files.get(0).toPath()).size());
-        assertEquals("a day file is exported whole", Diagnostics.HISTORY_FILE_LIMIT,
-                     Diagnostics.fileCap(files.get(0).getName()));
+        assertEquals("a day file is exported whole", DiagnosticRetention.HISTORY_FILE_LIMIT,
+                     DiagnosticRetention.fileCap(files.get(0).getName(), 256 * 1024));
     }
 
     @Test

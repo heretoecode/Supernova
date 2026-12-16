@@ -116,6 +116,7 @@ public final class PreviewLanguageIcon extends Drawable {
         map.put("tp", "L-TP");  // Toki Pona's sun (R129)
         map.put("sx", "IN");    // Santali
         map.put("sy", "SY");    // Syriac
+        map.put("sh", "BA");    // Serbo-Croatian (the platform reads "sh" as no language)
         PROVIDER_COUNTRY = Collections.unmodifiableMap(map);
     }
     private static final LruCache<String, Bitmap> FLAGS = new LruCache<>(32);

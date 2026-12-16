@@ -232,8 +232,10 @@ public class Details139AcceptanceTest {
             assertEquals(0, frame.getLeft());
             assertEquals(page.getWidth(), frame.getRight());
             View tabRow = ((android.view.ViewGroup)frame).getChildAt(0);
-            assertEquals(Math.round(page.getWidth() * .04f), tabRow.getLeft());
-            assertEquals(page.getWidth() - Math.round(page.getWidth() * .04f), tabRow.getRight());
+            // R181 (owner, 14 Dec): on the one side margin, the top bar's edges (was 4 %).
+            int margin = com.archos.mediacenter.video.leanback.TvLayout.sideMargin(page.getContext());
+            assertEquals(margin, tabRow.getLeft());
+            assertEquals(page.getWidth() - margin, tabRow.getRight());
             assertEquals("Four percent viewport bottom inset", page.getHeight() - Math.round(page.getHeight() * .04f),
                 bounds(frame).bottom - page.getTop());
             // Details tab v20 (approved 14 Nov 2026): three columns on the first screen; Cast and Crew below them.
