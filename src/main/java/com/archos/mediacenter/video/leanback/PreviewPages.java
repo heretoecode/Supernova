@@ -1271,6 +1271,11 @@ public final class PreviewPages extends FrameLayout {
                 super.calculateExtraLayoutSpace(state, extraLayoutSpace);
                 if (tab == 1 || tab == 2)
                     extraLayoutSpace[1] = Math.max(extraLayoutSpace[1], dp(LOAD_AHEAD_ROW_DP));
+                // R72: Home lays out the next row down (and keeps the one above), so its cards load before it shows.
+                if (tab == 0) {
+                    extraLayoutSpace[0] = Math.max(extraLayoutSpace[0], dp(HomeLoadAhead.ROW_DP));
+                    extraLayoutSpace[1] = Math.max(extraLayoutSpace[1], dp(HomeLoadAhead.ROW_DP));
+                }
             }
         };
         layout.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
@@ -4237,8 +4242,22 @@ public final class PreviewPages extends FrameLayout {
             return h;
         }
 
+        /** R72: cards already asked for ahead of their turn, so each is fetched once per row. */
+        private final java.util.Set<String> aheadAsked = new java.util.HashSet<>();
+
+        /** R72: the next cards along in both directions (HomeLoadAhead), loaded into memory at the card's size. */
+        void loadAlong(int position) {
+            for (int p : HomeLoadAhead.along(position, entries.size())) {
+                Entry next = entries.get(p);
+                if (aheadAsked.add(next.key()))
+                    PreviewCardPresenter.loadRowAhead(getContext(), next);
+            }
+        }
+
         public void onBindViewHolder(Holder h, int p) {
             Entry e = entries.get(p);
+            aheadAsked.add(e.key());
+            loadAlong(p);
             pr.bindEntry(h.card, e);
             PreviewCardPresenter.bindRowCaption(h.card, LibraryPageModel.rowLine(e), LibraryPageModel.badge(e),
                                                 LibraryPageModel.watched(e));

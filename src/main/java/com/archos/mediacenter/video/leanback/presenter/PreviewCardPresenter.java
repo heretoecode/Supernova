@@ -429,9 +429,10 @@ public final class PreviewCardPresenter extends Presenter {
         }
         // D21: a poster whose kept file was replaced earlier goes straight to the replacement.
         uri = ArtworkRecovery.resolve(uri);
-        // R24: a library poster reads its card-sized copy when it has one.
+        // R24: a library poster reads its card-sized copy when it has one; R72: Home's row cards too.
         final Uri original = uri;
-        if (style == Style.POSTER)
+        final boolean sizedCopy = style == Style.POSTER || style == Style.ROW || style == Style.CONTINUE;
+        if (sizedCopy)
             uri = CardPosters.prefer(c.getContext(), uri, c.width, c.height);
         c.hasArtwork |= uri != null;
         c.updateFocus();
@@ -466,6 +467,8 @@ public final class PreviewCardPresenter extends Presenter {
             RequestCreator request;
             if (style == Style.POSTER) {
                 request = posterRequest(uri, c.width, c.height);
+            } else if (style == Style.ROW || style == Style.CONTINUE) {
+                request = rowRequest(uri, c.width, c.height, letterbox);
             } else {
                 request = Picasso.get().load(uri).resize(
                     style == Style.LIST ? Math.round(112 * c.getResources().getDisplayMetrics().density) : c.width,
@@ -492,11 +495,11 @@ public final class PreviewCardPresenter extends Presenter {
                     if (generation == c.artworkGeneration) {
                         c.artworkReady = true;
                         trace.ready("picasso_unspecified");
-                        if (style == Style.POSTER && lateFade(android.os.SystemClock.uptimeMillis() - asked)) {
+                        if (sizedCopy && lateFade(android.os.SystemClock.uptimeMillis() - asked)) {
                             c.image.setAlpha(0f);
                             c.image.animate().alpha(1f).setDuration(LATE_FADE_MS).start();
                         }
-                        if (style == Style.POSTER && requested.equals(original))
+                        if (sizedCopy && requested.equals(original))
                             CardPosters.make(c.getContext(), original, c.width, c.height);
                     }
                 }
@@ -553,6 +556,59 @@ public final class PreviewCardPresenter extends Presenter {
      */
     static RequestCreator posterRequest(Uri uri, int width, int height) {
         return Picasso.get().load(uri).resize(width, height).centerInside().config(Bitmap.Config.RGB_565);
+    }
+
+    /**
+     * R72: the one request a Home row card makes (the R24 cure for Home): the card's size, cropped for a landscape
+     * picture and letterboxed for a poster, so a load-ahead fills the memory entry the card then reads.
+     */
+    static RequestCreator rowRequest(Uri uri, int width, int height, boolean letterbox) {
+        RequestCreator request = Picasso.get().load(uri).resize(width, height);
+        if (letterbox)
+            request.centerInside();
+        else
+            request.centerCrop();
+        return request;
+    }
+
+    /** R72: the picture a Home row card shows for an entry, as the card picks it; null when it has none. */
+    static Uri rowArtwork(PreviewLibraryLoader.Entry entry, boolean[] landscape) {
+        landscape[0] = false;
+        if (!(entry.media instanceof Base))
+            return null;
+        Uri uri = ((Base) entry.media).getPosterUri();
+        if (entry.media instanceof Video && ((Video) entry.media).getPreviewBackdrop() != null) {
+            uri = ((Video) entry.media).getPreviewBackdrop();
+            landscape[0] = true;
+        }
+        if (entry.media instanceof Episode && ((Episode) entry.media).getPictureUri() != null) {
+            uri = ((Episode) entry.media).getPictureUri();
+            landscape[0] = true;
+        }
+        if (entry.backdrop != null) {
+            uri = entry.backdrop;
+            landscape[0] = true;
+        }
+        return ArtworkRecovery.resolve(uri);
+    }
+
+    /**
+     * R72: loads a Home row card's picture ahead of its card (the next cards along, both ways, and the next row
+     * down), at the card's size, into memory, and makes its card-sized copy if it has none.
+     */
+    public static void loadRowAhead(Context context, PreviewLibraryLoader.Entry entry) {
+        if (context == null || entry == null)
+            return;
+        boolean[] landscape = new boolean[1];
+        Uri uri = rowArtwork(entry, landscape);
+        if (uri == null || ArtworkRecovery.missingLocal(uri))
+            return;
+        int width = PreviewDialog.dp(context, Card.ROW_WIDTH_DP);
+        int height = PreviewDialog.dp(context, Card.ROW_PICTURE_DP);
+        Uri card = CardPosters.prefer(context, uri, width, height);
+        if (card.equals(uri))
+            CardPosters.make(context, uri, width, height);
+        rowRequest(card, width, height, !landscape[0]).priority(Picasso.Priority.LOW).fetch();
     }
 
     /**
