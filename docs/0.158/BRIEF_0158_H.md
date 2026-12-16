@@ -224,7 +224,7 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
 From NOVA's own commits (aos-AVP `nova`, aos-MediaLib and aos-FileCoreLibrary `v6.6`); keep our changes where they
 overlap; port by hand where they don't apply; a test for each. Not the engine (item list at the end).
 34. **Carried from 0.158.25:** each supported service's official white logo (OpenSubtitles, JustWatch, OMDb,
-    TheIntroDB, IntroDB, ChaptersDB, Put.io; monograms shipped); R49's Settings list off the main thread.
+    TheIntroDB, IntroDB, ChaptersDB; monograms shipped; no Put.io logo: Put.io is removed in 0.159.1, owner 16 Dec); R49's Settings list off the main thread.
 35. **Playback:** survive the TV changing refresh rate by itself (a9a5e043; Supernova's N7 guard stays for switches
     it starts). Likely "not proven" until tried on the Shield.
 36. **USB after wake (N3):** a USB drive's videos kept after the TV wakes; careful merge with our scan patches.
