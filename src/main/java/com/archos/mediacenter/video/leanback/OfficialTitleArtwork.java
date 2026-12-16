@@ -211,6 +211,12 @@ public final class OfficialTitleArtwork {
         request(view, key, true, () -> key, null);
     }
 
+    /** R103: the title logos held in memory go back when the app leaves the screen. */
+    public static void release() {
+        ALIASES.evictAll();
+        MEMORY.evictAll();
+    }
+
     private static void clear(TextView view) {
         ArtworkTrace trace = TRACES.remove(view);
         if (trace != null)

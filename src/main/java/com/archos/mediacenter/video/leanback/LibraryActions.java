@@ -147,6 +147,35 @@ public final class LibraryActions
      */
     public static void confirmDelete(Context context, Object media, String name, Runnable changed)
     {
+        confirmDelete(context, media, name, changed, (Leaving) null);
+    }
+
+    /**
+     * R100 (owner, 232024): what a page does while the files go. When the whole title is deleted its poster leaves at
+     * once ({@link #gone}); if a file can't be deleted it comes back ({@link #back}) with a notice saying which file
+     * and why.
+     */
+    public interface Leaving
+    {
+        void gone();
+
+        void back();
+    }
+
+    /** "Deleting Match of the Day · 2 files". */
+    static String deletingWords(String name, int files)
+    {
+        return "Deleting " + name + " · " + files + (files == 1 ? " file" : " files");
+    }
+
+    /** The failure notice names the file: "Pilot.mkv: Home server didn't allow this file to be deleted." */
+    static String failedWords(String fileName, String reason)
+    {
+        return fileName == null || fileName.isEmpty() ? reason : fileName + ": " + reason;
+    }
+
+    public static void confirmDelete(Context context, Object media, String name, Runnable changed, Leaving leaving)
+    {
         if (media instanceof Tvshow)
         {
             // A show's folders are listed too (network folders included), so read them away from the screen.
@@ -157,7 +186,7 @@ public final class LibraryActions
                     List<DeleteWarning.File> files = warningFiles(context, media);
                     files = withFilesNotInLibrary(files);
                     List<DeleteWarning.File> found = files;
-                    main.post(() -> confirmDeleteSafely(context, media, name, changed, found));
+                    main.post(() -> confirmDeleteSafely(context, media, name, changed, found, leaving));
                 }
                 catch (RuntimeException failure)
                 {
@@ -170,7 +199,7 @@ public final class LibraryActions
         }
         try
         {
-            confirmDelete(context, media, name, changed, warningFiles(context, media));
+            confirmDelete(context, media, name, changed, warningFiles(context, media), leaving);
         }
         catch (RuntimeException failure)
         {
@@ -180,11 +209,11 @@ public final class LibraryActions
     }
 
     private static void confirmDeleteSafely(Context context, Object media, String name, Runnable changed,
-                                            List<DeleteWarning.File> files)
+                                            List<DeleteWarning.File> files, Leaving leaving)
     {
         try
         {
-            confirmDelete(context, media, name, changed, files);
+            confirmDelete(context, media, name, changed, files, leaving);
         }
         catch (RuntimeException failure)
         {
@@ -244,6 +273,11 @@ public final class LibraryActions
                         com.archos.mediacenter.video.browser.Delete.serverName(each.getUri()), each.length());
                     file.inLibrary = false;
                     file.season = seasonOf(each.getName());
+                    int number = episodeOf(each.getName());
+                    if (file.season >= 0 && number >= 0)
+                    {
+                        file.episode = episodeLine(file.season, number, "", each.getName());
+                    }
                     strangers.add(file);
                 }
             }
@@ -264,16 +298,43 @@ public final class LibraryActions
         return all;
     }
 
-    /** The season in a file name ("Show.S02E05.mkv" → 2), or -1. */
+    private static final java.util.regex.Pattern SEASON_EPISODE =
+        java.util.regex.Pattern.compile("(?i)s(\\d{1,4})\\s*e(\\d{1,4})");
+
+    /** The season in a file name ("Show.S02E05.mkv" → 2, "…S2026E1202" → 2026), or -1. */
     static int seasonOf(String name)
     {
-        java.util.regex.Matcher match =
-            java.util.regex.Pattern.compile("(?i)s(\\d{1,2})e\\d{1,3}").matcher(name == null ? "" : name);
+        java.util.regex.Matcher match = SEASON_EPISODE.matcher(name == null ? "" : name);
         return match.find() ? Integer.parseInt(match.group(1)) : -1;
     }
 
+    /** The episode in a file name ("Show.S02E05.mkv" → 5), or -1. */
+    static int episodeOf(String name)
+    {
+        java.util.regex.Matcher match = SEASON_EPISODE.matcher(name == null ? "" : name);
+        return match.find() ? Integer.parseInt(match.group(2)) : -1;
+    }
+
+    /**
+     * R99: "S1 E1 · The Long Tide"; an episode without a TMDB name (none, or only the file's own name, e.g. "Match of
+     * the Day 1964 S2026E1202") reads "S2026 E1202 · Episode 1202".
+     */
+    static String episodeLine(int season, int episode, String name, String fileName)
+    {
+        String own = name == null ? "" : name.trim();
+        String file = fileName == null ? "" : fileName;
+        int dot = file.lastIndexOf('.');
+        String bare = dot > 0 ? file.substring(0, dot) : file;
+        if (own.isEmpty() || own.equalsIgnoreCase(file) || own.equalsIgnoreCase(bare)
+            || SEASON_EPISODE.matcher(own).find())
+        {
+            own = "Episode " + episode;
+        }
+        return "S" + season + " E" + episode + " · " + own;
+    }
+
     private static void confirmDelete(Context context, Object media, String name, Runnable changed,
-                                      List<DeleteWarning.File> files)
+                                      List<DeleteWarning.File> files, Leaving leaving)
     {
         boolean show = media instanceof Tvshow;
         if (files.isEmpty())
@@ -297,7 +358,14 @@ public final class LibraryActions
             {
                 markWatched(context, media, false);
             }
-            delete(context, chosen, changed, emptyFolder);
+            // R100: the poster goes at once when the whole title goes; the files are deleted behind it.
+            Leaving whole = chosen.size() == files.size() ? leaving : null;
+            if (whole != null)
+            {
+                whole.gone();
+            }
+            PreviewNotice.show(context, deletingWords(name, chosen.size()), false);
+            delete(context, chosen, changed, emptyFolder, whole);
         });
     }
 
@@ -404,9 +472,8 @@ public final class LibraryActions
             com.archos.mediacenter.video.browser.adapters.object.Episode e =
                 (com.archos.mediacenter.video.browser.adapters.object.Episode) video;
             file.season = e.getSeasonNumber();
-            String name = e.getEpisodeName() == null || e.getEpisodeName().isEmpty() ? ""
-                                                                                    : " · " + e.getEpisodeName();
-            file.episode = "S" + e.getSeasonNumber() + " E" + e.getEpisodeNumber() + name;
+            file.episode = episodeLine(e.getSeasonNumber(), e.getEpisodeNumber(), e.getEpisodeName(),
+                                       video.getFilenameNonCryptic());
         }
         return file;
     }
@@ -422,7 +489,8 @@ public final class LibraryActions
         return left != null && left.length == 0;
     }
 
-    private static void delete(Context context, List<Uri> files, Runnable changed, boolean emptyFolder)
+    private static void delete(Context context, List<Uri> files, Runnable changed, boolean emptyFolder,
+                               Leaving leaving)
     {
         if (files.isEmpty() || !(context instanceof android.app.Activity))
         {
@@ -461,8 +529,13 @@ public final class LibraryActions
 
                 public void onDeleteVideoFailed(Uri videoFile)
                 {
-                    PreviewNotice.show(context, com.archos.mediacenter.video.browser.Delete.failureMessage(videoFile),
-                                       true);
+                    if (leaving != null)
+                    {
+                        leaving.back();
+                    }
+                    PreviewNotice.show(context, failedWords(videoFile == null ? "" : videoFile.getLastPathSegment(),
+                                                            com.archos.mediacenter.video.browser.Delete.failureMessage(
+                                                                videoFile)), true);
                 }
 
                 public void onFolderRemoved(Uri folder)
@@ -471,6 +544,7 @@ public final class LibraryActions
 
                 public void onDeleteSuccess()
                 {
+                    PreviewNotice.show(context, "Deleted", false);
                     changed.run();
                 }
             }, context);

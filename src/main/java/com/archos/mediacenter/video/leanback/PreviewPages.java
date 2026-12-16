@@ -2236,6 +2236,11 @@ public final class PreviewPages extends FrameLayout {
                     updates.onChanged(position, count, payload);
                 }
             });
+        if (tab >= 1 && tab <= 2 && changes[0] + changes[1] + changes[2] > 0)
+            // R101 (owner, 232024 / 232359): a poster's gaps depend on its column, so after a removal, insertion or
+            // move every poster is spaced again, not only the ones that changed (they kept their old columns' gaps
+            // and touched or sat a few pixels out of line until the page was reopened).
+            adapter.notifyItemRangeChanged(0, cells.size(), RESPACE);
         boolean unchanged = previous.size() == cells.size() && changes[0] + changes[1] + changes[2] + changes[3] == 0;
         if (unchanged && !preserve) {
             // D9: nothing on the page changed, so nothing is re-laid out, re-scrolled or re-enriched.
@@ -2583,6 +2588,9 @@ public final class PreviewPages extends FrameLayout {
      * Even gaps between the seven posters, with the first and last on the page's side margins (so the posters line
      * up with the toolbar and the top bar's edges).
      */
+    /** R101: the payload of the pass that spaces every poster again after the grid changed. */
+    static final Object RESPACE = "respace";
+
     private void placeInRow(View card, int position) {
         int first = position;
         while (first > 0 && cells.get(first - 1).type == POSTER)
@@ -3388,7 +3396,20 @@ public final class PreviewPages extends FrameLayout {
 
     /** Delete file(s): the delete warning, "Keep file" focused first (RULES §7b); then the files go. */
     private void deleteFiles(Entry e) {
-        LibraryActions.confirmDelete(getContext(), e.media, displayName(e), this::requestLibraryRefresh);
+        // R100: the poster leaves the moment Delete is pressed (as Remove from library does) and comes back only if a
+        // file couldn't be deleted.
+        LibraryActions.confirmDelete(getContext(), e.media, displayName(e), this::requestLibraryRefresh,
+                                     new LibraryActions.Leaving() {
+                                         public void gone() {
+                                             removedKeys.add(e.key());
+                                             render("library_delete");
+                                         }
+
+                                         public void back() {
+                                             removedKeys.remove(e.key());
+                                             requestLibraryRefresh();
+                                         }
+                                     });
     }
 
     /** The library changed underneath: reload the snapshot (the page refreshes as it arrives). */
@@ -3630,6 +3651,18 @@ public final class PreviewPages extends FrameLayout {
             v.setPadding(0, dp(6), 0, dp(6));
             v.setLayoutParams(new RecyclerView.LayoutParams(-1, -2));
             return new Holder(v);
+        }
+
+        /** R101: a re-spacing pass only moves a poster's gaps; nothing else is bound again. */
+        @Override
+        public void onBindViewHolder(Holder h, int p, List<Object> payloads) {
+            if (!payloads.isEmpty() && payloads.stream().allMatch(RESPACE::equals)) {
+                if (p >= 0 && p < cells.size() && cells.get(p).type == POSTER && (tab == 1 || tab == 2)
+                    && !(h.itemView instanceof LinearLayout))
+                    placeInRow(h.itemView, p);
+                return;
+            }
+            onBindViewHolder(h, p);
         }
 
         @Override

@@ -878,8 +878,14 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         // Picasso's cache can only be emptied: done once the app is out of sight or memory runs low.
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
             || level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
-            || level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+            || level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) {
             ARTWORK_CACHE.clear();
+            // R103 (0.158.25 report: closed by Android four times in ten minutes while in the background, 230–360 MB):
+            // the other artwork held in memory goes too, so the app is lighter and less likely to be closed.
+            com.archos.mediacenter.video.data.FilesArtwork.release();
+            com.archos.mediacenter.video.leanback.OfficialTitleArtwork.release();
+            Diagnostics.event("memory_trimmed", "level", level);
+        }
     }
 
     @Override

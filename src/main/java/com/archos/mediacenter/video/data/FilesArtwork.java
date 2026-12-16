@@ -33,6 +33,12 @@ public final class FilesArtwork
     }
 
     private static final Map<FolderKey, List<String>> FOLDERS = new LinkedHashMap<>(32, .75f, true);
+    /** R103: the stills held in memory go back when the app leaves the screen. */
+    public static void release()
+    {
+        STILLS.evictAll();
+    }
+
     private static final LruCache<String, Bitmap> STILLS = new LruCache<>(8 * 1024 * 1024) {
         @Override protected int sizeOf(String key, Bitmap value)
         {
