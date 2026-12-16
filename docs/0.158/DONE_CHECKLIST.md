@@ -290,6 +290,42 @@ came with the MediaLib patch (`ManualShowRefreshTest`, MediaLib; run by conforma
 | 0.158.26 15 R171 — one history a day; the kept period wins; `report_saved` | `R171KeepPeriodWinsTest.fourWeeksOfHeavyUseAreAllInTheReport`, `R171KeepPeriodWinsTest.rotatedPiecesJoinOneFileADay` | — | not proven (diagnostics; save time to be read from the next report's `report_saved`) |
 | 0.158.26 16 Hand-offs, streaming searches, scan counts recorded | `P121ReportAdditionsTest.handOffsShowTheAddressFormNeverTheAddress`, `P121ReportAdditionsTest.theOtherAdditionsAreRecorded` | — | not proven (diagnostics; scan count is files compared, not MediaLib's checked: see judgement calls) |
 | 0.158.26 17 R169 — backup stages timed | `P121ReportAdditionsTest.theOtherAdditionsAreRecorded` | — | not proven (timing only; no cheap fix taken: see judgement calls) |
+| 0.158.26 18 R57 + R58 + P122 — audio and subtitle track lists sized to their rows, with the outline | `PlaybackSubtitlePanelTest.p122TrackListIsSizedToItsRowsWithTheOutline` | `p122-track-list-sized` | done |
+| 0.158.26 18 R59 — Download results clipped round, a little wider than Best match | `R59DownloadResultsTest.thePanelIsClippedRoundAndALittleWiderThanBestMatch` | `r59-download-results` | done |
+| 0.158.26 18 P123 — cut-short text scrolls on the focused row | `PlaybackSubtitlePanelTest.p123CutShortTrackName` | `playback-subtitle-track-list` | done (the scroll itself can't show in a still) |
+| 0.158.26 18 R60 — no tile on Subtitle track "Off" | `PlaybackSubtitlePanelTest.r60OffShowsNoTile` | `playback-subtitle-track-list` | done |
+| 0.158.26 18 R61 — the seek preview shows pictures | `R61R69SeekPreviewTest.aRoughSetAcrossTheFileComesFirstThenTheGapsNearThePlayhead`, `R61R69SeekPreviewTest.theNearestPictureWithinThirtySecondsIsShown`, `R61R69SeekPreviewTest.whenEveryPictureExistsThereIsNothingToBuild` | — | not proven (needs frames from a real video; the walkthrough is its proof) |
+| 0.158.26 18 R69 — the time box grows to fit its chapter name | `R61R69SeekPreviewTest.theTimeBoxKeepsBothLinesInsideTheFortyDpRow` | `r69-time-box-two-lines` | done |
+| 0.158.26 18 R62 + P124 — chapter pictures: TMDB still first, no black/flat/logo frames, one each | `PartPicturesP124Test.theOpeningCardKeepsTheEpisodesStill`, `PartPicturesP124Test.aRedLogoOrBlackFrameIsTriedAgainAndTheBestKept`, `PartPicturesP124Test.twoCardsNeverShowTheSamePictureWhenAnotherCanBeFound` | — | not proven (needs real frames) |
+| 0.158.26 19 P125 — pop-ups grow smoothly to a new size | `R59DownloadResultsTest.thePanelIsClippedRoundAndALittleWiderThanBestMatch` | `r59-download-results` | not proven (movement; a still can't show it) |
+| 0.158.26 19 P126 — age-rating fallback, converted to the chosen country's scale | `P126AgeRatingFallbackTest.theUsRatingIsConvertedToTheUkScale`, `P126AgeRatingFallbackTest.anotherCountryIsUsedWhenTheUsHasNone`, `P126AgeRatingFallbackTest.omdbsRatingComesLastAndOnlyWhenKept`, `P126AgeRatingFallbackTest.otherCountriesGetTheirOwnScale` | — | not proven (no Details render with a converted badge) |
+| 0.158.26 20 P127 — Details first in every Home row's long-press menu | `P127HomeMenuDetailsTest.homeRowMenusStartWithDetails`, `P127HomeMenuDetailsTest.everyHomeRowCardAsksForDetailsFirst` | — | not proven (no menu render) |
+| 0.158.26 20 P128 — the hero slides like a row | `P128HeroSlideTest.lastsAboutSixHundredMillisecondsEasingOut`, `P128HeroSlideTest.homeSlidesInsteadOfCrossFading` | — | not proven (movement) |
+| 0.158.26 20 R72 — Home rows load artwork like R24 | `R72HomeLoadAheadTest.theNextCardsAlongComeFirstThenTheOnesBehind`, `R72HomeLoadAheadTest.rowCardsReadCardSizedCopiesAndFadeOnlyWhenLate` | — | not proven (timing; the next report's artwork lines) |
+| 0.158.26 21 R74 — Customise button centred | `R74R84CustomiseHomeTest.r74TheButtonSitsHalfWayBetweenTheLastRowAndTheFoot` | `r75-customise-home-sized` | done |
+| 0.158.26 21 R75 + R84 — panels sized to content, below the top bar | `R74R84CustomiseHomeTest.r75r84ThePanelIsSizedToItsContentAndBelowTheTopBar` | `r75-customise-home-sized` | done |
+| 0.158.26 21 R76 + R77 — icon colours follow focus | `R74R84CustomiseHomeTest.r76r77AnIconRedrawsWhenItsColourChanges` | `r75-customise-home-sized` | done |
+| 0.158.26 21 R78 — Move without a jump | `R74R84CustomiseHomeTest.r78MoveShowsTheArrowsWithoutMovingTheRow` | — | not proven (movement) |
+| 0.158.26 21 R79 — no focus flicker | `R74R84CustomiseHomeTest.r79OneFocusChangePerPress` | — | not proven (cause not certain: see judgement calls) |
+| 0.158.26 21 R80 — keyboard outline | `R74R84CustomiseHomeTest.r80TheKeyboardHasThePanelOutline` | `r80-keyboard-outline` | done |
+| 0.158.26 21 R81 + R83 — distinct icons; the smaller icon picker | `R74R84CustomiseHomeTest.r81r83AddARowHasDistinctIconsAndASmallerPicker` | `r81-icon-picker` | done |
+| 0.158.26 22 R85 — row icons keep their colour on focus | `R85R94LibraryPanelsTest.r85r76AGenreIconRedrawsWhenItsColourChanges` | `r87-match-chips` | done |
+| 0.158.26 22 R86 — filter lists beside the Filters menu | `R85R94LibraryPanelsTest.r86ListsOpenBesideTheMenu` | — | not proven (no render of the two together) |
+| 0.158.26 22 R87 — Match chips Any · All | `R85R94LibraryPanelsTest.r87r91GenresHaveMatchChipsAndOneEntryEach` | `r87-match-chips` | done |
+| 0.158.26 22 R88 — Your Own Range first, counts, only years with titles | `R85R94LibraryPanelsTest.r88YourOwnRangeComesFirstAndEveryQuickChoiceHoldsTitles` | — | not proven (no render) |
+| 0.158.26 22 R89 — service logos in colour | `R85R94LibraryPanelsTest.r89LogosKeepTheirColourThroughFocus` | — | not proven (no render) |
+| 0.158.26 22 R90 + R92 + R93 — keyboard over Customise; languages A–Z with flags; Sort by ‹ › | `R85R94LibraryPanelsTest.r90r92r93PageNameKeyboardLanguagesAndSortSteps` | `r92-language-flags` | done |
+| 0.158.26 22 R91 — one genre each; Drama its own icon | `R85R94LibraryPanelsTest.r91JointGenresSplitAndDramaHasItsOwnMask` | `r87-match-chips` | done |
+| 0.158.26 22 R94 — studio and network logos in white | `R85R94LibraryPanelsTest.r90r92r93PageNameKeyboardLanguagesAndSortSteps` | — | not proven (the logos aren't built: one building icon instead; see judgement calls) |
+| 0.158.26 23 R95 — Watched / In progress for shows | `R95R98LibraryBugsTest.r95AShowWatchedToTheEndIsWatchedWhenItsOwnCountsSayNothing`, `R95R98LibraryBugsTest.r95TvShowsPageShowsTheWatchedShows` | `r95-tv-watched` | done |
+| 0.158.26 23 R96 — held-key scrolling | `R95R98LibraryBugsTest.r96AHeldPressWaitsOnlyForARowThatIsNotBuilt` | — | not proven (timing on the Shield; the next report's `library_key_waited`) |
+| 0.158.26 23 R97 — refreshes weekly, paused while playing | `R95R98LibraryBugsTest.r97RefreshesAreWeeklyAndWaitWhileAVideoPlays` | — | not proven (background; the next report's `metadata_package_complete`) |
+| 0.158.26 23 R98 — no Home work when a library page opens | `R95R98LibraryBugsTest.r98HistoryIsIndexedOnceForEveryShowWithThatId` | — | not proven (timing; the next report's `library_page_opened` and the read's "featured" step) |
+| 0.158.26 24 R99 — the delete warning to its sheet, fits on screen | `R99R103DeletingTest.r99TheWarningFitsWithTwoEpisodes`, `R99R103DeletingTest.r99TheWarningFitsWithTwelveEpisodesAndShowsFour`, `R99R103DeletingTest.r99EpisodesWithoutANameReadEpisodeAndTheirNumber` | `r99-delete-two-episodes`, `r99-delete-twelve-episodes` | done |
+| 0.158.26 24 R100 — the poster goes at once; files deleted behind it | `R99R103DeletingTest.r100ThePosterGoesAtOnceAndTheNoticesSayWhatHappens` | — | not proven (needs a real delete) |
+| 0.158.26 24 R101 — even gaps after a removal | `R99R103DeletingTest.r101AfterARemovalEveryRowKeepsEvenGaps` | `r101-grid-after-removal` | done |
+| 0.158.26 24 R102 — faster cold start | `R95R98LibraryBugsTest.r98HistoryIsIndexedOnceForEveryShowWithThatId` | — | not proven (timing; the next report's cold start) |
+| 0.158.26 24 R103 — less memory in the background | `R99R103DeletingTest.r103LeavingTheScreenGivesTheArtworkBack` | — | not proven (memory; the next report's `memory_trimmed`) |
 
 ## Proof notes
 - **R2:** `R2OwnPageTopBarTest` failed on 77fcb1fa8 ("the own page scrolls behind the bar"; `proof/r2-before-77fcb1fa8.txt`)

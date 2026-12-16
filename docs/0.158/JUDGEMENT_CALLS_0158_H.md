@@ -50,3 +50,58 @@ can be changed later.
     is not cheap. The next report's stage times will show how much it costs.
 22. **R71: the age-badge reason "converted" (a badge from another country's rating) is not recorded yet**: that
     conversion is P126, in step 2.
+
+## Step 2: player
+23. **R61: a rough set across the file first, then the gaps near the playhead**; a picture within 30 s of the
+    seek point is shown rather than waiting for the exact one.
+24. **Stutter = 6 dropped frames in a row**, for the smoothness lines.
+25. **P124: a red, black, flat or logo frame is tried again 10 % further on** (between 10 s and 2 minutes in); the
+    best of the tries is kept. The opening card counts as a chapter card and keeps the episode's TMDB still.
+26. **R69: the time box is up to 300 dp wide**, so a long chapter name keeps both lines.
+27. **P125: pop-ups grow by their clip only** (the contents are laid out once at the new size), so the text never
+    stretches.
+28. **R59: Download results is 48 dp wider than its rows need, at least 640 dp.**
+
+## Step 2: Home and Customise Home
+29. **P126: other countries' ratings go onto a common scale** (0 / 6 / 12 / 16 / 18; Ireland's 15A reads 16 on a
+    UK badge); OMDb's rating is used only when it is already in the cache (no extra request at playback).
+30. **P127: Details opens what OK opens** (an episode card opens the episode's Details).
+31. **P128: one slide step = the hero's width + 24 px**; the dot moves when the slide starts.
+32. **R72: 5 cards ahead, 2 behind, and the next row down** (200 dp of extra layout).
+33. **R74: the Customise button is centred by moving it** (a translation), so the row above keeps its place.
+34. **R75: panels are at least 280 dp wide and at most 45 % of the screen**, with 16 dp spare beside the longest
+    row.
+35. **R79: the flicker's cause isn't certain.** The likeliest cause was the icon not redrawing (R76), now fixed; a
+    test checks one focus change per press. Marked not proven until the owner sees it on the Shield.
+36. **R81: the picker sits 21 dp in from the margin and 39 dp under the top bar**, 4 columns, 3½ rows showing.
+37. **R83: the Icon row no longer shows the chosen icon beside it** (the row's own icon is the shapes icon, so each
+    row's icon is different).
+
+## Step 2: library pages
+38. **R86: a list opened from a row of another menu opens beside it, level with that row**; if there's no room on
+    the right, on the left.
+39. **R87: Match chips are on Customise Home's genres too**, for consistency.
+40. **R90: the Page name keyboard opens over the Customise panel**, the panel's width, just under the row.
+41. **R93: Release date and Date added lose their icons**: Sort by is now a ‹ › stepper with no icon per choice.
+42. **R94: studio and network logos aren't built**: the rows show one plain building icon. TMDB's logos need an
+    artwork job of their own; marked not proven.
+43. **R96: two rows built below the screen** (400 dp); a held press waits only for a row that isn't built, and a
+    waiting press is kept.
+44. **R97: a finished title's package is refreshed once it's a week old** (was 6 hours); while a video plays,
+    background work waits a minute at a time.
+45. **R98: the "featured" step stays in the shared library read** (Home and the library pages share one cached
+    read) but is made cheap: history and episodes are indexed once instead of once per show, and only the first 8
+    heroes get their details ahead (the hero card reads the rest when shown; taglines are no longer read, as
+    RULES §14 shows none).
+46. **R99: the warning sits 112 px from the top (just under the top bar), 450 dp wide**; if it's ever still too tall,
+    it scrolls rather than run off the screen. Select all has no icon (the mock-up shows none); seasons have a list
+    icon (RULES §5: every heading has an icon).
+47. **R100: the poster goes only when the whole title is being deleted**; deleting some episodes of a show leaves
+    the show on the page. The notices are "Deleting <title> · n files", then "Deleted"; a failure names the file.
+48. **R101: there is no slide to wait for**: the grid has no item animation, so the gaps are worked out again in the
+    same frame as the removal and focus grows on a correctly placed poster.
+49. **R102: no separate cold-start change**: R98's cheaper read and R97's quieter background are the cure; the next
+    report's cold start shows whether it is enough.
+50. **R103: when the app leaves the screen, the Files stills and title logos are released too** (posters already
+    were). The report builder's memory while saving is left for 0.159's speed pass.
+51. **R71 (update to 22): the age badge's "converted" reason is now recorded** by P126.

@@ -60,8 +60,7 @@ public class R99R103DeletingTest
         return files;
     }
 
-    private View showWarning(ActivityController<TopNavigationTest.Host> host, int count, String render)
-        throws Exception
+    private View showWarning(ActivityController<TopNavigationTest.Host> host, int count) throws Exception
     {
         FrameLayout page = new FrameLayout(host.get());
         page.setBackgroundColor(0xFF16181C);
@@ -83,7 +82,6 @@ public class R99R103DeletingTest
         View panel = root.findViewWithTag("delete.warning");
         assertEquals("Nothing hidden below: the whole warning shows", panel.getHeight(), scroll.getHeight());
         assertEquals("Delete Greenwood?", ((TextView) root.findViewWithTag("delete.heading")).getText().toString());
-        PreviewPagesTest.capture(root, render);
         return root;
     }
 
@@ -94,7 +92,8 @@ public class R99R103DeletingTest
             Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try
         {
-            View root = showWarning(host, 2, "r99-delete-two-episodes");
+            View root = showWarning(host, 2);
+            PreviewPagesTest.capture(root, "r99-delete-two-episodes");
             View list = root.findViewWithTag("delete.episodes");
             ViewGroup rows = root.findViewWithTag("delete.rows");
             assertEquals("No empty gap under two episodes", rows.getHeight(), list.getHeight());
@@ -112,7 +111,8 @@ public class R99R103DeletingTest
             Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try
         {
-            View root = showWarning(host, 12, "r99-delete-twelve-episodes");
+            View root = showWarning(host, 12);
+            PreviewPagesTest.capture(root, "r99-delete-twelve-episodes");
             View list = root.findViewWithTag("delete.episodes");
             ViewGroup rows = root.findViewWithTag("delete.rows");
             assertTrue("Four episodes show, the rest scroll", list.getHeight() < rows.getHeight());
