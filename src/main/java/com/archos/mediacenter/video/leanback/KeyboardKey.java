@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback;
 
 import android.content.Context;
+import android.graphics.Canvas;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.EditText;
@@ -14,12 +15,45 @@ import androidx.appcompat.widget.AppCompatTextView;
 final class KeyboardKey extends AppCompatTextView
 {
     private final EditText target;
+    private PreviewIcon centreIcon;
 
     KeyboardKey(Context context, EditText target)
     {
         super(context);
         this.target = target;
         setShowSoftInputOnFocus(false);
+    }
+
+    /** R147: an icon alone, centred on the key, in the key's text colour (black on the white focus box). */
+    void setCentreIcon(String kind, int sizeDp)
+    {
+        centreIcon = new PreviewIcon(kind);
+        int size = Math.round(sizeDp * getResources().getDisplayMetrics().density);
+        centreIcon.setBounds(0, 0, size, size);
+        setText("");
+        invalidate();
+    }
+
+    boolean hasCentreIcon()
+    {
+        return centreIcon != null;
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas)
+    {
+        super.onDraw(canvas);
+        if (centreIcon == null)
+            return;
+        android.graphics.Rect bounds = centreIcon.getBounds();
+        float left = (getWidth() - bounds.width()) / 2f;
+        float top = (getHeight() - bounds.height()) / 2f;
+        centreIcon.setColorFilter(new android.graphics.PorterDuffColorFilter(getCurrentTextColor(),
+            android.graphics.PorterDuff.Mode.SRC_IN));
+        int saved = canvas.save();
+        canvas.translate(getScrollX() + left, getScrollY() + top);
+        centreIcon.draw(canvas);
+        canvas.restoreToCount(saved);
     }
 
     @Override

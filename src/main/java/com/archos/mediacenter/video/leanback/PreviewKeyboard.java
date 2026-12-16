@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback;
 
 import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.view.Gravity;
@@ -19,6 +20,11 @@ import java.util.Locale;
  * opens a symbols page with everything a password, address or path needs, and ABC returns. The bottom row is
  * {@code #+=} · Voice · Space · Delete · Clear. Forms keep a Done · Cancel row; Search hides it. Spatial movement is
  * explicit and cannot escape through an empty result pane.
+ *
+ * <p>R147 + R134 (Brief H item 8; RULES §15): the bottom row is {@code #+=} · Voice (the microphone alone, centred)
+ * · Space (the word alone) · Delete (the word) · Clear, with no other icons. The keys sit in the keyboard's own thin
+ * white outline (70% white, corners a little rounder than a key's), round the keys only, never the text box or the
+ * Done · Cancel row, with a clear gap of about 30 px at 1080p above it. The same everywhere; only its size changes.
  */
 public final class PreviewKeyboard extends LinearLayout {
     public static final String[] ROWS = {"1234567890", "QWERTYUIOP", "ASDFGHJKL/", "ZXCVBNM.@"};
@@ -27,6 +33,12 @@ public final class PreviewKeyboard extends LinearLayout {
     static final String SYMBOLS_KEY = "Symbols";
     static final String LETTERS_KEY = "Letters";
     static final String VOICE = "Voice";
+    /** About 30 px at 1080p between the text box above and the keyboard's outline (owner, 13 Dec). */
+    static final int GAP_ABOVE_DP = 15;
+    /** The outline's corners: a little rounder than a key's (keys use SMALL_BOX_RADIUS_DP). */
+    static final float OUTLINE_RADIUS_DP = SupernovaStyle.SMALL_BOX_RADIUS_DP + 4f;
+    /** Room between the outline and the keys. */
+    static final int OUTLINE_PAD_DP = 8;
 
     private final EditText input;
     private final Runnable leaveRight;
@@ -38,6 +50,8 @@ public final class PreviewKeyboard extends LinearLayout {
     private final List<LinearLayout> letterRows = new ArrayList<>();
     private final List<LinearLayout> symbolRows = new ArrayList<>();
     private LinearLayout doneLine;
+    private LinearLayout bottomLine;
+    private final SupernovaStyle.Box outline;
     private TextView lastKey;
     private TextView shiftKey;
     private TextView pageKey;
@@ -56,6 +70,10 @@ public final class PreviewKeyboard extends LinearLayout {
         setOrientation(VERTICAL);
         setClipChildren(false);
         setClipToPadding(false);
+        setWillNotDraw(false);
+        outline = new SupernovaStyle.Box(0, SupernovaStyle.ON_ARTWORK_OUTLINE, Math.max(1, dp(1)),
+                                         PreviewDialog.dp(context, Math.round(OUTLINE_RADIUS_DP)), 0);
+        setPadding(dp(OUTLINE_PAD_DP), dp(OUTLINE_PAD_DP) - dp(4), dp(OUTLINE_PAD_DP), 0);
         LinearLayout numbers = line();
         for (char c : ROWS[0].toCharArray())
             digits.add(character(numbers, String.valueOf(c)));
@@ -84,18 +102,20 @@ public final class PreviewKeyboard extends LinearLayout {
             row.setVisibility(GONE);
         }
         LinearLayout last = line();
+        bottomLine = last;
+        ((LayoutParams) last.getLayoutParams()).bottomMargin = dp(OUTLINE_PAD_DP);
         pageKey = action(last, SYMBOLS_KEY, "#+=", 1.6f, () -> showSymbols(!symbolPage));
         voiceKey = action(last, VOICE, "", 1.6f, () -> {
             if (voice != null)
                 voice.run();
         });
         voiceKey.setContentDescription("Voice search");
-        PreviewIcon.apply(voiceKey, "mic", 14);
+        // R147: the microphone alone, centred on the key.
+        ((KeyboardKey) voiceKey).setCentreIcon("mic", 16);
         voiceKey.setVisibility(GONE);
+        // R147: Space and Delete are the word alone (the backspace icon wasn't recognisable).
         TextView space = action(last, "Space", "Space", 3.3f, () -> replace(input, " "));
-        PreviewIcon.apply(space, "Space", 14);
-        TextView delete = action(last, "Backspace", "", 1.6f, this::delete);
-        PreviewIcon.apply(delete, "Backspace", 14);
+        TextView delete = action(last, "Backspace", "Delete", 1.6f, this::delete);
         delete.setContentDescription("Delete");
         bottom.add(pageKey);
         bottom.add(voiceKey);
@@ -104,6 +124,7 @@ public final class PreviewKeyboard extends LinearLayout {
         bottom.add(action(last, "Clear", "Clear", 1.6f, () -> input.setText("")));
         // No Phone key (owner, 25 Nov 2026; RULES §15): every key offers the box's input connection instead.
         doneLine = line();
+        ((LayoutParams) doneLine.getLayoutParams()).topMargin = dp(12);
         doneRow.add(action(doneLine, "Done", "Done", 1f, () -> {
             if (confirm != null)
                 confirm.run();
@@ -116,6 +137,46 @@ public final class PreviewKeyboard extends LinearLayout {
         }));
         applyCase();
         lastKey = letters.get(0).get(4); // T, as specified for first entry.
+    }
+
+    @Override
+    protected void onMeasure(int widthSpec, int heightSpec) {
+        // The same clear gap under every text box (RULES §15), whichever page hosts the keyboard.
+        if (getLayoutParams() instanceof MarginLayoutParams && sitsUnderSomething()) {
+            MarginLayoutParams margins = (MarginLayoutParams) getLayoutParams();
+            if (margins.topMargin != dp(GAP_ABOVE_DP)) {
+                margins.topMargin = dp(GAP_ABOVE_DP);
+                requestLayout();
+            }
+        }
+        super.onMeasure(widthSpec, heightSpec);
+    }
+
+    /** True when a visible view sits straight above the keyboard in a column (the text box it types into). */
+    private boolean sitsUnderSomething() {
+        if (!(getParent() instanceof LinearLayout))
+            return false;
+        LinearLayout column = (LinearLayout) getParent();
+        if (column.getOrientation() != VERTICAL)
+            return false;
+        for (int i = column.indexOfChild(this) - 1; i >= 0; i--)
+            if (column.getChildAt(i).getVisibility() != GONE)
+                return true;
+        return false;
+    }
+
+    /** The outline round the keys only: from the top of the keyboard to just under the bottom row. */
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        int bottomEdge = bottomLine.getBottom() + dp(OUTLINE_PAD_DP);
+        outline.setBounds(0, 0, getWidth(), Math.min(getHeight(), bottomEdge));
+        outline.draw(canvas);
+    }
+
+    /** The outline's bottom edge, in the keyboard's own pixels (tests). */
+    int outlineBottom() {
+        return Math.min(getHeight(), bottomLine.getBottom() + dp(OUTLINE_PAD_DP));
     }
 
     // ---- host API -------------------------------------------------------------------------------------------
