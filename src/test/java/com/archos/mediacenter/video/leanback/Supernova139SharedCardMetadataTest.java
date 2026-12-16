@@ -53,8 +53,8 @@ public class Supernova139SharedCardMetadataTest {
         assertEquals(123456, full.votes);
         assertEquals(1, full.technical.size());
         // 0.157 (notes §29): Age rating · Year · Length · Genres on both cards; no score.
-        assertEquals("15 · 2024 · 2h · Action, Adventure, Drama", SharedMetadata.primary(home).toString());
-        assertEquals("15 · 2024 · 2h · Action, Adventure, Drama", SharedMetadata.primary(details).toString());
+        assertEquals("15 2024 · 2h · Action, Adventure, Drama", SharedMetadata.primary(home).toString());
+        assertEquals("15 2024 · 2h · Action, Adventure, Drama", SharedMetadata.primary(details).toString());
         assertEquals(1, full.technical.size());
         assertEquals("15", full.certificate);
     }

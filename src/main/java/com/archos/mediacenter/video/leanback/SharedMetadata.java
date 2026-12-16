@@ -99,6 +99,7 @@ public final class SharedMetadata {
 
     public static CharSequence primary(Facts f) {
         SpannableStringBuilder row = new SpannableStringBuilder();
+        boolean afterBadge = false;
         // One order everywhere: Age rating · Year · Length · Genres (owner, 12 Nov 2026; notes §29).
         for (String value : new String[] {
             f.certificate, f.year, f.context, f.genres,
@@ -107,12 +108,16 @@ public final class SharedMetadata {
         }) {
             if (value == null || value.trim().isEmpty())
                 continue;
+            // R182 (owner, 14 Dec; RULES §14b): no dot after the age badge, only a space (as the player shows it).
             if (row.length() > 0)
-                row.append(" · ");
+                row.append(afterBadge ? " " : " · ");
+            afterBadge = false;
             int start = row.length();
             row.append(value.trim());
-            if (value.equals(f.certificate))
+            if (value.equals(f.certificate)) {
                 row.setSpan(new AgeBadge(), start, row.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                afterBadge = true;
+            }
             if (value.endsWith(" votes"))
                 row.setSpan(new ForegroundColorSpan(0xffb8c5ce), start, row.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }

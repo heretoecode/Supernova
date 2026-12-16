@@ -347,6 +347,9 @@ public final class PreviewMoviePage extends ScrollView {
             heroPage.setPadding(0, heroTop, 0, 0);
             LinearLayout.LayoutParams cardSize = (LinearLayout.LayoutParams) detailsCard.getLayoutParams();
             cardSize.width = compact ? -1 : TvLayout.heroWidth(getContext());
+            // R183 (owner, 14 Dec: Details' card measured 843 px tall): exactly the one hero height, 820 at 1080p.
+            cardSize.height = compact ? 0 : heroCard;
+            cardSize.weight = compact ? 1 : 0;
             cardSize.gravity = Gravity.CENTER_HORIZONTAL;
             // DT3: heroPage is as wide as the screen, so the hero sits inside its parent's bounds (never clipped).
             cardSize.leftMargin = compact ? pageMargin() : 0;

@@ -2599,6 +2599,27 @@ public final class PreviewPages extends FrameLayout {
             v.addView(columns[tab].header(refreshColumns));
     }
 
+    /** R183: moves the Home hero so its top sits at {@link TvLayout#heroTop} on the screen, at the list's top. */
+    private void pinHeroTop(LinearLayout holder, View card) {
+        if (list == null || list.computeVerticalScrollOffset() != 0 || !card.isAttachedToWindow())
+            return;
+        int[] at = new int[2];
+        card.getLocationInWindow(at);
+        int off = at[1] - TvLayout.heroTop(getContext());
+        if (off == 0)
+            return;
+        int top = Math.max(0, holder.getPaddingTop() - off);
+        if (top == holder.getPaddingTop())
+            return;
+        holder.setPadding(holder.getPaddingLeft(), top, holder.getPaddingRight(), holder.getPaddingBottom());
+        android.view.ViewGroup.LayoutParams size = holder.getLayoutParams();
+        if (size != null && size.height > 0) {
+            size.height = top + TvLayout.heroHeight(getContext()) + dp(4);
+            holder.setMinimumHeight(size.height);
+            holder.setLayoutParams(size);
+        }
+    }
+
     /** The grouped Sort menu under its button (`library-pages/25`): no search row, a tick on the current choice. */
     private void sort(View anchor) {
         List<LibraryPageModel.SortItem> items = sortItems();
@@ -3611,6 +3632,9 @@ public final class PreviewPages extends FrameLayout {
                         new LinearLayout.LayoutParams(TvLayout.heroWidth(getContext()), cardHeight);
                     cardSize.gravity = Gravity.CENTER_HORIZONTAL;
                     v.addView(featured, cardSize);
+                    // R183 (owner, 14 Dec: Home's hero sat at y 124, Details' at 112): the card's top lands exactly at
+                    // the one hero top (112 px at 1080p) wherever the list itself starts on the screen.
+                    featured.addOnLayoutChangeListener((card, l, t, r, b, ol, ot, or, ob) -> pinHeroTop(v, card));
                     if (heroHadFocus || restoringFocus && findFocus() == PreviewPages.this)
                         handFocusToMore(featured);
                     // The dots sit at the hero's foot, centred, so the hero keeps its size and the row still peeks.
