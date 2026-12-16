@@ -149,7 +149,7 @@ public class R27SharedTabRowTest
             row.centre = top(nav, box) + box.getHeight() / 2;
             row.lineBelow = top(nav, nav.findViewWithTag("tabs.row-line")) - (top(nav, box) + box.getHeight());
             row.left = left(nav, box);
-            Review0158Fixture.save(nav, "r27-files-tabs");
+            PreviewPagesTest.capture(nav, "r127-files-tabs");
             return row;
         }
         finally
@@ -194,7 +194,7 @@ public class R27SharedTabRowTest
             View content = nav.findViewWithTag("settings.content");
             row.contentLeft = left(nav, content);
             row.contentRight = left(nav, content) + content.getWidth();
-            Review0158Fixture.save(nav, "r27-settings-tabs");
+            PreviewPagesTest.capture(nav, "r127-settings-tabs");
             return row;
         }
         finally

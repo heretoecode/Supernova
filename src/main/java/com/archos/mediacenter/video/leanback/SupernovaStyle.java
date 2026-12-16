@@ -757,14 +757,10 @@ public final class SupernovaStyle {
 
     // ---- menus ---------------------------------------------------------------------------------
 
-    /** A group heading followed on the same line by a thin line spanning the rest of the menu. */
     /** Group heading text size: 28 px at 1080p, a little larger than rows' second lines (RULES §10). */
     public static final float GROUP_HEADING_SP = 14f;
 
-    /**
-     * A group heading in a menu or side panel: the words centred on a thin line ("——— Files & Media ———"), in Title
-     * Case (owner, 12 Nov 2026; RULES §10). The caller's size is kept only if it is larger than the rule's.
-     */
+    /** A group heading with its own icon from its words; the caller's size is kept only if larger than the rule's. */
     public static View groupHeading(Context c, String title, float textSizeSp) {
         return groupHeading(c, title, textSizeSp, headingIcon(title));
     }
