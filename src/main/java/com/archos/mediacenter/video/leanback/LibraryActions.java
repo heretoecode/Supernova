@@ -151,6 +151,39 @@ public final class LibraryActions
     }
 
     /**
+     * R108 (owner, 12 Dec): from a library page, Details or Search a show matches as a whole show (every episode in
+     * one go), not as its first episode. A single episode is matched from Files or on that episode's own menu.
+     */
+    public static void openShowMatch(Context context, Tvshow show)
+    {
+        Class<?> page = com.archos.mediacenter.video.leanback.scrapping.ManualShowScrappingActivity.class;
+        android.content.Intent intent = new android.content.Intent(context, page);
+        intent.putExtra(ShowMatch.NAME, show.getName());
+        intent.putExtra(ShowMatch.ID, show.getTvshowId());
+        android.net.Uri poster = show.getPosterUri();
+        if (poster != null)
+        {
+            intent.putExtra(ShowMatch.POSTER, poster.toString());
+        }
+        context.startActivity(intent);
+    }
+
+    /** The whole-show Fix match page's extras (ManualShowScrappingActivity's names). */
+    static final class ShowMatch
+    {
+        static final String NAME = com.archos.mediacenter.video.leanback.scrapping.ManualShowScrappingActivity
+            .EXTRA_TVSHOW_NAME;
+        static final String ID = com.archos.mediacenter.video.leanback.scrapping.ManualShowScrappingActivity
+            .EXTRA_TVSHOW_ID;
+        static final String POSTER = com.archos.mediacenter.video.leanback.scrapping.ManualShowScrappingActivity
+            .EXTRA_TVSHOW_POSTER;
+
+        private ShowMatch()
+        {
+        }
+    }
+
+    /**
      * R100 (owner, 232024): what a page does while the files go. When the whole title is deleted its poster leaves at
      * once ({@link #gone}); if a file can't be deleted it comes back ({@link #back}) with a notice saying which file
      * and why.

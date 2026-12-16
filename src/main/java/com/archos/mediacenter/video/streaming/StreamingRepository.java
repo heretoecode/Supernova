@@ -455,6 +455,21 @@ public final class StreamingRepository
         return get(url, limit, parentOperation, client, new long[] {0, 0});
     }
 
+    /** A request stopped from our side: the thread was interrupted or the call was cancelled as the page closed. */
+    public static boolean cancelled(IOException error)
+    {
+        if (error instanceof java.io.InterruptedIOException && !(error instanceof java.net.SocketTimeoutException))
+        {
+            return true;
+        }
+        if (Thread.currentThread().isInterrupted())
+        {
+            return true;
+        }
+        String message = error.getMessage();
+        return message != null && (message.equalsIgnoreCase("Canceled") || message.equalsIgnoreCase("Cancelled"));
+    }
+
     static String endpointCategory(String path)
     {
         String clean =
@@ -521,6 +536,12 @@ public final class StreamingRepository
                 Diagnostics.event("metadata_network_offline", "operation_id", operation, "service", service,
                                   "connectivity", Diagnostics.connectivity());
                 throw error;
+            }
+            // R112 (owner, 12 Dec): a request stopped because the page was left is "cancelled", never a fault.
+            if (cancelled(error))
+            {
+                outcome = "cancelled";
+                Diagnostics.event("metadata_request_cancelled", "operation_id", operation, "service", service);
             }
             // G2: a 404 ("not on TMDB") or a cancel is counted in the minute's line; a real failure keeps its event.
             boolean notOnTmdb = error instanceof StatusException && ((StatusException) error).status == 404;

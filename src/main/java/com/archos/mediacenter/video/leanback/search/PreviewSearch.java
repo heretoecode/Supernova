@@ -1652,7 +1652,9 @@ public final class PreviewSearch extends LinearLayout {
             changed.run();
         };
         Video matchable = r.video != null ? r.video : start;
-        if (matchable != null)
+        if (r.show != null)
+            spec.fixMatch = () -> LibraryActions.openShowMatch(activity, r.show);
+        else if (matchable != null)
             spec.fixMatch = () -> {
                 android.content.Intent fix = new android.content.Intent(
                     activity, com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity.class);

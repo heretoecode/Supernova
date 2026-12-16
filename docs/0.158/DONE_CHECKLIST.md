@@ -338,6 +338,15 @@ came with the MediaLib patch (`ManualShowRefreshTest`, MediaLib; run by conforma
 | 0.158.26 25 R124 — technical facts read from the file | `R114R124DetailsTest.r124TechnicalFactsComeFromTheFile` | — | not proven (needs a real file read) |
 | 0.158.26 25 R125 — memory | `R99R103DeletingTest.r103LeavingTheScreenGivesTheArtworkBack` | — | not proven (covered by R103; the next report) |
 | 0.158.26 25 R126 — freezes | `R95R98LibraryBugsTest.r98HistoryIsIndexedOnceForEveryShowWithThatId` | — | not proven (covered by R98 and R111; the next report) |
+| 0.158.26 26 R104 — keyboard wholly on screen, no Done / Cancel | `R104R112FixMatchTest.r104r106r107MovieKeyboardFitsAndTheNumberedTitleIsFirst` | `r104-fix-match-movie` | done |
+| 0.158.26 26 R105 — no Match Preview pop-up; the row shows the match | `R104R112FixMatchTest.r105r106AnEpisodeShowsItsDescriptionAndChangeShow` | `r105-fix-match-one-episode` | done |
+| 0.158.26 26 R106 — no clipped text; help line wraps | `R104R112FixMatchTest.r104r106r107MovieKeyboardFitsAndTheNumberedTitleIsFirst`, `R104R112FixMatchTest.r105r106AnEpisodeShowsItsDescriptionAndChangeShow` | `r104-fix-match-movie` | done |
+| 0.158.26 26 R107 — the number, then the year, in the name ranks first | `R104R112FixMatchTest.r107TheNameNumberThenTheYearRankFirst` | `r104-fix-match-movie` | done |
+| 0.158.26 26 R108 — a show matches as a whole show | `R104R112FixMatchTest.r108AShowMatchesAsAWholeShow` | `r108-fix-match-whole-show` | done |
+| 0.158.26 26 R109 — §9 arrows, no scroll bar | `R104R112FixMatchTest.r104r106r107MovieKeyboardFitsAndTheNumberedTitleIsFirst` | `r104-fix-match-movie` | done |
+| 0.158.26 26 R110 — Fix match in the report | `R104R112FixMatchTest.r110r112FixMatchIsInTheReportAndCancelsAreNotFaults` | — | not proven (the next report's `fix_match_*` lines) |
+| 0.158.26 26 R111 — one library read at a time | `R104R112FixMatchTest.r110r112FixMatchIsInTheReportAndCancelsAreNotFaults` | — | not proven (built earlier with R18/R165; the next report) |
+| 0.158.26 26 R112 — a cancelled request is not a fault | `R104R112FixMatchTest.r110r112FixMatchIsInTheReportAndCancelsAreNotFaults` | — | not proven (nothing to render; the next report shows no `metadata_network_failed` on leaving Details) |
 
 ## Proof notes
 - **R2:** `R2OwnPageTopBarTest` failed on 77fcb1fa8 ("the own page scrolls behind the bar"; `proof/r2-before-77fcb1fa8.txt`)

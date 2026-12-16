@@ -117,3 +117,16 @@ can be changed later.
     under the TMDB code and the text box, and taken away when they close.
 58. **R124: Details fills Video, HDR and Audio languages from the file when it opens**; a read video track with no
     HDR flag says SDR. Episodes now refresh too once the file is read.
+59. **R105: choosing a match saves at once** (Match and return / Match and stay on the focused row); the Match
+    Preview pop-up is gone everywhere, including when Fix match is opened from Library Care (no buttons there:
+    OK saves).
+60. **R107: a number in the name is fetched directly only for movies** (TMDB's movie lookup); for shows the number
+    still ranks a show already in the results. The year is read from the file name, then the folder name.
+61. **R108: a show's matches say "Matches all N episodes"**; the "6 not in your library" half needs TMDB's episode
+    count for every result and is left out (no extra request per row).
+62. **R108: the whole-show page is the existing show matcher** under the new layout; its old progress pop-up while
+    saving stays until step 6 removes the old screens.
+63. **R111 was already built** (one library read at a time, a newer request takes the waiting one's place, R18/R165);
+    nothing new in this step.
+64. **R112: interrupted or cancelled requests are "cancelled"**, logged as `metadata_request_cancelled`, no incident;
+    a timeout is still a failure.

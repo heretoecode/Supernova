@@ -3145,7 +3145,9 @@ public final class PreviewPages extends FrameLayout {
         Video matchable = e.media instanceof Video ? (Video)e.media
                           : firstEpisode(e) != null ? (Video)firstEpisode(e).media
                                                     : null;
-        if (matchable != null)
+        if (e.media instanceof Tvshow)
+            spec.fixMatch = () -> LibraryActions.openShowMatch(getContext(), (Tvshow)e.media);
+        else if (matchable != null)
             spec.fixMatch = () -> adapter.openFixMatch(matchable); // a pencil (owner, 21 Nov; home-v3/tv/10 B)
         spec.remove = () -> removeFromLibrary(e);
         spec.delete = () -> deleteFiles(e);

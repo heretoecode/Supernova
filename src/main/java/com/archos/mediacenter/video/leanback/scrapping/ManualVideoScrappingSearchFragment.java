@@ -107,7 +107,21 @@ public class ManualVideoScrappingSearchFragment extends ManualScrappingSearchFra
                 : mVideo instanceof com.archos.mediacenter.video.browser.adapters.object.Movie
                     && ((com.archos.mediacenter.video.browser.adapters.object.Movie) mVideo).getOnlineId() > 0
                     ? "Matched now as " + mVideo.getName() + " · Movie" : "Not matched yet";
-            search.setThisFile(mVideo.getFileNameWithExtension(), where, matched);
+            boolean episode = mVideo instanceof Episode;
+            String name = mVideo.getName();
+            if (episode) {
+                Episode item = (Episode) mVideo;
+                String number = "S" + item.getSeasonNumber() + " E" + item.getEpisodeNumber();
+                String title = item.getEpisodeName();
+                name = title == null || title.isEmpty() ? number : number + " · " + title;
+                matched = item.getShowName();
+            }
+            android.net.Uri art = episode ? null : mVideo.getPosterUri();
+            search.setThisTitle(episode ? "episode" : "movie", name, art == null ? null : art.toString(), matched,
+                                "File", mVideo.getFileNameWithExtension(), where);
+            // R107: a number or a year in the file or folder name ranks that title first.
+            String folder = file == null ? null : file.getPath();
+            search.setFileHints(mVideo.getFileNameWithExtension(), folder);
         }
         if (mVideo instanceof com.archos.mediacenter.video.browser.adapters.object.Movie) {
             com.archos.mediacenter.video.browser.adapters.object.Movie movie =
@@ -119,6 +133,33 @@ public class ManualVideoScrappingSearchFragment extends ManualScrappingSearchFra
         if (previewEpisode)
             search.parentSeries(((Episode) mVideo).getShowName(),
                 this::changeSeriesMatch);
+    }
+
+    /**
+     * R107 (owner, 12 Dec): a TMDB or IMDb number in a movie's file or folder name fetches that exact title and puts
+     * it first, whatever was typed.
+     */
+    private ScrapeSearchResult withNumberedTitle(ScrapeSearchResult result) {
+        if (!(mVideo instanceof Movie) || mVideo.getFileUri() == null)
+            return result;
+        android.net.Uri file = mVideo.getFileUri();
+        String number = com.archos.mediacenter.video.leanback.MatchHints.of(
+            mVideo.getFileNameWithExtension(), file.getPath()).number();
+        if (number == null)
+            return result;
+        try {
+            ScrapeSearchResult exact = DirectMovieLookup.find(requireContext().getApplicationContext(), number, file);
+            if (exact == null || exact.results == null || exact.results.isEmpty())
+                return result;
+            java.util.List<SearchResult> merged = new java.util.ArrayList<>(exact.results);
+            if (result != null && result.results != null)
+                for (SearchResult other : result.results)
+                    if (other.getId() != exact.results.get(0).getId())
+                        merged.add(other);
+            return new ScrapeSearchResult(merged, true, ScrapeStatus.OKAY, null);
+        } catch (Exception unavailable) {
+            return result;
+        }
     }
 
     private void changeSeriesMatch() {
@@ -215,6 +256,7 @@ public class ManualVideoScrappingSearchFragment extends ManualScrappingSearchFra
         }
         mSearchInfo.setUserInput(text);
         ScrapeSearchResult result = mScraper.getAllMatches(mSearchInfo);
+        result = withNumberedTitle(result);
         if (result.isOkay() && result.results != null && result.results.size() > SEARCH_RESULT_MAX_ITEMS) {
             result.results.subList(SEARCH_RESULT_MAX_ITEMS, result.results.size()).clear();
         }
@@ -393,6 +435,9 @@ public class ManualVideoScrappingSearchFragment extends ManualScrappingSearchFra
                 }
                 persistAcceptedMatch(app, choice, mVideo.getId());
                 saved = true;
+                // R110: saved, and what was refreshed.
+                Diagnostics.event("fix_match_saved", "kind", previewEpisode ? "episode" : "movie",
+                                  "refreshed", "details,artwork");
                 try {
                     TraktService.onNewVideo(app);
                 } catch (Exception ignored) {

@@ -199,25 +199,17 @@ public abstract class ManualScrappingSearchFragment
         });
     }
 
+    /**
+     * R105 (owner, 12 Dec): the focused row already shows the match, its buttons and, for an episode, its
+     * description, so choosing it saves straight away; no Match Preview pop-up.
+     */
     private void previewMatch(BaseTags tags) {
-        boolean episode = tags instanceof EpisodeTags;
-        String title = "Metadata match";
-        if (tags instanceof MovieTags) {
-            MovieTags movie = (MovieTags) tags;
-            title = movie.getTitle() + (movie.getYear() > 0 ? " (" + movie.getYear() + ")" : "");
-        } else if (tags instanceof ShowTags)
-            title = ((ShowTags) tags).getTitle();
-        else if (episode) {
-            EpisodeTags item = (EpisodeTags) tags;
-            title = item.getShowTitle() + " · S" + item.getSeason() + " E" + item.getEpisode();
-        }
-        String plot = tags.getPlot();
-        PreviewDialog.review(requireContext(), "Match Preview",
-            title + "\n\n" + (plot == null || plot.trim().isEmpty() ? "Synopsis unavailable" : plot),
-            episode ? "Use This Episode" : "Use This Match", () -> {
-                if (isAdded())
-                    saveTagsAndFinish(tags);
-            });
+        // R110: the match chosen, so the report can say whether the rescrape worked.
+        com.archos.mediacenter.video.diagnostics.Diagnostics.event("fix_match_chosen",
+            "kind", tags instanceof EpisodeTags ? "episode" : tags instanceof ShowTags ? "show" : "movie",
+            "tmdb", tags.getOnlineId());
+        if (isAdded())
+            saveTagsAndFinish(tags);
     }
 
     @Override
@@ -424,6 +416,7 @@ public abstract class ManualScrappingSearchFragment
         void execute(String text) {
             executor.execute(() -> {
                 ScrapeSearchResult result = null;
+                long started = android.os.SystemClock.elapsedRealtime();
                 try {
                     if (isCancelled || Thread.currentThread().isInterrupted())
                         return;
@@ -433,6 +426,12 @@ public abstract class ManualScrappingSearchFragment
                 } finally {
                     executor.shutdown();
                 }
+                // R110: each Fix match search, how many it found and how long it took (the words stay out).
+                com.archos.mediacenter.video.diagnostics.Diagnostics.event("fix_match_search",
+                    "letters", text == null ? 0 : text.length(),
+                    "results", result == null || result.results == null ? 0 : result.results.size(),
+                    "ms", android.os.SystemClock.elapsedRealtime() - started,
+                    "outcome", isCancelled ? "cancelled" : result == null ? "failed" : String.valueOf(result.status));
                 if (isCancelled)
                     return;
                 final ScrapeSearchResult finalResult = result;
