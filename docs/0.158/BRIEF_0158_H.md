@@ -210,6 +210,11 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
     icon its own; wording.
 31. **Settings bugs:** R143 About's QR codes off the main thread, cached, only the focused row's (under 100 ms per
     focus move); R144 licence text in pages.
+31b. **Carried from 0.158.25 (moved from step 5, owner 16 Dec):** Settings › About › Services gets each
+    service's real official logo in white (OpenSubtitles, JustWatch, OMDb, TheIntroDB, IntroDB, ChaptersDB),
+    replacing the monograms; where a service has no one-colour mark, a white mark traced from its logo; if none
+    can be found, the monogram stays and the row is "not proven". No Put.io logo (Put.io is removed in 0.159.1).
+    Also R49's Settings list off the main thread.
 32. **Files (R155–R162, `files-0158-25/tv/1`–`3`, FILES.md):** folder rows with the pill after the name and **Open ·
     Add to library · Exclude** inline; the same on This Device's drives (Exclude at once with Undo); Supernova
     backups recognised with **Restore · Details** into In This Backup; **count and size on every folder by
@@ -223,8 +228,7 @@ Bugs first (the owner's rule), then the pieces every later page uses, so each pa
 ## Step 5 — NOVA (everything relevant except the engine)
 From NOVA's own commits (aos-AVP `nova`, aos-MediaLib and aos-FileCoreLibrary `v6.6`); keep our changes where they
 overlap; port by hand where they don't apply; a test for each. Not the engine (item list at the end).
-34. **Carried from 0.158.25:** each supported service's official white logo (OpenSubtitles, JustWatch, OMDb,
-    TheIntroDB, IntroDB, ChaptersDB; monograms shipped; no Put.io logo: Put.io is removed in 0.159.1, owner 16 Dec); R49's Settings list off the main thread.
+34. **Moved to step 4 as item 31b** (owner, 16 Dec: it is Settings work, not NOVA).
 35. **Playback:** survive the TV changing refresh rate by itself (a9a5e043; Supernova's N7 guard stays for switches
     it starts). Likely "not proven" until tried on the Shield.
 36. **USB after wake (N3):** a USB drive's videos kept after the TV wakes; careful merge with our scan patches.
