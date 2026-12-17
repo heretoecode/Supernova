@@ -129,8 +129,12 @@ of its own (owner's choice), so its changes are counted in 0.159.1.
 
 | Build | APK size | Method references |
 | --- | --- | --- |
-| 0.158.25 (signed) | to be filled from the run | |
-| 0.159.1 (with 0.158.26) | to be filled from the run | |
+| 0.158.25 (signed, run 48792311779) | 35,802,454 bytes (34.1 MB) | 144,929 (4 dex files) |
+| 0.159.1 with 0.158.26 (conformance run 50124317152) | 34,449,150 bytes (32.9 MB) | 141,753 (4 dex files) |
+| Difference | −1,353,304 bytes (−1.3 MB, −3.8 %) | −3,176 (−2.2 %) |
+
+The unsigned APK is measured; signing adds a few kilobytes. Most of the clean-out so far is NOVA's old screens and
+resources: the method count falls less because the libraries they used (Leanback, the network stacks) stay.
 
 ## Reachability (2 Dec, automated)
 Walking class references from every manifest entry that is not a NOVA screen (plus the exported search and MAIN

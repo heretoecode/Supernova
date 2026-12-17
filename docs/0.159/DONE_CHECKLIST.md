@@ -17,5 +17,5 @@ this build, so it did not exist (failed) before it.
 | 8 — the loaders batch | — | — | parked (owner, 17 Dec): waits for the owner's word |
 | 9 — Sentry and the observable-scroll library out | `UnusedLibrariesRemovedTest.sentryAndTheScrollLibraryAreOutOfEveryBuildFile`, `UnusedLibrariesRemovedTest.noSourceUsesThem`, `UnusedLibrariesRemovedTest.creditsAndInventoryNoLongerListThem` | — | not proven (nothing on a page; Settings › About no longer lists Sentry) |
 | 10 — dead code: 11 classes and 104 unreferenced layouts and pictures removed | `tools/test_unused_resources.py` | — | not proven (a removal has no picture; the Shield check list's "every page opens") |
-| 11 — ratchets: build and lint warnings and the five giant files may only go down | `tools/test_ratchets.py` | — | not proven (the warning counts are recorded by the first green conformance run) |
-| 12 — app size, method count and NOVA screens left | — | — | not proven (measured by the conformance run's measurement step; figures in `NOVA_CLEANOUT_MAP.md`) |
+| 11 — ratchets: build and lint warnings and the five giant files may only go down | `tools/test_ratchets.py` | — | not proven (nothing on a page; first counts from run 50124317152: 351 build warnings, 1369 lint warnings) |
+| 12 — app size, method count and NOVA screens left | — | — | not proven (measured, not a test: 34.1 → 32.9 MB, 144,929 → 141,753 method references; 19 NOVA screens left. `NOVA_CLEANOUT_MAP.md`) |
