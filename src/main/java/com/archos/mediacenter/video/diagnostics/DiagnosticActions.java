@@ -168,6 +168,16 @@ public final class DiagnosticActions
             return count == NOWHERE_PRESSES && isMove(keyCode) ? "key_nowhere" : null;
         }
 
+        /**
+         * R168: the press did something without moving focus (scrolled a read-only page, moved between a row's
+         * buttons), so the run of presses starts again: it is not "nowhere to go".
+         */
+        void used()
+        {
+            key = -1;
+            count = 0;
+        }
+
         private static boolean isMove(int keyCode)
         {
             return keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN

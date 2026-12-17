@@ -917,6 +917,8 @@ public final class FolderBrowser extends LinearLayout
                     {
                         chosen[0] = moved;
                         restyle.run();
+                        // R168: moving between a row's buttons is not a dead key, though focus stays on the row.
+                        com.archos.mediacenter.video.diagnostics.Diagnostics.pressUsed();
                     }
                     return true;
                 }

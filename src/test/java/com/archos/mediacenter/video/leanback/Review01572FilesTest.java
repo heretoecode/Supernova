@@ -239,6 +239,9 @@ public class Review01572FilesTest
             assertNotNull("P114: a printer by its maker", byDescription(page, "Brother printer, New"));
             assertNotNull("P114: a computer that gives no name", byDescription(page, "Unnamed computer, New"));
             PreviewPagesTest.capture(nav, "p114-found-on-your-network");
+            java.util.ArrayList<View> heading = new java.util.ArrayList<>();
+            page.findViewsWithText(heading, "Found on your network", View.FIND_VIEWS_WITH_TEXT);
+            assertFalse("R162: the heading in sentence case", heading.isEmpty());
             // Item 17: presses with nowhere to go on Connections are held, never passed on (no focus slips).
             settle(nav);
             // Found again after the page settles: a late refresh may have rebuilt the rows.
@@ -289,6 +292,10 @@ public class Review01572FilesTest
             com.archos.mediacenter.video.leanback.files.ConnectionFormPage form =
                 findForm(page);
             assertNotNull(form);
+            // R161: Remember password is a switch, as in Settings.
+            assertTrue("Remember password is a switch", page.findViewWithTag(
+                "files.form.switch.state:Remember password") instanceof androidx.appcompat.widget.SwitchCompat);
+            PreviewPagesTest.capture(nav, "r161-form-switches");
             form.chooseType(2);
             settle(nav);
             View encryption = page.findViewWithTag("files.form.switch:Encryption");

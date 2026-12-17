@@ -478,16 +478,18 @@ public final class ConnectionFormPage extends LinearLayout
         LinearLayout row = formRow(label);
         row.setTag("files.form.switch:" + label);
         row.addView(new View(getContext()), new LayoutParams(0, 1, 1));
-        TextView state = text("", 15, Color.WHITE);
-        state.setGravity(Gravity.CENTER);
-        row.addView(state, new LayoutParams(dp(56), dp(26)));
+        // R161 (owner, 12 Dec): a switch, the same one as Settings' rows, not an On/Off word.
+        androidx.appcompat.widget.SwitchCompat state = new androidx.appcompat.widget.SwitchCompat(getContext());
+        state.setTag("files.form.switch.state:" + label);
+        state.setFocusable(false);
+        state.setClickable(false);
+        com.archos.mediacenter.video.leanback.settings.PreviewSettings.styleSwitch(state);
+        row.addView(state, new LayoutParams(-2, dp(30)));
         Runnable show = () -> {
             boolean value = on.getAsBoolean();
-            boolean focused = row.isFocused();
-            int ink = focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE;
-            state.setText(value ? "On" : "Off");
-            state.setTextColor(value ? (focused ? Color.WHITE : SupernovaStyle.FOCUS_TEXT) : ink);
-            state.setBackground(value ? box(focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE, 13) : outline(ink));
+            state.setChecked(value);
+            com.archos.mediacenter.video.leanback.settings.PreviewSettings.focusSwitch(state, row.isFocused());
+            row.setContentDescription(label + ", " + (value ? "On" : "Off"));
         };
         row.setOnClickListener(view -> {
             flip.run();
@@ -824,14 +826,6 @@ public final class ConnectionFormPage extends LinearLayout
         GradientDrawable shape = new GradientDrawable();
         shape.setCornerRadius(dp(radius));
         shape.setColor(colour);
-        return shape;
-    }
-
-    private GradientDrawable outline(int colour)
-    {
-        GradientDrawable shape = new GradientDrawable();
-        shape.setCornerRadius(dp(13));
-        shape.setStroke(Math.max(1, dp(1)), colour);
         return shape;
     }
 

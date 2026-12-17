@@ -1488,6 +1488,12 @@ public final class Diagnostics
 
     static final long LONG_PRESS_MS = 500;
 
+    /** R168: a page used the last key press without moving focus (a scroll, a row's buttons): not a dead key. */
+    public static void pressUsed()
+    {
+        PRESSES.used();
+    }
+
     /** One of the last ten actions, kept across a crash (in the session state, read at the next start). */
     public static void action(String words)
     {

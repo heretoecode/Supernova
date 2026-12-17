@@ -1908,7 +1908,7 @@ public final class FilesPage extends LinearLayout
         long now = System.currentTimeMillis();
         for (int index = 0; index < Math.min(3, scans.size()); index++)
         {
-            scanRow(column, scans.get(index), now, index);
+            scanRow(column, scans.get(index), now, index, false);
         }
         if (scans.size() > 3)
         {
@@ -1922,8 +1922,9 @@ public final class FilesPage extends LinearLayout
         long now = System.currentTimeMillis();
         for (int index = 0; index < Math.min(10, scans.size()); index++)
         {
-            // Each scan is focusable with › and opens its Scan details (FILES.md, tv/23, tv/24).
-            scanRow(column, scans.get(index), now, index);
+            // Each scan is focusable with › and opens its Scan details (FILES.md, tv/23, tv/24). R160 + R168: the
+            // first is where focus lands, so Down from the tab reaches the list.
+            scanRow(column, scans.get(index), now, index, index == 0);
         }
         if (scans.isEmpty())
         {
@@ -1933,13 +1934,13 @@ public final class FilesPage extends LinearLayout
 
     /** One scan as plain information: no focus, no pill, no line (RULES §5). */
     /** A recent scan as a row with › (FILES.md, tv/23): source, "Today 18:28 · 3 new · 1 missing", its pill. */
-    private void scanRow(LinearLayout column, ScanProgress scan, long now, int index)
+    private void scanRow(LinearLayout column, ScanProgress scan, long now, int index, boolean first)
     {
         String name = scan.sourceLabel == null || scan.sourceLabel.isEmpty() ? "Library" : scan.sourceLabel;
         String second = RecentScanLine.second(scan.outcome(), scan.failureReason(), scan.startedUtcMs, now,
                                               scan.checked, scan.added, scan.removed);
         row(column, scan.outcome() == ScanProgress.Outcome.FAILED ? "cancel" : "scan", name, second,
-            RecentScanLine.pill(scan.outcome()), () -> openCare("scan:" + index), false);
+            RecentScanLine.pill(scan.outcome()), () -> openCare("scan:" + index), first);
     }
 
     /**
@@ -2273,7 +2274,7 @@ public final class FilesPage extends LinearLayout
             column.findViewWithTag("files.row.first") == null);
         if (!found.isEmpty())
         {
-            heading(column, "Found On Your Network", "search", true);
+            heading(column, "Found on your network", "search", true);
             for (Found device : found)
             {
                 List<Action> actions = new java.util.ArrayList<>();
@@ -3287,6 +3288,12 @@ public final class FilesPage extends LinearLayout
             return false;
         }
         int step = SupernovaStyle.dp(getContext(), ROW_HEIGHT_DP) * 3;
+        // R168: a press that scrolls is not a dead key, though focus stays on the tab.
+        if (key == android.view.KeyEvent.KEYCODE_DPAD_UP ? scroll.canScrollVertically(-1)
+            : scroll.canScrollVertically(1))
+        {
+            com.archos.mediacenter.video.diagnostics.Diagnostics.pressUsed();
+        }
         if (key == android.view.KeyEvent.KEYCODE_DPAD_UP)
         {
             if (scroll.getScrollY() <= 0)
@@ -3368,7 +3375,10 @@ public final class FilesPage extends LinearLayout
         status.setGravity(Gravity.CENTER);
         // A row without a status keeps the column's space, so names and pills stay lined up.
         status.setVisibility(pill == null ? INVISIBLE : VISIBLE);
-        row.addView(status, new LayoutParams(SupernovaStyle.dp(context, PILL_DP), SupernovaStyle.dp(context, 24)));
+        // R160: the same pill column as the rows with buttons (actionRow), so every pill on the page lines up.
+        LayoutParams statusSize = new LayoutParams(SupernovaStyle.dp(context, PILL_DP), SupernovaStyle.dp(context, 24));
+        statusSize.leftMargin = SupernovaStyle.dp(context, 16);
+        row.addView(status, statusSize);
         row.addView(new View(context), new LayoutParams(0, 1, 1));
         TextView chevron = text(open == null ? "" : "›", 20, Color.WHITE);
         chevron.setGravity(Gravity.CENTER);
