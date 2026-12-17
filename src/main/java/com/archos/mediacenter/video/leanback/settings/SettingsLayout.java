@@ -107,11 +107,12 @@ final class SettingsLayout {
              "Viewing History", new String[] {"supernova_track_viewing_history", "supernova_clear_history",
                                               "supernova_keep_search_history", "supernova_clear_search_history"});
         page(4,
+             // R135 (owner, 12 Dec): the JustWatch credit is a plain line under Where to watch.
              "Where To Watch", new String[] {"streaming_enabled", "streaming_country",
-                                             "streaming_providers_{country}"},
+                                             "streaming_providers_{country}", "(JustWatch)"},
              "Trakt", new String[] {"trakt_signin", "trakt_live_scrobbling", "trakt_sync_resume", "trakt_getfull",
                                     "trakt_force_push", "trakt_force_pull", "trakt_wipe"},
-             "Ratings", new String[] {"omdb_api_key", "(JustWatch)"});
+             "Ratings", new String[] {"omdb_api_key"});
         page(5,
              "General", new String[] {"ui_lang"},
              "Backup", new String[] {"supernova_backup_what", AutoBackup.KEY, "supernova_backups_folder",

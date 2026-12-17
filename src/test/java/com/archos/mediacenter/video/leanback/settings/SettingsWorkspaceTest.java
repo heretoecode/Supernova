@@ -281,7 +281,10 @@ public class SettingsWorkspaceTest {
         assertEquals("TI", SettingsAboutPage.monogram("TheIntroDB"));
         assertTrue(SettingsAboutPage.logoId("TMDB") != 0);
         assertTrue(SettingsAboutPage.logoId("Trakt") != 0);
-        assertEquals(0, SettingsAboutPage.logoId("OpenSubtitles"));
+        // Brief H 31b: OpenSubtitles and TheIntroDB now have their own white marks; JustWatch keeps its monogram.
+        assertTrue(SettingsAboutPage.logoId("OpenSubtitles") != 0);
+        assertTrue(SettingsAboutPage.logoId("TheIntroDB") != 0);
+        assertEquals(0, SettingsAboutPage.logoId("JustWatch"));
         assertEquals("Walkthrough fixes", SettingsAboutPage.sentence("walkthrough fixes"));
         java.util.List<com.archos.mediacenter.video.about.AboutCredits.Entry> rows =
             SettingsAboutPage.components(com.archos.mediacenter.video.about.AboutCredits.load(host.get()));

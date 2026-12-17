@@ -809,6 +809,18 @@ final class SettingsAboutPage extends LinearLayout
         return new Monogram(monogram(service), getResources().getDisplayMetrics().density);
     }
 
+    /** A service's white mark for use outside About (Settings' JustWatch credit line, R135). */
+    static Drawable serviceMark(android.content.Context context, String service)
+    {
+        int id = logoId(service);
+        Drawable mark = id == 0 ? null : context.getDrawable(id);
+        if (mark != null)
+        {
+            return mark.mutate();
+        }
+        return new Monogram(monogram(service), context.getResources().getDisplayMetrics().density);
+    }
+
     static int logoId(String service)
     {
         switch (service)
@@ -821,6 +833,11 @@ final class SettingsAboutPage extends LinearLayout
                 return R.drawable.about_logo_youtube;
             case "Sentry":
                 return R.drawable.about_logo_sentry;
+            // Brief H 31b (owner, 16 Dec): the services' own marks in white where one could be found.
+            case "OpenSubtitles":
+                return R.drawable.about_logo_opensubtitles;
+            case "TheIntroDB":
+                return R.drawable.about_logo_theintrodb;
             default:
                 return 0;
         }

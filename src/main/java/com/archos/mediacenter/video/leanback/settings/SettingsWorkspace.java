@@ -673,7 +673,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             if (link)
                 items.add(new Link(s));
             items.addAll(found);
-            candidates.addAll(found);
+            for (SettingsRegistry.Entry e : found)
+                if (!JUSTWATCH.equals(e.key))
+                    candidates.add(e);
         }
         List<String> ids = new ArrayList<>();
         for (SettingsRegistry.Entry e : candidates)
@@ -703,6 +705,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                     body.addView(new SubtitleStyleBlock(getContext()), new LayoutParams(-1, -2));
                 } else if (item instanceof Link) {
                     body.addView(linkRow(((Link) item).name), new LayoutParams(-1, -2));
+                } else if (JUSTWATCH.equals(((SettingsRegistry.Entry) item).key)) {
+                    body.addView(creditLine(), new LayoutParams(-1, -2));
                 } else {
                     SettingsRegistry.Entry e = (SettingsRegistry.Entry) item;
                     Preference p = e.resolve(fragment.getPreferenceScreen());
@@ -846,6 +850,27 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         heading.setFocusable(false);
         heading.setPadding(dp(8), first ? dp(4) : dp(32), dp(8), dp(13));
         return heading;
+    }
+
+    static final String JUSTWATCH = "(JustWatch)";
+
+    /**
+     * R135 (owner, 12 Dec): "Streaming availability from JustWatch" as plain text with JustWatch's mark, not
+     * focusable: there is nothing to open on the TV.
+     */
+    private View creditLine() {
+        TextView credit = text("Streaming availability from JustWatch", 12);
+        credit.setTag("settings.credit.justwatch");
+        credit.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+        credit.setFocusable(false);
+        credit.setGravity(Gravity.CENTER_VERTICAL);
+        credit.setPadding(dp(12), dp(10), dp(12), dp(4));
+        android.graphics.drawable.Drawable mark = SettingsAboutPage.serviceMark(getContext(), "JustWatch");
+        int side = dp(14);
+        mark.setBounds(0, 0, side, side);
+        credit.setCompoundDrawablesRelative(mark, null, null, null);
+        credit.setCompoundDrawablePadding(dp(8));
+        return credit;
     }
 
     /** A row that opens a view of its own (Backup, OpenSubtitles): its name, a plain second line and ›. */

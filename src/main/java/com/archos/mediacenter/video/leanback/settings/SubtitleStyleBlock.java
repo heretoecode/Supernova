@@ -3,14 +3,18 @@ package com.archos.mediacenter.video.leanback.settings;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.preference.PreferenceManager;
+import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SharedThreePanel;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.archos.mediacenter.video.player.SubtitleManager;
@@ -61,22 +65,24 @@ final class SubtitleStyleBlock extends LinearLayout
         LayoutParams stageSize = new LayoutParams(-1, dp(120));
         stageSize.bottomMargin = dp(8);
         addView(stage, stageSize);
-        stepper("size", "Text size", "Small, Medium or Large.",
+        // R130 (owner, 12 Dec; `settings-0158-25/tv/03`): the standard Settings row, each with its own icon, second
+        // lines without full stops; Outline and Background are switches.
+        stepper("size", "letter-t", "Text size", "Small, medium or large",
             d -> SubtitleStyleControls.step(SubtitleStyleControls.SIZES, get("size"), d),
             () -> SubtitleStyleControls.nameOf(SubtitleStyleControls.SIZES, SubtitleStyleControls.SIZE_NAMES,
                                                get("size"), "Custom"));
-        stepper("colour", "Text colour", "White, yellow, cyan, green or pink.",
+        stepper("colour", "appearance", "Text colour", "White, yellow, cyan, green or pink",
             d -> SubtitleStyleControls.step(SubtitleStyleControls.COLOURS, get("colour"), d),
             () -> SubtitleStyleControls.nameOf(SubtitleStyleControls.COLOURS, SubtitleStyleControls.COLOUR_NAMES,
                                                get("colour"), "Custom"));
-        stepper("position", "Vertical position", "Right raises the subtitles, Left lowers them.",
+        stepper("position", "arrow-up", "Vertical position", "Right raises the subtitles, Left lowers them",
             d -> get("position") + d * SubtitleStyleControls.POSITION_STEP,
             () -> SubtitleStyleControls.positionName(get("position")));
-        stepper("outline", "Outline", "A dark edge round each letter.", d -> 1 - get("outline"),
-            () -> get("outline") != 0 ? "On" : "Off");
-        stepper("background", "Background", "A dark box behind the words.", d -> 1 - get("background"),
-            () -> get("background") != 0 ? "On" : "Off");
-        stepper("opacity", "Background opacity", "How solid the box is.",
+        stepper("outline", "formatting", "Outline", "A dark edge round each letter", d -> 1 - get("outline"),
+            null);
+        stepper("background", "layers", "Background", "A dark box behind the words", d -> 1 - get("background"),
+            null);
+        stepper("opacity", "eye", "Background opacity", "How solid the box is",
             d -> SubtitleStyleControls.step(SubtitleStyleControls.OPACITY, get("opacity"), d),
             () -> SubtitleStyleControls.nameOf(SubtitleStyleControls.OPACITY, SubtitleStyleControls.OPACITY_NAMES,
                                                get("opacity"), "Custom"));
@@ -106,35 +112,70 @@ final class SubtitleStyleBlock extends LinearLayout
         refresh();
     }
 
-    private void stepper(String key, String name, String detail, Next next, Name current)
+    /** One standard Settings row; {@code current} null makes it a switch (on when the value isn't 0). */
+    private void stepper(String key, String iconName, String name, String detail, Next next, Name current)
     {
         LinearLayout row = new LinearLayout(getContext());
-        row.setOrientation(VERTICAL);
+        row.setOrientation(HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
         row.setFocusable(true);
         row.setFocusableInTouchMode(true);
         row.setTag("settings.subtitle." + key);
-        row.setBackground(SupernovaStyle.rowFocus(getContext()));
+        row.setBackground(SupernovaStyle.focusFill(getContext(), SupernovaStyle.SMALL_BOX_RADIUS_DP));
         row.setPadding(dp(11), dp(8), dp(11), dp(8));
         row.setMinimumHeight(dp(52));
         SharedThreePanel.rowSeparator(row);
-        LinearLayout line = new LinearLayout(getContext());
-        line.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView icon = new ImageView(getContext());
+        icon.setTag("settings.row.icon");
+        PreviewIcon drawn = new PreviewIcon(iconName);
+        icon.setImageDrawable(drawn);
+        LayoutParams iconSize = new LayoutParams(dp(16), dp(16));
+        iconSize.rightMargin = dp(12);
+        row.addView(icon, iconSize);
+        LinearLayout words = new LinearLayout(getContext());
+        words.setOrientation(VERTICAL);
         TextView title = SharedThreePanel.text(getContext(), name, 13);
-        title.setTypeface(SupernovaStyle.LABEL);
-        line.addView(title, new LayoutParams(0, -2, 1));
-        TextView value = SharedThreePanel.text(getContext(), "", 12);
-        value.setTextColor(0xFFDFE5F1);
-        value.setTag("settings.value");
-        line.addView(value);
-        row.addView(line);
+        title.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        title.setTag("settings.row.name");
+        words.addView(title);
         TextView about = SharedThreePanel.text(getContext(), detail, 11);
         about.setTextColor(SupernovaStyle.TEXT_SECONDARY);
-        row.addView(about);
+        words.addView(about);
+        row.addView(words, new LayoutParams(0, -2, 1));
+        boolean twoState = current == null;
+        TextView value = SharedThreePanel.text(getContext(), "", 12);
+        value.setTag("settings.value");
+        value.setTypeface(SupernovaStyle.LABEL);
+        value.setGravity(Gravity.CENTER_VERTICAL);
+        SwitchCompat toggle = new SwitchCompat(getContext());
+        toggle.setTag("settings.switch");
+        toggle.setFocusable(false);
+        toggle.setClickable(false);
+        PreviewSettings.styleSwitch(toggle);
+        if (twoState)
+            row.addView(toggle, new LayoutParams(-2, dp(30)));
+        else
+            row.addView(value, new LayoutParams(-2, -2));
+        Runnable paint = () -> {
+            boolean focused = row.hasFocus();
+            int ink = focused ? SupernovaStyle.FOCUS_TEXT : SupernovaStyle.TEXT;
+            title.setTextColor(ink);
+            about.setTextColor(focused ? 0xFF3A3F48 : SupernovaStyle.TEXT_SECONDARY);
+            value.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFDFE5F1);
+            icon.setColorFilter(focused ? SupernovaStyle.FOCUS_TEXT : 0xFFE1E9EF,
+                                android.graphics.PorterDuff.Mode.SRC_IN);
+            PreviewSettings.focusSwitch(toggle, focused);
+        };
         bindings.add(() -> {
-            String text = current.text();
-            value.setText("‹  " + text + "  ›");
+            String text = twoState ? (get(key) != 0 ? "On" : "Off") : current.text();
+            if (twoState)
+                toggle.setChecked(get(key) != 0);
+            else
+                value.setText("‹  " + text + "  ›");
             row.setContentDescription(name + ", " + text + ". " + detail);
+            paint.run();
         });
+        row.setOnFocusChangeListener((v, focused) -> paint.run());
         row.setOnClickListener(v -> change(key, next.value(1)));
         row.setOnKeyListener((v, code, event) -> {
             if (event.getAction() != KeyEvent.ACTION_DOWN)
