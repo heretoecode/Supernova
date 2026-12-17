@@ -18,9 +18,13 @@ LEGACY = ('browser.SearchProviderVideocommunity', 'com.archos.media.videocommuni
 def current_follows(current, last, count):
     """Owner, 16 Nov 2026: point releases are allowed (0.157.1) and codes are version x 10 from then on (0.158 = 1580)."""
     version = current.get('version', '')
-    if version != f'0.{count + 1}' and not version.startswith(last + '.'):
+    following = f'0.{count + 1}'
+    if version != following and not version.startswith((last + '.', following + '.')):
         return False
     parts = version.split('.')
+    if int(parts[1]) >= 159:
+        # 0.159.1: x10 ran out at 0.158.26 (1606); from 0.159 the codes simply keep rising.
+        return isinstance(current.get('version_code'), int) and current['version_code'] > 1606
     expected_code = int(parts[1]) * 10 + (int(parts[2]) if len(parts) > 2 else 0)
     return current.get('version_code') == expected_code
 
