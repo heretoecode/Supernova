@@ -2001,11 +2001,44 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         String why = CreditsWatched.why(positionMs, getIntroSegments(), chapters, getEffectiveDurationMs());
         Diagnostics.event("counted_as_watched", "watched", why != null, "why", why == null ? "before_credits" : why,
                           "position_ms", positionMs, "duration_ms", getEffectiveDurationMs());
+        if (why == null && cachedCreditsReached(positionMs))
+            why = "cached_credits";
         if (why == null)
             return false;
         mPlaybackSession.countedWatched = true;
         recordWatchedViewing(positionMs);
         return true;
+    }
+
+    /**
+     * Step 5 (NOVA e4e5789): a provider's end-credits start is kept with the file. A later lookup that brings only an
+     * intro (another provider, or the same one with less data) never wipes it; only a new credits start replaces it.
+     */
+    private void keepCreditsMarker(IntroSegments segments)
+    {
+        if (segments == null || mVideoInfo == null || mVideoInfo.id < 0 || PrivateMode.isActive())
+            return;
+        long duration = getEffectiveDurationMs();
+        long fetched = CreditsWatched.creditsStart(segments, duration);
+        if (fetched <= 0 || fetched == mVideoInfo.providerCreditsMs && duration == mVideoInfo.providerDurationMs)
+            return;
+        mVideoInfo.providerCreditsMs = fetched;
+        mVideoInfo.providerDurationMs = duration;
+        ContentValues values = new ContentValues();
+        values.put(VideoStore.Video.VideoColumns.PROVIDER_CREDITS_MS, fetched);
+        values.put(VideoStore.Video.VideoColumns.PROVIDER_DURATION_MS, duration);
+        long id = mVideoInfo.id;
+        new Thread(() -> getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, values, "_id=?",
+                                                    new String[] {Long.toString(id)}), "SupernovaCredits").start();
+    }
+
+    /** With no credits in this lookup, the credits start kept from an earlier one still counts (same cut). */
+    private boolean cachedCreditsReached(int positionMs)
+    {
+        if (mVideoInfo == null || CreditsWatched.creditsStart(getIntroSegments(), getEffectiveDurationMs()) > 0)
+            return false;
+        long cached = mVideoInfo.cachedCredits(getEffectiveDurationMs());
+        return cached > 0 && positionMs >= cached;
     }
 
     /**
@@ -2646,6 +2679,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                         !uri.equals(mIntroDbFetchedUri))
                         return;
                     mIntroSegments = segments;
+                    keepCreditsMarker(segments);
                     if (segments != null)
                     {
                         if (log.isTraceEnabled())

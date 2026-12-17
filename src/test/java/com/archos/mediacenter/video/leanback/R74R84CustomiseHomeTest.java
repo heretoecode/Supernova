@@ -187,7 +187,17 @@ public class R74R84CustomiseHomeTest
             (oldFocus, newFocus) -> changes.add(newFocus));
         for (int n = rows.size() - 1; n > 0; n--) {
             changes.clear();
-            panel.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP));
+            // Run 10: a test window isn't focused, so Android's own arrow-key move (done by the window, after the
+            // views pass on the key) never runs here. The press is the views' handling plus that move.
+            View before = panel.getWindow().getDecorView().findFocus();
+            boolean handled =
+                panel.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP));
+            if (!handled && before != null)
+            {
+                View next = before.focusSearch(View.FOCUS_UP);
+                if (next != null)
+                    next.requestFocus(View.FOCUS_UP);
+            }
             panel.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_UP));
             ShadowLooper.idleMainLooper();
             View now = panel.getWindow().getDecorView().findFocus();

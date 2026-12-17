@@ -81,10 +81,12 @@ public class R59DownloadResultsTest
         live.dismiss();
     }
 
+    /** Left edge within the decor, from the laid-out positions (the test's decor isn't attached to a window). */
     private static int left(View view)
     {
-        int[] at = new int[2];
-        view.getLocationInWindow(at);
-        return at[0];
+        int x = 0;
+        for (View at = view; at != null; at = at.getParent() instanceof View ? (View) at.getParent() : null)
+            x += at.getLeft();
+        return x;
     }
 }
