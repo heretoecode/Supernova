@@ -9,8 +9,9 @@ import java.nio.file.Paths;
 import org.junit.Test;
 
 /**
- * Brief H step 5, item 40 (NOVA a39d055, cb2b5c1, 667d2a4): Trakt gets the resume point when Home backgrounds the player, the
- * sync on returning waits for Trakt's own foreground check, and a stop in the credits counts as watched.
+ * Brief H step 5, item 40 (NOVA a39d055, cb2b5c1, 667d2a4): Trakt gets the resume point when Home backgrounds the
+ * player, the sync on returning waits for Trakt's own foreground check, a stop in the credits counts as watched, and
+ * a network bookmark keeps the library row's identity.
  * Source checks: the player and Trakt need a live service, which unit tests don't have.
  */
 public class NovaTraktPlayerTest
