@@ -111,10 +111,14 @@ long-press, the player's Subtitles panel, a show's Details)
   words between two lines; the build took "no lines" to mean no separating line at all. RULES §9 still says each
   group heading is followed by a thin line. **Proposed (waiting for the owner):** a thin line across the menu above
   each group's heading except the first, in the same line style as between rows, with the heading's usual gap below
-  it; one change in the shared heading piece, so every menu and panel gets it.
+  it; one change in the shared heading piece, so every menu and panel gets it. **Mock-up** `menu-lines-0159/tv/01`
+  (long-press menu) and `02` (the player's Subtitles panel); Drive "2026-12-17 Menu lines". The line runs the full
+  width of the menu or panel (row lines in panels stay inset), so a group line reads differently from a row line.
 
 ### Also spotted (measured on the 23:01–23:03 screenshots)
 - **R205 — Home's More button stays filled grey while its menu is open** (23:01:48). RULES §2: a button that opened a
   menu goes back to its resting look (the outline). The Continue Watching long-press (23:01:59) is right.
 - **R206 — Text size and Background opacity in the player's Subtitles panel show no ‹ ›** (23:03:25), while
   Vertical position does. RULES §8: a value with three or more choices always shows ‹ › (soft at rest, about 45 %).
+
+**Approved (owner, 17 Dec):** R199, R200, R201, R203, R205, R206 for 0.159.2. R204 waits for the mock-up's approval.
