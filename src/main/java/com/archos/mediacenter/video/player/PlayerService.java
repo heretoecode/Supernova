@@ -1192,8 +1192,12 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
 
                 @Override public void onError()
                 {
-                    //TODO error
-                    //mHandler.sendEmptyMessage(MSG_ERROR_UPNP);
+                    // Step 5, 41b (NOVA 214efe1): a failed UPnP lookup ends in the player's failed-open message.
+                    mHandler.post(() -> {
+                        if (!mDestroyed && generation == mSourceRequestGeneration && Objects.equals(source, mUri))
+                            PlayerService.this.onError(
+                                com.archos.medialib.IMediaPlayer.MEDIA_ERROR_VE_CONNECTION_ERROR, 0, null);
+                    });
                 }
             });
             streamUriFinder.start();
@@ -1834,6 +1838,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
 
     public void stopAndSaveVideoState()
     {
+        stopAndSaveVideoState(false);
+    }
+
+    private void stopAndSaveVideoState(boolean continuingQueue)
+    {
         closeSeekThumbnails(mPlaybackSession.completed);
         ++mSourceRequestGeneration;
         cancelNextLookup();
@@ -1865,7 +1874,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 }
             }
             mPlayer.pause(PlayerController.STATE_OTHER);
-            mPlayer.stopPlayback();
+            mPlayer.stopPlayback(continuingQueue);
             mPlayerState = PlayerState.STOPPED;
 
             if (ArchosFeatures.isAndroidTV(this) && !PrivateMode.isActive())
@@ -2402,7 +2411,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     if (mVideoInfo.lastTimePlayed <= 0 && mVideoInfo.id != -1)
                     {
                         mVideoInfo.lastTimePlayed = Long.valueOf(System.currentTimeMillis() / 1000L);
-                        mIndexHelper.writeVideoInfo(mVideoInfo, true);
+                        // Step 5, 41b (NOVA 90b915e): no resume file beside the video unless network bookmarks are on.
+                        mIndexHelper.writeVideoInfo(mVideoInfo, mNetworkBookmarksEnabled);
                     }
 
                     if (!PrivateMode.isActive())
@@ -2595,8 +2605,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             {
                 mPlayerFrontend.onFirstPlay();
                 if (log.isDebugEnabled())
-                    log.debug("postPreparedAndVideoDb: player start PlayerController.STATE_NORMAL");
-                Player.sPlayer.start(PlayerController.STATE_NORMAL);
+                    log.debug("postPreparedAndVideoDb: requesting autoplay");
+                Player.sPlayer.startAfterPrepare();
                 // onPlay/onPause records the result, including refused audio focus.
             }
             if (mAudioSubtitleNeedUpdate)
@@ -3086,7 +3096,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             {
                 if (log.isDebugEnabled())
                     log.debug("onCompletion: we have a new video {}", logUri(mNextUri));
-                stopAndSaveVideoState();
+                stopAndSaveVideoState(true);
                 if (mPlayerFrontend != null)
                 {
                     mPlayerFrontend.onCompletion();
@@ -4444,10 +4454,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 {
                     super.onPlay();
                     if (log.isDebugEnabled())
-                        log.debug("setNowPlayingCards.onPlay PlayerController.STATE_OTHER");
+                        log.debug("setNowPlayingCards.onPlay");
                     if (Player.sPlayer != null)
                     {
-                        Player.sPlayer.start(PlayerController.STATE_OTHER);
+                        // An explicit Play may resume after a permanent focus loss.
+                        Player.sPlayer.start(PlayerController.STATE_NORMAL);
                         updateNowPlayingState();
                     }
                 }

@@ -487,22 +487,38 @@ public class PlayUtils implements IndexHelper.Listener {
         intent.putExtra(PlayerService.PLAYLIST_ID, playlistId);
 
         ExternalPlayerResultListener.ExternalPositionExtra.setAllPositionExtras(intent, resumePosition);
-        try {
-            if (externalPlayerWithResultStarter == null || !allow3rdPartyPlayer(context)) {
-                if (!((Activity) context).isFinishing()) {
-                    // R55: Preparing playback at once on OK, over this page, while the player starts.
-                    if (!allow3rdPartyPlayer(context))
-                        com.archos.mediacenter.video.player.PreparingCurtain.raise((Activity) context, intent);
-                    context.startActivity(intent);
-                }
-            } else {
-                ExternalPlayerResultListener.getInstance().init(context, video.getUri(), dataUri, mVideoDbInfo);
-                if (!((Activity) context).isFinishing()) {
-                    ExternalPlayerService.startService(context);
-                    externalPlayerWithResultStarter.startActivityWithResultListener(intent);
-                }
-            }
-        } catch (ActivityNotFoundException e) {
+        if (((Activity) context).isFinishing())
+            return;
+        boolean externalPlayer = allow3rdPartyPlayer(context);
+        ExternalPlayerWithResultStarter resultStarter = externalPlayer ? externalPlayerWithResultStarter : null;
+        if (resultStarter != null)
+            ExternalPlayerResultListener.getInstance().init(context, video.getUri(), dataUri, mVideoDbInfo);
+        else if (!externalPlayer)
+            // R55: Preparing playback at once on OK, over this page, while the player starts.
+            com.archos.mediacenter.video.player.PreparingCurtain.raise((Activity) context, intent);
+        launchPlayerActivity(context, intent, resultStarter);
+    }
+
+    /**
+     * Step 5, 41b (NOVA a5077f5): Android may refuse the hand-off to another player. The launch error shows instead of
+     * a crash, and the external player service stops, as a refused launch never sends the result that would stop it.
+     */
+    static void launchPlayerActivity(Context context, Intent intent, ExternalPlayerWithResultStarter resultStarter)
+    {
+        if (resultStarter != null)
+            ExternalPlayerService.startService(context);
+        try
+        {
+            if (resultStarter != null)
+                resultStarter.startActivityWithResultListener(intent);
+            else
+                context.startActivity(intent);
+        }
+        catch (ActivityNotFoundException | SecurityException e)
+        {
+            if (resultStarter != null)
+                ExternalPlayerService.stopService(context);
+            log.warn("Unable to launch video player ({})", e.getClass().getSimpleName());
             Toast.makeText(context, R.string.no_application_to_open_file, Toast.LENGTH_SHORT).show();
         }
     }

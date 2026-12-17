@@ -395,6 +395,13 @@ came with the MediaLib patch (`ManualShowRefreshTest`, MediaLib; run by conforma
 | 0.158.26 40 — Trakt: a refreshed token keeps the sync state; sign-in and sign-out tidied | `TraktTokensTest.signingInKeepsTokensAndAPlaybackAccountAndSigningOutRemovesThem`, `TraktTokensTest.aRefreshedTokenIsNotANewAccount` | — | not proven (needs a Trakt account on the Shield) |
 | 0.158.26 40 — Trakt service: 64-bit list ids, paged lists, 100 % viewings as history, 422s not retried, shutdown off the screen's thread, scan metadata synced (library patch) | — | — | not proven (library code; needs a Trakt account) |
 | 0.158.26 41 — watch sessions and revisions; an older viewing never overwrites a newer watched status | `WatchRevisionTest.aViewingFromBeforeAManualChangeIsNotWritten` | — | not proven (nothing on a page; see judgement calls on what reads it and on old backups) |
+| 0.158.26 41b(1) — a refused external-player hand-off shows the launch error, no crash (NOVA a5077f5) | `PlayUtilsLaunchTest.deniedLaunchForResultStopsServiceAndShowsError`, `PlayUtilsLaunchTest.deniedDirectLaunchShowsError`, `PlayUtilsLaunchTest.successfulLaunchForResultKeepsServiceUntilPlayerReturns` | — | not proven (a toast, not a page; Android has to refuse a real hand-off) |
+| 0.158.26 41b(2) — audio focus kept when the next episode starts (NOVA b3ea8d1) | `PlaybackRouteRecoveryTest.queueTransitionKeepsFocusUntilSessionEnds`, `PlaybackRouteRecoveryTest.transientFocusLossBetweenEpisodesWaitsForGain` | — | not proven (needs a second app taking the sound on the Shield) |
+| 0.158.26 41b(3) — first play respects the network-bookmarks setting (NOVA 90b915e) | `Nova41bPlayerTest.theFirstPlayRespectsTheNetworkBookmarksSetting` | — | not proven (a file beside the video on a share) |
+| 0.158.26 41b(4) — no fallback search on a number-only film title (MediaLib 5dddcd0) | — | — | not proven (library code in `medialib-supernova158j-nova`, with NOVA's own test cases there) |
+| 0.158.26 41b(5) — subtitles beside a local video not copied to the cache (NOVA 45f1e6e) | `LocalSubtitlePrefetchTest.onlyNestedFilesNeedPrefetchForEitherLocalUriForm` | — | not proven (nothing on a page) |
+| 0.158.26 41b(6) — a failed UPnP lookup ends in the failed-open message (NOVA 214efe1) | `Nova41bPlayerTest.aFailedUpnpLookupReachesTheFailedOpenMessage` | — | not proven (needs a UPnP server that fails) |
+| 0.158.26 41b(7) — check: does Android TV's own search find Supernova's titles? | — | — | not proven (a check, no repair built: from the code, no. See judgement call 99) |
 
 ## Proof notes
 - **R2:** `R2OwnPageTopBarTest` failed on 77fcb1fa8 ("the own page scrolls behind the bar"; `proof/r2-before-77fcb1fa8.txt`)

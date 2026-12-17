@@ -887,7 +887,9 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
     {
         if (mPlaybackEnding)
             return; // a delayed service/source callback must not revive this player
-        stopPlayback();
+        // Step 5, 41b (NOVA b3ea8d1): a queue advance already closed the previous source and kept its focus.
+        if (mUri != null || mMediaPlayer != null)
+            stopPlayback();
         reset();
         mMetadataReady = false;
         mHasAudio = false;
@@ -1053,6 +1055,12 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
 
     public void stopPlayback()
     {
+        stopPlayback(false);
+    }
+
+    /** Step 5, 41b (NOVA b3ea8d1): the next episode keeps the audio focus the last one had. */
+    void stopPlayback(boolean continuingQueue)
+    {
         clearHdmiSwitch();
         cancelReconnect("cancelled");
         networkRecovery.reset();
@@ -1067,15 +1075,20 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         mUri = null;
         mTargetState = STATE_IDLE;
         mSessionPrepared = mRestoringSession = false;
-        mResumeAfterFocusLoss = mFocusSuspended = false;
-        abandonFocus();
+        mResumeAfterFocusLoss = false;
+        if (!continuingQueue)
+        {
+            mFocusSuspended = false;
+            abandonFocus();
+        }
         stayAwake(false);
         mResumeCtx.reset();
     }
 
-    private final AudioManager.OnAudioFocusChangeListener afChangeListener = focusChange ->
+    void onAudioFocusChange(int focusChange)
     {
-        if (mPlaybackEnding || !mHasAudio || mUri == null)
+        // A kept request can lose focus between sources, before the next player is ready.
+        if (mPlaybackEnding)
             return;
         if (focusChange == AudioManager.AUDIOFOCUS_GAIN)
         {
@@ -1091,17 +1104,40 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
             mFocusGranted = false;
             mFocusSuspended = true;
             mResumeAfterFocusLoss = mTargetState == STATE_PLAYING;
-            pauseForFocus();
+            if (mResumeAfterFocusLoss && mSessionPrepared && isInPlaybackState())
+                pauseForFocus();
         }
         else if (focusChange == AudioManager.AUDIOFOCUS_LOSS)
         {
             mFocusGranted = false;
             mFocusSuspended = true;
             mResumeAfterFocusLoss = false;
-            pause(PlayerController.STATE_OTHER);
+            if (mTargetState == STATE_PLAYING && mSessionPrepared && isInPlaybackState())
+                pause(PlayerController.STATE_OTHER);
             abandonFocus();
         }
-    };
+    }
+
+    /** Step 5, 41b (NOVA b3ea8d1): autoplay after prepare honours a focus loss that came between sources. */
+    void startAfterPrepare()
+    {
+        if (mFocusSuspended)
+        {
+            if (mFocusListener == null)
+            {
+                // Permanent loss: wait for an explicit play command.
+                pause(PlayerController.STATE_OTHER);
+            }
+            else
+            {
+                mTargetState = STATE_PLAYING;
+                mResumeAfterFocusLoss = true;
+                pauseForFocus();
+            }
+            return;
+        }
+        start(PlayerController.STATE_NORMAL);
+    }
 
     private void pauseForFocus()
     {
@@ -1689,7 +1725,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
             mFocusListener = change ->
             {
                 if (epoch == mFocusEpoch)
-                    afChangeListener.onAudioFocusChange(change);
+                    onAudioFocusChange(change);
             };
         }
         int result;

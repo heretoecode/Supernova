@@ -220,3 +220,19 @@ can be changed later.
     connection and tested bare. An address naming a network interface ("fe80::1%wlan0") is refused with its own
     message; anything else that isn't a server name or address gets one plain message.
 98. **NOVA's Trakt manual upload and import (725decc)** is not in the brief's list and is not taken.
+
+## Step 5, item 41b (added 17 Dec)
+
+99. **41b(7), Android TV's own search: a finding, no repair (as asked).** From the code, the Shield's search can't
+    find Supernova's titles, for the same two reasons NOVA fixed in bee2895. (a) The TV search setting
+    (`res/xml/androidtv_searchable_video.xml`) still names NOVA's old provider address
+    (`com.archos.mediacenter.videocommunity.leanback.search.VideoSearchProvider`), but Supernova's provider is
+    registered under its own app id (`app.supernova.player.leanback.search.VideoSearchProvider`), so Android finds
+    nothing to ask. (b) Even when asked, the provider reads the private library as the caller (Android's search),
+    which the private library refuses. Not tried on the Shield. A repair would be NOVA's: one shared address for both,
+    and the lookup run as Supernova; proposed for a later build if the owner wants Supernova in the TV's search.
+100. **41b(1), external player.** The launch code takes NOVA's shape (one helper that starts the player and catches
+     Android's refusal) so NOVA's own tests apply unchanged; the Preparing playback curtain (R55) still rises only
+     for Supernova's own player.
+101. **41b(2), audio focus.** The media-session Play button now starts playback as an ordinary press (NOVA's change),
+     so an explicit Play can resume after another app took the sound for good.

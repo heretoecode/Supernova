@@ -142,3 +142,76 @@ matching fixes (0.158.25).
 **Claude's pick for the next build (Java only, no engine; owner to approve):** `.sami` subtitles; the movie year
 (with R107); credit markers kept when a provider gives only an intro (skip buttons); `%` in file names; directory
 listings logged with source and count (helps R167's "0 checked").
+
+## Checked again 16 Dec 2026 (NOVA 6.6.14 and 6.6.15, 13–14 Dec)
+The app code lives in **aos-Video** (`v6.6`); the 12 Dec check looked at aos-AVP only, so aos-Video's 10–11 Dec
+commits are listed here too. Claude's recommendation; the owner decides.
+| NOVA change | Repo | Recommendation |
+| --- | --- | --- |
+| An external-player hand-off that Android refuses shows the launch error instead of crashing (a5077f5) | Video | **Take, 0.158.27** (small; we keep the external-player route) |
+| Audio route listeners detached before the audio track is released: a crash on closing or changing the audio (940df10) | MediaLib (Java) | **Take, 0.159.2** with the playback check |
+| A metadata scan stops retrying once its reader has gone; scans page by file and stop on stalled writes (4c516d6) | MediaLib | **Take, 0.159.3** speed pass (scan robustness) |
+| No fallback search on a number-only movie title; French title test cases (5dddcd0, 53e51df) | MediaLib | **Take, 0.158.27** (small matching fix) |
+| SAMI captions chosen by their declared language (several languages in one file) (5a13770) | Video | **Take with Brief H item 37** (`.sami`) |
+| Subtitles beside a local video no longer copied to the cache (45f1e6e) | Video | Take, 0.158.27 (small, local files only) |
+| Subtitles placed right in projector mode and for 4:3 PGS (21b9201, 6f5ee30) | Video + engine (aos-avos) | **0.159.2**, the engine build |
+| The movie's year after the title in the player overlay (4e2ba42) | Video | Owner to decide (a look: Supernova's player shows the title logo) |
+| 50 Hz film adaptation for AC3 recoding and PCM (4b4207b, 949696e) | Video | Stays parked with the 50 Hz mode |
+| Library provider made private (fbdfb20) | Video | Already ours (`exported="false"`) |
+| Search, widgets and Watch Next under the private provider; launcher artwork kept (bee2895, 17d331e) | Video | With the Shield home-screen idea (ROADMAP › To discuss) and 0.159.1's ChannelManager decision |
+| Widgets, the phone poster grid, translations, test-only commits | Video | Leave |
+| jcifs-ng nova13/14 (Freebox SMB) | FileCore | Unchanged: later, with the SMB items |
+
+## Full check 17 Dec 2026: everything since our baselines, against what is approved
+Baselines: the app and libraries since NOVA 6.6.5 (10 Nov, our last full intake); the engine (aos-avos) since 4 Nov
+(our engine is NOVA's of 4 Nov). About 230 commits read (aos-Video, aos-MediaLib, aos-FileCoreLibrary, aos-avos,
+and the native builders). NOVA's newest: **6.6.15** (14 Dec). Claude's recommendation; the owner decides.
+
+**Already approved (no action):** part C's NOVA items (notification sounds, TV-speaker passthrough, HDMI pause race,
+skip-button focus, subtitle shadow, Trakt tokens); 0.158.24–.25's (same-title episodes, watched at the credits, JSch,
+keep indexed rows, refresh-rate choice, clean exit, another copy, same-folder next episode, five matching fixes);
+Brief H step 5 (refresh-rate change survived, USB after wake, `.sami`, movie year, intro-only credits, `%` names,
+listing logs, provider credits, episode stills, IPv6 and long host names, jUPnP, the compressed-audio event, Trakt,
+the watch-history store); 0.159.2 (lip sync, AC3 recoding and delay, UTF-16 subtitles, overlay transparency, the two
+crash fixes, FFmpeg 9.1 and the library bundle).
+
+**New and applicable, not yet approved:**
+| NOVA change | Where | Suggest |
+| --- | --- | --- |
+| External-player hand-off refused by Android: an error, not a crash (a5077f5) | App | 0.158.27 |
+| Audio focus kept when the next episode starts (b3ea8d1) | App | 0.158.27 |
+| The network-bookmarks setting respected when the first play is recorded (90b915e) | App | 0.158.27 |
+| Watched status re-checked when the player's Info opens (3830cae) | App | With Brief H's watch-history store |
+| No fallback search on a number-only film title (5dddcd0, 53e51df) | MediaLib | 0.158.27 |
+| Local subtitles beside the video not copied to the cache (45f1e6e) | App | 0.158.27 |
+| UPnP stream lookup failures reported to the player (214efe1) | App | 0.158.27 (small) |
+| SAMI: language chosen per track (5a13770, app) and the engine's SAMI parsing fixes (aos-avos, 11 Dec, six commits) | App + engine | App part with Brief H item 37; engine part 0.159.2 |
+| Audio route listeners detached before release: a crash on closing or changing audio (940df10) | MediaLib | 0.159.2 |
+| The active audio sink reported (1099ea1): the engine half of the approved compressed-audio event | Engine | 0.159.2 |
+| The audio delay picker uses the active output's limit (7f583da) | App | 0.159.2 (with AC3) |
+| Seek previews drawn at once while scrubbing (3697940) | Engine | 0.159.2 |
+| Subtitles redrawn after the picture surface resizes (3ce0a5e; the PowerVR half not needed on the Shield) | Engine | 0.159.2 |
+| Identical local and cached subtitles listed once (c413913) | Engine | 0.159.2 |
+| Subtitles placed right in projector mode and on 4:3 picture subtitles (21b9201, 6f5ee30, 62784a5, 76bfc3e) | App + engine | 0.159.2 |
+| VobSub proportions and pixel aspect (5e04844, 8ff36dd) | Engine | 0.159.2 |
+| **Dolby Vision**: profile 7 → 8.1, profile 5 reshaped on the GPU, HDR metadata to the TV, 8-bit SDR surface, lighter on small GPUs (9–12 Nov; needs libdovi, not in our build) | Engine | 0.159.2 (listed under ROADMAP › Planned, not yet named in 0.159.2) |
+| Picture-subtitle size and position (3df9542, f738d75, 3b76d16 engine; 820bef1 app) | App + engine | 0.159.2, rows already designed in Brief B item 10 |
+| Slow playback operations traced with their thread (b0a50ab) | Engine | 0.159.1 with the slow-work catcher, or 0.159.2 |
+| A metadata scan stops retrying once its reader has gone; paged by file (4c516d6) | MediaLib | 0.159.3 |
+| Android TV's own search under a private library (bee2895) | App | Check in 0.158.27: our library was already private, so the Shield's search may not find our titles |
+
+**Owner to decide:** the film's year after the title in the player (4e2ba42).
+
+**Parked (features):** 50 Hz film mode and its AC3/PCM follow-ups and the constant-frame-rate flag; series run and status
+on Details (db v65, NFO); manual Trakt upload and import; manual zoom and stretch; Watch Next and launcher artwork
+(with the Shield home-screen idea).
+
+**Not applicable:** phone and tablet layouts, cut-outs, gestures and pinch zoom; floating window; widgets; NOVA's own
+Details, Settings, licences and file browser screens (Supernova replaced them); steering-wheel keys; Android 6 SPDIF;
+content:// files; torrents; ID3 tags; sshj; NOVA's identity; translations.
+
+**Owner, 17 Dec:** items 1–7 of the "new and applicable" list (external player, audio focus, network bookmarks,
+number-only titles, local subtitle copies, UPnP lookup failures, the Android TV search check) go into Brief H step 5
+as item 41b, with SAMI language choice. **The movie year in the player (4e2ba42): no.** The engine items (0.159.2)
+and the later ones (0.159.1, 0.159.3) await the owner's yes.
+**Owner, 17 Dec (later):** the rest approved as suggested; recorded in ROADMAP › 0.159 (0.159.1, 0.159.2, 0.159.3).
