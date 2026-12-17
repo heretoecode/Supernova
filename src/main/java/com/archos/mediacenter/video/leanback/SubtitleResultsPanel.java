@@ -110,6 +110,7 @@ public final class SubtitleResultsPanel {
             value.setTag("subtitles.download.language.value");
             value.setTypeface(Typeface.DEFAULT_BOLD);
             value.setSingleLine(true);
+            value.setEllipsize(TextUtils.TruncateAt.END);
             value.setPadding(u(context, 22), 0, u(context, 22), 0);
             header.addView(value, new LinearLayout.LayoutParams(-2, -2));
             next = chevron(context, "›");
@@ -264,10 +265,7 @@ public final class SubtitleResultsPanel {
             int room = width - right;
             if (room <= target)
                 return width;
-            header.measure(unbounded, unbounded);
-            int least = Math.max(u(context, MIN_WIDTH_1080P),
-                                 header.getMeasuredWidth() + panel.getPaddingLeft() + panel.getPaddingRight());
-            return Math.max(least, width - (room - target));
+            return Math.max(u(context, MIN_WIDTH_1080P), width - (room - target));
         }
 
         private void showLanguage(String language) {
@@ -307,8 +305,8 @@ public final class SubtitleResultsPanel {
      */
     static int fittedWidth(Context context, View header, LinearLayout rows) {
         int unbounded = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
-        header.measure(unbounded, unbounded);
-        int widest = header.getMeasuredWidth();
+        // Run 9: the language row never sets the width (it measured wider than any result); its name gives way.
+        int widest = 0;
         for (int i = 0; i < rows.getChildCount(); i++) {
             View row = rows.getChildAt(i);
             View top = row.findViewWithTag(R59_TOP_LINE);

@@ -407,7 +407,11 @@ public class SettingsWorkspaceTest {
         assertTrue("New code is focused", popUp.findViewWithTag("trakt.newcode").hasFocus());
         assertEquals("https://trakt.tv/activate/ABCD1234", SettingsTraktPage.activateLink("ABCD1234"));
         assertEquals("Signed in to Trakt as fixture-viewer", TraktSignIn.signedInLine("fixture-viewer"));
-        com.archos.mediacenter.video.leanback.PreviewPagesTest.captureMenu(signIn, "r133-trakt-sign-in");
+        // The pop-up is as big as its content (no fixed window size), so it is measured for the render.
+        popUp.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.AT_MOST),
+                      View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.AT_MOST));
+        popUp.layout(0, 0, popUp.getMeasuredWidth(), popUp.getMeasuredHeight());
+        com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(popUp, "r133-trakt-sign-in");
         signIn.dismiss();
         layout();
         View again = root.findViewWithTag("settings.preference.trakt_signin");
@@ -690,7 +694,7 @@ public class SettingsWorkspaceTest {
     }
 
     @Test
-    public void providerNamesBindLogosWithoutCatalogueAndDoneKeepsActionIcon() {
+    public void providerNamesBindLogosWithoutCatalogueAndHaveNoDoneRow() {
         MultiSelectListPreference p = new MultiSelectListPreference(host.get());
         p.setPersistent(false);
         p.setKey("streaming_providers_GB");
@@ -704,9 +708,8 @@ public class SettingsWorkspaceTest {
         View label = decor.findViewWithTag("preview-label:1");
         ImageView netflix = (ImageView)((ViewGroup)label.getParent()).getChildAt(0);
         assertFalse(netflix.getDrawable() instanceof PreviewIcon);
-        View done = decor.findViewWithTag("preview-label:4");
-        ImageView action = (ImageView)((ViewGroup)done.getParent()).getChildAt(0);
-        assertEquals("done", ReflectionHelpers.getField(action.getDrawable(), "kind"));
+        // R132 (owner, 12 Dec): the list has no Done row; ticks save as they are pressed.
+        assertNull("no Done row", decor.findViewWithTag("preview-label:4"));
         dialog.dismiss();
     }
 
@@ -1242,8 +1245,9 @@ public class SettingsWorkspaceTest {
         Dialog picker = ShadowDialog.getLatestDialog();
         assertNotNull(picker);
         java.util.ArrayList<View> heading = new java.util.ArrayList<>();
+        // Pop-up menus carry no visible title (RULES, 2 Nov 2026); the task is named on the panel.
         picker.getWindow().getDecorView().findViewsWithText(heading, BackupFolderPicker.TITLE,
-                                                            View.FIND_VIEWS_WITH_TEXT);
+                                                            View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
         assertFalse("the picker's heading states the task", heading.isEmpty());
         View focused = picker.getWindow().getDecorView().findFocus();
         assertNotNull("focus is in the picker", focused);

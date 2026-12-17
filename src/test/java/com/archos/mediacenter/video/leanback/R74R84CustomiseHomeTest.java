@@ -176,6 +176,9 @@ public class R74R84CustomiseHomeTest
         rows.get(rows.size() - 1).requestFocus();
         decor.requestLayout();
         ShadowLooper.idleMainLooper();
+        // As on the TV, the focused last row is scrolled into view (the test's window doesn't do it by itself).
+        ((android.widget.ScrollView) body.getParent()).scrollTo(0, body.getHeight());
+        ShadowLooper.idleMainLooper();
         ShadowLooper.idleMainLooper();
         rows.get(rows.size() - 1).requestFocus();
         ShadowLooper.idleMainLooper();
