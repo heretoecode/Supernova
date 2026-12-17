@@ -183,3 +183,8 @@ can be changed later.
     press was used, so it no longer counts as "nowhere to go". All scans' first row takes focus.
 87. **Checker:** `tools/test_done_checklist.py` now also counts renders written with `captureMenu(…)` (pop-ups), as
     those are saved the same way.
+88. **R137 picker heading:** the Backups folder picker follows the rule that pop-up menus carry no visible title;
+    "Choose a folder for backups" names the panel for accessibility only. If the owner wants it shown as a heading
+    (as SETTINGS.md describes), that is a one-line change.
+89. **R59 subtitle results width:** the header (file name) no longer sets the pop-up's width; a long name is cut
+    short with "…" so the pop-up stays sized to its result rows.
