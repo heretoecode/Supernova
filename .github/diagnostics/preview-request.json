@@ -1,5 +1,5 @@
 {
- "purpose": "0.159.1 items 9-10: Sentry and scroll library out, dead code and unused resources out",
+ "purpose": "0.159.1 items 9-12: libraries out, dead code and resources out (ids kept), anime A-Z screens out",
  "tests": [
   "zz.PrintJarDigestsTest",
   "com.archos.mediacenter.video.diagnostics.SlowWorkTest",
