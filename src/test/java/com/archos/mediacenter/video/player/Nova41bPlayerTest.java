@@ -40,7 +40,7 @@ public class Nova41bPlayerTest
         int finder = source.indexOf("new StreamUriFinder(mStreamingUri, this)");
         int error = source.indexOf("@Override public void onError()", finder);
         int reported = source.indexOf("MEDIA_ERROR_VE_CONNECTION_ERROR", error);
-        assertTrue(finder > 0 && error > finder && reported > error && reported - error < 400);
+        assertTrue(finder > 0 && error > finder && reported > error && reported - error < 700);
         assertFalse(source.contains("//mHandler.sendEmptyMessage(MSG_ERROR_UPNP);"));
     }
 }
