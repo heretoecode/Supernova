@@ -1687,6 +1687,9 @@ public class PlayerActivity extends AppCompatActivity
             if (log.isDebugEnabled())
                 log.debug("onStop: plain background transition, keeping PlayerService binding and Player.sPlayer "
                           + "alive for resume");
+            // Step 5 (NOVA a39d055): Home sends the resume point to Trakt now, not only at teardown.
+            if (PlayerService.sPlayerService != null)
+                PlayerService.sPlayerService.onFrontendBackgrounded(mPlayerListener);
         }
         mLaunchFloatingPlayer = false;
         mResumeFromLast = true;
@@ -5083,6 +5086,22 @@ public class PlayerActivity extends AppCompatActivity
     {
     }
 
+    /**
+     * Step 5 (NOVA 667d2a4): a network bookmark brings only playback settings. The library row keeps the scraper
+     * IDs and watch state, so Trakt still knows which film or episode this is.
+     */
+    private void selectNetworkBookmark(VideoDbInfo local, VideoDbInfo network)
+    {
+        local.resume = network.resume;
+        local.bookmark = network.bookmark;
+        local.audioTrack = network.audioTrack;
+        local.subtitleTrack = network.subtitleTrack;
+        local.subtitleDelay = network.subtitleDelay;
+        local.subtitleRatio = network.subtitleRatio;
+        local.subtitleLanguage = network.subtitleLanguage;
+        selectVideoInfo(local, PlayerService.ResumeSource.NETWORK);
+    }
+
     private void selectVideoInfo(VideoDbInfo videoInfo, PlayerService.ResumeSource resumeSource)
     {
         mVideoInfo = videoInfo;
@@ -6814,13 +6833,13 @@ public class PlayerActivity extends AppCompatActivity
                             {
                                 if (log.isDebugEnabled())
                                     log.debug("use remoteVideoInfo");
-                                selectVideoInfo(remoteVideoInfo, PlayerService.ResumeSource.NETWORK);
+                                selectNetworkBookmark(localVideoInfo, remoteVideoInfo);
                             }
                             else
                             {
                                 if (mResume == RESUME_FROM_REMOTE_POS)
                                 { //use only remote
-                                    selectVideoInfo(remoteVideoInfo, PlayerService.ResumeSource.NETWORK);
+                                    selectNetworkBookmark(localVideoInfo, remoteVideoInfo);
                                 }
                                 else
                                 {
@@ -6832,8 +6851,8 @@ public class PlayerActivity extends AppCompatActivity
                                                                @Override
                                                                public void onClick(DialogInterface dialog, int id)
                                                                {
-                                                                   selectVideoInfo(remoteVideoInfo,
-                                                                                   PlayerService.ResumeSource.NETWORK);
+                                                                   selectNetworkBookmark(localVideoInfo,
+                                                                                         remoteVideoInfo);
                                                                }
                                                            })
                                         .setNegativeButton(R.string.no, new DialogInterface.OnClickListener() {

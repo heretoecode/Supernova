@@ -143,8 +143,8 @@ final class SettingsTraktPage extends LinearLayout
 
     private void signOut()
     {
+        // Step 5 (NOVA 8576e38): wiping removes the tokens and the playback account too.
         Trakt.wipePreferences(prefs, false);
-        Trakt.setAccessToken(prefs, null);
         new TraktService.Client(getContext(), null, false).wipe();
         render();
         View again = findViewWithTag("trakt.newcode");

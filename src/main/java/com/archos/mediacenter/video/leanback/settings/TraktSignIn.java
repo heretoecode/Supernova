@@ -22,7 +22,6 @@ import com.archos.mediacenter.video.leanback.BlurBehind;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewNotice;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
-import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -233,11 +232,14 @@ final class TraktSignIn
     private void finish(Trakt.accessToken token)
     {
         polling = false;
-        Trakt.setAccessToken(prefs, token.access_token);
-        Trakt.setRefreshToken(prefs, token.refresh_token);
-        Trakt.setAccountLocked(prefs, false);
-        prefs.edit().putBoolean(VideoPreferencesCommon.KEY_TRAKT_SYNC_COLLECTION, false).apply();
-        new TraktService.Client(context, null, false).sync(0);
+        // Step 5 (NOVA 8576e38): tokens, a fresh playback account and collection sync off, in one call. A new
+        // account replacing an old one starts its own fresh sync; otherwise sync once here.
+        boolean replacing = Trakt.getAccessTokenFromPreferences(prefs) != null;
+        Trakt.completeSignIn(context, token);
+        if (!replacing)
+        {
+            new TraktService.Client(context, null, false).sync(0);
+        }
         dialog.dismiss();
         String user = Trakt.getUserFromPreferences(prefs);
         PreviewNotice.show(context, signedInLine(user), false);

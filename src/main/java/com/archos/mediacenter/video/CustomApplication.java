@@ -1330,7 +1330,10 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             wasBackgrounded = false;
             // Trigger an incremental Trakt sync when returning to foreground if signed in and not in private mode
             if (Trakt.isTraktV2Enabled(this, PreferenceManager.getDefaultSharedPreferences(this))) {
-                TraktService.sync(this, TraktService.FLAG_SYNC_AUTO);
+                // Step 5 (NOVA a39d055): TraktService's foreground observer also receives this ON_START.
+                // Let it run before the client checks whether it can dispatch the sync.
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(
+                        () -> TraktService.sync(this, TraktService.FLAG_SYNC_AUTO));
             }
         } else {
             wasBackgrounded = true;

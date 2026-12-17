@@ -2100,6 +2100,9 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                             log.debug("stopTrakt: progress {}% below threshold {}%, clearing pending traktResume",
                                       progress, minPercent);
                     }
+                    // Step 5 (NOVA cb2b5c1): stopped in the credits counts as watched on Trakt too.
+                    if (progress < Trakt.SCROBBLE_THRESHOLD && stoppedInCredits(captureCurrentPosition(false)))
+                        progress = Trakt.SCROBBLE_THRESHOLD;
                     if (log.isDebugEnabled())
                         log.debug("stopTrakt: watchingStop progress={}", progress);
                     mTraktClient.watchingStop(mVideoInfo, progress);
@@ -2149,6 +2152,15 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 log.warn("stopTrakt: mVideoInfo is null");
             }
         }
+    }
+
+    /** Step 5 (NOVA a39d055): Home backgrounds the player; send its resume point and keep the session. */
+    void onFrontendBackgrounded(PlayerFrontend frontend)
+    {
+        if (mPlayerFrontend != frontend)
+            return;
+        Diagnostics.event("trakt_backgrounded", "progress", String.valueOf(getPlayerProgress()));
+        pauseTrakt();
     }
 
     private void pauseTrakt()

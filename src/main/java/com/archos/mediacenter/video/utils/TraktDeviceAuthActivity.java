@@ -212,15 +212,8 @@ public class TraktDeviceAuthActivity extends AppCompatActivity {
         if (log.isDebugEnabled()) log.debug("onAuthenticationSuccess");
         stopPolling();
 
-        // Store tokens
-        Trakt.setAccessToken(PreferenceManager.getDefaultSharedPreferences(this), token.access_token);
-        Trakt.setRefreshToken(PreferenceManager.getDefaultSharedPreferences(this), token.refresh_token);
-        Trakt.setAccountLocked(PreferenceManager.getDefaultSharedPreferences(this), false);
-        // Disable collection sync to avoid hitting Trakt library limits
-        PreferenceManager.getDefaultSharedPreferences(this)
-                .edit()
-                .putBoolean(VideoPreferencesCommon.KEY_TRAKT_SYNC_COLLECTION, false)
-                .apply();
+        // Step 5 (NOVA 8576e38): one call stores the tokens and a fresh playback account.
+        Trakt.completeSignIn(this, token);
 
         if (!mIsTv) {
             if (!mPhoneAuthWaiting && mPhoneAuthCallbackState != null) {
