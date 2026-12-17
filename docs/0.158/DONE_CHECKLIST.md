@@ -402,6 +402,10 @@ came with the MediaLib patch (`ManualShowRefreshTest`, MediaLib; run by conforma
 | 0.158.26 41b(5) — subtitles beside a local video not copied to the cache (NOVA 45f1e6e) | `LocalSubtitlePrefetchTest.onlyNestedFilesNeedPrefetchForEitherLocalUriForm` | — | not proven (nothing on a page) |
 | 0.158.26 41b(6) — a failed UPnP lookup ends in the failed-open message (NOVA 214efe1) | `Nova41bPlayerTest.aFailedUpnpLookupReachesTheFailedOpenMessage` | — | not proven (needs a UPnP server that fails) |
 | 0.158.26 41b(7) — check: does Android TV's own search find Supernova's titles? | — | — | not proven (a check, no repair built: from the code, no. See judgement call 99) |
+| 0.158.26 42 — old screens this brief replaced (match, subtitle wizard and downloader, old licences and "more" settings) | — | — | not proven (not removed: each is still opened from live code, so it waits for 0.159.1. See judgement call 102) |
+| 0.158.26 43 — NOVA's old home can't open its library screens; 18 screens and 41 fragments and loaders removed | `NoOldScreensTest.oldHomeLibraryScreensAreGone` | — | not proven (nothing to render: a removed screen; the Shield check list's "every page opens" is its proof) |
+| 0.158.26 44 — 46 unused NOVA files removed (adapters, presenters, dialogs, helpers) | `NoOldScreensTest.oldHomeLibraryScreensAreGone` | — | not proven (the test proves the build only; a deletion has no picture. Shield check list) |
+| 0.158.26 45 — Shield check list; app size and method count before and after | — | — | not proven (check list written in `NOVA_CLEANOUT_MAP.md`; size and method count not measured: the APK can't be downloaded into this container) |
 
 ## Proof notes
 - **R2:** `R2OwnPageTopBarTest` failed on 77fcb1fa8 ("the own page scrolls behind the bar"; `proof/r2-before-77fcb1fa8.txt`)

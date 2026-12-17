@@ -236,3 +236,20 @@ can be changed later.
      for Supernova's own player.
 101. **41b(2), audio focus.** The media-session Play button now starts playback as an ordinary press (NOVA's change),
      so an explicit Play can resume after another app took the sound for good.
+102. **42, old screens left for 0.159.1.** None of the six named screens is provably unreachable yet, so none was
+     removed: `ManualVideoScrappingActivity` and `ManualShowScrappingActivity` are still the Fix match page (opened
+     from Details, Search, the episode menu and Library Care); `SubtitlesDownloaderActivity2` hosts the new subtitle
+     download screen; `SubtitlesWizardActivity` is still opened by the player's "subtitles on drive" item and by
+     Details' subtitle chooser; `VideoSettingsLicencesActivity` and `VideoSettingsMoreLeanbackActivity` are still
+     started from NOVA's preference screen code. Each goes once its caller is replaced or proven dead.
+103. **43, file boxes kept.** The old home's click listener still opens Playlists, Internal storage, USB, SD card
+     and Browse network, because Supernova's Files code (the storage cards, Local Storage buttons and the shared
+     network browser) still hands it those boxes. So `VideosByListActivity`, `LocalListingActivity`,
+     `ExtStorageListingActivity` and `NetworkRootActivity` stay for 0.159.1 with the network listing screens; only
+     the 18 library screens the sealed rows opened were removed.
+104. **44, what counts as unused.** Of the 82 files the walk finds unreachable, only the 46 that came from NOVA and
+     that no test, manifest entry, resource, ProGuard rule, other flavour or string names were removed.
+     `WebPageLinkPresenter` was kept (the old show page still names it). Supernova's own unreachable pieces (Details
+     facts, library search, hero handover and the like) are kept: their tests use them, and several are parts of
+     designs still to come. Layout files only the removed code used are left for 0.159.1's resource sweep.
+

@@ -20,6 +20,12 @@ and revisions, database v65). App: % paths, SAMI, subtitle cache, refresh-rate s
 bookmarks, tokens), IPv6 in Add connection, watch revisions (41). Not built: 36 USB after wake (N3), the passthrough
 event (its number clashes with our engine's seek-picture event: **the engine build, 0.159.2, must renumber one**).
 Checklist rows 35–41, judgement calls 90–98. Next: full conformance on the step-5 head, then step 6.
+**17 December, later still: step 5's item 41b added (judgement calls 99–101), and step 6 coded (owner: "start
+coding step 6").** Item 43: the old home's 18 library screens and the 41 fragments and loaders only they used are
+removed (`NoOldScreensTest.oldHomeLibraryScreensAreGone`); its file-box routes stay for 0.159.1. Item 44: 46 unused
+NOVA files removed. Item 42: nothing removed, each screen is still opened from live code (judgement call 102). Item 45:
+Shield check list in `docs/0.158/NOVA_CLEANOUT_MAP.md` (batches 3 and 4). Next: conformance on the step-6 head; then,
+only when the owner says so, signing 0.158.26.
 
 Updated 12 December 2026. **Discussion 10–12 Dec:** the 0.158.25 page-by-page review is done (Player to Files,
 R54–R169, `docs/0.158/REVIEW_0158_25.md`); everything approved is in `docs/0.158/NEXT_BUILD_AFTER_0158_25.md`, with
