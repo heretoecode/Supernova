@@ -1,5 +1,17 @@
 # Discussion handover (updated 15 Dec 2026)
 
+## 17 Dec — reminder for the 0.158.26 walkthrough
+
+- **New order (owner, 17 Dec):** after 0.158.26 is signed, the owner starts 0.159.1 (paste
+  `docs/0.159/START_PROMPT_BRIEF_0159_1.md`). The walkthrough is of 0.159.1, covering both builds, from coding's
+  combined walkthrough list. Its findings, R196–R198 and the stray years open the next coding run. Weekly rhythm:
+  coding one week, walkthrough the next.
+
+- **Remind the owner (owner asked, 17 Dec):** some titles show their release year in or under the title although
+  neither the folder nor the file name has one. Ask for a Hold-Home screenshot and the page once 0.158.26 is
+  installed (not before: the owner takes no more screenshots on 0.158.25). The year belongs only in the facts line
+  and the streaming results' "title · year" line (RULES); elsewhere it is a bug for 0.158.27.
+
 ## 15 Dec — end of discussion 10 (START HERE next time)
 
 - **Coding starts with Brief H** (`docs/0.158/BRIEF_0158_H.md`, prompt `docs/0.158/START_PROMPT_BRIEF_H.md`), from

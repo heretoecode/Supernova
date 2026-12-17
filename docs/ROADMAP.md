@@ -241,6 +241,14 @@ gets its page sheet before coding (CLAUDE.md, Definition of done).
 
 ## 0.159 — Demolition and plumbing: NOVA clean-out, then the performance pass (owner, 3 Dec)
 
+**New order (owner, 17 Dec):** 0.159.1 is coded straight after 0.158.26, in the same week, brief
+`docs/0.159/BRIEF_0159_1.md`; the owner walks through both together on 0.159.1; the refinement build that was
+0.158.27 becomes the next coding run's first job (with R196–R198 and the stray years); then the engine build and the
+speed build, numbered in turn when they are briefed. **Weekly rhythm:** a coding run one week, the walkthrough and
+refinement discussion the next. The engine's slow-playback tracing (b0a50ab) moved from 0.159.1 to the engine build
+(it needs the engine rebuilt). **ChannelManager: switched off and parked in 0.159.1** (owner, 17 Dec); decided properly when Supernova's own
+Shield home-screen rows are built.
+
 **Three builds, each with the owner's walkthrough (owner, 12 Dec):** **0.159.1** the rest of the clean-out (the
 screens Supernova still leans on, the old show page above all, and the loaders batch; the easy part goes in
 0.158.26); **0.159.2** the engine (lip sync, AC3, UTF-16 subtitles, overlay, crash fixes, FFmpeg 9.1 and the library
@@ -265,6 +273,17 @@ bundle; a full playback check on the Shield); **0.159.3** the speed pass. Kept a
   as an ordinary WebDAV connection. Remove `streaming/putio/` (18 files), `PutioServiceRow`, the manifest entry and
   the hooks in scanning and backup; no safeguards for old Put.io data or backups (owner: not needed). WebDAV
   untouched. Not parked: no Put.io-specific code wanted.
+
+- **NOVA up to 6.6.15 and the engine since 4 Nov (owner approved 17 Dec; `docs/0.158/NOVA_SINCE_669.md` › "Full
+  check 17 Dec"):** **Engine build (was 0.159.1, moved 17 Dec):** slow playback operations logged with their thread (aos-avos b0a50ab).
+  **0.159.2:** Dolby Vision (profile 7 → 8.1, profile 5 reshaped on the GPU, HDR metadata to the
+  TV, 8-bit SDR surface; needs libdovi); subtitles (SAMI parsing, projector-mode and 4:3 PGS placement, VobSub
+  proportions, picture-subtitle size and position with Brief B item 10's rows, identical subtitles listed once,
+  redrawn after the surface resizes); the audio-route crash on close (MediaLib 940df10); the active audio sink (the
+  engine half of the compressed-audio event); seek frames shown at once while scrubbing (3697940: the main picture;
+  check whether our Video-frames thumbnails gain from it); the audio delay picker's real limit (7f583da).
+  **0.159.3:** metadata scans stop retrying once the reader has gone, paged by file (MediaLib 4c516d6).
+  Not wanted: the movie year in the player (owner, 17 Dec). The small app fixes went into Brief H item 41b.
 
 <!-- heading kept below for history -->
 ### Earlier plan — [the clean-out was first brought forward to the 0.158 run, 27 Nov: BRIEF_0158_C item 14; its remaining batches moved back here, 3 Dec]
