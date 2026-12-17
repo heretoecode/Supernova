@@ -1,12 +1,9 @@
 {
- "purpose": "Brief H step 5: compile check (2) after test fix",
+ "purpose": "Brief H step 5 item 41b: compile check and its tests",
  "tests": [
+  "com.archos.mediacenter.video.utils.PlayUtilsLaunchTest",
   "com.archos.mediacenter.video.player.PlaybackRouteRecoveryTest",
-  "com.archos.mediacenter.video.leanback.settings.TraktTokensTest",
-  "com.archos.mediacenter.video.leanback.files.Ipv6ConnectionFormTest",
-  "com.archos.mediacenter.video.player.PassthroughEventTest",
-  "com.archos.mediacenter.video.player.NovaTraktPlayerTest",
-  "com.archos.mediacenter.video.leanback.WatchRevisionTest"
+  "com.archos.mediacenter.video.player.Nova41bPlayerTest"
  ],
  "variants": {
   "normal": {}
