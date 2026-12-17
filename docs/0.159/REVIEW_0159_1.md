@@ -28,3 +28,8 @@ Walkthrough notes for 0.159.1. R numbers carry on after R198 (R196–R198 are in
 
   Waiting for the owner's yes to put all six in the next coding run. Note: Custom fonts folder today opens
   Android's own folder picker, which RULES §7b says never to use; moving it to the one folder picker fixes that.
+
+  **Why they were kept (17 Dec):** the 0.159.1 brief said to keep a screen when "no page sheet covers it"; the run
+  read that by screen name and missed that DETAILS.md, FILES.md, PLAYER.md and SETTINGS.md cover these jobs (DETAILS.md
+  even lists the subtitle wizard and old downloader as screens that must never open). **For the next brief:** name
+  each old screen with its replacement page (the table above), and check a sheet's job, not a class name.
