@@ -557,11 +557,11 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "Resume": return "resume-arrow";
             case "Picture": return "tv";
             case "Streaming": return "cloud";
-            case "Language": return "audio";
-            case "Sound": return "audio";
-            case "When To Show": return "sub";
-            case "Languages": return "sub";
-            case "Downloading": return "sub";
+            case "Language": return "language";
+            case "Sound": return "speaker";
+            case "When To Show": return "eye";
+            case "Languages": return "language";
+            case "Downloading": return "download";
             case "Default Appearance": return "edit";
             case "Your Library": return "library";
             case "Finding Videos": return "scan";
@@ -569,9 +569,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "Home Hero": return "home";
             case "Viewing History": return "history";
             case "Where To Watch": return "streaming";
-            case "Ratings": return "details";
+            case "Ratings": return "star";
             case "Resume & Progress": return "resume";
-            case "Skipping": return "next";
+            case "Skipping": return "chevrons";
             case "Video & Display": return "tv";
             case "Audio output & tracks": return "audio";
             case "Subtitles": return "sub";
@@ -835,7 +835,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
      */
     private View heading(String name, boolean first) {
         // R28 (owner, 10 Dec; RULES §5): white, 32 px at 1080p, medium weight (was grey #B7BFCC and 24 px).
-        TextView heading = text(SettingsLayout.label(name), HEADING_SP);
+        // R130 (owner, 12 Dec): headings in sentence case ("When to show", "Default appearance").
+        TextView heading = text(SettingsLayout.sentenceCase(SettingsLayout.label(name)), HEADING_SP);
         heading.setTag("settings.heading." + name);
         heading.setTextColor(Color.WHITE);
         heading.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -1101,7 +1102,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             CharSequence summary = copy != null ? copy[1] : preference.getSummary();
             String help = summary == null ? "" : summary.toString();
             if (!preference.isEnabled())
-                help += (help.isEmpty() ? "" : "\n") + "Unavailable for the current device or account configuration.";
+                help += (help.isEmpty() ? "" : "\n") + SettingsLayout.unavailable(entry.key);
             boolean twoState = preference instanceof TwoStatePreference;
             boolean choices = preference instanceof ListPreference && inline((ListPreference)preference);
             toggle.setVisibility(twoState ? VISIBLE : GONE);
@@ -1122,7 +1123,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                     help = "";
             } else if (preference instanceof ListPreference) {
                 CharSequence selected = ((ListPreference)preference).getEntry();
-                value.setText(selected == null ? "Not set" : selected);
+                value.setText(selected == null ? SettingsLayout.notChosen(entry.key) : selected);
                 spoken = value.getText().toString();
                 if (selected != null && help.contentEquals(selected))
                     help = "";
@@ -1251,13 +1252,17 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 segments.addView(shown, new LayoutParams(-2, -2));
                 segments.addView(arrow("›", "settings.stepper.right"), new LayoutParams(-2, -2));
             }
-            shown.setText(chosen < 0 ? "Not set" : entries[chosen].toString());
+            shown.setText(chosen < 0 ? SettingsLayout.notChosen(entry.key) : entries[chosen].toString());
             int ink = focused ? SupernovaStyle.FOCUS_TEXT : SupernovaStyle.TEXT;
             shown.setTextColor(ink);
+            // R142: "Choose" opens a menu, so it reads "Choose ›", not "‹ Choose ›" (Left still steps back).
+            boolean opensMenu = chosen >= 0 && "Choose".contentEquals(entries[chosen]);
             for (String tag : new String[] {"settings.stepper.left", "settings.stepper.right"}) {
                 TextView side = segments.findViewWithTag(tag);
                 side.setTextColor(ink);
                 side.setAlpha(focused ? 1f : .45f);
+                boolean hidden = opensMenu && tag.endsWith("left");
+                side.setVisibility(hidden ? INVISIBLE : VISIBLE);
             }
         }
 

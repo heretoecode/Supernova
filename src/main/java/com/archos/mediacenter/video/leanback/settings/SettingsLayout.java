@@ -243,7 +243,7 @@ final class SettingsLayout {
         copy("trakt_force_push", "Send everything to Trakt again", "Fixes Trakt when it has missed something");
         copy("trakt_force_pull", "Fetch everything from Trakt again", "Fixes Supernova when it has missed something");
         copy("omdb_api_key", "OMDb ratings key", "For Rotten Tomatoes and Metacritic scores");
-        copy("supernova_backup_what", "What to back up", "Choose picks the parts");
+        copy("supernova_backup_what", "What to back up", "Everything, settings only, or pick the parts");
         copy(com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY, "Also translate other languages · Experimental",
              "Shows a foreign-parts subtitle file beside the video together with your subtitles");
         copy(AutoBackup.KEY, "Back up automatically", "Keeps the last five; your own backups are never removed");
@@ -421,6 +421,21 @@ final class SettingsLayout {
         return keys == null ? Collections.emptyList() : keys;
     }
 
+    /** R130: "When To Show" reads "When to show"; names (Trakt, OpenSubtitles) and short words stay as they are. */
+    static String sentenceCase(String heading) {
+        if (heading == null || heading.isEmpty())
+            return heading;
+        String[] words = heading.split(" ");
+        StringBuilder out = new StringBuilder(words[0]);
+        for (int i = 1; i < words.length; i++) {
+            String word = words[i];
+            boolean plain = word.length() > 1 && Character.isUpperCase(word.charAt(0))
+                            && word.substring(1).equals(word.substring(1).toLowerCase(java.util.Locale.ROOT));
+            out.append(' ').append(plain ? word.toLowerCase(java.util.Locale.ROOT) : word);
+        }
+        return out.toString();
+    }
+
     static String label(String section) {
         String label = TAB_LABELS.get(section);
         return label == null ? section : label;
@@ -434,5 +449,28 @@ final class SettingsLayout {
     /** {title, explanation} for a row, or null to use the setting's own title and summary. */
     static String[] copy(String keyTemplate) {
         return COPY.get(keyTemplate);
+    }
+
+    /**
+     * R140 (owner, 12 Dec): why a row can't be used, in plain words and with no full stop; never "Unavailable for the
+     * current device or account configuration".
+     */
+    static String unavailable(String key)
+    {
+        if (key == null)
+            return "Not available on this TV";
+        if (key.startsWith("trakt_"))
+            return "Sign in to Trakt first";
+        if (key.equals("player_spatialization_enabled"))
+            return "Needs an amplifier that decodes surround";
+        if (key.equals("subtitle_default_font"))
+            return "Only the default font is on this TV";
+        return "Not available on this TV";
+    }
+
+    /** R140: a choice with nothing chosen yet: Font says "Default", the rest "Not set". */
+    static String notChosen(String key)
+    {
+        return "subtitle_default_font".equals(key) ? "Default" : "Not set";
     }
 }

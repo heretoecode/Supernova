@@ -2577,8 +2577,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         }
     }
 
-    /** Implements SubtitleInterface */
-    @Override
     /** R115: the subtitle files beside the video, "English · Film.en.srt"; null while still being listed. */
     private List<String> subtitleFileNames() {
         if (mExternalSubtitles == null)
@@ -2592,6 +2590,8 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         return names;
     }
 
+    /** Implements SubtitleInterface */
+    @Override
     public void performSubtitleDownload() {
         Intent intent = new Intent(Intent.ACTION_MAIN);
         intent.setClass(getActivity(), SubtitlesDownloaderActivity2.class);

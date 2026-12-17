@@ -1986,8 +1986,8 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     private void buildUILanguageList(String languages, List<String> languageEntries, List<String> languageEntryValues) {
         String[] languageCodeArray = languages.split("\\|");
 
-        // Add "System" entry first
-        languageEntries.add(getResources().getString(R.string.system));
+        // R136 (owner, 12 Dec): the first choice reads "Same as the TV" (it follows the TV's language).
+        languageEntries.add(SAME_AS_THE_TV);
         languageEntryValues.add(KEY_UI_LANG_SYSTEM);
 
         // Use a TreeMap to keep the languages sorted as they are added
@@ -2014,7 +2014,20 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         String readable = UNNAMED_LANGUAGES.get(language);
         if (readable != null && name.startsWith(language))
             name = readable + name.substring(language.length());
-        return name;
+        return capitalised(name, locale);
+    }
+
+    /** R136: the first interface-language choice, which follows the TV's language. */
+    public static final String SAME_AS_THE_TV = "Same as the TV";
+
+    /** R136 (owner, 12 Dec): native names start with a capital ("Español", "Français", "Lietuvių"). */
+    static String capitalised(String name, Locale locale) {
+        if (name == null || name.isEmpty())
+            return name;
+        int first = name.codePointAt(0);
+        int width = Character.charCount(first);
+        String head = new String(Character.toChars(first)).toUpperCase(locale);
+        return head + name.substring(width);
     }
 
     public static Locale getLocaleFromCode(String code) {

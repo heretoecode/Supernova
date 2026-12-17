@@ -1865,12 +1865,14 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private int keptDirection;
-    private final Runnable keptPress = () -> {
+    private final Runnable keptPress = this::movePress;
+
+    private void movePress() {
         View focused = list.findFocus();
         View next = focused == null ? null : focused.focusSearch(keptDirection);
         if (next != null && next != focused && inside(next, list))
             next.requestFocus(keptDirection);
-    };
+    }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {

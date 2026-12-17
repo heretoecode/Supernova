@@ -52,6 +52,14 @@ public final class ChoiceListSearch
         {
             return "Search";
         }
+        // R142 (owner, 12 Dec): "Search languages", never "Search audio preferred languages".
+        for (String kind : new String[] {"language", "country", "service", "provider"})
+        {
+            if (noun.contains(kind))
+            {
+                return "Search " + plural(kind);
+            }
+        }
         return "Search " + plural(noun);
     }
 

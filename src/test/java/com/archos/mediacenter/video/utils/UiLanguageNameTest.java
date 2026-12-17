@@ -12,8 +12,10 @@ public class UiLanguageNameTest {
         assertFalse(name, name.startsWith("kmr"));
     }
 
-    @Test public void namedLanguagesAreUnchanged() {
-        Locale french = Locale.forLanguageTag("fr");
-        assertEquals(french.getDisplayName(french), VideoPreferencesCommon.uiLanguageName(french));
+    /** R136 (owner, 12 Dec): native names start with a capital ("français" read as lower case). */
+    @Test public void namedLanguagesStartWithACapital() {
+        assertEquals("Français", VideoPreferencesCommon.uiLanguageName(Locale.forLanguageTag("fr")));
+        assertEquals("Español", VideoPreferencesCommon.uiLanguageName(Locale.forLanguageTag("es")));
+        assertEquals("Same as the TV", VideoPreferencesCommon.SAME_AS_THE_TV);
     }
 }
