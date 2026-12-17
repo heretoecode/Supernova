@@ -1,5 +1,5 @@
 {
- "purpose": "Brief H step 5: compile check after passthrough clash fix; recovery, Trakt, IPv6, revision tests",
+ "purpose": "Brief H step 5: compile check (2) after test fix",
  "tests": [
   "com.archos.mediacenter.video.player.PlaybackRouteRecoveryTest",
   "com.archos.mediacenter.video.leanback.settings.TraktTokensTest",
