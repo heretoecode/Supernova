@@ -24,7 +24,7 @@ final class OpenFailurePanel extends FrameLayout
     private final TextView second;
     private final TextView tryAgain;
     private final TextView back;
-    private final Runnable onTryAgain;
+    private Runnable onTryAgain;
     private final Runnable onBack;
 
     OpenFailurePanel(Context context, String why, Runnable onTryAgain, Runnable onBack)
@@ -61,7 +61,7 @@ final class OpenFailurePanel extends FrameLayout
         panel.addView(buttons);
         LayoutParams centre = new LayoutParams(-2, -2, Gravity.CENTER);
         addView(panel, centre);
-        tryAgain.setOnClickListener(view -> onTryAgain.run());
+        tryAgain.setOnClickListener(view -> this.onTryAgain.run());
         back.setOnClickListener(view -> onBack.run());
     }
 
@@ -97,6 +97,18 @@ final class OpenFailurePanel extends FrameLayout
     {
         second.setText(words == null ? "" : words);
         second.setVisibility(words == null || words.isEmpty() ? GONE : VISIBLE);
+    }
+
+    /**
+     * R212 (owner, 17 Dec 2026): the connection's login is missing, so the message says "Log in again to Seedbox" and
+     * the first button, "Log in", opens the connection's login in place of Try again.
+     */
+    void login(String words, Runnable openLogin)
+    {
+        reason.setText(words);
+        tryAgain.setText("Log in");
+        onTryAgain = openLogin;
+        note(null);
     }
 
     String reasonText()
