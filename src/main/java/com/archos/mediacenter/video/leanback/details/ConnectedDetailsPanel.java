@@ -70,6 +70,9 @@ final class ConnectedDetailsPanel extends LinearLayout {
         float left = at[0] - mine[0] + selected.getPaddingLeft();
         float right = at[0] - mine[0] + selected.getWidth() - selected.getPaddingRight();
         paint.setColor(focusInContent ? 0xFFFFFFFF : 0x59FFFFFF);
-        canvas.drawRect(left, line - 2 * thickness, right, line, paint);
+        // R208: 12 px under the tab's word (the shared place from the box's top), not on the row's line.
+        float top = at[1] - mine[1] + com.archos.mediacenter.video.leanback.PageTabs.underlineTop(getContext());
+        top = Math.min(top, line - 2 * thickness);
+        canvas.drawRect(left, top, right, top + 2 * thickness, paint);
     }
 }

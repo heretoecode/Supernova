@@ -18,18 +18,29 @@ public final class TabUnderline extends Drawable
 
     private final Paint paint = new Paint();
     private final int height;
+    private final int top;
 
     public TabUnderline(int colour, int height)
     {
+        this(colour, height, -1);
+    }
+
+    /** R208: the underline {@code top} px below the tab's top (12 px under its word); -1 for the tab's foot. */
+    public TabUnderline(int colour, int height, int top)
+    {
         paint.setColor(colour);
         this.height = Math.max(1, height);
+        this.top = top;
     }
 
     @Override
     public void draw(Canvas canvas)
     {
         Rect bounds = getBounds();
-        canvas.drawRect(bounds.left, bounds.bottom - height, bounds.right, bounds.bottom, paint);
+        int from = bounds.bottom - height;
+        if (top >= 0)
+            from = Math.min(from, bounds.top + top);
+        canvas.drawRect(bounds.left, from, bounds.right, from + height, paint);
     }
 
     @Override

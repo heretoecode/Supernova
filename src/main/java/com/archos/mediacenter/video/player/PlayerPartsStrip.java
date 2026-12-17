@@ -711,7 +711,8 @@ final class PlayerPartsStrip implements PlayerController.Strip
                 tab.setBackground(new com.archos.mediacenter.video.leanback.TabUnderline(
                     inRow ? com.archos.mediacenter.video.leanback.TabUnderline.DULL
                           : com.archos.mediacenter.video.leanback.TabUnderline.BRIGHT,
-                    com.archos.mediacenter.video.leanback.PageTabs.underlineHeight(context)));
+                    com.archos.mediacenter.video.leanback.PageTabs.underlineHeight(context),
+                    com.archos.mediacenter.video.leanback.PageTabs.underlineTop(context)));
             else
                 tab.setBackground(null);
         }

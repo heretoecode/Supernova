@@ -48,6 +48,18 @@ public final class PageTabs extends LinearLayout
     public static final float BOX_GAP_DP = 8f;
     /** R179: the line sits 12 px under the boxes at 1080p. */
     public static final float LINE_GAP_DP = 6f;
+    /**
+     * R208 (owner, 17 Dec; Files 23:14:30): the open tab's underline sat 26 px under its word, at the foot of the box.
+     * It now starts 52 px below the box's top at 1080p, 12 px under the letters (which end about 40 px down), on
+     * every tab row: Files, Settings, Details and the player. The line under the whole row stays where it is.
+     */
+    public static final float UNDERLINE_TOP_DP = 26f;
+
+    /** R208: the underline's top, measured from the top of the tab's box. */
+    public static int underlineTop(Context context)
+    {
+        return SupernovaStyle.dp(context, UNDERLINE_TOP_DP);
+    }
 
     /** A tab's word as on every tab row: Files' size, regular weight, its icon. */
     public static void styleWord(TextView label, String icon)
@@ -113,6 +125,7 @@ public final class PageTabs extends LinearLayout
         private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final int box;
         private final int line;
+        private final int underlineTop;
         private final float corner;
         private final boolean focused;
         private final Underline underline;
@@ -121,6 +134,7 @@ public final class PageTabs extends LinearLayout
         {
             box = boxHeight(context);
             line = underlineHeight(context);
+            underlineTop = underlineTop(context);
             corner = SupernovaStyle.dp(context, CORNER_DP);
             this.focused = focused;
             this.underline = underline;
@@ -149,7 +163,8 @@ public final class PageTabs extends LinearLayout
             if (underline != Underline.NONE)
             {
                 paint.setColor(underline == Underline.BRIGHT ? BRIGHT_LINE : DULL_LINE);
-                canvas.drawRect(b.left, b.top + box, b.right, b.top + box + line, paint);
+                int top = b.top + Math.min(underlineTop, box);
+                canvas.drawRect(b.left, top, b.right, top + line, paint);
             }
         }
 
@@ -236,6 +251,8 @@ public final class PageTabs extends LinearLayout
         tab.addView(row, new LayoutParams(-2, boxHeight(context)));
         View line = new TabLine(context);
         tab.addView(line, new LayoutParams(-1, underlineHeight(context)));
+        // R208: drawn 12 px under the word, inside the box's foot; its place in the layout (and the row's line) stays.
+        line.setTranslationY(Math.min(0, underlineTop(context) - boxHeight(context)));
         tab.setOnFocusChangeListener((view, hasFocus) -> {
             if (hasFocus && open != index)
             {
