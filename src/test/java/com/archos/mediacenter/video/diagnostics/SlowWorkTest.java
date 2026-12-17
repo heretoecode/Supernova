@@ -111,7 +111,9 @@ public class SlowWorkTest
     private static JSONObject trend(String session, long at, long javaMb, long nativeMb, long graphicsMb,
                                     String screen) throws Exception
     {
-        return new JSONObject().put("event", "performance_trend").put("session", session).put("utc_ms", at)
+        // R201: a run of the app is its process id; "session" is the playback session, empty when nothing plays.
+        return new JSONObject().put("event", "performance_trend").put("session", "").put("process", "main")
+            .put("pid", session).put("utc_ms", at)
             .put("java_kb", javaMb * 1024).put("native_kb", nativeMb * 1024).put("graphics_kb", graphicsMb * 1024)
             .put("screen", screen);
     }

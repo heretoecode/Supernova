@@ -57,34 +57,79 @@ final class DiagnosticFindings
     /**
      * 0.159.1 item 4: memory over a long session. The per-minute readings (app heap, native, graphics), one line per
      * run of the app: where it started, its peak and the screen at the peak, and where it ended.
+     * R201 (owner, 17 Dec: "no readings" with 199 trend lines in the report): a record's "session" is the playback
+     * session, empty when nothing plays, so the readings were never grouped. A run of the app is its process id;
+     * a run with no trend line yet uses its memory_sample readings (heap and native only).
      */
     static String memoryTrend(List<JSONObject> window)
     {
-        Map<String, List<JSONObject>> sessions = new java.util.LinkedHashMap<>();
-        for (JSONObject sample : named(window, "performance_trend"))
+        Map<String, List<JSONObject>> trends = new java.util.LinkedHashMap<>();
+        Map<String, List<JSONObject>> samples = new java.util.LinkedHashMap<>();
+        for (JSONObject record : window)
         {
-            String session = sample.optString("session", "");
-            if (!session.isEmpty())
-                sessions.computeIfAbsent(session, k -> new ArrayList<>()).add(sample);
+            String event = record.optString("event");
+            if (event.equals("performance_trend"))
+                trends.computeIfAbsent(run(record), k -> new ArrayList<>()).add(record);
+            else if (event.equals("memory_sample"))
+                samples.computeIfAbsent(run(record), k -> new ArrayList<>()).add(reading(record));
         }
+        Map<String, List<JSONObject>> sessions = new java.util.LinkedHashMap<>();
+        Map<String, Long> starts = new java.util.HashMap<>();
+        for (Map.Entry<String, List<JSONObject>> run : trends.entrySet())
+            sessions.put(run.getKey(), run.getValue());
+        for (Map.Entry<String, List<JSONObject>> run : samples.entrySet())
+            sessions.putIfAbsent(run.getKey(), run.getValue());
+        for (Map.Entry<String, List<JSONObject>> run : sessions.entrySet())
+            starts.put(run.getKey(), run.getValue().get(0).optLong("utc_ms"));
         if (sessions.isEmpty())
             return "Memory trend: no readings in this report\n\n";
+        List<String> order = new ArrayList<>(sessions.keySet());
+        order.sort((a, b) -> Long.compare(starts.get(a), starts.get(b)));
         StringBuilder out = new StringBuilder("Memory trend per session (app heap · native · graphics)\n");
-        for (List<JSONObject> samples : sessions.values())
+        for (String key : order)
         {
-            JSONObject first = samples.get(0);
-            JSONObject last = samples.get(samples.size() - 1);
+            List<JSONObject> readings = sessions.get(key);
+            JSONObject first = readings.get(0);
+            JSONObject last = readings.get(readings.size() - 1);
             JSONObject peak = first;
-            for (JSONObject sample : samples)
+            for (JSONObject sample : readings)
                 if (totalKb(sample) > totalKb(peak))
                     peak = sample;
             out.append("- ").append(DiagnosticReportWindow.when(first.optLong("utc_ms"))).append(", ")
-                .append(samples.size()).append(samples.size() == 1 ? " reading" : " readings").append(": start ")
+                .append(readings.size()).append(readings.size() == 1 ? " reading" : " readings").append(": start ")
                 .append(mb(first)).append("; peak ").append(mb(peak)).append(" at ")
                 .append(DiagnosticReportWindow.when(peak.optLong("utc_ms"))).append(" on ")
                 .append(peak.optString("screen", "unknown")).append("; end ").append(mb(last)).append('\n');
         }
         return out.append('\n').toString();
+    }
+
+    /** R201: one run of the app, by its process and process id (every record carries both). */
+    private static String run(JSONObject record)
+    {
+        String pid = record.optString("pid", "");
+        if (pid.isEmpty())
+            return record.optString("app_session", "");
+        return record.optString("process", "") + "/" + pid;
+    }
+
+    /** R201: a memory_sample as a trend reading (bytes to KB; no graphics figure in a sample). */
+    private static JSONObject reading(JSONObject sample)
+    {
+        JSONObject reading = new JSONObject();
+        try
+        {
+            reading.put("utc_ms", sample.optLong("utc_ms"));
+            reading.put("java_kb", sample.optLong("heap_used") / 1024);
+            reading.put("native_kb", sample.optLong("native_heap") / 1024);
+            reading.put("graphics_kb", 0);
+            reading.put("screen", sample.optString("screen", "unknown"));
+        }
+        catch (org.json.JSONException impossible)
+        {
+            // Plain numbers and words always fit.
+        }
+        return reading;
     }
 
     private static long totalKb(JSONObject sample)
