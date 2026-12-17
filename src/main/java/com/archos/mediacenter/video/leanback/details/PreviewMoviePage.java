@@ -1351,7 +1351,7 @@ public final class PreviewMoviePage extends ScrollView {
                 : "";
         // P103: the country's rating Home shows, from the same kept ratings, before anything stored.
         if (safe(certificate).isEmpty() && selectedEpisode == null && seasonNumber < 0)
-            certificate = withSource(SharedMetadata.countryRating(getContext(), ratingKind(), metadataIdentity()));
+            certificate = badge(SharedMetadata.countryRating(getContext(), ratingKind(), metadataIdentity()));
         // The show's rating, else its first episode's (D11, notes §29); a movie's own stored rating last.
         if (safe(certificate).isEmpty() && selectedEpisode == null && seasonNumber < 0)
             certificate = storedRating();
@@ -3252,13 +3252,14 @@ public final class PreviewMoviePage extends ScrollView {
         return movie != null ? "movie" : "tv";
     }
 
-    /** P126: a converted rating says where it came from: "18 · From the US rating TV-MA". */
-    static String withSource(com.archos.mediacenter.video.metadata.AgeRatingFallback.Rating rating) {
+    /**
+     * R203 (owner, 17 Dec: "I don't need the text and where we're getting it from"): the badge and the Details tab
+     * show the rating alone, on the chosen country's scale (P126); never "From the DE rating 12".
+     */
+    static String badge(com.archos.mediacenter.video.metadata.AgeRatingFallback.Rating rating) {
         if (rating == null)
             return "";
-        if (!rating.converted())
-            return rating.rating;
-        return rating.rating + " · " + rating.source();
+        return rating.rating;
     }
 
     private String storedRating() {

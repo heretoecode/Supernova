@@ -36,7 +36,7 @@ public final class AgeRatingFallback
             return fromCountry != null;
         }
 
-        /** The Details tab's note: "From the US rating TV-MA", or "" for the country's own. */
+        /** Where a converted rating came from, for diagnostics only: never shown on a page (R203, owner, 17 Dec). */
         public String source()
         {
             if (!converted())
