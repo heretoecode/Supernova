@@ -85,7 +85,7 @@ public class SlowWorkTest
         String section = DiagnosticFindings.memoryTrend(window);
         String[] lines = section.split("\n");
         assertEquals("Memory trend per session (app heap · native · graphics)", lines[0]);
-        assertTrue(lines[1], lines[1].contains("3 readings: start 0 · 0 · 0 MB"));
+        assertTrue(lines[1], lines[1].contains("3 readings: start 100 · 200 · 50 MB"));
         assertTrue(lines[1], lines[1].contains("on VideoDetailsActivity; end"));
         assertTrue(lines[2], lines[2].contains("1 reading"));
         assertEquals(3, lines.length);

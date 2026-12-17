@@ -97,8 +97,6 @@ import com.squareup.picasso.Picasso;
 
 import httpimage.FileSystemPersistence;
 import httpimage.HttpImageManager;
-import io.sentry.SentryLevel;
-import io.sentry.android.core.SentryAndroid;
 
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.joran.JoranConfigurator;
@@ -668,14 +666,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                 "Interrupted library restore requires recovery; original copies retained", recovery);
         }
         SftpHostTrust.initialise(base);
-        if (BuildConfig.ENABLE_BUG_REPORT) {
-            SentryAndroid.init(this, options -> {
-                options.setDsn(BuildConfig.SENTRY_DSN);
-                options.setSampleRate(null);
-                options.setDebug(false);
-                options.setEnableSystemEventBreadcrumbs(false);
-            });
-        }
     }
 
     public static String BASEDIR;
@@ -1297,7 +1287,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             if (!isVideStoreImportReceiverRegistered) {
                 if (log.isDebugEnabled())
                     log.debug("handleForeGround: app now in ForeGround registerReceiver for videoStoreImportReceiver");
-                ArchosUtils.addBreadcrumb(SentryLevel.INFO, "CustomApplication.handleForeGround",
+                ArchosUtils.addBreadcrumb("CustomApplication.handleForeGround",
                     "app now in ForeGround registerReceiver for videoStoreImportReceiver");
                 // programmatically register android scanner finished, lifecycle is handled in handleForeGround
                 final IntentFilter intentFilter = new IntentFilter();
@@ -1306,13 +1296,13 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                 ContextCompat.registerReceiver(
                     this, videoStoreImportReceiver, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED);
                 isVideStoreImportReceiverRegistered = true;
-                ArchosUtils.addBreadcrumb(SentryLevel.INFO, "CustomApplication.handleForeGround",
+                ArchosUtils.addBreadcrumb("CustomApplication.handleForeGround",
                     "app now in ForeGround register videoStoreImportReceiver");
             } else {
                 if (log.isDebugEnabled())
                     log.debug(
                         "handleForeGround: app now in ForeGround registerReceiver videoStoreImportReceiver already registered");
-                ArchosUtils.addBreadcrumb(SentryLevel.INFO, "CustomApplication.handleForeGround",
+                ArchosUtils.addBreadcrumb("CustomApplication.handleForeGround",
                     "app now in ForeGround videoStoreImportReceiver already registered");
             }
             if (!isNetworkStateRegistered) {
@@ -1344,14 +1334,14 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                 if (log.isDebugEnabled())
                     log.debug(
                         "handleForeGround: app now in BackGround unregisterReceiver for videoStoreImportReceiver");
-                ArchosUtils.addBreadcrumb(SentryLevel.INFO, "CustomApplication.handleForeGround",
+                ArchosUtils.addBreadcrumb("CustomApplication.handleForeGround",
                     "app now in Background unregister videoStoreImportReceiver");
                 unregisterReceiver(videoStoreImportReceiver);
                 isVideStoreImportReceiverRegistered = false;
             } else {
                 if (log.isDebugEnabled())
                     log.debug("handleForeGround: app now in BackGround, videoStoreImportReceiver already unregistered");
-                ArchosUtils.addBreadcrumb(SentryLevel.INFO, "CustomApplication.handleForeGround",
+                ArchosUtils.addBreadcrumb("CustomApplication.handleForeGround",
                     "app now in Background videoStoreImportReceiver already unregistered");
             }
             if (isNetworkStateRegistered) {

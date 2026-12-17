@@ -903,18 +903,6 @@
       "text_sha256": "ad74408af69b4e7e6598a61c6319e3ca0884f2f1947a1f0728ab0b6bb7b2b2b5"
     },
     {
-      "id": "com.github.ksoichiro:android-observablescrollview:1.6.0",
-      "name": "android-observablescrollview",
-      "version": "1.6.0",
-      "licence": "Apache-2.0",
-      "url": "https://github.com/ksoichiro/Android-ObservableScrollView",
-      "role": "Runtime software support for android-observablescrollview.",
-      "source": "docs/foundation/RUNTIME_SBOM.json",
-      "artifact_sha256": "0168a1b3be9ddc4302bd9af66636503646e0eba3ff40029e08368b8b4c70ec9d",
-      "text_asset": "foundation/legal/android-observablescrollview.txt",
-      "text_sha256": "4c058a0fe293e7bf1ea58a2aca206424278d17e98fbe534fea71817db6934ef6"
-    },
-    {
       "id": "com.github.nova-video-player.jupnp:org.jupnp.android:3.0.6-nova1",
       "name": "org.jupnp.android",
       "version": "3.0.6-nova1",
@@ -1237,78 +1225,6 @@
       "artifact_sha256": "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
       "text_asset": "foundation/legal/commons-net.txt",
       "text_sha256": "5ed1337c1d8576e0c08d0e17b735f55d18ce7330180d67eb51694fff6873e390"
-    },
-    {
-      "id": "io.sentry:sentry-android-core:8.61.1",
-      "name": "sentry-android-core",
-      "version": "8.61.1",
-      "licence": "MIT",
-      "url": "https://github.com/getsentry/sentry-java",
-      "role": "Runtime software support for Sentry.",
-      "source": "docs/foundation/RUNTIME_SBOM.json",
-      "artifact_sha256": "c664e2d360673f6885304543fe2542b2f85d5bc689e34219069d9bb5a17e11bd",
-      "text_asset": "foundation/legal/sentry.txt",
-      "text_sha256": "d82595e701017b1f2ed8c5118b7007971e7ffc12fd9acbc3ea50265963046c1b"
-    },
-    {
-      "id": "io.sentry:sentry-android-ndk:8.61.1",
-      "name": "sentry-android-ndk",
-      "version": "8.61.1",
-      "licence": "MIT",
-      "url": "https://github.com/getsentry/sentry-java",
-      "role": "Runtime software support for Sentry.",
-      "source": "docs/foundation/RUNTIME_SBOM.json",
-      "artifact_sha256": "823dbeacaf7ef9874c7ea3b76333ec82b9968568a6a1a4feb26c4284da6ef6fc",
-      "text_asset": "foundation/legal/sentry.txt",
-      "text_sha256": "d82595e701017b1f2ed8c5118b7007971e7ffc12fd9acbc3ea50265963046c1b"
-    },
-    {
-      "id": "io.sentry:sentry-android-replay:8.61.1",
-      "name": "sentry-android-replay",
-      "version": "8.61.1",
-      "licence": "MIT",
-      "url": "https://github.com/getsentry/sentry-java",
-      "role": "Runtime software support for Sentry.",
-      "source": "docs/foundation/RUNTIME_SBOM.json",
-      "artifact_sha256": "6b813daf15687aaa44a75113e82cc49645e346c2b29b9b1a02b77edfb2e39c78",
-      "text_asset": "foundation/legal/sentry.txt",
-      "text_sha256": "d82595e701017b1f2ed8c5118b7007971e7ffc12fd9acbc3ea50265963046c1b"
-    },
-    {
-      "id": "io.sentry:sentry-android:8.61.1",
-      "name": "sentry-android",
-      "version": "8.61.1",
-      "licence": "MIT",
-      "url": "https://github.com/getsentry/sentry-java",
-      "role": "Runtime software support for Sentry.",
-      "source": "docs/foundation/RUNTIME_SBOM.json",
-      "artifact_sha256": "42500f64bf20434990d16e97199dbdc1e649810ea09d684df382eeaaed7add15",
-      "text_asset": "foundation/legal/sentry.txt",
-      "text_sha256": "d82595e701017b1f2ed8c5118b7007971e7ffc12fd9acbc3ea50265963046c1b"
-    },
-    {
-      "id": "io.sentry:sentry-native-ndk:0.17.4",
-      "name": "sentry-native-ndk",
-      "version": "0.17.4",
-      "licence": "MIT",
-      "url": "https://github.com/getsentry/sentry-java",
-      "role": "Runtime software support for Sentry.",
-      "source": "docs/foundation/RUNTIME_SBOM.json",
-      "artifact_sha256": "1bbb49a73d20c587f463bff38767913a7d258d2fc5ac1cab00822f0b876916b1",
-      "text_asset": "foundation/legal/sentry.txt",
-      "text_sha256": "d82595e701017b1f2ed8c5118b7007971e7ffc12fd9acbc3ea50265963046c1b"
-    },
-    {
-      "id": "io.sentry:sentry:8.61.1",
-      "name": "sentry",
-      "version": "8.61.1",
-      "licence": "MIT",
-      "url": "https://github.com/getsentry/sentry-java",
-      "role": "Runtime software support for Sentry.",
-      "source": "docs/foundation/RUNTIME_SBOM.json",
-      "artifact_sha256": "3df180f4e0fd85ff2245eb25d5dda0ef39a7318dc0ece3aaa853c79dea67ae01",
-      "text_asset": "foundation/legal/sentry.txt",
-      "text_sha256": "d82595e701017b1f2ed8c5118b7007971e7ffc12fd9acbc3ea50265963046c1b"
     },
     {
       "id": "javax.servlet:javax.servlet-api:4.0.1",
@@ -1908,17 +1824,6 @@
       "text_sha256": "29dea8b0c215207e93fdf56b65bd1c211271f7cb333628df44119155dfbdb860"
     },
     {
-      "id": "native:Sentry native bundled libraries",
-      "name": "Sentry native bundled libraries",
-      "version": "sentry-native0.17.4; exact vendored notices reviewed separately",
-      "licence": "Apache-2.0 / BSD / MIT / public-domain alternatives; original notices below",
-      "url": "https://github.com/getsentry/sentry-native",
-      "role": "Native diagnostics unwinding and bundled helpers",
-      "source": ".github/build/native-supernova156.lock.json",
-      "text_asset": "foundation/legal/sentry-native-vendored-notices.txt",
-      "text_sha256": "51c0209b522f665a089d8248e24b6848918d7a1ee21a4824de28e7ac80f3beb4"
-    },
-    {
       "id": "artwork:Twemoji country and subdivision flags",
       "name": "Twemoji country and subdivision flags",
       "version": "b6b55fef1e8636b540a6d016a4729ca8cdf2e60b",
@@ -2047,18 +1952,6 @@
       "kind": "service",
       "notice": "Live service; API version is the client contract, not a shipped server version.",
       "licence_source": "https://www.youtube.com/static?template=terms"
-    },
-    {
-      "id": "service:Sentry",
-      "name": "Sentry",
-      "version": "SDK 8.61.1; hosted service unversioned",
-      "licence": "Service terms; not an open-source software licence",
-      "url": "https://sentry.io/",
-      "role": "Optional crash reporting when enabled by the build and user.",
-      "source": "build.gradle; CustomApplication.java",
-      "kind": "service",
-      "notice": "Live service; API version is the client contract, not a shipped server version.",
-      "licence_source": "https://sentry.io/terms/"
     }
   ]
 }

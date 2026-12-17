@@ -1177,20 +1177,6 @@
       "legal_family": "OpenJDK desugared libraries"
     },
     {
-      "coordinate": "com.github.ksoichiro:android-observablescrollview:1.6.0",
-      "filename": "android-observablescrollview-1.6.0.aar",
-      "sha256": "0168a1b3be9ddc4302bd9af66636503646e0eba3ff40029e08368b8b4c70ec9d",
-      "configuration": "noamazonReleaseRuntimeClasspath",
-      "pom_sha256": "9a3af9900f242e323f12075ab113f0428f4dd0b99324cdc1d54744da9635a61b",
-      "declared_licences": [
-        "Apache License 2.0"
-      ],
-      "licence": "Apache-2.0",
-      "official_url": "https://github.com/ksoichiro/Android-ObservableScrollView",
-      "archive_notices": [],
-      "legal_family": "android-observablescrollview"
-    },
-    {
       "coordinate": "com.github.nova-video-player.jupnp:org.jupnp.android:3.0.5-nova3",
       "filename": "org.jupnp.android-3.0.5-nova3.jar",
       "sha256": "8fe7e18312a80dd28ba5ddb989528859bee6da2a3df979b18fbebcc659b1217b",
@@ -1576,92 +1562,6 @@
       ],
       "legal_family": "commons-net",
       "pom_parent": "org.apache.commons:commons-parent:97"
-    },
-    {
-      "coordinate": "io.sentry:sentry-android-core:8.61.1",
-      "filename": "sentry-android-core-8.61.1.aar",
-      "sha256": "c664e2d360673f6885304543fe2542b2f85d5bc689e34219069d9bb5a17e11bd",
-      "configuration": "noamazonReleaseRuntimeClasspath",
-      "pom_sha256": "ab0d2a83616c2a85872853acf76618b3be176aeb321f6d2479aee784959e2b2e",
-      "declared_licences": [
-        "MIT"
-      ],
-      "licence": "MIT",
-      "official_url": "https://github.com/getsentry/sentry-java",
-      "archive_notices": [],
-      "legal_family": "Sentry"
-    },
-    {
-      "coordinate": "io.sentry:sentry-android-ndk:8.61.1",
-      "filename": "sentry-android-ndk-8.61.1.aar",
-      "sha256": "823dbeacaf7ef9874c7ea3b76333ec82b9968568a6a1a4feb26c4284da6ef6fc",
-      "configuration": "noamazonReleaseRuntimeClasspath",
-      "pom_sha256": "a277e7a906ef2d93dc46ee68a88b42726002a3c23f5b263569c33e070653f632",
-      "declared_licences": [
-        "MIT"
-      ],
-      "licence": "MIT",
-      "official_url": "https://github.com/getsentry/sentry-java",
-      "archive_notices": [],
-      "legal_family": "Sentry"
-    },
-    {
-      "coordinate": "io.sentry:sentry-android-replay:8.61.1",
-      "filename": "sentry-android-replay-8.61.1.aar",
-      "sha256": "6b813daf15687aaa44a75113e82cc49645e346c2b29b9b1a02b77edfb2e39c78",
-      "configuration": "noamazonReleaseRuntimeClasspath",
-      "pom_sha256": "98ba09046d3e0f952b894e3959b28c2147977df829453227488e10d96459ca7f",
-      "declared_licences": [
-        "MIT"
-      ],
-      "licence": "MIT",
-      "official_url": "https://github.com/getsentry/sentry-java",
-      "archive_notices": [],
-      "legal_family": "Sentry"
-    },
-    {
-      "coordinate": "io.sentry:sentry-android:8.61.1",
-      "filename": "sentry-android-8.61.1.aar",
-      "sha256": "42500f64bf20434990d16e97199dbdc1e649810ea09d684df382eeaaed7add15",
-      "configuration": "noamazonReleaseRuntimeClasspath",
-      "pom_sha256": "aa5794bc81de303777e924dfe0625740797b029293ec1c18a9474f27f463ece7",
-      "declared_licences": [
-        "MIT"
-      ],
-      "licence": "MIT",
-      "official_url": "https://github.com/getsentry/sentry-java",
-      "archive_notices": [],
-      "legal_family": "Sentry"
-    },
-    {
-      "coordinate": "io.sentry:sentry-native-ndk:0.17.4",
-      "filename": "sentry-native-ndk-0.17.4.aar",
-      "sha256": "1bbb49a73d20c587f463bff38767913a7d258d2fc5ac1cab00822f0b876916b1",
-      "configuration": "noamazonReleaseRuntimeClasspath",
-      "pom_sha256": "812f8cf75c680b4c5e578c986141c9c75be4fafbeebabd443ecae1ba510bcffe",
-      "declared_licences": [
-        "MIT"
-      ],
-      "licence": "MIT",
-      "official_url": "https://github.com/getsentry/sentry-java",
-      "archive_notices": [],
-      "legal_family": "Sentry"
-    },
-    {
-      "coordinate": "io.sentry:sentry:8.61.1",
-      "filename": "sentry-8.61.1.jar",
-      "sha256": "3df180f4e0fd85ff2245eb25d5dda0ef39a7318dc0ece3aaa853c79dea67ae01",
-      "configuration": "noamazonReleaseRuntimeClasspath",
-      "pom_sha256": "c5e4b4ca3377d6eecc67b3c65d06fe14a0997d7e1644295e64d39b6cca3b16ba",
-      "declared_licences": [
-        "MIT"
-      ],
-      "licence": "MIT",
-      "official_url": "https://github.com/getsentry/sentry-java",
-      "archive_notices": [
-        "META-INF/SENTRY_THIRD_PARTY_NOTICES.md"
-      ],
-      "legal_family": "Sentry"
     },
     {
       "coordinate": "javax.servlet:javax.servlet-api:4.0.1",
@@ -2100,14 +2000,6 @@
     "JCIFS.txt": {
       "sha256": "9b872a8a070b8ad329c4bd380fb1bf0000f564c75023ec8e1e6803f15364b9e9",
       "source": "https://raw.githubusercontent.com/nova-video-player/jcifs-ng/v2.1.11-nova12/LICENSE"
-    },
-    "Sentry.txt": {
-      "sha256": "c90147c075a17f4aecfea27a56510ddf7c76508c8488df533623402008b9d052",
-      "source": "https://raw.githubusercontent.com/getsentry/sentry-java/8.61.1/LICENSE"
-    },
-    "SentryNative.txt": {
-      "sha256": "5ef07a3d95f1f779c1597c0fbaecbb7ba242128ff0587ed1e3214c7ac6154523",
-      "source": "https://raw.githubusercontent.com/getsentry/sentry-native/0.17.4/LICENSE"
     },
     "CDDL-1.1.txt": {
       "sha256": "b5bbb5ac38b5cb76862a7f410ca567e4b32d7c22f22622ebff10ba434827bb78",

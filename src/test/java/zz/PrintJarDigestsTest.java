@@ -29,11 +29,19 @@ public class PrintJarDigestsTest
             try (Stream<Path> files = Files.walk(root))
             {
                 files.filter(Files::isRegularFile)
-                    .filter(path -> path.toString().contains("jupnp") || path.toString().contains("jcifs"))
+                    .filter(PrintJarDigestsTest::wanted)
                     .forEach(path -> out.append(show(path)).append(" | "));
             }
         }
         fail(out.toString());
+    }
+
+    private static boolean wanted(Path path)
+    {
+        String name = path.getFileName().toString();
+        boolean version = name.contains("3.0.6-nova1") || name.contains("nova14");
+        boolean kind = name.endsWith(".jar") || name.endsWith(".pom");
+        return version && kind && !name.contains("sources");
     }
 
     private static String show(Path path)

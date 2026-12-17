@@ -846,7 +846,7 @@ final class SettingsAboutPage extends LinearLayout
 
     /**
      * A service's mark in white (RULES §13 exception, P120): the official single-colour mark where one exists (TMDB,
-     * Trakt, YouTube, Sentry), otherwise a white monogram in a rounded square, as drawn in `10`.
+     * Trakt, YouTube), otherwise a white monogram in a rounded square, as drawn in `10`.
      */
     Drawable logo(String service)
     {
@@ -884,8 +884,6 @@ final class SettingsAboutPage extends LinearLayout
                 return R.drawable.about_logo_trakt;
             case "YouTube":
                 return R.drawable.about_logo_youtube;
-            case "Sentry":
-                return R.drawable.about_logo_sentry;
             // Brief H 31b (owner, 16 Dec): the services' own marks in white where one could be found.
             case "OpenSubtitles":
                 return R.drawable.about_logo_opensubtitles;

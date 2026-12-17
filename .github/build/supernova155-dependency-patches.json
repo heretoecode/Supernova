@@ -420,6 +420,18 @@
       "module": "FileCoreLibrary",
       "path": ".github/build/filecore-supernova159a-passwords.patch",
       "sha256": "d1c722a3ec351743c8f02b9f344d3463e1127dea90132113b1fb53c184258a9a"
+    },
+    {
+      "kind": "patch",
+      "module": "FileCoreLibrary",
+      "path": ".github/build/filecore-supernova159b-nosentry.patch",
+      "sha256": "a313fa418a1a9e14c30a5f7b3f43223fb4a6db6d1c4ea04bf226a2501bfc7b7a"
+    },
+    {
+      "kind": "patch",
+      "module": "MediaLib",
+      "path": ".github/build/medialib-supernova159b-nosentry.patch",
+      "sha256": "b10bea28787f24ed19c43a805ea755d6a5eafcf4e91a1b51e84cb99117db7665"
     }
   ],
   "supernova155": {
@@ -460,5 +472,8 @@
   },
   "supernova159a": {
     "note": "0.159.1 (step 1 item 1, R194): filecore-supernova159a-passwords seals SMB, FTP and SFTP passwords with AES-GCM under a key held in the Android Keystore (credentials database version 4); NOVA's Blowfish rows, scrambled with a key printed in its public source, are dropped on upgrade and never read (the owner re-enters each login once). The lookup tests get a software key, as Robolectric has no Keystore."
+  },
+  "supernova159b": {
+    "note": "0.159.1 (step 3 item 9): Sentry removed from FileCore and MediaLib. Its dependency goes; ArchosUtils.addBreadcrumb becomes a plain debug log line without a Sentry level, and the one captured scan exception is left to the scan-failure record that already holds it."
   }
 }

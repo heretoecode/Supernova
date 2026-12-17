@@ -1,0 +1,42 @@
+diff --git a/build.gradle b/build.gradle
+index b54effb..6aa8312 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -183,7 +183,6 @@ dependencies {
+     implementation 'org.slf4j:slf4j-api:2.0.20'
+     implementation 'com.github.tony19:logback-android:3.0.0'
+     implementation 'com.squareup.okhttp3:logging-interceptor:5.5.1'
+-    implementation 'io.sentry:sentry:8.61.1'
+ 
+     testImplementation 'junit:junit:4.13.2'
+     testImplementation 'org.robolectric:robolectric:4.17'
+diff --git a/src/com/archos/environment/ArchosUtils.java b/src/com/archos/environment/ArchosUtils.java
+index be60968..fa21add 100644
+--- a/src/com/archos/environment/ArchosUtils.java
++++ b/src/com/archos/environment/ArchosUtils.java
+@@ -24,9 +24,6 @@ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.List;
+ 
+-import io.sentry.Breadcrumb;
+-import io.sentry.Sentry;
+-import io.sentry.SentryLevel;
+ 
+ public final class ArchosUtils {
+     private static final String TAG = "ArchosUtils";
+@@ -85,12 +82,9 @@ public final class ArchosUtils {
+         return globalContext;
+     }
+ 
+-    public static void addBreadcrumb(SentryLevel level, String category, String message) {
+-        Breadcrumb breadcrumb = new Breadcrumb();
+-        breadcrumb.setCategory(category);
+-        breadcrumb.setMessage(message);
+-        breadcrumb.setLevel(level);
+-        Sentry.addBreadcrumb(breadcrumb);
++    /** Supernova 0.159.1: a debug log line. NOVA sent these to Sentry, which Supernova has removed. */
++    public static void addBreadcrumb(String category, String message) {
++        Log.d("Breadcrumb", category + ": " + message);
+     }
+ 
+ }

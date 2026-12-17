@@ -13,7 +13,6 @@ buildscript {
 
 plugins {
     id "com.github.triplet.play" version "4.1.1" apply false
-    id "io.sentry.android.gradle" version "6.19.0" apply false
     //id "app.brant.amazonappstorepublisher" version "0.1.0"
 }
 
@@ -25,18 +24,6 @@ apply {
 def shouldApplyPlayPlugin = gradle.startParameter.taskNames.any { it.toLowerCase().contains("publish") }
 if (shouldApplyPlayPlugin) {
     apply plugin: 'com.github.triplet.play'
-}
-
-import io.sentry.android.gradle.extensions.InstrumentationFeature
-
-if (hasProperty('bugReport')) {
-    apply plugin: 'io.sentry.android.gradle'
-    sentry {
-        tracingInstrumentation {
-            enabled = true
-            features = EnumSet.allOf(InstrumentationFeature) - InstrumentationFeature.OKHTTP
-        }
-    }
 }
 
 // Foundation opts in explicitly; no fallback to local/Preview/debug signing.
@@ -72,10 +59,6 @@ if (foundationRelease) {
 def keystorePropertiesFile = rootProject.file("keystore.properties");
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
-
-def sentryPropertiesFile = rootProject.file("sentry.properties");
-def sentryProperties = new Properties()
-if (sentryPropertiesFile.exists()) sentryProperties.load(new FileInputStream(sentryPropertiesFile))
 
 allprojects {
     repositories {
@@ -258,18 +241,6 @@ android {
             buildConfigField "boolean", "ADULT_SCRAPE", "true"
         } else {
             buildConfigField "boolean", "ADULT_SCRAPE", "false"
-        }
-        if (sentryPropertiesFile.exists()) {
-            if (project.hasProperty("bugReport")) {
-                buildConfigField "boolean", "ENABLE_BUG_REPORT", "true"
-                buildConfigField "String", "SENTRY_DSN", "\"${sentryProperties['dsn']}\"";
-            } else {
-                buildConfigField "boolean", "ENABLE_BUG_REPORT", "false"
-                buildConfigField "String", "SENTRY_DSN", "\"\"";
-            }
-        } else {
-            buildConfigField "boolean", "ENABLE_BUG_REPORT", "false"
-            buildConfigField "String", "SENTRY_DSN", "\"\"";
         }
         def previewSource = providers.exec { commandLine 'git', 'rev-parse', 'HEAD' }.standardOutput.asText.get().trim()
         buildConfigField "String", "PREVIEW_GIT_SHA", "\"${previewSource}\""
@@ -480,18 +451,12 @@ dependencies {
     // Uses the installed browser for OAuth without embedding a browser engine.
     implementation 'androidx.browser:browser:1.10.0'
     implementation 'androidx.preference:preference:1.2.1'
-    implementation ('com.github.ksoichiro:android-observablescrollview:1.6.0') {
-        exclude group: 'com.android.support', module: 'recyclerview-v7'
-        exclude group: 'com.android.support', module: 'support-v4'
-    }
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.leanback:leanback:1.2.0'
     implementation 'androidx.leanback:leanback-preference:1.2.0'
     implementation 'androidx.tvprovider:tvprovider:1.1.0'
     implementation 'com.squareup.okhttp3:logging-interceptor:5.5.1'
     implementation 'com.github.tony19:logback-android:3.0.0'
-    implementation 'io.sentry:sentry-android:8.61.1'
-    implementation 'io.sentry:sentry:8.61.1'
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.mockito:mockito-core:5.24.0'

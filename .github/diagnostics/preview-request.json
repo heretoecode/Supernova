@@ -1,12 +1,12 @@
 {
- "purpose": "0.159.1 items 5-7: show Details rehomed, old network/collection/overlay screens out, Shield rows off",
+ "purpose": "0.159.1 items 9-10: Sentry and scroll library out, dead code and unused resources out",
  "tests": [
   "zz.PrintJarDigestsTest",
   "com.archos.mediacenter.video.diagnostics.SlowWorkTest",
-  "com.archos.mediaprovider.video.MediaStoreUpgradeTest",
+  "com.archos.mediacenter.video.UnusedLibrariesRemovedTest",
+  "com.archos.mediacenter.video.about.AboutCreditsTest",
   "com.archos.mediacenter.video.leanback.NoOldScreensTest",
-  "com.archos.mediacenter.video.leanback.DetailsOriginTest",
-  "com.archos.mediacenter.video.leanback.channels.ChannelsOffTest"
+  "com.archos.mediacenter.video.leanback.SupernovaStyleConformanceTest"
  ],
  "variants": {
   "normal": {}

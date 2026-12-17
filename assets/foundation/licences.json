@@ -74,22 +74,6 @@
       "text_asset": "foundation/legal/retrofit.txt"
     },
     {
-      "name": "Sentry",
-      "version": "0.17.4, 8.61.1",
-      "role": "Runtime software",
-      "licence": "MIT",
-      "url": "https://github.com/getsentry/sentry-java",
-      "text_asset": "foundation/legal/sentry.txt"
-    },
-    {
-      "name": "android-observablescrollview",
-      "version": "1.6.0",
-      "role": "Runtime software",
-      "licence": "Apache-2.0",
-      "url": "https://github.com/ksoichiro/Android-ObservableScrollView",
-      "text_asset": "foundation/legal/android-observablescrollview.txt"
-    },
-    {
       "name": "asn-one",
       "version": "0.6.0",
       "role": "Runtime software",
@@ -496,14 +480,6 @@
       "role": "Native toolchain runtime, compiler support and cpufeatures",
       "url": "https://developer.android.com/ndk",
       "text_asset": "foundation/legal/android-ndk-libc.txt"
-    },
-    {
-      "name": "Sentry native bundled libraries",
-      "version": "sentry-native0.17.4; exact vendored notices reviewed separately",
-      "licence": "Apache-2.0 / BSD / MIT / public-domain alternatives; original notices below",
-      "role": "Native diagnostics unwinding and bundled helpers",
-      "url": "https://github.com/getsentry/sentry-native",
-      "text_asset": "foundation/legal/sentry-native-vendored-notices.txt"
     },
     {
       "name": "Source availability & library modification",
