@@ -168,6 +168,15 @@ public class R74R84CustomiseHomeTest
         for (int i = 0; i < body.getChildCount(); i++)
             if (body.getChildAt(i).isFocusable())
                 rows.add(body.getChildAt(i));
+        // The panel scrolls below the top bar (R84): lay it out, then focus the last row so it is scrolled into view
+        // before the presses, as on the TV.
+        View decor = panel.getWindow().getDecorView();
+        decor.requestLayout();
+        ShadowLooper.idleMainLooper();
+        rows.get(rows.size() - 1).requestFocus();
+        decor.requestLayout();
+        ShadowLooper.idleMainLooper();
+        ShadowLooper.idleMainLooper();
         rows.get(rows.size() - 1).requestFocus();
         ShadowLooper.idleMainLooper();
         List<View> changes = new ArrayList<>();

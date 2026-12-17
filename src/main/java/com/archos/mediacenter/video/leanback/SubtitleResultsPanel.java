@@ -238,8 +238,36 @@ public final class SubtitleResultsPanel {
         private void fitWidth() {
             if (dialog.getWindow() == null)
                 return;
-            int width = fittedWidth(context, header, rows);
+            int width = trimmed(fittedWidth(context, header, rows));
             dialog.getWindow().setLayout(width + 2 * shadow, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+
+        /**
+         * R59: the estimate laid out for real, then narrowed until the room after the first result's last pill is
+         * the download mark plus "a little" (never narrower than the language row or the panel's least width).
+         */
+        private int trimmed(int width) {
+            if (rows.getChildCount() == 0)
+                return width;
+            int unbounded = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+            panel.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), unbounded);
+            panel.layout(0, 0, width, panel.getMeasuredHeight());
+            View top = rows.getChildAt(0).findViewWithTag(R59_TOP_LINE);
+            if (!(top instanceof ViewGroup) || ((ViewGroup) top).getChildCount() == 0)
+                return width;
+            ViewGroup line = (ViewGroup) top;
+            View last = line.getChildAt(line.getChildCount() - 1);
+            int right = last.getRight();
+            for (View at = line; at != null && at != panel; at = (View) at.getParent())
+                right += at.getLeft();
+            int target = u(context, SPARE_1080P + 16 + 28 + 18) + panel.getPaddingRight();
+            int room = width - right;
+            if (room <= target)
+                return width;
+            header.measure(unbounded, unbounded);
+            int least = Math.max(u(context, MIN_WIDTH_1080P),
+                                 header.getMeasuredWidth() + panel.getPaddingLeft() + panel.getPaddingRight());
+            return Math.max(least, width - (room - target));
         }
 
         private void showLanguage(String language) {

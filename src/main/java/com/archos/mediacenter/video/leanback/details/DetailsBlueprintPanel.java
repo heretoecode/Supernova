@@ -352,12 +352,9 @@ final class DetailsBlueprintPanel extends LinearLayout {
             LayoutParams valueSize = new LayoutParams(0, -2, 1);
             valueSize.leftMargin = dp(12);
             rating.addView(ratingValue(n, supplied), valueSize);
-            reception.addView(rating, new LayoutParams(-1, 0, 1));
+            // Run 8: rows keep their own height, so a caption that wraps (720p, large text) is never cut short.
+            reception.addView(rating, new LayoutParams(-1, -2));
         }
-        // The column takes the height of its neighbours (see the constructor), and the rows share it.
-        ViewGroup.LayoutParams size = reception.getLayoutParams();
-        if (size != null)
-            size.height = LayoutParams.MATCH_PARENT;
     }
 
     /** TMDb mark: its name in TMDb's own teal. */
@@ -411,6 +408,17 @@ final class DetailsBlueprintPanel extends LinearLayout {
             missing.setTag("details.reception.score." + row);
             missing.setSingleLine(true);
             box.addView(missing, new LayoutParams(-2, -2));
+            // A genuine review count stays, even without a score (never an invented rating).
+            String reviews = row == 1 ? ratings.tomatoReviews : row == 2 ? ratings.metacriticReviews : "";
+            if (reviews != null && !reviews.isEmpty()) {
+                TextView count = text((row == 1 ? "Tomatometer (" : "Metascore (") + reviews + " reviews)", 11, LABEL,
+                                      false);
+                count.setTag("details.reception.count." + row);
+                count.setMaxLines(Integer.MAX_VALUE);
+                LayoutParams countSize = new LayoutParams(0, -2, 1);
+                countSize.leftMargin = dp(8);
+                box.addView(count, countSize);
+            }
             return box;
         }
         if (row == 3) {

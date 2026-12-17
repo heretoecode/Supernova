@@ -15,6 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -32,6 +33,21 @@ import org.robolectric.annotation.GraphicsMode;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class R95R98LibraryBugsTest
 {
+    /** The pages' cards ask the picture loader for artwork; the test application has none until one is set. */
+    @Before
+    public void pictureLoader()
+    {
+        try
+        {
+            com.squareup.picasso.Picasso.get();
+        }
+        catch (IllegalStateException none)
+        {
+            com.squareup.picasso.Picasso.setSingletonInstance(new com.squareup.picasso.Picasso.Builder(
+                org.robolectric.RuntimeEnvironment.getApplication()).build());
+        }
+    }
+
     private static Entry show(long id, int episodes, int watched, int counted, int countedWatched)
     {
         Entry e = new Entry(new Tvshow(id, "Series " + id, null, 1, episodes, watched, "/fixture/tv/" + id), id, id,

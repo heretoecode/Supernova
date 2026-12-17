@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -43,6 +44,21 @@ import org.robolectric.shadows.ShadowDialog;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class R99R103DeletingTest
 {
+    /** The pages' cards ask the picture loader for artwork; the test application has none until one is set. */
+    @Before
+    public void pictureLoader()
+    {
+        try
+        {
+            com.squareup.picasso.Picasso.get();
+        }
+        catch (IllegalStateException none)
+        {
+            com.squareup.picasso.Picasso.setSingletonInstance(new com.squareup.picasso.Picasso.Builder(
+                org.robolectric.RuntimeEnvironment.getApplication()).build());
+        }
+    }
+
     private static List<DeleteWarning.File> episodes(int count)
     {
         List<DeleteWarning.File> files = new ArrayList<>();

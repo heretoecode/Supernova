@@ -306,7 +306,8 @@ public class PreviewMoviePageTest {
             assertNull(PreviewPagesTest.findText(page, "9.8"));
             tags.setRating(7.4f);
             page.setTags(tags, Collections.emptyList(), Collections.emptyList());
-            assertNotNull(PreviewPagesTest.findText(page, "Indexed rating 7.4"));
+            // R119: the indexed rating fills the TMDB row.
+            assertNotNull(PreviewPagesTest.findText(page, "7.4/10"));
             assertNull(PreviewPagesTest.findText(page, "9.8"));
             PreviewPagesTest.layout(shell);
             PreviewPagesTest.capture(shell, "episode-details");

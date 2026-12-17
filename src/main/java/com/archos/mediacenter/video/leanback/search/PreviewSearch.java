@@ -593,10 +593,22 @@ public final class PreviewSearch extends LinearLayout {
     private View firstLandingItem() {
         if (recentChips.getVisibility() == VISIBLE && recentChips.getChildCount() > 0)
             return recentChips.getChildAt(0);
-        if (genreGrid.getChildCount() > 0)
-            return ((ViewGroup)genreGrid.getChildAt(0)).getChildAt(0);
-        if (peopleRow.getChildCount() > 0)
-            return ((ViewGroup)peopleRow.getChildAt(0)).getChildAt(0);
+        View genre = firstFocusable(genreGrid);
+        return genre != null ? genre : firstFocusable(peopleRow);
+    }
+
+    /** The first focusable view inside, whatever the nesting (R145's cards sit straight in the grid or in rows). */
+    private static View firstFocusable(View view) {
+        if (view.isFocusable() && view.getVisibility() == VISIBLE)
+            return view;
+        if (!(view instanceof ViewGroup))
+            return null;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View found = firstFocusable(group.getChildAt(i));
+            if (found != null)
+                return found;
+        }
         return null;
     }
 

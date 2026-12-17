@@ -26,7 +26,7 @@ public class ReceptionSupplementTest {
         DetailsBlueprintPanel panel = new DetailsBlueprintPanel(c, "Synopsis", Map.of(), Map.of(),
             Map.of(), new LinearLayout(c), new LinearLayout(c), ratings);
         assertNotNull(panel.findViewWithTag("details.reception.logo.1"));
-        assertTrue(text(panel).contains("Rating unavailable"));
+        assertTrue(text(panel).contains("Unavailable"));
         assertTrue(text(panel).contains("Tomatometer (3 reviews)"));
         assertTrue(text(panel).contains("Metascore (4 reviews)"));
         assertFalse(text(panel).contains("0/10"));

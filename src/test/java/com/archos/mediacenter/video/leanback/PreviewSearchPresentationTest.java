@@ -70,7 +70,8 @@ public class PreviewSearchPresentationTest {
             RecyclerView results =
                 ReflectionHelpers.getField(search, "results");
             results.setVisibility(View.VISIBLE);
-            results.getAdapter().notifyDataSetChanged();
+            // R153: the results sit in the library half of the split, shown once the lists are refreshed.
+            ReflectionHelpers.callInstanceMethod(search, "refreshLists");
             PreviewPagesTest.layout(shell);
             View opener = results.findViewHolderForAdapterPosition(0).itemView;
             assertTrue(opener.requestFocus());
