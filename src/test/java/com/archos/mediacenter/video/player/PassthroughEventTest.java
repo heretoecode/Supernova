@@ -1,31 +1,23 @@
 package com.archos.mediacenter.video.player;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
+import com.archos.medialib.AvosMediaPlayer;
 import com.archos.medialib.IMediaPlayer;
-
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 
 import org.junit.Test;
 
 /**
- * Brief H step 5, item 39 (NOVA f90bc3e): when the audio output says whether it takes compressed audio, the player
- * keeps the answer and the diagnostics report records it, so "is passthrough really on?" has an answer.
+ * Brief H step 5, item 39 (NOVA f90bc3e): NOVA's "compressed audio output" event uses number 10005, which Supernova's
+ * engine already sends for "seek picture ready". Until the engine build (0.159.2) gives one of them a new number,
+ * the player must not read 10005 as passthrough. This test fails the day the numbers change, as a reminder to wire
+ * the passthrough answer into the report and Playback Settings.
  */
 public class PassthroughEventTest
 {
     @Test
-    public void theEventIsHandledAndRecorded() throws Exception
+    public void theTwoEventsStillShareANumber()
     {
-        assertEquals(10005, IMediaPlayer.MEDIA_INFO_AUDIO_OUTPUT_COMPRESSED);
-        String player = new String(Files.readAllBytes(
-                                       Paths.get("src/main/java/com/archos/mediacenter/video/player/Player.java")),
-                                   StandardCharsets.UTF_8);
-        int handled = player.indexOf("case IMediaPlayer.MEDIA_INFO_AUDIO_OUTPUT_COMPRESSED:");
-        assertTrue(handled > 0);
-        assertTrue(player.indexOf("Diagnostics.event(\"audio_output\"", handled) > handled);
+        assertEquals(AvosMediaPlayer.MEDIA_INFO_SEEK_PICTURE_READY, IMediaPlayer.MEDIA_INFO_AUDIO_OUTPUT_COMPRESSED);
     }
 }

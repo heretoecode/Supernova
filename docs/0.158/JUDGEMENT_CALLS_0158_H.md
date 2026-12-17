@@ -206,9 +206,11 @@ can be changed later.
     restoring is the kinder outcome and can't fail over them.
 93. **Item 38, the movie year in the player.** NOVA adds "(year)" after a film's title in its overlay. Supernova's
     title block already shows the year in its facts line (PLAYER.md), so NOVA's change is not taken.
-94. **Item 39, passthrough.** The audio output's "compressed or PCM" answer is kept by the player and written to the
-    diagnostics report (`audio_output`). The Playback Settings line saying whether passthrough is really on is not
-    built: the current engine may not send the answer until the engine build (0.159.2), and the line needs a design.
+94. **Item 39, passthrough, not built.** NOVA's "compressed audio output" event is number 10005, which Supernova's
+    engine already sends for "seek picture ready" (seek thumbnails). Reading 10005 as passthrough would misread every
+    seek picture, so the player ignores it for now. The engine build (0.159.2) must give one of them a new number;
+    then the answer goes into the report and a Playback Settings line. `PassthroughEventTest` fails the day the
+    numbers part, as the reminder.
 95. **Item 40, a stop in the credits.** Supernova sends a stop as "watched" to Trakt from 90 % (its scrobble
     threshold). A stop inside the credits (or the last 5 %, R67) now sends at least that, so Trakt and Supernova
     agree on what was watched.
