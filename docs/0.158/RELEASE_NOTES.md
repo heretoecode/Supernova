@@ -4,6 +4,65 @@ Every signed APK has its own notes here, newest first, even when it is only a fi
 The app shows the same notes in About › What's New. Run links and test counts are in `REPORT_0158_A.md` and
 `REPORT_0158_B.md`.
 
+## 0.158.26 (code 1606) — 17 Dec 2026: a pure black background, the walkthrough's fixes and the first NOVA clean-out
+`BRIEF_0158_H.md` in six steps and one build: the 0.158.25 walkthrough's bugs (R54–R195), the pure black
+background (R176), Search, Settings and Files as reviewed, NOVA's app fixes since 6.6.9 (items 35–41b) and the easy
+part of the NOVA clean-out (items 42–45). Proof in `DONE_CHECKLIST.md`; judgement calls 1–104 in
+`JUDGEMENT_CALLS_0158_H.md`. Not built: the USB-after-wake fix (36), NOVA's passthrough event (its number clashes
+with the engine's; 0.159.2), the old screens still opened from live code (42, for 0.159.1).
+
+**Everywhere**
+- Pages sit on pure black; the artwork's shade covers the artwork only, in one smooth fade
+- One keyboard, wholly on screen, with its outline under the box
+- One tab row and one switch for Files and Settings; tab rows sit on the page margin, 12 px above one line
+- A flag beside every language and country
+- Pop-ups grow smoothly to a new size; headings in one style; icons only where they tell items apart
+
+**Home**
+- One hero, 1816 × 820; its edge and shade always on; its buttons rest as an outline and fade under the top bar
+- The hero slides like a row; Details comes first in every long-press menu
+- Customise: the button centred, panels sized to their content, icons that follow focus, Move without a jump
+
+**Library pages**
+- Shows can be filtered by Watched and In progress; Match is Any · All; one genre each
+- Your Own Range comes first with counts, and only years that have titles
+- Deleting: the warning fits the screen, the poster goes at once and the gaps close evenly
+- Held keys scroll at an even pace; opening a page no longer does Home's work
+
+**Details**
+- Whole on the first frame; Subtitles in an episode's menu; Online opens the new download screen
+- Five reception rows, "Unavailable" when one is missing; technical facts read from the file
+- A streaming title opens the title in its app, not just the app; links per service, with a test
+
+**Search**
+- The landing shows genres and people as cards; real headings; library two-thirds, streaming one-third
+- Matches on title, original title, person, genre or year only; the index is built once and kept
+
+**Fix match**
+- No Match Preview pop-up: the row shows the match; the number and year in a name rank first; shows match whole
+
+**Player**
+- Audio and subtitle lists sized to their rows; cut-short text scrolls on the focused row
+- Chapter pictures: the TMDB still first, never a black, flat or logo frame
+- Watched means watched: the credits, or the last 5 % (at most 3 minutes); nothing is written while playing
+- Playback survives the TV changing its refresh rate by itself; the sound stays when the next episode starts
+
+**Settings**
+- About: versions grouped, a dot per note, licence text in pages and full width, QR codes drawn once
+- Trakt sign-in in a pop-up with a working New code; JustWatch credited under Where to watch
+
+**Files**
+- Folder rows: Open · Add to library · Exclude, with count and size counted once in the background
+- Supernova backups are recognised with Restore · Details; "Found on your network"
+- IPv6 servers and long host names in Add connection
+
+**NOVA's fixes**
+- File names with %, SAMI subtitles, Trakt tokens and resume points, watch history that never goes backwards
+
+**Under the bonnet**
+- NOVA's old home screens and 46 unused NOVA files removed
+- Diagnostics: mark this moment, smoothness per page, every event once, one history a day
+
 ## 0.158.25 (code 1605) — 11 Dec 2026: walkthrough fixes, a new About page and five of NOVA's fixes
 `BRIEF_0158_G.md` in one build: the bugs from the 0.158.24 walkthrough, the 11 Dec diagnostics fixes, the approved
 changes (R40, P117–P120) and NOVA 6.6.10's Java fixes (items 16, 18, 20; their native parts and items 17 and 19 wait
