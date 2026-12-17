@@ -1,5 +1,5 @@
 {
- "purpose": "Brief H: R59/R79 test fixes, SAMI test, and a compile check of step 5 app work",
+ "purpose": "Brief H: R59/R79 test fixes, SAMI test, step 5 compile check (2)",
  "tests": [
   "com.archos.mediacenter.video.leanback.R59DownloadResultsTest",
   "com.archos.mediacenter.video.leanback.R74R84CustomiseHomeTest",
