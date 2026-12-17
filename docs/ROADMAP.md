@@ -254,7 +254,7 @@ Shield home-screen rows are built.
 Added the same evening: the age badge shows the rating only (R203), More's button outline (R205), ‹ › in the
 player's panels (R206), menu group headings back to the old centred words between two lines (R204), Search's genre
 and people pictures ready on opening (R207), the tab underline closer to its word (R208), the keyboard keeps what you
-type with no Done (R211); recommended: Scan library's size (R210), "Log in again" instead of "file unreadable" (R212)
+type with no Done (R211), Scan library's size (R210), "Log in again" instead of "file unreadable" (R212)
 and the cut-off titles.
 Brief `docs/0.159/BRIEF_0159_2.md`, prompt `docs/0.159/START_PROMPT_BRIEF_0159_2.md`. The engine and speed builds
 are numbered after it.

@@ -14,7 +14,7 @@
 
 - **17 Dec, discussion 12, later:** R204 decided: the old centred headings between two lines (the mock-up was
   rejected). Added to 0.159.2: R207 Search artwork, R208 tab underline 12 px under its word, R211 keyboard with no
-  Done (Back keeps the text). R209 tabs measured identical on Files and Settings. Recommended, awaiting a nod: R210,
+  Done (Back keeps the text). R209 tabs measured identical on Files and Settings. Also approved: R210,
   R212, cut-off titles. Second diagnostics report read (review notes); the owner then cleared diagnostics. Paste from
   the iOS app proven. Walkthrough carries on after 0.159.2.
 - **0.159.1 (code 1607) is the build to walk through.** One coding run built Brief H (0.158.26) and then the

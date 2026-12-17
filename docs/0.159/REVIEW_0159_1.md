@@ -186,4 +186,4 @@ What the screen didn't show, each with a recommended fix:
   words' size, so the tab row reads as one row.
 
 **Approved (owner, 17 Dec):** R204 (the old style), R207, R208, R211 for 0.159.2, as the owner asked ("add those to
-the quick fix"). **Recommended for 0.159.2, waiting for the owner's nod:** R210, R212 and the cut-off titles.
+the quick fix"). **Also approved (owner, 17 Dec):** R210, R212 and the cut-off titles for 0.159.2.
