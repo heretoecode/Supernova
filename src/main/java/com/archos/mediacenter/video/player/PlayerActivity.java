@@ -149,7 +149,6 @@ import com.archos.mediacenter.video.utils.AdditionalServiceSingleton;
 import com.archos.mediacenter.video.utils.CodecDiscovery;
 import com.archos.mediacenter.video.utils.MiscUtils;
 import com.archos.mediacenter.video.utils.SubtitlesDownloaderActivity2;
-import com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager;
 import com.archos.mediacenter.video.utils.VideoMetadata;
 import com.archos.mediacenter.video.utils.VideoMetadata.AudioTrack;
 import com.archos.mediacenter.video.utils.VideoMetadata.SubtitleTrack;
@@ -2815,7 +2814,8 @@ public class PlayerActivity extends AppCompatActivity
         if (track == null)
             return true;
         String language = track.isExternal
-                              ? SubtitleManager.getExternalTrackLanguage(mContext, track, mUri.toString())
+                              ? com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager
+                                  .getExternalTrackLanguage(mContext, track, mUri.toString())
                               : track.language;
         if (language == null)
             return true;
@@ -4472,7 +4472,8 @@ public class PlayerActivity extends AppCompatActivity
             if (subtitle != null)
             {
                 String language = subtitle.isExternal
-                                      ? SubtitleManager.getExternalTrackLanguage(mContext, subtitle, mUri.toString())
+                                      ? com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager
+                                  .getExternalTrackLanguage(mContext, subtitle, mUri.toString())
                                       : subtitle.language;
                 return PreviewTrackLabel.concise(language, "", "", "Subtitles");
             }
@@ -5932,7 +5933,8 @@ public class PlayerActivity extends AppCompatActivity
                             String language = null;
                             if (track.isExternal)
                             {
-                                language = SubtitleManager.getExternalTrackLanguage(getApplicationContext(), track,
+                                language = com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager
+                                    .getExternalTrackLanguage(getApplicationContext(), track,
                                                                                  mUri.toString());
                             }
                             else
@@ -6628,7 +6630,8 @@ public class PlayerActivity extends AppCompatActivity
                     {
                         // external subtitle get name from file
                         lang =
-                            SubtitleManager.getExternalTrackLanguage(mContext, track, vMetadata.getFile().getPath());
+                            com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager
+                                .getExternalTrackLanguage(mContext, track, vMetadata.getFile().getPath());
                         if (log.isDebugEnabled())
                             log.debug("onSubtitleMetadataUpdated: extsub name={}, path={}, videoPath={}, "
                                           + "isExternal={}, langFromPath={}",
