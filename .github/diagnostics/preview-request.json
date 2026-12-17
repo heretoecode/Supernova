@@ -1,8 +1,7 @@
 {
- "purpose": "Brief H step 6 items 43-44: old home library screens and 46 unused NOVA files removed; compile check",
+ "purpose": "0.159.1 step 1 item 1 (R194): sealed passwords; compile check and its tests",
  "tests": [
-  "com.archos.mediacenter.video.leanback.NoOldScreensTest",
-  "com.archos.mediacenter.video.utils.LibrarySortPreferencesTest"
+  "com.archos.filecorelibrary.samba.SavedPasswordsTest"
  ],
  "variants": {
   "normal": {}

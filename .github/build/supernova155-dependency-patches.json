@@ -414,6 +414,12 @@
       "module": "MediaLib",
       "path": ".github/build/medialib-supernova158j-nova.patch",
       "sha256": "13f8b1fbbe4470955dd7f1e3864b18de13aac71926e39601c92db57d81261a4d"
+    },
+    {
+      "kind": "patch",
+      "module": "FileCoreLibrary",
+      "path": ".github/build/filecore-supernova159a-passwords.patch",
+      "sha256": "d1c722a3ec351743c8f02b9f344d3463e1127dea90132113b1fb53c184258a9a"
     }
   ],
   "supernova155": {
@@ -451,5 +457,8 @@
   },
   "supernova158j": {
     "note": "0.158.26 (brief H step 5, NOVA to 14 Dec): filecore-supernova158j-nova brings % in file names (d31496a), IPv6 hosts and long host names for every share (b4fa04e, a6ba6c6), .sami sidecars on shares (f64ff82) and jcifs-ng nova14, the Freebox SMB fix (eca6e5a). medialib-supernova158j-nova brings % in file names (e7e75ed), IPv6 server matching (43c2300), the post-write callback (49e513e), episode stills via the provider (308d981), directory listings logged (a293d87), the active compressed audio event (f90bc3e, 8785343), jUPnP 3.0.6 (30963ad), .sami in the library (6d672cb), the movie year (e4d4284), numeric-only title fallback skipped (5dddcd0), AudioTrack routing listeners detached (940df10), and the watch-history store with Trakt: token refresh bound to the login (a4e7e8d), watched at the credits (66b621e), history apart from resume (448f588), isolated watch retries (5c2e895), provider credits and superseded viewings (43e3d29), shutdown off the screen's thread (46faae6), 422s logged and not retried, 100% viewings as history (d9054f9, 2e1d718), resume retried after metadata changes (b016310, Trakt part), scan metadata synced (b8cdc4a). NOVA's schemas 63-64 become Supernova schema 65, added to Supernova's 64. Not taken: 4c516d6 (Supernova's import differs), NOVA's own import-notification and migration tests."
+  },
+  "supernova159a": {
+    "note": "0.159.1 (step 1 item 1, R194): filecore-supernova159a-passwords seals SMB, FTP and SFTP passwords with AES-GCM under a key held in the Android Keystore (credentials database version 4); NOVA's Blowfish rows, scrambled with a key printed in its public source, are dropped on upgrade and never read (the owner re-enters each login once). The lookup tests get a software key, as Robolectric has no Keystore."
   }
 }
