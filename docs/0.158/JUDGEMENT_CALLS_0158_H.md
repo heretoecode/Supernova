@@ -188,3 +188,33 @@ can be changed later.
     (as SETTINGS.md describes), that is a one-line change.
 89. **R59 subtitle results width:** the header (file name) no longer sets the pop-up's width; a long name is cut
     short with "…" so the pop-up stays sized to its result rows.
+
+## Step 5 (NOVA)
+
+90. **Item 36 (USB after wake, N3) not built.** Re-applying NOVA's fix meets Supernova's own import service in 21
+    places (our library policy, import tracing and scan patches). Without the owner's two USB drives to try it on, a
+    merge made blind could stop the local library importing at all. Proposed: a small build of its own, with the
+    drives to hand.
+91. **Item 41 (watch history), what reads it.** NOVA's watch sessions and revisions are in (the files table gains
+    them; every viewing the player counts carries a session; a manual watched or unwatched change raises the
+    revision; an older viewing is never written over a newer change). Supernova's own viewing history (kept by
+    title, so it survives files moving) stays what Continue Watching, resume and the ticks read, and what backups
+    save: replacing it would rewire Home, Details and the library for no gain the owner would see. Nothing is carried
+    across and nothing is converted (the brief's "starts fresh").
+92. **Item 41, older backups.** Because the viewing history kept its shape, a backup made before this build still
+    restores its watch notes; nothing is skipped, so there is nothing to explain. The brief allowed skipping them;
+    restoring is the kinder outcome and can't fail over them.
+93. **Item 38, the movie year in the player.** NOVA adds "(year)" after a film's title in its overlay. Supernova's
+    title block already shows the year in its facts line (PLAYER.md), so NOVA's change is not taken.
+94. **Item 39, passthrough.** The audio output's "compressed or PCM" answer is kept by the player and written to the
+    diagnostics report (`audio_output`). The Playback Settings line saying whether passthrough is really on is not
+    built: the current engine may not send the answer until the engine build (0.159.2), and the line needs a design.
+95. **Item 40, a stop in the credits.** Supernova sends a stop as "watched" to Trakt from 90 % (its scrobble
+    threshold). A stop inside the credits (or the last 5 %, R67) now sends at least that, so Trakt and Supernova
+    agree on what was watched.
+96. **Item 40, signing in again with another account.** NOVA's one-call sign-in starts a fresh sync when one account
+    replaces another; Supernova's own sign-in no longer syncs a second time in that case.
+97. **Item 39, IPv6 in Add connection.** An address typed with or without brackets is kept bracketed in the saved
+    connection and tested bare. An address naming a network interface ("fe80::1%wlan0") is refused with its own
+    message; anything else that isn't a server name or address gets one plain message.
+98. **NOVA's Trakt manual upload and import (725decc)** is not in the brief's list and is not taken.
