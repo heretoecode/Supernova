@@ -194,6 +194,23 @@ public final class ConnectionFormPage extends LinearLayout
         build();
     }
 
+    /** The address as a URI authority: an IPv6 address in brackets, so the port can follow it. */
+    static String authority(String address, int port)
+    {
+        String host = com.archos.filecorelibrary.NetworkHost.forUri(address.trim()).toLowerCase(Locale.ROOT);
+        return host + (port < 0 ? "" : ":" + port);
+    }
+
+    /** One plain message for an address the form can't use (NOVA 694fc34). */
+    static String addressRefused(String address)
+    {
+        if (com.archos.filecorelibrary.NetworkHost.isScopedIPv6(address))
+        {
+            return "This IPv6 address names a network interface (the part after %). Enter it without that part.";
+        }
+        return "That isn't a server name or IP address Supernova can use. Check it and try again.";
+    }
+
     /** "webdav.put.io" → "Put.io"; an address → itself (F52: the name is suggested from the address). */
     static String suggestedName(String address)
     {
@@ -202,7 +219,7 @@ public final class ConnectionFormPage extends LinearLayout
         {
             return "";
         }
-        if (host.matches("[0-9.:]+"))
+        if (host.matches("[0-9a-f.:\\[\\]]+") && host.contains(":") || host.matches("[0-9.]+"))
         {
             return host;
         }
@@ -701,8 +718,10 @@ public final class ConnectionFormPage extends LinearLayout
         status.setText("Testing " + address + "…");
         String folder = values[FOLDER].startsWith("/") ? values[FOLDER] : "/" + values[FOLDER];
         char[] password = values[PASSWORD].toCharArray();
+        // Step 5 (NOVA de01f7a): an IPv6 address is tested bare, with or without the brackets typed.
         try (DraftConnectionTest.Draft draft = new DraftConnectionTest.Draft(
-                 SavedConnection.type(protocolIndex()), address, port, folder, values[USER], password))
+                 SavedConnection.type(protocolIndex()), com.archos.filecorelibrary.NetworkHost.normalize(address),
+                 port, folder, values[USER], password))
         {
             test = DraftConnectionTest.start(getContext(), draft, this::post, result -> {
                 test = null;
@@ -729,6 +748,12 @@ public final class ConnectionFormPage extends LinearLayout
             status.setText("Enter a server name or IP address, without a protocol or a login.");
             return;
         }
+        // Step 5 (NOVA de01f7a, 694fc34): IPv6 and long host names are accepted; a refused one says why, once.
+        if (!com.archos.filecorelibrary.NetworkHost.isValid(address))
+        {
+            status.setText(addressRefused(address));
+            return;
+        }
         int port;
         try
         {
@@ -749,7 +774,7 @@ public final class ConnectionFormPage extends LinearLayout
             preferences.getBoolean("pref_smbj", true) ? "smbj" : "smb", "webdavs", "webdav",
             preferences.getBoolean("pref_sshj", true) ? "sshj" : "sftp", "ftp", "ftps"
         }[index];
-        String authority = address.toLowerCase(Locale.ROOT) + (port < 0 ? "" : ":" + port);
+        String authority = authority(address, port);
         String folder = values[FOLDER].startsWith("/") ? values[FOLDER] : "/" + values[FOLDER];
         // P2: a place already in the library keeps the library's own spelling, so reconnecting re-links, never copies.
         Uri uri = ConnectionIdentity.preferExisting(LibraryChanges.inLibrary(getContext()),
