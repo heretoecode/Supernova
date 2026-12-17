@@ -2388,6 +2388,14 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         mRelativePosition = permil;
     }
 
+    /** What the audio output last said: passthrough really on (true), PCM (false), or not said yet (null). */
+    private static volatile Boolean sAudioOutputCompressed;
+
+    public static Boolean audioOutputCompressed()
+    {
+        return sAudioOutputCompressed;
+    }
+
     public boolean onInfo(IMediaPlayer mp, int what, int extra)
     {
         if (mp != mMediaPlayer)
@@ -2429,6 +2437,11 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                     log.debug("onInfo: handleMetadata");
                 handleMetadata(mp);
             }
+            return true;
+        case IMediaPlayer.MEDIA_INFO_AUDIO_OUTPUT_COMPRESSED:
+            // Step 5 (NOVA f90bc3e): the audio output says whether it really takes compressed audio (passthrough).
+            sAudioOutputCompressed = extra != 0;
+            Diagnostics.event("audio_output", "compressed", sAudioOutputCompressed, "max_delay_ms", extra);
             return true;
         case IMediaPlayer.MEDIA_INFO_AUDIO_SPEED_APPLIED:
             float appliedSpeed = extra / 1000.0f;
