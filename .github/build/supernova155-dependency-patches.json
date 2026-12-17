@@ -402,6 +402,18 @@
       "module": "MediaLib",
       "path": ".github/build/medialib-supernova158i-nova-matching.patch",
       "sha256": "133a5854c5a88692b37235ddfc156da686db437253bcc0ee11b7eb9a0f1bb8b1"
+    },
+    {
+      "kind": "patch",
+      "module": "FileCoreLibrary",
+      "path": ".github/build/filecore-supernova158j-nova.patch",
+      "sha256": "d2338ae000ad3b3adb15981c3dc818680d3ab4ac9d0657bd03ecec1a957ca9ea"
+    },
+    {
+      "kind": "patch",
+      "module": "MediaLib",
+      "path": ".github/build/medialib-supernova158j-nova.patch",
+      "sha256": "8496afb4f1f44513f55187d474421a38500330c43a9c705ef6e409a5653cdff1"
     }
   ],
   "supernova155": {
@@ -436,5 +448,8 @@
   },
   "supernova158i": {
     "note": "0.158.25 (brief G item 20, NOVA 6.6.10): medialib-supernova158i-nova-matching brings NOVA's library-matching fixes: TMDB responses are cached for one refresh pass (67a1fc8); a whole show is cached only once every season succeeds (15a48b1); a whole-show rescrape refreshes the series plot and adds new artwork, keeping the chosen poster (729be3f); an episode save keeps the show's original language, title and spoken languages (463b52c); no extra scraper pass when no files are left (dabb532). NOVA's 43e3d29 (superseded viewings) is not brought in: it rests on NOVA's newer viewing-history database, which Supernova does not have."
+  },
+  "supernova158j": {
+    "note": "0.158.26 (brief H step 5, NOVA to 14 Dec): filecore-supernova158j-nova brings % in file names (d31496a), IPv6 hosts and long host names for every share (b4fa04e, a6ba6c6), .sami sidecars on shares (f64ff82) and jcifs-ng nova14, the Freebox SMB fix (eca6e5a). medialib-supernova158j-nova brings % in file names (e7e75ed), IPv6 server matching (43c2300), the post-write callback (49e513e), episode stills via the provider (308d981), directory listings logged (a293d87), the active compressed audio event (f90bc3e, 8785343), jUPnP 3.0.6 (30963ad), .sami in the library (6d672cb), the movie year (e4d4284), numeric-only title fallback skipped (5dddcd0), AudioTrack routing listeners detached (940df10), and the watch-history store with Trakt: token refresh bound to the login (a4e7e8d), watched at the credits (66b621e), history apart from resume (448f588), isolated watch retries (5c2e895), provider credits and superseded viewings (43e3d29), shutdown off the screen's thread (46faae6), 422s logged and not retried, 100% viewings as history (d9054f9, 2e1d718), resume retried after metadata changes (b016310, Trakt part), scan metadata synced (b8cdc4a). NOVA's schemas 63-64 become Supernova schema 65, added to Supernova's 64. Not taken: 4c516d6 (Supernova's import differs), NOVA's own import-notification and migration tests."
   }
 }

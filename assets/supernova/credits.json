@@ -915,9 +915,9 @@
       "text_sha256": "4c058a0fe293e7bf1ea58a2aca206424278d17e98fbe534fea71817db6934ef6"
     },
     {
-      "id": "com.github.nova-video-player.jupnp:org.jupnp.android:3.0.5-nova3",
+      "id": "com.github.nova-video-player.jupnp:org.jupnp.android:3.0.6-nova1",
       "name": "org.jupnp.android",
-      "version": "3.0.5-nova3",
+      "version": "3.0.6-nova1",
       "licence": "CDDL-1.0",
       "url": "https://github.com/nova-video-player/jupnp",
       "role": "Discover and browse UPnP media servers.",
@@ -927,9 +927,9 @@
       "text_sha256": "821ef91d014c3175f42efeb5ac50dba658ad44ccbc672ca5f07b52cf5c483264"
     },
     {
-      "id": "com.github.nova-video-player.jupnp:org.jupnp.support:3.0.5-nova3",
+      "id": "com.github.nova-video-player.jupnp:org.jupnp.support:3.0.6-nova1",
       "name": "org.jupnp.support",
-      "version": "3.0.5-nova3",
+      "version": "3.0.6-nova1",
       "licence": "CDDL-1.0",
       "url": "https://github.com/nova-video-player/jupnp",
       "role": "Discover and browse UPnP media servers.",
@@ -939,9 +939,9 @@
       "text_sha256": "821ef91d014c3175f42efeb5ac50dba658ad44ccbc672ca5f07b52cf5c483264"
     },
     {
-      "id": "com.github.nova-video-player.jupnp:org.jupnp:3.0.5-nova3",
+      "id": "com.github.nova-video-player.jupnp:org.jupnp:3.0.6-nova1",
       "name": "org.jupnp",
-      "version": "3.0.5-nova3",
+      "version": "3.0.6-nova1",
       "licence": "CDDL-1.0",
       "url": "https://github.com/nova-video-player/jupnp",
       "role": "Discover and browse UPnP media servers.",
@@ -951,9 +951,9 @@
       "text_sha256": "821ef91d014c3175f42efeb5ac50dba658ad44ccbc672ca5f07b52cf5c483264"
     },
     {
-      "id": "com.github.nova-video-player:jcifs-ng:v2.1.11-nova12",
+      "id": "com.github.nova-video-player:jcifs-ng:v2.1.11-nova14",
       "name": "jcifs-ng",
-      "version": "v2.1.11-nova12",
+      "version": "v2.1.11-nova14",
       "licence": "LGPL-2.1-or-later",
       "url": "https://github.com/nova-video-player/jcifs-ng",
       "role": "Runtime software support for jcifs-ng.",

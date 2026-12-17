@@ -1,0 +1,3147 @@
+diff --git a/build.gradle b/build.gradle
+index 693406f..b54effb 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -155,7 +155,7 @@ dependencies {
+         api 'org.slf4j:slf4j-api:1.7.36'
+         api 'org.bouncycastle:bcprov-jdk18on:1.81'
+     } else {
+-        api 'com.github.nova-video-player:jcifs-ng:v2.1.11-nova12'
++        api 'com.github.nova-video-player:jcifs-ng:v2.1.11-nova14'
+     }
+     // upgrading for later release i.e. 0.2.25 or 2.27.0 will break the build since it has switched to java 24
+     // testing Nova fork with public setLocalPacketSize/setLocalWindowSize(Max) for SFTP throughput tuning (see SFTPSession)
+diff --git a/src/com/archos/filecorelibrary/ConnectionLocks.java b/src/com/archos/filecorelibrary/ConnectionLocks.java
+index b798d94..4f51c87 100644
+--- a/src/com/archos/filecorelibrary/ConnectionLocks.java
++++ b/src/com/archos/filecorelibrary/ConnectionLocks.java
+@@ -25,9 +25,9 @@ import java.util.concurrent.ConcurrentHashMap;
+ public final class ConnectionLocks {
+     private final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap<>();
+     public Object forUri(Uri uri) {
+-        String host = uri.getHost();
++        String host = NetworkHost.host(uri);
+         if (host == null) throw new IllegalArgumentException("Missing SSH host");
+         return locks.computeIfAbsent(host.toLowerCase(Locale.ROOT) + ":"
+-                + (uri.getPort() < 0 ? 22 : uri.getPort()), key -> new Object());
++                + (NetworkHost.port(uri) < 0 ? 22 : NetworkHost.port(uri)), key -> new Object());
+     }
+ }
+diff --git a/src/com/archos/filecorelibrary/FileUtils.java b/src/com/archos/filecorelibrary/FileUtils.java
+index ed9bca0..052e7c4 100644
+--- a/src/com/archos/filecorelibrary/FileUtils.java
++++ b/src/com/archos/filecorelibrary/FileUtils.java
+@@ -52,6 +52,7 @@ public class FileUtils {
+     final static String SEPARATOR = "/";
+     private static final String CURRENT_DIRECTORY = ".";
+     private static final String PARENT_DIRECTORY = "..";
++    private static final Pattern INVALID_PERCENT_ENCODING = Pattern.compile("%(?![0-9A-Fa-f]{2})");
+ 
+     public static String getParentUrl(String url) {
+         int index;
+@@ -311,7 +312,7 @@ public class FileUtils {
+                 str = str.substring(0, str.length() - 1);
+             }
+             int lastSlash = str.lastIndexOf('/');
+-            String name = (lastSlash >= 0 && lastSlash < str.length() - 1) ? Uri.decode(str.substring(lastSlash + 1)) : null;
++            String name = (lastSlash >= 0 && lastSlash < str.length() - 1) ? Uri.decode(escapeInvalidPercentEncoding(str.substring(lastSlash + 1))) : null;
+             if (name == null || name.isEmpty()) {
+                 if (str.lastIndexOf("/") >= 0 && str.lastIndexOf("/") < (str.length() - 1))
+                     name = str.substring(str.lastIndexOf("/") + 1);
+@@ -444,7 +445,7 @@ public class FileUtils {
+             if (seg.isEmpty()) {
+                 continue;
+             }
+-            uriEncodedString.append("/").append(Uri.encode(Uri.decode(seg)));
++            uriEncodedString.append("/").append(Uri.encode(Uri.decode(escapeInvalidPercentEncoding(seg))));
+             count++;
+         }
+         if (endsWithSlash) {
+@@ -479,7 +480,7 @@ public class FileUtils {
+             if (seg.isEmpty()) {
+                 continue;
+             }
+-            uriDecodedString.append("/").append(Uri.decode(seg));
++            uriDecodedString.append("/").append(Uri.decode(escapeInvalidPercentEncoding(seg)));
+             count++;
+         }
+         if (endsWithSlash) {
+@@ -490,15 +491,41 @@ public class FileUtils {
+     }
+ 
+     /**
+-     * Escapes only the characters that are meaningful to {@link Uri} parsing (the fragment and
+-     * query delimiters '#' and '?') so that names containing them survive a parse/format round
+-     * trip. Everything else (spaces, brackets, ...) is kept literal: those characters are valid
+-     * in a path and must stay unencoded to remain identical to the paths already stored in the
+-     * media database and to what remote servers expect.
++     * Escapes only the characters that are meaningful to {@link Uri} parsing ('%', '#', '?') so
++     * that names containing them survive a parse/format round trip. Everything else (spaces,
++     * brackets, ...) is kept literal: those characters are valid in a path and must stay
++     * unencoded to remain identical to the paths already stored in the media database and to
++     * what remote servers expect.
+      */
+     public static String escapeUriPathDelimiters(String name) {
+         if (name == null) return null;
+-        return name.replace("#", "%23").replace("?", "%3F");
++        return name.replace("%", "%25").replace("#", "%23").replace("?", "%3F");
++    }
++
++    /**
++     * Escapes a '%' that does not begin a valid two-hex-digit escape sequence, repairing raw
++     * legacy names such as "100% Quality.mkv" before decoding. A raw '%' followed by two hex
++     * digits is ambiguous and is left unchanged; legacy rows in that form require a reindex.
++     */
++    public static String escapeInvalidPercentEncoding(String value) {
++        if (value == null) return null;
++        if (value.indexOf('%') < 0) return value;
++        return INVALID_PERCENT_ENCODING.matcher(value).replaceAll("%25");
++    }
++
++    /**
++     * Returns the path text stored in MediaStore's _data column for the supplied URI. A
++     * file-scheme URI is decoded; a scheme-less value is already a raw _data path and is
++     * returned unchanged; any other scheme is returned verbatim. Legacy raw names containing
++     * a '%' followed by two hex digits remain ambiguous and require a reindex.
++     */
++    public static String getMediaDbPath(Uri uri) {
++        if (uri == null) return null;
++        String scheme = uri.getScheme();
++        if ("file".equals(scheme)) {
++            return removeFileSlashSlash(decodeUri(uri));
++        }
++        return uri.toString();
+     }
+ 
+     public static Uri buildChildUri(Uri parent, String childName){
+diff --git a/src/com/archos/filecorelibrary/NetworkHost.java b/src/com/archos/filecorelibrary/NetworkHost.java
+new file mode 100644
+index 0000000..ad4981a
+--- /dev/null
++++ b/src/com/archos/filecorelibrary/NetworkHost.java
+@@ -0,0 +1,489 @@
++// Copyright 2026 Courville Software
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//      http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++package com.archos.filecorelibrary;
++
++import android.net.Uri;
++
++import java.util.Locale;
++import java.util.regex.Pattern;
++
++/**
++ * Host and authority handling shared by every network share type.
++ *
++ * Hosts are kept bare (no brackets) in UI fields, preferences, socket APIs and
++ * comparisons; IPv6 literals are bracketed only inside URI strings. Authorities
++ * are parsed here instead of with {@link Uri#getHost()} / {@link Uri#getPort()}
++ * because Android 6 splits the authority at the first colon, which truncates
++ * IPv6 literals.
++ */
++public final class NetworkHost {
++
++    private NetworkHost() { }
++
++    // FQDN: labels of a-z, 0-9 and '-', 1 to 63 chars, not starting or ending with '-',
++    // alphabetic TLD; 255 chars max.
++    private static final Pattern FQDN_PATTERN =
++            Pattern.compile("^(?=.{1,255}$)((?!-)[A-Za-z0-9-]{1,63}(?<!-)\\.)+[A-Za-z]{2,63}$");
++    // Single-label name resolved by local DNS or mDNS, same label rules as FQDN_PATTERN. Not
++    // limited to the 15 chars of a NetBIOS name: servers of every protocol, SMB included, can be
++    // reached through DNS.
++    private static final Pattern SINGLE_LABEL_PATTERN = Pattern.compile("^(?!-)[A-Za-z0-9-]{1,63}(?<!-)$");
++    // NetBIOS server name: single label, 15 chars max, also accepted with a leading or trailing '-'.
++    private static final Pattern SMB_SERVER_PATTERN = Pattern.compile("^[A-Za-z0-9-]{1,15}$");
++
++    /** Result of an authority parse: user info (encoded, may be null), bare host and port (-1 if absent). */
++    public static final class HostPort {
++        public final String userInfo;
++        public final String host;
++        public final int port;
++
++        HostPort(String userInfo, String host, int port) {
++            this.userInfo = userInfo;
++            this.host = host;
++            this.port = port;
++        }
++    }
++
++    // ---------------------------------------------------------------- validation
++
++    public static boolean isValid(String host) {
++        if (host == null) return false;
++        host = host.trim();
++        if (host.isEmpty()) return false;
++        if (host.startsWith("[") || host.endsWith("]")) return canonicalIPv6(stripBrackets(host)) != null;
++        return canonicalIPv6(host) != null || isIPv4(host)
++                || FQDN_PATTERN.matcher(host).matches() || SINGLE_LABEL_PATTERN.matcher(host).matches()
++                || SMB_SERVER_PATTERN.matcher(host).matches();
++    }
++
++    /**
++     * True for an IPv6 address with a zone ID ("fe80::1%wlan0", "[fe80::1%25wlan0]"), which
++     * isValid() rejects: it lets the UI explain why instead of reporting a malformed host.
++     */
++    public static boolean isScopedIPv6(String host) {
++        if (host == null) return false;
++        String bare = stripBrackets(host.trim());
++        int zone = bare.indexOf('%');
++        return zone > 0 && zone < bare.length() - 1 && canonicalIPv6(bare.substring(0, zone)) != null;
++    }
++
++    /** True when the authority of a URI string holds a bracketed IPv6 address with a zone ID. */
++    public static boolean isScopedIPv6Uri(String uriString) {
++        if (uriString == null) return false;
++        int[] span = authoritySpan(uriString.trim());
++        if (span == null) return false;
++        String authority = uriString.trim().substring(span[0], span[1]);
++        int open = authority.indexOf('[', authority.lastIndexOf('@') + 1);
++        int close = authority.indexOf(']', open + 1);
++        return open >= 0 && close > open && isScopedIPv6(authority.substring(open, close + 1));
++    }
++
++    public static boolean isIPv6(String host) {
++        return host != null && canonicalIPv6(stripBrackets(host.trim())) != null;
++    }
++
++    public static boolean isIPv4(String host) {
++        return parseIPv4(host) != null;
++    }
++
++    // ---------------------------------------------------------------- normalization
++
++    /** Bare host: brackets stripped, IPv6 in RFC 5952 form, anything else trimmed and unchanged. */
++    public static String normalize(String host) {
++        if (host == null) return null;
++        String bare = stripBrackets(host.trim());
++        String v6 = canonicalIPv6(bare);
++        return v6 != null ? v6 : bare;
++    }
++
++    /** Host as it appears in a URI authority: bracketed if IPv6. */
++    public static String forUri(String host) {
++        String bare = normalize(host);
++        if (bare == null) return null;
++        return canonicalIPv6(bare) != null ? "[" + bare + "]" : bare;
++    }
++
++    public static boolean sameHost(String a, String b) {
++        if (a == null || b == null) return a == b;
++        return normalize(a).equalsIgnoreCase(normalize(b));
++    }
++
++    /** Default port of a network scheme, -1 if unknown. */
++    public static int defaultPort(String scheme) {
++        if (scheme == null) return -1;
++        switch (scheme.toLowerCase(Locale.ROOT)) {
++            case "smb": case "smbj": return 445;
++            case "ftp": case "ftps": return 21;
++            case "sftp": case "sshj": return 22;
++            case "webdav": case "http": return 80;
++            case "webdavs": case "https": return 443;
++            default: return -1;
++        }
++    }
++
++    public static int effectivePort(String scheme, int port) {
++        return port != -1 ? port : defaultPort(scheme);
++    }
++
++    // ---------------------------------------------------------------- building
++
++    /** The only way to assemble a network URI from its parts. */
++    public static String buildUri(String scheme, String host, int port, String path) {
++        StringBuilder sb = new StringBuilder();
++        sb.append(scheme).append("://");
++        if (host != null && !host.trim().isEmpty()) sb.append(forUri(host));
++        if (port != -1) sb.append(':').append(port);
++        if (path == null || path.isEmpty()) sb.append('/');
++        else {
++            if (!path.startsWith("/")) sb.append('/');
++            sb.append(path);
++        }
++        return sb.toString();
++    }
++
++    /**
++     * Rewrites a user supplied URI with a canonical authority (IPv6 bracketed and
++     * RFC 5952, legacy encoded port separator decoded). Returns the input when it
++     * has no parsable authority.
++     */
++    public static String canonicalUri(String uriString) {
++        if (uriString == null) return null;
++        int[] span = authoritySpan(uriString);
++        if (span == null) return uriString;
++        HostPort hp = parseAuthority(uriString.substring(span[0], span[1]));
++        if (hp == null || hp.host.isEmpty()) return uriString;
++        return uriString.substring(0, span[0]) + authority(hp.userInfo, hp.host, hp.port)
++                + uriString.substring(span[1]);
++    }
++
++    /**
++     * Key used to compare credential URIs: lowercase scheme, canonical host,
++     * effective port and path; user info dropped. Null if the URI has no
++     * parsable host (e.g. a legacy unbracketed IPv6 key).
++     */
++    public static String comparableKey(String uriString) {
++        if (uriString == null) return null;
++        int[] span = authoritySpan(uriString);
++        if (span == null) return null;
++        HostPort hp = parseAuthority(uriString.substring(span[0], span[1]));
++        if (hp == null || hp.host.isEmpty()) return null;
++        String scheme = uriString.substring(0, span[0] - 3).toLowerCase(Locale.ROOT);
++        // credential URIs carry no query or fragment: '?' and '#' are literal folder characters
++        String rest = uriString.substring(span[1]);
++        int port = effectivePort(scheme, hp.port);
++        return scheme + "://" + forUri(hp.host).toLowerCase(Locale.ROOT) + (port != -1 ? ":" + port : "")
++                + canonicalPath(rest);
++    }
++
++    /**
++     * {@link #comparableKey(String)} without its trailing '/': "/Movies/" and "/Movies" designate
++     * the same folder. Null if the URI has no parsable host.
++     */
++    public static String folderKey(String uriString) {
++        String key = comparableKey(uriString);
++        if (key != null && key.endsWith("/")) key = key.substring(0, key.length() - 1);
++        return key;
++    }
++
++    /**
++     * Replaces the host of {@code uriString} by {@code to} when it designates the
++     * same host as {@code from}. Literal and restricted to the authority, unlike
++     * {@link String#replaceFirst(String, String)}.
++     */
++    public static String replaceHost(String uriString, String from, String to) {
++        if (uriString == null || from == null || to == null) return uriString;
++        int[] span = authoritySpan(uriString);
++        if (span == null) return uriString;
++        HostPort hp = parseAuthority(uriString.substring(span[0], span[1]));
++        if (hp == null || !sameHost(hp.host, from)) return uriString;
++        return uriString.substring(0, span[0]) + authority(hp.userInfo, to, hp.port)
++                + uriString.substring(span[1]);
++    }
++
++    /** Replaces a leading host segment of a name such as {@code "10.0.0.1/"} or {@code "[::1]/"}. */
++    public static String replaceLeadingHost(String name, String from, String to) {
++        if (name == null || from == null || to == null || from.isEmpty()) return name;
++        String bracketed = forUri(from);
++        for (String spelling : bracketed.equals(from) ? new String[]{from} : new String[]{from, bracketed}) {
++            if (name.equals(spelling)) return to;
++            if (name.startsWith(spelling + "/")) return to + name.substring(spelling.length());
++        }
++        return name;
++    }
++
++    // ---------------------------------------------------------------- parsing
++
++    public static HostPort parse(Uri uri) {
++        if (uri == null) return null;
++        return parseAuthority(uri.getEncodedAuthority());
++    }
++
++    /** Bare canonical host of a URI; falls back to {@link Uri#getHost()} when unparsable. */
++    public static String host(Uri uri) {
++        if (uri == null) return null;
++        HostPort hp = parse(uri);
++        return hp != null ? hp.host : uri.getHost();
++    }
++
++    /** Host of a URI in authority form (IPv6 bracketed). */
++    public static String uriHost(Uri uri) {
++        String host = host(uri);
++        return host != null ? forUri(host) : null;
++    }
++
++    /** Port of a URI (-1 if absent); falls back to {@link Uri#getPort()} when unparsable. */
++    public static int port(Uri uri) {
++        if (uri == null) return -1;
++        HostPort hp = parse(uri);
++        return hp != null ? hp.port : uri.getPort();
++    }
++
++    /**
++     * Parses an encoded authority {@code [userinfo@]host[:port]}. Returns null for
++     * an empty authority, a malformed bracketed literal, a bad port, or an
++     * unbracketed host with several colons (ambiguous IPv6).
++     */
++    public static HostPort parseAuthority(String authority) {
++        if (authority == null || authority.isEmpty()) return null;
++        int at = authority.lastIndexOf('@');
++        String userInfo = at >= 0 ? authority.substring(0, at) : null;
++        String hostPort = decodeHostPort(authority.substring(at + 1));
++        if (hostPort == null) return null;
++        String host;
++        String portString;
++        if (hostPort.startsWith("[")) {
++            int close = hostPort.indexOf(']');
++            if (close < 0) return null;
++            host = canonicalIPv6(hostPort.substring(1, close));
++            if (host == null) return null;
++            String rest = hostPort.substring(close + 1);
++            if (rest.isEmpty()) portString = null;
++            else if (rest.startsWith(":")) portString = rest.substring(1);
++            else return null;
++        } else {
++            int colon = hostPort.indexOf(':');
++            if (colon >= 0 && hostPort.indexOf(':', colon + 1) >= 0) return null;
++            host = colon >= 0 ? hostPort.substring(0, colon) : hostPort;
++            portString = colon >= 0 ? hostPort.substring(colon + 1) : null;
++        }
++        int port = -1;
++        if (portString != null && !portString.isEmpty()) {
++            if (portString.length() > 5 || !isDigits(portString)) return null;
++            port = Integer.parseInt(portString);
++            if (port > 65535) return null;
++        }
++        return new HostPort(userInfo, host, port);
++    }
++
++    // ---------------------------------------------------------------- IPv6
++
++    /**
++     * Parses any RFC 4291 text form and returns the RFC 5952 canonical form,
++     * or null if invalid. Zone IDs are rejected.
++     */
++    public static String canonicalIPv6(String s) {
++        if (s == null || s.isEmpty() || s.indexOf(':') < 0 || s.indexOf('%') >= 0) return null;
++        int[] groups = new int[8];
++        int dc = s.indexOf("::");
++        if (dc >= 0 && s.indexOf("::", dc + 1) >= 0) return null;
++        if (dc < 0) {
++            if (parseGroups(s, groups, 0, true) != 8) return null;
++        } else {
++            String head = s.substring(0, dc);
++            String tail = s.substring(dc + 2);
++            int[] tailGroups = new int[8];
++            int h = head.isEmpty() ? 0 : parseGroups(head, groups, 0, false);
++            int t = tail.isEmpty() ? 0 : parseGroups(tail, tailGroups, 0, true);
++            if (h < 0 || t < 0 || h + t > 7) return null;
++            System.arraycopy(tailGroups, 0, groups, 8 - t, t);
++        }
++        return formatIPv6(groups);
++    }
++
++    // Returns the number of 16-bit groups written, or -1 on error.
++    private static int parseGroups(String part, int[] out, int offset, boolean allowIPv4) {
++        String[] tokens = part.split(":", -1);
++        int n = offset;
++        for (int i = 0; i < tokens.length; i++) {
++            String token = tokens[i];
++            if (allowIPv4 && i == tokens.length - 1 && token.indexOf('.') >= 0) {
++                int[] v4 = parseIPv4(token);
++                if (v4 == null || n + 2 > 8) return -1;
++                out[n++] = (v4[0] << 8) | v4[1];
++                out[n++] = (v4[2] << 8) | v4[3];
++                continue;
++            }
++            if (token.isEmpty() || token.length() > 4 || n >= 8) return -1;
++            int value = 0;
++            for (int j = 0; j < token.length(); j++) {
++                int d = hexDigit(token.charAt(j));
++                if (d < 0) return -1;
++                value = (value << 4) | d;
++            }
++            out[n++] = value;
++        }
++        return n - offset;
++    }
++
++    private static String formatIPv6(int[] g) {
++        // IPv4-mapped addresses keep the dotted quad (RFC 5952 section 5).
++        if (g[0] == 0 && g[1] == 0 && g[2] == 0 && g[3] == 0 && g[4] == 0 && g[5] == 0xffff) {
++            return "::ffff:" + (g[6] >> 8) + "." + (g[6] & 0xff) + "." + (g[7] >> 8) + "." + (g[7] & 0xff);
++        }
++        // Longest run of at least two zero groups, first one on ties.
++        int bestStart = -1, bestLen = 0;
++        for (int i = 0; i < 8; ) {
++            if (g[i] != 0) { i++; continue; }
++            int j = i;
++            while (j < 8 && g[j] == 0) j++;
++            if (j - i > bestLen && j - i >= 2) { bestStart = i; bestLen = j - i; }
++            i = j;
++        }
++        StringBuilder sb = new StringBuilder();
++        for (int i = 0; i < 8; i++) {
++            if (i == bestStart) {
++                sb.append("::");
++                i += bestLen - 1;
++                continue;
++            }
++            if (sb.length() > 0 && sb.charAt(sb.length() - 1) != ':') sb.append(':');
++            sb.append(Integer.toHexString(g[i]));
++        }
++        return sb.toString();
++    }
++
++    // ---------------------------------------------------------------- helpers
++
++    private static int[] parseIPv4(String s) {
++        if (s == null) return null;
++        String[] parts = s.split("\\.", -1);
++        if (parts.length != 4) return null;
++        int[] out = new int[4];
++        for (int i = 0; i < 4; i++) {
++            String p = parts[i];
++            // no leading zeros: some resolvers read them as octal
++            if (p.isEmpty() || p.length() > 3 || !isDigits(p) || (p.length() > 1 && p.charAt(0) == '0')) return null;
++            out[i] = Integer.parseInt(p);
++            if (out[i] > 255) return null;
++        }
++        return out;
++    }
++
++    private static boolean isDigits(String s) {
++        for (int i = 0; i < s.length(); i++) {
++            char c = s.charAt(i);
++            if (c < '0' || c > '9') return false;
++        }
++        return true;
++    }
++
++    private static String stripBrackets(String host) {
++        if (host.length() >= 2 && host.startsWith("[") && host.endsWith("]")) {
++            return host.substring(1, host.length() - 1);
++        }
++        return host;
++    }
++
++    private static String authority(String userInfo, String host, int port) {
++        return (userInfo != null ? userInfo + "@" : "") + forUri(host) + (port != -1 ? ":" + port : "");
++    }
++
++    // [start, end) of the authority in scheme://authority/..., or null.
++    private static int[] authoritySpan(String uriString) {
++        int sep = uriString.indexOf("://");
++        if (sep <= 0) return null;
++        int start = sep + 3;
++        int end = uriString.length();
++        for (int i = start; i < uriString.length(); i++) {
++            char c = uriString.charAt(i);
++            if (c == '/' || c == '?' || c == '#') { end = i; break; }
++        }
++        return new int[] { start, end };
++    }
++
++    private static int hexDigit(char c) {
++        if (c >= '0' && c <= '9') return c - '0';
++        if (c >= 'a' && c <= 'f') return c - 'a' + 10;
++        if (c >= 'A' && c <= 'F') return c - 'A' + 10;
++        return -1;
++    }
++
++    // Host and port only need the legacy escapes Uri.Builder.authority() produced for
++    // ':' and brackets. Any other escape is rejected so that decoding can never
++    // introduce a '/', '@', '?' or '#' delimiter into a rewritten authority.
++    private static String decodeHostPort(String s) {
++        if (s.indexOf('%') < 0) return s;
++        StringBuilder sb = new StringBuilder(s.length());
++        for (int i = 0; i < s.length(); i++) {
++            char c = s.charAt(i);
++            if (c != '%') {
++                sb.append(c);
++                continue;
++            }
++            if (i + 2 >= s.length()) return null;
++            String escape = s.substring(i + 1, i + 3).toUpperCase(Locale.ROOT);
++            switch (escape) {
++                case "3A": sb.append(':'); break;
++                case "5B": sb.append('['); break;
++                case "5D": sb.append(']'); break;
++                default: return null;
++            }
++            i += 2;
++        }
++        return sb.toString();
++    }
++
++    /**
++     * Path in a spelling-independent form: every segment percent-decoded as UTF-8,
++     * then only '%' and '/' re-escaped, so "/My Movies/" and "/My%20Movies/" are
++     * equal while an encoded "%2F" stays distinct from a folder boundary.
++     */
++    static String canonicalPath(String path) {
++        if (path == null || path.isEmpty()) return "/";
++        String[] segments = path.split("/", -1);
++        StringBuilder sb = new StringBuilder(path.length());
++        for (int i = 0; i < segments.length; i++) {
++            if (i > 0) sb.append('/');
++            String decoded = percentDecodeUtf8(segments[i]);
++            if (decoded == null) decoded = segments[i];
++            sb.append(decoded.replace("%", "%25").replace("/", "%2F"));
++        }
++        return sb.toString();
++    }
++
++    private static String percentDecodeUtf8(String s) {
++        if (s.indexOf('%') < 0) return s;
++        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream(s.length());
++        for (int i = 0; i < s.length(); i++) {
++            char c = s.charAt(i);
++            if (c == '%') {
++                if (i + 2 >= s.length()) return null;
++                int hi = hexDigit(s.charAt(i + 1));
++                int lo = hexDigit(s.charAt(i + 2));
++                if (hi < 0 || lo < 0) return null;
++                bytes.write((hi << 4) | lo);
++                i += 2;
++            } else {
++                // literal run up to the next escape, encoded whole so surrogate pairs stay intact
++                int end = s.indexOf('%', i);
++                if (end < 0) end = s.length();
++                byte[] b = s.substring(i, end).getBytes(java.nio.charset.StandardCharsets.UTF_8);
++                bytes.write(b, 0, b.length);
++                i = end - 1;
++            }
++        }
++        return new String(bytes.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
++    }
++}
+diff --git a/src/com/archos/filecorelibrary/StreamOverHttp.java b/src/com/archos/filecorelibrary/StreamOverHttp.java
+index 9bd5869..6aee69c 100644
+--- a/src/com/archos/filecorelibrary/StreamOverHttp.java
++++ b/src/com/archos/filecorelibrary/StreamOverHttp.java
+@@ -171,7 +171,7 @@ public class StreamOverHttp {
+ 		return primaryMedia ? mUpstreamBufferSize : DEFAULT_UPSTREAM_BUFFER_SIZE;
+ 	}
+ 
+-	private static final String[] SUBTITLES_ARRAY = { "idx", "smi", "ssa", "ass", "srr", "srt", "sub", "mpl", "txt","xml", "vtt", "sup"};
++	private static final String[] SUBTITLES_ARRAY = { "idx", "smi", "sami", "ssa", "ass", "srr", "srt", "sub", "mpl", "txt","xml", "vtt", "sup"};
+ 
+ 	MetaFile2 getMetaFile(Uri uri) throws Exception {
+ 		return MetaFile2Factory.getMetaFileForUrl(uri);
+diff --git a/src/com/archos/filecorelibrary/ftp/FtpFileEditor.java b/src/com/archos/filecorelibrary/ftp/FtpFileEditor.java
+index aff966f..0ec7a6d 100644
+--- a/src/com/archos/filecorelibrary/ftp/FtpFileEditor.java
++++ b/src/com/archos/filecorelibrary/ftp/FtpFileEditor.java
+@@ -14,6 +14,8 @@
+ 
+ package com.archos.filecorelibrary.ftp;
+ 
++import com.archos.filecorelibrary.NetworkHost;
++
+ import java.io.File;
+ import java.io.IOException;
+ import java.io.InputStream;
+@@ -327,7 +329,7 @@ public class FtpFileEditor extends FileEditor {
+ 
+     @Override
+     public boolean move(Uri uri) {
+-        if (!mUri.getScheme().equals(uri.getScheme()) || !mUri.getHost().equals(uri.getHost()) || mUri.getPort() != uri.getPort())
++        if (!mUri.getScheme().equals(uri.getScheme()) || !NetworkHost.sameHost(NetworkHost.host(mUri), NetworkHost.host(uri)) || NetworkHost.port(mUri) != NetworkHost.port(uri))
+             return false;
+         if (log.isDebugEnabled()) log.debug("move: {} to {}", mUri, uri);
+         FTPClient ftp = null;
+diff --git a/src/com/archos/filecorelibrary/ftp/Session.java b/src/com/archos/filecorelibrary/ftp/Session.java
+index b0e1f2a..c262831 100644
+--- a/src/com/archos/filecorelibrary/ftp/Session.java
++++ b/src/com/archos/filecorelibrary/ftp/Session.java
+@@ -14,6 +14,8 @@
+ 
+ package com.archos.filecorelibrary.ftp;
+ 
++import com.archos.filecorelibrary.NetworkHost;
++
+ import java.io.IOException;
+ import java.net.SocketException;
+ import java.time.Duration;
+@@ -109,7 +111,7 @@ public class Session {
+ 
+     private FTPClient connectNewFTPClient(Uri path, int mode) throws SocketException, IOException, AuthenticationException {
+         // Use default port if not set
+-        int port = path.getPort();
++        int port = NetworkHost.port(path);
+         if (port < 0) port = 21; // default port
+ 
+         String username = "anonymous"; // default user
+@@ -134,7 +136,7 @@ public class Session {
+         ftp.setSendDataSocketBufferSize(DATA_SOCKET_SEND_BUFFER_SIZE);
+ 
+         // try to connect
+-        ftp.connect(path.getHost(), port);
++        ftp.connect(NetworkHost.host(path), port);
+         if (FTPReply.isPositiveCompletion(ftp.getReplyCode())) {
+             if (log.isDebugEnabled()) log.debug("connectNewFTPClient: connected to {}", path);
+             // enter passive mode
+@@ -184,7 +186,7 @@ public class Session {
+ 
+     private FTPSClient connectNewFTPSClient(Uri path, int mode) throws SocketException, IOException, AuthenticationException {
+         // Use default port if not set
+-        int port = path.getPort();
++        int port = NetworkHost.port(path);
+         if (port < 0) port = 21; // default port
+ 
+         String username = "anonymous"; // default user
+@@ -209,7 +211,7 @@ public class Session {
+         ftp.setSendDataSocketBufferSize(DATA_SOCKET_SEND_BUFFER_SIZE);
+ 
+         // try to connect
+-        ftp.connect(path.getHost(), port);
++        ftp.connect(NetworkHost.host(path), port);
+         if (FTPReply.isPositiveCompletion(ftp.getReplyCode())) {
+             if (log.isDebugEnabled()) log.debug("connectNewFTPSClient: connected to {}", path);
+             // enter passive mode
+diff --git a/src/com/archos/filecorelibrary/jcifs/JcifsFile2.java b/src/com/archos/filecorelibrary/jcifs/JcifsFile2.java
+index 64c02cd..f1f5d79 100644
+--- a/src/com/archos/filecorelibrary/jcifs/JcifsFile2.java
++++ b/src/com/archos/filecorelibrary/jcifs/JcifsFile2.java
+@@ -15,6 +15,8 @@
+ 
+ package com.archos.filecorelibrary.jcifs;
+ 
++import com.archos.filecorelibrary.NetworkHost;
++
+ import android.content.Context;
+ import android.net.Uri;
+ import android.util.Log;
+@@ -78,8 +80,8 @@ public class JcifsFile2 extends MetaFile2 {
+     private void buildJcifsFile2(SmbFile file, String shareName, String shareIp) throws SmbException {
+         if (shareIp == null) shareIp = shareName;
+         buildJcifsFile2(file);
+-        mUriString = mUriString.replaceFirst(shareIp, shareName);
+-        mName = mName.replaceFirst(shareIp, shareName);
++        mUriString = NetworkHost.replaceHost(mUriString, shareIp, shareName);
++        mName = NetworkHost.replaceLeadingHost(mName, shareIp, shareName);
+     }
+ 
+     private void buildJcifsFile2(NovaSmbFile nFile) throws SmbException {
+diff --git a/src/com/archos/filecorelibrary/jcifs/JcifsUtils.java b/src/com/archos/filecorelibrary/jcifs/JcifsUtils.java
+index 75ba5a8..c4f2bf6 100644
+--- a/src/com/archos/filecorelibrary/jcifs/JcifsUtils.java
++++ b/src/com/archos/filecorelibrary/jcifs/JcifsUtils.java
+@@ -14,6 +14,8 @@
+ 
+ package com.archos.filecorelibrary.jcifs;
+ 
++import com.archos.filecorelibrary.NetworkHost;
++
+ import static com.archos.filecorelibrary.jcifs.NovaSmbFile.getIpUriString;
+ 
+ import android.content.Context;
+@@ -363,11 +365,11 @@ public class JcifsUtils {
+ 
+     private static SmbEndpoint getEndpoint(Uri uri) throws MalformedURLException {
+         Uri resolvedUri = Uri.parse(getIpUriString(uri));
+-        String server = resolvedUri.getHost();
++        String server = NetworkHost.uriHost(resolvedUri);
+         if (server == null || server.isEmpty()) {
+             throw new MalformedURLException("SMB URI has no server: " + uri);
+         }
+-        return new SmbEndpoint(server, resolvedUri.getPort());
++        return new SmbEndpoint(server, NetworkHost.port(resolvedUri));
+     }
+ 
+     private static boolean probeTransport(CIFSContext context, SmbEndpoint endpoint) throws IOException {
+diff --git a/src/com/archos/filecorelibrary/jcifs/NovaSmbFile.java b/src/com/archos/filecorelibrary/jcifs/NovaSmbFile.java
+index 4e63ce0..c66ed31 100644
+--- a/src/com/archos/filecorelibrary/jcifs/NovaSmbFile.java
++++ b/src/com/archos/filecorelibrary/jcifs/NovaSmbFile.java
+@@ -14,6 +14,8 @@
+ 
+ package com.archos.filecorelibrary.jcifs;
+ 
++import com.archos.filecorelibrary.NetworkHost;
++
+ import static com.archos.filecorelibrary.samba.SambaDiscovery.dumpShareNameResolver;
+ import static com.archos.filecorelibrary.samba.SambaDiscovery.getIpFromShareName;
+ 
+@@ -41,26 +43,26 @@ public class NovaSmbFile {
+     private static final Logger log = LoggerFactory.getLogger(NovaSmbFile.class);
+ 
+     public static String getIpUriString(Uri uri) {
+-        String shareName = uri.getHost();
++        String shareName = NetworkHost.uriHost(uri);
+         if (log.isTraceEnabled()) log.trace("getIpUriString: uri {}, shareName {}, shareNameIp {}", uri, shareName, getIpFromShareName(shareName));
+         if (log.isTraceEnabled()) log.trace("getIpUriString: shareNameResolver hashtable {}", dumpShareNameResolver());
+         String shareNameIP = getIpFromShareName(shareName);
+         String decodedUri = FileUtils.decodeUri(uri);
+         if (shareNameIP == null) return decodedUri;
+-        else return decodedUri.replaceFirst(shareName, shareNameIP);
++        else return NetworkHost.replaceHost(decodedUri, shareName, shareNameIP);
+     }
+ 
+     public String getCanonicalPath() {
+-        return smbFile.getCanonicalPath().replaceFirst(shareIP, shareName);
++        return NetworkHost.replaceHost(smbFile.getCanonicalPath(), shareIP, shareName);
+     }
+ 
+     public String getName() {
+-        return smbFile.getName().replaceFirst(shareIP, shareName);
++        return NetworkHost.replaceLeadingHost(smbFile.getName(), shareIP, shareName);
+     }
+ 
+     public NovaSmbFile(Uri uri, CIFSContext cifsContext) throws MalformedURLException {
+         originalUri = uri;
+-        shareName = uri.getHost();
++        shareName = NetworkHost.uriHost(uri);
+         if (log.isTraceEnabled()) log.trace("NovaSmbFile: shareNameResolver hashtable {}", dumpShareNameResolver());
+         String shareNameIP = getIpFromShareName(shareName);
+         if (log.isTraceEnabled()) log.trace("NovaSmbFile: uri {}, shareName {}, shareNameIP {}", uri, shareName, shareNameIP);
+@@ -70,7 +72,7 @@ public class NovaSmbFile {
+             shareIP = shareName;
+         } else {
+             shareIP = shareNameIP;
+-            smbFile = new SmbFile(uriDecoded.replaceFirst(shareName, shareIP), cifsContext);
++            smbFile = new SmbFile(NetworkHost.replaceHost(uriDecoded, shareName, shareIP), cifsContext);
+         }
+     }
+ }
+diff --git a/src/com/archos/filecorelibrary/samba/InternalDiscoveryListener.java b/src/com/archos/filecorelibrary/samba/InternalDiscoveryListener.java
+index 12e07af..cea205a 100644
+--- a/src/com/archos/filecorelibrary/samba/InternalDiscoveryListener.java
++++ b/src/com/archos/filecorelibrary/samba/InternalDiscoveryListener.java
+@@ -22,8 +22,10 @@ public interface InternalDiscoveryListener {
+ 
+     /**
+      * To be called each time a server is found
++     * @param source the discovery that found it: results of a scan that was aborted or replaced
++     *               by a newer one are ignored
+      */
+-    void onShareFound(String workgroupName, String shareName, String shareAddress);
++    void onShareFound(InternalDiscovery source, String workgroupName, String shareName, String shareAddress);
+ 
+     /**
+      * To be called when a discovery is done (i.e. nothing "running" anymore)
+diff --git a/src/com/archos/filecorelibrary/samba/MdnsDiscovery.java b/src/com/archos/filecorelibrary/samba/MdnsDiscovery.java
+index 9b02b0d..0117de5 100644
+--- a/src/com/archos/filecorelibrary/samba/MdnsDiscovery.java
++++ b/src/com/archos/filecorelibrary/samba/MdnsDiscovery.java
+@@ -15,17 +15,26 @@
+ package com.archos.filecorelibrary.samba;
+ 
+ import android.content.Context;
++import android.net.ConnectivityManager;
++import android.net.LinkAddress;
++import android.net.LinkProperties;
++import android.net.Network;
+ import android.net.nsd.NsdManager;
+ import android.net.nsd.NsdServiceInfo;
+ import android.os.Build;
++import android.os.Handler;
++import android.os.Looper;
++
++import com.archos.filecorelibrary.NetworkHost;
++
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+ import java.net.Inet4Address;
+ import java.net.Inet6Address;
+ import java.net.InetAddress;
+-import java.net.NetworkInterface;
+-import java.net.UnknownHostException;
++import java.util.ArrayList;
++import java.util.List;
+ import java.util.Locale;
+ 
+ public class MdnsDiscovery implements InternalDiscovery {
+@@ -33,24 +42,92 @@ public class MdnsDiscovery implements InternalDiscovery {
+     private static final Logger log = LoggerFactory.getLogger(MdnsDiscovery.class);
+ 
+     private NsdManager mNsdManager;
++    private final ConnectivityManager mConnectivityManager;
+     private MdnsListener mMdnsListener;
+-    private boolean mAlive = false;
++    // local IPv4 available: false on an IPv6-only network, where IPv6 server addresses go first
++    private final boolean mClientHasIPv4;
++    // mDNS listens until stopped: it is bounded like the UDP and TCP probes so that discovery
++    // finishes and isAlive() reports it running only in between
++    private final int mDurationMs;
++    private final Handler mHandler = new Handler(Looper.getMainLooper());
++    private volatile boolean mRunning = false;
++    // set by abort() only: stops resolve retries. Results are filtered by SambaDiscovery, which
++    // drops those of a scan aborted or replaced, and keeps late ones after a plain timeout
++    private volatile boolean mAborted = false;
++    private final Runnable mTimeout = new Runnable() {
++        @Override
++        public void run() {
++            if (log.isDebugEnabled()) log.debug("run: mdns discovery duration elapsed");
++            end(false);
++        }
++    };
+     private InternalDiscoveryListener mSmbListener;
+     private boolean mMdnsListenerRegistered = false;
+ 
+     @SuppressWarnings("deprecation") // getHost() fallback for API < 34
+-    private static InetAddress getResolvedHost(NsdServiceInfo info) {
++    private InetAddress getResolvedHost(NsdServiceInfo info) {
+         if (Build.VERSION.SDK_INT >= 34 && !info.getHostAddresses().isEmpty()) {
+-            for (InetAddress address : info.getHostAddresses()) {
+-                if (address instanceof Inet4Address) {
+-                    return address;
+-                }
+-            }
+-            return info.getHostAddresses().get(0);
++            return pickAddress(info.getHostAddresses(), prefersIPv4(info.getNetwork()));
+         }
+         return info.getHost();
+     }
+ 
++    // Address family preference from the network the service was found on: with Ethernet and
++    // Wi-Fi both up, the local IPv4 address used for the UDP and TCP probes may be on the other one
++    private boolean prefersIPv4(Network network) {
++        if (network == null || mConnectivityManager == null) return mClientHasIPv4;
++        LinkProperties lp = mConnectivityManager.getLinkProperties(network);
++        if (lp == null) return mClientHasIPv4;
++        List<InetAddress> addresses = new ArrayList<>();
++        for (LinkAddress linkAddress : lp.getLinkAddresses()) addresses.add(linkAddress.getAddress());
++        return linkHasIPv4(addresses, mClientHasIPv4);
++    }
++
++    /** Whether a link has a local IPv4 address, or the fallback when its addresses are unknown. */
++    static boolean linkHasIPv4(List<InetAddress> linkAddresses, boolean fallback) {
++        if (linkAddresses == null || linkAddresses.isEmpty()) return fallback;
++        for (InetAddress address : linkAddresses)
++            if (address instanceof Inet4Address) return true;
++        return false;
++    }
++
++    /**
++     * First address usable in an smb:// URI in the client's preferred family (IPv4 when it has a
++     * local IPv4 address, IPv6 otherwise), else the first usable one of the other family, else
++     * null. The other family stays a fallback because local address detection can miss one.
++     */
++    static InetAddress pickAddress(List<InetAddress> addresses, boolean clientHasIPv4) {
++        InetAddress fallback = null;
++        for (InetAddress address : addresses) {
++            if (smbHost(address) == null) continue;
++            if ((address instanceof Inet4Address) == clientHasIPv4) return address;
++            if (fallback == null) fallback = address;
++        }
++        return fallback;
++    }
++
++    /**
++     * Host literal of a remote server address for an smb:// URI, or null when the address cannot
++     * identify one: multicast, unspecified, loopback, or IPv6 link-local and site-local that need
++     * a zone ID (zone IDs are not supported in network share URIs).
++     */
++    static String smbHost(InetAddress address) {
++        if (address == null || address.isMulticastAddress() || address.isAnyLocalAddress()
++                || address.isLoopbackAddress()) return null;
++        if (address instanceof Inet4Address) return address.getHostAddress();
++        if (!(address instanceof Inet6Address) || address.isLinkLocalAddress() || address.isSiteLocalAddress()) return null;
++        String host = address.getHostAddress();
++        int zone = host.indexOf('%');
++        return NetworkHost.normalize(zone >= 0 ? host.substring(0, zone) : host);
++    }
++
++    /** smb:// URI of a resolved service, keeping its advertised port unless it is the default. */
++    static String smbUri(InetAddress address, int port) {
++        String host = smbHost(address);
++        if (host == null) return null;
++        return NetworkHost.buildUri("smb", host, port > 0 && port != NetworkHost.defaultPort("smb") ? port : -1, "/");
++    }
++
+     private class MdnsResolveListener implements  NsdManager.ResolveListener {
+         private int mFailCount;
+         private NsdServiceInfo mInfo;
+@@ -63,6 +140,7 @@ public class MdnsDiscovery implements InternalDiscovery {
+         @Override
+         public void onResolveFailed(NsdServiceInfo nsdServiceInfo, int i) {
+             if (log.isDebugEnabled()) log.debug("onResolveFailed: Failed resolving {}, error code: {}", nsdServiceInfo, i);
++            if (mAborted) return;
+             if(mFailCount < 10) {
+                 mNsdManager.resolveService(nsdServiceInfo, new MdnsResolveListener(mInfo, mFailCount + 1));
+             }
+@@ -70,26 +148,15 @@ public class MdnsDiscovery implements InternalDiscovery {
+ 
+         @Override
+         public void onServiceResolved(NsdServiceInfo nsdServiceInfo) {
+-            if (log.isDebugEnabled()) log.debug("onServiceResolved: share found nogroup:{}:{}", nsdServiceInfo.getServiceName(), getResolvedHost(nsdServiceInfo).getHostAddress());
+-            try {
+-                InetAddress hostInetAddress = InetAddress.getByName(getResolvedHost(nsdServiceInfo).getHostAddress());
+-                byte[] addressInBytes = hostInetAddress.getAddress();
+-                //Inet6Address IPv6 = Inet6Address.getByAddress(getResolvedHost(nsdServiceInfo).getHostAddress(), addressInBytes, NetworkInterface.getByInetAddress(hostInetAddress));
+-                InetAddress IP = InetAddress.getByAddress(getResolvedHost(nsdServiceInfo).getHostAddress(), addressInBytes);
+-                if (!(IP instanceof Inet4Address)) {
+-                    log.error("Unsupported IPv6 for mdns SMB {}", nsdServiceInfo.getServiceName());
+-                    return;
+-                }
+-                Inet4Address IPv4 = (Inet4Address) Inet4Address.getByAddress(getResolvedHost(nsdServiceInfo).getHostAddress(), addressInBytes);
+-                if (log.isDebugEnabled()) log.debug("NsdServiceInfo: IPv4 address {}", IPv4.getHostAddress());
+-                //log.debug("NsdServiceInfo: IPv6 address {}", IPv6.getHostAddress());
+-                String uri = "smb://" + IPv4.getHostAddress() + "/";
+-                mSmbListener.onShareFound("nogroup", nsdServiceInfo.getServiceName().toUpperCase(Locale.ROOT), uri);
+-            } catch (UnknownHostException e) {
+-                log.error("onServiceResolved: caught UnknownHostException for {}/{}", nsdServiceInfo.getServiceName(), getResolvedHost(nsdServiceInfo).getHostAddress(), e);
+-            } catch (ClassCastException cce) {
+-                log.error("onServiceResolved: caught ClassCastException for {}/{}", nsdServiceInfo.getServiceName(), getResolvedHost(nsdServiceInfo).getHostAddress(), cce);
++            InetAddress address = getResolvedHost(nsdServiceInfo);
++            if (log.isDebugEnabled()) log.debug("onServiceResolved: share found nogroup:{}:{}", nsdServiceInfo.getServiceName(), address != null ? address.getHostAddress() : null);
++            String uri = smbUri(address, nsdServiceInfo.getPort());
++            if (uri == null) {
++                log.warn("onServiceResolved: no address usable in an smb URI (IPv6 link-local needs a zone ID) for mdns SMB {}", nsdServiceInfo.getServiceName());
++                return;
+             }
++            if (log.isDebugEnabled()) log.debug("onServiceResolved: {} -> {}", nsdServiceInfo.getServiceName(), uri);
++            mSmbListener.onShareFound(MdnsDiscovery.this, "nogroup", nsdServiceInfo.getServiceName().toUpperCase(Locale.ROOT), uri);
+         }
+     }
+ 
+@@ -97,7 +164,12 @@ public class MdnsDiscovery implements InternalDiscovery {
+ 
+         @Override
+         public void onStartDiscoveryFailed(String s, int i) {
+-            if (log.isDebugEnabled()) log.debug("onStartDiscoveryFailed: failed starting discovery...{}:{}", s, i);
++            log.warn("onStartDiscoveryFailed: failed starting discovery...{}:{}", s, i);
++            // the listener is not registered: end now so that a refresh is possible right away
++            synchronized (MdnsDiscovery.this) {
++                mMdnsListenerRegistered = false;
++            }
++            end(false);
+         }
+ 
+         @Override
+@@ -107,12 +179,12 @@ public class MdnsDiscovery implements InternalDiscovery {
+ 
+         @Override
+         public void onDiscoveryStarted(String s) {
+-            mAlive = true;
++            if (log.isDebugEnabled()) log.debug("onDiscoveryStarted: {}", s);
+         }
+ 
+         @Override
+         public void onDiscoveryStopped(String s) {
+-            mAlive = false;
++            if (log.isDebugEnabled()) log.debug("onDiscoveryStopped: {}", s);
+         }
+ 
+         @SuppressWarnings("deprecation") // resolveService(NsdServiceInfo, ResolveListener) deprecated API 34; ServiceDiscoveryManager migration is a larger effort
+@@ -129,24 +201,51 @@ public class MdnsDiscovery implements InternalDiscovery {
+         }
+     }
+ 
+-    public MdnsDiscovery(InternalDiscoveryListener listener, Context ctxt, int socketReadDurationMs) {
++    public MdnsDiscovery(InternalDiscoveryListener listener, Context ctxt, int socketReadDurationMs, boolean clientHasIPv4) {
+         mNsdManager = (NsdManager)ctxt.getApplicationContext().getSystemService(Context.NSD_SERVICE);
++        mConnectivityManager = (ConnectivityManager)ctxt.getApplicationContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+         mMdnsListener = new MdnsListener();
+         if (log.isDebugEnabled()) log.debug("MdnsDiscovery: created mdns discovery");
+         mSmbListener = listener;
++        mDurationMs = socketReadDurationMs;
++        mClientHasIPv4 = clientHasIPv4;
+     }
+ 
+     @Override
+-    public void start() {
++    public synchronized void start() {
+         if (log.isDebugEnabled()) log.debug("start: starting discovering...");
+         if (!mMdnsListenerRegistered) {
+             mNsdManager.discoverServices("_smb._tcp", NsdManager.PROTOCOL_DNS_SD, mMdnsListener);
+             mMdnsListenerRegistered = true;
++            mRunning = true;
++            mHandler.postDelayed(mTimeout, mDurationMs);
+         } else {
+             log.warn("start: listener already registered");
+         }
+     }
+ 
++    // Stops listening and reports the end once, like the UDP and TCP probes. Services already
++    // being resolved are still reported when their resolution completes.
++    private void end(boolean aborted) {
++        boolean wasRunning;
++        synchronized (this) {
++            mHandler.removeCallbacks(mTimeout);
++            if (mMdnsListenerRegistered) {
++                try {
++                    mNsdManager.stopServiceDiscovery(mMdnsListener);
++                } catch (IllegalArgumentException e) {
++                    log.error("end: caught IllegalArgumentException", e);
++                } finally {
++                    mMdnsListenerRegistered = false;
++                }
++            }
++            wasRunning = mRunning;
++            mRunning = false;
++        }
++        // outside the lock: the listener may call back into this discovery
++        if (wasRunning) mSmbListener.onInternalDiscoveryEnd(this, aborted);
++    }
++
+     @Override
+     public void run_blocking() {
+         log.warn("run_blocking: didn't expect this call");
+@@ -154,19 +253,12 @@ public class MdnsDiscovery implements InternalDiscovery {
+ 
+     @Override
+     public void abort() {
+-        if (mMdnsListenerRegistered) {
+-            try {
+-                mNsdManager.stopServiceDiscovery(mMdnsListener);
+-            } catch (IllegalArgumentException e) {
+-                log.error("abort: caught IllegalArgumentException", e);
+-            } finally {
+-                mMdnsListenerRegistered = false;
+-            }
+-        }
++        mAborted = true;
++        end(true);
+     }
+ 
+     @Override
+     public boolean isAlive() {
+-        return false;
++        return mRunning;
+     }
+ }
+diff --git a/src/com/archos/filecorelibrary/samba/NetworkCredentialsDatabase.java b/src/com/archos/filecorelibrary/samba/NetworkCredentialsDatabase.java
+index 4efc4f3..f53e589 100644
+--- a/src/com/archos/filecorelibrary/samba/NetworkCredentialsDatabase.java
++++ b/src/com/archos/filecorelibrary/samba/NetworkCredentialsDatabase.java
+@@ -23,6 +23,8 @@ import android.database.sqlite.SQLiteException;
+ import android.database.sqlite.SQLiteOpenHelper;
+ import android.util.Base64;
+ 
++import com.archos.filecorelibrary.NetworkHost;
++
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -31,8 +33,11 @@ import java.io.Serializable;
+ import java.nio.charset.StandardCharsets;
+ import java.security.Key;
+ import java.util.ArrayList;
++import java.util.HashSet;
+ import java.util.List;
++import java.util.Set;
+ import java.util.concurrent.ConcurrentHashMap;
++import java.util.concurrent.locks.ReentrantReadWriteLock;
+ 
+ import javax.crypto.Cipher;
+ import javax.crypto.spec.SecretKeySpec;
+@@ -51,6 +56,10 @@ public class NetworkCredentialsDatabase {
+     private static NetworkCredentialsDatabase networkDatabase;
+     //useful to keep both temporary and saved credentials
+     private final ConcurrentHashMap<String,Credential> mCredentials;
++    // Lookups scan the whole map while a replacement inserts one spelling and removes others:
++    // both run under this lock so a reader never sees a folder without its credential and two
++    // replacements of the same folder cannot remove each other's entries.
++    private final ReentrantReadWriteLock mLock = new ReentrantReadWriteLock();
+     private boolean credentialsLoaded;
+     private DatabaseHelper mDBHelper;
+     private SQLiteDatabase mDB;
+@@ -160,22 +169,81 @@ public class NetworkCredentialsDatabase {
+      * THIS WON'T SAVE IT use saveCredential instead
+      */
+     public void addCredential(Credential cred){
+-        mCredentials.put(cred.getUriString(), cred);
++        replaceInMemory(cred, false);
+     }
+ 
+     public synchronized void saveCredential(Credential cred){
++        persist(cred, true);
++        replaceInMemory(cred, false);
++    }
++
++    // Stores the credential; with replaceEquivalent, also deletes the rows saved for the same
++    // folder under other spellings.
++    private synchronized void persist(Credential cred, boolean replaceEquivalent) {
+         if (log.isDebugEnabled()) log.debug("saveCredential: path {}, username={}", cred.getUriString(), cred.getUsername());
+-        mCredentials.put(cred.getUriString(), cred);
++        String folder = NetworkHost.folderKey(cred.getUriString());
+         open();
+-        ContentValues initialValues = new ContentValues(1);
+-        initialValues.put(KEY_PATH, cred.getUriString());
+-        initialValues.put(KEY_USERNAME, cred.getUsername());
+-        initialValues.put(KEY_DOMAIN, cred.getDomain());
+-        initialValues.put(KEY_PASSWORD, encrypt(cred.getPassword()));
+-        mDB.insertWithOnConflict(CREDENTIALS_TABLE, null, initialValues, SQLiteDatabase.CONFLICT_REPLACE);
++        try {
++            mDB.beginTransaction();
++            try {
++                // rows saved for the same folder under another spelling, including ones no longer
++                // in memory because a temporary credential replaced them there
++                if (replaceEquivalent && folder != null) {
++                    List<String> equivalent = new ArrayList<>();
++                    try (Cursor cursor = mDB.query(CREDENTIALS_TABLE, new String[]{KEY_PATH}, null, null, null, null, null)) {
++                        while (cursor != null && cursor.moveToNext()) {
++                            String stored = cursor.getString(0);
++                            if (stored != null && !stored.equals(cred.getUriString())
++                                    && folder.equals(NetworkHost.folderKey(stored))) equivalent.add(stored);
++                        }
++                    }
++                    for (String stored : equivalent)
++                        mDB.delete(CREDENTIALS_TABLE, KEY_PATH + "= ?", new String[]{stored});
++                }
++                ContentValues initialValues = new ContentValues(1);
++                initialValues.put(KEY_PATH, cred.getUriString());
++                initialValues.put(KEY_USERNAME, cred.getUsername());
++                initialValues.put(KEY_DOMAIN, cred.getDomain());
++                initialValues.put(KEY_PASSWORD, encrypt(cred.getPassword()));
++                mDB.insertWithOnConflict(CREDENTIALS_TABLE, null, initialValues, SQLiteDatabase.CONFLICT_REPLACE);
++                mDB.setTransactionSuccessful();
++            } finally {
++                mDB.endTransaction();
++            }
++        } finally {
++            close();
++        }
+         cred.mIsTemporary = false;
+-        close();
+     }
++    // A credential entered again for the same folder under another spelling (IPv6 text form,
++    // "%3A" port separator, default port, path escaping, trailing '/') replaces the previous
++    // in-memory entries; saveCredential() also replaces the stored rows. A migrated credential
++    // (legacy import) keeps the other spellings and is not added when a temporary login for the
++    // same folder is already in use.
++    // temporary login already present for the folder wins and the entry is not added.
++    private void replaceInMemory(Credential cred, boolean migrated) {
++        mLock.writeLock().lock();
++        try {
++            String folder = NetworkHost.folderKey(cred.getUriString());
++            if (migrated) {
++                for (Credential stored : mCredentials.values()) {
++                    if (!stored.isTemporary()) continue;
++                    String storedFolder = NetworkHost.folderKey(stored.getUriString());
++                    if (folder != null ? folder.equals(storedFolder) : stored.getUriString().equals(cred.getUriString()))
++                        return;
++                }
++            }
++            mCredentials.put(cred.getUriString(), cred);
++            if (migrated || folder == null) return;
++            for (String stored : new ArrayList<>(mCredentials.keySet())) {
++                if (!stored.equals(cred.getUriString()) && folder.equals(NetworkHost.folderKey(stored)))
++                    mCredentials.remove(stored);
++            }
++        } finally {
++            mLock.writeLock().unlock();
++        }
++    }
++
+     public List<Credential> getAllPersistentCredentials(){
+         List<Credential> persistentCredentials =  new ArrayList<Credential>();
+         for(Credential cred : mCredentials.values()){
+@@ -203,6 +271,7 @@ public class NetworkCredentialsDatabase {
+                         int domainColumnIndex = cursor.getColumnIndex(KEY_DOMAIN);
+                         int shortcutCount = cursor.getCount();
+ 
++                        List<Credential> loaded = new ArrayList<>();
+                         if (shortcutCount > 0) {
+                             cursor.moveToFirst();
+                             do {
+@@ -210,9 +279,10 @@ public class NetworkCredentialsDatabase {
+                                 String username = cursor.getString(usernameColumnIndex);
+                                 String domain = cursor.getString(domainColumnIndex);
+                                 String password = decrypt(cursor.getString(passwordColumnIndex));
+-                                mCredentials.putIfAbsent(path, new Credential(username, password, path, domain,false));
++                                loaded.add(new Credential(username, password, path, domain,false));
+                             } while (cursor.moveToNext());
+                         }
++                        mergeLoaded(loaded);
+                     }
+                 }
+                 close();
+@@ -227,7 +297,12 @@ public class NetworkCredentialsDatabase {
+                     // TODO MARC change for other network shortcuts...
+                     String password = single.getPassword();
+                     String path = "smb://" + single.getServer() + (single.getShare() != null ? "/" + single.getShare() : "");
+-                    saveCredential(new Credential(username, password, path, "",false));
++                    // stored under its own spelling only: rows the user saved for the same
++                    // folder under another spelling are kept, and a temporary login entered
++                    // before loading finished stays in use for this session
++                    Credential migrated = new Credential(username, password, path, "",false);
++                    persist(migrated, false);
++                    replaceInMemory(migrated, true);
+                     SambaConfiguration.deleteSingleSetting(single.getSection());
+ 
+                 }
+@@ -238,6 +313,28 @@ public class NetworkCredentialsDatabase {
+             credentialsLoaded = true;
+         }
+     }
++    // A login entered before loading finished (e.g. a temporary one) is newer than the stored
++    // rows: keep it and skip stored rows for the same folder under any spelling. Equivalent
++    // stored rows are all loaded, getCredential() ranks them.
++    private void mergeLoaded(List<Credential> loaded) {
++        mLock.writeLock().lock();
++        try {
++            Set<String> present = new HashSet<>();
++            for (String stored : mCredentials.keySet()) {
++                String folder = NetworkHost.folderKey(stored);
++                present.add(folder != null ? folder : stored);
++            }
++            for (Credential cred : loaded) {
++                String path = cred.getUriString();
++                if (path == null) continue;
++                String folder = NetworkHost.folderKey(path);
++                if (present.contains(folder != null ? folder : path)) continue;
++                mCredentials.putIfAbsent(path, cred);
++            }
++        } finally {
++            mLock.writeLock().unlock();
++        }
++    }
+     private void open() throws SQLException {
+         mDB = mDBHelper.getWritableDatabase();
+     }
+@@ -266,7 +363,12 @@ public class NetworkCredentialsDatabase {
+         args[0] = uriString;
+         mDB.delete(CREDENTIALS_TABLE, KEY_PATH+"= ?",args);
+         close();
+-        mCredentials.remove(uriString);
++        mLock.writeLock().lock();
++        try {
++            mCredentials.remove(uriString);
++        } finally {
++            mLock.writeLock().unlock();
++        }
+     }
+ 
+     private static String hostIdentity(String location) {
+@@ -278,16 +380,58 @@ public class NetworkCredentialsDatabase {
+         return uri.buildUpon().encodedAuthority(authority.substring(0,at)+host.toLowerCase(java.util.Locale.ROOT)+authority.substring(at+host.length())).build().toString();
+     }
+     public Credential getCredential(String uriString){
+-        // Compare DNS host case without rewriting records or changing path/protocol identity.
+-        String target=hostIdentity(uriString);
+-        Credential result=null;int longest=-1;
+-        for(java.util.Map.Entry<String,Credential> entry:mCredentials.entrySet()){
+-            String parent=hostIdentity(entry.getKey());
+-            if(parent.endsWith("/")&&parent.length()>1)parent=parent.substring(0,parent.length()-1);
+-            boolean matches=target.equals(parent)||target.startsWith(parent+"/");
+-            if(matches&&parent.length()>longest){result=entry.getValue();longest=parent.length();}
+-        }
+-        return result;
++        if (uriString == null) return null;
++        // Network URIs are matched on their canonical endpoint and the longest folder prefix,
++        // so equivalent spellings of a server compete fairly; URIs without a parsable authority
++        // (e.g. unbracketed IPv6 keys saved by older versions) never match.
++        String key = NetworkHost.comparableKey(uriString);
++        Credential ret = null;
++        if (key != null) {
++            mLock.readLock().lock();
++            try {
++                ret = getCredentialByComparableKey(key, uriString);
++            } finally {
++                mLock.readLock().unlock();
++            }
++        }
++        if (ret != null) {
++            if (log.isDebugEnabled()) log.debug("getCredential: found credential user {} for {} while searching for {}", ret.getUsername(), ret.getUriString(), uriString);
++        } else if (log.isTraceEnabled()) log.trace("getCredential: no credential found");
++        return ret;
++    }
++
++    // Matches spellings of the same server that differ from the stored key: IPv6 text form,
++    // host case, explicit or omitted default port, legacy "%3A" port separator, path escaping.
++    // Keys that cannot be parsed (e.g. unbracketed IPv6 saved by older versions) are ignored.
++    // The longest matching folder wins. Equally specific entries (equivalent spellings stored by
++    // older versions) are ranked: exact spelling of the requested URI, then a raw folder prefix
++    // of it, then the smallest key so the result never depends on map iteration order.
++    private Credential getCredentialByComparableKey(String key, String uriString) {
++        Credential ret = null;
++        int retLength = -1;
++        int retSpelling = -1;
++        for (Credential cred : mCredentials.values()) {
++            String parent = NetworkHost.folderKey(cred.getUriString());
++            if (parent == null) continue;
++            if (!key.equals(parent) && !key.startsWith(parent + "/")) continue;
++            int spelling = spellingRank(cred.getUriString(), uriString);
++            boolean better = parent.length() > retLength
++                    || (parent.length() == retLength && (spelling != retSpelling ? spelling > retSpelling
++                        : cred.getUriString().compareTo(ret.getUriString()) < 0));
++            if (better) {
++                ret = cred;
++                retLength = parent.length();
++                retSpelling = spelling;
++            }
++        }
++        return ret;
++    }
++
++    // 2: stored key is exactly the requested URI; 1: raw folder prefix of it; 0: other spelling
++    private static int spellingRank(String stored, String uriString) {
++        if (stored.equals(uriString)) return 2;
++        String folder = stored.endsWith("/") ? stored.substring(0, stored.length() - 1) : stored;
++        return uriString.equals(folder) || uriString.startsWith(folder + "/") ? 1 : 0;
+     }
+ 
+     private static String encrypt(String password){
+diff --git a/src/com/archos/filecorelibrary/samba/SambaDiscovery.java b/src/com/archos/filecorelibrary/samba/SambaDiscovery.java
+index f6ef8cf..ce67cef 100644
+--- a/src/com/archos/filecorelibrary/samba/SambaDiscovery.java
++++ b/src/com/archos/filecorelibrary/samba/SambaDiscovery.java
+@@ -23,14 +23,18 @@ import java.net.UnknownHostException;
+ import java.util.ArrayList;
+ import java.util.Enumeration;
+ import java.util.HashMap;
++import java.util.HashSet;
+ import java.util.Hashtable;
+ import java.util.Iterator;
+ import java.util.LinkedList;
+ import java.util.List;
+ import java.util.Locale;
+ import java.util.Map;
++import java.util.Set;
+ import java.util.concurrent.CopyOnWriteArrayList;
+ 
++import com.archos.filecorelibrary.NetworkHost;
++
+ import jcifs.netbios.UdpDiscovery;
+ 
+ import android.annotation.TargetApi;
+@@ -107,6 +111,13 @@ public class SambaDiscovery implements InternalDiscoveryListener {
+      */
+     private List<InternalDiscovery> mInternalDiscoveries = new CopyOnWriteArrayList<>();
+ 
++    /**
++     * Discoveries whose results belong to the current scan. Unlike mInternalDiscoveries they stay
++     * after their timeout, until the next start() or abort(), so that late results are kept but
++     * those of an older scan are not. Guarded by this, like onShareFound().
++     */
++    private final Set<InternalDiscovery> mCurrentScan = new HashSet<>();
++
+     /**
+      * true if user aborted the discovery
+      */
+@@ -165,10 +176,15 @@ public class SambaDiscovery implements InternalDiscoveryListener {
+      * @param shareName
+      */
+     @Override
+-    synchronized public void onShareFound(String workgroupName, String shareName, String shareAddress) {
++    synchronized public void onShareFound(InternalDiscovery source, String workgroupName, String shareName, String shareAddress) {
+         if (log.isDebugEnabled()) log.debug("onShareFound {} \"{}\" {}", workgroupName, shareName, shareAddress);
++        if (!mCurrentScan.contains(source)) {
++            if (log.isDebugEnabled()) log.debug("onShareFound: dropping result of an aborted or previous scan {} {}", shareName, shareAddress);
++            return;
++        }
+         if (shareAddress != null) {
+-            String shareIP = Uri.parse(shareAddress).getHost();
++            // bare host: android.net.Uri.getHost() truncates IPv6 literals up to Android 9
++            String shareIP = NetworkHost.host(Uri.parse(shareAddress));
+             // take into account when sharename is an ip
+             registerShareNameIP(((shareName.isEmpty()) ? shareIP : shareName), shareIP);
+             if (log.isTraceEnabled()) log.trace("onShareFound: shareNameResolver hastable {}", dumpShareNameResolver());
+@@ -327,7 +343,8 @@ public class SambaDiscovery implements InternalDiscoveryListener {
+         });
+ 
+         final String ipAddress = initIpAddress();
+-        if (ipAddress == null) {
++        List<InternalDiscovery> discoveries = createDiscoveries(ipAddress);
++        if (discoveries == null) {
+             // Tell the listener about the error
+             this.getmUiHandler().post(new Runnable() {
+                 public void run() {
+@@ -343,23 +360,42 @@ public class SambaDiscovery implements InternalDiscoveryListener {
+         mLastListenerUpdate = SystemClock.elapsedRealtime();
+         mThereIsAnUpdate = false;
+ 
+-        // TODO MARC which is the one for chromecast NAT transversal?
+-        // Init the TCP and UDP discoveries
+-        if (! PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_smb_disable_udp_discovery", false))
+-            mInternalDiscoveries.add(new UdpDiscovery(this, ipAddress, mSocketReadDurationMs));
+-        // TODO MARC
+-        if (ENABLE_MDNS_DISCOVERY &&
+-                ! PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_smb_disable_mdns_discovery", false))
+-            mInternalDiscoveries.add(new MdnsDiscovery(this, mContext, mSocketReadDurationMs));
+-        //tcp is quicker than udp sometimes, but we only use it as fallback, so we delay it 1 sec
+-        if (! PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_smb_disable_tcp_discovery", false))
+-            mInternalDiscoveries.add(new TcpDiscovery(this, ipAddress, mSocketReadDurationMs, 1000));
++        startDiscoveries(discoveries);
++        return true;
++    }
++
++    void startDiscoveries(List<InternalDiscovery> discoveries) {
++        synchronized (this) {
++            mCurrentScan.addAll(discoveries);
++        }
++        mInternalDiscoveries.addAll(discoveries);
+         // Start all the discoveries
+         if (log.isDebugEnabled()) log.debug("Start discovery");
+         for (InternalDiscovery discovery : mInternalDiscoveries) {
+             discovery.start();
+         }
+-        return true;
++    }
++
++    /**
++     * Discoveries to start, or null when none can run. The UDP and TCP probes need a local IPv4
++     * address; mDNS does not, so it still runs on an IPv6-only network.
++     */
++    List<InternalDiscovery> createDiscoveries(String ipAddress) {
++        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(mContext);
++        boolean mdns = ENABLE_MDNS_DISCOVERY && !prefs.getBoolean("pref_smb_disable_mdns_discovery", false);
++        if (ipAddress == null && !mdns) return null;
++        List<InternalDiscovery> discoveries = new ArrayList<>();
++        if (ipAddress == null) {
++            if (log.isDebugEnabled()) log.debug("createDiscoveries: no local IPv4 address, mDNS discovery only");
++        } else if (!prefs.getBoolean("pref_smb_disable_udp_discovery", false)) {
++            discoveries.add(new UdpDiscovery(this, ipAddress, mSocketReadDurationMs));
++        }
++        if (mdns)
++            discoveries.add(new MdnsDiscovery(this, mContext, mSocketReadDurationMs, ipAddress != null));
++        //tcp is quicker than udp sometimes, but we only use it as fallback, so we delay it 1 sec
++        if (ipAddress != null && !prefs.getBoolean("pref_smb_disable_tcp_discovery", false))
++            discoveries.add(new TcpDiscovery(this, ipAddress, mSocketReadDurationMs, 1000));
++        return discoveries;
+     }
+ 
+     /**
+@@ -373,6 +409,9 @@ public class SambaDiscovery implements InternalDiscoveryListener {
+ 
+         if (log.isDebugEnabled()) log.debug("Start UDP only discovery");
+         UdpDiscovery udpDiscovery = new UdpDiscovery(this, ipAddress, socketReadDurationMs);
++        synchronized (this) {
++            mCurrentScan.add(udpDiscovery);
++        }
+         mInternalDiscoveries.add(udpDiscovery); // this list will probably not be used in "blocking" mode be better be consistant
+         udpDiscovery.run_blocking(); // running in the current thread
+         if (log.isDebugEnabled()) log.debug("UDP only discovery finished");
+@@ -384,6 +423,11 @@ public class SambaDiscovery implements InternalDiscoveryListener {
+      */
+     public void abort() {
+         mIsAborted = true;
++        // under the onShareFound() lock: once this returns, no result of this scan is published
++        synchronized (this) {
++            mCurrentScan.clear();
++        }
++        // discoveries are aborted outside the lock: they may call back into this object
+         // use iterator and copy to avoid ConcurrentModificationException
+         List<InternalDiscovery> copyInternalDiscovery = new CopyOnWriteArrayList<>(mInternalDiscoveries);
+         Iterator<InternalDiscovery> iterator = copyInternalDiscovery.iterator();
+diff --git a/src/com/archos/filecorelibrary/samba/Share.java b/src/com/archos/filecorelibrary/samba/Share.java
+index 137c66a..4d5d4d9 100644
+--- a/src/com/archos/filecorelibrary/samba/Share.java
++++ b/src/com/archos/filecorelibrary/samba/Share.java
+@@ -18,6 +18,8 @@ import android.net.Uri;
+ import android.os.Parcel;
+ import android.os.Parcelable;
+ 
++import com.archos.filecorelibrary.NetworkHost;
++
+ public class Share implements Parcelable {
+     final String mName;
+     final String mAddress;
+@@ -88,14 +90,26 @@ public class Share implements Parcelable {
+         return sb.toString();
+     }
+ 
++    // Names with spaces work: the name is replaced by the discovered IP when the share is opened.
++    // URI delimiters would move the port or path into another URI component.
++    static boolean isUsableAsUriHost(String name) {
++        for (int i = 0; i < name.length(); i++) {
++            if ("#?/@:[]%\\".indexOf(name.charAt(i)) >= 0) return false;
++        }
++        return true;
++    }
++
+     /**
+-     * @return an Uri built with the Host name (if it is not null) or with the IP if the Host name is null or empty
++     * @return an Uri built with the Host name (if it is not null) or with the IP if the Host name is null or empty,
++     * keeping the port of the discovered address. A name that cannot be a URI host (a DNS-SD instance
++     * name such as "Studio #2") opens the discovered address instead.
+      */
+     public Uri toUri() {
+-        if (mName==null || mName.isEmpty()) {
++        if (mName==null || mName.isEmpty() || !isUsableAsUriHost(mName)) {
+             return Uri.parse(mAddress);
+         } else {
+-            return Uri.parse("smb://"+mName+"/");
++            int port = mAddress != null ? NetworkHost.port(Uri.parse(mAddress)) : -1;
++            return Uri.parse("smb://" + mName + (port != -1 ? ":" + port : "") + "/");
+         }
+     }
+ 
+diff --git a/src/com/archos/filecorelibrary/samba/TcpDiscovery.java b/src/com/archos/filecorelibrary/samba/TcpDiscovery.java
+index 1eaa0e2..964d65f 100644
+--- a/src/com/archos/filecorelibrary/samba/TcpDiscovery.java
++++ b/src/com/archos/filecorelibrary/samba/TcpDiscovery.java
+@@ -160,7 +160,7 @@ public class TcpDiscovery implements InternalDiscovery {
+                         final String ip = netRange.concat(String.valueOf(ipNumber));
+                         final String shareAddress = "smb://" + ip + '/';
+                         if (log.isDebugEnabled()) log.debug("found share at {}", ip);
+-                        mListener.onShareFound(Workgroup.NOGROUP, "", shareAddress); // TCP discovery does not give the share name
++                        mListener.onShareFound(TcpDiscovery.this, Workgroup.NOGROUP, "", shareAddress); // TCP discovery does not give the share name
+                     }
+                 }
+             }
+diff --git a/src/com/archos/filecorelibrary/sftp/SFTPSession.java b/src/com/archos/filecorelibrary/sftp/SFTPSession.java
+index 63951d5..368b402 100644
+--- a/src/com/archos/filecorelibrary/sftp/SFTPSession.java
++++ b/src/com/archos/filecorelibrary/sftp/SFTPSession.java
+@@ -14,6 +14,8 @@
+ 
+ package com.archos.filecorelibrary.sftp;
+ 
++import com.archos.filecorelibrary.NetworkHost;
++
+ import android.net.Uri;
+ import com.archos.filecorelibrary.ConnectionLocks;
+ 
+@@ -176,13 +178,13 @@ public class SFTPSession {
+             return session;
+         }
+         JSch jsch=new JSch();
+-        int port = path.getPort();
++        int port = NetworkHost.port(path);
+         if (port < 0) {
+             port = 22;
+         }
+         try {
+             if (log.isDebugEnabled()) log.debug("getSession: opening new session for {}@{}:{}", username, path.getHost(), port);
+-            session = jsch.getSession(username, path.getHost(), port);
++            session = jsch.getSession(username, NetworkHost.host(path), port);
+             session.setPassword(password);
+             java.util.Properties config = new java.util.Properties();
+             final String host = path.getHost();
+diff --git a/src/com/archos/filecorelibrary/sftp/SftpFileEditor.java b/src/com/archos/filecorelibrary/sftp/SftpFileEditor.java
+index 1fbdafd..d047bfe 100644
+--- a/src/com/archos/filecorelibrary/sftp/SftpFileEditor.java
++++ b/src/com/archos/filecorelibrary/sftp/SftpFileEditor.java
+@@ -14,6 +14,8 @@
+ 
+ package com.archos.filecorelibrary.sftp;
+ 
++import com.archos.filecorelibrary.NetworkHost;
++
+ import android.net.Uri;
+ import android.util.Log;
+ 
+@@ -204,7 +206,7 @@ public class SftpFileEditor  extends FileEditor{
+ 
+     @Override
+     public boolean move(Uri uri) {
+-        if(!mUri.getScheme().equals(uri.getScheme())|| !mUri.getHost().equals(uri.getHost())||mUri.getPort()!=uri.getPort())
++        if(!mUri.getScheme().equals(uri.getScheme())|| !NetworkHost.sameHost(NetworkHost.host(mUri), NetworkHost.host(uri))||NetworkHost.port(mUri)!=NetworkHost.port(uri))
+             return false;
+         if (log.isDebugEnabled()) log.debug("move: {} to {}", mUri, uri);
+         Channel channel = null;
+diff --git a/src/com/archos/filecorelibrary/smbj/SmbjUtils.java b/src/com/archos/filecorelibrary/smbj/SmbjUtils.java
+index f1007e8..79bc28c 100644
+--- a/src/com/archos/filecorelibrary/smbj/SmbjUtils.java
++++ b/src/com/archos/filecorelibrary/smbj/SmbjUtils.java
+@@ -14,6 +14,8 @@
+ 
+ package com.archos.filecorelibrary.smbj;
+ 
++import com.archos.filecorelibrary.NetworkHost;
++
+ import static com.archos.filecorelibrary.FileUtils.getShareName;
+ 
+ import android.content.Context;
+@@ -111,11 +113,11 @@ public class SmbjUtils {
+         NetworkCredentialsDatabase.Credential cred = NetworkCredentialsDatabase.getInstance().getCredential(uri.toString());
+         if (cred == null)
+             cred = new NetworkCredentialsDatabase.Credential("anonymous", "", buildKeyFromUri(uri).toString(), "", true);
+-        String server = uri.getHost();
++        String server = NetworkHost.host(uri);
+         String password = cred.getPassword();
+         String username = cred.getUsername();
+         String domain = cred.getDomain();
+-        int port = uri.getPort();
++        int port = NetworkHost.port(uri);
+         Connection smbConnection = smbjConnections.get(cred);
+         // a connection can be TCP-connected yet have no authenticated session if a previous
+         // authenticate() call failed (e.g. STATUS_ACCESS_DENIED for another share on the same
+diff --git a/src/com/archos/filecorelibrary/sshj/SshjUtils.java b/src/com/archos/filecorelibrary/sshj/SshjUtils.java
+index b86f40f..b28c729 100644
+--- a/src/com/archos/filecorelibrary/sshj/SshjUtils.java
++++ b/src/com/archos/filecorelibrary/sshj/SshjUtils.java
+@@ -14,6 +14,8 @@
+ 
+ package com.archos.filecorelibrary.sshj;
+ 
++import com.archos.filecorelibrary.NetworkHost;
++
+ import static com.archos.filecorelibrary.FileUtils.caughtException;
+ import static com.archos.filecorelibrary.FileUtils.encodeUri;
+ 
+@@ -83,10 +85,10 @@ public class SshjUtils {
+             NetworkCredentialsDatabase.Credential cred = NetworkCredentialsDatabase.getInstance().getCredential(uri.toString());
+             if (cred == null)
+                 cred = new NetworkCredentialsDatabase.Credential("anonymous", "", buildKeyFromUri(uri).toString(), "", true);
+-            String server = uri.getHost();
++            String server = NetworkHost.host(uri);
+             String password = cred.getPassword();
+             String username = cred.getUsername();
+-            int port = uri.getPort();
++            int port = NetworkHost.port(uri);
+             SSHClient sshClient = sshClients.get(cred);
+             if (sshClient == null || !sshClient.isConnected()) {
+                 // An SFTP client belongs to one SSH transport; never reuse it after reconnect.
+diff --git a/src/com/archos/filecorelibrary/webdav/WebdavUtils.java b/src/com/archos/filecorelibrary/webdav/WebdavUtils.java
+index bd8d539..07cfd7c 100644
+--- a/src/com/archos/filecorelibrary/webdav/WebdavUtils.java
++++ b/src/com/archos/filecorelibrary/webdav/WebdavUtils.java
+@@ -14,6 +14,10 @@
+ 
+ package com.archos.filecorelibrary.webdav;
+ 
++import okhttp3.HttpUrl;
++
++import com.archos.filecorelibrary.NetworkHost;
++
+ import android.content.Context;
+ import android.net.Uri;
+ 
+@@ -129,8 +133,8 @@ public class WebdavUtils {
+                 builder.addInterceptor(logging);
+             }
+             // Add preemptive authentication scoped strictly to matching origin
+-            final String authHost = uri.getHost();
+-            final int authPort = uri.getPort() != -1 ? uri.getPort() : ("https".equalsIgnoreCase(uri.getScheme()) || "webdavs".equalsIgnoreCase(uri.getScheme()) ? 443 : 80);
++            final String authHost = okHttpHost(NetworkHost.host(uri));
++            final int authPort = NetworkHost.effectivePort(uri.getScheme(), NetworkHost.port(uri));
+             final boolean wasHttps = "https".equalsIgnoreCase(uri.getScheme()) || "webdavs".equalsIgnoreCase(uri.getScheme());
+             final String preemptiveCredential = Credentials.basic(username, password, StandardCharsets.UTF_8);
+ 
+@@ -211,6 +215,14 @@ public class WebdavUtils {
+         return scoped == base ? sardine : new OkHttpSardine(scoped);
+     }
+ 
++    // Host as OkHttp canonicalizes it (an IPv4-mapped IPv6 literal becomes IPv4) so it
++    // compares with HttpUrl.host() of outgoing requests.
++    static String okHttpHost(String host) {
++        if (host == null) return null;
++        HttpUrl url = HttpUrl.parse("http://" + NetworkHost.forUri(host) + "/");
++        return url != null ? url.host() : host;
++    }
++
+     public synchronized OkHttpClient getHttpClient(Uri uri) {
+         NetworkCredentialsDatabase.Credential cred = NetworkCredentialsDatabase.getInstance().getCredential(uri.toString());
+         if (cred == null)
+@@ -232,9 +244,9 @@ public class WebdavUtils {
+         }
+         if (log.isTraceEnabled()) log.trace("resolveRedirect: cache miss for " + key);
+ 
+-        String baseUrl = uri.getScheme() + "://" + uri.getHost();
+-        if (uri.getPort() != -1) {
+-            baseUrl += ":" + uri.getPort();
++        String baseUrl = uri.getScheme() + "://" + NetworkHost.uriHost(uri);
++        if (NetworkHost.port(uri) != -1) {
++            baseUrl += ":" + NetworkHost.port(uri);
+         }
+ 
+         Request request = new Request.Builder().url(baseUrl + "/").method("OPTIONS", null).build();
+diff --git a/src/jcifs/netbios/UdpDiscovery.java b/src/jcifs/netbios/UdpDiscovery.java
+index 2b2f5e1..66d2677 100644
+--- a/src/jcifs/netbios/UdpDiscovery.java
++++ b/src/jcifs/netbios/UdpDiscovery.java
+@@ -253,7 +253,7 @@ public class UdpDiscovery implements InternalDiscovery {
+                         final String shareAddress = "smb://" + remoteAddr.getHostAddress() + '/';
+ 
+                         if (log.isTraceEnabled()) log.trace("found share {} at {}", shareName, shareAddress);
+-                        mListener.onShareFound(workgroupName, shareName, shareAddress);
++                        mListener.onShareFound(UdpDiscovery.this, workgroupName, shareName, shareAddress);
+ 
+                         // Update the JCIFS cache
+                         addShareHostToCache(shareName, remoteAddr);
+diff --git a/test/java/com/archos/filecorelibrary/FileUtilsUriTest.java b/test/java/com/archos/filecorelibrary/FileUtilsUriTest.java
+index 1de929c..f9731f9 100644
+--- a/test/java/com/archos/filecorelibrary/FileUtilsUriTest.java
++++ b/test/java/com/archos/filecorelibrary/FileUtilsUriTest.java
+@@ -127,6 +127,73 @@ public class FileUtilsUriTest {
+         assertEquals("smb://server/download/#", FileUtils.decodeUri(Uri.parse("smb://server/download/%23")));
+     }
+ 
++    @Test
++    public void testPercentInName() {
++        Uri parent = Uri.parse("smb://server/share/Movies/");
++        Uri child = FileUtils.buildChildUri(parent, "Movie 100% Quality #1.mkv");
++        assertEquals("smb://server/share/Movies/Movie 100%25 Quality %231.mkv", child.toString());
++        assertEquals("Movie 100% Quality #1.mkv", FileUtils.getName(child));
++        assertEquals("smb://server/share/Movies/Movie 100% Quality #1.mkv", FileUtils.decodeUri(child));
++        assertEquals("smb://server/share/Movies/Movie%20100%25%20Quality%20%231.mkv",
++                FileUtils.encodeUri(child).toString());
++
++        Uri percentOnly = FileUtils.buildChildUri(parent, "100%.mkv");
++        assertEquals("smb://server/share/Movies/100%25.mkv", percentOnly.toString());
++        assertEquals("100%.mkv", FileUtils.getName(percentOnly));
++        assertEquals("Movie 100% Quality.mkv",
++                FileUtils.getName(Uri.parse("smb://server/share/Movies/Movie 100% Quality.mkv")));
++
++        Uri existingEscape = FileUtils.buildChildUri(parent, "100%25.mkv");
++        assertEquals("smb://server/share/Movies/100%2525.mkv", existingEscape.toString());
++        assertEquals("100%25.mkv", FileUtils.getName(existingEscape));
++
++        Uri oneHexDigit = FileUtils.buildChildUri(parent, "100%2.mkv");
++        assertEquals("smb://server/share/Movies/100%252.mkv", oneHexDigit.toString());
++        assertEquals("100%2.mkv", FileUtils.getName(oneHexDigit));
++
++        Uri hexPair = FileUtils.buildChildUri(parent, "50%50.mkv");
++        assertEquals("smb://server/share/Movies/50%2550.mkv", hexPair.toString());
++        assertEquals("50%50.mkv", FileUtils.getName(hexPair));
++
++        String localPath = "/storage/Movie 100% Quality.mkv";
++        Uri localUri = Uri.parse("file://" + FileUtils.escapeUriPathDelimiters(localPath));
++        assertEquals("file:///storage/Movie 100%25 Quality.mkv", localUri.toString());
++        assertEquals(localPath, localUri.getPath());
++        assertEquals(localPath, FileUtils.getMediaDbPath(localUri));
++    }
++
++    @Test
++    public void testOrdinaryNameStaysLiteral() {
++        assertEquals("My Movie [1080p].mkv", FileUtils.escapeUriPathDelimiters("My Movie [1080p].mkv"));
++        assertEquals("Amélie.mkv", FileUtils.escapeUriPathDelimiters("Amélie.mkv"));
++        assertEquals("My Movie [1080p].mkv", FileUtils.getName(Uri.parse("file:///storage/My Movie [1080p].mkv")));
++        assertEquals("/storage/My Movie [1080p].mkv",
++                FileUtils.getMediaDbPath(Uri.parse("file:///storage/My%20Movie%20%5B1080p%5D.mkv")));
++
++        String localPath = "/storage/My Movie [1080p].mkv";
++        Uri localUri = Uri.parse("file://" + FileUtils.escapeUriPathDelimiters(localPath));
++        assertEquals("file:///storage/My Movie [1080p].mkv", localUri.toString());
++        assertEquals(localPath, localUri.getPath());
++    }
++
++    @Test
++    public void testGetMediaDbPath() {
++        assertEquals("/storage/emulated/0/Movies/My Movie [1080p].mkv",
++                FileUtils.getMediaDbPath(Uri.parse("file:///storage/emulated/0/Movies/My Movie [1080p].mkv")));
++        assertEquals("/storage/emulated/0/Movies/Movie 100% Quality.mkv",
++                FileUtils.getMediaDbPath(Uri.parse("file:///storage/emulated/0/Movies/Movie 100%25 Quality.mkv")));
++        assertEquals("/storage/emulated/0/Movies/Movie 100%25 Quality.mkv",
++                FileUtils.getMediaDbPath(Uri.parse("/storage/emulated/0/Movies/Movie 100%25 Quality.mkv")));
++        assertEquals("/storage/emulated/0/Movies/50%50.mkv",
++                FileUtils.getMediaDbPath(Uri.parse("file:///storage/emulated/0/Movies/50%2550.mkv")));
++        assertEquals("/storage/emulated/0/Movies/Movie 100% Quality.mkv",
++                FileUtils.getMediaDbPath(Uri.parse("/storage/emulated/0/Movies/Movie 100% Quality.mkv")));
++        assertEquals("/storage/emulated/0/Movies/50%50.mkv",
++                FileUtils.getMediaDbPath(Uri.parse("/storage/emulated/0/Movies/50%50.mkv")));
++        assertEquals("smb://server/share/Movies/Movie 100%25 Quality.mkv",
++                FileUtils.getMediaDbPath(Uri.parse("smb://server/share/Movies/Movie 100%25 Quality.mkv")));
++    }
++
+     @Test
+     public void testGetNameWithQueryParams() {
+         Uri contentUri = Uri.parse("content://com.archos.media.videocommunity/external/video/media/12345?blocking=1&orig_id=12345");
+diff --git a/test/java/com/archos/filecorelibrary/NetworkHostTest.java b/test/java/com/archos/filecorelibrary/NetworkHostTest.java
+new file mode 100644
+index 0000000..779c5c0
+--- /dev/null
++++ b/test/java/com/archos/filecorelibrary/NetworkHostTest.java
+@@ -0,0 +1,233 @@
++// Copyright 2026 Courville Software
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//      http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++package com.archos.filecorelibrary;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertNull;
++import static org.junit.Assert.assertTrue;
++
++import android.net.Uri;
++
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.RobolectricTestRunner;
++import org.robolectric.annotation.Config;
++
++@RunWith(RobolectricTestRunner.class)
++@Config(sdk = {24, 34})
++public class NetworkHostTest {
++
++    @Test
++    // SDK 24 stands for the API 23 floor: android.net.Uri splits the host at the first ':' up to Android 9
++    public void parsesBracketedIPv6WithPortOnEverySdk() {
++        Uri uri = Uri.parse("webdav://[200:db8::1]:8080/dir/");
++        assertEquals("200:db8::1", NetworkHost.host(uri));
++        assertEquals("[200:db8::1]", NetworkHost.uriHost(uri));
++        assertEquals(8080, NetworkHost.port(uri));
++    }
++
++    @Test
++    public void parsesBracketedIPv6WithoutPortOnEverySdk() {
++        Uri uri = Uri.parse("webdav://[200:db8::1]/");
++        assertEquals("200:db8::1", NetworkHost.host(uri));
++        assertEquals(-1, NetworkHost.port(uri));
++    }
++
++    @Test
++    public void parsesUserInfoBeforeBracketedHost() {
++        Uri uri = Uri.parse("sftp://us%3Aer%40x@[::1]:2222/");
++        NetworkHost.HostPort hp = NetworkHost.parse(uri);
++        assertEquals("us%3Aer%40x", hp.userInfo);
++        assertEquals("::1", hp.host);
++        assertEquals(2222, hp.port);
++    }
++
++    @Test
++    public void parsesIPv4AndNames() {
++        assertEquals("192.168.1.2", NetworkHost.host(Uri.parse("smb://192.168.1.2:445/share/")));
++        assertEquals(445, NetworkHost.port(Uri.parse("smb://192.168.1.2:445/share/")));
++        assertEquals("nas.lan", NetworkHost.host(Uri.parse("ftp://nas.lan/")));
++        assertEquals(-1, NetworkHost.port(Uri.parse("ftp://nas.lan/")));
++    }
++
++    @Test
++    public void canonicalizesIPv6TextForms() {
++        assertEquals("::1", NetworkHost.normalize("::1"));
++        assertEquals("::1", NetworkHost.normalize("[::1]"));
++        assertEquals("200:db8::1", NetworkHost.normalize("200:db8::1"));
++        assertEquals("200:db8::1", NetworkHost.normalize("0200:0DB8:0:0:0:0:0:1"));
++        assertEquals("0:1:2:3:4:5:6:7", NetworkHost.normalize("::1:2:3:4:5:6:7"));
++        assertEquals("1:2:3:4:5:6:7:0", NetworkHost.normalize("1:2:3:4:5:6:7::"));
++        assertEquals("::ffff:192.0.2.1", NetworkHost.normalize("::ffff:192.0.2.1"));
++        assertEquals("::ffff:192.0.2.1", NetworkHost.normalize("[::ffff:c000:201]"));
++        assertEquals("2001:db8::1:0:0:1", NetworkHost.normalize("2001:db8:0:0:1:0:0:1"));
++        assertEquals("::", NetworkHost.normalize("0:0:0:0:0:0:0:0"));
++    }
++
++    @Test
++    public void replacesBareOrBracketedLeadingHost() {
++        assertEquals("NAS/share", NetworkHost.replaceLeadingHost("10.0.0.1/share", "10.0.0.1", "NAS"));
++        assertEquals("NAS/share", NetworkHost.replaceLeadingHost("[2001:db8::5]/share", "2001:db8::5", "NAS"));
++        assertEquals("NAS", NetworkHost.replaceLeadingHost("2001:db8::5", "2001:db8::5", "NAS"));
++        assertEquals("other/share", NetworkHost.replaceLeadingHost("other/share", "2001:db8::5", "NAS"));
++    }
++
++    @Test
++    public void recognizesScopedIPv6InUri() {
++        assertTrue(NetworkHost.isScopedIPv6Uri("webdav://[fe80::1%25wlan0]/Movies/"));
++        assertTrue(NetworkHost.isScopedIPv6Uri("smb://user@[fe80::1%25wlan0]:445/share/"));
++        assertFalse(NetworkHost.isScopedIPv6Uri("webdav://[fd00::5]/Movies/"));
++        assertFalse(NetworkHost.isScopedIPv6Uri("smb://nas/[fe80::1%25wlan0]/"));
++        assertFalse(NetworkHost.isScopedIPv6Uri("smb://"));
++        assertFalse(NetworkHost.isScopedIPv6Uri(null));
++    }
++
++    @Test
++    public void recognizesScopedIPv6() {
++        String[] scoped = {"fe80::1%wlan0", "fe80::1%3", "[fe80::1%25wlan0]", " fe80::1%wlan0 "};
++        for (String host : scoped) {
++            assertTrue(host, NetworkHost.isScopedIPv6(host));
++            assertFalse(host, NetworkHost.isValid(host));
++        }
++        String[] other = {"fe80::1", "[::1]", "nas%1", "fe80::1%", "%wlan0", "1::2::3%wlan0", null};
++        for (String host : other) assertFalse(String.valueOf(host), NetworkHost.isScopedIPv6(host));
++    }
++
++    @Test
++    public void validatesHosts() {
++        String[] valid = {"::1", "[::1]", "200:db8::1", "[200:db8::1]", "::1:2:3:4:5:6:7",
++                "1:2:3:4:5:6:7::", "::ffff:192.0.2.1", "[::ffff:192.0.2.1]", "192.168.0.1",
++                "nas.lan", "media.example.com", "NAS-01", "my-media-server", "my-media-server1",
++                "synology-ds920plus", "xxx.website", "-nas-", "a23456789012345678901234567890123456789012345678901234567890123"};
++        for (String host : valid) assertTrue(host, NetworkHost.isValid(host));
++        String[] invalid = {"fe80::1%wlan0", "[fe80::1%25wlan0]", "1::2::3", "1:2:3:4:5:6:7:8:9",
++                "[::1", "::1]", "[nas.lan]", "12345::1", "::g", "256.1.1.1", "", "nas_1", "-long-media-server-",
++                "a234567890123456789012345678901234567890123456789012345678901234"};
++        for (String host : invalid) assertFalse(host, NetworkHost.isValid(host));
++    }
++
++    @Test
++    public void buildsUrisWithBracketsOnlyForIPv6() {
++        assertEquals("webdav://[200:db8::1]:8080/dir", NetworkHost.buildUri("webdav", "200:db8::1", 8080, "/dir"));
++        assertEquals("webdav://[::1]/", NetworkHost.buildUri("webdav", "[0:0::1]", -1, ""));
++        assertEquals("smb://nas/share", NetworkHost.buildUri("smb", "nas", -1, "share"));
++        Uri uri = Uri.parse(NetworkHost.buildUri("ftp", "200:db8::1", 21, "/"));
++        assertEquals("200:db8::1", NetworkHost.host(uri));
++        assertEquals(21, NetworkHost.port(uri));
++    }
++
++    @Test
++    public void canonicalUriRewritesAuthorityOnly() {
++        assertEquals("webdav://[200:db8::1]:8080/a:b/",
++                NetworkHost.canonicalUri("webdav://[0200:0db8:0:0:0:0:0:1]:8080/a:b/"));
++        assertEquals("ftp://nas.lan:8080/", NetworkHost.canonicalUri("ftp://nas.lan%3A8080/"));
++        assertEquals("smb://nas/share/", NetworkHost.canonicalUri("smb://nas/share/"));
++    }
++
++    @Test
++    public void comparableKeyMatchesSpellingsOfTheSameServer() {
++        String formKey = NetworkHost.comparableKey("webdav://[200:db8::1]:80/dir/");
++        assertEquals(formKey, NetworkHost.comparableKey("webdav://[0200:0db8::0:1]/dir/"));
++        assertEquals(NetworkHost.comparableKey("ftp://nas.lan:21/"), NetworkHost.comparableKey("ftp://nas.lan%3A21/"));
++        assertEquals(NetworkHost.comparableKey("ftp://NAS.lan/"), NetworkHost.comparableKey("ftp://nas.lan:21/"));
++        assertNull(NetworkHost.comparableKey("webdav://200:db8::1:8080/"));
++    }
++
++    @Test
++    public void replaceHostIsLiteralAndAuthorityOnly() {
++        assertEquals("smb://[200:db8::1]/dir/",
++                NetworkHost.replaceHost("smb://[200:db8::1]/dir/", "[200:db8::1]", "[200:db8::1]"));
++        assertEquals("smb://10.0.0.1/nas/nas.mkv",
++                NetworkHost.replaceHost("smb://nas/nas/nas.mkv", "nas", "10.0.0.1"));
++        assertEquals("smb://nas/share/10.0.0.1x/",
++                NetworkHost.replaceHost("smb://10.0.0.1/share/10.0.0.1x/", "10.0.0.1", "nas"));
++        assertEquals("smb://other/x", NetworkHost.replaceHost("smb://other/x", "10.0.0.1", "nas"));
++        assertEquals("nas/", NetworkHost.replaceLeadingHost("10.0.0.1/", "10.0.0.1", "nas"));
++        assertEquals("10x0y0z1/", NetworkHost.replaceLeadingHost("10x0y0z1/", "10.0.0.1", "nas"));
++    }
++
++    @Test
++    public void rejectsNonAsciiDigitsAndZeroPaddedIPv4() {
++        assertFalse(NetworkHost.isValid("２００１:db8::1"));
++        assertFalse(NetworkHost.isValid("010.000.000.001"));
++        assertFalse(NetworkHost.isValid("::ffff:010.0.0.1"));
++        assertTrue(NetworkHost.isValid("10.0.0.1"));
++        assertTrue(NetworkHost.isValid("0.0.0.0"));
++    }
++
++    @Test
++    public void canonicalUriNeverIntroducesDelimiters() {
++        // escapes other than the legacy ':' and brackets are rejected, URI left unchanged
++        assertEquals("webdav://evil%2Fx/", NetworkHost.canonicalUri("webdav://evil%2Fx/"));
++        assertEquals("webdav://a%40b/", NetworkHost.canonicalUri("webdav://a%40b/"));
++        assertNull(NetworkHost.parseAuthority("evil%2Fx"));
++        assertNull(NetworkHost.parseAuthority("a%40b:80"));
++        // user info and path keep their boundaries
++        assertEquals("sftp://u%40x:p%2F@[::1]:22/a%2Fb/c",
++                NetworkHost.canonicalUri("sftp://u%40x:p%2F@[0::1]:22/a%2Fb/c"));
++        assertEquals("ftp://[::1]:21/", NetworkHost.canonicalUri("ftp://%5B::1%5D%3A21/"));
++    }
++
++    @Test
++    public void comparableKeyIgnoresPathEscapingButKeepsEncodedSlash() {
++        assertEquals(NetworkHost.comparableKey("webdav://nas/My Movies/"),
++                NetworkHost.comparableKey("webdav://nas/My%20Movies/"));
++        assertEquals(NetworkHost.comparableKey("smb://nas/Filmé/"),
++                NetworkHost.comparableKey("smb://nas/Film%C3%A9/"));
++        assertFalse(NetworkHost.comparableKey("webdav://nas/a%2Fb/")
++                .equals(NetworkHost.comparableKey("webdav://nas/a/b/")));
++        // '#' and '?' are folder characters in credential keys, never a query or fragment
++        assertEquals(NetworkHost.comparableKey("webdav://nas/Films/#Archive/"),
++                NetworkHost.comparableKey("webdav://nas/Films/%23Archive/"));
++        assertFalse(NetworkHost.comparableKey("webdav://nas/Films/#Archive/")
++                .equals(NetworkHost.comparableKey("webdav://nas/Films/")));
++        assertEquals(NetworkHost.comparableKey("webdav://nas/What?/"),
++                NetworkHost.comparableKey("webdav://nas/What%3F/"));
++    }
++
++    @Test
++    public void comparableKeyKeepsSupplementaryCharacters() {
++        String movie = "🎬";
++        String music = "🎵";
++        assertEquals(NetworkHost.comparableKey("webdav://nas/" + movie + "%20Night/"),
++                NetworkHost.comparableKey("webdav://nas/%F0%9F%8E%AC%20Night/"));
++        assertEquals(NetworkHost.comparableKey("webdav://nas/" + movie + "%20Night/"),
++                NetworkHost.comparableKey("webdav://nas/" + movie + " Night/"));
++        assertFalse(NetworkHost.comparableKey("webdav://nas/" + movie + "%20Night/")
++                .equals(NetworkHost.comparableKey("webdav://nas/" + music + "%20Night/")));
++        assertTrue(NetworkHost.comparableKey("webdav://nas/" + movie + "%20Night/").contains(movie + " Night"));
++    }
++
++    @Test
++    public void typedFolderNamesRoundTripThroughFormUris() {
++        // the forms receive decoded folder names and escape them with FileUtils.escapeUriPathDelimiters
++        String hash = "webdav://nas" + FileUtils.escapeUriPathDelimiters("/Films/#Archive/");
++        String percent = "webdav://nas" + FileUtils.escapeUriPathDelimiters("/Films/%23Archive/");
++        assertEquals("webdav://nas/Films/%23Archive/", hash);
++        assertEquals("webdav://nas/Films/%2523Archive/", percent);
++        assertEquals("/Films/#Archive/", Uri.parse(hash).getPath());
++        assertEquals("/Films/%23Archive/", Uri.parse(percent).getPath());
++        assertFalse(NetworkHost.comparableKey(hash).equals(NetworkHost.comparableKey(percent)));
++        assertEquals("webdav://nas/My Movies/", "webdav://nas" + FileUtils.escapeUriPathDelimiters("/My Movies/"));
++    }
++
++    @Test
++    public void folderKeyIgnoresTrailingSlash() {
++        assertEquals(NetworkHost.folderKey("ftp://nas/Movies/"), NetworkHost.folderKey("ftp://nas:21/Movies"));
++        assertEquals("ftp://nas:21", NetworkHost.folderKey("ftp://nas/"));
++        assertFalse(NetworkHost.folderKey("ftp://nas/Movies").equals(NetworkHost.folderKey("ftp://nas/Movies2")));
++    }
++}
+diff --git a/test/java/com/archos/filecorelibrary/samba/MdnsDiscoveryHostTest.java b/test/java/com/archos/filecorelibrary/samba/MdnsDiscoveryHostTest.java
+new file mode 100644
+index 0000000..654c902
+--- /dev/null
++++ b/test/java/com/archos/filecorelibrary/samba/MdnsDiscoveryHostTest.java
+@@ -0,0 +1,173 @@
++// Copyright 2026 Courville Software
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//      http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++package com.archos.filecorelibrary.samba;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertTrue;
++import static org.junit.Assert.assertNull;
++
++import android.content.Context;
++import android.net.ConnectivityManager;
++import android.net.LinkAddress;
++import android.net.LinkProperties;
++import android.net.Network;
++import android.net.nsd.NsdManager;
++import android.net.nsd.NsdServiceInfo;
++
++import androidx.test.core.app.ApplicationProvider;
++
++import com.archos.filecorelibrary.NetworkHost;
++
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.RobolectricTestRunner;
++import org.robolectric.annotation.Config;
++import org.robolectric.shadow.api.Shadow;
++import org.robolectric.shadows.ShadowConnectivityManager;
++import org.robolectric.shadows.ShadowNetwork;
++import org.robolectric.util.ReflectionHelpers;
++import org.robolectric.util.ReflectionHelpers.ClassParameter;
++
++import java.net.Inet6Address;
++import java.net.InetAddress;
++import java.lang.reflect.Constructor;
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.List;
++
++/** mDNS SMB results must become usable smb:// URIs, IPv6-only servers included. */
++@RunWith(RobolectricTestRunner.class)
++@Config(sdk = {24, 34})
++public class MdnsDiscoveryHostTest {
++
++    @Test
++    public void ipv4StaysAsIs() throws Exception {
++        assertEquals("192.168.1.10", MdnsDiscovery.smbHost(InetAddress.getByName("192.168.1.10")));
++    }
++
++    @Test
++    public void routableIPv6IsBracketedInTheUri() throws Exception {
++        String host = MdnsDiscovery.smbHost(InetAddress.getByName("2001:db8:0:0:0:0:0:5"));
++        assertEquals("2001:db8::5", host);
++        assertEquals("smb://[2001:db8::5]/", NetworkHost.buildUri("smb", host, -1, "/"));
++        assertEquals("fd00::5", MdnsDiscovery.smbHost(InetAddress.getByName("fd00::5")));
++    }
++
++    @Test
++    public void scopeIdOfRoutableIPv6IsDropped() throws Exception {
++        byte[] bytes = InetAddress.getByName("2001:db8::5").getAddress();
++        assertEquals("2001:db8::5", MdnsDiscovery.smbHost(Inet6Address.getByAddress(null, bytes, 3)));
++    }
++
++    @Test
++    public void nonUnicastAddressesAreSkipped() throws Exception {
++        for (String address : new String[]{"ff02::1", "::", "::1", "fec0::1", "224.0.0.251", "0.0.0.0", "127.0.0.1"})
++            assertNull(address, MdnsDiscovery.smbHost(InetAddress.getByName(address)));
++    }
++
++    @Test
++    public void dualStackClientPrefersIPv4() throws Exception {
++        assertEquals(InetAddress.getByName("fd00::5"),
++                MdnsDiscovery.pickAddress(addresses("ff02::1", "fe80::1", "fd00::5"), true));
++        assertEquals(InetAddress.getByName("192.168.1.10"),
++                MdnsDiscovery.pickAddress(addresses("fd00::5", "224.0.0.251", "192.168.1.10"), true));
++        assertNull(MdnsDiscovery.pickAddress(addresses("ff02::1", "fe80::1"), true));
++    }
++
++    @Test
++    public void ipv6OnlyClientPrefersIPv6() throws Exception {
++        assertEquals(InetAddress.getByName("fd00::5"),
++                MdnsDiscovery.pickAddress(addresses("192.168.1.10", "ff02::1", "fd00::5"), false));
++        // IPv4 stays a fallback: local address detection can miss an IPv4 address
++        assertEquals(InetAddress.getByName("192.168.1.10"),
++                MdnsDiscovery.pickAddress(addresses("fe80::1", "192.168.1.10"), false));
++    }
++
++    @Test
++    public void advertisedPortIsKept() throws Exception {
++        InetAddress server = InetAddress.getByName("fd00::5");
++        assertEquals("smb://[fd00::5]:1445/", MdnsDiscovery.smbUri(server, 1445));
++        assertEquals("smb://[fd00::5]/", MdnsDiscovery.smbUri(server, 445));
++        assertEquals("smb://[fd00::5]/", MdnsDiscovery.smbUri(server, 0));
++        assertEquals("smb://192.168.1.10:1445/", MdnsDiscovery.smbUri(InetAddress.getByName("192.168.1.10"), 1445));
++        assertNull(MdnsDiscovery.smbUri(InetAddress.getByName("ff02::1"), 445));
++    }
++
++    private static List<InetAddress> addresses(String... literals) throws Exception {
++        List<InetAddress> list = new ArrayList<>();
++        for (String literal : literals) list.add(InetAddress.getByName(literal));
++        return list;
++    }
++
++    @Test
++    public void linkLocalIPv6IsSkipped() throws Exception {
++        assertNull(MdnsDiscovery.smbHost(InetAddress.getByName("fe80::1")));
++        byte[] bytes = InetAddress.getByName("fe80::1").getAddress();
++        assertNull(MdnsDiscovery.smbHost(Inet6Address.getByAddress(null, bytes, 3)));
++        assertNull(MdnsDiscovery.smbHost(null));
++    }
++
++    @Test
++    public void linkAddressesDecideTheFamily() throws Exception {
++        assertTrue(MdnsDiscovery.linkHasIPv4(Arrays.asList(InetAddress.getByName("fd00::8"), InetAddress.getByName("192.168.30.8")), false));
++        assertFalse(MdnsDiscovery.linkHasIPv4(Arrays.asList(InetAddress.getByName("fd00::8")), true));
++        assertTrue(MdnsDiscovery.linkHasIPv4(new ArrayList<>(), true));
++        assertFalse(MdnsDiscovery.linkHasIPv4(null, false));
++    }
++
++    // IPv4 on Ethernet must not make a service found on IPv6-only Wi-Fi register its IPv4 address
++    @Test
++    @Config(sdk = 34)
++    public void serviceNetworkDecidesTheFamily() throws Exception {
++        Context context = ApplicationProvider.getApplicationContext();
++        Network wifi = ShadowNetwork.newInstance(101);
++        LinkProperties lp = new LinkProperties();
++        ReflectionHelpers.callInstanceMethod(lp, "addLinkAddress", ClassParameter.from(LinkAddress.class,
++                ReflectionHelpers.callConstructor(LinkAddress.class,
++                        ClassParameter.from(InetAddress.class, InetAddress.getByName("fd00::8")),
++                        ClassParameter.from(int.class, 64))));
++        ShadowConnectivityManager shadow = Shadow.extract(context.getSystemService(Context.CONNECTIVITY_SERVICE));
++        shadow.setLinkProperties(wifi, lp);
++
++        List<String> found = new ArrayList<>();
++        InternalDiscoveryListener listener = new InternalDiscoveryListener() {
++            @Override
++            public void onShareFound(InternalDiscovery source, String workgroupName, String shareName, String shareAddress) {
++                found.add(shareAddress);
++            }
++
++            @Override
++            public void onInternalDiscoveryEnd(InternalDiscovery discovery, boolean aborted) { }
++        };
++        // the client-wide preference comes from the IPv4 Ethernet link
++        MdnsDiscovery discovery = new MdnsDiscovery(listener, context, 10000, true);
++        NsdServiceInfo info = new NsdServiceInfo();
++        info.setServiceName("NAS");
++        info.setServiceType("_smb._tcp");
++        info.setPort(445);
++        info.setNetwork(wifi);
++        info.setHostAddresses(Arrays.asList(InetAddress.getByName("192.168.50.5"), InetAddress.getByName("fd00::5")));
++        resolveListener(discovery, info).onServiceResolved(info);
++        assertEquals(List.of("smb://[fd00::5]/"), found);
++    }
++
++    private static NsdManager.ResolveListener resolveListener(MdnsDiscovery discovery, NsdServiceInfo info) throws Exception {
++        Class<?> type = Class.forName(MdnsDiscovery.class.getName() + "$MdnsResolveListener");
++        Constructor<?> constructor = type.getDeclaredConstructor(MdnsDiscovery.class, NsdServiceInfo.class, int.class);
++        constructor.setAccessible(true);
++        return (NsdManager.ResolveListener) constructor.newInstance(discovery, info, 0);
++    }
++}
+diff --git a/test/java/com/archos/filecorelibrary/samba/MdnsDiscoveryLifecycleTest.java b/test/java/com/archos/filecorelibrary/samba/MdnsDiscoveryLifecycleTest.java
+new file mode 100644
+index 0000000..dc6d4ca
+--- /dev/null
++++ b/test/java/com/archos/filecorelibrary/samba/MdnsDiscoveryLifecycleTest.java
+@@ -0,0 +1,142 @@
++// Copyright 2026 Courville Software
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//      http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++package com.archos.filecorelibrary.samba;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertTrue;
++
++import android.content.Context;
++import android.net.nsd.NsdManager;
++import android.net.nsd.NsdServiceInfo;
++
++import androidx.test.core.app.ApplicationProvider;
++
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.RobolectricTestRunner;
++import org.robolectric.annotation.Config;
++import org.robolectric.shadows.ShadowLooper;
++
++import java.lang.reflect.Constructor;
++import java.lang.reflect.Field;
++import java.net.InetAddress;
++import java.util.ArrayList;
++import java.util.List;
++
++/** mDNS discovery must report itself running, then end like the UDP and TCP probes. */
++@RunWith(RobolectricTestRunner.class)
++@Config(sdk = {24, 34})
++public class MdnsDiscoveryLifecycleTest {
++
++    private static final int DURATION_MS = 10000;
++
++    private final Context context = ApplicationProvider.getApplicationContext();
++    private final List<Boolean> ends = new ArrayList<>();
++    private final List<String> found = new ArrayList<>();
++
++    private final InternalDiscoveryListener listener = new InternalDiscoveryListener() {
++        @Override
++        public void onShareFound(InternalDiscovery source, String workgroupName, String shareName, String shareAddress) {
++            found.add(shareName + " " + shareAddress);
++        }
++
++        @Override
++        public void onInternalDiscoveryEnd(InternalDiscovery discovery, boolean aborted) {
++            ends.add(aborted);
++        }
++    };
++
++    @Test
++    public void runsUntilItsDurationThenEnds() {
++        MdnsDiscovery discovery = new MdnsDiscovery(listener, context, DURATION_MS, false);
++        assertFalse(discovery.isAlive());
++        discovery.start();
++        assertTrue(discovery.isAlive());
++        ShadowLooper.idleMainLooper(DURATION_MS - 1, java.util.concurrent.TimeUnit.MILLISECONDS);
++        assertTrue(discovery.isAlive());
++        ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.MILLISECONDS);
++        assertFalse(discovery.isAlive());
++        assertEquals(List.of(false), ends);
++    }
++
++    @Test
++    public void abortEndsOnce() {
++        MdnsDiscovery discovery = new MdnsDiscovery(listener, context, DURATION_MS, true);
++        discovery.start();
++        discovery.abort();
++        assertFalse(discovery.isAlive());
++        ShadowLooper.idleMainLooper(DURATION_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
++        discovery.abort();
++        assertEquals(List.of(true), ends);
++    }
++
++    @Test
++    public void ipv6OnlyDiscoveryKeepsRunningState() {
++        SambaDiscovery samba = new SambaDiscovery(context);
++        List<InternalDiscovery> discoveries = samba.createDiscoveries(null);
++        assertEquals(1, discoveries.size());
++        discoveries.get(0).start();
++        assertTrue(discoveries.get(0).isAlive());
++        discoveries.get(0).abort();
++    }
++
++    @Test
++    public void startFailureEndsOnce() throws Exception {
++        MdnsDiscovery discovery = new MdnsDiscovery(listener, context, DURATION_MS, true);
++        discovery.start();
++        discoveryListener(discovery).onStartDiscoveryFailed("_smb._tcp", NsdManager.FAILURE_INTERNAL_ERROR);
++        assertFalse(discovery.isAlive());
++        assertEquals(List.of(false), ends);
++        // the timer is cancelled and a later abort reports nothing more
++        ShadowLooper.idleMainLooper(DURATION_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
++        discovery.abort();
++        assertEquals(List.of(false), ends);
++    }
++
++    @Test
++    public void timedOutScanKeepsLateResolution() throws Exception {
++        MdnsDiscovery discovery = new MdnsDiscovery(listener, context, DURATION_MS, true);
++        discovery.start();
++        NsdManager.ResolveListener pending = resolveListener(discovery, service("NAS", "fd00::1"));
++        ShadowLooper.idleMainLooper(DURATION_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
++        assertFalse(discovery.isAlive());
++        pending.onServiceResolved(service("NAS", "fd00::1"));
++        assertEquals(List.of("NAS smb://[fd00::1]/"), found);
++    }
++
++    @SuppressWarnings("deprecation") // setHost(): the only setter up to API 33
++    private static NsdServiceInfo service(String name, String address) throws Exception {
++        NsdServiceInfo info = new NsdServiceInfo();
++        info.setServiceName(name);
++        info.setServiceType("_smb._tcp");
++        info.setPort(445);
++        info.setHost(InetAddress.getByName(address));
++        return info;
++    }
++
++    private static NsdManager.DiscoveryListener discoveryListener(MdnsDiscovery discovery) throws Exception {
++        Field field = MdnsDiscovery.class.getDeclaredField("mMdnsListener");
++        field.setAccessible(true);
++        return (NsdManager.DiscoveryListener) field.get(discovery);
++    }
++
++    private static NsdManager.ResolveListener resolveListener(MdnsDiscovery discovery, NsdServiceInfo info) throws Exception {
++        Class<?> type = Class.forName(MdnsDiscovery.class.getName() + "$MdnsResolveListener");
++        Constructor<?> constructor = type.getDeclaredConstructor(MdnsDiscovery.class, NsdServiceInfo.class, int.class);
++        constructor.setAccessible(true);
++        return (NsdManager.ResolveListener) constructor.newInstance(discovery, info, 0);
++    }
++}
+diff --git a/test/java/com/archos/filecorelibrary/samba/NetworkCredentialsDatabaseLookupTest.java b/test/java/com/archos/filecorelibrary/samba/NetworkCredentialsDatabaseLookupTest.java
+new file mode 100644
+index 0000000..f6d3e80
+--- /dev/null
++++ b/test/java/com/archos/filecorelibrary/samba/NetworkCredentialsDatabaseLookupTest.java
+@@ -0,0 +1,416 @@
++// Copyright 2026 Courville Software
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//      http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++package com.archos.filecorelibrary.samba;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertNull;
++import static org.junit.Assert.assertTrue;
++
++import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase.Credential;
++
++import org.junit.Before;
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.RobolectricTestRunner;
++import org.robolectric.annotation.Config;
++
++/** Credential selection through the public lookup, across entry point spellings. */
++@RunWith(RobolectricTestRunner.class)
++@Config(sdk = {24, 34})
++public class NetworkCredentialsDatabaseLookupTest {
++
++    private NetworkCredentialsDatabase db;
++
++    @Before
++    public void setUp() {
++        db = new NetworkCredentialsDatabase();
++    }
++
++    private void add(String user, String uri) {
++        db.addCredential(new Credential(user, "pass", uri, "", true));
++    }
++
++    private String userFor(String uri) {
++        Credential cred = db.getCredential(uri);
++        return cred == null ? null : cred.getUsername();
++    }
++
++    @Test
++    public void folderCredentialWinsOverRootAcrossPortSpellings() {
++        add("root", "webdav://[::1]/");
++        add("movies", "webdav://[::1]:80/movies/");
++        assertEquals("movies", userFor("webdav://[::1]/movies/title"));
++        assertEquals("movies", userFor("webdav://[0:0::1]:80/movies/"));
++        assertEquals("root", userFor("webdav://[::1]/music/"));
++        assertEquals("root", userFor("webdav://[::1]/moviesbis/"));
++    }
++
++    @Test
++    public void pastedShortcutFindsFormCredential() {
++        // server form key: canonical host, explicit default port, unencoded path
++        add("form", "webdav://[200:db8::1]:8080/My Movies/");
++        assertEquals("form", userFor("webdav://[0200:0db8:0:0:0:0:0:1]:8080/My%20Movies/film.mkv"));
++        assertNull(userFor("webdav://[200:db8::1]/My%20Movies/"));
++        add("ftp", "ftp://[200:db8::1]:21/");
++        assertEquals("ftp", userFor("ftp://[200:db8::1]/pub/"));
++    }
++
++    @Test
++    public void encodedSlashIsNotAFolderBoundary() {
++        add("ab", "webdav://nas/a%2Fb/");
++        assertNull(userFor("webdav://nas/a/b/c"));
++        assertEquals("ab", userFor("webdav://nas/a%2Fb/c"));
++    }
++
++    @Test
++    public void reenteredCredentialSupersedesEquivalentSpelling() {
++        add("old", "ftp://nas%3A21/Movies/");
++        add("new", "ftp://nas:21/Movies/");
++        assertEquals("new", userFor("ftp://nas:21/Movies/film.mkv"));
++        assertEquals("new", userFor("ftp://nas/Movies/"));
++        add("other", "ftp://nas:21/Music/");
++        assertEquals("other", userFor("ftp://nas/Music/a.mp3"));
++        assertEquals("new", userFor("ftp://nas/Movies/"));
++    }
++
++    @Test
++    public void reenteredCredentialSupersedesAfterReload() {
++        android.content.Context context = androidx.test.core.app.ApplicationProvider.getApplicationContext();
++        db.loadCredentials(context);
++        db.saveCredential(new Credential("old", "pass", "ftp://nas%3A21/Movies/", "", false));
++        db.saveCredential(new Credential("new", "pass", "ftp://nas:21/Movies/", "", false));
++        assertEquals("new", userFor("ftp://nas:21/Movies/film.mkv"));
++        NetworkCredentialsDatabase reloaded = new NetworkCredentialsDatabase();
++        reloaded.loadCredentials(context);
++        assertEquals("new", reloaded.getCredential("ftp://nas:21/Movies/film.mkv").getUsername());
++        assertEquals(1, reloaded.getAllPersistentCredentials().size());
++    }
++
++    @Test
++    public void savingAfterTemporaryUseReplacesStoredRow() {
++        android.content.Context context = androidx.test.core.app.ApplicationProvider.getApplicationContext();
++        db.loadCredentials(context);
++        db.saveCredential(new Credential("old", "pass", "ftp://nas%3A21/Movies/", "", false));
++        // temporary login first: replaces the old spelling in memory only
++        db.addCredential(new Credential("temp", "pass", "ftp://nas:21/Movies/", "", true));
++        db.saveCredential(new Credential("new", "pass", "ftp://nas:21/Movies/", "", false));
++        NetworkCredentialsDatabase reloaded = new NetworkCredentialsDatabase();
++        reloaded.loadCredentials(context);
++        assertEquals("new", reloaded.getCredential("ftp://nas:21/Movies/film.mkv").getUsername());
++        assertEquals(1, reloaded.getAllPersistentCredentials().size());
++    }
++
++    @Test
++    public void temporaryLoginBeforeLoadingSurvivesOlderSavedRow() {
++        android.content.Context context = androidx.test.core.app.ApplicationProvider.getApplicationContext();
++        db.loadCredentials(context);
++        db.saveCredential(new Credential("saved", "pass", "webdav://[::1]:80/Movies/", "", false));
++        db.saveCredential(new Credential("music", "pass", "webdav://[::1]/Music/", "", false));
++        NetworkCredentialsDatabase startup = new NetworkCredentialsDatabase();
++        startup.addCredential(new Credential("temp", "pass", "webdav://[::1]/Movies/", "", true));
++        assertEquals("temp", startup.getCredential("webdav://[::1]/Movies/film.mkv").getUsername());
++        startup.loadCredentials(context);
++        assertEquals("temp", startup.getCredential("webdav://[::1]/Movies/film.mkv").getUsername());
++        assertEquals("temp", startup.getCredential("webdav://[::1]:80/Movies/film.mkv").getUsername());
++        // rows for other folders still load
++        assertEquals("music", startup.getCredential("webdav://[::1]/Music/a.mp3").getUsername());
++    }
++
++    // Robolectric does not deliver FileObserver events: signal the change the observer would report
++    private static void legacySettingsChanged() {
++        try {
++            java.lang.reflect.Field checkerField = SambaConfigurationCache.class.getDeclaredField("mChecker");
++            checkerField.setAccessible(true);
++            Object checker = checkerField.get(SambaConfigurationCache.INSTANCE);
++            java.lang.reflect.Field changed = checker.getClass().getDeclaredField("mHasChanged");
++            changed.setAccessible(true);
++            ((java.util.concurrent.atomic.AtomicBoolean) changed.get(checker)).set(true);
++        } catch (ReflectiveOperationException e) {
++            throw new AssertionError(e);
++        }
++    }
++
++    @Test
++    public void temporaryLoginBeforeLoadingSurvivesLegacySmbImport() {
++        android.content.Context context = androidx.test.core.app.ApplicationProvider.getApplicationContext();
++        new java.io.File(SambaConfiguration.configFile).getParentFile().mkdirs();
++        SambaSingleSetting legacy = new SambaSingleSetting("nas", "Movies");
++        legacy.setUsername("legacy");
++        legacy.setPassword("pass");
++        SambaConfiguration.setSingleSetting(legacy);
++        legacySettingsChanged();
++        assertEquals(1, SambaConfiguration.getSingleSettingList().size());
++        db.addCredential(new Credential("temp", "pass", "smb://nas:445/Movies/", "", true));
++        db.loadCredentials(context);
++        legacySettingsChanged();
++        assertTrue(SambaConfiguration.getSingleSettingList().isEmpty());
++        assertEquals("temp", userFor("smb://nas:445/Movies/film.mkv"));
++        assertEquals("temp", userFor("smb://nas/Movies/film.mkv"));
++        // the migrated account is still persisted for the next start
++        NetworkCredentialsDatabase reloaded = new NetworkCredentialsDatabase();
++        reloaded.loadCredentials(context);
++        assertEquals("legacy", reloaded.getCredential("smb://nas/Movies/film.mkv").getUsername());
++    }
++
++    @Test
++    public void legacySmbImportKeepsSavedAccountUnderOtherSpelling() {
++        android.content.Context context = androidx.test.core.app.ApplicationProvider.getApplicationContext();
++        db.loadCredentials(context);
++        db.saveCredential(new Credential("saved", "pass", "smb://nas:445/Movies/", "", false));
++        new java.io.File(SambaConfiguration.configFile).getParentFile().mkdirs();
++        SambaSingleSetting legacy = new SambaSingleSetting("nas", "Movies");
++        legacy.setUsername("legacy");
++        legacy.setPassword("pass");
++        SambaConfiguration.setSingleSetting(legacy);
++        legacySettingsChanged();
++        NetworkCredentialsDatabase upgraded = new NetworkCredentialsDatabase();
++        upgraded.loadCredentials(context);
++        legacySettingsChanged();
++        assertTrue(SambaConfiguration.getSingleSettingList().isEmpty());
++        assertEquals("saved", upgraded.getCredential("smb://nas:445/Movies/").getUsername());
++        assertEquals("legacy", upgraded.getCredential("smb://nas/Movies").getUsername());
++        NetworkCredentialsDatabase restarted = new NetworkCredentialsDatabase();
++        restarted.loadCredentials(context);
++        assertEquals("saved", restarted.getCredential("smb://nas:445/Movies/").getUsername());
++        assertEquals("legacy", restarted.getCredential("smb://nas/Movies").getUsername());
++        assertEquals(2, restarted.getAllPersistentCredentials().size());
++        // a later save by the user still replaces both spellings
++        restarted.saveCredential(new Credential("new", "pass", "smb://nas/Movies/", "", false));
++        NetworkCredentialsDatabase again = new NetworkCredentialsDatabase();
++        again.loadCredentials(context);
++        assertEquals("new", again.getCredential("smb://nas:445/Movies/").getUsername());
++        assertEquals(1, again.getAllPersistentCredentials().size());
++    }
++
++    @Test
++    public void trailingSlashSpellingsReplaceEachOtherInBothOrders() {
++        android.content.Context context = androidx.test.core.app.ApplicationProvider.getApplicationContext();
++        db.loadCredentials(context);
++        db.saveCredential(new Credential("music", "pass", "ftp://nas/Music/", "", false));
++        db.saveCredential(new Credential("slash", "pass", "ftp://nas/Movies/", "", false));
++        db.saveCredential(new Credential("noslash", "pass", "ftp://nas/Movies", "", false));
++        NetworkCredentialsDatabase reloaded = new NetworkCredentialsDatabase();
++        reloaded.loadCredentials(context);
++        assertEquals("noslash", reloaded.getCredential("ftp://nas/Movies/film.mkv").getUsername());
++        db.saveCredential(new Credential("slash2", "pass", "ftp://nas:21/Movies/", "", false));
++        reloaded = new NetworkCredentialsDatabase();
++        reloaded.loadCredentials(context);
++        assertEquals("slash2", reloaded.getCredential("ftp://nas/Movies").getUsername());
++        assertEquals("music", reloaded.getCredential("ftp://nas/Music/a.mp3").getUsername());
++        assertEquals(2, reloaded.getAllPersistentCredentials().size());
++    }
++
++    @Test
++    public void upgradedDuplicateSpellingsFollowTheRequestedUri() throws Exception {
++        android.content.Context context = androidx.test.core.app.ApplicationProvider.getApplicationContext();
++        db.loadCredentials(context); // creates the schema
++        // rows an older version could store side by side for the same folder
++        seedLegacyRows(context, new String[][]{{"encoded", "ftp://nas%3A21/Movies/"}, {"plain", "ftp://nas:21/Movies/"}});
++        for (int i = 0; i < 2; i++) {
++            NetworkCredentialsDatabase upgraded = new NetworkCredentialsDatabase();
++            upgraded.loadCredentials(context);
++            assertEquals(2, upgraded.getAllPersistentCredentials().size());
++            assertEquals("plain", upgraded.getCredential("ftp://nas:21/Movies/").getUsername());
++            assertEquals("plain", upgraded.getCredential("ftp://nas:21/Movies/film.mkv").getUsername());
++            assertEquals("encoded", upgraded.getCredential("ftp://nas%3A21/Movies/").getUsername());
++            assertEquals("encoded", upgraded.getCredential("ftp://nas%3A21/Movies/film.mkv").getUsername());
++            // other spellings resolve deterministically, still to a folder credential
++            assertEquals("encoded", upgraded.getCredential("ftp://nas/Movies/film.mkv").getUsername());
++        }
++    }
++
++    // rows an older version could store side by side, written straight to SQLite
++    private static void seedLegacyRows(android.content.Context context, String[][] rows) throws Exception {
++        java.lang.reflect.Method encrypt = NetworkCredentialsDatabase.class.getDeclaredMethod("encrypt", String.class);
++        encrypt.setAccessible(true);
++        try (android.database.sqlite.SQLiteDatabase sql = android.database.sqlite.SQLiteDatabase.openDatabase(
++                context.getDatabasePath("credentials_db").getPath(), null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE)) {
++            for (String[] row : rows) {
++                android.content.ContentValues cv = new android.content.ContentValues();
++                cv.put("path", row[1]);
++                cv.put("username", row[0]);
++                cv.put("domain", "");
++                cv.put("password", (String) encrypt.invoke(null, "pass"));
++                sql.insert("credentials_table", null, cv);
++            }
++        }
++    }
++
++    @Test
++    public void exactLegacySpellingWinsOverTrailingSlashVariant() throws Exception {
++        android.content.Context context = androidx.test.core.app.ApplicationProvider.getApplicationContext();
++        db.loadCredentials(context);
++        seedLegacyRows(context, new String[][]{{"noslash", "ftp://nas/Movies"}, {"slash", "ftp://nas/Movies/"}});
++        NetworkCredentialsDatabase upgraded = new NetworkCredentialsDatabase();
++        upgraded.loadCredentials(context);
++        assertEquals("slash", upgraded.getCredential("ftp://nas/Movies/").getUsername());
++        assertEquals("noslash", upgraded.getCredential("ftp://nas/Movies").getUsername());
++        assertEquals("noslash", upgraded.getCredential("ftp://nas/Movies/film.mkv").getUsername());
++    }
++
++    private static java.lang.reflect.Field credentialsField() throws Exception {
++        java.lang.reflect.Field field = NetworkCredentialsDatabase.class.getDeclaredField("mCredentials");
++        field.setAccessible(true);
++        return field;
++    }
++
++    @Test
++    public void readerPausedMidScanNeverReturnsParent() throws Exception {
++        add("root", "ftp://nas/");
++        add("old", "ftp://nas%3A21/Movies/");
++        add("zz", "ftp://other/");
++        java.util.concurrent.CountDownLatch readerPaused = new java.util.concurrent.CountDownLatch(1);
++        java.util.concurrent.CountDownLatch resumeReader = new java.util.concurrent.CountDownLatch(1);
++        Thread[] reader = new Thread[1];
++        java.util.concurrent.ConcurrentHashMap<String, Credential> spy = new java.util.concurrent.ConcurrentHashMap<String, Credential>() {
++            @Override
++            public java.util.Collection<Credential> values() {
++                java.util.Collection<Credential> values = super.values();
++                if (Thread.currentThread() != reader[0]) return values;
++                return new java.util.AbstractCollection<Credential>() {
++                    @Override
++                    public java.util.Iterator<Credential> iterator() {
++                        java.util.Iterator<Credential> it = values.iterator();
++                        return new java.util.Iterator<Credential>() {
++                            boolean paused;
++                            @Override
++                            public boolean hasNext() { return it.hasNext(); }
++                            @Override
++                            public Credential next() {
++                                Credential c = it.next();
++                                if (!paused) {
++                                    paused = true;
++                                    readerPaused.countDown();
++                                    try { resumeReader.await(5, java.util.concurrent.TimeUnit.SECONDS); }
++                                    catch (InterruptedException e) { Thread.currentThread().interrupt(); }
++                                }
++                                return c;
++                            }
++                        };
++                    }
++                    @Override
++                    public int size() { return values.size(); }
++                };
++            }
++        };
++        java.lang.reflect.Field field = credentialsField();
++        @SuppressWarnings("unchecked")
++        java.util.Map<String, Credential> current = (java.util.Map<String, Credential>) field.get(db);
++        spy.putAll(current);
++        field.set(db, spy);
++        String[] readerResult = new String[1];
++        reader[0] = new Thread(() -> readerResult[0] = userFor("ftp://nas/Movies/film.mkv"));
++        reader[0].start();
++        org.junit.Assert.assertTrue(readerPaused.await(5, java.util.concurrent.TimeUnit.SECONDS));
++        Thread writer = new Thread(() -> add("new", "ftp://nas:21/Movies/"));
++        writer.start();
++        writer.join(300); // the replacement waits for the reader's lock
++        org.junit.Assert.assertTrue("replacement must not run during a lookup", writer.isAlive());
++        resumeReader.countDown();
++        reader[0].join(5000);
++        writer.join(5000);
++        assertEquals("old", readerResult[0]);
++        assertEquals("new", userFor("ftp://nas/Movies/film.mkv"));
++    }
++
++    @Test
++    public void overlappingReplacementsKeepAFolderCredential() throws Exception {
++        add("root", "ftp://nas/");
++        add("old", "ftp://nas/Movies/");
++        // without serialization both writers insert, then each removes the other's entry
++        java.util.concurrent.CyclicBarrier bothInserted = new java.util.concurrent.CyclicBarrier(2);
++        java.util.concurrent.ConcurrentHashMap<String, Credential> spy = new java.util.concurrent.ConcurrentHashMap<String, Credential>() {
++            @Override
++            public Credential put(String k, Credential v) {
++                Credential previous = super.put(k, v);
++                if (k.contains("Movies")) {
++                    try { bothInserted.await(300, java.util.concurrent.TimeUnit.MILLISECONDS); }
++                    catch (Exception e) { /* serialized writers never meet here */ }
++                }
++                return previous;
++            }
++        };
++        java.lang.reflect.Field field = credentialsField();
++        @SuppressWarnings("unchecked")
++        java.util.Map<String, Credential> current = (java.util.Map<String, Credential>) field.get(db);
++        spy.putAll(current);
++        field.set(db, spy);
++        Thread first = new Thread(() -> add("first", "ftp://nas%3A21/Movies/"));
++        Thread second = new Thread(() -> add("second", "ftp://nas:21/Movies"));
++        first.start();
++        second.start();
++        first.join(5000);
++        second.join(5000);
++        String user = userFor("ftp://nas/Movies/film.mkv");
++        org.junit.Assert.assertTrue("folder credential lost: " + user, "first".equals(user) || "second".equals(user));
++        int folderEntries = 0;
++        for (String k : spy.keySet()) if (k.contains("Movies")) folderEntries++;
++        assertEquals(1, folderEntries);
++    }
++
++    @Test
++    public void lookupDuringReplacementNeverFallsBackToParent() throws Exception {
++        add("root", "ftp://nas/");
++        add("old", "ftp://nas%3A21/Movies/");
++        java.util.List<String> seen = new java.util.ArrayList<>();
++        java.util.concurrent.ConcurrentHashMap<String, Credential> spy = new java.util.concurrent.ConcurrentHashMap<String, Credential>() {
++            @Override
++            public Credential remove(Object k) {
++                seen.add(userFor("ftp://nas/Movies/film.mkv")); // a reader interleaved with the update
++                return super.remove(k);
++            }
++            @Override
++            public Credential put(String k, Credential v) {
++                seen.add(userFor("ftp://nas/Movies/film.mkv"));
++                return super.put(k, v);
++            }
++        };
++        java.lang.reflect.Field field = NetworkCredentialsDatabase.class.getDeclaredField("mCredentials");
++        field.setAccessible(true);
++        @SuppressWarnings("unchecked")
++        java.util.Map<String, Credential> current = (java.util.Map<String, Credential>) field.get(db);
++        spy.putAll(current);
++        field.set(db, spy);
++        seen.clear();
++        add("new", "ftp://nas:21/Movies/");
++        assertEquals("new", userFor("ftp://nas/Movies/film.mkv"));
++        assertEquals(false, seen.isEmpty());
++        for (String user : seen) assertEquals(true, "old".equals(user) || "new".equals(user));
++    }
++
++    @Test
++    public void literalHashFolderDoesNotWidenScope() {
++        // key built by the server form from the folder "/Films/#Archive/"
++        add("archive", "webdav://nas/Films/%23Archive/");
++        assertEquals("archive", userFor("webdav://nas/Films/%23Archive/a.mkv"));
++        assertNull(userFor("webdav://nas/Films/Other/"));
++        // raw key stored by older versions keeps the same narrow scope
++        add("raw", "webdav://nas2/Films/#Archive/");
++        assertEquals("raw", userFor("webdav://nas2/Films/%23Archive/a.mkv"));
++        assertNull(userFor("webdav://nas2/Films/Other/"));
++    }
++
++    @Test
++    public void legacyKeysStillMatchOrAreIgnored() {
++        add("encoded", "ftp://nas.lan%3A2121/");
++        assertEquals("encoded", userFor("ftp://nas.lan:2121/dir/"));
++        add("host", "smb://NAS/share");
++        assertEquals("host", userFor("smb://nas:445/share/sub"));
++        // an unbracketed IPv6 key saved by older versions is never returned, even on exact match
++        add("broken", "webdav://200:db8::1:8080/");
++        assertNull(userFor("webdav://200:db8::1:8080/"));
++        assertNull(userFor("webdav://[200:db8::1]:8080/"));
++    }
++}
+diff --git a/test/java/com/archos/filecorelibrary/samba/SambaDiscoveryScanTest.java b/test/java/com/archos/filecorelibrary/samba/SambaDiscoveryScanTest.java
+new file mode 100644
+index 0000000..a2c9512
+--- /dev/null
++++ b/test/java/com/archos/filecorelibrary/samba/SambaDiscoveryScanTest.java
+@@ -0,0 +1,99 @@
++// Copyright 2026 Courville Software
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//      http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++package com.archos.filecorelibrary.samba;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertNull;
++
++import android.content.Context;
++
++import androidx.test.core.app.ApplicationProvider;
++
++import org.junit.After;
++import org.junit.Before;
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.RobolectricTestRunner;
++import org.robolectric.annotation.Config;
++
++import java.util.List;
++
++/** A refreshed server address must not be overwritten by a late result of an older scan. */
++@RunWith(RobolectricTestRunner.class)
++@Config(sdk = {24, 34})
++public class SambaDiscoveryScanTest {
++
++    private final Context context = ApplicationProvider.getApplicationContext();
++    private SambaDiscovery samba;
++
++    /** Probe that does nothing by itself: the test delivers its results and its end. */
++    private static class FakeDiscovery implements InternalDiscovery {
++        @Override public void start() { }
++        @Override public void run_blocking() { }
++        @Override public void abort() { }
++        @Override public boolean isAlive() { return false; }
++    }
++
++    @Before
++    public void setUp() {
++        SambaDiscovery.flushShareNameResolver();
++        samba = new SambaDiscovery(context);
++    }
++
++    @After
++    public void tearDown() {
++        samba.abort();
++        SambaDiscovery.flushShareNameResolver();
++    }
++
++    // what start() does once it knows which probes run
++    private FakeDiscovery scan() {
++        samba.abort();
++        FakeDiscovery discovery = new FakeDiscovery();
++        samba.startDiscoveries(List.of(discovery));
++        return discovery;
++    }
++
++    @Test
++    public void timedOutScanStillPublishesUntilRefresh() {
++        FakeDiscovery first = scan();
++        samba.onInternalDiscoveryEnd(first, false);
++        samba.onShareFound(first, "nogroup", "NAS", "smb://[fd00::1]/");
++        assertEquals("fd00::1", SambaDiscovery.getIpFromShareName("NAS"));
++    }
++
++    @Test
++    public void refreshAfterTimeoutIgnoresOldScan() {
++        FakeDiscovery first = scan();
++        // the timeout removes the scan from the running probes, so the refresh cannot abort it
++        samba.onInternalDiscoveryEnd(first, false);
++        FakeDiscovery second = scan();
++        samba.onShareFound(second, "nogroup", "NAS", "smb://[fd00::2]/");
++        samba.onShareFound(first, "nogroup", "NAS", "smb://[fd00::1]/");
++        assertEquals("fd00::2", SambaDiscovery.getIpFromShareName("NAS"));
++        assertEquals(1, samba.getmWorkgroups().get("nogroup").getShares().size());
++        assertEquals("smb://[fd00::2]/", samba.getmWorkgroups().get("nogroup").getShares().get(0).getAddress());
++    }
++
++    @Test
++    public void abortDuringCallbackDropsResult() {
++        FakeDiscovery first = scan();
++        // a callback that already passed its own checks publishes after abort() returned
++        samba.abort();
++        samba.onShareFound(first, "nogroup", "NAS", "smb://[fd00::1]/");
++        assertNull(SambaDiscovery.getIpFromShareName("NAS"));
++        assertNull(samba.getmWorkgroups().get("nogroup"));
++    }
++}
+diff --git a/test/java/com/archos/filecorelibrary/samba/SambaDiscoveryStartTest.java b/test/java/com/archos/filecorelibrary/samba/SambaDiscoveryStartTest.java
+new file mode 100644
+index 0000000..fe59543
+--- /dev/null
++++ b/test/java/com/archos/filecorelibrary/samba/SambaDiscoveryStartTest.java
+@@ -0,0 +1,63 @@
++// Copyright 2026 Courville Software
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//      http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++package com.archos.filecorelibrary.samba;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertNull;
++
++import android.content.Context;
++
++import androidx.preference.PreferenceManager;
++import androidx.test.core.app.ApplicationProvider;
++
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.RobolectricTestRunner;
++import org.robolectric.annotation.Config;
++
++import java.util.List;
++
++import jcifs.netbios.UdpDiscovery;
++
++/** Discovery must start mDNS on an IPv6-only network, where the UDP and TCP probes cannot run. */
++@RunWith(RobolectricTestRunner.class)
++@Config(sdk = {24, 34})
++public class SambaDiscoveryStartTest {
++
++    private final Context context = ApplicationProvider.getApplicationContext();
++
++    @Test
++    public void ipv4NetworkStartsAllProbes() {
++        List<InternalDiscovery> discoveries = new SambaDiscovery(context).createDiscoveries("192.168.1.2");
++        assertEquals(3, discoveries.size());
++        assertEquals(UdpDiscovery.class, discoveries.get(0).getClass());
++        assertEquals(MdnsDiscovery.class, discoveries.get(1).getClass());
++        assertEquals(TcpDiscovery.class, discoveries.get(2).getClass());
++    }
++
++    @Test
++    public void ipv6OnlyNetworkStartsMdns() {
++        List<InternalDiscovery> discoveries = new SambaDiscovery(context).createDiscoveries(null);
++        assertEquals(1, discoveries.size());
++        assertEquals(MdnsDiscovery.class, discoveries.get(0).getClass());
++    }
++
++    @Test
++    public void ipv6OnlyNetworkWithMdnsDisabledCannotStart() {
++        PreferenceManager.getDefaultSharedPreferences(context).edit()
++                .putBoolean("pref_smb_disable_mdns_discovery", true).commit();
++        assertNull(new SambaDiscovery(context).createDiscoveries(null));
++    }
++}
+diff --git a/test/java/com/archos/filecorelibrary/samba/ShareUriTest.java b/test/java/com/archos/filecorelibrary/samba/ShareUriTest.java
+new file mode 100644
+index 0000000..73dd973
+--- /dev/null
++++ b/test/java/com/archos/filecorelibrary/samba/ShareUriTest.java
+@@ -0,0 +1,55 @@
++// Copyright 2026 Courville Software
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//      http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++package com.archos.filecorelibrary.samba;
++
++import static org.junit.Assert.assertEquals;
++
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.RobolectricTestRunner;
++import org.robolectric.annotation.Config;
++
++/** A discovered share must be opened on the port its server advertised. */
++@RunWith(RobolectricTestRunner.class)
++@Config(sdk = {24, 34})
++public class ShareUriTest {
++
++    @Test
++    public void namedShareKeepsAdvertisedPort() {
++        assertEquals("smb://NAS:1445/", new Share("NAS", "smb://[fd00::5]:1445/", "nogroup").toUri().toString());
++        assertEquals("smb://NAS:1445/", new Share("NAS", "smb://192.168.1.10:1445/", "nogroup").toUri().toString());
++    }
++
++    @Test
++    public void nameWithUriDelimiterOpensTheAddress() {
++        assertEquals("smb://[fd00::5]:1445/", new Share("STUDIO #2", "smb://[fd00::5]:1445/", "nogroup").toUri().toString());
++        assertEquals("smb://192.168.1.10/", new Share("A/B", "smb://192.168.1.10/", "nogroup").toUri().toString());
++    }
++
++    @Test
++    public void nameWithSpaceIsKept() {
++        assertEquals("smb://MY NAS:1445/", new Share("MY NAS", "smb://192.168.1.10:1445/", "nogroup").toUri().toString());
++    }
++
++    @Test
++    public void defaultPortStaysImplicit() {
++        assertEquals("smb://NAS/", new Share("NAS", "smb://[fd00::5]/", "nogroup").toUri().toString());
++    }
++
++    @Test
++    public void unnamedShareUsesItsAddress() {
++        assertEquals("smb://[fd00::5]:1445/", new Share("", "smb://[fd00::5]:1445/", "nogroup").toUri().toString());
++    }
++}
+diff --git a/test/java/com/archos/filecorelibrary/webdav/WebdavIpv6AuthTest.java b/test/java/com/archos/filecorelibrary/webdav/WebdavIpv6AuthTest.java
+new file mode 100644
+index 0000000..3fbce0b
+--- /dev/null
++++ b/test/java/com/archos/filecorelibrary/webdav/WebdavIpv6AuthTest.java
+@@ -0,0 +1,99 @@
++// Copyright 2026 Courville Software
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//      http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++package com.archos.filecorelibrary.webdav;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertNotNull;
++
++import android.net.Uri;
++
++import androidx.test.core.app.ApplicationProvider;
++
++import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase;
++import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase.Credential;
++
++import org.junit.Before;
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.RobolectricTestRunner;
++import org.robolectric.annotation.Config;
++
++import java.net.InetAddress;
++import java.util.concurrent.TimeUnit;
++
++import okhttp3.Credentials;
++import okhttp3.OkHttpClient;
++import okhttp3.Request;
++import okhttp3.mockwebserver.Dispatcher;
++import okhttp3.mockwebserver.MockResponse;
++import okhttp3.mockwebserver.MockWebServer;
++import okhttp3.mockwebserver.RecordedRequest;
++
++/** WebDAV credentials are attached for IPv6 servers, including IPv4-mapped literals. */
++@RunWith(RobolectricTestRunner.class)
++@Config(sdk = {24, 34})
++public class WebdavIpv6AuthTest {
++
++    private static final String EXPECTED = Credentials.basic("user", "secret");
++
++    @Before
++    public void setUp() {
++        WebdavUtils.getInstance(ApplicationProvider.getApplicationContext());
++    }
++
++    @Test
++    public void okHttpHostMatchesRequestHost() {
++        assertEquals("::1", WebdavUtils.okHttpHost("::1"));
++        assertEquals("200:db8::1", WebdavUtils.okHttpHost("0200:0db8::1"));
++        assertEquals("192.0.2.1", WebdavUtils.okHttpHost("::ffff:192.0.2.1"));
++        assertEquals("nas.lan", WebdavUtils.okHttpHost("NAS.lan"));
++    }
++
++    @Test
++    public void attachesCredentialToIPv6Loopback() throws Exception {
++        assertAuthorized("::1", "[::1]");
++    }
++
++    @Test
++    public void attachesCredentialToIPv4MappedAddress() throws Exception {
++        assertAuthorized("127.0.0.1", "[::ffff:127.0.0.1]");
++    }
++
++    private void assertAuthorized(String bindAddress, String uriHost) throws Exception {
++        try (MockWebServer server = new MockWebServer()) {
++            // getSardine() may probe the server first: answer every request
++            server.setDispatcher(new Dispatcher() {
++                @Override
++                public MockResponse dispatch(RecordedRequest request) {
++                    return new MockResponse().setResponseCode(200).setBody("ok");
++                }
++            });
++            server.start(InetAddress.getByName(bindAddress), 0);
++            String root = "webdav://" + uriHost + ":" + server.getPort() + "/";
++            NetworkCredentialsDatabase.getInstance().addCredential(new Credential("user", "secret", root, "", true));
++            Uri uri = Uri.parse(root + "file.mkv");
++            WebdavUtils.peekInstance().getSardine(uri); // creates the client for this credential
++            OkHttpClient client = WebdavUtils.peekInstance().getHttpClient(uri);
++            String url = WebdavFile2.uriToHttp(uri).toString();
++            client.newCall(new Request.Builder().url(url).build()).execute().close();
++            RecordedRequest recorded;
++            do {
++                recorded = server.takeRequest(5, TimeUnit.SECONDS);
++                assertNotNull("request for /file.mkv not received", recorded);
++            } while (!"/file.mkv".equals(recorded.getPath()));
++            assertEquals(EXPECTED, recorded.getHeader("Authorization"));
++        }
++    }
++}
