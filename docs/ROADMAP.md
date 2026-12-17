@@ -249,6 +249,12 @@ refinement discussion the next. The engine's slow-playback tracing (b0a50ab) mov
 (it needs the engine rebuilt). **ChannelManager: switched off and parked in 0.159.1** (owner, 17 Dec); decided properly when Supernova's own
 Shield home-screen rows are built.
 
+**Next coding run, the refinement run (owner, 17 Dec):** the 0.159.1 walkthrough's fixes, R196–R198 and the stray
+years; **item 8, the loaders batch** (with the three NOVA screens only the old home names); **four NOVA screens
+deleted** (old licences, "More" settings, the help overlay, the 3D entry point); and, once the owner says yes, the
+six "needs a design" screens rewired to their approved Supernova pages and deleted. Details:
+`docs/0.159/REVIEW_0159_1.md` › "Decided 17 Dec".
+
 **Three builds, each with the owner's walkthrough (owner, 12 Dec):** **0.159.1** the rest of the clean-out (the
 screens Supernova still leans on, the old show page above all, and the loaders batch; the easy part goes in
 0.158.26); **0.159.2** the engine (lip sync, AC3, UTF-16 subtitles, overlay, crash fixes, FFmpeg 9.1 and the library

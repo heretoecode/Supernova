@@ -2,6 +2,11 @@
 
 ## 17 Dec — end of discussion 11 (START HERE next time)
 
+- **17 Dec, discussion 12 (walkthrough started):** 0.159.1 signed (run 50154333391). Decided before launching it:
+  item 8 into the next coding run; four NOVA screens approved for deletion; the six "needs a design" screens traced
+  to approved pages (owner's yes pending). All in `docs/0.159/REVIEW_0159_1.md`. R94 (studio and network logos)
+  still to place: next run or `docs/POLISH_AFTER_0160.md`.
+
 - **0.159.1 (code 1607) is the build to walk through.** One coding run built Brief H (0.158.26) and then the
   clean-out (0.159.1, `docs/0.159/BRIEF_0159_1.md`); the owner installs **0.159.1 only**. Work from coding's combined
   list `docs/0.159/WALKTHROUGH_0159_1.md` ("not proven" first; each line says which build changed it), plus the
