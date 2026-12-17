@@ -1,9 +1,8 @@
 {
- "purpose": "Brief H step 5 item 41b: compile check and its tests",
+ "purpose": "Brief H step 6 item 43: old home library screens removed; compile check and its tests",
  "tests": [
-  "com.archos.mediacenter.video.utils.PlayUtilsLaunchTest",
-  "com.archos.mediacenter.video.player.PlaybackRouteRecoveryTest",
-  "com.archos.mediacenter.video.player.Nova41bPlayerTest"
+  "com.archos.mediacenter.video.leanback.NoOldScreensTest",
+  "com.archos.mediacenter.video.utils.LibrarySortPreferencesTest"
  ],
  "variants": {
   "normal": {}

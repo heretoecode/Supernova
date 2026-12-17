@@ -85,42 +85,24 @@ import com.archos.mediaprovider.video.NetworkAutoRefresh;
 import com.archos.mediacenter.video.leanback.adapter.object.Box;
 import com.archos.mediacenter.video.leanback.adapter.object.EmptyView;
 import com.archos.mediacenter.video.leanback.adapter.object.Icon;
-import com.archos.mediacenter.video.leanback.animes.AllAnimesGridActivity;
 import com.archos.mediacenter.video.leanback.animes.AllAnimesIconBuilder;
-import com.archos.mediacenter.video.leanback.animes.AnimesByGenreActivity;
-import com.archos.mediacenter.video.leanback.animes.AnimesByYearActivity;
-import com.archos.mediacenter.video.leanback.collections.AllAnimeCollectionsGridActivity;
-import com.archos.mediacenter.video.leanback.collections.AllCollectionsGridActivity;
 import com.archos.mediacenter.video.leanback.collections.AnimeCollectionsIconBuilder;
 import com.archos.mediacenter.video.leanback.collections.CollectionsIconBuilder;
 import com.archos.mediacenter.video.leanback.collections.CollectionsMoviesIconBuilder;
 import com.archos.mediacenter.video.leanback.filebrowsing.ExtStorageListingActivity;
 import com.archos.mediacenter.video.leanback.filebrowsing.LocalListingActivity;
 import com.archos.mediacenter.video.leanback.movies.AllFilmsIconBuilder;
-import com.archos.mediacenter.video.leanback.movies.AllMoviesGridActivity;
 import com.archos.mediacenter.video.leanback.movies.AllMoviesIconBuilder;
-import com.archos.mediacenter.video.leanback.movies.MoviesByAlphaActivity;
-import com.archos.mediacenter.video.leanback.movies.MoviesByGenreActivity;
-import com.archos.mediacenter.video.leanback.movies.MoviesByRatingActivity;
-import com.archos.mediacenter.video.leanback.movies.MoviesByYearActivity;
 import com.archos.mediacenter.video.leanback.network.NetworkRootActivity;
-import com.archos.mediacenter.video.leanback.nonscraped.NonScrapedVideosActivity;
 import com.archos.mediacenter.video.leanback.overlay.Overlay;
 import com.archos.mediacenter.video.leanback.presenter.BoxItemPresenter;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
 import com.archos.mediacenter.video.leanback.presenter.IconItemPresenter;
 import com.archos.mediacenter.video.leanback.presenter.PosterImageCardPresenter;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
-import com.archos.mediacenter.video.leanback.tvshow.AllAnimeShowsGridActivity;
 import com.archos.mediacenter.video.leanback.tvshow.AllAnimeShowsIconBuilder;
 import com.archos.mediacenter.video.leanback.tvshow.AllTvshowNoAmimeIconBuilder;
-import com.archos.mediacenter.video.leanback.tvshow.AllTvshowsGridActivity;
-import com.archos.mediacenter.video.leanback.tvshow.DocumentaryTvshowsGridActivity;
 import com.archos.mediacenter.video.leanback.tvshow.AllTvshowsIconBuilder;
-import com.archos.mediacenter.video.leanback.tvshow.EpisodesByDateActivity;
-import com.archos.mediacenter.video.leanback.tvshow.TvshowsByAlphaActivity;
-import com.archos.mediacenter.video.leanback.tvshow.TvshowsByGenreActivity;
-import com.archos.mediacenter.video.leanback.tvshow.TvshowsByRatingActivity;
 import com.archos.mediacenter.video.player.PrivateMode;
 import com.archos.mediacenter.video.tvshow.TvshowSortOrderEntries;
 import com.archos.mediacenter.video.utils.PrivateModeUIHelper;
@@ -2635,17 +2617,8 @@ public class MainFragment extends ExperimentalBrowseFragment implements LoaderMa
             if (item instanceof Box) {
                 Box box = (Box) item;
                 switch (box.getBoxId()) {
-                    case ALL_MOVIES -> vActivity.startActivity(new Intent(vActivity, AllMoviesGridActivity.class));
-                    case MOVIES_BY_ALPHA -> vActivity.startActivity(new Intent(vActivity, MoviesByAlphaActivity.class));
-                    case MOVIES_BY_GENRE -> vActivity.startActivity(new Intent(vActivity, MoviesByGenreActivity.class));
-                    case MOVIES_BY_RATING ->
-                        vActivity.startActivity(new Intent(vActivity, MoviesByRatingActivity.class));
-                    case MOVIES_BY_YEAR -> vActivity.startActivity(new Intent(vActivity, MoviesByYearActivity.class));
-                    case ALL_ANIMES -> vActivity.startActivity(new Intent(vActivity, AllAnimesGridActivity.class));
-                    case ANIMES_BY_GENRE -> vActivity.startActivity(new Intent(vActivity, AnimesByGenreActivity.class));
-                    case ANIMES_BY_YEAR -> vActivity.startActivity(new Intent(vActivity, AnimesByYearActivity.class));
-                    case ALL_ANIMESHOWS ->
-                        vActivity.startActivity(new Intent(vActivity, AllAnimeShowsGridActivity.class));
+                    // Supernova 0.158.26 (Brief H item 43): the old home's library rows are sealed and their
+                    // screens removed; only the file boxes, which PreviewPages still passes here, open anything.
                     case VIDEOS_BY_LISTS -> vActivity.startActivity(new Intent(vActivity, VideosByListActivity.class));
                     case FOLDERS -> vActivity.startActivity(new Intent(vActivity, LocalListingActivity.class));
                     case SDCARD, USB, OTHER -> {
@@ -2655,23 +2628,8 @@ public class MainFragment extends ExperimentalBrowseFragment implements LoaderMa
                         vActivity.startActivity(i);
                     }
                     case NETWORK -> vActivity.startActivity(new Intent(vActivity, NetworkRootActivity.class));
-                    case NON_SCRAPED_VIDEOS ->
-                        vActivity.startActivity(new Intent(vActivity, NonScrapedVideosActivity.class));
-                    case ALL_TVSHOWS -> vActivity.startActivity(new Intent(vActivity, AllTvshowsGridActivity.class));
-                    case DOCUMENTARIES ->
-                        vActivity.startActivity(new Intent(vActivity, DocumentaryTvshowsGridActivity.class));
-                    case TVSHOWS_BY_ALPHA ->
-                        vActivity.startActivity(new Intent(vActivity, TvshowsByAlphaActivity.class));
-                    case TVSHOWS_BY_GENRE ->
-                        vActivity.startActivity(new Intent(vActivity, TvshowsByGenreActivity.class));
-                    case TVSHOWS_BY_RATING ->
-                        vActivity.startActivity(new Intent(vActivity, TvshowsByRatingActivity.class));
-                    case EPISODES_BY_DATE ->
-                        vActivity.startActivity(new Intent(vActivity, EpisodesByDateActivity.class));
-                    case COLLECTIONS ->
-                        vActivity.startActivity(new Intent(vActivity, AllCollectionsGridActivity.class));
-                    case ANIME_COLLECTIONS ->
-                        vActivity.startActivity(new Intent(vActivity, AllAnimeCollectionsGridActivity.class));
+                    default -> {
+                    }
                 }
             } else if (item instanceof Icon) {
                 Icon icon = (Icon) item;

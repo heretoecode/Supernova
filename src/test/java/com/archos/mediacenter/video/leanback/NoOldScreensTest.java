@@ -177,6 +177,41 @@ public class NoOldScreensTest
         assertTrue("Old screens reachable from Home: " + found, found.isEmpty());
     }
 
+    /**
+     * 0.158.26 (brief H, item 43): the old home's library rows (All movies, Movies by genre, TV shows by rating …)
+     * are sealed, so their screens were removed. The old home's click listener may open only the file boxes that
+     * PreviewPages still hands it; no source names a removed screen, and the manifest declares none.
+     */
+    static final String[] REMOVED_OLD_LIBRARY_SCREENS = {
+        "AllMoviesGridActivity", "MoviesByAlphaActivity", "MoviesByGenreActivity", "MoviesByRatingActivity",
+        "MoviesByYearActivity", "AllAnimesGridActivity", "AnimesByGenreActivity", "AnimesByYearActivity",
+        "AllAnimeShowsGridActivity", "NonScrapedVideosActivity", "AllTvshowsGridActivity",
+        "DocumentaryTvshowsGridActivity", "TvshowsByAlphaActivity", "TvshowsByGenreActivity",
+        "TvshowsByRatingActivity", "EpisodesByDateActivity", "AllCollectionsGridActivity",
+        "AllAnimeCollectionsGridActivity",
+    };
+
+    @Test
+    public void oldHomeLibraryScreensAreGone() throws IOException
+    {
+        List<String> found = new ArrayList<>();
+        String main = read(Path.of("src/main/java/com/archos/mediacenter/video/leanback/MainFragment.java"));
+        String listener = between(main, "class MainViewClickedListener", "} else if (item instanceof Icon)");
+        assertTrue("PreviewPages still needs the file boxes", listener.contains("case NETWORK ->"));
+        check("AndroidManifest.xml", read(Path.of("AndroidManifest.xml")), REMOVED_OLD_LIBRARY_SCREENS, found);
+        try (Stream<Path> sources = Files.walk(Path.of("src/main/java")))
+        {
+            for (Path source : (Iterable<Path>) sources::iterator)
+            {
+                if (source.toString().endsWith(".java"))
+                {
+                    check(source.getFileName().toString(), read(source), REMOVED_OLD_LIBRARY_SCREENS, found);
+                }
+            }
+        }
+        assertTrue("Old home library screens still named: " + found, found.isEmpty());
+    }
+
     @Test
     public void filesHostOpensNoOldBrowserForADrive() throws IOException
     {
