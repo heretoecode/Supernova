@@ -1,6 +1,9 @@
 # Supernova 0.159 release notes
 
-## 0.159.1 (code 1607) — 17 Dec 2026: the clean-out, with 0.158.26's changes
+## 0.159.1 (code 1607) — signed 17 Dec 2026: the clean-out, with 0.158.26's changes
+Signed by run 50154333391 from conformance run 50142876927 (every test passed, lint clean). The APK is that run's
+`supernova-0157-signed-qa` artifact.
+
 `BRIEF_0159_1.md`: plumbing, not looks. No page changes its design. 0.158.26 was not signed on its own (owner's
 choice): its changes (`docs/0.158/RELEASE_NOTES.md` › 0.158.26) ship in this APK. Item 8, the loaders batch, is
 parked by the owner. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0159_1.md`; batches, screens

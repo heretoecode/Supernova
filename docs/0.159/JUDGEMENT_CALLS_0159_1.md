@@ -63,3 +63,8 @@ Calls made without asking the owner, each with its reason, so any can be changed
     on, codes simply keep rising (`tools/test_foundation_preparation.py`).
 26. **What's New keeps one "current" list**: 0.159.1's notes go on top of 0.158's point releases, and the entry now
     points at `docs/0.159/`.
+27. **A test-worker crash rerun, not a fix**: conformance run 50133968838 ended with a test JVM killed by SIGABRT
+    (exit 134) and no failing test, on source that differed from the green run 50124317152 only by the signing gate's
+    class list and documents. The same commit was run again (50142876927) and passed; that run was signed.
+28. **The signing gate's required classes**: `PutioServiceRowTest` (deleted with Put.io) is replaced by
+    `PutioRemovedTest`, which proves the removal.

@@ -15,7 +15,7 @@ MINIMUM_TESTS = 1500
 REQUIRED_TEST_CLASSES = {'PlayerHdrProducerContractTest', 'PlaybackHdrCapabilitiesTest', 'VideoCodecSelectionTest',
                          'SubtitlePaddingPlumbingTest', 'SurfaceControllerOverflowTest', 'SubtitleManagerDefaultsTest',
                          'SupernovaStyleTest', 'LocalStorageViewTest', 'Supernova154UiTest',
-                         'AboutCreditsTest', 'BackupPresetsTest', 'PutioServiceRowTest', 'SubtitleStyleControlsTest'}
+                         'AboutCreditsTest', 'BackupPresetsTest', 'PutioRemovedTest', 'SubtitleStyleControlsTest'}
 ENGINE = {'run': 41848351713, 'source_commit': 'a8c82ae523533e8dc92cc30c203212f08a491148',
           'archive_sha256': '42e1990bc5e584747242ecffc8d83d1244f55b9babf72ebeaa3a4be272d2e738'}
 

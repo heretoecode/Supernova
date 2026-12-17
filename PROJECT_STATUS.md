@@ -1,5 +1,13 @@
 # Supernova — project status
 
+**17 December 2026, evening: 0.159.1 (code 1607) SIGNED** by run 50154333391 from conformance run 50142876927
+(every test passed, lint clean; artifact `supernova-0157-signed-qa`). It holds 0.158.26 (never signed on its own) and
+0.159.1's clean-out, all but item 8 (the loaders batch, parked by the owner). Size 34.1 → 32.9 MB, method references
+144,929 → 141,753, 19 NOVA screens left (`docs/0.158/NOVA_CLEANOUT_MAP.md`); ratchets stored at 351 build and 1369
+lint warnings. Walkthrough: `docs/0.159/WALKTHROUGH_0159_1.md`; release notes `docs/0.159/RELEASE_NOTES.md`;
+judgement calls `docs/0.159/JUDGEMENT_CALLS_0159_1.md` (28). **Next:** the owner's walkthrough week (no coding), then
+the refinement fixes, item 8 if wanted, 0.159.2 (engine) and 0.159.3 (speed).
+
 **16 December 2026: Brief H coding (0.158.26), step 1 of 6.** All step 1 items coded and pushed on
 `claude/supernova-github-access-yfhe89` (bugs R54–R193, the shared keyboard, tab row, switch and flags, one library
 read, diagnostics P121 / every event once / R171). Checklist: `docs/0.158/DONE_CHECKLIST.md` › Brief H, step 1;

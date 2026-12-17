@@ -203,6 +203,8 @@ public class Step4DiagnosticsTest
         assertTrue(playback,
                    playback.contains("Subtitle files next to the video: 0 found, 1 not found, 0 not looked for"));
         assertTrue(DiagnosticFindings.marks(window).contains("Movies"));
-        assertTrue(DiagnosticFindings.all(window).startsWith("Memory"));
+        // 0.159.1 item 3: the report opens with slow work on screen, then memory.
+        String all = DiagnosticFindings.all(window);
+        assertTrue(all, all.startsWith("Slow work on screen: none recorded\n\nMemory"));
     }
 }
