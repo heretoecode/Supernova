@@ -100,8 +100,6 @@ public class Network142Test {
                                                                              : 5;
         ReflectionHelpers.callInstanceMethod(
             browser, "openLandingCard", ReflectionHelpers.ClassParameter.from(int.class, index));
-        if (name.equals("cloud_services"))
-            PreviewPagesTest.findText(browser, "Put.io · Account and Files").performClick();
         layout();
     }
 
@@ -383,16 +381,9 @@ public class Network142Test {
         assertEquals(deep, browser.location());
     }
 
+    /** 0.159.1 item 2: Put.io, the only cloud service, is removed; Library health stays reachable. */
     @Test
-    public void cloudAndHealthRemainReachable() throws Exception {
-        select("cloud_services");
-        assertNotNull(PreviewPagesTest.findText(browser, "Enabled: On"));
-        View enabled = (View) PreviewPagesTest.findText(browser, "Enabled: On").getParent();
-        enabled.requestFocus();
-        enabled.performClick();
-        layout();
-        assertTrue(((View) PreviewPagesTest.findText(browser, "Enabled: Off").getParent()).hasFocus());
-        PreviewPagesTest.capture(browser, "0142-cloud-disconnected");
+    public void healthRemainsReachable() throws Exception {
         select("library_health");
         for (String name : LibraryHealthPanel.NAMES)
             assertNotNull(name, PreviewPagesTest.findText(browser, name));

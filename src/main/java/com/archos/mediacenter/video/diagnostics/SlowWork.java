@@ -9,6 +9,8 @@ import android.os.strictmode.DiskWriteViolation;
 import android.os.strictmode.NetworkViolation;
 import android.os.strictmode.Violation;
 
+import androidx.annotation.RequiresApi;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -60,6 +62,7 @@ public final class SlowWork
             .build());
     }
 
+    @RequiresApi(Build.VERSION_CODES.P)
     private static void found(Violation violation)
     {
         try
@@ -92,6 +95,7 @@ public final class SlowWork
     }
 
     /** "database" when SQLite did it, else "file_read", "file_write", "network" or "slow_call". Pure, for tests. */
+    @RequiresApi(Build.VERSION_CODES.P)
     static String kind(Violation violation, StackTraceElement[] stack)
     {
         for (StackTraceElement frame : stack)
