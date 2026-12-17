@@ -84,6 +84,11 @@ public final class FolderBrowser extends LinearLayout
     private final Deque<String> names = new ArrayDeque<>();
     private final Map<String, Base> library = new HashMap<>();
     private final List<Base> libraryItems = new ArrayList<>();
+    /**
+     * R158 + R164 (owner, 12 Dec): the library's videos under each folder (any depth), worked out once when the
+     * library arrives. Each row used to walk the whole library three times on the drawing thread (1 s freezes).
+     */
+    private final Map<String, List<Base>> heldBy = new HashMap<>();
     private final TextView crumb;
     private final TextView viewButton;
     private final TextView sortButton;
@@ -201,6 +206,7 @@ public final class FolderBrowser extends LinearLayout
     {
         library.clear();
         libraryItems.clear();
+        heldBy.clear();
         for (Base item : media)
         {
             if (item instanceof Video && ((Video) item).getFilePath() != null)
@@ -212,6 +218,24 @@ public final class FolderBrowser extends LinearLayout
                     library.put(key(Uri.parse(filePath).getPath()), item);
                 }
                 libraryItems.add(item);
+                hold(item, key(filePath));
+                if (filePath.contains("://"))
+                {
+                    hold(item, key(Uri.parse(filePath).getPath()));
+                }
+            }
+        }
+    }
+
+    /** Adds the video to every folder above it; once per folder even when two spellings meet. */
+    private void hold(Base item, String filePath)
+    {
+        for (int slashAt = filePath.lastIndexOf('/'); slashAt > 0; slashAt = filePath.lastIndexOf('/', slashAt - 1))
+        {
+            List<Base> held = heldBy.computeIfAbsent(filePath.substring(0, slashAt + 1), folder -> new ArrayList<>());
+            if (held.isEmpty() || held.get(held.size() - 1) != item)
+            {
+                held.add(item);
             }
         }
     }
@@ -648,18 +672,25 @@ public final class FolderBrowser extends LinearLayout
     /** Library videos inside a folder (any depth). */
     private List<Base> inside(MetaFile2 folder)
     {
-        String whole = key(folder.getUri().toString());
-        String plain = key(folder.getUri().getPath());
-        List<Base> found = new ArrayList<>();
-        for (Base item : libraryItems)
+        List<Base> whole = heldBy.get(slash(key(folder.getUri().toString())));
+        List<Base> plain = heldBy.get(slash(key(folder.getUri().getPath())));
+        if (whole == null)
         {
-            String filePath = key(((Video) item).getFilePath());
-            if (filePath.startsWith(slash(whole)) || filePath.startsWith(slash(plain)))
+            return plain == null ? new ArrayList<>() : plain;
+        }
+        if (plain == null || plain == whole)
+        {
+            return whole;
+        }
+        List<Base> both = new ArrayList<>(whole);
+        for (Base item : plain)
+        {
+            if (!both.contains(item))
             {
-                found.add(item);
+                both.add(item);
             }
         }
-        return found;
+        return both;
     }
 
     private static String slash(String value)
@@ -745,8 +776,15 @@ public final class FolderBrowser extends LinearLayout
             {
                 bytes += Math.max(0, ((Video) item).getSize());
             }
-            String size = bytes > 0 ? android.text.format.Formatter.formatShortFileSize(getContext(), bytes) : "";
-            return folderLine(held.size(), size);
+            if (held.isEmpty() && "file".equals(file.getUri().getScheme()))
+            {
+                long[] counted = DISK_COUNTS.get(file.getUri().getPath());
+                if (counted != null)
+                {
+                    return folderLine((int) counted[0], size(counted[1]));
+                }
+            }
+            return folderLine(held.size(), size(bytes));
         }
         long bytes = file.length();
         String size = bytes > 0 ? android.text.format.Formatter.formatShortFileSize(getContext(), bytes) : "";
@@ -1038,22 +1076,35 @@ public final class FolderBrowser extends LinearLayout
         }
     }
 
-    /** Folders on this device are counted where they are (any depth), so even folders not added show a count. */
+    /**
+     * R158 + R164 (owner, 12 Dec): one figure per folder. A folder with library videos shows the library's count and
+     * size, never a recount. A folder not added is counted once on the list thread (videos and their size) and the
+     * answer kept, so going back to it shows it at once; a row is only ever filled in, never blanked.
+     */
     private void countFolders(List<MetaFile2> shown)
     {
         int asked = generation;
         for (MetaFile2 file : shown)
         {
-            if (!file.isDirectory() || !"file".equals(file.getUri().getScheme()))
+            if (!file.isDirectory() || !"file".equals(file.getUri().getScheme()) || !inside(file).isEmpty())
             {
                 continue;
             }
             String name = file.getName();
             String filePath = file.getUri().getPath();
-            int known = inside(file).size();
+            if (DISK_COUNTS.containsKey(filePath))
+            {
+                continue;
+            }
             LIST.submit(() -> {
-                int found = countVideos(new File(filePath), 0, new int[] {0});
-                if (found <= known)
+                long started = android.os.SystemClock.elapsedRealtime();
+                long[] found = new long[2];
+                countVideos(new File(filePath), 0, new int[] {0}, found);
+                DISK_COUNTS.put(filePath, found);
+                com.archos.mediacenter.video.diagnostics.Diagnostics.event(
+                    "files_folder_counted", "videos", found[0], "ms",
+                    android.os.SystemClock.elapsedRealtime() - started);
+                if (found[0] == 0)
                 {
                     return;
                 }
@@ -1065,21 +1116,28 @@ public final class FolderBrowser extends LinearLayout
                     TextView second = items.findViewWithTag(SECOND + name);
                     if (second != null)
                     {
-                        second.setText(folderLine(found));
+                        second.setText(folderLine((int) found[0], size(found[1])));
                     }
                 });
             });
         }
     }
 
-    private static int countVideos(File folder, int depth, int[] seen)
+    /** R158: what the disk count found per folder not in the library ({videos, bytes}), kept while the app runs. */
+    private static final Map<String, long[]> DISK_COUNTS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private String size(long bytes)
+    {
+        return bytes > 0 ? android.text.format.Formatter.formatShortFileSize(getContext(), bytes) : "";
+    }
+
+    private static void countVideos(File folder, int depth, int[] seen, long[] found)
     {
         File[] children = folder.listFiles();
         if (children == null || depth > 6)
         {
-            return 0;
+            return;
         }
-        int videos = 0;
         for (File child : children)
         {
             if (++seen[0] > 5000)
@@ -1092,14 +1150,14 @@ public final class FolderBrowser extends LinearLayout
             }
             if (child.isDirectory())
             {
-                videos += countVideos(child, depth + 1, seen);
+                countVideos(child, depth + 1, seen, found);
             }
             else if (videoName(child.getName()))
             {
-                videos++;
+                found[0]++;
+                found[1] += Math.max(0, child.length());
             }
         }
-        return videos;
     }
 
     /**
