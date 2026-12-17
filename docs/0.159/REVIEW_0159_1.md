@@ -3,6 +3,12 @@
 Walkthrough notes for 0.159.1. R numbers carry on after R198 (R196–R198 are in `docs/0.158/REVIEW_0158_25.md` ›
 "For 0.158.27"). Everything here opens the next coding run (the refinement run), ahead of the engine build.
 
+## The owner's checklist
+
+- Tickable page-by-page list (claude.ai artifact "Supernova 0.159.1 walkthrough", slug
+  `b121f825-70de-40c7-99c9-f9de2caef270`; its ticks and notes are readable with the artifact's db). The owner points
+  out issues page by page and, before leaving each page, asks what is still unchecked there.
+
 ## Installed
 
 - **0.159.1 installed on the Shield on 17 Dec, after 22:40 local time** (owner). Anything in a diagnostics report
