@@ -1,5 +1,5 @@
 {
- "purpose": "Brief H step 6 item 43: old home library screens removed; compile check and its tests",
+ "purpose": "Brief H step 6 items 43-44: old home library screens and 46 unused NOVA files removed; compile check",
  "tests": [
   "com.archos.mediacenter.video.leanback.NoOldScreensTest",
   "com.archos.mediacenter.video.utils.LibrarySortPreferencesTest"
