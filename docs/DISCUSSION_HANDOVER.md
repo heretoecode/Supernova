@@ -1,5 +1,35 @@
 # Discussion handover (updated 15 Dec 2026)
 
+## 17 Dec — end of discussion 11 (START HERE next time)
+
+- **0.159.1 (code 1607) is the build to walk through.** One coding run built Brief H (0.158.26) and then the
+  clean-out (0.159.1, `docs/0.159/BRIEF_0159_1.md`); the owner installs **0.159.1 only**. Work from coding's combined
+  list `docs/0.159/WALKTHROUGH_0159_1.md` ("not proven" first; each line says which build changed it), plus the
+  not-built lists and judgement calls (`docs/0.158/JUDGEMENT_CALLS_0158_H.md`, `docs/0.159/JUDGEMENT_CALLS_0159_1.md`).
+  Check `PROJECT_STATUS.md` for whether it is signed and where the APK is.
+- **First thing to raise (owner asked):** the stray years (see the reminder below). Ask for a Hold-Home screenshot.
+- **Walkthrough notes** go in a new `docs/0.159/REVIEW_0159_1.md`; R numbers carry on after R198 (R196–R198 are in
+  `docs/0.158/REVIEW_0158_25.md` › "For 0.158.27"). Check the whole picture and measure (CLAUDE.md).
+- **Weekly rhythm (owner, 17 Dec; CLAUDE.md):** coding one week, the walkthrough and refinement discussion the next;
+  not strict: something clearly broken can be fixed any time. This week is a walkthrough week: no coding.
+- **The next coding run:** the walkthrough's fixes first (with R196–R198 and the stray years), then the engine build
+  (ROADMAP › 0.159: Dolby Vision, subtitles, lip sync, AC3, FFmpeg 9.1). Claude recommends the engine as a run of its
+  own; the owner decides at the end of the walkthrough. A diagnostics report after a few days of use feeds it (the
+  first with the slow-work catcher and memory trend).
+- **Decided 16–17 Dec:** no movie year in the player; Put.io logo dropped (Put.io removed in 0.159.1); the service
+  logos moved to Brief H step 4; NOVA checked to 6.6.15 and the engine since 4 Nov, everything applicable placed
+  (Brief H item 41b, ROADMAP › 0.159; `docs/0.158/NOVA_SINCE_669.md` › "Full check 17 Dec"); NOVA's Shield home-screen
+  rows switched off and parked; the player's controls stay as they are (no extra buttons).
+
+## Starting prompt for the next discussion chat
+
+```
+Supernova discussion (no coding): the 0.159.1 walkthrough. Read CLAUDE.md, then docs/DISCUSSION_HANDOVER.md from
+"17 Dec — end of discussion 11", then PROJECT_STATUS.md and docs/0.159/WALKTHROUGH_0159_1.md. Work on branch
+claude/modest-rubin-x43t7z (fetch it first; merge the working branch claude/supernova-github-access-yfhe89 into it
+if that has moved on). Remind me about the stray years first, then ask what we're looking at.
+```
+
 ## 17 Dec — reminder for the 0.158.26 walkthrough
 
 - **New order (owner, 17 Dec):** after 0.158.26 is signed, the owner starts 0.159.1 (paste
