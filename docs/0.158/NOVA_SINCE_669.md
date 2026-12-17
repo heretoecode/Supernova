@@ -209,3 +209,8 @@ on Details (db v65, NFO); manual Trakt upload and import; manual zoom and stretc
 **Not applicable:** phone and tablet layouts, cut-outs, gestures and pinch zoom; floating window; widgets; NOVA's own
 Details, Settings, licences and file browser screens (Supernova replaced them); steering-wheel keys; Android 6 SPDIF;
 content:// files; torrents; ID3 tags; sshj; NOVA's identity; translations.
+
+**Owner, 17 Dec:** items 1–7 of the "new and applicable" list (external player, audio focus, network bookmarks,
+number-only titles, local subtitle copies, UPnP lookup failures, the Android TV search check) go into Brief H step 5
+as item 41b, with SAMI language choice. **The movie year in the player (4e2ba42): no.** The engine items (0.159.2)
+and the later ones (0.159.1, 0.159.3) await the owner's yes.

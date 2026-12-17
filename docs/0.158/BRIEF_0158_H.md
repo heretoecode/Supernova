@@ -248,6 +248,16 @@ overlap; port by hand where they don't apply; a test for each. Not the engine (i
     of existing history, no converting of older backups' watch notes. Continue Watching, resume, the watched ticks
     and Trakt all read from it. **Backups save it; a backup made before it restores everything else, skips its old
     watch notes and says so plainly, and never fails over them.** Groundwork for users and tags.
+41b. **Added 17 Dec (owner), NOVA 6.6.13–6.6.15 and missed 10–11 Dec commits (`NOVA_SINCE_669.md` › "Full check
+    17 Dec"), small app-side fixes:** (1) an external-player hand-off that Android refuses shows the launch error,
+    no crash (aos-Video a5077f5); (2) audio focus kept when the next episode starts (b3ea8d1); (3) the network-bookmarks
+    setting respected when the first play is recorded (90b915e); (4) no fallback search on a number-only film title
+    (MediaLib 5dddcd0, with the 53e51df test cases); (5) subtitles beside a local video not copied to the cache
+    (45f1e6e); (6) UPnP stream lookup failures reported to the player's failed-open message (214efe1); (7) **a check,
+    not a fix:** NOVA made its library private and then repaired Android TV's own search (bee2895); ours was already
+    private, so find whether the Shield's search finds Supernova's titles and report it; build no repair. Also with
+    item 37: SAMI captions chosen by their declared language (5a13770). **Not** the movie year in the player
+    (4e2ba42; owner, 17 Dec: no).
 
 ## Step 6 — The easy part of the NOVA clean-out (owner, 12 Dec)
 From `NOVA_CLEANOUT_MAP.md`. Map first, then delete; each removal proven safe by a test before it goes; the
