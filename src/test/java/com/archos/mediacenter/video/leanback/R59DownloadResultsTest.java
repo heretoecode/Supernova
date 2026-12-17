@@ -65,7 +65,10 @@ public class R59DownloadResultsTest
         int pillRight = left(pill) + pill.getWidth();
         int panelRight = left(panel) + panel.getWidth();
         int room = panelRight - pillRight;
-        assertTrue("a little room after Best match, not tight and not wide (" + room + " px)",
+        View titleView = decor.findViewWithTag("subtitles.result.title");
+        assertTrue("a little room after Best match, not tight and not wide (" + room + " px; window " + windowWidth
+                   + ", panel " + panel.getWidth() + " at " + left(panel) + ", pill right " + pillRight + ", title "
+                   + titleView.getWidth() + " '" + ((android.widget.TextView) titleView).getText() + "')",
                    room >= 60 && room <= 220);
         ViewGroup first = decor.findViewWithTag("subtitles.result.0");
         ViewGroup second = decor.findViewWithTag("subtitles.result.1");

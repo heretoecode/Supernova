@@ -190,7 +190,10 @@ public class R74R84CustomiseHomeTest
             panel.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP));
             panel.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_UP));
             ShadowLooper.idleMainLooper();
-            assertEquals("one change, row " + n, 1, changes.size());
+            View now = panel.getWindow().getDecorView().findFocus();
+            assertEquals("one change, row " + n + " of " + rows.size() + " (focus on row " + rows.indexOf(now)
+                         + ", " + now + ", scroll " + ((View) body.getParent()).getScrollY() + ", body height "
+                         + body.getHeight() + ")", 1, changes.size());
             assertEquals(rows.get(n - 1), changes.get(0));
         }
         panel.dismiss();
