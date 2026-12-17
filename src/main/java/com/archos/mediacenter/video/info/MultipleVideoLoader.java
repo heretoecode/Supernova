@@ -95,7 +95,9 @@ public class MultipleVideoLoader extends VideoLoader {
 
     @Override
     public String[] getSelectionArgs() {
-        String arg = String.valueOf(mPath!=null?mPath:mId);
+        String arg = mPath != null
+                ? com.archos.filecorelibrary.FileUtils.getMediaDbPath(android.net.Uri.parse(mPath))
+                : String.valueOf(mId);
         return new String[]{arg, arg, arg, arg};
     }
 }

@@ -417,7 +417,8 @@ public class VideoMetadata implements Serializable {
     public void save(Context context, String path){
         ContentValues values = toContentValues();
         context.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
-                values, VideoStore.MediaColumns.DATA+" = ?",new String[]{path});
+                values, VideoStore.MediaColumns.DATA+" = ?",
+                new String[]{com.archos.filecorelibrary.FileUtils.getMediaDbPath(Uri.parse(path))});
     }
 
     private static int getMetadataRetrieverInt(IMediaMetadataRetriever retriever, int key) {

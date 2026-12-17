@@ -88,7 +88,7 @@ public class SingleVideoLoader extends VideoLoader {
             return new String[]{Long.toString(mVideoId)};
         }
         else {
-            return new String[]{mPath};
+            return new String[]{com.archos.filecorelibrary.FileUtils.getMediaDbPath(android.net.Uri.parse(mPath))};
         }
     }
 }

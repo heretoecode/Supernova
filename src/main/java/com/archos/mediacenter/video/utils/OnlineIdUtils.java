@@ -30,7 +30,7 @@ public class OnlineIdUtils {
     private static final String WHERE = VideoStore.Video.VideoColumns.DATA + "=?";
 
     public static OnlineId getOnlineId(String path, ContentResolver cr) {
-        String[] selection = {path};
+        String[] selection = {com.archos.filecorelibrary.FileUtils.getMediaDbPath(android.net.Uri.parse(path))};
         Cursor cursor = cr.query(
                 VideoStore.Video.Media.EXTERNAL_CONTENT_URI, // The content URI of the words table
                 onlineIdProjection, // The columns to return for each row

@@ -234,7 +234,7 @@ public class VideoUtils {
         if (path == null) return null;
         if (path.startsWith("/")) {
             // local file, need to add the scheme (file scheme not stored in MediaDb)
-            return Uri.parse("file://"+path);
+            return Uri.parse("file://" + com.archos.filecorelibrary.FileUtils.escapeUriPathDelimiters(path));
         }
         else {
             // for smb (and others?) the scheme is stored in the path
