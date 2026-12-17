@@ -27,8 +27,8 @@ final class DiagnosticFindings
 
     static String all(List<JSONObject> window)
     {
-        return memory(window) + hero(window) + spotChecks(window) + jobs(window) + playback(window) + looks(window)
-            + marks(window);
+        return slowWork(window) + memory(window) + memoryTrend(window) + hero(window) + spotChecks(window)
+            + jobs(window) + playback(window) + looks(window) + marks(window);
     }
 
     private static List<JSONObject> named(List<JSONObject> window, String event)
@@ -52,6 +52,93 @@ final class DiagnosticFindings
     private static long most(List<Long> values)
     {
         return values.isEmpty() ? 0 : Collections.max(values);
+    }
+
+    /**
+     * 0.159.1 item 4: memory over a long session. The per-minute readings (app heap, native, graphics), one line per
+     * run of the app: where it started, its peak and the screen at the peak, and where it ended.
+     */
+    static String memoryTrend(List<JSONObject> window)
+    {
+        Map<String, List<JSONObject>> sessions = new java.util.LinkedHashMap<>();
+        for (JSONObject sample : named(window, "performance_trend"))
+        {
+            String session = sample.optString("session", "");
+            if (!session.isEmpty())
+                sessions.computeIfAbsent(session, k -> new ArrayList<>()).add(sample);
+        }
+        if (sessions.isEmpty())
+            return "Memory trend: no readings in this report\n\n";
+        StringBuilder out = new StringBuilder("Memory trend per session (app heap · native · graphics)\n");
+        for (List<JSONObject> samples : sessions.values())
+        {
+            JSONObject first = samples.get(0);
+            JSONObject last = samples.get(samples.size() - 1);
+            JSONObject peak = first;
+            for (JSONObject sample : samples)
+                if (totalKb(sample) > totalKb(peak))
+                    peak = sample;
+            out.append("- ").append(DiagnosticReportWindow.when(first.optLong("utc_ms"))).append(", ")
+                .append(samples.size()).append(samples.size() == 1 ? " reading" : " readings").append(": start ")
+                .append(mb(first)).append("; peak ").append(mb(peak)).append(" at ")
+                .append(DiagnosticReportWindow.when(peak.optLong("utc_ms"))).append(" on ")
+                .append(peak.optString("screen", "unknown")).append("; end ").append(mb(last)).append('\n');
+        }
+        return out.append('\n').toString();
+    }
+
+    private static long totalKb(JSONObject sample)
+    {
+        return sample.optLong("java_kb") + sample.optLong("native_kb") + sample.optLong("graphics_kb");
+    }
+
+    private static String mb(JSONObject sample)
+    {
+        return sample.optLong("java_kb") / 1024 + " · " + sample.optLong("native_kb") / 1024 + " · "
+            + sample.optLong("graphics_kb") / 1024 + " MB";
+    }
+
+    /** Most call sites listed under "Slow work on screen"; the rest are counted in one line. */
+    static final int SLOW_WORK_LINES = 15;
+
+    /**
+     * 0.159.1 item 3: "Slow work on screen", worst first. Each call site's total time (its events' ms, each counted
+     * once more for every repeat folded into it), how often, its slowest, what kind and on which screen.
+     */
+    static String slowWork(List<JSONObject> window)
+    {
+        Map<String, long[]> totals = new TreeMap<>();
+        Map<String, String> screens = new TreeMap<>();
+        for (JSONObject found : named(window, "slow_work"))
+        {
+            String key = found.optString("kind") + " · " + found.optString("site");
+            long ms = Math.max(0, found.optLong("ms"));
+            long times = 1 + Math.max(0, found.optLong("repeats"));
+            long[] sum = totals.computeIfAbsent(key, k -> new long[3]);
+            sum[0] += ms * times;
+            sum[1] += times;
+            if (ms >= sum[2])
+            {
+                sum[2] = ms;
+                screens.put(key, found.optString("screen"));
+            }
+        }
+        if (totals.isEmpty())
+            return "Slow work on screen: none recorded\n\n";
+        List<Map.Entry<String, long[]>> worst = new ArrayList<>(totals.entrySet());
+        worst.sort((a, b) -> Long.compare(b.getValue()[0], a.getValue()[0]));
+        StringBuilder out = new StringBuilder("Slow work on screen (worst first)\n");
+        for (int i = 0; i < worst.size() && i < SLOW_WORK_LINES; i++)
+        {
+            Map.Entry<String, long[]> item = worst.get(i);
+            long[] sum = item.getValue();
+            out.append("- ").append(item.getKey()).append(": ").append(sum[0]).append(" ms in all, ").append(sum[1])
+                .append(sum[1] == 1 ? " time" : " times").append(", slowest ").append(sum[2]).append(" ms on ")
+                .append(screens.get(item.getKey())).append('\n');
+        }
+        if (worst.size() > SLOW_WORK_LINES)
+            out.append("- and ").append(worst.size() - SLOW_WORK_LINES).append(" more call sites\n");
+        return out.append('\n').toString();
     }
 
     /** R39: native memory at the window's start, its peak and the climb, foreground samples only. */

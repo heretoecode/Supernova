@@ -65,7 +65,7 @@ public class PhysicalOwnershipRelinkTest
 
     @Test public void schema64RefusesAnOldHelperWithoutChangingRetainedUserState() throws Exception
     {
-        assertEquals(64, db.getVersion());
+        assertEquals(65, db.getVersion());
         try (VideoOpenHelper old = new VideoOpenHelper(RuntimeEnvironment.getApplication(),
                                                       VideoOpenHelper.getDatabaseFile(
                                                           RuntimeEnvironment.getApplication()).getName(), 63))

@@ -247,10 +247,10 @@ public final class SafeBackup {
     private static boolean compatibleMediaVersion(int version)
     {
         int current = VideoOpenHelper.getDatabaseVersion();
-        return version == current || current == 64 && (version == 62 || version == 63);
+        return version == current || version >= 62 && version < current;
     }
 
-    /** Migrate only verified schema 62/63 replacements to 64; never write the reviewed source or downgrade. */
+    /** Migrate only verified schema 62+ replacements to the current schema; never write the source or downgrade. */
     private static void migrateLegacyMedia(Context context, File fresh) throws IOException {
         try (SQLiteDatabase database =
                  SQLiteDatabase.openDatabase(fresh.getPath(), null, SQLiteDatabase.OPEN_READWRITE)) {

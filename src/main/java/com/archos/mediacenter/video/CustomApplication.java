@@ -900,6 +900,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         // P46: the safety net first, so the diagnostics handler records a crash before it returns to Home.
         com.archos.mediacenter.video.leanback.CrashSafetyNet.install(this);
         Diagnostics.install(this);
+        // 0.159.1 item 3: file, database and network work on the screen's thread is recorded (never punished).
+        com.archos.mediacenter.video.diagnostics.SlowWork.install();
 
         /*
         StrictMode.setThreadPolicy(new StrictMode.ThreadPolicy.Builder()

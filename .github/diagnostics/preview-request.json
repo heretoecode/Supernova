@@ -1,13 +1,19 @@
 {
- "purpose": "0.159.1 step 1 items 1-2 (second try): sealed passwords, Put.io removed",
+ "purpose": "0.159.1: schema 65 fixes, WebDAV listing log, items 3-4 slow work and memory trend, jar checksums",
  "tests": [
+  "zz.PrintJarDigestsTest",
+  "com.archos.mediacenter.video.diagnostics.SlowWorkTest",
+  "com.archos.mediacenter.video.leanback.WebdavTraversalCompletenessTest",
+  "com.archos.mediacenter.video.scanning.LibraryScanControllerTest",
+  "com.archos.mediacenter.video.utils.CanonicalMatchProviderTest",
+  "com.archos.mediacenter.video.utils.LegacySchema62MigrationTest",
+  "com.archos.mediaprovider.video.MediaStoreUpgradeTest",
+  "com.archos.mediaprovider.video.HistoricalUpgrade157Test",
+  "com.archos.mediaprovider.video.PhysicalOwnershipRelinkTest",
   "com.archos.filecorelibrary.samba.SavedPasswordsTest",
   "com.archos.mediacenter.video.PutioRemovedTest",
   "com.archos.mediacenter.video.utils.BackupPrivacyTest",
-  "com.archos.mediacenter.video.utils.BackupCycleTest",
-  "com.archos.mediacenter.video.utils.PortableMediaMatchesTest",
-  "com.archos.mediacenter.video.utils.PortableTitlePlaybackTest",
-  "com.archos.mediacenter.video.about.AboutCreditsTest"
+  "com.archos.mediacenter.video.utils.BackupCycleTest"
  ],
  "variants": {
   "normal": {}

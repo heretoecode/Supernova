@@ -104,6 +104,8 @@ public final class Diagnostics
         return t;
     });
     private static boolean heartbeatInstalled;
+    /** 0.159.1 item 4: one id per run of the app, so the memory trend reads session by session. */
+    static final String SESSION = Long.toString(System.currentTimeMillis(), 36);
     public static final String KEY = "supernova_diagnostic_logging";
     static final int LIMIT = 256 * 1024, ROTATIONS = 4;
     /** Step 4 item 9 (owner, 6 Dec: keep the whole week or two): about 100 MB, oldest days dropped first. */
@@ -647,6 +649,12 @@ public final class Diagnostics
             cursor = parent;
         }
         return view.getClass().getSimpleName() + ":" + id + position;
+    }
+
+    /** The screen on show now, for SlowWork's findings. */
+    static String screenNow()
+    {
+        return uiScreen;
     }
 
     public static boolean defaultEnabled()
@@ -1670,7 +1678,8 @@ public final class Diagnostics
                       "java_kb", memoryStat(memory, "summary.java-heap"), "native_kb",
                       memoryStat(memory, "summary.native-heap"), "graphics_kb", memoryStat(memory, "summary.graphics"),
                       "code_kb", memoryStat(memory, "summary.code"), "other_kb",
-                      memoryStat(memory, "summary.private-other"), "page", uiPage, "page_mode", uiMode, "foreground",
+                      memoryStat(memory, "summary.private-other"), "page", uiPage, "page_mode", uiMode, "screen",
+                      uiScreen, "session", SESSION, "foreground",
                       foreground, "gc_count", Debug.getRuntimeStat("art.gc.gc-count"), "classification",
                       "observed_trend_not_leak_diagnosis");
                 heapMin = Long.MAX_VALUE;

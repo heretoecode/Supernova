@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback;
 
 import android.app.Application;
+import android.net.Uri;
 import com.archos.filecorelibrary.*;
 import com.archos.mediaprovider.video.FileVisitor;
 import org.junit.Test;
@@ -25,6 +26,7 @@ public class WebdavTraversalCompletenessTest {
     private MetaFile2 directory(RawLister lister) {
         MetaFile2 file = mock(MetaFile2.class);
         when(file.isDirectory()).thenReturn(true);
+        when(file.getUri()).thenReturn(Uri.parse("webdav://server.example/Films/"));
         when(file.getRawListerInstance()).thenReturn(lister);
         return file;
     }
