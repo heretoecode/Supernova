@@ -9,3 +9,4 @@ onboarding, then the owner's fresh install and restore test.
 
 | Date | Page | Tweak | From |
 | --- | --- | --- | --- |
+| 17 Dec 2026 | Library pages (Films, TV Shows) | R94: studio and network logos from TMDB, drawn white, as approved 11 Dec (`tv/03`, picture 6); the stand-in icons stay where TMDB has none | REVIEW_0158_25 R94; owner 17 Dec |

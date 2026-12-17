@@ -252,7 +252,8 @@ Shield home-screen rows are built.
 **Next coding run, the refinement run (owner, 17 Dec):** the 0.159.1 walkthrough's fixes, R196–R198 and the stray
 years; **item 8, the loaders batch** (with the three NOVA screens only the old home names); **four NOVA screens
 deleted** (old licences, "More" settings, the help overlay, the 3D entry point); and (approved 17 Dec) the
-six "needs a design" screens rewired to their approved Supernova pages and deleted. Details:
+six "needs a design" screens rewired to their approved Supernova pages and deleted; networks' TV icon (R94's logos on the polish list). **The engine build is a run of its own**
+(owner, 17 Dec), after the refinement run; NOVA checked at its go-ahead. Details:
 `docs/0.159/REVIEW_0159_1.md` › "Decided 17 Dec".
 
 **Three builds, each with the owner's walkthrough (owner, 12 Dec):** **0.159.1** the rest of the clean-out (the

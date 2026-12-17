@@ -33,3 +33,13 @@ Walkthrough notes for 0.159.1. R numbers carry on after R198 (R196–R198 are in
   read that by screen name and missed that DETAILS.md, FILES.md, PLAYER.md and SETTINGS.md cover these jobs (DETAILS.md
   even lists the subtitle wizard and old downloader as screens that must never open). **For the next brief:** name
   each old screen with its replacement page (the table above), and check a sheet's job, not a class name.
+
+## Decided 17 Dec, the rest (owner: "I'll follow your recommendation on all of them")
+
+- **R94, studio and network logos:** on `docs/POLISH_AFTER_0160.md`. The next coding run does only the small part:
+  networks show the TV icon, studios the building (as approved; today every row shows the building).
+- **Judgement calls:** 0.159.1's 28 and Brief H's stand. Read through; nothing to change. One to watch: call 27, a
+  test worker crashed once (SIGABRT, no failing test) and passed on a rerun. If it happens again in the next run,
+  find the cause rather than rerunning.
+- **End of the walkthrough:** a diagnostics report after a few days of normal use; **the engine gets a coding run of
+  its own** (0.159.2, after the refinement run); **NOVA is checked** for anything after 6.6.15 at that run's go-ahead.
