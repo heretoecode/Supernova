@@ -8,6 +8,7 @@ import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.TextView;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
@@ -369,6 +370,118 @@ public class Review01572FilesTest
     }
 
     /** A realistic drive: long names, nested shows, an empty folder, a file that is not a video. */
+    /**
+     * R155 (FILES.md, files-0158-25/tv/1): the focused folder row shows Open · Add to library · Exclude on the right
+     * (Add only when not added), the pill straight after the name block; Left and Right move between the buttons and
+     * Up and Down still move between rows.
+     */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void r155FolderRowsCarryTheirButtons() throws Exception
+    {
+        File drive = drive();
+        // R157: a Supernova backup on the drive (a zip holding the backup record).
+        String backupName = "Supernova backup 2026-12-12 1955.zip";
+        try (java.util.zip.ZipOutputStream zip =
+                 new java.util.zip.ZipOutputStream(new FileOutputStream(new File(drive, backupName))))
+        {
+            zip.putNextEntry(new java.util.zip.ZipEntry("manifest.json"));
+            zip.write("{\"applicationVersion\":\"0.158.25\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+        PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication())
+            .edit()
+            .putBoolean("supernova_files_page", true)
+            .putBoolean("files_browse_all", true)
+            .commit();
+        try
+        {
+            Picasso.get();
+        }
+        catch (IllegalStateException e)
+        {
+            Picasso.setSingletonInstance(new Picasso.Builder(RuntimeEnvironment.getApplication()).build());
+        }
+        ActivityController<TopNavigationTest.Host> host =
+            Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        try
+        {
+            PreviewPages pages = new PreviewPages(host.get(), (holder, item) -> {
+            });
+            TopNavigation nav = new TopNavigation(host.get(), pages, pages::setTab, pages::atTop);
+            host.get().setContentView(nav);
+            pages.setDiscovery(new PreviewDiscovery());
+            pages.setSnapshot(snapshot(drive));
+            pages.setFiles(Arrays.asList(new Box(Box.ID.FOLDERS, "Internal storage", 0),
+                                         new Box(Box.ID.USB, "Backup #2", 0, drive.getPath()),
+                                         new Box(Box.ID.NETWORK, "Network", 0)));
+            nav.findViewWithTag("semantic:topnav.network").performClick();
+            settle(nav);
+            FilesPage page = Review0157RenderTest.find(nav, FilesPage.class);
+            View usb = byDescription(page, "Backup #2");
+            assertNotNull(usb);
+            // R156: a drive in the library: Open · Exclude, pill In library; Internal storage (nothing in the
+            // library): Open · Add to library.
+            assertEquals("Backup #2, In library", String.valueOf(usb.getContentDescription()));
+            assertNotNull(byDescription(page, "Exclude, Backup #2"));
+            assertNotNull(byDescription(page, "Add to library, Internal storage"));
+            usb.requestFocus();
+            settle(nav);
+            assertTrue("Focus lands on the drive's first button", byDescription(page, "Open, Backup #2").isFocused());
+            PreviewPagesTest.capture(nav, "r156-drive-row-buttons");
+            usb.performClick();
+            waitForFolder(nav, page);
+            String unadded = "Documentaries about very long subjects that go on and on";
+            View row = page.findViewWithTag(FolderBrowser.itemTag(unadded));
+            assertNotNull(row);
+            row.requestFocus();
+            settle(nav);
+            View open = page.findViewWithTag("files.button:Open:" + unadded);
+            View add = page.findViewWithTag("files.button:Add to library:" + unadded);
+            View exclude = page.findViewWithTag("files.button:Exclude:" + unadded);
+            assertNotNull(open);
+            assertNotNull("Add to library shows on a folder not added", add);
+            assertNotNull(exclude);
+            assertEquals(View.VISIBLE, exclude.getVisibility());
+            press(host, KeyEvent.KEYCODE_DPAD_RIGHT, nav);
+            assertTrue("Right keeps focus on the row, moving to the next button", row.isFocused());
+            PreviewPagesTest.capture(nav, "r155-folder-row-buttons");
+            View movies = page.findViewWithTag(FolderBrowser.itemTag("Movies"));
+            movies.requestFocus();
+            settle(nav);
+            assertEquals("A folder in the library has no Add button", null,
+                         page.findViewWithTag("files.button:Add to library:Movies"));
+            assertEquals(View.GONE, add.getVisibility());
+            int[] pillAt = new int[2];
+            int[] namesAt = new int[2];
+            page.findViewWithTag("files.pill:Movies").getLocationOnScreen(pillAt);
+            page.findViewWithTag("files.pill:" + unadded).getLocationOnScreen(namesAt);
+            assertEquals("Pills line up in one column", pillAt[0], namesAt[0]);
+
+            // R157: the backup is recognised once its zip is read on the list thread, then shows Restore · Details.
+            waitForFolder(nav, page);
+            View backup = page.findViewWithTag(FolderBrowser.itemTag(backupName));
+            assertNotNull(backup);
+            TextView backupPill = page.findViewWithTag("files.pill:" + backupName);
+            assertEquals("Backup", String.valueOf(backupPill.getText()));
+            backup = page.findViewWithTag(FolderBrowser.itemTag(backupName));
+            backup.requestFocus();
+            settle(nav);
+            assertNotNull(page.findViewWithTag("files.button:Restore:" + backupName));
+            assertNotNull(page.findViewWithTag("files.button:Details:" + backupName));
+            PreviewPagesTest.capture(nav, "r157-backup-row");
+            backup.performClick();
+            android.content.Intent opened = Shadows.shadowOf(host.get()).getNextStartedActivity();
+            assertNotNull("Restore opens Settings", opened);
+            assertEquals(new File(drive, backupName).getAbsolutePath(),
+                         opened.getStringExtra(com.archos.mediacenter.video.leanback.settings.OpenBackup.EXTRA));
+        }
+        finally
+        {
+            host.pause().stop().destroy();
+        }
+    }
+
     private static File drive() throws Exception
     {
         File root = java.nio.file.Files.createTempDirectory("backup2").toFile();

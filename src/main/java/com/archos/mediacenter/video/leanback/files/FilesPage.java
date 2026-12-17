@@ -359,8 +359,18 @@ public final class FilesPage extends LinearLayout
         public final long freeBytes;
         public final long totalBytes;
 
+        /** The drive's folder, for Add, Exclude and Include on its row (R156); null when unknown. */
+        public final String path;
+
         public Device(String name, String kind, boolean removable, long videos, long freeBytes, long totalBytes)
         {
+            this(name, kind, removable, videos, freeBytes, totalBytes, null);
+        }
+
+        public Device(String name, String kind, boolean removable, long videos, long freeBytes, long totalBytes,
+                      String path)
+        {
+            this.path = path;
             this.name = name;
             this.kind = kind;
             this.removable = removable;
@@ -2063,14 +2073,102 @@ public final class FilesPage extends LinearLayout
         }
         for (Device device : devices)
         {
-            row(column, device.removable ? "usbdrive" : "internal-storage", device.name,
-                DeviceLine.second(device.kind, device.videos, device.freeBytes, device.totalBytes), null,
-                () -> openDevice.accept(device), column.findViewWithTag("files.row.first") == null);
+            if (device.path == null)
+            {
+                row(column, device.removable ? "usbdrive" : "internal-storage", device.name,
+                    DeviceLine.second(device.kind, device.videos, device.freeBytes, device.totalBytes), null,
+                    () -> openDevice.accept(device), column.findViewWithTag("files.row.first") == null);
+            }
+            else
+            {
+                driveRow(column, device);
+            }
             View last = column.getChildAt(column.getChildCount() - 1);
             if (device.totalBytes > 0 && last instanceof LinearLayout)
             {
                 addUsageBar((LinearLayout) last, DeviceLine.used(device.freeBytes, device.totalBytes));
             }
+        }
+    }
+
+    /**
+     * R156 (owner, 12 Dec; files-0158-25/tv/2): a drive's row has its status pill after the name and, focused, Open
+     * then Add to library (not added) or Exclude (Include on an excluded drive). Exclude acts at once, with the
+     * number of titles leaving and Understood · Undo.
+     */
+    private void driveRow(LinearLayout column, Device device)
+    {
+        android.net.Uri root = android.net.Uri.fromFile(new java.io.File(device.path));
+        boolean excluded = LibraryChanges.excluded(getContext(), root);
+        boolean added = device.videos > 0 || drivesAdded.contains(device.path);
+        List<Action> actions = new java.util.ArrayList<>();
+        actions.add(new Action("Open", "folder", () -> openDevice.accept(device)));
+        if (excluded)
+        {
+            actions.add(new Action("Include", "plus", () -> driveChange(device, root, false)));
+        }
+        else if (!added)
+        {
+            actions.add(new Action("Add to library", "plus", () -> {
+                if (LibraryChanges.apply(getContext(), selection -> selection.include(root)))
+                {
+                    drivesAdded.add(device.path);
+                    refreshDevices();
+                }
+            }));
+        }
+        else
+        {
+            actions.add(new Action("Exclude", "remove", () -> driveChange(device, root, true)));
+        }
+        actionRow(column, device.removable ? "usbdrive" : "internal-storage", device.name,
+                  DeviceLine.second(device.kind, device.videos, device.freeBytes, device.totalBytes),
+                  drivePill(added, excluded), actions, true);
+    }
+
+    /** The drive's pill (R156): In library · Not added · Excluded. Pure, for tests. */
+    static String drivePill(boolean added, boolean excluded)
+    {
+        if (excluded)
+        {
+            return "Excluded";
+        }
+        return added ? "In library" : "Not added";
+    }
+
+    private final java.util.Set<String> drivesAdded = new java.util.HashSet<>();
+
+    private void driveChange(Device device, android.net.Uri root, boolean out)
+    {
+        boolean saved = LibraryChanges.apply(getContext(), selection -> {
+            if (out)
+            {
+                selection.exclude(root);
+            }
+            else
+            {
+                selection.restore(root);
+            }
+        });
+        if (!saved)
+        {
+            return;
+        }
+        refreshDevices();
+        if (out)
+        {
+            com.archos.mediacenter.video.leanback.UndoNotice.show(getContext(),
+                FolderBrowser.leavingLine(device.name, (int) Math.min(Integer.MAX_VALUE, device.videos)),
+                () -> driveChange(device, root, false), "Understood", "check", () -> { });
+        }
+    }
+
+    /** Redraws This Device with focus kept on the same row. */
+    private void refreshDevices()
+    {
+        if (tabs.openTab() == THIS_DEVICE && browser == null)
+        {
+            show(THIS_DEVICE);
         }
     }
 
@@ -2640,6 +2738,11 @@ public final class FilesPage extends LinearLayout
             row.post(restyle);
         });
         restyle.run();
+        if (!actions.isEmpty())
+        {
+            // OK on the row itself (before focus reaches a button) presses the first button.
+            row.setOnClickListener(view -> actions.get(0).run.run());
+        }
         divider(column);
         row.setTag(column.findViewWithTag("files.row.first") == null ? "files.row.first" : ROW);
         column.addView(row, new LayoutParams(-1, SupernovaStyle.dp(context, ROW_HEIGHT_DP)));
