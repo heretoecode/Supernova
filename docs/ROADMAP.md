@@ -241,6 +241,13 @@ gets its page sheet before coding (CLAUDE.md, Definition of done).
 
 ## 0.159 — Demolition and plumbing: NOVA clean-out, then the performance pass (owner, 3 Dec)
 
+**New order (owner, 17 Dec):** 0.159.1 is coded straight after 0.158.26, in the same week, brief
+`docs/0.159/BRIEF_0159_1.md`; the owner walks through both together on 0.159.1; the refinement build that was
+0.158.27 becomes the next coding run's first job (with R196–R198 and the stray years); then the engine build and the
+speed build, numbered in turn when they are briefed. **Weekly rhythm:** a coding run one week, the walkthrough and
+refinement discussion the next. The engine's slow-playback tracing (b0a50ab) moved from 0.159.1 to the engine build
+(it needs the engine rebuilt). **ChannelManager: off in 0.159.1** (Claude's recommendation, owner to confirm).
+
 **Three builds, each with the owner's walkthrough (owner, 12 Dec):** **0.159.1** the rest of the clean-out (the
 screens Supernova still leans on, the old show page above all, and the loaders batch; the easy part goes in
 0.158.26); **0.159.2** the engine (lip sync, AC3, UTF-16 subtitles, overlay, crash fixes, FFmpeg 9.1 and the library
@@ -267,8 +274,8 @@ bundle; a full playback check on the Shield); **0.159.3** the speed pass. Kept a
   untouched. Not parked: no Put.io-specific code wanted.
 
 - **NOVA up to 6.6.15 and the engine since 4 Nov (owner approved 17 Dec; `docs/0.158/NOVA_SINCE_669.md` › "Full
-  check 17 Dec"):** **0.159.1:** slow playback operations logged with their thread (aos-avos b0a50ab), beside the
-  slow-work catcher. **0.159.2:** Dolby Vision (profile 7 → 8.1, profile 5 reshaped on the GPU, HDR metadata to the
+  check 17 Dec"):** **Engine build (was 0.159.1, moved 17 Dec):** slow playback operations logged with their thread (aos-avos b0a50ab).
+  **0.159.2:** Dolby Vision (profile 7 → 8.1, profile 5 reshaped on the GPU, HDR metadata to the
   TV, 8-bit SDR surface; needs libdovi); subtitles (SAMI parsing, projector-mode and 4:3 PGS placement, VobSub
   proportions, picture-subtitle size and position with Brief B item 10's rows, identical subtitles listed once,
   redrawn after the surface resizes); the audio-route crash on close (MediaLib 940df10); the active audio sink (the

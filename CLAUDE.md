@@ -100,6 +100,11 @@ and how the owner works. **If you are new: read this file, then the "Start here"
   few of NOVA's most useful changes to it (Claude picks the top few from the list in the version's NOVA file; the owner
   approves). The library bundle (FFmpeg and the other native libraries) needs the engine rebuilt, so it still goes in
   a build of its own unless the owner says otherwise.
+- **Weekly rhythm (owner, 17 Dec 2026):** one week a coding run that ends with a signed build and a full stop; the
+  next week the owner's walkthrough and refinement discussion (no coding); and so on. No coding runs during a
+  walkthrough week (usage). **Order from 17 Dec:** 0.158.26, then 0.159.1 (the clean-out, `docs/0.159/BRIEF_0159_1.md`)
+  in the same run; the owner walks through both on 0.159.1; the refinement fixes (was 0.158.27) open the next coding
+  run; then the engine build and the speed build. This replaces the order in the paragraph below.
 - **Foundation phase (owner, 12 Dec 2026; 13 Dec: one more refinement round):** 0.158.26 (Brief H, with the pure
   black background), then the owner's walkthrough and **one last refinement build, 0.158.27**, for what it finds
   (the black background's refinements and any other tweaks). Then 0.159 as three
