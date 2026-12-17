@@ -1,12 +1,7 @@
 {
- "purpose": "0.159.1 items 9-12: libraries out, dead code and resources out (ids kept), anime A-Z screens out (rerun with the failure reason)",
+ "purpose": "0.159.1: last four library checksums (jupnp-android, jcifs-ng)",
  "tests": [
-  "zz.PrintJarDigestsTest",
-  "com.archos.mediacenter.video.diagnostics.SlowWorkTest",
-  "com.archos.mediacenter.video.UnusedLibrariesRemovedTest",
-  "com.archos.mediacenter.video.about.AboutCreditsTest",
-  "com.archos.mediacenter.video.leanback.NoOldScreensTest",
-  "com.archos.mediacenter.video.leanback.SupernovaStyleConformanceTest"
+  "zz.PrintJarDigestsTest"
  ],
  "variants": {
   "normal": {}
