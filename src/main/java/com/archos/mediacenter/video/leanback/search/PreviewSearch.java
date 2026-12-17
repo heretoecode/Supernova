@@ -409,6 +409,14 @@ public final class PreviewSearch extends LinearLayout {
         genreHeading.setVisibility(GONE);
         peopleHeading.setVisibility(GONE);
         bindRecent();
+        // R207 (owner, 17 Dec): the landing and its pictures prepared once the library was read, so the page opens
+        // with them in place; read afresh below only when nothing is prepared yet.
+        SearchLanding prepared = SearchLandingCache.landing();
+        if (prepared != null) {
+            landing = prepared;
+            bindLanding();
+            return column;
+        }
         Context app = activity.getApplicationContext();
         worker.execute(() -> {
             SearchLanding found = SearchLanding.load(app);
@@ -480,10 +488,14 @@ public final class PreviewSearch extends LinearLayout {
         card.setTag("search.genre." + genre.name);
         card.setContentDescription(genre.name + ", " + genre.count());
         ImageView picture = (ImageView)card.getChildAt(0);
-        if (!genre.artwork.isEmpty()) {
+        android.graphics.Bitmap ready = SearchLandingCache.picture(genre.artwork);
+        if (ready != null) {
+            picture.setImageBitmap(ready);
+        } else if (!genre.artwork.isEmpty()) {
+            // R207: a picture not prepared yet fades in rather than popping.
             Uri art = Uri.parse(genre.artwork);
             ArtworkRequest.load(picture, art, 0, "search.landing", "backdrop",
-                                Picasso.get().load(art).resize(dp(214), dp(120)).centerCrop().noFade());
+                                Picasso.get().load(art).resize(dp(214), dp(120)).centerCrop());
         }
         // R187 (owner, 14 Dec): a stronger shade from the bottom-left, so the words read on any picture.
         View fade = new View(activity);
@@ -525,10 +537,13 @@ public final class PreviewSearch extends LinearLayout {
         card.setContentDescription(person.name + ", " + person.count());
         ImageView picture = (ImageView)card.getChildAt(0);
         // R188 (owner, 14 Dec): only people with a photo reach here (SearchLanding); no initials card.
-        if (!person.artwork.isEmpty()) {
+        android.graphics.Bitmap ready = SearchLandingCache.picture(person.artwork);
+        if (ready != null) {
+            picture.setImageBitmap(ready);
+        } else if (!person.artwork.isEmpty()) {
             Uri art = Uri.parse(person.artwork);
             ArtworkRequest.load(picture, art, 0, "search.landing", "portrait",
-                                Picasso.get().load(art).resize(dp(112), dp(168)).centerCrop().noFade());
+                                Picasso.get().load(art).resize(dp(112), dp(168)).centerCrop());
         }
         card.setOnClickListener(v -> fill(person.name));
         column.addView(card, new LayoutParams(-1, -2));

@@ -805,6 +805,9 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
                     LIBRARY_READ.succeeded(read);
                     if (!cachePrivate)
                         cacheWriter.execute(() -> writeCache(result));
+                    // R207: Search's genres and people, with their pictures, made ready as Home's rows are.
+                    if (!cachePrivate)
+                        com.archos.mediacenter.video.leanback.search.SearchLandingCache.prepare(getContext());
                 }
                 snapshot = result;
             }
