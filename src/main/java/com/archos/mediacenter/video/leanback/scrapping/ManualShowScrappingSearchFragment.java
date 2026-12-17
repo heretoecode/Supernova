@@ -97,6 +97,79 @@ public class ManualShowScrappingSearchFragment extends ManualScrappingSearchFrag
         setTitle("TV show title, TMDb ID or IMDb ID / link");
     }
 
+    /** The show's episodes in the library, by season and number. */
+    static List<EpisodeTags> episodesOf(Context context, long showId) {
+        ArrayList<EpisodeTags> result = new ArrayList<EpisodeTags>();
+        // get EpisodeTags by ShowId
+        final Uri uri = VideoStore.Video.Media.EXTERNAL_CONTENT_URI;
+        final String selection = VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID + "=?";
+        final String[] selectionArgs = new String[] { String.valueOf(showId) };
+        final String sortOrder = VideoStore.Video.VideoColumns.SCRAPER_E_SEASON+", "+VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE;
+        Cursor c = context.getContentResolver().query(uri, TagsFactory.VIDEO_COLUMNS, selection, selectionArgs, sortOrder);
+        List<BaseTags> tagsList = TagsFactory.buildTagsFromVideoCursor(c);
+        if (c != null)
+            c.close();
+        // add every EpisodeTags (should be all) to result list
+        if (tagsList != null) {
+            result.ensureCapacity(tagsList.size());
+            for (BaseTags bTag : tagsList) {
+                if (bTag instanceof EpisodeTags) {
+                    EpisodeTags epTag = (EpisodeTags) bTag;
+                    result.add(epTag);
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * R108 (owner, 12 Dec): from a library page or Details a show matches as a whole show. The left column reads
+     * "This show" with its seasons and episodes, and the new match applies to every episode in one go.
+     */
+    @Override
+    protected void configurePreviewSearch(com.archos.mediacenter.video.leanback.PreviewMatchSearch search) {
+        search.setFileHints(mShowName);
+        final Context app = requireContext().getApplicationContext();
+        java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
+        worker.execute(() -> {
+            int episodes = 0;
+            java.util.Set<Integer> seasons = new java.util.HashSet<>();
+            long online = -1;
+            try {
+                List<EpisodeTags> list = episodesOf(app, mShowId);
+                episodes = list == null ? 0 : list.size();
+                if (list != null)
+                    for (EpisodeTags episode : list) {
+                        seasons.add(episode.getSeason());
+                        if (online < 0 && episode.getShowTags() != null)
+                            online = episode.getShowTags().getOnlineId();
+                    }
+            } catch (Exception unread) {
+                // The page still works; the counts say nothing.
+            } finally {
+                worker.shutdown();
+            }
+            final int count = episodes;
+            final int seasonCount = seasons.size();
+            final long current = online;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (!isAdded())
+                    return;
+                search.setShowEpisodes(count);
+                if (current > 0)
+                    search.setCurrentOnlineId(current);
+                String inLibrary = count <= 0 ? ""
+                    : seasonCount + (seasonCount == 1 ? " season · " : " seasons · ") + count
+                        + (count == 1 ? " episode" : " episodes");
+                String poster = getActivity() == null ? null
+                    : getActivity().getIntent().getStringExtra(ManualShowScrappingActivity.EXTRA_TVSHOW_POSTER);
+                search.setThisTitle("show", mShowName, poster, mShowName + " · TV show", "In your library",
+                                    inLibrary, null);
+                search.refresh();
+            });
+        });
+    }
+
     @Override
     protected BaseTags getNfoTags() {
         return null;
@@ -226,10 +299,12 @@ public class ManualShowScrappingSearchFragment extends ManualScrappingSearchFrag
 
             executor.execute(() -> {
                 ShowTags newShow = null;
+                int episodeCount = 0;
                 try {
                     if (isCancelled || Thread.currentThread().isInterrupted()) return;
                     // step 1: find all episodes in database that belong to the old show
                     List<EpisodeTags> episodeList = getEpisodeList(mShowId);
+                    episodeCount = episodeList == null ? 0 : episodeList.size();
                     if (log.isDebugEnabled()) {
                         log.debug("--------------------\nAll episodes in database that belong to the old show:");
                         for (EpisodeTags et : episodeList) {
@@ -247,6 +322,9 @@ public class ManualShowScrappingSearchFragment extends ManualScrappingSearchFrag
                 }
                 if (isCancelled) return;
                 final ShowTags finalNewShow = newShow;
+                // R110: a whole show saved, with how many episodes were refreshed.
+                com.archos.mediacenter.video.diagnostics.Diagnostics.event("fix_match_saved", "kind", "show",
+                    "saved", finalNewShow != null, "episodes", episodeCount);
                 handler.post(() -> {
                     mProgressDialog.dismiss();
                     if (finalNewShow != null) {
@@ -287,27 +365,7 @@ public class ManualShowScrappingSearchFragment extends ManualScrappingSearchFrag
          * @return
          */
         private List<EpisodeTags> getEpisodeList(long showId) {
-            ArrayList<EpisodeTags> result = new ArrayList<EpisodeTags>();
-            // get EpisodeTags by ShowId
-            final Uri uri = VideoStore.Video.Media.EXTERNAL_CONTENT_URI;
-            final String selection = VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID + "=?";
-            final String[] selectionArgs = new String[] { String.valueOf(showId) };
-            final String sortOrder = VideoStore.Video.VideoColumns.SCRAPER_E_SEASON+", "+VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE;
-            Cursor c = mContext.getContentResolver().query(uri, TagsFactory.VIDEO_COLUMNS, selection, selectionArgs, sortOrder);
-            List<BaseTags> tagsList = TagsFactory.buildTagsFromVideoCursor(c);
-            if (c != null)
-                c.close();
-            // add every EpisodeTags (should be all) to result list
-            if (tagsList != null) {
-                result.ensureCapacity(tagsList.size());
-                for (BaseTags bTag : tagsList) {
-                    if (bTag instanceof EpisodeTags) {
-                        EpisodeTags epTag = (EpisodeTags) bTag;
-                        result.add(epTag);
-                    }
-                }
-            }
-            return result;
+            return episodesOf(mContext, showId);
         }
 
         /**

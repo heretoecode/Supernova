@@ -4,14 +4,13 @@ import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.os.Build;
 import android.view.Gravity;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
+import com.archos.mediacenter.video.leanback.BlurBehind;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.google.zxing.BarcodeFormat;
@@ -22,8 +21,8 @@ import com.google.zxing.qrcode.QRCodeWriter;
 import java.util.Collections;
 
 /**
- * More › TMDB page (approved 17 Nov 2026, mock-up files-review-0157-1/07): a pop-up sized to its content with one
- * line, "Scan to open the TMDB page", and the QR code (170 px at 1080p); the page blurred behind; Back closes.
+ * More › TMDB page (approved 17 Nov 2026; R123, 12 Dec): the QR code alone (170 px at 1080p), no heading; the page
+ * blurred behind; Back closes. The line is kept for talkback.
  */
 public final class PreviewTmdbCode
 {
@@ -45,20 +44,11 @@ public final class PreviewTmdbCode
         panel.setPadding(pad, pad, pad, pad);
         panel.setBackground(SupernovaStyle.glass(context));
         panel.setContentDescription(LINE);
-        TextView line = new TextView(context);
-        line.setText(LINE);
-        line.setTextSize(16);
-        line.setTextColor(Color.WHITE);
-        line.setSingleLine(true);
-        panel.addView(line);
-        // Sized to its content: at least as wide as its one line.
-        int lineWidth = Math.round(line.getPaint().measureText(LINE));
-        panel.setMinimumWidth(lineWidth + 2 * pad);
+        // R123 (owner, 114258): the code alone, no heading; the page blurred behind (BlurBehind).
         ImageView image = new ImageView(context);
         image.setImageBitmap(code);
         int size = SupernovaStyle.dp(context, 85);
         LinearLayout.LayoutParams imageSize = new LinearLayout.LayoutParams(size, size);
-        imageSize.topMargin = SupernovaStyle.dp(context, 12);
         panel.addView(image, imageSize);
         dialog.setContentView(panel);
         dialog.show();
@@ -66,17 +56,9 @@ public final class PreviewTmdbCode
         if (window != null)
         {
             window.setBackgroundDrawableResource(android.R.color.transparent);
-            window.setLayout(lineWidth + 2 * pad + SupernovaStyle.dp(context, 8),
-                             WindowManager.LayoutParams.WRAP_CONTENT);
-            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-            window.setDimAmount(0.45f);
-            if (Build.VERSION.SDK_INT >= 31)
-            {
-                window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
-                window.getAttributes().setBlurBehindRadius(SupernovaStyle.dp(context, 20));
-                window.setAttributes(window.getAttributes());
-            }
+            window.setLayout(size + 2 * pad, WindowManager.LayoutParams.WRAP_CONTENT);
         }
+        BlurBehind.under(dialog);
         return dialog;
     }
 

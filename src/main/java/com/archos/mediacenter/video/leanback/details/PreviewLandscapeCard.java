@@ -91,6 +91,20 @@ final class PreviewLandscapeCard extends LinearLayout {
         availability.requestLayout();
     }
 
+    /** R121: a streaming title's service logo, whole and centred, shown at rest and focused. */
+    void showServiceLogo() {
+        android.graphics.drawable.Drawable logo = availability.getDrawable();
+        int height = dp(30);
+        int width = height;
+        if (logo != null && logo.getIntrinsicHeight() > 0)
+            width = Math.min(dp(120), Math.round(height * logo.getIntrinsicWidth() / (float)logo.getIntrinsicHeight()));
+        availability.getLayoutParams().width = width;
+        availability.getLayoutParams().height = height;
+        availability.setTag("related.card.logo");
+        availability.setVisibility(VISIBLE);
+        availability.requestLayout();
+    }
+
     /** P38: true while the card shows the red play mark. */
     boolean showsYouTubeMark() {
         return availability.getVisibility() == VISIBLE && availability.getDrawable() instanceof YouTubeMark;

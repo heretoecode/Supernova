@@ -404,7 +404,9 @@ public final class PreviewMoviePage extends ScrollView {
         applyPageMargins();
         super.onMeasure(widthSpec, heightSpec);
         // Resolve provider geometry during measurement so the first rendered frame matches Play.
-        int actionHeight = Math.max(dp(44), play.getMeasuredHeight());
+        // R178: exactly Play's height (the one 66 px small box); the old 44 dp floor made it taller.
+        int actionHeight = play.getMeasuredHeight() > 0 ? play.getMeasuredHeight()
+                                                        : dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP));
         boolean changed = false;
         for (int n = 0; n < providerActions.getChildCount(); n++) {
             View provider = providerActions.getChildAt(n);
@@ -432,7 +434,36 @@ public final class PreviewMoviePage extends ScrollView {
             }
             parent = parent.getParent();
         }
+        fadeHeroButtonsUnderBar();
         invalidate();
+    }
+
+    /**
+     * R122 (owner, 114319–114402: "Play ··· More" sharp behind the top bar's words): the hero's buttons fade out as
+     * they pass up under the bar, so behind it they are never legible, only the dimmed page is.
+     */
+    private void fadeHeroButtonsUnderBar() {
+        View actions = findViewWithTag("details.actions");
+        if (actions == null || actions.getHeight() == 0)
+            return;
+        Rect place = new Rect();
+        actions.getDrawingRect(place);
+        offsetDescendantRectToMyCoords(actions, place);
+        int top = place.top - getScrollY();
+        int bottom = place.bottom - getScrollY();
+        float alpha = heroButtonsAlpha(top, bottom,
+                                       com.archos.mediacenter.video.leanback.TvLayout.heroTop(getContext()));
+        if (actions.getAlpha() != alpha)
+            actions.setAlpha(alpha);
+    }
+
+    /** R122: whole below the bar, none once the row reaches it, in between as it slides under. Pure, for tests. */
+    static float heroButtonsAlpha(int top, int bottom, int barBottom) {
+        if (top >= barBottom)
+            return 1f;
+        if (bottom <= barBottom)
+            return 0f;
+        return (bottom - barBottom) / (float)Math.max(1, bottom - top);
     }
 
     /** Reuse the real title/logo; no second asynchronous request or focus target. */
@@ -1422,6 +1453,22 @@ public final class PreviewMoviePage extends ScrollView {
                     }
                 }
                 fact(technical, "Audio tracks", TextUtils.join("\n", audioTracks));
+                // R124 (owner, 114319: Video, HDR, Audio languages and Subtitles Unknown on a film that plays): the
+                // file's details read when Details opens fill what the library hasn't recorded yet.
+                LinkedHashSet<String> audioLanguages = new LinkedHashSet<>();
+                for (int n = 0; n < data.getAudioTrackNb(); n++) {
+                    VideoMetadata.AudioTrack track = data.getAudioTrack(n);
+                    if (track != null && !safe(track.language).isEmpty())
+                        audioLanguages.add(SharedMetadata.languageName(track.language));
+                }
+                fact(technical, "Audio languages", TextUtils.join(", ", audioLanguages));
+                if (video != null) {
+                    Map<String, String> sofar = DetailsBlueprintPanel.facts(technical);
+                    if (safe(sofar.get("Video codec")).isEmpty())
+                        fact(technical, "Video codec", PreviewMediaInfo.format(safe(video.format)));
+                    if (safe(sofar.get("Dynamic range")).isEmpty())
+                        fact(technical, "Dynamic range", rangeFromFile(video.dynamicRange(), video.format));
+                }
                 for (int n = 0; n < data.getSubtitleTrackNb(); n++) {
                     VideoMetadata.SubtitleTrack track = data.getSubtitleTrack(n);
                     if (track != null && !safe(track.language).isEmpty())
@@ -1827,7 +1874,9 @@ public final class PreviewMoviePage extends ScrollView {
                 offer instanceof StreamingActionPresenter.LogoAction
                     ? ((StreamingActionPresenter.LogoAction)offer).provider.name
                     : String.valueOf(offer.getLabel1());
-            TextView open = button(provider, () -> action.accept(offer));
+            // R154: "Open Disney Plus" where no title link is known, so the button never promises the title.
+            TextView open = button(com.archos.mediacenter.video.streaming.StreamingLinks.pill(provider),
+                                   () -> action.accept(offer));
             PreviewIcon.apply(open, "external", 16);
             SupernovaStyle.tintIcons(open);
             open.setTag(offer.getId());
@@ -2153,6 +2202,13 @@ public final class PreviewMoviePage extends ScrollView {
         return "Network / " + scheme.toUpperCase(Locale.ROOT);
     }
 
+    /** R124: the file's own dynamic range; a read video track with no HDR flag is SDR, an unread one says nothing. */
+    static String rangeFromFile(String range, String format) {
+        if (range != null && !range.isEmpty())
+            return range;
+        return format == null || format.trim().isEmpty() ? "" : "SDR";
+    }
+
     private static String safe(String s) {
         return s == null ? "" : s;
     }
@@ -2225,18 +2281,19 @@ public final class PreviewMoviePage extends ScrollView {
                         true, id, "details.related", "landscape");
                     PreviewProviderIcons.bindProvider(card.availability, recommendation.provider, id,
                                                       "details.related");
-                    card.availability.setImageAlpha(205);
+                    // R121: the service's whole logo, centred on the card, at rest and focused (DETAILS.md).
+                    card.showServiceLogo();
                     card.setTag("remote:" + id);
                     Diagnostics.semantic(card, "details.related.remote." + id);
                     card.setContentDescription(name + " · " + recommendation.provider.name);
-                    // A title on a service opens that service's app straight away, never a Supernova page (D8).
+                    // A title on a service opens that service's app straight away, never a Supernova page (D8);
+                    // R120: on the title itself where the service allows, never only the app's front page.
                     String service = recommendation.provider.name;
+                    String relatedKind = television ? "tv" : "movie";
                     card.setOnClickListener(v -> {
-                        if (!(getContext() instanceof Activity) ||
-                            !com.archos.mediacenter.video.streaming.StreamingActions.openApp(
-                                (Activity)getContext(), service))
-                            com.archos.mediacenter.video.leanback.PreviewNotice.show(
-                                getContext(), "The " + service + " app isn't on this device", true);
+                        if (getContext() instanceof Activity)
+                            com.archos.mediacenter.video.streaming.StreamingActions.openTitle(
+                                (Activity)getContext(), service, relatedKind, id, name, "");
                     });
                     addRecommendation(card, recommendation.provider);
                     shown.add("id:" + id);
@@ -2328,6 +2385,24 @@ public final class PreviewMoviePage extends ScrollView {
         subtitlesOnline = online;
     }
 
+    /** R115: the subtitle files found beside the video ("English · Film.en.srt"), null while still looking. */
+    private java.util.function.Supplier<List<String>> subtitleFileNames;
+
+    public void setSubtitleFiles(java.util.function.Supplier<List<String>> names) {
+        subtitleFileNames = names;
+    }
+
+    /** R115: the Subtitle files row's words: "None beside the video" when there are none. Pure, for tests. */
+    static String subtitleFilesValue(List<String> names) {
+        if (names == null)
+            return "Looking…";
+        if (names.isEmpty())
+            return NONE_BESIDE;
+        return names.size() == 1 ? "1 beside the video" : names.size() + " beside the video";
+    }
+
+    static final String NONE_BESIDE = "None beside the video";
+
     /**
      * More › Subtitles (DETAILS.md, `tv/08`): the side panel with Built In (the file's own tracks; chosen in the
      * player) · Subtitle Files (the files beside the video) · Online (Find subtitles online opens on top).
@@ -2352,10 +2427,27 @@ public final class PreviewMoviePage extends ScrollView {
                 chevron.setVisibility(GONE);
         }
         panel.heading("Subtitle Files");
-        TextView files = panel.opener("subtitles.files", "file", "Subtitle files", "Beside the video", () -> {
-            panel.dismiss();
-            subtitleFiles.run();
+        // R115 (owner, 114141): never NOVA's old "Choose Subtitles" pop-up. With none the row says so, has no › and OK
+        // does nothing; with files OK opens their list on top of the panel.
+        List<String> names = subtitleFileNames == null ? null : subtitleFileNames.get();
+        TextView[] filesRow = {null};
+        filesRow[0] = panel.opener("subtitles.files", "file", "Subtitle files", subtitleFilesValue(names), () -> {
+            List<String> found = subtitleFileNames == null ? null : subtitleFileNames.get();
+            if (found == null || found.isEmpty())
+                return;
+            String[] icons = new String[found.size()];
+            java.util.Arrays.fill(icons, "sub");
+            com.archos.mediacenter.video.leanback.PreviewDialog.menu(
+                getContext(), (View)filesRow[0].getParent(), "Subtitle files", found.toArray(new String[0]), icons, -1,
+                n -> {
+                });
         });
+        TextView files = filesRow[0];
+        if (names != null && names.isEmpty()) {
+            View chevron = ((View)files.getParent()).findViewWithTag("chevron");
+            if (chevron != null)
+                chevron.setVisibility(GONE);
+        }
         panel.heading("Online");
         panel.opener("subtitles.online", "search", "Find subtitles online", "", () -> {
             panel.dismiss();
@@ -2403,8 +2495,11 @@ public final class PreviewMoviePage extends ScrollView {
             StreamingRepository.Provider provider = relatedProviders.get(group);
             if (provider != null) {
                 ImageView logo = new ImageView(getContext());
+                logo.setTag("related.heading.logo");
                 PreviewProviderIcons.bindProvider(logo, provider, 0, "details.related");
-                LinearLayout.LayoutParams logoSize = new LinearLayout.LayoutParams(dp(22), dp(22));
+                // R121: the whole logo at the heading's height, as wide as it needs.
+                logo.setAdjustViewBounds(true);
+                LinearLayout.LayoutParams logoSize = new LinearLayout.LayoutParams(-2, dp(22));
                 logoSize.rightMargin = dp(8);
                 // P74 (REVIEW_0158_18): the 22 px logo made this heading taller than Episodes' and Extras' (their
                 // icon is 16 px), so "On Disney Plus" and its cards sat lower. The logo overhangs by 3 px each way

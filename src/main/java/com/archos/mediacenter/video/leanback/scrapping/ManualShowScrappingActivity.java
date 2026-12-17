@@ -27,6 +27,8 @@ public class ManualShowScrappingActivity extends FragmentActivity {
 
     public static final String EXTRA_TVSHOW_ID = "TVSHOW_ID";
     public static final String EXTRA_TVSHOW_NAME = "TVSHOW_NAME";
+    /** The show's poster, for the page's "This show" (R108). */
+    public static final String EXTRA_TVSHOW_POSTER = "TVSHOW_POSTER";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

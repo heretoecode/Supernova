@@ -230,7 +230,7 @@ public class PreviewMoviePageTest {
             assertNotNull(PreviewPagesTest.findText(page, "Technical information"));
             assertNotNull(PreviewPagesTest.findText(page, "Unknown"));
             assertNotNull(PreviewPagesTest.findText(page, "Reception"));
-            assertNotNull(PreviewPagesTest.findText(page, "Ratings unavailable"));
+            assertNotNull(PreviewPagesTest.findText(page, "Unavailable"));
             assertNull(PreviewPagesTest.findText(page, "Reviews unavailable"));
             assertNull(PreviewPagesTest.findText(page, "No rating available"));
             // Details v20: the description is in the hero, so the tab has no Description section.
@@ -306,7 +306,8 @@ public class PreviewMoviePageTest {
             assertNull(PreviewPagesTest.findText(page, "9.8"));
             tags.setRating(7.4f);
             page.setTags(tags, Collections.emptyList(), Collections.emptyList());
-            assertNotNull(PreviewPagesTest.findText(page, "Indexed rating 7.4"));
+            // R119: the indexed rating fills the TMDB row.
+            assertNotNull(PreviewPagesTest.findText(page, "7.4/10"));
             assertNull(PreviewPagesTest.findText(page, "9.8"));
             PreviewPagesTest.layout(shell);
             PreviewPagesTest.capture(shell, "episode-details");

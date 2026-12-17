@@ -126,7 +126,7 @@ public class Video extends Base implements Serializable {
             // (see VideoUtils.getFileUriFromMediaLibPath), so decode here or names with special
             // characters like '#' or '[' would display as "%23"/"%5B".
             if (!filePath.startsWith("/")) {
-                name = Uri.decode(name);
+                name = Uri.decode(com.archos.filecorelibrary.FileUtils.escapeInvalidPercentEncoding(name));
             }
             return name;
         } else {

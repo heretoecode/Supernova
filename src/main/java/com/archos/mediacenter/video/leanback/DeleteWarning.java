@@ -124,7 +124,7 @@ public final class DeleteWarning
         LinearLayout panel = new LinearLayout(context);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setTag("delete.warning");
-        panel.setPadding(dp(PAD_DP), dp(18), dp(PAD_DP), dp(16));
+        panel.setPadding(dp(PAD_DP), dp(14), dp(PAD_DP), dp(12));
         panel.setBackground(SupernovaStyle.glass(context));
         panel.addView(heading());
         boolean several = files.size() != 1 || show;
@@ -140,7 +140,7 @@ public final class DeleteWarning
             panel.addView(spaced(text(show ? new SpannableStringBuilder(
                                                  "Tick the episodes to delete, including any not yet in your library.")
                                            : bold("You have ", files.size() + " versions",
-                                                  ". Tick the ones to delete."), 13), 10));
+                                                  ". Tick the ones to delete."), 13), 8));
             selectAll = switchRow("delete.select.all", null, "Select all", true, on -> {
                 selectAllOn = on;
                 for (File file : files)
@@ -149,10 +149,10 @@ public final class DeleteWarning
                 }
                 refreshTicks();
             });
-            panel.addView(spaced(selectAll, 8));
+            panel.addView(spaced(selectAll, 6));
             panel.addView(spaced(list(), 4));
         }
-        panel.addView(spaced(SupernovaStyle.groupHeading(context, "Clean Up", 12), 10));
+        panel.addView(spaced(SupernovaStyle.groupHeading(context, "Clean Up", 12), 8));
         List<View> cleanUpRows = new ArrayList<>();
         cleanUpRows.add(switchRow("delete.cleanup.history", "history", "Also clear viewing history in Supernova",
                                   cleanUp[0], on -> cleanUp[0] = on));
@@ -175,13 +175,13 @@ public final class DeleteWarning
         {
             total = text("", 13);
             total.setTag("delete.total");
-            panel.addView(spaced(total, 12));
+            panel.addView(spaced(total, 8));
             panel.addView(spaced(soft(show ? "An episode's own subtitle files go with it; anything else in the folders"
                                              + " stays."
                                            : "Each file's own subtitle and .nfo files go with it; anything else in the"
                                              + " folder stays."), 2));
         }
-        panel.addView(spaced(buttons(), 14));
+        panel.addView(spaced(buttons(), 10));
         refreshTicks();
         int top = TvLayout.heroTop(context);
         int room = context.getResources().getDisplayMetrics().heightPixels - top - dp(FOOT_DP);
@@ -460,7 +460,7 @@ public final class DeleteWarning
         row.setFocusable(true);
         row.setClickable(true);
         row.setTag("delete.file:" + file.name);
-        row.setPadding(dp(10), dp(4), dp(10), dp(4));
+        row.setPadding(dp(10), dp(3), dp(10), dp(3));
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
         String first = show ? (file.episode.isEmpty() ? file.name : file.episode)

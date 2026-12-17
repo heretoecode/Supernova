@@ -557,11 +557,11 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "Resume": return "resume-arrow";
             case "Picture": return "tv";
             case "Streaming": return "cloud";
-            case "Language": return "audio";
-            case "Sound": return "audio";
-            case "When To Show": return "sub";
-            case "Languages": return "sub";
-            case "Downloading": return "sub";
+            case "Language": return "language";
+            case "Sound": return "speaker";
+            case "When To Show": return "eye";
+            case "Languages": return "language";
+            case "Downloading": return "download";
             case "Default Appearance": return "edit";
             case "Your Library": return "library";
             case "Finding Videos": return "scan";
@@ -569,9 +569,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "Home Hero": return "home";
             case "Viewing History": return "history";
             case "Where To Watch": return "streaming";
-            case "Ratings": return "details";
+            case "Ratings": return "star";
             case "Resume & Progress": return "resume";
-            case "Skipping": return "next";
+            case "Skipping": return "chevrons";
             case "Video & Display": return "tv";
             case "Audio output & tracks": return "audio";
             case "Subtitles": return "sub";
@@ -673,7 +673,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             if (link)
                 items.add(new Link(s));
             items.addAll(found);
-            candidates.addAll(found);
+            for (SettingsRegistry.Entry e : found)
+                if (!JUSTWATCH.equals(e.key))
+                    candidates.add(e);
         }
         List<String> ids = new ArrayList<>();
         for (SettingsRegistry.Entry e : candidates)
@@ -703,6 +705,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                     body.addView(new SubtitleStyleBlock(getContext()), new LayoutParams(-1, -2));
                 } else if (item instanceof Link) {
                     body.addView(linkRow(((Link) item).name), new LayoutParams(-1, -2));
+                } else if (JUSTWATCH.equals(((SettingsRegistry.Entry) item).key)) {
+                    body.addView(creditLine(), new LayoutParams(-1, -2));
                 } else {
                     SettingsRegistry.Entry e = (SettingsRegistry.Entry) item;
                     Preference p = e.resolve(fragment.getPreferenceScreen());
@@ -835,7 +839,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
      */
     private View heading(String name, boolean first) {
         // R28 (owner, 10 Dec; RULES §5): white, 32 px at 1080p, medium weight (was grey #B7BFCC and 24 px).
-        TextView heading = text(SettingsLayout.label(name), HEADING_SP);
+        // R130 (owner, 12 Dec): headings in sentence case ("When to show", "Default appearance").
+        TextView heading = text(SettingsLayout.sentenceCase(SettingsLayout.label(name)), HEADING_SP);
         heading.setTag("settings.heading." + name);
         heading.setTextColor(Color.WHITE);
         heading.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -845,6 +850,27 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         heading.setFocusable(false);
         heading.setPadding(dp(8), first ? dp(4) : dp(32), dp(8), dp(13));
         return heading;
+    }
+
+    static final String JUSTWATCH = "(JustWatch)";
+
+    /**
+     * R135 (owner, 12 Dec): "Streaming availability from JustWatch" as plain text with JustWatch's mark, not
+     * focusable: there is nothing to open on the TV.
+     */
+    private View creditLine() {
+        TextView credit = text("Streaming availability from JustWatch", 12);
+        credit.setTag("settings.credit.justwatch");
+        credit.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+        credit.setFocusable(false);
+        credit.setGravity(Gravity.CENTER_VERTICAL);
+        credit.setPadding(dp(12), dp(10), dp(12), dp(4));
+        android.graphics.drawable.Drawable mark = SettingsAboutPage.serviceMark(getContext(), "JustWatch");
+        int side = dp(14);
+        mark.setBounds(0, 0, side, side);
+        credit.setCompoundDrawablesRelative(mark, null, null, null);
+        credit.setCompoundDrawablePadding(dp(8));
+        return credit;
     }
 
     /** A row that opens a view of its own (Backup, OpenSubtitles): its name, a plain second line and ›. */
@@ -1034,7 +1060,15 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                     return;
                 }
                 if ("trakt_signin".equals(preference.getKey())) {
-                    // Trakt is a page, not a panel or Android screen (owner, 27 Nov; `11a`, `11b`), signed in or out.
+                    // R133 (owner, 12 Dec): signed out, Trakt opens its sign-in pop-up over the blurred page; signed
+                    // in, its page (`11b`).
+                    if (!SettingsTraktPage.signedIn(prefs)) {
+                        TraktSignIn.show(getContext(), () -> {
+                            refresh();
+                            schedule();
+                        });
+                        return;
+                    }
                     select(TRAKT_PAGE);
                     enter();
                     return;
@@ -1101,7 +1135,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             CharSequence summary = copy != null ? copy[1] : preference.getSummary();
             String help = summary == null ? "" : summary.toString();
             if (!preference.isEnabled())
-                help += (help.isEmpty() ? "" : "\n") + "Unavailable for the current device or account configuration.";
+                help += (help.isEmpty() ? "" : "\n") + SettingsLayout.unavailable(entry.key);
             boolean twoState = preference instanceof TwoStatePreference;
             boolean choices = preference instanceof ListPreference && inline((ListPreference)preference);
             toggle.setVisibility(twoState ? VISIBLE : GONE);
@@ -1122,7 +1156,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                     help = "";
             } else if (preference instanceof ListPreference) {
                 CharSequence selected = ((ListPreference)preference).getEntry();
-                value.setText(selected == null ? "Not set" : selected);
+                value.setText(selected == null ? SettingsLayout.notChosen(entry.key) : selected);
                 spoken = value.getText().toString();
                 if (selected != null && help.contentEquals(selected))
                     help = "";
@@ -1251,13 +1285,17 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 segments.addView(shown, new LayoutParams(-2, -2));
                 segments.addView(arrow("›", "settings.stepper.right"), new LayoutParams(-2, -2));
             }
-            shown.setText(chosen < 0 ? "Not set" : entries[chosen].toString());
+            shown.setText(chosen < 0 ? SettingsLayout.notChosen(entry.key) : entries[chosen].toString());
             int ink = focused ? SupernovaStyle.FOCUS_TEXT : SupernovaStyle.TEXT;
             shown.setTextColor(ink);
+            // R142: "Choose" opens a menu, so it reads "Choose ›", not "‹ Choose ›" (Left still steps back).
+            boolean opensMenu = chosen >= 0 && "Choose".contentEquals(entries[chosen]);
             for (String tag : new String[] {"settings.stepper.left", "settings.stepper.right"}) {
                 TextView side = segments.findViewWithTag(tag);
                 side.setTextColor(ink);
                 side.setAlpha(focused ? 1f : .45f);
+                boolean hidden = opensMenu && tag.endsWith("left");
+                side.setVisibility(hidden ? INVISIBLE : VISIBLE);
             }
         }
 

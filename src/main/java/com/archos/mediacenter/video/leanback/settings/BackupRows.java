@@ -119,6 +119,27 @@ final class BackupRows
             return true;
         });
         into.addPreference(restore);
+        openFromFiles();
+    }
+
+    /**
+     * R157: Files' Restore or Details on a backup opens Settings here with that file named; In This Backup opens for
+     * it once, then the request is cleared so a rebuild of the page doesn't open it again.
+     */
+    private void openFromFiles()
+    {
+        android.content.Intent intent = fragment.requireActivity().getIntent();
+        String path = intent.getStringExtra(OpenBackup.EXTRA);
+        if (path == null)
+        {
+            return;
+        }
+        intent.removeExtra(OpenBackup.EXTRA);
+        File backup = new File(path);
+        if (backup.isFile())
+        {
+            open(backup);
+        }
     }
 
     private BackupOperationModel model()

@@ -99,6 +99,38 @@ public class NoOldScreensTest
     }
 
     /**
+     * R115 + R116 (owner, 12 Dec): Details' and an episode's Subtitles never open NOVA's subtitle wizard ("Choose
+     * Subtitles") or its old downloader box; Find subtitles online always asks for the player's Download subtitles list.
+     */
+    static final String[] NEVER_FROM_DETAILS_SUBTITLES = {
+        "SubtitlesWizardActivity", "PreviewOperationDialog", "subtitle_chooser",
+    };
+
+    @Test
+    public void r115r116DetailsSubtitlesNameNoOldScreen() throws IOException
+    {
+        List<String> found = new ArrayList<>();
+        String root = "src/main/java/com/archos/mediacenter/video/leanback/details/";
+        for (String file : new String[] {"PreviewMoviePage", "EpisodeSubtitles", "PreviewEpisodeMenu"})
+        {
+            check(file, read(Path.of(root + file + ".java")), NEVER_FROM_DETAILS_SUBTITLES, found);
+        }
+        assertTrue("Old subtitle screens reachable from Details: " + found, found.isEmpty());
+        for (String file : new String[] {"EpisodeSubtitles", "VideoDetailsFragment"})
+        {
+            String text = read(Path.of(root + file + ".java"));
+            int at = text.indexOf("SubtitlesDownloaderActivity2.class");
+            while (at >= 0)
+            {
+                String launch = text.substring(at, Math.min(text.length(), at + 600));
+                assertTrue(file + " opens the downloader without the player's list",
+                           launch.contains("PLAYBACK_SETTINGS_POPUP, true"));
+                at = text.indexOf("SubtitlesDownloaderActivity2.class", at + 1);
+            }
+        }
+    }
+
+    /**
      * Never opens from a library page (LIBRARY.md): NOVA's old browse screens, the old Edit library / Edit page panel,
      * the old long-press dialog, the Fix match side panel, Android's keyboard.
      */

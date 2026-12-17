@@ -129,8 +129,9 @@ public class PreviewSearchNativeIndexTest {
             host.get().setContentView(search);
             PreviewPagesTest.layout(search);
             assertTrue(search.isAttachedToWindow());
+            // R151 (owner, 12 Dec): a studio is not a person and never matches (R145R153SearchTest.studiosAreNotPeople).
             for (String query : new String[] {
-                "film original", "actual actor", "actual studio"
+                "film original", "actual actor"
             }) {
                 search.acceptVoice(query);
                 Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300));

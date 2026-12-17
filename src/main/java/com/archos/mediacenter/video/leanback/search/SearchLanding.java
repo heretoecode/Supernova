@@ -7,6 +7,7 @@ import com.archos.mediaprovider.video.VideoStore;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -22,7 +23,10 @@ import java.util.Set;
  */
 public final class SearchLanding
 {
-    static final int PEOPLE = 6;
+    /** R145 (owner, 12 Dec): seven people across, the same width as the four genres. */
+    static final int PEOPLE = 7;
+    /** R188: people come from the titles watched or added most recently (this many of them). */
+    static final int RECENT_TITLES = 40;
     /** Four across: one row with recent searches, two rows without. */
     static final int GENRES_ACROSS = 4;
 
@@ -55,6 +59,8 @@ public final class SearchLanding
         final String genres;
         final String people;
         final String backdrop;
+        /** When it was last watched or added, whichever is later; 0 when unknown. */
+        long recent;
 
         Title(String key, String genres, String people, String backdrop)
         {
@@ -74,12 +80,15 @@ public final class SearchLanding
         this.people = people;
     }
 
-    /** Genres most titles first (ties by name); every genre with at least one title. */
+    /**
+     * Genres most titles first (ties by name); every genre with at least one title. R187 (owner, 14 Dec): each genre
+     * gets a backdrop no genre above it already shows, so no picture appears twice on the landing.
+     */
     static List<Card> genres(List<Title> titles)
     {
         Map<String, Set<String>> keys = new LinkedHashMap<>();
         Map<String, String> names = new HashMap<>();
-        Map<String, String> art = new HashMap<>();
+        Map<String, List<String>> art = new HashMap<>();
         for (Title title : titles)
         {
             for (String genre : com.archos.mediacenter.video.leanback.PreviewGenres.parse(title.genres))
@@ -87,17 +96,68 @@ public final class SearchLanding
                 String key = genre.toLowerCase(Locale.ROOT);
                 names.putIfAbsent(key, genre);
                 keys.computeIfAbsent(key, k -> new LinkedHashSet<>()).add(title.key);
-                if (!art.containsKey(key) && title.backdrop != null && !title.backdrop.isEmpty())
+                if (title.backdrop != null && !title.backdrop.isEmpty())
                 {
-                    art.put(key, title.backdrop);
+                    art.computeIfAbsent(key, k -> new ArrayList<>()).add(title.backdrop);
                 }
             }
         }
-        return ranked(keys, names, art, Integer.MAX_VALUE);
+        List<Card> ranked = ranked(keys, names, new HashMap<>(), Integer.MAX_VALUE);
+        Set<String> used = new HashSet<>();
+        List<Card> cards = new ArrayList<>();
+        for (Card card : ranked)
+        {
+            String picture = "";
+            for (String candidate : art.getOrDefault(card.name.toLowerCase(Locale.ROOT), new ArrayList<>()))
+            {
+                if (used.add(candidate))
+                {
+                    picture = candidate;
+                    break;
+                }
+            }
+            cards.add(new Card(card.name, card.titles, picture));
+        }
+        return cards;
     }
 
-    /** The six people with the most titles (cast and directors), ties by name. */
+    /**
+     * R188 (owner, 14 Dec): only people with a photo, never an initials card. They come from the cast of the titles
+     * watched or added most recently (titles arrive newest first), people in several of them first, then the
+     * earliest seen; if that gives fewer than seven, the rest of the library fills in, most titles first.
+     */
     static List<Card> people(List<Title> titles, Map<String, String> photos)
+    {
+        Map<String, String> art = new HashMap<>();
+        for (Map.Entry<String, String> photo : photos.entrySet())
+        {
+            if (photo.getValue() != null && !photo.getValue().isEmpty())
+            {
+                art.put(photo.getKey().toLowerCase(Locale.ROOT), photo.getValue());
+            }
+        }
+        List<Title> recent = titles.subList(0, Math.min(RECENT_TITLES, titles.size()));
+        List<Card> cards = new ArrayList<>();
+        Set<String> taken = new HashSet<>();
+        for (Card card : counted(recent, art, true))
+        {
+            if (cards.size() < PEOPLE && taken.add(card.name.toLowerCase(Locale.ROOT)))
+            {
+                cards.add(card);
+            }
+        }
+        for (Card card : counted(titles, art, false))
+        {
+            if (cards.size() < PEOPLE && taken.add(card.name.toLowerCase(Locale.ROOT)))
+            {
+                cards.add(card);
+            }
+        }
+        return cards;
+    }
+
+    /** People with a photo in these titles: most titles first, then (keepOrder) first seen, else by name. */
+    private static List<Card> counted(List<Title> titles, Map<String, String> art, boolean keepOrder)
     {
         Map<String, Set<String>> keys = new LinkedHashMap<>();
         Map<String, String> names = new HashMap<>();
@@ -106,16 +166,31 @@ public final class SearchLanding
             for (String person : names(title.people))
             {
                 String key = person.toLowerCase(Locale.ROOT);
+                if (!art.containsKey(key))
+                {
+                    continue;
+                }
                 names.putIfAbsent(key, person);
                 keys.computeIfAbsent(key, k -> new LinkedHashSet<>()).add(title.key);
             }
         }
-        Map<String, String> art = new HashMap<>();
-        for (Map.Entry<String, String> photo : photos.entrySet())
+        List<Card> cards = new ArrayList<>();
+        for (Map.Entry<String, Set<String>> entry : keys.entrySet())
         {
-            art.put(photo.getKey().toLowerCase(Locale.ROOT), photo.getValue());
+            cards.add(new Card(names.get(entry.getKey()), entry.getValue().size(), art.get(entry.getKey())));
         }
-        return ranked(keys, names, art, PEOPLE);
+        if (keepOrder)
+        {
+            // A stable sort keeps the first-seen (most recent) order among people with as many titles.
+            cards.sort(Comparator.comparingInt((Card card) -> card.titles).reversed());
+        }
+        else
+        {
+            cards.sort(Comparator.comparingInt((Card card) -> card.titles)
+                           .reversed()
+                           .thenComparing(card -> card.name, String.CASE_INSENSITIVE_ORDER));
+        }
+        return cards;
     }
 
     /** "Ada Lovelace (Herself), Mara Ellison" → [Ada Lovelace, Mara Ellison]; roles in brackets dropped. */
@@ -175,7 +250,8 @@ public final class SearchLanding
             VideoStore.Video.VideoColumns.SCRAPER_MOVIE_ID,  VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID,
             VideoStore.Video.VideoColumns.SCRAPER_M_GENRES,  VideoStore.Video.VideoColumns.SCRAPER_S_GENRES,
             VideoStore.Video.VideoColumns.SCRAPER_M_ACTORS,  VideoStore.Video.VideoColumns.SCRAPER_S_ACTORS,
-            VideoStore.Video.VideoColumns.SCRAPER_M_DIRECTORS, VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_URL};
+            VideoStore.Video.VideoColumns.SCRAPER_M_DIRECTORS, VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_URL,
+            VideoStore.Video.VideoColumns.DATE_ADDED, VideoStore.Video.VideoColumns.ARCHOS_LAST_TIME_PLAYED};
         Map<String, Title> titles = new LinkedHashMap<>();
         String visible = VideoStore.Video.VideoColumns.ARCHOS_HIDDEN_BY_USER + "=0";
         try (Cursor cursor = context.getContentResolver().query(
@@ -190,13 +266,20 @@ public final class SearchLanding
                     continue;
                 }
                 String key = movie > 0 ? "m" + movie : "s" + show;
+                long added = cursor.isNull(8) ? 0 : cursor.getLong(8);
+                long played = cursor.isNull(9) ? 0 : cursor.getLong(9);
+                long when = Math.max(added, played);
                 if (titles.containsKey(key))
                 {
+                    Title seen = titles.get(key);
+                    seen.recent = Math.max(seen.recent, when);
                     continue;
                 }
                 String genres = text(cursor, movie > 0 ? 2 : 3);
                 String people = movie > 0 ? text(cursor, 4) + "," + text(cursor, 6) : text(cursor, 5);
-                titles.put(key, new Title(key, genres, people, text(cursor, 7)));
+                Title title = new Title(key, genres, people, text(cursor, 7));
+                title.recent = when;
+                titles.put(key, title);
             }
         }
         catch (RuntimeException unavailable)
@@ -204,6 +287,8 @@ public final class SearchLanding
             Diagnostics.error("search_landing_unavailable", unavailable);
         }
         List<Title> list = new ArrayList<>(titles.values());
+        // R188: newest watched or added first, so People start from what you have been watching lately.
+        list.sort(Comparator.comparingLong((Title title) -> title.recent).reversed());
         return new SearchLanding(genres(list), people(list, PersonPhotos.all(context)));
     }
 

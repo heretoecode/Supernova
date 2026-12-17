@@ -56,7 +56,7 @@ public final class FilesPageData
             String name = id == Box.ID.FOLDERS ? "Internal storage" : DeviceLine.driveName(box.getName());
             String kind = id == Box.ID.USB ? "USB drive" : id == Box.ID.SDCARD ? "Memory card"
                 : id == Box.ID.FOLDERS ? "This device" : "";
-            devices.add(new FilesPage.Device(name, kind, removable, countUnder(media, path), free, total));
+            devices.add(new FilesPage.Device(name, kind, removable, countUnder(media, path), free, total, path));
         }
         devices.sort(DeviceLine.ORDER);
         return devices;

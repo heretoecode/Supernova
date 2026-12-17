@@ -359,8 +359,18 @@ public final class FilesPage extends LinearLayout
         public final long freeBytes;
         public final long totalBytes;
 
+        /** The drive's folder, for Add, Exclude and Include on its row (R156); null when unknown. */
+        public final String path;
+
         public Device(String name, String kind, boolean removable, long videos, long freeBytes, long totalBytes)
         {
+            this(name, kind, removable, videos, freeBytes, totalBytes, null);
+        }
+
+        public Device(String name, String kind, boolean removable, long videos, long freeBytes, long totalBytes,
+                      String path)
+        {
+            this.path = path;
             this.name = name;
             this.kind = kind;
             this.removable = removable;
@@ -1898,7 +1908,7 @@ public final class FilesPage extends LinearLayout
         long now = System.currentTimeMillis();
         for (int index = 0; index < Math.min(3, scans.size()); index++)
         {
-            scanRow(column, scans.get(index), now, index);
+            scanRow(column, scans.get(index), now, index, false);
         }
         if (scans.size() > 3)
         {
@@ -1912,8 +1922,9 @@ public final class FilesPage extends LinearLayout
         long now = System.currentTimeMillis();
         for (int index = 0; index < Math.min(10, scans.size()); index++)
         {
-            // Each scan is focusable with › and opens its Scan details (FILES.md, tv/23, tv/24).
-            scanRow(column, scans.get(index), now, index);
+            // Each scan is focusable with › and opens its Scan details (FILES.md, tv/23, tv/24). R160 + R168: the
+            // first is where focus lands, so Down from the tab reaches the list.
+            scanRow(column, scans.get(index), now, index, index == 0);
         }
         if (scans.isEmpty())
         {
@@ -1923,13 +1934,13 @@ public final class FilesPage extends LinearLayout
 
     /** One scan as plain information: no focus, no pill, no line (RULES §5). */
     /** A recent scan as a row with › (FILES.md, tv/23): source, "Today 18:28 · 3 new · 1 missing", its pill. */
-    private void scanRow(LinearLayout column, ScanProgress scan, long now, int index)
+    private void scanRow(LinearLayout column, ScanProgress scan, long now, int index, boolean first)
     {
         String name = scan.sourceLabel == null || scan.sourceLabel.isEmpty() ? "Library" : scan.sourceLabel;
         String second = RecentScanLine.second(scan.outcome(), scan.failureReason(), scan.startedUtcMs, now,
                                               scan.checked, scan.added, scan.removed);
         row(column, scan.outcome() == ScanProgress.Outcome.FAILED ? "cancel" : "scan", name, second,
-            RecentScanLine.pill(scan.outcome()), () -> openCare("scan:" + index), false);
+            RecentScanLine.pill(scan.outcome()), () -> openCare("scan:" + index), first);
     }
 
     /**
@@ -2063,14 +2074,102 @@ public final class FilesPage extends LinearLayout
         }
         for (Device device : devices)
         {
-            row(column, device.removable ? "usbdrive" : "internal-storage", device.name,
-                DeviceLine.second(device.kind, device.videos, device.freeBytes, device.totalBytes), null,
-                () -> openDevice.accept(device), column.findViewWithTag("files.row.first") == null);
+            if (device.path == null)
+            {
+                row(column, device.removable ? "usbdrive" : "internal-storage", device.name,
+                    DeviceLine.second(device.kind, device.videos, device.freeBytes, device.totalBytes), null,
+                    () -> openDevice.accept(device), column.findViewWithTag("files.row.first") == null);
+            }
+            else
+            {
+                driveRow(column, device);
+            }
             View last = column.getChildAt(column.getChildCount() - 1);
             if (device.totalBytes > 0 && last instanceof LinearLayout)
             {
                 addUsageBar((LinearLayout) last, DeviceLine.used(device.freeBytes, device.totalBytes));
             }
+        }
+    }
+
+    /**
+     * R156 (owner, 12 Dec; files-0158-25/tv/2): a drive's row has its status pill after the name and, focused, Open
+     * then Add to library (not added) or Exclude (Include on an excluded drive). Exclude acts at once, with the
+     * number of titles leaving and Understood · Undo.
+     */
+    private void driveRow(LinearLayout column, Device device)
+    {
+        android.net.Uri root = android.net.Uri.fromFile(new java.io.File(device.path));
+        boolean excluded = LibraryChanges.excluded(getContext(), root);
+        boolean added = device.videos > 0 || drivesAdded.contains(device.path);
+        List<Action> actions = new java.util.ArrayList<>();
+        actions.add(new Action("Open", "folder", () -> openDevice.accept(device)));
+        if (excluded)
+        {
+            actions.add(new Action("Include", "plus", () -> driveChange(device, root, false)));
+        }
+        else if (!added)
+        {
+            actions.add(new Action("Add to library", "plus", () -> {
+                if (LibraryChanges.apply(getContext(), selection -> selection.include(root)))
+                {
+                    drivesAdded.add(device.path);
+                    refreshDevices();
+                }
+            }));
+        }
+        else
+        {
+            actions.add(new Action("Exclude", "remove", () -> driveChange(device, root, true)));
+        }
+        actionRow(column, device.removable ? "usbdrive" : "internal-storage", device.name,
+                  DeviceLine.second(device.kind, device.videos, device.freeBytes, device.totalBytes),
+                  drivePill(added, excluded), actions, true);
+    }
+
+    /** The drive's pill (R156): In library · Not added · Excluded. Pure, for tests. */
+    static String drivePill(boolean added, boolean excluded)
+    {
+        if (excluded)
+        {
+            return "Excluded";
+        }
+        return added ? "In library" : "Not added";
+    }
+
+    private final java.util.Set<String> drivesAdded = new java.util.HashSet<>();
+
+    private void driveChange(Device device, android.net.Uri root, boolean out)
+    {
+        boolean saved = LibraryChanges.apply(getContext(), selection -> {
+            if (out)
+            {
+                selection.exclude(root);
+            }
+            else
+            {
+                selection.restore(root);
+            }
+        });
+        if (!saved)
+        {
+            return;
+        }
+        refreshDevices();
+        if (out)
+        {
+            com.archos.mediacenter.video.leanback.UndoNotice.show(getContext(),
+                FolderBrowser.leavingLine(device.name, (int) Math.min(Integer.MAX_VALUE, device.videos)),
+                () -> driveChange(device, root, false), "Understood", "check", () -> { });
+        }
+    }
+
+    /** Redraws This Device with focus kept on the same row. */
+    private void refreshDevices()
+    {
+        if (tabs.openTab() == THIS_DEVICE && browser == null)
+        {
+            show(THIS_DEVICE);
         }
     }
 
@@ -2175,7 +2274,7 @@ public final class FilesPage extends LinearLayout
             column.findViewWithTag("files.row.first") == null);
         if (!found.isEmpty())
         {
-            heading(column, "Found On Your Network", "search", true);
+            heading(column, "Found on your network", "search", true);
             for (Found device : found)
             {
                 List<Action> actions = new java.util.ArrayList<>();
@@ -2640,6 +2739,11 @@ public final class FilesPage extends LinearLayout
             row.post(restyle);
         });
         restyle.run();
+        if (!actions.isEmpty())
+        {
+            // OK on the row itself (before focus reaches a button) presses the first button.
+            row.setOnClickListener(view -> actions.get(0).run.run());
+        }
         divider(column);
         row.setTag(column.findViewWithTag("files.row.first") == null ? "files.row.first" : ROW);
         column.addView(row, new LayoutParams(-1, SupernovaStyle.dp(context, ROW_HEIGHT_DP)));
@@ -3184,6 +3288,12 @@ public final class FilesPage extends LinearLayout
             return false;
         }
         int step = SupernovaStyle.dp(getContext(), ROW_HEIGHT_DP) * 3;
+        // R168: a press that scrolls is not a dead key, though focus stays on the tab.
+        if (key == android.view.KeyEvent.KEYCODE_DPAD_UP ? scroll.canScrollVertically(-1)
+            : scroll.canScrollVertically(1))
+        {
+            com.archos.mediacenter.video.diagnostics.Diagnostics.pressUsed();
+        }
         if (key == android.view.KeyEvent.KEYCODE_DPAD_UP)
         {
             if (scroll.getScrollY() <= 0)
@@ -3265,7 +3375,10 @@ public final class FilesPage extends LinearLayout
         status.setGravity(Gravity.CENTER);
         // A row without a status keeps the column's space, so names and pills stay lined up.
         status.setVisibility(pill == null ? INVISIBLE : VISIBLE);
-        row.addView(status, new LayoutParams(SupernovaStyle.dp(context, PILL_DP), SupernovaStyle.dp(context, 24)));
+        // R160: the same pill column as the rows with buttons (actionRow), so every pill on the page lines up.
+        LayoutParams statusSize = new LayoutParams(SupernovaStyle.dp(context, PILL_DP), SupernovaStyle.dp(context, 24));
+        statusSize.leftMargin = SupernovaStyle.dp(context, 16);
+        row.addView(status, statusSize);
         row.addView(new View(context), new LayoutParams(0, 1, 1));
         TextView chevron = text(open == null ? "" : "›", 20, Color.WHITE);
         chevron.setGravity(Gravity.CENTER);

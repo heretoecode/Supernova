@@ -130,6 +130,9 @@ final class ScanHistoryStore
     private void write(ScanProgress value, List<ScanProgress> previous) throws IOException
     {
         List<ScanProgress> next = new ArrayList<>(previous);
+        // R167 (15 Dec report): one record per scan; a second "finished" for the same batch and source replaces the
+        // first instead of listing the scan twice.
+        next.removeIf(item -> item.batchId.equals(value.batchId) && item.sourceId.equals(value.sourceId));
         next.add(0, value);
         if (next.size() > LIMIT)
             next.subList(LIMIT, next.size()).clear();

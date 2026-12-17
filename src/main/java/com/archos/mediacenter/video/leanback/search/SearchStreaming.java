@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback.search;
 
 import android.content.Context;
 import com.archos.mediacenter.video.streaming.StreamingRepository;
+import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -12,7 +13,7 @@ import org.json.JSONObject;
 /**
  * Search's streaming group for a film in the library (page sheet SEARCH.md; RULES §18): the other films of the same
  * story — its TMDB collection, so sequels and prequels — that are not in the library and are on your services.
- * Never "similar" titles (they stay in More Like This). Worker thread only; nothing when Where to Watch is off.
+ * R152: a film with no collection gets its related titles (TMDB recommendations), under "Stream more related to". Worker thread only; nothing when Where to Watch is off.
  */
 final class SearchStreaming
 {
@@ -70,49 +71,80 @@ final class SearchStreaming
         try
         {
             JSONObject details = StreamingRepository.metadata(context, "movie", movieId, "");
-            JSONObject collection = details.optJSONObject("belongs_to_collection");
-            if (collection == null || collection.optLong("id") <= 0 || cancelled.getAsBoolean())
+            boolean nonFiction = documentary(details);
+            JSONArray parts = collectionParts(context, details);
+            boolean story = parts != null && parts.length() > 1;
+            if (!story)
+            {
+                // R152: most films have no collection, and Search then asked nothing (1-11 ms, 0 results). Ask
+                // for the film's related titles instead, as Details' More Like This does.
+                parts = StreamingRepository.metadata(context, "movie", movieId, "recommendations")
+                            .optJSONArray("results");
+            }
+            if (cancelled.getAsBoolean())
             {
                 return null;
             }
-            JSONArray parts = StreamingRepository.collection(context, collection.getLong("id")).optJSONArray("parts");
-            List<Title> titles = new ArrayList<>();
-            String country = StreamingRepository.country(context);
-            Set<String> selected = StreamingRepository.selected(context);
-            String preferred = StreamingRepository.preferred(context);
-            for (int i = 0; parts != null && i < parts.length() && titles.size() < MOST; i++)
+            List<Title> titles = available(context, parts, movieId, story ? libraryYear : 0, owned, cancelled);
+            if (titles == null || titles.isEmpty())
             {
-                if (cancelled.getAsBoolean())
-                {
-                    return null;
-                }
-                JSONObject part = parts.getJSONObject(i);
-                long id = part.optLong("id");
-                if (id <= 0 || id == movieId || owned.contains(id))
-                {
-                    continue;
-                }
-                StreamingRepository.Availability availability =
-                    StreamingRepository.load(context, "movie", id, country);
-                List<StreamingRepository.Offer> offers = StreamingRepository.filter(availability, selected, preferred);
-                if (offers.isEmpty())
-                {
-                    continue;
-                }
-                StreamingRepository.Offer top = offers.get(0);
-                int year = year(part.optString("release_date"));
-                String relation = year <= 0 || libraryYear <= 0 ? "" : year < libraryYear ? "prequel" : "sequel";
-                String link = StreamingRepository.titleLink(context, "movie", id, country, availability,
-                                                            top.provider.id);
-                titles.add(new Title(id, part.optString("title"), year, relation, top.provider.name,
-                                     part.optString("poster_path"), link));
+                return null;
             }
-            return titles.isEmpty() ? null : new Group(heading(libraryTitle, documentary(details)), titles);
+            boolean related = nonFiction || !story;
+            return new Group(heading(libraryTitle, related), titles);
         }
         catch (Exception unavailable)
         {
+            Diagnostics.event("search_online_unavailable", "error", unavailable.getClass().getSimpleName());
             return null;
         }
+    }
+
+    private static JSONArray collectionParts(Context context, JSONObject details) throws Exception
+    {
+        JSONObject collection = details.optJSONObject("belongs_to_collection");
+        if (collection == null || collection.optLong("id") <= 0)
+        {
+            return null;
+        }
+        return StreamingRepository.collection(context, collection.getLong("id")).optJSONArray("parts");
+    }
+
+    /** The candidates on your services and not in the library, at most {@link #MOST}; null when cancelled. */
+    private static List<Title> available(Context context, JSONArray parts, long movieId, int libraryYear,
+                                         Set<Long> owned, BooleanSupplier cancelled) throws Exception
+    {
+        List<Title> titles = new ArrayList<>();
+        String country = StreamingRepository.country(context);
+        Set<String> selected = StreamingRepository.selected(context);
+        String preferred = StreamingRepository.preferred(context);
+        for (int i = 0; parts != null && i < parts.length() && titles.size() < MOST; i++)
+        {
+            if (cancelled.getAsBoolean())
+            {
+                return null;
+            }
+            JSONObject part = parts.getJSONObject(i);
+            long id = part.optLong("id");
+            if (id <= 0 || id == movieId || owned.contains(id))
+            {
+                continue;
+            }
+            StreamingRepository.Availability availability = StreamingRepository.load(context, "movie", id, country);
+            List<StreamingRepository.Offer> offers = StreamingRepository.filter(availability, selected, preferred);
+            if (offers.isEmpty())
+            {
+                continue;
+            }
+            StreamingRepository.Offer top = offers.get(0);
+            int year = year(part.optString("release_date"));
+            String relation = year <= 0 || libraryYear <= 0 ? "" : year < libraryYear ? "prequel" : "sequel";
+            String link = StreamingRepository.titleLink(context, "movie", id, country, availability,
+                                                        top.provider.id);
+            titles.add(new Title(id, part.optString("title"), year, relation, top.provider.name,
+                                 part.optString("poster_path"), link));
+        }
+        return titles;
     }
 
     /**

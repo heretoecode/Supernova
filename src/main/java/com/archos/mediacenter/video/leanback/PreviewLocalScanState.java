@@ -36,6 +36,10 @@ final class PreviewLocalScanState
 
     static synchronized void accept(Context context, Intent intent)
     {
+        // R167 (15 Dec report): the scan's helper process hears the same broadcast; only the app's own process
+        // writes the scan's lines, so each start, finish and tally is logged once.
+        if (!Diagnostics.mainProcess(context))
+            return;
         String id = intent.getStringExtra("batch_id"), phase = intent.getStringExtra("phase"),
                mode = intent.getStringExtra("mode");
         if (id == null || !id.matches("[A-Za-z0-9-]{1,100}") || !Arrays.asList("full", "incremental").contains(mode) ||

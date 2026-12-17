@@ -105,3 +105,86 @@ can be changed later.
 50. **R103: when the app leaves the screen, the Files stills and title logos are released too** (posters already
     were). The report builder's memory while saving is left for 0.159's speed pass.
 51. **R71 (update to 22): the age badge's "converted" reason is now recorded** by P126.
+52. **R114: an episode's Subtitles panel matches the film's** (Built in, Subtitle files, Online), reached from the
+    episode's menu under Files & Media; no separate page.
+53. **R115: Subtitle files says "None beside the video" with no chevron when there are none**, and lists the files
+    when there are; it never opens the old wizard.
+54. **R119: the TMDB score uses the library's own rating** when TMDB's live figure isn't to hand; every missing
+    score says "Unavailable" in the quieter Unknown colour.
+55. **R121: Disney+ and Prime Video use their whole logos** in More Like This (the symbols were unreadable small).
+56. **R122: the hero buttons fade in proportion** to how far they have slid under the top bar, not all at once.
+57. **R123: the blur is a softened picture of the page** (the Shield's Android 11 has no live blur), dimmed, laid
+    under the TMDB code and the text box, and taken away when they close.
+58. **R124: Details fills Video, HDR and Audio languages from the file when it opens**; a read video track with no
+    HDR flag says SDR. Episodes now refresh too once the file is read.
+59. **R105: choosing a match saves at once** (Match and return / Match and stay on the focused row); the Match
+    Preview pop-up is gone everywhere, including when Fix match is opened from Library Care (no buttons there:
+    OK saves).
+60. **R107: a number in the name is fetched directly only for movies** (TMDB's movie lookup); for shows the number
+    still ranks a show already in the results. The year is read from the file name, then the folder name.
+61. **R108: a show's matches say "Matches all N episodes"**; the "6 not in your library" half needs TMDB's episode
+    count for every result and is left out (no extra request per row).
+62. **R108: the whole-show page is the existing show matcher** under the new layout; its old progress pop-up while
+    saving stays until step 6 removes the old screens.
+63. **R111 was already built** (one library read at a time, a newer request takes the waiting one's place, R18/R165);
+    nothing new in this step.
+64. **R112: interrupted or cancelled requests are "cancelled"**, logged as `metadata_request_cancelled`, no incident;
+    a timeout is still a failure.
+65. **R154: only Netflix's form is in the link table** (documented); every other service passes JustWatch's address
+    through, then its search, then the app, and its pill reads "Open <service>" until the owner's test shows a
+    form that lands on the title.
+66. **R154: Test streaming links uses six long-running titles** (one per supported service, by TMDB number) and the
+    same hand-off as Details and Search; the owner presses each row in turn.
+67. **R120: Search's streaming rows now open the service's app, not the browser** (they used to open the web
+    address).
+68. **R151: a single letter matches titles only** (the start of a title's word), never a person, genre or year:
+    "d" would otherwise list every film with a D-something in its cast.
+69. **R151: studios no longer match** (the owner's list is title, original title, person, genre or year); cast,
+    directors and writers do.
+70. **R151: words split across fields no longer match** ("reeves matrix" used to find The Matrix from the title and
+    an actor together). Each typed word must be in the same title, or the same person.
+71. **R151: the reasons read "Drama · genre" and "Released 2019"**, matching "Mara Ellison · director". A genre
+    matches when the search is the genre or its start (two letters or more); a year only when the whole year is typed.
+    Episodes match on their own titles and people; their show carries the genres and year.
+72. **R152: a film with no collection asks for its related titles** (TMDB's recommendations, as Details' More Like
+    This), under "Stream more related to …"; "Stream more from the world of …" stays for a real collection. A
+    failure is now logged (`search_online_unavailable`) instead of being silently empty. Shows still have no
+    streaming group in Search.
+73. **R187: two genres with only the same picture**: the second shows no picture rather than repeat it.
+
+## Step 4 — Settings and Files
+74. **31b logos:** OpenSubtitles gets a white mark cut from its own add-on icon; TheIntroDB a white vector from its
+    small logo, which is CC BY-SA 4.0 (credited in the drawable's comment). No one-colour mark could be found for
+    JustWatch, OMDb, IntroDB or ChaptersDB, so their monograms stay, as the brief allows.
+75. **R49 (Settings list off the main thread): not built.** The 15 Dec report shows no measurable cost in building
+    the Settings list; moving it would add a blank frame for nothing. Left for the speed pass (0.159.3) if a report
+    ever shows it.
+76. **R137:** the keyboard the owner saw on Backups folder › Change could not be reproduced; Change now opens the one
+    folder picker with focus on "Use this folder", and a test holds it there.
+77. **R133:** the Trakt sign-in is a pop-up over Settings (glass, blur behind), focus on New code; once signed in it
+    closes and a notice says "Signed in to Trakt as …".
+78. **R155:** the folder row's buttons are drawn on the row and chosen with Left and Right while focus stays on the
+    row (OK presses the chosen one; Menu still opens the menu), so Back, Up and Down and the return to the same folder
+    work as before. Visually the same as the other rows with buttons.
+79. **R155 Add to library:** the pill says In library at once (the scan catches up behind); Exclude acts at once with
+    "… excluded · n titles leave the library" and Understood · Undo, the same notice as the drives.
+80. **R156:** a drive with library videos shows Open · Exclude; one with none, Open · Add to library; an excluded
+    one, Open · Include. The usage bar stays under the second line.
+81. **R157:** backups show when the toolbar is on All files (Videos only hides every file that isn't a video, as
+    before). A zip is a Supernova backup when it holds the backup record (`manifest.json`); it is opened once, on the
+    list thread, and remembered. Restore and Details both open Settings › Backup with In This Backup for that file.
+82. **R159:** the last 24 folders listed are kept, so a return or re-entry shows its rows at once; the fresh listing
+    redraws only if the names changed.
+83. **R166:** mosaic tiles are decoded at 200 × 113 dp in the smaller colour format (RGB 565).
+84. **R160:** the All scans pill moves 16 dp right, into the same column as the rows with buttons.
+85. **R167:** the app's helper process heard each scan too and wrote it a second time; only the app's own process now
+    logs the scan's lines, and the scan history keeps one record per batch and source.
+86. **R168:** a Down that scrolls Your Library, or a Left/Right between a row's buttons, now tells the report the
+    press was used, so it no longer counts as "nowhere to go". All scans' first row takes focus.
+87. **Checker:** `tools/test_done_checklist.py` now also counts renders written with `captureMenu(…)` (pop-ups), as
+    those are saved the same way.
+88. **R137 picker heading:** the Backups folder picker follows the rule that pop-up menus carry no visible title;
+    "Choose a folder for backups" names the panel for accessibility only. If the owner wants it shown as a heading
+    (as SETTINGS.md describes), that is a one-line change.
+89. **R59 subtitle results width:** the header (file name) no longer sets the pop-up's width; a long name is cut
+    short with "…" so the pop-up stays sized to its result rows.

@@ -59,19 +59,15 @@ final class PreviewPreferenceDialogs {
                 ids.add(values[i].toString());
             }
         }
-        labels.add("Done");
-        ids.add(null);
+        // R132 (owner, 12 Dec): no Done row; each tick saves at once and Back closes (RULES §9).
         Dialog[] dialog = {
             null
         };
         dialog[0] = PreviewDialog.choose(
             f.requireContext(), String.valueOf(p.getTitle()), labels.toArray(new String[0]), -1, checked, false, i -> {
                 String id = ids.get(i);
-                if (id == null) {
-                    if (i == ids.size() - 1)
-                        dialog[0].dismiss();
+                if (id == null)
                     return;
-                }
                 Set<String> next = new HashSet<>(selected);
                 if (!next.remove(id))
                     next.add(id);
@@ -146,11 +142,29 @@ final class PreviewPreferenceDialogs {
             && !VideoPreferencesCommon.KEY_SCRAPER_FAV_LANG.equals(key)
             && !"languages_list".equals(key))
             return;
-        for (int i = 0; i < values.length; i++)
+        for (int i = 0; i < values.length; i++) {
+            if (values[i] != null && VideoPreferencesCommon.KEY_UI_LANG_SYSTEM.contentEquals(values[i])) {
+                // R136: "Same as the TV" has a TV icon, not a flag.
+                tvIcon(dialog, i);
+                continue;
+            }
             PreviewLanguageIcon.bind(dialog, i,
                 values[i] == null
                     ? null
                     : PreviewLanguageIcon.providerCode(values[i].toString()));
+        }
+    }
+
+    private static void tvIcon(Dialog dialog, int index) {
+        if (dialog.getWindow() == null)
+            return;
+        android.view.View label = dialog.getWindow().getDecorView().findViewWithTag("preview-label:" + index);
+        if (label == null || !(label.getParent() instanceof android.view.ViewGroup))
+            return;
+        android.view.ViewGroup row = (android.view.ViewGroup)label.getParent();
+        if (row.getChildCount() > 0 && row.getChildAt(0) instanceof android.widget.ImageView)
+            ((android.widget.ImageView)row.getChildAt(0)).setImageDrawable(
+                new com.archos.mediacenter.video.leanback.PreviewIcon("tv"));
     }
 
     private static void edit(PreferenceFragmentCompat f, EditTextPreference p) {

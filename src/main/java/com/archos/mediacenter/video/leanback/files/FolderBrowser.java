@@ -2,6 +2,8 @@ package com.archos.mediacenter.video.leanback.files;
 
 import com.archos.mediacenter.video.leanback.HeadingReveal;
 import com.archos.mediacenter.video.leanback.TvLayout;
+import com.archos.mediacenter.video.leanback.UndoNotice;
+import com.archos.mediacenter.video.leanback.settings.OpenBackup;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -84,6 +86,11 @@ public final class FolderBrowser extends LinearLayout
     private final Deque<String> names = new ArrayDeque<>();
     private final Map<String, Base> library = new HashMap<>();
     private final List<Base> libraryItems = new ArrayList<>();
+    /**
+     * R158 + R164 (owner, 12 Dec): the library's videos under each folder (any depth), worked out once when the
+     * library arrives. Each row used to walk the whole library three times on the drawing thread (1 s freezes).
+     */
+    private final Map<String, List<Base>> heldBy = new HashMap<>();
     private final TextView crumb;
     private final TextView viewButton;
     private final TextView sortButton;
@@ -201,6 +208,7 @@ public final class FolderBrowser extends LinearLayout
     {
         library.clear();
         libraryItems.clear();
+        heldBy.clear();
         for (Base item : media)
         {
             if (item instanceof Video && ((Video) item).getFilePath() != null)
@@ -212,6 +220,24 @@ public final class FolderBrowser extends LinearLayout
                     library.put(key(Uri.parse(filePath).getPath()), item);
                 }
                 libraryItems.add(item);
+                hold(item, key(filePath));
+                if (filePath.contains("://"))
+                {
+                    hold(item, key(Uri.parse(filePath).getPath()));
+                }
+            }
+        }
+    }
+
+    /** Adds the video to every folder above it; once per folder even when two spellings meet. */
+    private void hold(Base item, String filePath)
+    {
+        for (int slashAt = filePath.lastIndexOf('/'); slashAt > 0; slashAt = filePath.lastIndexOf('/', slashAt - 1))
+        {
+            List<Base> held = heldBy.computeIfAbsent(filePath.substring(0, slashAt + 1), folder -> new ArrayList<>());
+            if (held.isEmpty() || held.get(held.size() - 1) != item)
+            {
+                held.add(item);
             }
         }
     }
@@ -283,11 +309,25 @@ public final class FolderBrowser extends LinearLayout
         crumb.setText(crumbText());
         // Hold focus on the page while the folder is read, so it never jumps to the top bar (F9, F10).
         boolean parked = park();
-        loading = true;
-        items.removeAllViews();
-        // FL2 (owner, 18 Nov 2026): the placeholder cards are back while a folder is read: outlines at once, the
-        // real cards take their place as the folder arrives.
-        placeholders();
+        String key = folder == null ? "" : folder.toString();
+        List<MetaFile2> known = LISTINGS.get(key);
+        if (known != null)
+        {
+            // R159 (owner, 12 Dec): a folder seen before is shown at once as it was, never rebuilt from blank; the
+            // fresh listing below only redraws it if something changed.
+            loading = false;
+            listed = known;
+            render();
+            unpark(parked || holder.isFocused());
+        }
+        else
+        {
+            loading = true;
+            items.removeAllViews();
+            // FL2 (owner, 18 Nov 2026): the placeholder cards are back while a folder is read: outlines at once,
+            // the real cards take their place as the folder arrives.
+            placeholders();
+        }
         LIST.submit(() -> {
             List<MetaFile2> files;
             try
@@ -313,11 +353,50 @@ public final class FolderBrowser extends LinearLayout
                     unpark(holding);
                     return;
                 }
+                LISTINGS.put(key, result);
+                if (known != null && sameListing(known, result))
+                {
+                    return;
+                }
+                if (known != null)
+                {
+                    rememberFocused();
+                }
                 listed = result;
                 render();
                 unpark(holding);
             });
         });
+    }
+
+    /** R159: the last folders listed, kept so a return or a re-entry shows them at once. */
+    private static final Map<String, List<MetaFile2>> LISTINGS =
+        java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<String, List<MetaFile2>>(32, 0.75f, true)
+        {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<String, List<MetaFile2>> eldest)
+            {
+                return size() > 24;
+            }
+        });
+
+    /** True when two listings hold the same names in the same order (a recount never redraws an unchanged one). */
+    static boolean sameListing(List<MetaFile2> before, List<MetaFile2> after)
+    {
+        if (before.size() != after.size())
+        {
+            return false;
+        }
+        for (int index = 0; index < before.size(); index++)
+        {
+            MetaFile2 a = before.get(index);
+            MetaFile2 b = after.get(index);
+            if (!String.valueOf(a.getName()).equals(String.valueOf(b.getName())) || a.isDirectory() != b.isDirectory())
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     private boolean park()
@@ -648,18 +727,25 @@ public final class FolderBrowser extends LinearLayout
     /** Library videos inside a folder (any depth). */
     private List<Base> inside(MetaFile2 folder)
     {
-        String whole = key(folder.getUri().toString());
-        String plain = key(folder.getUri().getPath());
-        List<Base> found = new ArrayList<>();
-        for (Base item : libraryItems)
+        List<Base> whole = heldBy.get(slash(key(folder.getUri().toString())));
+        List<Base> plain = heldBy.get(slash(key(folder.getUri().getPath())));
+        if (whole == null)
         {
-            String filePath = key(((Video) item).getFilePath());
-            if (filePath.startsWith(slash(whole)) || filePath.startsWith(slash(plain)))
+            return plain == null ? new ArrayList<>() : plain;
+        }
+        if (plain == null || plain == whole)
+        {
+            return whole;
+        }
+        List<Base> both = new ArrayList<>(whole);
+        for (Base item : plain)
+        {
+            if (!both.contains(item))
             {
-                found.add(item);
+                both.add(item);
             }
         }
-        return found;
+        return both;
     }
 
     private static String slash(String value)
@@ -745,8 +831,15 @@ public final class FolderBrowser extends LinearLayout
             {
                 bytes += Math.max(0, ((Video) item).getSize());
             }
-            String size = bytes > 0 ? android.text.format.Formatter.formatShortFileSize(getContext(), bytes) : "";
-            return folderLine(held.size(), size);
+            if (held.isEmpty() && "file".equals(file.getUri().getScheme()))
+            {
+                long[] counted = DISK_COUNTS.get(file.getUri().getPath());
+                if (counted != null)
+                {
+                    return folderLine((int) counted[0], size(counted[1]));
+                }
+            }
+            return folderLine(held.size(), size(bytes));
         }
         long bytes = file.length();
         String size = bytes > 0 ? android.text.format.Formatter.formatShortFileSize(getContext(), bytes) : "";
@@ -769,9 +862,11 @@ public final class FolderBrowser extends LinearLayout
         Context context = getContext();
         Base inLibrary = inLibrary(file);
         boolean folder = file.isDirectory();
-        boolean playable = folder || video(file);
+        long[] backup = backup(file);
+        boolean playable = folder || video(file) || backup != null;
         boolean isIn = folder ? !inside(file).isEmpty() : inLibrary != null;
-        String pill = playable ? pill(isIn, excluded(file)) : null;
+        isIn = isIn || addedNow.contains(key(file.getUri().toString()));
+        String pill = backup != null ? "Backup" : playable ? pill(isIn, excluded(file)) : null;
         LinearLayout row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setFocusable(playable);
@@ -781,28 +876,50 @@ public final class FolderBrowser extends LinearLayout
         int pad = dp(20);
         row.setPadding(pad, 0, pad, 0);
         TextView mark = new TextView(context);
-        PreviewIcon.apply(mark, folder ? "folder" : playable ? "film" : "file", 16);
+        PreviewIcon.apply(mark, folder ? "folder" : backup != null ? "save" : playable ? "film" : "file", 16);
         row.addView(mark, new LayoutParams(dp(36), -2));
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(VERTICAL);
         TextView name = text(title(file, inLibrary), 18, Color.WHITE);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
-        TextView second = text(playable ? secondLine(file, inLibrary) : "Not a video", 13.5f, FilesPage.SECOND_LINE);
+        String secondWords = backup != null ? OpenBackup.line(backup[0], backup[1])
+            : playable ? secondLine(file, inLibrary) : "Not a video";
+        TextView second = text(secondWords, 13.5f, FilesPage.SECOND_LINE);
         second.setSingleLine(true);
         second.setTag(SECOND + file.getName());
         words.addView(name);
         words.addView(second);
-        row.addView(words, new LayoutParams(0, -2, 1));
-        // The pill sits in one fixed column on every row, focused or not (F29, RULES §7).
+        // R155 (owner, 12 Dec; files-0158-25/tv/1): the pill sits in a fixed column straight after the name block,
+        // so pills line up; the focused folder's buttons go on the right.
+        row.addView(words, new LayoutParams(dp(WORDS_DP), -2));
         TextView status = text(pill == null ? "" : pill, 13.5f, Color.WHITE);
         status.setGravity(Gravity.CENTER);
         status.setTag(PILL + file.getName());
         status.setVisibility(pill == null ? INVISIBLE : VISIBLE);
-        LayoutParams pillSize = new LayoutParams(dp(110), dp(24));
+        LayoutParams pillSize = new LayoutParams(dp(PILL_DP), dp(24));
         pillSize.leftMargin = dp(16);
         row.addView(status, pillSize);
-        // › only when OK opens a page: a folder (RULES §8).
+        row.addView(new View(context), new LayoutParams(0, 1, 1));
+        List<String> labels = folder ? rowButtons(isIn, excluded(file))
+            : backup != null ? backupButtons() : new ArrayList<>();
+        List<TextView> buttons = new ArrayList<>();
+        int[] chosen = {0};
+        for (String label : labels)
+        {
+            TextView chip = text(label, 13, Color.WHITE);
+            chip.setGravity(Gravity.CENTER);
+            int inner = dp(SupernovaStyle.SMALL_BOX_SIDE_DP);
+            chip.setPadding(inner, 0, inner, 0);
+            PreviewIcon.apply(chip, menuIcon(label), 14);
+            chip.setTag(BUTTON + label + ":" + file.getName());
+            chip.setVisibility(GONE);
+            LayoutParams size = new LayoutParams(-2, dp(SupernovaStyle.SMALL_BOX_HEIGHT_DP));
+            size.leftMargin = dp(4);
+            row.addView(chip, size);
+            buttons.add(chip);
+        }
+        // › only when OK opens a page: a folder (RULES §8); hidden while the buttons show.
         TextView chevron = text(folder ? "›" : "", 20, Color.WHITE);
         chevron.setGravity(Gravity.CENTER);
         row.addView(chevron, new LayoutParams(dp(24), -2));
@@ -819,14 +936,130 @@ public final class FolderBrowser extends LinearLayout
             status.setTextColor(ink);
             status.setBackground(pill == null ? null : outline(ink));
             chevron.setTextColor(ink);
+            chevron.setVisibility(focused && !buttons.isEmpty() ? GONE : VISIBLE);
             mark.setTextColor(ink);
             SupernovaStyle.inkIcons(mark, ink);
             row.setBackground(focused ? box(SupernovaStyle.FOCUS_FILL) : null);
+            for (int index = 0; index < buttons.size(); index++)
+            {
+                TextView chip = buttons.get(index);
+                boolean on = focused && index == chosen[0];
+                int chipInk = on ? Color.WHITE : SupernovaStyle.FOCUS_TEXT;
+                chip.setVisibility(focused ? VISIBLE : GONE);
+                chip.setTextColor(chipInk);
+                chip.setBackground(on ? box(SupernovaStyle.FOCUS_TEXT) : box(0x1F000000));
+                SupernovaStyle.inkIcons(chip, chipInk);
+            }
         };
-        row.setOnFocusChangeListener((view, focused) -> restyle.run());
+        row.setOnFocusChangeListener((view, focused) -> {
+            chosen[0] = 0;
+            restyle.run();
+        });
         restyle.run();
         wire(row, file, inLibrary);
+        if (!buttons.isEmpty())
+        {
+            // Left and Right move between the buttons, OK presses the chosen one (RULES §7); Menu still opens the
+            // menu, Up and Down still move to the next row.
+            View.OnKeyListener menuKeys = menuKeys(row, file, inLibrary);
+            row.setOnKeyListener((pressed, key, event) -> {
+                int moved = buttonMove(key, chosen[0], buttons.size());
+                if (moved != chosen[0])
+                {
+                    if (event.getAction() == KeyEvent.ACTION_DOWN)
+                    {
+                        chosen[0] = moved;
+                        restyle.run();
+                        // R168: moving between a row's buttons is not a dead key, though focus stays on the row.
+                        com.archos.mediacenter.video.diagnostics.Diagnostics.pressUsed();
+                    }
+                    return true;
+                }
+                if (key == KeyEvent.KEYCODE_DPAD_RIGHT && chosen[0] == buttons.size() - 1)
+                {
+                    return true;
+                }
+                return menuKeys.onKey(pressed, key, event);
+            });
+            row.setOnClickListener(clicked -> act(labels.get(chosen[0]), file, inLibrary));
+        }
         return row;
+    }
+
+    private static final String BUTTON = "files.button:";
+
+    /** R157: a Supernova backup's buttons. */
+    static List<String> backupButtons()
+    {
+        List<String> labels = new ArrayList<>();
+        labels.add("Restore");
+        labels.add("Details");
+        return labels;
+    }
+
+    /** Local zips checked for Supernova's backup record: {made, bytes} for a backup, an empty array otherwise. */
+    private static final Map<String, long[]> BACKUPS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * R157: {made, bytes} when the file is a Supernova backup, else null. The zip is opened once on the list thread,
+     * never while drawing; the row is redrawn when the answer comes.
+     */
+    private long[] backup(MetaFile2 file)
+    {
+        if (file.isDirectory() || !"file".equals(file.getUri().getScheme())
+            || !file.getName().toLowerCase(Locale.ROOT).endsWith(".zip"))
+        {
+            return null;
+        }
+        String path = file.getUri().getPath();
+        long[] known = BACKUPS.get(path);
+        if (known != null)
+        {
+            return known.length == 0 ? null : known;
+        }
+        BACKUPS.put(path, new long[0]);
+        LIST.execute(() -> {
+            File zip = new File(path);
+            if (OpenBackup.isBackup(zip))
+            {
+                BACKUPS.put(path, new long[] {zip.lastModified(), zip.length()});
+                main.post(() -> redraw(file));
+            }
+        });
+        return null;
+    }
+    /** The same columns as the Files page's own rows (FilesPage.WORDS_DP, PILL_DP). */
+    private static final int WORDS_DP = 330;
+    private static final int PILL_DP = 140;
+
+    /**
+     * R155 (FILES.md): the buttons on a focused folder row: Open, Add to library only when not added, then Exclude,
+     * or Include on an excluded folder. Pure, for tests.
+     */
+    static List<String> rowButtons(boolean inLibrary, boolean excluded)
+    {
+        List<String> labels = new ArrayList<>();
+        labels.add("Open");
+        if (!inLibrary && !excluded)
+        {
+            labels.add("Add to library");
+        }
+        labels.add(excluded ? "Include" : "Exclude");
+        return labels;
+    }
+
+    /** The button Left or Right moves to; the same one at either end. Pure, for tests. */
+    static int buttonMove(int key, int current, int count)
+    {
+        if (key == KeyEvent.KEYCODE_DPAD_LEFT)
+        {
+            return Math.max(0, current - 1);
+        }
+        if (key == KeyEvent.KEYCODE_DPAD_RIGHT)
+        {
+            return Math.min(count - 1, current + 1);
+        }
+        return current;
     }
 
     private static final String SECOND = "files.second:";
@@ -854,14 +1087,20 @@ public final class FolderBrowser extends LinearLayout
             openMenu(view, file, inLibrary);
             return true;
         });
-        view.setOnKeyListener((pressed, key, event) -> {
+        view.setOnKeyListener(menuKeys(view, file, inLibrary));
+    }
+
+    /** Menu opens the item's menu beside it (F16). */
+    private View.OnKeyListener menuKeys(View view, MetaFile2 file, Base inLibrary)
+    {
+        return (pressed, key, event) -> {
             if (key == KeyEvent.KEYCODE_MENU && event.getAction() == KeyEvent.ACTION_UP)
             {
                 openMenu(view, file, inLibrary);
                 return true;
             }
             return key == KeyEvent.KEYCODE_MENU;
-        });
+        };
     }
 
     /**
@@ -943,6 +1182,10 @@ public final class FolderBrowser extends LinearLayout
                 return "scan";
             case "Exclude":
                 return "remove";
+            case "Include":
+                return "plus";
+            case "Restore":
+                return "history";
             case "Play":
                 return "play";
             case "Details":
@@ -982,6 +1225,13 @@ public final class FolderBrowser extends LinearLayout
     private void act(String label, MetaFile2 file, Base inLibrary)
     {
         Context context = getContext();
+        if (backup(file) != null && backupButtons().contains(label))
+        {
+            // R157: both open Settings' In This Backup for this file; Back returns here.
+            focusName = file.getName();
+            context.startActivity(OpenBackup.intent(context, new File(file.getUri().getPath())));
+            return;
+        }
         switch (label)
         {
             case "Open":
@@ -1005,11 +1255,14 @@ public final class FolderBrowser extends LinearLayout
             case "Add to library":
                 if (LibraryChanges.apply(context, selection -> selection.include(file.getUri())))
                 {
-                    TextView added = items.findViewWithTag(PILL + file.getName());
-                    if (added != null)
-                    {
-                        added.setText("In library");
-                    }
+                    addedNow.add(key(file.getUri().toString()));
+                    redraw(file);
+                }
+                break;
+            case "Include":
+                if (LibraryChanges.apply(context, selection -> selection.restore(file.getUri())))
+                {
+                    redraw(file);
                 }
                 break;
             case "Scan this folder":
@@ -1023,37 +1276,101 @@ public final class FolderBrowser extends LinearLayout
         }
     }
 
-    /** Exclude: the library leaves this file or folder out from now on (Supernova's library exclusions). */
+    /**
+     * Exclude (FILES.md tv/06): at once; the pill becomes Excluded and a notice says how many titles leave, with
+     * Undo.
+     */
     private void exclude(MetaFile2 file)
     {
-        if (!LibraryChanges.apply(getContext(), selection -> selection.exclude(file.getUri())))
+        Context context = getContext();
+        if (!LibraryChanges.apply(context, selection -> selection.exclude(file.getUri())))
         {
             return;
         }
-        TextView status = items.findViewWithTag(PILL + file.getName());
-        if (status != null)
+        redraw(file);
+        int leaving = file.isDirectory() ? inside(file).size() : inLibrary(file) == null ? 0 : 1;
+        Runnable undo = () -> {
+            if (LibraryChanges.apply(context, selection -> selection.restore(file.getUri())))
+            {
+                redraw(file);
+            }
+        };
+        UndoNotice.show(context, leavingLine(file.getName(), leaving), undo, "Understood", "check", () -> {
+        });
+    }
+
+    /** The Exclude notice's words. Pure, for tests. */
+    static String leavingLine(String name, int titles)
+    {
+        if (titles <= 0)
         {
-            status.setText("Excluded");
-            status.setVisibility(VISIBLE);
+            return name + " excluded";
+        }
+        return name + " excluded · " + titles + (titles == 1 ? " title leaves" : " titles leave") + " the library";
+    }
+
+    /** Folders added on this visit count as in the library until the scan catches up (R155). */
+    private final java.util.Set<String> addedNow = new java.util.HashSet<>();
+
+    /** Rebuilds one list row in place (its pill and buttons), keeping focus on it; a grid card keeps its pill. */
+    private void redraw(MetaFile2 file)
+    {
+        View old = items.findViewWithTag(itemTag(file.getName()));
+        if (old == null)
+        {
+            return;
+        }
+        if (grid)
+        {
+            TextView status = items.findViewWithTag(PILL + file.getName());
+            if (status != null)
+            {
+                boolean isIn = file.isDirectory() ? !inside(file).isEmpty() : inLibrary(file) != null;
+                status.setText(pill(isIn || addedNow.contains(key(file.getUri().toString())), excluded(file)));
+                status.setVisibility(VISIBLE);
+            }
+            return;
+        }
+        boolean focused = old.isFocused();
+        int at = items.indexOfChild(old);
+        View fresh = listRow(file);
+        items.removeViewAt(at);
+        items.addView(fresh, at, old.getLayoutParams());
+        if (focused)
+        {
+            fresh.requestFocus();
         }
     }
 
-    /** Folders on this device are counted where they are (any depth), so even folders not added show a count. */
+    /**
+     * R158 + R164 (owner, 12 Dec): one figure per folder. A folder with library videos shows the library's count and
+     * size, never a recount. A folder not added is counted once on the list thread (videos and their size) and the
+     * answer kept, so going back to it shows it at once; a row is only ever filled in, never blanked.
+     */
     private void countFolders(List<MetaFile2> shown)
     {
         int asked = generation;
         for (MetaFile2 file : shown)
         {
-            if (!file.isDirectory() || !"file".equals(file.getUri().getScheme()))
+            if (!file.isDirectory() || !"file".equals(file.getUri().getScheme()) || !inside(file).isEmpty())
             {
                 continue;
             }
             String name = file.getName();
             String filePath = file.getUri().getPath();
-            int known = inside(file).size();
+            if (DISK_COUNTS.containsKey(filePath))
+            {
+                continue;
+            }
             LIST.submit(() -> {
-                int found = countVideos(new File(filePath), 0, new int[] {0});
-                if (found <= known)
+                long started = android.os.SystemClock.elapsedRealtime();
+                long[] found = new long[2];
+                countVideos(new File(filePath), 0, new int[] {0}, found);
+                DISK_COUNTS.put(filePath, found);
+                com.archos.mediacenter.video.diagnostics.Diagnostics.event(
+                    "files_folder_counted", "videos", found[0], "ms",
+                    android.os.SystemClock.elapsedRealtime() - started);
+                if (found[0] == 0)
                 {
                     return;
                 }
@@ -1065,21 +1382,28 @@ public final class FolderBrowser extends LinearLayout
                     TextView second = items.findViewWithTag(SECOND + name);
                     if (second != null)
                     {
-                        second.setText(folderLine(found));
+                        second.setText(folderLine((int) found[0], size(found[1])));
                     }
                 });
             });
         }
     }
 
-    private static int countVideos(File folder, int depth, int[] seen)
+    /** R158: what the disk count found per folder not in the library ({videos, bytes}), kept while the app runs. */
+    private static final Map<String, long[]> DISK_COUNTS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private String size(long bytes)
+    {
+        return bytes > 0 ? android.text.format.Formatter.formatShortFileSize(getContext(), bytes) : "";
+    }
+
+    private static void countVideos(File folder, int depth, int[] seen, long[] found)
     {
         File[] children = folder.listFiles();
         if (children == null || depth > 6)
         {
-            return 0;
+            return;
         }
-        int videos = 0;
         for (File child : children)
         {
             if (++seen[0] > 5000)
@@ -1092,14 +1416,14 @@ public final class FolderBrowser extends LinearLayout
             }
             if (child.isDirectory())
             {
-                videos += countVideos(child, depth + 1, seen);
+                countVideos(child, depth + 1, seen, found);
             }
             else if (videoName(child.getName()))
             {
-                videos++;
+                found[0]++;
+                found[1] += Math.max(0, child.length());
             }
         }
-        return videos;
     }
 
     /**
@@ -1310,13 +1634,24 @@ public final class FolderBrowser extends LinearLayout
         return columns;
     }
 
+    /** A mosaic tile is at most a whole card (16:9, 200 × 113 dp at 960 dp wide). */
+    private static final int MOSAIC_W_DP = 200;
+    private static final int MOSAIC_H_DP = 113;
+
     private ImageView picture(String address)
     {
         ImageView art = new ImageView(getContext());
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
         try
         {
-            Picasso.get().load(address).fit().centerCrop().into(art);
+            // R166 (owner, 12 Dec): decoded at the card's size, in the smaller colour format, so mosaics arrive at
+            // once and memory stays flat while browsing; Picasso keeps the small copies in its cache.
+            Picasso.get()
+                .load(address)
+                .resize(dp(MOSAIC_W_DP), dp(MOSAIC_H_DP))
+                .centerCrop()
+                .config(android.graphics.Bitmap.Config.RGB_565)
+                .into(art);
         }
         catch (RuntimeException unavailable)
         {

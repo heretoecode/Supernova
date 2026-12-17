@@ -8,6 +8,10 @@ judgement calls: `docs/0.158/JUDGEMENT_CALLS_0158_H.md`. Waiting for conformance
 (R57–R62, R69, P122–P125), P126 age-rating fallback, Home (P127, P128, R72), Customise Home (R74–R84), library pages
 (R85–R94; R94's logos not built), library bugs (R95–R98) and deleting (R99–R103). Checklist rows 18–24, judgement
 calls 23–51. Needs its own green conformance run on the latest head before the step-2 pause.
+**17 December: steps 3 and 4 coded (owner: "continue with step 3 and 4 in order").** Step 3, Search (R145–R153,
+R187, R188); step 4, Settings (R130–R144, 31b logos for OpenSubtitles and TheIntroDB; R49 not built) and Files
+(R155–R162, R164–R168). Checklist rows 28–33, judgement calls 68–87. Run 49992136132 checks steps 1–3; a
+conformance run on the step-4 head follows it. Next: step 5 (NOVA), then step 6, then signing 0.158.26.
 
 Updated 12 December 2026. **Discussion 10–12 Dec:** the 0.158.25 page-by-page review is done (Player to Files,
 R54–R169, `docs/0.158/REVIEW_0158_25.md`); everything approved is in `docs/0.158/NEXT_BUILD_AFTER_0158_25.md`, with

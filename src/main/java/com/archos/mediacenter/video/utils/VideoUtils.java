@@ -65,7 +65,7 @@ public class VideoUtils {
     private static final String[] VIDEO_MIME_TYPES_ARRAY = {"video/"};
 
     // keep in sync with com.archos.mediaprovider.ArchosMediaFile
-    private static final String[] SUBTITLES_ARRAY = { "srt", "smi", "ssa", "ass", "srr", "idx", "sub", "mpl", "txt", "vtt", "sup"};
+    private static final String[] SUBTITLES_ARRAY = { "srt", "smi", "sami", "ssa", "ass", "srr", "idx", "sub", "mpl", "txt", "vtt", "sup"};
     private static final List<String> SUBTITLES_ARRAYLIST = Arrays.asList(SUBTITLES_ARRAY);
 
     // Preferences
@@ -234,7 +234,7 @@ public class VideoUtils {
         if (path == null) return null;
         if (path.startsWith("/")) {
             // local file, need to add the scheme (file scheme not stored in MediaDb)
-            return Uri.parse("file://"+path);
+            return Uri.parse("file://" + com.archos.filecorelibrary.FileUtils.escapeUriPathDelimiters(path));
         }
         else {
             // for smb (and others?) the scheme is stored in the path

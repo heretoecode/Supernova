@@ -63,6 +63,15 @@ public final class PreviewProviderIcons {
         }
     }
 
+    /** R121: the whole wordmark for a service whose usual mark is its symbol alone. Pure, for tests. */
+    public static int whole(int resource) {
+        if (resource == R.drawable.provider_disneyplus_symbol)
+            return R.drawable.provider_disneyplus;
+        if (resource == R.drawable.provider_primevideo_symbol)
+            return R.drawable.provider_primevideo;
+        return resource;
+    }
+
     /** The service's brand colour for its mark; 0 keeps it white (Apple TV, MUBI, HBO). Pure, for tests. */
     public static int brand(String name) {
         int resource = resource(name);
@@ -130,24 +139,46 @@ public final class PreviewProviderIcons {
         icon.setBackground(null);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int resource = provider == null ? 0 : resource(provider.name);
+        // R121 (owner, 114337): More Like This shows the service's whole official logo (RULES §13), not the symbol
+        // alone (Disney+ showed only its blue arc).
+        if (surface != null && surface.startsWith("details.related"))
+            resource = whole(resource);
         // Approved 2 Nov 2026: official single-colour symbol in a uniform tile; a monogram tile is the last resort.
         if (resource != 0) {
             icon.setImageResource(resource);
             // Service logos in their own colour, no background (D20, RULES §13): each mark in its brand colour.
             int colour = brand(provider.name);
+            if (colour == 0 && resource == R.drawable.provider_disneyplus)
+                colour = 0xFF1A73E8;
+            if (colour == 0 && resource == R.drawable.provider_primevideo)
+                colour = 0xFF00A8E1;
             if (colour != 0)
                 icon.setColorFilter(new android.graphics.PorterDuffColorFilter(
                     colour, android.graphics.PorterDuff.Mode.SRC_IN));
         }
-        else
-            icon.setImageDrawable(
-                new ProviderMonogram(provider == null ? "" : provider.name));
+        else {
+            ProviderMonogram letters = new ProviderMonogram(provider == null ? "" : provider.name);
+            icon.setImageDrawable(letters);
+            // R132 (owner, 12 Dec): a service with no mark of ours shows its own colour logo from TMDB's catalogue;
+            // the letters stay only while it loads or if it can't be fetched.
+            android.net.Uri logo = provider == null ? null : logoUri(provider.logo);
+            if (logo != null && "settings.providers".equals(surface))
+                ArtworkRequest.load(icon, logo, media, surface, "logo",
+                    com.squareup.picasso.Picasso.get().load(logo).placeholder(letters).error(letters), true);
+        }
         if ("provider.choice".equals(surface) && icon.getLayoutParams() != null) {
             float d = icon.getResources().getDisplayMetrics().density;
             icon.getLayoutParams().width = Math.round(28 * d);
             icon.getLayoutParams().height = Math.round(17 * d);
             icon.requestLayout();
         }
+    }
+
+    /** R132: TMDB's colour logo for a catalogue path ("/abc.jpg"); null for anything else. Pure. */
+    public static android.net.Uri logoUri(String path) {
+        if (path == null || !path.matches("/[A-Za-z0-9._-]+"))
+            return null;
+        return android.net.Uri.parse("https://image.tmdb.org/t/p/w92" + path);
     }
 
     private PreviewProviderIcons() {

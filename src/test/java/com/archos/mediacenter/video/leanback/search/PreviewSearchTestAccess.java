@@ -81,9 +81,8 @@ public final class PreviewSearchTestAccess
         org.robolectric.util.ReflectionHelpers.setField(waiting, "loading", true);
         List items = org.robolectric.util.ReflectionHelpers.getField(search, "items");
         items.add(waiting);
-        androidx.recyclerview.widget.RecyclerView results =
-            org.robolectric.util.ReflectionHelpers.getField(search, "results");
-        results.getAdapter().notifyDataSetChanged();
+        // R153: the streaming rows have their own list below the library's.
+        org.robolectric.util.ReflectionHelpers.callInstanceMethod(search, "refreshLists");
     }
 
     public static void listening(PreviewSearch search, boolean on)

@@ -26,7 +26,7 @@ public class ReceptionSupplementTest {
         DetailsBlueprintPanel panel = new DetailsBlueprintPanel(c, "Synopsis", Map.of(), Map.of(),
             Map.of(), new LinearLayout(c), new LinearLayout(c), ratings);
         assertNotNull(panel.findViewWithTag("details.reception.logo.1"));
-        assertTrue(text(panel).contains("Rating unavailable"));
+        assertTrue(text(panel).contains("Unavailable"));
         assertTrue(text(panel).contains("Tomatometer (3 reviews)"));
         assertTrue(text(panel).contains("Metascore (4 reviews)"));
         assertFalse(text(panel).contains("0/10"));
@@ -112,7 +112,10 @@ public class ReceptionSupplementTest {
             Collections.emptyMap(), Collections.emptyMap(), new LinearLayout(c),
             new LinearLayout(c), OmdbSupplement.Ratings.EMPTY);
         assertNotNull(panel.findViewWithTag("semantic:details.panel.reception"));
-        assertTrue(text(panel).contains("Ratings unavailable"));
+        // R119 (owner, 12 Dec): always five rows; each missing score reads "Unavailable".
+        for (int slot = 0; slot <= 4; slot++)
+            assertEquals("Unavailable",
+                         ((TextView) panel.findViewWithTag("details.reception.score." + slot)).getText().toString());
         assertFalse(text(panel).contains("Reviews unavailable"));
     }
 
@@ -134,9 +137,9 @@ public class ReceptionSupplementTest {
         ViewGroup group = (ViewGroup) score.getParent();
         assertSame(group, count.getParent());
         assertEquals(group.indexOfChild(score) + 1, group.indexOfChild(count));
+        // R119: the other four rows are always there, reading "Unavailable".
         for (int i = 0; i < 4; i++)
-            assertNull(reception.findViewWithTag("details.reception.slot." + i));
-        assertNotNull("a lone row is padded, not stretched", panel.findViewWithTag("details.reception.spacer"));
+            assertNotNull(reception.findViewWithTag("details.reception.slot." + i));
         int w = View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.EXACTLY),
             h = View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY);
         panel.measure(w, h);
@@ -156,7 +159,7 @@ public class ReceptionSupplementTest {
         DetailsBlueprintPanel panel =
             new DetailsBlueprintPanel(c, "Synopsis", Map.of(), Map.of(), Map.of(),
                 new LinearLayout(c), new LinearLayout(c), OmdbSupplement.Ratings.EMPTY, () -> clicks[0]++);
-        assertNotNull(panel.findViewWithTag("details.reception.unavailable"));
+        assertNotNull(panel.findViewWithTag("details.reception.slot.0"));
         assertNull(panel.findViewWithTag("details.reviews"));
         assertEquals(0, clicks[0]);
     }

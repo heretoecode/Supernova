@@ -22,6 +22,7 @@ public class SearchRanking156Test
         assertFalse(PreviewSearchText.matches("xx", "Steven Spielberg"));
     }
 
+    /** R151 (owner, 12 Dec): a file name alone no longer matches at all; titles still rank above people. */
     @Test public void titleAndOriginalTitleAndFullNamesAlwaysRankAboveFilenameOnlyHits()
     {
         List<PreviewSearchText.Ranked<String>> result = PreviewSearchText.ranked(
@@ -31,7 +32,7 @@ public class SearchRanking156Test
                     new PreviewSearchText.Document<>("title", List.of("Spielberg"), List.of(), "x.mkv")));
         assertEquals("title", result.get(0).value);
         assertEquals("person", result.get(1).value);
-        assertEquals("file", result.get(2).value);
+        assertEquals("A file-name-only hit is not shown (R151)", 2, result.size());
         assertTrue(PreviewSearchText.ranked("the", List.of()).isEmpty());
     }
 }

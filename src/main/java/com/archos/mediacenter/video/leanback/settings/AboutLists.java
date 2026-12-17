@@ -287,4 +287,47 @@ final class AboutLists
     {
         return SupernovaStyle.dp(c, value);
     }
+
+    private static final java.util.regex.Pattern LIST_ITEM =
+        java.util.regex.Pattern.compile("^([-*\u2022]|\\(?[0-9a-zA-Z]{1,3}[.)])\\s.*");
+
+    /**
+     * R139 (owner, 12 Dec): a licence file's text as paragraphs reflowed to the column: the file's hard line breaks
+     * inside a paragraph become spaces; a blank line starts a new paragraph, and so does a line that starts a list
+     * item ("-", "*", "1.", "(a)") or is indented, so lists and headings keep their shape. Pure.
+     */
+    static List<String> paragraphs(String text)
+    {
+        List<String> paragraphs = new ArrayList<>();
+        if (text == null)
+        {
+            return paragraphs;
+        }
+        StringBuilder current = new StringBuilder();
+        for (String raw : text.replace("\r", "").split("\n", -1))
+        {
+            String line = raw.trim();
+            boolean starts = line.isEmpty() || raw.startsWith("  ") || raw.startsWith("\t")
+                             || LIST_ITEM.matcher(line).matches();
+            if (starts && current.length() > 0)
+            {
+                paragraphs.add(current.toString());
+                current.setLength(0);
+            }
+            if (line.isEmpty())
+            {
+                continue;
+            }
+            if (current.length() > 0)
+            {
+                current.append(' ');
+            }
+            current.append(line);
+        }
+        if (current.length() > 0)
+        {
+            paragraphs.add(current.toString());
+        }
+        return paragraphs;
+    }
 }

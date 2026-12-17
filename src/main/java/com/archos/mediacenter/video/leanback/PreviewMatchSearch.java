@@ -25,6 +25,27 @@ public final class PreviewMatchSearch extends LinearLayout {
     private final Consumer<BaseTags> choose;
     private final Consumer<String> search;
     private final Runnable query;
+    private final TextView help;
+    private MatchHints hints = MatchHints.of();
+    private String kind = "movie";
+    private int showEpisodes;
+    private String changeShowName;
+    private Runnable changeShow;
+
+    /** The help line under the keyboard, by kind (FILES.md › Fix match page). */
+    static final String HELP_MOVIE = "Any style: capitals, dots, dashes and a leading \u201cThe\u201d are ignored. "
+        + "A TMDB or IMDb number finds that exact title.";
+    static final String HELP_EPISODE = "Type S2 E7, an episode title or its TMDB number.";
+    /** The room on the right for the §9 arrows. */
+    static final int ARROWS_DP = 22;
+    /** The fixed column for the Best match and Current pills. */
+    static final int PILLS_DP = 96;
+
+    static String helpShow(int episodes) {
+        String all = episodes > 0 ? "all " + episodes + " episodes" : "every episode";
+        return "A new match applies to " + all + ". One episode wrong? Use Fix match on that episode in Files or on "
+            + "Details.";
+    }
 
     public PreviewMatchSearch(Context context, String initial, Consumer<String> search, Consumer<BaseTags> choose) {
         super(context);
@@ -90,7 +111,16 @@ public final class PreviewMatchSearch extends LinearLayout {
         keys.topMargin = dp(10);
         left.addView(keyboard, keys);
         keyboard.setLeaveDown(this::focusResults);
-        tips(left);
+        // R104 (owner, 12 Dec): a search, so no Done / Cancel row (RULES §15); the keyboard sits wholly on screen.
+        keyboard.setDoneRowVisible(false);
+        // R106: one help line that wraps and fits (FILES.md › Fix match page).
+        help = text(HELP_MOVIE, 13);
+        help.setTag("semantic:match.help");
+        help.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+        help.setSingleLine(false);
+        LayoutParams helpSize = new LayoutParams(-1, -2);
+        helpSize.topMargin = dp(10);
+        left.addView(help, helpSize);
         status = text("Searching…", 15);
         // R192 (owner, 14 Dec): the right side's heading as "This file" is on the left: white, with an icon.
         status.setTextColor(android.graphics.Color.WHITE);
@@ -99,14 +129,27 @@ public final class PreviewMatchSearch extends LinearLayout {
         status.setPadding(dp(2), 0, 0, dp(10));
         right.addView(status);
         scroll = new ScrollView(context);
+        scroll.setTag("semantic:match.scroll");
         scroll.setClipChildren(false);
         scroll.setClipToPadding(false);
+        // R109: never a scroll bar, also while loading; the up and down arrows on the right (RULES §9).
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setOverScrollMode(OVER_SCROLL_NEVER);
         rows = new LinearLayout(context);
         rows.setOrientation(VERTICAL);
         rows.setClipChildren(false);
         rows.setClipToPadding(false);
         scroll.addView(rows);
-        right.addView(scroll, new LayoutParams(-1, 0, 1));
+        FrameLayout list = new FrameLayout(context);
+        list.setClipChildren(false);
+        list.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout.LayoutParams arrowsSize = new FrameLayout.LayoutParams(dp(ARROWS_DP), -1, Gravity.END);
+        arrowsSize.rightMargin = -dp(ARROWS_DP);
+        list.addView(new com.archos.mediacenter.video.leanback.files.ScrollArrows(context, scroll, dp(ARROWS_DP)),
+                     arrowsSize);
+        LayoutParams listSize = new LayoutParams(-1, 0, 1);
+        listSize.rightMargin = dp(ARROWS_DP);
+        right.addView(list, listSize);
         query = () -> search.accept(input.getText().toString().trim());
         input.addTextChangedListener(new TextWatcher() {
             @Override
@@ -147,10 +190,15 @@ public final class PreviewMatchSearch extends LinearLayout {
     }
 
     /** The two buttons on a match opened from a title; none when opened from Library Care itself. */
-    private TextView[] matchButtons(LinearLayout row) {
+    private TextView[] matchButtons(LinearLayout row, boolean current) {
         if (fromTitle.isEmpty())
             return new TextView[0];
-        TextView[] buttons = {text("Match and return", 14), text("Match and stay", 14)};
+        // On the current match the buttons fetch its details and artwork again (FILES.md › Fix match page).
+        String verb = current ? "Refresh" : "Match";
+        TextView[] buttons = {text(verb + " and return", 14), text(verb + " and stay", 14)};
+        // R105/§10: each button its own icon.
+        PreviewIcon.apply(buttons[0], "scan", 14);
+        PreviewIcon.apply(buttons[1], "check", 14);
         for (int i = 0; i < buttons.length; i++) {
             buttons[i].setPadding(dp(14), dp(6), dp(14), dp(6));
             buttons[i].setVisibility(INVISIBLE);
@@ -179,28 +227,6 @@ public final class PreviewMatchSearch extends LinearLayout {
     /** The page's colour: plain charcoal, as every page (RULES). */
     /** R176: the page base is black. */
     static final int PAGE = 0xFF000000;
-
-    /** What the search understands, under the keyboard (mock-up network-files-tabs/14b). */
-    private void tips(LinearLayout parent) {
-        String[][] lines = {
-            {"search", "Any style", "capitals, dots and dashes and a leading \u201cThe\u201d are ignored"},
-            {"language", "Original titles", "search in the film\u2019s own language if you like"},
-            {"info", "ID numbers", "type a TMDB or IMDb number"}
-        };
-        for (String[] line : lines) {
-            TextView tip = text("", 12);
-            android.text.SpannableStringBuilder words = new android.text.SpannableStringBuilder(line[1]);
-            words.setSpan(new android.text.style.ForegroundColorSpan(Color.WHITE), 0, line[1].length(),
-                          android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            words.append("   ").append(line[2]);
-            tip.setText(words);
-            tip.setTextColor(SupernovaStyle.TEXT_SECONDARY);
-            PreviewIcon.apply(tip, line[0], 14);
-            LayoutParams size = new LayoutParams(-1, -2);
-            size.topMargin = dp(parent.getChildCount() == 2 ? 18 : 8);
-            parent.addView(tip, size);
-        }
-    }
 
     /**
      * Shows the hosting activity as the Fix match page, full screen (owner, 12 Nov 2026). Kept under its old name
@@ -244,6 +270,13 @@ public final class PreviewMatchSearch extends LinearLayout {
     static String displayTitle(BaseTags tags) {
         if (tags instanceof MovieTags)
             return String.valueOf(((MovieTags) tags).getTitle());
+        if (tags instanceof EpisodeTags) {
+            // An episode reads by its number and name ("S2 E7 · The Long Lunch"; `fix-match-0158-25/tv/03`).
+            EpisodeTags episode = (EpisodeTags) tags;
+            String number = "S" + episode.getSeason() + " E" + episode.getEpisode();
+            String name = episode.getTitle();
+            return name == null || name.trim().isEmpty() ? number : number + " · " + name.trim();
+        }
         return label(tags);
     }
 
@@ -256,47 +289,128 @@ public final class PreviewMatchSearch extends LinearLayout {
             int year = ((MovieTags) tags).getYear();
             return (year > 0 ? String.valueOf(year) : "Unknown") + " · Movie";
         }
-        if (tags instanceof ShowTags)
-            return "TV series";
-        if (tags instanceof EpisodeTags)
-            return "Episode";
+        if (tags instanceof ShowTags) {
+            int year = ((ShowTags) tags).getPremieredYear();
+            return (year > 0 ? year + " · " : "") + "TV show";
+        }
+        if (tags instanceof EpisodeTags) {
+            java.util.Date aired = ((EpisodeTags) tags).getAired();
+            if (aired == null)
+                return "Episode";
+            java.util.Calendar when = java.util.Calendar.getInstance();
+            when.setTime(aired);
+            return when.get(java.util.Calendar.YEAR) + " · Episode";
+        }
         return "";
     }
 
-    /** "Fix match · File: name.mkv" — which file is being matched. */
-    /** Names the file only when the page was not opened from a title (which already names it). */
-    /**
-     * The left column's top (FILES.md, tv/18): **This file**, the file name, where it lives and its size, and what it
-     * is matched as now ("Matched now as Dine Out (2023) · TV show · 1 episode").
-     */
+    /** The older call: a file opened from Files is matched as a movie or an episode by what it is now. */
     public void setThisFile(String fileName, String where, String matchedAs) {
+        setThisTitle("movie", fileName, null, matchedAs, "File", fileName, where);
+    }
+
+    /**
+     * The left column's top (FILES.md › Fix match page, `fix-match-0158-25/tv/01`–`03`): **This movie / This show /
+     * This episode** with its artwork, the title, what it is matched as now, the file (a show: its seasons and
+     * episodes) and where it lives. Labels soft, values white (RULES: label/value pairs).
+     */
+    public void setThisTitle(String kind, String name, String artUrl, String matchedAs, String fileLabel,
+                             String fileValue, String where) {
         if (leftColumn == null || leftColumn.findViewWithTag("semantic:match.this-file") != null)
             return;
+        this.kind = kind == null ? "movie" : kind;
         LinearLayout block = new LinearLayout(getContext());
         block.setOrientation(VERTICAL);
         block.setTag("semantic:match.this-file");
-        TextView heading = text("This file", 15);
+        LinearLayout headingLine = new LinearLayout(getContext());
+        headingLine.setGravity(Gravity.CENTER_VERTICAL);
+        boolean episode = "episode".equals(this.kind);
+        boolean show = "show".equals(this.kind);
+        TextView heading = text(episode ? "This episode" : show ? "This show" : "This movie", 15);
+        heading.setTag("semantic:match.this-heading");
         heading.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-        PreviewIcon.apply(heading, "file", 14);
-        block.addView(heading);
-        TextView name = text(fileName == null ? "" : fileName, 14);
-        name.setSingleLine(true);
-        name.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-        name.setPadding(0, dp(6), 0, 0);
-        block.addView(name);
-        for (String line : new String[] {where, matchedAs}) {
-            if (line == null || line.isEmpty())
-                continue;
-            TextView soft = text(line, 13);
-            soft.setTextColor(SupernovaStyle.TEXT_SECONDARY);
-            soft.setSingleLine(true);
-            soft.setEllipsize(TextUtils.TruncateAt.END);
-            soft.setPadding(0, dp(3), 0, 0);
-            block.addView(soft);
+        PreviewIcon.apply(heading, episode ? "video" : show ? "tv" : "film", 14);
+        headingLine.addView(heading, new LayoutParams(0, -2, 1));
+        block.addView(headingLine);
+        LinearLayout card = new LinearLayout(getContext());
+        card.setGravity(Gravity.TOP);
+        card.setPadding(0, dp(10), 0, 0);
+        ImageView art = new ImageView(getContext());
+        art.setTag("semantic:match.this-art");
+        art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        art.setBackgroundColor(NO_ARTWORK);
+        art.setForeground(new ArtworkEdge(getContext(), 4, false));
+        loadInto(art, artUrl, episode ? 88 : 48, episode ? 50 : 70);
+        if (artUrl == null || artUrl.isEmpty()) {
+            art.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            art.setPadding(dp(10), dp(14), dp(10), dp(14));
+            art.setImageDrawable(new PreviewIcon(show || episode ? "tv" : "movie"));
         }
+        card.addView(art, new LayoutParams(dp(episode ? 88 : 48), dp(episode ? 50 : 70)));
+        LinearLayout words = new LinearLayout(getContext());
+        words.setOrientation(VERTICAL);
+        TextView title = text(name == null ? "" : name, 16);
+        title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        title.setSingleLine(true);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        words.addView(title);
+        String now = matchedAs == null ? "" : matchedAs.replaceFirst("^Matched now as ", "");
+        String[][] pairs = {
+            {episode ? "Show" : "Matched now as", now.isEmpty() ? "Not matched yet" : now},
+            {fileLabel, fileValue},
+            {"Where", where}
+        };
+        for (String[] pair : pairs) {
+            if (pair[0] == null || pair[1] == null || pair[1].isEmpty())
+                continue;
+            TextView line = text("", 13);
+            line.setText(pair(pair[0], pair[1]));
+            line.setSingleLine(true);
+            line.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+            line.setPadding(0, dp(3), 0, 0);
+            words.addView(line);
+        }
+        LayoutParams wordsSize = new LayoutParams(0, -2, 1);
+        wordsSize.leftMargin = dp(12);
+        card.addView(words, wordsSize);
+        block.addView(card);
         LayoutParams size = new LayoutParams(-1, -2);
         size.bottomMargin = dp(14);
         leftColumn.addView(block, 0, size);
+        help.setText(episode ? HELP_EPISODE : show ? helpShow(showEpisodes) : HELP_MOVIE);
+        if (episode && changeShow != null)
+            addChangeShow();
+    }
+
+    /** "Label value": the label soft near-white, the value pure white. */
+    private static CharSequence pair(String label, String value) {
+        android.text.SpannableStringBuilder words = new android.text.SpannableStringBuilder(label);
+        words.setSpan(new android.text.style.ForegroundColorSpan(SupernovaStyle.TEXT_SECONDARY), 0, label.length(),
+                      android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        words.append(" ").append(value);
+        return words;
+    }
+
+    private void loadInto(ImageView image, String url, int widthDp, int heightDp) {
+        if (url == null || url.isEmpty())
+            return;
+        try {
+            com.squareup.picasso.Picasso.get().load(url).resize(dp(widthDp), dp(heightDp)).centerCrop().into(image);
+        } catch (RuntimeException unavailable) {
+            // No picture loader (tests, early start): the grey card stays.
+        }
+    }
+
+    /** A show's episode count, for its help line and its matches' "Matches all N episodes". */
+    public void setShowEpisodes(int episodes) {
+        showEpisodes = Math.max(0, episodes);
+        if ("show".equals(kind))
+            help.setText(helpShow(showEpisodes));
+    }
+
+    /** The file and folder names, so a number or year in them ranks the right title first (R107). */
+    public void setFileHints(String... names) {
+        hints = MatchHints.of(names);
     }
 
     public void setSubject(String fileName) {
@@ -362,7 +476,9 @@ public final class PreviewMatchSearch extends LinearLayout {
         status.setText("Search unavailable. Please try again.");
     }
 
-    public void setResults(List<BaseTags> results) {
+    public void setResults(List<BaseTags> found) {
+        // R107: a number in the file name puts that title first, then the name's year.
+        List<BaseTags> results = hints.ranked(found);
         boolean append = results.size() >= rendered.size();
         for (int i = 0; append && i < rendered.size(); i++)
             append = rendered.get(i) == results.get(i);
@@ -376,106 +492,157 @@ public final class PreviewMatchSearch extends LinearLayout {
             }
         }
         for (int i = rendered.size(); i < results.size(); i++) {
-            final int index = i;
             BaseTags tags = results.get(i);
-            LinearLayout row = new LinearLayout(getContext());
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setTag("semantic:match.result:" + i);
-            row.setFocusable(true);
-            row.setFocusableInTouchMode(true);
-            row.setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
-            row.setPadding(dp(8), dp(8), dp(12), dp(8));
-            row.setBackground(null);
-            row.addView(poster(tags), new LayoutParams(dp(40), dp(60)));
-            LinearLayout words = new LinearLayout(getContext());
-            words.setOrientation(VERTICAL);
-            TextView title = text(displayTitle(tags), 16);
-            title.setMaxLines(2);
-            title.setEllipsize(TextUtils.TruncateAt.END);
-            words.addView(title);
-            String about = about(tags);
-            if (!about.isEmpty()) {
-                TextView detail = text(about, 13);
-                detail.setTextColor(SupernovaStyle.TEXT_SECONDARY);
-                detail.setPadding(0, dp(3), 0, 0);
-                words.addView(detail);
-            }
-            LayoutParams wordsSize = new LayoutParams(0, -2, 1);
-            wordsSize.leftMargin = dp(12);
-            row.addView(words, wordsSize);
-            if (currentOnlineId > 0 && tags.getOnlineId() == currentOnlineId) {
-                TextView current = text("Current", 13);
-                current.setTag("semantic:match.current");
-                current.setTextColor(SupernovaStyle.TEXT_SECONDARY);
-                row.addView(current);
-            } else if (i == 0) {
-                // The first match is marked "Best match" (FILES.md, tv/18).
-                TextView best = text("Best match", 13);
-                best.setTag("semantic:match.best");
-                best.setPadding(dp(10), dp(3), dp(10), dp(3));
-                android.graphics.drawable.GradientDrawable outline = new android.graphics.drawable.GradientDrawable();
-                outline.setCornerRadius(dp(10));
-                outline.setStroke(Math.max(1, dp(1)), 0x80FFFFFF);
-                best.setBackground(outline);
-                row.addView(best);
-            }
-            row.setContentDescription(label(tags));
-            // The focused match offers Match and return (first) and Match and stay (fix-match-from-details/v2);
-            // Left/Right moves between them, OK applies.
-            int[] choice = {0};
-            // On its own line under the match's words, shown only on the focused match (FILES.md, tv/18).
-            LinearLayout buttonLine = new LinearLayout(getContext());
-            buttonLine.setVisibility(GONE);
-            buttonLine.setPadding(0, dp(8), 0, 0);
-            words.addView(buttonLine);
-            TextView[] actions = matchButtons(buttonLine);
-            row.setOnFocusChangeListener((v, focused) -> {
-                // The focused match is the white box with black text (RULES §3; fix-match-from-details/v2).
-                v.setBackground(focused ? SupernovaStyle.rounded(getContext(), SupernovaStyle.FOCUS_FILL, 10)
-                                        : rule(rows.indexOfChild(v)));
-                inkWords(words, focused);
-                paintMatchButtons(actions, focused, choice[0]);
-                buttonLine.setVisibility(focused && actions.length > 0 ? VISIBLE : GONE);
-            });
-            row.setOnClickListener(v -> {
-                stayOnFiles = !fromTitle.isEmpty() && choice[0] == 1;
-                choose.accept(tags);
-            });
-            row.setOnKeyListener((v, key, event) -> {
-                if (event.getAction() != KeyEvent.ACTION_DOWN)
-                    return false;
-                if (!fromTitle.isEmpty() && key == KeyEvent.KEYCODE_DPAD_RIGHT && choice[0] == 0) {
-                    choice[0] = 1;
-                    paintMatchButtons(actions, true, 1);
-                    return true;
-                }
-                if (!fromTitle.isEmpty() && key == KeyEvent.KEYCODE_DPAD_LEFT && choice[0] == 1) {
-                    choice[0] = 0;
-                    paintMatchButtons(actions, true, 0);
-                    return true;
-                }
-                if (key == KeyEvent.KEYCODE_DPAD_LEFT || (key == KeyEvent.KEYCODE_DPAD_UP && index == 0)) {
-                    keyboard.setVisibility(VISIBLE);
-                    keyboard.focusLastKey();
-                    return true;
-                }
-                if (key == KeyEvent.KEYCODE_DPAD_RIGHT)
-                    return true;
-                if (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN) {
-                    int next = index + (key == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
-                    if (next >= 0 && next < rows.getChildCount())
-                        rows.getChildAt(next).requestFocus();
-                    return true;
-                }
-                return false;
-            });
-            LayoutParams cell = new LayoutParams(-1, -2);
-            cell.bottomMargin = dp(8);
-            rows.addView(row, cell);
+            rows.addView(resultRow(tags, i), resultSize());
             rendered.add(tags);
         }
         ruleRows();
-        status.setText(results.isEmpty() ? "No matches" : "Matches on TMDB");
+        if (results.isEmpty())
+            status.setText("No matches");
+        else
+            status.setText("episode".equals(kind) ? episodesHeading() : "Matches on TMDB");
+    }
+
+    private LayoutParams resultSize() {
+        LayoutParams cell = new LayoutParams(-1, -2);
+        cell.bottomMargin = dp(8);
+        return cell;
+    }
+
+    private LinearLayout resultRow(BaseTags tags, int index) {
+        boolean episode = tags instanceof EpisodeTags;
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setTag("semantic:match.result:" + index);
+        row.setFocusable(true);
+        row.setFocusableInTouchMode(true);
+        row.setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
+        row.setPadding(dp(10), dp(8), dp(12), dp(8));
+        row.setBackground(null);
+        // Artwork on every row (`fix-match-0158-25`): a poster, or an episode's still.
+        row.addView(poster(tags), new LayoutParams(dp(episode ? 88 : 40), dp(episode ? 50 : 60)));
+        LinearLayout words = new LinearLayout(getContext());
+        words.setOrientation(VERTICAL);
+        TextView title = text(displayTitle(tags), 16);
+        title.setMaxLines(2);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        words.addView(title);
+        String about = about(tags);
+        if (!about.isEmpty()) {
+            TextView detail = text(about, 13);
+            detail.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+            detail.setPadding(0, dp(3), 0, 0);
+            words.addView(detail);
+        }
+        String reason = hints.reason(tags);
+        if (reason.isEmpty() && tags instanceof ShowTags && showEpisodes > 0)
+            reason = "Matches all " + showEpisodes + " episodes";
+        if (!reason.isEmpty()) {
+            TextView why = text(reason, 13);
+            why.setTag("semantic:match.reason");
+            why.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+            why.setPadding(0, dp(3), 0, 0);
+            words.addView(why);
+        }
+        // R105: an episode's description shows on its focused row, replacing the Match Preview pop-up.
+        TextView plot = null;
+        String story = tags.getPlot();
+        if (episode && story != null && !story.trim().isEmpty()) {
+            plot = text(story.trim(), 13);
+            plot.setTag("semantic:match.plot");
+            plot.setMaxLines(3);
+            plot.setEllipsize(TextUtils.TruncateAt.END);
+            plot.setPadding(0, dp(6), 0, 0);
+            plot.setVisibility(GONE);
+            words.addView(plot);
+        }
+        LayoutParams wordsSize = new LayoutParams(0, -2, 1);
+        wordsSize.leftMargin = dp(12);
+        row.addView(words, wordsSize);
+        boolean current = currentOnlineId > 0 && tags.getOnlineId() == currentOnlineId;
+        TextView pill = null;
+        if (current || index == 0) {
+            pill = text(current ? "Current" : "Best match", 13);
+            pill.setTag(current ? "semantic:match.current" : "semantic:match.best");
+            pill.setGravity(Gravity.CENTER);
+            pill.setSingleLine(true);
+            pill.setPadding(dp(8), dp(4), dp(8), dp(4));
+            paintPill(pill, false);
+        }
+        // Pills in a fixed column on the right, so they line up row to row.
+        FrameLayout pills = new FrameLayout(getContext());
+        if (pill != null)
+            pills.addView(pill, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL));
+        LayoutParams pillsSize = new LayoutParams(dp(PILLS_DP), -2);
+        pillsSize.leftMargin = dp(10);
+        row.addView(pills, pillsSize);
+        row.setContentDescription(label(tags));
+        // The focused match offers Match and return (first) and Match and stay; on the current match, Refresh.
+        int[] choice = {0};
+        LinearLayout buttonLine = new LinearLayout(getContext());
+        buttonLine.setVisibility(GONE);
+        buttonLine.setPadding(0, dp(8), 0, 0);
+        words.addView(buttonLine);
+        TextView[] actions = matchButtons(buttonLine, current);
+        TextView focusPill = pill;
+        TextView focusPlot = plot;
+        row.setOnFocusChangeListener((v, focused) -> {
+            // The focused match is the white box with black text (RULES §3).
+            v.setBackground(focused ? SupernovaStyle.rounded(getContext(), SupernovaStyle.FOCUS_FILL, 10)
+                                    : rule(rows.indexOfChild(v)));
+            inkWords(words, focused);
+            if (focusPill != null)
+                paintPill(focusPill, focused);
+            if (focusPlot != null)
+                focusPlot.setVisibility(focused ? VISIBLE : GONE);
+            paintMatchButtons(actions, focused, choice[0]);
+            buttonLine.setVisibility(focused && actions.length > 0 ? VISIBLE : GONE);
+        });
+        row.setOnClickListener(v -> {
+            stayOnFiles = !fromTitle.isEmpty() && choice[0] == 1;
+            choose.accept(tags);
+        });
+        row.setOnKeyListener((v, key, event) -> moveFromRow(row, key, event, actions, choice));
+        return row;
+    }
+
+    private boolean moveFromRow(LinearLayout row, int key, KeyEvent event, TextView[] actions, int[] choice) {
+        if (event.getAction() != KeyEvent.ACTION_DOWN)
+            return false;
+        int index = rows.indexOfChild(row);
+        if (actions.length > 1 && key == KeyEvent.KEYCODE_DPAD_RIGHT && choice[0] == 0) {
+            choice[0] = 1;
+            paintMatchButtons(actions, true, 1);
+            return true;
+        }
+        if (actions.length > 1 && key == KeyEvent.KEYCODE_DPAD_LEFT && choice[0] == 1) {
+            choice[0] = 0;
+            paintMatchButtons(actions, true, 0);
+            return true;
+        }
+        if (key == KeyEvent.KEYCODE_DPAD_LEFT || (key == KeyEvent.KEYCODE_DPAD_UP && index == 0)) {
+            keyboard.setVisibility(VISIBLE);
+            keyboard.focusLastKey();
+            return true;
+        }
+        if (key == KeyEvent.KEYCODE_DPAD_RIGHT)
+            return true;
+        if (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN) {
+            int next = index + (key == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
+            if (next >= 0 && next < rows.getChildCount())
+                rows.getChildAt(next).requestFocus();
+            return true;
+        }
+        return false;
+    }
+
+    /** Best match and Current: an outlined pill, white on the page and black on the focused white row. */
+    private void paintPill(TextView pill, boolean focused) {
+        android.graphics.drawable.GradientDrawable outline = new android.graphics.drawable.GradientDrawable();
+        outline.setCornerRadius(dp(14));
+        outline.setStroke(Math.max(1, dp(1)), focused ? SupernovaStyle.FOCUS_TEXT : 0xB3FFFFFF);
+        pill.setBackground(outline);
+        pill.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE);
     }
 
     /** R192 (RULES §5): faint lines between the match rows, never under the last. */
@@ -536,20 +703,36 @@ public final class PreviewMatchSearch extends LinearLayout {
         query.run();
     }
 
+    /**
+     * An episode's page (R106, `fix-match-0158-25/tv/03`): the right column is "Episodes of <show>", and **Change
+     * show** sits beside the This episode heading. Nothing sits behind a pop-up and every line wraps.
+     */
     public void parentSeries(String name, Runnable change) {
-        LinearLayout parent = new LinearLayout(getContext());
-        parent.setGravity(Gravity.CENTER_VERTICAL);
-        TextView label = text("Episodes in " + name + " · enter S1 E1, an episode title or ID", 13);
-        parent.addView(label, new LayoutParams(0, -2, 1));
-        TextView action = text("Change Series Match", 14);
-        action.setPadding(dp(10), dp(6), dp(10), dp(6));
+        kind = "episode";
+        changeShowName = name;
+        changeShow = change;
+        help.setText(HELP_EPISODE);
+        status.setText(episodesHeading());
+        addChangeShow();
+    }
+
+    private String episodesHeading() {
+        return changeShowName == null || changeShowName.isEmpty() ? "Episodes" : "Episodes of " + changeShowName;
+    }
+
+    private void addChangeShow() {
+        View block = leftColumn == null ? null : leftColumn.findViewWithTag("semantic:match.this-file");
+        if (!(block instanceof LinearLayout) || block.findViewWithTag("semantic:match.change-series") != null)
+            return;
+        TextView action = text("Change show", 14);
+        PreviewIcon.apply(action, "swap", 14);
+        action.setPadding(dp(12), dp(6), dp(12), dp(6));
         action.setFocusable(true);
         action.setFocusableInTouchMode(true);
         action.setBackground(PreviewDialog.focus(getContext()));
-        action.setOnClickListener(view -> change.run());
+        action.setOnClickListener(view -> changeShow.run());
         action.setTag("semantic:match.change-series");
-        parent.addView(action);
-        addView(parent, 2, new LayoutParams(-1, dp(40)));
+        ((LinearLayout) ((LinearLayout) block).getChildAt(0)).addView(action);
     }
 
     private void focusResults() {

@@ -1865,12 +1865,14 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private int keptDirection;
-    private final Runnable keptPress = () -> {
+    private final Runnable keptPress = this::movePress;
+
+    private void movePress() {
         View focused = list.findFocus();
         View next = focused == null ? null : focused.focusSearch(keptDirection);
         if (next != null && next != focused && inside(next, list))
             next.requestFocus(keptDirection);
-    };
+    }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
@@ -3145,7 +3147,9 @@ public final class PreviewPages extends FrameLayout {
         Video matchable = e.media instanceof Video ? (Video)e.media
                           : firstEpisode(e) != null ? (Video)firstEpisode(e).media
                                                     : null;
-        if (matchable != null)
+        if (e.media instanceof Tvshow)
+            spec.fixMatch = () -> LibraryActions.openShowMatch(getContext(), (Tvshow)e.media);
+        else if (matchable != null)
             spec.fixMatch = () -> adapter.openFixMatch(matchable); // a pencil (owner, 21 Nov; home-v3/tv/10 B)
         spec.remove = () -> removeFromLibrary(e);
         spec.delete = () -> deleteFiles(e);
@@ -3770,6 +3774,16 @@ public final class PreviewPages extends FrameLayout {
                     LinearLayout.LayoutParams cardSize =
                         new LinearLayout.LayoutParams(TvLayout.heroWidth(getContext()), cardHeight);
                     cardSize.gravity = Gravity.CENTER_HORIZONTAL;
+                    // R183: when the list's top padding runs past the hero's place (y 124 instead of 112), the card
+                    // is lifted into it from the first frame, not only after a later layout.
+                    int past = TvLayout.heroTop(getContext()) - list.getPaddingTop();
+                    if (past < 0) {
+                        cardSize.topMargin = past;
+                        v.setClipChildren(false);
+                        v.setClipToPadding(false);
+                        list.setClipToPadding(false);
+                        list.setClipChildren(false);
+                    }
                     v.addView(featured, cardSize);
                     // R183 (owner, 14 Dec: Home's hero sat at y 124, Details' at 112): the card's top lands exactly at
                     // the one hero top (112 px at 1080p) wherever the list itself starts on the screen.

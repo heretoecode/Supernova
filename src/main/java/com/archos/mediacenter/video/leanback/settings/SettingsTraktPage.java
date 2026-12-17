@@ -2,26 +2,18 @@ package com.archos.mediacenter.video.leanback.settings;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.os.Handler;
-import android.os.Looper;
-import android.view.Gravity;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.utils.trakt.TraktService;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
-import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * Services › Trakt (owner, 27 Nov 2026; SETTINGS.md, mock-ups `settings-v3/tv/11a` signed out, `11b` signed in): a page,
@@ -33,10 +25,6 @@ final class SettingsTraktPage extends LinearLayout
 {
     static final String ACTIVATE = "https://trakt.tv/activate";
     private final SharedPreferences prefs;
-    private final Handler main = new Handler(Looper.getMainLooper());
-    private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    private Trakt.deviceCode code;
-    private long expires;
     private boolean polling;
 
     SettingsTraktPage(Context context)
@@ -103,145 +91,27 @@ final class SettingsTraktPage extends LinearLayout
         add(actions, 24);
     }
 
-    /** `11a`: the activate address, the code large, one QR code, and what happens next. */
+    /** R133: signed out (after Sign out here): one line and Sign in, which opens the sign-in pop-up. */
     private void signedOutPage()
     {
+        polling = false;
         add(text("Trakt", 24, Color.WHITE, true), 0);
-        add(text("Go to trakt.tv/activate and enter", 18, Color.WHITE, false), 16);
-        LinearLayout row = new LinearLayout(getContext());
-        row.setOrientation(HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        TextView userCode = text("········", 44, Color.WHITE, true);
-        userCode.setTag("trakt.code");
-        userCode.setLetterSpacing(.12f);
-        row.addView(userCode, new LayoutParams(0, -2, 1));
-        ImageView qr = new ImageView(getContext());
-        qr.setTag("trakt.qr");
-        qr.setContentDescription("QR code to Trakt's activate page with the code filled in");
-        qr.setBackgroundColor(Color.WHITE);
-        int side = SettingsAboutPage.codeSide(getResources().getDisplayMetrics().heightPixels);
-        row.addView(qr, new LayoutParams(side, side));
-        add(row, 12);
-        TextView status = text("Getting a code…", 15, 0xFFC9D3E6, false);
-        status.setTag("trakt.status");
-        add(status, 12);
-        add(text("The QR code opens the page with the code filled in; it also lets you join Trakt. This page "
-                     + "changes by itself once you have signed in.", 14, 0xFFC9D3E6, false), 6);
+        add(text("Not signed in", 18, Color.WHITE, false), 16);
         LinearLayout actions = new LinearLayout(getContext());
-        actions.addView(button("Get a new code", "trakt.newcode", this::newCode));
+        actions.addView(button("Sign in", "trakt.newcode", this::openSignIn));
         add(actions, 24);
-        newCode();
     }
 
-    private void newCode()
+    private void openSignIn()
     {
-        polling = false;
-        status("Getting a code…");
-        worker.execute(() -> {
-            Trakt.deviceCode made = null;
-            String problem = null;
-            try
+        TraktSignIn.show(getContext(), () -> {
+            render();
+            View first = findViewWithTag("trakt.sync");
+            if (first != null)
             {
-                made = Trakt.generateDeviceCode();
+                first.requestFocus();
             }
-            catch (Trakt.AccountLockedError locked)
-            {
-                problem = "This Trakt account is locked.";
-            }
-            catch (Exception unavailable)
-            {
-                problem = "Trakt couldn't be reached. Get a new code to try again.";
-            }
-            Trakt.deviceCode result = made;
-            String failure = problem;
-            main.post(() -> showCode(result, failure));
         });
-    }
-
-    private void showCode(Trakt.deviceCode made, String failure)
-    {
-        if (!isAttachedToWindow() && getParent() == null)
-        {
-            return;
-        }
-        TextView userCode = findViewWithTag("trakt.code");
-        ImageView qr = findViewWithTag("trakt.qr");
-        if (made == null || userCode == null)
-        {
-            status(failure == null ? "No code came back. Get a new code to try again." : failure);
-            return;
-        }
-        code = made;
-        userCode.setText(made.user_code);
-        Bitmap image = SettingsAboutPage.qr(activateLink(made.user_code));
-        if (qr != null && image != null)
-        {
-            qr.setImageBitmap(image);
-        }
-        status("Waiting for you to sign in…");
-        expires = System.currentTimeMillis() + made.expires_in * 1000L;
-        polling = true;
-        poll();
-    }
-
-    private void poll()
-    {
-        if (!polling || code == null)
-        {
-            return;
-        }
-        main.postDelayed(() -> {
-            if (!polling || code == null)
-            {
-                return;
-            }
-            if (System.currentTimeMillis() >= expires)
-            {
-                polling = false;
-                status("The code ran out. Get a new code to try again.");
-                return;
-            }
-            String device = code.device_code;
-            worker.execute(() -> {
-                Trakt.accessToken token = null;
-                try
-                {
-                    token = Trakt.exchangeDeviceCodeForAccessToken(device);
-                }
-                catch (Exception notYet)
-                {
-                    // Not signed in yet, or Trakt busy: ask again at the next interval.
-                }
-                Trakt.accessToken done = token;
-                main.post(() -> {
-                    if (done != null && done.access_token != null)
-                    {
-                        signedIn(done);
-                    }
-                    else
-                    {
-                        poll();
-                    }
-                });
-            });
-        }, Math.max(1, code.interval) * 1000L);
-    }
-
-    /** As Trakt's own sign-in screen did: keep the tokens, turn no switch on (RULES §18b), then sync once. */
-    private void signedIn(Trakt.accessToken token)
-    {
-        polling = false;
-        Trakt.setAccessToken(prefs, token.access_token);
-        Trakt.setRefreshToken(prefs, token.refresh_token);
-        Trakt.setAccountLocked(prefs, false);
-        prefs.edit().putBoolean(VideoPreferencesCommon.KEY_TRAKT_SYNC_COLLECTION, false).apply();
-        new TraktService.Client(getContext(), null, false).sync(0);
-        render();
-        View first = findViewWithTag("trakt.sync");
-        if (first != null)
-        {
-            first.requestFocus();
-        }
     }
 
     private void syncNow()
@@ -296,15 +166,6 @@ final class SettingsTraktPage extends LinearLayout
     {
         polling = false;
         super.onDetachedFromWindow();
-    }
-
-    private void status(String line)
-    {
-        TextView status = findViewWithTag("trakt.status");
-        if (status != null)
-        {
-            status.setText(line);
-        }
     }
 
     private void add(View view, int topDp)

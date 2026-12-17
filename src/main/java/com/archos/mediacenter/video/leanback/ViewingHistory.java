@@ -447,9 +447,16 @@ public final class ViewingHistory
         int position = !tracking(c) && complete ? 0 : info.resume, duration = info.duration;
         long played = Math.max(0, info.lastTimePlayed);
         boolean track = tracking(c), resume = resumeEnabled(c);
+        long revision = info.watchRevision;
+        long id = info.id;
         WRITER.execute(() -> {
             try
             {
+                if (superseded(app, id, revision))
+                {
+                    Diagnostics.event("viewing_superseded", "video_id", id);
+                    return;
+                }
                 write(app, key, complete, true, position, duration, played, track, resume);
                 notifyChanged(app);
             }
@@ -458,6 +465,26 @@ public final class ViewingHistory
                 Diagnostics.error("history_write_failed", failure);
             }
         });
+    }
+
+    /**
+     * Step 5 (NOVA 43e3d29): an older viewing never overwrites a newer watched state. A manual watched or unwatched
+     * change raises the file's watch revision; a viewing that started before it is not written.
+     */
+    static boolean superseded(Context app, long id, long revision)
+    {
+        if (id < 0)
+            return false;
+        try (Cursor row = app.getContentResolver().query(VideoDbInfo.URI,
+                                                          new String[] {VideoStore.Video.VideoColumns.WATCH_REVISION},
+                                                          "_id=?", new String[] {Long.toString(id)}, null))
+        {
+            return row != null && row.moveToFirst() && row.getLong(0) > revision;
+        }
+        catch (RuntimeException unreadable)
+        {
+            return false;
+        }
     }
 
     /** Publish only after the durable writer commits, closing the player-return race. */
@@ -484,6 +511,14 @@ public final class ViewingHistory
                 while (rows.moveToNext())
                 {
                     VideoDbInfo info = VideoDbInfo.fromCursor(rows, false);
+                    if (!privateMode && info.id >= 0)
+                    {
+                        // Step 5: this manual change is newer than any viewing still playing; theirs won't overwrite it.
+                        ContentValues newer = new ContentValues();
+                        newer.put(VideoStore.Video.VideoColumns.WATCH_REVISION, System.currentTimeMillis());
+                        app.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, newer, "_id=?",
+                                                        new String[] {Long.toString(info.id)});
+                    }
                     if (complete && info.uri != null)
                         watchedUris.add(info.uri);
                     if (privateMode)

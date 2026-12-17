@@ -55,6 +55,19 @@ public class ScanHistoryStoreTest
         assertEquals("job-13", published.get(0).batchId);
     }
 
+    /** R167: the app and its helper process both record a finished scan; it is kept once. */
+    @Test public void aScanRecordedTwiceIsKeptOnce() throws Exception
+    {
+        ScanHistoryStore store = new ScanHistoryStore(new File(temporary.getRoot(), "twice"));
+        store.load();
+        store.append(row(1, ScanProgress.Failure.NONE));
+        store.append(row(2, ScanProgress.Failure.NONE));
+        store.append(row(2, ScanProgress.Failure.NONE));
+        assertEquals(2, store.recent().size());
+        assertEquals("job-2", store.recent().get(0).batchId);
+        assertEquals("job-1", store.recent().get(1).batchId);
+    }
+
     @Test public void corruptHistoryIsReportedAndDoesNotPublishPartialData() throws Exception
     {
         File location = temporary.newFile();

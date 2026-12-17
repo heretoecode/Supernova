@@ -168,6 +168,18 @@ public class R74R84CustomiseHomeTest
         for (int i = 0; i < body.getChildCount(); i++)
             if (body.getChildAt(i).isFocusable())
                 rows.add(body.getChildAt(i));
+        // The panel scrolls below the top bar (R84): lay it out, then focus the last row so it is scrolled into view
+        // before the presses, as on the TV.
+        View decor = panel.getWindow().getDecorView();
+        decor.requestLayout();
+        ShadowLooper.idleMainLooper();
+        rows.get(rows.size() - 1).requestFocus();
+        decor.requestLayout();
+        ShadowLooper.idleMainLooper();
+        // As on the TV, the focused last row is scrolled into view (the test's window doesn't do it by itself).
+        ((android.widget.ScrollView) body.getParent()).scrollTo(0, body.getHeight());
+        ShadowLooper.idleMainLooper();
+        ShadowLooper.idleMainLooper();
         rows.get(rows.size() - 1).requestFocus();
         ShadowLooper.idleMainLooper();
         List<View> changes = new ArrayList<>();
@@ -175,10 +187,23 @@ public class R74R84CustomiseHomeTest
             (oldFocus, newFocus) -> changes.add(newFocus));
         for (int n = rows.size() - 1; n > 0; n--) {
             changes.clear();
-            panel.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP));
+            // Run 10: a test window isn't focused, so Android's own arrow-key move (done by the window, after the
+            // views pass on the key) never runs here. The press is the views' handling plus that move.
+            View before = panel.getWindow().getDecorView().findFocus();
+            boolean handled =
+                panel.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP));
+            if (!handled && before != null)
+            {
+                View next = before.focusSearch(View.FOCUS_UP);
+                if (next != null)
+                    next.requestFocus(View.FOCUS_UP);
+            }
             panel.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_UP));
             ShadowLooper.idleMainLooper();
-            assertEquals("one change, row " + n, 1, changes.size());
+            View now = panel.getWindow().getDecorView().findFocus();
+            assertEquals("one change, row " + n + " of " + rows.size() + " (focus on row " + rows.indexOf(now)
+                         + ", " + now + ", scroll " + ((View) body.getParent()).getScrollY() + ", body height "
+                         + body.getHeight() + ")", 1, changes.size());
             assertEquals(rows.get(n - 1), changes.get(0));
         }
         panel.dismiss();
