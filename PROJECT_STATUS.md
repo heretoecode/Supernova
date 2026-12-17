@@ -26,6 +26,11 @@ removed (`NoOldScreensTest.oldHomeLibraryScreensAreGone`); its file-box routes s
 NOVA files removed. Item 42: nothing removed, each screen is still opened from live code (judgement call 102). Item 45:
 Shield check list in `docs/0.158/NOVA_CLEANOUT_MAP.md` (batches 3 and 4). Next: conformance on the step-6 head; then,
 only when the owner says so, signing 0.158.26.
+**17 December, owner's instructions for 0.159.1 (in the coding session):** 0.158.26 is **not** signed on its own
+("no APK until you're finished coding everything"). 0.159.1 is coded straight on (owner: "Yes, you can start coding
+0.159.1"), all three steps without the step pauses; then "once all the coding … is done, you can go ahead with all
+the tests and produce the APK": full conformance, fixes, then sign **0.159.1** as the one APK covering 0.158.26 and
+0.159.1, with the one combined walkthrough list. NOVA checked: nothing after 6.6.15.
 
 Updated 12 December 2026. **Discussion 10–12 Dec:** the 0.158.25 page-by-page review is done (Player to Files,
 R54–R169, `docs/0.158/REVIEW_0158_25.md`); everything approved is in `docs/0.158/NEXT_BUILD_AFTER_0158_25.md`, with

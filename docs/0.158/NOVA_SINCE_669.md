@@ -215,3 +215,6 @@ number-only titles, local subtitle copies, UPnP lookup failures, the Android TV 
 as item 41b, with SAMI language choice. **The movie year in the player (4e2ba42): no.** The engine items (0.159.2)
 and the later ones (0.159.1, 0.159.3) await the owner's yes.
 **Owner, 17 Dec (later):** the rest approved as suggested; recorded in ROADMAP › 0.159 (0.159.1, 0.159.2, 0.159.3).
+
+**Check 17 Dec 2026 (0.159.1 start):** nothing newer than 6.6.15. Newest commits: aos-Video b4afd61 "6.6.15",
+aos-MediaLib 940df10, aos-FileCoreLibrary cde0d9f (all 14 Dec, already in the full check above). Nothing to list.
