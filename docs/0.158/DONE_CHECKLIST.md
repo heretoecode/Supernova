@@ -358,6 +358,31 @@ came with the MediaLib patch (`ManualShowRefreshTest`, MediaLib; run by conforma
 | 0.158.26 29 R150 — index built once in the background and kept | `R145R153SearchTest.aNewKeyNeverThrowsTheIndexBuildAway`, `R11SearchIndexTest.twoThousandTitlesFindDuneQuicklyAndFasterTheSecondTime` | — | not proven (timing on the Shield; the next report's `search_index_ready`) |
 | 0.158.26 29 R151 — matching on title, original title, person, genre or year only | `R145R153SearchTest.duneAndHomeAloneFindOnlyWhatMatches`, `R145R153SearchTest.aSingleLetterMatchesOnlyTheStartOfATitlesWord`, `R145R153SearchTest.genreAndYearMatchesSayWhy` | — | not proven (no render of a ranked list; the sample-library test is the proof) |
 | 0.158.26 29 R152 — streaming lookup actually asked | `R145R153SearchTest.streamingAsksForRelatedTitles` | — | not proven (needs the network; the next report's `search_online` counts) |
+| 0.158.26 30 R130 — Default appearance as standard rows, sentence case | `SettingsWorkspaceTest.r130r140r142DefaultAppearanceRowsAndPlainWording` | `r130-default-appearance` | done |
+| 0.158.26 30 R132 — Your services logos in colour, no Done | `SettingsWorkspaceTest.p120AboutCodesAre128pxAndLogosAreWhite` | — | not proven (logos come from TMDB over the network; Done row removed, no render of the live list) |
+| 0.158.26 30 R133 — Trakt sign-in pop-up with a working New code | `SettingsWorkspaceTest.traktOpensAsAPageSignedOutAndSignedIn` | `r133-trakt-sign-in` | done |
+| 0.158.26 30 R135 — JustWatch a plain credit line under Where to watch | `SettingsWorkspaceTest.r135JustWatchIsAPlainLine` | `r135-where-to-watch` | done |
+| 0.158.26 30 R136 — language names capitalised, "Same as the TV" | `UiLanguageNameTest.namedLanguagesStartWithACapital` | — | not proven (no render of the language menu) |
+| 0.158.26 30 R137 — Backups folder › Change opens the one folder picker | `SettingsWorkspaceTest.r137ChangeOpensTheFolderPicker` | `r137-backups-folder-picker` | done (the keyboard the owner saw could not be reproduced; the picker opens with focus on Use this folder) |
+| 0.158.26 30 R138 — About: no icon box, a dot per note, versions grouped | `SettingsWorkspaceTest.r138r139r143AboutNotesLicenceAndCodes` | `p120-about-05-whats-new` | done |
+| 0.158.26 30 R139 — licence text full width | `SettingsWorkspaceTest.r138r139r143AboutNotesLicenceAndCodes` | `p120-about-09-licence-text` | done |
+| 0.158.26 30 R140 + R142 — plain reasons, Font "Default", wording | `SettingsWorkspaceTest.r130r140r142DefaultAppearanceRowsAndPlainWording` | `r130-default-appearance` | done |
+| 0.158.26 30 R141 — every icon its own | `SettingsWorkspaceTest.r130r140r142DefaultAppearanceRowsAndPlainWording` | — | not proven (icons changed by hand per heading; no test compares every icon on a page) |
+| 0.158.26 31 R143 — About's QR codes off the main thread, cached | `SettingsWorkspaceTest.r138r139r143AboutNotesLicenceAndCodes` | — | not proven (timing on the Shield; the next report's `about_code_drawn`) |
+| 0.158.26 31 R144 — licence text in pages | `SettingsWorkspaceTest.r138r139r143AboutNotesLicenceAndCodes` | `p120-about-09-licence-text` | done |
+| 0.158.26 31b — real service logos in white | `SettingsWorkspaceTest.p120AboutCodesAre128pxAndLogosAreWhite` | `p120-about-10-services` | not proven (OpenSubtitles and TheIntroDB have their marks; no one-colour source found for JustWatch, OMDb, IntroDB or ChaptersDB, so their monograms stay) |
+| 0.158.26 31b R49 — Settings list off the main thread | — | — | not proven (not built: the report shows no cost to move; see judgement calls) |
+| 0.158.26 32 R155 — folder rows: pill after the name, Open · Add to library · Exclude | `Review01572FilesTest.r155FolderRowsCarryTheirButtons`, `R155R157RowButtonsTest.folderButtonsOfferOnlyWhatApplies` | `r155-folder-row-buttons` | done |
+| 0.158.26 32 R156 — the same on This Device's drives, Exclude at once with Undo | `Review01572FilesTest.r155FolderRowsCarryTheirButtons`, `R155R157RowButtonsTest.drivePillsSayWhereTheyStand` | `r156-drive-row-buttons` | done |
+| 0.158.26 32 R157 — Supernova backups recognised, Restore · Details | `Review01572FilesTest.r155FolderRowsCarryTheirButtons`, `R155R157RowButtonsTest.aBackupRowSaysWhatItIs` | `r157-backup-row` | done (shown with All files; Settings opening In This Backup is checked by its intent only) |
+| 0.158.26 32 R158 + R164 — count and size on every folder, counted once in the background | `FolderMenuTest.folderLineCarriesItsSize` | — | not proven (timing; the next report's `files_folder_counted`, no freeze in `countFolders`) |
+| 0.158.26 32 R160 — All scans rows focusable, pill in its column | `R155R157RowButtonsTest.leftAndRightStopAtTheEnds` | — | not proven (no scans in the render library; the first scan row now takes focus) |
+| 0.158.26 32 R161 — Encryption and Remember password as switches | `Review01572FilesTest.everyFilesActionPressed` | `r161-form-switches` | done |
+| 0.158.26 32 R162 — "Found on your network" | `Review01572FilesTest.everyFilesActionPressed` | `p114-found-on-your-network` | done |
+| 0.158.26 33 R159 + R166 — no rebuild from blank; mosaics at card size | `Review01572FilesTest.r155FolderRowsCarryTheirButtons` | `r159-return-at-once` | done (memory not measured; the next report) |
+| 0.158.26 33 R165 — rebuild only when a drive comes or goes | — | — | not proven (the 15 Dec report shows two storage renders, both at start-up; the next report) |
+| 0.158.26 33 R167 — one record per scan; Local library counts what it checked | `ScanHistoryStoreTest.aScanRecordedTwiceIsKeptOnce` | — | not proven (the logging half needs two processes; the next report) |
+| 0.158.26 33 R168 — no dead Down keys on Library Care and Your Library | `R155R157RowButtonsTest.leftAndRightStopAtTheEnds` | — | not proven (the next report's `frustration_signal` count) |
 
 ## Proof notes
 - **R2:** `R2OwnPageTopBarTest` failed on 77fcb1fa8 ("the own page scrolls behind the bar"; `proof/r2-before-77fcb1fa8.txt`)

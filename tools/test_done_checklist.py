@@ -61,7 +61,7 @@ def test_exists(name, sources):
 
 def render_exists(name, sources):
     stem = name[:-4] if name.endswith(".png") else name
-    capture = re.compile(r"capture\([^;]*\"" + re.escape(stem) + r"\"")
+    capture = re.compile(r"capture(?:Menu)?\([^;]*\"" + re.escape(stem) + r"\"")
     if any(capture.search(source) for source in sources.values()):
         return True
     if (ROOT / name).is_file():

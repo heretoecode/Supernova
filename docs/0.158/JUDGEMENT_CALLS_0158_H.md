@@ -151,3 +151,35 @@ can be changed later.
     failure is now logged (`search_online_unavailable`) instead of being silently empty. Shows still have no
     streaming group in Search.
 73. **R187: two genres with only the same picture**: the second shows no picture rather than repeat it.
+
+## Step 4 — Settings and Files
+74. **31b logos:** OpenSubtitles gets a white mark cut from its own add-on icon; TheIntroDB a white vector from its
+    small logo, which is CC BY-SA 4.0 (credited in the drawable's comment). No one-colour mark could be found for
+    JustWatch, OMDb, IntroDB or ChaptersDB, so their monograms stay, as the brief allows.
+75. **R49 (Settings list off the main thread): not built.** The 15 Dec report shows no measurable cost in building
+    the Settings list; moving it would add a blank frame for nothing. Left for the speed pass (0.159.3) if a report
+    ever shows it.
+76. **R137:** the keyboard the owner saw on Backups folder › Change could not be reproduced; Change now opens the one
+    folder picker with focus on "Use this folder", and a test holds it there.
+77. **R133:** the Trakt sign-in is a pop-up over Settings (glass, blur behind), focus on New code; once signed in it
+    closes and a notice says "Signed in to Trakt as …".
+78. **R155:** the folder row's buttons are drawn on the row and chosen with Left and Right while focus stays on the
+    row (OK presses the chosen one; Menu still opens the menu), so Back, Up and Down and the return to the same folder
+    work as before. Visually the same as the other rows with buttons.
+79. **R155 Add to library:** the pill says In library at once (the scan catches up behind); Exclude acts at once with
+    "… excluded · n titles leave the library" and Understood · Undo, the same notice as the drives.
+80. **R156:** a drive with library videos shows Open · Exclude; one with none, Open · Add to library; an excluded
+    one, Open · Include. The usage bar stays under the second line.
+81. **R157:** backups show when the toolbar is on All files (Videos only hides every file that isn't a video, as
+    before). A zip is a Supernova backup when it holds the backup record (`manifest.json`); it is opened once, on the
+    list thread, and remembered. Restore and Details both open Settings › Backup with In This Backup for that file.
+82. **R159:** the last 24 folders listed are kept, so a return or re-entry shows its rows at once; the fresh listing
+    redraws only if the names changed.
+83. **R166:** mosaic tiles are decoded at 200 × 113 dp in the smaller colour format (RGB 565).
+84. **R160:** the All scans pill moves 16 dp right, into the same column as the rows with buttons.
+85. **R167:** the app's helper process heard each scan too and wrote it a second time; only the app's own process now
+    logs the scan's lines, and the scan history keeps one record per batch and source.
+86. **R168:** a Down that scrolls Your Library, or a Left/Right between a row's buttons, now tells the report the
+    press was used, so it no longer counts as "nowhere to go". All scans' first row takes focus.
+87. **Checker:** `tools/test_done_checklist.py` now also counts renders written with `captureMenu(…)` (pop-ups), as
+    those are saved the same way.
