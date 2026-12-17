@@ -1,9 +1,10 @@
 {
- "purpose": "Brief H: R59/R79 test fixes, SAMI test, step 5 compile check (2)",
+ "purpose": "Brief H step 5: % paths, subtitle cache, Trakt player (compile check)",
  "tests": [
-  "com.archos.mediacenter.video.leanback.R59DownloadResultsTest",
-  "com.archos.mediacenter.video.leanback.R74R84CustomiseHomeTest",
-  "com.archos.mediacenter.video.browser.subtitlesmanager.SamiSubtitlesTest"
+  "com.archos.mediacenter.video.utils.PercentPathsTest",
+  "com.archos.mediacenter.video.browser.subtitlesmanager.LocalSubtitlePrefetchTest",
+  "com.archos.mediacenter.video.browser.subtitlesmanager.SamiSubtitlesTest",
+  "com.archos.mediacenter.video.player.NovaTraktPlayerTest"
  ],
  "variants": {
   "normal": {}

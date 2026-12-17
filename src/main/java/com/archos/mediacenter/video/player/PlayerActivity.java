@@ -1687,6 +1687,9 @@ public class PlayerActivity extends AppCompatActivity
             if (log.isDebugEnabled())
                 log.debug("onStop: plain background transition, keeping PlayerService binding and Player.sPlayer "
                           + "alive for resume");
+            // Step 5 (NOVA a39d055): Home sends the resume point to Trakt now, not only at teardown.
+            if (PlayerService.sPlayerService != null)
+                PlayerService.sPlayerService.onFrontendBackgrounded(mPlayerListener);
         }
         mLaunchFloatingPlayer = false;
         mResumeFromLast = true;
