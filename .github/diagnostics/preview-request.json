@@ -1,5 +1,5 @@
 {
- "purpose": "0.159.1 items 9-12: libraries out, dead code and resources out (ids kept), anime A-Z screens out",
+ "purpose": "0.159.1 items 9-12: libraries out, dead code and resources out (ids kept), anime A-Z screens out (rerun with the failure reason)",
  "tests": [
   "zz.PrintJarDigestsTest",
   "com.archos.mediacenter.video.diagnostics.SlowWorkTest",

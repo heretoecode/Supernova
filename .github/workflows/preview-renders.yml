@@ -79,6 +79,7 @@ jobs:
             echo "$variant exit=$?" >> "$RUNNER_TEMP/test-exit"
             grep -E "FAILED|tests completed|BUILD" "$RUNNER_TEMP/gradle-$variant.log" | tail -40
             grep -E "\.java:[0-9]+: error:" -A3 "$RUNNER_TEMP/gradle-$variant.log" | head -120 | tee -a "$RUNNER_TEMP/test-exit"
+            grep -E "What went wrong" -A12 "$RUNNER_TEMP/gradle-$variant.log" | head -40 | tee -a "$RUNNER_TEMP/test-exit"
             python3 - <<'PY' | tee -a "$RUNNER_TEMP/test-exit"
           import glob, xml.etree.ElementTree as ET
           for path in glob.glob('build/test-results/**/*.xml', recursive=True):

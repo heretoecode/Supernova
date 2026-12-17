@@ -33,6 +33,13 @@ the tests and produce the APK": full conformance, fixes, then sign **0.159.1** a
 0.159.1, with the one combined walkthrough list. NOVA checked: nothing after 6.6.15.
 **17 December, later (owner): item 8, the loaders batch, is parked for now.** Code and test everything else in
 0.159.1, then **pause, with no APK**. The owner then says either "do item 8" or "build the APK".
+**17 December, evening: 0.159.1 items 1–7 and 9–12 coded** (item 8 parked). Removed: NOVA's show page (a show's
+Details now has its own Supernova host, `PreviewShowActivity`), the player's info overlay, the network and collection
+screens, the two anime A–Z screens, Sentry and the scroll library, 11 dead classes and 104 unused layouts and
+pictures; NOVA's Shield rows are off. 19 NOVA screens left (map › "NOVA screens left"). Ratchets
+(`docs/0.159/RATCHETS.json`, `tools/ratchets.py`) and the measurement step go into conformance with the full run.
+Checklist `docs/0.159/DONE_CHECKLIST.md`; judgement calls `docs/0.159/JUDGEMENT_CALLS_0159_1.md`. Next: full
+conformance on everything (0.158.26 + 0.159.1), fixes until green, then pause for the owner.
 
 Updated 12 December 2026. **Discussion 10–12 Dec:** the 0.158.25 page-by-page review is done (Player to Files,
 R54–R169, `docs/0.158/REVIEW_0158_25.md`); everything approved is in `docs/0.158/NEXT_BUILD_AFTER_0158_25.md`, with
