@@ -1,11 +1,12 @@
 {
- "purpose": "Brief H step 5: TV refresh-rate survival (item 35) plus Trakt tokens, IPv6 form, passthrough",
+ "purpose": "Brief H step 5: compile check after passthrough clash fix; recovery, Trakt, IPv6, revision tests",
  "tests": [
   "com.archos.mediacenter.video.player.PlaybackRouteRecoveryTest",
   "com.archos.mediacenter.video.leanback.settings.TraktTokensTest",
   "com.archos.mediacenter.video.leanback.files.Ipv6ConnectionFormTest",
   "com.archos.mediacenter.video.player.PassthroughEventTest",
-  "com.archos.mediacenter.video.player.NovaTraktPlayerTest"
+  "com.archos.mediacenter.video.player.NovaTraktPlayerTest",
+  "com.archos.mediacenter.video.leanback.WatchRevisionTest"
  ],
  "variants": {
   "normal": {}
