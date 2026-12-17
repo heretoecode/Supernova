@@ -124,7 +124,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   and over 1 px at the ends, softened over the last few pixels); replaces the even 35% line the build drew. Wherever
   a separator line sits under tabs or a toolbar, it is this one line. **Boxes in a tab row or toolbar 16 px apart**
   everywhere (library toolbar was 8). The
-  open tab's underline sits in that gap, never on the line.
+  open tab's underline sits in that gap, never on the line, **12 px below the bottom of its word's letters at 1080p**
+  (owner, 17 Dec, R208: it was 26), the same on every page with tabs.
 - Focus and path as section 3: focused tab = white box; open tab while you are below = bright underline; open tab
   ahead of the remote = dull underline. The underline never overlaps a separator line.
 - **Moving along tabs switches the page** straight away.
@@ -278,9 +279,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   never one icon repeated down a list.
 - **The current choice is a tick on the right.**
 - **Only as wide as the longest item plus the standard padding** (24 px each side), never a fixed width.
-- **Group headings in menus and side panels** (More menu, long-press, Playback Settings, every one; R189, owner 14 Dec,
-  replaces the centred Title Case words on a line): **sentence case, white, on the left, with an icon, no lines**, as
-  §5, a little larger than the rows' second lines (28 px). One shared heading piece (`SupernovaStyle.groupHeading`).
+- **Group headings in menus and side panels** (More menu, long-press, Playback Settings, every one; owner, 17 Dec,
+  R204, replaces R189's "sentence case, white, on the left, with an icon, no lines"): **the heading's words centred,
+  Title Case, the soft heading grey, with a thin line on each side of them**, as before R189 (commit 04f0260), so a
+  group reads as a new section and never as one more item. One shared heading piece (`SupernovaStyle.groupHeading`).
 - **Icons in lists of values (R190, owner 14 Dec):** only where they tell items apart: Restore shows an automatic
   backup with the clock-arrow, your own with the save icon; the year list keeps Any year (∞) and Last 5 years (clock);
   This year, decades and From / To have none.
@@ -288,8 +290,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   sets it apart (owner, 13 Nov).
 - No menu title; a single list has no heading. **Anything opened from a named item has no title** (menus, side panels
   such as Artwork); warnings keep their heading because it is content. **The Full description pop-up is the text alone: no title,
-  no Close, no Copy** (owner, 18 Nov; replaces its heading). Two or more groups: each group has a heading followed by a thin line
-  on the same line ("Library ———").
+  no Close, no Copy** (owner, 18 Nov; replaces its heading). Two or more groups: each group has a heading, its words centred
+  between two thin lines ("——— Library ———"; R204, 17 Dec).
 - **Small menus fold inline (owner, 16 Nov 2026):** if a menu's choices would add only a button or two to the row that
   opens it (for example Boost → "This copy · Everything queued" on a row with Pause and Cancel), put them inline on the
   row instead (Boost this · Boost all · Pause · Cancel), as long as the row stays at about five buttons or fewer. A
@@ -447,10 +449,11 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   page (ABC returns); bottom row `#+=` · Voice · Space · Delete · Clear. **Bottom row look (owner, 12 Dec, R147;
   `search-0158-25/tv/1`):** `#+=` · Voice = the microphone alone, centred · **Space** = the word alone · **Delete** =
   the word (the backspace icon wasn't recognisable) · **Clear**; no other icons on these keys. Made once in
-  `PreviewKeyboard`, so every text box in the app gets it; replaces R134's "delete is its icon alone". Forms add Done · Cancel; Search does
-  not. **No Phone key (owner, 25 Nov; replaces the key of 14 Nov):** typing or pasting from the phone app works as in
+  `PreviewKeyboard`, so every text box in the app gets it; replaces R134's "delete is its icon alone". **No Done or Cancel keys anywhere (owner, 17 Dec, R211;
+  replaces "Forms add Done · Cancel"):** what you type is kept as you type; Back closes the keyboard and keeps the
+  text; Clear empties the box; a form's own Save / Connect button saves the form. **No Phone key (owner, 25 Nov; replaces the key of 14 Nov):** typing or pasting from the phone app works as in
   any other app, with no button: while our keyboard is open, the box keeps a real Android text session (Android's own
-  keyboard kept out of sight), so the phone app offers its typing box by itself and the text lands in the box. **Password boxes have a show/hide eye** beside the box (owner, 14 Nov).
+  keyboard kept out of sight), so the phone app offers its typing box by itself and the text lands in the box (proven on the Shield with the iOS app, 17 Dec). **Password boxes have a show/hide eye** beside the box (owner, 14 Nov).
 - **The keyboard's own box (owner, 13 Dec 2026; Shield screenshot `Supernova_20261213_233825`, drawn as Drive "E/F Search - box round keys only"):** the keys sit in one thin white outline (70% white, as §11's outline), its corners a little rounder than a key's, round the keys only, never the text box. The text box sits above it with a clear gap (about 30 px at 1080p). It is the same everywhere: on a flat page (Search, Fix match), in a form, and when it opens from a pop-up or panel row (e.g. the search box of a long genre list); only its size changes, scaled as one piece, so the ratios and the look never change. Keys stay dark grey with white letters (white is the focus, §3); the text box stays dark too.
 - **Focus starts on T** (the most common first letter of film and series titles).
 - **Focus stays on the key you pressed,** however fast you type. Results arriving or the page refreshing never take
@@ -458,7 +461,7 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - Shown on the page, not in a side panel. **Opened from a row in a menu or side panel** (Page name in Customise page,
   a choice list's search): it floats **over that panel, its top straight under the row being typed into, the
   panel's width, never covering the row**, so the text and the keys are in one place (owner, 21 Nov, `library-pages/tv/66`; replaces "beside
-  the panel, never covering it", 13 Nov). Done returns to the row. On Search the field and keyboard are on the left, results on the right; the
+  the panel, never covering it", 13 Nov). Back returns to the row, keeping the text (R211). On Search the field and keyboard are on the left, results on the right; the
   keyboard stays visible.
 - Typing is forgiving wherever it searches: capitals, punctuation and a leading "The" ignored, one-letter typos,
   original titles, TMDB / IMDb / TVDB / Trakt numbers (Files v11).

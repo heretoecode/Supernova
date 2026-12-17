@@ -122,3 +122,68 @@ long-press, the player's Subtitles panel, a show's Details)
   Vertical position does. RULES §8: a value with three or more choices always shows ‹ › (soft at rest, about 45 %).
 
 **Approved (owner, 17 Dec):** R199, R200, R201, R203, R205, R206 for 0.159.2. R204 waits for the mock-up's approval.
+
+### More from the owner (17 Dec, 23:14–23:26: a Search video, Files and Settings screenshots, a seedbox login)
+- **R204 — decided (owner, 17 Dec): the old style back, not the mock-up.** The mock-up's line above each group made
+  "Playback" read as one more menu item in bolder text ("there's no indication that that section is Playback").
+  **Fix:** group headings in menus and side panels go back to how they were before R189: the heading's words
+  centred, with a thin line on each side of them, as `SupernovaStyle.groupHeading` drew them before commit 04f0260
+  (Title Case, the soft heading grey, a line either side). One change in the shared heading piece, so every menu and
+  panel gets it (Home's More, every long-press, the player's panels, library filter panels). Replaces R189's
+  "sentence case, white, on the left, with an icon, no lines" (RULES §10).
+- **R207 — Search: the genre and people artwork pops in late (owner, 17 Dec; video 23:15:09).** Measured frame by
+  frame (30 fps): the Search page appears with empty genre and people boxes; the genre pictures and the first five
+  faces arrive about 0.2 s later, the last two faces about 0.4 s later. **Fix:** keep the Search page's genre and
+  people artwork ready in memory (prepared once the library is read, as Home's rows are), so the page opens with its
+  pictures already in place; anything still missing fades in rather than popping. Test: open Search twice; on the
+  second opening every genre and people card has its picture on the first frame.
+- **R208 — the open tab's underline sits too far below its word (owner, 17 Dec; Files 23:14:30).** Measured at
+  1080p: the word's letters end at 144 px (149 with a descender), the underline is at 170–172 px, so 26 px below the
+  letters; the line under the tab row is at 183. **Fix:** halve the gap at least: the underline 12 px below the
+  letters (about 156 px), on every page with tabs (Files, Settings, Details, the player), one shared value. The line
+  under the tab row stays where it is.
+- **R209 — Files' and Settings' tabs at the same height (owner, 17 Dec).** Measured on both screenshots at 1080p:
+  the tab words sit at exactly the same height on both pages (127–144 px), the focus box is 104–169 on both and the
+  line under the tab row is at 183 on both. Nothing differs in position. What does differ: on the Settings shot the
+  focus is on the tab (white box), on the Files shot it is in the top bar (underline only), and **Files' "Scan
+  library" is set larger than the tab words** (capitals 6 px taller), which pulls the eye up on Files. **Proposed:**
+  "Scan library" in the tab words' size (R210 below); if the owner saw something else, a screenshot of each with the
+  focus in the same place will show it.
+- **R211 — the keyboard: no Done, and Back keeps what you typed (owner, 17 Dec; the seedbox login).** Today a form's
+  text box keeps what you typed only if you press Done; Back clears it (the owner lost the typing several times).
+  **Fix (in the one keyboard, RULES §15, so every text box gets it):** what you type is kept as you type; Back
+  closes the keyboard and keeps the text; no Done and no Cancel keys. Clear is how you empty a box. A form's own
+  Save / Connect button still saves the form. Test: type into a connection form's user box, press Back: the box
+  still holds the text.
+- **Pasting from the phone app works (owner, 17 Dec):** typed on the Shield app on iOS, the text landed in the box.
+  The "No Phone key" rule (RULES §15) is proven on the Shield.
+- **Seedbox login re-entered (owner, 17 Dec):** as expected after the clean-out. Still to check: the login survives
+  a restart (checklist ★ `f-pw`).
+
+### From the diagnostics report of 17 Dec, 23:26 (0.159.1 only; the owner cleared diagnostics after it)
+What the screen didn't show, each with a recommended fix:
+- **R212 — a network video that can't be opened because its login is missing says "file unreadable".** At 23:10,
+  two plays from the seedbox failed (`file_unreadable_network`) and a scan failed with an authentication error,
+  before the owner logged in again. The real reason was the missing login. **Fix:** when a connection's login is
+  missing or refused, the player's failure and the scan say so ("Log in again to <connection>") with a button that
+  opens the connection's login, instead of "file unreadable". Recommended for 0.159.2 (it is what the owner will hit
+  after any fresh install).
+- **Library read running twice at once, 8–12 times** (also in the first report). Recommended: the speed build
+  (0.159.3), with the other main-thread file reads below.
+- **Slow work on the main thread:** Files' drive list (`FilesPageData.devices`) 15.5 s over 40 calls, slowest 976 ms;
+  poster copying (`CardPosters`) 13 s; the metadata cache 10 s; switching TV Shows → Files once took 1.45 s (limit
+  400 ms); Files › This Device 982 ms. Recommended: the speed build; the drive list first, as it is what makes Files
+  feel slow.
+- **Details: memory peaked at 506 MB (limit 450) and 10 % slow frames.** Recommended: the speed build.
+- **Two freezes of about a second.** Recommended: the speed build, found from the slow-work list above.
+- **Cut-off text:** Home's hero title once, Movies four times (the same as the first report). Recommended: 0.159.2
+  checks which titles they are and gives them room or a second line.
+- **Memory trend still read "1 reading"** per session: R201 covers it.
+- **No crashes; 5 plays, no rebuffering, no dropped frames; cold start 2.4 s (limit 4).**
+
+### Also spotted (measured on the 23:14 and 23:15 screenshots)
+- **R210 — Files' "Scan library" is larger than the tab words** (capitals 6 px taller at 1080p). **Fix:** the tab
+  words' size, so the tab row reads as one row.
+
+**Approved (owner, 17 Dec):** R204 (the old style), R207, R208, R211 for 0.159.2, as the owner asked ("add those to
+the quick fix"). **Recommended for 0.159.2, waiting for the owner's nod:** R210, R212 and the cut-off titles.
