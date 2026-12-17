@@ -35,8 +35,8 @@ public class PreviewNextTest {
         assertArrayEquals(new String[] {
             "1234567890", "QWERTYUIOP", "ASDFGHJKL/", "ZXCVBNM.@"
         }, PreviewKeyboard.ROWS);
-        // Number row, three letter rows, three (hidden) symbol rows, the bottom row and the forms' Done row.
-        assertEquals(9, keyboard.getChildCount());
+        // Number row, three letter rows, three (hidden) symbol rows and the bottom row (R211: no Done row).
+        assertEquals(8, keyboard.getChildCount());
         PreviewPagesTest.findText(keyboard, "1").performClick();
         assertEquals("1", input.getText().toString());
         input.setText("A😀");
@@ -66,10 +66,12 @@ public class PreviewNextTest {
         assertEquals("aA", input.getText().toString());
         keyboard.findViewWithTag("semantic:keyboard:Clear").performClick();
         assertEquals("", input.getText().toString());
-        keyboard.findViewWithTag("semantic:keyboard:Done").performClick();
-        keyboard.findViewWithTag("semantic:keyboard:Cancel").performClick();
+        // R211: no Done or Cancel keys; Back on the keyboard is the host's "finished typing".
+        org.junit.Assert.assertNull(keyboard.findViewWithTag("semantic:keyboard:Done"));
+        org.junit.Assert.assertNull(keyboard.findViewWithTag("semantic:keyboard:Cancel"));
+        keyboard.closeKeepingText();
         assertArrayEquals(new int[] {
-            1, 1
+            1, 0
         }, actions);
     }
 

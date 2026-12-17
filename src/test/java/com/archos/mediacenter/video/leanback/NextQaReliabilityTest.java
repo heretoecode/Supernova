@@ -214,7 +214,8 @@ public class NextQaReliabilityTest {
             keyboard.focusLastKey();
             assertEquals("T", keyboard.focusedKey());
             assertNotNull(keyboard.findViewWithTag("semantic:keyboard:Space"));
-            keyboard.findViewWithTag("semantic:keyboard:Done").performClick();
+            // R211: no Done key; Back on the keyboard is "finished typing".
+            keyboard.closeKeepingText();
             assertEquals(1, committed[0]);
             keyboard.findViewWithTag("semantic:keyboard:Clear").performClick();
             assertEquals("", input.getText().toString());

@@ -286,7 +286,7 @@ public class Network142Test {
         View username = PreviewPagesTest.findText(browser, "Username: ");
         username.performClick();
         Dialog keyboard = ShadowDialog.getLatestDialog();
-        keyboard.getWindow().getDecorView().findViewWithTag("semantic:keyboard:Done").performClick();
+        PreviewPagesTest.keyboardIn(keyboard.getWindow().getDecorView()).closeKeepingText();
         layout();
         assertSame("Keyboard Done returns to the edited field", PreviewPagesTest.findText(browser, "Username: "),
             browser.findFocus());

@@ -18,13 +18,13 @@ import java.util.Locale;
  * Shared TV keyboard (0.156 #31, mock-ups {@code docs/design/proposals/search/01}–{@code 04}). The letters page is a
  * number row, lower-case QWERTY with {@code /} after L and {@code . @} after M, and Shift for capitals; {@code #+=}
  * opens a symbols page with everything a password, address or path needs, and ABC returns. The bottom row is
- * {@code #+=} · Voice · Space · Delete · Clear. Forms keep a Done · Cancel row; Search hides it. Spatial movement is
- * explicit and cannot escape through an empty result pane.
+ * {@code #+=} · Voice · Space · Delete · Clear. No Done · Cancel row (R211, owner, 17 Dec): Back closes the keyboard
+ * and keeps the text. Spatial movement is explicit and cannot escape through an empty result pane.
  *
  * <p>R147 + R134 (Brief H item 8; RULES §15): the bottom row is {@code #+=} · Voice (the microphone alone, centred)
  * · Space (the word alone) · Delete (the word) · Clear, with no other icons. The keys sit in the keyboard's own thin
- * white outline (70% white, corners a little rounder than a key's), round the keys only, never the text box or the
- * Done · Cancel row, with a clear gap of about 30 px at 1080p above it. The same everywhere; only its size changes.
+ * white outline (70% white, corners a little rounder than a key's), round the keys only, never the text box, with a
+ * clear gap of about 30 px at 1080p above it. The same everywhere; only its size changes.
  */
 public final class PreviewKeyboard extends LinearLayout {
     public static final String[] ROWS = {"1234567890", "QWERTYUIOP", "ASDFGHJKL/", "ZXCVBNM.@"};
@@ -46,10 +46,8 @@ public final class PreviewKeyboard extends LinearLayout {
     private final List<List<TextView>> symbols = new ArrayList<>();
     private final List<TextView> digits = new ArrayList<>();
     private final List<TextView> bottom = new ArrayList<>();
-    private final List<TextView> doneRow = new ArrayList<>();
     private final List<LinearLayout> letterRows = new ArrayList<>();
     private final List<LinearLayout> symbolRows = new ArrayList<>();
-    private LinearLayout doneLine;
     private LinearLayout bottomLine;
     private final SupernovaStyle.Box outline;
     private TextView lastKey;
@@ -62,6 +60,10 @@ public final class PreviewKeyboard extends LinearLayout {
     private boolean symbolPage;
     private Runnable confirm;
     private Runnable cancel;
+    /** R211: what Back on the keyboard does (keep the text and close); null runs {@link #confirm}. */
+    private Runnable back;
+    /** R211: false where the keyboard stays up and Back belongs to the page (Search). */
+    private boolean closesOnBack = true;
 
     public PreviewKeyboard(Context context, EditText input, Runnable leaveRight) {
         super(context);
@@ -123,18 +125,8 @@ public final class PreviewKeyboard extends LinearLayout {
         bottom.add(delete);
         bottom.add(action(last, "Clear", "Clear", 1.6f, () -> input.setText("")));
         // No Phone key (owner, 25 Nov 2026; RULES §15): every key offers the box's input connection instead.
-        doneLine = line();
-        ((LayoutParams) doneLine.getLayoutParams()).topMargin = dp(12);
-        doneRow.add(action(doneLine, "Done", "Done", 1f, () -> {
-            if (confirm != null)
-                confirm.run();
-            else if (leaveRight != null)
-                leaveRight.run();
-        }));
-        doneRow.add(action(doneLine, "Cancel", "Cancel", 1f, () -> {
-            if (cancel != null)
-                cancel.run();
-        }));
+        // R211 (owner, 17 Dec): no Done and no Cancel keys. What you type is kept as you type; Back closes the
+        // keyboard and keeps the text; Clear empties the box.
         applyCase();
         lastKey = letters.get(0).get(4); // T, as specified for first entry.
     }
@@ -181,14 +173,46 @@ public final class PreviewKeyboard extends LinearLayout {
 
     // ---- host API -------------------------------------------------------------------------------------------
 
+    /**
+     * {@code select}: the host's "finished typing" (keep the text, go back to the box or accept the value);
+     * {@code dismiss}: leave without it, for hosts that offer that elsewhere. R211: the keyboard has no keys for
+     * either; Back on the keyboard runs {@code select} (or {@link #setBack}), so the text is always kept.
+     */
     public void setActions(Runnable select, Runnable dismiss) {
         confirm = select;
         cancel = dismiss;
     }
 
-    /** Search keeps the keyboard up while browsing, so it has no Done · Cancel row (owner keyboard rule). */
+    /** R211: Back on the keyboard runs this instead of the host's "finished typing"; the text stays as typed. */
+    public void setBack(Runnable closeKeepingText) {
+        back = closeKeepingText;
+    }
+
+    /**
+     * Search keeps the keyboard up while browsing, so Back there belongs to the page (owner keyboard rule). R211:
+     * there is no Done · Cancel row anywhere; {@code false} also leaves Back to the page.
+     */
     public void setDoneRowVisible(boolean visible) {
-        doneLine.setVisibility(visible ? VISIBLE : GONE);
+        closesOnBack = visible;
+    }
+
+    /** R211: Back on a key closes the keyboard and keeps what was typed. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && closesOnBack && (back != null || confirm != null)) {
+            if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled())
+                closeKeepingText();
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    /** R211: what Back does on the keyboard; public for hosts and tests. */
+    public void closeKeepingText() {
+        if (back != null)
+            back.run();
+        else if (confirm != null)
+            confirm.run();
     }
 
     /** Voice (the Shield remote's microphone) shows only when the host can listen. */
@@ -278,8 +302,6 @@ public final class PreviewKeyboard extends LinearLayout {
             if (key.getVisibility() == VISIBLE)
                 shownBottom.add(key);
         rows.add(shownBottom);
-        if (doneLine.getVisibility() == VISIBLE)
-            rows.add(doneRow);
         return rows;
     }
 

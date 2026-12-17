@@ -356,7 +356,7 @@ public class PreviewPagesTest {
         d.dismiss();
     }
 
-    static void layout(View v) {
+    public static void layout(View v) {
         for (int i = 0; i < 3; i++) {
             v.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
@@ -373,6 +373,19 @@ public class PreviewPagesTest {
                 View match = findText(((ViewGroup) v).getChildAt(i), text);
                 if (match != null)
                     return match;
+            }
+        return null;
+    }
+
+    /** R211: the shared keyboard inside a view tree (Back on it keeps the text: {@code closeKeepingText()}). */
+    public static PreviewKeyboard keyboardIn(View v) {
+        if (v instanceof PreviewKeyboard)
+            return (PreviewKeyboard) v;
+        if (v instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+                PreviewKeyboard found = keyboardIn(((ViewGroup) v).getChildAt(i));
+                if (found != null)
+                    return found;
             }
         return null;
     }

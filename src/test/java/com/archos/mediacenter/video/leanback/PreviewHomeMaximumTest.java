@@ -36,13 +36,14 @@ public class PreviewHomeMaximumTest {
                     value->accepted.set(PreviewHomeRows.parseMaximum(value)));
             Dialog dialog=ShadowDialog.getLatestDialog();
             View root=dialog.getWindow().getDecorView();
-            PreviewPagesTest.findText(root,"Done").performClick();
+            // R211: no Done key; Back on the keyboard accepts what was typed, if it is valid.
+            PreviewPagesTest.keyboardIn(root).closeKeepingText();
             assertTrue(dialog.isShowing());assertEquals(-1,accepted.get());
             EditText input=findInput(root);assertNotNull(input);assertNotNull(input.getError());input.setText("37");
             PreviewHomeVisualTest.measure(dialog);
-            View select=PreviewPagesTest.findText(root,"Done");select.requestFocus();
-            assertTrue(select.hasFocus());PreviewPagesTest.capture(PreviewHomeVisualTest.measure(dialog),"home-maximum-keyboard-focused");
-            PreviewPagesTest.findText(root,"Done").performClick();
+            PreviewPagesTest.keyboardIn(root).focusLastKey();
+            PreviewPagesTest.capture(PreviewHomeVisualTest.measure(dialog),"home-maximum-keyboard-focused");
+            PreviewPagesTest.keyboardIn(root).closeKeepingText();
             assertEquals(37,accepted.get());assertFalse(dialog.isShowing());
         }finally{controller.pause().stop().destroy();}
     }

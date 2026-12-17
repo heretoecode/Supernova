@@ -82,6 +82,8 @@ final class AddNamePage extends LinearLayout
         keys.setTag("addname.keyboard");
         keys.useMenuFoundation();
         keys.setActions(this::add, this::leave);
+        // R211 (owner, 17 Dec): Back closes the keyboard and keeps the name, on the Add button.
+        keys.setBack(add::requestFocus);
         right.addView(keys, new LayoutParams(-1, -2));
         TextView help = help();
         help.setPadding(0, dp(18), 0, 0);

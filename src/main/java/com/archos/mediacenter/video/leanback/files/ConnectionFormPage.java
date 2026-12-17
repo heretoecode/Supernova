@@ -662,12 +662,15 @@ public final class ConnectionFormPage extends LinearLayout
         finishEditing();
     }
 
-    /** True while the remote is on the keyboard: Back returns to the field instead of leaving the form. */
+    /**
+     * True while the remote is on the keyboard: Back returns to the field instead of leaving the form. R211 (owner,
+     * 17 Dec: typing was lost several times): Back keeps what was typed.
+     */
     public boolean back()
     {
         if (editing >= 0)
         {
-            cancelEditing();
+            finishEditing();
             return true;
         }
         if (test != null)

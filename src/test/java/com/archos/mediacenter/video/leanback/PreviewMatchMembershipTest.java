@@ -33,7 +33,7 @@ public class PreviewMatchMembershipTest {
         assertTrue(((View)watch.getParent()).getContentDescription().toString().endsWith("not selected"));
         ((View)PreviewPagesTest.findText(root,"Create New Row").getParent()).performClick();
         Dialog keyboard=ShadowDialog.getLatestDialog();EditText input=findInput(keyboard.getWindow().getDecorView());assertNotNull(input);input.setText("My favourites");
-        PreviewPagesTest.findText(keyboard.getWindow().getDecorView(),"Done").performClick();
+        PreviewPagesTest.keyboardIn(keyboard.getWindow().getDecorView()).closeKeepingText();
         Dialog returned=ShadowDialog.getLatestDialog();assertNotSame(original,returned);assertTrue(returned.isShowing());assertFalse(keyboard.isShowing());
         View added=(View)PreviewPagesTest.findText(returned.getWindow().getDecorView(),"My favourites").getParent();
         assertTrue(added.getContentDescription().toString().endsWith(", selected"));assertTrue(added.hasFocus());

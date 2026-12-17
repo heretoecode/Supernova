@@ -121,8 +121,11 @@ public class Supernova141UiTest {
             assertEquals("//\\aA", input.getText().toString());
             assertEquals(1, input.getMaxLines());
             assertTrue(input.getHeight() < 36);
-            for (String action : new String[] {"Space", "Backspace", "Clear", "Done", "Cancel"})
+            for (String action : new String[] {"Space", "Backspace", "Clear"})
                 assertNotNull(panel.findViewWithTag("semantic:keyboard:" + action));
+            // R211 (owner, 17 Dec): no Done and no Cancel keys.
+            for (String action : new String[] {"Done", "Cancel"})
+                assertNull(panel.findViewWithTag("semantic:keyboard:" + action));
         } finally {
             host.pause().stop().destroy();
         }

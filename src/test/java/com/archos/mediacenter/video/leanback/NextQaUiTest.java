@@ -125,15 +125,18 @@ public class NextQaUiTest {
             View root = dialog.getWindow().getDecorView();
             root.findViewWithTag("semantic:keyboard:Clear").performClick();
             root.findViewWithTag("semantic:keyboard:A").performClick();
-            root.findViewWithTag("semantic:keyboard:Cancel").performClick();
-            assertEquals("Previous", value[0]);
+            // R211 (owner, 17 Dec): no Cancel; Back keeps what was typed.
+            assertNull(root.findViewWithTag("semantic:keyboard:Cancel"));
+            PreviewPagesTest.keyboardIn(root).closeKeepingText();
+            assertEquals("a", value[0]);
+            value[0] = "Previous";
             assertNull(CustomLibraryPage.load(host.get()));
             PreviewTextInput.show(host.get(), "Page Name", value[0], 40, v -> value[0] = v);
             dialog = ShadowDialog.getLatestDialog();
             root = dialog.getWindow().getDecorView();
             root.findViewWithTag("semantic:keyboard:Clear").performClick();
             root.findViewWithTag("semantic:keyboard:A").performClick();
-            root.findViewWithTag("semantic:keyboard:Done").performClick();
+            PreviewPagesTest.keyboardIn(root).closeKeepingText();
             assertEquals("a", value[0]);
             assertNull(CustomLibraryPage.load(host.get()));
         } finally {
@@ -180,10 +183,10 @@ public class NextQaUiTest {
                 keyboard.getWindow().getAttributes().height <= Math.round(TvLayout.safeHeight(host.get()) * .9f));
             TextView backspace = root.findViewWithTag("semantic:keyboard:Backspace");
             assertTrue(backspace.getLayout().getHeight() <= backspace.getHeight());
-            View done = root.findViewWithTag("semantic:keyboard:Done");
-            assertTrue(done.requestFocus());
+            View clear = root.findViewWithTag("semantic:keyboard:Clear");
+            assertTrue(clear.requestFocus());
             Shadows.shadowOf(Looper.getMainLooper()).idle();
-            assertTrue(done.isShown());
+            assertTrue(clear.isShown());
             PreviewPagesTest.capture(root, "next-qa-keyboard-large-font");
             keyboard.dismiss();
         } finally {

@@ -367,6 +367,8 @@ final class InlineOpenSubtitles {
         keys.setTag(secret ? "credential.keyboard.password" : "credential.keyboard.username");
         keys.useMenuFoundation();
         keys.setActions(() -> done(secret), () -> cancel(secret));
+        // R211 (owner, 17 Dec): Back closes the keyboard and keeps what was typed.
+        keys.setBack(() -> focus(secret ? "credential.password" : "credential.username"));
         return keys;
     }
 

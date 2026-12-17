@@ -144,9 +144,7 @@ public class PreviewSearchPresentationTest {
             assertNotNull(search.findViewWithTag("semantic:keyboard:Caps Lock"));
             assertEquals("⇧",
                 ((TextView) search.findViewWithTag("semantic:keyboard:Caps Lock")).getText().toString());
-            View done = search.findViewWithTag("semantic:keyboard:Done");
-            assertEquals("Search keeps the keyboard up, so no Done row", View.GONE,
-                ((View) done.getParent()).getVisibility());
+            assertNull("R211: no Done row anywhere", search.findViewWithTag("semantic:keyboard:Done"));
             assertNotNull(PreviewPagesTest.findText(search, "What you can search"));
             assertNull(PreviewPagesTest.findText(search, "Shift"));
             PreviewPagesTest.capture(nav, "search-empty-next");

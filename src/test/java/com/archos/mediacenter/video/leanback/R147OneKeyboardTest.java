@@ -96,10 +96,8 @@ public class R147OneKeyboardTest
         int midY = keyboard.getTop() + keyboard.outlineBottom() / 2;
         int edge = Color.red(shot.getPixel(keyboard.getLeft(), midY));
         assertTrue("a thin white line on the keys' left edge: " + edge, edge > 150);
-        int belowOutline = keyboard.getTop() + keyboard.outlineBottom() + 30;
-        assertTrue("the Done row is below the outline", belowOutline < keyboard.getBottom());
-        int outside = Color.red(shot.getPixel(keyboard.getLeft(), belowOutline));
-        assertTrue("no outline round the Done row: " + outside, outside < 60);
+        // R211 (owner, 17 Dec): no Done row; the outline closes the keyboard.
+        assertEquals("the outline is the keyboard's foot", keyboard.getHeight(), keyboard.outlineBottom());
         int boxEdge = Color.red(shot.getPixel(keyboard.getLeft(), box.getTop() + box.getHeight() / 2));
         assertTrue("never round the text box: " + boxEdge, boxEdge < 150);
     }
