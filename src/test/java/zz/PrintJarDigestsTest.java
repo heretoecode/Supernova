@@ -39,7 +39,7 @@ public class PrintJarDigestsTest
     private static boolean wanted(Path path)
     {
         String name = path.getFileName().toString();
-        boolean version = name.startsWith("org.jupnp.android-3.0.6-nova1") || name.contains("nova14");
+        boolean version = name.equals("jcifs-ng-v2.1.11-nova14.jar");
         boolean kind = name.endsWith(".jar") || name.endsWith(".pom");
         return version && kind && !name.contains("sources");
     }

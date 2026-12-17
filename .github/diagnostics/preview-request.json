@@ -1,5 +1,5 @@
 {
- "purpose": "0.159.1: last four library checksums (jupnp-android, jcifs-ng)",
+ "purpose": "0.159.1: the jcifs-ng jar checksum",
  "tests": [
   "zz.PrintJarDigestsTest"
  ],
