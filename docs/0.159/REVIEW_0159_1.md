@@ -82,9 +82,9 @@ Screenshot `Supernova_20261217_225322.png` (Hold-Home, Home after a cold start, 
   them; a test from a real export's lines.
 
 ### Also spotted (same screenshot, measured)
-- **R202 — slivers of the previous and next hero show at both edges at rest** (left edge to about 27 px, right edge
-  from about 1867 px at 1080p). HOME.md: a sliver of the next hero shows at the right edge **during the move only**.
-  May be part of R199 (seen after a cold start); check after the fix, and hide them at rest if not.
+- ~~R202 — slivers of the previous and next hero at rest.~~ **Not a bug (owner, 17 Dec):** the slivers at both edges
+  at rest are wanted, as a sign that there are more heroes either side. HOME.md updated (it said "during the move
+  only").
 
 ### From the diagnostics report (what the screen doesn't show)
 - **Slow work on screen (the new catcher works):** in about 15 minutes of use, file reads on the main thread held
@@ -96,3 +96,25 @@ Screenshot `Supernova_20261217_225322.png` (Hold-Home, Home after a cold start, 
 - **One of three start-ups over 5 s.** For the speed build.
 - **Text cut short:** Home's hero title once, three on Movies. Check on the Shield while on those pages.
 - **No crashes. Nothing played yet.**
+
+### More screenshots (17 Dec, 23:01–23:03: Home's More menu, Continue Watching's long-press, a library page's
+long-press, the player's Subtitles panel, a show's Details)
+- **Background (owner asked, 17 Dec):** confirmed: the speckle stays; only its base goes from #111215 to pure
+  black (RULES §1, R176). That is the part that never reached the screen (R200).
+- **R203 — the age badge shows where the rating came from (owner, 17 Dec; bug).** Wild Scandinavia's Details:
+  the badge reads "12 · From the DE rating 12". **Fix:** the badge shows the rating only, converted to the UK scale
+  as P126 says (DE 12 → 12); no "From the … rating" text anywhere (owner: "I don't need the text and where we're
+  getting it from"; replaces P126's note on the Details tab). Diagnostics may still record where it came from.
+- **R204 — menus lost the lines between their groups (owner, 17 Dec).** Every grouped menu (Home's More,
+  long-press on a row or library page) and the player's panel now separate groups only by their headings. Cause:
+  R189 (14 Dec) approved headings "sentence case, white, on the left, with an icon, no lines", meaning the old centred
+  words between two lines; the build took "no lines" to mean no separating line at all. RULES §9 still says each
+  group heading is followed by a thin line. **Proposed (waiting for the owner):** a thin line across the menu above
+  each group's heading except the first, in the same line style as between rows, with the heading's usual gap below
+  it; one change in the shared heading piece, so every menu and panel gets it.
+
+### Also spotted (measured on the 23:01–23:03 screenshots)
+- **R205 — Home's More button stays filled grey while its menu is open** (23:01:48). RULES §2: a button that opened a
+  menu goes back to its resting look (the outline). The Continue Watching long-press (23:01:59) is right.
+- **R206 — Text size and Background opacity in the player's Subtitles panel show no ‹ ›** (23:03:25), while
+  Vertical position does. RULES §8: a value with three or more choices always shows ‹ › (soft at rest, about 45 %).

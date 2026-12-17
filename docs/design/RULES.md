@@ -478,6 +478,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   under the bar and focus is on Home in the bar.
 - **Age rating (owner, 18 Nov):** the badge is always the first item of a title's details line (Preparing playback,
   player, Details, heroes); no reasons line.
+  **The badge holds the rating only (owner, 17 Dec, R203):** where Settings' country has none, another country's
+  rating is converted to the UK scale (P126), and nothing says where it came from, on the badge or anywhere else.
 - **Headings come back into view (owner, 7 Dec; P109):** focusing a section's first row always shows its heading; for
   the page's first section the page scrolls right back to its top. Headings stay unfocusable. One shared piece for
   every page (Files tabs, Library Care, Settings, Search and the rest).

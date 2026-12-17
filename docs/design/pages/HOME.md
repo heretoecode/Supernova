@@ -26,8 +26,8 @@ underline, this sheet wins.
   E1"; (3) **no time limit** on "watching": a show you followed long ago still gets its next-episode hero.
 - **Changing hero (§11; P128, owner 11 Dec, replaces the cross-fade):** the whole card slides like a row (picture,
   edge, logo, facts and More together): the next comes in from the right as the current one leaves to the left (Left
-  on the remote: the other way), about 600 ms, easing out, a sliver of the next hero showing at the right edge during
-  the move only (`hero-slide/01`). The next and previous artwork are loaded first, so there's never an empty card;
+  on the remote: the other way), about 600 ms, easing out, a sliver of the previous and next hero showing at the left and
+  right edges, at rest and during the move (owner, 17 Dec: a sign there are more; replaces "during the move only"; `hero-slide/01`). The next and previous artwork are loaded first, so there's never an empty card;
   focus stays on More, which arrives with the new card; dots glide; presses during a change finish it at once; automatic changes
   pause while focus is on the hero and never happen while a row is focused; the first comes one interval (8 s by
   default) after the last key press, not 30 s (owner, 10 Dec; R40; RULES §14); follows "remove animations".
