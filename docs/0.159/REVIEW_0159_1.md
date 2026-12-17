@@ -26,7 +26,7 @@ Walkthrough notes for 0.159.1. R numbers carry on after R198 (R196–R198 are in
   | `FolderPicker` | nothing (the fonts folder uses Android's picker) | the one folder picker, RULES §7b, `refine-0158-19/tv/07` | Settings › Subtitles › Custom fonts folder |
   | `CredentialsManagerPreferenceActivity` (saved logins) | NOVA's old settings only | **none proposed**: each connection keeps its own password (Files › Connections › Edit: Password, Remember password; R194 seals them) | delete |
 
-  Waiting for the owner's yes to put all six in the next coding run. Note: Custom fonts folder today opens
+  **Approved (owner, 17 Dec): all six go in the next coding run** (rewire to the approved pages, then delete). Note: Custom fonts folder today opens
   Android's own folder picker, which RULES §7b says never to use; moving it to the one folder picker fixes that.
 
   **Why they were kept (17 Dec):** the 0.159.1 brief said to keep a screen when "no page sheet covers it"; the run

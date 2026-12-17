@@ -251,7 +251,7 @@ Shield home-screen rows are built.
 
 **Next coding run, the refinement run (owner, 17 Dec):** the 0.159.1 walkthrough's fixes, R196–R198 and the stray
 years; **item 8, the loaders batch** (with the three NOVA screens only the old home names); **four NOVA screens
-deleted** (old licences, "More" settings, the help overlay, the 3D entry point); and, once the owner says yes, the
+deleted** (old licences, "More" settings, the help overlay, the 3D entry point); and (approved 17 Dec) the
 six "needs a design" screens rewired to their approved Supernova pages and deleted. Details:
 `docs/0.159/REVIEW_0159_1.md` › "Decided 17 Dec".
 

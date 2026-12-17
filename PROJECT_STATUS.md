@@ -1,7 +1,7 @@
 # Supernova — project status
 
 **17 December 2026, discussion 12:** the walkthrough of 0.159.1 begins. Next coding run gains item 8 and four NOVA
-screens deleted; the six "needs a design" screens map to approved pages (owner's yes pending). `docs/0.159/REVIEW_0159_1.md`.
+screens deleted; the six "needs a design" screens map to approved pages (approved 17 Dec for the next run). `docs/0.159/REVIEW_0159_1.md`.
 
 **17 December 2026, evening: 0.159.1 (code 1607) SIGNED** by run 50154333391 from conformance run 50142876927
 (every test passed, lint clean; artifact `supernova-0157-signed-qa`). It holds 0.158.26 (never signed on its own) and
