@@ -137,3 +137,17 @@ can be changed later.
     same hand-off as Details and Search; the owner presses each row in turn.
 67. **R120: Search's streaming rows now open the service's app, not the browser** (they used to open the web
     address).
+68. **R151: a single letter matches titles only** (the start of a title's word), never a person, genre or year:
+    "d" would otherwise list every film with a D-something in its cast.
+69. **R151: studios no longer match** (the owner's list is title, original title, person, genre or year); cast,
+    directors and writers do.
+70. **R151: words split across fields no longer match** ("reeves matrix" used to find The Matrix from the title and
+    an actor together). Each typed word must be in the same title, or the same person.
+71. **R151: the reasons read "Drama · genre" and "Released 2019"**, matching "Mara Ellison · director". A genre
+    matches when the search is the genre or its start (two letters or more); a year only when the whole year is typed.
+    Episodes match on their own titles and people; their show carries the genres and year.
+72. **R152: a film with no collection asks for its related titles** (TMDB's recommendations, as Details' More Like
+    This), under "Stream more related to …"; "Stream more from the world of …" stays for a real collection. A
+    failure is now logged (`search_online_unavailable`) instead of being silently empty. Shows still have no
+    streaming group in Search.
+73. **R187: two genres with only the same picture**: the second shows no picture rather than repeat it.

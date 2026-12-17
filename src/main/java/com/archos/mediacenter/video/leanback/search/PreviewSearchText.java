@@ -15,6 +15,8 @@ public final class PreviewSearchText
     private static final Pattern NOT_WORD = Pattern.compile("[^\\p{L}\\p{N}]+");
     private static final Pattern SPACES = Pattern.compile(" +");
     private static final Pattern ARTICLE = Pattern.compile("^(the|an|a)(?: +|$)");
+    /** R151: typos are forgiven only in words this long or longer. */
+    static final int TYPO_LETTERS = 5;
 
     public static String fold(String value)
     {
@@ -64,6 +66,10 @@ public final class PreviewSearchText
         return best;
     }
 
+    /**
+     * R151: every typed word must start a word of the value; a one-letter typo counts only in words of five letters
+     * or more (so "dune" no longer finds "June", "Done" or "Tune").
+     */
     private static boolean allTokensPresent(String[] tokens, String candidate)
     {
         if (candidate.isEmpty())
@@ -73,7 +79,7 @@ public final class PreviewSearchText
         {
             boolean present = false;
             for (String word : words)
-                if (word.startsWith(token) || token.length() >= 4 && oneEdit(token, word))
+                if (word.startsWith(token) || typo(token, word))
                 {
                     present = true;
                     break;
@@ -84,27 +90,39 @@ public final class PreviewSearchText
         return true;
     }
 
-    /** R11: one title's search fields, prepared once when the index is built. */
+    /** R151: a one-letter typo, only between words of five letters or more. */
+    static boolean typo(String token, String word)
+    {
+        if (token.length() < TYPO_LETTERS || word.length() < TYPO_LETTERS)
+            return false;
+        return oneEdit(token, word);
+    }
+
+    /**
+     * R11: one title's search fields, prepared once when the index is built. R151: a title matches only on its
+     * titles (and original titles), a person, a genre or its year; never on the file name or on words split across
+     * fields. A single letter matches only the start of a title's word.
+     */
     public static final class Fields
     {
         final String[] titles;
         final String[] people;
-        final String across;
-        final String titlesAcross;
-        final String peopleAcross;
-        final String filename;
+        final String[] genres;
+        final List<String> genreNames;
+        final String year;
 
         public Fields(List<String> titles, List<String> people, String filename)
         {
+            this(titles, people, Collections.emptyList(), 0);
+        }
+
+        public Fields(List<String> titles, List<String> people, List<String> genres, int year)
+        {
             this.titles = prepareAll(titles);
             this.people = prepareAll(people);
-            List<String> combined = new ArrayList<>(titles);
-            combined.addAll(people);
-            combined.removeIf(value -> value == null || value.isEmpty());
-            this.across = prepare(String.join(" ", combined));
-            this.titlesAcross = joined(titles);
-            this.peopleAcross = joined(people);
-            this.filename = prepare(filename);
+            this.genreNames = named(genres);
+            this.genres = prepareAll(genreNames);
+            this.year = year > 0 ? String.valueOf(year) : "";
         }
 
         private static String[] prepareAll(List<String> values)
@@ -115,59 +133,76 @@ public final class PreviewSearchText
             return prepared;
         }
 
-        private static String joined(List<String> values)
+        private static List<String> named(List<String> values)
         {
-            List<String> kept = new ArrayList<>(values);
-            kept.removeIf(value -> value == null || value.isEmpty());
-            return prepare(String.join(" ", kept));
+            List<String> kept = new ArrayList<>();
+            for (String value : values)
+                if (value != null && !value.trim().isEmpty())
+                    kept.add(value.trim());
+            return kept;
         }
 
-        /** Matches the titles alone: as {@code rankFields(query, titles, none, "")}. */
+        /** Matches the titles alone. */
         public int titleRank(String needle)
         {
-            return Math.max(rankPrepared(needle, titles), rankPrepared(needle, titlesAcross));
+            return rankPrepared(needle, titles);
         }
 
-        /** Matches the people alone: as {@code rankFields(query, none, people, "")}. */
+        /** Matches the people alone; a single letter never matches a person. */
         public int peopleRank(String needle)
         {
-            return Math.max(rankPrepared(needle, people), rankPrepared(needle, peopleAcross));
+            if (needle.length() < 2)
+                return 0;
+            return rankPrepared(needle, people);
         }
 
-        /** The same order as {@link #rankFields}: titles, then people, then both together, then the file name. */
+        /** R151: a genre matches when the search is the genre or the start of it (two letters or more). */
+        public String genre(String needle)
+        {
+            if (needle.length() < 2)
+                return "";
+            for (int i = 0; i < genres.length; i++)
+                if (genres[i].startsWith(needle))
+                    return genreNames.get(i);
+            return "";
+        }
+
+        /** R151: the year matches only when the search is the whole year. */
+        public boolean year(String needle)
+        {
+            return !year.isEmpty() && year.equals(needle);
+        }
+
+        /** Titles, then people, then genre, then year; 0 for anything else. */
         public int rank(String needle)
         {
-            int title = rankPrepared(needle, titles);
+            int title = titleRank(needle);
             if (title > 0)
                 return 1000 + title;
-            int person = rankPrepared(needle, people);
+            int person = peopleRank(needle);
             if (person > 0)
                 return 500 + person;
-            int acrossFields = rankPrepared(needle, across);
-            if (acrossFields > 0)
-                return 400 + acrossFields;
-            int file = rankPrepared(needle, filename);
-            return file == 0 ? 0 : 100 + file;
+            if (!genre(needle).isEmpty())
+                return 300;
+            return year(needle) ? 200 : 0;
+        }
+
+        /** R151: why a title that isn't matched by its title is shown: "Drama · genre" or "Released 2019". */
+        public String reason(String needle)
+        {
+            if (titleRank(needle) > 0 || peopleRank(needle) > 0)
+                return "";
+            String genre = genre(needle);
+            if (!genre.isEmpty())
+                return genre + " · genre";
+            return year(needle) ? "Released " + year : "";
         }
     }
 
-    /** Titles/original titles outrank people/studios; a filename-only hit is always last. */
+    /** R151: titles and original titles outrank people; the file name and words across fields never match. */
     public static int rankFields(String query, List<String> titles, List<String> people, String filename)
     {
-        int title = rank(query, titles.toArray(new String[0]));
-        if (title > 0)
-            return 1000 + title;
-        int person = rank(query, people.toArray(new String[0]));
-        if (person > 0)
-            return 500 + person;
-        List<String> combined = new ArrayList<>(titles);
-        combined.addAll(people);
-        combined.removeIf(value -> value == null || value.isEmpty());
-        int acrossFields = rank(query, String.join(" ", combined));
-        if (acrossFields > 0)
-            return 400 + acrossFields;
-        int file = rank(query, filename);
-        return file == 0 ? 0 : 100 + file;
+        return new Fields(titles, people, filename).rank(prepare(query));
     }
 
     public static final class Document<T>

@@ -349,6 +349,15 @@ came with the MediaLib patch (`ManualShowRefreshTest`, MediaLib; run by conforma
 | 0.158.26 26 R112 — a cancelled request is not a fault | `R104R112FixMatchTest.r110r112FixMatchIsInTheReportAndCancelsAreNotFaults` | — | not proven (nothing to render; the next report shows no `metadata_network_failed` on leaving Details) |
 | 0.158.26 27 R120 — a streaming title opens the title, not the app | `R120R154StreamingHandoffTest.r120ATitleOpensByItsLinkBeforeTheAppsFrontPage`, `R120R154StreamingHandoffTest.r120r154DetailsSearchAndSettingsUseTheOneHandOff` | — | not proven (needs each service's app on the Shield) |
 | 0.158.26 27 R154 — per-service links, honest pill, Test streaming links, route in the report | `R120R154StreamingHandoffTest.r154NetflixGetsItsSourceInTheAddress`, `R120R154StreamingHandoffTest.r154ThePillPromisesOnlyWhatTheHandOffDoes`, `R120R154StreamingHandoffTest.r120r154DetailsSearchAndSettingsUseTheOneHandOff` | — | not proven (the owner's test on the Shield fills the table) |
+| 0.158.26 28 R145 — the landing: genres and people as cards, equal widths | `R153SearchSplitTest.landingThenSplitResults` | `r145-search-landing` | done |
+| 0.158.26 28 R146 — real headings: In your library, Stream more from … | `R153SearchSplitTest.landingThenSplitResults` | `r153-search-split` | done |
+| 0.158.26 28 R147 — the keyboard's bottom row | `R153SearchSplitTest.landingThenSplitResults` | `r145-search-landing` | done (built in step 1, item 8; shown here) |
+| 0.158.26 28 R153 — results split: library two-thirds, streaming one-third | `R153SearchSplitTest.landingThenSplitResults` | `r153-search-split` | done |
+| 0.158.26 28b R187 — no picture twice; icon, shade and shadow on genre cards | `R145R153SearchTest.noTwoGenreCardsShareAPicture`, `R153SearchSplitTest.landingThenSplitResults` | `r145-search-landing` | done |
+| 0.158.26 28b R188 — only people with a photo | `R145R153SearchTest.everyPersonCardHasAPhoto` | `r145-search-landing` | done |
+| 0.158.26 29 R150 — index built once in the background and kept | `R145R153SearchTest.aNewKeyNeverThrowsTheIndexBuildAway`, `R11SearchIndexTest.twoThousandTitlesFindDuneQuicklyAndFasterTheSecondTime` | — | not proven (timing on the Shield; the next report's `search_index_ready`) |
+| 0.158.26 29 R151 — matching on title, original title, person, genre or year only | `R145R153SearchTest.duneAndHomeAloneFindOnlyWhatMatches`, `R145R153SearchTest.aSingleLetterMatchesOnlyTheStartOfATitlesWord`, `R145R153SearchTest.genreAndYearMatchesSayWhy` | — | not proven (no render of a ranked list; the sample-library test is the proof) |
+| 0.158.26 29 R152 — streaming lookup actually asked | `R145R153SearchTest.streamingAsksForRelatedTitles` | — | not proven (needs the network; the next report's `search_online` counts) |
 
 ## Proof notes
 - **R2:** `R2OwnPageTopBarTest` failed on 77fcb1fa8 ("the own page scrolls behind the bar"; `proof/r2-before-77fcb1fa8.txt`)
