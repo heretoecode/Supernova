@@ -24,8 +24,6 @@ import android.widget.ImageView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.core.app.ActivityOptionsCompat;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentActivity;
 import androidx.leanback.widget.ImageCardView;
 import androidx.leanback.widget.OnItemViewClickedListener;
 import androidx.leanback.widget.Presenter;
@@ -33,24 +31,18 @@ import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
 
 import androidx.preference.PreferenceManager;
-import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.Collection;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.collections.CollectionActivity;
 import com.archos.mediacenter.video.leanback.collections.CollectionFragment;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsActivity;
+import com.archos.mediacenter.video.leanback.details.PreviewShowActivity;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsFragment;
-import com.archos.mediacenter.video.leanback.details.VideoDetailsTransitionBackdropCache;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsTransitionPosterCache;
 import com.archos.mediacenter.video.leanback.presenter.ListPresenter;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
-import com.archos.mediacenter.video.leanback.tvshow.TvshowActivity;
-import com.archos.mediacenter.video.leanback.tvshow.TvshowMoreDetailsActivity;
-import com.archos.mediacenter.video.leanback.tvshow.TvshowFragment;
-import com.archos.mediacenter.video.leanback.tvshow.TvshowMoreDetailsFragment;
 
-import java.io.File;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -130,29 +122,6 @@ public class VideoViewClickedListener implements OnItemViewClickedListener {
             }
         }
         intent.putExtra(VideoDetailsFragment.EXTRA_HAS_SHARED_ELEMENT, isPortraitPoster);
-        if (activity instanceof TvshowActivity || activity instanceof TvshowMoreDetailsActivity) {
-            ImageView backdropView = activity.findViewById(R.id.details_backdrop);
-            File backdropFile = null;
-            if (activity instanceof FragmentActivity) {
-                Fragment fragment = ((FragmentActivity) activity).getSupportFragmentManager().findFragmentById(R.id.main_browse_fragment);
-                if (fragment instanceof TvshowFragment) {
-                    backdropFile = ((TvshowFragment) fragment).getBackdropController().getCurrentlyDisplayedFile();
-                    int color = ((TvshowFragment) fragment).getColor();
-                    if (color != 0) {
-                        intent.putExtra(VideoDetailsFragment.EXTRA_DETAILS_COLOR, color);
-                    }
-                } else if (fragment instanceof TvshowMoreDetailsFragment) {
-                    backdropFile = ((TvshowMoreDetailsFragment) fragment).getBackdropController().getCurrentlyDisplayedFile();
-                    int color = ((TvshowMoreDetailsFragment) fragment).getColor();
-                    if (color != 0) {
-                        intent.putExtra(VideoDetailsFragment.EXTRA_DETAILS_COLOR, color);
-                    }
-                }
-            }
-            if (backdropView != null && backdropView.getDrawable() != null) {
-                VideoDetailsTransitionBackdropCache.put(launchUptimeMs, backdropView.getDrawable(), backdropFile);
-            }
-        }
         // Cinematic Preview has no native poster transition target. Never start an
         // unmatched shared-element transition (including the return transition).
         boolean cinematic = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("try_new_ui", false);
@@ -187,22 +156,9 @@ public class VideoViewClickedListener implements OnItemViewClickedListener {
         }
     }
 
+    /** A show opens Supernova's own show Details (0.159.1 item 5; DETAILS.md). */
     public static void showTvshowDetails(Activity activity, Tvshow tvshow, Presenter.ViewHolder itemViewHolder) {
-        Intent intent = new Intent(activity, TvshowActivity.class);
-        intent.putExtra(TvshowFragment.EXTRA_TVSHOW, tvshow);
-        View sourceView = null;
-        Bundle bundle = null;
-        if (!PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("try_new_ui", false) && itemViewHolder.view instanceof ImageCardView) {
-            sourceView = ((ImageCardView) itemViewHolder.view).getMainImageView();
-            bundle = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                    activity,
-                    sourceView,
-                    TvshowFragment.SHARED_ELEMENT_NAME).toBundle();
-            activity.startActivity(intent, bundle);
-        }
-        else {
-            activity.startActivity(intent);
-        }
+        activity.startActivity(PreviewShowActivity.intent(activity, tvshow));
     }
 
     public static void showCollectionDetails(Activity activity, Collection collection, Presenter.ViewHolder itemViewHolder) {

@@ -59,8 +59,7 @@ import com.archos.mediacenter.video.browser.loader.VideosSelectionLoader;
 import com.archos.mediacenter.video.leanback.MainFragment;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsActivity;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsFragment;
-import com.archos.mediacenter.video.leanback.tvshow.TvshowActivity;
-import com.archos.mediacenter.video.leanback.tvshow.TvshowFragment;
+import com.archos.mediacenter.video.leanback.details.PreviewShowActivity;
 import com.archos.mediacenter.video.tvshow.TvshowSortOrderEntries;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import com.archos.mediaprovider.video.ScraperStore;
@@ -598,8 +597,7 @@ public class ChannelManager {
                             intent.putExtra(VideoDetailsFragment.EXTRA_LIST_ID, channel.getListId());
                     }
                     else {
-                        intent = new Intent(mContext, TvshowActivity.class);
-                        intent.putExtra(TvshowFragment.EXTRA_TV_SHOW_ID, videoOrTvShowId);
+                        intent = PreviewShowActivity.intent(mContext, videoOrTvShowId);
                     }
 
                     intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -739,8 +737,8 @@ public class ChannelManager {
                             if (intent != null) {
                                 if (intent.hasExtra(VideoDetailsFragment.EXTRA_VIDEO_ID))
                                     videoOrTvShowId = intent.getLongExtra(VideoDetailsFragment.EXTRA_VIDEO_ID, -1);
-                                else if (intent.hasExtra(TvshowFragment.EXTRA_TV_SHOW_ID))
-                                    videoOrTvShowId = intent.getLongExtra(TvshowFragment.EXTRA_TV_SHOW_ID, -1);
+                                else if (intent.hasExtra(PreviewShowActivity.EXTRA_TV_SHOW_ID))
+                                    videoOrTvShowId = intent.getLongExtra(PreviewShowActivity.EXTRA_TV_SHOW_ID, -1);
                             }
 
                             videoOrTvShowIds.add(videoOrTvShowId);

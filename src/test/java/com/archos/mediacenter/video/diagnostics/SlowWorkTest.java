@@ -1,7 +1,12 @@
 package com.archos.mediacenter.video.diagnostics;
 
+import android.app.Application;
+
 import org.json.JSONObject;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -18,6 +23,8 @@ import static org.junit.Assert.assertTrue;
  * no "Slow work on screen" section (StrictMode was commented out and never ran in release builds) and the minute
  * memory readings carried neither the screen nor the run of the app, so no per-session trend could be drawn.
  */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = Application.class, sdk = 28)
 public class SlowWorkTest
 {
     private static StackTraceElement frame(String type, String method, int line)

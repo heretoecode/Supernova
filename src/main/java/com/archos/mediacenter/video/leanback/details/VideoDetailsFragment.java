@@ -107,7 +107,6 @@ import com.archos.mediacenter.video.utils.LibrarySortPreferences;
 import com.archos.mediacenter.video.browser.BootupRecommandationService;
 import com.archos.mediacenter.video.browser.BrowserByIndexedVideos.lists.ListDialog;
 import com.archos.mediacenter.video.browser.Delete;
-import com.archos.mediacenter.video.browser.adapters.mappers.TvshowCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
@@ -117,7 +116,6 @@ import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.browser.loader.EpisodesLoader;
 import com.archos.mediacenter.video.browser.loader.MoviesLoader;
 import com.archos.mediacenter.video.browser.loader.NextEpisodeLoader;
-import com.archos.mediacenter.video.browser.loader.TvshowLoader;
 import com.archos.mediacenter.video.browser.loader.VideoLoader;
 import com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager;
 import com.archos.mediacenter.video.info.MultipleVideoLoader;
@@ -137,8 +135,6 @@ import com.archos.mediacenter.video.leanback.presenter.TrailerPresenter;
 import com.archos.mediacenter.video.leanback.presenter.VideoBadgePresenter;
 import com.archos.mediacenter.video.leanback.presenter.WebLinkPresenter;
 import com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity;
-import com.archos.mediacenter.video.leanback.tvshow.TvshowActivity;
-import com.archos.mediacenter.video.leanback.tvshow.TvshowFragment;
 import com.archos.mediacenter.video.leanback.wizard.SubtitlesWizardActivity;
 import com.archos.mediacenter.video.picasso.ThumbnailRequestHandler;
 import com.archos.mediacenter.video.player.PlayerActivity;
@@ -1132,30 +1128,19 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     // ShowId is obtained via EpisodeTags
                     EpisodeTags tagsE = (EpisodeTags) mVideo.getFullScraperTags(getActivity());
                     long mShowId = tagsE.getShowId();
-                    // TvshowLoader is a CursorLoader
-                    TvshowLoader mTvshowLoader = new TvshowLoader(getActivity(), mShowId);
-                    Cursor mCursor = mTvshowLoader.loadInBackground();
-                    if (mCursor != null && mCursor.getCount() > 0) {
-                        mCursor.moveToFirst();
-                        TvshowCursorMapper mTvShowCursorMapper = new TvshowCursorMapper();
-                        mTvShowCursorMapper.bindColumns(mCursor);
-                        Tvshow mTvshow = (Tvshow) mTvShowCursorMapper.bind(mCursor);
-                        final Intent intent = new Intent(getActivity(), TvshowActivity.class);
-                        intent.putExtra(TvshowFragment.EXTRA_TVSHOW, mTvshow);
-                        // Launch next activity with slide animation
-                        // Starting from lollipop we need to give an empty "SceneTransitionAnimation" for this to work
-                        mOverlay.hide(); // hide the top-right overlay else it slides across the screen!
-                        startActivity(intent, ActivityOptions.makeSceneTransitionAnimation(getActivity()).toBundle());
-                        // Delay the finish the "old" activity, else it breaks the animation
-                        mHandler.postDelayed(new Runnable() {
-                            @Override
-                            public void run() {
-                                Activity activity = getActivity();
-                                if (activity != null)
-                                    activity.finish(); // better safe than sorry
-                            }
-                        }, 1000);
-                    }
+                    // 0.159.1 item 5: Supernova's own show Details, which reads the show itself.
+                    Intent intent = PreviewShowActivity.intent(getActivity(), mShowId);
+                    mOverlay.hide(); // hide the top-right overlay else it slides across the screen!
+                    startActivity(intent, ActivityOptions.makeSceneTransitionAnimation(getActivity()).toBundle());
+                    // Delay the finish the "old" activity, else it breaks the animation
+                    mHandler.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            Activity activity = getActivity();
+                            if (activity != null)
+                                activity.finish(); // better safe than sorry
+                        }
+                    }, 1000);
                 }
             } else if (action.getId() == VideoActionAdapter.ACTION_NEXT_EPISODE) {
                 if (mNextEpisode != null) {

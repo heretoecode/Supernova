@@ -45,7 +45,7 @@ public class ScraperImagePosterPresenter extends ScraperImagePresenter {
     }
 
     /**
-     * For posters the thumbnail is enough in this context (at least as long as this presenter is used only in TvshowMoreDetailsFragment...)
+     * For posters the thumbnail is enough in this context (this presenter is only used for poster choices)
      * @param image
      * @return
      */

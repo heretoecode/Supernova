@@ -212,6 +212,42 @@ public class NoOldScreensTest
         assertTrue("Old home library screens still named: " + found, found.isEmpty());
     }
 
+    /**
+     * 0.159.1 item 5: NOVA's old show page, its season screen and its "more details" screen are gone; a show opens
+     * Supernova's own show Details from every route (a card, Search, an episode's "Episodes", the Shield's rows).
+     */
+    static final String[] REMOVED_OLD_SHOW_SCREENS = {
+        "TvshowActivity", "TvshowFragment", "TvshowMoreDetailsActivity", "TvshowMoreDetailsFragment",
+        "tvshow.SeasonActivity", "SeasonFragment", "TvshowDetailsDescriptionPresenter",
+    };
+
+    @Test
+    public void oldShowScreensAreGoneAndEveryRouteOpensSupernovaDetails() throws IOException
+    {
+        List<String> found = new ArrayList<>();
+        check("AndroidManifest.xml", read(Path.of("AndroidManifest.xml")), REMOVED_OLD_SHOW_SCREENS, found);
+        try (Stream<Path> sources = Files.walk(Path.of("src/main/java")))
+        {
+            for (Path source : (Iterable<Path>) sources::iterator)
+            {
+                if (source.toString().endsWith(".java"))
+                {
+                    check(source.getFileName().toString(), read(source), REMOVED_OLD_SHOW_SCREENS, found);
+                }
+            }
+        }
+        assertTrue("Old show screens still named: " + found, found.isEmpty());
+        String leanback = "src/main/java/com/archos/mediacenter/video/leanback/";
+        String[] routes = {"VideoViewClickedListener.java", "details/VideoDetailsFragment.java",
+                           "channels/ChannelManager.java"};
+        for (String route : routes)
+        {
+            assertTrue(route + " opens the show's Details",
+                       read(Path.of(leanback + route)).contains("PreviewShowActivity.intent("));
+        }
+        assertTrue(read(Path.of("AndroidManifest.xml")).contains("leanback.details.PreviewShowActivity"));
+    }
+
     @Test
     public void filesHostOpensNoOldBrowserForADrive() throws IOException
     {

@@ -88,7 +88,7 @@ public class MediaStoreUpgradeTest
         assertTrue(current.isFile());
         try (SQLiteDatabase raw = SQLiteDatabase.openDatabase(current.getPath(), null, SQLiteDatabase.OPEN_READONLY))
         {
-            assertEquals(65, raw.getVersion());
+            assertEquals(66, raw.getVersion());
             retained(raw, "file:///one.mkv");
         }
     }

@@ -1,19 +1,12 @@
 {
- "purpose": "0.159.1: schema 65 fixes, WebDAV listing log, items 3-4 slow work and memory trend, jar checksums",
+ "purpose": "0.159.1: item 5 show Details rehomed; test fixes for items 3-4 and schema 65; jar checksums",
  "tests": [
   "zz.PrintJarDigestsTest",
   "com.archos.mediacenter.video.diagnostics.SlowWorkTest",
-  "com.archos.mediacenter.video.leanback.WebdavTraversalCompletenessTest",
-  "com.archos.mediacenter.video.scanning.LibraryScanControllerTest",
-  "com.archos.mediacenter.video.utils.CanonicalMatchProviderTest",
-  "com.archos.mediacenter.video.utils.LegacySchema62MigrationTest",
   "com.archos.mediaprovider.video.MediaStoreUpgradeTest",
-  "com.archos.mediaprovider.video.HistoricalUpgrade157Test",
-  "com.archos.mediaprovider.video.PhysicalOwnershipRelinkTest",
-  "com.archos.filecorelibrary.samba.SavedPasswordsTest",
-  "com.archos.mediacenter.video.PutioRemovedTest",
-  "com.archos.mediacenter.video.utils.BackupPrivacyTest",
-  "com.archos.mediacenter.video.utils.BackupCycleTest"
+  "com.archos.mediacenter.video.leanback.NoOldScreensTest",
+  "com.archos.mediacenter.video.leanback.DetailsOriginTest",
+  "com.archos.mediacenter.video.leanback.WebdavTraversalCompletenessTest"
  ],
  "variants": {
   "normal": {}

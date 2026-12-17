@@ -7,6 +7,8 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.stream.Stream;
 
+import static org.junit.Assert.fail;
+
 /** Temporary: prints the checksums of NOVA's newer jUPnP and jcifs-ng jars and POMs from the Gradle cache. */
 public class PrintJarDigestsTest
 {
@@ -14,25 +16,27 @@ public class PrintJarDigestsTest
     public void print() throws Exception
     {
         Path cache = Path.of(System.getProperty("user.home"), ".gradle/caches/modules-2/files-2.1");
+        StringBuilder out = new StringBuilder();
         String[] groups = {"com.github.nova-video-player.jupnp", "com.github.nova-video-player"};
         for (String group : groups)
         {
             Path root = cache.resolve(group);
             if (!Files.isDirectory(root))
             {
-                System.out.println("DIGEST missing " + root);
+                out.append("DIGEST missing ").append(root).append(" | ");
                 continue;
             }
             try (Stream<Path> files = Files.walk(root))
             {
                 files.filter(Files::isRegularFile)
                     .filter(path -> path.toString().contains("jupnp") || path.toString().contains("jcifs"))
-                    .forEach(PrintJarDigestsTest::show);
+                    .forEach(path -> out.append(show(path)).append(" | "));
             }
         }
+        fail(out.toString());
     }
 
-    private static void show(Path path)
+    private static String show(Path path)
     {
         try
         {
@@ -42,11 +46,11 @@ public class PrintJarDigestsTest
             {
                 hex.append(String.format("%02x", b));
             }
-            System.out.println("DIGEST " + hex + " " + path.getFileName() + " " + path.getParent().getParent());
+            return "DIGEST " + hex + " " + path.getFileName();
         }
         catch (Exception e)
         {
-            System.out.println("DIGEST failed " + path);
+            return "DIGEST failed " + path.getFileName();
         }
     }
 }

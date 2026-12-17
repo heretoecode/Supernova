@@ -1397,19 +1397,13 @@
             android:exported="true"
             android:theme="@style/MyLeanbackTheme" />
 
+        <!-- 0.159.1 item 5: a show's Details (NOVA's old show page is gone). Exported: the Shield's rows open it. -->
         <activity
-            android:name="com.archos.mediacenter.video.leanback.tvshow.TvshowActivity"
+            android:name="com.archos.mediacenter.video.leanback.details.PreviewShowActivity"
             android:exported="true"
             android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.tvshow.TvshowMoreDetailsActivity"
-            android:theme="@style/MyLeanbackTheme" />
-
         <activity android:name="com.archos.mediacenter.video.leanback.details.PreviewSeasonActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.tvshow.SeasonActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
 
 
