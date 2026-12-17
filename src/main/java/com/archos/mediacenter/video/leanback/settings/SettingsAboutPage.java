@@ -126,12 +126,9 @@ final class SettingsAboutPage extends LinearLayout
         ImageView mark = new ImageView(context);
         mark.setTag("about.mark");
         mark.setImageDrawable(new DoubleRingDrawable());
-        int pad = dp(6);
+        // R138 (owner, 12 Dec; `settings-0158-25/tv/02`): our mark with no box round it.
+        int pad = dp(3);
         mark.setPadding(pad, pad, pad, pad);
-        GradientDrawable frame = new GradientDrawable();
-        frame.setCornerRadius(dp(8));
-        frame.setStroke(Math.max(1, dp(1)), Color.WHITE);
-        mark.setBackground(frame);
         header.addView(mark, new LayoutParams(dp(36), dp(36)));
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(VERTICAL);
@@ -472,13 +469,22 @@ final class SettingsAboutPage extends LinearLayout
             summary.setSingleLine(false);
             into.addView(summary);
         }
+        boolean generalShown = false;
         for (Map.Entry<String, List<String>> group : release.groups.entrySet())
         {
+            // R138: Earlier versions are grouped by page like What's New; notes with no page go under General.
             String icon = AboutHistory.iconOf(group.getKey());
-            if (grouped && icon != null)
+            String name = icon == null ? GENERAL : group.getKey();
+            if (icon == null)
             {
-                TextView page = text(group.getKey(), 12, SECOND, true);
-                page.setTag("about.group." + group.getKey());
+                icon = "general";
+            }
+            boolean repeated = name.equals(GENERAL) && generalShown;
+            generalShown |= name.equals(GENERAL);
+            if (!repeated)
+            {
+                TextView page = text(name, 12, SECOND, true);
+                page.setTag("about.group." + name);
                 PreviewIcon.apply(page, icon, 11);
                 LayoutParams pageAt = new LayoutParams(-2, -2);
                 pageAt.topMargin = dp(12);
@@ -487,7 +493,8 @@ final class SettingsAboutPage extends LinearLayout
             }
             for (String line : group.getValue())
             {
-                TextView note = text(line, 14, Color.WHITE, false);
+                // R138: a dot before each note, so each reads as its own line.
+                TextView note = text(dotted(line), 14, Color.WHITE, false);
                 note.setSingleLine(false);
                 note.setLineSpacing(dp(2), 1f);
                 LayoutParams noteAt = new LayoutParams(-1, -2);
@@ -495,6 +502,18 @@ final class SettingsAboutPage extends LinearLayout
                 into.addView(note, noteAt);
             }
         }
+    }
+
+    static final String GENERAL = "General";
+
+    /** R138: "• " before a note, unless it already has one. Pure. */
+    static String dotted(String note)
+    {
+        if (note == null || note.isEmpty())
+        {
+            return "";
+        }
+        return note.startsWith("•") ? note : "•  " + note;
     }
 
     /** "walkthrough fixes, …" → "Walkthrough fixes, …". Pure. */
@@ -639,11 +658,15 @@ final class SettingsAboutPage extends LinearLayout
         return panel;
     }
 
+    /**
+     * R143 (owner, 12 Dec): a QR code is drawn only when its row opens, off the main thread, and kept once made. The
+     * About stutter (2-4 s freezes) was every row's code drawn one dot at a time on the main thread.
+     */
     private View code(String link)
     {
         ImageView code = new ImageView(getContext());
         code.setTag("about.code");
-        code.setImageBitmap(qr(link));
+        code.setTag(R.id.about_code_link, link);
         GradientDrawable paper = new GradientDrawable();
         paper.setColor(Color.WHITE);
         paper.setCornerRadius(dp(5));
@@ -738,6 +761,9 @@ final class SettingsAboutPage extends LinearLayout
         openPanels.clear();
         panel.setVisibility(VISIBLE);
         openPanels.add(panel);
+        View code = panel.findViewWithTag("about.code");
+        if (code instanceof ImageView)
+            fillCode((ImageView) code);
         GradientDrawable shade = new GradientDrawable();
         shade.setColor(0xFF1E2128);
         shade.setCornerRadius(SupernovaStyle.dp(getContext(), SupernovaStyle.SMALL_BOX_RADIUS_DP));
@@ -745,7 +771,34 @@ final class SettingsAboutPage extends LinearLayout
         box.setBackground(shade);
     }
 
-    /** `09`: the licence's text fills the right column, Back to the list on top. */
+    static final String LICENCE_KEYS = "Back returns to the list · Up and Down scroll a page at a time";
+
+    /** R139: Up and Down turn a page (the column's height, less a line); Left goes back to the list. */
+    private boolean licenceKeys(int code, KeyEvent event)
+    {
+        if (event.getAction() != KeyEvent.ACTION_DOWN)
+        {
+            return false;
+        }
+        int page = Math.max(dp(120), rightScroll.getHeight() - dp(40));
+        if (code == KeyEvent.KEYCODE_DPAD_DOWN)
+        {
+            rightScroll.smoothScrollBy(0, page);
+            return true;
+        }
+        if (code == KeyEvent.KEYCODE_DPAD_UP)
+        {
+            rightScroll.smoothScrollBy(0, -page);
+            return true;
+        }
+        if (code == KeyEvent.KEYCODE_DPAD_LEFT)
+        {
+            return handleBack() || handleLeft();
+        }
+        return code == KeyEvent.KEYCODE_DPAD_RIGHT;
+    }
+
+    /** `09`: the licence's text fills the right column, a page at a time (R139). */
     void readLicence(AboutCredits.Entry entry)
     {
         shown = "licence:" + entry.name;
@@ -754,38 +807,38 @@ final class SettingsAboutPage extends LinearLayout
         // column over the licence (it did, in the 11 Dec conformance run).
         clearRight();
         openPanels.clear();
-        LinearLayout top = new LinearLayout(getContext());
-        top.setOrientation(HORIZONTAL);
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView back = text("Back to the list", 14, Color.WHITE, false);
+        // R139 (owner, 12 Dec; `settings-0158-25/tv/02` frame 3): no Back to the list button; the title, then a
+        // quiet line that holds focus and turns the pages.
+        TextView title = text(entry.name + " · " + AboutLists.shortLicence(entry.licence), 16, Color.WHITE, true);
+        right.addView(title, new LayoutParams(-1, -2));
+        TextView back = text(LICENCE_KEYS, 12, SECOND, false);
         back.setTag("about.backToList");
         back.setFocusable(true);
         back.setFocusableInTouchMode(true);
-        back.setPadding(dp(10), dp(6), dp(14), dp(6));
-        SupernovaStyle.applyButton(back, SupernovaStyle.Surface.STANDARD);
-        PreviewIcon.apply(back, "chevrons", 12);
-        back.setOnClickListener(view -> handleBack());
-        back.setOnKeyListener((view, code, event) -> {
-            if (event.getAction() == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_DPAD_LEFT)
-            {
-                return handleLeft();
-            }
-            return false;
-        });
-        top.addView(back, new LayoutParams(-2, -2));
-        TextView title = text(entry.name + " · " + AboutLists.shortLicence(entry.licence), 16, Color.WHITE, true);
-        LayoutParams titleAt = new LayoutParams(-2, -2);
-        titleAt.leftMargin = dp(14);
-        top.addView(title, titleAt);
-        right.addView(top);
-        LinearLayout notes = scrollingNotes("about.licenceText");
-        TextView body = text(licenceText(entry), 13, Color.WHITE, false);
+        if (Build.VERSION.SDK_INT >= 26)
+        {
+            back.setDefaultFocusHighlightEnabled(false);
+        }
+        back.setOnKeyListener((view, code, event) -> licenceKeys(code, event));
+        LayoutParams backAt = new LayoutParams(-1, -2);
+        backAt.topMargin = dp(4);
+        right.addView(back, backAt);
+        // R144: the text in paragraphs, reflowed to the column's width; never one control taller than the screen.
+        LinearLayout body = new LinearLayout(getContext());
+        body.setOrientation(VERTICAL);
         body.setTag("about.licenceBody");
-        body.setSingleLine(false);
-        body.setLineSpacing(dp(4), 1f);
+        for (String paragraph : AboutLists.paragraphs(licenceText(entry)))
+        {
+            TextView part = text(paragraph, 13, Color.WHITE, false);
+            part.setSingleLine(false);
+            part.setLineSpacing(dp(4), 1f);
+            LayoutParams partAt = new LayoutParams(-1, -2);
+            partAt.topMargin = dp(10);
+            body.addView(part, partAt);
+        }
         LayoutParams bodyAt = new LayoutParams(-1, -2);
-        bodyAt.topMargin = dp(14);
-        notes.addView(body, bodyAt);
+        bodyAt.topMargin = dp(6);
+        right.addView(body, bodyAt);
         rightScroll.scrollTo(0, 0);
         back.requestFocus();
         rebuilding = false;
@@ -962,6 +1015,54 @@ final class SettingsAboutPage extends LinearLayout
         return Math.round(170f * screenHeight / 1080f);
     }
 
+    /** R143: the codes made so far, by link (a handful of rows; each about 256 KB). */
+    private static final Map<String, Bitmap> CODES = new LinkedHashMap<>();
+    private static final java.util.concurrent.ExecutorService DRAWING =
+        java.util.concurrent.Executors.newSingleThreadExecutor();
+
+    /** R143: shows the kept code at once, or draws it on the drawing thread and shows it when made. */
+    private void fillCode(ImageView view)
+    {
+        Object tagged = view.getTag(R.id.about_code_link);
+        if (!(tagged instanceof String))
+        {
+            return;
+        }
+        String link = (String) tagged;
+        Bitmap kept = kept(link);
+        if (kept != null)
+        {
+            view.setImageBitmap(kept);
+            return;
+        }
+        long asked = android.os.SystemClock.elapsedRealtime();
+        DRAWING.execute(() -> {
+            Bitmap made = keep(link, qr(link));
+            long took = android.os.SystemClock.elapsedRealtime() - asked;
+            view.post(() -> {
+                if (link.equals(view.getTag(R.id.about_code_link)))
+                {
+                    view.setImageBitmap(made);
+                }
+                com.archos.mediacenter.video.diagnostics.Diagnostics.event("about_code_drawn", "ms", took);
+            });
+        });
+    }
+
+    static synchronized Bitmap kept(String link)
+    {
+        return CODES.get(link);
+    }
+
+    static synchronized Bitmap keep(String link, Bitmap made)
+    {
+        if (made != null)
+        {
+            CODES.put(link, made);
+        }
+        return made;
+    }
+
     static Bitmap qr(String link)
     {
         if (TextUtils.isEmpty(link))
@@ -971,14 +1072,17 @@ final class SettingsAboutPage extends LinearLayout
         try
         {
             BitMatrix matrix = new QRCodeWriter().encode(link, BarcodeFormat.QR_CODE, 256, 256);
-            Bitmap image = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888);
+            int[] dots = new int[256 * 256];
             for (int y = 0; y < 256; y++)
             {
                 for (int x = 0; x < 256; x++)
                 {
-                    image.setPixel(x, y, matrix.get(x, y) ? 0xff000000 : 0xffffffff);
+                    dots[y * 256 + x] = matrix.get(x, y) ? 0xff000000 : 0xffffffff;
                 }
             }
+            // One copy into the picture, not 65,536 separate calls.
+            Bitmap image = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888);
+            image.setPixels(dots, 0, 256, 0, 0, 256, 256);
             return image;
         }
         catch (Exception unavailable)

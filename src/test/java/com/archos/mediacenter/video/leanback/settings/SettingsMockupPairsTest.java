@@ -375,6 +375,7 @@ public class SettingsMockupPairsTest {
         read.performClick();
         layout(1080);
         assertNotNull("the licence text in the right column", root.findViewWithTag("about.licenceBody"));
+        // R139: no Back to the list button; the quiet keys line holds focus and turns the pages.
         assertTrue(root.findViewWithTag("about.backToList").hasFocus());
         PreviewPagesTest.capture(beside(root, ABOUT + "09-licence-text"), "p120-about-09-licence-text");
         assertTrue("Back returns to the list", workspace.back());
