@@ -56,3 +56,10 @@ Calls made without asking the owner, each with its reason, so any can be changed
 24. **Measurements run inside the conformance run**: GitHub's artifact store can't be reached from this container.
     The 0.158.25 figures come from its signed APK (run 48792311779); method count is the dex files' method
     references, the usual figure.
+
+## Signing
+25. **Version code 1607, not 1591**: the rule "version × 10 + point" gives 0.159.1 the code 1591, below 0.158.25's
+    1605, and the Shield would refuse it as an update. The brief says "the code after 0.158.26's", so 1607; from 0.159
+    on, codes simply keep rising (`tools/test_foundation_preparation.py`).
+26. **What's New keeps one "current" list**: 0.159.1's notes go on top of 0.158's point releases, and the entry now
+    points at `docs/0.159/`.

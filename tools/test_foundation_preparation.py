@@ -41,10 +41,16 @@ class FoundationPreparationTests(unittest.TestCase):
         # (0.157.1 = 1571, 0.158 = 1580).
         current=data['current']['version']
         last=labels[-1]
-        self.assertTrue(current==f'0.{133+len(labels)}' or current.startswith(last+'.'),current)
+        following=f'0.{133+len(labels)}'
+        self.assertTrue(current in (following,) or current.startswith((last+'.',following+'.')),current)
         parts=current.split('.')
-        expected=int(parts[1])*10+(int(parts[2]) if len(parts)>2 else 0)
-        self.assertEqual(data['current']['version_code'],expected)
+        if int(parts[1])<159:
+            expected=int(parts[1])*10+(int(parts[2]) if len(parts)>2 else 0)
+            self.assertEqual(data['current']['version_code'],expected)
+        else:
+            # 0.159.1 (BRIEF_0159_1): x10 ran out at 0.158.26 (1606), whose code is above 0.159.1's 1591; from 0.159
+            # the codes simply keep rising, so the Shield always takes the new APK as an update.
+            self.assertGreater(data['current']['version_code'],1606)
         self.assertNotIn('0.132',labels)
         self.assertNotIn('0.1',labels)
 
