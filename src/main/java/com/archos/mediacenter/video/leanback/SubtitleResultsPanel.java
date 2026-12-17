@@ -267,7 +267,8 @@ public final class SubtitleResultsPanel {
     static final String R59_TOP_LINE = "subtitles.result.top";
 
     /** The narrowest the results panel gets at 1080p (the language row and a short result). */
-    static final int MIN_WIDTH_1080P = 640;
+    /** R59: low enough that a short result sets the width; the language row is measured on its own. */
+    static final int MIN_WIDTH_1080P = 420;
 
     /** How much wider than its widest result line (title and pills) the panel is: "a little wider" (R59). */
     static final int SPARE_1080P = 48;

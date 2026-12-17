@@ -404,7 +404,9 @@ public final class PreviewMoviePage extends ScrollView {
         applyPageMargins();
         super.onMeasure(widthSpec, heightSpec);
         // Resolve provider geometry during measurement so the first rendered frame matches Play.
-        int actionHeight = Math.max(dp(44), play.getMeasuredHeight());
+        // R178: exactly Play's height (the one 66 px small box); the old 44 dp floor made it taller.
+        int actionHeight = play.getMeasuredHeight() > 0 ? play.getMeasuredHeight()
+                                                        : dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP));
         boolean changed = false;
         for (int n = 0; n < providerActions.getChildCount(); n++) {
             View provider = providerActions.getChildAt(n);

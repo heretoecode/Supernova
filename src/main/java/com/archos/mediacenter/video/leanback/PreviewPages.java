@@ -3772,6 +3772,16 @@ public final class PreviewPages extends FrameLayout {
                     LinearLayout.LayoutParams cardSize =
                         new LinearLayout.LayoutParams(TvLayout.heroWidth(getContext()), cardHeight);
                     cardSize.gravity = Gravity.CENTER_HORIZONTAL;
+                    // R183: when the list's top padding runs past the hero's place (y 124 instead of 112), the card
+                    // is lifted into it from the first frame, not only after a later layout.
+                    int past = TvLayout.heroTop(getContext()) - list.getPaddingTop();
+                    if (past < 0) {
+                        cardSize.topMargin = past;
+                        v.setClipChildren(false);
+                        v.setClipToPadding(false);
+                        list.setClipToPadding(false);
+                        list.setClipChildren(false);
+                    }
                     v.addView(featured, cardSize);
                     // R183 (owner, 14 Dec: Home's hero sat at y 124, Details' at 112): the card's top lands exactly at
                     // the one hero top (112 px at 1080p) wherever the list itself starts on the screen.
