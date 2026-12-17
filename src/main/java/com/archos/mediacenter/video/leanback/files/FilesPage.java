@@ -997,12 +997,17 @@ public final class FilesPage extends LinearLayout
                                                 || System.currentTimeMillis() - finishedAt(progress) < DONE_SHOWS_MS)
             ? narrate(progress) + (waiting.isEmpty() ? "" : " · " + waiting.size() + " more waiting")
             : scanLabel(scanning, scanPercent());
-        TextView control = text(words, 18, Color.WHITE);
+        // R210 (owner, 17 Dec): in the tab words' size and weight, so the tab row reads as one row (its capitals
+        // were 6 px taller); the same 66 px box as the tabs, so the centres line up.
+        TextView control = text(words, com.archos.mediacenter.video.leanback.PageTabs.TEXT_SP, Color.WHITE);
+        control.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL));
+        control.setIncludeFontPadding(false);
+        control.setHeight(com.archos.mediacenter.video.leanback.PageTabs.boxHeight(getContext()));
         // Fixed-width digits, so the words never jiggle as numbers change (FILES.md).
         control.setFontFeatureSettings("tnum");
         control.setSingleLine(true);
         control.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-        PreviewIcon.apply(control, "scan", 16);
+        PreviewIcon.apply(control, "scan", com.archos.mediacenter.video.leanback.PageTabs.ICON);
         // R33 (owner, 10 Dec; FILES.md): the ⟳ is pinned at the right margin and the words grow leftwards from it.
         android.graphics.drawable.Drawable icon = control.getCompoundDrawables()[0];
         control.setCompoundDrawables(null, null, icon, null);
