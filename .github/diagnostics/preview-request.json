@@ -1,5 +1,5 @@
 {
- "purpose": "0.159.1 step 1 item 1 (R194): sealed passwords; compile check and its tests",
+ "purpose": "0.159.1 step 1 item 1 (R194): sealed passwords; compile check and its tests (patch file added)",
  "tests": [
   "com.archos.filecorelibrary.samba.SavedPasswordsTest"
  ],
