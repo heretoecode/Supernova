@@ -101,9 +101,22 @@ public class ChannelManager {
     private ArrayMap<String, CreateChannelTask> mCreateChannelTasks = new ArrayMap<>();
     private ArrayMap<String, RefreshChannelTask> mRefreshChannelTasks = new ArrayMap<>();
 
+    /**
+     * 0.159.1 item 7 (owner, 17 Dec 2026): NOVA's rows on the Shield's home screen are switched off until "Supernova on
+     * the Shield's home screen" is designed (ROADMAP › To discuss). They could open NOVA's old pages. The code is
+     * parked, not deleted: the real feature decides what to reuse.
+     */
+    static final boolean ENABLED = false;
+
+    private static volatile boolean publishedRowsRemoved;
+
     public static void refreshChannels(Context context) {
         if(!ArchosFeatures.isAndroidTV(context) || Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
             return;
+        if (!ENABLED) {
+            removePublishedRows(context);
+            return;
+        }
         // harmony os for tv claims to be leanback but does not have support for channels: catch IllegalException see #460
         try {
             if (mInstance == null) {
@@ -114,6 +127,35 @@ public class ChannelManager {
         } catch (Exception e) {
             if (DBG) Log.e(TAG, "refreshChannels: caught exception (HarmonyOS?)", e);
         }
+    }
+
+    /**
+     * Takes away the rows NOVA's code already put on the Shield's home screen (once a run, off the main thread). An app
+     * sees only its own channels; deleting a channel deletes its programmes too.
+     */
+    static void removePublishedRows(Context context) {
+        if (publishedRowsRemoved)
+            return;
+        publishedRowsRemoved = true;
+        Context app = context.getApplicationContext();
+        ExecutorService worker = Executors.newSingleThreadExecutor();
+        worker.execute(() -> {
+            int removed = 0;
+            try (Cursor cursor = app.getContentResolver().query(
+                     TvContractCompat.Channels.CONTENT_URI, new String[] {TvContractCompat.Channels._ID}, null, null,
+                     null)) {
+                while (cursor != null && cursor.moveToNext()) {
+                    Uri channel = TvContractCompat.buildChannelUri(cursor.getLong(0));
+                    removed += app.getContentResolver().delete(channel, null, null);
+                }
+            } catch (Exception e) {
+                // HarmonyOS and some boxes have no channel provider: nothing was published there.
+                if (DBG) Log.e(TAG, "removePublishedRows: no channel provider", e);
+            } finally {
+                worker.shutdown();
+            }
+            if (DBG) Log.d(TAG, "removePublishedRows: " + removed);
+        });
     }
 
     public ChannelManager(Context context) {

@@ -480,7 +480,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
 
     /**
      * Flag to update all when back from player, because a lot of things may have been changed in the Video Details
-     * launched from the player (VideoDetailsOverlayActivity)
+     * launched from the player
      * In that case we did not get the update from the Loader because we were in background
      */
     private boolean mResumeFromPlayer;

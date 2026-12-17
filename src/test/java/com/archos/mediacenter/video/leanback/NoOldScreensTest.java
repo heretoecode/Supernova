@@ -197,7 +197,7 @@ public class NoOldScreensTest
         List<String> found = new ArrayList<>();
         String main = read(Path.of("src/main/java/com/archos/mediacenter/video/leanback/MainFragment.java"));
         String listener = between(main, "class MainViewClickedListener", "} else if (item instanceof Icon)");
-        assertTrue("PreviewPages still needs the file boxes", listener.contains("case NETWORK ->"));
+        assertTrue("The local file boxes are still handled here", listener.contains("case FOLDERS ->"));
         check("AndroidManifest.xml", read(Path.of("AndroidManifest.xml")), REMOVED_OLD_LIBRARY_SCREENS, found);
         try (Stream<Path> sources = Files.walk(Path.of("src/main/java")))
         {
@@ -246,6 +246,41 @@ public class NoOldScreensTest
                        read(Path.of(leanback + route)).contains("PreviewShowActivity.intent("));
         }
         assertTrue(read(Path.of("AndroidManifest.xml")).contains("leanback.details.PreviewShowActivity"));
+    }
+
+    /**
+     * 0.159.1 item 6: the other old screens Supernova leaned on. The player's info opens Supernova's technical panel,
+     * not NOVA's Details overlay; NOVA's network root, connection details and per-protocol listings (only reachable
+     * from a Files panel that was never shown) are gone, Files browses inside its own browser; NOVA's collection page
+     * (only reachable from collection rows nothing builds) is gone. WebViewActivity is kept: no page covers it yet.
+     */
+    static final String[] REMOVED_OTHER_OLD_SCREENS = {
+        "VideoDetailsOverlayActivity", "NetworkRootActivity", "NetworkRootFragment", "NetworkShortcutDetailsActivity",
+        "NetworkShortcutDetailsFragment", "NetworkListingFragment", "FtpListingActivity", "SmbListingActivity",
+        "SmbjListingActivity", "SshjListingActivity", "UpnpListingActivity", "WebdavListingActivity",
+        "CollectionActivity", "CollectionFragment", "AllCollectionsGridFragment",
+    };
+
+    @Test
+    public void otherLeanedOnScreensAreGone() throws IOException
+    {
+        List<String> found = new ArrayList<>();
+        check("AndroidManifest.xml", read(Path.of("AndroidManifest.xml")), REMOVED_OTHER_OLD_SCREENS, found);
+        try (Stream<Path> sources = Files.walk(Path.of("src/main/java")))
+        {
+            for (Path source : (Iterable<Path>) sources::iterator)
+            {
+                if (source.toString().endsWith(".java"))
+                {
+                    check(source.getFileName().toString(), read(source), REMOVED_OTHER_OLD_SCREENS, found);
+                }
+            }
+        }
+        assertTrue("Old screens still named: " + found, found.isEmpty());
+        String player = read(Path.of("src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java"));
+        String info = between(player, "private void showNativeVideoInfos()", "private void applyNotificationsMode(");
+        assertTrue("The player's info is Supernova's technical panel", info.contains("PreviewTechnicalInfo.show("));
+        assertTrue(read(Path.of("AndroidManifest.xml")).contains("utils.WebViewActivity"));
     }
 
     @Test

@@ -1,12 +1,12 @@
 {
- "purpose": "0.159.1: item 5 show Details rehomed; test fixes for items 3-4 and schema 65; jar checksums",
+ "purpose": "0.159.1 items 5-7: show Details rehomed, old network/collection/overlay screens out, Shield rows off",
  "tests": [
   "zz.PrintJarDigestsTest",
   "com.archos.mediacenter.video.diagnostics.SlowWorkTest",
   "com.archos.mediaprovider.video.MediaStoreUpgradeTest",
   "com.archos.mediacenter.video.leanback.NoOldScreensTest",
   "com.archos.mediacenter.video.leanback.DetailsOriginTest",
-  "com.archos.mediacenter.video.leanback.WebdavTraversalCompletenessTest"
+  "com.archos.mediacenter.video.leanback.channels.ChannelsOffTest"
  ],
  "variants": {
   "normal": {}

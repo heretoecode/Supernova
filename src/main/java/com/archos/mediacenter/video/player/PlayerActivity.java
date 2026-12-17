@@ -4556,54 +4556,14 @@ public class PlayerActivity extends AppCompatActivity
     {
         Diagnostics.event("playback_technical_open", "player_present", mPlayer != null, "metadata_present",
                           mPlayer != null && mPlayer.getVideoMetadata() != null);
-        if (mPreferences.getBoolean("try_new_ui", false) && isTVMode)
-        {
-            // The old handoff launched a second Details activity and could re-probe the
-            // active network stream when native metadata was absent. Remain in the
-            // owning player lifecycle and render a read-only copy of current metadata.
-            VideoMetadata live = mPlayer == null ? null : mPlayer.getVideoMetadata();
-            PreviewTechnicalInfo.show(this, live == null ? null : new VideoMetadata(live), mUri,
-                                      mPlayer == null ? -1 : mPlayer.getType(), () -> {
-                                          if (mPlayerController != null)
-                                              mPlayerController.showControlBar();
-                                      });
-            return;
-        }
-        mPlayerController.hide();
-
-        Intent intent =
-            new Intent(this, com.archos.mediacenter.video.leanback.details.VideoDetailsOverlayActivity.class);
-
-        if (mPlayer.getType() == IMediaPlayer.TYPE_AVOS && fileExists())
-        {
-            intent.setData(Uri.fromFile(mPlayer.getVideoMetadata().getFile()));
-        }
-        else
-        {
-            intent.setData(mUri);
-        }
-
-        if (mPlayer.getType() == IMediaPlayer.TYPE_AVOS)
-        {
-            intent.putExtra(VideoInfoContract.EXTRA_USE_VIDEO_METADATA, mPlayer.getVideoMetadata());
-        }
-        intent.putExtra(VideoInfoContract.EXTRA_PLAYER_TYPE, mPlayer.getType());
-        intent.putExtra(VideoInfoContract.EXTRA_VIDEO_ID, mVideoId);
-        intent.putExtra(VideoInfoContract.EXTRA_LAUNCHED_FROM_PLAYER, true);
-        // Forward HTTP headers so the info activity can probe the stream with the same headers
-        if (mExtraMap != null && !mExtraMap.isEmpty())
-        {
-            Bundle headersBundle = new Bundle();
-            for (Map.Entry<String, String> entry : mExtraMap.entrySet())
-            {
-                headersBundle.putString(entry.getKey(), entry.getValue());
-            }
-            intent.putExtra("headers", headersBundle);
-            if (log.isDebugEnabled())
-                log.debug("showVideoInfos: forwarding {} headers to info activity", mExtraMap.size());
-        }
-        startActivity(intent);
-        mIsInfoActivityDisplayed = true;
+        // 0.159.1 item 6: always Supernova's technical panel. The old hand-off launched NOVA's Details overlay as a
+        // second activity and could re-probe the active network stream; stay in the player and show a read-only copy.
+        VideoMetadata live = mPlayer == null ? null : mPlayer.getVideoMetadata();
+        PreviewTechnicalInfo.show(this, live == null ? null : new VideoMetadata(live), mUri,
+                                  mPlayer == null ? -1 : mPlayer.getType(), () -> {
+                                      if (mPlayerController != null)
+                                          mPlayerController.showControlBar();
+                                  });
     }
 
     private void applyNotificationsMode(int mode)

@@ -121,7 +121,7 @@ public final class PreviewShowActivity extends LeanbackActivity
     }
 
     @Override
-    protected void onResume()
+    public void onResume()
     {
         super.onResume();
         if (actions != null)

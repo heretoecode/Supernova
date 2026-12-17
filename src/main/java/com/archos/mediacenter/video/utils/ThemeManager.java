@@ -324,7 +324,6 @@ public class ThemeManager {
      * Apply theme to leanback details row presenter
      */
     public void applyDetailsRowTheme(Object detailsRowPresenter, Context context) {
-        // This is used in NetworkShortcutDetailsFragment and similar
         // Reflection or interface needed for leanback components
         try {
             Class<?> clazz = detailsRowPresenter.getClass();

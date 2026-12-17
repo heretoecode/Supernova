@@ -19,8 +19,6 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.R;
 
-import static com.archos.filecorelibrary.smbj.SmbjUtils.isSMBjEnabled;
-import static com.archos.filecorelibrary.sshj.SshjUtils.isSSHjEnabled;
 
 import androidx.activity.BackEventCompat;
 import androidx.activity.OnBackPressedCallback;
@@ -36,12 +34,6 @@ import android.view.KeyEvent;
 import android.view.ViewConfiguration;
 
 import com.archos.mediacenter.video.leanback.SingleFragmentActivity;
-import com.archos.mediacenter.video.leanback.network.ftp.FtpListingActivity;
-import com.archos.mediacenter.video.leanback.network.smb.SmbListingActivity;
-import com.archos.mediacenter.video.leanback.network.smbj.SmbjListingActivity;
-import com.archos.mediacenter.video.leanback.network.sshj.SshjListingActivity;
-import com.archos.mediacenter.video.leanback.network.upnp.UpnpListingActivity;
-import com.archos.mediacenter.video.leanback.network.webdav.WebdavListingActivity;
 
 /** Hosts TV file listings and handles navigation between folders. */
 public abstract  class ListingActivity extends SingleFragmentActivity {
@@ -87,48 +79,6 @@ public abstract  class ListingActivity extends SingleFragmentActivity {
      * when starting info activity in listing fragments
      */
     public static final int REQUEST_INFO_ACTIVITY = 1;
-
-    /**
-     * Return the best Activity class ofr a given Uri
-     * @param uri
-     * @return
-     */
-    public static Class getActivityForUri(Uri uri) {
-        final String scheme = uri.getScheme();
-
-        if ("file".equals(scheme)) {
-            return LocalListingActivity.class;
-        }
-        else if ("smb".equals(scheme)) {
-            if (isSMBjEnabled()) return SmbjListingActivity.class;
-                else return SmbListingActivity.class;
-        }
-        else if ("upnp".equals(scheme)) {
-            return UpnpListingActivity.class;
-        }
-        else if ("webdav".equals(scheme)) {
-            return WebdavListingActivity.class;
-        }
-        else if ("webdavs".equals(scheme)) {
-            return WebdavListingActivity.class;
-        }
-        else if ("smbj".equals(scheme)) {
-            return SmbjListingActivity.class;
-        }
-        else if ("sftp".equals(scheme)) {
-            if (isSSHjEnabled()) return SshjListingActivity.class;
-                else return FtpListingActivity.class;
-        }
-        else if ("sshj".equals(scheme)) {
-            return SshjListingActivity.class;
-        }
-        else if (scheme!=null && scheme.contains("ftp")) { // ftp, sftp, ftps
-            return FtpListingActivity.class;
-        }
-        else {
-            throw new IllegalArgumentException("Found no Activity for "+uri);
-        }
-    }
 
     /**
      * Give Uri to start browsing from.

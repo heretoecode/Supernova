@@ -93,7 +93,6 @@ import com.archos.mediacenter.video.leanback.filebrowsing.ExtStorageListingActiv
 import com.archos.mediacenter.video.leanback.filebrowsing.LocalListingActivity;
 import com.archos.mediacenter.video.leanback.movies.AllFilmsIconBuilder;
 import com.archos.mediacenter.video.leanback.movies.AllMoviesIconBuilder;
-import com.archos.mediacenter.video.leanback.network.NetworkRootActivity;
 import com.archos.mediacenter.video.leanback.overlay.Overlay;
 import com.archos.mediacenter.video.leanback.presenter.BoxItemPresenter;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
@@ -2627,7 +2626,6 @@ public class MainFragment extends ExperimentalBrowseFragment implements LoaderMa
                         i.putExtra(ExtStorageListingActivity.STORAGE_NAME, box.getName());
                         vActivity.startActivity(i);
                     }
-                    case NETWORK -> vActivity.startActivity(new Intent(vActivity, NetworkRootActivity.class));
                     default -> {
                     }
                 }

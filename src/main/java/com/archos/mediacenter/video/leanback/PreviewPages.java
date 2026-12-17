@@ -35,9 +35,6 @@ import com.archos.mediacenter.video.leanback.adapter.GenericNetworkShortcutMappe
 import com.archos.mediacenter.video.leanback.adapter.NetworkShortcutMapper;
 import com.archos.mediacenter.video.leanback.adapter.object.Box;
 import com.archos.mediacenter.video.leanback.adapter.object.Shortcut;
-import com.archos.mediacenter.video.leanback.network.NetworkRootActivity;
-import com.archos.mediacenter.video.leanback.network.NetworkShortcutDetailsActivity;
-import com.archos.mediacenter.video.leanback.network.NetworkShortcutDetailsFragment;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.player.PlayerService;
@@ -133,14 +130,6 @@ public final class PreviewPages extends FrameLayout {
                     render("sources_loaded");
             });
         }, "SupernovaSourceSummary").start();
-    }
-
-    private void openSource(Shortcut source) {
-        getContext().startActivity(
-            new Intent(getContext(),
-                        NetworkShortcutDetailsActivity.class)
-                .putExtra(NetworkShortcutDetailsFragment.EXTRA_SHORTCUT,
-                          source));
     }
 
     private final List<Cell> cells = new ArrayList<>();
@@ -1570,7 +1559,8 @@ public final class PreviewPages extends FrameLayout {
             return;
         files = f;
         if (sharedBrowser != null)
-            sharedBrowser.browser().locations(files, librarySources, savedLocations, this::networkSection);
+            sharedBrowser.browser().locations(files, librarySources, savedLocations, section -> {
+            });
         if (tab == 3 || tab == 0 && snapshot.technical.isEmpty()) {
             // D9 (0.158.8): storage broadcasts come in bursts (27 of 54 renders that changed nothing, 26 Nov);
             // one render after the burst settles.
@@ -2407,12 +2397,6 @@ public final class PreviewPages extends FrameLayout {
                     result.add(entry);
             }
         return result;
-    }
-
-    private void networkSection(String section) {
-        getContext().startActivity(
-            new Intent(getContext(), NetworkRootActivity.class)
-                .putExtra("preview_source_section", section));
     }
 
     private void chart(String name, boolean trend) {
@@ -3838,8 +3822,6 @@ public final class PreviewPages extends FrameLayout {
                 custom.addOnLayoutChangeListener((b, l, t, r, bottom, ol, ot, or, ob) -> centreCustomise(v, custom));
             } else if (c.type == NETWORK) {
                 networkLayout(v);
-            } else if (c.type == NETWORK_PANEL) {
-                bindNetworkPanel(v, c);
             } else if (c.type == SCAN) {
                 v.setOrientation(LinearLayout.VERTICAL);
                 TextView scan = button("Scan Library", () -> PreviewLibraryScan.request(getContext()));
@@ -3963,84 +3945,6 @@ public final class PreviewPages extends FrameLayout {
             }
         }
 
-        private void bindNetworkPanel(LinearLayout v, Cell c) {
-            v.setOrientation(LinearLayout.VERTICAL);
-            v.setGravity(Gravity.TOP);
-            v.setPadding(dp(14), dp(12), dp(14), dp(12));
-            v.setBackground(PreviewDialog.surface(getContext(), false));
-            RecyclerView.LayoutParams size = new RecyclerView.LayoutParams(
-                -1, dp(c.title.equals("Local Storage") || c.title.equals("Discover Devices") ||
-                               c.title.equals("Saved Locations")
-                           ? 145
-                           : 210));
-            size.setMargins(0, 0, dp(10), dp(10));
-            v.setLayoutParams(size);
-            TextView heading = text(c.title, 16);
-            PreviewIcon.apply(heading, c.title, 24);
-            heading.setPadding(0, 0, 0, dp(8));
-            v.addView(heading);
-            if (c.title.equals("Scan Library")) {
-                v.addView(text("Check local storage and library sources for new or changed media.", 12));
-                v.addView(button("Scan Library", () -> PreviewLibraryScan.request(getContext())));
-                TextView status = text(PreviewNetworkScanning.lastResult(getContext()), 12);
-                v.addView(status, new LinearLayout.LayoutParams(-1, dp(70)));
-                status.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (!status.isAttachedToWindow())
-                            return;
-                        status.setText(
-                            NetworkScannerReceiver.isScannerWorking()
-                                ? "Scanning network sources · " +
-                                      NetworkScannerServiceVideo.getFilesFoundCount() +
-                                      " files found"
-                                : PreviewNetworkScanning.lastResult(getContext()));
-                        status.postDelayed(this, 1000);
-                    }
-                });
-            } else if (c.title.equals("Network Scanning")) {
-                v.addView(text("Automatic scanning for your network sources.", 12));
-                int period = NetworkAutoRefresh.getRescanPeriod(getContext());
-                TextView schedule = text(
-                    "Automatic: " + (period > 0 ? "On" : "Off") +
-                        "\nFrequency: " + (period > 0 ? period / 60000 + " minutes" : "Not scheduled") +
-                        "\nSources: " + librarySources.size() + "\n" + PreviewNetworkScanning.lastResult(getContext()),
-                    12);
-                schedule.setLineSpacing(dp(4), 1);
-                schedule.setPadding(0, dp(12), 0, dp(8));
-                v.addView(schedule);
-                v.addView(button("Configure Network Scanning", () -> PreviewNetworkScanning.show(getContext())));
-            } else if (c.title.equals("Local Storage")) {
-                for (Box box : files)
-                    if (box.getBoxId() == Box.ID.FOLDERS || box.getBoxId() == Box.ID.USB ||
-                        box.getBoxId() == Box.ID.SDCARD || box.getBoxId() == Box.ID.OTHER)
-                        v.addView(button(box.getBoxId() == Box.ID.FOLDERS ? "Internal Storage" : box.getName(),
-                                         () -> click.open(new Presenter.ViewHolder(v), box)));
-            } else if (c.title.equals("Discover Devices")) {
-                v.addView(button("Network Computers & NAS", () -> networkSection("smb")));
-                v.addView(button("Media Servers · DLNA/UPnP", () -> networkSection("upnp")));
-            } else {
-                v.addView(text(c.title.equals("Library Sources")
-                                   ? "Indexed network sources appearing in Movies and TV Shows."
-                                   : "Saved browsing locations.",
-                               12));
-                List<Shortcut> sourceList =
-                    c.title.equals("Library Sources") ? librarySources : savedLocations;
-                for (int i = 0; i < Math.min(2, sourceList.size()); i++) {
-                    Shortcut source = sourceList.get(i);
-                    TextView item =
-                        button(source.getName() + " · " + source.getUri().getScheme(), () -> openSource(source));
-                    item.setSingleLine(true);
-                    item.setEllipsize(TextUtils.TruncateAt.END);
-                    v.addView(item, new LinearLayout.LayoutParams(-1, dp(34)));
-                }
-                v.addView(button("Open " + c.title,
-                                 () -> networkSection(c.title.equals("Library Sources") ? "library" : "saved")));
-                if (c.title.equals("Library Sources"))
-                    v.addView(button("Add Network Source", () -> networkSection("add")));
-            }
-        }
-
         private void networkLayout(LinearLayout container) {
             if (tab == 3 && PreferenceManager.getDefaultSharedPreferences(getContext())
                                 .getBoolean(FILES_PAGE_SWITCH, true)) {
@@ -4057,13 +3961,15 @@ public final class PreviewPages extends FrameLayout {
                 sharedBrowser = new PreviewNetworkWorkspace(getContext(), files, librarySources, savedLocations,
                                                             box
                                                             -> click.open(new Presenter.ViewHolder(container), box),
-                                                            PreviewPages.this::networkSection, tab != 0);
+                                                            section -> {
+                                                            }, tab != 0);
                 if (tab == 0)
                     homeSetupBrowser = sharedBrowser;
                 else
                     networkBrowser = sharedBrowser;
             } else
-                sharedBrowser.update(files, librarySources, savedLocations, PreviewPages.this::networkSection);
+                sharedBrowser.update(files, librarySources, savedLocations, section -> {
+            });
             if (sharedBrowser.getParent() instanceof ViewGroup)
                 ((ViewGroup)sharedBrowser.getParent()).removeView(sharedBrowser);
             int browserHeight =
@@ -4077,7 +3983,8 @@ public final class PreviewPages extends FrameLayout {
             }
             container.setLayoutParams(browserSize);
             sharedBrowser.browser().onboarding(tab == 0);
-            sharedBrowser.update(files, librarySources, savedLocations, PreviewPages.this::networkSection);
+            sharedBrowser.update(files, librarySources, savedLocations, section -> {
+            });
             container.addView(sharedBrowser, new LinearLayout.LayoutParams(-1, -1));
             if (networkEntryPending)
                 container.post(PreviewPages.this::requestNetworkEntryFocus);

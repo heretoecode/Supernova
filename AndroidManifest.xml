@@ -1392,11 +1392,6 @@
             android:name="com.archos.mediacenter.video.leanback.tvshow.AnimeShowsByAlphaActivity"
             android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.collections.CollectionActivity"
-            android:exported="true"
-            android:theme="@style/MyLeanbackTheme" />
-
         <!-- 0.159.1 item 5: a show's Details (NOVA's old show page is gone). Exported: the Shield's rows open it. -->
         <activity
             android:name="com.archos.mediacenter.video.leanback.details.PreviewShowActivity"
@@ -1433,10 +1428,6 @@
         <activity android:name="com.archos.mediacenter.video.diagnostics.DiagnosticExportActivity"
             android:exported="false" android:theme="@style/MyLeanbackTheme.Transparent" />
         <activity
-            android:name="com.archos.mediacenter.video.leanback.details.VideoDetailsOverlayActivity"
-            android:theme="@style/MyLeanbackTheme.Transparent" />
-
-        <activity
             android:name="com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity"
             android:theme="@style/MyLeanbackTheme.Transparent" />
 
@@ -1450,38 +1441,6 @@
 
         <activity
             android:name="com.archos.mediacenter.video.leanback.filebrowsing.ExtStorageListingActivity"
-            android:theme="@style/MyLeanbackTheme" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.network.NetworkRootActivity"
-            android:theme="@style/MyLeanbackTheme" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.network.NetworkShortcutDetailsActivity"
-            android:theme="@style/MyLeanbackTheme" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.network.ftp.FtpListingActivity"
-            android:theme="@style/MyLeanbackTheme" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.network.smb.SmbListingActivity"
-            android:theme="@style/MyLeanbackTheme" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.network.upnp.UpnpListingActivity"
-            android:theme="@style/MyLeanbackTheme" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.network.webdav.WebdavListingActivity"
-            android:theme="@style/MyLeanbackTheme" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.network.smbj.SmbjListingActivity"
-            android:theme="@style/MyLeanbackTheme" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.network.sshj.SshjListingActivity"
             android:theme="@style/MyLeanbackTheme" />
 
 
