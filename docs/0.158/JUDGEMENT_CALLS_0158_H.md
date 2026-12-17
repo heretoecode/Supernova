@@ -209,8 +209,8 @@ can be changed later.
 94. **Item 39, passthrough.** The audio output's "compressed or PCM" answer is kept by the player and written to the
     diagnostics report (`audio_output`). The Playback Settings line saying whether passthrough is really on is not
     built: the current engine may not send the answer until the engine build (0.159.2), and the line needs a design.
-95. **Item 40, a stop in the credits.** Trakt counts a stop as watched from 90 %. A stop inside the credits (or the
-    last 5 %, R67) now sends at least 90 %, so Trakt and Supernova agree on what was watched.
+95. **Item 40, a stop in the credits.** Supernova sends a stop as "watched" to Trakt from 90 % (its scrobble
+    threshold). A stop inside the credits (or the last 5 %, R67) now sends at least that, so Trakt and Supernova agree on what was watched.
 96. **Item 40, signing in again with another account.** NOVA's one-call sign-in starts a fresh sync when one account
     replaces another; Supernova's own sign-in no longer syncs a second time in that case.
 97. **Item 39, IPv6 in Add connection.** An address typed with or without brackets is kept bracketed in the saved
