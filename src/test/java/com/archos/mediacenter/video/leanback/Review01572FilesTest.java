@@ -482,6 +482,17 @@ public class Review01572FilesTest
             assertNotNull("Restore opens Settings", opened);
             assertEquals(new File(drive, backupName).getAbsolutePath(),
                          opened.getStringExtra(com.archos.mediacenter.video.leanback.settings.OpenBackup.EXTRA));
+
+            // R159: back from a folder, the drive's list is there at once (kept from the last visit), not rebuilt
+            // from blank placeholders while it is read again.
+            View moviesAgain = page.findViewWithTag(FolderBrowser.itemTag("Movies"));
+            moviesAgain.requestFocus();
+            moviesAgain.performClick();
+            waitForFolder(nav, page);
+            press(host, KeyEvent.KEYCODE_BACK, nav);
+            assertNotNull("The drive's rows show at once", page.findViewWithTag(FolderBrowser.itemTag("Movies")));
+            assertEquals(FolderBrowser.itemTag("Movies"), nav.findFocus().getTag());
+            PreviewPagesTest.capture(nav, "r159-return-at-once");
         }
         finally
         {

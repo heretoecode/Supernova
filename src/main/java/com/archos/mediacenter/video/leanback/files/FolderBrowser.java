@@ -309,11 +309,25 @@ public final class FolderBrowser extends LinearLayout
         crumb.setText(crumbText());
         // Hold focus on the page while the folder is read, so it never jumps to the top bar (F9, F10).
         boolean parked = park();
-        loading = true;
-        items.removeAllViews();
-        // FL2 (owner, 18 Nov 2026): the placeholder cards are back while a folder is read: outlines at once, the
-        // real cards take their place as the folder arrives.
-        placeholders();
+        String key = folder == null ? "" : folder.toString();
+        List<MetaFile2> known = LISTINGS.get(key);
+        if (known != null)
+        {
+            // R159 (owner, 12 Dec): a folder seen before is shown at once as it was, never rebuilt from blank; the
+            // fresh listing below only redraws it if something changed.
+            loading = false;
+            listed = known;
+            render();
+            unpark(parked || holder.isFocused());
+        }
+        else
+        {
+            loading = true;
+            items.removeAllViews();
+            // FL2 (owner, 18 Nov 2026): the placeholder cards are back while a folder is read: outlines at once,
+            // the real cards take their place as the folder arrives.
+            placeholders();
+        }
         LIST.submit(() -> {
             List<MetaFile2> files;
             try
@@ -339,11 +353,50 @@ public final class FolderBrowser extends LinearLayout
                     unpark(holding);
                     return;
                 }
+                LISTINGS.put(key, result);
+                if (known != null && sameListing(known, result))
+                {
+                    return;
+                }
+                if (known != null)
+                {
+                    rememberFocused();
+                }
                 listed = result;
                 render();
                 unpark(holding);
             });
         });
+    }
+
+    /** R159: the last folders listed, kept so a return or a re-entry shows them at once. */
+    private static final Map<String, List<MetaFile2>> LISTINGS =
+        java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<String, List<MetaFile2>>(32, 0.75f, true)
+        {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<String, List<MetaFile2>> eldest)
+            {
+                return size() > 24;
+            }
+        });
+
+    /** True when two listings hold the same names in the same order (a recount never redraws an unchanged one). */
+    static boolean sameListing(List<MetaFile2> before, List<MetaFile2> after)
+    {
+        if (before.size() != after.size())
+        {
+            return false;
+        }
+        for (int index = 0; index < before.size(); index++)
+        {
+            MetaFile2 a = before.get(index);
+            MetaFile2 b = after.get(index);
+            if (!String.valueOf(a.getName()).equals(String.valueOf(b.getName())) || a.isDirectory() != b.isDirectory())
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     private boolean park()
@@ -1581,13 +1634,24 @@ public final class FolderBrowser extends LinearLayout
         return columns;
     }
 
+    /** A mosaic tile is at most a whole card (16:9, 200 × 113 dp at 960 dp wide). */
+    private static final int MOSAIC_W_DP = 200;
+    private static final int MOSAIC_H_DP = 113;
+
     private ImageView picture(String address)
     {
         ImageView art = new ImageView(getContext());
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
         try
         {
-            Picasso.get().load(address).fit().centerCrop().into(art);
+            // R166 (owner, 12 Dec): decoded at the card's size, in the smaller colour format, so mosaics arrive at
+            // once and memory stays flat while browsing; Picasso keeps the small copies in its cache.
+            Picasso.get()
+                .load(address)
+                .resize(dp(MOSAIC_W_DP), dp(MOSAIC_H_DP))
+                .centerCrop()
+                .config(android.graphics.Bitmap.Config.RGB_565)
+                .into(art);
         }
         catch (RuntimeException unavailable)
         {
