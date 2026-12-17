@@ -266,6 +266,17 @@ bundle; a full playback check on the Shield); **0.159.3** the speed pass. Kept a
   the hooks in scanning and backup; no safeguards for old Put.io data or backups (owner: not needed). WebDAV
   untouched. Not parked: no Put.io-specific code wanted.
 
+- **NOVA up to 6.6.15 and the engine since 4 Nov (owner approved 17 Dec; `docs/0.158/NOVA_SINCE_669.md` › "Full
+  check 17 Dec"):** **0.159.1:** slow playback operations logged with their thread (aos-avos b0a50ab), beside the
+  slow-work catcher. **0.159.2:** Dolby Vision (profile 7 → 8.1, profile 5 reshaped on the GPU, HDR metadata to the
+  TV, 8-bit SDR surface; needs libdovi); subtitles (SAMI parsing, projector-mode and 4:3 PGS placement, VobSub
+  proportions, picture-subtitle size and position with Brief B item 10's rows, identical subtitles listed once,
+  redrawn after the surface resizes); the audio-route crash on close (MediaLib 940df10); the active audio sink (the
+  engine half of the compressed-audio event); seek frames shown at once while scrubbing (3697940: the main picture;
+  check whether our Video-frames thumbnails gain from it); the audio delay picker's real limit (7f583da).
+  **0.159.3:** metadata scans stop retrying once the reader has gone, paged by file (MediaLib 4c516d6).
+  Not wanted: the movie year in the player (owner, 17 Dec). The small app fixes went into Brief H item 41b.
+
 <!-- heading kept below for history -->
 ### Earlier plan — [the clean-out was first brought forward to the 0.158 run, 27 Nov: BRIEF_0158_C item 14; its remaining batches moved back here, 3 Dec]
 
