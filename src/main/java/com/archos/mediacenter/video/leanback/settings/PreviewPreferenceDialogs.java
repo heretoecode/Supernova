@@ -59,19 +59,15 @@ final class PreviewPreferenceDialogs {
                 ids.add(values[i].toString());
             }
         }
-        labels.add("Done");
-        ids.add(null);
+        // R132 (owner, 12 Dec): no Done row; each tick saves at once and Back closes (RULES §9).
         Dialog[] dialog = {
             null
         };
         dialog[0] = PreviewDialog.choose(
             f.requireContext(), String.valueOf(p.getTitle()), labels.toArray(new String[0]), -1, checked, false, i -> {
                 String id = ids.get(i);
-                if (id == null) {
-                    if (i == ids.size() - 1)
-                        dialog[0].dismiss();
+                if (id == null)
                     return;
-                }
                 Set<String> next = new HashSet<>(selected);
                 if (!next.remove(id))
                     next.add(id);

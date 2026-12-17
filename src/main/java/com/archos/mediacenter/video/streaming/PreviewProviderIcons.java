@@ -156,15 +156,29 @@ public final class PreviewProviderIcons {
                 icon.setColorFilter(new android.graphics.PorterDuffColorFilter(
                     colour, android.graphics.PorterDuff.Mode.SRC_IN));
         }
-        else
-            icon.setImageDrawable(
-                new ProviderMonogram(provider == null ? "" : provider.name));
+        else {
+            ProviderMonogram letters = new ProviderMonogram(provider == null ? "" : provider.name);
+            icon.setImageDrawable(letters);
+            // R132 (owner, 12 Dec): a service with no mark of ours shows its own colour logo from TMDB's catalogue;
+            // the letters stay only while it loads or if it can't be fetched.
+            android.net.Uri logo = provider == null ? null : logoUri(provider.logo);
+            if (logo != null && "settings.providers".equals(surface))
+                ArtworkRequest.load(icon, logo, media, surface, "logo",
+                    com.squareup.picasso.Picasso.get().load(logo).placeholder(letters).error(letters), true);
+        }
         if ("provider.choice".equals(surface) && icon.getLayoutParams() != null) {
             float d = icon.getResources().getDisplayMetrics().density;
             icon.getLayoutParams().width = Math.round(28 * d);
             icon.getLayoutParams().height = Math.round(17 * d);
             icon.requestLayout();
         }
+    }
+
+    /** R132: TMDB's colour logo for a catalogue path ("/abc.jpg"); null for anything else. Pure. */
+    public static android.net.Uri logoUri(String path) {
+        if (path == null || !path.matches("/[A-Za-z0-9._-]+"))
+            return null;
+        return android.net.Uri.parse("https://image.tmdb.org/t/p/w92" + path);
     }
 
     private PreviewProviderIcons() {

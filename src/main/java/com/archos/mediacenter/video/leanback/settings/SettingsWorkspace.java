@@ -1060,7 +1060,15 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                     return;
                 }
                 if ("trakt_signin".equals(preference.getKey())) {
-                    // Trakt is a page, not a panel or Android screen (owner, 27 Nov; `11a`, `11b`), signed in or out.
+                    // R133 (owner, 12 Dec): signed out, Trakt opens its sign-in pop-up over the blurred page; signed
+                    // in, its page (`11b`).
+                    if (!SettingsTraktPage.signedIn(prefs)) {
+                        TraktSignIn.show(getContext(), () -> {
+                            refresh();
+                            schedule();
+                        });
+                        return;
+                    }
                     select(TRAKT_PAGE);
                     enter();
                     return;

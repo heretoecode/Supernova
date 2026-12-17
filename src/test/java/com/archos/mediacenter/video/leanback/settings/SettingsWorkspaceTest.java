@@ -396,13 +396,19 @@ public class SettingsWorkspaceTest {
         assertNotNull("Services has the Trakt row", root.findViewWithTag("settings.preference.trakt_signin"));
         root.findViewWithTag("settings.preference.trakt_signin").performClick();
         layout();
-        assertNotNull("the signed-out page", tagged("trakt.code"));
-        View qr = tagged("trakt.qr");
+        // R133 (owner, 12 Dec): signed out, Trakt is a pop-up over the blurred page, New code focused.
+        Dialog signIn = ShadowDialog.getLatestDialog();
+        assertNotNull("the sign-in pop-up", signIn);
+        View popUp = signIn.getWindow().getDecorView();
+        assertNotNull(popUp.findViewWithTag("trakt.code"));
+        View qr = popUp.findViewWithTag("trakt.qr");
         assertEquals(SettingsAboutPage.codeSide(host.get().getResources().getDisplayMetrics().heightPixels),
                      qr.getLayoutParams().width);
+        assertTrue("New code is focused", popUp.findViewWithTag("trakt.newcode").hasFocus());
         assertEquals("https://trakt.tv/activate/ABCD1234", SettingsTraktPage.activateLink("ABCD1234"));
-        save("s5-trakt-signed-out");
-        assertTrue(workspace.back());
+        assertEquals("Signed in to Trakt as fixture-viewer", TraktSignIn.signedInLine("fixture-viewer"));
+        com.archos.mediacenter.video.leanback.PreviewPagesTest.captureMenu(signIn, "r133-trakt-sign-in");
+        signIn.dismiss();
         layout();
         View again = root.findViewWithTag("settings.preference.trakt_signin");
         if (again == null) {
@@ -1185,5 +1191,86 @@ public class SettingsWorkspaceTest {
             return; // a block taller than the screen (the subtitle style block) starts on screen; its rows scroll
         assertTrue("tab " + category + ": " + row.getTag() + " ends on screen",
                    rowAt[1] + row.getHeight() <= scrollAt[1] + scroll.getHeight() + 1);
+    }
+
+    /** R130 + R141 + R142 (owner, 12 Dec): Default appearance as standard rows; sentence case; plain wording. */
+    @Test
+    public void r130r140r142DefaultAppearanceRowsAndPlainWording() throws Exception {
+        workspace.open(2, null);
+        layout();
+        TextView heading = (TextView)tagged("settings.heading.Default Appearance");
+        assertEquals("Default appearance", heading.getText().toString());
+        View outline = tagged("settings.subtitle.outline");
+        assertNotNull("Outline is a switch", outline.findViewWithTag("settings.switch"));
+        assertNotNull("each row has its icon", outline.findViewWithTag("settings.row.icon"));
+        assertNotNull(tagged("settings.subtitle.background").findViewWithTag("settings.switch"));
+        assertEquals("Sign in to Trakt first", SettingsLayout.unavailable("trakt_live_scrobbling"));
+        assertEquals("Needs an amplifier that decodes surround",
+                     SettingsLayout.unavailable("player_spatialization_enabled"));
+        assertEquals("Default", SettingsLayout.notChosen("subtitle_default_font"));
+        assertEquals("When to show", SettingsLayout.sentenceCase("When To Show"));
+        assertEquals("Search languages",
+                     com.archos.mediacenter.video.leanback.ChoiceListSearch.prompt("Audio preferred languages"));
+        assertEquals("Everything, settings only, or pick the parts", SettingsLayout.copy("supernova_backup_what")[1]);
+        com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(root, "r130-default-appearance");
+    }
+
+    /** R135 (owner, 12 Dec): JustWatch is a plain credit line under Where to watch, not a row that goes nowhere. */
+    @Test
+    public void r135JustWatchIsAPlainLine() throws Exception {
+        android.content.SharedPreferences prefs =
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(host.get());
+        prefs.edit().putBoolean("streaming_enabled", true).commit();
+        workspace.open(4, null);
+        layout();
+        View credit = root.findViewWithTag("settings.credit.justwatch");
+        if (credit != null) {
+            assertFalse("not focusable", credit.isFocusable());
+            assertEquals("Streaming availability from JustWatch", ((TextView)credit).getText().toString());
+        }
+        assertNull("no JustWatch row", root.findViewWithTag("settings.preference.(JustWatch)"));
+        com.archos.mediacenter.video.leanback.PreviewPagesTest.capture(root, "r135-where-to-watch");
+    }
+
+    /** R137 (owner, 12 Dec): Backups folder › Change opens the one folder picker, never a keyboard. */
+    @Test
+    public void r137ChangeOpensTheFolderPicker() throws Exception {
+        workspace.open(5, null);
+        layout();
+        tagged("settings.preference.supernova_backups_folder").performClick();
+        layout();
+        Dialog picker = ShadowDialog.getLatestDialog();
+        assertNotNull(picker);
+        java.util.ArrayList<View> heading = new java.util.ArrayList<>();
+        picker.getWindow().getDecorView().findViewsWithText(heading, BackupFolderPicker.TITLE,
+                                                            View.FIND_VIEWS_WITH_TEXT);
+        assertFalse("the picker's heading states the task", heading.isEmpty());
+        View focused = picker.getWindow().getDecorView().findFocus();
+        assertNotNull("focus is in the picker", focused);
+        java.util.ArrayList<View> use = new java.util.ArrayList<>();
+        focused.findViewsWithText(use, "Use this folder", View.FIND_VIEWS_WITH_TEXT);
+        assertFalse("focus starts on Use this folder, not New folder", use.isEmpty());
+        com.archos.mediacenter.video.leanback.PreviewPagesTest.captureMenu(picker, "r137-backups-folder-picker");
+        picker.dismiss();
+    }
+
+    /** R138 + R139 + R143: dots before notes; licence text reflowed; QR codes kept once made, never drawn on build. */
+    @Test
+    public void r138r139r143AboutNotesLicenceAndCodes() throws Exception {
+        assertEquals("\u2022  Search finds titles faster", SettingsAboutPage.dotted("Search finds titles faster"));
+        List<String> paragraphs = AboutLists.paragraphs(
+            "Permission is hereby granted, free of charge,\nto any person obtaining a copy.\n\n"
+                + "1. The above copyright notice\nshall be included.\n- A list item\n");
+        assertEquals(3, paragraphs.size());
+        assertEquals("Permission is hereby granted, free of charge, to any person obtaining a copy.",
+                     paragraphs.get(0));
+        assertEquals("1. The above copyright notice shall be included.", paragraphs.get(1));
+        assertEquals("Back returns to the list · Up and Down scroll a page at a time", SettingsAboutPage.LICENCE_KEYS);
+        Bitmap made = SettingsAboutPage.qr("https://example.org");
+        assertSame(made, SettingsAboutPage.keep("https://example.org", made));
+        assertSame("kept once made", made, SettingsAboutPage.kept("https://example.org"));
+        String source = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(
+            "src/main/java/com/archos/mediacenter/video/leanback/settings/SettingsAboutPage.java")), "UTF-8");
+        assertFalse("no code drawn while the page is built", source.contains("code.setImageBitmap(qr("));
     }
 }
