@@ -4,11 +4,16 @@ import android.view.KeyEvent;
 import com.archos.mediacenter.video.leanback.settings.OpenBackup;
 import java.util.Arrays;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /** R155, R156, R157 (FILES.md): which buttons a focused row carries, and the words they lead to. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28)
 public class R155R157RowButtonsTest
 {
     @Test
