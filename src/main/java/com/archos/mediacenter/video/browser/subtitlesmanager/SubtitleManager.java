@@ -816,6 +816,38 @@ public class SubtitleManager {
         }
     }
 
+    /** Step 5 (NOVA 5a13770): a SAMI file (.smi, .sami) beside the video. */
+    public static boolean isSamiTrack(VideoMetadata.SubtitleTrack track)
+    {
+        return isSamiPath(track.isExternal, track.path);
+    }
+
+    static boolean isSamiPath(boolean external, String path)
+    {
+        if (!external || path == null)
+            return false;
+        String lower = path.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".smi") || lower.endsWith(".sami");
+    }
+
+    /** The language a SAMI track declares ("en-GB" gives "en"), or null when it isn't a SAMI track or declares none. */
+    static String samiLanguage(boolean external, String path, String language)
+    {
+        if (!isSamiPath(external, path) || language == null || language.isEmpty())
+            return null;
+        String base = Locale.forLanguageTag(language.replace('_', '-')).getLanguage();
+        return base.isEmpty() ? null : base;
+    }
+
+    /** A multilingual SAMI file names each track's language itself; other files take it from their name. */
+    public static String getExternalTrackLanguage(Context context, VideoMetadata.SubtitleTrack track, String videoPath)
+    {
+        String declared = samiLanguage(track.isExternal, track.path, track.language);
+        if (declared != null)
+            return declared;
+        return getSubLanguageFromSubPathAndVideoPath(context, track.path, videoPath);
+    }
+
     public static String getSubLanguageFromSubPathAndVideoPath(Context context, String subPath, String videoPath) {
         String subFilenameWithoutExtension = stripExtensionFromName(getName(subPath));
         String videoFilenameWithoutExtension = stripExtensionFromName(getName(videoPath));

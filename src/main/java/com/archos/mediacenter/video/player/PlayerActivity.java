@@ -149,6 +149,7 @@ import com.archos.mediacenter.video.utils.AdditionalServiceSingleton;
 import com.archos.mediacenter.video.utils.CodecDiscovery;
 import com.archos.mediacenter.video.utils.MiscUtils;
 import com.archos.mediacenter.video.utils.SubtitlesDownloaderActivity2;
+import com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager;
 import com.archos.mediacenter.video.utils.VideoMetadata;
 import com.archos.mediacenter.video.utils.VideoMetadata.AudioTrack;
 import com.archos.mediacenter.video.utils.VideoMetadata.SubtitleTrack;
@@ -313,7 +314,7 @@ public class PlayerActivity extends AppCompatActivity
     // from WindowManagerPolicy.java ; should be aligned in case of change
     private static final String ACTION_HDMI_PLUGGED = "android.intent.action.HDMI_PLUGGED";
     private static final String EXTRA_HDMI_PLUGGED_STATE = "state";
-    private static final String[] GENERIC_TEXT_SUBTITLE_FORMATS = {"srt", "vtt"};
+    private static final String[] GENERIC_TEXT_SUBTITLE_FORMATS = {"srt", "vtt", "smi", "sami"};
 
     private final ActivityResultLauncher<Intent> subtitleLauncher =
         registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -2814,7 +2815,7 @@ public class PlayerActivity extends AppCompatActivity
         if (track == null)
             return true;
         String language = track.isExternal
-                              ? getSubLanguageFromSubPathAndVideoPath(mContext, track.path, mUri.toString())
+                              ? SubtitleManager.getExternalTrackLanguage(mContext, track, mUri.toString())
                               : track.language;
         if (language == null)
             return true;
@@ -4471,7 +4472,7 @@ public class PlayerActivity extends AppCompatActivity
             if (subtitle != null)
             {
                 String language = subtitle.isExternal
-                                      ? getSubLanguageFromSubPathAndVideoPath(mContext, subtitle.path, mUri.toString())
+                                      ? SubtitleManager.getExternalTrackLanguage(mContext, subtitle, mUri.toString())
                                       : subtitle.language;
                 return PreviewTrackLabel.concise(language, "", "", "Subtitles");
             }
@@ -5931,7 +5932,7 @@ public class PlayerActivity extends AppCompatActivity
                             String language = null;
                             if (track.isExternal)
                             {
-                                language = getSubLanguageFromSubPathAndVideoPath(getApplicationContext(), track.path,
+                                language = SubtitleManager.getExternalTrackLanguage(getApplicationContext(), track,
                                                                                  mUri.toString());
                             }
                             else
@@ -6627,7 +6628,7 @@ public class PlayerActivity extends AppCompatActivity
                     {
                         // external subtitle get name from file
                         lang =
-                            getSubLanguageFromSubPathAndVideoPath(mContext, track.path, vMetadata.getFile().getPath());
+                            SubtitleManager.getExternalTrackLanguage(mContext, track, vMetadata.getFile().getPath());
                         if (log.isDebugEnabled())
                             log.debug("onSubtitleMetadataUpdated: extsub name={}, path={}, videoPath={}, "
                                           + "isExternal={}, langFromPath={}",

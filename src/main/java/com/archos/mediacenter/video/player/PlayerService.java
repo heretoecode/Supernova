@@ -66,6 +66,7 @@ import com.archos.mediacenter.utils.introdb.IntroSegments;
 import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.utils.trakt.TraktService;
 import com.archos.mediacenter.utils.videodb.IndexHelper;
+import com.archos.mediacenter.utils.videodb.PlaybackWatched;
 import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.R;
@@ -243,6 +244,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         private boolean completed;
         /** R68: counted as watched (credits or the end); later saves write the end, never a position. */
         private boolean countedWatched;
+        /** Step 5 (NOVA's watch-history store): this viewing's own session, so an older one never wins. */
+        private String watchSession = UUID.randomUUID().toString();
         private boolean startPositionApplied;
         private long viewedMs, sampleTime;
         private PlaybackViewingCoverage coverage = new PlaybackViewingCoverage();
@@ -261,6 +264,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             lastKnownPositionMs = LAST_POSITION_UNKNOWN;
             completed = false;
             countedWatched = false;
+            watchSession = UUID.randomUUID().toString();
             startPositionApplied = false;
             coverage = new PlaybackViewingCoverage();
             coverageId = -1;
@@ -503,7 +507,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     static final String KEY_AUDIO_FILT =
         "pref_audio_filt_int_key"; // used to be "pref_audio_filt_key", containing a string
     private static final String KEY_AUDIO_FILT_NIGHT = "pref_audio_filt_night_int_key";
-    private static final String[] GENERIC_TEXT_SUBTITLE_FORMATS = {"srt", "vtt"};
+    private static final String[] GENERIC_TEXT_SUBTITLE_FORMATS = {"srt", "vtt", "smi", "sami"};
     private boolean mCallOnDataUriOKWhenVideoInfoIsSet;
     private boolean mIsPreparingSubs;
     private String mSubsFavoriteLanguage;
@@ -1930,7 +1934,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         {
             if (log.isDebugEnabled())
                 log.debug("mTraktWatchingRunnable");
-            if (Player.sPlayer != null)
+            // Step 5 (NOVA de12a72): Trakt hears "watching" only while the video plays, never during a pause.
+            if (Player.sPlayer != null && mPlayerState == PlayerState.PLAYING)
             {
                 mTraktClient.watching(mVideoInfo, getPlayerProgress());
                 mHandler.postDelayed(mTraktWatchingRunnable, Trakt.WATCHING_DELAY_MS);
@@ -1999,7 +2004,24 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         if (why == null)
             return false;
         mPlaybackSession.countedWatched = true;
+        recordWatchedViewing(positionMs);
         return true;
+    }
+
+    /**
+     * Step 5 (NOVA's watch-history store, 43e3d29): the viewing that reached the credits is written once, under its own
+     * session and only if no newer change (a manual watched or unwatched) came after it started. Trakt keeps its own
+     * path (stopTrakt), so nothing is queued for Trakt here and a viewing is never sent twice.
+     */
+    private void recordWatchedViewing(int positionMs)
+    {
+        if (mVideoInfo == null || mVideoInfo.id < 0 || PrivateMode.isActive() || !ViewingHistory.tracking(this))
+            return;
+        mVideoInfo.creditsStartMs = CreditsWatched.creditsStart(getIntroSegments(), getEffectiveDurationMs());
+        boolean recorded = PlaybackWatched.record(getContentResolver(), mVideoInfo, mPlaybackSession.watchSession,
+                                                  positionMs, null);
+        Diagnostics.event("viewing_recorded", "recorded", recorded, "superseded", !recorded, "video_id",
+                          mVideoInfo.id);
     }
 
     private boolean realViewingEligible()
@@ -2098,6 +2120,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     {
         if (log.isDebugEnabled())
             log.debug("pauseTrakt");
+        // Step 5 (NOVA de12a72): the watching timer stops with the pause.
+        mHandler.removeCallbacks(mTraktWatchingRunnable);
         if (mTraktClient != null)
         {
             if (mTraktWatching)
@@ -3738,8 +3762,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     String currentLanguage = null;
                     if (trackAtIndex.isExternal)
                     {
-                        currentLanguage = getSubLanguageFromSubPathAndVideoPath(
-                            getApplicationContext(), trackAtIndex.path, vMetadata.getFile().getPath());
+                        currentLanguage = SubtitleManager.getExternalTrackLanguage(
+                            getApplicationContext(), trackAtIndex, vMetadata.getFile().getPath());
                     }
                     else
                     {
@@ -3835,7 +3859,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                         if (subTrack.isExternal)
                         {
                             // this returns the subtitle format (e.g. SRT/VTT) if subFileName is video.<ext> and videoFileName is video.mkv
-                            lang = getSubLanguageFromSubPathAndVideoPath(getApplicationContext(), subTrack.path,
+                            lang = SubtitleManager.getExternalTrackLanguage(getApplicationContext(), subTrack,
                                                                          vMetadata.getFile().getPath());
                             if (log.isDebugEnabled())
                                 log.debug("onSubtitleMetadataUpdated: subtrack {}, ext sub found lang={} ({})", i, lang,
@@ -4030,7 +4054,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                         String language = null;
                         if (track.isExternal)
                         {
-                            language = getSubLanguageFromSubPathAndVideoPath(getApplicationContext(), track.path,
+                            language = SubtitleManager.getExternalTrackLanguage(getApplicationContext(), track,
                                                                              vMetadata.getFile().getPath());
                         }
                         else
@@ -4181,7 +4205,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             {
                 continue;
             }
-            String language = getSubLanguageFromSubPathAndVideoPath(getApplicationContext(), subtitleTrack.path,
+            String language = SubtitleManager.getExternalTrackLanguage(getApplicationContext(), subtitleTrack,
                                                                     videoMetadata.getFile().getPath());
             if (isGenericTextSubtitleFormat(language))
             {
@@ -4254,7 +4278,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         String language = subtitleTrack.language;
         if (subtitleTrack.isExternal)
         {
-            language = getSubLanguageFromSubPathAndVideoPath(getApplicationContext(), subtitleTrack.path,
+            language = SubtitleManager.getExternalTrackLanguage(getApplicationContext(), subtitleTrack,
                                                              videoMetadata.getFile().getPath());
         }
         if (language == null || language.isEmpty() || isGenericTextSubtitleFormat(language) ||
@@ -4275,7 +4299,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         String subtitleLanguage = subtitleTrack.language;
         if (subtitleTrack.isExternal)
         {
-            subtitleLanguage = getSubLanguageFromSubPathAndVideoPath(getApplicationContext(), subtitleTrack.path,
+            subtitleLanguage = SubtitleManager.getExternalTrackLanguage(getApplicationContext(), subtitleTrack,
                                                                      videoMetadata.getFile().getPath());
         }
         return ISO639codes.isFavoriteLanguageMatch(language, extractLanguageCode(subtitleLanguage));
