@@ -1314,7 +1314,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
             new AlertDialog.Builder(getActivity())
                 .setTitle("Back up Supernova?")
                 .setMessage(
-                    "This backup is unencrypted. Selected configuration and history can reveal private viewing interests. Media, artwork, subtitle files, credentials, accounts, access grants, Put.io associations and legacy Collections are excluded. Filenames and locations are Off by default. Reconnect services, sources and Android permissions separately.")
+                    "This backup is unencrypted. Selected configuration and history can reveal private viewing interests. Media, artwork, subtitle files, credentials, accounts, access grants and legacy Collections are excluded. Filenames and locations are Off by default. Reconnect services, sources and Android permissions separately.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton(
                     "Continue",
@@ -2442,7 +2442,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
             return;
         String count = plan == null ? "every video in your library"
                                     : String.format(java.util.Locale.getDefault(), "%,d videos", plan.total);
-        String question = "Write details files next to " + count + "? Read-only shares such as Put.io are skipped.";
+        String question = "Write details files next to " + count + "? Read-only shares are skipped.";
         String[] choices = {
             "Write details files", "Cancel"
         };

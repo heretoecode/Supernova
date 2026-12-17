@@ -36,7 +36,7 @@ final class AboutLists
     static final String BUILT_ON = "Built On";
     static final String[] GROUPS = {"Player", "Subtitles and Fonts", "Network", "Android", "Other"};
     private static final String[] SERVICE_ORDER = {"TMDB", "Trakt", "OpenSubtitles", "JustWatch", "OMDb",
-                                                   "TheIntroDB", "IntroDB", "ChaptersDB", "Put.io", "YouTube",
+                                                   "TheIntroDB", "IntroDB", "ChaptersDB", "YouTube",
                                                    "Sentry"};
     private static final Map<String, String> SERVICE_LINES = new LinkedHashMap<>();
 
@@ -50,7 +50,6 @@ final class AboutLists
         SERVICE_LINES.put("TheIntroDB", "Skip times");
         SERVICE_LINES.put("IntroDB", "Skip times");
         SERVICE_LINES.put("ChaptersDB", "Chapter names");
-        SERVICE_LINES.put("Put.io", "Cloud files");
         SERVICE_LINES.put("YouTube", "Trailers");
         SERVICE_LINES.put("Sentry", "Crash reports, if on");
     }

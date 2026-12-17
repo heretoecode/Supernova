@@ -60,8 +60,8 @@ public final class TitlePlaybackInventory {
                 try (Cursor rows = database.query("files", new String[] {
                     "_id", "_data"
                 },
-                         "media_type=? AND (_data IS NULL OR _data NOT LIKE ?)", new String[] {
-                             "3", "putio:%"
+                         "media_type=?", new String[] {
+                             "3"
                          }, null,
                          null, "_id ASC")) {
                     while (rows.moveToNext()) {
@@ -69,6 +69,8 @@ public final class TitlePlaybackInventory {
                             || !rows.isNull(1) && rows.getType(1) != Cursor.FIELD_TYPE_STRING)
                             throw new IOException("Invalid receiving playback identity");
                         String uri = rows.isNull(1) ? null : rows.getString(1);
+                        if (PortableLocations.foreign(uri))
+                            continue;
                         StringBuilder hash = new StringBuilder();
                         try {
                             for (byte b : MessageDigest.getInstance("SHA-256").digest(new JSONArray()

@@ -50,7 +50,7 @@ public final class IndexedSourceStoreRecovery {
 
     private static boolean excluded(JSONObject row) throws JSONException {
         String path = row.getString("path");
-        if (path.regionMatches(true, 0, "putio:", 0, 6))
+        if (PortableLocations.foreign(path))
             return true;
         try {
             PortableLocations.locator(path);

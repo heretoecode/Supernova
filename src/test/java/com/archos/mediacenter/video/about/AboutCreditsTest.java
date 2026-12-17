@@ -102,7 +102,7 @@ public class AboutCreditsTest
             }
         }
         for (String service : List.of("TMDB", "TheIntroDB", "IntroDB", "ChaptersDB", "OpenSubtitles", "Trakt",
-                                      "OMDb", "JustWatch via TMDB", "Put.io", "YouTube", "Sentry"))
+                                      "OMDb", "JustWatch via TMDB", "YouTube", "Sentry"))
         {
             assertTrue(service, byId.get("service:" + service).service);
         }

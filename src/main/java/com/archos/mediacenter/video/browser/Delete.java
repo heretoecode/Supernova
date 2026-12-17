@@ -590,7 +590,7 @@ public class Delete {
     private Boolean deletePhysicalFile(Context context, Uri uri) throws Exception {
         synchronized(ProviderDiscoveryGate.LOCK){
         if(ProviderDiscoveryGate.protects(context,uri)){
-            // D6: a file Put.io's own connection looks after is not deleted over WebDAV; say so plainly.
+            // D6: a folder another connection owns is not deleted over WebDAV; say so plainly.
             recordFailure(uri, REASON_PROVIDER, -1, null);
             return false;
         }

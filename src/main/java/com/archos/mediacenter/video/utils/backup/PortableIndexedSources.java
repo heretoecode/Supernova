@@ -13,12 +13,12 @@ import org.json.*;
 public final class PortableIndexedSources {
     public static final String PENDING = "supernova_restore_pending_indexed_sources_v2";
 
-    private static boolean putio(String path) {
-        return path.regionMatches(true, 0, "putio:", 0, 6);
+    private static boolean foreign(String path) {
+        return PortableLocations.foreign(path);
     }
 
     private static boolean excluded(String path) {
-        if (putio(path))
+        if (foreign(path))
             return true;
         try {
             PortableLocations.locator(path);
@@ -71,7 +71,7 @@ public final class PortableIndexedSources {
         JSONArray rows = image.getJSONArray("rows");
         for (int i = 0; i < rows.length(); i++) {
             String path = rows.getJSONObject(i).getString("path");
-            if (!putio(path))
+            if (!foreign(path))
                 values.add(PortableLocations.locator(path));
         }
         return Collections.unmodifiableSet(values);
@@ -96,7 +96,7 @@ public final class PortableIndexedSources {
         for (int i = 0; i < rows.length(); i++) {
             JSONObject row = rows.getJSONObject(i);
             String path = row.getString("path");
-            if (putio(path))
+            if (foreign(path))
                 continue;
             String locator = PortableLocations.locator(path), ref = PortableLocations.reference(locator),
                    name = row.getString("name");

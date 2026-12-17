@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Saved connections reuse the isolated Add Connection probe. Put.io remains owned by PutioSyncScheduler.status(). */
+/** Saved connections reuse the isolated Add Connection probe. */
 public final class SavedConnectionReachability
 {
     private static final ExecutorService WORK = Executors.newSingleThreadExecutor(task -> {

@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback;
 
+import com.archos.mediacenter.video.utils.backup.PortableLocations;
 import android.content.Context;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
@@ -28,8 +29,9 @@ public final class LegacyViewingSnapshot {
             String key = ViewingHistory.identity(entry);
             if (key == null)
                 continue;
-            boolean putio = video.getFileUri() != null && "putio".equalsIgnoreCase(video.getFileUri().getScheme());
-            if (putio) {
+            boolean foreign = video.getFileUri() != null
+                && PortableLocations.foreign(video.getFileUri().toString());
+            if (foreign) {
                 if (key.startsWith("file:"))
                     excluded.add(key);
                 continue;

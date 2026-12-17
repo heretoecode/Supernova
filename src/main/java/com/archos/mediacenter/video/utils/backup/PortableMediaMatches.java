@@ -68,13 +68,14 @@ public final class PortableMediaMatches {
             "_id", VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_TYPE,
             VideoStore.Video.VideoColumns.SCRAPER_M_ONLINE_ID, VideoStore.Video.VideoColumns.SCRAPER_S_ONLINE_ID,
             VideoStore.Video.VideoColumns.SCRAPER_E_SEASON, VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE,
-            VideoStore.Video.VideoColumns.SCRAPER_E_ONLINE_ID, VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_ID
+            VideoStore.Video.VideoColumns.SCRAPER_E_ONLINE_ID, VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_ID,
+            "_data"
         };
         try (Cursor rows = database.query(VideoOpenHelper.VIDEO_VIEW_NAME, projection,
-                 "(_data IS NULL OR _data NOT LIKE ?)", new String[] {
-                     "putio:%"
-                 }, null, null, "_id ASC")) {
+                 null, null, null, null, "_id ASC")) {
             while (rows.moveToNext()) {
+                if (PortableLocations.foreign(rows.isNull(8) ? null : rows.getString(8)))
+                    continue;
                 Long id = number(rows, 0), type = number(rows, 1);
                 if (id == null || id <= 0)
                     throw new IOException("Invalid indexed match owner");
@@ -176,7 +177,7 @@ public final class PortableMediaMatches {
             Video video = physical.video(item.getKey());
             if (video == null)
                 throw new JSONException("Match source is outside the physical inventory");
-            if (video.getFileUri() != null && "putio".equalsIgnoreCase(video.getFileUri().getScheme()))
+            if (video.getFileUri() != null && PortableLocations.foreign(video.getFileUri().toString()))
                 continue;
             String ref = physical.reference(item.getKey());
             Match value = item.getValue();

@@ -1,7 +1,13 @@
 {
- "purpose": "0.159.1 step 1 item 1 (R194): sealed passwords; compile check and its tests (patch file added)",
+ "purpose": "0.159.1 step 1 items 1-2: sealed passwords, Put.io removed; compile check and their tests",
  "tests": [
-  "com.archos.filecorelibrary.samba.SavedPasswordsTest"
+  "com.archos.filecorelibrary.samba.SavedPasswordsTest",
+  "com.archos.mediacenter.video.PutioRemovedTest",
+  "com.archos.mediacenter.video.utils.BackupPrivacyTest",
+  "com.archos.mediacenter.video.utils.BackupCycleTest",
+  "com.archos.mediacenter.video.utils.PortableMediaMatchesTest",
+  "com.archos.mediacenter.video.utils.PortableTitlePlaybackTest",
+  "com.archos.mediacenter.video.about.AboutCreditsTest"
  ],
  "variants": {
   "normal": {}

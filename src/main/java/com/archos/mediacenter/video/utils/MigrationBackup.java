@@ -49,8 +49,12 @@ public final class MigrationBackup {
         Iterator<String> names = root.keys();
         while (names.hasNext()) {
             String name = names.next();
-            if (!name.matches("[A-Za-z0-9_.-]+") || !BackupPrivacy.named(name))
+            if (!name.matches("[A-Za-z0-9_.-]+"))
                 throw new JSONException("Unsupported preference file");
+            if (!BackupPrivacy.named(name)) {
+                // 0.159.1: settings of a service Supernova no longer has are left out; the rest restores.
+                continue;
+            }
             String data = root.getJSONObject(name).toString();
             SettingsBackup.decodePortable(c.getSharedPreferences(name, 0), data, name);
             result.put(name, data);

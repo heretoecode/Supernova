@@ -52,7 +52,7 @@ public final class BackupFormat {
 
     public static String instructions() {
         return "SUPERNOVA BACKUP FORMAT 1.0\nCreated by Supernova " + BuildConfig.VERSION_NAME
-            + "\n\n1. Install a compatible Supernova version.\n2. Open Settings > Advanced > Restore Backup and select this ZIP in Android Files.\n3. Review the backup information, then choose Restore. Existing library and supported settings are replaced together.\n4. Grant storage permissions again where required. Reconnect protected network shares, Trakt, put.io and OpenSubtitles. Credentials, passwords, tokens and sessions are excluded.\n5. Missing storage does not delete your library or viewing progress. Artwork is fetched in the background using retained provider IDs.\n\nThis archive is unencrypted and contains private library, path and viewing-history information. Keep it private.\nLegacy NOVA and pre-format-1.0 backups are unsupported.\n";
+            + "\n\n1. Install a compatible Supernova version.\n2. Open Settings > Advanced > Restore Backup and select this ZIP in Android Files.\n3. Review the backup information, then choose Restore. Existing library and supported settings are replaced together.\n4. Grant storage permissions again where required. Reconnect protected network shares, Trakt and OpenSubtitles. Credentials, passwords, tokens and sessions are excluded.\n5. Missing storage does not delete your library or viewing progress. Artwork is fetched in the background using retained provider IDs.\n\nThis archive is unencrypted and contains private library, path and viewing-history information. Keep it private.\nLegacy NOVA and pre-format-1.0 backups are unsupported.\n";
     }
 
     private BackupFormat() {

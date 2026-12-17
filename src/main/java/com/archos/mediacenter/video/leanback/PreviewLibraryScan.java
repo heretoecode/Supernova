@@ -14,7 +14,6 @@ import android.os.SystemClock;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
 import androidx.preference.PreferenceManager;
-import com.archos.mediacenter.video.streaming.putio.PutioSyncScheduler;
 import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
 import com.archos.mediaprovider.video.NetworkScannerReceiver;
@@ -189,7 +188,6 @@ public final class PreviewLibraryScan
         String origin = Arrays.asList("manual", "startup", "resume", "scheduled").contains(requestedTrigger)
                             ? requestedTrigger
                             : "unknown";
-        PutioSyncScheduler.request(context, origin);
         // Do not confuse metadata/import activity with an active network traversal.
         boolean busy = active();
         if (busy)

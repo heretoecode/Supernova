@@ -61,7 +61,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Toast;
 
-import com.archos.mediaprovider.video.ProviderDiscoveryGate;
 import java.io.File;
 import java.util.Locale;
 
@@ -1184,12 +1183,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             } else if (action.getId() == VideoActionAdapter.ACTION_UNINDEX) {
                 DbUtils.markAsHiddenByUser(getActivity(), mVideo);
             } else if (action.getId() == VideoActionAdapter.ACTION_DELETE) {
-                if (ProviderDiscoveryGate.protects(
-                        requireContext(), mVideo.getFileUri())) {
-                    PreviewDialog.read(requireContext(), "Manage put.io file",
-                        "This file is managed by put.io. Use put.io to delete it; Supernova will not send destructive operations through WebDAV.");
-                    return;
-                }
                 if (mPreviewMovie != null) {
                     PreviewDialog.choose(requireContext(),
                         "Remove or delete file",

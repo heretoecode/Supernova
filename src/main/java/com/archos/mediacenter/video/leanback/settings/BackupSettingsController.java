@@ -76,7 +76,7 @@ public final class BackupSettingsController {
 
     private final List<BackupWorkspace.Paragraph> details = List.of(
         new BackupWorkspace.Paragraph("Your configuration",
-            "Choose each category independently. Media, artwork, subtitle files, credentials, accounts, access grants, Put.io associations and legacy Collections are excluded."),
+            "Choose each category independently. Media, artwork, subtitle files, credentials, accounts, access grants and legacy Collections are excluded."),
         new BackupWorkspace.Paragraph("Privacy and replacement",
             "History can reveal viewing interests. Filenames and locations is Off by default and requires explicit consent. Selected restore categories replace their owned state; selected empty categories clear it. Missing and unselected categories remain unchanged."),
         new BackupWorkspace.Paragraph("Reconnect and verify",

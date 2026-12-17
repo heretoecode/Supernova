@@ -25,7 +25,7 @@ public final class CanonicalMatchMaterial {
     }
     /** Uses the established scraper, including its artwork/cache preparation; does not save native tags. */
     public static final Resolver PROVIDER = (context, requested, file) -> {
-        if (file == null || "putio".equalsIgnoreCase(file.getScheme()))
+        if (file == null || PortableLocations.foreign(file.toString()))
             throw new IOException("Receiving file is unavailable for canonical preparation");
         String[] identity = requested.identity.split(":");
         boolean movie = identity[1].equals("movie");
@@ -84,7 +84,7 @@ public final class CanonicalMatchMaterial {
         PortableMediaMatches.Match requested, Uri receivingFile, long receivingShowId, Long receivingPin,
         Resolver resolver, Preparation preparation) throws IOException {
         if (owner == null || resolver == null || requested == null || receivingFile == null
-            || "putio".equalsIgnoreCase(receivingFile.getScheme())
+            || PortableLocations.foreign(receivingFile.toString())
             || !owner.guard.equals(MediaMatchInventory.guard(owner.videoId, receivingFile.toString())))
             throw new IOException("Canonical restoration requires an owned receiving identification");
         BaseTags tags = verify(requested, resolver.resolve(context, requested, receivingFile));
@@ -219,7 +219,7 @@ public final class CanonicalMatchMaterial {
         public List<OwnedCanonicalBatch> prepare(MediaMatchInventory.Owner owner,
             PortableMediaMatches.Match requested, Uri file, Resolver resolver) throws IOException {
             if (owner == null || requested == null || file == null || resolver == null
-                || "putio".equalsIgnoreCase(file.getScheme())
+                || PortableLocations.foreign(file.toString())
                 || !owner.guard.equals(MediaMatchInventory.guard(owner.videoId, file.toString())))
                 throw new IOException("Receiving canonical target is unavailable");
             ScrapeDetailResult resolved = resolver.resolve(context, requested, file);

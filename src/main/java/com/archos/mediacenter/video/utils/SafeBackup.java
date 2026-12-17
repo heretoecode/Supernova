@@ -36,7 +36,7 @@ public final class SafeBackup {
 
     static boolean allowed(String name) {
         return name.equals("supernova-viewing-history.db") || name.equals("media.db") || name.equals("shortcuts_db")
-            || name.equals("shortcuts2_db") || name.equals("putio-associations.db") || name.equals("manifest.json")
+            || name.equals("shortcuts2_db") || name.equals("manifest.json")
             || name.equals("RESTORE_INSTRUCTIONS.txt") || name.equals("db_version.txt") || name.equals("settings.json")
             || name.equals("named_preferences.json") || name.startsWith("scraper_posters/")
             || name.startsWith("scraper_backdrops/") || name.startsWith("scraper_pictures/");
@@ -62,8 +62,13 @@ public final class SafeBackup {
                         throw new InterruptedIOException("Legacy backup preparation cancelled");
                     String name = entry.getName();
                     File file = child(stage, name);
-                    if (++count > MAX_ENTRIES || !names.add(file.getCanonicalPath()) || !allowed(name))
+                    if (++count > MAX_ENTRIES || !names.add(file.getCanonicalPath()))
                         throw new IOException("Unsupported or duplicate backup entry");
+                    if (!allowed(name)) {
+                        // 0.159.1: a store Supernova no longer keeps (e.g. a removed service's) is left out, unread;
+                        // everything else in the backup still restores.
+                        continue;
+                    }
                     if (entry.isDirectory()) {
                         file.mkdirs();
                         continue;
@@ -117,14 +122,6 @@ public final class SafeBackup {
             if (db.getVersion() != version || !check.moveToFirst() || !"ok".equals(check.getString(0)))
                 throw new IOException("Backup database is damaged");
         }
-        File associations = new File(stage, "putio-associations.db");
-        if (associations.isFile())
-            try (SQLiteDatabase db =
-                     SQLiteDatabase.openDatabase(associations.getPath(), null, SQLiteDatabase.OPEN_READONLY);
-                Cursor check = db.rawQuery("PRAGMA quick_check", null)) {
-                if (db.getVersion() != 2 || !check.moveToFirst() || !"ok".equals(check.getString(0)))
-                    throw new IOException("Unsupported provider association database");
-            }
         File settings = new File(stage, "settings.json");
         if (settings.isFile())
             SettingsBackup.decodePortable(PreferenceManager.getDefaultSharedPreferences(c), read(settings), false);
@@ -134,7 +131,7 @@ public final class SafeBackup {
         if (!new File(stage, "settings.json").isFile())
             throw new IOException("Backup settings are missing");
         for (String database : new String[] {
-            "media.db", "shortcuts_db", "shortcuts2_db", "putio-associations.db"
+            "media.db", "shortcuts_db", "shortcuts2_db"
         }) {
             File file = new File(stage, database);
             if (file.isFile())
@@ -311,7 +308,7 @@ public final class SafeBackup {
         try {
             for (String name : new String[] {
                 "supernova-viewing-history.db", "media.db", "credentials_db",
-                     "shortcuts_db", "shortcuts2_db", "putio-associations.db"
+                     "shortcuts_db", "shortcuts2_db"
             }) {
                 File staged = new File(stage, name);
                 // Legacy1.0 optional absence is not a request to erase the destination's store.
@@ -326,11 +323,6 @@ public final class SafeBackup {
                 swaps.add(new Swap(new File(dest + "-wal"), null, token));
                 swaps.add(new Swap(new File(dest + "-shm"), null, token));
             }
-            // Device-local provider authentication is not portable. Include removal in the
-            // same durable journal so a failed restore brings the existing envelope back.
-            File providerToken = new File(c.getNoBackupFilesDir(), "putio-oauth-v1.bin");
-            swaps.add(new Swap(providerToken, null, token));
-            swaps.add(new Swap(new File(providerToken + ".bak"), null, token));
             File posters = new File(stage, "scraper_posters"), backdrops = new File(stage, "scraper_backdrops"),
                  pictures = new File(stage, "scraper_pictures");
             if (posters.isDirectory())

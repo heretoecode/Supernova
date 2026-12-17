@@ -4,7 +4,6 @@ import com.archos.mediacenter.video.diagnostics.FocusSearchGuard;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
-import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
@@ -53,10 +52,6 @@ import com.archos.mediacenter.video.leanback.details.VideoDetailsActivity;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsFragment;
 import com.archos.mediacenter.video.leanback.settings.PreviewSettings;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
-import com.archos.mediacenter.video.streaming.putio.PutioAccountController;
-import com.archos.mediacenter.video.streaming.putio.PutioServiceStatus;
-import com.archos.mediacenter.video.streaming.putio.PutioSyncScheduler;
-import com.archos.mediacenter.video.streaming.putio.PutioBrowserController;
 import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediacenter.video.utils.VideoUtils;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
@@ -130,7 +125,6 @@ public final class UniversalFileBrowser extends LinearLayout {
     private Consumer<Exception> credentials;
     private Consumer<Uri> locationChanged = ignored -> {
     };
-    private PutioBrowserController putioBrowser;
     private View suppliedDock;
     private Consumer<Uri> directoryChoice;
     private boolean legacyRootsReady, legacyRootsLoading;
@@ -170,10 +164,6 @@ public final class UniversalFileBrowser extends LinearLayout {
         stopDiscovery();
         stopListing();
         clearProvider();
-        if (putioController != null) {
-            putioController.close();
-            putioController = null;
-        }
         section = 0;
         sectionChild = false;
         centreAnchor = null;
@@ -199,7 +189,7 @@ public final class UniversalFileBrowser extends LinearLayout {
         };
         String[] copy = {
             "Browse this device's storage and any USB drives.",
-            "Browse and manage Put.io and any other shares.",
+            "Browse and manage your shares.",
             "Connect to a computer, NAS or server.",
             healthLine(getContext()),
             scheduleLine(getContext()),
@@ -305,7 +295,7 @@ public final class UniversalFileBrowser extends LinearLayout {
             });
             return;
         }
-        // One button for USB drives, library folders and Put.io (the old Scan Now and Scan Library together).
+        // One button for USB drives and library folders (the old Scan Now and Scan Library together).
         if (!PreviewLibraryScan.active()) {
             try {
                 PreviewLibraryScan.request(getContext());
@@ -353,7 +343,7 @@ public final class UniversalFileBrowser extends LinearLayout {
         }
     }
 
-    /** "Put.io › Films · 312 of 1,808" while running; the reason when the last scan failed. */
+    /** "Media server › Films · 312 of 1,808" while running; the reason when the last scan failed. */
     static String progressLine(com.archos.mediacenter.video.scanning.ScanProgress p) {
         if (p.stopping)
             return "Stopping…";
@@ -468,7 +458,6 @@ public final class UniversalFileBrowser extends LinearLayout {
                     break;
                 }
                 networkShares();
-                centreAction("Put.io · Account and Files", this::putio);
                 break;
             case 2:
                 beginConnection();
@@ -509,7 +498,6 @@ public final class UniversalFileBrowser extends LinearLayout {
     private boolean savePassword = true, showPassword;
     private final List<Shortcut> shares = new ArrayList<>();
     private ScrollView inlineScroll;
-    private PutioAccountController putioController;
 
     public void onboarding(boolean value) {
         if (onboarding == value)
@@ -769,7 +757,7 @@ public final class UniversalFileBrowser extends LinearLayout {
             else if (next == 2)
                 networkShares();
             else if (next == 3)
-                cloud();
+                networkShares();
             else if (next == 4)
                 allLocations();
             else
@@ -857,7 +845,6 @@ public final class UniversalFileBrowser extends LinearLayout {
             SharedThreePanel.heading(items, "Saved and indexed locations");
         for (Shortcut source : shares)
             sourceRow(source);
-        centreAction("put.io · Browse Files", this::openPutioAccount);
     }
 
     private void healthHome() {
@@ -1004,43 +991,6 @@ public final class UniversalFileBrowser extends LinearLayout {
         return true;
     }
 
-    private void openPutioAccount() {
-        if (putioController != null)
-            putioController.close();
-        putioController =
-            PutioAccountController.attach(getContext(), items);
-        if (putioController != null && networkLayout != null) {
-            putioController.cancelWith(() -> {
-                if (putioController != null)
-                    putioController.close();
-                putioController = null;
-                putio();
-                focusCentre();
-            });
-            putioController.browseWith((account, folder, name) -> {
-                stopDiscovery();
-                workspaceMode(true);
-                Context owner = getContext();
-                while (owner instanceof ContextWrapper && !(owner instanceof Activity))
-                    owner = ((ContextWrapper) owner).getBaseContext();
-                if (owner instanceof Activity)
-                    putioBrowser = new PutioBrowserController(
-                        (Activity) owner, this, account, folder, name,
-                        ()
-                            -> {
-                            clearProvider();
-                            putio();
-                            focusCentre();
-                        },
-                        () -> {
-                            clearProvider();
-                            putio();
-                            openPutioAccount();
-                        });
-            });
-        }
-    }
-
     /** Provider callbacks respect both the retained rail and the new navigation destinations. */
     public boolean railFocused() {
         View focused = getRootView().findFocus();
@@ -1063,10 +1013,6 @@ public final class UniversalFileBrowser extends LinearLayout {
             toolbar.removeView(options);
         for (int n = 0; n < toolbar.getChildCount(); n++)
             toolbar.getChildAt(n).setVisibility(VISIBLE);
-        if (putioBrowser != null) {
-            putioBrowser.close();
-            putioBrowser = null;
-        }
         if (suppliedDock != null) {
             NetworkFilesLayout.detach(suppliedDock);
             suppliedDock = null;
@@ -1128,7 +1074,7 @@ public final class UniversalFileBrowser extends LinearLayout {
             items.addView(scanOverview);
             facts.setVisibility(GONE);
             heading.setText("Library Scanning");
-            information.setText("Checks your drives and Put.io for new and removed videos. The Scan now tile on "
+            information.setText("Checks your drives and shares for new and removed videos. The Scan now tile on "
                                 + "Files starts a scan straight away.");
             actions.removeAllViews();
             int period = NetworkAutoRefresh.getRescanPeriod(getContext());
@@ -1449,7 +1395,6 @@ public final class UniversalFileBrowser extends LinearLayout {
         command(title, "Saved locations and indexed roots are distinct from verified connections.", "", () -> {
         });
         centreHeading(title);
-        putioServiceRow();
         if (shares.isEmpty())
             items.addView(SharedThreePanel.text(getContext(), "No network locations saved", 16));
         for (Shortcut source : shares) {
@@ -1461,27 +1406,6 @@ public final class UniversalFileBrowser extends LinearLayout {
         centreAction("Add Network Source", this::beginConnection);
         centreAction("Discover Devices", this::discoverDevices);
         centreAction("Network Scanning", this::scanControls);
-    }
-
-    /** Put.io service row: signed in as, storage, reachable, library sync, and Retry when something failed. */
-    private void putioServiceRow() {
-        if (!prefs.getBoolean("supernova_putio_enabled", true))
-            return;
-        PutioServiceStatus status = PutioSyncScheduler.status();
-        String summary = PutioServiceRow.summary(status, System.currentTimeMillis());
-        TextView row = action(PutioServiceRow.title(status) + "\n" + summary, this::putio);
-        row.setTag("semantic:network.item.putio");
-        row.setContentDescription(PutioServiceRow.title(status) + ". " + summary);
-        items.addView(row);
-        SharedThreePanel.divider(items);
-        if (PutioServiceRow.offersRetry(status)) {
-            centreAction("Retry Put.io", () -> {
-                PutioSyncScheduler.retry(getContext());
-                networkShares();
-            });
-        }
-        if (!"robolectric".equals(android.os.Build.FINGERPRINT))
-            PutioSyncScheduler.refresh(getContext());
     }
 
     private void toggleLocal() {
@@ -1560,10 +1484,6 @@ public final class UniversalFileBrowser extends LinearLayout {
         }
     }
 
-    private void cloud() {
-        putio();
-    }
-
     private void centreToggle(String name, boolean checked, Runnable run) {
         toggleRow(items, name, checked, run);
     }
@@ -1620,30 +1540,6 @@ public final class UniversalFileBrowser extends LinearLayout {
         container.addView(row, new LayoutParams(-1, -2));
     }
 
-    private void putio() {
-        detailParent = () -> openLandingCard(landingSelection);
-        sectionChild = false;
-        command("put.io",
-            "Enabled state is independent of account connection. Disabling retains credentials and library associations. Registered OAuth client configuration is required for a new connection.",
-            "Account / Connection", () -> {
-                openPutioAccount();
-            });
-        centreHeading(networkLayout != null ? "Put.io" : "put.io");
-        boolean enabled = prefs.getBoolean("supernova_putio_enabled", true);
-        centreToggle("Enabled", enabled, () -> {
-            prefs.edit().putBoolean("supernova_putio_enabled", !enabled).apply();
-            putio();
-        });
-        if (enabled) {
-            centreAction("Account / Connection", () -> {
-                openPutioAccount();
-            });
-        } else {
-            actions.removeAllViews();
-            information.setText("Disabled. Saved account connection and library associations are retained.");
-        }
-    }
-
     private void beginConnection() {
         if (networkLayout == null) {
             connectionForm();
@@ -1680,9 +1576,6 @@ public final class UniversalFileBrowser extends LinearLayout {
     /** Choose what you are connecting to, in plain English (mock-up add-connection/01). */
     private void connectionTypes(boolean moreTypes) {
         sectionHeading(items, "Recommended for you");
-        boolean putio = PutioSyncScheduler.status().signedIn;
-        typeRow("cloud", "Put.io", putio ? "Already connected" : "Sign in with your Put.io account · browsing, "
-            + "library sync and search in one", this::putio);
         sectionHeading(items, "On your home network");
         ConnectionRow computer = typeRow("network", "A computer or NAS",
             "Windows, Mac, Linux or a NAS (Synology, QNAP…) · Supernova finds them for you", this::discoverDevices);
@@ -1989,12 +1882,6 @@ public final class UniversalFileBrowser extends LinearLayout {
 
     private void stopDiscovery() {
         discoveryGeneration++;
-        if (putioBrowser != null)
-            clearProvider();
-        if (putioController != null) {
-            putioController.close();
-            putioController = null;
-        }
         if (discovery != null) {
             // X1: a listener already removed is ignored instead of crashing Files.
             if (discoveryListener != null) {
@@ -2876,17 +2763,6 @@ public final class UniversalFileBrowser extends LinearLayout {
             requestExit(this::networkLanding);
             return true;
         }
-        if (putioBrowser != null) {
-            putioBrowser.back();
-            return true;
-        }
-        if (putioController != null && putioController.activeInline()) {
-            putioController.close();
-            putioController = null;
-            putio();
-            focusCentre();
-            return true;
-        }
         if (current != null) {
             List<Uri> trail = ancestors(current);
             if (trail.size() > 1) {
@@ -3117,22 +2993,6 @@ public final class UniversalFileBrowser extends LinearLayout {
             }
             if (key == KeyEvent.KEYCODE_DPAD_UP)
                 return super.dispatchKeyEvent(event);
-        }
-        if (putioController != null && putioController.activeInline() && items.hasFocus()) {
-            if (key == KeyEvent.KEYCODE_BACK || key == KeyEvent.KEYCODE_ESCAPE) {
-                putioController.close();
-                putioController = null;
-                putio();
-                focusCentre();
-                return true;
-            }
-            if (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN) {
-                View next = FocusSearchGuard.findNextFocus(
-                    items, focused, key == KeyEvent.KEYCODE_DPAD_UP ? FOCUS_UP : FOCUS_DOWN);
-                if (next != null && next != focused)
-                    next.requestFocus();
-                return true;
-            }
         }
         if (left.hasFocus()) {
             if (key == KeyEvent.KEYCODE_DPAD_LEFT)

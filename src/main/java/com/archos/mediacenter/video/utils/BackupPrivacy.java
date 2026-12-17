@@ -59,13 +59,13 @@ public final class BackupPrivacy {
         "supernova_library_exclusions", "supernova_browser_grid", "supernova_browser_sort",
         "supernova_onboarding_complete", "supernova_history_migrated", "supernova_history_cleared",
         "supernova_track_viewing_history", "supernova_save_resume", "supernova_backup_history",
-        "supernova_backup_resume", "supernova_putio_enabled", "supernova_integration_trakt",
+        "supernova_backup_resume", "supernova_integration_trakt",
         "supernova_integration_opensubtitles", "text_asset", "time", "title", "total", "trakt_category",
         "trakt_force_pull", "trakt_force_push", "trakt_getfull", "trakt_last_sync", "trakt_live_scrobbling",
         "trakt_signin", "trakt_sync_resume", "trakt_wipe", "try_new_ui", "type", "ui_lang", "ui_zoom", "uimode",
         "uimode_leanback", "used", "user_id", "user_paused_video", "username", "value", "version"));
     private static final Set<String> NAMED = new HashSet<>(
-        Arrays.asList("putio-library-selection-v1", "provider-discovery-ownership-v1", "supernova_library_health_v1"));
+        Arrays.asList("supernova_library_health_v1"));
 
     public static boolean named(String name) {
         return NAMED.contains(name);
@@ -74,11 +74,6 @@ public final class BackupPrivacy {
     public static boolean namedSetting(String name, String key) {
         if (secretKey(key) || !key.equals(cleanText(key)))
             return false;
-        if ("putio-library-selection-v1".equals(name))
-            return key.equals("account") || key.matches("(name|kind|sync|status):[0-9]+:[0-9]+")
-                || key.matches("root:[0-9]+:[0-9]+:(source|path)");
-        if ("provider-discovery-ownership-v1".equals(name))
-            return key.matches("putio(?:-retired)?:[0-9]+:[a-f0-9]+");
         if ("supernova_library_health_v1".equals(name))
             return key.matches("(media|incorrect):[0-9]+") || key.startsWith("offline:") || key.startsWith("problem:");
         return false;

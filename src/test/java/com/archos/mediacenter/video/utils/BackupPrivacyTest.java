@@ -58,7 +58,9 @@ public class BackupPrivacyTest {
         }
         assertEquals("unchanged", target.getString("sentinel", ""));
         assertFalse(BackupPrivacy.named("opensubtitles_credentials"));
-        assertTrue(BackupPrivacy.named("putio-library-selection-v1"));
+        // 0.159.1: Put.io is removed; its settings file is no longer one Supernova keeps.
+        assertFalse(BackupPrivacy.named("putio-library-selection-v1"));
+        assertTrue(BackupPrivacy.named("supernova_library_health_v1"));
     }
 
     @Test
@@ -134,16 +136,15 @@ public class BackupPrivacyTest {
         SharedPreferences source = c.getSharedPreferences("named-schema-test", 0);
         source.edit()
             .putString("opaque_account_blob", "planted-secret")
-            .putString("name:10:20", "Film folder")
-            .putString("root:10:20:source", "https://user:planted-secret@webdav.put.io/Films")
+            .putString("media:10", "Film folder")
             .commit();
-        String data = SettingsBackup.encodePortable(source, "putio-library-selection-v1");
+        String data = SettingsBackup.encodePortable(source, "supernova_library_health_v1");
         assertFalse(data.contains("planted"));
         assertFalse(data.contains("opaque_account_blob"));
         assertTrue(data.contains("Film folder"));
         String hostile = SettingsBackup.encode(source);
         try {
-            SettingsBackup.decodePortable(source, hostile, "putio-library-selection-v1");
+            SettingsBackup.decodePortable(source, hostile, "supernova_library_health_v1");
             fail();
         } catch (JSONException expected) {
         }

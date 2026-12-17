@@ -913,8 +913,6 @@ final class SettingsAboutPage extends LinearLayout
                 return "ID";
             case "ChaptersDB":
                 return "CD";
-            case "Put.io":
-                return "PI";
             default:
                 String letters = service.replaceAll("[^A-Za-z]", "");
                 return letters.length() >= 2 ? letters.substring(0, 2).toUpperCase(java.util.Locale.ROOT) : letters;

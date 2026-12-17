@@ -1550,7 +1550,6 @@
             tools:node="remove" />
 
     <activity android:name="com.archos.mediacenter.video.streaming.PreviewRemoteDetailsActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
-    <activity android:name="com.archos.mediacenter.video.streaming.putio.PutioBrowserActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
     </application>
 
 </manifest>

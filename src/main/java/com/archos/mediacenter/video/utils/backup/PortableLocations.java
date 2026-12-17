@@ -22,6 +22,22 @@ public final class PortableLocations
 {
     private static final Set<String> SCHEMES = Set.of("file", "smb", "ftp", "ftps", "sftp", "nfs", "upnp", "webdav",
                                                       "webdavs", "dav", "davs", "http", "https", "content");
+    /** Every scheme Supernova itself browses or plays; FileCore's internal spellings included. */
+    private static final Set<String> OWN_SCHEMES = Set.of("file", "smb", "smbj", "ftp", "ftps", "sftp", "sshj", "nfs",
+                                                          "upnp", "webdav", "webdavs", "dav", "davs", "http", "https",
+                                                          "content", "zip");
+
+    /**
+     * 0.159.1: a link whose scheme Supernova does not browse (e.g. a removed service's) is never exported, restored
+     * over or prepared; such rows are left exactly as they are. A plain path has no scheme and is not foreign.
+     */
+    public static boolean foreign(String value)
+    {
+        if (value == null)
+            return false;
+        java.util.regex.Matcher scheme = java.util.regex.Pattern.compile("^([A-Za-z][A-Za-z0-9+.-]*):").matcher(value);
+        return scheme.find() && !OWN_SCHEMES.contains(scheme.group(1).toLowerCase(Locale.ROOT));
+    }
     static boolean controls(String text)
     {
         for (int i = 0; i < text.length(); i++)

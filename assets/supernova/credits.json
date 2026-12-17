@@ -2037,18 +2037,6 @@
       "licence_source": "https://www.themoviedb.org/terms-of-use"
     },
     {
-      "id": "service:Put.io",
-      "name": "Put.io",
-      "version": "API v2",
-      "licence": "Service terms; not an open-source software licence",
-      "url": "https://put.io/",
-      "role": "Optional cloud file browsing and playback.",
-      "source": "streaming/putio/PutioReadClient.java",
-      "kind": "service",
-      "notice": "Live service; API version is the client contract, not a shipped server version.",
-      "licence_source": "https://put.io/terms"
-    },
-    {
       "id": "service:YouTube",
       "name": "YouTube",
       "version": "Web player (unversioned)",

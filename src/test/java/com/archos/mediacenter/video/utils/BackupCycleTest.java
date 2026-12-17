@@ -7,7 +7,6 @@ import android.net.Uri;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
-import com.archos.mediacenter.video.streaming.putio.PutioAssociationStore;
 import com.archos.mediaprovider.video.VideoOpenHelper;
 import com.archos.mediascraper.MediaScraper;
 import java.io.*;
@@ -28,10 +27,6 @@ public class BackupCycleTest {
     @Test
     public void actualExportStageAndRestoreRetainLibraryAndNonsecretState() throws Exception {
         Context context = RuntimeEnvironment.getApplication();
-        File providerToken = new File(context.getNoBackupFilesDir(), "putio-oauth-v1.bin");
-        providerToken.getParentFile().mkdirs();
-        Files.write(providerToken.toPath(),
-            "planted-encrypted-provider-envelope".getBytes(StandardCharsets.UTF_8));
         VideoOpenHelper helper = new VideoOpenHelper(context);
         SQLiteDatabase db = helper.getWritableDatabase();
         db.execSQL(
@@ -42,14 +37,6 @@ public class BackupCycleTest {
             credentials.execSQL("CREATE TABLE credentials(password TEXT)");
             credentials.execSQL("INSERT INTO credentials VALUES('planted-credential-secret')");
         }
-        try (PutioAssociationStore associations =
-                 new PutioAssociationStore(context)) {
-            associations.prepare(10, 20, Uri.parse("https://webdav.put.io/Films"));
-        }
-        context.getSharedPreferences("provider-discovery-ownership-v1", 0)
-            .edit()
-            .putString("putio:10:20", "https://webdav.put.io/Films")
-            .commit();
         var preferences = PreferenceManager.getDefaultSharedPreferences(context);
         preferences.edit()
             .putString("preview_home_rows41", "[{\"name\":\"Saved Row\"}]")
@@ -76,7 +63,6 @@ public class BackupCycleTest {
         ViewingHistory.record(context, completed, true);
         ViewingHistory.awaitWrites();
         String archive = HistoricalBackupFixture.export(context);
-        assertTrue("Export keeps device-local authentication", providerToken.isFile());
         File staged;
         try (ZipFile zip = new ZipFile(archive)) {
             assertNull(zip.getEntry("credentials_db"));
@@ -105,19 +91,11 @@ public class BackupCycleTest {
         assertTrue(preferences.getString("supernova_custom_library_page", "").contains("My Page"));
         assertFalse(preferences.contains("trakt_access_token"));
         assertFalse(context.getDatabasePath("credentials_db").exists());
-        assertFalse("Successful restore requires provider sign-in again", providerToken.exists());
         assertTrue(preferences.getBoolean("try_new_ui", false));
-        try (PutioAssociationStore associations =
-                 new PutioAssociationStore(context)) {
-            assertEquals(1, associations.scopes(10).size());
-            assertEquals(20, associations.scopes(10).get(0).folderId);
-        }
         var history = ViewingHistory.read(context);
         assertEquals(12345, history.get("tmdb:movie:99").position);
         assertTrue(history.get("tmdb:tv:123:1:1").completed);
         assertEquals(100, history.get("tmdb:tv:123:1:1").completedAt);
-        assertEquals("https://webdav.put.io/Films",
-            context.getSharedPreferences("provider-discovery-ownership-v1", 0).getString("putio:10:20", ""));
     }
 
     @Test
@@ -169,10 +147,6 @@ public class BackupCycleTest {
                 db.execSQL("CREATE TABLE keep_marker(value TEXT)");
                 db.execSQL("INSERT INTO keep_marker VALUES('OPTIONAL_KEEP')");
             }
-        try (PutioAssociationStore store =
-                 new PutioAssociationStore(context)) {
-            store.prepare(10, 20, Uri.parse("https://webdav.put.io/Films"));
-        }
         File poster =
             new File(MediaScraper.getPosterDirectory(context), "destination-keep.png");
         poster.getParentFile().mkdirs();
@@ -187,7 +161,7 @@ public class BackupCycleTest {
         ViewingHistory.awaitWrites();
         String archive = HistoricalBackupFixture.export(context);
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        Set<String> omitted = Set.of("shortcuts_db", "shortcuts2_db", "putio-associations.db",
+        Set<String> omitted = Set.of("shortcuts_db", "shortcuts2_db",
             ViewingHistory.DATABASE);
         try (ZipFile source = new ZipFile(archive); ZipOutputStream output = new ZipOutputStream(bytes)) {
             for (var entries = source.entries(); entries.hasMoreElements();) {
@@ -216,10 +190,6 @@ public class BackupCycleTest {
                 assertTrue(row.moveToFirst());
                 assertEquals("OPTIONAL_KEEP", row.getString(0));
             }
-        try (PutioAssociationStore store =
-                 new PutioAssociationStore(context)) {
-            assertEquals(1, store.scopes(10).size());
-        }
         assertEquals("ART_KEEP", Files.readString(poster.toPath()));
     }
 }

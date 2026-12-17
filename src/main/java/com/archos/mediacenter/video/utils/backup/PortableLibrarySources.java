@@ -11,7 +11,7 @@ public final class PortableLibrarySources {
                                PENDING = "supernova_restore_pending_sources_v2";
 
     private static boolean excluded(String value) {
-        return value != null && value.regionMatches(true, 0, "putio:", 0, 6);
+        return PortableLocations.foreign(value);
     }
 
     private static Set<String> stored(Map<String, ?> preferences, String key) throws JSONException {

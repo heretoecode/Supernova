@@ -56,7 +56,7 @@ public final class PortableBookmarks {
     }
 
     private static boolean excluded(String value) {
-        return value != null && value.regionMatches(true, 0, "putio:", 0, 6);
+        return PortableLocations.foreign(value);
     }
 
     public static Set<String> locations(JSONObject inventory) throws JSONException {
