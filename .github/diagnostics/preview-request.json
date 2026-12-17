@@ -1,5 +1,5 @@
 {
- "purpose": "0.159.1 step 1 items 1-2: sealed passwords, Put.io removed; compile check and their tests",
+ "purpose": "0.159.1 step 1 items 1-2 (second try): sealed passwords, Put.io removed",
  "tests": [
   "com.archos.filecorelibrary.samba.SavedPasswordsTest",
   "com.archos.mediacenter.video.PutioRemovedTest",

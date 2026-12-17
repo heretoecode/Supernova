@@ -1338,7 +1338,6 @@ public final class UniversalFileBrowser extends LinearLayout {
 
         location("Add Network Source", this::connectionForm);
         location("Discover Devices", this::discoverDevices);
-        location("Cloud Services", this::cloud);
         location("Network Scanning", this::scanControls);
         healthParent = location("Library Health  ›", () -> health(-1));
         healthParent.setTag("semantic:network.category.library_health");
