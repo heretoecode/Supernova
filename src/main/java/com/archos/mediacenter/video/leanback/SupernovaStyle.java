@@ -116,13 +116,17 @@ public final class SupernovaStyle {
         float radius = dp(c, SMALL_BOX_RADIUS_DP);
         StateListDrawable states = new ButtonStates();
         Drawable focused = new Box(FOCUS_FILL, 0, 0, radius, 0);
-        states.addState(new int[] {android.R.attr.state_focused}, focused);
+        // R205 (owner, 17 Dec; RULES §2): while the button's menu is open its window has lost focus, and the button
+        // goes back to its resting outline, as the long-press does; the white box only in a window with focus.
+        states.addState(new int[] {android.R.attr.state_focused, android.R.attr.state_window_focused}, focused);
         states.addState(new int[] {android.R.attr.state_pressed}, focused);
         states.addState(new int[] {-android.R.attr.state_enabled},
                         new Box(0, withAlpha(ON_ARTWORK_OUTLINE, DISABLED_ALPHA), Math.max(1, dp(c, 1)), radius, 0));
         states.addState(new int[] {}, new Box(0, ON_ARTWORK_OUTLINE, Math.max(1, dp(c, 1)), radius, 0));
         view.setBackground(states);
         applyContent(view, true);
+        if (view instanceof TextView)
+            restWhileMenuOpen((TextView) view);
         if (view instanceof TextView) {
             TextView text = (TextView) view;
             int side = dp(c, SMALL_BOX_SIDE_DP);
@@ -132,6 +136,40 @@ public final class SupernovaStyle {
             text.setHeight(dp(c, SMALL_BOX_HEIGHT_DP));
             text.setGravity(Gravity.CENTER);
         }
+    }
+
+    /**
+     * R205: the words and icon of an artwork button follow the same rule as its box: black on the white box only
+     * while its window has focus, white on the outline once a menu has opened over it.
+     */
+    static ColorStateList artworkButtonContent() {
+        return new ColorStateList(
+            new int[][] {
+                {android.R.attr.state_focused, android.R.attr.state_window_focused}, {android.R.attr.state_pressed},
+                {-android.R.attr.state_enabled}, {}},
+            new int[] {FOCUS_TEXT, FOCUS_TEXT, 0x66FFFFFF, TEXT});
+    }
+
+    private static void restWhileMenuOpen(TextView text) {
+        if (Boolean.TRUE.equals(text.getTag(com.archos.mediacenter.video.R.id.supernova_secondary_text)))
+            return;
+        ColorStateList colours = artworkButtonContent();
+        text.setTextColor(colours);
+        Drawable[] relative = text.getCompoundDrawablesRelative();
+        boolean useRelative = relative[0] != null || relative[2] != null;
+        Drawable[] d = useRelative ? relative : text.getCompoundDrawables();
+        for (int i = 0; i < 4; i++) {
+            if (d[i] instanceof StateIcon) {
+                Drawable inner = ((StateIcon) d[i]).icon();
+                Drawable wrapped = new StateIcon(inner, colours);
+                wrapped.setBounds(d[i].getBounds());
+                d[i] = wrapped;
+            }
+        }
+        if (useRelative)
+            text.setCompoundDrawablesRelative(d[0], d[1], d[2], d[3]);
+        else
+            text.setCompoundDrawables(d[0], d[1], d[2], d[3]);
     }
 
     /** Rest: plain, no box that could read as focus; focused: the white box (RULES §3, §12). */
@@ -183,7 +221,17 @@ public final class SupernovaStyle {
         ColorStateList colours = view.getTextColors();
         return colours != null && colours.isStateful() &&
             colours.getColorForState(new int[] {android.R.attr.state_focused}, 0) == FOCUS_TEXT &&
-            colours.getDefaultColor() == TEXT;
+            colours.getDefaultColor() == TEXT || usesArtworkContent(view);
+    }
+
+    /** R205: the artwork button's colours (black only on the white box in a focused window). */
+    static boolean usesArtworkContent(TextView view) {
+        ColorStateList colours = view.getTextColors();
+        int[] focusedWindow = {android.R.attr.state_enabled, android.R.attr.state_focused,
+            android.R.attr.state_window_focused};
+        int[] menuOpen = {android.R.attr.state_enabled, android.R.attr.state_focused};
+        return colours != null && colours.isStateful() && colours.getColorForState(focusedWindow, 0) == FOCUS_TEXT
+            && colours.getColorForState(menuOpen, 0) == TEXT;
     }
 
     /** Destructive action text (e.g. Delete): soft red at rest, deep red on the white focus box. */
@@ -367,9 +415,10 @@ public final class SupernovaStyle {
         boolean useRelative = relative[0] != null || relative[2] != null;
         Drawable[] d = useRelative ? relative : view.getCompoundDrawables();
         boolean changed = false;
+        boolean artwork = usesArtworkContent(view);
         for (int i = 0; i < 4; i++)
             if (isMonochromeIcon(d[i])) {
-                Drawable wrapped = new StateIcon(d[i]);
+                Drawable wrapped = artwork ? new StateIcon(d[i], artworkButtonContent()) : new StateIcon(d[i]);
                 wrapped.setBounds(d[i].getBounds());
                 d[i] = wrapped;
                 changed = true;
@@ -486,11 +535,17 @@ public final class SupernovaStyle {
      */
     public static final class StateIcon extends Drawable implements Drawable.Callback {
         private final Drawable icon;
-        private final ColorStateList colours = buttonContent();
+        private final ColorStateList colours;
         private int current = 0;
 
         public StateIcon(Drawable icon) {
+            this(icon, buttonContent());
+        }
+
+        /** R205: an icon that follows the given colours (an artwork button's, which also need window focus). */
+        public StateIcon(Drawable icon, ColorStateList colours) {
             this.icon = icon;
+            this.colours = colours;
             icon.setCallback(this);
             apply(colours.getDefaultColor());
         }

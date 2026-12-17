@@ -55,7 +55,8 @@ public class R177R178HeroButtonTest
         assertTrue(rest instanceof SupernovaStyle.Box);
         assertEquals("no fill at rest", 0, ((SupernovaStyle.Box) rest).fill());
         assertEquals("70% white outline", SupernovaStyle.ON_ARTWORK_OUTLINE, ((SupernovaStyle.Box) rest).edge());
-        states.setState(new int[] {android.R.attr.state_enabled, android.R.attr.state_focused});
+        states.setState(new int[] {android.R.attr.state_enabled, android.R.attr.state_focused,
+            android.R.attr.state_window_focused});
         Drawable focused = states.getCurrent();
         assertTrue(focused instanceof SupernovaStyle.Box);
         assertEquals(SupernovaStyle.FOCUS_FILL, ((SupernovaStyle.Box) focused).fill());
@@ -66,7 +67,8 @@ public class R177R178HeroButtonTest
         SupernovaStyle.applyArtworkButton(resting);
         TextView play = TvButton.create(c, "Play", () -> { }, false);
         SupernovaStyle.applyArtworkButton(play);
-        play.getBackground().setState(new int[] {android.R.attr.state_enabled, android.R.attr.state_focused});
+        play.getBackground().setState(new int[] {android.R.attr.state_enabled, android.R.attr.state_focused,
+            android.R.attr.state_window_focused});
         row.addView(play, new android.widget.LinearLayout.LayoutParams(-2, -2));
         android.widget.LinearLayout.LayoutParams gap = new android.widget.LinearLayout.LayoutParams(-2, -2);
         gap.leftMargin = 24;
