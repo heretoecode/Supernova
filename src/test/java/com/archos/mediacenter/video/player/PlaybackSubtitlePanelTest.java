@@ -758,12 +758,12 @@ public class PlaybackSubtitlePanelTest {
     }
 
     @Test
-    public void roundTwoStepsInPlaceWithArrowsOnlyOnTheFocusedRow() {
-        // Owner, 19 Nov 2026 (player/33-v15): the value alone at rest, ‹ › only on the focused row.
+    public void roundTwoStepsInPlaceWithSoftArrowsAtRest() {
+        // Owner, 19 Nov 2026 (player/33-v15), R206 (17 Dec; RULES §8): ‹ › always, soft at rest, full on focus.
         View size = row("size");
         View arrow = size.findViewWithTag(PlaybackSubtitlePanel.ARROW_TAG);
         assertNotNull(arrow);
-        assertEquals(0f, arrow.getAlpha(), .001f);
+        assertEquals(.45f, arrow.getAlpha(), .001f);
         assertTrue(size.requestFocus());
         layout(main);
         assertEquals(1f, arrow.getAlpha(), .001f);
@@ -775,7 +775,38 @@ public class PlaybackSubtitlePanelTest {
         assertEquals("OK after the last goes round to the first", 25, model.get("size"));
         assertTrue(row("colour").requestFocus());
         layout(main);
-        assertEquals(0f, arrow.getAlpha(), .001f);
+        assertEquals(.45f, arrow.getAlpha(), .001f);
+    }
+
+    /** R206 (owner, 17 Dec; 23:03:25): Text size and Background opacity showed no ‹ › at rest; every tab checked. */
+    @Test
+    public void everySteppedValueShowsItsArrowsAtRest() throws Exception {
+        for (int tab : new int[] {PlaybackSubtitlePanel.TAB_SUBTITLES, PlaybackSubtitlePanel.TAB_AUDIO,
+                                  PlaybackSubtitlePanel.TAB_PLAYBACK}) {
+            open(tab);
+            layout(main);
+            java.util.List<View> arrows = new java.util.ArrayList<>();
+            collectArrows(main.getWindow().getDecorView(), arrows);
+            for (View arrow : arrows) {
+                if (arrow.getParent() instanceof View && ((View) arrow.getParent()).hasFocus())
+                    continue;
+                assertEquals("‹ › soft at rest on tab " + tab, .45f, arrow.getAlpha(), .001f);
+            }
+            if (tab == PlaybackSubtitlePanel.TAB_SUBTITLES) {
+                assertNotNull(row("size").findViewWithTag(PlaybackSubtitlePanel.ARROW_TAG));
+                assertNotNull(row("opacity").findViewWithTag(PlaybackSubtitlePanel.ARROW_TAG));
+                capture(main, "r206-subtitle-arrows-at-rest");
+            }
+        }
+    }
+
+    private static void collectArrows(View view, java.util.List<View> arrows) {
+        Object tag = view.getTag();
+        if (PlaybackSubtitlePanel.ARROW_TAG.equals(tag) || "delay.less".equals(tag) || "delay.more".equals(tag))
+            arrows.add(view);
+        if (view instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
+                collectArrows(((ViewGroup) view).getChildAt(i), arrows);
     }
 
     @Test

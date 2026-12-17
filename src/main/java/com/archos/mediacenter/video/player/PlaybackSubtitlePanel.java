@@ -508,8 +508,9 @@ final class PlaybackSubtitlePanel extends LinearLayout {
 
     /** Black ink on the white box for a focused row's words and icons; their own colours again at rest (P5). */
     void inkRow(View view, boolean focused) {
-        if (ARROW_TAG.equals(view.getTag()))
-            view.setAlpha(focused ? 1f : 0f);
+        // R206 (owner, 17 Dec; RULES §8): every stepped value shows ‹ › always, soft at rest, full on focus.
+        if (ARROW_TAG.equals(view.getTag()) || "delay.less".equals(view.getTag()) || "delay.more".equals(view.getTag()))
+            view.setAlpha(focused ? 1f : ARROW_REST);
         if (view instanceof TextView && isChosenChip((TextView) view)) {
             // PS6 (RULES §3): on a focused row the chosen chip is black with white text.
             TextView chip = (TextView) view;
@@ -808,8 +809,8 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     }
 
     /**
-     * A named choice that steps in place (owner, 19 Nov 2026; player/33-v15): the value alone at rest, small ‹ ›
-     * either side only on the focused row. Left / Right step; OK steps on, going round to the first after the last.
+     * A named choice that steps in place (owner, 19 Nov 2026; player/33-v15): small ‹ › either side, soft at rest
+     * and full on the focused row (R206, owner, 17 Dec; RULES §8: they were hidden at rest). Left / Right step; OK steps on, going round to the first after the last.
      */
     private TextView cycler(LinearLayout row, Stepper stepper, java.util.function.IntSupplier index,
                             java.util.function.IntSupplier count) {
@@ -820,8 +821,8 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         TextView after = chevron("›");
         before.setTag(ARROW_TAG);
         after.setTag(ARROW_TAG);
-        before.setAlpha(0f);
-        after.setAlpha(0f);
+        before.setAlpha(ARROW_REST);
+        after.setAlpha(ARROW_REST);
         TextView value = text("", M(26), VALUE, false);
         value.setSingleLine(true);
         value.setEllipsize(TextUtils.TruncateAt.END);
@@ -853,6 +854,8 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     }
 
     static final String ARROW_TAG = "cycle.arrow";
+    /** R206 (RULES §8): ‹ › at rest, about 45 %; full on the focused row. */
+    static final float ARROW_REST = .45f;
 
     /**
      * A row that opens a list (RULES §8; PS11): its current value, the value's pills close beside it, then ›.
@@ -894,6 +897,8 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         TextView minus = chevron("‹"), plus = chevron("›");
         minus.setTag("delay.less");
         plus.setTag("delay.more");
+        minus.setAlpha(ARROW_REST);
+        plus.setAlpha(ARROW_REST);
         TextView value = text("", M(26), Color.WHITE, false);
         value.setGravity(Gravity.CENTER);
         value.setTag("value");
