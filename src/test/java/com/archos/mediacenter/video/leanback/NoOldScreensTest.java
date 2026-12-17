@@ -259,6 +259,7 @@ public class NoOldScreensTest
         "NetworkShortcutDetailsFragment", "NetworkListingFragment", "FtpListingActivity", "SmbListingActivity",
         "SmbjListingActivity", "SshjListingActivity", "UpnpListingActivity", "WebdavListingActivity",
         "CollectionActivity", "CollectionFragment", "AllCollectionsGridFragment",
+        "AnimesByAlphaActivity", "AnimeShowsByAlphaActivity", "TvshowsByFragment",
     };
 
     @Test

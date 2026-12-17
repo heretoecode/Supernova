@@ -93,6 +93,8 @@ database.
 | 2 (3 Dec) | The old-UI branches behind `try_new_ui` in 13 files (StreamingActions' two old pop-ups, the streaming button's old size, SeasonFragment's old two-press delete, the old subtitles wizard, the player's old start animation, the old show page switch, the old match-search screens and confirmations, the old network root and shortcut screens, the list rows' old look); then what that left unreachable: the old **rescan screen** (`RescanActivity`, `RescanFragment` and its four step screens) and `SubtitlesWizardFragment` | `try_new_ui` is always on (above), so these branches never ran; the rescan screen was only opened from the old branch | Settings › Library › scan settings still open (Supernova's own); on a network share, Refresh shows the scan panel; Details › More › Subtitles › download opens the subtitle chooser; streaming "On Netflix…" opens the shared pop-up; delete several episodes shows the one warning |
 | 3 (17 Dec, 0.158.26) | The old home's 18 library screens (All movies, Movies by A–Z/genre/rating/year, Anime and anime shows, Non-scraped, All TV shows, Documentaries, TV shows by A–Z/genre/rating, Episodes by date, Collections, Anime collections) with the 41 fragments and loaders only they used; their manifest entries | `try_new_ui` is forced on and the old rows are sealed, so nothing makes those boxes; `NoOldScreensTest.oldHomeLibraryScreensAreGone` fails if any is named again | Every Supernova page opens: Home, Movies, TV Shows, Files, Search, Settings; Details and the player |
 | 4 (17 Dec, 0.158.26) | 46 unused NOVA files: old adapters (`AdapterBy*`, `AdapterDefaultValues*`, `BrowserAdapterCommon`, `CursorAdapterByVideo`, `SeasonsAdapter`, `AllTvShowsAdapter`, `ScraperResultsAdapter`), presenters (`Tvshow*`, `Season*`, `VideoGrid*`, `Metafile2*`, `Episode*`, `MovieBy*`, `ScrapedVideoDetailedPresenter`), dialogs (`DeleteDialog`, `ServerCredentialsDialog`, `UiChoiceDialog`), `FloatingPlayerActivity` (no manifest entry), `ShadowHelper*`, `RoundedRectHelperApi21`, `MyOrbView`, `SummaryListPreference` and the like | Reachability walk: no route from any manifest entry or resource; no test, manifest, resource, ProGuard rule, flavour or string names them | As batch 3 |
+| 5 (17 Dec, 0.159.1) | NOVA's show page (`TvshowActivity`), its season and more-details screens and 6 helpers; the player's info overlay (`VideoDetailsOverlayActivity`); the network root, shortcut and seven listing screens (18 files); collections (3 screens); the two anime A–Z screens; then the 22 files these left orphaned | Every route opens Supernova's own pages (`NoOldScreensTest.oldShowScreensAreGoneAndEveryRouteOpensSupernovaDetails`, `.otherLeanedOnScreensAreGone`); the network screens were reachable only from dead code | A show opens Details from every way in; shares browse and play from Files; the player's info shows the technical panel |
+| 6 (17 Dec, 0.159.1) | Sentry and the observable-scroll library; 11 dead classes (5 NOVA leftovers, 6 retired Supernova UI pieces); 104 unreferenced layouts and pictures (three sweeps) | `UnusedLibrariesRemovedTest`; `tools/test_unused_resources.py` now fails the build if an unreferenced layout or picture comes back | Every page opens; Settings › About lists no Sentry |
 
 ### Shield check list (0.158.26 walkthrough)
 1. Home opens; each row's cards open Details; the top bar reaches every page.
@@ -106,6 +108,29 @@ database.
 Kept from the "named by no code" list, with reasons: `BrowserActivityVideo` (exported MAIN entry), `QueryBrowserActivityVideo`
 (system search intents), `MainActivityStereo` (launcher alias of Supernova's own entry), `SambaPreferenceActivity` and
 `HelpOverlayActivity` (library classes still used by FileCore / MediaLib).
+
+## NOVA screens left (17 Dec, 0.159.1)
+**16 of the first pass's 53 NOVA screens are left**, plus three small NOVA helpers the first pass did not list
+(`VideoPicker`, `FolderPicker`, `SharedPasswordRequest`): 19 in all. (The two anime A–Z screens, named by no code
+since batch 3, went in batch 5.)
+- **Entry points and library screens, kept:** `BrowserActivityVideo`, `QueryBrowserActivityVideo`,
+  `MainActivityStereo`, `VideoPicker` (other apps' "pick a video"), `SambaPreferenceActivity`, `HelpOverlayActivity`,
+  `SharedPasswordRequest`.
+- **Kept, needs a design** (no Supernova page sheet covers them): `ManualVideoScrappingActivity`,
+  `ManualShowScrappingActivity`, `SubtitlesDownloaderActivity2`, `SubtitlesWizardActivity`,
+  `CredentialsManagerPreferenceActivity`, `VideoSettingsLicencesActivity`, `VideoSettingsMoreLeanbackActivity`,
+  `WebViewActivity`, `FolderPicker` (the subtitle fonts folder).
+- **Still named by NOVA's old home (`MainFragment`) and the click listener:** `VideosByListActivity`,
+  `LocalListingActivity`, `ExtStorageListingActivity`. Traced next with the loaders batch.
+
+## Size and method count (0.159.1 item 12)
+Measured by the conformance run's measurement step (`build/measurements.txt` in its evidence). 0.158.26 had no APK
+of its own (owner's choice), so its changes are counted in 0.159.1.
+
+| Build | APK size | Method references |
+| --- | --- | --- |
+| 0.158.25 (signed) | to be filled from the run | |
+| 0.159.1 (with 0.158.26) | to be filled from the run | |
 
 ## Reachability (2 Dec, automated)
 Walking class references from every manifest entry that is not a NOVA screen (plus the exported search and MAIN

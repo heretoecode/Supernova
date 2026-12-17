@@ -1,0 +1,12 @@
+{
+  "note": "0.159.1 item 11. Counts may only go down. Lower a number when it drops; never raise one. A null warning count is recorded from the next green conformance run.",
+  "giant_files": {
+    "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java": 6927,
+    "src/main/java/com/archos/mediacenter/video/player/PlayerService.java": 4852,
+    "src/main/java/com/archos/mediacenter/video/leanback/PreviewPages.java": 4377,
+    "src/main/java/com/archos/mediacenter/video/player/PlayerController.java": 3918,
+    "src/main/java/com/archos/mediacenter/video/leanback/files/FilesPage.java": 3439
+  },
+  "build_warnings": null,
+  "lint_warnings": null
+}

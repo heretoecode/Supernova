@@ -1,6 +1,6 @@
 """Proof, or it isn't done (owner, 30 Nov 2026; CLAUDE.md Definition of done 7).
 
-Reads docs/0.158/DONE_CHECKLIST.md. Every table row is: item | test | render | status. A row whose status is "done"
+Reads docs/0.158/DONE_CHECKLIST.md and docs/0.159/DONE_CHECKLIST.md. Every table row is: item | test | render | status. A row whose status is "done"
 must name at least one test that exists in src/test (a class, or Class.method with the method present in that class)
 and at least one render that a test writes (a PreviewPagesTest.capture name), a render kept in
 docs/0.158/proof/renders/, or a file committed in the repository.
@@ -13,6 +13,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHECKLIST = ROOT / "docs" / "0.158" / "DONE_CHECKLIST.md"
+CHECKLISTS = [CHECKLIST, ROOT / "docs" / "0.159" / "DONE_CHECKLIST.md"]
 TESTS = ROOT / "src" / "test" / "java"
 RENDERS = ROOT / "docs" / "0.158" / "proof" / "renders"
 DONE = "done"
@@ -98,8 +99,10 @@ class DoneChecklistTest(unittest.TestCase):
         self.assertIn("DT3", first[1])
 
     def test_no_false_done(self):
-        found = problems(CHECKLIST.read_text(encoding="utf-8"), test_sources())
-        self.assertEqual([], found, "\n".join(found))
+        sources = test_sources()
+        for checklist in CHECKLISTS:
+            found = problems(checklist.read_text(encoding="utf-8"), sources)
+            self.assertEqual([], found, checklist.name + ":\n" + "\n".join(found))
 
     def test_checker_catches_false_claims(self):
         sources = {"RealTest": 'void provesIt() { PreviewPagesTest.capture(root, "real-render"); }'}

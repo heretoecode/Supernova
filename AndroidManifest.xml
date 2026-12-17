@@ -1388,9 +1388,6 @@
 
 
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.tvshow.AnimeShowsByAlphaActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
         <!-- 0.159.1 item 5: a show's Details (NOVA's old show page is gone). Exported: the Shield's rows open it. -->
         <activity
@@ -1404,9 +1401,6 @@
 
 
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.animes.AnimesByAlphaActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
 
 

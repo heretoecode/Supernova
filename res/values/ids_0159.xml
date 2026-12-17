@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 0.159.1 item 10: ids that old NOVA code still looks up, whose only layouts were unused and removed.
+     The lookups already found nothing (those layouts were never inflated); declaring the ids keeps that so. -->
+<resources>
+    <item name="episode_number_badge" type="id" />
+    <item name="occurencies_container" type="id" />
+    <item name="webview" type="id" />
+</resources>
