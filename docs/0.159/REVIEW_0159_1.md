@@ -3,6 +3,11 @@
 Walkthrough notes for 0.159.1. R numbers carry on after R198 (R196–R198 are in `docs/0.158/REVIEW_0158_25.md` ›
 "For 0.158.27"). Everything here opens the next coding run (the refinement run), ahead of the engine build.
 
+## Installed
+
+- **0.159.1 installed on the Shield on 17 Dec, after 22:40 local time** (owner). Anything in a diagnostics report
+  before then is from 0.158.25 and can be ignored when reading it.
+
 ## Decided 17 Dec, before the walkthrough
 
 - **Item 8, the loaders batch (owner, 17 Dec): scheduled for the next coding run.** It also takes out the three
