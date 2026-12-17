@@ -413,7 +413,7 @@
       "kind": "patch",
       "module": "MediaLib",
       "path": ".github/build/medialib-supernova158j-nova.patch",
-      "sha256": "8496afb4f1f44513f55187d474421a38500330c43a9c705ef6e409a5653cdff1"
+      "sha256": "13f8b1fbbe4470955dd7f1e3864b18de13aac71926e39601c92db57d81261a4d"
     }
   ],
   "supernova155": {
