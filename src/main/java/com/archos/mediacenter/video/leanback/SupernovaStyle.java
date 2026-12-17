@@ -815,34 +815,51 @@ public final class SupernovaStyle {
     /** Group heading text size: 28 px at 1080p, a little larger than rows' second lines (RULES §10). */
     public static final float GROUP_HEADING_SP = 14f;
 
-    /** A group heading with its own icon from its words; the caller's size is kept only if larger than the rule's. */
+    /** A group heading (R204: centred words between two lines); the caller's size is kept if larger than the rule's. */
     public static View groupHeading(Context c, String title, float textSizeSp) {
         return groupHeading(c, title, textSizeSp, headingIcon(title));
     }
 
     /**
-     * R189 (owner, 14 Dec; RULES §5, replaces the centred Title Case words on a line): a heading in a panel or menu
-     * is in sentence case, white, on the left, with its icon, and no lines.
+     * R204 (owner, 17 Dec; replaces R189's "sentence case, white, on the left, with an icon, no lines", which made a
+     * heading read as one more item): a heading in a menu or side panel is its words centred in Title Case, in the
+     * soft heading grey, with a thin line on each side, as before commit 04f0260 (RULES §10). No icon: the lines say
+     * "heading". {@code icon} is kept for callers and not drawn.
      */
     public static View groupHeading(Context c, String title, float textSizeSp, String icon) {
         LinearLayout heading = new LinearLayout(c);
-        heading.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        heading.setGravity(Gravity.CENTER_VERTICAL);
         heading.setFocusable(false);
         heading.setPadding(dp(c, ROW_INSET_DP), dp(c, 6), dp(c, ROW_INSET_DP), dp(c, 2));
+        heading.addView(headingLine(c), headingLineSize(c, false));
         TextView label = new TextView(c);
-        String words = sentence(title);
+        String words = titleCase(title);
         label.setText(words);
         label.setTextSize(Math.max(textSizeSp, GROUP_HEADING_SP));
-        label.setTextColor(Color.WHITE);
-        label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        label.setTextColor(HEADING);
         label.setSingleLine(true);
-        label.setEllipsize(TextUtils.TruncateAt.END);
-        label.setCompoundDrawablePadding(dp(c, 8));
-        PreviewIcon.apply(label, icon, 16);
-        heading.addView(label, new LinearLayout.LayoutParams(-2, -2));
+        heading.addView(label);
+        heading.addView(headingLine(c), headingLineSize(c, true));
         heading.setContentDescription(words);
         heading.setTag("menu.heading");
         return heading;
+    }
+
+    private static View headingLine(Context c) {
+        View line = new View(c);
+        line.setBackgroundColor(HEADING_LINE);
+        line.setTag("menu.heading.line");
+        return line;
+    }
+
+    private static LinearLayout.LayoutParams headingLineSize(Context c, boolean afterText) {
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, Math.max(1, dp(c, .75f)), 1);
+        if (afterText) {
+            size.leftMargin = dp(c, 10);
+        } else {
+            size.rightMargin = dp(c, 10);
+        }
+        return size;
     }
 
     /** Sentence case for a heading: the first word as written, later words lower case unless in capitals (TV). */

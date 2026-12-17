@@ -19,31 +19,17 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /**
- * R189 (owner, 14 Dec; RULES §5): panel and menu headings are in sentence case, white, on the left, with an icon and
- * no lines. R190: in the year list icons go only where they tell items apart.
+ * R189's heading look was replaced by R204 (owner, 17 Dec). R190: in the year list icons go only where they tell
+ * items apart.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, sdk = 28, qualifiers = "w960dp-h540dp-land-xhdpi")
 public class R189R190HeadingsTest
 {
+    /** R204 (owner, 17 Dec) replaces R189's look: see R204HeadingLinesTest. The sentence-case helper stays. */
     @Test
-    public void panelHeadingsAreSentenceCaseWhiteLeftWithAnIconAndNoLines()
+    public void theSentenceCaseHelperKeepsCapitals()
     {
-        Context c = RuntimeEnvironment.getApplication();
-        String[] titles = {"What To Show", "How To Show It", "Quick Choices", "Your Own Range"};
-        String[] expected = {"What to show", "How to show it", "Quick choices", "Your own range"};
-        for (int i = 0; i < titles.length; i++) {
-            View view = SupernovaStyle.groupHeading(c, titles[i], 12f);
-            LinearLayout heading = (LinearLayout) view;
-            assertEquals("only the words, no lines", 1, heading.getChildCount());
-            TextView label = (TextView) heading.getChildAt(0);
-            assertEquals(expected[i], label.getText().toString());
-            assertEquals(Color.WHITE, label.getCurrentTextColor());
-            assertEquals(Gravity.LEFT, heading.getGravity() & Gravity.HORIZONTAL_GRAVITY_MASK);
-            assertNotNull(titles[i] + " has an icon", label.getCompoundDrawablesRelative()[0] != null
-                          ? label.getCompoundDrawablesRelative()[0] : label.getCompoundDrawables()[0]);
-            assertTrue(titles[i] + " has its own icon", SupernovaStyle.headingIcon(titles[i]) != null);
-        }
         assertEquals("Shown on TV", SupernovaStyle.sentence("Shown On TV"));
     }
 
