@@ -99,8 +99,10 @@ public final class PreviewUtilityBackground extends Drawable {
     }
 
     /**
-     * The approved recipe (docs/design/proposals/background-speckle/tv3.html, density 20): base #111215, about 20
-     * grains in every 1,000 pixels at 7–22% white, about 1 in 7 of them at 45%, from a fixed seed.
+     * The approved recipe (docs/design/proposals/background-speckle/tv3.html, density 20): about 20 grains in every
+     * 1,000 pixels at 7–22% white, about 1 in 7 of them at 45%, from a fixed seed. R200 (owner, 17 Dec): the base is
+     * pure black (SPECKLE_BASE), and each grain is mixed from black towards white; the old base #111215 was baked into
+     * every pixel of this opaque bitmap, so the black under it never reached the screen.
      */
     static int[] speckle(int width, int height) {
         final double density = .02;
@@ -108,9 +110,9 @@ public final class PreviewUtilityBackground extends Drawable {
         final double high = .22;
         final double rare = density * .135;
         final double rareAlpha = .45;
-        int baseR = 0x11;
-        int baseG = 0x12;
-        int baseB = 0x15;
+        int baseR = SPECKLE_BASE >> 16 & 0xFF;
+        int baseG = SPECKLE_BASE >> 8 & 0xFF;
+        int baseB = SPECKLE_BASE & 0xFF;
         int[] pixels = new int[width * height];
         long seed = 7;
         for (int i = 0; i < pixels.length; i++) {
