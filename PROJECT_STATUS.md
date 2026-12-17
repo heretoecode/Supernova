@@ -23,6 +23,8 @@ when the owner's usage resets (Tuesday if usage is left), with a fresh diagnosti
 existing history may be lost; once happy, the owner does a fresh install, walks through onboarding (still to be
 built) and restores a backup to test it.
 
+**17 December 2026 (discussion 11).** Brief H is coding (steps 1–4 done and in final testing, step 5 under way). Added to step 5: item 41b, seven small NOVA fixes (6.6.13–6.6.15); the service logos moved to step 4 (31b), no Put.io logo. Full NOVA check to 6.6.15 and the engine since 4 Nov: the rest placed in ROADMAP › 0.159 (Dolby Vision and subtitle fixes in 0.159.2). No movie year in the player. At the 0.158.26 walkthrough, remind the owner about titles showing a year not in their file or folder name (`docs/DISCUSSION_HANDOVER.md` › 17 Dec).
+
 **15 December 2026 (end of discussion 10).** Brief H grew on 13–15 Dec (items 4b–4k, 28b: black background, keyboard box, captions, 66 px boxes, 12 px to the line, the lifted-pen line, one margin, Search genre cards and people, R182–R193); coding starts when the owner pastes `docs/0.158/START_PROMPT_BRIEF_H.md` (with a fresh diagnostics report). Then 0.158.27 (last refinement build), 0.159.1–.3, 0.160. Roadmap additions for 0.159.1 and 0.160 (diagnostics catchers, R194 passwords, clean-up, Put.io removed) and parked items (Google developer verification, Obtainium updates): `docs/DISCUSSION_HANDOVER.md` › 15 Dec.
 
 Earlier, 11 December 2026. **Released: 0.158.25** (signed 11 Dec, run 48792311779). **Brief G is finished:**
