@@ -246,7 +246,8 @@ gets its page sheet before coding (CLAUDE.md, Definition of done).
 0.158.27 becomes the next coding run's first job (with R196–R198 and the stray years); then the engine build and the
 speed build, numbered in turn when they are briefed. **Weekly rhythm:** a coding run one week, the walkthrough and
 refinement discussion the next. The engine's slow-playback tracing (b0a50ab) moved from 0.159.1 to the engine build
-(it needs the engine rebuilt). **ChannelManager: off in 0.159.1** (Claude's recommendation, owner to confirm).
+(it needs the engine rebuilt). **ChannelManager: switched off and parked in 0.159.1** (owner, 17 Dec); decided properly when Supernova's own
+Shield home-screen rows are built.
 
 **Three builds, each with the owner's walkthrough (owner, 12 Dec):** **0.159.1** the rest of the clean-out (the
 screens Supernova still leans on, the old show page above all, and the loaders batch; the easy part goes in

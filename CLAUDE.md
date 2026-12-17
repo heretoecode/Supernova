@@ -102,7 +102,8 @@ and how the owner works. **If you are new: read this file, then the "Start here"
   a build of its own unless the owner says otherwise.
 - **Weekly rhythm (owner, 17 Dec 2026):** one week a coding run that ends with a signed build and a full stop; the
   next week the owner's walkthrough and refinement discussion (no coding); and so on. No coding runs during a
-  walkthrough week (usage). **Order from 17 Dec:** 0.158.26, then 0.159.1 (the clean-out, `docs/0.159/BRIEF_0159_1.md`)
+  walkthrough week (usage). **The usual pattern, not a strict rule:** something clearly broken that the owner flags
+  can be fixed at any time. **Order from 17 Dec:** 0.158.26, then 0.159.1 (the clean-out, `docs/0.159/BRIEF_0159_1.md`)
   in the same run; the owner walks through both on 0.159.1; the refinement fixes (was 0.158.27) open the next coding
   run; then the engine build and the speed build. This replaces the order in the paragraph below.
 - **Foundation phase (owner, 12 Dec 2026; 13 Dec: one more refinement round):** 0.158.26 (Brief H, with the pure
