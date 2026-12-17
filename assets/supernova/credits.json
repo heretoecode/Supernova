@@ -910,9 +910,9 @@
       "url": "https://github.com/nova-video-player/jupnp",
       "role": "Discover and browse UPnP media servers.",
       "source": "docs/foundation/RUNTIME_SBOM.json",
-      "artifact_sha256": "8fe7e18312a80dd28ba5ddb989528859bee6da2a3df979b18fbebcc659b1217b",
+      "artifact_sha256": "2e4db65e44bb6adfc4d1ae57e7be14db5cc512ce1caa913b9668521d8da933ac",
       "text_asset": "foundation/legal/jupnp.txt",
-      "text_sha256": "821ef91d014c3175f42efeb5ac50dba658ad44ccbc672ca5f07b52cf5c483264"
+      "text_sha256": "a3a0bafb71de0d7d8f7679086dfbe7b42feb847ce489d591a4c51a5a2b9c6302"
     },
     {
       "id": "com.github.nova-video-player.jupnp:org.jupnp.support:3.0.6-nova1",
@@ -922,9 +922,9 @@
       "url": "https://github.com/nova-video-player/jupnp",
       "role": "Discover and browse UPnP media servers.",
       "source": "docs/foundation/RUNTIME_SBOM.json",
-      "artifact_sha256": "d0ae63485f84aa057c7ce4732855d8e41036002da19d909bb0ac03676716815d",
+      "artifact_sha256": "8e00b3ace4bd48c8d9fc4d177e4dab509363c7d7ac95550c76015b1b1dd22201",
       "text_asset": "foundation/legal/jupnp.txt",
-      "text_sha256": "821ef91d014c3175f42efeb5ac50dba658ad44ccbc672ca5f07b52cf5c483264"
+      "text_sha256": "a3a0bafb71de0d7d8f7679086dfbe7b42feb847ce489d591a4c51a5a2b9c6302"
     },
     {
       "id": "com.github.nova-video-player.jupnp:org.jupnp:3.0.6-nova1",
@@ -934,9 +934,9 @@
       "url": "https://github.com/nova-video-player/jupnp",
       "role": "Discover and browse UPnP media servers.",
       "source": "docs/foundation/RUNTIME_SBOM.json",
-      "artifact_sha256": "ecd80fa2b163032e7688fdcf9b30c50ebfc755c9b3ac0b3db03d749b5927c72d",
+      "artifact_sha256": "7d1b09b7e10aa39c4ce9c9e4809a09e1d071ba2632923eb67a24fa1fca6460d5",
       "text_asset": "foundation/legal/jupnp.txt",
-      "text_sha256": "821ef91d014c3175f42efeb5ac50dba658ad44ccbc672ca5f07b52cf5c483264"
+      "text_sha256": "a3a0bafb71de0d7d8f7679086dfbe7b42feb847ce489d591a4c51a5a2b9c6302"
     },
     {
       "id": "com.github.nova-video-player:jcifs-ng:v2.1.11-nova14",
@@ -946,9 +946,9 @@
       "url": "https://github.com/nova-video-player/jcifs-ng",
       "role": "Runtime software support for jcifs-ng.",
       "source": "docs/foundation/RUNTIME_SBOM.json",
-      "artifact_sha256": "5d75842fc939c9d9f35f443b5a69f3856a6a78b22320234f498014c5e301b86e",
+      "artifact_sha256": "02480a61f4f4f9f9072b0fbc33c24f85b34a6e83e2550a3a8aaf116cc69375d2",
       "text_asset": "foundation/legal/jcifs-ng.txt",
-      "text_sha256": "d6d53d63c0f1cc23fe8a5571289594858877aaf8136b2657ddcf5c51f0bf1e11"
+      "text_sha256": "2fcd17bb3d25fef4b364b3407be566a3b3c760ffbf7339ab1e915308b846564e"
     },
     {
       "id": "com.github.mwiede:jsch:2.28.9",

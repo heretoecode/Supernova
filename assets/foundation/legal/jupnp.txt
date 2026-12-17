@@ -1,5 +1,5 @@
 com.github.nova-video-player.jupnp:org.jupnp.android:3.0.6-nova1
-Archive SHA-256: 8fe7e18312a80dd28ba5ddb989528859bee6da2a3df979b18fbebcc659b1217b
+Archive SHA-256: 2e4db65e44bb6adfc4d1ae57e7be14db5cc512ce1caa913b9668521d8da933ac
 Licence: CDDL-1.0
 
 COMMON DEVELOPMENT AND DISTRIBUTION LICENSE (CDDL)
@@ -123,9 +123,9 @@ This License represents the complete agreement concerning subject matter hereof.
 As between Initial Developer and the Contributors, each party is responsible for claims and damages arising, directly or indirectly, out of its utilization of rights under this License and You agree to work with Initial Developer and Contributors to distribute such responsibility on an equitable basis. Nothing herein is intended or shall be deemed to constitute any admission of liability.
 
 com.github.nova-video-player.jupnp:org.jupnp.support:3.0.6-nova1
-Archive SHA-256: d0ae63485f84aa057c7ce4732855d8e41036002da19d909bb0ac03676716815d
+Archive SHA-256: 8e00b3ace4bd48c8d9fc4d177e4dab509363c7d7ac95550c76015b1b1dd22201
 Licence: CDDL-1.0
 
 com.github.nova-video-player.jupnp:org.jupnp:3.0.6-nova1
-Archive SHA-256: ecd80fa2b163032e7688fdcf9b30c50ebfc755c9b3ac0b3db03d749b5927c72d
+Archive SHA-256: 7d1b09b7e10aa39c4ce9c9e4809a09e1d071ba2632923eb67a24fa1fca6460d5
 Licence: CDDL-1.0

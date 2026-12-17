@@ -1,7 +1,8 @@
 {
- "purpose": "0.159.1: the jcifs-ng jar checksum",
+ "purpose": "0.159.1: credits inventory for jUPnP 3.0.6-nova1 and jcifs-ng nova14",
  "tests": [
-  "zz.PrintJarDigestsTest"
+  "com.archos.mediacenter.video.about.AboutCreditsTest",
+  "com.archos.mediacenter.video.UnusedLibrariesRemovedTest"
  ],
  "variants": {
   "normal": {}

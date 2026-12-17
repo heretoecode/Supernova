@@ -1177,50 +1177,50 @@
       "legal_family": "OpenJDK desugared libraries"
     },
     {
-      "coordinate": "com.github.nova-video-player.jupnp:org.jupnp.android:3.0.5-nova3",
-      "filename": "org.jupnp.android-3.0.5-nova3.jar",
-      "sha256": "8fe7e18312a80dd28ba5ddb989528859bee6da2a3df979b18fbebcc659b1217b",
+      "coordinate": "com.github.nova-video-player.jupnp:org.jupnp.android:3.0.6-nova1",
+      "filename": "org.jupnp.android-3.0.6-nova1.jar",
+      "sha256": "2e4db65e44bb6adfc4d1ae57e7be14db5cc512ce1caa913b9668521d8da933ac",
       "configuration": "noamazonReleaseRuntimeClasspath",
-      "pom_sha256": "6b7a7c7295d8fde3c5a724bfee416ae80612ee8ecf613ef7e9ba5759cec13135",
+      "pom_sha256": "5135978152ab24f953566128c3098309a0cc4f7aa5a892437c1648edef961622",
       "declared_licences": [],
       "licence": "CDDL-1.0",
       "official_url": "https://github.com/nova-video-player/jupnp",
       "archive_notices": [],
       "legal_family": "JUPnP",
-      "pom_parent": "com.github.nova-video-player.jupnp:bundles:3.0.5-nova3"
+      "pom_parent": "com.github.nova-video-player.jupnp:bundles:3.0.6-nova1"
     },
     {
-      "coordinate": "com.github.nova-video-player.jupnp:org.jupnp.support:3.0.5-nova3",
-      "filename": "org.jupnp.support-3.0.5-nova3.jar",
-      "sha256": "d0ae63485f84aa057c7ce4732855d8e41036002da19d909bb0ac03676716815d",
+      "coordinate": "com.github.nova-video-player.jupnp:org.jupnp.support:3.0.6-nova1",
+      "filename": "org.jupnp.support-3.0.6-nova1.jar",
+      "sha256": "8e00b3ace4bd48c8d9fc4d177e4dab509363c7d7ac95550c76015b1b1dd22201",
       "configuration": "noamazonReleaseRuntimeClasspath",
-      "pom_sha256": "470692112c55c5f4c691e614849cc957e7174a2241d5e5dca419e4afeebb3b21",
+      "pom_sha256": "9e8bcbff39f1d44e10c22e2446c2d3045f6172e17f132ba7a96aef213cb2b317",
       "declared_licences": [],
       "licence": "CDDL-1.0",
       "official_url": "https://github.com/nova-video-player/jupnp",
       "archive_notices": [],
       "legal_family": "JUPnP",
-      "pom_parent": "com.github.nova-video-player.jupnp:bundles:3.0.5-nova3"
+      "pom_parent": "com.github.nova-video-player.jupnp:bundles:3.0.6-nova1"
     },
     {
-      "coordinate": "com.github.nova-video-player.jupnp:org.jupnp:3.0.5-nova3",
-      "filename": "org.jupnp-3.0.5-nova3.jar",
-      "sha256": "ecd80fa2b163032e7688fdcf9b30c50ebfc755c9b3ac0b3db03d749b5927c72d",
+      "coordinate": "com.github.nova-video-player.jupnp:org.jupnp:3.0.6-nova1",
+      "filename": "org.jupnp-3.0.6-nova1.jar",
+      "sha256": "7d1b09b7e10aa39c4ce9c9e4809a09e1d071ba2632923eb67a24fa1fca6460d5",
       "configuration": "noamazonReleaseRuntimeClasspath",
-      "pom_sha256": "eb0f10ae2dd98265f0e31ef916dc1f84ede507fe45e5bc63f658552f5d661507",
+      "pom_sha256": "0d1d736111a5fffce18dc372897b03953de239517587f1bc83a361010f3e6b2c",
       "declared_licences": [],
       "licence": "CDDL-1.0",
       "official_url": "https://github.com/nova-video-player/jupnp",
       "archive_notices": [],
       "legal_family": "JUPnP",
-      "pom_parent": "com.github.nova-video-player.jupnp:bundles:3.0.5-nova3"
+      "pom_parent": "com.github.nova-video-player.jupnp:bundles:3.0.6-nova1"
     },
     {
-      "coordinate": "com.github.nova-video-player:jcifs-ng:v2.1.11-nova12",
-      "filename": "jcifs-ng-v2.1.11-nova12.jar",
-      "sha256": "5d75842fc939c9d9f35f443b5a69f3856a6a78b22320234f498014c5e301b86e",
+      "coordinate": "com.github.nova-video-player:jcifs-ng:v2.1.11-nova14",
+      "filename": "jcifs-ng-v2.1.11-nova14.jar",
+      "sha256": "02480a61f4f4f9f9072b0fbc33c24f85b34a6e83e2550a3a8aaf116cc69375d2",
       "configuration": "noamazonReleaseRuntimeClasspath",
-      "pom_sha256": "1307fb7d61c5360d23f5182a9d5b56742c5fa2c054968ee47d49df1f20c39311",
+      "pom_sha256": "96dcc1472757922bee9a682210839e8e7a5ae72051120b6ee4fec36698562145",
       "declared_licences": [
         "LGPL"
       ],
@@ -1999,7 +1999,7 @@
     },
     "JCIFS.txt": {
       "sha256": "9b872a8a070b8ad329c4bd380fb1bf0000f564c75023ec8e1e6803f15364b9e9",
-      "source": "https://raw.githubusercontent.com/nova-video-player/jcifs-ng/v2.1.11-nova12/LICENSE"
+      "source": "https://raw.githubusercontent.com/nova-video-player/jcifs-ng/v2.1.11-nova14/LICENSE"
     },
     "CDDL-1.1.txt": {
       "sha256": "b5bbb5ac38b5cb76862a7f410ca567e4b32d7c22f22622ebff10ba434827bb78",

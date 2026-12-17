@@ -79,6 +79,9 @@ jobs:
           Path('build/tooling-results.json').write_text(json.dumps(dict(tests=result.testsRun,failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped))))
           if not result.wasSuccessful():raise SystemExit(1)
           PYTOOLS
+          # 0.159.1 item 11: build and lint warnings may only go down (docs/0.159/RATCHETS.json).
+          python3 tools/ratchets.py --build-log build/supernova155-conformance.log \
+            --lint 'build/reports/lint-results*.xml' | tee build/ratchets.txt
           mapfile -t apks < <(find build/outputs/apk/noamazon/release -maxdepth 1 -name '*.apk')
           test "${#apks[@]}" = 1
           analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
@@ -116,6 +119,27 @@ jobs:
                'engine_apk_check':Path('build/native155-apk.txt').read_text()}
           (d/'unsigned-conformance.json').write_text(json.dumps(rec,indent=2)+'\n');print(json.dumps({k:v for k,v in rec.items() if k!='unit_classes'},indent=2))
           PYREC
+      - name: Clean-out measurements (0.159.1 item 12; never fails the run)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/m158"
+          gh run download 48792311779 -R "$GITHUB_REPOSITORY" -n supernova-0157-signed-qa -D "$RUNNER_TEMP/m158" || true
+          python3 - "$GITHUB_WORKSPACE/delivery" "$RUNNER_TEMP/m158" <<'PYM' | tee nova/Video/build/measurements.txt
+          import glob,struct,sys,zipfile
+          def measure(apk):
+              with zipfile.ZipFile(apk) as z:
+                  dex=[n for n in z.namelist() if n.startswith('classes') and n.endswith('.dex')]
+                  methods=sum(struct.unpack_from('<I',z.read(n),0x58)[0] for n in dex)
+              import os
+              return os.path.getsize(apk),len(dex),methods
+          for label,folder in (('this build',sys.argv[1]),('0.158.25 signed',sys.argv[2])):
+              for apk in sorted(glob.glob(folder+'/**/*.apk',recursive=True)):
+                  size,dexes,methods=measure(apk)
+                  print(f"MEASURE {label}: {apk.rsplit('/',1)[-1]} {size} bytes ({size/1048576:.1f} MB), "
+                        f"{dexes} dex files, {methods} method references")
+          PYM
       - name: Preserve complete release validation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -126,6 +150,8 @@ jobs:
             ${{ runner.temp }}/native155/packaging-inputs.json
             nova/Video/build/supernova155-conformance.log
             nova/Video/build/tooling-results.json
+            nova/Video/build/ratchets.txt
+            nova/Video/build/measurements.txt
             nova/Video/build/native155-apk.txt
             nova/Video/build/test-results/**
             nova/Video/build/reports/lint-results*.*

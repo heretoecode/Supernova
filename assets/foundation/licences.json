@@ -19,7 +19,7 @@
     },
     {
       "name": "JUPnP",
-      "version": "3.0.5-nova3",
+      "version": "3.0.6-nova1",
       "role": "Runtime software",
       "licence": "CDDL-1.0",
       "url": "https://github.com/nova-video-player/jupnp",
@@ -171,7 +171,7 @@
     },
     {
       "name": "jcifs-ng",
-      "version": "v2.1.11-nova12",
+      "version": "v2.1.11-nova14",
       "role": "Runtime software",
       "licence": "LGPL-2.1-or-later",
       "url": "https://github.com/nova-video-player/jcifs-ng",
