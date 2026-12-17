@@ -206,9 +206,11 @@ can be changed later.
     restoring is the kinder outcome and can't fail over them.
 93. **Item 38, the movie year in the player.** NOVA adds "(year)" after a film's title in its overlay. Supernova's
     title block already shows the year in its facts line (PLAYER.md), so NOVA's change is not taken.
-94. **Item 39, passthrough.** The audio output's "compressed or PCM" answer is kept by the player and written to the
-    diagnostics report (`audio_output`). The Playback Settings line saying whether passthrough is really on is not
-    built: the current engine may not send the answer until the engine build (0.159.2), and the line needs a design.
+94. **Item 39, passthrough, not built.** NOVA's "compressed audio output" event is number 10005, which Supernova's
+    engine already sends for "seek picture ready" (seek thumbnails). Reading 10005 as passthrough would misread every
+    seek picture, so the player ignores it for now. The engine build (0.159.2) must give one of them a new number;
+    then the answer goes into the report and a Playback Settings line. `PassthroughEventTest` fails the day the
+    numbers part, as the reminder.
 95. **Item 40, a stop in the credits.** Supernova sends a stop as "watched" to Trakt from 90 % (its scrobble
     threshold). A stop inside the credits (or the last 5 %, R67) now sends at least that, so Trakt and Supernova
     agree on what was watched.
@@ -218,3 +220,36 @@ can be changed later.
     connection and tested bare. An address naming a network interface ("fe80::1%wlan0") is refused with its own
     message; anything else that isn't a server name or address gets one plain message.
 98. **NOVA's Trakt manual upload and import (725decc)** is not in the brief's list and is not taken.
+
+## Step 5, item 41b (added 17 Dec)
+
+99. **41b(7), Android TV's own search: a finding, no repair (as asked).** From the code, the Shield's search can't
+    find Supernova's titles, for the same two reasons NOVA fixed in bee2895. (a) The TV search setting
+    (`res/xml/androidtv_searchable_video.xml`) still names NOVA's old provider address
+    (`com.archos.mediacenter.videocommunity.leanback.search.VideoSearchProvider`), but Supernova's provider is
+    registered under its own app id (`app.supernova.player.leanback.search.VideoSearchProvider`), so Android finds
+    nothing to ask. (b) Even when asked, the provider reads the private library as the caller (Android's search),
+    which the private library refuses. Not tried on the Shield. A repair would be NOVA's: one shared address for both,
+    and the lookup run as Supernova; proposed for a later build if the owner wants Supernova in the TV's search.
+100. **41b(1), external player.** The launch code takes NOVA's shape (one helper that starts the player and catches
+     Android's refusal) so NOVA's own tests apply unchanged; the Preparing playback curtain (R55) still rises only
+     for Supernova's own player.
+101. **41b(2), audio focus.** The media-session Play button now starts playback as an ordinary press (NOVA's change),
+     so an explicit Play can resume after another app took the sound for good.
+102. **42, old screens left for 0.159.1.** None of the six named screens is provably unreachable yet, so none was
+     removed: `ManualVideoScrappingActivity` and `ManualShowScrappingActivity` are still the Fix match page (opened
+     from Details, Search, the episode menu and Library Care); `SubtitlesDownloaderActivity2` hosts the new subtitle
+     download screen; `SubtitlesWizardActivity` is still opened by the player's "subtitles on drive" item and by
+     Details' subtitle chooser; `VideoSettingsLicencesActivity` and `VideoSettingsMoreLeanbackActivity` are still
+     started from NOVA's preference screen code. Each goes once its caller is replaced or proven dead.
+103. **43, file boxes kept.** The old home's click listener still opens Playlists, Internal storage, USB, SD card
+     and Browse network, because Supernova's Files code (the storage cards, Local Storage buttons and the shared
+     network browser) still hands it those boxes. So `VideosByListActivity`, `LocalListingActivity`,
+     `ExtStorageListingActivity` and `NetworkRootActivity` stay for 0.159.1 with the network listing screens; only
+     the 18 library screens the sealed rows opened were removed.
+104. **44, what counts as unused.** Of the 82 files the walk finds unreachable, only the 46 that came from NOVA and
+     that no test, manifest entry, resource, ProGuard rule, other flavour or string names were removed.
+     `WebPageLinkPresenter` was kept (the old show page still names it). Supernova's own unreachable pieces (Details
+     facts, library search, hero handover and the like) are kept: their tests use them, and several are parts of
+     designs still to come. Layout files only the removed code used are left for 0.159.1's resource sweep.
+

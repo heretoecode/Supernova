@@ -1378,33 +1378,12 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.movies.AllMoviesGridActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.animes.AllAnimesGridActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.tvshow.AllAnimeShowsGridActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.tvshow.AllTvshowsGridActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.tvshow.DocumentaryTvshowsGridActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.collections.AllCollectionsGridActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.collections.AllAnimeCollectionsGridActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
         <activity
             android:name="com.archos.mediacenter.video.leanback.tvshow.AnimeShowsByAlphaActivity"
@@ -1429,50 +1408,20 @@
             android:name="com.archos.mediacenter.video.leanback.tvshow.SeasonActivity"
             android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.movies.MoviesByAlphaActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.movies.MoviesByGenreActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.movies.MoviesByRatingActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.movies.MoviesByYearActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
         <activity
             android:name="com.archos.mediacenter.video.leanback.animes.AnimesByAlphaActivity"
             android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.animes.AnimesByGenreActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.animes.AnimesByYearActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.tvshow.TvshowsByAlphaActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.tvshow.TvshowsByGenreActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.tvshow.TvshowsByRatingActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.tvshow.EpisodesByDateActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
         <activity
             android:name="com.archos.mediacenter.video.leanback.VideosByListActivity"
@@ -1538,9 +1487,6 @@
             android:name="com.archos.mediacenter.video.leanback.network.sshj.SshjListingActivity"
             android:theme="@style/MyLeanbackTheme" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.nonscraped.NonScrapedVideosActivity"
-            android:theme="@style/MyLeanbackTheme" />
 
         <activity
             android:name="com.archos.mediacenter.video.leanback.search.VideoSearchActivity"

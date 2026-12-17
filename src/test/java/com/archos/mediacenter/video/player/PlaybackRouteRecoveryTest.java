@@ -65,12 +65,12 @@ public class PlaybackRouteRecoveryTest {
     private Runnable prepared;
     private Runnable refresh;
     private MockedStatic<CustomApplication> application;
-        ReflectionHelpers.setField(player, "seekLoading", new SeekLoadingSignal());
 
     @Before
     public void setUp() throws Exception {
         // Run the real recovery methods without constructing the native renderer.
         player = mock(Player.class, CALLS_REAL_METHODS);
+        ReflectionHelpers.setField(player, "seekLoading", new SeekLoadingSignal());
         media = mock(IMediaPlayer.class);
         handler = new Handler(Looper.getMainLooper());
         prepared = mock(Runnable.class);
@@ -345,6 +345,55 @@ public class PlaybackRouteRecoveryTest {
         verify(media).pause();
         verify(media, never()).start();
         assertEquals(0L, get("mHdmiSwitchDeadline"));
+    }
+
+    @Test
+    public void queueTransitionKeepsFocusUntilSessionEnds() throws Exception {
+        AudioManager audio = mock(AudioManager.class);
+        android.media.AudioFocusRequest request = mock(android.media.AudioFocusRequest.class);
+        set("mAudioManager", audio);
+        set("mAudioFocusRequest", request);
+        set("mFocusGranted", true);
+        set("mResumeCtx", mock(Player.class.getDeclaredField("mResumeCtx").getType()));
+
+        player.stopPlayback(true);
+        verify(media).release();
+        verifyNoInteractions(audio);
+        assertEquals(true, get("mFocusGranted"));
+
+        player.stopPlayback();
+        verify(audio).abandonAudioFocusRequest(request);
+        assertEquals(false, get("mFocusGranted"));
+    }
+
+    @Test
+    public void transientFocusLossBetweenEpisodesWaitsForGain() throws Exception {
+        set("mUri", null);
+        set("mHasAudio", false);
+        set("mSessionPrepared", false);
+        set("mTargetState", 0);
+        set("mFocusListener", mock(AudioManager.OnAudioFocusChangeListener.class));
+        player.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT);
+
+        set("mHasAudio", true);
+        set("mSessionPrepared", true);
+        player.startAfterPrepare();
+        verify(media, never()).start();
+        player.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN);
+        verify(media).start();
+    }
+
+    @Test
+    public void permanentLossBetweenEpisodesRequiresExplicitPlay() throws Exception {
+        set("mUri", null);
+        set("mHasAudio", false);
+        set("mSessionPrepared", false);
+        player.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS);
+        set("mSessionPrepared", true);
+        set("mHasAudio", true);
+        player.startAfterPrepare();
+        verify(media, never()).start();
+        assertTrue(player.isPauseRequested());
     }
 
     @Test

@@ -12,6 +12,20 @@ calls 23–51. Needs its own green conformance run on the latest head before the
 R187, R188); step 4, Settings (R130–R144, 31b logos for OpenSubtitles and TheIntroDB; R49 not built) and Files
 (R155–R162, R164–R168). Checklist rows 28–33, judgement calls 68–87. Run 49992136132 checks steps 1–3; a
 conformance run on the step-4 head follows it. Next: step 5 (NOVA), then step 6, then signing 0.158.26.
+**17 December, later: steps 1–4 tested together (owner agreed); run 50006257302 left two test-side failures (R59,
+R79), both fixed and passing in a quick run. Step 5 coded (owner: "start coding step 5"; "I don't want anything built
+yet").** Library patches `medialib-supernova158j-nova` and `filecore-supernova158j-nova` (NOVA's MediaLib and
+FileCore changes since our base: IPv6, % names, SAMI, jUPnP 3.0.6, jcifs-ng nova14, Trakt service, watch sessions
+and revisions, database v65). App: % paths, SAMI, subtitle cache, refresh-rate survival (35), Trakt (Home, credits,
+bookmarks, tokens), IPv6 in Add connection, watch revisions (41). Not built: 36 USB after wake (N3), the passthrough
+event (its number clashes with our engine's seek-picture event: **the engine build, 0.159.2, must renumber one**).
+Checklist rows 35–41, judgement calls 90–98. Next: full conformance on the step-5 head, then step 6.
+**17 December, later still: step 5's item 41b added (judgement calls 99–101), and step 6 coded (owner: "start
+coding step 6").** Item 43: the old home's 18 library screens and the 41 fragments and loaders only they used are
+removed (`NoOldScreensTest.oldHomeLibraryScreensAreGone`); its file-box routes stay for 0.159.1. Item 44: 46 unused
+NOVA files removed. Item 42: nothing removed, each screen is still opened from live code (judgement call 102). Item 45:
+Shield check list in `docs/0.158/NOVA_CLEANOUT_MAP.md` (batches 3 and 4). Next: conformance on the step-6 head; then,
+only when the owner says so, signing 0.158.26.
 
 Updated 12 December 2026. **Discussion 10–12 Dec:** the 0.158.25 page-by-page review is done (Player to Files,
 R54–R169, `docs/0.158/REVIEW_0158_25.md`); everything approved is in `docs/0.158/NEXT_BUILD_AFTER_0158_25.md`, with

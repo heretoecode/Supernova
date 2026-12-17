@@ -91,6 +91,17 @@ database.
 | --- | --- | --- | --- |
 | 1 (2 Dec) | `AnimesByRatingActivity` (+ its only fragment), `SDKNotSupportedDialogActivity` (Android 4.3 warning) | No code names them; no intent filter; not exported | Nothing visible: open Home, a library page, Details and the player once |
 | 2 (3 Dec) | The old-UI branches behind `try_new_ui` in 13 files (StreamingActions' two old pop-ups, the streaming button's old size, SeasonFragment's old two-press delete, the old subtitles wizard, the player's old start animation, the old show page switch, the old match-search screens and confirmations, the old network root and shortcut screens, the list rows' old look); then what that left unreachable: the old **rescan screen** (`RescanActivity`, `RescanFragment` and its four step screens) and `SubtitlesWizardFragment` | `try_new_ui` is always on (above), so these branches never ran; the rescan screen was only opened from the old branch | Settings › Library › scan settings still open (Supernova's own); on a network share, Refresh shows the scan panel; Details › More › Subtitles › download opens the subtitle chooser; streaming "On Netflix…" opens the shared pop-up; delete several episodes shows the one warning |
+| 3 (17 Dec, 0.158.26) | The old home's 18 library screens (All movies, Movies by A–Z/genre/rating/year, Anime and anime shows, Non-scraped, All TV shows, Documentaries, TV shows by A–Z/genre/rating, Episodes by date, Collections, Anime collections) with the 41 fragments and loaders only they used; their manifest entries | `try_new_ui` is forced on and the old rows are sealed, so nothing makes those boxes; `NoOldScreensTest.oldHomeLibraryScreensAreGone` fails if any is named again | Every Supernova page opens: Home, Movies, TV Shows, Files, Search, Settings; Details and the player |
+| 4 (17 Dec, 0.158.26) | 46 unused NOVA files: old adapters (`AdapterBy*`, `AdapterDefaultValues*`, `BrowserAdapterCommon`, `CursorAdapterByVideo`, `SeasonsAdapter`, `AllTvShowsAdapter`, `ScraperResultsAdapter`), presenters (`Tvshow*`, `Season*`, `VideoGrid*`, `Metafile2*`, `Episode*`, `MovieBy*`, `ScrapedVideoDetailedPresenter`), dialogs (`DeleteDialog`, `ServerCredentialsDialog`, `UiChoiceDialog`), `FloatingPlayerActivity` (no manifest entry), `ShadowHelper*`, `RoundedRectHelperApi21`, `MyOrbView`, `SummaryListPreference` and the like | Reachability walk: no route from any manifest entry or resource; no test, manifest, resource, ProGuard rule, flavour or string names them | As batch 3 |
+
+### Shield check list (0.158.26 walkthrough)
+1. Home opens; each row's cards open Details; the top bar reaches every page.
+2. Movies and TV Shows open, sort and filter; a card opens Details; an episode plays.
+3. Files: Internal storage, a USB drive, an SMB share, an SFTP share and a UPnP server each browse and play.
+4. Search finds a film and a show; results open Details.
+5. The player: Subtitles, Audio, Video and More menus open; subtitle download opens its screen; Fix match opens.
+6. Settings: every page opens, About's three sections open, Library Care opens.
+7. App size and method count: compare the 0.158.25 and 0.158.26 APKs (Settings › Apps on the Shield shows the size).
 
 Kept from the "named by no code" list, with reasons: `BrowserActivityVideo` (exported MAIN entry), `QueryBrowserActivityVideo`
 (system search intents), `MainActivityStereo` (launcher alias of Supernova's own entry), `SambaPreferenceActivity` and
