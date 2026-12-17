@@ -2,6 +2,10 @@
 
 ## 17 Dec — end of discussion 11 (START HERE next time)
 
+- **17 Dec, late: quick-fix build 0.159.2 written** (`docs/0.159/BRIEF_0159_2.md`): R200 the background isn't
+  black (the speckle bitmap covers it), R199/R202 the hero on a cold start, R201 the memory trend. The walkthrough
+  carries on meanwhile with anything not about colour; the black refinements wait for 0.159.2.
+
 - **17 Dec, discussion 12 (walkthrough started):** 0.159.1 signed (run 50154333391). Decided before launching it:
   item 8 into the next coding run; four NOVA screens approved for deletion; the six "needs a design" screens traced
   to approved pages (approved 17 Dec for the next run). All in `docs/0.159/REVIEW_0159_1.md`. R94 (studio and network logos)

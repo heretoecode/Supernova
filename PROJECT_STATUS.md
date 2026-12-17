@@ -1,5 +1,9 @@
 # Supernova — project status
 
+**17 December 2026, late:** the walkthrough found the black background never reached the screen (R200) and Home's
+hero sits at the top on every cold start (R199). **Next: 0.159.2, a quick-fix build** (`docs/0.159/BRIEF_0159_2.md`,
+prompt `docs/0.159/START_PROMPT_BRIEF_0159_2.md`), waiting for the owner to start it.
+
 **17 December 2026, discussion 12:** the walkthrough of 0.159.1 begins. Next coding run gains item 8 and four NOVA
 screens deleted; the six "needs a design" screens map to approved pages (approved 17 Dec for the next run). `docs/0.159/REVIEW_0159_1.md`.
 

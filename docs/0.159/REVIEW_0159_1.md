@@ -54,3 +54,45 @@ Walkthrough notes for 0.159.1. R numbers carry on after R198 (R196–R198 are in
   find the cause rather than rerunning.
 - **End of the walkthrough:** a diagnostics report after a few days of normal use; **the engine gets a coding run of
   its own** (0.159.2, after the refinement run); **NOVA is checked** for anything after 6.6.15 at that run's go-ahead.
+
+## Walkthrough findings
+
+Screenshot `Supernova_20261217_225322.png` (Hold-Home, Home after a cold start, 22:53) and the diagnostics report of
+22:57 (0.159.1, code 1607).
+
+- **R199 — cold start: Home's hero pushed to the top of the screen (owner, 17 Dec; bug).** Measured: the hero's top
+  edge at **8 px** (1080p), not 112 (`TvLayout.heroTop`); its size is right (about 1814 × 818). It corrects itself
+  when the hero changes or when you leave Home and come back. Every cold start. **Likely cause (read in code, not
+  proven):** `PreviewPages.pinHeroTop` (R183) measures the card's place on screen during the first layouts and lifts it
+  with a negative top margin; the new margin is added to the old one (`Math.min(0, wanted) + Math.min(0,
+  margins.topMargin)`), so a measurement taken while the window is still settling lifts it too far and nothing ever
+  lowers it again until the card is rebuilt. **Fix:** set the margin from where the card would be with no margin (never
+  add to the last one), and correct downwards as well as up; a test that lays Home out first at a wrong offset and
+  then settled, and checks the hero ends at 112.
+- **R200 — the background is not black (owner, 17 Dec; bug).** Measured on the screenshot: **#111215** with speckle
+  everywhere (sampled across the page; the most common pixel by far). **Cause (read in code):**
+  `PreviewUtilityBackground.drawSpeckle` fills black, then draws the speckle bitmap over the whole screen, and that
+  bitmap is opaque: every pixel without a grain is the old base #111215 (`speckle()`, `baseR/G/B` 0x11 0x12 0x15). So
+  the black never shows. The R176 test checked the constants (`SPECKLE_BASE`, `FADE_COLOUR`), not the pixels on the
+  screen, so it passed. **Fix:** grains on a transparent bitmap (or base 0), mixed towards white from black; a test that
+  reads the rendered pixels of Home, Details, a library page, Files and Settings away from the grains and requires
+  #000000. **The black-background refinement round can't start until this is fixed:** the owner hasn't seen black yet.
+- **R201 — diagnostics: "Memory trend: no readings in this report"** though the report holds 46 `memory_sample` and
+  199 `performance_trend` lines (0.159.1 item 4). The trend reader finds none of them. **Fix:** make the summary read
+  them; a test from a real export's lines.
+
+### Also spotted (same screenshot, measured)
+- **R202 — slivers of the previous and next hero show at both edges at rest** (left edge to about 27 px, right edge
+  from about 1867 px at 1080p). HOME.md: a sliver of the next hero shows at the right edge **during the move only**.
+  May be part of R199 (seen after a cold start); check after the fix, and hide them at rest if not.
+
+### From the diagnostics report (what the screen doesn't show)
+- **Slow work on screen (the new catcher works):** in about 15 minutes of use, file reads on the main thread held
+  the screen for long stretches: `PreviewMetadataCache.readLocked` (154 times, 18.8 s in all, slowest 0.5 s),
+  `CardPosters.copyFile` (87 times, 14.8 s), `ArtworkRecovery.missingLocal`, `CardPosters.prefer`,
+  `FilesPageData.devices` (slowest 0.9 s), `HeroExclusions` and `LibraryHealth.state` (0.8 s each). **Recommended:**
+  the speed build (ROADMAP › 0.159) takes these first, worst first, each moved off the main thread with a test.
+- **Library read ran twice at once, four times; a scan straight after itself once.** For the speed build.
+- **One of three start-ups over 5 s.** For the speed build.
+- **Text cut short:** Home's hero title once, three on Movies. Check on the Shield while on those pages.
+- **No crashes. Nothing played yet.**

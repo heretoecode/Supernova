@@ -249,6 +249,11 @@ refinement discussion the next. The engine's slow-playback tracing (b0a50ab) mov
 (it needs the engine rebuilt). **ChannelManager: switched off and parked in 0.159.1** (owner, 17 Dec); decided properly when Supernova's own
 Shield home-screen rows are built.
 
+**0.159.2, quick fixes (owner, 17 Dec, during the walkthrough):** the black background never reached the screen
+(R200), Home's hero sits at the top on every cold start (R199, R202) and the memory trend reads nothing (R201).
+Brief `docs/0.159/BRIEF_0159_2.md`, prompt `docs/0.159/START_PROMPT_BRIEF_0159_2.md`. The engine and speed builds
+are numbered after it.
+
 **Next coding run, the refinement run (owner, 17 Dec):** the 0.159.1 walkthrough's fixes, R196–R198 and the stray
 years; **item 8, the loaders batch** (with the three NOVA screens only the old home names); **four NOVA screens
 deleted** (old licences, "More" settings, the help overlay, the 3D entry point); and (approved 17 Dec) the
