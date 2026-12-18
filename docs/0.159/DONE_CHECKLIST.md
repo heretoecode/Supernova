@@ -19,3 +19,23 @@ this build, so it did not exist (failed) before it.
 | 10 — dead code: 11 classes and 104 unreferenced layouts and pictures removed | `tools/test_unused_resources.py` | — | not proven (a removal has no picture; the Shield check list's "every page opens") |
 | 11 — ratchets: build and lint warnings and the five giant files may only go down | `tools/test_ratchets.py` | — | not proven (nothing on a page; first counts from run 50124317152: 351 build warnings, 1369 lint warnings) |
 | 12 — app size, method count and NOVA screens left | — | — | not proven (measured, not a test: 34.1 → 32.9 MB, 144,929 → 141,753 method references; 19 NOVA screens left. `NOVA_CLEANOUT_MAP.md`) |
+
+## 0.159.2 (BRIEF_0159_2: quick fixes from the 0.159.1 walkthrough)
+
+Each class or method named is new in this build (or changed to the new behaviour), so it failed before the fix.
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| 1 R200 — pure black background: the grain bitmap's base is #000000 | `R200BlackPixelsTest.theBackgroundItselfIsBlackBetweenItsGrains`, `R200BlackPixelsTest.homeIsBlack`, `R200BlackPixelsTest.aLibraryPageIsBlack`, `R200BlackPixelsTest.filesIsBlack`, `R200BlackPixelsTest.detailsIsBlack`, `R200BlackPixelsTest.settingsIsBlack` | `r200-home-black`, `r200-library-black`, `r200-files-black`, `r200-details-black`, `r200-settings-black` | done |
+| 2 R199 — Home's hero in place from the first frame after a cold start | `R199HeroColdStartTest.aWrongFirstMeasurementIsUndoneOnceTheWindowSettles`, `R199HeroColdStartTest.theHeroComesBackDownAfterBeingLiftedTooFar`, `R199HeroColdStartTest.aListStartingAboveTheHeroGetsPaddingNotAMargin` | `r183-home-hero` | not proven (the place is re-checked for the first eight frames; a cold start on the Shield is the proof: Robolectric has no cold window) |
+| 3 R201 — memory trend per app run, every reading | `R201MemoryTrendTest.readingsFromAnExportAreGroupedByRunOfTheApp`, `R201MemoryTrendTest.aRunWithOnlyMemorySamplesStillReads` | — | not proven (shows in the next diagnostics report) |
+| 4 R203 — the age badge says the rating only | `R203AgeBadgeTest.aShowWithOnlyAGermanRatingShowsTwelveAlone`, `R203AgeBadgeTest.noPageSaysWhereTheRatingCameFrom` | `r200-details-black` | done |
+| 5 R205 — Home's More rests while its menu is open | `R205MoreRestsWhileMenuOpenTest.theMoreButtonGoesBackToItsOutlineWhileItsMenuIsOpen` | `r205-more-while-menu-open` | done |
+| 6 R206 — ‹ › on every stepped player value, soft at rest | `PlaybackSubtitlePanelTest.everySteppedValueShowsItsArrowsAtRest`, `PlaybackSubtitlePanelTest.roundTwoStepsInPlaceWithSoftArrowsAtRest` | `r206-subtitle-arrows-at-rest` | done |
+| 7 R204 — menu group headings: words between two lines | `R204HeadingLinesTest.aHeadingIsItsCentredWordsWithALineEitherSide`, `R204HeadingLinesTest.aGroupedMenuShowsItsHeadingsBetweenLines` | `r204-menu-heading-lines` | done |
+| 8 R207 — Search's genre and people pictures ready on opening | `R207SearchArtworkReadyTest.onOpeningEveryGenreAndPersonCardHasItsPictureOnTheFirstFrame` | `r207-search-first-frame` | done |
+| 9 R208 — tab underline 12 px below the letters | `R208UnderlineGapTest.theSharedPlaceIs12PxUnderTheLetters`, `R208UnderlineGapTest.filesUnderlineSits12PxUnderItsWord`, `R208UnderlineGapTest.settingsUnderlineSits12PxUnderItsWord` | `r208-files-underline`, `r208-settings-underline` | done |
+| 10 R211 — keyboard without Done/Cancel; Back keeps the text | `R211KeyboardKeepsTextTest.typingIntoTheUserBoxThenBackKeepsTheText` | `r211-form-keeps-text` | done |
+| 11 R210 — Scan library in the tab words' size | `R210ScanLibrarySizeTest.scanLibraryIsTheTabWordsSize` | `r210-files-scan-library` | done |
+| 12 R212 — a missing or refused login says "Log in again to <connection>" with a button to its login | `R212LoginMissingTest.aConnectionWithNoSavedPasswordFailsToPlayWithThatMessage`, `R212LoginMissingTest.aSavedLoginKeepsTheUsualMessage`, `R212LoginMissingTest.logInOpensTheConnectionsOwnLogin`, `R212ScanLoginTest.aRefusedLoginSaysLogInAgain`, `R212ScanLoginTest.itStaysUntilTheLoginIsOpenedOrAnotherScanStarts` | `r212-log-in-again` | done (the jump from the player to Files' login form is checked in code, not pressed: Shield check) |
+| 13 — cut-off titles get room: Home's hero title two lines; poster titles shrink 24 → 20 px first | `CutOffTitlesTest.homesHeroGivesALongTitleASecondLine`, `CutOffPosterTitlesTest.aLongTitleComesDownInSizeBeforeItIsCut`, `CutOffPosterTitlesTest.thePostersCaptionFitsATitleThatWasCut` | `cutoff-home-hero-title`, `cutoff-poster-title` | done (which titles the export named is not known here: very long poster titles still end in "…" at 20 px) |

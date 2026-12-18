@@ -97,19 +97,25 @@ public class R200BlackPixelsTest
     @Test
     public void homeIsBlack() throws Exception
     {
-        assertBlack("Home", pages(0), "r200-home-black");
+        View home = pages(0);
+        PreviewPagesTest.capture(home, "r200-home-black");
+        assertBlack("Home", home);
     }
 
     @Test
     public void aLibraryPageIsBlack() throws Exception
     {
-        assertBlack("Movies", pages(1), "r200-library-black");
+        View movies = pages(1);
+        PreviewPagesTest.capture(movies, "r200-library-black");
+        assertBlack("Movies", movies);
     }
 
     @Test
     public void filesIsBlack() throws Exception
     {
-        assertBlack("Files", pages(3), "r200-files-black");
+        View files = pages(3);
+        PreviewPagesTest.capture(files, "r200-files-black");
+        assertBlack("Files", files);
     }
 
     @Test
@@ -130,7 +136,8 @@ public class R200BlackPixelsTest
             page.bind(new Movie(7, "/fixture/7", "Example Film", 7, "Synopsis", 2024, 7, "12", null, 100000, 0, 0,
                                 0, false, false, false, false, 1, 0, 1920, 1080, "", "", null, null, 0, 1, 0, 0));
             Review0158Fixture.settle(nav);
-            assertBlack("Details", nav, "r200-details-black");
+            PreviewPagesTest.capture(nav, "r200-details-black");
+            assertBlack("Details", nav);
         }
         finally
         {
@@ -157,7 +164,8 @@ public class R200BlackPixelsTest
                 .replace(com.archos.mediacenter.video.R.id.settingsFragment, new VideoSettingsFragment.PrefsFragment())
                 .commitNow();
             Review0158Fixture.settle(nav);
-            assertBlack("Settings", nav, "r200-settings-black");
+            PreviewPagesTest.capture(nav, "r200-settings-black");
+            assertBlack("Settings", nav);
         }
         finally
         {
@@ -195,11 +203,10 @@ public class R200BlackPixelsTest
     }
 
     /** The most common colour on the page is #000000, and neutral grains are still there. */
-    static void assertBlack(String page, View root, String render) throws Exception
+    static void assertBlack(String page, View root) throws Exception
     {
         Bitmap image = Bitmap.createBitmap(root.getWidth(), root.getHeight(), Bitmap.Config.ARGB_8888);
         root.draw(new Canvas(image));
-        PreviewPagesTest.capture(root, render);
         Map<Integer, Integer> counts = new HashMap<>();
         int grains = 0;
         for (int y = 0; y < image.getHeight(); y += 3)
