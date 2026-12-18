@@ -1,7 +1,8 @@
 # Supernova 0.159 release notes
 
-## 0.159.2 (code 1608) — 18 Dec 2026: quick fixes from the 0.159.1 walkthrough
-Signing: see the line below once the run is green.
+## 0.159.2 (code 1608) — signed 18 Dec 2026: quick fixes from the 0.159.1 walkthrough
+Signed by run 50222488241 from conformance run 50217601439 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 `BRIEF_0159_2.md`: the owner's walkthrough findings of 17 Dec (`REVIEW_0159_1.md` › "Walkthrough findings") and the
 diagnostics' faults the owner approved. Proof in `DONE_CHECKLIST.md` › 0.159.2; judgement calls in

@@ -1,5 +1,18 @@
 # Supernova — project status
 
+**18 December 2026: 0.159.2 (code 1608) SIGNED** by run 50222488241 from conformance run 50217601439 (every test
+passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). `BRIEF_0159_2.md`, all 13 items:
+pure black (R200), hero cold start (R199), memory trend (R201), age badge (R203), More rests (R205), ‹ › on stepped
+values (R206), menu headings (R204), Search pictures ready (R207), tab underline (R208), keyboard without Done (R211),
+Scan library size (R210), "Log in again to <connection>" (R212), cut-off titles. Not proven (Shield checks): R199,
+R201, R212's jump to the login form; which titles the export named. Checklist `docs/0.159/DONE_CHECKLIST.md`
+› 0.159.2; judgement calls `docs/0.159/JUDGEMENT_CALLS_0159_2.md` (11); walkthrough
+`docs/0.159/WALKTHROUGH_0159_2.md`. Conformance needed five runs: test compile errors, nine failures (two real: Scan
+library's height, the hero re-check during cross-fades), the giant-file ratchet (new code moved to FilesLogin,
+FilesScanWords, HeroPin, LoginCheck), one flaky old test (`StreamingSweepCalmTest`: its background write can split
+the batch on a slow runner; for 0.160) and one lint warning. **Next:** the owner's walkthrough of 0.159.2, then the
+refinement fixes, item 8 if wanted, the engine build and the speed build.
+
 **17 December 2026, late:** the walkthrough found the black background never reached the screen (R200) and Home's
 hero sits at the top on every cold start (R199); later the same evening R203–R212 joined it (menu headings back to
 the old style, Search artwork, tab underline, keyboard with no Done; see the review notes). **Next: 0.159.2, a quick-fix build** (`docs/0.159/BRIEF_0159_2.md`,

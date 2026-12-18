@@ -12,7 +12,7 @@ redesigned player.
 
 ## Current version
 
-**0.159.1** (code 1607), signed 17 December 2026: the NOVA clean-out, with 0.158.26's changes. What each APK
+**0.159.2** (code 1608), signed 18 December 2026: quick fixes from the 0.159.1 walkthrough. What each APK
 brought: [`docs/0.159/RELEASE_NOTES.md`](docs/0.159/RELEASE_NOTES.md) and
 [`docs/0.158/RELEASE_NOTES.md`](docs/0.158/RELEASE_NOTES.md) (one section per version).
 
