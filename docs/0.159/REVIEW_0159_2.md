@@ -210,6 +210,13 @@ foot 931), as they should.
 - **R200 proven everywhere (owner):** pure black on Home, the library pages, Details, Search, Files and Settings.
   Home and Details were also measured on screenshots (black on 92–93 % of pixels).
 
+### Owner's checks (18 Dec, afternoon, on the Shield)
+- **0.159.1 item 2, half proven (owner):** Details opened from Home, the library pages and Search results is always
+  Supernova's own page; no old NOVA show page anywhere. Still to try: from Files (an episode file) and from the
+  player's info, and Play, Mark as watched, Fix match and Remove (Remove closes the page with a notice).
+- **R203 proven by eye (owner):** no age badge says where its rating came from. Not yet seen on a title rated only
+  abroad.
+
 ## Owner's decisions (18 Dec 2026)
 - **Everything approved for the next coding run, R213–R232, bugs and tweaks alike** (owner: "anything I find in this
   build should go to the next build"; this overrides the polish list for these items). R231, R232 and R233 were found after
