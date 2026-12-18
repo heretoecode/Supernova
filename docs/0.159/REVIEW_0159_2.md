@@ -140,11 +140,18 @@ What the screen didn't show, each with a recommended fix:
 - **R224: approved, option 1** (`docs/design/proposals/full-description-0159-2/tv/01`; Drive "2026-12-18 Full
   description (R224)"): a heading (the title, then age badge · year · runtime · genres in the soft label colour), 30 px,
   then the text at 28 px with 46 px lines in a box about 960 px wide. DETAILS.md updated.
-- **R233 — Details: gap between the hero and the tabs too big (owner, 18 Dec; measured on 11:28:12).** The hero's
-  bottom edge to the top of the tab words is 91 px (their centre 100 px). RULES already says Home's first heading and
-  Details' tabs sit centred about 66 px below the hero's foot, and Home does (57 px). **Fix:** Details' tabs to the
-  same, so the two pages match: the tabs move up about 34 px (owner, 18 Dec: "push that up slightly"). Their left
-  start is right: the tab pill's edge on the 52 px margin, the icon 24 px inside it, as in the top bar.
+- **R233 — Details' tabs sit exactly where Home's first heading sits (owner, 18 Dec; measured on 11:28:12 and the
+  11:27 video).** Home, from the hero's foot: top of the "Continue Watching" words 44 px, their middle 57 px, the
+  cards about 109 px. Details: top of the tab words 91 px, middle 100 px. The owner prefers Home's spacing and wants
+  the two pages identical, the text as well as the hero, so moving between them changes nothing: **Fix:** the tab
+  words' top 44 px below the hero's foot (up about 47 px), the same as Home's heading; RULES §14d changed from "about
+  66 px" to Home's figures. Their left start is right (the pill's edge on the 52 px margin, as in the top bar).
+- **R234 — The hero's facts line is bold on Home and regular on Details (owner, 18 Dec).** In code, Home's hero sets
+  the line in medium weight; Details' doesn't, although DETAILS.md calls it the one shared hero. **Fix:** the same
+  weight on both, Home's medium (it reads better over artwork), and a test that the two heroes' facts lines match.
+- **R235 — Home's facts line leaves out the running time (also spotted, 11:27 video).** Home: "18 · 2026 · Crime,
+  Drama, Thriller"; Details: "18 · 2026 · 1 h 55 min · Crime, Drama, Thriller". HOME.md asks for Age · Year · Length
+  · Genres on both. **Fix:** Home shows the length too.
 - **R230:** the owner was testing it: the Disney+ app opened at its own home page, not at the title. **Fix:** open the
   title itself (its Disney+ link where one can be found); the app's home page only as the last resort, saying so.
 

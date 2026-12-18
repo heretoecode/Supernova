@@ -402,7 +402,7 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   ring. The player's rows are separate.
 - **Decided (owner, 21 Nov):** the description is two lines at most. **The first line under the hero lines up on
   Home and Details:** Home's first row heading and Details' tab row sit at the same height (the heading moves up a
-  little, the tabs down a little, to meet; the text centred about 66 px below the hero's foot). **Row headings are
+  little, the tabs down a little, to meet; the text centred about 66 px below the hero's foot; **replaced 18 Dec 2026, R233:** exactly Home's figures, the top of the words 44 px below the hero's foot, their middle 57 px, on both pages). **Row headings are
   never focusable** and have no buttons: Move and Hide are removed from Home; rows are ordered and switched on and
   off only in Customise Home (OK picks a row up, Up / Down moves it, as in Columns). **A focused card never overlaps
   its neighbours** (as library posters): it grows 8% (432 × 243, was 10%) and cards sit 40 px apart (was 24), so
