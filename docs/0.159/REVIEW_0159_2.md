@@ -129,7 +129,12 @@ What the screen didn't show, each with a recommended fix:
   height; not five rows with big gaps between them.
 - **R217:** the whole title block (logo and the information under it) moves up so the top of the block lines up with
   the top of the clock. RULES §19 updated.
-- **R224:** mock-up asked for: `docs/design/proposals/full-description-0159-2/tv/01`, `02`. Waiting for the owner.
+- **R224: approved, option 1** (`docs/design/proposals/full-description-0159-2/tv/01`; Drive "2026-12-18 Full
+  description (R224)"): a heading (the title, then age badge · year · runtime · genres in the soft label colour), 30 px,
+  then the text at 28 px with 46 px lines in a box about 960 px wide. DETAILS.md updated.
+- **R233 — Details: gap between the hero and the tabs too big (owner, 18 Dec; measured on 11:28:12).** The hero's
+  bottom edge to the top of the tab words is 91 px. **Proposed:** 64 px, the same as Home's hero to its first heading
+  (R226), so the two pages match.
 - **R230:** the owner was testing it: the Disney+ app opened at its own home page, not at the title. **Fix:** open the
   title itself (its Disney+ link where one can be found); the app's home page only as the last resort, saying so.
 
