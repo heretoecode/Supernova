@@ -1,8 +1,11 @@
 package com.archos.mediacenter.video.leanback.presenter;
 
 import android.content.Context;
+import android.text.TextPaint;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 /**
  * R175 (owner, 13 Dec; RULES §14, Drive "M"/"N"): a library poster's caption panel holds three lines spread evenly:
@@ -22,6 +25,49 @@ final class PosterCaption extends LinearLayout
     {
         super(context);
         setOrientation(VERTICAL);
+    }
+
+    /**
+     * Cut-off titles (owner, 17 Dec 2026; 0.159.2 item 13): the diagnostics found four Movies titles ending in "…". A
+     * title too long for its caption first comes down in size, from 24 px to 20 px at 1080p (lines two and three's
+     * size), and only ends in "…" if it still doesn't fit. The box keeps its height.
+     */
+    @Override
+    protected void onMeasure(int widthSpec, int heightSpec)
+    {
+        if (getChildCount() > 0 && getChildAt(0) instanceof TextView
+            && MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED)
+        {
+            TextView title = (TextView) getChildAt(0);
+            int room = MeasureSpec.getSize(widthSpec) - getPaddingLeft() - getPaddingRight()
+                       - title.getPaddingLeft() - title.getPaddingRight();
+            float largest = sp(TITLE_SP);
+            float size = fitSize(title.getPaint(), title.getText(), largest, sp(LINE_SP), room);
+            if (Math.abs(title.getTextSize() - size) > .01f)
+                title.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
+        }
+        super.onMeasure(widthSpec, heightSpec);
+    }
+
+    private float sp(float value)
+    {
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, getResources().getDisplayMetrics());
+    }
+
+    /** The largest size, from largest down to smallest in half pixels, at which the words fit the room. */
+    static float fitSize(TextPaint paint, CharSequence words, float largest, float smallest, int room)
+    {
+        if (words == null || words.length() == 0 || room <= 0)
+            return largest;
+        TextPaint measure = new TextPaint(paint);
+        String text = words.toString();
+        for (float size = largest; size > smallest; size -= .5f)
+        {
+            measure.setTextSize(size);
+            if (measure.measureText(text) <= room)
+                return size;
+        }
+        return smallest;
     }
 
     @Override

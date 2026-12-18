@@ -70,7 +70,12 @@ final class PreviewFeaturedCard extends FrameLayout {
         block.label(nextEpisode, dp(NextEpisodeLabel.LABEL_DP));
         TextView title = text(entry == null ? "" : PreviewPages.displayName(entry), 30);
         title.setTag("semantic:featured.title");
-        title.setSingleLine(true);
+        // Cut-off titles (owner, 17 Dec 2026; 0.159.2 item 13): as on Details, a long title takes a second line and
+        // comes down in size (30 to 18) before it would end in "…"; it was one line and cut short.
+        title.setMaxLines(2);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            title, 18, 30, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         title.setShadowLayer(dp(2), 0, dp(1), Color.BLACK);
         title.setTypeface(null, Typeface.BOLD);
         // Text and logo sit at the bottom of the title box, just above the metadata (0.155 notes #2).
