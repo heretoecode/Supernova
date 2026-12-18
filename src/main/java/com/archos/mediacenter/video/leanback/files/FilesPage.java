@@ -1055,10 +1055,11 @@ public final class FilesPage extends LinearLayout
         TextView control = text(words, com.archos.mediacenter.video.leanback.PageTabs.TEXT_SP, Color.WHITE);
         control.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL));
         control.setIncludeFontPadding(false);
-        control.setHeight(com.archos.mediacenter.video.leanback.PageTabs.boxHeight(getContext()));
         // Fixed-width digits, so the words never jiggle as numbers change (FILES.md).
         control.setFontFeatureSettings("tnum");
         control.setSingleLine(true);
+        // After setSingleLine, which would put back a one-line maximum height.
+        control.setHeight(com.archos.mediacenter.video.leanback.PageTabs.boxHeight(getContext()));
         control.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         PreviewIcon.apply(control, "scan", com.archos.mediacenter.video.leanback.PageTabs.ICON);
         // R33 (owner, 10 Dec; FILES.md): the ⟳ is pinned at the right margin and the words grow leftwards from it.

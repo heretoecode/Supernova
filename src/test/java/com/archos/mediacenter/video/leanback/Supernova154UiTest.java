@@ -87,6 +87,8 @@ public class Supernova154UiTest {
             settle(pages);
             TextView info = pages.findViewWithTag("hero:info");
             assertNotNull(info);
+            // R205: a button shows its white box only in a window with focus.
+            host.windowFocusChanged(true);
             assertTrue(info.requestFocus());
             settle(pages);
             PreviewPagesTest.capture(pages, "0154-hero-more-info-focused");

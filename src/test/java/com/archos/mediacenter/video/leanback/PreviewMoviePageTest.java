@@ -336,6 +336,8 @@ public class PreviewMoviePageTest {
             TopNavigation nav = new TopNavigation(host.get(), page, i -> {}, page::atTop);
             nav.selectTab(1);
             host.get().setContentView(nav);
+            // R205: a button shows its white box only in a window with focus.
+            host.visible().windowFocusChanged(true);
             Movie m = new Movie(1, "smb://server/movies/film.mkv", "The Last Horizon", 1,
                                 "A journey through the mountains brings a family together.", 2024, 7.5f, "12", null,
                                 7200000, 1000, 0, 0, false, false, false, false, 1, 0, 3840, 2160, "Atmos", "HEVC",

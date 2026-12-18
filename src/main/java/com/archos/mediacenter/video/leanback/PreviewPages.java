@@ -2736,6 +2736,9 @@ public final class PreviewPages extends FrameLayout {
         return new int[] {0, needed};
     }
 
+    /** R199: only the first hero after the page is made is re-checked (the cold start); later changes cross-fade. */
+    private boolean heroSettledOnce;
+
     /** R199: re-checks the hero's place on the first few frames after it appears (the window settling). */
     private void pinAfterFirstFrames(LinearLayout holder, View card) {
         ViewTreeObserver.OnPreDrawListener check = new ViewTreeObserver.OnPreDrawListener() {
@@ -2748,7 +2751,9 @@ public final class PreviewPages extends FrameLayout {
                     card.getViewTreeObserver().removeOnPreDrawListener(this);
                     return true;
                 }
-                pinHeroTop(holder, card);
+                // Not while the card is moving (a slide or fade): its place on screen isn't its resting place.
+                if (card.getTranslationY() == 0 && holder.getTranslationY() == 0 && list.getTranslationY() == 0)
+                    pinHeroTop(holder, card);
                 return true;
             }
         };
@@ -3820,7 +3825,10 @@ public final class PreviewPages extends FrameLayout {
                     featured.addOnLayoutChangeListener((card, l, t, r, b, ol, ot, or, ob) -> pinHeroTop(v, card));
                     // R199: the window can still be settling at the first layouts of a cold start; check again once
                     // each of the first frames is drawn, so the hero comes back down to its place.
-                    pinAfterFirstFrames(v, featured);
+                    if (!heroSettledOnce) {
+                        heroSettledOnce = true;
+                        pinAfterFirstFrames(v, featured);
+                    }
                     if (heroHadFocus || restoringFocus && findFocus() == PreviewPages.this)
                         handFocusToMore(featured);
                     // The dots sit at the hero's foot, centred, so the hero keeps its size and the row still peeks.

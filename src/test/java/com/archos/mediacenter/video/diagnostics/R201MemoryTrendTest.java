@@ -7,12 +7,17 @@ import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONObject;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 /**
  * R201 (owner, 17 Dec): the report said "Memory trend: no readings in this report" with 46 memory_sample and 199
  * performance_trend lines in it, then "1 reading" per session. The lines below are in the shape of a real export:
  * every record carries the playback "session" (empty when nothing plays), "app_session", "process" and "pid".
  */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = android.app.Application.class, sdk = 28)
 public class R201MemoryTrendTest
 {
     private static final String TREND = "{\"utc_ms\":%d,\"elapsed_ms\":5000,\"severity\":\"INFO\",\"sequence\":%d,"

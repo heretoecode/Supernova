@@ -202,17 +202,24 @@ public class R200BlackPixelsTest
         open = null;
     }
 
-    /** The most common colour on the page is #000000, and neutral grains are still there. */
+    /**
+     * The page's own background, in the side margins (no card, hero or poster reaches the screen edge; the fixture's
+     * heroes have no artwork, so their grey stand-in would fill the middle): its commonest colour is #000000 and its
+     * neutral grains are still there.
+     */
     static void assertBlack(String page, View root) throws Exception
     {
         Bitmap image = Bitmap.createBitmap(root.getWidth(), root.getHeight(), Bitmap.Config.ARGB_8888);
         root.draw(new Canvas(image));
         Map<Integer, Integer> counts = new HashMap<>();
         int grains = 0;
-        for (int y = 0; y < image.getHeight(); y += 3)
+        int strip = 20;
+        for (int y = 0; y < image.getHeight(); y++)
         {
-            for (int x = 0; x < image.getWidth(); x += 3)
+            for (int x = 0; x < image.getWidth(); x++)
             {
+                if (x == strip)
+                    x = image.getWidth() - strip;
                 int pixel = image.getPixel(x, y) & 0xFFFFFF;
                 counts.merge(pixel, 1, Integer::sum);
                 int r = pixel >> 16 & 0xFF;
@@ -234,6 +241,6 @@ public class R200BlackPixelsTest
         }
         assertEquals(page + ": the background is pure black (was #111215)", "000000",
                      String.format("%06X", commonest));
-        assertTrue(page + ": the speckle is still there (" + grains + " grains)", grains > 50);
+        assertTrue(page + ": the speckle is still there (" + grains + " grains)", grains > 10);
     }
 }
