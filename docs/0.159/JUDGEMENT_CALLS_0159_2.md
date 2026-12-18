@@ -25,3 +25,6 @@ Made without asking, as the brief says; each can be changed.
     follows Details (two lines, 30 down to 18 sp). Poster captions keep one title line (every caption the same height,
     LIBRARY.md), so a long title comes down to 20 px (lines two and three's size) before "…"; very long titles still
     end in "…". A second line would change the caption's height: the owner's call if wanted.
+11. **R212, refused logins in the player:** the player's engine reports a refused login and a missing file with the
+    same code, so the player says "Log in again" only when no login is saved; a wrong saved password still gets the
+    usual message. The scan does tell refusals apart, so its "Log in again" covers both.

@@ -364,6 +364,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   owner spotted it on `K`, 13 Dec). **Text a size up (owner, 13 Dec):** title 24 px (was 22), the two lines under it
   20 px (were 18), at 1080p; the caption box keeps its height. Drive `M`/`N`. The same on the focused, grown card,
   scaled with it.
+  **A long title (0.159.2, cut-off titles):** comes down from 24 px to 20 px to fit before it ends in "…"; the box
+  keeps its height. Home's hero title, like Details', takes two lines and shrinks (30 to 18) before it is cut.
 - **One row card size:** 16:9, 400×225 (focused 440×248), 24 px gap, a sliver of the next card at the edge (§9).
   Title and details inside the picture on a shade; no blue caption bars. Library posters keep one portrait size on
   every library page, with a plain white title and grey line underneath.
@@ -535,6 +537,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - Title block in one fixed place, the same on Preparing playback and the HUD; the age rating alone top left for the
   first 6–8 s; logo and episode line appear with it, then fade together (REVIEW_0156, §23.11).
 - Track names in plain words plus pills (`track-names/01`, `02`).
+- **A missing login says so (owner, 17 Dec 2026, R212):** a network video whose connection has no saved login fails
+  with "Couldn't open this video · Log in again to <connection>" and **Log in** (in place of Try again), which opens
+  Files › Connections at that connection's form. A scan refused for its login says "Log in again to <connection>" on
+  the tab row until the login is opened or another scan starts; OK there opens the form.
 - **One loading ring for the player, in the centre of the screen** (the app's ring, as on Preparing playback and the
   Files scan) whenever playback waits (after a seek, slow network). The time box only ever shows the time over the
   chapter name; the seek preview picture uses exactly that layout inside it (owner, 12 Nov; replaces §14 A).
