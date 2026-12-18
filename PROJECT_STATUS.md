@@ -4,7 +4,8 @@
 with proposed fixes, **all approved for the next coding run (owner, 18 Dec)**, tweaks included; R224 option 1;
 R231–R242 added and approved (keyboard Back and trapped focus R236–R237; Details' hero made
 identical to Home's R238; Home's More 66 px R239; the hero's 104 px jump R240, same fault as R226; the slide cut
-short R241; Home to Details pop-in R242). Bugs: the subtitle search and "none found" in one panel, no
+short R241; Home to Details pop-in R242); R243–R252 from Home and Customise Home approved too (logos hit and miss, row
+name typed in the row, the library's Year list with From and To icons, Add a row as wide as a row's settings). Bugs: the subtitle search and "none found" in one panel, no
 dialogs (R213, R214, R216; the old NOVA downloader is the cause, already approved for removal), Preparing playback
 never shows the logo (R218, confirmed by the diagnostics), Details' logo pops in (R220), Reception height (R221), the
 artwork picker's clipped ring (R222), "fre" and missing flags (R223), More Like This's last card (R225), the hero gap

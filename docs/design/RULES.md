@@ -275,8 +275,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 ## 10. Menus (pop-up and context menus)
 - **Every item has its own icon; no two alike in one menu**; opposites get mirrored icons (A–Z / Z–A) (§15).
   **Lists of values (owner, 14 Dec, R190):** an icon only where it tells items apart (Restore: automatic backup
-  clock-arrow, your own the save icon; Years: Any year ∞, Recent clock); plain values (decades, From / To) have none,
-  never one icon repeated down a list.
+  clock-arrow, your own the save icon; Years: Any year ∞, Recent clock, From →| and To |← (owner, 18 Dec, R249));
+  plain values (decades) have none, never one icon repeated down a list.
 - **The current choice is a tick on the right.**
 - **Only as wide as the longest item plus the standard padding** (24 px each side), never a fixed width.
 - **Group headings in menus and side panels** (More menu, long-press, Playback Settings, every one; owner, 17 Dec,
@@ -284,8 +284,11 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   Title Case, the soft heading grey, with a thin line on each side of them**, as before R189 (commit 04f0260), so a
   group reads as a new section and never as one more item. One shared heading piece (`SupernovaStyle.groupHeading`).
 - **Icons in lists of values (R190, owner 14 Dec):** only where they tell items apart: Restore shows an automatic
-  backup with the clock-arrow, your own with the save icon; the year list keeps Any year (∞) and Last 5 years (clock);
-  This year, decades and From / To have none.
+  backup with the clock-arrow, your own with the save icon; the year list keeps Any year (∞) and Last 5 years (clock),
+  and From and To each have their own (→| and |←; owner, 18 Dec 2026, R249); This year and decades have none.
+- **One Year list everywhere (owner, 18 Dec 2026, R249; `home-row-years-0159-2/tv/01`):** library filters and Home's
+  row settings alike: Quick Choices (Any year, Last 5 years, each with span and count), then Your Own Range (From,
+  To, stepping only through years that hold titles). No decades, no This year.
 - **A single action at the foot of a panel (Delete row, Delete page, Clear filters) has no heading:** a plain line
   sets it apart (owner, 13 Nov).
 - No menu title; a single list has no heading. **Anything opened from a named item has no title** (menus, side panels

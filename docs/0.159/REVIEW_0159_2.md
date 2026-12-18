@@ -300,6 +300,10 @@ foot 931), as they should.
 - **R230:** the owner was testing it: the Disney+ app opened at its own home page, not at the title. **Fix:** open the
   title itself (its Disney+ link where one can be found); the app's home page only as the last resort, saying so.
 
+- **R243–R252 approved for the next run (owner, 18 Dec)** (R245 withdrawn). **R249: option 1, the library's list**,
+  with one change: From and To each get their own monochrome icon (→| and |←, as in `library-pages/tv/43`); RULES
+  §10 updated (one Year list everywhere; From and To with icons). R248 also covers the library's Page name.
+
 ## Not yet walked through
 The rest of `WALKTHROUGH_0159_2.md` (cold start, missing login, pure black, menu headings, tab underlines, keyboard,
 Home, library pages, Search, Files) and the rest of `WALKTHROUGH_0159_1.md` on black.
