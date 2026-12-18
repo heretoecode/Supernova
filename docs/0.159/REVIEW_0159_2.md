@@ -149,6 +149,58 @@ What the screen didn't show, each with a recommended fix:
 - **R207 looks a lot better (owner):** Search's pictures; a screenshot later in the walkthrough.
 - **R212 not proven:** no login errors, because every connection is logged in; it shows only after a fresh install.
 
+### Home and Details heroes, side by side (owner, 18 Dec 12:42–12:44: screenshots 124250 and 124351, two videos, report 12:45)
+Measured at 1080p on the same title (Wildwood), Home first, then Details. Both cards sit in the same place (top 112,
+foot 931), as they should.
+
+- **R238 — Details' hero should match Home's exactly; only the buttons differ (owner).** RULES §14d already says one
+  shared hero, but the two pages draw it differently:
+
+  | | Home | Details | Rule (§14d) |
+  | --- | --- | --- | --- |
+  | Text and buttons, from the card's left edge | 64 px | 48 px | 64 px |
+  | Facts line | medium, no length | regular, with "2 h 12 min" | medium, with the length (R234, R235) |
+  | Description letters / line spacing | about 13 % larger / 35 px | smaller / 31 px | one size |
+  | Description wraps at | about 910 px from the screen's left | about 968 px | one width |
+  | Logo | starts 16 px further right | | moves with the text |
+
+  **Fix:** one hero component for both pages in fact, not only on paper: Home's text size, the 64 px inset, the
+  length in the facts line, the medium weight; only the buttons (Play / Resume, streaming, More against Home's More)
+  and Home's dots differ. A test lays the same title out on Home and on Details and compares every element's
+  place and size, except the buttons.
+- **R239 — Home's More is 87 px tall, not 66 (also spotted).** Details' Play is 66 px (R178); Home's focused More
+  measures 87 px, the old size. **Fix:** 66 px in every state; test on the focused button.
+- **R240 — The hero jumps up 104 px when it changes by itself while focus is in the top bar (video 124436).** The
+  change from Wildwood to Tulsa King came in one frame, with no slide, and the new card landed at top 8 px, under
+  the top bar, foot 828 instead of 931. That leaves a 143 px gap above Continue Watching, which stayed where it was.
+  At the next change (Slow Horses) it slid and landed in the right place again. It is the same 104 px as R226 (the
+  hero lifted after Back from the player), so it is almost certainly the same fault: the hero keeps a stale offset.
+  **Fix (with R226):** the hero's place is worked out from scratch on every change; a change while focus is in
+  the top bar always slides. Test: focus on the top bar, let the hero change, the card is at y 112.
+- **R241 — The slide is too quick (owner: "a bit quick, can we slow that down").** The code asks for 600 ms with
+  easing out, but on the Shield the card moves in about 170 ms (10 frames at 60 fps) and stops dead, with no
+  slowing at the end. So the slide is being cut short, probably by the hero being redrawn while it moves.
+  **Fix:** let it run its full time, easing out to a gentle stop, then judge on the Shield. That alone makes it
+  about three and a half times slower than what you saw. Test: the slide is still moving at 400 ms and settles at
+  its end.
+- **R242 — Home to Details still pops (owner; extends R220; video 124414).** Timeline from pressing Details in
+  More's menu:
+  - 0.04 s: the menu closes; Home stays on screen for another 0.36 s.
+  - 0.40 s: Details appears with the title as plain bold text ("WILDWOOD") instead of the logo, and no focus anywhere.
+  - 1.65 s: the logo replaces the text in one frame (1.25 s of the text title).
+  - 1.72 s: Play gets its focus (1.3 s with nothing focused).
+
+  The picture itself was there from the first frame (good).
+  **Fix:** Details opens with Home's logo, already loaded, in the first frame. The text title is shown only once
+  the lookup says there is no logo, never as a stand-in while it loads; otherwise the space stays empty and the logo
+  fades in (R220). Focus is on Play (or Resume) in the first frame. Test: open Details from Home; the first frame
+  has the logo and the focus.
+- **Also spotted:** Tulsa King shows its title as text on Home. Check whether TMDB has a logo for it, as for Wild
+  Scandinavia (R219).
+- **Report:** the keyboard on Files › Connections logged a key pressed again and again with nowhere to go, five
+  times (12:39–12:40: q, 1, ⇧, Clear, a). That is the trapped focus of R237, confirmed. Nothing else is new: no
+  crashes; the slow file reads and the library read running twice are already booked for the speed build.
+
 ## Owner's decisions (18 Dec 2026)
 - **Everything approved for the next coding run, R213–R232, bugs and tweaks alike** (owner: "anything I find in this
   build should go to the next build"; this overrides the polish list for these items). R231, R232 and R233 were found after
