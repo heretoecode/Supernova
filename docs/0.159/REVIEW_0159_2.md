@@ -205,7 +205,9 @@ foot 931), as they should.
 - **R240 also happens at launch.** On opening Supernova, the hero sat too high again. The first slide put it back in
   its right place. So the stale offset is there from the first frame, not only after the player or with focus in the
   top bar. The fix stays the same: work out the hero's place from scratch every time it is drawn, launch included.
-  Add a test: a cold start puts the hero at y 112 before any change. **Next report:** read the launch at 14:23 for
+  Add a test: a cold start puts the hero at y 112 before any change.
+  **14:34, a third way (owner):** scroll down to Customise Home, then back up: the big gap is back, and the next
+  change puts it right. Test that too: scroll to the foot of Home and back, and the hero is at y 112. **Next report:** read the launch at 14:23 for
   the hero's first layout and the cold start time (R199).
 - **R200 proven everywhere (owner):** pure black on Home, the library pages, Details, Search, Files and Settings.
   Home and Details were also measured on screenshots (black on 92–93 % of pixels).
