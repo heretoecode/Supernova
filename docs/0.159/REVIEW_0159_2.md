@@ -219,6 +219,54 @@ foot 931), as they should.
 - **R203 proven by eye (owner):** no age badge says where its rating came from. Not yet seen on a title rated only
   abroad.
 
+### Home and Customise Home (owner, 18 Dec 15:43–15:49; screenshots 154422–154946)
+**From the owner:**
+- **R240 again at the 15:43 cold start** (after 20–25 minutes or more): the hero was too high until its first
+  change. It sometimes sticks when scrolling up and down too. It's the same fault, booked.
+- **Proven (owner):** Home's menus (More, a row card's long-press, Continue Watching's long-press) look right;
+  Customise Home's Move arrows (154812) look a lot better; the icons in Customise stay white and turn black on focus.
+- **R248 — Row name: type into the row itself (owner, 154833).** Today Row name opens a window holding a text box
+  and the keyboard. The text box can't be selected and repeats what the Row name row already shows. **Fix:** the
+  Row name row is the text box; the typed name appears in it as you type, and only the keyboard opens, under the
+  row, the panel's width. This is already the rule for a library page's Page name (LIBRARY.md: "the one keyboard
+  floats over the panel straight under this row, the panel's width; the text appears in the row"), so Home follows
+  it. Back closes the keyboard and keeps the name (R236).
+- **R249 — Years: the second section is missing (owner, 154911).** The owner remembered right: the library pages'
+  Year list has **Quick Choices**, then a second section, **Your Own Range**, with From and To. Home's row
+  settings never got it (a 0.158 judgement call gave it the quick choices and decades instead). This list also
+  breaks R190: the same calendar icon is repeated on every line. **Fix:** one Year list wherever years are chosen,
+  the library's: Any year (∞) and Last 5 years (clock) under Quick Choices, each with its span and count; then Your
+  Own Range with From and To, stepping only through years that hold titles; decades and This year have no icon.
+  Whether the decades stay is the owner's call (the library list has none).
+- **R251 — Add a row is too narrow (owner, 154946).** Measured: Add a row is 558 px wide, while the same panel
+  opened for an existing row is 732 px and Customise Home behind it 795 px. **Fix:** Add a row and a row's settings
+  are one panel with one width, 732 px.
+
+**Also spotted (checked against RULES and HOME.md):**
+- **R243 — Wildwood has lost its logo on Home (154730).** At 12:42 Home showed Wildwood's logo; at 15:47 the
+  same hero shows the title as plain text. So the logo lookup sometimes fails or loses its cached picture. Fix with
+  R218 and R242: one logo lookup, cached, used by Home, Details, Preparing playback and the player. Check the
+  15:43 report for the failed request.
+- **R244 — Two items share an icon in Continue Watching's long-press (154730).** "Play from the start" and "Remove
+  from Continue Watching" both use the clock-arrow (RULES §10: no two alike in one menu). **Fix:** Remove from
+  Continue Watching gets its own icon (a clock with a minus).
+- **R245 — "Mark as unwatched" on a half-watched film (154730).** Clayface has 1 h 48 min left, yet the menu offers
+  Mark as unwatched, so the library holds it as watched and in progress at once. **Fix:** a title with a resume
+  point offers Mark as watched; find out how Clayface came to be both (it may be the "watched means watched" change
+  from 0.159.1).
+- **R246 — Trending on Trakt and Popular on Trakt share the star (154802, 154746).** Same icon in Customise Home and
+  on Home's headings. **Fix:** Trending gets the rising-arrow icon; Popular keeps the star.
+- **R247 — The Customise Home panel cuts across its own button (154802).** The panel's left edge sits about 30 px
+  over the right end of the Customise Home button. **Fix:** the panel keeps clear of the button, at least 24 px.
+- **R250 — Row settings' stepped values have no ‹ › (154833, 154946).** Includes (Both), Minimum rating (Any) and
+  Maximum items (15) have three or more choices but show no arrows (RULES §8: ‹ › always, soft at rest). **Fix:**
+  add them, as on the library pages' Customise.
+- **R252 — The keyboard's Shift key is small and grey (154833).** Its arrow is thinner, smaller and greyer than the
+  white letters beside it. **Fix:** an icon at the letters' size, white, black on focus.
+- **Docs:** HOME.md's Customise Home section still describes Your Rows, Add a row, Built-In Rows; the app follows
+  the newer Shown On Home · Hidden with Move · Hide (0.158). Correct HOME.md. RULES §14d says row cards 24 px apart;
+  HOME.md (later) and the app have 40 px. Correct RULES.
+
 ## Owner's decisions (18 Dec 2026)
 - **Everything approved for the next coding run, R213–R232, bugs and tweaks alike** (owner: "anything I find in this
   build should go to the next build"; this overrides the polish list for these items). R231, R232 and R233 were found after
