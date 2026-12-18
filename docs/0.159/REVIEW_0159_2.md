@@ -201,6 +201,15 @@ foot 931), as they should.
   times (12:39–12:40: q, 1, ⇧, Clear, a). That is the trapped focus of R237, confirmed. Nothing else is new: no
   crashes; the slow file reads and the library read running twice are already booked for the speed build.
 
+### Launch at 14:23 local time (owner, 18 Dec, no screenshot)
+- **R240 also happens at launch.** On opening Supernova, the hero sat too high again. The first slide put it back in
+  its right place. So the stale offset is there from the first frame, not only after the player or with focus in the
+  top bar. The fix stays the same: work out the hero's place from scratch every time it is drawn, launch included.
+  Add a test: a cold start puts the hero at y 112 before any change. **Next report:** read the launch at 14:23 for
+  the hero's first layout and the cold start time (R199).
+- **R200 proven everywhere (owner):** pure black on Home, the library pages, Details, Search, Files and Settings.
+  Home and Details were also measured on screenshots (black on 92–93 % of pixels).
+
 ## Owner's decisions (18 Dec 2026)
 - **Everything approved for the next coding run, R213–R232, bugs and tweaks alike** (owner: "anything I find in this
   build should go to the next build"; this overrides the polish list for these items). R231, R232 and R233 were found after
