@@ -1,7 +1,8 @@
 # Supernova — project status
 
 **18 December 2026, walkthrough of 0.159.2 (player and Details):** notes in `docs/0.159/REVIEW_0159_2.md`, R213–R230
-with proposed fixes, waiting for the owner's approval. Bugs: the subtitle search and "none found" in one panel, no
+with proposed fixes, **all approved for the next coding run (owner, 18 Dec)**, tweaks included; R224 option 1;
+R231–R233 added and approved. Bugs: the subtitle search and "none found" in one panel, no
 dialogs (R213, R214, R216; the old NOVA downloader is the cause, already approved for removal), Preparing playback
 never shows the logo (R218, confirmed by the diagnostics), Details' logo pops in (R220), Reception height (R221), the
 artwork picker's clipped ring (R222), "fre" and missing flags (R223), More Like This's last card (R225), the hero gap

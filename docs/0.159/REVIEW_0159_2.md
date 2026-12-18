@@ -123,8 +123,10 @@ What the screen didn't show, each with a recommended fix:
 
 ## Owner's decisions (18 Dec 2026)
 - **Everything approved for the next coding run, R213–R232, bugs and tweaks alike** (owner: "anything I find in this
-  build should go to the next build"; this overrides the polish list for these items). R231 and R232 were found after
-  the owner's approval and wait for a yes.
+  build should go to the next build"; this overrides the polish list for these items). R231, R232 and R233 were found after
+  the first approval; **all three approved too (owner, 18 Dec)**. R232 as described: every card keeps its width and
+  room for two name lines; short names use one; the role line sits at the same height on every card; only a name too
+  long for two lines ends in "…".
 - **R221:** the Reception rows themselves get a little taller (and the icons and words a little bigger) to fill the
   height; not five rows with big gaps between them.
 - **R217:** the whole title block (logo and the information under it) moves up so the top of the block lines up with
