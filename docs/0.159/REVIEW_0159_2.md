@@ -79,9 +79,15 @@ approval.
   left one, room for the ring included (as every other row).
 
 ### Home
-- **R226 — Gap between the hero and Continue Watching still too big (owner; 11:24:10; bug).** Measured:
-  the hero's bottom edge to the "Continue Watching" heading is 148 px; RULES §"Sections and headings" says about 64 px
-  above a heading. **Fix:** 64 px, measured on the Shield screenshot after the build, not only in a render.
+- **R226 — Home: hero pushed up too far after coming back from the player (owner; 11:24:10; bug; R199's family).**
+  Measured against the owner's own video of Home a few minutes later (11:27:23): at rest (focus on More) the hero's
+  top is at 112 px and the Continue Watching heading sits centred 57 px below its foot, as RULES asks ("about 66 px");
+  with focus on Continue Watching the page slides up 210 px and the gap stays 57 px. **On the 11:24 screenshot,
+  taken just after Back from the player (11:23), the page has slid up 314 px**: the hero's foot is at 617 px and the
+  heading 163 px below it. So the spacing is right; the hero is lifted about 104 px too far on the way back from the
+  player (the R199 pin, which 0.159.2 re-checks only after a cold start, or the slide being added twice). **Fix:** the
+  hero's place is worked out from scratch every time Home comes back (never added to the last value); a test that
+  returns from the player with focus on the first row and checks the gap.
 
 ## Also spotted (checked against RULES and the page sheets)
 - **R227 — Audio and subtitle list covers its own row (11:16:25, 11:20:59):** see R215; a sliver of the Download
@@ -135,8 +141,9 @@ What the screen didn't show, each with a recommended fix:
   description (R224)"): a heading (the title, then age badge · year · runtime · genres in the soft label colour), 30 px,
   then the text at 28 px with 46 px lines in a box about 960 px wide. DETAILS.md updated.
 - **R233 — Details: gap between the hero and the tabs too big (owner, 18 Dec; measured on 11:28:12).** The hero's
-  bottom edge to the top of the tab words is 91 px. **Proposed:** 64 px, the same as Home's hero to its first heading
-  (R226), so the two pages match.
+  bottom edge to the top of the tab words is 91 px (their centre 100 px). RULES already says Home's first heading and
+  Details' tabs sit centred about 66 px below the hero's foot, and Home does (57 px). **Fix:** Details' tabs to the
+  same, so the two pages match.
 - **R230:** the owner was testing it: the Disney+ app opened at its own home page, not at the title. **Fix:** open the
   title itself (its Disney+ link where one can be found); the app's home page only as the last resort, saying so.
 
