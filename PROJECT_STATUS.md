@@ -1,5 +1,13 @@
 # Supernova — project status
 
+**18 December 2026, walkthrough of 0.159.2 (player and Details):** notes in `docs/0.159/REVIEW_0159_2.md`, R213–R230
+with proposed fixes, waiting for the owner's approval. Bugs: the subtitle search and "none found" in one panel, no
+dialogs (R213, R214, R216; the old NOVA downloader is the cause, already approved for removal), Preparing playback
+never shows the logo (R218, confirmed by the diagnostics), Details' logo pops in (R220), Reception height (R221), the
+artwork picker's clipped ring (R222), "fre" and missing flags (R223), More Like This's last card (R225), the hero gap
+(R226), Disney+ hand-off (R230). Tweaks: the panel behind a list (R215), logo level with the clock (R217), the full
+description (R224). R201 is proven by the report. Still to walk through: the rest of `WALKTHROUGH_0159_2.md`.
+
 **18 December 2026: 0.159.2 (code 1608) SIGNED** by run 50222488241 from conformance run 50217601439 (every test
 passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). `BRIEF_0159_2.md`, all 13 items:
 pure black (R200), hero cold start (R199), memory trend (R201), age badge (R203), More rests (R205), ‹ › on stepped

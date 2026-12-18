@@ -1,0 +1,117 @@
+# Review of 0.159.2 (owner's walkthrough, 18 Dec 2026)
+
+Walkthrough notes for 0.159.2. R numbers carry on after R212 (`REVIEW_0159_1.md`). The owner went through the
+player and Details (19 Hold-Home screenshots 11:16–11:31, four screen recordings, the diagnostics report of 11:39).
+Screenshots are 4K; pixel figures below are converted to 1080p. Each item is marked **bug** (fixed first in the next
+build) or **tweak** (goes on `docs/POLISH_AFTER_0160.md` unless the owner says otherwise), with a proposed fix for
+approval.
+
+## From the owner
+
+### Player › Subtitles
+- **R213 — Download subtitles: one panel from start to finish (owner; video 11:19:33; bug).** Today: Download
+  subtitles flashes a small "Language · Searching OpenSubtitles…" list (0.8 s), then an old-style dialog "Download
+  Subtitles · No subtitles found for the selected reading languages · Close". Two windows doing one job, and the second
+  is NOVA's old downloader (`SubtitlesDownloaderActivity2`, which the diagnostics list among the NOVA pieces that ran;
+  already approved for removal on 17 Dec). **Fix (PLAYER.md already says this):** one list on top of the panel, at its
+  full size and place from the first frame: Language ‹ English › on top; under it a row with the loading ring,
+  "Searching OpenSubtitles…"; the results then fill the same list. If none: one quiet line in the same list, "No English
+  subtitles found online", and focus stays on Language so another language can be tried. No dialog.
+- **R214 — Find subtitles online on Details: the same (owner; video 11:29:43; bug).** The same small searching list
+  appears in the middle of the hero, then the results list opens on the right in a different size. **Fix:** the R213
+  list, opened where its results will be (the right-hand side panel's place), searching state inside it.
+- **R215 — The panel behind a list: one state, not three (owner; 11:16:11, 11:16:25, 11:18:02; tweak, with a bug in
+  it).** Opening Subtitle track shrinks the panel behind (to 96 %) and shades it; moving to "Choose subtitle file…"
+  then fades it further. PLAYER.md asks for "~45 % brightness, 96 % size", so the size change is as designed, but the
+  dimming arrives in two steps. **Also against the sheet:** the list covers the row it came from (Subtitle track and
+  Download subtitles are hidden under it); the sheet says that row stays visible. **Proposed:** the panel behind
+  stays exactly where and as big as it was (no shrink) and dims once, to 45 %, as the list opens; the list sits just
+  below the row it came from. Same for Audio track (11:20:59).
+- **R216 — "Choose subtitle file…" with nothing to choose: say it in the row (owner; 11:18:49; bug).** Today a large
+  dialog "Choose Subtitles · No local or saved subtitle files were found for this title · Close". **Fix (consistency
+  with Details' Subtitles panel, DETAILS.md):** when there are none, the row reads "Subtitle files" with "None beside
+  the video" on the right, quieter, and no "…"; pressing it does nothing. No dialog.
+
+### Player › controls
+- **R217 — Title logo level with the clock (owner; 11:22:19; tweak).** Measured: the clock's top is 41 px from the
+  top, the Three-Body logo's top 120 px. **Proposed:** raise the title block so the top of the logo box lines up with
+  the clock's top. The logo box keeps its 900 × 240 size; wide logos (most) then sit with their top on the clock line,
+  tall ones fill the box. Logos whose foot sits on the details line today would then start at the top instead: the
+  details line follows the logo 24 px below it, so it moves slightly between titles (RULES §19 today keeps it fixed).
+  The owner chooses: (a) logo top on the clock line, details line follows; (b) the whole block raised by 79 px, the
+  details line still fixed (wide logos then sit a little below the clock line).
+- Chapters and Episodes tabs (11:22:42, 11:23:44): looked at, nothing raised.
+
+### Preparing playback and the player's title
+- **R218 — Preparing playback never shows the title logo (owner; video 11:24:40, Task and Dexter: Resurrection;
+  bug).** The diagnostics settle it: every one of the 14 Preparing screens in the report logged `logo: false`, so it
+  is never found there, not now and then. Dexter: Resurrection shows the name in the house style ("DEXTER:" small
+  above "RESURRECTION"), and the player then shows the real logo once playing. **Fix:** Preparing playback looks up the
+  logo the same way the player and Home do (for an episode, the show's logo), from the cache first; test with an
+  episode and a film that both have logos.
+- **R219 — Wild Scandinavia: no logo in the player (owner; video 11:19:33; to check).** The player shows the name in
+  the house style. **Check first** whether TMDB has a logo for it; if it does, this is R218's bug in the player too.
+
+### Details
+- **R220 — Logo pops in on opening Details (owner; video 11:27:23; bug).** From Home's hero (which shows the logo),
+  Details opens with the name in text, then swaps to the logo about 0.6 s later. Diagnostics: the page paints in
+  about 0.2 s; its artwork is ready only after 1.6–1.8 s. **Fix:** Details takes the logo Home already has (it is on
+  screen and cached) for its first frame, so nothing swaps; for a title opened from elsewhere, the logo space stays
+  empty and the logo fades in, never text then logo.
+- **R221 — Reception the same height as Key information and Technical information (owner; 11:25:52; bug, as approved
+  before).** Measured: Reception's five rows end 86 px above Key information's last row, leaving a 132 px gap above
+  Cast (against 46 px under the other two). **Fix:** the five Reception rows share the height of the tallest column
+  (the rows grow, the icons and words stay centred in them), so all three columns end on the same line. "Unavailable"
+  rows stay (RULES, R119).
+- **R222 — Artwork picker: focused picture's white ring cut off (owner; 11:28:12 Hero and rows, 11:28:53 Library page;
+  bug).** The 4 px ring and the grown picture are clipped at the top and right edges of the grid. **Fix:** the grid
+  gets room on every side for the grown picture and its ring (as row cards have, RULES "space around it").
+- **R223 — Subtitles panel: French shows as "fre" and no flags (owner; 11:29:20; bug).** Built In rows show a globe and
+  the raw code. **Fix:** language names in words from the three-letter codes too ("fre"/"fra" → French), and the same
+  flags as the player's Subtitle track list (flag for real locales, globe only when unknown), as PLAYER.md's list rule.
+- **R224 — Full description: easier to read (owner; 11:30:21; tweak, design to discuss).** Ideas, in words first (no
+  mock-up until the owner picks): (a) more space between lines and a narrower column (about 55 characters a line);
+  (b) the first sentence as a slightly larger lead line, the rest below it; (c) a small heading above the text: the
+  title, then year · runtime · genres, so the box isn't a lone block of text; (d) each sentence its own short paragraph.
+  Recommended: (a) + (c), which work for every description; (b) and (d) depend on how TMDB writes the text.
+- **R225 — More Like This: last card cut off at the right edge when focused (owner; 11:31:24; bug).** The grown
+  card runs off the screen. **Fix:** the row stops scrolling with its last card inside the same right margin as the
+  left one, room for the ring included (as every other row).
+
+### Home
+- **R226 — Gap between the hero and Continue Watching still too big (owner; 11:24:10; bug).** Measured:
+  the hero's bottom edge to the "Continue Watching" heading is 148 px; RULES §"Sections and headings" says about 64 px
+  above a heading. **Fix:** 64 px, measured on the Shield screenshot after the build, not only in a render.
+
+## Also spotted (checked against RULES and the page sheets)
+- **R227 — Audio and subtitle list covers its own row (11:16:25, 11:20:59):** see R215; a sliver of the Download
+  subtitles icon also shows under the list's bottom edge. Fixed with R215.
+- **R228 — Artwork picker: "Suggested" badge runs into the tick (11:28:53, narrow posters).** **Proposed:** on
+  posters the badge goes bottom-left, the tick stays top-right.
+- **R229 — Player: runtime says 46 min on the title line and 47 min on the Episodes card (11:22:19, 11:23:44)** for the
+  same episode. **Proposed:** both use the file's real length, rounded the same way.
+
+## From the diagnostics report (18 Dec 11:39, 0.159.2, 12 h, 18 plays)
+What the screen didn't show, each with a recommended fix:
+- **R201 proven:** "Memory trend per session" now lists real runs (25 readings in the main run, not "1 reading").
+- **No crashes; 18 plays, no rebuffering, no dropped frames.**
+- **R230 — "On Disney Plus" did nothing (bug).** Pressing a title in More Like This › On Disney Plus failed twice: the
+  Disney+ app on the Shield doesn't accept a search request. **Fix:** fall back to opening the Disney+ app itself
+  (and say "Opening Disney+…"), or the title's Disney+ link if TMDB has one; never fail silently.
+- **Two freezes of a second:** (1) Details › Extras creates the trailer's web view on the screen's own thread (1 s);
+  (2) Files › a folder with "items needing a look" ran a slow pattern match while drawing (1 s). Recommended: the speed
+  build (0.159.4), with the rest below.
+- **Settings: 52.7 % slow frames** (limit 2 %), the worst page by far; the old subtitle downloader 13 %, Search 7 %,
+  library pages 5–6 %. Recommended: the speed build, Settings first.
+- **Details memory peak 515 MB** (limit 450, average 440). Recommended: the speed build.
+- **Cold start 4.4 s once** (limit 4 s; the other was 2.5 s). Recommended: the speed build.
+- **Library read running twice at once: 31 times** (also in both earlier reports). Recommended: the speed build.
+- **Slow file reads on screen:** the metadata cache 12.4 s over 76 reads, poster decoding in the player 15 s, Files'
+  drive list 6.9 s. Recommended: the speed build.
+- **Cut-off text:** Movies twice (very long titles; expected after item 13 of 0.159.2).
+- **NOVA pieces that ran: 9**, of which `SubtitlesDownloaderActivity2` and `SubtitlesWizardActivity` are already
+  approved for removal (17 Dec) and are R213/R216's cause.
+
+## Not yet walked through
+The rest of `WALKTHROUGH_0159_2.md` (cold start, missing login, pure black, menu headings, tab underlines, keyboard,
+Home, library pages, Search, Files) and the rest of `WALKTHROUGH_0159_1.md` on black.
