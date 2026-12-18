@@ -134,11 +134,26 @@ What the screen didn't show, each with a recommended fix:
 - **NOVA pieces that ran: 9**, of which `SubtitlesDownloaderActivity2` and `SubtitlesWizardActivity` are already
   approved for removal (17 Dec) and are R213/R216's cause.
 
+### Files › Connections › Edit (owner, 18 Dec, on the Shield, no screenshot)
+- **R211 half proven:** what you type is kept without any Done (owner: "that's fixed").
+- **R236 — Back in the keyboard leaves the whole form (bug; against RULES §15).** Typing a user name, Back takes the
+  owner out of the form to the Connections list (the text is kept). RULES §15: "Back closes the keyboard and keeps
+  the text" and returns to the row being typed into. **Fix:** Back closes the keyboard only; focus back on the User
+  name row; a second Back leaves the form as usual. Test: open the keyboard from a form row, Back, the form is still
+  open with focus on that row.
+- **R237 — The only way out of the keyboard is Up from the top row, and it lands on Type (bug).** Left, Right and Down
+  at the keyboard's edges do nothing (fine), but Up from the number row jumps to the form's first row (Type: SMB,
+  WebDAV …), not to the row being typed into. **Fix:** Up from the top row goes to the row being typed into (the same
+  as Back), never to another row. Same everywhere the keyboard opens (one keyboard, RULES §15).
+- **R210 proven by eye (owner):** Scan library is the same size as the tab words and "looks a lot better".
+- **R207 looks a lot better (owner):** Search's pictures; a screenshot later in the walkthrough.
+- **R212 not proven:** no login errors, because every connection is logged in; it shows only after a fresh install.
+
 ## Owner's decisions (18 Dec 2026)
 - **Everything approved for the next coding run, R213–R232, bugs and tweaks alike** (owner: "anything I find in this
   build should go to the next build"; this overrides the polish list for these items). R231, R232 and R233 were found after
   the first approval; **all three approved too (owner, 18 Dec)**; R234 (Home's medium weight on both) and R235 approved the
-  same day. R232 as described: every card keeps its width and
+  same day. R236 and R237 are against RULES §15 and go in the next run as bugs (owner: anything found in this build). R232 as described: every card keeps its width and
   room for two name lines; short names use one; the role line sits at the same height on every card; only a name too
   long for two lines ends in "…".
 - **R221:** the Reception rows themselves get a little taller (and the icons and words a little bigger) to fill the
