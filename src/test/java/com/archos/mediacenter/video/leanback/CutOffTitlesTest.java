@@ -37,7 +37,7 @@ public class CutOffTitlesTest
     private static final String LONG = "Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb";
 
     @Test
-    public void homesHeroGivesALongTitleASecondLine()
+    public void homesHeroGivesALongTitleASecondLine() throws Exception
     {
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         var picasso = Mockito.mock(Picasso.class);

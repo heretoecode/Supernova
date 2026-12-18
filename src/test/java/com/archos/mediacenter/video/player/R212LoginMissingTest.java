@@ -64,7 +64,7 @@ public class R212LoginMissingTest
     }
 
     @Test
-    public void aConnectionWithNoSavedPasswordFailsToPlayWithThatMessage()
+    public void aConnectionWithNoSavedPasswordFailsToPlayWithThatMessage() throws Exception
     {
         Context context = ApplicationProvider.getApplicationContext();
         NetworkCredentialsDatabase saved = NetworkCredentialsDatabase.getInstance();

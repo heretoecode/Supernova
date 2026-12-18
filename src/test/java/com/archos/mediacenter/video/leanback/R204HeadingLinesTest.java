@@ -61,7 +61,7 @@ public class R204HeadingLinesTest
         View decor = menu.getWindow().getDecorView();
         View heading = findHeading(decor, "This Title");
         assertNotNull("the second group's heading", heading);
-        ViewGroup group = (ViewGroup) heading;
+        LinearLayout group = (LinearLayout) heading;
         assertEquals(3, group.getChildCount());
         assertEquals(Gravity.CENTER_VERTICAL, group.getGravity() & Gravity.VERTICAL_GRAVITY_MASK);
         PreviewPagesTest.captureMenu(menu, "r204-menu-heading-lines");

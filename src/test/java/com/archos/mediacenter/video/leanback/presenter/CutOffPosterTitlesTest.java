@@ -47,7 +47,7 @@ public class CutOffPosterTitlesTest
     }
 
     @Test
-    public void thePostersCaptionFitsATitleThatWasCut()
+    public void thePostersCaptionFitsATitleThatWasCut() throws Exception
     {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         PosterCaption caption = new PosterCaption(activity);
