@@ -19,6 +19,8 @@ import com.archos.mediacenter.video.leanback.SupernovaStyle;
  */
 final class OpenFailurePanel extends FrameLayout
 {
+    /** R212: the first button's words when the connection's login is missing. */
+    static final String LOG_IN = "Log in";
     private final TextView title;
     private final TextView reason;
     private final TextView second;
@@ -106,7 +108,7 @@ final class OpenFailurePanel extends FrameLayout
     void login(String words, Runnable openLogin)
     {
         reason.setText(words);
-        tryAgain.setText("Log in");
+        tryAgain.setText(LOG_IN);
         onTryAgain = openLogin;
         note(null);
     }
