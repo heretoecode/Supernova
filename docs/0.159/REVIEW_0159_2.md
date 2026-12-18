@@ -88,6 +88,15 @@ approval.
   subtitles icon also shows under the list's bottom edge. Fixed with R215.
 - **R228 — Artwork picker: "Suggested" badge runs into the tick (11:28:53, narrow posters).** **Proposed:** on
   posters the badge goes bottom-left, the tick stays top-right.
+- **R231 — Details: everything under the tabs starts 110 px from the edge (11:25:52, 11:31:24; measured).** The tabs
+  themselves sit on the 52 px margin, and Home's headings at 55 px, but Reception, Cast, "In Your Library", "On Disney
+  Plus" and the start of their rows sit at 106–112 px. DETAILS.md: "Side margin 52 px for the hero, tabs, headings,
+  the Details tab and the start of rows". **Proposed:** 52 px, so the page lines up with the tabs and with Home.
+- **R232 — Details › Cast and Crew: names cut to "Michael C…", "Uma Thurm…" (11:25:52).** The surname, the part that
+  tells you who it is, is the part that goes. **Proposed:** names on up to two lines under the photo (the role stays
+  one quieter line); only names that still don't fit end in "…".
+- **R208 proven on Details:** the open tab's underline sits 12 px below its word (11:31:24). R206 proven: ‹ › soft at
+  rest beside stepped values (11:16:11). Pop-up outline measured at about 73 % white (RULES §11: 70 %): fine.
 - **R229 — Player: runtime says 46 min on the title line and 47 min on the Episodes card (11:22:19, 11:23:44)** for the
   same episode. **Proposed:** both use the file's real length, rounded the same way.
 
@@ -95,9 +104,9 @@ approval.
 What the screen didn't show, each with a recommended fix:
 - **R201 proven:** "Memory trend per session" now lists real runs (25 readings in the main run, not "1 reading").
 - **No crashes; 18 plays, no rebuffering, no dropped frames.**
-- **R230 — "On Disney Plus" did nothing (bug).** Pressing a title in More Like This › On Disney Plus failed twice: the
-  Disney+ app on the Shield doesn't accept a search request. **Fix:** fall back to opening the Disney+ app itself
-  (and say "Opening Disney+…"), or the title's Disney+ link if TMDB has one; never fail silently.
+- **R230 — "On Disney Plus" opens Disney+, not the title (bug).** Both ways of asking Disney+ to find the title were
+  refused by the Disney+ app on the Shield, so it fell back to opening the app's home page. Fix: see the owner's
+  decisions below.
 - **Two freezes of a second:** (1) Details › Extras creates the trailer's web view on the screen's own thread (1 s);
   (2) Files › a folder with "items needing a look" ran a slow pattern match while drawing (1 s). Recommended: the speed
   build (0.159.4), with the rest below.
@@ -111,6 +120,18 @@ What the screen didn't show, each with a recommended fix:
 - **Cut-off text:** Movies twice (very long titles; expected after item 13 of 0.159.2).
 - **NOVA pieces that ran: 9**, of which `SubtitlesDownloaderActivity2` and `SubtitlesWizardActivity` are already
   approved for removal (17 Dec) and are R213/R216's cause.
+
+## Owner's decisions (18 Dec 2026)
+- **Everything approved for the next coding run, R213–R232, bugs and tweaks alike** (owner: "anything I find in this
+  build should go to the next build"; this overrides the polish list for these items). R231 and R232 were found after
+  the owner's approval and wait for a yes.
+- **R221:** the Reception rows themselves get a little taller (and the icons and words a little bigger) to fill the
+  height; not five rows with big gaps between them.
+- **R217:** the whole title block (logo and the information under it) moves up so the top of the block lines up with
+  the top of the clock. RULES §19 updated.
+- **R224:** mock-up asked for: `docs/design/proposals/full-description-0159-2/tv/01`, `02`. Waiting for the owner.
+- **R230:** the owner was testing it: the Disney+ app opened at its own home page, not at the title. **Fix:** open the
+  title itself (its Disney+ link where one can be found); the app's home page only as the last resort, saying so.
 
 ## Not yet walked through
 The rest of `WALKTHROUGH_0159_2.md` (cold start, missing login, pure black, menu headings, tab underlines, keyboard,
