@@ -230,30 +230,34 @@ foot 931), as they should.
   Row name row is the text box; the typed name appears in it as you type, and only the keyboard opens, under the
   row, the panel's width. This is already the rule for a library page's Page name (LIBRARY.md: "the one keyboard
   floats over the panel straight under this row, the panel's width; the text appears in the row"), so Home follows
-  it. Back closes the keyboard and keeps the name (R236).
+  it. Back closes the keyboard and keeps the name (R236). **Approved (owner, 18 Dec).** Correction from the owner:
+  the library page's Page name does **not** do this on the Shield either; it opens the same window with a text box
+  and the keyboard. So both break LIBRARY.md; both get the fix (the library side at the library walkthrough).
 - **R249 — Years: the second section is missing (owner, 154911).** The owner remembered right: the library pages'
   Year list has **Quick Choices**, then a second section, **Your Own Range**, with From and To. Home's row
   settings never got it (a 0.158 judgement call gave it the quick choices and decades instead). This list also
   breaks R190: the same calendar icon is repeated on every line. **Fix:** one Year list wherever years are chosen,
   the library's: Any year (∞) and Last 5 years (clock) under Quick Choices, each with its span and count; then Your
   Own Range with From and To, stepping only through years that hold titles; decades and This year have no icon.
-  Whether the decades stay is the owner's call (the library list has none).
+  Whether the decades stay is the owner's call (the library list has none). Mock-ups
+  `home-row-years-0159-2/tv/01` (the library's list) and `02` (decades kept under their own heading); Drive
+  "2026-12-18 Home row Years (R249)". Rows with three or more choices show ‹ › (R250).
 - **R251 — Add a row is too narrow (owner, 154946).** Measured: Add a row is 558 px wide, while the same panel
   opened for an existing row is 732 px and Customise Home behind it 795 px. **Fix:** Add a row and a row's settings
   are one panel with one width, 732 px.
 
 **Also spotted (checked against RULES and HOME.md):**
-- **R243 — Wildwood has lost its logo on Home (154730).** At 12:42 Home showed Wildwood's logo; at 15:47 the
+- **R243 — Title logos are hit and miss everywhere (owner, 18 Dec: "it's all hit and miss" on the heroes, Details
+  and Preparing playback; Wildwood on Home, 154730).** At 12:42 Home showed Wildwood's logo; at 15:47 the
   same hero shows the title as plain text. So the logo lookup sometimes fails or loses its cached picture. Fix with
   R218 and R242: one logo lookup, cached, used by Home, Details, Preparing playback and the player. Check the
   15:43 report for the failed request.
 - **R244 — Two items share an icon in Continue Watching's long-press (154730).** "Play from the start" and "Remove
   from Continue Watching" both use the clock-arrow (RULES §10: no two alike in one menu). **Fix:** Remove from
   Continue Watching gets its own icon (a clock with a minus).
-- **R245 — "Mark as unwatched" on a half-watched film (154730).** Clayface has 1 h 48 min left, yet the menu offers
-  Mark as unwatched, so the library holds it as watched and in progress at once. **Fix:** a title with a resume
-  point offers Mark as watched; find out how Clayface came to be both (it may be the "watched means watched" change
-  from 0.159.1).
+- ~~R245 — "Mark as unwatched" on a half-watched film (154730).~~ **Withdrawn:** it's on purpose (P10: a watched
+  or started title offers Mark as unwatched, which also forgets where you stopped); the owner guessed it. Open
+  question for the owner: should a started title also offer Mark as watched?
 - **R246 — Trending on Trakt and Popular on Trakt share the star (154802, 154746).** Same icon in Customise Home and
   on Home's headings. **Fix:** Trending gets the rising-arrow icon; Popular keeps the star.
 - **R247 — The Customise Home panel cuts across its own button (154802).** The panel's left edge sits about 30 px
