@@ -104,6 +104,10 @@ approval.
 - **R200 proven on Home and Details (measured, 18 Dec):** the background between the grains is #000000 on 92–93 % of
   the sampled pixels and black or near-black (≤ #040404) on 96 %, the grains about 0.3 % (Home 11:24; Details 11:25,
   11:28, 11:31). 0.159.1 measured #111215. Movies, Files and Settings: no screenshots yet.
+- **R204 proven:** group headings are the words centred between two thin lines in Home's More menu (Playback, This
+  Title; video 11:27), Details' More menu (Library, Files & Media; video 11:29) and the player's settings panel
+  (Subtitle Selection, Audio Adjustments, Picture and Speed, This Show; 11:16–11:21). **R205 proven:** while Home's
+  More menu is open, More goes back to its outline (video 11:27, 0.4–2.2 s).
 - **R208 proven on Details:** the open tab's underline sits 12 px below its word (11:31:24). R206 proven: ‹ › soft at
   rest beside stepped values (11:16:11). Pop-up outline measured at about 73 % white (RULES §11: 70 %): fine.
 - **R229 — Player: runtime says 46 min on the title line and 47 min on the Episodes card (11:22:19, 11:23:44)** for the
