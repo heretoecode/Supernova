@@ -307,6 +307,9 @@ foot 931), as they should.
   with one change: From and To each get their own monochrome icon (→| and |←, as in `library-pages/tv/43`); RULES
   §10 updated (one Year list everywhere; From and To with icons). R248 also covers the library's Page name.
 
+- **Long hero title (walkthrough item 10): not proven** — no title in the owner's library to test it (18 Dec).
+  Home otherwise walked through.
+
 ## Not yet walked through
 The rest of `WALKTHROUGH_0159_2.md` (cold start, missing login, pure black, menu headings, tab underlines, keyboard,
 Home, library pages, Search, Files) and the rest of `WALKTHROUGH_0159_1.md` on black.
