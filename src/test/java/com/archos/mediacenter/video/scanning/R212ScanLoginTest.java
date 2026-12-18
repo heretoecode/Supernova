@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import com.archos.mediacenter.video.leanback.files.FilesLogin;
 import com.archos.mediacenter.video.leanback.files.FilesPage;
 
 import org.junit.Test;
@@ -30,11 +31,11 @@ public class R212ScanLoginTest
     @Test
     public void itStaysUntilTheLoginIsOpenedOrAnotherScanStarts()
     {
-        assertTrue(FilesPage.loginNeeded(refused(10_000), false, 0));
-        assertFalse("the login was opened since", FilesPage.loginNeeded(refused(10_000), false, 20_000));
-        assertFalse("another scan is running", FilesPage.loginNeeded(refused(10_000), true, 0));
+        assertTrue(FilesLogin.loginNeeded(refused(10_000), false, 0));
+        assertFalse("the login was opened since", FilesLogin.loginNeeded(refused(10_000), false, 20_000));
+        assertFalse("another scan is running", FilesLogin.loginNeeded(refused(10_000), true, 0));
         ScanProgress other = new ScanProgress("b1", "s1", "Seedbox", 0, 0, 0, 0, 0, 8000, 2000, false, false,
                                               ScanProgress.Failure.TIMEOUT);
-        assertFalse(FilesPage.loginNeeded(other, false, 0));
+        assertFalse(FilesLogin.loginNeeded(other, false, 0));
     }
 }

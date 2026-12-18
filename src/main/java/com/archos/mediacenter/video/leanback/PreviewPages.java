@@ -2682,95 +2682,8 @@ public final class PreviewPages extends FrameLayout {
             v.addView(columns[tab].header(refreshColumns));
     }
 
-    /**
-     * R183: moves the Home hero so its top sits at {@link TvLayout#heroTop} on the screen, at the list's top.
-     * R199 (owner, 17 Dec: on every cold start the hero sat at 8 px): the padding and margin are worked out afresh
-     * from where the card would sit with neither, never added to the last lift, so a measurement taken while the
-     * window settles is undone by the next one.
-     */
-    private void pinHeroTop(LinearLayout holder, View card) {
-        if (list == null || list.computeVerticalScrollOffset() != 0 || !card.isAttachedToWindow())
-            return;
-        if (!(card.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams))
-            return;
-        android.view.ViewGroup.MarginLayoutParams margins =
-            (android.view.ViewGroup.MarginLayoutParams) card.getLayoutParams();
-        int[] at = new int[2];
-        card.getLocationInWindow(at);
-        int[] place = heroPlace(at[1], holder.getPaddingTop(), margins.topMargin, TvLayout.heroTop(getContext()));
-        int top = place[0];
-        int lift = place[1];
-        // When the list itself starts below the hero's place, the card is lifted by a negative margin into the
-        // list's top padding (seen on the Shield: y 124 instead of 112).
-        if (margins.topMargin != lift) {
-            margins.topMargin = lift;
-            if (lift < 0) {
-                holder.setClipChildren(false);
-                holder.setClipToPadding(false);
-                list.setClipToPadding(false);
-                list.setClipChildren(false);
-            }
-            card.setLayoutParams(margins);
-        }
-        if (top == holder.getPaddingTop())
-            return;
-        holder.setPadding(holder.getPaddingLeft(), top, holder.getPaddingRight(), holder.getPaddingBottom());
-        android.view.ViewGroup.LayoutParams size = holder.getLayoutParams();
-        if (size != null && size.height > 0) {
-            size.height = top + TvLayout.heroHeight(getContext()) + dp(4);
-            holder.setMinimumHeight(size.height);
-            holder.setLayoutParams(size);
-        }
-    }
-
-    /**
-     * R199: the holder's top padding and the card's top margin that put the card's top at {@code heroTop}, from where
-     * the card is now ({@code cardTop}, with the {@code padding} and {@code margin} it has now). Never cumulative:
-     * the result depends only on where the card would be with no padding and no margin.
-     */
-    static int[] heroPlace(int cardTop, int padding, int margin, int heroTop) {
-        int bare = cardTop - padding - margin;
-        int needed = heroTop - bare;
-        if (needed >= 0)
-            return new int[] {needed, 0};
-        return new int[] {0, needed};
-    }
-
     /** R199: only the first hero after the page is made is re-checked (the cold start); later changes cross-fade. */
     private boolean heroSettledOnce;
-
-    /** R199: re-checks the hero's place on the first few frames after it appears (the window settling). */
-    private void pinAfterFirstFrames(LinearLayout holder, View card) {
-        ViewTreeObserver.OnPreDrawListener check = new ViewTreeObserver.OnPreDrawListener() {
-            private int frames;
-
-            @Override
-            public boolean onPreDraw() {
-                frames++;
-                if (frames > 8) {
-                    card.getViewTreeObserver().removeOnPreDrawListener(this);
-                    return true;
-                }
-                // Not while the card is moving (a slide or fade): its place on screen isn't its resting place.
-                if (card.getTranslationY() == 0 && holder.getTranslationY() == 0 && list.getTranslationY() == 0)
-                    pinHeroTop(holder, card);
-                return true;
-            }
-        };
-        card.getViewTreeObserver().addOnPreDrawListener(check);
-        // Taken off when the card leaves the window, while its observer is still the window's.
-        card.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override
-            public void onViewAttachedToWindow(View view) {
-            }
-
-            @Override
-            public void onViewDetachedFromWindow(View view) {
-                view.getViewTreeObserver().removeOnPreDrawListener(check);
-                view.removeOnAttachStateChangeListener(this);
-            }
-        });
-    }
 
     /** The grouped Sort menu under its button (`library-pages/25`): no search row, a tick on the current choice. */
     private void sort(View anchor) {
@@ -3822,12 +3735,13 @@ public final class PreviewPages extends FrameLayout {
                     v.addView(featured, cardSize);
                     // R183 (owner, 14 Dec: Home's hero sat at y 124, Details' at 112): the card's top lands exactly at
                     // the one hero top (112 px at 1080p) wherever the list itself starts on the screen.
-                    featured.addOnLayoutChangeListener((card, l, t, r, b, ol, ot, or, ob) -> pinHeroTop(v, card));
+                    featured.addOnLayoutChangeListener(
+                        (card, l, t, r, b, ol, ot, or, ob) -> HeroPin.pin(list, v, card));
                     // R199: the window can still be settling at the first layouts of a cold start; check again once
                     // each of the first frames is drawn, so the hero comes back down to its place.
                     if (!heroSettledOnce) {
                         heroSettledOnce = true;
-                        pinAfterFirstFrames(v, featured);
+                        HeroPin.afterFirstFrames(list, v, featured);
                     }
                     if (heroHadFocus || restoringFocus && findFocus() == PreviewPages.this)
                         handFocusToMore(featured);

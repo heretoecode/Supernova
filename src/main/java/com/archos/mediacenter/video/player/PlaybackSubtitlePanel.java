@@ -810,7 +810,8 @@ final class PlaybackSubtitlePanel extends LinearLayout {
 
     /**
      * A named choice that steps in place (owner, 19 Nov 2026; player/33-v15): small ‹ › either side, soft at rest
-     * and full on the focused row (R206, owner, 17 Dec; RULES §8: they were hidden at rest). Left / Right step; OK steps on, going round to the first after the last.
+     * and full on the focused row (R206, owner, 17 Dec; RULES §8: they were hidden at rest). Left / Right step; OK
+     * steps on, going round to the first after the last.
      */
     private TextView cycler(LinearLayout row, Stepper stepper, java.util.function.IntSupplier index,
                             java.util.function.IntSupplier count) {

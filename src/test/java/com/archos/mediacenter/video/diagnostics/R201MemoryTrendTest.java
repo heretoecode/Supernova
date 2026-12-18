@@ -25,7 +25,8 @@ public class R201MemoryTrendTest
         + "\"app_session\":\"%s\",\"event\":\"performance_trend\",\"app_version\":1608,\"samples\":6,"
         + "\"heap_min\":1,\"heap_max\":2,\"heap_average\":1,\"native_max\":3,\"pss_kb\":400000,\"java_kb\":%d,"
         + "\"native_kb\":%d,\"graphics_kb\":%d,\"code_kb\":1,\"other_kb\":1,\"page\":\"home\",\"page_mode\":\"\","
-        + "\"screen\":\"%s\",\"foreground\":1,\"gc_count\":\"12\",\"classification\":\"observed_trend_not_leak_diagnosis\"}";
+        + "\"screen\":\"%s\",\"foreground\":1,\"gc_count\":\"12\","
+        + "\"classification\":\"observed_trend_not_leak_diagnosis\"}";
     private static final String SAMPLE = "{\"utc_ms\":%d,\"elapsed_ms\":5000,\"severity\":\"INFO\",\"sequence\":%d,"
         + "\"pid\":%d,\"last_operation\":\"heartbeat\",\"process\":\"app.supernova.player\",\"session\":\"\","
         + "\"app_session\":\"a1\",\"event\":\"memory_sample\",\"app_version\":1608,\"reason\":\"backgrounded\","

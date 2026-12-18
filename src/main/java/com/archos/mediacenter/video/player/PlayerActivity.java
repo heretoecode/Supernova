@@ -4622,65 +4622,9 @@ public class PlayerActivity extends AppCompatActivity
         Diagnostics.event("open_failure_shown", "after_ms", after, "code", mErrorCode, "qualifier", mErrorQualCode,
                           "reason", PlayerErrorReason.of(mErrorCode, mErrorQualCode),
                           "source_kind", mUri == null || mUri.getScheme() == null ? "unknown" : mUri.getScheme());
-        if (network && LoginCheck.asksLogin(mUri))
-        {
-            // R212 (owner, 17 Dec): a connection with no saved login says "Log in again to Seedbox" with Log in.
-            OpenFailurePanel shown = mOpenFailure;
-            Uri address = mUri;
-            Context app = getApplicationContext();
-            new Thread(() -> {
-                boolean missing = LoginCheck.missingNow(app, address);
-                String name = missing ? LoginCheck.connectionName(app, address) : null;
-                runOnUiThread(() -> {
-                    if (shown != mOpenFailure || isFinishing())
-                        return;
-                    if (missing)
-                        showLoginMissing(shown, address, name);
-                    else
-                        lookElsewhereAfterFailure(shown);
-                });
-            }, "SupernovaLoginCheck").start();
-        }
-        else
-        {
-            lookElsewhereAfterFailure(mOpenFailure);
-        }
-    }
-
-    /** R212: the failure says the login is missing, and Log in opens the connection's login on Files. */
-    private void showLoginMissing(OpenFailurePanel shown, Uri address, String name)
-    {
-        Diagnostics.event("open_failure_login_missing", "source_kind", address.getScheme());
-        shown.login(LoginCheck.words(name), () -> {
-            Diagnostics.event("open_failure_log_in", "source_kind", address.getScheme());
-            com.archos.mediacenter.video.leanback.files.FilesPage.askLogin(address);
-            startActivity(new Intent(this, com.archos.mediacenter.video.leanback.MainActivityLeanback.class)
-                              .putExtra("preview_tab", 3)
-                              .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
-            finish();
-        });
-    }
-
-    /** RULES §24: a network file not at its stored address is looked for in the connection's other folders. */
-    private void lookElsewhereAfterFailure(OpenFailurePanel shown)
-    {
-        boolean network = mUri != null && !FileUtils.isLocal(mUri);
-        if (network && mErrorCode == 1001)
-        {
-            shown.note("Looking for it in the connection's other folders…");
-            com.archos.mediacenter.video.leanback.files.SelfRepair.afterFailedOpen(this, mUri, found ->
-                runOnUiThread(() -> {
-                    if (shown != mOpenFailure || isFinishing())
-                        return;
-                    if (found == null)
-                    {
-                        shown.note("It isn't in the connection's other folders either");
-                        return;
-                    }
-                    Diagnostics.event("open_failure_found_again", "source_kind", found.getScheme());
-                    reopen(found);
-                }));
-        }
+        // R212: a missing login says "Log in again to Seedbox"; RULES §24: a missing file is looked for elsewhere.
+        if (network)
+            LoginCheck.afterFailure(this, mOpenFailure, mUri, mErrorCode, () -> mOpenFailure, this::reopen);
     }
 
     private void tryAgainAfterFailure()

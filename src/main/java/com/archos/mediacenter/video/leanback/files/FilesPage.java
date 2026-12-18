@@ -143,51 +143,25 @@ public final class FilesPage extends LinearLayout
         openPendingLogin(false);
     }
 
-    /** R212: the address whose connection's login the player asked for, until Files opens it. */
-    private static volatile android.net.Uri pendingLogin;
-
-    /**
-     * R212 (owner, 17 Dec 2026): "Log in" on the player's "Log in again to Seedbox" opens Files on Connections, at
-     * that connection's login form (or a new connection's form for its server, when it isn't listed).
-     */
-    public static void askLogin(android.net.Uri address)
-    {
-        pendingLogin = address;
-    }
-
-    /** Opens the login the player asked for; once the connections are listed, or at once when they already are. */
+    /** R212: opens the login the player asked for (FilesLogin), once the connections are listed. */
     private boolean openPendingLogin(boolean listedNow)
     {
-        android.net.Uri wanted = pendingLogin;
-        if (wanted == null || !listedNow && connections.isEmpty())
-            return false;
-        pendingLogin = null;
-        Connection match = loginConnection(connections, wanted);
+        android.net.Uri wanted = FilesLogin.take(listedNow || !connections.isEmpty());
+        if (wanted != null)
+            openLogin(FilesLogin.loginConnection(connections, wanted), FilesLogin.serverRoot(wanted));
+        return wanted != null;
+    }
+
+    /** R212: Connections, at the connection's login form, else a new one's for its server, else the tab alone. */
+    private void openLogin(Connection match, android.net.Uri orNew)
+    {
         tabs.select(CONNECTIONS);
         if (match != null)
             openForm(match.root, match.name);
+        else if (orNew != null)
+            openFoundForm(orNew);
         else
-            openFoundForm(wanted.buildUpon().path("/").clearQuery().fragment(null).build());
-        return true;
-    }
-
-    /** The listed connection a video's address belongs to: the deepest folder holding it, else the same server. */
-    public static Connection loginConnection(List<Connection> listed, android.net.Uri address)
-    {
-        Connection best = null;
-        String path = address.getPath() == null ? "" : address.getPath();
-        String server = FilesPageData.serverNameKey(address);
-        for (Connection connection : listed)
-        {
-            if (connection.root == null || !server.equals(FilesPageData.serverNameKey(connection.root)))
-                continue;
-            String root = connection.root.getPath() == null ? "" : connection.root.getPath();
-            boolean holds = path.startsWith(root);
-            boolean bestHolds = best != null && best.root.getPath() != null && path.startsWith(best.root.getPath());
-            if (best == null || holds && (!bestHolds || root.length() > best.root.getPath().length()))
-                best = connection;
-        }
-        return best;
+            showSummary();
     }
 
     /** True when the remote is in the tab row, so Up goes on to the top bar (F1). */
@@ -1045,7 +1019,7 @@ public final class FilesPage extends LinearLayout
         ScanProgress progress = currentProgress();
         // R212 (owner, 17 Dec): a scan refused for its login stays as "Log in again to Seedbox" until the login is
         // opened or another scan starts; OK on it opens that connection's login.
-        loginNeeded = loginNeeded(progress, scanning, loginOpenedAt) ? progress.sourceLabel : null;
+        loginNeeded = FilesLogin.loginNeeded(progress, scanning) ? progress.sourceLabel : null;
         String words = progress != null && (scanning || progress.running || loginNeeded != null
                                                 || System.currentTimeMillis() - finishedAt(progress) < DONE_SHOWS_MS)
             ? narrate(progress) + (waiting.isEmpty() ? "" : " · " + waiting.size() + " more waiting")
@@ -1092,70 +1066,10 @@ public final class FilesPage extends LinearLayout
         return progress.startedUtcMs + Math.max(0, progress.durationMs);
     }
 
-    /**
-     * Scan library narrates every step, never a bare "Scanning" (FILES.md, `tv/23`): Connecting to Seedbox… →
-     * Looking in Seedbox · 42% → Found 3 new videos → Done · 3 new · 1 missing; a failure says so in place
-     * ("Couldn't connect to Living-room NAS"). Pure, for tests.
-     */
+    /** Scan library's words for each step (FilesScanWords; FILES.md, `tv/23`). Pure, for tests. */
     public static String narrate(ScanProgress p)
     {
-        String source = shortName(p.sourceLabel == null || p.sourceLabel.isEmpty() ? "your library" : p.sourceLabel);
-        if (p.running && p.stopping)
-        {
-            return "Stopping…";
-        }
-        if (p.running)
-        {
-            if (p.total <= 0 && p.checked <= 0)
-            {
-                return "Connecting to " + source + "…";
-            }
-            if (p.total > 0 && p.checked >= p.total && p.added > 0)
-            {
-                return "Found " + p.added + (p.added == 1 ? " new video" : " new videos");
-            }
-            if (p.total > 0)
-            {
-                long percent = Math.max(0, Math.min(100, p.checked * 100 / p.total));
-                return "Looking in " + source + " · " + percent + "%";
-            }
-            return "Looking in " + source;
-        }
-        switch (p.failure)
-        {
-        case NONE:
-            List<String> parts = new java.util.ArrayList<>();
-            parts.add("Done");
-            parts.add(p.added + " new");
-            if (p.removed > 0)
-            {
-                parts.add(p.removed + " missing");
-            }
-            if (p.updated > 0)
-            {
-                parts.add(p.updated + " updated");
-            }
-            return TextUtils.join(" · ", parts);
-        case CANCELLED:
-            return "Stopped";
-        case SIGN_IN:
-            return "Log in again to " + source;
-        case TIMEOUT:
-            return source + " took too long to answer";
-        case PERMISSION:
-            return source + " didn't allow Supernova in";
-        case STORAGE:
-            return "Couldn't read " + source;
-        default:
-            return "Couldn't connect to " + source;
-        }
-    }
-
-    /** A source name short enough for the narration (the rest of the line stays). */
-    static String shortName(String name)
-    {
-        int room = NARRATION_MAX - 22;
-        return name.length() <= room ? name : name.substring(0, room - 1) + "…";
+        return FilesScanWords.narrate(p);
     }
 
     /** "Scan library", or "Scanning · 42%" (just "Scanning" until the size is known). Pure, for tests. */
@@ -1189,33 +1103,6 @@ public final class FilesPage extends LinearLayout
     private Runnable stopScan = () -> { };
     /** R212: the source whose last scan was refused for its login, while the control says so; else null. */
     private String loginNeeded;
-    /** R212: when a login was last opened from the scan control (a refusal before it no longer shows). */
-    private static long loginOpenedAt;
-
-    /** R212: the last scan was refused for its login and nothing has happened since. Pure, for tests. */
-    public static boolean loginNeeded(ScanProgress progress, boolean scanning, long openedAt)
-    {
-        return progress != null && !scanning && !progress.running
-               && progress.failure == ScanProgress.Failure.SIGN_IN && finishedAt(progress) > openedAt;
-    }
-
-    /** R212: OK on "Log in again to Seedbox" opens Seedbox's login on Connections (the tab alone if not listed). */
-    private void openLoginNamed(String label)
-    {
-        loginOpenedAt = System.currentTimeMillis();
-        Connection match = null;
-        for (Connection connection : connections)
-        {
-            if (connection.name != null && label != null && connection.root != null
-                && (label.equalsIgnoreCase(connection.name) || label.startsWith(connection.name + " ")))
-                match = connection;
-        }
-        tabs.select(CONNECTIONS);
-        if (match != null)
-            openForm(match.root, match.name);
-        else
-            showSummary();
-    }
 
     /** What the tab row's scan control does: OK scans now, or stops the scan that is running. */
     public void setScanActions(Runnable now, Runnable stop)
@@ -1236,9 +1123,12 @@ public final class FilesPage extends LinearLayout
         String login = loginNeeded;
         fact.setOnClickListener(view -> {
             if (login != null && !scanning)
-                openLoginNamed(login);
-            else
-                (scanning ? stopScan : scanNow).run();
+            {
+                FilesLogin.opened();
+                openLogin(FilesLogin.named(connections, login), null);
+                return;
+            }
+            (scanning ? stopScan : scanNow).run();
         });
         fact.setOnFocusChangeListener((view, focused) -> {
             fact.setTextColor(focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE);

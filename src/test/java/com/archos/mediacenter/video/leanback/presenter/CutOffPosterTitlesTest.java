@@ -68,9 +68,9 @@ public class CutOffPosterTitlesTest
         PreviewPagesTest.capture(caption, "cutoff-poster-title");
         Layout layout = title.getLayout();
         assertTrue("it came down in size", title.getTextSize() < before);
-        assertTrue("not below the other lines' size",
-                   title.getTextSize() >= TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, PosterCaption.LINE_SP,
-                                                                    activity.getResources().getDisplayMetrics()) - .01f);
+        float lines = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, PosterCaption.LINE_SP,
+                                                activity.getResources().getDisplayMetrics());
+        assertTrue("not below the other lines' size", title.getTextSize() >= lines - .01f);
         assertEquals("the whole title shows", 0, layout.getEllipsisCount(0));
     }
 }

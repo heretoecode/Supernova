@@ -16,6 +16,7 @@ import androidx.test.core.app.ApplicationProvider;
 
 import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase;
 import com.archos.mediacenter.video.leanback.PreviewPagesTest;
+import com.archos.mediacenter.video.leanback.files.FilesLogin;
 import com.archos.mediacenter.video.leanback.files.FilesPage;
 
 import java.nio.charset.StandardCharsets;
@@ -119,14 +120,13 @@ public class R212LoginMissingTest
             "Seedbox shows", Uri.parse("sftp://seedbox.example:22/Shows/"), true, 4, 0);
         FilesPage.Connection nas = new FilesPage.Connection(
             "Living-room NAS", Uri.parse("smb://nas.example/Films/"), true, 30, 0);
-        assertEquals(films, FilesPage.loginConnection(Arrays.asList(nas, shows, films), FILM));
-        FilesPage.Connection other = FilesPage.loginConnection(
+        assertEquals(films, FilesLogin.loginConnection(Arrays.asList(nas, shows, films), FILM));
+        FilesPage.Connection other = FilesLogin.loginConnection(
             Arrays.asList(nas, shows), FILM);
         assertNotNull("the same server, when the folder isn't listed", other);
         assertEquals(shows, other);
         String player = new String(Files.readAllBytes(Paths.get(
             "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java")), StandardCharsets.UTF_8);
-        assertTrue(player.contains("FilesPage.askLogin(address)"));
-        assertTrue(player.contains(".putExtra(\"preview_tab\", 3)"));
+        assertTrue(player.contains("LoginCheck.afterFailure("));
     }
 }
