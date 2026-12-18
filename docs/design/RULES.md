@@ -532,7 +532,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   needed). **Logo placement (owner, 18 Nov; 0.158 part B):** the logo's empty space trimmed; every logo fitted to the
   same area inside a 900 × 240 box (wide ones capped by width, tall ones by height); **in the player and on Preparing playback, the top of the title block
   (logo and the lines under it) level with the top of the clock** (owner, 18 Dec 2026, R217; replaces "its foot on one
-  line 24 px above the details line"): the details line follows the logo 24 px below it; a soft dark shade from the left behind the text
+  line 24 px above the details line"): the details line follows the logo 24 px below it; **on the heroes** the logo's foot stays on one line 24 px above
+  the details line, so the details line never moves between titles; a soft dark shade from the left behind the text
   block (`title-style/04-house-style-lengths`, `05-logo-placement`). Mock-ups draw
   the name as a stand-in.
 - Title block in one fixed place, the same on Preparing playback and the HUD; the age rating alone top left for the
