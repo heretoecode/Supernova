@@ -1,5 +1,43 @@
 # Supernova 0.159 release notes
 
+## 0.159.2 (code 1608) — 18 Dec 2026: quick fixes from the 0.159.1 walkthrough
+Signing: see the line below once the run is green.
+
+`BRIEF_0159_2.md`: the owner's walkthrough findings of 17 Dec (`REVIEW_0159_1.md` › "Walkthrough findings") and the
+diagnostics' faults the owner approved. Proof in `DONE_CHECKLIST.md` › 0.159.2; judgement calls in
+`JUDGEMENT_CALLS_0159_2.md`; the owner's checklist in `WALKTHROUGH_0159_2.md`.
+
+**Everywhere**
+- The background is pure black between its fine grains (it was a dark blue-grey) (R200)
+- Menu group headings are back to the words between two lines (R204)
+- Tab underlines sit 12 px below the words (R208)
+- The keyboard has no Done or Cancel: Back keeps what you typed (R211)
+
+**Home**
+- The hero sits in its place from the first frame after a cold start (R199)
+- More rests while its menu is open (R205)
+- A long hero title takes a second line instead of being cut
+
+**Library pages**
+- A long poster title comes down in size (24 to 20 px) before it ends in "…"
+
+**Details**
+- The age badge shows the rating only (R203)
+
+**Search**
+- Genre and people pictures are ready when Search opens (R207)
+
+**Player**
+- Every stepped value shows its ‹ ›, soft at rest (R206)
+- A video whose connection has no saved login says "Log in again to <connection>", with Log in (R212)
+
+**Files**
+- Scan library in the tab words' size (R210); a scan refused for its login says "Log in again to <connection>" and
+  OK opens the login (R212)
+
+**Diagnostics**
+- The memory trend reads per app run, every reading (R201)
+
 ## 0.159.1 (code 1607) — signed 17 Dec 2026: the clean-out, with 0.158.26's changes
 Signed by run 50154333391 from conformance run 50142876927 (every test passed, lint clean). The APK is that run's
 `supernova-0157-signed-qa` artifact.
