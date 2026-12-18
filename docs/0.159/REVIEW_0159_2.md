@@ -256,8 +256,11 @@ foot 931), as they should.
   from Continue Watching" both use the clock-arrow (RULES §10: no two alike in one menu). **Fix:** Remove from
   Continue Watching gets its own icon (a clock with a minus).
 - ~~R245 — "Mark as unwatched" on a half-watched film (154730).~~ **Withdrawn:** it's on purpose (P10: a watched
-  or started title offers Mark as unwatched, which also forgets where you stopped); the owner guessed it. Open
-  question for the owner: should a started title also offer Mark as watched?
+  or started title offers Mark as unwatched, which also forgets where you stopped); the owner guessed it.
+- **R245 (new) — Rename it "Reset watch status" (owner's idea, approved 18 Dec).** The Library group of every title
+  menu: not started → Mark as watched; started → Mark as watched · Reset watch status; watched → Reset watch status.
+  Reset clears the watched mark and the resume point. Its own icon (an eye with a curved arrow), never the
+  clock-arrow of Play from the start (R244). The Undo notice's second button reads the same. Replaces P10's wording.
 - **R246 — Trending on Trakt and Popular on Trakt share the star (154802, 154746).** Same icon in Customise Home and
   on Home's headings. **Fix:** Trending gets the rising-arrow icon; Popular keeps the star.
 - **R247 — The Customise Home panel cuts across its own button (154802).** The panel's left edge sits about 30 px

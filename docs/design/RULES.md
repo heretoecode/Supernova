@@ -273,6 +273,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   Back returns (fixes 0.156 P6, the odd focus round that header).
 
 ## 10. Menus (pop-up and context menus)
+- **Watch status (owner, 18 Dec 2026, R245; replaces P10's "Mark as unwatched"):** not started → Mark as watched;
+  started → Mark as watched · Reset watch status; watched → Reset watch status (clears the mark and the resume point;
+  its own icon, an eye with a curved arrow).
 - **Every item has its own icon; no two alike in one menu**; opposites get mirrored icons (A–Z / Z–A) (§15).
   **Lists of values (owner, 14 Dec, R190):** an icon only where it tells items apart (Restore: automatic backup
   clock-arrow, your own the save icon; Years: Any year ∞, Recent clock, From →| and To |← (owner, 18 Dec, R249));
