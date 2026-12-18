@@ -143,7 +143,8 @@ What the screen didn't show, each with a recommended fix:
 - **R233 — Details: gap between the hero and the tabs too big (owner, 18 Dec; measured on 11:28:12).** The hero's
   bottom edge to the top of the tab words is 91 px (their centre 100 px). RULES already says Home's first heading and
   Details' tabs sit centred about 66 px below the hero's foot, and Home does (57 px). **Fix:** Details' tabs to the
-  same, so the two pages match.
+  same, so the two pages match: the tabs move up about 34 px (owner, 18 Dec: "push that up slightly"). Their left
+  start is right: the tab pill's edge on the 52 px margin, the icon 24 px inside it, as in the top bar.
 - **R230:** the owner was testing it: the Disney+ app opened at its own home page, not at the title. **Fix:** open the
   title itself (its Disney+ link where one can be found); the app's home page only as the last resort, saying so.
 
