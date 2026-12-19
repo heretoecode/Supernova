@@ -1,0 +1,111 @@
+# Brief: the festive run, four builds in steps (owner, 19 Dec 2026)
+
+**DRAFT until the owner's go-ahead.** Still to come before the run starts:
+- the findings from the rest of the 0.159.2 walkthrough (the library pages, Search, Files, Settings, the leftovers of
+  `WALKTHROUGH_0159_1.md` on black), added to `docs/0.159/REVIEW_0159_2.md` and so to step 1;
+- a fresh diagnostics report from the Shield, read before step 1 (CLAUDE.md › Diagnostics before coding), its faults
+  added to step 1.
+
+Follow CLAUDE.md throughout: RULES.md and the page sheets first; Definition of done (every item a line in
+`docs/0.159/DONE_CHECKLIST.md`, or `docs/0.160/DONE_CHECKLIST.md` for step 4, under its version, with a test that
+failed before and passes after and a render where anything visible moves; "not proven" never stops the run);
+made-up names in tests and renders; no personal details; push after each finished item.
+
+## How the run goes (owner, 19 Dec; overrides CLAUDE.md's "Steps with build-ready pauses" for this run)
+
+Four steps, each a **full, complete build**. For every step, in order:
+1. **NOVA check.** Look at NOVA Video Player (releases and unreleased commits in the app, aos-MediaLib, aos-avos and
+   their siblings) since the last catch-up; record the commit reached in `docs/0.159/NOVA_CHECKS.md` (create it the
+   first time; the last full check was 17 Dec, up to 6.6.15: `docs/0.158/NOVA_SINCE_669.md`). Bring in the few most
+   useful, small, relevant changes with this step; the owner's go-ahead for the run is the approval. Native library
+   changes (FFmpeg and the like) go in step 2. Anything large, risky or that changes how a page looks: list it, don't
+   build it. Over Christmas "nothing new" is a fine answer.
+2. **Code** the step's items, one page or area at a time, pushing as each is done.
+3. **Conformance** (`.github/workflows/supernova-0157-conformance.yml`) on the finished source; fix what fails. While
+   it runs, only watch it (background watcher) and fix this step's failures: start nothing from the next step.
+4. **Sign** (standing approval, `supernova-0157-qa.yml` with the green run's id). Signing stamps the exact tested APK
+   and refuses if anything but `docs/` changed after conformance, so the What's New entry
+   (`assets/foundation/release-history.json`) and the version number go in **before** conformance, as 0.159.2 did.
+5. **Paperwork:** the version's own section in its `RELEASE_NOTES.md` (with "From NOVA: taken / left, and why"), its
+   dated What's New entry, its judgement calls, `main` brought forward to the signed source, the README's "Current
+   version" line, `PROJECT_STATUS.md`. **No walkthrough list** unless the owner asks for one.
+6. **Stop.** One short message: what was built, the run numbers, where the APK is, anything not proven. End the turn;
+   book no `send_later`. The owner answers **"continue"** (start the next step) or asks for a walkthrough list, or
+   stops.
+
+Version numbers (judgement call, change if the owner prefers): step 1 **0.159.3**, step 2 **0.159.4**, step 3
+**0.159.5**, step 4 **0.160.1**; version codes from 1609 in turn.
+
+If the usage limit stops the run mid-step, book a `send_later` for just after the reset naming this brief, the step
+and the next item.
+
+## Step 1 — 0.159.3, the refinement build
+
+Owner's findings first, ahead of everything else.
+1. **The 0.159.2 walkthrough:** every approved item in `docs/0.159/REVIEW_0159_2.md`: R213–R253 (R245 as renamed,
+   "Reset watch status"; R249 the one Year list, image 1 with icons beside From and To; R254 withdrawn; R224 option
+   1; R253 one fade for Home and every library page), plus everything added from the rest of the walkthrough. Where
+   an item says "test", the test is part of the item.
+2. **The diagnostics report's faults** (read at the start; each with its fix).
+3. **Left over from 0.159.1** (`docs/0.159/REVIEW_0159_1.md` › "Decided 17 Dec"):
+   - **Item 8, the loaders batch** (`docs/0.159/BRIEF_0159_1.md` item 8): NOVA's screen loaders replaced by
+     Supernova's one library read; a test fails the build if a loader is built off the main thread or a NOVA loader
+     is used by Supernova code; the remaining `AsyncTask` uses move to the shared background worker. With it,
+     delete `VideosByListActivity`, `LocalListingActivity`, `ExtStorageListingActivity`.
+   - **Four NOVA screens deleted, no replacement:** `VideoSettingsLicencesActivity`,
+     `VideoSettingsMoreLeanbackActivity` (anything still used moves into Supernova's Settings; list it in the
+     judgement calls), `HelpOverlayActivity`, `MainActivityStereo`.
+   - **The six old screens rewired, then deleted,** each to the approved page in the review's table
+     (Fix match ×2, Find subtitles online, the subtitle wizard, the folder picker for Custom fonts folder, saved
+     logins: delete). Check a sheet's job, not a class name. Add each to the "no old screens" test.
+   - **Networks show the TV icon, studios the building** (R94's small part; the logos stay on the polish list).
+4. **Older carry-overs** (`docs/0.158/REVIEW_0158_25.md`): R196 (don't count waits inside Android's own stop as
+   freezes), R197 (automatic backups: is the switch on; if so, why none ran), R198 (re-measure TV Shows → Movies and
+   "left within a second") and the stray years (`docs/DISCUSSION_HANDOVER.md`).
+5. **Docs to correct the same day:** HOME.md's Customise section (Shown On Home · Hidden, Move · Hide), RULES §14d's
+   card gap (24 → 40 px, as built), LIBRARY.md's "Mark as unwatched" → R245.
+
+## Step 2 — 0.159.4, the engine build
+
+From `docs/ROADMAP.md` › 0.159 and `docs/0.158/NOVA_SINCE_669.md` › "Full check 17 Dec". Uses `heretoecode/aos-MediaLib`
+and the `0146`/`0156` native workflows.
+1. **Library patch files into proper forked branches** (about 152,000 lines), like aos-MediaLib.
+2. **The engine fixes:** lip sync, AC3, UTF-16 and the other subtitle fixes (SAMI parsing, projector-mode and 4:3
+   PGS placement, VobSub proportions, picture-subtitle size and position, identical subtitles listed once, redrawn
+   after the surface resizes), the overlay, the audio-route crash on close (MediaLib 940df10), the active audio sink,
+   seek frames shown at once while scrubbing (3697940; check the Video-frames thumbnails too), the audio delay
+   picker's real limit (7f583da).
+3. **Dolby Vision** (profile 7 → 8.1, profile 5 reshaped on the GPU, HDR metadata to the TV, 8-bit SDR surface;
+   needs libdovi).
+4. **FFmpeg 9.1 and the library bundle,** plus any native changes from this step's NOVA check.
+5. **The engine's slow-playback tracing** (aos-avos b0a50ab): slow playback operations logged with their thread.
+6. Tests for each where they can run off the device; what only the Shield can prove is marked "not proven" and goes
+   in the stop message as **a ten-minute playback check** for the owner (a few files, audio formats, subtitles).
+
+## Step 3 — 0.159.5, the speed build
+
+Measured first, then fixed: start from what the slow-work catcher, the memory trend and the "Slow work on screen"
+section recorded in the owner's diagnostics reports since 0.159.1, worst first.
+1. Faster everywhere (P42), faster playback start (P48), one shared connection pool (P49), the rest of the cheap
+   diagnostics (P50).
+2. Metadata scans stop retrying once the reader has gone, paged by file (MediaLib 4c516d6).
+3. The candidates in `docs/REVISIT_LATER.md` (another copy when a source doesn't answer, read-ahead for network
+   playback, a connection check with a speed test, one-press diagnostics delivery): build only the ones a measurement
+   shows are needed; list the rest.
+4. Each speed-up proven by a before/after number in the done checklist.
+
+## Step 4 — 0.160.1, the bug hunt and spring clean
+
+From `docs/ROADMAP.md` (approved 15 Dec).
+1. **Area-by-area code audit** with a Supernova checklist: player and engine, network shares, database and Continue
+   Watching, pictures and memory, focus and navigation. One area at a time; each finding proven (a failing test)
+   before it is fixed; findings listed in `docs/0.160/AUDIT.md`.
+2. **Garbage-data tests:** broken names, missing artwork, odd TMDB answers, a share dropping mid-scan.
+3. **Spring clean:** dead code from the build's usage report; the ratchets (warnings and giant files may only go
+   down); `docs/codex/REFORMAT_QUEUE.txt` counts down where the step works.
+4. New looks or wording found along the way go on `docs/POLISH_AFTER_0160.md`, not built.
+
+## At the very end
+
+After step 4's stop message and the owner's word: the final report (what was built in all four, what is not proven,
+the judgement calls), and `docs/ROADMAP.md` moved on (the polish build, onboarding and the owner's fresh install).
