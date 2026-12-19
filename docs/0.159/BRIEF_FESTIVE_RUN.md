@@ -14,8 +14,8 @@ made-up names in tests and renders; no personal details; push after each finishe
 
 Four steps, each a **full, complete build**. For every step, in order:
 1. **NOVA check.** Look at NOVA Video Player (releases and unreleased commits in the app, aos-MediaLib, aos-avos and
-   their siblings) since the last catch-up; record the commit reached in `docs/0.159/NOVA_CHECKS.md` (create it the
-   first time; the last full check was 17 Dec, up to 6.6.15: `docs/0.158/NOVA_SINCE_669.md`). Bring in the few most
+   their siblings) since the last catch-up; record the commit reached in `docs/0.159/NOVA_CHECKS.md` (started 19 Dec, up to 6.6.16, with
+   its recommendations: step 1 takes three, step 2 the file-descriptor pair; the last full check was 17 Dec, up to 6.6.15: `docs/0.158/NOVA_SINCE_669.md`). Bring in the few most
    useful, small, relevant changes with this step; the owner's go-ahead for the run is the approval. Native library
    changes (FFmpeg and the like) go in step 2. Anything large, risky or that changes how a page looks: list it, don't
    build it. Over Christmas "nothing new" is a fine answer.

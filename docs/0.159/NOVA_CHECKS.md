@@ -1,0 +1,17 @@
+# NOVA checks (one entry per check; the festive run adds one at the start of every step)
+
+Earlier checks: `docs/0.158/NOVA_SINCE_669.md` (full check up to 6.6.15, 16–17 Dec).
+
+## 19 Dec 2026 (owner asked, during the 0.159.2 walkthrough): NOVA 6.6.16
+
+Reached: aos-Video `adbadf2` (v6.6), aos-MediaLib `a97ec07`, aos-avos `1d30a44`, aos-FileCoreLibrary `2825569`
+(all 18 Dec). New since the 17 Dec check: release **6.6.16** (18 Dec) and these commits.
+
+| NOVA change | What it fixes | Recommendation |
+| --- | --- | --- |
+| aos-Video `5057d146` "Defer player release when surface loss races source setup" (Player.java, +test) | A crash or hang when the screen's surface goes away while a video is still being opened (e.g. Back or Home pressed during Preparing playback) | **Take, step 1** (small, app side, with its test) |
+| aos-FileCoreLibrary `37ba078` "Fix crash resolving content URIs from non-exported providers" (+test) | The app is killed when a video is opened from another app (a file manager) whose files Supernova may not look up | **Take, step 1** (small; also guards opening from other apps) |
+| aos-FileCoreLibrary `2825569` "Keep content URI paths out of resolution warnings" | Logs no longer carry the full file path when that lookup fails | **Take, step 1** (one line; fits "no personal details in logs") |
+| aos-MediaLib `a97ec07` + aos-avos `1d30a44` "Pass integer file descriptors to AVOS" (a pair) | A native crash (ART abort) when the engine opens a file handed over by Android | **Take, step 2** (needs the engine rebuilt; goes with the other engine fixes) |
+| aos-Video `d6819f84` / `adbadf2f` (6.6.16, translations) | Version bump and Crowdin translations | Leave (Supernova is English only) |
+| Dependabot (Sentry 8.68, Gradle wrapper 9.9.4) | Library bumps | Leave (Sentry removed in 0.159.1; Gradle follows our own pins) |
