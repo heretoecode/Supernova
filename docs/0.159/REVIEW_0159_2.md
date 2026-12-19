@@ -369,8 +369,8 @@ Measured at 1080p (screenshots ÷ 2). The panel runs from y 112 to 1046 (934 px 
 
 ### Also spotted (checked against RULES)
 - **R265 — "AVOS / NOVA native eng" runs into its description (233455).** The name is cut with no "…" and touches
-  "Native decoding…". **Proposed:** the name column fits its longest name (or the name gets "…" and the full name in
-  the opened card); never touching.
+  "Native decoding…". **Decided (owner, 19 Dec):** a long name ends in "…" with a gap before the description, and
+  scrolls to show its full length while its licence is focused (as cut-short text does on focused rows elsewhere).
 - **R266 — Licence descriptions are jargon and cut short (233455).** "Native audio dynamics processing; exact pinned
   correspon…", "Shared media libraries; LGPL2.1 build, GPL/version3/nonfr…". RULES: plain words. **Proposed:** one
   plain line each ("Evens out loud and quiet sound", "Plays most video and audio formats"); the technical notes go in
