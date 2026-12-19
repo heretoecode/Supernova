@@ -10,7 +10,13 @@ brought forward and the README's "Current version" line updated. **Then stop and
 built, the run numbers, where the APK is). The owner answers **"continue"** (start the next step; it comes to the same
 point and waits again) or stops there. **Walkthrough lists only when the owner asks** for one (they may not have time
 to install over Christmas); write them then, for whichever builds they will walk through. Signing does not rebuild or
-retest: it stamps the exact APK conformance tested, so failures are found and fixed in conformance. Engine step:
+retest: it stamps the exact APK conformance tested, so failures are found and fixed in conformance. **NOVA check at the start of every step (owner, 19 Dec):** before
+coding each step (the first one included), check NOVA Video Player for new releases and unreleased code changes since
+the last catch-up (record the commit reached in that version's NOVA file) and bring in the few most useful, small,
+relevant ones with that step (the owner's go-ahead for this run counts as approval; "NOVA in small helpings" still
+holds). Native library changes (FFmpeg and the like) go in the engine step. Anything large, risky, or that changes
+how a page looks is listed for the owner, not built. Each step's stop message and release notes list what was
+taken from NOVA and what was left, with the reason. Engine step:
 suggest a ten-minute playback check (a few files, audio formats, subtitles) even without a full walkthrough.
 
 **19 December 2026, walkthrough of 0.159.2 paused (owner).** Done: Preparing playback, the player and its settings,
