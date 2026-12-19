@@ -32,13 +32,14 @@ Four steps, each a **full, complete build**. For every step, in order:
    book no `send_later`. The owner answers **"continue"** (start the next step) or asks for a walkthrough list, or
    stops.
 
-Version numbers (judgement call, change if the owner prefers): step 1 **0.159.3**, step 2 **0.159.4**, step 3
-**0.159.5**, step 4 **0.160.1**; version codes from 1609 in turn.
+Version numbers (after 0.159.3, the hero-and-logos build, `BRIEF_0159_3.md`): step 1 **0.159.4**, step 2
+**0.159.5**, step 3 **0.159.6**, step 4 **0.160.1**; version codes from 1610 in turn. Items 0.159.3 built (R199/R226/
+R240, R241, R243, R236, R277) are not built again: check them off step 1's list.
 
 If the usage limit stops the run mid-step, book a `send_later` for just after the reset naming this brief, the step
 and the next item.
 
-## Step 1 — 0.159.3, the refinement build
+## Step 1 — 0.159.4, the refinement build
 
 Owner's findings first, ahead of everything else.
 1. **The 0.159.2 walkthrough:** every approved item in `docs/0.159/REVIEW_0159_2.md`: R213–R253 and R255–R268 (R245 as renamed,
@@ -66,7 +67,7 @@ Owner's findings first, ahead of everything else.
 5. **Docs to correct the same day:** HOME.md's Customise section (Shown On Home · Hidden, Move · Hide), RULES §14d's
    card gap (24 → 40 px, as built), LIBRARY.md's "Mark as unwatched" → R245.
 
-## Step 2 — 0.159.4, the engine build
+## Step 2 — 0.159.5, the engine build
 
 From `docs/ROADMAP.md` › 0.159 and `docs/0.158/NOVA_SINCE_669.md` › "Full check 17 Dec". Uses `heretoecode/aos-MediaLib`
 and the `0146`/`0156` native workflows.
@@ -83,7 +84,7 @@ and the `0146`/`0156` native workflows.
 6. Tests for each where they can run off the device; what only the Shield can prove is marked "not proven" and goes
    in the stop message as **a ten-minute playback check** for the owner (a few files, audio formats, subtitles).
 
-## Step 3 — 0.159.5, the speed build
+## Step 3 — 0.159.6, the speed build
 
 Measured first, then fixed: start from what the slow-work catcher, the memory trend and the "Slow work on screen"
 section recorded in the owner's diagnostics reports since 0.159.1, worst first.
