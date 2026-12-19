@@ -355,6 +355,43 @@ Measured at 1080p (screenshots ÷ 2). The panel runs from y 112 to 1046 (934 px 
 - **Checked and correct:** group headings centred between lines in Title Case; icons white at rest, all different;
   Order and View as chips; flags beside each language with English the British flag; the darkened page behind.
 
+### Settings › About (owner, 19 Dec 23:34–23:35; screenshots 233426, 233437, 233455, 233504, 233531)
+- **R263 — Licence text breaks its sentences short (owner, 233531; bug).** Paragraph 2 runs the full width (to x
+  about 1650 at 1080p), but a) to d) stop at about 1195 and leave the right-hand third empty, with a paragraph gap
+  after every broken line ("…prominent notices" / "stating that you changed…"). The licence files have hard line
+  breaks every 60-odd characters, and the page treats each line as a paragraph. **Proposed:** reflow before showing:
+  a single line break becomes a space, a blank line starts a new paragraph, and a), b), 1., 2. start a new
+  paragraph. Test: a licence with hard-wrapped lines shows each paragraph as one block, full width.
+- **R264 — A licence's name row takes focus and does nothing (owner, 233455, 233504; bug).** **Proposed:** the name
+  row is not focusable. Up and Down move from one licence's "Read the licence" to the next, and each card opens as
+  its button gets focus (as it does now when the row is focused). Test: Down from one licence's button lands on the
+  next licence's button.
+
+### Also spotted (checked against RULES)
+- **R265 — "AVOS / NOVA native eng" runs into its description (233455).** The name is cut with no "…" and touches
+  "Native decoding…". **Proposed:** the name column fits its longest name (or the name gets "…" and the full name in
+  the opened card); never touching.
+- **R266 — Licence descriptions are jargon and cut short (233455).** "Native audio dynamics processing; exact pinned
+  correspon…", "Shared media libraries; LGPL2.1 build, GPL/version3/nonfr…". RULES: plain words. **Proposed:** one
+  plain line each ("Evens out loud and quiet sound", "Plays most video and audio formats"); the technical notes go in
+  the opened card, in full.
+- **R267 — "based on NOVA 6.6.4" is out of date (every About screenshot).** Supernova has taken NOVA's changes up to
+  6.6.15 (17 Dec), but the line is typed into the code in three places (`SettingsAboutPage`,
+  `FoundationAboutWorkspace` twice) and in `credits.json`. **Proposed:** one value, set by each NOVA check, used
+  everywhere ("based on NOVA 6.6.15").
+- **R260 applies here too (233426, 233437, 233531):** the scroll arrows sit on the words ("portion", "Log in",
+  "what you typed").
+
+### The scroll fade (owner, 233426, 233437; "a visible black bar")
+- **R268 — The fade paints black over the background, so a grain-free bar shows (owner; bug).** Measured on 233426
+  and 233437 (the share of lit grains in a 400 px strip right of the text): 0.4–0.9 % on the page, falling to 0 % from
+  y 931 to 1003 at 1080p, then back to 0.5 % at once below 1008. So the band doesn't fade the words into the page: it
+  paints a black strip that rubs out the speckle, with a hard edge where the grains start again. On a pure-black
+  page with speckle, that reads as a black bar. The same happens at the top band. **Proposed:** fade the list's own
+  content (the words and rows grow transparent towards the edge) and paint nothing over the background, so the
+  speckle runs unbroken behind it; the arrow sits in the band's empty middle, never on a word (R260). One shared
+  piece for every scrolling list and page. Test: in a render, the grain density inside the band equals the page's.
+
 ## Owner's decisions (18 Dec 2026)
 - **Everything approved for the next coding run, R213–R232, bugs and tweaks alike** (owner: "anything I find in this
   build should go to the next build"; this overrides the polish list for these items). R231, R232 and R233 were found after
