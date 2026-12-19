@@ -2,7 +2,8 @@
 
 **19 December 2026, plan for the festive period (owner; replaces the earlier wording the same day).** The owner
 keeps 0.159.2 installed until after Christmas and doesn't want usage wasted. When the owner gives the go-ahead (after
-Wednesday's reset): one run in steps, **refinement (R213–R253 and whatever else is found) → engine → speed → 0.160
+Wednesday's reset), **and once the 0.159.2 walkthrough is finished** (owner: the library pages, Search, Files and
+Settings first, so their findings join the refinement step): one run in steps, **refinement (R213–R253 and whatever else is found) → engine → speed → 0.160
 bug hunt and spring clean**. **Every step is a full, complete build:** coded, conformance green, **signed**, with its
 own release notes (its own section in that version's `RELEASE_NOTES.md`) and its own dated What's New entry, `main`
 brought forward and the README's "Current version" line updated. **Then stop and wait** (one short message: what was
