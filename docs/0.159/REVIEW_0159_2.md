@@ -338,5 +338,7 @@ Shield's screenshot tool)
   023116).
 
 ## Not yet walked through
+**Paused 19 Dec (owner). Next up: the library pages (Movies, TV Shows, your own pages), their Customise page and
+anything else the owner finds there;** then Search, Files and Settings.
 The rest of `WALKTHROUGH_0159_2.md` (cold start, missing login, pure black, menu headings, tab underlines, keyboard,
 Home, library pages, Search, Files) and the rest of `WALKTHROUGH_0159_1.md` on black.

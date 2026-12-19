@@ -1,5 +1,10 @@
 # Supernova — project status
 
+**19 December 2026, walkthrough of 0.159.2 paused (owner).** Done: Preparing playback, the player and its settings,
+Details, Home and Customise Home. Findings R213–R253 all approved for the next coding run (R245 renamed "Reset watch
+status", R254 withdrawn; R249: one Year list everywhere, image 1). **Next up when it resumes: the library pages and
+their Customise page**, then Search, Files, Settings and the rest of `WALKTHROUGH_0159_1.md`.
+
 **18 December 2026, walkthrough of 0.159.2 (player and Details):** notes in `docs/0.159/REVIEW_0159_2.md`, R213–R230
 with proposed fixes, **all approved for the next coding run (owner, 18 Dec)**, tweaks included; R224 option 1;
 R231–R242 added and approved (keyboard Back and trapped focus R236–R237; Details' hero made
