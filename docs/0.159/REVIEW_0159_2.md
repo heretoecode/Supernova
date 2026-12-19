@@ -274,6 +274,24 @@ foot 931), as they should.
   the newer Shown On Home · Hidden with Move · Hide (0.158). Correct HOME.md. RULES §14d says row cards 24 px apart;
   HOME.md (later) and the app have 40 px. Correct RULES.
 
+### The fade behind the top bar (owner, 19 Dec 02:23; screenshots 022350 scrolled, 022402 at the top, clipped by the
+Shield's screenshot tool)
+- **Proven (owner):** Customise Home's Move goes without a jump; the icon picker works and looks right. At the top
+  of Home there is no fade at all (022402), as it should be; the hero sits at y 112 there.
+- **R253 — The top fade comes down too far and in two steps (owner).** Measured on 022350 (1080p, brightness of the
+  sky in the artwork under it): 0–112 px nearly solid (92 % to 85 % black), then a straight fade from 85 % to nothing
+  between 112 and 232 px. The bend at 112 px is the "darker line, then a faded line" the owner sees. Cause: the
+  Shield has no live blur (Android 11), so `TopNavigation.drawFade` uses its deeper fade, 115 dp (230 px) tall
+  with a bend at its middle. **Fix:** one smooth curve with no bend, and shorter: full behind the bar's words, then
+  easing out to nothing at about 150 px (the bar's words end at about 84 px). A test reads the fade's stops: no
+  bend, gone by 150 px. RULES §1 already says "never a solid band or a hard line".
+- **R254 — The hero peeking at the left may be smeared (also spotted, 022350, 022402).** The sliver of the previous
+  hero shows horizontal streaks: each line of it is almost one colour across (variation 2 across against 9 down),
+  as if the picture's edge were stretched instead of the picture drawn. The right peek doesn't do it. **Fix:**
+  check on the next build; draw the neighbour's real picture, cropped, not its edge stretched.
+- **Also seen:** the ring beside Files while a scan runs (022350): correct (RULES). "12 12 12" shows a text title,
+  one more for R243.
+
 ## Owner's decisions (18 Dec 2026)
 - **Everything approved for the next coding run, R213–R232, bugs and tweaks alike** (owner: "anything I find in this
   build should go to the next build"; this overrides the polish list for these items). R231, R232 and R233 were found after
