@@ -1,5 +1,11 @@
 # Supernova — project status
 
+**19 December 2026, plan for the festive period (owner).** The owner keeps 0.159.2 installed until after Christmas
+and doesn't want usage wasted. When the owner gives the go-ahead (after Wednesday's reset): one run in steps,
+**refinement (R213–R253 and whatever else is found) → engine → speed → 0.160 bug hunt and spring clean**, each coded
+and tested to a green conformance run, **no signing and no APK**; signing waits until the owner asks after Christmas
+(any step's green run can be signed then). Whether each step waits for "continue" or runs straight on: asked 19 Dec.
+
 **19 December 2026, walkthrough of 0.159.2 paused (owner).** Done: Preparing playback, the player and its settings,
 Details, Home and Customise Home. Findings R213–R253 all approved for the next coding run (R245 renamed "Reset watch
 status", R254 withdrawn; R249: one Year list everywhere, image 1). **Next up when it resumes: the library pages and
