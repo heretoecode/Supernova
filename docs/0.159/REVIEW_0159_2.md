@@ -295,6 +295,62 @@ Shield's screenshot tool)
 - **Also seen:** the ring beside Files while a scan runs (022350): correct (RULES). "12 12 12" shows a text title,
   one more for R243.
 
+### Your own page › Customise page (owner, 19 Dec 19:00–19:07; screenshots 190056, 190125, 190159, 190246, 190314, 190402, 190720)
+Measured at 1080p (screenshots ÷ 2). The panel runs from y 112 to 1046 (934 px of the screen's 1080).
+- **R255 — Delete this page sits too low and its focus box is cut off (owner, 190056, 190402; bug).** Rows have
+  26 px between the focus box and the panel's sides, but the Delete row's focus box runs from 966 to 1049, over the
+  panel's bottom edge (the outline vanishes there). The note "Your videos stay in your library." ends 16 px from the
+  edge, so the row reads low. It also differs from LIBRARY.md: the note should show only while the row is focused,
+  on the right, with no "Delete page" pill; today it is always under the title and a pill appears on focus.
+  **Proposed:** build it as the sheet says (one line; note on the right only when focused; OK deletes with Undo) and
+  give the panel the same 26 px below its last row as at its sides. Test: the focused Delete row sits wholly inside
+  the panel with 26 px to spare.
+- **R248 seen on the library too (owner, 190125):** Page name still opens a box window above the keys. Already
+  approved: type into the Page name row itself, the keyboard straight under it.
+- **R256 — The Customise keyboard is not the Search keyboard (owner, 190125 against 190720; bug, RULES §15).**
+  Measured: Search's keys are 60×64 px on a 68 px pitch, mid-grey on black; the Customise keys are about 44×58,
+  narrower and taller, and so dark (one shade above the panel) that they barely show. The bottom row differs too
+  (Search has a microphone key; Customise has none, and Space, Delete and Clear have other widths). RULES §15: one
+  keyboard everywhere, only its size changes, scaled as one piece. **Proposed:** one keyboard component, scaled to
+  the panel's width with every ratio and colour unchanged; a test compares key shape, gaps and colours between
+  Search and the Customise panel. Microphone: see the question below.
+- **R257 — Lists open on top of the Customise panel, not beside it (owner, 190159, 190246, 190314; changes RULES §11,
+  13 Nov).** Today a list opens to the left of the darkened panel, so the screen fills with two panels ("window on
+  top of a window"). **Proposed:** a list opened from a side panel takes the panel's place: same position and
+  width, its top level with the panel's top, the panel hidden behind it (not shown darkened beside it). Back returns
+  to the panel on the row you came from. Scope to confirm (see question).
+- **R258 — Chosen genres first (owner, 190159).** With Documentary chosen, you scroll to find what's ticked.
+  **Proposed:** in any list where you can tick several (Genres, Studio / Network), a **Chosen** section at the top
+  holding the ticked items, then **All Genres** (or All Studios) A to Z, both with the usual centred headings. Ticking
+  moves an item up when the list next opens, not while you're in it (so focus doesn't jump).
+- **R249 seen on the library too (owner, 190246):** the old Years list (Your Own Range first, decades, This year, no
+  icons) is still there. Already approved: the one Year list everywhere.
+- **R259 — "und · 64 titles" (owner, 190314; bug).** "und" is the code for "undetermined": TMDB gave no original
+  language for 64 titles. RULES says missing information is "Unknown", and the audio and subtitle lists already turn
+  "und" into "Unknown"; this list skips that shared step. It also uses the sparkle, which RULES keeps for Automatic.
+  **Proposed:** "Unknown · 64 titles", last in the list, the neutral grey tile with no letters; use the shared
+  language-name step so no list can show a raw code. The next diagnostics report should say why 64 titles have no
+  language (missing from TMDB, or not asked for).
+
+### Also spotted (checked against RULES and LIBRARY.md)
+- **R260 — Scroll arrows drawn on top of a row's words (190159 "History · 7 titles", 190246 "1970s", 190314
+  "English · 251 titles").** RULES §16: a fade band about 84 px tall, the list fading into dark, the arrow in the
+  band's middle. Here the arrow sits on the words and the fade is faint. **Proposed:** the §16 band, in the one shared
+  list, so every long list gets it.
+- **R261 — The genre counts disagree with Search (190159 against 190720).** Customise: Action 39, Comedy 50,
+  Documentary 35, Drama 248, Crime 122. Search: Action 23, Comedy 54, Documentary 39, Drama 256, Crime 122. Search
+  also merges Sci-Fi & Fantasy (20) where Customise lists Fantasy (30). **Proposed:** one genre list and one count,
+  from the one library read, for Search, Filters, Customise and Home's rows; a test that the same library gives the
+  same counts on each.
+- **R262 — The Customise panel covers its own button (190056; R247's twin).** The panel's top (y 112) sits over the
+  toolbar, hiding the Customise page button; when a list opens and the panel shrinks back, the button's white corner
+  peeks out at the top right (190125, 190159, 190246, 190314). **Proposed:** the same fix as R247 (Home): the panel
+  clear of its button, so the button stays visible with the outline it gets while its panel is open (RULES §2).
+- **R250 applies here too (190056):** Includes, Minimum rating, Sort by and Show step with Left / Right but show no
+  ‹ ›. Same fix as Home's row settings.
+- **Checked and correct:** group headings centred between lines in Title Case; icons white at rest, all different;
+  Order and View as chips; flags beside each language with English the British flag; the darkened page behind.
+
 ## Owner's decisions (18 Dec 2026)
 - **Everything approved for the next coding run, R213–R232, bugs and tweaks alike** (owner: "anything I find in this
   build should go to the next build"; this overrides the polish list for these items). R231, R232 and R233 were found after
@@ -338,7 +394,7 @@ Shield's screenshot tool)
   023116).
 
 ## Not yet walked through
-**Paused 19 Dec (owner). Next up: the library pages (Movies, TV Shows, your own pages), their Customise page and
-anything else the owner finds there;** then Search, Files and Settings.
+**19 Dec evening: your own page's Customise page walked through (R255–R262). Still to do on the library pages:
+Movies and TV Shows (grid, list, Filters, sort, long-press);** then Search, Files and Settings.
 The rest of `WALKTHROUGH_0159_2.md` (cold start, missing login, pure black, menu headings, tab underlines, keyboard,
 Home, library pages, Search, Files) and the rest of `WALKTHROUGH_0159_1.md` on black.
