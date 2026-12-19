@@ -285,6 +285,10 @@ Shield's screenshot tool)
   with a bend at its middle. **Fix:** one smooth curve with no bend, and shorter: full behind the bar's words, then
   easing out to nothing at about 150 px (the bar's words end at about 84 px). A test reads the fade's stops: no
   bend, gone by 150 px. RULES §1 already says "never a solid band or a hard line".
+  **One fade everywhere (owner, 19 Dec):** Home and every library page (Movies, TV Shows, your own pages) must have
+  exactly the same fade from the same code. Checked: they already share one piece (`TopNavigation.drawFade`); Home,
+  Movies and TV Shows feed it through `MainFragment`, your own pages through `CustomLibraryActivity`. The test
+  draws the fade on all four and compares them pixel for pixel, including how it fades in as you scroll.
 - ~~R254 — The hero peeking at the left may be smeared.~~ **Withdrawn (owner, 19 Dec):** the owner sees nothing
   wrong; most likely it is simply that hero's own artwork (a 23 px sliver can't show which). Not booked.
 - **R253 approved (owner, 19 Dec).**

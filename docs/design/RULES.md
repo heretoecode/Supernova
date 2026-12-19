@@ -63,6 +63,8 @@ Sizes are at 1080p. Sources: `docs/0.157/OWNER_NOTES.md` (§n), `docs/0.157/REVI
   centred on their letters** (owner, 18 Nov; `files-review-0157-1/09` A). Tabs elsewhere keep §3/§4 for now.
 - **Behind the top bar, every page (owner, 21 Nov):** content scrolled up runs behind the bar blurred and dimmed,
   fading out at the bar's foot; never a solid band or a hard line (Home, library pages, Details).
+  **One fade, one piece of code (owner, 19 Dec 2026, R253):** identical on Home and every library page; one smooth
+  curve, full behind the bar's words, gone by about 150 px at 1080p.
 - **Details marks where you came from (owner, 6 Dec):** on Details (and any page opened from another), the top bar's
   open-page mark sits on the page it was opened from: **Home** from the Home hero or a Home row; **Movies, TV Shows or
   your own page** from that library page; **Search** from Search. Never by the title's kind (a film opened from Home
