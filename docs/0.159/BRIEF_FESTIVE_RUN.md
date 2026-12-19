@@ -41,7 +41,7 @@ and the next item.
 ## Step 1 — 0.159.3, the refinement build
 
 Owner's findings first, ahead of everything else.
-1. **The 0.159.2 walkthrough:** every approved item in `docs/0.159/REVIEW_0159_2.md`: R213–R253 (R245 as renamed,
+1. **The 0.159.2 walkthrough:** every approved item in `docs/0.159/REVIEW_0159_2.md`: R213–R253 and R255–R268 (R245 as renamed,
    "Reset watch status"; R249 the one Year list, image 1 with icons beside From and To; R254 withdrawn; R224 option
    1; R253 one fade for Home and every library page), plus everything added from the rest of the walkthrough. Where
    an item says "test", the test is part of the item.

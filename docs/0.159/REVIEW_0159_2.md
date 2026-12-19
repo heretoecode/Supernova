@@ -434,6 +434,9 @@ Measured at 1080p (screenshots ÷ 2). The panel runs from y 112 to 1046 (934 px 
   **Home and Customise Home walked through (owner, 19 Dec)**; R254 withdrawn for good (Trinity's own artwork,
   023116).
 
+- **R255–R277 approved for the next coding run (owner, 19 Dec)**, with R256, R257 and R265 as decided above;
+  R269–R277 are in `DIAGNOSTICS_0159_2.md`.
+
 ## Not yet walked through
 **19 Dec evening: your own page's Customise page walked through (R255–R262; R256 and R257 decided). Still to do on the library pages:
 Movies and TV Shows (grid, list, Filters, sort, long-press);** then Search, Files and Settings.

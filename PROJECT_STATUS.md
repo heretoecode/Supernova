@@ -19,6 +19,11 @@ how a page looks is listed for the owner, not built. Each step's stop message an
 taken from NOVA and what was left, with the reason. Engine step:
 suggest a ten-minute playback check (a few files, audio formats, subtitles) even without a full walkthrough.
 
+**19 December 2026, evening:** own page's Customise page and Settings › About walked through (R255–R268), the 19 Dec
+diagnostics report read (`docs/0.159/DIAGNOSTICS_0159_2.md`, R269–R277) and NOVA checked (6.6.16,
+`docs/0.159/NOVA_CHECKS.md`); **R255–R277 all approved** for the refinement step. Still to walk through: Movies and
+TV Shows, Search, Files, the rest of Settings.
+
 **19 December 2026, walkthrough of 0.159.2 paused (owner).** Done: Preparing playback, the player and its settings,
 Details, Home and Customise Home. Findings R213–R253 all approved for the next coding run (R245 renamed "Reset watch
 status", R254 withdrawn; R249: one Year list everywhere, image 1). **Next up when it resumes: the library pages and
