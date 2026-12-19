@@ -1,13 +1,16 @@
 # Supernova — project status
 
-**19 December 2026, plan for the festive period (owner).** The owner keeps 0.159.2 installed until after Christmas
-and doesn't want usage wasted. When the owner gives the go-ahead (after Wednesday's reset): one run in steps,
-**refinement (R213–R253 and whatever else is found) → engine → speed → 0.160 bug hunt and spring clean**, each coded
-and tested to a green conformance run, **no signing and no APK**; signing waits until the owner asks after Christmas
-(any step's green run can be signed then). **Each step stops when green, at the point of signing (owner, 19 Dec,
-final):** the owner answers **"continue"** (no time for a walkthrough: start the next step, nothing signed) or
-**"sign it"** (sign, release notes, What's New, walkthrough list; the next step waits). Engine step: if anything is
-signed, suggest a ten-minute playback check (a few files, audio formats, subtitles) even without a full walkthrough.
+**19 December 2026, plan for the festive period (owner; replaces the earlier wording the same day).** The owner
+keeps 0.159.2 installed until after Christmas and doesn't want usage wasted. When the owner gives the go-ahead (after
+Wednesday's reset): one run in steps, **refinement (R213–R253 and whatever else is found) → engine → speed → 0.160
+bug hunt and spring clean**. **Every step is a full, complete build:** coded, conformance green, **signed**, with its
+own release notes (its own section in that version's `RELEASE_NOTES.md`) and its own dated What's New entry, `main`
+brought forward and the README's "Current version" line updated. **Then stop and wait** (one short message: what was
+built, the run numbers, where the APK is). The owner answers **"continue"** (start the next step; it comes to the same
+point and waits again) or stops there. **Walkthrough lists only when the owner asks** for one (they may not have time
+to install over Christmas); write them then, for whichever builds they will walk through. Signing does not rebuild or
+retest: it stamps the exact APK conformance tested, so failures are found and fixed in conformance. Engine step:
+suggest a ten-minute playback check (a few files, audio formats, subtitles) even without a full walkthrough.
 
 **19 December 2026, walkthrough of 0.159.2 paused (owner).** Done: Preparing playback, the player and its settings,
 Details, Home and Customise Home. Findings R213–R253 all approved for the next coding run (R245 renamed "Reset watch
