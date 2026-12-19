@@ -34,7 +34,7 @@ Four steps, each a **full, complete build**. For every step, in order:
 
 Version numbers (after 0.159.3, the hero-and-logos build, `BRIEF_0159_3.md`): step 1 **0.159.4**, step 2
 **0.159.5**, step 3 **0.159.6**, step 4 **0.160.1**; version codes from 1610 in turn. Items 0.159.3 built (R199/R226/
-R240, R241, R243, R236, R277) are not built again: check them off step 1's list.
+R240, R241, R243, R277) are not built again: check them off step 1's list.
 
 If the usage limit stops the run mid-step, book a `send_later` for just after the reset naming this brief, the step
 and the next item.

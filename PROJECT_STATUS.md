@@ -1,7 +1,7 @@
 # Supernova — project status
 
 **19 December 2026, late: a small build first, 0.159.3 (owner).** The hero jumping (R240/R199/R226) and the
-vanishing logos (R243), with R241, R236 and R277: `docs/0.159/BRIEF_0159_3.md`, prompt
+vanishing logos (R243), with R241 and R277 (owner approved items 1–4; R236 waits for the festive run): `docs/0.159/BRIEF_0159_3.md`, prompt
 `docs/0.159/START_PROMPT_BRIEF_0159_3.md`. The owner keeps it installed over Christmas; the festive run follows,
 renumbered 0.159.4–0.159.6 and 0.160.1.
 
