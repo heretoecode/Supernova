@@ -323,6 +323,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   soft, offset 18 px down), so menus float above the page and keep a crisp edge over poster captions. Same for every
   pop-up, menu and side panel. **Over video** (Playback Settings): the same outline and shadow (owner, 21 Nov).
 - Focused item: filled white, black text and icon (section 3).
+- **A list opened from a panel opens over the same spot (owner, 19 Dec 2026, R257):** the panel stays, darkened and
+  pushed back as below, and the list sits on top of it, over the panel's own place, never off to its left: the
+  screen never holds panels side by side. Everywhere a list opens from a side panel. The 13 Nov wording below stands
+  except "offset a little down and left".
 - **A list opened from a panel sits on top of it** (owner, 13 Nov; replaces "never stack", 0.156 P5): the panel behind
   is darkened and pushed back slightly (about 45% brightness, 96% size) with the row you came from still visible; the
   list in front is offset a little down and left, with the faint edge and a deeper shadow; no title or back header;
@@ -466,6 +470,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   any other app, with no button: while our keyboard is open, the box keeps a real Android text session (Android's own
   keyboard kept out of sight), so the phone app offers its typing box by itself and the text lands in the box (proven on the Shield with the iOS app, 17 Dec). **Password boxes have a show/hide eye** beside the box (owner, 14 Nov).
 - **The keyboard's own box (owner, 13 Dec 2026; Shield screenshot `Supernova_20261213_233825`, drawn as Drive "E/F Search - box round keys only"):** the keys sit in one thin white outline (70% white, as §11's outline), its corners a little rounder than a key's, round the keys only, never the text box. The text box sits above it with a clear gap (about 30 px at 1080p). It is the same everywhere: on a flat page (Search, Fix match), in a form, and when it opens from a pop-up or panel row (e.g. the search box of a long genre list); only its size changes, scaled as one piece, so the ratios and the look never change. Keys stay dark grey with white letters (white is the focus, §3); the text box stays dark too.
+- **The microphone key is on every keyboard** (owner, 19 Dec 2026, R256), not only Search's: a long name is sometimes
+  easier to say.
 - **Focus starts on T** (the most common first letter of film and series titles).
 - **Focus stays on the key you pressed,** however fast you type. Results arriving or the page refreshing never take
   it away (Fix match bug, §27).

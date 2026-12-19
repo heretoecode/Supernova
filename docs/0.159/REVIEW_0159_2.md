@@ -313,12 +313,16 @@ Measured at 1080p (screenshots ÷ 2). The panel runs from y 112 to 1046 (934 px 
   (Search has a microphone key; Customise has none, and Space, Delete and Clear have other widths). RULES §15: one
   keyboard everywhere, only its size changes, scaled as one piece. **Proposed:** one keyboard component, scaled to
   the panel's width with every ratio and colour unchanged; a test compares key shape, gaps and colours between
-  Search and the Customise panel. Microphone: see the question below.
+  Search and the Customise panel. **Decided (owner, 19 Dec): the microphone key on every keyboard** (a long name is
+  sometimes easier to say).
 - **R257 — Lists open on top of the Customise panel, not beside it (owner, 190159, 190246, 190314; changes RULES §11,
   13 Nov).** Today a list opens to the left of the darkened panel, so the screen fills with two panels ("window on
   top of a window"). **Proposed:** a list opened from a side panel takes the panel's place: same position and
   width, its top level with the panel's top, the panel hidden behind it (not shown darkened beside it). Back returns
   to the panel on the row you came from. Scope to confirm (see question).
+  **Decided (owner, 19 Dec): not replaced, stacked.** The panel stays where it is (darkened, as now); the list opens
+  **on top of it, over the same spot**, not off to its left, so the screen never fills with panels side by side.
+  Everywhere a list opens from a side panel (Customise page, Filters, Home's row settings, the player's panels).
 - **R258 — Chosen genres first (owner, 190159).** With Documentary chosen, you scroll to find what's ticked.
   **Proposed:** in any list where you can tick several (Genres, Studio / Network), a **Chosen** section at the top
   holding the ticked items, then **All Genres** (or All Studios) A to Z, both with the usual centred headings. Ticking
@@ -394,7 +398,7 @@ Measured at 1080p (screenshots ÷ 2). The panel runs from y 112 to 1046 (934 px 
   023116).
 
 ## Not yet walked through
-**19 Dec evening: your own page's Customise page walked through (R255–R262). Still to do on the library pages:
+**19 Dec evening: your own page's Customise page walked through (R255–R262; R256 and R257 decided). Still to do on the library pages:
 Movies and TV Shows (grid, list, Filters, sort, long-press);** then Search, Files and Settings.
 The rest of `WALKTHROUGH_0159_2.md` (cold start, missing login, pure black, menu headings, tab underlines, keyboard,
 Home, library pages, Search, Files) and the rest of `WALKTHROUGH_0159_1.md` on black.
