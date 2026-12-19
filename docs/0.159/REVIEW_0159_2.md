@@ -330,6 +330,8 @@ Shield's screenshot tool)
 - **Correction (Claude, 19 Dec):** the R249 mock-up's "library's list" was wrong. The library's real list is R88
   (owner, 0.158.25, REVIEW_0158_25): Your Own Range first, then Quick Choices with the decades that hold titles, each
   with its count. Asked the owner which one becomes the one list: image 1 (Quick Choices first, no decades) or R88.
+  **Owner (19 Dec): image 1 everywhere** that list appears (library Filters, own pages' Customise, Home's row
+  settings), with From and To icons; it replaces R88. RULES §10 and LIBRARY.md updated.
 
 - **Long hero title (walkthrough item 10): not proven** — no title in the owner's library to test it (18 Dec).
   **Home and Customise Home walked through (owner, 19 Dec)**; R254 withdrawn for good (Trinity's own artwork,

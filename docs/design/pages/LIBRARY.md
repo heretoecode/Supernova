@@ -29,7 +29,7 @@ in the middle, still visible right to both margins).
 **12 px** (owner, 14 Dec, R179; was written 24, built 13) from the bottom of a focused button's box to the line, **24 px** from the line to the posters at rest (the
 focused top-row poster and its ring still clear it). In list view the column headings sit 24 px below the line.
 
-- **Filters** (`23`, `24`; redrawn on today's rules `tv/35`–`40`, owner 20 Nov): Watched (All · Unwatched · In progress · Watched; icons are the poster badge: grid, empty ring, pie, tick, `tv/41`) · Genre (row icon: shapes; genre icons, no two alike; TV's joint genres counted under the film ones, each genre once (R91); Match at the top, its icon a ticked list, its two choices as chips Any · All in the row, R87) · Year (**Your Own Range first** with From / To, then Quick Choices: Any year · Recent · decades holding titles, each with its count, R88; Left / Right stepping only through years that hold titles; `tv/43`) · Streaming services
+- **Filters** (`23`, `24`; redrawn on today's rules `tv/35`–`40`, owner 20 Nov): Watched (All · Unwatched · In progress · Watched; icons are the poster badge: grid, empty ring, pie, tick, `tv/41`) · Genre (row icon: shapes; genre icons, no two alike; TV's joint genres counted under the film ones, each genre once (R91); Match at the top, its icon a ticked list, its two choices as chips Any · All in the row, R87) · Year (**replaced 19 Dec 2026, R249:** the one Year list, RULES §10: Quick Choices: Any year · Last 5 years, each with span and count; then Your Own Range with From / To, each with its icon; no decades; Left / Right stepping only through years that hold titles; `home-row-years-0159-2/tv/01`; was R88) · Streaming services
   (several); Clear filters at the bottom in its own group, apart by a line. Every list shows only values present, with
   counts. **Each list opens beside the Filters menu, its top level with the row that opened it** (R86, mock-up
   `library-filters-0158-25/tv/01`). Streaming services' logos in full colour, never tinted on focus (R89). Lists use the shared choice list (RULES §9).
@@ -77,7 +77,7 @@ button**, Back closes. Group headings centred on their line, Title Case. Rows wi
 Left / Right (RULES §8); two choices are chips.
 - **What To Show:** Page name (the one keyboard floats over the panel straight under this row, the panel's width;
   the text appears in the row; Done returns) · Includes (‹ Movies and TV shows · Movies · TV shows ›) · Genres (shapes
-  icon; Match: Any · All inside the list) · Years (the Year list: Any year · Recent · Your Own Range; value "From
+  icon; Match: Any · All inside the list) · Years (the one Year list, R249; value "From
   1990") · Minimum rating (‹ Any · 6+ · 7+ · 8+ · 9+ ›) · Original language (A to Z by name, Any first, a flag beside each: the language's home country; English the British
   flag; R92) · Studio / Network (search only above 12; the studio's or network's TMDB logo drawn white, else a building
   or TV icon; R94; mock-up `library-filters-0158-25/tv/03`). Every row's icon white at rest, black only when focused
