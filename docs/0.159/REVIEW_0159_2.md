@@ -325,7 +325,8 @@ Shield's screenshot tool)
   §10 updated (one Year list everywhere; From and To with icons). R248 also covers the library's Page name.
 
 - **Long hero title (walkthrough item 10): not proven** — no title in the owner's library to test it (18 Dec).
-  Home otherwise walked through.
+  **Home and Customise Home walked through (owner, 19 Dec)**; R254 withdrawn for good (Trinity's own artwork,
+  023116).
 
 ## Not yet walked through
 The rest of `WALKTHROUGH_0159_2.md` (cold start, missing login, pure black, menu headings, tab underlines, keyboard,
