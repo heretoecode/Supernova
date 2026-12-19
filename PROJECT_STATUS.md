@@ -4,7 +4,8 @@
 and doesn't want usage wasted. When the owner gives the go-ahead (after Wednesday's reset): one run in steps,
 **refinement (R213–R253 and whatever else is found) → engine → speed → 0.160 bug hunt and spring clean**, each coded
 and tested to a green conformance run, **no signing and no APK**; signing waits until the owner asks after Christmas
-(any step's green run can be signed then). Whether each step waits for "continue" or runs straight on: asked 19 Dec.
+(any step's green run can be signed then). **Each step stops when green and waits for the owner's "continue"**
+(CLAUDE.md step rule); at that pause the owner may instead say "sign it" if they have time to walk through it.
 
 **19 December 2026, walkthrough of 0.159.2 paused (owner).** Done: Preparing playback, the player and its settings,
 Details, Home and Customise Home. Findings R213–R253 all approved for the next coding run (R245 renamed "Reset watch
