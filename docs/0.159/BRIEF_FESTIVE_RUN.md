@@ -3,8 +3,7 @@
 **DRAFT until the owner's go-ahead.** Still to come before the run starts:
 - the findings from the rest of the 0.159.2 walkthrough (the library pages, Search, Files, Settings, the leftovers of
   `WALKTHROUGH_0159_1.md` on black), added to `docs/0.159/REVIEW_0159_2.md` and so to step 1;
-- a fresh diagnostics report from the Shield, read before step 1 (CLAUDE.md › Diagnostics before coding), its faults
-  added to step 1.
+- the diagnostics report of 19 Dec 23:39 is read (`DIAGNOSTICS_0159_2.md`); a newer one, if sent, is read too.
 
 Follow CLAUDE.md throughout: RULES.md and the page sheets first; Definition of done (every item a line in
 `docs/0.159/DONE_CHECKLIST.md`, or `docs/0.160/DONE_CHECKLIST.md` for step 4, under its version, with a test that
@@ -46,7 +45,9 @@ Owner's findings first, ahead of everything else.
    "Reset watch status"; R249 the one Year list, image 1 with icons beside From and To; R254 withdrawn; R224 option
    1; R253 one fade for Home and every library page), plus everything added from the rest of the walkthrough. Where
    an item says "test", the test is part of the item.
-2. **The diagnostics report's faults** (read at the start; each with its fix).
+2. **The diagnostics report's faults:** `docs/0.159/DIAGNOSTICS_0159_2.md` (report of 19 Dec 23:39; R269–R277,
+   R243's evidence, R197). R270's main-thread artwork work may move to step 3 if step 1 runs long. If the owner
+   sends a newer report before the run, read that too.
 3. **Left over from 0.159.1** (`docs/0.159/REVIEW_0159_1.md` › "Decided 17 Dec"):
    - **Item 8, the loaders batch** (`docs/0.159/BRIEF_0159_1.md` item 8): NOVA's screen loaders replaced by
      Supernova's one library read; a test fails the build if a loader is built off the main thread or a NOVA loader
