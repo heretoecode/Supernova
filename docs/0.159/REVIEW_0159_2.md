@@ -327,6 +327,9 @@ Shield's screenshot tool)
 - **R243–R252 approved for the next run (owner, 18 Dec)** (R245 withdrawn). **R249: option 1, the library's list**,
   with one change: From and To each get their own monochrome icon (→| and |←, as in `library-pages/tv/43`); RULES
   §10 updated (one Year list everywhere; From and To with icons). R248 also covers the library's Page name.
+- **Correction (Claude, 19 Dec):** the R249 mock-up's "library's list" was wrong. The library's real list is R88
+  (owner, 0.158.25, REVIEW_0158_25): Your Own Range first, then Quick Choices with the decades that hold titles, each
+  with its count. Asked the owner which one becomes the one list: image 1 (Quick Choices first, no decades) or R88.
 
 - **Long hero title (walkthrough item 10): not proven** — no title in the owner's library to test it (18 Dec).
   **Home and Customise Home walked through (owner, 19 Dec)**; R254 withdrawn for good (Trinity's own artwork,

@@ -291,9 +291,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - **Icons in lists of values (R190, owner 14 Dec):** only where they tell items apart: Restore shows an automatic
   backup with the clock-arrow, your own with the save icon; the year list keeps Any year (∞) and Last 5 years (clock),
   and From and To each have their own (→| and |←; owner, 18 Dec 2026, R249); This year and decades have none.
-- **One Year list everywhere (owner, 18 Dec 2026, R249; `home-row-years-0159-2/tv/01`):** library filters and Home's
-  row settings alike: Quick Choices (Any year, Last 5 years, each with span and count), then Your Own Range (From,
-  To, stepping only through years that hold titles). No decades, no This year.
+- **One Year list everywhere (owner, 18 Dec 2026, R249):** library filters, own pages and Home's row settings alike.
+  **Order and decades to be confirmed by the owner (19 Dec):** Claude's R249 mock-up wrongly called Quick Choices
+  first with no decades "the library's list"; the library's list is R88 (owner, 0.158.25): Your Own Range first,
+  then Quick Choices with only the decades that hold titles, each with its count.
 - **A single action at the foot of a panel (Delete row, Delete page, Clear filters) has no heading:** a plain line
   sets it apart (owner, 13 Nov).
 - No menu title; a single list has no heading. **Anything opened from a named item has no title** (menus, side panels
