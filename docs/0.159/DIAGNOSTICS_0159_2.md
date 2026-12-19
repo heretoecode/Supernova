@@ -30,3 +30,10 @@ frames). R numbers carry on from `REVIEW_0159_2.md`.
 - Memory is healthy: Home peaks at 396 MB, everything else under 350 MB (limit 450). No leaks across a 2.5 h
   session (19 Dec 15:23: 138 readings, ended lower than it started).
 - Slow frames are fine everywhere except Details (2.4 %, limit 2.0 %), which the freezes above explain.
+
+## R243's fix (approved by the owner, 19 Dec)
+1. Find where a request the app could answer from memory is dropped, and stop it being dropped.
+2. Every request ends with an answer, recorded in the report: the logo, "this title has no logo", failed or cancelled.
+3. For titles never answered: ask TMDB once whether a logo exists; fetch and keep it if so, remember "none" if not.
+Test: a request for a logo held in memory always ends with it on screen, including when the page is rebuilt while
+the request is in flight.
