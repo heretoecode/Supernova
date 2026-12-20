@@ -342,6 +342,65 @@ public final class PreviewDialog {
         return dialog;
     }
 
+    /**
+     * R224 (owner, 18 Dec; `full-description-0159-2/tv/01`, option 1): Full description is easier to read: a box
+     * about 960 px wide (at 1080p) with a heading, the title in bold, then age badge · year · runtime · genres in the
+     * soft label colour (30 px), then the text at 28 px on 46 px lines. The page behind is blurred; Back closes.
+     */
+    public static Dialog readDescription(Context c, String title, CharSequence facts, String body) {
+        Dialog dialog = create(c, "reader");
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        ScrollView scroll = new ScrollView(c);
+        FadeBands.attach(scroll);
+        scroll.setBackground(dialogSurface(c));
+        scroll.setFocusable(true);
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(c, 28), dp(c, 24), dp(c, 28), dp(c, 26));
+        TextView heading = new TextView(c);
+        heading.setTag("description.title");
+        heading.setText(title);
+        heading.setTextColor(Color.WHITE);
+        heading.setTextSize(15);
+        heading.setTypeface(Typeface.DEFAULT_BOLD);
+        heading.setIncludeFontPadding(false);
+        box.addView(heading);
+        if (facts != null && facts.length() > 0) {
+            TextView line = new TextView(c);
+            line.setTag("description.facts");
+            line.setText(facts);
+            line.setTextColor(0xFFC9D3E6);
+            line.setTextSize(15);
+            line.setIncludeFontPadding(false);
+            LinearLayout.LayoutParams lineSize = new LinearLayout.LayoutParams(-1, -2);
+            lineSize.topMargin = dp(c, 8);
+            box.addView(line, lineSize);
+        }
+        TextView text = new TextView(c);
+        text.setTag("description.text");
+        text.setText(body);
+        text.setTextColor(Color.WHITE);
+        text.setTextSize(14);
+        androidx.core.widget.TextViewCompat.setLineHeight(text, dp(c, 23));
+        LinearLayout.LayoutParams textSize = new LinearLayout.LayoutParams(-1, -2);
+        textSize.topMargin = dp(c, 16);
+        box.addView(text, textSize);
+        scroll.addView(box);
+        dialog.setContentView(scroll);
+        dialog.show();
+        Window w = dialog.getWindow();
+        w.setBackgroundDrawableResource(android.R.color.transparent);
+        w.setDimAmount(.35f);
+        int width = Math.min(dp(c, 480), c.getResources().getDisplayMetrics().widthPixels - dp(c, 48));
+        int maximum = Math.round(TvLayout.safeHeight(c) * .8f);
+        box.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        w.setLayout(width, Math.min(maximum, box.getMeasuredHeight()));
+        BlurBehind.under(dialog);
+        scroll.requestFocus();
+        return dialog;
+    }
+
     public static Dialog review(Context c, String title, String body, String confirmation, Runnable accepted) {
         return readInternal(c, title, body, null, confirmation, accepted);
     }

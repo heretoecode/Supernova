@@ -442,6 +442,15 @@ public final class StreamingActions {
                     handoff(service, StreamingLinks.TITLE_LINK, Uri.parse(link));
                     return true;
                 }
+        // R230 (owner, 18 Dec: Disney+ opened at its home page, refusing both forms): the title's address as an app
+        // link, which Android hands to the app that has verified the service's site (the form Disney+'s TV app
+        // registers), before the app's search.
+        if (StreamingRepository.safeWebUrl(link))
+            for (String pkg : packages(service))
+                if (start(activity, appLinkIntent(link, pkg))) {
+                    handoff(service, StreamingLinks.TITLE_LINK, Uri.parse(link));
+                    return true;
+                }
         for (String pkg : packages(service))
             for (Intent search : searchIntents(title, pkg))
                 if (start(activity, search)) {
@@ -450,9 +459,26 @@ public final class StreamingActions {
                 }
         if (openApp(activity, service)) {
             handoff(service, StreamingLinks.APP_HOME);
+            // R230: the home page only as the last resort, and it says so.
+            com.archos.mediacenter.video.leanback.PreviewNotice.show(activity, homeNotice(service, title), false);
             return true;
         }
         return false;
+    }
+
+    /** R230: what the notice says when a service's app could only be opened at its home page. */
+    static String homeNotice(String service, String title) {
+        String name = title == null || title.trim().isEmpty() ? "the title" : title.trim();
+        return service + " opened at its home page: it wouldn't go straight to " + name;
+    }
+
+    /** R230: the title's address as a browsable app link for the service's own app. */
+    static Intent appLinkIntent(String url, String pkg) {
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(pkg);
+        intent.addCategory(Intent.CATEGORY_BROWSABLE);
+        intent.addCategory(Intent.CATEGORY_DEFAULT);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return intent;
     }
 
     static Intent titleIntent(String url, String pkg) {

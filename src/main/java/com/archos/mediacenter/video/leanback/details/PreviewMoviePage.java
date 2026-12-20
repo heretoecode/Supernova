@@ -3330,9 +3330,10 @@ public final class PreviewMoviePage extends ScrollView {
         }
     }
 
-    /** Full description: only the text, sized to it (owner, 18 Nov 2026; DT7). */
+    /** Full description (R224): the title and its facts as a heading, then the text, easier to read. */
     private void fullDescription() {
-        PreviewDialog.readText(getContext(), String.valueOf(plot.getText()));
+        PreviewDialog.readDescription(getContext(), String.valueOf(title.getText()), meta.getText(),
+                                      String.valueOf(plot.getText()));
     }
 
     /** P103: "movie" or "tv", for the kept ratings Home and Details share. */
