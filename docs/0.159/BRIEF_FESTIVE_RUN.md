@@ -71,7 +71,9 @@ Owner's findings first, ahead of everything else.
    - **Networks show the TV icon, studios the building** (R94's small part; the logos stay on the polish list).
 6. **Older carry-overs** (`docs/0.158/REVIEW_0158_25.md`): R196 (don't count waits inside Android's own stop as
    freezes), R197 (automatic backups: is the switch on; if so, why none ran), R198 (re-measure TV Shows → Movies and
-   "left within a second") and the stray years (`docs/DISCUSSION_HANDOVER.md`).
+   "left within a second") and the stray years (some titles show their release year in or under the title although neither the folder
+   nor the file name has one; the year belongs only in the facts line and the streaming results' "title · year" line,
+   RULES; find where the title gets it).
 7. **Docs to correct the same day:** HOME.md's Customise section (Shown On Home · Hidden, Move · Hide), RULES §14d's
    card gap (24 → 40 px, as built), LIBRARY.md's "Mark as unwatched" → R245.
 
