@@ -20,7 +20,9 @@ Four steps, each a **full, complete build**. For every step, in order:
    its recommendations: step 1 takes three, step 2 the file-descriptor pair; the last full check was 17 Dec, up to 6.6.15: `docs/0.158/NOVA_SINCE_669.md`). Bring in the few most
    useful, small, relevant changes with this step; the owner's go-ahead for the run is the approval. Native library
    changes (FFmpeg and the like) go in step 2. Anything large, risky or that changes how a page looks: list it, don't
-   build it. Over Christmas "nothing new" is a fine answer.
+   build it. Over Christmas "nothing new" is a fine answer. How: `gh api` is refused for NOVA's repositories in these
+   sessions; a shallow `git clone --bare --filter=blob:none --shallow-since=<last check>` of each public repository
+   works (default branch `v6.6`).
 2. **Code** the step's items, one page or area at a time, pushing as each is done.
 3. **Conformance** (`.github/workflows/supernova-0157-conformance.yml`) on the finished source; fix what fails. While
    it runs, only watch it (background watcher) and fix this step's failures: start nothing from the next step.
