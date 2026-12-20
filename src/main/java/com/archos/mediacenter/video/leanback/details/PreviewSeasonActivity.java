@@ -91,7 +91,7 @@ public final class PreviewSeasonActivity extends LeanbackActivity {
                     PlayerActivity.RESUME_FROM_LAST_POS, false, -1, null, -1);
         });
         if (!page.hasFocus())
-            page.post(page::focusPrimary);
+            page.focusInFirstFrame();
     }
 
     private void navigate(int tab) {

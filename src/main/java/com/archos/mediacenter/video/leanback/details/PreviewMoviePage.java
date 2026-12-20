@@ -206,6 +206,8 @@ public final class PreviewMoviePage extends ScrollView {
         // R238 (owner, 18 Dec): Home's hero in fact: the same name style, box, sizes and widths.
         com.archos.mediacenter.video.leanback.HeroText.styleTitle(title);
         heroText.logo(title, -1, titleBox());
+        // R220 / R242: no name as a stand-in while the logo loads; the logo fades in, or the name once there is none.
+        OfficialTitleArtwork.quietWhileLoading(title);
         // The optional title line ("Season 2 · Episode 8 · Title") sits above the facts line (RULES §14d).
         context = text("", 13);
         context.setTextColor(0xffe1e9ef);
@@ -764,6 +766,26 @@ public final class PreviewMoviePage extends ScrollView {
         return getScrollY() == 0 && focused != null && inside(focused, heroPage) && !inside(focused, tabBar);
     }
 
+    /**
+     * R242 (owner, 18 Dec: 1.3 s with nothing focused): Play (or Resume) has the focus in the page's first frame, set
+     * just before it is drawn, and again once it is on screen in case the window took it back.
+     */
+    public void focusInFirstFrame() {
+        getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                getViewTreeObserver().removeOnPreDrawListener(this);
+                if (findFocus() == null)
+                    focusPrimary();
+                return true;
+            }
+        });
+        post(() -> {
+            if (findFocus() == null)
+                focusPrimary();
+        });
+    }
+
     public void focusPrimary() {
         if (play.getVisibility() == VISIBLE)
             play.requestFocus();
@@ -1157,6 +1179,8 @@ public final class PreviewMoviePage extends ScrollView {
                           ? safe(((Episode)movie).getShowName()) + " — " + safe(((Episode)movie).getEpisodeName())
                           : movie.getName());
         OfficialTitleArtwork.bind(title, value, false);
+        // R220 / R242: from Home's hero, the logo Home shows is in the first frame (nothing swaps).
+        OfficialTitleArtwork.adopt(title, HeroHandOff.takeLogo("video:" + value.getId()));
         if (plot.length() == 0 || !safe(movie.getDescriptionBody()).isEmpty())
             plot.setText(movie.getDescriptionBody());
         if (!movie.hasScraperData()) {
@@ -2094,6 +2118,7 @@ public final class PreviewMoviePage extends ScrollView {
             getContext(), value, snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache());
         showPlay = playAction;
         OfficialTitleArtwork.bind(title, value, false);
+        OfficialTitleArtwork.adopt(title, HeroHandOff.takeLogo("show:" + value.getTvshowId()));
         title.setText(value.getName());
         // R54: a show from the Home hero shows the hero's picture in the first frame too (only films did).
         Drawable handed = HeroHandOff.take("show:" + value.getTvshowId(), getResources());

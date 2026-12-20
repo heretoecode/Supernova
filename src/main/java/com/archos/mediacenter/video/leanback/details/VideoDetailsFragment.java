@@ -270,7 +270,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             }, () -> mPreviewMovie != null && mPreviewMovie.atTop());
         mPreviewNavigation.selectOrigin();
         mPreviewMovie.bind(mVideo);
-        mPreviewMovie.post(mPreviewMovie::focusPrimary);
+        mPreviewMovie.focusInFirstFrame();
         return mPreviewNavigation;
     }
 

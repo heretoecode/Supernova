@@ -217,6 +217,12 @@ final class PreviewFeaturedCard extends FrameLayout {
         return activeBackdrop ? activeArt.getDrawable() : null;
     }
 
+    /** R220 / R242: the title logo the hero is showing now, for Details' first frame; null when it shows text. */
+    android.graphics.Bitmap shownLogo() {
+        View title = findViewWithTag("semantic:featured.title");
+        return title instanceof TextView ? OfficialTitleArtwork.logoBitmap((TextView) title) : null;
+    }
+
     /** R39: a card leaving the hero's window lets go of its pictures, not only its requests. */
     void releaseArtwork() {
         resetMotion();

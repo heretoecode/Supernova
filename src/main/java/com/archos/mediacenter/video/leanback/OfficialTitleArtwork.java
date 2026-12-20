@@ -67,6 +67,47 @@ public final class OfficialTitleArtwork {
         return ANSWERS.get(view);
     }
 
+    /** R220 / R242: views that show nothing while their logo loads (no name as a stand-in); the logo fades in. */
+    private static final Map<TextView, Boolean> QUIET = new WeakHashMap<>();
+    static final long FADE_MS = 200;
+
+    /**
+     * R220 / R242 (owner, 18 Dec): Details never shows the name while the logo loads. The space stays empty, the logo
+     * fades in, and the name shows only once the lookup says there is no logo.
+     */
+    public static void quietWhileLoading(TextView view) {
+        QUIET.put(view, true);
+    }
+
+    /** R220 / R242: the logo this view shows, or null when it shows its name. */
+    public static Bitmap logoBitmap(TextView view) {
+        Drawable foreground = view == null ? null : view.getForeground();
+        return foreground instanceof Logo ? ((Logo) foreground).bitmap : null;
+    }
+
+    /**
+     * R220 / R242: shows a logo another page already has on screen (Home's hero) at once, in the first frame. The
+     * request already made for this view goes on and puts the kept copy in its place, with no fade.
+     */
+    public static void adopt(TextView view, Bitmap logo) {
+        if (view == null || logo == null || logo.isRecycled())
+            return;
+        view.setForeground(logoFor(view, logo, "semantic:featured.title".equals(view.getTag())));
+        view.setTextColor(Color.TRANSPARENT);
+        ANSWERS.put(view, "logo");
+    }
+
+    private static void fadeIn(TextView view, Logo logo) {
+        logo.setAlpha(0);
+        android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofInt(0, 255);
+        fade.setDuration(FADE_MS);
+        fade.addUpdateListener(step -> {
+            logo.setAlpha((Integer) step.getAnimatedValue());
+            view.invalidate();
+        });
+        fade.start();
+    }
+
     public static boolean readyForFirstFrame(TextView view) {
         return !Boolean.FALSE.equals(READY.get(view));
     }
@@ -336,6 +377,8 @@ public final class OfficialTitleArtwork {
             return;
         }
         READY.put(view, false);
+        if (QUIET.containsKey(view))
+            view.setTextColor(Color.TRANSPARENT);
         Context app = view.getContext().getApplicationContext();
         WeakReference<TextView> weak = new WeakReference<>(view);
         (cachedOnly ? CACHE : IO).execute(() -> {
@@ -436,8 +479,12 @@ public final class OfficialTitleArtwork {
                         answered(current, trace, "cancelled");
                         return;
                     }
-                    current.setForeground(logoFor(current, ready, "semantic:featured.title".equals(current.getTag())));
+                    boolean shown = current.getForeground() instanceof Logo;
+                    Logo logo = logoFor(current, ready, "semantic:featured.title".equals(current.getTag()));
+                    current.setForeground(logo);
                     current.setTextColor(Color.TRANSPARENT);
+                    if (QUIET.containsKey(current) && !shown)
+                        fadeIn(current, logo);
                     trace.ready(origin);
                     ANSWERS.put(current, "logo");
                     if (changed != null)
@@ -456,6 +503,9 @@ public final class OfficialTitleArtwork {
                 mainThread().post(() -> {
                     TextView current = weak.get();
                     if (current != null && binding.equals(BOUND.get(current))) {
+                        // R242: the name shows only once the lookup has ended without a logo.
+                        if (QUIET.containsKey(current) && !(current.getForeground() instanceof Logo))
+                            current.setTextColor(0xffffffff);
                         READY.put(current, true);
                         settle(current);
                     }

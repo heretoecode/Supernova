@@ -173,7 +173,7 @@ public final class PreviewShowActivity extends LeanbackActivity
         page.bindShow(value, this::play);
         if (!page.hasFocus())
         {
-            page.post(page::focusPrimary);
+            page.focusInFirstFrame();
         }
     }
 

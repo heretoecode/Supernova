@@ -1183,8 +1183,10 @@ public final class PreviewPages extends FrameLayout {
         // R54: shows too (they open the show's Details), not only films and episodes.
         String key = e.media instanceof Tvshow ? "show:" + ((Tvshow) e.media).getTvshowId()
                      : e.media instanceof Video ? "video:" + ((Video) e.media).getId() : null;
-        if (key != null)
-            HeroHandOff.give(key, ((PreviewFeaturedCard) hero).shownBackdrop());
+        if (key == null)
+            return;
+        HeroHandOff.give(key, ((PreviewFeaturedCard) hero).shownBackdrop());
+        HeroHandOff.giveLogo(key, ((PreviewFeaturedCard) hero).shownLogo());
     }
 
     private void play(Entry e, View v) {

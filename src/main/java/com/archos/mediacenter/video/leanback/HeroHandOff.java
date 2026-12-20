@@ -17,6 +17,9 @@ public final class HeroHandOff {
     private static String mediaKey = "";
     private static Bitmap picture;
     private static long givenAt;
+    private static String logoKey = "";
+    private static Bitmap logo;
+    private static long logoAt;
 
     private HeroHandOff() {
     }
@@ -31,6 +34,28 @@ public final class HeroHandOff {
         mediaKey = key == null ? "" : key;
         picture = bitmap;
         givenAt = SystemClock.elapsedRealtime();
+    }
+
+    /**
+     * R220 / R242 (owner, 18 Dec): Home's title logo for this title, as it shows it, so Details' first frame has the
+     * same logo and nothing swaps. Null clears it.
+     */
+    public static synchronized void giveLogo(String key, Bitmap showing) {
+        logoKey = showing == null || key == null ? "" : key;
+        logo = showing;
+        logoAt = SystemClock.elapsedRealtime();
+    }
+
+    /** Details: the logo Home handed over for this title, or null. Taken once. */
+    public static synchronized Bitmap takeLogo(String key) {
+        Bitmap bitmap = logo;
+        boolean fresh = SystemClock.elapsedRealtime() - logoAt <= KEEP_MS;
+        boolean same = key != null && !key.isEmpty() && key.equals(logoKey);
+        logoKey = "";
+        logo = null;
+        if (bitmap == null || !fresh || !same || bitmap.isRecycled())
+            return null;
+        return bitmap;
     }
 
     /** Details: the picture Home handed over for this title, or null. Taken once. */
