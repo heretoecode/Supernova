@@ -1,9 +1,11 @@
 # Brief: the festive run, four builds in steps (owner, 19 Dec 2026)
 
-**DRAFT until the owner's go-ahead.** Still to come before the run starts:
-- the findings from the rest of the 0.159.2 walkthrough (the library pages, Search, Files, Settings, the leftovers of
-  `WALKTHROUGH_0159_1.md` on black), added to `docs/0.159/REVIEW_0159_2.md` and so to step 1;
-- the diagnostics report of 19 Dec 23:39 is read (`DIAGNOSTICS_0159_2.md`); a newer one, if sent, is read too.
+**Ready (owner's go-ahead, 20 Dec 2026).** The owner chose to start before finishing the 0.159.2 walkthrough: done
+were Preparing playback, the player, Details, Home and Customise Home, your own page's Customise page and Settings ›
+About. Movies and TV Shows, Search, Files and the rest of Settings were not walked through; what the owner finds there
+later goes into the next build after this run. Diagnostics: the report of 19 Dec 23:39 is read
+(`DIAGNOSTICS_0159_2.md`); 0.159.3 was installed only just before the run, so no newer report is needed (if the owner
+sends one mid-run, read it at the start of the next step and add its faults there).
 
 Follow CLAUDE.md throughout: RULES.md and the page sheets first; Definition of done (every item a line in
 `docs/0.159/DONE_CHECKLIST.md`, or `docs/0.160/DONE_CHECKLIST.md` for step 4, under its version, with a test that
@@ -46,10 +48,14 @@ Owner's findings first, ahead of everything else.
    "Reset watch status"; R249 the one Year list, image 1 with icons beside From and To; R254 withdrawn; R224 option
    1; R253 one fade for Home and every library page), plus everything added from the rest of the walkthrough. Where
    an item says "test", the test is part of the item.
-2. **The diagnostics report's faults:** `docs/0.159/DIAGNOSTICS_0159_2.md` (report of 19 Dec 23:39; R269–R277,
+2. **From NOVA 6.6.16** (`docs/0.159/NOVA_CHECKS.md`): `5057d146` (player release deferred when the surface goes during
+   setup), FileCoreLibrary `37ba078` (content URIs from providers that refuse) and `2825569` (no paths in those
+   warnings), each with its own test. Plus anything this step's own NOVA check adds.
+3. **R236 — Back in the keyboard closes the keyboard only** (left out of 0.159.3 by the owner; it is in R213–R253).
+4. **The diagnostics report's faults:** `docs/0.159/DIAGNOSTICS_0159_2.md` (report of 19 Dec 23:39; R269–R277,
    R243's evidence, R197). R270's main-thread artwork work may move to step 3 if step 1 runs long. If the owner
    sends a newer report before the run, read that too.
-3. **Left over from 0.159.1** (`docs/0.159/REVIEW_0159_1.md` › "Decided 17 Dec"):
+5. **Left over from 0.159.1** (`docs/0.159/REVIEW_0159_1.md` › "Decided 17 Dec"):
    - **Item 8, the loaders batch** (`docs/0.159/BRIEF_0159_1.md` item 8): NOVA's screen loaders replaced by
      Supernova's one library read; a test fails the build if a loader is built off the main thread or a NOVA loader
      is used by Supernova code; the remaining `AsyncTask` uses move to the shared background worker. With it,
@@ -61,10 +67,10 @@ Owner's findings first, ahead of everything else.
      (Fix match ×2, Find subtitles online, the subtitle wizard, the folder picker for Custom fonts folder, saved
      logins: delete). Check a sheet's job, not a class name. Add each to the "no old screens" test.
    - **Networks show the TV icon, studios the building** (R94's small part; the logos stay on the polish list).
-4. **Older carry-overs** (`docs/0.158/REVIEW_0158_25.md`): R196 (don't count waits inside Android's own stop as
+6. **Older carry-overs** (`docs/0.158/REVIEW_0158_25.md`): R196 (don't count waits inside Android's own stop as
    freezes), R197 (automatic backups: is the switch on; if so, why none ran), R198 (re-measure TV Shows → Movies and
    "left within a second") and the stray years (`docs/DISCUSSION_HANDOVER.md`).
-5. **Docs to correct the same day:** HOME.md's Customise section (Shown On Home · Hidden, Move · Hide), RULES §14d's
+7. **Docs to correct the same day:** HOME.md's Customise section (Shown On Home · Hidden, Move · Hide), RULES §14d's
    card gap (24 → 40 px, as built), LIBRARY.md's "Mark as unwatched" → R245.
 
 ## Step 2 — 0.159.5, the engine build

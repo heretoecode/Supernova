@@ -13,7 +13,8 @@ vanishing logos (R243), with R241 and R277 (owner approved items 1–4; R236 wai
 `docs/0.159/START_PROMPT_BRIEF_0159_3.md`. The owner keeps it installed over Christmas; the festive run follows,
 renumbered 0.159.4–0.159.6 and 0.160.1.
 
-**Brief (draft): `docs/0.159/BRIEF_FESTIVE_RUN.md`, start prompt `docs/0.159/START_PROMPT_FESTIVE_RUN.md`.** **19 December 2026, plan for the festive period (owner; replaces the earlier wording the same day).** The owner
+**20 December 2026: festive run ready, owner starting it now** (walkthrough of 0.159.2 left part-done by the owner's
+choice). **Brief: `docs/0.159/BRIEF_FESTIVE_RUN.md`, start prompt `docs/0.159/START_PROMPT_FESTIVE_RUN.md`.** **19 December 2026, plan for the festive period (owner; replaces the earlier wording the same day).** The owner
 keeps 0.159.2 installed until after Christmas and doesn't want usage wasted. When the owner gives the go-ahead (after
 Wednesday's reset), **and once the 0.159.2 walkthrough is finished** (owner: the library pages, Search, Files and
 Settings first, so their findings join the refinement step): one run in steps, **refinement (R213–R253 and whatever else is found) → engine → speed → 0.160
