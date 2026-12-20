@@ -48,6 +48,9 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.LooperMode;
 
 import java.lang.reflect.Field;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import java.time.Duration;
 /** Checks audio-route recovery preserves playback intent and position while rejecting stale work. */
 
@@ -96,6 +99,43 @@ public class PlaybackRouteRecoveryTest {
     @After
     public void tearDown() {
         application.close();
+    }
+
+    /** NOVA 5057d146 (0.159.4): the surface going while the source is set leaves the release to the worker. */
+    @Test
+    public void surfaceLossDuringSourceSetupDefersReleaseAndRejectsLateCompletion() throws Exception {
+        Uri uri = Uri.parse("content://provider/movie");
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch resume = new CountDownLatch(1);
+        doAnswer(call -> {
+            started.countDown();
+            assertTrue(resume.await(5, TimeUnit.SECONDS));
+            return null;
+        }).when(media).setDataSource(null, uri);
+        set("mCurrentState", 1); // PREPARING
+        FutureTask<Boolean> source = new FutureTask<>(() -> player.setSourceIfCurrent(media, 0, uri, null));
+        new Thread(source).start();
+        try {
+            assertTrue(started.await(5, TimeUnit.SECONDS));
+            player.surfaceDestroyed((SurfaceHolder) get("mSurfaceHolder"));
+            assertNull(get("mMediaPlayer"));
+            verify(media, never()).release();
+            assertFalse(player.setSourceIfCurrent(media, 0, uri, null));
+        } finally {
+            resume.countDown();
+        }
+        assertFalse(source.get(5, TimeUnit.SECONDS));
+        verify(media).release();
+        verify(media, never()).prepareAsync();
+    }
+
+    /** NOVA 5057d146 (0.159.4): a source already set is released at once when the surface goes. */
+    @Test
+    public void completedSourceIsReleasedSynchronouslyOnSurfaceLoss() throws Exception {
+        set("mCurrentState", 1); // PREPARING
+        assertTrue(player.setSourceIfCurrent(media, 0, Uri.parse("content://provider/movie"), null));
+        player.surfaceDestroyed((SurfaceHolder) get("mSurfaceHolder"));
+        verify(media).release();
     }
 
     @Test

@@ -165,6 +165,8 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
     }
 
     private volatile int mOpenGeneration;
+    /** NOVA 5057d146: the player whose source is being set; guarded by this, only before a surface is attached. */
+    private IMediaPlayer mSettingSource;
     private boolean mSessionPrepared;
     private boolean mRestoringSession;
     private boolean mMetadataReady;
@@ -1000,16 +1002,61 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
             old.release();
     }
 
+    /**
+     * NOVA 5057d146: sets the source unless this open was cancelled. If the surface goes while the source is being
+     * set, the close leaves the player to this worker, which releases it once setDataSource returns (or fails), so
+     * the surface's teardown never waits on the source.
+     */
+    boolean setSourceIfCurrent(IMediaPlayer player, int generation, Uri uri, Map<String, String> headers)
+            throws IOException
+    {
+        synchronized (this)
+        {
+            if (generation != mOpenGeneration)
+                return false;
+            mSettingSource = player;
+        }
+        boolean cancelled;
+        try
+        {
+            if (headers != null)
+                player.setDataSource(mContext, uri, headers);
+            else
+                player.setDataSource(mContext, uri);
+        }
+        finally
+        {
+            synchronized (this)
+            {
+                cancelled = mSettingSource != player;
+                if (!cancelled)
+                    mSettingSource = null;
+            }
+            if (cancelled)
+                player.release();
+        }
+        return !cancelled;
+    }
+
     private IMediaPlayer detachCurrentPlayer()
     {
         if (playbackDiagnostics != null)
             playbackDiagnostics.close(Diagnostics.PlaybackOutcome.CANCELLED);
         outputEstablished = false;
         previewFrameRendered = false;
-        ++mOpenGeneration;
+        IMediaPlayer old = mMediaPlayer;
+        synchronized (this)
+        {
+            ++mOpenGeneration;
+            if (old != null && old == mSettingSource)
+            {
+                // NOVA 5057d146: the source worker owns release until setDataSource returns.
+                mSettingSource = null;
+                old = null;
+            }
+        }
         mHandler.removeCallbacks(mPreparedAsync);
         mHandler.removeCallbacks(mRefreshRateCheckerAsync);
-        IMediaPlayer old = mMediaPlayer;
         seekLoading().reset();
         mMediaPlayer = null; // callbacks from this instance are now obsolete
         mCurrentState = STATE_IDLE;
@@ -1454,10 +1501,8 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                 final boolean localSource = PlaybackSourceKind.isLocal(mContext, uri);
                 if (generation != mOpenGeneration)
                     return;
-                if (headers != null)
-                    player.setDataSource(mContext, uri, headers);
-                else
-                    player.setDataSource(mContext, uri);
+                if (!setSourceIfCurrent(player, generation, uri, headers))
+                    return;
                 steps.reached(OpenSteps.Step.CONNECTION_OPENED);
                 mHandler.post(() -> {
                     if (generation != mOpenGeneration || player != mMediaPlayer)

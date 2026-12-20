@@ -50,3 +50,12 @@ Each class or method named is new in this build, so it failed (did not exist) be
 | 2 R277 — the report sees the hero's place; "Home hero" flags any top other than 112 | `R277HeroPlaceReportTest.everyTopAt112SaysSo`, `R277HeroPlaceReportTest.aTopOtherThan112IsFlaggedWithWhenItHappened`, `R277HeroPlaceReportTest.noRecordSaysNotRecorded` | — | not proven (shows in the next diagnostics report) |
 | 3 R243 — every logo request ends with an answer; logos held in memory reach the screen | `R243LogoAnswersTest.aLogoHeldInMemoryReachesTheScreenWhenThePageIsRebuiltMidRequest`, `R243LogoAnswersTest.aRequestFromAViewNeverShownIsStillAnswered`, `R243LogoAnswersTest.twoRequestsForTheSameLogoBothGetIt`, `R243LogoAnswersTest.aTitleWithNoLogoRecordsNoneAndIsNotAskedAgain` | — | not proven (no picture changes; the next report's logo counts and the Shield are the proof) |
 | 4 R241 — the slide runs its full time; a rebind mid-slide waits for its end | `R241HeroSlideTest.theSlideIsStillMovingAt400MsAndSettledAtItsEnd`, `R241HeroSlideTest.theSameHeroBoundAgainMidSlideWaitsForItsEnd`, `R241HeroSlideTest.aRealChangeOrAStillHeroGoesAheadAtOnce` | — | not proven (motion: judged on the Shield) |
+
+## 0.159.4 (BRIEF_FESTIVE_RUN step 1: the refinement build)
+
+Each class or method named is new in this build (or changed to the new behaviour), so it failed before the fix.
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| NOVA 5057d146 — the player's release waits for the source worker when the surface goes during setup | `PlaybackRouteRecoveryTest.surfaceLossDuringSourceSetupDefersReleaseAndRejectsLateCompletion`, `PlaybackRouteRecoveryTest.completedSourceIsReleasedSynchronouslyOnSurfaceLoss` | — | not proven (nothing on a page; a race on the Shield: Back or Home during Preparing playback) |
+| NOVA 37ba078 + 2825569 — a video opened from an app whose provider refuses keeps its content URI; the warning has no path | `FileUtilsGetRealUriTest.testDeniedProviderFallsBackToContentUri`, `FileUtilsGetRealUriTest.testDeniedProviderWarningCarriesNoPath` (FileCoreLibrary) | — | done (nothing on a page) |
