@@ -78,7 +78,8 @@ public class P93P66TitleBlockTest
             facts.setText("2024 · 52 min · Drama, Mystery");
             facts.setVisibility(View.VISIBLE);
             assertEquals("P66: the name once", "Season 1 · Episode 27", episode.getText().toString());
-            assertEquals("P66: the logo and title at the foot of their box", Gravity.BOTTOM,
+            // R217 (owner, 18 Dec) replaces P66's foot: the block starts level with the clock, the title at its top.
+            assertEquals("R217: the logo and title at the top of the block", Gravity.TOP,
                          title.getGravity() & Gravity.VERTICAL_GRAVITY_MASK);
             assertTrue("P93: a soft shadow under the small lines", episode.getShadowRadius() > 0
                                                                    && facts.getShadowRadius() > 0);

@@ -31,6 +31,13 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 public final class OfficialTitleArtwork {
     private static final ExecutorService IO = Executors.newFixedThreadPool(2);
     /**
+     * R218 (owner, 18 Dec: Preparing playback never showed a logo; every showing logged logo false): its cache-only
+     * read waited behind Home's logo downloads on IO's two threads, so a logo already on disk missed the 300 ms
+     * Preparing playback waits and was left out. Cache-only reads have a queue of their own.
+     */
+    private static final ExecutorService CACHE = new java.util.concurrent.ThreadPoolExecutor(
+        1, 1, 0, java.util.concurrent.TimeUnit.MILLISECONDS, new java.util.concurrent.LinkedBlockingQueue<>());
+    /**
      * R243 (19 Dec report: 307 of 559 logo requests never answered, 275 of them for logos held in memory): answers go
      * through the main thread's own queue, never a view's. A view that is rebuilt, recycled or never shown (the
      * neighbouring heroes, prefetches) never ran its queue, so the answer, and its record, vanished.
@@ -223,7 +230,9 @@ public final class OfficialTitleArtwork {
             return;
         }
         String key = (info.isShow ? "tv/" : "movie/") + id;
-        request(view, key, true, () -> key, null);
+        // R219 (owner, 18 Dec: Wild Scandinavia in the house style in the player): the player asks TMDB when the
+        // logo is not kept yet, as Home does; the name gives way to the logo once it arrives.
+        request(view, key, false, () -> key, null);
     }
 
     /** R103: the title logos held in memory go back when the app leaves the screen. */
@@ -329,7 +338,7 @@ public final class OfficialTitleArtwork {
         READY.put(view, false);
         Context app = view.getContext().getApplicationContext();
         WeakReference<TextView> weak = new WeakReference<>(view);
-        IO.execute(() -> {
+        (cachedOnly ? CACHE : IO).execute(() -> {
             boolean submitted = false;
             String cacheLayer = "memory";
             // R243: why a request ended without a logo, so the report tells "this title has no logo" apart.
@@ -406,8 +415,12 @@ public final class OfficialTitleArtwork {
                         }
                     }
                 }
-                if (bitmap == null)
+                if (bitmap == null) {
+                    // R218: a logo not kept yet is fetched for next time (the player and the next play show it).
+                    if (cachedOnly && knownProvider)
+                        warm(app, key);
                     return;
+                }
                 trimDisk(directory);
                 bitmap = visibleArtwork(bitmap);
                 if (bitmap == null)
@@ -449,6 +462,16 @@ public final class OfficialTitleArtwork {
                 });
             }
         });
+    }
+
+    /** R218: fetches a logo into the caches with no view waiting for it (one request a minute per title). */
+    private static void warm(Context app, String key) {
+        String identity = key + ":" + Locale.getDefault().getLanguage();
+        Long requested = PREFETCHED.get(identity);
+        if (requested != null && SystemClock.elapsedRealtime() - requested < 60000)
+            return;
+        PREFETCHED.put(identity, SystemClock.elapsedRealtime());
+        mainThread().post(() -> request(new TextView(app), key, false, () -> key, null));
     }
 
     /** R243: a view's answer, only while the view still holds this request (a newer one keeps its own). */
@@ -600,7 +623,31 @@ public final class OfficialTitleArtwork {
 
     private static Logo logoFor(TextView view, Bitmap bitmap, boolean contrast) {
         int vertical = view.getGravity() & android.view.Gravity.VERTICAL_GRAVITY_MASK;
-        return new Logo(bitmap, contrast, vertical == android.view.Gravity.BOTTOM);
+        Logo logo = new Logo(bitmap, contrast, vertical == android.view.Gravity.BOTTOM);
+        Integer box = BOXES.get(view);
+        logo.box = box == null ? 0 : box;
+        return logo;
+    }
+
+    private static final Map<TextView, Integer> BOXES = Collections.synchronizedMap(new WeakHashMap<>());
+
+    /**
+     * R217 (owner, 18 Dec): the player's and Preparing playback's title starts at the top of its box and is only as
+     * tall as the logo drawn in it, so the lines under it follow the logo. The logo keeps the size the full box
+     * ({@code height} px tall) gives it.
+     */
+    public static void fitFromTop(TextView view, int height) {
+        BOXES.put(view, height);
+    }
+
+    /** R217: the height of the logo on this view, as drawn in its full box; 0 when it shows no logo. */
+    public static int logoHeight(TextView view, int width) {
+        Drawable foreground = view.getForeground();
+        Integer box = BOXES.get(view);
+        if (!(foreground instanceof Logo) || box == null || width <= 0)
+            return 0;
+        Bitmap bitmap = ((Logo) foreground).bitmap;
+        return Math.round(placement(bitmap.getWidth(), bitmap.getHeight(), width, box)[1]);
     }
 
     private static final class Logo extends Drawable {
@@ -609,6 +656,8 @@ public final class OfficialTitleArtwork {
         private final boolean contrast;
         private final boolean alignBottom;
         private int opaqueTop = -1;
+        /** R217: the full box's height when the view is only as tall as the logo; 0 to use the bounds. */
+        private int box;
 
         Logo(Bitmap bitmap) {
             this(bitmap, false, false);
@@ -623,7 +672,8 @@ public final class OfficialTitleArtwork {
         @Override
         public void draw(Canvas canvas) {
             Rect bounds = getBounds();
-            float[] size = placement(bitmap.getWidth(), bitmap.getHeight(), bounds.width(), bounds.height());
+            int boxHeight = box > 0 ? box : bounds.height();
+            float[] size = placement(bitmap.getWidth(), bitmap.getHeight(), bounds.width(), boxHeight);
             float width = size[0];
             float height = size[1];
             int top = alignBottom ? Math.round(bounds.bottom - height) : bounds.top;

@@ -824,6 +824,11 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         initMenuAdapter(mControllerViewLeft);
         if (experimentalUi()) {
             TextView title = mControllerViewLeft.findViewById(R.id.preview_playback_title);
+            if (title instanceof TitleBlockTitle) {
+                float density = mContext.getResources().getDisplayMetrics().density;
+                // R217: the logo keeps its 64 dp box; the view is only as tall as the logo or name.
+                ((TitleBlockTitle) title).setBox(Math.round(64 * density));
+            }
             if (title != null && mVideoTitle != null)
                 title.setText(mVideoTitle.getText());
             refreshPreviewContext();

@@ -291,7 +291,8 @@ public class OfficialTitleBindingTest {
             assertEquals(2, requests.get());
             OfficialTitleArtwork.bind(title, movie(10, 456), true);
             settle();
-            assertEquals(2, requests.get());
+            // R218 (owner, 18 Dec): a cache-only miss never changes the screen, but fetches the logo for next time.
+            assertEquals(3, requests.get());
             assertNull(title.getForeground());
         } finally {
             settle();

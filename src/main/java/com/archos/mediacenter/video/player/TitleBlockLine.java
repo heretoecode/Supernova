@@ -76,7 +76,7 @@ public final class TitleBlockLine
         java.util.List<String> parts = new java.util.ArrayList<>();
         if (year > 0)
             parts.add(String.valueOf(year));
-        long minutes = durationMs / 60000;
+        long minutes = minutes(durationMs);
         if (minutes > 0)
             parts.add(minutes >= 60 ? minutes / 60 + " h " + minutes % 60 + " min" : minutes + " min");
         int shown = 0;
@@ -88,6 +88,17 @@ public final class TitleBlockLine
             shown++;
         }
         return android.text.TextUtils.join(SEPARATOR, parts);
+    }
+
+    /**
+     * R229 (owner, 18 Dec): the title line said 46 min where the Episodes card said 47 for one episode. Every length
+     * in the player is the file's real length in whole minutes, rounded to the nearest; anything under a minute is 1.
+     */
+    public static long minutes(long durationMs)
+    {
+        if (durationMs <= 0)
+            return 0;
+        return Math.max(1, Math.round(durationMs / 60000d));
     }
 
     /**

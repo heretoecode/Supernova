@@ -64,16 +64,13 @@ final class PreviewPlaybackLoading extends FrameLayout {
         labelsParams.leftMargin = dp(28);
         labelsParams.topMargin = dp(20);
         addView(labels, labelsParams);
-        title = text("", 23);
+        // R217 (owner, 18 Dec): the block's top is level with the clock's; the title is as tall as its logo or name.
+        title = text(new TitleBlockTitle(context), "", 23);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        // The logo's space is kept from the start (0.157 Shield review #7): a fixed two-line box, text at its foot,
-        // so nothing below moves when the logo or the full title arrives.
-        title.setLines(2);
-        // P66 (owner, 4 Dec): the logo and the title sit at the foot of their box, just above the episode line, not
-        // up in the band at the top with a gap under them.
-        title.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.START);
+        title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
-        labels.addView(title, new LinearLayout.LayoutParams(dp(380), dp(64)));
+        ((TitleBlockTitle) title).setBox(dp(64));
+        labels.addView(title, new LinearLayout.LayoutParams(dp(380), -2));
         episode = text("", 13);
         episode.setTextColor(0xFFCCDFEA);
         episode.setMaxLines(1);
@@ -579,7 +576,10 @@ final class PreviewPlaybackLoading extends FrameLayout {
     }
 
     private TextView text(String value, int size) {
-        TextView t = new TextView(getContext());
+        return text(new TextView(getContext()), value, size);
+    }
+
+    private TextView text(TextView t, String value, int size) {
         t.setText(value);
         t.setTextSize(size);
         t.setTextColor(Color.WHITE);

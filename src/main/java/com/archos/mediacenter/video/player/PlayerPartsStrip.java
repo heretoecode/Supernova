@@ -548,7 +548,7 @@ final class PlayerPartsStrip implements PlayerController.Strip
         if (item.number > 0 && !episodeTitle(item).equals("Episode " + item.number))
             parts.add("Episode " + item.number);
         if (item.durationMs > 0)
-            parts.add(Math.max(1, Math.round(item.durationMs / 60000f)) + " min");
+            parts.add(TitleBlockLine.minutes(item.durationMs) + " min");
         return TextUtils.join(" · ", parts);
     }
 
