@@ -3146,6 +3146,9 @@ public final class PreviewPages extends FrameLayout {
     /** The changing hero (page sheet HOME.md; P128): the outgoing card's pictures, reused for every change (R39). */
     private final android.graphics.Bitmap[] heroSnapshots = new android.graphics.Bitmap[2];
     private android.animation.ValueAnimator heroFade;
+    /** R241: the hero holder sliding now, and a rebind waiting for its slide to end. */
+    private View slidingHero;
+    private final HeroRebind heroRebind = new HeroRebind();
 
     /** R39: the hero's one reusable snapshot bitmap (0 picture, 1 words), made again only when the size changes. */
     private android.graphics.Bitmap heroSnapshot(boolean words, int width, int height) {
@@ -3162,6 +3165,7 @@ public final class PreviewPages extends FrameLayout {
 
     /** R39: finish a cross-fade still running, so its overlay is gone before the snapshots are drawn again. */
     private void finishHeroFade() {
+        heroRebind.release();
         if (heroFade != null && heroFade.isRunning())
             heroFade.end();
         heroFade = null;
@@ -3187,6 +3191,7 @@ public final class PreviewPages extends FrameLayout {
         int height = outgoing.getBounds().height();
         int step = TvLayout.heroWidth(getContext()) + Math.round(HeroSlide.GAP_1080P * width / 1920f);
         hero.getOverlay().add(outgoing);
+        slidingHero = hero;
         if (outgoingWords != null)
             hero.getOverlay().add(outgoingWords);
         incoming.setTranslationX(HeroSlide.incoming(0f, step, direction));
@@ -3210,6 +3215,11 @@ public final class PreviewPages extends FrameLayout {
                 if (outgoingWords != null)
                     hero.getOverlay().remove(outgoingWords);
                 incoming.setTranslationX(0);
+                if (heroFade == animation)
+                    heroFade = null;
+                slidingHero = null;
+                if (heroRebind.release() && tab == 0 && !cells.isEmpty() && cells.get(0).type == HERO)
+                    post(() -> adapter.notifyItemChanged(0));
             }
         });
         heroFade = move;
@@ -3676,6 +3686,10 @@ public final class PreviewPages extends FrameLayout {
             }
             // Changing hero (HOME.md; P128): keep a picture of the outgoing card to slide out beside the new one.
             boolean changingHero = tab == 0 && c.type == HERO && featuredDirection != 0 && motionAllowed();
+            // R241: the same hero bound again mid-slide (its logo arriving, a refresh) waits for the slide's end, so
+            // the slide runs its full time instead of stopping dead.
+            if (c.type == HERO && heroRebind.hold(v == slidingHero && heroFade != null, featuredDirection != 0))
+                return;
             if (c.type == HERO)
                 finishHeroFade();
             android.graphics.drawable.BitmapDrawable outgoing = changingHero ? snapshot(v, false) : null;
@@ -3735,14 +3749,11 @@ public final class PreviewPages extends FrameLayout {
                     v.addView(featured, cardSize);
                     // R183 (owner, 14 Dec: Home's hero sat at y 124, Details' at 112): the card's top lands exactly at
                     // the one hero top (112 px at 1080p) wherever the list itself starts on the screen.
-                    featured.addOnLayoutChangeListener(
-                        (card, l, t, r, b, ol, ot, or, ob) -> HeroPin.pin(list, v, card));
-                    // R199: the window can still be settling at the first layouts of a cold start; check again once
-                    // each of the first frames is drawn, so the hero comes back down to its place.
-                    if (!heroSettledOnce) {
-                        heroSettledOnce = true;
-                        HeroPin.afterFirstFrames(list, v, featured);
-                    }
+                    HeroPin.pin(list, v, featured);
+                    // R240/R277: re-placed after every layout while shown, its place written to the report.
+                    HeroPin.follow(list, v, featured, !heroSettledOnce ? "first_frame"
+                                                      : featuredDirection != 0 ? "change" : "rebind");
+                    heroSettledOnce = true;
                     if (heroHadFocus || restoringFocus && findFocus() == PreviewPages.this)
                         handFocusToMore(featured);
                     // The dots sit at the hero's foot, centred, so the hero keeps its size and the row still peeks.

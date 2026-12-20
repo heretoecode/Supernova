@@ -1,5 +1,29 @@
 # Supernova 0.159 release notes
 
+## 0.159.3 (code 1609) — 20 Dec 2026: the hero and the logos
+Awaiting conformance and signing.
+
+`BRIEF_0159_3.md`: the two faults seen most often in the 0.159.2 walkthrough, in a small build of their own. Proof in
+`DONE_CHECKLIST.md` › 0.159.3; judgement calls in `JUDGEMENT_CALLS_0159_3.md`; the owner's checklist in
+`WALKTHROUGH_0159_3.md`.
+
+**Home**
+- The hero stays in its place (R240, with R199 and R226): its place is worked out from the page's layout alone, never
+  from where the card happened to be drawn, so a page still moving in (cold start, Back from the player, focus in the
+  top bar, scrolling back to the top) no longer leaves it 104 px too high
+- The hero's slide runs its full 600 ms to a gentle stop (R241): the same hero bound again mid-slide (its logo
+  arriving) now waits for the slide to end instead of stopping it dead
+
+**Home, Details and Preparing playback**
+- Title logos no longer go missing (R243): a logo's answer used to be handed to its own view, and a view that was
+  rebuilt or never shown never ran it, so the request vanished (307 of 559 in the 19 Dec report). Every request now
+  ends with an answer (the logo, "no logo for this title", failed or cancelled); a title TMDB has no logo for is asked
+  once a day, not on every visit
+
+**Diagnostics**
+- The report records where the hero sits after each first frame, rebind and change, and Home's "Home hero" line
+  flags any top other than 112 px (R277)
+
 ## 0.159.2 (code 1608) — signed 18 Dec 2026: quick fixes from the 0.159.1 walkthrough
 Signed by run 50222488241 from conformance run 50217601439 (every test passed, lint and ratchets within their
 counts). The APK is that run's `supernova-0157-signed-qa` artifact.

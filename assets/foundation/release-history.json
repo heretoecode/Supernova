@@ -6,12 +6,20 @@
     "0.135 is backed by exact-source CI signing proof. Its artifact archive download was denied; no signed APK digest has been independently retrieved."
   ],
   "current": {
-    "version": "0.159.2",
-    "version_code": 1608,
-    "date": "2026-12-18",
+    "version": "0.159.3",
+    "version_code": 1609,
+    "date": "2026-12-20",
     "kind": "In development; not a signed or accepted release",
     "documentation": "docs/0.159/",
     "notes": [
+      "## 0.159.3 (20 Dec 2026): the hero and the logos",
+      "### Home",
+      "The hero stays in its place: no more jumping up at a cold start, after the player, when it changes with focus in the top bar or after scrolling back to the top",
+      "The hero's slide runs its full time to a gentle stop",
+      "### Home, Details and Preparing playback",
+      "Title logos no longer go missing: every logo request gets its answer, and the text title shows only when a title truly has no logo",
+      "### Diagnostics",
+      "The report records where the hero sits and flags any place other than its own",
       "## 0.159.2 (18 Dec 2026): quick fixes from the 0.159.1 walkthrough",
       "### Everywhere",
       "The background is pure black between its fine grains (it was a dark blue-grey)",

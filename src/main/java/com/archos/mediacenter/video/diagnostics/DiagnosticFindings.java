@@ -214,12 +214,15 @@ final class DiagnosticFindings
         return line + "\n\n";
     }
 
+    /** R277: the hero's top at 1080p (TvLayout.heroTop). */
+    private static final int HERO_TOP_1080P = 112;
+
     /** Item 7: the Home hero in one line, never "None": minutes seen, changes, what held it, how full the pill got. */
     static String hero(List<JSONObject> window)
     {
         List<JSONObject> minutes = named(window, "home_hero_minute");
         if (minutes.isEmpty())
-            return "Home hero: Home was not open for a whole minute in this report\n\n";
+            return "Home hero: Home was not open for a whole minute in this report" + heroPlace(window) + "\n\n";
         int changes = 0;
         int fill = 0;
         Map<String, Integer> held = new TreeMap<>();
@@ -236,7 +239,34 @@ final class DiagnosticFindings
             .append(" % at most");
         for (Map.Entry<String, Integer> reason : held.entrySet())
             text.append(" · held by ").append(reason.getKey()).append(" for ").append(reason.getValue()).append(" min");
-        return text.append("\n\n").toString();
+        return text.append(heroPlace(window)).append("\n\n").toString();
+    }
+
+    /** R277: the hero's top at 1080p after each first frame, rebind and change; any top other than 112 is flagged. */
+    static String heroPlace(List<JSONObject> window)
+    {
+        List<JSONObject> places = named(window, "home_hero_place");
+        if (places.isEmpty())
+            return " · place: not recorded";
+        Map<Integer, Integer> wrong = new TreeMap<>();
+        Map<String, Integer> wrongWhen = new TreeMap<>();
+        for (JSONObject place : places)
+        {
+            int top = place.optInt("top_1080p", HERO_TOP_1080P);
+            if (Math.abs(top - HERO_TOP_1080P) <= 1)
+                continue;
+            wrong.merge(top, 1, Integer::sum);
+            wrongWhen.merge(place.optString("reason", "unknown"), 1, Integer::sum);
+        }
+        if (wrong.isEmpty())
+            return " · place: " + places.size() + " checks, all at 112 px";
+        StringBuilder text = new StringBuilder(" · place: ").append(places.size()).append(" checks · FINDING: top at");
+        for (Map.Entry<Integer, Integer> top : wrong.entrySet())
+            text.append(' ').append(top.getKey()).append(" px (").append(top.getValue()).append(')');
+        text.append(" instead of 112 (R240), at");
+        for (Map.Entry<String, Integer> when : wrongWhen.entrySet())
+            text.append(' ').append(when.getKey()).append(" ×").append(when.getValue());
+        return text.toString();
     }
 
     /** Item 8: promised fixes, checked: library reads per page visit, backups and settings written while playing. */

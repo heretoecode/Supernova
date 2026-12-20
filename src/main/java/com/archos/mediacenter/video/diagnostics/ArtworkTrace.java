@@ -45,6 +45,11 @@ public final class ArtworkTrace
         ended = true;
         emit("artwork_cancelled", "unknown", "superseded", false, false);
     }
+    /** R243: true once the request has its answer (ready, failed, fallback or cancelled). */
+    public synchronized boolean isEnded()
+    {
+        return ended;
+    }
     public String operationId()
     {
         return operation;

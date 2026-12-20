@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.util.AtomicFile;
 import android.util.LruCache;
@@ -28,7 +30,15 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
  * Text remains the accessibility/fallback title and fixes layout geometry even when artwork loads. */
 public final class OfficialTitleArtwork {
     private static final ExecutorService IO = Executors.newFixedThreadPool(2);
-    private static final OkHttpClient HTTP = new OkHttpClient.Builder()
+    /**
+     * R243 (19 Dec report: 307 of 559 logo requests never answered, 275 of them for logos held in memory): answers go
+     * through the main thread's own queue, never a view's. A view that is rebuilt, recycled or never shown (the
+     * neighbouring heroes, prefetches) never ran its queue, so the answer, and its record, vanished.
+     */
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    /** R243: each view's last answer for the report and tests: logo, none, failed or cancelled. */
+    private static final Map<TextView, String> ANSWERS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static OkHttpClient http = new OkHttpClient.Builder()
                                                  .connectTimeout(5, TimeUnit.SECONDS)
                                                  .readTimeout(7, TimeUnit.SECONDS)
                                                  .callTimeout(10, TimeUnit.SECONDS)
@@ -44,6 +54,11 @@ public final class OfficialTitleArtwork {
                 return image.getAllocationByteCount();
             }
         };
+
+    /** R243: the last answer a view's logo request ended with (logo, none, failed, cancelled), or null if pending. */
+    static String answer(TextView view) {
+        return ANSWERS.get(view);
+    }
 
     public static boolean readyForFirstFrame(TextView view) {
         return !Boolean.FALSE.equals(READY.get(view));
@@ -219,8 +234,10 @@ public final class OfficialTitleArtwork {
 
     private static void clear(TextView view) {
         ArtworkTrace trace = TRACES.remove(view);
-        if (trace != null)
+        if (trace != null && !trace.isEnded()) {
             trace.cancelled();
+            ANSWERS.put(view, "cancelled");
+        }
         BOUND.remove(view);
         READY.put(view, true);
         view.setForeground(null);
@@ -296,6 +313,7 @@ public final class OfficialTitleArtwork {
                 cachedOnly ? "playback_loading" : Diagnostics.artworkSurface(),
                 "title_logo", cachedOnly ? "cache_only" : "tmdb");
         TRACES.put(view, trace);
+        ANSWERS.remove(view);
         String alias = identity + ":" + language;
         Bitmap existing = knownProvider ? ALIASES.get(alias) : null;
         if (existing != null) {
@@ -303,6 +321,7 @@ public final class OfficialTitleArtwork {
             view.setTextColor(Color.TRANSPARENT);
             READY.put(view, true);
             trace.ready("memory_alias");
+            ANSWERS.put(view, "logo");
             if (changed != null)
                 changed.run();
             return;
@@ -313,10 +332,14 @@ public final class OfficialTitleArtwork {
         IO.execute(() -> {
             boolean submitted = false;
             String cacheLayer = "memory";
+            // R243: why a request ended without a logo, so the report tells "this title has no logo" apart.
+            String missing = cachedOnly ? "not_cached" : "no_cached_or_available_logo";
             try {
                 String key = resolve.call();
-                if (key == null)
+                if (key == null) {
+                    missing = "no_catalogue_id";
                     return;
+                }
                 String diskKey = key.replace('/', '_') + "_" + language;
                 Bitmap bitmap = MEMORY.get(diskKey);
                 File directory = new File(app.getCacheDir(), "official-title-artwork"),
@@ -331,8 +354,11 @@ public final class OfficialTitleArtwork {
                     SharedPreferences cache = app.getSharedPreferences("preview_title_logos", 0);
                     long last = cache.getLong(diskKey, 0);
                     cacheLayer = "network";
-                    if (System.currentTimeMillis() - last < 86400000L)
+                    // R243: a title TMDB has no logo for is asked once; "none" is kept until the daily recheck.
+                    if (System.currentTimeMillis() - last < 86400000L) {
+                        missing = "no_logo_for_title";
                         return;
+                    }
                     Uri uri =
                         Uri.parse("https://api.themoviedb.org/3/" + key + "/images")
                             .buildUpon()
@@ -347,8 +373,10 @@ public final class OfficialTitleArtwork {
                         throw new IOException("Invalid artwork metadata");
                     String path = select(result.optJSONArray("logos"), language);
                     // Only a verified absence is negative-cached. Download/decode failures may retry.
-                    if (path.isEmpty())
+                    if (path.isEmpty()) {
                         cache.edit().putLong(diskKey, System.currentTimeMillis()).apply();
+                        missing = "no_logo_for_title";
+                    }
                     if (!path.isEmpty()) {
                         byte[] bytes = download("https://image.tmdb.org/t/p/w500" + path, 4 * 1024 * 1024,
                             trace.operationId(), "logo_image");
@@ -388,36 +416,45 @@ public final class OfficialTitleArtwork {
                 ALIASES.put(key + ":" + language, bitmap);
                 final Bitmap ready = bitmap;
                 final String origin = cacheLayer;
-                TextView target = weak.get();
-                if (target != null)
-                    submitted = target.post(() -> {
-                        TextView current = weak.get();
-                        if (current == null || !binding.equals(BOUND.get(current))) {
-                            trace.cancelled();
-                            return;
-                        }
-                        current.setForeground(logoFor(current, ready, "semantic:featured.title".equals(current.getTag())));
-                        current.setTextColor(Color.TRANSPARENT);
-                        trace.ready(origin);
-                        if (changed != null)
-                            changed.run();
-                    });
+                submitted = MAIN.post(() -> {
+                    TextView current = weak.get();
+                    if (current == null || !binding.equals(BOUND.get(current))) {
+                        trace.cancelled();
+                        answered(current, trace, "cancelled");
+                        return;
+                    }
+                    current.setForeground(logoFor(current, ready, "semantic:featured.title".equals(current.getTag())));
+                    current.setTextColor(Color.TRANSPARENT);
+                    trace.ready(origin);
+                    ANSWERS.put(current, "logo");
+                    if (changed != null)
+                        changed.run();
+                });
             } catch (Exception unavailable) {
                 trace.failed(unavailable.getClass().getSimpleName(), true);
+                MAIN.post(() -> answered(weak.get(), trace, "failed"));
+                submitted = true;
             } finally {
-                if (!submitted)
-                    trace.fallback("no_cached_or_available_logo");
-                TextView target = weak.get();
-                if (target != null)
-                    target.post(() -> {
-                        TextView current = weak.get();
-                        if (current != null && binding.equals(BOUND.get(current))) {
-                            READY.put(current, true);
-                            settle(current);
-                        }
-                    });
+                if (!submitted) {
+                    trace.fallback(missing);
+                    String answer = "no_logo_for_title".equals(missing) ? "none" : "no logo";
+                    MAIN.post(() -> answered(weak.get(), trace, answer));
+                }
+                MAIN.post(() -> {
+                    TextView current = weak.get();
+                    if (current != null && binding.equals(BOUND.get(current))) {
+                        READY.put(current, true);
+                        settle(current);
+                    }
+                });
             }
         });
+    }
+
+    /** R243: a view's answer, only while the view still holds this request (a newer one keeps its own). */
+    private static void answered(TextView view, ArtworkTrace trace, String answer) {
+        if (view != null && TRACES.get(view) == trace)
+            ANSWERS.put(view, answer);
     }
 
     private static void trimDisk(File directory) {
@@ -472,7 +509,7 @@ public final class OfficialTitleArtwork {
     }
 
     private static byte[] download(String url, int limit, String parent, String kind) throws IOException {
-        return download(HTTP, url, limit, parent, kind);
+        return download(http, url, limit, parent, kind);
     }
 
     static byte[] download(OkHttpClient client, String url, int limit, String parent, String kind) throws IOException {
