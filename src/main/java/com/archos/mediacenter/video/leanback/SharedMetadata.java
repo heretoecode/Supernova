@@ -177,8 +177,10 @@ public final class SharedMetadata {
         primary.setTextSize(16 * TvLayout.scale(primary.getContext()));
         primary.setSingleLine(true);
         bind(primary, badges, facts, 5);
-        // Readable on bright artwork: a soft shadow under the hero text (approved option 2).
-        primary.setShadowLayer(heroShadow(primary.getContext()), 0, dp(primary.getContext(), 1), 0xCC000000);
+        // R234 (owner, 18 Dec): one facts line on both heroes, Home's: medium, pure white, a firmer shadow.
+        primary.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        primary.setTextColor(Color.WHITE);
+        primary.setShadowLayer(dp(primary.getContext(), 3), 0, dp(primary.getContext(), 1), 0xF0000000);
     }
 
     public static Facts entry(Context c, Entry entry, boolean home) {
@@ -218,12 +220,12 @@ public final class SharedMetadata {
             if (!local.isEmpty())
                 facts.certificate = local;
         }
-        if (!home) {
-            if (entry.media instanceof Tvshow)
-                facts.context = join(count(entry.seasons, "Season"), count(entry.episodes, "Episode"));
-            else if (entry.media instanceof Video)
-                facts.context = runtime(((Video) entry.media).getDurationMs() / 60000);
-        }
+        // R235 (owner, 18 Dec): Home's hero shows the length too, as Details does (one hero, RULES §14d).
+        if (entry.media instanceof Tvshow)
+            facts.context = join(count(entry.seasons, "Season"), count(entry.episodes, "Episode"));
+        else if (entry.media instanceof Video)
+            facts.context = runtime(com.archos.mediacenter.video.player.TitleBlockLine.minutes(
+                ((Video) entry.media).getDurationMs()));
         if (entry.media instanceof Video)
             facts.technical.addAll(technical(c, (Video) entry.media));
         return facts;

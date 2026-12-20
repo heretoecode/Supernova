@@ -202,12 +202,10 @@ public final class PreviewMoviePage extends ScrollView {
         heroText.copy.setTag("details.copy");
         nextEpisode = NextEpisodeLabel.create(c);
         heroText.label(nextEpisode, dp(NextEpisodeLabel.LABEL_DP));
-        title = text("", 34);
-        title.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
-        title.setMaxLines(2);
-        title.setGravity(Gravity.BOTTOM | Gravity.START);
-        title.setEllipsize(TextUtils.TruncateAt.END);
-        heroText.logo(title, dp(430), dp(TITLE_BOX_DP));
+        title = text("", 30);
+        // R238 (owner, 18 Dec): Home's hero in fact: the same name style, box, sizes and widths.
+        com.archos.mediacenter.video.leanback.HeroText.styleTitle(title);
+        heroText.logo(title, -1, titleBox());
         // The optional title line ("Season 2 · Episode 8 · Title") sits above the facts line (RULES §14d).
         context = text("", 13);
         context.setTextColor(0xffe1e9ef);
@@ -215,6 +213,9 @@ public final class PreviewMoviePage extends ScrollView {
         context.setEllipsize(TextUtils.TruncateAt.END);
         heroText.titleLine(context);
         meta = text("", 18);
+        meta.setTag("details.hero.facts");
+        // R238: Home's facts line padding.
+        meta.setPadding(0, dp(4), 0, dp(4));
         meta.setSingleLine(true);
         meta.setEllipsize(TextUtils.TruncateAt.END);
         heroText.facts(meta, true);
@@ -235,12 +236,9 @@ public final class PreviewMoviePage extends ScrollView {
                 updateHeroLine();
             }
         });
-        heroLine = text("", 14);
+        heroLine = text("", 16);
         heroLine.setTag("details.hero.line");
-        heroLine.setMaxLines(2);
-        heroLine.setLineSpacing(dp(2), 1);
-        heroLine.setEllipsize(TextUtils.TruncateAt.END);
-        heroLine.setShadowLayer(SharedMetadata.heroShadow(c), 0, dp(1), 0xCC000000);
+        com.archos.mediacenter.video.leanback.HeroText.styleDescription(heroLine);
         heroText.description(heroLine, Math.min(dp(440), getResources().getDisplayMetrics().widthPixels - dp(84)));
         matchMetadata = button("Match Metadata", () -> {
             Action match = matchingAction();
@@ -270,7 +268,7 @@ public final class PreviewMoviePage extends ScrollView {
         tabsSize.topMargin = dp(14);
         sectionFrame = new ConnectedDetailsPanel(c);
         LinearLayout.LayoutParams sectionSize = new LinearLayout.LayoutParams(-1, dp(220));
-        sectionSize.topMargin = dp(22);
+        sectionSize.topMargin = TAB_GAP;
         body.addView(sectionFrame, sectionSize);
         ((PreviewToolbar)tabBar).setConnected(true);
         tabBar.setPadding(0, 0, 0, 0);
@@ -363,25 +361,30 @@ public final class PreviewMoviePage extends ScrollView {
             tabs.topMargin = 0;
             int cardHeight = heroHeight - heroPage.getPaddingTop() - heroPage.getPaddingBottom() - dp(12);
             ViewGroup copy = detailsCard.findViewWithTag("details.copy");
-            copy.setPadding(dp(24), dp(compact ? 8 : 18), dp(24), dp(compact ? 8 : 16));
-            title.getLayoutParams().width = Math.round(
-                (View.MeasureSpec.getSize(widthSpec) - 2 * pageMargin()) * .49f);
-            title.getLayoutParams().height =
-                Math.min(TvLayout.dimension(getContext(), 96), Math.max(dp(40), Math.round(cardHeight * .24f)));
-            title.setTextSize((compact ? 24 : 34) * TvLayout.scale(getContext()));
-            title.setMaxLines(compact ? 1 : 2);
-            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-                title, Math.round(18 * TvLayout.scale(getContext())),
-                Math.round((compact ? 24 : 34) * TvLayout.scale(getContext())), 1,
-                TypedValue.COMPLEX_UNIT_SP);
-            meta.setTextSize(16 * TvLayout.scale(getContext()));
-            meta.setMaxLines(1);
-            meta.setPadding(0, dp(10), 0, dp(5));
+            if (compact) {
+                copy.setPadding(dp(24), dp(8), dp(24), dp(8));
+                copy.getLayoutParams().width = -1;
+                title.getLayoutParams().width = Math.round(
+                    (View.MeasureSpec.getSize(widthSpec) - 2 * pageMargin()) * .49f);
+                title.getLayoutParams().height = Math.max(dp(40), Math.round(cardHeight * .24f));
+                title.setMaxLines(1);
+                TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(title, 18, 24, 1,
+                                                                           TypedValue.COMPLEX_UNIT_SP);
+                LinearLayout.LayoutParams synopsis = (LinearLayout.LayoutParams)heroLine.getLayoutParams();
+                synopsis.topMargin = dp(4);
+            } else {
+                // R238 (owner, 18 Dec): Home's hero exactly: its 64 px inset, box, sizes and widths (HeroText);
+                // only the buttons differ. The block's padding is HeroText's own, not re-set here.
+                copy.setPadding(heroPx(64), heroPx(36), heroPx(48), heroPx(56));
+                title.getLayoutParams().width = -1;
+                title.setMaxLines(2);
+                TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(title, 18, 30, 1,
+                                                                           TypedValue.COMPLEX_UNIT_SP);
+                com.archos.mediacenter.video.leanback.HeroText.fit(copy, heroLine, cardSize.width);
+            }
             heroLine.getLayoutParams().height = -2;
-            LinearLayout.LayoutParams synopsis = (LinearLayout.LayoutParams)heroLine.getLayoutParams();
-            synopsis.topMargin = dp(compact ? 4 : 8);
             View actions = detailsCard.findViewWithTag("details.actions");
-            actions.setPadding(0, dp(compact ? 3 : 12), 0, dp(compact ? 3 : 10));
+            actions.setPadding(0, compact ? dp(3) : 0, 0, compact ? dp(3) : 0);
             if (latestSummary != null)
                 bindSummary();
             // Navigation measures the stage twice. Resolve before child measurement,
@@ -391,7 +394,8 @@ public final class PreviewMoviePage extends ScrollView {
             // R179 (owner, 14 Dec): the line exactly 12 px under the boxes, as under every tab row (it was 22).
             tabBar.getLayoutParams().height = dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)) + tabGap()
                 + LiftedPenLine.height(getContext());
-            ((LinearLayout.LayoutParams)sectionFrame.getLayoutParams()).topMargin = dp(22);
+            // R233 (owner, 18 Dec): the tab words' top 44 px under the hero's foot, Home's first heading's place.
+            ((LinearLayout.LayoutParams)sectionFrame.getLayoutParams()).topMargin = TAB_GAP;
             // The frame runs from where the tabs land (under the bar and the hero's foot) to 4 % above the foot.
             sectionFrame.getLayoutParams().height =
                 Math.max(dp(90), available - tabAnchor(available) - Math.round(available * .04f));
@@ -633,8 +637,11 @@ public final class PreviewMoviePage extends ScrollView {
 
     /** Where the tab frame's top lands on screen once a tab is open: the bar, the hero's foot, the frame's margin. */
     private int tabAnchor(int height) {
-        return Math.round((TOP_BAR_PX_1080P + HERO_FOOT_PX_1080P) * height / 1080f) + dp(22);
+        return Math.round((TOP_BAR_PX_1080P + HERO_FOOT_PX_1080P) * height / 1080f) + TAB_GAP;
     }
+
+    /** R233: no extra gap above the tab row (it was 22 dp); the hero's own 12 dp foot gap is Home's. */
+    static final int TAB_GAP = 0;
 
     /** The top bar's height and the hero foot left showing on a tab, at 1080p. */
     static final int TOP_BAR_PX_1080P = 112;
@@ -1035,9 +1042,12 @@ public final class PreviewMoviePage extends ScrollView {
         return Math.round(getResources().getDisplayMetrics().widthPixels * .04f);
     }
 
-    /** Where a section's content starts: the page margin plus the reading area's old 8 dp inset. */
+    /**
+     * Where a section's content starts: R231 (owner, 18 Dec) the one 52 px side margin, the tabs' and Home's (it was
+     * the 4 % margin plus 8 dp, 106–112 px on the Shield).
+     */
     private int rowSide() {
-        return pageMargin() + dp(8);
+        return TvLayout.sideMargin(getContext());
     }
 
     /** DT3: the margins live on the innermost containers; their parents all span the screen. */
@@ -1051,8 +1061,10 @@ public final class PreviewMoviePage extends ScrollView {
         }
         sectionFrame.setEdgeInset(margin);
         int side = rowSide();
-        if (information != null && information.getPaddingLeft() != side)
-            information.setPadding(side, information.getPaddingTop(), side, information.getPaddingBottom());
+        // The fact panels have a 6 dp inner padding: their words, not their boxes, start on the margin.
+        int facts = side - dp(6);
+        if (information != null && information.getPaddingLeft() != facts)
+            information.setPadding(facts, information.getPaddingTop(), facts, information.getPaddingBottom());
         for (LinearLayout content : new LinearLayout[] {episodes, related, trailers})
             if (content != null && content.getPaddingLeft() != side)
                 content.setPadding(side, content.getPaddingTop(), side, content.getPaddingBottom());
@@ -1246,7 +1258,15 @@ public final class PreviewMoviePage extends ScrollView {
         heroLine.setVisibility(heroLine.length() == 0 ? GONE : VISIBLE);
     }
 
-    static final int TITLE_BOX_DP = 96;
+    /** R238: the logo's box, Home's (HeroText.TITLE_BOX_PX at 1080p). */
+    private int titleBox() {
+        return heroPx(com.archos.mediacenter.video.leanback.HeroText.TITLE_BOX_PX);
+    }
+
+    /** Pixels at 1080p to this screen's (the Shield's 1080p is 960 dp wide). */
+    private int heroPx(int px1080) {
+        return Math.round(px1080 / 2f * getResources().getDisplayMetrics().density);
+    }
 
     /**
      * Shows or hides the next-episode label. Its line is taken from the title box above the facts line, so the facts
@@ -1259,7 +1279,7 @@ public final class PreviewMoviePage extends ScrollView {
                                      enrichment == null ? null : NextEpisodeLabel.airDates(enrichment.episodes.values()),
                                      java.time.LocalDate.now());
         NextEpisodeLabel.show(nextEpisode, words);
-        int box = dp(TITLE_BOX_DP) - (words == null ? 0 : NextEpisodeLabel.lineHeight(getContext()));
+        int box = titleBox() - (words == null ? 0 : NextEpisodeLabel.lineHeight(getContext()));
         ViewGroup.LayoutParams size = title.getLayoutParams();
         if (size != null && size.height != box) {
             size.height = box;

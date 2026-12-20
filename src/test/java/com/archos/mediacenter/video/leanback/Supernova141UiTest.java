@@ -334,7 +334,8 @@ public class Supernova141UiTest {
                              ((View)card.getParent()).getPaddingBottom());
                 // R178 (owner, 14 Dec): the 66 px boxes sit lower under the hero (the knock-on spacing is
                 // 0.158.27's: JUDGEMENT_CALLS_0158_H); the tabs still never touch the card.
-                assertEquals(PreviewDialog.dp(host.get(), 34), tabBounds.top - cardBounds.bottom, 2);
+                // R233 (owner, 18 Dec): the tabs 12 dp under the card (Home's heading place; was 34).
+                assertEquals(PreviewDialog.dp(host.get(), 12), tabBounds.top - cardBounds.bottom, 2);
                 assertTrue(tab.requestFocus());
                 PreviewPagesTest.capture(page, "0141-details-gap-" + television);
             }

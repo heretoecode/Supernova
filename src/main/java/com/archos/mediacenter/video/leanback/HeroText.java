@@ -21,6 +21,11 @@ public final class HeroText
     static final int FACTS_ABOVE_DESCRIPTION_PX = 16;
     static final int TITLE_LINE_ABOVE_FACTS_PX = 10;
     static final int LOGO_ABOVE_TEXT_PX = 24;
+    /** R238: the logo's box, 172 px tall at 1080p, the same on both heroes. */
+    public static final int TITLE_BOX_PX = 172;
+    /** R238: the block is 55 % of the card's width; the description stops at half the card. */
+    static final float COPY_SHARE = .55f;
+    static final float DESCRIPTION_SHARE = .50f;
 
     public final LinearLayout copy;
     private final Context context;
@@ -63,6 +68,43 @@ public final class HeroText
     static int labelMargin(int gap, int inset)
     {
         return gap - inset;
+    }
+
+    /**
+     * R238 (owner, 18 Dec): one hero in fact, not only on paper. Home's sizes for both pages: the name in bold,
+     * 30 down to 18 on two lines at most, at the foot of its box.
+     */
+    public static void styleTitle(android.widget.TextView title)
+    {
+        title.setTextSize(30);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setMaxLines(2);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        title.setIncludeFontPadding(false);
+        title.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.START);
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            title, 18, 30, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+    }
+
+    /** R238: the two-line description in Home's size, light, with Home's line spacing and shade. */
+    public static void styleDescription(android.widget.TextView description)
+    {
+        Context c = description.getContext();
+        description.setTextSize(16);
+        description.setMaxLines(2);
+        description.setIncludeFontPadding(false);
+        description.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        description.setLineSpacing(PreviewDialog.dp(c, 2), 1);
+        description.setTypeface(android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL));
+        description.setShadowLayer(SharedMetadata.heroShadow(c), 0, PreviewDialog.dp(c, 1), 0xCC000000);
+    }
+
+    /** R238: the block's and the description's widths for a card this wide, the same on both heroes. */
+    public static void fit(View copy, View description, int cardWidth)
+    {
+        copy.getLayoutParams().width = Math.round(cardWidth * COPY_SHARE);
+        if (description != null)
+            description.getLayoutParams().width = Math.round(cardWidth * DESCRIPTION_SHARE) - copy.getPaddingLeft();
     }
 
     private int px(int px1080)

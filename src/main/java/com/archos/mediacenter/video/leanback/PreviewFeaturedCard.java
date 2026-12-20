@@ -5,7 +5,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Path;
 import android.graphics.RectF;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.text.TextUtils;
@@ -70,17 +69,10 @@ final class PreviewFeaturedCard extends FrameLayout {
         block.label(nextEpisode, dp(NextEpisodeLabel.LABEL_DP));
         TextView title = text(entry == null ? "" : PreviewPages.displayName(entry), 30);
         title.setTag("semantic:featured.title");
-        // Cut-off titles (owner, 17 Dec 2026; 0.159.2 item 13): as on Details, a long title takes a second line and
-        // comes down in size (30 to 18) before it would end in "…"; it was one line and cut short.
-        title.setMaxLines(2);
-        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-            title, 18, 30, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        // R238: Home's and Details' names share one style (cut-off titles, 0.159.2 item 13: two lines, 30 to 18).
+        HeroText.styleTitle(title);
         title.setShadowLayer(dp(2), 0, dp(1), Color.BLACK);
-        title.setTypeface(null, Typeface.BOLD);
-        // Text and logo sit at the bottom of the title box, just above the metadata (0.155 notes #2).
-        title.setGravity(Gravity.BOTTOM | Gravity.START);
-        block.logo(title, -1, dp(86));
+        block.logo(title, -1, Math.round(HeroText.TITLE_BOX_PX / 2f * getResources().getDisplayMetrics().density));
         boolean series = entry != null && (entry.media instanceof Tvshow || entry.media instanceof Episode);
         NextEpisodeLabel.bindCached(nextEpisode, title, dp(86), series ? entry.onlineId : 0);
         if (entry != null)
@@ -97,10 +89,6 @@ final class PreviewFeaturedCard extends FrameLayout {
         SharedMetadata.bindCard(metadata, badges,
             entry != null && entry.homeMetadata != null ? entry.homeMetadata : SharedMetadata.entry(c, entry, true),
             true);
-        // Year · genre in Medium, pure white, with a firmer shadow (0.155 notes #1).
-        metadata.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        metadata.setTextColor(Color.WHITE);
-        metadata.setShadowLayer(dp(3), 0, dp(1), 0xF0000000);
         String plot = entry == null ? ""
             : entry.media instanceof Tvshow ? ((Tvshow) entry.media).getPlot()
             : entry.media instanceof Video ? ((Video) entry.media).getDescriptionBody()
@@ -109,12 +97,9 @@ final class PreviewFeaturedCard extends FrameLayout {
             plot = "";
         TextView synopsis = text(plot, 16);
         // The description on two lines; no tagline anywhere (owner, 13 Nov 2026; RULES §14).
-        synopsis.setMaxLines(2);
-        synopsis.setLineSpacing(dp(2), 1);
+        HeroText.styleDescription(synopsis);
         if (plot.trim().isEmpty())
             synopsis.setVisibility(GONE);
-        synopsis.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
-        synopsis.setShadowLayer(SharedMetadata.heroShadow(c), 0, dp(1), 0xCC000000);
         synopsis.setTag("semantic:featured.synopsis");
         block.description(synopsis, -1);
         card.addTextPatch(title, metadata, synopsis);
@@ -149,12 +134,10 @@ final class PreviewFeaturedCard extends FrameLayout {
         }
         View active = findViewWithTag("semantic:featured.active");
         if (active instanceof ViewGroup) {
-            View copy = active.findViewWithTag("featured.copy");
-            copy.getLayoutParams().width = Math.round(width * .55f);
-            // The synopsis stays in the left half of the card, clear of the brightest part of most artwork.
-            View synopsis = active.findViewWithTag("semantic:featured.synopsis");
-            if (synopsis != null)
-                synopsis.getLayoutParams().width = Math.round(width * .50f) - copy.getPaddingLeft();
+            // The synopsis stays in the left half of the card, clear of the brightest part of most artwork (R238:
+            // the same widths as Details').
+            HeroText.fit(active.findViewWithTag("featured.copy"), active.findViewWithTag("semantic:featured.synopsis"),
+                         width);
         }
         super.onMeasure(w, h);
     }
