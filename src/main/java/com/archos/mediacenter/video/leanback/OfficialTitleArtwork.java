@@ -35,10 +35,10 @@ public final class OfficialTitleArtwork {
      * through the main thread's own queue, never a view's. A view that is rebuilt, recycled or never shown (the
      * neighbouring heroes, prefetches) never ran its queue, so the answer, and its record, vanished.
      */
-    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static Handler main;
     /** R243: each view's last answer for the report and tests: logo, none, failed or cancelled. */
     private static final Map<TextView, String> ANSWERS = Collections.synchronizedMap(new WeakHashMap<>());
-    private static OkHttpClient http = new OkHttpClient.Builder()
+    private static final OkHttpClient HTTP = new OkHttpClient.Builder()
                                                  .connectTimeout(5, TimeUnit.SECONDS)
                                                  .readTimeout(7, TimeUnit.SECONDS)
                                                  .callTimeout(10, TimeUnit.SECONDS)
@@ -416,7 +416,7 @@ public final class OfficialTitleArtwork {
                 ALIASES.put(key + ":" + language, bitmap);
                 final Bitmap ready = bitmap;
                 final String origin = cacheLayer;
-                submitted = MAIN.post(() -> {
+                submitted = mainThread().post(() -> {
                     TextView current = weak.get();
                     if (current == null || !binding.equals(BOUND.get(current))) {
                         trace.cancelled();
@@ -432,15 +432,15 @@ public final class OfficialTitleArtwork {
                 });
             } catch (Exception unavailable) {
                 trace.failed(unavailable.getClass().getSimpleName(), true);
-                MAIN.post(() -> answered(weak.get(), trace, "failed"));
+                mainThread().post(() -> answered(weak.get(), trace, "failed"));
                 submitted = true;
             } finally {
                 if (!submitted) {
                     trace.fallback(missing);
                     String answer = "no_logo_for_title".equals(missing) ? "none" : "no logo";
-                    MAIN.post(() -> answered(weak.get(), trace, answer));
+                    mainThread().post(() -> answered(weak.get(), trace, answer));
                 }
-                MAIN.post(() -> {
+                mainThread().post(() -> {
                     TextView current = weak.get();
                     if (current != null && binding.equals(BOUND.get(current))) {
                         READY.put(current, true);
@@ -455,6 +455,13 @@ public final class OfficialTitleArtwork {
     private static void answered(TextView view, ArtworkTrace trace, String answer) {
         if (view != null && TRACES.get(view) == trace)
             ANSWERS.put(view, answer);
+    }
+
+    /** R243: the main thread's queue, made on first use (plain unit tests load this class with no main looper). */
+    private static synchronized Handler mainThread() {
+        if (main == null)
+            main = new Handler(Looper.getMainLooper());
+        return main;
     }
 
     private static void trimDisk(File directory) {
@@ -509,7 +516,7 @@ public final class OfficialTitleArtwork {
     }
 
     private static byte[] download(String url, int limit, String parent, String kind) throws IOException {
-        return download(http, url, limit, parent, kind);
+        return download(HTTP, url, limit, parent, kind);
     }
 
     static byte[] download(OkHttpClient client, String url, int limit, String parent, String kind) throws IOException {

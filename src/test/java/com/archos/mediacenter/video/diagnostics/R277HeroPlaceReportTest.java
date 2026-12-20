@@ -7,9 +7,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.json.JSONObject;
+import android.app.Application;
+
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 /** R277: the report sees the hero's place; any top other than 112 px is flagged in Home's "Home hero" line. */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = Application.class, sdk = 30)
 public class R277HeroPlaceReportTest
 {
     private static JSONObject place(String reason, int top) throws Exception

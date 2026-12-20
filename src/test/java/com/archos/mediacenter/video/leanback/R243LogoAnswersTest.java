@@ -73,7 +73,7 @@ public class R243LogoAnswersTest
             Map<?, ?> value = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, map);
             value.clear();
         }
-        realHttp = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "http");
+        realHttp = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "HTTP");
         host = Robolectric.buildActivity(Activity.class).setup().visible();
         host.get().getSharedPreferences("preview_title_logos", 0).edit().clear().commit();
         page = new FrameLayout(host.get());
@@ -84,7 +84,7 @@ public class R243LogoAnswersTest
     public void tearDown() throws Exception
     {
         settle();
-        ReflectionHelpers.setStaticField(OfficialTitleArtwork.class, "http", realHttp);
+        ReflectionHelpers.setStaticField(OfficialTitleArtwork.class, "HTTP", realHttp);
         host.pause().stop().destroy();
         Locale.setDefault(previous);
     }
@@ -188,7 +188,7 @@ public class R243LogoAnswersTest
                 .body(ResponseBody.create(MediaType.parse("application/json"), "{\"id\":7104,\"logos\":[]}"))
                 .build();
         }).build();
-        ReflectionHelpers.setStaticField(OfficialTitleArtwork.class, "http", tmdb);
+        ReflectionHelpers.setStaticField(OfficialTitleArtwork.class, "HTTP", tmdb);
         TextView first = title();
         OfficialTitleArtwork.bind(first, movie(7104), false);
         settle();
