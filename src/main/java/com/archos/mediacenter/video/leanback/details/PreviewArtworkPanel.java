@@ -40,6 +40,8 @@ public final class PreviewArtworkPanel
     }
 
     static final String[] CHOICES = {"Hero and rows", "Library page"};
+    /** R222: room on every side of the grid for a focused picture's 5 % growth and its ring. */
+    static final int GROWTH_ROOM_DP = 14;
 
     private final Context context;
     private final List<ScraperImage> backdrops;
@@ -114,7 +116,10 @@ public final class PreviewArtworkPanel
         scroll.setTag("artwork.scroll");
         scroll.setClipChildren(true);
         scroll.setClipToPadding(true);
-        scroll.setPadding(dp(10), dp(10), dp(10), dp(10));
+        // R222 (owner, 18 Dec: the focused picture's ring cut at the top and right): the room for the growth and
+        // the ring is inside the list (the grid's own padding), so the list's edge never cuts a focused picture.
+        scroll.setPadding(0, 0, 0, 0);
+        grid.setPadding(dp(GROWTH_ROOM_DP), dp(GROWTH_ROOM_DP), dp(GROWTH_ROOM_DP), dp(GROWTH_ROOM_DP));
         scroll.addView(grid);
         com.archos.mediacenter.video.leanback.FadeBands.attach(scroll);
         panel.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -281,9 +286,11 @@ public final class PreviewArtworkPanel
             pill.setStroke(Math.max(1, dp(1)), 0xB3FFFFFF);
             pill.setCornerRadius(dp(10));
             suggested.setBackground(pill);
+            // R228 (owner, 18 Dec: on narrow posters the badge ran into the tick): on posters the badge sits bottom
+            // left; the tick stays top right.
             FrameLayout.LayoutParams suggestedAt =
-                new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
-            suggestedAt.setMargins(dp(8), dp(8), 0, 0);
+                new FrameLayout.LayoutParams(-2, -2, poster ? Gravity.BOTTOM | Gravity.START : Gravity.TOP | Gravity.START);
+            suggestedAt.setMargins(dp(8), poster ? 0 : dp(8), 0, poster ? dp(8) : 0);
             card.addView(suggested, suggestedAt);
         }
         card.setOnFocusChangeListener((view, focused) -> {
