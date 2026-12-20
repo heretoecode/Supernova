@@ -57,7 +57,7 @@ public class R243LogoAnswersTest
 {
     private ActivityController<Activity> host;
     private FrameLayout page;
-    private OkHttpClient realHttp;
+    private List<okhttp3.Interceptor> realInterceptors;
     private Locale previous;
 
     @Before
@@ -73,7 +73,7 @@ public class R243LogoAnswersTest
             Map<?, ?> value = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, map);
             value.clear();
         }
-        realHttp = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "HTTP");
+        realInterceptors = client().interceptors();
         host = Robolectric.buildActivity(Activity.class).setup().visible();
         host.get().getSharedPreferences("preview_title_logos", 0).edit().clear().commit();
         page = new FrameLayout(host.get());
@@ -84,9 +84,15 @@ public class R243LogoAnswersTest
     public void tearDown() throws Exception
     {
         settle();
-        ReflectionHelpers.setStaticField(OfficialTitleArtwork.class, "HTTP", realHttp);
+        ReflectionHelpers.setField(client(), "interceptors", realInterceptors);
         host.pause().stop().destroy();
         Locale.setDefault(previous);
+    }
+
+    /** The app's one network client: its interceptors are swapped, as OfficialTitleBindingTest does. */
+    private static OkHttpClient client()
+    {
+        return ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "HTTP");
     }
 
     private void settle() throws Exception
@@ -181,14 +187,13 @@ public class R243LogoAnswersTest
     public void aTitleWithNoLogoRecordsNoneAndIsNotAskedAgain() throws Exception
     {
         AtomicInteger asked = new AtomicInteger();
-        OkHttpClient tmdb = new OkHttpClient.Builder().addInterceptor(chain -> {
+        ReflectionHelpers.setField(client(), "interceptors", List.<okhttp3.Interceptor>of(chain -> {
             asked.incrementAndGet();
             return new Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200)
                 .message("OK")
                 .body(ResponseBody.create(MediaType.parse("application/json"), "{\"id\":7104,\"logos\":[]}"))
                 .build();
-        }).build();
-        ReflectionHelpers.setStaticField(OfficialTitleArtwork.class, "HTTP", tmdb);
+        }));
         TextView first = title();
         OfficialTitleArtwork.bind(first, movie(7104), false);
         settle();
