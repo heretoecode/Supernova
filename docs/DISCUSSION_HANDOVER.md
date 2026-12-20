@@ -1,6 +1,48 @@
-# Discussion handover (updated 15 Dec 2026)
+# Discussion handover (updated 20 Dec 2026)
 
-## 17 Dec — end of discussion 11 (START HERE next time)
+## 20 Dec — end of discussion 13 (START HERE next time)
+
+- **Installed on the Shield: 0.159.3** (code 1609, signed 20 Dec): the hero placed from the layout alone (R240), its
+  slide's full time (R241), every logo request answered (R243), the hero's place in the report (R277). All four
+  "not proven" until the owner checks: short list `docs/0.159/WALKTHROUGH_0159_3.md`, then a diagnostics report after a
+  day or so (its "Home hero" line should say all at 112 px; every logo request answered).
+- **The festive run is going** (owner started it 20 Dec): `docs/0.159/BRIEF_FESTIVE_RUN.md`, four steps, **0.159.4
+  refinement → 0.159.5 engine → 0.159.6 speed → 0.160.1 bug hunt and spring clean**. Each step is signed with its own
+  release notes, then **stops for the owner's "continue"**. No walkthrough lists unless the owner asks. The owner
+  keeps **0.159.3 installed over Christmas** and installs the run's builds only when there is time to walk through
+  them. Check `PROJECT_STATUS.md` for how far it has got.
+- **The 0.159.2 walkthrough was left part-done (owner's choice):** walked: Preparing playback, the player, Details,
+  Home and Customise Home, your own page's Customise page, Settings › About. **Not walked: Movies and TV Shows, Search,
+  Files, the rest of Settings.** Findings R213–R277 (`docs/0.159/REVIEW_0159_2.md`, diagnostics
+  `docs/0.159/DIAGNOSTICS_0159_2.md`) are all approved and in the run's step 1.
+- **New findings from now on go in `docs/0.159/REVIEW_0159_3.md`** (create it; R numbers carry on from **R278**) and
+  are fixed in **the next build after the festive run**, not mid-run. Measure every screenshot and check the whole
+  picture (CLAUDE.md). Movies and TV Shows still to check: long poster titles shrink before "…"; Filters › Show
+  (Watched, In progress); Filters › Genres' Match Any · All; deleting a title (warning fits, gaps close evenly);
+  holding Down scrolls evenly; a scrolled screenshot of Movies to confirm the top fade is R253's.
+- **Sharing the branch with the coding run:** the discussion works on `claude/supernova-github-access-yfhe89` too.
+  Touch docs only (the new review file, this handover, and RULES or page sheets only when the owner decides
+  something); `git pull` before every push. A RULES change made mid-run applies to the next build: mark it so.
+- **The stray years (from 17 Dec; in the run's step 1):** some titles show their release year in or under the title
+  although neither the folder nor the file name has one. The year belongs only in the facts line and the streaming
+  results' "title · year" line (RULES). If the owner spots one, ask for a Hold-Home screenshot and the page.
+- **Decided 19–20 Dec:** lists opened from a panel sit on top of it, in the same spot (R257, RULES §11); the microphone
+  key on every keyboard (R256, RULES §15); one top fade for Home and every library page (R253); one Year list
+  everywhere (R249); "Reset watch status" (R245); long licence names end in "…" and scroll on focus (R265); NOVA checked
+  to 6.6.16 (`docs/0.159/NOVA_CHECKS.md`). Memory is healthy (Home peaks under 400 MB; it was 700 MB–1.48 GB in 0.158).
+
+## Starting prompt for the next discussion chat
+
+```
+Supernova discussion (no coding). Read CLAUDE.md, then docs/DISCUSSION_HANDOVER.md from "20 Dec — end of discussion
+13", then PROJECT_STATUS.md (how far the festive run has got) and docs/0.159/WALKTHROUGH_0159_3.md. Work on
+claude/supernova-github-access-yfhe89, docs only, git pull before every push (the coding run shares it). New
+findings go in docs/0.159/REVIEW_0159_3.md from R278, for the build after the festive run. Ask me what we're
+looking at.
+```
+
+
+## 17 Dec — end of discussion 11
 
 - **17 Dec, late: quick-fix build 0.159.2 written** (`docs/0.159/BRIEF_0159_2.md`): R200 the background isn't
   black (the speckle bitmap covers it), R199/R202 the hero on a cold start, R201 the memory trend. The walkthrough
@@ -37,7 +79,7 @@
   (Brief H item 41b, ROADMAP › 0.159; `docs/0.158/NOVA_SINCE_669.md` › "Full check 17 Dec"); NOVA's Shield home-screen
   rows switched off and parked; the player's controls stay as they are (no extra buttons).
 
-## Starting prompt for the next discussion chat
+## Old starting prompt (17 Dec)
 
 ```
 Supernova discussion (no coding): the 0.159.1 walkthrough. Read CLAUDE.md, then docs/DISCUSSION_HANDOVER.md from
