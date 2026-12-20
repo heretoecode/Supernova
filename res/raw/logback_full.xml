@@ -170,7 +170,7 @@
     <logger name="com.archos.mediaprovider.video.VideoOpenHelper" level="INFO"/>
 
     <!-- Subtitles -->
-    <logger name="com.archos.mediacenter.video.utils.SubtitlesDownloaderActivity2" level="INFO"/>
+    <logger name="com.archos.mediacenter.video.utils.OnlineSubtitles" level="INFO"/>
     <logger name="com.archos.mediacenter.video.utils.OpenSubtitlesApiHelper" level="INFO"/>
     <logger name="com.archos.mediacenter.video.utils.ISO639codes" level="INFO"/>
     <logger name="com.archos.mediacenter.video.utils.PlayUtils" level="INFO"/>

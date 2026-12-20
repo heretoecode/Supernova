@@ -8,6 +8,7 @@ import android.util.TypedValue;
 import android.text.TextUtils;
 import android.view.*;
 import android.widget.*;
+import com.archos.mediacenter.video.utils.OnlineSubtitles;
 import com.archos.mediacenter.video.utils.OpenSubtitlesSearchResult;
 import java.util.*;
 import java.util.function.Consumer;
@@ -42,7 +43,17 @@ public final class SubtitleResultsPanel {
      * empty (results follow at once); {@code cancel} runs on Back.
      */
     public static Live open(Context context, String message, Runnable cancel) {
+        return open(context, message, cancel, null);
+    }
+
+    /**
+     * R213/R214 (0.159.4): the list opened at {@code anchor} (screen pixels): its right edge on the anchor's right
+     * edge and its top on the anchor's top, so it sits on top of the panel it came from (R257) or just below the row
+     * (R215). Null keeps the old place over Playback Settings.
+     */
+    public static Live open(Context context, String message, Runnable cancel, android.graphics.Rect anchor) {
         Live live = new Live(context);
+        live.anchor = anchor;
         if (cancel != null)
             live.dialog.setOnCancelListener(d -> cancel.run());
         if (message != null)
@@ -68,6 +79,14 @@ public final class SubtitleResultsPanel {
         private String fallbackTitle;
         private Consumer<OpenSubtitlesSearchResult> download;
         private boolean accepted;
+        /** R213: the languages the Language row searches (codes); null steps through the results' languages. */
+        private List<String> searchCodes;
+        private java.util.function.IntConsumer onLanguage;
+        private final Runnable chooseLanguage = () -> {
+            if (onLanguage != null)
+                onLanguage.accept(chosen);
+        };
+        private android.graphics.Rect anchor;
 
         Live(Context context) {
             this.context = context;
@@ -125,12 +144,20 @@ public final class SubtitleResultsPanel {
             scroll.addView(rows);
             panel.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
             header.setOnKeyListener((v, key, event) -> {
-                if (event.getAction() != KeyEvent.ACTION_DOWN || languages.size() < 2)
+                int count = searchCodes != null ? searchCodes.size() : languages.size();
+                if (event.getAction() != KeyEvent.ACTION_DOWN || count < 2)
                     return false;
                 int step = key == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 0;
                 if (step == 0)
                     return false;
-                chosen = (chosen + step + languages.size()) % languages.size();
+                chosen = (chosen + step + count) % count;
+                if (searchCodes != null) {
+                    // R213: stepping names the language at once; the search waits until the remote rests.
+                    showLanguage(OnlineSubtitles.languageName(searchCodes.get(chosen)));
+                    header.removeCallbacks(chooseLanguage);
+                    header.postDelayed(chooseLanguage, SEARCH_PAUSE_MS);
+                    return true;
+                }
                 render();
                 return true;
             });
@@ -144,7 +171,7 @@ public final class SubtitleResultsPanel {
 
         void showWindow() {
             dialog.show();
-            place(context, dialog.getWindow(), shadow);
+            place(context, dialog.getWindow(), shadow, anchor);
             int max = context.getResources().getDisplayMetrics().heightPixels - u(context, 80) - 2 * shadow;
             panel.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
                 if (b - t > max && dialog.getWindow() != null)
@@ -185,13 +212,51 @@ public final class SubtitleResultsPanel {
                             Consumer<OpenSubtitlesSearchResult> download) {
             snapshot = new ArrayList<>(results);
             languages = languages(snapshot);
-            chosen = 0;
+            if (searchCodes == null)
+                chosen = 0;
             fallbackTitle = fallback;
             this.download = download;
             accepted = false;
             render();
             if (dialog.isShowing())
                 focusFirstRow();
+        }
+
+        /**
+         * R213: the Language row searches: it steps through {@code codes} and, once the remote rests on one, runs
+         * {@code onChosen} with its place in the list. Results then show unfiltered.
+         */
+        public void searchLanguages(List<String> codes, int start, java.util.function.IntConsumer onChosen) {
+            searchCodes = new ArrayList<>(codes);
+            onLanguage = onChosen;
+            chosen = Math.max(0, Math.min(start, codes.size() - 1));
+            showLanguage(OnlineSubtitles.languageName(searchCodes.get(chosen)));
+        }
+
+        /** R213: one quiet line in the list ("No English subtitles found online"); focus stays on Language. */
+        public void none(String message) {
+            rows.removeAllViews();
+            snapshot = new ArrayList<>();
+            TextView line = text(context, message, 28);
+            line.setTag(NONE_TAG);
+            line.setTextColor(QUIET);
+            line.setSingleLine(true);
+            line.setEllipsize(TextUtils.TruncateAt.END);
+            line.setMinHeight(u(context, 72));
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            line.setPadding(u(context, 18), u(context, 12), u(context, 18), u(context, 12));
+            rows.addView(line, new LinearLayout.LayoutParams(-1, -2));
+            if (!header.hasFocus())
+                header.requestFocus();
+        }
+
+        /** The language the row shows now, as a code (search mode) or a name. */
+        public String languageShown() {
+            return value.getText().toString();
+        }
+
+        public View languageRow() {
+            return header;
         }
 
         public boolean showing() {
@@ -205,9 +270,12 @@ public final class SubtitleResultsPanel {
 
         private void render() {
             rows.removeAllViews();
-            String language = languages.get(chosen);
+            String language = searchCodes != null
+                                  ? OnlineSubtitles.languageName(searchCodes.get(chosen))
+                                  : languages.get(chosen);
             showLanguage(language);
-            List<OpenSubtitlesSearchResult> shown = filter(snapshot, language);
+            List<OpenSubtitlesSearchResult> shown =
+                searchCodes != null ? new ArrayList<>(snapshot) : filter(snapshot, language);
             for (int i = 0; i < shown.size(); i++) {
                 OpenSubtitlesSearchResult item = shown.get(i);
                 if (i > 0) {
@@ -237,7 +305,8 @@ public final class SubtitleResultsPanel {
 
         /** R59: the panel a little wider than its widest result line (Best match included), never wider than before. */
         private void fitWidth() {
-            if (dialog.getWindow() == null)
+            // R213: a searching list keeps one size from its first frame to its results.
+            if (dialog.getWindow() == null || searchCodes != null)
                 return;
             int width = trimmed(fittedWidth(context, header, rows));
             dialog.getWindow().setLayout(width + 2 * shadow, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -269,7 +338,7 @@ public final class SubtitleResultsPanel {
         }
 
         private void showLanguage(String language) {
-            boolean steps = languages.size() > 1;
+            boolean steps = (searchCodes != null ? searchCodes.size() : languages.size()) > 1;
             value.setText(language);
             previous.setVisibility(steps ? View.VISIBLE : View.INVISIBLE);
             next.setVisibility(steps ? View.VISIBLE : View.INVISIBLE);
@@ -321,8 +390,16 @@ public final class SubtitleResultsPanel {
         return Math.max(u(context, MIN_WIDTH_1080P), Math.min(u(context, PANEL_WIDTH_1080P), width));
     }
 
-    /** Over Playback Settings: its right edge level with the panel's, a quarter of the way down. */
-    private static void place(Context context, Window window, int shadow) {
+    static final String NONE_TAG = "subtitles.download.none";
+
+    /** How long the remote rests on a language before it is searched (R213). */
+    static final int SEARCH_PAUSE_MS = 600;
+
+    /**
+     * Over Playback Settings: its right edge level with the panel's, a quarter of the way down; or at {@code anchor}
+     * (R213/R214): right edge on the anchor's right edge, top on its top.
+     */
+    private static void place(Context context, Window window, int shadow, android.graphics.Rect anchor) {
         window.setBackgroundDrawableResource(android.R.color.transparent);
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         // P104: no fade in; the panel is simply there.
@@ -331,6 +408,11 @@ public final class SubtitleResultsPanel {
         WindowManager.LayoutParams attrs = window.getAttributes();
         attrs.x = Math.max(0, u(context, 104) - shadow);
         attrs.y = Math.max(0, u(context, 250) - shadow);
+        if (anchor != null) {
+            int screen = context.getResources().getDisplayMetrics().widthPixels;
+            attrs.x = Math.max(0, screen - anchor.right - shadow);
+            attrs.y = Math.max(0, anchor.top - shadow);
+        }
         window.setAttributes(attrs);
         window.setLayout(u(context, PANEL_WIDTH_1080P) + 2 * shadow, ViewGroup.LayoutParams.WRAP_CONTENT);
     }

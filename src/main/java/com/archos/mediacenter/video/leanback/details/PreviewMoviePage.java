@@ -159,6 +159,11 @@ public final class PreviewMoviePage extends ScrollView {
     private DetailsReviews reviews;
     private final PreviewCardPresenter presenter = new PreviewCardPresenter(PreviewCardPresenter.Style.CONTINUE);
 
+    /** What opens when nothing better is wired (a test page); never NOVA's old boxes. */
+    private Runnable nativeDetails() {
+        return nativeDetails != null ? nativeDetails : () -> showSection("Details", true);
+    }
+
     public PreviewMoviePage(Context c, Supplier<ObjectAdapter> actions, Consumer<Action> action, Runnable nativeDetails,
                             Consumer<Uri> artwork) {
         super(c);
@@ -2377,10 +2382,14 @@ public final class PreviewMoviePage extends ScrollView {
 
     /** The subtitle tracks inside the file, by language, from its media information. */
     private List<String> builtInSubtitles = new ArrayList<>();
-    private Runnable subtitleFiles, subtitlesOnline;
+    private Runnable subtitleFiles;
+
+    /** R214: Find subtitles online, given where the Subtitles panel sits and what to do once a file is saved. */
+    private java.util.function.BiConsumer<android.graphics.Rect, Runnable> subtitlesOnline;
 
     /** What Subtitle Files and Find subtitles online open (the hosting fragment's choosers). */
-    public void setSubtitleActions(Runnable files, Runnable online) {
+    public void setSubtitleActions(Runnable files,
+                                   java.util.function.BiConsumer<android.graphics.Rect, Runnable> online) {
         subtitleFiles = files;
         subtitlesOnline = online;
     }
@@ -2407,6 +2416,11 @@ public final class PreviewMoviePage extends ScrollView {
      * More › Subtitles (DETAILS.md, `tv/08`): the side panel with Built In (the file's own tracks; chosen in the
      * player) · Subtitle Files (the files beside the video) · Online (Find subtitles online opens on top).
      */
+    /** More › Subtitles, from the fragment (a route that once opened NOVA's subtitle wizard). */
+    public void showSubtitles() {
+        subtitlesPanel();
+    }
+
     private void subtitlesPanel() {
         com.archos.mediacenter.video.leanback.FloatingPanel panel =
             new com.archos.mediacenter.video.leanback.FloatingPanel(getContext(), "Subtitles");
@@ -2449,10 +2463,11 @@ public final class PreviewMoviePage extends ScrollView {
                 chevron.setVisibility(GONE);
         }
         panel.heading("Online");
+        // R214 (owner, video 11:29:43): the one Download subtitles list opens on top of this panel, in its place
+        // (R257), searching inside itself; once a file is saved the panel closes with it.
         panel.opener("subtitles.online", "search", "Find subtitles online", "", () -> {
-            panel.dismiss();
             if (subtitlesOnline != null)
-                subtitlesOnline.run();
+                subtitlesOnline.accept(panel.place(), panel::dismiss);
         });
         panel.show((View)files.getParent());
     }
@@ -3105,7 +3120,8 @@ public final class PreviewMoviePage extends ScrollView {
             List<String> labels = new ArrayList<>();
             List<String> icons = new ArrayList<>();
             List<Runnable> commands = new ArrayList<>();
-            moreItem(labels, icons, commands, "Series details", "details", nativeDetails);
+            // 0.159.4: the Details tab, never NOVA's old "Subtitles and artwork" box.
+            moreItem(labels, icons, commands, "Series details", "details", () -> showSection("Details", true));
             moreItem(labels, icons, commands, "Episodes", "list", () -> showSection("Episodes", true));
             if (!files.isEmpty() && getContext() instanceof Activity) {
                 moreItem(labels, icons, commands, "— Files & Media", null, null);
@@ -3182,9 +3198,9 @@ public final class PreviewMoviePage extends ScrollView {
         moreItem(labels, icons, commands, "— Files & Media", null, null);
         if (movie != null)
             moreItem(labels, icons, commands, "Subtitles", "sub",
-                     subtitleFiles != null ? this::subtitlesPanel : nativeDetails);
+                     this::subtitlesPanel);
         moreItem(labels, icons, commands, "Artwork", "appearance",
-                 artworkPanel != null ? artworkPanel : nativeDetails);
+                 artworkPanel != null ? artworkPanel : nativeDetails());
         moreItem(labels, icons, commands, "Full description", "synopsis", this::fullDescription);
         if (delete != null && movie != null) {
             // The approved delete warning (DETAILS.md tv/21; LIBRARY.md): versions, Clean Up, Keep file first.

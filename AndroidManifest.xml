@@ -1096,10 +1096,6 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".utils.SubtitlesDownloaderActivity2"
-            android:configChanges="orientation|screenSize"
-            android:theme="@style/Theme.Transparent" />
-        <activity
             android:name="com.archos.filecorelibrary.samba.SharedPasswordRequest"
             android:theme="@style/Theme.Transparent" />
         <activity
@@ -1463,9 +1459,6 @@
             android:label="@string/leanback_archos_video_webview"
             android:theme="@style/ArchosThemeBlue" />
 
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.wizard.SubtitlesWizardActivity"
-            android:theme="@style/MyLeanbackTheme.Wizard" />
 
         <activity android:name="com.archos.mediacenter.video.leanback.LibraryHealthActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
         <activity android:name="com.archos.mediacenter.video.leanback.CustomLibraryActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />

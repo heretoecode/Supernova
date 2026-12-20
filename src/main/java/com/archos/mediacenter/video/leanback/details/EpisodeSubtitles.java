@@ -1,7 +1,6 @@
 package com.archos.mediacenter.video.leanback.details;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -11,7 +10,7 @@ import com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager;
 import com.archos.mediacenter.video.leanback.FloatingPanel;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.SharedMetadata;
-import com.archos.mediacenter.video.utils.SubtitlesDownloaderActivity2;
+import com.archos.mediacenter.video.leanback.OnlineSubtitlesList;
 import com.archos.mediacenter.video.utils.VideoMetadata;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -131,18 +130,10 @@ final class EpisodeSubtitles
             hideChevron((View) files[0].getParent());
         }
         panel.heading("Online");
-        panel.opener("subtitles.online", "search", "Find subtitles online", "", () -> {
-            panel.dismiss();
-            Intent intent = new Intent(Intent.ACTION_MAIN);
-            intent.setClass(activity, SubtitlesDownloaderActivity2.class);
-            intent.putExtra(SubtitlesDownloaderActivity2.PLAYBACK_SETTINGS_POPUP, true);
-            intent.putExtra(SubtitlesDownloaderActivity2.FILE_URL, episode.getFilePath());
-            if (episode.getName() != null)
-            {
-                intent.putExtra(SubtitlesDownloaderActivity2.FILE_NAME, episode.getName());
-            }
-            activity.startActivity(intent);
-        });
+        // R214: the one Download subtitles list, on top of this panel in its place (R257).
+        panel.opener("subtitles.online", "search", "Find subtitles online", "", () ->
+            OnlineSubtitlesList.open(activity, episode.getFilePath(), episode.getName(), panel.place(),
+                                     path -> panel.dismiss()));
         panel.show((View) files[0].getParent());
     }
 

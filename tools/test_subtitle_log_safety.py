@@ -8,7 +8,7 @@ SOURCES = pathlib.Path(__file__).resolve().parents[1] / "src/main/java/com/archo
 
 class SubtitleLogSafetyTest(unittest.TestCase):
     def test_credentials_and_download_links_are_not_logging_arguments(self):
-        for filename in ("OpenSubtitlesApiHelper.java", "SubtitlesDownloaderActivity2.java"):
+        for filename in ("OpenSubtitlesApiHelper.java", "OnlineSubtitles.java"):
             for number, line in enumerate((SOURCES / filename).read_text().splitlines(), 1):
                 if re.search(r"log\.(?:debug|info|warn|error|trace)\(", line):
                     arguments = re.sub(r'"(?:\\.|[^"\\])*"', '""', line)

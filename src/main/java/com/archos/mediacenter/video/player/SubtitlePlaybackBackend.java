@@ -327,10 +327,26 @@ final class SubtitlePlaybackBackend implements PlaybackSubtitlePanel.Backend {
             item.previewClick();
     }
 
+    /** R216: null for a source that holds no files; otherwise whether any subtitle file was found beside it. */
     @Override
-    public Runnable chooseFile() {
+    public Boolean subtitleFilesBeside() {
         TVMenuItem item = item(R.string.menu_subtitles, owner.getString(R.string.get_subtitles_on_drive));
-        return item == null ? null : item::previewClick;
+        if (item == null)
+            return null;
+        return externalTracks(Player.sPlayer == null ? null : Player.sPlayer.getVideoMetadata()) > 0;
+    }
+
+    /** The subtitle files the player found beside the video (its external tracks). */
+    static int externalTracks(com.archos.mediacenter.video.utils.VideoMetadata metadata) {
+        if (metadata == null)
+            return 0;
+        int count = 0;
+        for (int i = 0; i < metadata.getSubtitleTrackNb(); i++) {
+            com.archos.mediacenter.video.utils.VideoMetadata.SubtitleTrack track = metadata.getSubtitleTrack(i);
+            if (track != null && track.isExternal)
+                count++;
+        }
+        return count;
     }
 
     // ---- Audio -----------------------------------------------------------------------------

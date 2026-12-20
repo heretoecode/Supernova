@@ -717,6 +717,16 @@ public final class FloatingPanel
         return Math.max(min, Math.min(max, content + spare));
     }
 
+    /** R214/R257: where the panel sits on the screen, for a list that opens on top of it in the same spot. */
+    public android.graphics.Rect place()
+    {
+        int screen = context.getResources().getDisplayMetrics().widthPixels;
+        int right = screen - TvLayout.sideMargin(context);
+        int top = TvLayout.heroTop(context);
+        int height = dialog.getWindow() == null ? 0 : dialog.getWindow().getAttributes().height;
+        return new android.graphics.Rect(right - width(), top, right, top + Math.max(0, height));
+    }
+
     /** The panel's left edge on the screen, for the keyboard beside it (RULES §15). */
     int leftEdge()
     {

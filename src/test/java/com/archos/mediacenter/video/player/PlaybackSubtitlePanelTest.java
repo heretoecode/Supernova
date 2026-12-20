@@ -70,6 +70,14 @@ public class PlaybackSubtitlePanelTest {
             downloads++;
         }
 
+        /** R216: null = a source that holds no files; false = none beside the video. */
+        Boolean filesBeside;
+
+        @Override
+        public Boolean subtitleFilesBeside() {
+            return filesBeside;
+        }
+
         boolean appearance;
         int samples;
 
@@ -883,5 +891,68 @@ public class PlaybackSubtitlePanelTest {
             }
         }
         bitmap.recycle();
+    }
+
+    /**
+     * R215 (owner, 0.159.2 walkthrough): the panel behind a list keeps its place and size (dimmed once), and the
+     * list sits just below the row it came from, so Subtitle track stays in sight.
+     */
+    @Test
+    public void r215TheListSitsBelowItsRowAndThePanelBehindKeepsItsSize() throws Exception {
+        model.trackCount = 3;
+        View origin = row("track");
+        int[] at = new int[2];
+        int[] panelAt = new int[2];
+        origin.getLocationInWindow(at);
+        panel.getLocationInWindow(panelAt);
+        int rowBottom = at[1] - panelAt[1] + origin.getHeight();
+        origin.performClick();
+        layout(main);
+        assertEquals("the list starts at the row's foot", rowBottom, panel.stackedCardTop(), 2);
+        assertEquals("the panel behind is not pushed back", 1f, panel.stackedBehindScale(), 0.0001f);
+        capture(main, "r215-list-below-its-row");
+    }
+
+    /** R215: the same for Audio track. */
+    @Test
+    public void r215TheAudioListSitsBelowItsRowToo() throws Exception {
+        open(PlaybackSubtitlePanel.TAB_AUDIO);
+        View origin = tagged("audio.row.track");
+        int[] at = new int[2];
+        int[] panelAt = new int[2];
+        origin.getLocationInWindow(at);
+        panel.getLocationInWindow(panelAt);
+        int rowBottom = at[1] - panelAt[1] + origin.getHeight();
+        origin.performClick();
+        layout(main);
+        assertEquals("the list starts at the row's foot", rowBottom, panel.stackedCardTop(), 2);
+    }
+
+    /** R216 (owner, 11:18:49): no subtitle files: the list says so in a row; nothing opens; no "…". */
+    @Test
+    public void r216NoFilesBesideTheVideoIsSaidInTheList() throws Exception {
+        model.filesBeside = false;
+        row("track").performClick();
+        layout(main);
+        View none = tagged(PlaybackSubtitlePanel.FILES_NONE_TAG);
+        assertNotNull("the Subtitle files row", none);
+        TextView value = (TextView) none.findViewWithTag("subtitles.files.none.value");
+        assertEquals(PlaybackSubtitlePanel.NONE_BESIDE, value.getText().toString());
+        assertFalse("no …", none.getContentDescription().toString().contains("…"));
+        int dialogs = org.robolectric.shadows.ShadowDialog.getShownDialogs().size();
+        none.performClick();
+        layout(main);
+        assertEquals("pressing it opens nothing", dialogs, org.robolectric.shadows.ShadowDialog.getShownDialogs().size());
+        capture(main, "r216-none-beside-the-video");
+    }
+
+    /** R216: with files beside the video (or a stream) there is no chooser row: the files are rows of the list. */
+    @Test
+    public void r216NoChooserRowWhenFilesAreListed() throws Exception {
+        model.filesBeside = true;
+        row("track").performClick();
+        layout(main);
+        assertNull(tagged(PlaybackSubtitlePanel.FILES_NONE_TAG));
+        assertNull(tagged("subtitles.choose.file"));
     }
 }

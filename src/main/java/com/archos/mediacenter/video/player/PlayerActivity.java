@@ -23,7 +23,6 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.OfficialTitleArtwork;
 import com.archos.mediacenter.video.leanback.PreviewLanguageIcon;
 import com.archos.mediacenter.video.leanback.PreviewOperationDialog;
-import com.archos.mediacenter.video.leanback.PreviewSubtitleChooser;
 import com.archos.mediacenter.video.utils.backup.TitlePlaybackOverrides;
 import java.io.IOException;
 import java.util.Collections;
@@ -133,7 +132,6 @@ import com.archos.mediacenter.video.info.VideoInfoContract;
 import com.archos.mediacenter.video.info.VideoInfoCommonClass;
 import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
-import com.archos.mediacenter.video.leanback.wizard.SubtitlesWizardActivity;
 import com.archos.mediacenter.video.player.TrackInfoController.TrackInfoListener;
 import com.archos.mediacenter.video.player.tvmenu.AudioDelayTVPicker;
 import com.archos.mediacenter.video.player.tvmenu.AudioSpeedTVPicker;
@@ -148,7 +146,7 @@ import com.archos.mediacenter.video.player.tvmenu.TimerDelayTVPicker;
 import com.archos.mediacenter.video.utils.AdditionalServiceSingleton;
 import com.archos.mediacenter.video.utils.CodecDiscovery;
 import com.archos.mediacenter.video.utils.MiscUtils;
-import com.archos.mediacenter.video.utils.SubtitlesDownloaderActivity2;
+import com.archos.mediacenter.video.leanback.OnlineSubtitlesList;
 import com.archos.mediacenter.video.utils.VideoMetadata;
 import com.archos.mediacenter.video.utils.VideoMetadata.AudioTrack;
 import com.archos.mediacenter.video.utils.VideoMetadata.SubtitleTrack;
@@ -315,11 +313,6 @@ public class PlayerActivity extends AppCompatActivity
     private static final String EXTRA_HDMI_PLUGGED_STATE = "state";
     private static final String[] GENERIC_TEXT_SUBTITLE_FORMATS = {"srt", "vtt", "smi", "sami"};
 
-    private final ActivityResultLauncher<Intent> subtitleLauncher =
-        registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-            if (result.getResultCode() == Activity.RESULT_OK)
-                onSubtitleResult(result.getData());
-        });
     private String previewPendingSubtitlePath;
 
     private boolean mHasAskedFloatingPermission;
@@ -2914,7 +2907,7 @@ public class PlayerActivity extends AppCompatActivity
                     .setOnClickListener(new View.OnClickListener() {
                         @Override public void onClick(View v)
                         {
-                            chooseSubtitles();
+                            // R216: the files beside the video are rows of the Subtitle track list; nothing opens.
                         }
                     });
             }
@@ -5979,13 +5972,12 @@ public class PlayerActivity extends AppCompatActivity
         return true;
     }
 
-    private void onSubtitleResult(Intent data)
+    /** R213: the subtitle just saved by the Download subtitles list becomes the ticked track. */
+    private void onSubtitleSaved(String path)
     {
-        if (log.isDebugEnabled())
-            log.debug("Get result from SubtitlesDownloaderActivity/SubtitlesWizardActivity");
         if (mPlayer == null)
             return;
-        previewPendingSubtitlePath = data == null ? null : data.getStringExtra(PreviewSubtitleChooser.SELECTED_PATH);
+        previewPendingSubtitlePath = path;
         if (previewPendingSubtitlePath != null)
         {
             String requested = previewPendingSubtitlePath;
@@ -6005,7 +5997,7 @@ public class PlayerActivity extends AppCompatActivity
         for (int i = 0; i < metadata.getSubtitleTrackNb(); i++)
         {
             SubtitleTrack track = metadata.getSubtitleTrack(i);
-            if (track == null || !track.isExternal || !PreviewSubtitleChooser.sameFile(path, track.path))
+            if (track == null || !track.isExternal || !com.archos.mediacenter.video.utils.OnlineSubtitles.sameFile(path, track.path))
                 continue;
             int position = subtitleTrackToPosition(i, mVideoInfo.nbSubtitles);
             if (position < 0 || position >= mSubtitleInfoController.getTrackCount())
@@ -6021,37 +6013,21 @@ public class PlayerActivity extends AppCompatActivity
         return false;
     }
 
+    /**
+     * R213 (0.159.4): Download subtitles opens the one list just below its row, on top of Playback Settings, and
+     * searches at once; never NOVA's old downloader screen or its dialogs.
+     */
     private void downloadSubtitles()
     {
-        Intent subIntent = new Intent(Intent.ACTION_MAIN);
-        subIntent.setClass(mContext, SubtitlesDownloaderActivity2.class);
-        subIntent.putExtra(SubtitlesDownloaderActivity2.PLAYBACK_SETTINGS_POPUP,
-                           PreviewPlaybackMenus.isSubtitlesShowing());
-        subIntent.putExtra(SubtitlesDownloaderActivity2.FILE_URL,
-                           PlayerService.sPlayerService.getStreamingUri().toString());
-        if (mTitle != null)
-        {
-            subIntent.putExtra(SubtitlesDownloaderActivity2.FILE_NAME, mTitle);
-        }
-        subtitleLauncher.launch(subIntent);
-    }
-
-    private void chooseSubtitles()
-    {
-        Intent subIntent = new Intent(Intent.ACTION_MAIN);
-        Uri uri = VideoUtils.getFileUriFromMediaLibPath(mUri.toString());
-
-        subIntent.setClass(mContext, SubtitlesWizardActivity.class);
-        subIntent.setData(uri);
-        subIntent.putExtra(PreviewSubtitleChooser.ALLOW_SELECTION, true);
-        if (mPlayer != null && mPlayer.getVideoMetadata() != null && mVideoInfo != null &&
-            mVideoInfo.subtitleTrack >= 0 && mVideoInfo.subtitleTrack < mPlayer.getVideoMetadata().getSubtitleTrackNb())
-        {
-            SubtitleTrack active = mPlayer.getVideoMetadata().getSubtitleTrack(mVideoInfo.subtitleTrack);
-            if (active != null && active.isExternal)
-                subIntent.putExtra(PreviewSubtitleChooser.ACTIVE_PATH, active.path);
-        }
-        subtitleLauncher.launch(subIntent);
+        if (PlayerService.sPlayerService == null || PlayerService.sPlayerService.getStreamingUri() == null)
+            return;
+        View row = getWindow().getDecorView().findViewWithTag("subtitles.row.download");
+        View panel = row;
+        while (panel != null && !(panel instanceof PlaybackSubtitlePanel))
+            panel = panel.getParent() instanceof View ? (View) panel.getParent() : null;
+        android.graphics.Rect anchor = row == null || panel == null ? null : OnlineSubtitlesList.below(row, panel);
+        OnlineSubtitlesList.open(this, PlayerService.sPlayerService.getStreamingUri().toString(), mTitle, anchor,
+                                 this::onSubtitleSaved);
     }
 
     private static boolean isGenericTextSubtitleFormat(String lang)

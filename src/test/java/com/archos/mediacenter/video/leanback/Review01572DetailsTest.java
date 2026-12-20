@@ -111,7 +111,7 @@ public class Review01572DetailsTest
 
             // More › Subtitles (DETAILS.md tv/08): the side panel, Built In · Subtitle Files · Online.
             List<String> opened = new ArrayList<>();
-            page.setSubtitleActions(() -> opened.add("files"), () -> opened.add("online"));
+            page.setSubtitleActions(() -> opened.add("files"), (place, done) -> opened.add("online"));
             more.performClick();
             Review01572FilesTest.settle(nav);
             menu = ShadowDialog.getLatestDialog();

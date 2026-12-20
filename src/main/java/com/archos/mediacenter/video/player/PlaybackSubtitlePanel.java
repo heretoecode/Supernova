@@ -122,7 +122,11 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         void download();
         boolean available();
 
-        default Runnable chooseFile() {
+        /**
+         * R216 (0.159.4): whether subtitle files sit beside the video; null when the source can hold none (a stream).
+         * The files themselves are rows of the Subtitle track list; with none, the list says so in a row.
+         */
+        default Boolean subtitleFilesBeside() {
             return null;
         }
 
@@ -1737,7 +1741,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         if (closed)
             return;
         if (page == null)
-            stackOverPanel();
+            stackOverPanel(body.findViewWithTag(which.equals("audio") ? "audio.row.track" : "subtitles.row.track"));
         building = true;
         try {
             page = which;
@@ -1786,10 +1790,16 @@ final class PlaybackSubtitlePanel extends LinearLayout {
                 none.setPadding(s(4), s(18), 0, s(18));
                 body.addView(none);
             }
-            Runnable chooseFile = subtitles ? backend.chooseFile() : null;
-            if (chooseFile != null) {
-                LinearLayout choose = row("subtitles.choose.file", "file", "Choose subtitle file…");
-                choose.setOnClickListener(v -> chooseFile.run());
+            // R216 (owner, 11:18:49): never NOVA's "Choose Subtitles" dialog. Files beside the video are rows of this
+            // list (Subtitle Files); with none, one row says so, quieter, with no "…", and OK does nothing.
+            Boolean files = subtitles ? backend.subtitleFilesBeside() : null;
+            if (Boolean.FALSE.equals(files)) {
+                LinearLayout none = row(FILES_NONE_TAG, "file", "Subtitle files");
+                TextView value = text(NONE_BESIDE, M(23), META, false);
+                value.setTag("subtitles.files.none.value");
+                value.setSingleLine(true);
+                none.addView(value);
+                none.setContentDescription("Subtitle files, " + NONE_BESIDE);
             }
             dropTrailingRule();
             scroll.scrollTo(0, 0);
@@ -1815,15 +1825,15 @@ final class PlaybackSubtitlePanel extends LinearLayout {
      * darkened and pushed back slightly, the list in front is offset a little down and in, with the faint edge and a
      * deeper shadow. Back closes the list and the panel comes forward again (0.157 Shield review #12, #22).
      */
-    private void stackOverPanel() {
+    private void stackOverPanel(View origin) {
         if (getWidth() <= 0 || getHeight() <= 0)
             return;
+        int top = listTop(origin);
         Bitmap behind = Bitmap.createBitmap(getWidth(), getHeight(), Bitmap.Config.ARGB_8888);
         draw(new Canvas(behind));
         // PS8 (owner, 18 Nov 2026): the panel behind keeps its width and height, darkened and pushed back slightly
         // (about 96%); the list in front is the same width, a little lower. The panel never collapses to a strip.
         setMinimumHeight(getHeight());
-        int top = restingPadding[1] + header.getHeight();
         setBackground(new StackedList(behind, 0, top, 0, s(26), outline(), s(18)));
         setPadding(restingPadding[0], top + s(12), restingPadding[2], restingPadding[3] + s(18));
     }
@@ -1841,6 +1851,23 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         }
     }
 
+    /**
+     * R215 (owner, 11:16:25, 11:20:59): the list sits just below the row it came from, so that row stays in sight;
+     * without a row (never expected), below the panel's header as before.
+     */
+    int listTop(View origin) {
+        if (origin == null || origin.getParent() == null)
+            return restingPadding[1] + header.getHeight();
+        android.graphics.Rect place = new android.graphics.Rect();
+        origin.getDrawingRect(place);
+        offsetDescendantRectToMyCoords(origin, place);
+        return place.bottom;
+    }
+
+    static final String FILES_NONE_TAG = "subtitles.files.none";
+
+    static final String NONE_BESIDE = "None beside the video";
+
     /** The bottom of the list's last visible child plus the standard padding (P122). */
     int listContentBottom() {
         int end = 0;
@@ -1850,6 +1877,16 @@ final class PlaybackSubtitlePanel extends LinearLayout {
                 end = Math.max(end, child.getBottom());
         }
         return end + s(18);
+    }
+
+    /** R215: the list card's top edge as drawn, for tests (-1 when no list is open). */
+    int stackedCardTop() {
+        return getBackground() instanceof StackedList ? ((StackedList) getBackground()).top : -1;
+    }
+
+    /** R215: how far the panel behind is pushed back while a list is open, for tests. */
+    float stackedBehindScale() {
+        return getBackground() instanceof StackedList ? BEHIND_SCALE : -1f;
     }
 
     /** The list card's bottom edge as drawn, for tests (-1 when no list is open). */
@@ -1863,8 +1900,11 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         setPadding(restingPadding[0], restingPadding[1], restingPadding[2], restingPadding[3]);
     }
 
-    /** How far the panel behind a list is pushed back (PS8). */
-    static final float BEHIND_SCALE = .96f;
+    /**
+     * R215 (owner, 0.159.4): the panel behind a list stays exactly where and as big as it was (no push back) and is
+     * dimmed once, to about 45 %, as the list opens.
+     */
+    static final float BEHIND_SCALE = 1f;
 
     /** The panel as it was (pushed back, darkened) with the list's own surface in front of it. */
     private static final class StackedList extends Drawable {

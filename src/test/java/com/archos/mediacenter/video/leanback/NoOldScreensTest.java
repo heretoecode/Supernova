@@ -116,17 +116,11 @@ public class NoOldScreensTest
             check(file, read(Path.of(root + file + ".java")), NEVER_FROM_DETAILS_SUBTITLES, found);
         }
         assertTrue("Old subtitle screens reachable from Details: " + found, found.isEmpty());
+        // R213/R214 (0.159.4): Find subtitles online opens the one Download subtitles list (the old screen is gone).
         for (String file : new String[] {"EpisodeSubtitles", "VideoDetailsFragment"})
         {
-            String text = read(Path.of(root + file + ".java"));
-            int at = text.indexOf("SubtitlesDownloaderActivity2.class");
-            while (at >= 0)
-            {
-                String launch = text.substring(at, Math.min(text.length(), at + 600));
-                assertTrue(file + " opens the downloader without the player's list",
-                           launch.contains("PLAYBACK_SETTINGS_POPUP, true"));
-                at = text.indexOf("SubtitlesDownloaderActivity2.class", at + 1);
-            }
+            assertTrue(file + " opens the one Download subtitles list",
+                       read(Path.of(root + file + ".java")).contains("OnlineSubtitlesList.open("));
         }
     }
 

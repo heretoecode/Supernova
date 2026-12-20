@@ -135,7 +135,6 @@ import com.archos.mediacenter.video.leanback.presenter.TrailerPresenter;
 import com.archos.mediacenter.video.leanback.presenter.VideoBadgePresenter;
 import com.archos.mediacenter.video.leanback.presenter.WebLinkPresenter;
 import com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity;
-import com.archos.mediacenter.video.leanback.wizard.SubtitlesWizardActivity;
 import com.archos.mediacenter.video.picasso.ThumbnailRequestHandler;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.player.PrivateMode;
@@ -145,7 +144,7 @@ import com.archos.mediacenter.video.utils.ExternalPlayerResultListener;
 import com.archos.mediacenter.video.utils.ExternalPlayerWithResultStarter;
 import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediacenter.video.utils.StoreRatingDialogBuilder;
-import com.archos.mediacenter.video.utils.SubtitlesDownloaderActivity2;
+import com.archos.mediacenter.video.leanback.OnlineSubtitlesList;
 import com.archos.mediacenter.video.utils.VideoMetadata;
 import com.archos.mediacenter.video.utils.ThemeManager;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
@@ -242,7 +241,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 if (mVideo != null)
                     mPreviewMovie.bind(mVideo);
             },
-            this::showPreviewTools,
+            null,
             uri -> {
                 if (mPreviewNavigation != null)
                     mPreviewNavigation.setArtwork(uri);
@@ -361,26 +360,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         });
     }
 
-    private void showPreviewTools() {
-        PreviewDialog.choose(requireContext(), "Subtitles and artwork",
-            new String[] {
-                "Download subtitles", "Choose subtitles", "Posters", "Backdrops", "Subtitle Settings"
-            }, -1,
-            Collections.emptySet(), false, n -> {
-                if (n == 0)
-                    performSubtitleDownload();
-                else if (n == 1)
-                    performSubtitleChoose();
-                else if (n == 4)
-                    startActivity(new Intent(
-                        requireContext(), SettingsActivity.class)
-                            .putExtra("preview_settings_category", "Subtitles"));
-                else
-                    showPreviewArtwork(n == 2 ? mPostersRow : mBackdropsRow);
-            });
-    }
-
-    /** More › Artwork: the side panel (D3) with backdrops (Hero and rows) and posters (Library page). */
     private void showArtworkPanel() {
         List<ScraperImage> backdrops = images(mBackdropsRow);
         List<ScraperImage> posters = images(mPostersRow);
@@ -577,18 +556,14 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             -> ExternalPlayerResultListener.getInstance().onActivityResult(
                 PLAY_ACTIVITY_REQUEST_CODE, result.getResultCode(), result.getData()));
 
-    private final ActivityResultLauncher<Intent> subtitleLauncher =
-        registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-            if (result.getResultCode() == Activity.RESULT_OK) {
-                if (log.isDebugEnabled())
-                    log.debug("Get RESULT_OK from SubtitlesDownloaderActivity/SubtitlesWizardActivity");
-                if (mSubtitleFilesListerTask != null) {
-                    mSubtitleFilesListerTask.cancel();
-                }
-                mSubtitleFilesListerTask = new SubtitleFilesListerTask(getActivity());
-                mSubtitleFilesListerTask.execute(mVideo);
-            }
-        });
+    /** A subtitle was saved: list the files beside the video again. */
+    private void subtitleSaved() {
+        if (mSubtitleFilesListerTask != null) {
+            mSubtitleFilesListerTask.cancel();
+        }
+        mSubtitleFilesListerTask = new SubtitleFilesListerTask(getActivity());
+        mSubtitleFilesListerTask.execute(mVideo);
+    }
 
     private final ActivityResultLauncher<IntentSenderRequest> deleteLauncher =
         registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(),
@@ -2571,26 +2546,31 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     /** Implements SubtitleInterface */
     @Override
     public void performSubtitleDownload() {
-        Intent intent = new Intent(Intent.ACTION_MAIN);
-        intent.setClass(getActivity(), SubtitlesDownloaderActivity2.class);
-        // R116 (owner, recording 114844): the player's Download subtitles list (one panel, "Searching OpenSubtitles…"
-        // inside it), never NOVA's old downloader box.
-        intent.putExtra(SubtitlesDownloaderActivity2.PLAYBACK_SETTINGS_POPUP, true);
-        intent.putExtra(SubtitlesDownloaderActivity2.FILE_URL, mVideo.getFilePath());
-        if (mVideo != null && mVideo.getName() != null) {
-            intent.putExtra(SubtitlesDownloaderActivity2.FILE_NAME, mVideo.getName());
-        }
-        subtitleLauncher.launch(intent);
+        performSubtitleDownload(null, null);
     }
 
-    /** Implements SubtitleInterface */
+    /**
+     * R214 (0.159.4): the one Download subtitles list (the player's), at {@code anchor} on top of the Subtitles
+     * panel, searching inside itself; never NOVA's old downloader screen or its dialogs.
+     */
+    void performSubtitleDownload(android.graphics.Rect anchor, Runnable done) {
+        if (mVideo == null || getActivity() == null) {
+            return;
+        }
+        OnlineSubtitlesList.open(getActivity(), mVideo.getFilePath(), mVideo.getName(), anchor, path -> {
+            if (done != null) {
+                done.run();
+            }
+            subtitleSaved();
+        });
+    }
+
+    /** Implements SubtitleInterface: Details' own Subtitles panel (NOVA's subtitle wizard is gone). */
     @Override
     public void performSubtitleChoose() {
-        Intent intent = new Intent(Intent.ACTION_MAIN);
-
-        intent.setClass(getActivity(), SubtitlesWizardActivity.class);
-        intent.setData(mVideo.getFileUri());
-        subtitleLauncher.launch(intent);
+        if (mPreviewMovie != null) {
+            mPreviewMovie.showSubtitles();
+        }
     }
 
     private void startAds(int requestCode) {
