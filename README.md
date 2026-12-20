@@ -12,7 +12,7 @@ redesigned player.
 
 ## Current version
 
-**0.159.2** (code 1608), signed 18 December 2026: quick fixes from the 0.159.1 walkthrough. What each APK
+**0.159.3** (code 1609), signed 20 December 2026: the hero and the logos. What each APK
 brought: [`docs/0.159/RELEASE_NOTES.md`](docs/0.159/RELEASE_NOTES.md) and
 [`docs/0.158/RELEASE_NOTES.md`](docs/0.158/RELEASE_NOTES.md) (one section per version).
 

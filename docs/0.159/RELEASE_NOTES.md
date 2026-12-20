@@ -1,7 +1,8 @@
 # Supernova 0.159 release notes
 
-## 0.159.3 (code 1609) — 20 Dec 2026: the hero and the logos
-Awaiting conformance and signing.
+## 0.159.3 (code 1609) — signed 20 Dec 2026: the hero and the logos
+Signed by run 50576882745 from conformance run 50571544628 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 `BRIEF_0159_3.md`: the two faults seen most often in the 0.159.2 walkthrough, in a small build of their own. Proof in
 `DONE_CHECKLIST.md` › 0.159.3; judgement calls in `JUDGEMENT_CALLS_0159_3.md`; the owner's checklist in

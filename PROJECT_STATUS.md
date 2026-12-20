@@ -1,5 +1,13 @@
 # Supernova — project status
 
+**20 December 2026: 0.159.3 (code 1609) SIGNED** by run 50576882745 from conformance run 50571544628 (every test
+passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). `BRIEF_0159_3.md`, all 4 items:
+the hero placed from the layout alone (R240, with R199/R226), the slide's full time (R241), every logo request
+answered (R243), the hero's place in the report (R277). All four "not proven" until the Shield and the next report
+(`DONE_CHECKLIST.md` › 0.159.3). Three conformance runs failed first, all on new tests or a test's deprecation
+warning, none on the fixes. Judgement calls `JUDGEMENT_CALLS_0159_3.md`; short list `WALKTHROUGH_0159_3.md`.
+**Next:** the owner keeps 0.159.3 over Christmas; the festive run (`BRIEF_FESTIVE_RUN.md`) when the owner says go.
+
 **19 December 2026, late: a small build first, 0.159.3 (owner).** The hero jumping (R240/R199/R226) and the
 vanishing logos (R243), with R241 and R277 (owner approved items 1–4; R236 waits for the festive run): `docs/0.159/BRIEF_0159_3.md`, prompt
 `docs/0.159/START_PROMPT_BRIEF_0159_3.md`. The owner keeps it installed over Christmas; the festive run follows,
