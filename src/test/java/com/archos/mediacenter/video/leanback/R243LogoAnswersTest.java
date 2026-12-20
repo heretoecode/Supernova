@@ -191,7 +191,7 @@ public class R243LogoAnswersTest
             asked.incrementAndGet();
             return new Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200)
                 .message("OK")
-                .body(ResponseBody.create(MediaType.parse("application/json"), "{\"id\":7104,\"logos\":[]}"))
+                .body(ResponseBody.create("{\"id\":7104,\"logos\":[]}", MediaType.get("application/json")))
                 .build();
         }));
         TextView first = title();
