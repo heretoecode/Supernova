@@ -72,18 +72,8 @@ public final class SharedMetadata {
         String value = code == null ? "" : code.trim();
         if (!value.matches("[A-Za-z]{2,3}"))
             return value;
-        String lang = value.toLowerCase(java.util.Locale.ROOT);
-        if (lang.length() == 3)
-            for (String two : java.util.Locale.getISOLanguages()) {
-                try {
-                    if (new java.util.Locale(two).getISO3Language().equals(lang)) {
-                        lang = two;
-                        break;
-                    }
-                } catch (java.util.MissingResourceException unknown) {
-                    // No three-letter form for this one.
-                }
-            }
+        // R223: the one language-name step: "fre" and "fra" are both French (bibliographic codes included).
+        String lang = PreviewLanguageIcon.twoLetter(value).toLowerCase(java.util.Locale.ROOT);
         String name = new java.util.Locale(lang).getDisplayLanguage(java.util.Locale.ENGLISH);
         return name.isEmpty() || name.equalsIgnoreCase(value) ? value : name;
     }

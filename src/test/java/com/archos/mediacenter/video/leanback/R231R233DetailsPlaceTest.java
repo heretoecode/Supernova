@@ -95,6 +95,69 @@ public class R231R233DetailsPlaceTest
         }
     }
 
+    /** R221 (owner, 18 Dec): Reception ends on the same line as Key information and Technical information. */
+    @Test
+    public void receptionEndsWithTheOtherColumns() throws Exception
+    {
+        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        try {
+            PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
+            }, () -> {
+            }, uri -> {
+            });
+            TopNavigation shell = new TopNavigation(host.get(), page, i -> {
+            }, page::atTop);
+            host.get().setContentView(shell);
+            page.bindRemote(new JSONObject().put("title", "The Long Tide").put("runtime", 115), "movie", 0);
+            PreviewPagesTest.layout(shell);
+            View reception = page.findViewWithTag("semantic:details.panel.reception");
+            View key = page.findViewWithTag("semantic:details.panel.key.information");
+            View technical = page.findViewWithTag("semantic:details.panel.technical.information");
+            assertNotNull(reception);
+            assertNotNull(key);
+            int tallest = Math.max(screen(key).bottom, screen(technical).bottom);
+            assertEquals("all three columns end on one line", tallest, screen(reception).bottom, 2);
+            View first = page.findViewWithTag("details.reception.slot.0");
+            View last = page.findViewWithTag("details.reception.slot.1");
+            assertEquals("the rows share the height", first.getHeight(), last.getHeight(), 2);
+            PreviewPagesTest.capture(shell, "r221-reception-columns");
+        } finally {
+            host.pause().stop().destroy();
+        }
+    }
+
+    /** R232 (owner, 18 Dec): cast names on up to two lines; the role at the same height on every card. */
+    @Test
+    public void castNamesTakeTwoLinesAndRolesLineUp() throws Exception
+    {
+        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        try {
+            PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
+            }, () -> {
+            }, uri -> {
+            });
+            host.get().setContentView(page);
+            android.widget.LinearLayout row = new android.widget.LinearLayout(host.get());
+            for (String[] person : new String[][] {{"Alexandra Montgomery-Whitfield", "Captain"}, {"Ann Lee", "Cook"}})
+                org.robolectric.util.ReflectionHelpers.callInstanceMethod(page, "person",
+                    org.robolectric.util.ReflectionHelpers.ClassParameter.from(android.widget.LinearLayout.class, row),
+                    org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, person[0]),
+                    org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, person[1]));
+            host.get().setContentView(row);
+            PreviewPagesTest.layout(row);
+            TextView longName = row.getChildAt(0).findViewWithTag("person.name");
+            TextView shortName = row.getChildAt(1).findViewWithTag("person.name");
+            assertEquals(2, longName.getMaxLines());
+            assertEquals("the long name whole", 0, longName.getLayout().getEllipsisCount(longName.getLineCount() - 1));
+            View roleA = row.getChildAt(0).findViewWithTag("person.role");
+            View roleB = row.getChildAt(1).findViewWithTag("person.role");
+            assertEquals("the role at one height", screen(roleA).top, screen(roleB).top);
+            assertEquals(2, shortName.getMinLines());
+        } finally {
+            host.pause().stop().destroy();
+        }
+    }
+
     private static TextView find(View root, String text)
     {
         if (root instanceof TextView && text.contentEquals(((TextView) root).getText()) && root.isShown())

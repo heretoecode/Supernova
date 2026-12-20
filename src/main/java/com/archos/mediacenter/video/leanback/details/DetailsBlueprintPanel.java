@@ -168,7 +168,22 @@ final class DetailsBlueprintPanel extends LinearLayout {
         synopsisView.setVisibility(GONE);
         addView(synopsisView);
 
-        LinearLayout columns = new LinearLayout(c);
+        LinearLayout columns = new LinearLayout(c) {
+            @Override
+            protected void onMeasure(int widthSpec, int heightSpec) {
+                super.onMeasure(widthSpec, heightSpec);
+                // R221 (owner, 18 Dec): Reception grows to the tallest column's height (never shrinks below its
+                // own words); its rows share the extra.
+                View first = getChildCount() > 0 ? getChildAt(0) : null;
+                int tallest = 0;
+                for (int i = 1; i < getChildCount(); i++)
+                    tallest = Math.max(tallest, getChildAt(i).getMeasuredHeight());
+                if (first == null || first.getMeasuredHeight() >= tallest)
+                    return;
+                first.measure(MeasureSpec.makeMeasureSpec(first.getMeasuredWidth(), MeasureSpec.EXACTLY),
+                              MeasureSpec.makeMeasureSpec(tallest, MeasureSpec.EXACTLY));
+            }
+        };
         columns.setBaselineAligned(false);
         addView(columns, new LayoutParams(-1, -2));
         LinearLayout reception = column(columns, "Reception", "star", "semantic:details.panel.reception");
@@ -348,18 +363,20 @@ final class DetailsBlueprintPanel extends LinearLayout {
             rating.setBaselineAligned(false);
             rating.setMinimumHeight(dp(24));
             rating.setTag("details.reception.slot." + n);
-            rating.addView(providerMark(n, providers[n]), new LayoutParams(dp(48), dp(22)));
+            // R221 (owner, 18 Dec): taller rows with bigger marks and words fill the column, not gaps between rows.
+            rating.addView(providerMark(n, providers[n]), new LayoutParams(dp(56), dp(26)));
             LayoutParams valueSize = new LayoutParams(0, -2, 1);
             valueSize.leftMargin = dp(12);
             rating.addView(ratingValue(n, supplied), valueSize);
-            // Run 8: rows keep their own height, so a caption that wraps (720p, large text) is never cut short.
-            reception.addView(rating, new LayoutParams(-1, -2));
+            // Run 8: a row is never shorter than its words, so a caption that wraps is never cut short; R221: the
+            // rows share the rest of the column's height equally.
+            reception.addView(rating, new LayoutParams(-1, -2, 1));
         }
     }
 
     /** TMDb mark: its name in TMDb's own teal. */
     private View tmdbMark() {
-        TextView mark = text("TMDB", 15, 0xff01b4e4, true);
+        TextView mark = text("TMDB", 17, 0xff01b4e4, true);
         mark.setGravity(Gravity.CENTER);
         mark.setSingleLine(true);
         return mark;
@@ -394,7 +411,7 @@ final class DetailsBlueprintPanel extends LinearLayout {
         }
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         logo.setContentDescription(name);
-        mark.addView(logo, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
+        mark.addView(logo, new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
         return mark;
     }
 
@@ -404,7 +421,7 @@ final class DetailsBlueprintPanel extends LinearLayout {
         box.setGravity(Gravity.CENTER_VERTICAL);
         String supplied = row == TMDB_ROW ? tmdbScore : ratings.value(row);
         if (supplied == null || supplied.trim().isEmpty()) {
-            TextView missing = text(UNAVAILABLE, 13, UNKNOWN, false);
+            TextView missing = text(UNAVAILABLE, 15, UNKNOWN, false);
             missing.setTag("details.reception.score." + row);
             missing.setSingleLine(true);
             box.addView(missing, new LayoutParams(-2, -2));
@@ -438,7 +455,7 @@ final class DetailsBlueprintPanel extends LinearLayout {
             }
             return box;
         }
-        TextView score = text(supplied.isEmpty() ? "Rating unavailable" : supplied, 13, Color.WHITE, true);
+        TextView score = text(supplied.isEmpty() ? "Rating unavailable" : supplied, 15, Color.WHITE, true);
         score.setTag("details.reception.score." + row);
         score.setSingleLine(true);
         int unit = supplied.indexOf('/');

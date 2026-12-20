@@ -97,6 +97,19 @@ public final class FloatingPanel
         body.addView(line, size);
     }
 
+    /**
+     * R223 (owner, 18 Dec): a language row shows the language's flag, as the player's track lists do (a globe only
+     * when the language is unknown).
+     */
+    public static void flag(TextView value, String code)
+    {
+        View row = (View) value.getParent();
+        View mark = row == null ? null : row.findViewWithTag("icon");
+        if (mark instanceof ImageView)
+            ((ImageView) mark).setImageDrawable(new PreviewLanguageIcon(value.getContext(),
+                                                                        PreviewLanguageIcon.providerCode(code)));
+    }
+
     private LinearLayout row(String tag, String icon, String label)
     {
         return row(tag, icon, label, null);

@@ -1500,7 +1500,14 @@ public final class PreviewMoviePage extends ScrollView {
                         subtitles.add(SharedMetadata.languageName(track.language));
                 }
                 fact(technical, "Subtitles", TextUtils.join(", ", subtitles));
-                builtInSubtitles = new ArrayList<>(subtitles);
+                // R223: the panel keeps the codes, for the flags; each is named by the one language-name step.
+                LinkedHashSet<String> codes = new LinkedHashSet<>();
+                for (int n = 0; n < data.getSubtitleTrackNb(); n++) {
+                    VideoMetadata.SubtitleTrack track = data.getSubtitleTrack(n);
+                    if (track != null && !safe(track.language).isEmpty())
+                        codes.add(track.language.trim());
+                }
+                builtInSubtitles = new ArrayList<>(codes);
             }
         } else if (show != null) {
             Snapshot library = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
@@ -1999,9 +2006,18 @@ public final class PreviewMoviePage extends ScrollView {
         boolean first = true;
         for (String value : new String[] {name, safe(role)}) {
             TextView text = text(value, first ? 10 : 9);
+            text.setTag(first ? "person.name" : "person.role");
             text.setGravity(Gravity.CENTER);
-            text.setSingleLine(true);
             text.setEllipsize(TextUtils.TruncateAt.END);
+            if (first) {
+                // R232 (owner, 18 Dec: "Michael C…"): the name on up to two lines, the box always two lines tall so
+                // the role sits at the same height on every card; only a name too long for two lines ends in "…".
+                text.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+                text.setMaxLines(2);
+                text.setMinLines(2);
+            } else {
+                text.setSingleLine(true);
+            }
             text.setTextColor(first ? Color.WHITE : SupernovaStyle.TEXT_SECONDARY);
             LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
             size.topMargin = first ? dp(8) : dp(2);
@@ -2449,9 +2465,16 @@ public final class PreviewMoviePage extends ScrollView {
         if (builtInSubtitles.isEmpty())
             builtIn.add(panel.opener("subtitles.builtin.none", "sub", "None in the file", "", () -> {
             }));
-        for (String language : builtInSubtitles)
-            builtIn.add(panel.opener("subtitles.builtin:" + language, "language", language, "In the file", () -> {
-            }));
+        java.util.Set<String> named = new java.util.HashSet<>();
+        for (String code : builtInSubtitles) {
+            String language = SharedMetadata.languageName(code);
+            if (!named.add(language))
+                continue;
+            TextView value = panel.opener("subtitles.builtin:" + language, "language", language, "In the file", () -> {
+            });
+            com.archos.mediacenter.video.leanback.FloatingPanel.flag(value, code);
+            builtIn.add(value);
+        }
         // The file's own tracks are information here (they are chosen in the player): no ›, not focusable.
         for (TextView value : builtIn) {
             View row = (View)value.getParent();

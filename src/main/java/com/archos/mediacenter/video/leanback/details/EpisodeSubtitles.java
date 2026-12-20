@@ -82,7 +82,7 @@ final class EpisodeSubtitles
                 VideoMetadata.SubtitleTrack track = data.getSubtitleTrack(n);
                 if (track != null && track.language != null && !track.language.trim().isEmpty())
                 {
-                    languages.add(SharedMetadata.languageName(track.language));
+                    languages.add(track.language.trim());
                 }
             }
         }
@@ -100,10 +100,19 @@ final class EpisodeSubtitles
             builtIn.add(panel.opener("subtitles.builtin.none", "sub", "None in the file", "", () -> {
             }));
         }
-        for (String language : inside)
+        java.util.Set<String> named = new java.util.HashSet<>();
+        for (String code : inside)
         {
-            builtIn.add(panel.opener("subtitles.builtin:" + language, "language", language, "In the file", () -> {
-            }));
+            // R223: the language's name and flag (the codes are kept for the flags).
+            String language = SharedMetadata.languageName(code);
+            if (!named.add(language))
+            {
+                continue;
+            }
+            TextView value = panel.opener("subtitles.builtin:" + language, "language", language, "In the file", () -> {
+            });
+            FloatingPanel.flag(value, code);
+            builtIn.add(value);
         }
         for (TextView value : builtIn)
         {

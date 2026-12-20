@@ -290,6 +290,18 @@ public final class PreviewLanguageIcon extends Drawable {
     }
 
     /** OpenSubtitles uses zh-ca for Cantonese, not a reliable Canadian region. */
+    /**
+     * R223 (owner, 18 Dec: "fre" in Details' subtitles panel): a three-letter code, terminology or bibliographic
+     * ("fra", "fre"), as its two-letter code ("fr"); anything else unchanged.
+     */
+    public static String twoLetter(String code) {
+        if (code == null)
+            return "";
+        String value = code.trim().toLowerCase(Locale.ROOT);
+        String two = value.length() == 3 ? ISO3_TO_ISO1.get(value) : null;
+        return two != null ? two : code.trim();
+    }
+
     public static String providerCode(String code) {
         return "zh-ca".equalsIgnoreCase(code) ? "yue" : code;
     }
