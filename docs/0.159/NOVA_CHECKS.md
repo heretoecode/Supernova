@@ -15,3 +15,16 @@ Reached: aos-Video `adbadf2` (v6.6), aos-MediaLib `a97ec07`, aos-avos `1d30a44`,
 | aos-MediaLib `a97ec07` + aos-avos `1d30a44` "Pass integer file descriptors to AVOS" (a pair) | A native crash (ART abort) when the engine opens a file handed over by Android | **Take, step 2** (needs the engine rebuilt; goes with the other engine fixes) |
 | aos-Video `d6819f84` / `adbadf2f` (6.6.16, translations) | Version bump and Crowdin translations | Leave (Supernova is English only) |
 | Dependabot (Sentry 8.68, Gradle wrapper 9.9.4) | Library bumps | Leave (Sentry removed in 0.159.1; Gradle follows our own pins) |
+
+## 20 Dec 2026 (festive run, step 1, 0.159.4)
+
+Reached: aos-Video `6db5e58` (20 Dec), aos-MediaLib `a97ec07`, aos-avos `1d30a44`, aos-FileCoreLibrary `2825569`,
+aos-AVP `2ddd650` (20 Dec). New since 19 Dec: two commits, neither taken.
+
+| NOVA change | What it is | Recommendation |
+| --- | --- | --- |
+| aos-Video `6db5e58` "release notes" | NOVA's own Play Store release-notes text for 6.6.16 | Leave (NOVA's store text) |
+| aos-AVP `2ddd650` "core.mk: add googleRelease and amazonRelease bundle targets" | NOVA's build targets for its store bundles | Leave (Supernova builds on GitHub Actions; aos-AVP is not used) |
+
+Step 1 takes the three app-side changes recommended on 19 Dec (`5057d146`, `37ba078`, `2825569`); the file-descriptor
+pair waits for step 2.
