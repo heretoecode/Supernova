@@ -204,16 +204,18 @@ public class WebdavUtils {
             sardine = new OkHttpSardine(client);
             httpClients.put(cred, client);
             sardines.put(cred, sardine);
-            return sardine;
         }
-        return sardine;
+        ScanIoScope.checkpoint();
+        OkHttpClient base = httpClients.get(cred);
+        OkHttpClient scoped = ScanIoScope.client(base);
+        return scoped == base ? sardine : new OkHttpSardine(scoped);
     }
 
     public synchronized OkHttpClient getHttpClient(Uri uri) {
         NetworkCredentialsDatabase.Credential cred = NetworkCredentialsDatabase.getInstance().getCredential(uri.toString());
         if (cred == null)
             cred = new NetworkCredentialsDatabase.Credential("anonymous", "", buildKeyFromUri(uri).toString(), "", true);
-        return httpClients.get(cred);
+        return ScanIoScope.client(httpClients.get(cred));
     }
 
     private Uri buildKeyFromUri(Uri uri) {
@@ -236,7 +238,7 @@ public class WebdavUtils {
         }
 
         Request request = new Request.Builder().url(baseUrl + "/").method("OPTIONS", null).build();
-        try (Response response = sRedirectClient.newCall(request).execute()) {
+        try (Response response = ScanIoScope.client(sRedirectClient).newCall(request).execute()) {
             // A Web UI can redirect HEAD/GET to its login page while the same URL is a valid
             // WebDAV endpoint. Treat a DAV capability advertisement as authoritative and never
             // infer a DAV mount path from a browser-oriented redirect alone.
@@ -297,7 +299,7 @@ public class WebdavUtils {
      */
     private boolean isWebdavEndpoint(String url) {
         Request request = new Request.Builder().url(url).method("OPTIONS", null).build();
-        try (Response response = sRedirectClient.newCall(request).execute()) {
+        try (Response response = ScanIoScope.client(sRedirectClient).newCall(request).execute()) {
             return response.header("DAV") != null;
         } catch (IOException e) {
             log.warn("resolveRedirect: failed to validate redirect target {}", url, e);
