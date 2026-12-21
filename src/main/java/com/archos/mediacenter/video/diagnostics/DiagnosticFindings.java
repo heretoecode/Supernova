@@ -8,7 +8,7 @@ import java.util.TreeMap;
 import org.json.JSONObject;
 
 /**
- * Step 4 (owner, 6 Dec 2026: "a week without reporting"): the findings Claude needs, worked out from this report's
+ * Step 4 (owner, 6 Dec 2026: "a week without reporting"): the findings a reader needs, worked out from this report's
  * window only, so a week of use reads as a short list rather than a log. Items 4 and 5 (step timings, jobs run twice
  * at once or straight after themselves), 7 (the Home hero line), 8 (spot-checks of promised fixes), 11 (looks), 12
  * (playback quality) and 13 (marked moments); R39's memory climb as a spot-check of its own. Pure, for tests.

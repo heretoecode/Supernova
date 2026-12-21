@@ -13,7 +13,7 @@ import java.util.Map;
 
 /**
  * Step 4 items 11 and 13 (owner, 6 Dec 2026): looks measured as the app runs, each with a screen outline (the boxes on
- * screen, their places and words, no picture), so Claude sees what the owner would have seen. Measured: text ending
+ * screen, their places and words, no picture), so whoever reads the report sees what the owner would have seen. Measured: text ending
  * in "…", text clipped by its box, and a picture still blank half a second after its page was drawn. Taste (colours,
  * gaps, icons) still needs the owner's eyes; Mark this moment covers that.
  */

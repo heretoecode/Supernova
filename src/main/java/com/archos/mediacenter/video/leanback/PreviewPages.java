@@ -3164,7 +3164,7 @@ public final class PreviewPages extends FrameLayout {
 
     /**
      * P9 (owner, 27 Nov): the card leaves Continue Watching at once, watch status kept; the notice offers Undo and
-     * Reset watch status (Claude's recommendation, as Exclude from hero).
+     * Reset watch status (a recommendation, as Exclude from hero).
      */
     private void removeFromContinueWatching(Entry e) {
         PreviewHomeRows rows = new PreviewHomeRows(getContext());
