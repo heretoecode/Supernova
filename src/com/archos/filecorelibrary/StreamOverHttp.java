@@ -22,6 +22,8 @@ import android.provider.OpenableColumns;
 
 import com.archos.environment.ArchosUtils;
 import com.archos.filecorelibrary.contentstorage.ContentStorageFileEditor;
+import com.archos.filecorelibrary.jcifs.JcifsFileEditor;
+import com.archos.filecorelibrary.smbj.SmbjUtils;
 import com.jcraft.jsch.JSchException;
 import com.jcraft.jsch.SftpException;
 
@@ -62,6 +64,16 @@ public class StreamOverHttp {
 
 	private String fileMimeType;
 	private static final int BUFFER_SIZE = 8192;
+	static final int DEFAULT_UPSTREAM_BUFFER_SIZE = BUFFER_SIZE * 10;
+	private static final int JCIFS_DEFAULT_UPSTREAM_BUFFER_SIZE = 64 * 1024;
+	private static final int PLAYBACK_UPSTREAM_BUFFER_SIZE = 1024 * 1024;
+	/** Playback may batch backend reads; metadata and generic readers retain modest buffering. */
+	public enum ReadMode { DEFAULT, PLAYBACK }
+	private final ReadMode mReadMode;
+	private final int mUpstreamBufferSize;
+	private final boolean mExplicitUpstreamBufferSize;
+	private final ReadOptions mDiagnosticOptions;
+	private final StreamDiagnostics mDiagnostics;
 	private ServerSocket serverSocket;
 	private Thread mainThread;
 	private MetaFile2 mMetaFile;
@@ -70,7 +82,7 @@ public class StreamOverHttp {
 	private volatile HttpSession mActiveMediaSession;
 	private final Object mSessionLock = new Object();
 	private final Set<HttpSession> mSessions = new HashSet<>();
-	private boolean mClosed;
+	private volatile boolean mClosed;
 	private static final int MAX_SESSIONS = 16;
 	private static final int MAX_HEADER_BYTES = 65536;
 
@@ -87,31 +99,46 @@ public class StreamOverHttp {
 	private int mPosterGenericResource;
 
 	public StreamOverHttp(MetaFile2 f, String forceMimeType) throws IOException{
-		mMetaFile = f;
-		mUri= f.getUri();
-		mName = f.getName();
-		fileMimeType = forceMimeType!=null ? forceMimeType : "*/*";
-		serverSocket = new ServerSocket(0, 50, java.net.InetAddress.getByName("127.0.0.1"));
-		mainThread = new Thread(new Runnable(){
-			public void run(){
-				try {
-					while(true) {
-						Socket accept = serverSocket.accept();
-						new HttpSession(accept,fileMimeType);
-					}
-				} catch(IOException e) {
-					caughtException(e, "StreamOverHttp:StreamOverHttp", "IOException for " + mUri);
-				}
-			}
+		this(f, forceMimeType, ReadMode.DEFAULT);
+	}
 
-		});
-		mainThread.setName("Stream over HTTP");
-		mainThread.setDaemon(true);
-		mainThread.start();
+	public StreamOverHttp(MetaFile2 f, String forceMimeType, ReadMode readMode) throws IOException{
+		this(f.getUri(), f, forceMimeType, readMode, DEFAULT_UPSTREAM_BUFFER_SIZE, false);
 	}
     public StreamOverHttp(final Uri uri, final String forceMimeType) throws IOException{
+		this(uri, forceMimeType, ReadMode.DEFAULT);
+	}
+
+	public StreamOverHttp(Uri uri, String forceMimeType, ReadMode readMode) throws IOException{
+		this(uri, null, forceMimeType, readMode, DEFAULT_UPSTREAM_BUFFER_SIZE, false);
+	}
+
+	// Package-private overload for controlled transfer benchmarks.
+	StreamOverHttp(final Uri uri, final String forceMimeType, int upstreamBufferSize) throws IOException{
+		this(uri, null, forceMimeType, ReadMode.DEFAULT, upstreamBufferSize, true);
+	}
+
+	private StreamOverHttp(Uri uri, MetaFile2 file, String forceMimeType, ReadMode readMode, int upstreamBufferSize, boolean explicitUpstreamBufferSize) throws IOException{
+        this(uri, file, forceMimeType, readMode, upstreamBufferSize, explicitUpstreamBufferSize, null, null);
+    }
+
+    StreamOverHttp(Uri uri, String mime, int buffer, ReadOptions options, StreamDiagnostics diagnostics) throws IOException {
+        this(uri, null, mime, ReadMode.PLAYBACK, buffer, true, options, diagnostics);
+    }
+
+    private StreamOverHttp(Uri uri, MetaFile2 file, String forceMimeType, ReadMode readMode,
+            int upstreamBufferSize, boolean explicitUpstreamBufferSize,
+            ReadOptions diagnosticOptions, StreamDiagnostics diagnostics) throws IOException {
+        mDiagnosticOptions = diagnosticOptions;
+        mDiagnostics = diagnostics;
+		if (upstreamBufferSize <= 0) throw new IllegalArgumentException("Upstream buffer size must be positive");
+		if (readMode == null) throw new NullPointerException("readMode");
+		mReadMode = readMode;
+		mUpstreamBufferSize = upstreamBufferSize;
+		mExplicitUpstreamBufferSize = explicitUpstreamBufferSize;
+		mMetaFile = file;
 		mUri = uri;
-		mName = FileUtils.getName(mUri);
+		mName = file != null ? file.getName() : FileUtils.getName(uri);
         fileMimeType = forceMimeType!=null ? forceMimeType : "*/*";
         serverSocket = new ServerSocket(0, 50, java.net.InetAddress.getByName("127.0.0.1"));
         mainThread = new Thread(new Runnable(){
@@ -122,7 +149,7 @@ public class StreamOverHttp {
                         new HttpSession(accept,fileMimeType);
                     }
                 } catch(IOException e) {
-					caughtException(e, "StreamOverHttp:StreamOverHttp", "IOException for " + mUri);
+					if (!mClosed) caughtException(e, "StreamOverHttp:StreamOverHttp", "IOException for " + mUri);
 				}
             }
 
@@ -132,7 +159,27 @@ public class StreamOverHttp {
         mainThread.start();
     }
 
-	private static final String[] SUBTITLES_ARRAY = { "idx", "smi", "ssa", "ass", "srr", "srt", "sub", "mpl", "txt","xml", "vtt"};
+	int upstreamBufferSize(FileEditor editor, boolean primaryMedia) {
+		// Keep metadata/sidecar jcifs reads within one SMB2 credit. Playback retains
+		// large refills for throughput; explicit benchmarks retain their requested size.
+		if (editor instanceof JcifsFileEditor) {
+			if (!primaryMedia) return JCIFS_DEFAULT_UPSTREAM_BUFFER_SIZE;
+			if (mExplicitUpstreamBufferSize) return mUpstreamBufferSize;
+			return mReadMode == ReadMode.PLAYBACK ? PLAYBACK_UPSTREAM_BUFFER_SIZE : JCIFS_DEFAULT_UPSTREAM_BUFFER_SIZE;
+		}
+		// smb:// may select SMBJ, which already prefetches.
+		return primaryMedia ? mUpstreamBufferSize : DEFAULT_UPSTREAM_BUFFER_SIZE;
+	}
+
+	private static final String[] SUBTITLES_ARRAY = { "idx", "smi", "ssa", "ass", "srr", "srt", "sub", "mpl", "txt","xml", "vtt", "sup"};
+
+	MetaFile2 getMetaFile(Uri uri) throws Exception {
+		return MetaFile2Factory.getMetaFileForUrl(uri);
+	}
+
+	FileEditor getFileEditor(Uri uri) {
+		return FileEditorFactory.getFileEditorForUrl(uri, ArchosUtils.getGlobalContext());
+	}
 
 	public List<MetaFile2> getSubtitleList(Uri video) throws SftpException, AuthenticationException, JSchException, IOException {
 		if(mSubList!=null)
@@ -212,7 +259,9 @@ public class StreamOverHttp {
 		private boolean supersedableMediaRequest;
 		private volatile boolean forceClosed;
 		private boolean responseStarted;
+		private int upstreamBufferSize = DEFAULT_UPSTREAM_BUFFER_SIZE;
 		private int cleanupTasks = 1; // guarded by mSessionLock; includes the worker
+		private boolean cooperativeCancellation; // guarded by this session's monitor
 
 		HttpSession(Socket socket, String fileMimeType) {
 			this.socket = socket;
@@ -250,11 +299,29 @@ public class StreamOverHttp {
 			try { socket.close(); } catch (IOException ignored) { }
 		}
 
-		private void closeInput(InputStream input) {
-			if (input == null) return;
-			try { input.close(); }
-			catch (Exception e) { caughtException(e, "StreamOverHttp:closeInput", "Closing upstream input"); }
-		}
+        private boolean workerClosingInput; // guarded by this
+
+        private void closeInput(InputStream input) {
+            if (input == null) return;
+            boolean owner = Thread.currentThread() == worker;
+            boolean interrupted = false;
+            if (owner) {
+                synchronized (this) {
+                    workerClosingInput = true;
+                    // A cancelled read may leave the flag set. Protocol CLOSE still
+                    // needs to acquire credits / wait for its own response.
+                    interrupted = Thread.interrupted();
+                }
+            }
+            try { input.close(); }
+            catch (Exception e) { caughtException(e, "StreamOverHttp:closeInput", "Closing upstream input"); }
+            finally {
+                if (owner) {
+                    synchronized (this) { workerClosingInput = false; }
+                    if (interrupted) Thread.currentThread().interrupt();
+                }
+            }
+        }
 
 		private synchronized InputStream takeInput() {
 			InputStream input = is;
@@ -264,6 +331,7 @@ public class StreamOverHttp {
 
 		private void publishInput(InputStream input) throws IOException {
 			if (input == null) throw new IOException("No upstream input");
+			if (mDiagnostics != null) input = mDiagnostics.track(input, this::isCancelled);
 			synchronized (this) {
 				if (!isCancelled()) { is = input; return; }
 			}
@@ -271,13 +339,26 @@ public class StreamOverHttp {
 			throw new IOException("Request cancelled while opening input");
 		}
 
+		private volatile long cancellationStarted;
 		private void cancel() {
+			boolean cooperative;
 			synchronized (this) {
 				if (forceClosed) return;
 				forceClosed = true;
+				if (mDiagnostics != null) {
+					cancellationStarted = System.nanoTime();
+					mDiagnostics.cancelled.incrementAndGet();
+				}
+				cooperative = cooperativeCancellation;
+                // Keep this decision atomic with entry into closeInput(). Never
+                // interrupt an owner already cleaning up a remote handle.
+                if (!cooperative && !workerClosingInput) worker.interrupt();
 			}
 			closeSocket();
-			worker.interrupt();
+			// Interrupting a jcifs response wait retires its shared SMB transport.
+			// Let the owner finish the outstanding operation (or its backend timeout)
+			// and close the input in finally, without racing read/open against close.
+			if (cooperative) return;
 			// Some backends need close() to unblock read(), and close itself may wait
 			// for network I/O. Never make playback stop or the replacement request wait.
 			InputStream input;
@@ -296,10 +377,24 @@ public class StreamOverHttp {
 			}
 		}
 
+		private synchronized void prepareUpstream(Uri uri) throws IOException {
+			if (isCancelled()) throw new IOException("Request cancelled");
+			// Metadata and directory listing can use jcifs before an input exists.
+			// Once selected, retain this policy through the worker's final close.
+			if (uri != null && "smb".equalsIgnoreCase(uri.getScheme()) && !SmbjUtils.isSMBjEnabled())
+				cooperativeCancellation = true;
+		}
+
 		private void finishTask() {
 			synchronized (mSessionLock) {
 				// Keep stalled closes in the admission limit as well as stalled reads.
-				if (--cleanupTasks == 0) mSessions.remove(this);
+				if (--cleanupTasks == 0) {
+                    mSessions.remove(this);
+                    if (mDiagnostics != null && cancellationStarted != 0)
+                        mDiagnostics.maxCancellationNanos.accumulateAndGet(
+                                System.nanoTime() - cancellationStarted, Math::max);
+                    mSessionLock.notifyAll();
+                }
 				if (mActiveMediaSession == this) mActiveMediaSession = null;
 			}
 		}
@@ -374,15 +469,19 @@ public class StreamOverHttp {
 
 		private void openInputStream() throws Exception {
 			String path = readRequest();
+			prepareUpstream(mUri);
+			NetworkInitialization.awaitReadyForSmb(mUri, ArchosUtils.getGlobalContext());
+			if (isCancelled()) throw new IOException("Request cancelled");
 			boolean isAskingPoster = false;
 			canSeek = true;
 			if(mMetaFile==null&&mUri!=null) {
 				try {
-					mMetaFile = MetaFile2Factory.getMetaFileForUrl(mUri);
+					mMetaFile = getMetaFile(mUri);
 				} catch(Exception e) {
 					caughtException(e, "StreamOverHttp:openInputStream", "InterruptedException retrieving metafile");
 				}
 			}
+			if (isCancelled()) throw new IOException("Request cancelled");
 			/*
 				some players like MXPlayer try to find subs associated with http urls
 			 */
@@ -410,8 +509,10 @@ public class StreamOverHttp {
 				String name = FileUtils.getName(Uri.parse(path));
 				if(mPosterLocalUri!=null&&name!=null&&name.equals(FileUtils.getName(mPosterLocalUri))){//if asking for poster
 					isAskingPoster = true;
-					if(!isResourcePoster(mPosterLocalUri))
-						metaFile2 = MetaFile2Factory.getMetaFileForUrl(mPosterLocalUri);
+					if(!isResourcePoster(mPosterLocalUri)) {
+						prepareUpstream(mPosterLocalUri);
+						metaFile2 = getMetaFile(mPosterLocalUri);
+					}
 				} else {
 					if (!mName.equals(name)) {
 						List<MetaFile2> subs = getSubtitleList(mUri);
@@ -444,7 +545,10 @@ public class StreamOverHttp {
 				return;
 			}
 			Uri target = metaFile2 != null ? metaFile2.getUri() : mUri;
-			FileEditor editor = FileEditorFactory.getFileEditorForUrl(target, ArchosUtils.getGlobalContext());
+			prepareUpstream(target);
+			FileEditor editor = getFileEditor(target);
+			if (mDiagnostics != null) mDiagnostics.backends.add(editor.getClass().getSimpleName());
+			upstreamBufferSize = upstreamBufferSize(editor, supersedableMediaRequest);
 			if (metaFile2 != null && metaFile2.length() > 0) length = metaFile2.length();
 			try {
 				long editorLength = editor.length();
@@ -465,7 +569,7 @@ public class StreamOverHttp {
 			resolveRange();
 			try {
 				if (isCancelled()) throw new IOException("Request cancelled");
-				publishInput(editor.getInputStream(requestedStart));
+				publishInput(editor.getInputStream(requestedStart, readOptions()));
 				// HTTP/WebDAV editors may learn the total size only from opening
 				// their response. Keep range support when metadata did not know it.
 				if (length < 0) {
@@ -476,7 +580,7 @@ public class StreamOverHttp {
 						if (requestedStart > 0) {
 							closeInput(takeInput());
 							if (isCancelled()) throw new IOException("Request cancelled");
-							publishInput(editor.getInputStream(requestedStart));
+							publishInput(editor.getInputStream(requestedStart, readOptions()));
 						}
 					}
 				}
@@ -485,9 +589,21 @@ public class StreamOverHttp {
 				canSeek = false;
 				partialResponse = false;
 				requestedStart = 0;
-				publishInput(editor.getInputStream());
+				publishInput(readOptions().wrap(editor.getInputStream()));
 			}
 		}
+
+        private ReadOptions readOptions() {
+            boolean bounded = partialResponse && requestedEnd < length - 1;
+            long count = partialResponse ? requestedEnd - requestedStart + 1 : length;
+            ReadOptions.Purpose purpose = supersedableMediaRequest
+                    && (mReadMode == ReadMode.PLAYBACK || mExplicitUpstreamBufferSize)
+                    ? ReadOptions.Purpose.PLAYBACK : ReadOptions.Purpose.METADATA;
+            ReadOptions tuning = mDiagnosticOptions;
+            return tuning == null ? new ReadOptions(purpose, count, bounded)
+                    : new ReadOptions(purpose, count, bounded, tuning.sftpDepth,
+                            tuning.requestBytes, tuning.smbjAccess);
+        }
 
 		private void handleResponse() throws IOException {
 			if (isCancelled()) return;
@@ -540,6 +656,19 @@ public class StreamOverHttp {
 		return Uri.parse(url);
 	}
 
+    /** Diagnostic cleanup barrier, including asynchronous backend close tasks. */
+    boolean awaitIdle(long timeoutMillis) throws InterruptedException {
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
+        synchronized (mSessionLock) {
+            while (!mSessions.isEmpty()) {
+                long left = deadline - System.nanoTime();
+                if (left <= 0) return false;
+                java.util.concurrent.TimeUnit.NANOSECONDS.timedWait(mSessionLock, left);
+            }
+            return true;
+        }
+    }
+
 	public void close() {
 		List<HttpSession> sessions;
 		synchronized (mSessionLock) {
@@ -573,6 +702,7 @@ public class StreamOverHttp {
 			if (count == 0) throw new IOException("Upstream read made no progress");
 			if (session != null && session.isCancelled()) return;
 			out.write(buffer, 0, count);
+			if (mDiagnostics != null) mDiagnostics.deliveredBytes.addAndGet(count);
 			if (remaining > 0) remaining -= count;
 		}
 	}
@@ -582,11 +712,12 @@ public class StreamOverHttp {
 	 */
 	private void sendResponse(Socket socket, String status, String mimeType, Properties header, InputStream isInput, long sendCount, byte[] buf, String errMsg, HttpSession session) throws IOException {
 		if (log.isDebugEnabled()) log.debug("sendResponse");
-		BufferedInputStream bin = null;
+		InputStream bin = null;
 		try {
 			OutputStream out = socket.getOutputStream();
 			PrintWriter pw = new PrintWriter(out);
-			if (isInput != null) bin = new BufferedInputStream(isInput, BUFFER_SIZE*10);
+			if (isInput != null) bin = bufferResponseInput(isInput, sendCount,
+					session != null ? session.upstreamBufferSize : DEFAULT_UPSTREAM_BUFFER_SIZE);
 			{
 				String retLine = "HTTP/1.0 " + status + " \r\n";
 				pw.print(retLine);
@@ -624,5 +755,38 @@ public class StreamOverHttp {
 			}
 			// HttpSession owns upstream close, including cancellation during read().
 		}
+	}
+
+	/** Limit refills, not just socket writes, so a short range never fetches the following bytes. */
+	static InputStream bufferResponseInput(InputStream input, long length, int bufferSize) {
+		if (bufferSize <= 0) throw new IllegalArgumentException("Upstream buffer size must be positive");
+		if (length < 0) return new BufferedInputStream(input, bufferSize);
+		InputStream bounded = new InputStream() {
+			private long remaining = length;
+
+			@Override public int read() throws IOException {
+				if (remaining == 0) return -1;
+				int value = input.read();
+				if (value >= 0) remaining--;
+				return value;
+			}
+
+			@Override public int read(byte[] b, int off, int len) throws IOException {
+				if (off < 0 || len < 0 || len > b.length - off) throw new IndexOutOfBoundsException();
+				if (len == 0) return 0;
+				if (remaining == 0) return -1;
+				int count = input.read(b, off, (int)Math.min(remaining, len));
+				if (count > 0) remaining -= count;
+				return count;
+			}
+
+			@Override public int available() throws IOException {
+				return (int)Math.min(remaining, input.available());
+			}
+
+			@Override public void close() throws IOException { input.close(); }
+		};
+		if (length == 0) return bounded;
+		return new BufferedInputStream(bounded, (int)Math.min(length, bufferSize));
 	}
 }

@@ -15,6 +15,7 @@
 package com.archos.filecorelibrary.sftp;
 
 import android.net.Uri;
+import com.archos.filecorelibrary.ConnectionLocks;
 
 import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase;
 import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase.Credential;
@@ -33,6 +34,7 @@ public class SFTPSession {
 
     private static final Logger log = LoggerFactory.getLogger(SFTPSession.class);
 
+    private final ConnectionLocks connectionLocks = new ConnectionLocks();
     private static SFTPSession sshSession = null;
     //Keep a cached Session ( = connection) per server
     private ConcurrentHashMap<Credential, Session> currentSessions;
@@ -42,73 +44,69 @@ public class SFTPSession {
         usedSessions = new ConcurrentHashMap<>();
     }
 
-	public static SFTPSession getInstance(){
+	public static synchronized SFTPSession getInstance(){
 		if(sshSession==null)
 			sshSession= new SFTPSession();
 		return sshSession;
 	}
 
-	public synchronized Channel getSFTPChannel(Uri cred) throws JSchException{
-        if (log.isDebugEnabled()) log.debug("getSFTPChannel: opening sftp channel for {}", cred);
-        Session session = getSession(cred);
-        if(session !=null){
-            try {
-                Channel channel = session.openChannel("sftp");
-                channel.connect();
-                acquireSession(channel);
-                return channel;
-            } catch (JSchException e) {
-                //channel isn't openable, we have to reset the session !
-                log.warn("getSFTPChannel: failed to open channel for {}, resetting session and retrying", cred, e);
-                removeSession(cred);
-                Session session2 = getSession(cred);
-                if (session2 != null) {
-                    try {
-
-                        Channel channel;
-                        channel = session2.openChannel("sftp");
-                        channel.connect();
-                        acquireSession(channel);
-                        return channel;
-                    } catch (JSchException e1) {
-                        log.warn("getSFTPChannel: retry failed for {}", cred, e1);
-                        throw e1;
-                    }
-                }
-            }
-        }
-        return null;
+    public Channel getSFTPChannel(Uri cred) throws JSchException {
+        synchronized (connectionLocks.forUri(cred)) { return getSFTPChannelLocked(cred); }
     }
 
-    private synchronized void acquireSession(Channel channel){
+    private Channel getSFTPChannelLocked(Uri cred) throws JSchException {
+        for (int attempt = 0; attempt < 2; attempt++) {
+            Channel channel = null;
+            boolean acquired = false;
+            try {
+                channel = getSession(cred).openChannel("sftp");
+                channel.connect();
+                acquireSession(channel);
+                acquired = true;
+                return channel;
+            } catch (JSchException failure) {
+                removeSession(cred);
+                if (attempt == 1) throw failure;
+            } finally {
+                if (!acquired && channel != null) channel.disconnect();
+            }
+        }
+        throw new JSchException("Unable to open SFTP channel");
+    }
+
+    private void acquireSession(Channel channel){
         try {
             Session session = channel.getSession();
-            if (log.isTraceEnabled()) log.trace("acquireSession: acquiring channel {} for session {}", channel, session);
-            HashSet<Channel> channels = usedSessions.get(session);
-            if(channels == null) {
-                channels = new HashSet<>();
-                usedSessions.put(session, channels);
+            synchronized (session) {
+                if (log.isTraceEnabled()) log.trace("acquireSession: acquiring channel {} for session {}", channel, session);
+                HashSet<Channel> channels = usedSessions.get(session);
+                if(channels == null) {
+                    channels = new HashSet<>();
+                    usedSessions.put(session, channels);
+                }
+                channels.add(channel);
             }
-            channels.add(channel);
         } catch (JSchException e) {
             log.warn("acquireSession: failed to get session for channel {}", channel, e);
         }
     }
 
-    public synchronized void releaseSession(Channel channel) {
+    public void releaseSession(Channel channel) {
         try {
             Session session = channel.getSession();
-            if (log.isTraceEnabled()) log.trace("releaseSession: releasing channel {} for session {}", channel, session);
-            HashSet<Channel> channels = usedSessions.get(session);
-            boolean deleted = channels.remove(channel);
-            //We already deleted this channel before
-            if(!deleted) return;
-            if(channels.isEmpty()) {
-                //If this is our current session for this credential, keep it
-                if(currentSessions.values().contains(session)) return;
-                if (log.isDebugEnabled()) log.debug("releaseSession: no more channels in use, disconnecting session {}", session);
-                session.disconnect();
-                usedSessions.remove(session);
+            synchronized (session) {
+                if (log.isTraceEnabled()) log.trace("releaseSession: releasing channel {} for session {}", channel, session);
+                HashSet<Channel> channels = usedSessions.get(session);
+                // A failed acquisition or repeated close need not have a usage entry.
+                if (channels == null || !channels.remove(channel)) return;
+                if(channels.isEmpty()) {
+                    usedSessions.remove(session);
+                    // Keep the cached connection, but no empty usage entry.
+                    if(currentSessions.values().contains(session)) return;
+                    if (log.isDebugEnabled()) log.debug("releaseSession: no more channels in use, disconnecting session {}", session);
+                    session.disconnect();
+                    usedSessions.remove(session);
+                }
             }
         } catch (Exception e) {
             log.warn("releaseSession: failed to release channel {}", channel, e);
@@ -121,22 +119,23 @@ public class SFTPSession {
     For instance, scraping will ls / then ls /data, which would normally close the sftp connection
     on every request
      */
-    public synchronized void removeSession(Uri cred) {
-        if (log.isDebugEnabled()) log.debug("removeSession: removing session(s) for {}", cred);
-        for(Credential c : currentSessions.keySet()){
-            Uri uri = Uri.parse(c.getUriString());
-            if(!uri.getHost().equals(cred.getHost()) || uri.getPort()!=cred.getPort())
-                continue;
-            Session s = currentSessions.get(c);
-            boolean doNotDisconnect = usedSessions.get(s) != null;
-            //If doNotDisconnect is true, it means there are still channels opened
-            //Since we are removing this session from currentSessions
-            //The session will be disconnected in releaseChannel
-            if(!doNotDisconnect) {
-                if (log.isTraceEnabled()) log.trace("removeSession: disconnecting session {} for {}", s, c);
-                s.disconnect();
+    public void removeSession(Uri cred) {
+        synchronized (connectionLocks.forUri(cred)) {
+            for (Credential c : currentSessions.keySet()) {
+                Uri uri = Uri.parse(c.getUriString());
+                if (connectionLocks.forUri(uri) != connectionLocks.forUri(cred)) continue;
+                Session session = currentSessions.get(c);
+                if (session == null) continue;
+                synchronized (session) {
+                    currentSessions.remove(c, session);
+                    HashSet<Channel> channels = usedSessions.get(session);
+                    if (channels == null || channels.isEmpty()) {
+                        usedSessions.remove(session);
+                        session.disconnect();
+                    }
+                    // Active retired sessions are closed by their last owner.
+                }
             }
-            currentSessions.remove(c);
         }
     }
 
@@ -145,8 +144,12 @@ public class SFTPSession {
         return uri.buildUpon().path("").build();
     }
 
+    public Session getSession(Uri path) throws JSchException {
+        synchronized (connectionLocks.forUri(path)) { return getSessionLocked(path); }
+    }
+
     @SuppressWarnings("deprecation") // session.setPassword(String): legacy JSch API
-    public synchronized Session getSession(Uri path) throws JSchException{
+    private Session getSessionLocked(Uri path) throws JSchException{
         String username="anonymous";
 
         String password = "";
@@ -198,6 +201,7 @@ public class SFTPSession {
             currentSessions.put(cred, session);
             return session;
         } catch (JSchException e) {
+            if (session != null) session.disconnect();
             log.warn("getSession: failed to open new session for {}", path, e);
             throw e;
 

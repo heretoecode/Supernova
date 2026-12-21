@@ -19,6 +19,7 @@ import static com.archos.filecorelibrary.FileUtils.encodeUri;
 
 import android.content.Context;
 import android.net.Uri;
+import com.archos.filecorelibrary.ConnectionLocks;
 
 import androidx.preference.PreferenceManager;
 
@@ -30,7 +31,6 @@ import net.schmizz.sshj.DefaultConfig;
 import net.schmizz.sshj.SSHClient;
 import net.schmizz.sshj.connection.ConnectionException;
 import net.schmizz.sshj.sftp.SFTPClient;
-import net.schmizz.sshj.transport.verification.PromiscuousVerifier;
 import net.schmizz.sshj.userauth.UserAuthException;
 
 import org.slf4j.Logger;
@@ -44,6 +44,7 @@ public class SshjUtils {
     private static final Logger log = LoggerFactory.getLogger(SshjUtils.class);
     static private ConcurrentHashMap<NetworkCredentialsDatabase.Credential, SSHClient> sshClients = new ConcurrentHashMap<>();
     static private ConcurrentHashMap<NetworkCredentialsDatabase.Credential, SFTPClient> sftpClients = new ConcurrentHashMap<>();
+    private static final ConnectionLocks connectionLocks = new ConnectionLocks();
     private static Context mContext;
     // singleton, volatile to make double-checked-locking work correctly
     private static volatile SshjUtils sInstance;
@@ -70,7 +71,14 @@ public class SshjUtils {
         if (log.isDebugEnabled()) log.debug("SshjUtils: initializing contexts");
     }
 
-    public synchronized SSHClient getSshClient(Uri uri) throws IOException, AuthenticationException {
+    public SSHClient getSshClient(Uri uri) throws IOException, AuthenticationException {
+        // Creation and retirement use the same endpoint monitor.
+        synchronized (connectionLocks.forUri(uri)) {
+            return getSshClientLocked(uri);
+        }
+    }
+
+    private SSHClient getSshClientLocked(Uri uri) throws IOException, AuthenticationException {
         try {
             NetworkCredentialsDatabase.Credential cred = NetworkCredentialsDatabase.getInstance().getCredential(uri.toString());
             if (cred == null)
@@ -81,6 +89,13 @@ public class SshjUtils {
             int port = uri.getPort();
             SSHClient sshClient = sshClients.get(cred);
             if (sshClient == null || !sshClient.isConnected()) {
+                // An SFTP client belongs to one SSH transport; never reuse it after reconnect.
+                closeSFTPClient(uri);
+                sshClients.remove(cred);
+                if (sshClient != null) {
+                    try { sshClient.close(); }
+                    catch (IOException e) { log.debug("Unable to close stale SSH connection", e); }
+                }
                 if (log.isTraceEnabled()) log.trace("getSshClient: sshClient is null or not connected for {}, connecting to {}", uri, server);
                 DefaultConfig sshjConfig = new DefaultConfig();
                 sshClient = new SSHClient(sshjConfig);
@@ -91,9 +106,15 @@ public class SshjUtils {
                     }
                     public java.util.List<String> findExistingAlgorithms(String hostname,int port) { return java.util.Collections.emptyList(); }
                 });
-                if (port != -1) sshClient.connect(server, port);
-                else sshClient.connect(server);
-                sshClient.authPassword(username, password.toCharArray());
+                try {
+                    if (port != -1) sshClient.connect(server, port);
+                    else sshClient.connect(server);
+                    sshClient.authPassword(username, password.toCharArray());
+                } catch (IOException | RuntimeException failure) {
+                    try { sshClient.close(); }
+                    catch (IOException closeFailure) { failure.addSuppressed(closeFailure); }
+                    throw failure;
+                }
                 sshClients.put(cred, sshClient);
             } else {
                 if (log.isTraceEnabled()) log.trace("getSshClient: found non null connected sshClient for {}", uri);
@@ -116,14 +137,19 @@ public class SshjUtils {
         }
     }
 
-    public static synchronized void disconnectSshClient(Uri uri) {
+    public static void disconnectSshClient(Uri uri) {
+        synchronized (connectionLocks.forUri(uri)) { disconnectSshClientLocked(uri); }
+    }
+
+    private static void disconnectSshClientLocked(Uri uri) {
+        closeSFTPClient(uri);
         NetworkCredentialsDatabase.Credential cred = NetworkCredentialsDatabase.getInstance().getCredential(uri.toString());
         try {
             if (cred == null)
                 cred = new NetworkCredentialsDatabase.Credential("anonymous", "", buildKeyFromUri(uri).toString(), "", true);
             SSHClient sshClient = sshClients.get(cred);
-            if (sshClient != null && sshClient.isConnected()) {
-                sshClient.disconnect();
+            if (sshClient != null) {
+                sshClient.close();
                 if (log.isTraceEnabled()) log.trace("disconnectSshClient: sshClient disconnected for {}", uri);
             }
         } catch (IOException e) {
@@ -134,7 +160,13 @@ public class SshjUtils {
         }
     }
 
-    public synchronized SFTPClient getSFTPClient(Uri uri) throws IOException, AuthenticationException {
+    public SFTPClient getSFTPClient(Uri uri) throws IOException, AuthenticationException {
+        synchronized (connectionLocks.forUri(uri)) {
+            return getSFTPClientLocked(uri);
+        }
+    }
+
+    private SFTPClient getSFTPClientLocked(Uri uri) throws IOException, AuthenticationException {
         NetworkCredentialsDatabase.Credential cred = NetworkCredentialsDatabase.getInstance().getCredential(uri.toString());
         if (cred == null)
             cred = new NetworkCredentialsDatabase.Credential("anonymous", "", buildKeyFromUri(uri).toString(), "", true);
@@ -156,7 +188,11 @@ public class SshjUtils {
         return sftpClient;
     }
 
-    public static synchronized void closeSFTPClient(Uri uri)  {
+    public static void closeSFTPClient(Uri uri) {
+        synchronized (connectionLocks.forUri(uri)) { closeSFTPClientLocked(uri); }
+    }
+
+    private static void closeSFTPClientLocked(Uri uri) {
         NetworkCredentialsDatabase.Credential cred = NetworkCredentialsDatabase.getInstance().getCredential(uri.toString());
         try {
             if (cred == null)
