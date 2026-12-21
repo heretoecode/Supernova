@@ -1,7 +1,9 @@
 # Page sheet: Trakt list row (Home)
 
 The one place to build the Trakt list row from. Designed 16 Nov (`trakt-list-row/trakt-optB-*`); redrawn and approved on
-today's rules 30 Nov (`trakt-list-row/tv-v3/01`–`05`, Drive "2026-11-30 Trakt list row v3", latest of each). RULES §8
+today's rules 30 Nov (`trakt-list-row/tv-v3/01`–`05`, Drive "2026-11-30 Trakt list row v3", latest of each). **Redrawn 21 Dec** on today's rules:
+`trakt-list-row/tv-v4/01`–`05`, `03b` (Drive "2026-12-21 Trakt list row v4"), awaiting the owner's check; see the last
+section. RULES §8
 (steppers), §9 (choice lists), §11 (panels), §14c–d (rows, cards), §15 (one keyboard, paste from the phone app), §16
 (fade bands), §18 (streaming), §18b (signing in never starts tracking).
 
@@ -23,3 +25,14 @@ Your services wins. Checked every day; the row hides while nothing is available;
 
 ## Never
 Stacked panels; Android's keyboard; turning on Trakt scrobbling or sync by signing in.
+
+## Redrawn 21 Dec 2026 on today's rules (awaiting the owner's check)
+Redrawn by the discussion session on RULES.md as of 21 Dec (pure black speckle, 66 px boxes, plain buttons at rest, panels and lists over the same spot, the one keyboard without Done or Cancel, the new two-ring mark). Nothing in the behaviour below changed. **Once the owner has checked them, these frames replace the earlier ones** and the frame names in this sheet point at them. Judgement calls are listed per sheet below.
+- **What changed:** Customise Home in its current form (groups Shown On Home · Hidden, centred headings with lines);
+  Home scrolled to its foot in `01` so the Customise Home button shows, with the panel clear of it; the window has
+  **no title** (opened from a named row, RULES §11); the one keyboard in `03` (outlined, mic, Delete word, no Done or
+  Cancel: Back closes it and keeps the text, the list filters live underneath); the sign-in in `03b` is the current
+  Trakt pop-up content (code, QR code, status line, New code) shown in place in Your Lists; Maximum items is a stepper
+  with ‹ › always shown; cards are design A with the service logos in full colour, no background.
+- **Judgement calls:** the window keeps its two columns at 1656 px wide (list 760 px); the scroll hint at the foot of
+  the list is a down arrow with the rows fading above it (fade bands); "On your services" reads "21 of 48" as a value.
