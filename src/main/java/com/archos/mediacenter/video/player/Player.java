@@ -701,7 +701,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
             if ((mAudioFilter != 0) || (mNightModeOn != 0))
                 mMediaPlayer.setAudioFilter(mAudioFilter, mNightModeOn);
             if (mAvDelay != 0)
-                mMediaPlayer.setAvDelay(mAvDelay);
+                mMediaPlayer.setAvDelay(audioOutput.forEngine(mAvDelay, passthroughWanted()));
             if (mAvSpeed != 1.0f)
                 mMediaPlayer.setAvSpeed(mAvSpeed);
             if (log.isTraceEnabled())
@@ -1059,6 +1059,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         mHandler.removeCallbacks(mRefreshRateCheckerAsync);
         seekLoading().reset();
         mMediaPlayer = null; // callbacks from this instance are now obsolete
+        audioOutput.reset();
         mCurrentState = STATE_IDLE;
         mMetadataReady = false;
         mIsBusy = false;
@@ -2283,9 +2284,24 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         mResumeCtx.setAvDelay(delay);
         if (isInPlaybackState())
         {
-            mMediaPlayer.setAvDelay(delay);
+            mMediaPlayer.setAvDelay(audioOutput.forEngine(delay, passthroughWanted()));
         }
-    };
+    }
+
+    private final AudioOutputState audioOutput = new AudioOutputState();
+
+    private boolean passthroughWanted()
+    {
+        return CustomApplication.isPassthroughSupported() &&
+            Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(mContext)
+                                 .getString("force_audio_passthrough_multiple", "0")) > 0;
+    }
+
+    /** The longest the sound can be held back now, in ms. */
+    int longestAudioDelay()
+    {
+        return audioOutput.longestDelay(passthroughWanted());
+    }
 
     public void setAvSpeed(float speed)
     {
@@ -2654,6 +2670,10 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
             return true;
         case AvosMediaPlayer.MEDIA_INFO_SEEK_PICTURE_FAILED:
             seekLoading().result(mp, extra, SeekLoadingSignal.State.FAILED);
+            return true;
+        case IMediaPlayer.MEDIA_INFO_AUDIO_OUTPUT_COMPRESSED:
+            if (audioOutput.reported(extra, passthroughWanted()) && mResumeCtx.mAvDelay < 0 && isInPlaybackState())
+                mp.setAvDelay(audioOutput.forEngine(mResumeCtx.mAvDelay, passthroughWanted()));
             return true;
         case 3: // Android MEDIA_INFO_VIDEO_RENDERING_START, also forwarded by compatible backends.
             if (mp == mMediaPlayer)
