@@ -1,5 +1,17 @@
 # Brief: the festive run, four builds in steps (owner, 19 Dec 2026)
 
+**Order changed (owner, 21 Dec 2026; overrides the order and version numbers below).** Build in this order:
+**step 1 (0.159.4, refinement) → step 3 (0.159.5, speed) → STOP → step 2 (0.159.6, engine) → step 4 (0.160.1).**
+- **No stop between step 1 and step 3.** When 0.159.4 is signed and its paperwork done, carry straight on with
+  step 3's NOVA check and items as 0.159.5. Step 3's NOVA check covers only what is new since step 1's.
+- **Stop after 0.159.5 is signed** (one short message, as in "How the run goes" › 6): the owner raises the thinking
+  level for steps 2 and 4, then answers "continue".
+- **Step 2 then step 4 may run without a stop between them** if the owner says so when continuing; otherwise stop
+  after 0.159.6 as usual.
+- Step 3 now comes before the engine: its "faster playback start" number is measured on the old engine, so step 4
+  re-measures playback start after the engine build and records both numbers in its done checklist.
+- R270's main-thread artwork work, if moved out of step 1, goes to step 3 as before (now the very next build).
+
 **Ready (owner's go-ahead, 20 Dec 2026).** The owner chose to start before finishing the 0.159.2 walkthrough: done
 were Preparing playback, the player, Details, Home and Customise Home, your own page's Customise page and Settings ›
 About. Movies and TV Shows, Search, Files and the rest of Settings were not walked through; what the owner finds there
@@ -36,8 +48,8 @@ Four steps, each a **full, complete build**. For every step, in order:
    book no `send_later`. The owner answers **"continue"** (start the next step) or asks for a walkthrough list, or
    stops.
 
-Version numbers (after 0.159.3, the hero-and-logos build, `BRIEF_0159_3.md`): step 1 **0.159.4**, step 2
-**0.159.5**, step 3 **0.159.6**, step 4 **0.160.1**; version codes from 1610 in turn. Items 0.159.3 built (R199/R226/
+Version numbers (after 0.159.3, the hero-and-logos build, `BRIEF_0159_3.md`): step 1 **0.159.4**, step 3
+**0.159.5**, step 2 **0.159.6**, step 4 **0.160.1** (order changed 21 Dec, see the top); version codes from 1610 in turn. Items 0.159.3 built (R199/R226/
 R240, R241, R243, R277) are not built again: check them off step 1's list.
 
 If the usage limit stops the run mid-step, book a `send_later` for just after the reset naming this brief, the step
@@ -77,7 +89,7 @@ Owner's findings first, ahead of everything else.
 7. **Docs to correct the same day:** HOME.md's Customise section (Shown On Home · Hidden, Move · Hide), RULES §14d's
    card gap (24 → 40 px, as built), LIBRARY.md's "Mark as unwatched" → R245.
 
-## Step 2 — 0.159.5, the engine build
+## Step 2 — 0.159.6, the engine build (built third, after the stop)
 
 From `docs/ROADMAP.md` › 0.159 and `docs/0.158/NOVA_SINCE_669.md` › "Full check 17 Dec". Uses `heretoecode/aos-MediaLib`
 and the `0146`/`0156` native workflows.
@@ -94,7 +106,7 @@ and the `0146`/`0156` native workflows.
 6. Tests for each where they can run off the device; what only the Shield can prove is marked "not proven" and goes
    in the stop message as **a ten-minute playback check** for the owner (a few files, audio formats, subtitles).
 
-## Step 3 — 0.159.6, the speed build
+## Step 3 — 0.159.5, the speed build (built second, straight after step 1)
 
 Measured first, then fixed: start from what the slow-work catcher, the memory trend and the "Slow work on screen"
 section recorded in the owner's diagnostics reports since 0.159.1, worst first.

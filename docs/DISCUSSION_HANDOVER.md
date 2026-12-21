@@ -6,9 +6,9 @@
   slide's full time (R241), every logo request answered (R243), the hero's place in the report (R277). All four
   "not proven" until the owner checks: short list `docs/0.159/WALKTHROUGH_0159_3.md`, then a diagnostics report after a
   day or so (its "Home hero" line should say all at 112 px; every logo request answered).
-- **The festive run is going** (owner started it 20 Dec): `docs/0.159/BRIEF_FESTIVE_RUN.md`, four steps, **0.159.4
-  refinement → 0.159.5 engine → 0.159.6 speed → 0.160.1 bug hunt and spring clean**. Each step is signed with its own
-  release notes, then **stops for the owner's "continue"**. No walkthrough lists unless the owner asks. The owner
+- **The festive run is going** (owner started it 20 Dec): `docs/0.159/BRIEF_FESTIVE_RUN.md`, four steps, **order changed 21 Dec
+  (owner): 0.159.4 refinement → 0.159.5 speed with no stop between → STOP (the owner raises the thinking level) →
+  0.159.6 engine → 0.160.1 bug hunt and spring clean**. Each step is signed with its own release notes. No walkthrough lists unless the owner asks. The owner
   keeps **0.159.3 installed over Christmas** and installs the run's builds only when there is time to walk through
   them. Check `PROJECT_STATUS.md` for how far it has got.
 - **The 0.159.2 walkthrough was left part-done (owner's choice):** walked: Preparing playback, the player, Details,
