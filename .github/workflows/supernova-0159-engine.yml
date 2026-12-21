@@ -1,0 +1,50 @@
+name: Supernova 0.159.6 engine (arm64)
+# Builds the playback engine from the source pinned in .github/build/engine-supernova159.lock.json: FFmpeg and its
+# codecs, OpenSSL, the subtitle libraries, libdovi (Dolby Vision) and the player from the library/avos branch.
+# The app's conformance and render builds install the archive this makes, by its run and SHA-256.
+on:
+  push:
+    branches: [claude/supernova-github-access-yfhe89, claude/peaceful-gauss-hnrazz]
+    paths:
+      - .github/workflows/supernova-0159-engine.yml
+      - .github/build/engine-supernova159.lock.json
+      - .github/build/engine_supernova159.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: supernova-0159-engine-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout the recipe
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install build tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y build-essential git unzip autoconf automake autopoint libtool gettext gperf \
+            meson ninja-build cmake nasm pkg-config
+          rustup target add aarch64-linux-android
+          cargo install cargo-c --version 0.10.26+cargo-0.100.0 --locked
+      - name: Build the engine
+        run: |
+          set -euo pipefail
+          python3 .github/build/engine_supernova159.py --workspace "$RUNNER_TEMP/engine" --jobs 4 2>&1 | tee engine-build.log
+      - name: Keep the engine, its receipt and the logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: supernova-0159-engine-arm64-v8a
+          compression-level: 0
+          retention-days: 90
+          path: |
+            ${{ runner.temp }}/engine/delivery/*
+            ${{ runner.temp }}/engine/logs/*
+            engine-build.log
+          if-no-files-found: error
