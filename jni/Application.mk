@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-APP_ALLOW_MISSING_DEPS=true
+APP_ALLOW_MISSING_DEPS=false
 APP_CFLAGS :=
 ifeq (,$(NDK_APP_ABI))
 APP_ABI := armeabi-v7a

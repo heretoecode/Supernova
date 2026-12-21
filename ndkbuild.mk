@@ -46,7 +46,8 @@ LOCAL_CFLAGS := $(CFLAGS) $(DEFINES)
 
 LOCAL_LDFLAGS := $(LDFLAGS)
 
-LOCAL_SHARED_LIBRARIES := $(patsubst -l%,lib%, $(addsuffix $(AVOS_LIBS_SUFFIX), $(AVOS_SHARED_LIBS)))
+# System libraries stay in LOCAL_LDLIBS; application DSOs have explicit modules.
+LOCAL_SHARED_LIBRARIES := $(filter-out libEGL libGLESv2 libandroid libjnigraphics,$(patsubst -l%,lib%, $(addsuffix $(AVOS_LIBS_SUFFIX), $(AVOS_SHARED_LIBS))))
 
 LOCAL_LDLIBS := -L$(TARGET_OUT) -lz \
 	$(SHARED_LIBS) \
