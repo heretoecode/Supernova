@@ -23,6 +23,7 @@ import android.net.Uri;
 import com.archos.environment.ObservableInputStream;
 import com.archos.environment.ObservableOutputStream;
 import com.archos.filecorelibrary.AuthenticationException;
+import com.archos.filecorelibrary.TransportReadObserver;
 import com.archos.filecorelibrary.FileEditor;
 
 import net.schmizz.sshj.common.SSHException;
@@ -66,7 +67,7 @@ public class SshjFileEditor extends FileEditor {
         });
         return ois;
          */
-        return is;
+        return TransportReadObserver.observe(TransportReadObserver.Protocol.SSHJ,is);
     }
 
     @Override
@@ -88,7 +89,7 @@ public class SshjFileEditor extends FileEditor {
         });
         return ois;
          */
-        return is;
+        return TransportReadObserver.observe(TransportReadObserver.Protocol.SSHJ,is);
     }
 
     @Override

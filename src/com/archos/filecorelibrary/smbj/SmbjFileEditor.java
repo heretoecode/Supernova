@@ -22,6 +22,7 @@ import android.net.Uri;
 
 import com.archos.environment.ObservableInputStream;
 import com.archos.environment.ObservableOutputStream;
+import com.archos.filecorelibrary.TransportReadObserver;
 import com.archos.filecorelibrary.FileEditor;
 import com.hierynomus.msdtyp.AccessMask;
 import com.hierynomus.mserref.NtStatus;
@@ -92,12 +93,12 @@ private SmbjUtils requireUtils() {
 
     @Override
     public InputStream getInputStream() throws Exception {
-        return openObservableInputStream(0);
+        return TransportReadObserver.observe(TransportReadObserver.Protocol.SMBJ,openObservableInputStream(0));
     }
 
     @Override
     public InputStream getInputStream(long from) throws Exception {
-        return openObservableInputStream(from);
+        return TransportReadObserver.observe(TransportReadObserver.Protocol.SMBJ,openObservableInputStream(from));
     }
 
 

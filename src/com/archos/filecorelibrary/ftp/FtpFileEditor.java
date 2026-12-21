@@ -28,6 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.archos.filecorelibrary.AuthenticationException;
+import com.archos.filecorelibrary.TransportReadObserver;
 import com.archos.filecorelibrary.FileEditor;
 import android.net.Uri;
 
@@ -76,10 +77,10 @@ public class FtpFileEditor extends FileEditor {
         // TODO: missing way to close ftpClient, this creates leaks
         if (mUri.getScheme().equals("ftps")) {
             FTPSClient ftp = Session.getInstance().getNewFTPSClient(mUri,FTP.BINARY_FILE_TYPE );
-            return ftp.retrieveFileStream(mUri.getPath());
+            return TransportReadObserver.observe("ftps".equalsIgnoreCase(mUri.getScheme())?TransportReadObserver.Protocol.FTPS:TransportReadObserver.Protocol.FTP,ftp.retrieveFileStream(mUri.getPath()));
         } else {
             FTPClient ftp = Session.getInstance().getNewFTPClient(mUri, FTP.BINARY_FILE_TYPE);
-            return ftp.retrieveFileStream(mUri.getPath());
+            return TransportReadObserver.observe("ftps".equalsIgnoreCase(mUri.getScheme())?TransportReadObserver.Protocol.FTPS:TransportReadObserver.Protocol.FTP,ftp.retrieveFileStream(mUri.getPath()));
         }
     }
 
@@ -89,11 +90,11 @@ public class FtpFileEditor extends FileEditor {
         if (mUri.getScheme().equals("ftps")) {
             FTPSClient ftp = Session.getInstance().getNewFTPSClient(mUri, FTP.BINARY_FILE_TYPE);
             ftp.setRestartOffset(from); // will refuse in ascii mode
-            return ftp.retrieveFileStream(mUri.getPath());
+            return TransportReadObserver.observe("ftps".equalsIgnoreCase(mUri.getScheme())?TransportReadObserver.Protocol.FTPS:TransportReadObserver.Protocol.FTP,ftp.retrieveFileStream(mUri.getPath()));
         } else {
             FTPClient ftp = Session.getInstance().getNewFTPClient(mUri, FTP.BINARY_FILE_TYPE);
             ftp.setRestartOffset(from); // will refuse in ascii mode
-            return ftp.retrieveFileStream(mUri.getPath());
+            return TransportReadObserver.observe("ftps".equalsIgnoreCase(mUri.getScheme())?TransportReadObserver.Protocol.FTPS:TransportReadObserver.Protocol.FTP,ftp.retrieveFileStream(mUri.getPath()));
         }
     }
 

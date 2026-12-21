@@ -26,6 +26,7 @@ import jcifs.smb.SmbFile;
 import jcifs.smb.SmbFileInputStream;
 import jcifs.smb.SmbFileOutputStream;
 
+import com.archos.filecorelibrary.TransportReadObserver;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.FileUtils;
 
@@ -66,14 +67,14 @@ public class JcifsFileEditor extends FileEditor{
 
     @Override
     public InputStream getInputStream() throws IOException {
-        return new SmbFileInputStream(getSmbFile(mUri).smbFile);
+        return TransportReadObserver.observe(TransportReadObserver.Protocol.SMB,new SmbFileInputStream(getSmbFile(mUri).smbFile));
     }
 
     @Override
     public InputStream getInputStream(long from) throws Exception {
         InputStream is = new SmbFileInputStream(getSmbFile(mUri).smbFile);
         is.skip(from);
-        return is;
+        return TransportReadObserver.observe(TransportReadObserver.Protocol.SMB,is);
     }
 
     @Override

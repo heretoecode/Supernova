@@ -17,6 +17,7 @@ package com.archos.filecorelibrary.sftp;
 import android.net.Uri;
 import android.util.Log;
 
+import com.archos.filecorelibrary.TransportReadObserver;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.AuthenticationException;
 import com.jcraft.jsch.Channel;
@@ -132,7 +133,7 @@ public class SftpFileEditor  extends FileEditor{
         if (log.isDebugEnabled()) log.debug("getInputStream: {}", mUri.getPath());
         Channel channel = SFTPSession.getInstance().getSFTPChannel(mUri);
         InputStream is = ((ChannelSftp)channel).get(mUri.getPath());
-        return wrapInputStream(is, channel);
+        return TransportReadObserver.observe(TransportReadObserver.Protocol.SFTP,wrapInputStream(is, channel));
     }
 
     @Override
@@ -140,7 +141,7 @@ public class SftpFileEditor  extends FileEditor{
         if (log.isDebugEnabled()) log.debug("getInputStream: {} from {}", mUri.getPath(), from);
         final Channel channel = SFTPSession.getInstance().getSFTPChannel(mUri);
         InputStream is = ((ChannelSftp)channel).get(mUri.getPath(), null, from);
-        return wrapInputStream(is, channel);
+        return TransportReadObserver.observe(TransportReadObserver.Protocol.SFTP,wrapInputStream(is, channel));
     }
 
     @Override

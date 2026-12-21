@@ -19,6 +19,7 @@ import static com.archos.filecorelibrary.FileUtils.caughtException;
 import android.content.Context;
 import android.net.Uri;
 
+import com.archos.filecorelibrary.TransportReadObserver;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.FileUtils;
 import com.thegrizzlylabs.sardineandroid.impl.OkHttpSardine;
@@ -121,7 +122,7 @@ public class WebdavFileEditor extends FileEditor {
                 }
             }
 
-            return body.byteStream();
+            return TransportReadObserver.observe("webdavs".equalsIgnoreCase(mUri.getScheme())?TransportReadObserver.Protocol.WEBDAVS:TransportReadObserver.Protocol.WEBDAV,body.byteStream());
         } catch (Exception e) {
             resp.close();
             throw e;
