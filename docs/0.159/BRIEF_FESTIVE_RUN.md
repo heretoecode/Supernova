@@ -7,6 +7,13 @@ version numbers and every "Stop" below).** Build in this order, **with no stops 
 - After each step is signed and its paperwork done, post one short line (what was built, run numbers, where the APK
   is, anything not proven) and **carry straight on** with the next step's NOVA check and items. Each later NOVA
   check covers only what is new since the last one.
+- **Never idle while a run goes (owner, 21 Dec; replaces "only watch it" in "How the run goes" › 3).** While
+  conformance or signing runs, start the next step **locally**: its NOVA check, reading the reports and measuring,
+  then coding and local tests, on a local branch or uncommitted, **never pushed to the working branch until the
+  current step is signed** (signing refuses if anything but `docs/` changed after conformance). When the watcher
+  wakes you, the current step comes first: fix its failures on the working branch, re-run, sign, paperwork; then
+  bring the next step's local work onto the branch and carry on. Never dispatch a second conformance while one runs
+  (a new dispatch cancels the old one).
 - Stop only at the very end, after 0.160.1 is signed: then the final report ("At the very end").
 - An hourly scheduled nudge from the owner restarts the run if it stops (usage limit or anything else): on it, git
   pull, re-read this block and carry on from where you left off.
