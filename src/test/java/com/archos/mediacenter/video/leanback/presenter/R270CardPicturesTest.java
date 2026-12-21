@@ -132,7 +132,8 @@ public class R270CardPicturesTest
             for (int i = 0; i < 22; i++)
                 loader.load(Uri.parse("test://ahead" + i)).priority(Picasso.Priority.LOW).fetch();
             assertTrue(busy.await(20, TimeUnit.SECONDS));
-            loader.load(Uri.parse("test://card")).fetch();
+            // As a card's into(image) asks; a plain fetch() would count as loaded ahead.
+            loader.load(Uri.parse("test://card")).priority(Picasso.Priority.NORMAL).fetch();
             Thread.sleep(300);
             go.countDown();
             assertTrue(all.await(20, TimeUnit.SECONDS));

@@ -125,3 +125,22 @@ Each class or method named is new in this build (or changed to the new behaviour
 | Fix match — one page for films and shows, from everywhere | `R104R112FixMatchTest.r108AShowMatchesAsAWholeShow`, `PreviewMatchFragmentTest.thePageOpensWithItsKeyboardAndSurvivesItsLifecycle` | — | not proven (looks unchanged; pressed on the Shield only) |
 | Custom fonts folder — chosen in Supernova's picker, its fonts copied and kept up to date | `SubtitleFontsFolderTest.onlyTheFoldersOwnFontsAreCopiedAndKeptUpToDate`, `SubtitleFontsFolderTest.aFolderThatIsAwayLeavesTheCopiedFontsAlone` | — | not proven (no render of the picker with this heading) |
 | R94 small part — a network shows the TV icon, a studio the building | `R247R268PanelsAndListsTest.aNetworkShowsTheTvAndAStudioTheBuilding` | `r94-network-and-studio-icons` | done |
+
+## 0.159.5 (BRIEF_FESTIVE_RUN step 3: the speed build)
+
+Nothing here changes how a page looks, so there are no renders and nothing is marked done: each line names its test, and
+the owner's next Shield report gives the after number.
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| R270 artwork: the screen never touches a picture file; the loader reads the original once, then the card-sized copy | `R270CardPicturesTest.askingTouchesNoFile`, `R270CardPicturesTest.theLoaderReadsTheOriginalOnceThenTheCardSizedCopy`, `R270CardPicturesTest.onlyLocalArtworkIsAskedForByCopy` | — | not proven (before, on the Shield: copyFile 84.6 s, prefer 80.1 s, missingLocal 37.7 s on the main thread; after: next report) |
+| R270: a card on screen loads before those ahead of it | `R270CardPicturesTest.aCardOnScreenGoesBeforeEverythingLoadedAhead` | — | not proven (timing on the Shield) |
+| R270: title information read once and kept in memory | `R270KeptDetailsTest.aFileIsReadOnceThenAnsweredFromMemory`, `R270KeptDetailsTest.aBackgroundReadSeesAFileThatChanged` | — | not proven (before, on the Shield: 30-odd s in all, up to 455 ms; after: next report) |
+| R270: a kept rating never waits for another title's download | `R270RatingsDontWaitTest.aKeptRatingIsReadWhileAnotherTitleIsAskedFor` | — | not proven (timing on the Shield) |
+| R270: Details redraws only when something really changed; age rating read in the background | `R270DetailsFactsTest.onlyRealChangesDrawAgain`, `R270DetailsFactsTest.nothingNewMeansNoCopy`, `R270DetailsFactsTest.theAgeRatingIsReadInTheBackgroundThenThePageDrawsAgain`, `P103OneAgeRatingTest.detailsAsksForTheCountryRatingBeforeTheStoredOne` | — | not proven (timing on the Shield) |
+| P42 start-up and scrolling prepared at install (baseline profile) | — | — | not proven (no device here to measure on; before: cold start 3944 ms) |
+| P48 the SFTP connection opens on Details, ahead of Play | `ConnectionAheadTest.onlyTheTitleBeingLookedAtOpensItsServer` | — | not proven (needs a real server; before: about 2 s to the first picture, 1.5 s reconnect after a pause) |
+| P48 the report says how long Play takes to the first picture, by source | `DiagnosticHealthSummaryTest.playToFirstPictureIsShownForEachSource` | — | not proven (nothing to see; read in the report) |
+| P49 idle connections close; a silent server is given up on | `SFTPSessionLifecycleTest` in the file library (`onlyAnIdleConnectionCloses`, `aServerThatNeverAnswersIsGivenUpOn`) | — | not proven (library test, outside this checklist's check) |
+| P50 an event never waits for a fault's files to be written | `P50CheapRecordingTest.anEventNeverWaitsForAnIncidentToBeWritten`, `P50CheapRecordingTest.aPlainWordSkipsTheSearchesAndNothingElseDoes` | — | not proven (timing on the Shield) |
+| NOVA 4c516d6: a scan stops when its reader has gone | `ScanStopsWithItsReaderTest` in the media library | — | not proven (library test, outside this checklist's check) |

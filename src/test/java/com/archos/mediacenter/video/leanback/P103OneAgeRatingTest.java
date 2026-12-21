@@ -48,9 +48,13 @@ public class P103OneAgeRatingTest
     {
         String page = new String(Files.readAllBytes(Path.of(
             "src/main/java/com/archos/mediacenter/video/leanback/details/PreviewMoviePage.java")));
-        int country = page.indexOf("SharedMetadata.countryRating(getContext(), ratingKind(), metadataIdentity())");
+        int country = page.indexOf("keptRating.of(getContext(), ratingKind(), metadataIdentity())");
         int stored = page.indexOf("certificate = storedRating();");
         assertTrue("Details reads the country rating", country > 0);
+        // R270 (0.159.5): through KeptRating, which reads the same rating in the background when it isn't in memory.
+        String kept = new String(Files.readAllBytes(Path.of(
+            "src/main/java/com/archos/mediacenter/video/leanback/details/KeptRating.java")));
+        assertTrue(kept.contains("rating = SharedMetadata.countryRating(context, kind, onlineId);"));
         assertTrue("before the stored rating", country < stored);
         String home = new String(Files.readAllBytes(Path.of(
             "src/main/java/com/archos/mediacenter/video/leanback/SharedMetadata.java")));

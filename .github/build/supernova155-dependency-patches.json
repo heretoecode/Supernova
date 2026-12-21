@@ -444,6 +444,18 @@
       "module": "MediaLib",
       "path": ".github/build/medialib-supernova159d-handoff.patch",
       "sha256": "c5c2e0a0588178745209c9a8d187ad748b291fb9bd4b3e824497dba45fcb92f1"
+    },
+    {
+      "kind": "patch",
+      "module": "FileCoreLibrary",
+      "path": ".github/build/filecore-supernova159e-connections.patch",
+      "sha256": "495c97b12fdcd3bec9a7d6966eed9d80669fc7aec623ef9646db6704cf045128"
+    },
+    {
+      "kind": "patch",
+      "module": "MediaLib",
+      "path": ".github/build/medialib-supernova159e-reader-gone.patch",
+      "sha256": "f242d755381c4f44f92de7270d4902d42b655db8ef54b88c43c9cf4eda0b75cf"
     }
   ],
   "supernova155": {
@@ -490,5 +502,8 @@
   },
   "supernova159d": {
     "note": "0.159.4 (festive run step 1, NOVA 6.6.16): filecore-supernova159d-nova6616 brings NOVA 37ba078 (a video opened from an app whose provider is not exported keeps its content:// URI instead of crashing) and 2825569 (that warning names only the provider and the exception type, never the path), with NOVA's test and one for the warning. medialib-supernova159d-handoff checks for a waiting scan hand-off on a thread of its own (R271)."
+  },
+  "supernova159e": {
+    "note": "0.159.5 (festive run step 3, speed): filecore-supernova159e-connections: an SFTP server that stops answering is noticed within 45 s and connecting ends after 15 s (there was no limit), a connection nobody uses closes after five minutes, and Details can open one ahead of Play. medialib-supernova159e-reader-gone brings NOVA 4c516d6's part that Supernova lacked: a metadata scan stops when the process that reads the files has gone or nothing can be written (paging by file was already ours), and a late answer never reopens a closed reader."
   }
 }

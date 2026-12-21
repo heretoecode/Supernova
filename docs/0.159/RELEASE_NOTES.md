@@ -1,5 +1,28 @@
 # Supernova 0.159 release notes
 
+## 0.159.5 (code 1611) — SIGNED_LINE_5
+
+Step 3 of `BRIEF_FESTIVE_RUN.md`: the speed build, led by the 19 Dec diagnostics report. Proof and numbers in
+`DONE_CHECKLIST.md` › 0.159.5; judgement calls and what was looked at and not built in `JUDGEMENT_CALLS_0159_5.md`.
+
+**Home**
+- Posters and pictures no longer hold up the screen while they are looked for on the drive
+- The pictures you can see load before the ones further along
+- The next and previous heroes have their facts ready before you move
+
+**Details**
+- A title's information is read once and kept, so its page opens and changes with less work
+
+**Player**
+- Play from an SFTP server starts sooner: the connection opens while you are on Details
+- A server that stops answering is noticed in seconds rather than when you press Play; one you aren't using is closed
+  after five minutes
+
+**Fixes**
+- Start-up and scrolling are prepared in advance when the app is installed
+- A scan stops when the part of the app that reads the files has gone, instead of trying every file
+- Keeping the diagnostics report costs the screen less, and it now says how long Play takes to the first picture
+
 ## 0.159.4 (code 1610) — SIGNED_LINE
 
 Step 1 of `BRIEF_FESTIVE_RUN.md`: the 0.159.2 walkthrough's findings (R213–R268), the 19 Dec diagnostics report's faults
