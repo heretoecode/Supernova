@@ -144,7 +144,7 @@ public class PreviewPlaybackMenusTest {
     }
 
     @Test
-    public void downloadAndLocalActionsRetainCallbacks() {
+    public void downloadKeepsItsActionAndNoRowOpensAFileChooser() {
         TVMenu menu = new TVMenu(host);
         int[] calls = {0, 0};
         menu.createAndAddTVMenuItem(host.getString(R.string.get_subtitles_online), false, false)
@@ -154,8 +154,9 @@ public class PreviewPlaybackMenusTest {
         PreviewPlaybackMenus.show(host, source(host.getString(R.string.menu_subtitles), menu), null);
         dialog().getWindow().getDecorView().findViewWithTag("subtitles.row.download").performClick();
         dialog().getWindow().getDecorView().findViewWithTag("subtitles.row.track").performClick();
-        dialog().getWindow().getDecorView().findViewWithTag("subtitles.choose.file").performClick();
-        assertArrayEquals(new int[] {1, 1}, calls);
+        // R216 (owner, 18 Dec 2026): files beside the video are listed, or "None beside the video"; no chooser row.
+        assertNull(dialog().getWindow().getDecorView().findViewWithTag("subtitles.choose.file"));
+        assertArrayEquals(new int[] {1, 0}, calls);
     }
 
     @Test
