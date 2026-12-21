@@ -438,6 +438,12 @@
       "module": "FileCoreLibrary",
       "path": ".github/build/filecore-supernova159d-nova6616.patch",
       "sha256": "f7d36c5f049ac3c3a03e9b28706f23e026509f7a197daba1b35c7a58276a580b"
+    },
+    {
+      "kind": "patch",
+      "module": "MediaLib",
+      "path": ".github/build/medialib-supernova159d-handoff.patch",
+      "sha256": "c5c2e0a0588178745209c9a8d187ad748b291fb9bd4b3e824497dba45fcb92f1"
     }
   ],
   "supernova155": {
@@ -483,6 +489,6 @@
     "note": "0.159.1 (step 3 item 9): Sentry removed from FileCore and MediaLib. Its dependency goes; ArchosUtils.addBreadcrumb becomes a plain debug log line without a Sentry level, and the one captured scan exception is left to the scan-failure record that already holds it."
   },
   "supernova159d": {
-    "note": "0.159.4 (festive run step 1, NOVA 6.6.16): filecore-supernova159d-nova6616 brings NOVA 37ba078 (a video opened from an app whose provider is not exported keeps its content:// URI instead of crashing) and 2825569 (that warning names only the provider and the exception type, never the path), with NOVA's test and one for the warning."
+    "note": "0.159.4 (festive run step 1, NOVA 6.6.16): filecore-supernova159d-nova6616 brings NOVA 37ba078 (a video opened from an app whose provider is not exported keeps its content:// URI instead of crashing) and 2825569 (that warning names only the provider and the exception type, never the path), with NOVA's test and one for the warning. medialib-supernova159d-handoff checks for a waiting scan hand-off on a thread of its own (R271)."
   }
 }

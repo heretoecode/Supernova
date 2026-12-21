@@ -21,19 +21,21 @@ public class DiagnosticHealthSummaryTest
             new JSONObject().put("event", "performance_trend").put("page", "home").put("pss_kb", 380 * 1024),
             new JSONObject().put("event", "startup_ready").put("start", "cold").put("first_frame_ms", 2100),
             new JSONObject().put("event", "page_switch").put("from", "home").put("to", "tv").put("drawn_ms", 180),
-            new JSONObject().put("event", "legacy_component_started").put("component", "MainFragment")
+            new JSONObject().put("event", "legacy_component_started").put("component", "ListDialog")
                 .put("page", "MainActivityLeanback")));
         int player = text.indexOf("OVER  Memory on player: peak 640 MB");
         int home = text.indexOf("ok    Memory on home: peak 380 MB");
         assertTrue(text, player > 0 && home > player);
-        assertTrue(text.contains("OVER  NOVA pieces that ran: 1: MainFragment (MainActivityLeanback)"));
+        assertTrue(text.contains("OVER  NOVA pieces that ran: 1: ListDialog (MainActivityLeanback)"));
         assertTrue(text.contains("ok    Cold start to Home: slowest 2100 ms"));
         assertTrue(text.contains("ok    Slowest page switch: home → tv, 180 ms"));
     }
 
     @Test public void onlyNovaClassesCountAsLeftovers()
     {
-        assertTrue(DiagnosticTimings.legacy("com.archos.mediacenter.video.leanback.MainFragment"));
+        assertTrue(DiagnosticTimings.legacy(
+            "com.archos.mediacenter.video.browser.BrowserByIndexedVideos.lists.ListDialog"));
+        assertTrue(!DiagnosticTimings.legacy("com.archos.mediacenter.video.leanback.MainFragment"));
         assertTrue(!DiagnosticTimings.legacy("com.archos.mediacenter.video.leanback.PreviewPages"));
         assertTrue(!DiagnosticTimings.legacy("androidx.fragment.app.Fragment"));
     }

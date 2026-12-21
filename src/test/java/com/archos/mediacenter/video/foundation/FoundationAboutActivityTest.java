@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.foundation;
 
+import com.archos.mediacenter.video.about.NovaBase;
 import android.app.Application;
 import android.view.View;
 import android.view.ViewGroup;
@@ -26,11 +27,11 @@ public class FoundationAboutActivityTest {
             return;
         }
         String before = text(controller.get().findViewById(android.R.id.content));
-        assertTrue(before.contains("Based on NOVA Video Player 6.6.4"));
+        assertTrue(before.contains("Based on NOVA Video Player " + NovaBase.VERSION));
         assertFalse(before.contains("SUPERNOVA Preview"));
         controller.recreate();
         String after = text(controller.get().findViewById(android.R.id.content));
-        assertTrue(after.contains("Based on NOVA Video Player 6.6.4"));
+        assertTrue(after.contains("Based on NOVA Video Player " + NovaBase.VERSION));
         controller.pause().stop().destroy();
     }
 

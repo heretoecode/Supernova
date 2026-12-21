@@ -13,7 +13,7 @@ import java.util.Set;
  */
 public final class HeroExclusions
 {
-    static final String PREFS = "supernova_hero_exclusions";
+    public static final String PREFS = "supernova_hero_exclusions";
     static final String KEY = "identities";
 
     private HeroExclusions()

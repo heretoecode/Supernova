@@ -39,6 +39,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.archos.filecorelibrary.ListingEngine;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.mediacenter.filecoreextension.upnp2.ListingEngineFactoryWithUpnp;
+import com.archos.mediacenter.video.leanback.LibraryItemMenu;
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
@@ -1446,7 +1447,7 @@ public final class LocalStorageView extends LinearLayout {
                 result.add(new Action("info", "Details", () -> UnlibraryDetails.show(getContext(), uri, file.getName(),
                     () -> play(file, true), () -> addToLibrary(uri))));
             if (video != null && video.isWatched())
-                result.add(new Action("unwatched", "Mark as unwatched", () -> {
+                result.add(new Action("unwatched", LibraryItemMenu.RESET, () -> {
                     com.archos.mediacenter.video.utils.DbUtils.markAsNotRead(getContext(), video);
                     refreshAfterWatchedChange();
                 }));

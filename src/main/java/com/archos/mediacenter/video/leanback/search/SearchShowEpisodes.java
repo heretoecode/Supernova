@@ -5,11 +5,9 @@ import android.database.Cursor;
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.browser.loader.EpisodesLoader;
-import com.archos.mediacenter.video.browser.loader.VideoLoader;
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
-import com.archos.mediaprovider.video.VideoStore;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,11 +25,7 @@ final class SearchShowEpisodes
     {
         List<PreviewLibraryLoader.Entry> episodes = new ArrayList<>();
         // R19: a plain query (no screen loader), so this is safe on any thread.
-        try (Cursor cursor = context.getContentResolver().query(VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
-                                                                VideoLoader.mProjection,
-                                                                EpisodesLoader.plainSelection(),
-                                                                new String[] {Long.toString(showId)},
-                                                                EpisodesLoader.plainSortOrder()))
+        try (Cursor cursor = LibraryRows.episodes(showId, -1).read(context))
         {
             if (cursor == null)
             {

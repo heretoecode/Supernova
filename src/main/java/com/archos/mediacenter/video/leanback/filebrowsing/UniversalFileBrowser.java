@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback.filebrowsing;
 
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.diagnostics.FocusSearchGuard;
 import android.app.Activity;
 import android.app.Dialog;
@@ -8,7 +9,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.Rect;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Environment;
 import android.os.Handler;
@@ -40,7 +40,6 @@ import com.archos.mediacenter.utils.ShortcutDbAdapter;
 import com.archos.mediacenter.video.browser.ShortcutDb;
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.browser.loader.VideosInFolderLoader;
 import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
@@ -51,7 +50,6 @@ import com.archos.mediacenter.video.leanback.details.PreviewMediaInfo;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsActivity;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsFragment;
 import com.archos.mediacenter.video.leanback.settings.PreviewSettings;
-import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediacenter.video.utils.VideoUtils;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
@@ -2184,7 +2182,7 @@ public final class UniversalFileBrowser extends LinearLayout {
     private void loadIndexed(Uri target, int token) {
         Map<String, Video> found = new HashMap<>();
         try (Cursor cursor =
-                 VideosInFolderLoader.plain(target.toString()).read(getContext().getApplicationContext())) {
+                 LibraryRows.inFolder(target.toString()).read(getContext().getApplicationContext())) {
             if (cursor != null) {
                 VideoCursorMapper mapper = new VideoCursorMapper();
                 mapper.publicBindColumns(cursor);

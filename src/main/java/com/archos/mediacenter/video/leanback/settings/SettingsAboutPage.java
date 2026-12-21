@@ -17,7 +17,6 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -25,8 +24,10 @@ import android.widget.TextView;
 import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.about.AboutCredits;
+import com.archos.mediacenter.video.about.NovaBase;
 import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
 import com.archos.mediacenter.video.leanback.FadeBands;
+import com.archos.mediacenter.video.leanback.Marquee;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
@@ -51,7 +52,7 @@ import org.json.JSONObject;
  */
 final class SettingsAboutPage extends LinearLayout
 {
-    static final String NOVA_LINE = "based on NOVA 6.6.4";
+    static final String NOVA_LINE = "based on NOVA " + NovaBase.VERSION;
     /** P120: QR codes in About are 128 px at 1080p (15% smaller than RULES §20's 170 px). */
     static final int ABOUT_CODE_PX = 128;
     static final String WHATS_NEW = "whatsnew";
@@ -72,6 +73,8 @@ final class SettingsAboutPage extends LinearLayout
     private String lastLeft = WHATS_NEW;
     private AboutCredits.Entry reading;
     private final List<LinearLayout> openPanels = new ArrayList<>();
+    /** R264: the licences' "Read the licence" buttons, in the list's order; the list is walked from one to the next. */
+    private final List<View> reads = new ArrayList<>();
 
     SettingsAboutPage(Context context)
     {
@@ -96,10 +99,9 @@ final class SettingsAboutPage extends LinearLayout
         dividerAt.leftMargin = dp(16);
         dividerAt.rightMargin = dp(16);
         columns.addView(divider, dividerAt);
-        rightScroll = new ScrollView(context);
+        rightScroll = new FadeBands.List(context);
         rightScroll.setVerticalScrollBarEnabled(false);
         rightScroll.setTag("about.rightScroll");
-        FadeBands.attachOnPage(rightScroll);
         right = new LinearLayout(context);
         right.setOrientation(VERTICAL);
         right.setTag("about.right");
@@ -290,6 +292,10 @@ final class SettingsAboutPage extends LinearLayout
     /** Right or OK on a left row: into the right column, on its first focusable item. */
     boolean enterRight()
     {
+        if (LICENCES.equals(shown) && !reads.isEmpty())
+        {
+            return openLicence(0);
+        }
         for (View view : right.getFocusables(FOCUS_FORWARD))
         {
             if (view.isShown() && view.requestFocus())
@@ -319,10 +325,12 @@ final class SettingsAboutPage extends LinearLayout
             AboutCredits.Entry was = reading;
             reading = null;
             show(LICENCES);
-            View row = right.findViewWithTag("about.licence." + was.name);
-            if (row != null)
+            for (int i = 0; i < reads.size(); i++)
             {
-                row.requestFocus();
+                if (("about.read." + was.name).equals(reads.get(i).getTag()))
+                {
+                    openLicence(i);
+                }
             }
             return true;
         }
@@ -362,6 +370,7 @@ final class SettingsAboutPage extends LinearLayout
         clearRight();
         rebuilding = false;
         openPanels.clear();
+        reads.clear();
         if (WHATS_NEW.equals(key))
         {
             whatsNew();
@@ -592,6 +601,20 @@ final class SettingsAboutPage extends LinearLayout
             SupernovaStyle.applyButton(read, SupernovaStyle.Surface.STANDARD);
             PreviewIcon.apply(read, "file", 12);
             read.setOnClickListener(view -> readLicence(entry));
+            String notes = AboutLists.technicalNotes(entry.role);
+            if (!notes.isEmpty())
+            {
+                // R266: the technical notes, in full, only in the opened card.
+                TextView technical = text(notes, 12, SECOND, false);
+                technical.setSingleLine(false);
+                technical.setTag("about.notes." + entry.name);
+                LayoutParams technicalAt = new LayoutParams(-1, -2);
+                technicalAt.bottomMargin = dp(10);
+                left.addView(technical, technicalAt);
+            }
+            int place = reads.size();
+            reads.add(read);
+            read.setOnKeyListener((view, code, event) -> readKeys(place, code, event));
             left.addView(read, new LayoutParams(-2, -2));
             TextView source = text("Source", 12, SECOND, false);
             LayoutParams sourceAt = new LayoutParams(-2, -2);
@@ -603,9 +626,53 @@ final class SettingsAboutPage extends LinearLayout
             panel.addView(left, new LayoutParams(0, -2, 1));
             // The QR code goes to the project's own site (P120), not its licence page.
             panel.addView(code("https://" + AboutLists.site(entry.url)));
-            itemRow("about.licence." + entry.name, new PreviewIcon("codec"), entry.name, entry.role,
-                    AboutLists.shortLicence(entry.licence), panel);
+            itemRow("about.licence." + entry.name, new PreviewIcon("codec"), entry.name,
+                    AboutLists.componentLine(entry.name, entry.role), AboutLists.shortLicence(entry.licence), panel);
         }
+    }
+
+    /** R264: Up and Down go from one licence's button to the next; Left goes back to the left column. */
+    private boolean readKeys(int place, int code, KeyEvent event)
+    {
+        if (event.getAction() != KeyEvent.ACTION_DOWN)
+        {
+            return false;
+        }
+        if (code == KeyEvent.KEYCODE_DPAD_LEFT)
+        {
+            return handleLeft();
+        }
+        if (code == KeyEvent.KEYCODE_DPAD_DOWN)
+        {
+            return place + 1 >= reads.size() || openLicence(place + 1);
+        }
+        if (code == KeyEvent.KEYCODE_DPAD_UP)
+        {
+            return place > 0 && openLicence(place - 1);
+        }
+        return code == KeyEvent.KEYCODE_DPAD_RIGHT;
+    }
+
+    /** Opens a licence's card and puts the remote on its button, with the whole card, name included, in view. */
+    private boolean openLicence(int place)
+    {
+        View read = reads.get(place);
+        View box = read;
+        LinearLayout panel = null;
+        while (panel == null)
+        {
+            View above = (View) box.getParent();
+            if ("about.panel".equals(box.getTag()))
+            {
+                panel = (LinearLayout) box;
+            }
+            box = above;
+        }
+        LinearLayout card = (LinearLayout) box;
+        open(panel, card);
+        boolean landed = read.requestFocus();
+        card.post(() -> card.requestRectangleOnScreen(new Rect(0, 0, card.getWidth(), card.getHeight()), false));
+        return landed;
     }
 
     /**
@@ -699,8 +766,9 @@ final class SettingsAboutPage extends LinearLayout
         row.setOrientation(HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setTag(tag);
-        row.setFocusable(true);
-        row.setFocusableInTouchMode(true);
+        // R264: a licence's name row has nothing to press, so the remote goes to its button instead.
+        row.setFocusable(licence == null);
+        row.setFocusableInTouchMode(licence == null);
         row.setPadding(dp(10), dp(8), dp(12), dp(8));
         row.setContentDescription(name + ", " + what);
         ImageView mark = new ImageView(getContext());
@@ -708,9 +776,12 @@ final class SettingsAboutPage extends LinearLayout
         mark.setTag("about.logo");
         row.addView(mark, new LayoutParams(dp(14), dp(14)));
         TextView title = text(name, 15, Color.WHITE, false);
-        title.setSingleLine(true);
+        title.setTag("about.name");
+        // R265: a long name ends in "…" with a gap before its line, and scrolls while its card is open.
+        Marquee.onFocus(title);
         LayoutParams titleAt = new LayoutParams(0, -2, licence == null ? 3 : 2);
         titleAt.leftMargin = dp(12);
+        titleAt.rightMargin = dp(12);
         row.addView(title, titleAt);
         TextView second = text(what == null ? "" : what, 12, SECOND, false);
         second.setSingleLine(true);
@@ -755,12 +826,14 @@ final class SettingsAboutPage extends LinearLayout
             if (other != panel)
             {
                 other.setVisibility(GONE);
+                scrollName(other, false);
                 ((View) other.getParent()).setBackground(null);
             }
         }
         openPanels.clear();
         panel.setVisibility(VISIBLE);
         openPanels.add(panel);
+        scrollName(panel, true);
         View code = panel.findViewWithTag("about.code");
         if (code instanceof ImageView)
             fillCode((ImageView) code);
@@ -769,6 +842,12 @@ final class SettingsAboutPage extends LinearLayout
         shade.setCornerRadius(SupernovaStyle.dp(getContext(), SupernovaStyle.SMALL_BOX_RADIUS_DP));
         shade.setStroke(Math.max(1, dp(1) / 2), 0xB3FFFFFF);
         box.setBackground(shade);
+    }
+
+    private static void scrollName(LinearLayout panel, boolean focused)
+    {
+        TextView name = ((View) panel.getParent()).findViewWithTag("about.name");
+        Marquee.focus(name, focused);
     }
 
     static final String LICENCE_KEYS = "Back returns to the list · Up and Down scroll a page at a time";
@@ -808,18 +887,11 @@ final class SettingsAboutPage extends LinearLayout
         clearRight();
         openPanels.clear();
         // R139 (owner, 12 Dec; `settings-0158-25/tv/02` frame 3): no Back to the list button; the title, then a
-        // quiet line that holds focus and turns the pages.
+        // quiet line; the text holds focus and the keys turn its pages.
         TextView title = text(entry.name + " · " + AboutLists.shortLicence(entry.licence), 16, Color.WHITE, true);
         right.addView(title, new LayoutParams(-1, -2));
         TextView back = text(LICENCE_KEYS, 12, SECOND, false);
         back.setTag("about.backToList");
-        back.setFocusable(true);
-        back.setFocusableInTouchMode(true);
-        if (Build.VERSION.SDK_INT >= 26)
-        {
-            back.setDefaultFocusHighlightEnabled(false);
-        }
-        back.setOnKeyListener((view, code, event) -> licenceKeys(code, event));
         LayoutParams backAt = new LayoutParams(-1, -2);
         backAt.topMargin = dp(4);
         right.addView(back, backAt);
@@ -827,6 +899,14 @@ final class SettingsAboutPage extends LinearLayout
         LinearLayout body = new LinearLayout(getContext());
         body.setOrientation(VERTICAL);
         body.setTag("about.licenceBody");
+        // R273: the text itself holds the remote, so turning its pages never leaves the focus off the screen.
+        body.setFocusable(true);
+        body.setFocusableInTouchMode(true);
+        if (Build.VERSION.SDK_INT >= 26)
+        {
+            body.setDefaultFocusHighlightEnabled(false);
+        }
+        body.setOnKeyListener((view, code, event) -> licenceKeys(code, event));
         for (String paragraph : AboutLists.paragraphs(licenceText(entry)))
         {
             TextView part = text(paragraph, 13, Color.WHITE, false);
@@ -839,8 +919,9 @@ final class SettingsAboutPage extends LinearLayout
         LayoutParams bodyAt = new LayoutParams(-1, -2);
         bodyAt.topMargin = dp(6);
         right.addView(body, bodyAt);
+        body.requestFocus();
         rightScroll.scrollTo(0, 0);
-        back.requestFocus();
+        rightScroll.post(() -> rightScroll.scrollTo(0, 0));
         rebuilding = false;
     }
 

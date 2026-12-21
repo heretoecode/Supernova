@@ -18,6 +18,41 @@ public final class FilesPageData
     {
     }
 
+    /** R274: the last reading of the drives; Files draws from it at once while a new one is made. */
+    private static volatile List<FilesPage.Device> lastDevices;
+
+    /**
+     * R274 (19 Dec report): reading each drive's space held Files up for as long as half a second. The page gets the
+     * last reading now (the first time, the drives without their space) and {@code fresh} the new one when it's made.
+     */
+    public static List<FilesPage.Device> devicesNow(List<Box> boxes, List<Base> media,
+                                                    java.util.function.Consumer<List<FilesPage.Device>> fresh)
+    {
+        List<Box> drives = new ArrayList<>(boxes);
+        List<Base> library = new ArrayList<>(media);
+        com.archos.mediacenter.video.data.BackgroundWork.read(() -> devices(drives, library), read -> {
+            lastDevices = read;
+            fresh.accept(read);
+        });
+        List<FilesPage.Device> plain = devices(boxes, null);
+        List<FilesPage.Device> kept = lastDevices;
+        List<FilesPage.Device> shown = new ArrayList<>();
+        for (FilesPage.Device drive : plain)
+        {
+            FilesPage.Device before = null;
+            for (int i = 0; kept != null && before == null && i < kept.size(); i++)
+            {
+                if (java.util.Objects.equals(kept.get(i).path, drive.path))
+                {
+                    before = kept.get(i);
+                }
+            }
+            shown.add(before == null ? drive : before);
+        }
+        return shown;
+    }
+
+    /** The drives; with no {@code media}, only their names (nothing is read from the drives themselves). */
     public static List<FilesPage.Device> devices(List<Box> boxes, List<Base> media)
     {
         List<FilesPage.Device> devices = new ArrayList<>();
@@ -38,7 +73,7 @@ public final class FilesPageData
             long total = 0;
             try
             {
-                if (path != null)
+                if (path != null && media != null)
                 {
                     StatFs stats = new StatFs(path);
                     free = stats.getAvailableBytes();
@@ -56,13 +91,13 @@ public final class FilesPageData
             String name = id == Box.ID.FOLDERS ? "Internal storage" : DeviceLine.driveName(box.getName());
             String kind = id == Box.ID.USB ? "USB drive" : id == Box.ID.SDCARD ? "Memory card"
                 : id == Box.ID.FOLDERS ? "This device" : "";
-            devices.add(new FilesPage.Device(name, kind, removable, countUnder(media, path), free, total, path));
+            devices.add(new FilesPage.Device(name, kind, removable, media == null ? 0 : countUnder(media, path), free, total, path));
         }
         devices.sort(DeviceLine.ORDER);
         return devices;
     }
 
-    private static final String NAMES = "files_connection_names";
+    public static final String NAMES = "files_connection_names";
 
     /** The name given on the connection form (F52: suggested from the address, changeable with Edit). */
     public static void rename(android.content.Context context, Uri root, String name)

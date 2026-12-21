@@ -3,10 +3,10 @@ package com.archos.mediacenter.video.player;
 import android.content.Context;
 import android.database.Cursor;
 import android.os.CancellationSignal;
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.leanback.PreviewVariants;
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.browser.loader.VideoLoader;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediaprovider.video.PersonalVideoActions;
 import com.archos.mediaprovider.video.VideoStore;
@@ -26,7 +26,7 @@ public final class PlayerEpisodeRepository
         List<Entry> result = new ArrayList<>();
         String where = VideoStore.Video.VideoColumns.SCRAPER_S_ONLINE_ID + "=? AND " + PersonalVideoActions.VISIBLE;
         try (Cursor rows = context.getContentResolver().query(VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
-                VideoLoader.mProjection, where, new String[] {tmdbSeries}, null, cancelled)) {
+                LibraryRows.videoColumns(), where, new String[] {tmdbSeries}, null, cancelled)) {
             if (rows == null)
                 throw new IllegalStateException("Episode inventory unavailable");
             VideoCursorMapper mapper = new VideoCursorMapper();

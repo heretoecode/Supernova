@@ -105,7 +105,9 @@ final class PreviewFeaturedCard extends FrameLayout {
         card.addTextPatch(title, metadata, synopsis);
         LinearLayout actions = new LinearLayout(c);
         actions.setClipChildren(false);
-        block.buttons(actions, dp(44));
+        // R239 (owner, 18 Dec: 87 px, not 66): More is the one small-box height in every state, as Details' Play.
+        int buttonHeight = Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP * getResources().getDisplayMetrics().density);
+        block.buttons(actions, buttonHeight);
         // One button, More (owner, 19 Nov; HOME.md): its menu holds Details, Playback and This Title.
         TextView[] holder = {null};
         holder[0] = action("More", () -> more.accept(holder[0]));

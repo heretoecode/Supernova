@@ -20,11 +20,8 @@ import android.util.TypedValue;
 import static androidx.core.content.ContextCompat.getDrawable;
 
 import android.annotation.SuppressLint;
-import android.animation.Animator;
-import android.animation.Animator.AnimatorListener;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.SharedPreferences.Editor;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -1480,12 +1477,8 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                 if (log.isDebugEnabled())
                     log.debug("setProgress player currentText={}", currentText);
 
-                SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(mContext);
-                boolean makeTimeNegative = prefs.getBoolean(VideoPreferencesCommon.KEY_MAKE_TIME_NEGATIVE,
-                                                            VideoPreferencesCommon.MAKE_TIME_NEGATIVE_DEFAULT);
-
                 int remaining = duration - position > 0 ? duration - position : 0;
-                String remainingText = (!makeTimeNegative ? "" : "-") + stringForTime(remaining);
+                String remainingText = stringForTime(remaining);
 
                 boolean isLeanback = mContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK);
                 if (!isLeanback && duration > 0 && remaining > 0 && Player.sPlayer != null &&

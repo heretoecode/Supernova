@@ -2,9 +2,7 @@ package com.archos.mediacenter.video.utils;
 
 import android.util.SparseArray;
 import com.archos.mediacenter.video.R;
-import com.archos.mediacenter.video.browser.loader.AnimesLoader;
-import com.archos.mediacenter.video.browser.loader.FilmsLoader;
-import com.archos.mediacenter.video.browser.loader.MoviesLoader;
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.leanback.animes.AnimesSortOrderEntry;
 import com.archos.mediacenter.video.leanback.movies.MoviesSortOrderEntry;
 import com.archos.mediacenter.video.leanback.tvshow.TvshowsSortOrderEntry;
@@ -23,9 +21,9 @@ public final class LibrarySortPreferences {
     public static final String ANIMES_SORT_KEY = "com.archos.mediacenter.video.leanback.animes.AllAnimesGridFragment_SORT";
     public static final String ANIMES_SHOW_WATCHED_KEY = "com.archos.mediacenter.video.leanback.animes.AllAnimesGridFragment_SHOW_WATCHED";
     public static final boolean SHOW_WATCHED_DEFAULT = true;
-    public static final String MOVIES_DEFAULT_SORT = MoviesLoader.DEFAULT_SORT;
-    public static final String FILMS_DEFAULT_SORT = FilmsLoader.DEFAULT_SORT;
-    public static final String ANIMES_DEFAULT_SORT = AnimesLoader.DEFAULT_SORT;
+    public static final String MOVIES_DEFAULT_SORT = LibraryRows.TITLE_SORT;
+    public static final String FILMS_DEFAULT_SORT = LibraryRows.TITLE_SORT;
+    public static final String ANIMES_DEFAULT_SORT = LibraryRows.TITLE_SORT;
     public static final String TVSHOWS_DEFAULT_SORT = TvshowSortOrderEntries.DEFAULT_SORT;
 
     public static final SparseArray<MoviesSortOrderEntry> MOVIES_SORT_ORDERS = new SparseArray<MoviesSortOrderEntry>();

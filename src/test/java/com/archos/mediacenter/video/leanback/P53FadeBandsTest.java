@@ -28,8 +28,7 @@ public class P53FadeBandsTest {
     public void bandsShowOnlyWhereThereIsMore() throws Exception {
         var host = Robolectric.buildActivity(FragmentActivity.class).setup().visible();
         try {
-            ScrollView scroll = new ScrollView(host.get());
-            FadeBands.attach(scroll);
+            ScrollView scroll = new FadeBands.List(host.get());
             View tall = new View(host.get());
             tall.setBackgroundColor(Color.BLACK);
             tall.setMinimumHeight(1200);

@@ -8,12 +8,15 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.os.Looper;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.CustomApplication;
+import com.archos.mediacenter.video.leanback.Marquee;
 import com.archos.mediacenter.video.leanback.PreviewAsyncFixtures;
 import com.archos.mediacenter.video.leanback.PreviewPagesTest;
 import com.archos.mediacenter.video.leanback.TopNavigationTest;
@@ -333,7 +336,7 @@ public class SettingsMockupPairsTest {
         assertNotNull(whatsNew);
         assertTrue("Down from the tab lands on What's New", whatsNew.hasFocus());
         assertNotNull("the newest version on the right", root.findViewWithTag("about.whatsnew"));
-        // 0.159.3's notes start with Home.
+        // 0.159.4's notes start with Home.
         assertNotNull("its notes grouped by page", root.findViewWithTag("about.group.Home"));
         PreviewPagesTest.capture(beside(root, ABOUT + "05-whats-new"), "p120-about-05-whats-new");
         View earlier = root.findViewWithTag("about.left.earlier");
@@ -367,23 +370,42 @@ public class SettingsMockupPairsTest {
         layout(1080);
         View ffmpeg = root.findViewWithTag("about.licence.FFmpeg");
         assertNotNull(ffmpeg);
-        assertTrue(ffmpeg.requestFocus());
-        layout(1080);
         View read = root.findViewWithTag("about.read.FFmpeg");
+        assertFalse("R264: the name row takes no focus", ffmpeg.isFocusable());
+        assertTrue(workspace.findViewWithTag("about.left.licences").dispatchKeyEvent(key(KeyEvent.KEYCODE_DPAD_RIGHT)));
+        for (int i = 0; i < 20 && !read.hasFocus(); i++) {
+            View was = root.findFocus();
+            assertTrue(was.dispatchKeyEvent(key(KeyEvent.KEYCODE_DPAD_DOWN)));
+            layout(1080);
+            assertTrue("R264: Down lands on the next licence's button",
+                       String.valueOf(root.findFocus().getTag()).startsWith("about.read."));
+            assertNotSame(was, root.findFocus());
+            assertEquals("one card open", 1, countShown(root, "about.panel"));
+        }
+        assertTrue(read.hasFocus());
+        View box = root.findViewWithTag("about.licence.FFmpeg.box");
+        TextView name = box.findViewWithTag("about.name");
+        assertTrue("R265: the name scrolls while its card is open", Marquee.scrolling(name));
+        assertTrue("R266: a plain line", containsText(ffmpeg, "Plays most video and audio formats"));
+        assertTrue("R266: the technical notes in the card", containsText(box, "LGPL2.1 build"));
         assertTrue("Read the licence shows", read.isShown());
         assertTrue(root.findViewWithTag("about.source.FFmpeg").isShown());
         PreviewPagesTest.capture(beside(root, ABOUT + "11-licences-v2"), "p120-about-11-licences");
         read.performClick();
         layout(1080);
         assertNotNull("the licence text in the right column", root.findViewWithTag("about.licenceBody"));
-        // R139: no Back to the list button; the quiet keys line holds focus and turns the pages.
-        assertTrue(root.findViewWithTag("about.backToList").hasFocus());
+        // R139: no Back to the list button; the text holds focus (R273) and the keys turn its pages.
+        assertTrue(root.findViewWithTag("about.licenceBody").hasFocus());
         PreviewPagesTest.capture(beside(root, ABOUT + "09-licence-text"), "p120-about-09-licence-text");
         assertTrue("Back returns to the list", workspace.back());
         layout(1080);
         assertNull(root.findViewWithTag("about.licenceBody"));
-        assertTrue("on the licence's row", root.findViewWithTag("about.licence.FFmpeg").hasFocus());
+        assertTrue("on the licence's button", root.findViewWithTag("about.read.FFmpeg").hasFocus());
         assertEquals("no pop-ups anywhere in About", before, ShadowDialog.getShownDialogs().size());
+    }
+
+    private static KeyEvent key(int code) {
+        return new KeyEvent(KeyEvent.ACTION_DOWN, code);
     }
 
     private static int countShown(View view, String tag) {

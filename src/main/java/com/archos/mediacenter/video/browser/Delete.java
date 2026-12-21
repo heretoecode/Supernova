@@ -21,6 +21,7 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import android.os.Build;
 import android.os.Handler;
@@ -45,10 +46,7 @@ import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Season;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.browser.loader.EpisodesLoader;
-import com.archos.mediacenter.video.browser.loader.SeasonsLoader;
 import com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager;
-import com.archos.mediacenter.video.info.SingleVideoLoader;
 import com.archos.mediacenter.video.utils.VideoUtils;
 import com.archos.mediaprovider.NetworkScanner;
 import com.archos.mediaprovider.video.ProviderDiscoveryGate;
@@ -773,7 +771,7 @@ public class Delete {
         //check if episode of a TV SHOW
         if("file".equals(fileUri.getScheme()))
             fileUri = Uri.parse(fileUri.getPath());
-        Cursor cursor = SingleVideoLoader.plainByPath(fileUri.toString()).read(app);
+        Cursor cursor = LibraryRows.file(fileUri.toString()).read(app);
 
         if(cursor!=null&&cursor.getCount()>0){
             cursor.moveToFirst();
@@ -786,7 +784,7 @@ public class Delete {
                 EpisodeTags tags = (EpisodeTags) video.getFullScraperTags(ArchosUtils.getGlobalContext());
                 if (tags != null) {
                     boolean shouldDeleteSeasonExportedFiles = true;
-                    Cursor cursor2 = EpisodesLoader.plain(tags.getShowId(), tags.getSeason()).read(app);
+                    Cursor cursor2 = LibraryRows.episodes(tags.getShowId(), tags.getSeason()).read(app);
                     if (cursor2 != null && cursor2.getCount() > 0) {
                         cursor2.moveToFirst();
                         VideoCursorMapper videoCursorMapper2 = new VideoCursorMapper();
@@ -805,7 +803,7 @@ public class Delete {
                         //add nfo/jpg files to delete
 
                         boolean shouldDeleteShowExportedFiles = true;
-                        Cursor cursor3 = SeasonsLoader.plain(tags.getShowId()).read(app);
+                        Cursor cursor3 = LibraryRows.seasons(tags.getShowId()).read(app);
 
                         if (cursor3 != null && cursor3.getCount() > 0) {
 

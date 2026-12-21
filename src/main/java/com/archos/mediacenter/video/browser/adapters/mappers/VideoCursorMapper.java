@@ -19,11 +19,12 @@ import android.net.Uri;
 import android.provider.BaseColumns;
 import android.provider.MediaStore;
 
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
+import com.archos.mediacenter.video.browser.adapters.object.ShowTitles;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.browser.loader.VideoLoader;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediascraper.BaseTags;
 import java.lang.NumberFormatException;
@@ -60,14 +61,15 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
     private int mGuessedVideoFormatColumn;
     private int mCountColumn;
     private int mPinnedColumn;
+    private int mShowPremieredColumn;
 
     @Override
     public void bindColumns(Cursor c) {
         mIdColumn = c.getColumnIndex(BaseColumns._ID);
         mScraperTypeColumn = c.getColumnIndex(VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_TYPE);
 
-        mNameColumn = c.getColumnIndex(VideoLoader.COLUMN_NAME);
-        mCountColumn = c.getColumnIndex(VideoLoader.COLUMN_COUNT);
+        mNameColumn = c.getColumnIndex(LibraryRows.COLUMN_NAME);
+        mCountColumn = c.getColumnIndex(LibraryRows.COLUMN_COUNT);
         mOnlineIdColumn = c.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_ONLINE_ID);
         mSizeColumn = c.getColumnIndex(VideoStore.Video.VideoColumns.SIZE);
         // Episodes stuff
@@ -84,14 +86,15 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
         // Movies/Episodes common stuff
         mBackdropUrlColumn = c.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_URL);
         mBackdropFileColumn = c.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_FILE);
-        mDateColumn = c.getColumnIndex(VideoLoader.COLUMN_DATE);
-        mRatingColumn = c.getColumnIndex(VideoLoader.COLUMN_RATING);
-        mPlotColumn = c.getColumnIndex(VideoLoader.COLUMN_PLOT);
+        mDateColumn = c.getColumnIndex(LibraryRows.COLUMN_DATE);
+        mRatingColumn = c.getColumnIndex(LibraryRows.COLUMN_RATING);
+        mPlotColumn = c.getColumnIndex(LibraryRows.COLUMN_PLOT);
         mContentRatingColumn = c.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_CONTENT_RATING);
 
         mShowNameColumn = c.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_TITLE);
+        mShowPremieredColumn = c.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_S_PREMIERED);
         mPathColumn = c.getColumnIndex(VideoStore.MediaColumns.DATA);
-        mPosterPathColumn = c.getColumnIndex(VideoLoader.COLUMN_COVER_PATH);
+        mPosterPathColumn = c.getColumnIndex(LibraryRows.COLUMN_COVER_PATH);
         mDurationColumn = c.getColumnIndex(VideoStore.Video.VideoColumns.DURATION);
         mLastTimePlayedColumn = c.getColumnIndex(VideoStore.Video.VideoColumns.ARCHOS_LAST_TIME_PLAYED);
         mResumeColumn = c.getColumnIndex(VideoStore.Video.VideoColumns.BOOKMARK);
@@ -116,6 +119,14 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
         mPinnedColumn = c.getColumnIndex(VideoStore.Video.VideoColumns.NOVA_PINNED);
     }
 
+
+    /** The show's name without the year the scraper files it under (ShowTitles). */
+    private String showName(Cursor c) {
+        String stored = c.getString(mShowNameColumn);
+        if (mShowPremieredColumn < 0 || c.isNull(mShowPremieredColumn))
+            return ShowTitles.shown(stored);
+        return ShowTitles.shown(stored, TvshowCursorMapper.premiereYear(c.getLong(mShowPremieredColumn)));
+    }
 
     @Override
     public Object bind(Cursor c) {
@@ -181,7 +192,7 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
                     c.getFloat(mRatingColumn),
                     c.getString(mContentRatingColumn),
                     c.getString(mPlotColumn),
-                    c.getString(mShowNameColumn),
+                    showName(c),
                     filePath,
                     getPosterUri(c.getString(mEpisodePictureColumn)),
                     getPosterUri(c.getString(mPosterPathColumn)),

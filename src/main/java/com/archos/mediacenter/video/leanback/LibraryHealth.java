@@ -29,12 +29,56 @@ public final class LibraryHealth
 
     public static State state(Context c, Video video)
     {
+        Known known = known(c);
+        if (!known.offline.isEmpty())
+        {
+            String path = video.getFileUri() == null ? "" : SupernovaLibraryPolicy.canonical(video.getFileUri());
+            for (String root : known.offline)
+                if (SupernovaLibraryPolicy.contains(root, path))
+                    return State.SOURCE_OFFLINE;
+        }
+        return known.missing.contains("media:" + video.getId()) ? State.MISSING : State.AVAILABLE;
+    }
+
+    /** R272: what the health file holds, kept until it changes; it was copied whole for every title asked about. */
+    private static final class Known
+    {
+        final SharedPreferences from;
+        final List<String> offline = new ArrayList<>();
+        final Set<String> missing = new HashSet<>();
+
+        Known(SharedPreferences from)
+        {
+            this.from = from;
+            for (String key : from.getAll().keySet())
+                if (key.startsWith("offline:"))
+                    offline.add(key.substring(8));
+                else if (key.startsWith("media:"))
+                    missing.add(key);
+        }
+    }
+
+    private static volatile Known known;
+    private static SharedPreferences heard;
+    private static final SharedPreferences.OnSharedPreferenceChangeListener FORGET = (prefs, key) -> known = null;
+
+    private static Known known(Context c)
+    {
         SharedPreferences health = c.getSharedPreferences(SupernovaLibraryPolicy.HEALTH, Context.MODE_PRIVATE);
-        String path = video.getFileUri() == null ? "" : SupernovaLibraryPolicy.canonical(video.getFileUri());
-        for (String key : health.getAll().keySet())
-            if (key.startsWith("offline:") && SupernovaLibraryPolicy.contains(key.substring(8), path))
-                return State.SOURCE_OFFLINE;
-        return health.contains("media:" + video.getId()) ? State.MISSING : State.AVAILABLE;
+        Known value = known;
+        if (value != null && value.from == health)
+            return value;
+        synchronized (FORGET)
+        {
+            if (heard != health)
+            {
+                health.registerOnSharedPreferenceChangeListener(FORGET);
+                heard = health;
+            }
+        }
+        value = new Known(health);
+        known = value;
+        return value;
     }
 
     public static String message(State state)

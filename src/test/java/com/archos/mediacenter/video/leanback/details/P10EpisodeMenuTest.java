@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config;
 import static org.junit.Assert.*;
 
 /**
- * P10 and P11 (owner, 27 Nov): a watched or started episode's menu offers Mark as unwatched; every episode's menu
+ * P10 and P11 (owner, 27 Nov): a watched or started episode's menu offers Reset watch status; every episode's menu
  * offers Remove from library beside Delete.
  */
 @RunWith(RobolectricTestRunner.class)
@@ -51,8 +51,8 @@ public class P10EpisodeMenuTest {
             assertTrue(PreviewEpisodeMenu.watchedOrStarted(started));
             Dialog menu = PreviewEpisodeMenu.show(host.get(), card, started, Collections.singletonList(started));
             View content = menu.findViewById(android.R.id.content);
-            assertNotNull("a started episode offers Mark as unwatched",
-                          findText(content, "Mark as unwatched"));
+            assertNotNull("a started episode offers Reset watch status",
+                          findText(content, "Reset watch status"));
             assertNotNull("Remove from library is offered", findText(content, "Remove from library"));
             menu.dismiss();
             Episode fresh = episode(0);

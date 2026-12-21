@@ -66,7 +66,8 @@ public class R201MemoryTrendTest
         window.add(new JSONObject(String.format(SAMPLE, 1_000_000, 1, 4100, 100L << 20, 200L << 20)));
         window.add(new JSONObject(String.format(SAMPLE, 1_060_000, 2, 4100, 120L << 20, 260L << 20)));
         String section = DiagnosticFindings.memoryTrend(window);
-        assertTrue(section, section.contains("2 readings: start 100 · 200 · 0 MB"));
-        assertTrue(section, section.contains("end 120 · 260 · 0 MB"));
+        assertTrue(section, section.contains("2 readings: start 100 · 200 MB"));
+        assertTrue(section, section.contains("end 120 · 260 MB"));
+        assertTrue("R275: no column of noughts", section.startsWith("Memory trend per session (app heap · native)\n"));
     }
 }

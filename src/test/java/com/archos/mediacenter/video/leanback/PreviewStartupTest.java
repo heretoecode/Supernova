@@ -2,7 +2,6 @@ package com.archos.mediacenter.video.leanback;
 
 import android.app.Application;
 import android.content.*;
-import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.CursorWrapper;
 import android.database.MatrixCursor;
@@ -130,22 +129,6 @@ public class PreviewStartupTest {
         Clock clock=new Clock(context,root);
         // An early activity recreation can skip resume, yet still invoke pause.
         clock.pause();clock.resume();clock.pause();clock.pause();clock.destroy();
-    }
-    @Test public void switchingFromClassicToPreviewCanPauseForRecreation() {
-        SharedPreferences prefs=PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
-        prefs.edit().putBoolean("try_new_ui",false).commit();
-        ActivityController<TopNavigationTest.Host> host=Robolectric.buildActivity(TopNavigationTest.Host.class).setup();
-        try {
-            MainFragment fragment=new MainFragment();
-            host.get().getSupportFragmentManager().beginTransaction().add(android.R.id.content,fragment).commitNow();
-            host.pause();
-            prefs.edit().putBoolean("try_new_ui",true).commit();
-            host.resume();
-        } catch (Throwable failure) {
-            try {host.pause().stop().destroy();} catch (Throwable cleanup) {failure.addSuppressed(cleanup);}
-            throw failure;
-        }
-        host.pause().stop().destroy();
     }
     private void insertUnmatched(long id){
         ContentValues values=new ContentValues();values.put("_id",id);values.put("_data","/storage/probe-"+id+".mkv");

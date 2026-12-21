@@ -1,18 +1,15 @@
 package com.archos.mediacenter.video.leanback;
 
-import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.Bitmap;
-import android.view.View;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.utils.ShortcutDbAdapter;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
-import com.archos.mediacenter.video.leanback.filebrowsing.ListingFragment;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.player.PlayerService;
 import com.archos.mediacenter.video.utils.PlayUtils;
@@ -98,12 +95,6 @@ public class Preview415Test {
         try(Cursor cursor=adapter.getAllShortcuts(context,null,null)){
             assertEquals(2,cursor.getCount());while(cursor.moveToNext())assertEquals(cursor.getLong(0)==selected?0:1,cursor.getInt(5));
         }
-    }
-    @Test public void detailsWithoutAnAttachedLegacyImageNeedNoTransition(){
-        Activity activity=Robolectric.buildActivity(Activity.class).setup().get();
-        assertNull(ListingFragment.detailsTransition(activity,null));
-        assertNull(ListingFragment.detailsTransition(activity,new View(activity)));
-        activity.finish();
     }
     @Test public void modernLibraryPreferencesReachFilterAndTitleSort(){
         Context context=RuntimeEnvironment.getApplication();SharedPreferences prefs=PreferenceManager.getDefaultSharedPreferences(context);

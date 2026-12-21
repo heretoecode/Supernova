@@ -1,5 +1,66 @@
 # Supernova 0.159 release notes
 
+## 0.159.4 (code 1610) — SIGNED_LINE
+
+Step 1 of `BRIEF_FESTIVE_RUN.md`: the 0.159.2 walkthrough's findings (R213–R268), the 19 Dec diagnostics report's faults
+(R269–R276) and what 0.159.1 left over. Proof, item by item, in `DONE_CHECKLIST.md` › 0.159.4; judgement calls in
+`JUDGEMENT_CALLS_0159_4.md`.
+
+**Home**
+- Home's heroes and Details' are one and the same, down to the size of the words; Details opens with the logo and
+  Play ready
+- The hero's facts line gives the length, or a show's seasons and episodes
+- Customise Home and its lists stay clear of their button, open on top of one another and show ‹ › on every stepped
+  value
+- Trending on Trakt has its own icon; Remove from Continue Watching too
+
+**Library pages**
+- Your own page's Customise panel sits under its button; Delete this page fits inside it
+- What you have ticked comes first in a long list; several studios and networks can be chosen
+- A network shows the TV icon, a studio the building
+- One Year list everywhere; titles with no language say Unknown; genre counts agree with Search
+- Reset watch status replaces Mark as unwatched and also forgets where you stopped
+
+**Details**
+- Everything under the tabs lines up with the hero; Reception ends level with its neighbours
+- Cast names take two lines; rows stop with the last card whole; a focused picture is never cut
+- Full description has a heading and easier lines
+- Find subtitles online opens the player's own list
+
+**Player**
+- Finding subtitles, choosing the language and the results are one list, opening just below its row
+- The title block starts level with the clock; the logo shows there and on Preparing playback more often
+- One length everywhere, rounded to the nearest minute
+
+**Search**
+- The microphone is on every keyboard
+
+**Settings**
+- Licences read in full, in plain words, one button each; "based on NOVA" is up to date
+- The Custom fonts folder is chosen in Supernova's own folder picker; choose it once more if you had one
+
+**Files**
+- Fix match opens Supernova's page from everywhere
+
+**Everywhere**
+- The fades at the top and foot of a page are one smooth curve and leave the background alone
+- Back on the keyboard closes only the keyboard; its Shift key is as clear as its letters
+- Release years no longer creep into titles
+
+**Diagnostics**
+- Automatic backups that fail are tried again and say why; false alarms about freezes and focus are gone
+
+**Under the bonnet**
+- NOVA's last hidden screens and their loaders removed; fewer waits on the main thread; three fixes from NOVA 6.6.16
+
+**From NOVA** (6.6.16; `NOVA_CHECKS.md`, 19 and 20 Dec)
+- Taken: the player waits for a video still being opened before it lets go of it when the screen's surface goes
+  (`5057d146`); opening a video from an app that refuses to be asked about its files no longer closes Supernova
+  (`37ba078`); those refusals are logged without the file's path (`2825569`)
+- Left for 0.159.6: the pair that hands files to the engine as plain numbers (`a97ec07`, `1d30a44`), because the engine
+  must be rebuilt for it
+- Left out: translations (Supernova is English only), NOVA's store text and build targets, library bumps
+
 ## 0.159.3 (code 1609) — signed 20 Dec 2026: the hero and the logos
 Signed by run 50576882745 from conformance run 50571544628 (every test passed, lint and ratchets within their
 counts). The APK is that run's `supernova-0157-signed-qa` artifact.

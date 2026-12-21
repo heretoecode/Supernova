@@ -20,6 +20,7 @@ import android.provider.BaseColumns;
 import com.archos.mediacenter.video.tvshow.TvshowSortOrderEntries;
 import com.archos.mediacenter.video.utils.SortUtils;
 import com.archos.mediaprovider.video.LoaderUtils;
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediaprovider.video.VideoStore;
 
 /**
@@ -86,7 +87,7 @@ public class AllTvshowsLoader extends VideoLoader {
                 "max(" + VideoStore.Video.VideoColumns.DATE_ADDED + ") AS " + SORT_COUMN_LAST_ADDED,
                 "COUNT(DISTINCT " + VideoStore.Video.VideoColumns.SCRAPER_E_SEASON + ") AS " + COLUMN_SEASON_COUNT,
                 "COUNT(DISTINCT " + VideoStore.Video.VideoColumns.SCRAPER_E_SEASON + " || ',' || " + VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE + ") AS " + COLUMN_EPISODE_COUNT,
-                SeasonsLoader.watchedCountProjection(true),
+                LibraryRows.watchedCount(true),
                 getTraktProjection(VideoStore.Video.VideoColumns.ARCHOS_TRAKT_SEEN),
                 getTraktProjection(VideoStore.Video.VideoColumns.ARCHOS_TRAKT_LIBRARY),
                 VideoStore.Video.VideoColumns.NOVA_PINNED

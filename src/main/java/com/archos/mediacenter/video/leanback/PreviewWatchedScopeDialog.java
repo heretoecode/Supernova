@@ -19,6 +19,6 @@ public final class PreviewWatchedScopeDialog {
             else{Season season=seasons.get(n-1);apply.accept(Collections.singletonList(season),!season.allEpisodesWatched());}
         });
     }
-    private static String label(String scope,int watched,int total){return scope+" · "+Math.min(watched,total)+"/"+total+" watched · "+(total>0&&watched>=total?"Mark unwatched":"Mark watched");}
+    private static String label(String scope,int watched,int total){return scope+" · "+Math.min(watched,total)+"/"+total+" watched · "+(total>0&&watched>=total?LibraryItemMenu.RESET:"Mark watched");}
     private PreviewWatchedScopeDialog(){}
 }

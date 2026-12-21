@@ -588,37 +588,47 @@ public final class TopNavigation extends LinearLayout {
         return super.drawChild(canvas, child, time);
     }
 
-    /** The page base (black, R176) at its strongest behind the tabs, clear ~115dp down. */
+    /** The page base (black, R176). */
     static final int FADE_COLOUR = 0x000000;
-    static final float FADE_TOP = .88f, FADE_AT_TABS = .60f;
-    /**
-     * P113 (owner, 6 Dec): without live blur (Android 11 on the Shield) the dim does the work: a deeper charcoal fade,
-     * so the tab words and the open-page mark read on any poster. Colours to be checked from a Hold-Home screenshot.
-     */
-    static final float FADE_TOP_NO_BLUR = .92f, FADE_AT_TABS_NO_BLUR = .85f;
+    /** How dark the fade is behind the bar's words: with live blur, and without it (P113: the dim does the work). */
+    static final float FADE_FULL = .80f;
+    static final float FADE_FULL_NO_BLUR = .90f;
+    /** R253: full to the foot of the bar's words (84 px at 1080p), then one smooth curve, gone by 150 px. */
+    static final int FADE_WORDS_DP = 42;
+    static final int FADE_HEIGHT_DP = 75;
+    static final int FADE_IN_DP = 60;
+    private static final int FADE_STEPS = 12;
 
     /** Whether this device blurs what runs behind the bar (Android 12 and later); otherwise the deeper fade. */
     static boolean liveBlur(int sdk) {
         return sdk >= 31;
     }
-    static final int FADE_HEIGHT_DP = 115, FADE_IN_DP = 60;
+
+    /** How strong the fade is {@code dp} below the top, as a share of its full strength (pure): no bend anywhere. */
+    static float fadeAt(float dp) {
+        float t = Math.max(0f, Math.min(1f, (dp - FADE_WORDS_DP) / (FADE_HEIGHT_DP - FADE_WORDS_DP)));
+        return 1f - t * t * (3f - 2f * t);
+    }
 
     /**
-     * Owner-approved 4 Nov 2026 (docs/design/proposals/top-bar/01–04): content passes behind the bar under a charcoal
-     * fade that eases in over the first ~60dp of scroll and out again; nothing at all at the top of a page; no blur
-     * and no blue.
+     * Owner-approved 4 Nov 2026 (docs/design/proposals/top-bar/01–04), reshaped 19 Dec (R253): content passes behind
+     * the bar under a fade that eases in over the first ~60dp of scroll and out again; nothing at all at the top of a
+     * page. Home, Movies, TV Shows and own pages all draw this one.
      */
-    private void drawFade(Canvas canvas) {
+    void drawFade(Canvas canvas) {
         if (scrimAlpha <= 0)
             return;
         float height = dp(FADE_HEIGHT_DP);
-        boolean blur = liveBlur(android.os.Build.VERSION.SDK_INT);
-        int top = Math.round(255 * (blur ? FADE_TOP : FADE_TOP_NO_BLUR));
-        int tabs = Math.round(255 * (blur ? FADE_AT_TABS : FADE_AT_TABS_NO_BLUR));
-        fadePaint.setShader(new LinearGradient(0, 0, 0, height,
-                                               new int[] {top << 24 | FADE_COLOUR, tabs << 24 | FADE_COLOUR,
-                                                          FADE_COLOUR},
-                                               new float[] {0, .49f, 1}, Shader.TileMode.CLAMP));
+        float full = liveBlur(android.os.Build.VERSION.SDK_INT) ? FADE_FULL : FADE_FULL_NO_BLUR;
+        int[] colours = new int[FADE_STEPS + 2];
+        float[] stops = new float[FADE_STEPS + 2];
+        colours[0] = Math.round(255 * full) << 24 | FADE_COLOUR;
+        for (int i = 0; i <= FADE_STEPS; i++) {
+            float at = FADE_WORDS_DP + (FADE_HEIGHT_DP - FADE_WORDS_DP) * i / (float) FADE_STEPS;
+            stops[i + 1] = at / FADE_HEIGHT_DP;
+            colours[i + 1] = Math.round(255 * full * fadeAt(at)) << 24 | FADE_COLOUR;
+        }
+        fadePaint.setShader(new LinearGradient(0, 0, 0, height, colours, stops, Shader.TileMode.CLAMP));
         fadePaint.setAlpha(scrimAlpha);
         canvas.drawRect(0, 0, getWidth(), height, fadePaint);
         fadePaint.setShader(null);

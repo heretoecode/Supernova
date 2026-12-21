@@ -8,11 +8,13 @@ import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.util.AtomicFile;
 import android.util.Log;
+import androidx.loader.content.CursorLoader;
 import androidx.preference.PreferenceManager;
-import com.archos.mediacenter.video.browser.loader.*;
 import com.archos.mediacenter.video.browser.adapters.mappers.*;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.data.LibraryChanges;
+import com.archos.mediacenter.video.data.LibraryRead;
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.details.PreviewMediaInfo;
 import com.archos.mediacenter.video.player.PrivateMode;
@@ -38,42 +40,36 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
 
 /** Builds an immutable UI snapshot on the loader worker, never querying per card. */
-public final class PreviewLibraryLoader extends AllVideosLoader {
+public final class PreviewLibraryLoader extends CursorLoader {
     public static final int ID = 12001;
     public volatile Snapshot snapshot;
     public volatile String loadWarning;
-    private final AllTvshowsLoader showsQuery;
+    /** What the library reads for each file on top of {@link LibraryRows}'s usual columns. */
+    private static final String[] MORE_COLUMNS = {
+        MediaStore.Video.VideoColumns.WIDTH,
+        MediaStore.Video.VideoColumns.HEIGHT,
+        VideoStore.Video.VideoColumns.ARCHOS_CALCULATED_BEST_AUDIOTRACK_FORMAT,
+        VideoStore.Video.VideoColumns.ARCHOS_CALCULATED_VIDEO_FORMAT,
+        VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_FILE,
+        VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_URL, VideoStore.Video.VideoColumns.DATE_ADDED,
+        VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID, VideoStore.Video.VideoColumns.DATE_MODIFIED,
+        VideoStore.Video.VideoColumns.ARCHOS_VIDEO_BITRATE,
+        VideoStore.Video.VideoColumns.SCRAPER_M_RELEASE_DATE, VideoStore.Video.VideoColumns.SCRAPER_S_PREMIERED,
+        VideoStore.Video.VideoColumns.SCRAPER_S_ONLINE_ID, VideoStore.Video.VideoColumns.SCRAPER_M_GENRES,
+        VideoStore.Video.VideoColumns.SCRAPER_S_GENRES, VideoStore.Video.VideoColumns.SCRAPER_ORIGINAL_LANGUAGE,
+        VideoStore.Video.VideoColumns.SCRAPER_STUDIOS, "m_coll_name"
+    };
+    /** Changes closer together than this are one read: the pages stay quick to follow and the database rests. */
+    private static final int THROTTLE_MS = 2000;
 
     public PreviewLibraryLoader(Context context) {
-        super(context);
-        PreviewVariants.initialize(context);
-        // CursorLoader creates a Handler: construct on the same main thread as this loader.
-        showsQuery = new AllTvshowsLoader(context) {
-            @Override
-            public String getSelection() {
-                return super.getSelection().replace(
-                    LoaderUtils.HIDE_WATCHED_FILTER, "1");
-            }
-        };
+        this(context, LibraryRows.videos(context, MORE_COLUMNS));
     }
 
-    @Override
-    public String[] getProjection() {
-        return concatTwoStringArrays(mProjection,
-            new String[] {
-                MediaStore.Video.VideoColumns.WIDTH,
-                MediaStore.Video.VideoColumns.HEIGHT,
-                VideoStore.Video.VideoColumns.ARCHOS_CALCULATED_BEST_AUDIOTRACK_FORMAT,
-                VideoStore.Video.VideoColumns.ARCHOS_CALCULATED_VIDEO_FORMAT,
-                VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_FILE,
-                VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_URL, VideoStore.Video.VideoColumns.DATE_ADDED,
-                VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID, VideoStore.Video.VideoColumns.DATE_MODIFIED,
-                VideoStore.Video.VideoColumns.ARCHOS_VIDEO_BITRATE,
-                VideoStore.Video.VideoColumns.SCRAPER_M_RELEASE_DATE, VideoStore.Video.VideoColumns.SCRAPER_S_PREMIERED,
-                VideoStore.Video.VideoColumns.SCRAPER_S_ONLINE_ID, VideoStore.Video.VideoColumns.SCRAPER_M_GENRES,
-                VideoStore.Video.VideoColumns.SCRAPER_S_GENRES, VideoStore.Video.VideoColumns.SCRAPER_ORIGINAL_LANGUAGE,
-                VideoStore.Video.VideoColumns.SCRAPER_STUDIOS, "m_coll_name"
-            });
+    private PreviewLibraryLoader(Context context, LibraryRead read) {
+        super(context, read.uri, read.projection, visible(), null, read.sortOrder);
+        setUpdateThrottle(THROTTLE_MS);
+        PreviewVariants.initialize(context);
     }
 
     public static final class Entry implements Serializable {
@@ -185,8 +181,8 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
         return PreviewSeriesJourney.completed(v);
     }
 
-    @Override
-    public String getSelection() {
+    /** Watched titles too: Home and the library pages decide themselves what a watched title does. */
+    static String visible() {
         return PersonalVideoActions.VISIBLE + (LoaderUtils.mustHideUserHiddenObjects()
             ? " AND " + LoaderUtils.HIDE_USER_HIDDEN_FILTER
             : "");
@@ -393,6 +389,9 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
     static final java.util.concurrent.atomic.AtomicInteger READS = new java.util.concurrent.atomic.AtomicInteger();
     /** R18: a kept snapshot is reused for at most this long, even when no change was heard. */
     static final long FRESH_MS = 180_000;
+    /** R269: a read waits for the change notices to go quiet, but never longer than the second figure. */
+    private static final long SETTLE_MS = 400;
+    private static final long SETTLE_MOST_MS = 3000;
     private static int freshVersion = -1;
     private static long freshGeneration = -1;
     private static long freshAt;
@@ -676,6 +675,9 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
                 Diagnostics.event("indexed_library_reused", "operation_id", operation);
                 return watchOnly();
             }
+            // R269: with rows already on screen, a burst of change notices is gathered into this one read.
+            if (memoryCache() != null && android.os.Looper.myLooper() != android.os.Looper.getMainLooper())
+                LibraryChanges.settle(SETTLE_MS, SETTLE_MOST_MS);
             long generation = CACHE_GENERATION.get();
             int libraryAt = LibraryChanges.version();
             READS.incrementAndGet();
@@ -744,9 +746,7 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
             if (visited != expected)
                 throw new IllegalStateException("Library cursor ended before its reported count");
             job.step("rows");
-            AllTvshowsLoader loader = showsQuery;
-            try (Cursor sc = getContext().getContentResolver().query(loader.getUri(), loader.getProjection(),
-                     loader.getSelection(), loader.getSelectionArgs(), loader.getSortOrder())) {
+            try (Cursor sc = LibraryRows.shows(getContext(), true).read(getContext())) {
                 if (sc != null) {
                     TvshowCursorMapper sm = new TvshowCursorMapper();
                     sm.bindColumns(sc);
@@ -794,7 +794,7 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
                 loadWarning =
                     "Some library records could not be read. Library data was not changed. Please export diagnostics and retry.";
             synchronized (CACHE_LOCK) {
-                if (generation != CACHE_GENERATION.get() || isLoadInBackgroundCanceled())
+                if (generation != CACHE_GENERATION.get())
                     throw new android.os.OperationCanceledException("Library changed during loading");
                 if (rejected == 0) {
                     cachePrivate = PrivateMode.isActive();
@@ -815,10 +815,10 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
             Diagnostics.event("indexed_library_counts", "operation_id",
                 operation, "visited", visited, "rejected", rejected, "movies", result.movies.size(), "shows",
                 result.shows.size(), "episodes", result.episodes.size());
-            if (job != null) {
-                job.step("finish");
-                job.end();
-            }
+            job.step("finish");
+            // R269: the page has gone, but its read is kept above: the next page shows it instead of reading again.
+            if (isLoadInBackgroundCanceled())
+                throw new androidx.core.os.OperationCanceledException();
             c.moveToPosition(-1);
             return c;
         } catch (android.os.OperationCanceledException | androidx.core.os.OperationCanceledException cancelled) {
@@ -841,6 +841,9 @@ public final class PreviewLibraryLoader extends AllVideosLoader {
             return null;
         } finally {
             LIBRARY_READ.leave(place);
+            // R269: a read that failed or was given up also ends its job; left open, it was counted as still running.
+            if (job != null)
+                job.end();
             LIBRARY_READ.unlock();
             Diagnostics.finishOperation(
                 operation, "indexed_library_load", started);

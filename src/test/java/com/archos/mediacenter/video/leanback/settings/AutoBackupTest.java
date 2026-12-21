@@ -30,6 +30,19 @@ public class AutoBackupTest
     }
 
     @Test
+    public void aFailedBackupIsTriedAgainAndSaysHowLate()
+    {
+        long now = 100 * DAY;
+        long hour = DAY / 24;
+        assertTrue(AutoBackup.dueNow("week", now - 8 * DAY, 0, now));
+        assertFalse("not at every start", AutoBackup.dueNow("week", now - 8 * DAY, now - hour, now));
+        assertTrue("tried again the same day", AutoBackup.dueNow("week", now - 8 * DAY, now - 6 * hour, now));
+        assertFalse(AutoBackup.dueNow("week", now - DAY, 0, now));
+        assertEquals(DAY, AutoBackup.overdueMs("week", now - 8 * DAY, now));
+        assertEquals(0, AutoBackup.overdueMs("off", now - 8 * DAY, now));
+    }
+
+    @Test
     public void keepsTheLastFiveAutomaticBackupsAndNeverOnesMadeByHand()
     {
         List<File> newestFirst = new ArrayList<>();

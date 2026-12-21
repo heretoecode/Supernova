@@ -23,7 +23,7 @@ import android.os.Looper;
 import android.os.OperationCanceledException;
 import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.browser.loader.VideoLoader;
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediaprovider.video.PersonalVideoActions;
 import com.archos.mediaprovider.video.VideoStore.Video.VideoColumns;
@@ -56,7 +56,7 @@ public class PlayerEpisodesBTest
     {
         db = SQLiteDatabase.create(null);
         java.util.Set<String> names = new java.util.LinkedHashSet<>();
-        for (String projection : VideoLoader.mProjection) {
+        for (String projection : LibraryRows.videoColumns()) {
             java.util.regex.Matcher identifier = java.util.regex.Pattern.compile("[A-Za-z_][A-Za-z_0-9]*")
                     .matcher(projection);
             while (identifier.find()) {

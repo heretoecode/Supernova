@@ -108,6 +108,12 @@ public class R238OneHeroTest
                          (detailsLine.getWidth() + detailsCopy.getPaddingLeft()) / (float) detailsCard.getWidth(), .01f);
             assertEquals("the text starts at the same place in the card", left(home, homeTitle, "semantic:featured.active"),
                          left(details, detailsTitle, "semantic:details.card"));
+            // R239: Home's More is 66 px at 1080p (33 here), at rest and focused.
+            View more = home.findViewWithTag("hero:info");
+            assertEquals("R239 at rest", 33, more.getHeight());
+            more.requestFocus();
+            PreviewPagesTest.layout(home);
+            assertEquals("R239 focused", 33, more.getHeight());
             PreviewPagesTest.capture(home, "r238-home-hero");
             PreviewPagesTest.capture(shell, "r238-details-hero");
         } finally {

@@ -37,6 +37,7 @@ import java.util.function.IntConsumer;
 public final class PreviewDialog {
     private static final Map<Context, List<WeakReference<Dialog>>> WINDOWS =
         new WeakHashMap<>();
+    private static final long FOCUS_SETTLE_MS = 450;
     private static final Map<Dialog, String> KINDS = new WeakHashMap<>();
 
     /** Shared child-dialog lifetime: Back restores the opener in the parent window. */
@@ -100,7 +101,9 @@ public final class PreviewDialog {
                     target = semantic == null ? null : root.findViewWithTag(semantic);
                     if (target == null && id != View.NO_ID)
                         target = root.findViewById(id);
-                    if (target == null || !target.isShown() || !target.isFocusable()) {
+                    // R273: the same control drawn afresh (its row was rebuilt) is where the owner left, not a slip.
+                    fallback = target == null || !target.isShown() || !target.isFocusable();
+                    if (fallback) {
                         target = null;
                         for (View candidate : root.getFocusables(View.FOCUS_FORWARD))
                             if (candidate.isShown() && candidate.isEnabled()) {
@@ -110,8 +113,19 @@ public final class PreviewDialog {
                     }
                 }
                 boolean restored = target != null && target.requestFocus();
-                Diagnostics.focusRestored(restorationToken, requested, target,
-                                                                                   fallback, restored);
+                if (!fallback && restored) {
+                    Diagnostics.focusRestored(restorationToken, requested, target, false, true);
+                    return;
+                }
+                // R273: the player hides its controls under a panel and puts focus back itself a moment later, so a
+                // slip is judged once that has happened, by where the remote ended up.
+                root.postDelayed(() -> {
+                    View landed = root.findFocus();
+                    boolean same = landed != null && (landed == requested
+                        || semantic != null && semantic.equals(landed.getTag())
+                        || id != View.NO_ID && id == landed.getId());
+                    Diagnostics.focusRestored(restorationToken, requested, landed, !same, landed != null);
+                }, FOCUS_SETTLE_MS);
             }
         };
         if (lifetime != null) {
@@ -315,8 +329,7 @@ public final class PreviewDialog {
     public static Dialog readText(Context c, String body) {
         Dialog dialog = create(c, "reader");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        ScrollView scroll = new ScrollView(c);
-        FadeBands.attach(scroll); // P53: the fade band where a pop-up scrolls
+        ScrollView scroll = new FadeBands.List(c); // P53: fades where it scrolls
         scroll.setBackground(dialogSurface(c));
         scroll.setFocusable(true);
         TextView text = new TextView(c);
@@ -350,8 +363,7 @@ public final class PreviewDialog {
     public static Dialog readDescription(Context c, String title, CharSequence facts, String body) {
         Dialog dialog = create(c, "reader");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        ScrollView scroll = new ScrollView(c);
-        FadeBands.attach(scroll);
+        ScrollView scroll = new FadeBands.List(c); // P53: fades where it scrolls
         scroll.setBackground(dialogSurface(c));
         scroll.setFocusable(true);
         LinearLayout box = new LinearLayout(c);
@@ -433,8 +445,7 @@ public final class PreviewDialog {
         heading.setTextSize(24);
         heading.setTextColor(Color.WHITE);
         panel.addView(heading);
-        ScrollView scroll = new ScrollView(c);
-        FadeBands.attach(scroll); // P53: the fade band where a pop-up scrolls
+        ScrollView scroll = new FadeBands.List(c); // P53: fades where it scrolls
         TextView text = new TextView(c);
         text.setText(body);
         text.setTextColor(0xffd2e1ed);
@@ -593,12 +604,34 @@ public final class PreviewDialog {
         }
     }
 
-    /** R86: the list's left edge beside a menu at {@code menuLeft}: on its right, else on its left. */
-    static int[] besideMenu(int menuLeft, int menuWidth, int width, int screenWidth, int margin, int gap) {
-        int right = menuLeft + menuWidth + gap;
-        if (right + width <= screenWidth - margin)
-            return new int[] {right};
-        return new int[] {Math.max(margin, menuLeft - gap - width)};
+    /** Where a pop-up sits on the screen, from its own window's settings. */
+    static android.graphics.Rect frameOf(Dialog dialog) {
+        WindowManager.LayoutParams at = dialog.getWindow().getAttributes();
+        int screen = dialog.getContext().getResources().getDisplayMetrics().widthPixels;
+        boolean fromRight = (at.gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.RIGHT;
+        int left = fromRight ? screen - at.x - at.width : at.x;
+        return new android.graphics.Rect(left, at.y, left + at.width, at.y + at.height);
+    }
+
+    /**
+     * R257 (owner, 19 Dec; replaces R86 and 13 Nov's "beside the panel"): a list opened from a side panel or menu
+     * opens on top of it, over the same spot: its top, and at least its width; the panel stays darkened behind. A
+     * wider list keeps the panel's right edge at the right of the screen, else its left. {x, y, width}. Pure.
+     */
+    static int[] onTop(android.graphics.Rect panel, int width, int screenWidth, int margin, boolean docked) {
+        int wide = Math.max(width, panel.width());
+        int x = docked ? panel.right - wide : Math.min(panel.left, screenWidth - margin - wide);
+        return new int[] {Math.max(margin, x), panel.top, wide};
+    }
+
+    /** Where the side panel on top is, for a picker that opens on it (R257); null when none is open. */
+    static android.graphics.Rect panelBehind(Context c) {
+        Dialog under = top(c);
+        return under != null && under.getWindow() != null && sidePanel(under) ? frameOf(under) : null;
+    }
+
+    private static boolean sidePanel(Dialog dialog) {
+        return dialog.getWindow().getDecorView().findViewWithTag("floating.panel") != null;
     }
 
     /** Set only while {@link #menuBelow} builds its menu. */
@@ -610,10 +643,13 @@ public final class PreviewDialog {
                                  Set<Integer> checked, boolean dismissOnSelect, View anchor, IntConsumer action) {
         // P98 (RULES §9): the shared choice list floats on the right, level with the row that opened it.
         View opener = anchor == null ? anchor(c) : null;
-        // R86: a list opened from a row of another menu (Filters › Genre) opens beside that menu.
-        Dialog parentMenu = anchor == null ? top(c) : null;
-        boolean besideMenu = dropBelow && parentMenu != null && opener != null && parentMenu.getWindow() != null
-            && opener.getRootView() == parentMenu.getWindow().getDecorView();
+        // R257: a list opened from a row of a side panel, or of the Filters menu, opens on top of it.
+        View from = anchor == null ? opener : anchor;
+        Dialog under = top(c);
+        boolean inside = from != null && under != null && under.getWindow() != null
+            && from.getRootView() == under.getWindow().getDecorView();
+        boolean onTop = inside && (sidePanel(under) || dropBelow && anchor == null);
+        android.graphics.Rect panelAt = onTop ? frameOf(under) : null;
         Dialog d = create(c, "choice");
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout panel = new LinearLayout(c);
@@ -626,7 +662,7 @@ public final class PreviewDialog {
         panel.setClipToPadding(false);
         // Approved global rule (2 Nov 2026): pop-up menus have no title; the title only names the menu for accessibility.
         panel.setContentDescription(title);
-        ScrollView scroll = new ScrollView(c) {
+        ScrollView scroll = new FadeBands.List(c) {
             @Override
             protected void dispatchDraw(Canvas canvas) {
                 // The surrounding panel permits outward focus glow, but scrolling rows must
@@ -637,7 +673,6 @@ public final class PreviewDialog {
                 canvas.restoreToCount(checkpoint);
             }
         };
-        FadeBands.attach(scroll); // P53: the fade band where a pop-up scrolls
         scroll.setVerticalScrollBarEnabled(false);
         LinearLayout rows = new LinearLayout(c);
         rows.setOrientation(android.widget.LinearLayout.VERTICAL);
@@ -683,7 +718,10 @@ public final class PreviewDialog {
             if (group) {
                 View heading = SupernovaStyle.groupHeading(c, labels[i].substring(2), 11);
                 heading.setTag(i);
-                rows.addView(heading, new LinearLayout.LayoutParams(-1, dp(c, 25)));
+                LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, dp(c, 25));
+                // Clear of the white fill of the row below.
+                place.bottomMargin = dp(c, 3);
+                rows.addView(heading, place);
                 height += 25;
                 continue;
             }
@@ -825,18 +863,12 @@ public final class PreviewDialog {
             opener.getLocationOnScreen(at);
             params.y = levelWith(at[1], menuHeight, top, screenHeight - dp(c, 20), pad);
         }
-        if (besideMenu && opener.isAttachedToWindow()) {
-            // R86 (owner, 11 Dec; `library-filters-0158-25/tv/01`): beside the menu that opened it, its top level
-            // with the row pressed, the R73 gap between them; to the left if there is no room on the right.
-            View menuPanel = opener.getRootView();
-            int[] menuAt = new int[2];
-            menuPanel.getLocationOnScreen(menuAt);
-            int[] rowAt = new int[2];
-            opener.getLocationOnScreen(rowAt);
-            int[] place = besideMenu(menuAt[0], menuPanel.getWidth(), width, screenWidth, dp(c, 14),
-                                     dp(c, Math.round(PreviewMenuPlacement.GAP_DP)));
+        if (onTop) {
+            int[] place = onTop(panelAt, width, screenWidth, dp(c, 14), sidePanel(under));
             params.x = place[0];
-            params.y = levelWith(rowAt[1], menuHeight, top, screenHeight - dp(c, 20), pad);
+            params.y = place[1];
+            width = place[2];
+            menuHeight = Math.min(content, screenHeight - place[1] - dp(c, 20));
         } else if (dropBelow && anchor != null && anchor.isAttachedToWindow()) {
             // Under the toolbar button pressed, its left edge on the button's (library pages).
             int[] at = new int[2];
@@ -1017,64 +1049,76 @@ public final class PreviewDialog {
     private static final String CHOICE_ROWS = "choice.rows";
     /** A label starting with this is a plain wrapping line of help, not a choice or heading. */
     public static final String NOTE = "\u2139 ";
-    private static final String SELECTED_HEADING = "choice.selected.heading";
+    private static final String CHOSEN_HEADING = "choice.chosen.heading";
+    private static final String ALL_HEADING = "choice.all.heading";
 
     /**
-     * For long lists with several choices (RULES §9): ticks are updated and the ticked items glide up under
-     * "Selected", A–Z, in about a quarter of a second; an unticked item glides back. Focus stays where you were.
+     * R258 (owner, 19 Dec; replaces RULES §9's glide): in a list where you can tick several, what is ticked comes first
+     * under "Chosen", A–Z, then everything else under {@code everything} ("All Genres"). Called once, when the list
+     * opens: ticking changes only the tick, so nothing moves under the remote until the list is next opened. The
+     * first {@code pinned} rows (Match) stay on top.
      */
-    public static void updateChecksSelectedFirst(Dialog dialog, Set<Integer> checked, String[] labels) {
-        if (dialog == null || dialog.getWindow() == null)
+    public static void chosenFirst(Dialog dialog, Set<Integer> checked, String[] labels, String everything,
+                                   int pinned) {
+        if (dialog == null || dialog.getWindow() == null || checked.isEmpty() && pinned == 0)
             return;
-        updateChecks(dialog, checked);
         View found = dialog.getWindow().getDecorView().findViewWithTag(CHOICE_ROWS);
         if (!(found instanceof LinearLayout))
             return;
         LinearLayout rows = (LinearLayout)found;
         View focused = rows.findFocus();
-        int focusedAt = focused == null ? -1 : rows.indexOfChild(focused);
+        List<View> first = new ArrayList<>();
         List<View> chosen = new ArrayList<>();
         List<View> others = new ArrayList<>();
-        View heading = rows.findViewWithTag(SELECTED_HEADING);
         for (int n = 0; n < rows.getChildCount(); n++) {
             View child = rows.getChildAt(n);
-            if (child == heading)
-                continue;
-            boolean ticked = child.getTag() instanceof Integer && child.isFocusable()
-                             && checked.contains((Integer)child.getTag());
-            (ticked ? chosen : others).add(child);
+            int index = child.getTag() instanceof Integer ? (Integer)child.getTag() : Integer.MAX_VALUE;
+            (index < pinned ? first : child.isFocusable() && checked.contains(index) ? chosen : others).add(child);
         }
         chosen.sort((a, b) -> labels[(Integer)a.getTag()].compareToIgnoreCase(labels[(Integer)b.getTag()]));
-        others.sort((a, b) -> Integer.compare(order(a), order(b)));
-        if (heading == null) {
-            heading = SupernovaStyle.groupHeading(rows.getContext(), "Selected", SupernovaStyle.GROUP_HEADING_SP);
-            heading.setTag(SELECTED_HEADING);
-            heading.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(rows.getContext(), 25)));
-        }
-        android.transition.TransitionManager.beginDelayedTransition(
-            rows, new android.transition.ChangeBounds().setDuration(250));
         rows.removeAllViews();
-        if (!chosen.isEmpty())
-            rows.addView(heading);
+        for (View row : first)
+            rows.addView(row);
+        int added = 0;
+        if (!chosen.isEmpty()) {
+            rows.addView(sectionHeading(rows.getContext(), "Chosen", CHOSEN_HEADING));
+            added++;
+        }
         for (View row : chosen)
             rows.addView(row);
+        if (!others.isEmpty()) {
+            rows.addView(sectionHeading(rows.getContext(), everything, ALL_HEADING));
+            added++;
+        }
         for (View row : others)
             rows.addView(row);
-        if (focusedAt >= 0)
-            focusNear(rows, Math.min(focusedAt, rows.getChildCount() - 1));
+        grow(dialog, rows, added * dp(rows.getContext(), 25));
+        View start = pinned > 0 || chosen.isEmpty() ? focused : chosen.get(0);
+        if (start != null)
+            start.requestFocus();
     }
 
-    private static int order(View row) {
-        return row.getTag() instanceof Integer ? (Integer)row.getTag() : Integer.MAX_VALUE;
+    private static View sectionHeading(Context c, String title, String tag) {
+        View heading = SupernovaStyle.groupHeading(c, title, SupernovaStyle.GROUP_HEADING_SP);
+        heading.setTag(tag);
+        LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, dp(c, 25));
+        // Clear of the white fill of the row below.
+        place.bottomMargin = dp(c, 3);
+        heading.setLayoutParams(place);
+        return heading;
     }
 
-    private static void focusNear(LinearLayout rows, int index) {
-        for (int n = index; n < rows.getChildCount(); n++)
-            if (rows.getChildAt(n).isFocusable() && rows.getChildAt(n).requestFocus())
-                return;
-        for (int n = index - 1; n >= 0; n--)
-            if (rows.getChildAt(n).isFocusable() && rows.getChildAt(n).requestFocus())
-                return;
+    /** Makes a list's window taller by what was added to it, as far as the screen allows. */
+    private static void grow(Dialog dialog, LinearLayout rows, int more) {
+        WindowManager.LayoutParams at = dialog.getWindow().getAttributes();
+        int foot = rows.getResources().getDisplayMetrics().heightPixels - dp(rows.getContext(), 20);
+        int growth = Math.max(0, Math.min(more, foot - at.y - at.height));
+        View scroll = (View)rows.getParent();
+        if (growth == 0 || at.height <= 0 || scroll.getLayoutParams() == null)
+            return;
+        scroll.getLayoutParams().height += growth;
+        scroll.requestLayout();
+        dialog.getWindow().setLayout(at.width, at.height + growth);
     }
 
     public static void updateChecks(Dialog dialog, Set<Integer> checked) {
@@ -1170,12 +1214,83 @@ public final class PreviewDialog {
         return chips;
     }
 
+    /**
+     * R249, R250: gives row {@code index} of a choice list a value on the right stepped with Left / Right, "‹ 1994 ›":
+     * the arrows soft at rest, in the row's ink while it is focused.
+     */
+    public static void inlineStepper(Dialog dialog, int index, String value, IntConsumer step) {
+        View label = dialog == null || dialog.getWindow() == null ? null
+            : dialog.getWindow().getDecorView().findViewWithTag("preview-label:" + index);
+        if (label == null || !(label.getParent() instanceof LinearLayout))
+            return;
+        LinearLayout row = (LinearLayout) label.getParent();
+        Context c = row.getContext();
+        TextView shown = new TextView(c);
+        shown.setTag("preview-step:" + index);
+        shown.setTextSize(14);
+        shown.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        shown.setSingleLine(true);
+        shown.setIncludeFontPadding(false);
+        shown.setContentDescription(value);
+        View check = row.findViewWithTag("preview-check:" + index);
+        int at = check == null ? row.getChildCount() : row.indexOfChild(check);
+        row.addView(shown, at, new LinearLayout.LayoutParams(-2, -2));
+        if (check != null)
+            check.setVisibility(View.GONE);
+        View.OnFocusChangeListener before = row.getOnFocusChangeListener();
+        row.setOnFocusChangeListener((v, has) -> {
+            if (before != null)
+                before.onFocusChange(v, has);
+            paintStep(row, shown);
+        });
+        row.setOnKeyListener((v, key, event) -> {
+            if (key != KeyEvent.KEYCODE_DPAD_LEFT && key != KeyEvent.KEYCODE_DPAD_RIGHT)
+                return false;
+            if (event.getAction() == KeyEvent.ACTION_DOWN)
+                step.accept(key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+            return true;
+        });
+        paintStep(row, shown);
+    }
+
+    /** Changes the value of a stepped row ({@link #inlineStepper}). */
+    public static void setStep(Dialog dialog, int index, String value) {
+        View shown = dialog == null || dialog.getWindow() == null ? null
+            : dialog.getWindow().getDecorView().findViewWithTag("preview-step:" + index);
+        if (!(shown instanceof TextView))
+            return;
+        shown.setContentDescription(value);
+        paintStep((View) shown.getParent(), (TextView) shown);
+    }
+
+    private static void paintStep(View row, TextView shown) {
+        boolean focused = row.isFocused();
+        int ink = focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE;
+        android.text.SpannableString text =
+            new android.text.SpannableString("‹  " + shown.getContentDescription() + "  ›");
+        int arrows = focused ? ink : FloatingPanel.ARROW_REST;
+        text.setSpan(new android.text.style.ForegroundColorSpan(arrows), 0, 1, 0);
+        text.setSpan(new android.text.style.ForegroundColorSpan(arrows), text.length() - 1, text.length(), 0);
+        shown.setText(text);
+        shown.setTextColor(ink);
+    }
+
     /** R87: the chip a row's inline chips have chosen (for tests and OK presses), or -1. */
     public static int chipChosen(Dialog dialog, int index) {
         View chips = dialog == null || dialog.getWindow() == null ? null
             : dialog.getWindow().getDecorView().findViewWithTag("preview-chips:" + index);
         Object state = chips == null ? null : chips.getTag(com.archos.mediacenter.video.R.id.panel_button_picked);
         return state instanceof int[] ? ((int[]) state)[0] : -1;
+    }
+
+    /** OK on a row with chips: moves to {@code chosen} exactly as Left / Right does, so the change is reported. */
+    static void pressChip(Dialog dialog, int index, int chosen) {
+        View chips = dialog == null || dialog.getWindow() == null ? null
+            : dialog.getWindow().getDecorView().findViewWithTag("preview-chips:" + index);
+        if (chips == null)
+            return;
+        int key = chosen == 0 ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT;
+        ((View) chips.getParent()).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
     }
 
     /** R87: sets the chosen chip (OK on the row moves to the other) and repaints. */
@@ -1257,8 +1372,7 @@ public final class PreviewDialog {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(padding, dp(c, 24), padding, dp(c, 24));
         panel.setBackground(SupernovaStyle.glass(c));
-        ScrollView scroll = new ScrollView(c);
-        FadeBands.attach(scroll); // P53: the fade band where a pop-up scrolls
+        ScrollView scroll = new FadeBands.List(c); // P53: fades where it scrolls
         scroll.setFocusable(true);
         LinearLayout content = new LinearLayout(c);
         content.setOrientation(LinearLayout.VERTICAL);

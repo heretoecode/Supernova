@@ -16,7 +16,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
 
@@ -35,6 +34,14 @@ public final class FloatingPanel
     static final float WIDTH_SHARE = 0.45f;
     static final int ROW_DP = 31;
     static final int CHIP_REST = 0x38FFFFFF;
+    /** The room between the rows and the panel's edge: 26 px at 1080p. */
+    static final int EDGE_DP = 13;
+    /** R250: ‹ › on a stepped value at rest, soft; in the row's ink while it is focused. */
+    static final int ARROW_REST = 0x73FFFFFF;
+    /** R247, R262: the room kept between a panel and the button that opened it (24 px at 1080p). */
+    static final int BUTTON_GAP_DP = 12;
+    /** R247: narrower than this, the panel opens under its button instead of beside it. */
+    static final int BESIDE_MIN_DP = 320;
 
     private final Context context;
     final Dialog dialog;
@@ -50,13 +57,13 @@ public final class FloatingPanel
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         body = new LinearLayout(context);
         body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(dp(14), dp(6), dp(14), dp(12));
+        // R255: the same 26 px under the last row as at the rows' sides.
+        body.setPadding(dp(EDGE_DP), dp(6), dp(EDGE_DP), dp(EDGE_DP));
         body.setClipChildren(false);
         body.setClipToPadding(false);
         body.setContentDescription(name);
         body.setTag("floating.panel");
-        scroll = new ScrollView(context);
-        FadeBands.attach(scroll); // P53: the fade band where a panel scrolls
+        scroll = new FadeBands.List(context); // P53: the fade band where a panel scrolls
         scroll.setBackground(SupernovaStyle.glass(context));
         scroll.setClipToPadding(false);
         scroll.addView(body);
@@ -137,6 +144,7 @@ public final class FloatingPanel
         name.setTextColor(Color.WHITE);
         name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         name.setSingleLine(true);
+        name.setEllipsize(TextUtils.TruncateAt.END);
         name.setIncludeFontPadding(false);
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
@@ -237,8 +245,8 @@ public final class FloatingPanel
     }
 
     /**
-     * The stepper look: only the current value, plain white; ‹ › beside it only while the row is focused, and at rest
-     * the arrows keep their room so values line up down the panel.
+     * The stepper look: only the current value, plain white, with ‹ › beside it always (R250, RULES §8): soft at rest,
+     * in the row's ink while it is focused.
      */
     private void paintStepper(LinearLayout chips, boolean focused, int chosen, int ink)
     {
@@ -254,7 +262,7 @@ public final class FloatingPanel
             }
             String option = String.valueOf(chip.getContentDescription());
             android.text.SpannableString text = new android.text.SpannableString("‹  " + option + "  ›");
-            int arrows = focused ? ink : Color.TRANSPARENT;
+            int arrows = focused ? ink : ARROW_REST;
             text.setSpan(new android.text.style.ForegroundColorSpan(arrows), 0, 1, 0);
             text.setSpan(new android.text.style.ForegroundColorSpan(arrows), text.length() - 1, text.length(), 0);
             chip.setText(text);
@@ -678,11 +686,84 @@ public final class FloatingPanel
         return row;
     }
 
+    /**
+     * R255 (owner, 19 Dec; LIBRARY.md): deleting is one line. The note beside it shows only while the row is focused,
+     * on the right; OK deletes (the page offers Undo). No second line and no pill.
+     */
+    View delete(String tag, String label, String note, Runnable run)
+    {
+        LinearLayout row = row(tag, "delete", label);
+        TextView soft = new TextView(context);
+        soft.setTag("note");
+        soft.setText(note);
+        soft.setTextSize(12);
+        soft.setSingleLine(true);
+        soft.setIncludeFontPadding(false);
+        soft.setVisibility(View.INVISIBLE);
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, -2);
+        size.leftMargin = dp(12);
+        row.addView(soft, size);
+        row.setContentDescription(label + ", " + note);
+        row.setOnFocusChangeListener((v, has) -> {
+            paint(row, has, -1);
+            soft.setTextColor(SupernovaStyle.TEXT_SECONDARY_ON_FOCUS);
+            soft.setVisibility(has ? View.VISIBLE : View.INVISIBLE);
+        });
+        row.setOnClickListener(v -> run.run());
+        paint(row, false, -1);
+        return row;
+    }
+
     /** R75: the room added to the content's own width, so the panel is comfortable, not tight (about 32 px). */
     static final int SPARE_DP = 16;
     /** R75: the narrowest panel, about 560 px at 1080p. */
     static final int MIN_WIDTH_DP = 280;
     private int shownWidth = -1;
+    private int shownTop = -1;
+    private android.graphics.Rect button;
+
+    /** R251: a panel that keeps one width whatever it holds. */
+    void fixedWidth(float width)
+    {
+        shownWidth = dp(width);
+    }
+
+    /** Where a button is on the screen, for {@link #clearOf}; null when it isn't shown. */
+    static android.graphics.Rect onScreen(View view)
+    {
+        if (view == null || !view.isAttachedToWindow() || view.getWidth() == 0)
+        {
+            return null;
+        }
+        int[] at = new int[2];
+        view.getLocationOnScreen(at);
+        return new android.graphics.Rect(at[0], at[1], at[0] + view.getWidth(), at[1] + view.getHeight());
+    }
+
+    /**
+     * R247, R262 (owner, 18 and 19 Dec): the panel never covers the button that opened it, which stays in view with
+     * its outline (RULES §2). The panel ends 24 px short of it when it can stay wide enough, else it opens under it.
+     */
+    void clearOf(android.graphics.Rect opener)
+    {
+        button = opener;
+    }
+
+    /** {left, top} of a panel {@code width} wide that keeps clear of {@code button} (pure). */
+    static int[] clear(android.graphics.Rect button, int width, int right, int top, int gap, int least)
+    {
+        int left = right - width;
+        boolean across = button != null && button.right + gap > left && button.left - gap < right;
+        if (!across || button.bottom + gap <= top)
+        {
+            return new int[] {left, top};
+        }
+        if (right - (button.right + gap) >= least)
+        {
+            return new int[] {button.right + gap, top};
+        }
+        return new int[] {left, button.bottom + gap};
+    }
 
     /**
      * Shows the panel floating on the right; the page behind stays in view, not dimmed (RULES §10). R75 (owner, 11
@@ -696,8 +777,12 @@ public final class FloatingPanel
         window.setBackgroundDrawableResource(android.R.color.transparent);
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         int height = context.getResources().getDisplayMetrics().heightPixels;
-        int top = TvLayout.heroTop(context);
-        int width = width();
+        int right = context.getResources().getDisplayMetrics().widthPixels - TvLayout.sideMargin(context);
+        int[] clear = clear(button, width(), right, TvLayout.heroTop(context), dp(BUTTON_GAP_DP), dp(BESIDE_MIN_DP));
+        int top = clear[1];
+        int width = right - clear[0];
+        shownTop = top;
+        shownWidth = width;
         body.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                      View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         WindowManager.LayoutParams at = window.getAttributes();
@@ -735,7 +820,7 @@ public final class FloatingPanel
     {
         int screen = context.getResources().getDisplayMetrics().widthPixels;
         int right = screen - TvLayout.sideMargin(context);
-        int top = TvLayout.heroTop(context);
+        int top = shownTop >= 0 ? shownTop : TvLayout.heroTop(context);
         int height = dialog.getWindow() == null ? 0 : dialog.getWindow().getAttributes().height;
         return new android.graphics.Rect(right - width(), top, right, top + Math.max(0, height));
     }

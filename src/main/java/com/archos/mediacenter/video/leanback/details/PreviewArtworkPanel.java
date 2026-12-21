@@ -16,7 +16,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.archos.mediacenter.video.leanback.PreviewDialog;
-import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.archos.mediascraper.ScraperImage;
 import com.squareup.picasso.Picasso;
@@ -112,7 +111,7 @@ public final class PreviewArtworkPanel
         // R118 (owner, 114235 / 115045; `details-0158-25/tv/02`): the For row stays fixed on its own background and
         // the pictures pass under it, cut at the list's edge, with a fade and a small arrow at the top and bottom
         // while there is more (RULES §9). The padding leaves room for a focused picture's growth and ring.
-        ScrollView scroll = new ScrollView(context);
+        ScrollView scroll = new com.archos.mediacenter.video.leanback.FadeBands.List(context);
         scroll.setTag("artwork.scroll");
         scroll.setClipChildren(true);
         scroll.setClipToPadding(true);
@@ -121,7 +120,6 @@ public final class PreviewArtworkPanel
         scroll.setPadding(0, 0, 0, 0);
         grid.setPadding(dp(GROWTH_ROOM_DP), dp(GROWTH_ROOM_DP), dp(GROWTH_ROOM_DP), dp(GROWTH_ROOM_DP));
         scroll.addView(grid);
-        com.archos.mediacenter.video.leanback.FadeBands.attach(scroll);
         panel.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         hint.setTextSize(14);
         hint.setTextColor(SupernovaStyle.TEXT_SECONDARY);

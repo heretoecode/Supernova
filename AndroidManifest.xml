@@ -153,7 +153,6 @@
             android:taskAffinity="archos.task.video"
             android:theme="${novaEntryTheme}" />
 
-
         <!-- BrowserActivityVideo used to be the entry point. We keep this alias so that old shortcuts are still working -->
         <activity-alias
             android:name="${applicationId}.browser.BrowserActivityVideo"
@@ -164,19 +163,6 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".browser.MainActivityStereo"
-            android:targetActivity=".EntryActivity">
-
-            <!-- Points to searchable meta data. -->
-            <meta-data
-                android:name="android.app.default_searchable"
-                android:value="com.archos.mediacenter.video.leanback.search.VideoSearchActivity" />
-            <meta-data
-                android:name="stereo_mode"
-                android:value="true" />
         </activity-alias>
 
         <activity
@@ -1050,12 +1036,6 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".utils.credentialsmanager.CredentialsManagerPreferenceActivity"
-            android:excludeFromRecents="true"
-            android:label="@string/samba_settings_title"
-            android:launchMode="singleTask"
-            android:theme="@style/ArchosThemeBlue" />
-        <activity
             android:name=".utils.TraktDeviceAuthActivity"
             android:label="@string/connect_trakt"
             android:theme="@style/ArchosThemeBlue"
@@ -1098,11 +1078,6 @@
         <activity
             android:name="com.archos.filecorelibrary.samba.SharedPasswordRequest"
             android:theme="@style/Theme.Transparent" />
-        <activity
-            android:name="com.archos.mediacenter.utils.HelpOverlayActivity"
-            android:configChanges="orientation|screenSize"
-            android:taskAffinity="archos.task.video"
-            android:theme="@style/Theme.HelpOverlay" />
 
         <service android:name="com.archos.mediacenter.filecoreextension.upnp2.NovaUpnpService" />
         <service android:name=".player.NextListingService" android:exported="false" android:process=":next_listing" />
@@ -1285,11 +1260,6 @@
 
         <activity android:name="com.archos.filecorelibrary.samba.SambaPreferenceActivity" />
 
-        <activity
-            android:name=".utils.FolderPicker"
-            android:exported="true"
-            android:theme="@style/Theme.TransparentCompat" />
-
         <!-- Shows/hides JCIFS smb:// shares -->
         <service android:name="com.archos.mediaprovider.video.RemoteStateService"
             android:exported="false"/>
@@ -1377,14 +1347,6 @@
             </intent-filter>
         </activity>
 
-
-
-
-
-
-
-
-
         <!-- 0.159.1 item 5: a show's Details (NOVA's old show page is gone). Exported: the Shield's rows open it. -->
         <activity
             android:name="com.archos.mediacenter.video.leanback.details.PreviewShowActivity"
@@ -1392,23 +1354,6 @@
             android:theme="@style/MyLeanbackTheme" />
 
         <activity android:name="com.archos.mediacenter.video.leanback.details.PreviewSeasonActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
-
-
-
-
-
-
-
-
-
-
-
-
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.VideosByListActivity"
-            android:theme="@style/MyLeanbackTheme" />
-
 
         <activity
             android:name="com.archos.mediacenter.video.leanback.details.VideoDetailsActivity"
@@ -1418,21 +1363,8 @@
         <activity android:name="com.archos.mediacenter.video.diagnostics.DiagnosticExportActivity"
             android:exported="false" android:theme="@style/MyLeanbackTheme.Transparent" />
         <activity
-            android:name="com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity"
+            android:name="com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity"
             android:theme="@style/MyLeanbackTheme.Transparent" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.scrapping.ManualShowScrappingActivity"
-            android:theme="@style/MyLeanbackTheme.Transparent" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.filebrowsing.LocalListingActivity"
-            android:theme="@style/MyLeanbackTheme" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.filebrowsing.ExtStorageListingActivity"
-            android:theme="@style/MyLeanbackTheme" />
-
 
         <activity
             android:name="com.archos.mediacenter.video.leanback.search.VideoSearchActivity"
@@ -1451,14 +1383,12 @@
             android:authorities="${applicationId}.leanback.search.VideoSearchProvider"
             android:exported="true" />
 
-
         <activity
             android:name="com.archos.mediacenter.video.utils.WebViewActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:label="@string/leanback_archos_video_webview"
             android:theme="@style/ArchosThemeBlue" />
-
 
         <activity android:name="com.archos.mediacenter.video.leanback.LibraryHealthActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
         <activity android:name="com.archos.mediacenter.video.leanback.CustomLibraryActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
@@ -1468,14 +1398,6 @@
         <activity
             android:name="com.archos.mediacenter.video.leanback.settings.SettingsActivity"
             android:exported="false"
-            android:theme="@style/MyLeanbackTheme.Preferences" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.settings.VideoSettingsLicencesActivity"
-            android:theme="@style/MyLeanbackTheme.Preferences" />
-
-        <activity
-            android:name="com.archos.mediacenter.video.leanback.settings.VideoSettingsMoreLeanbackActivity"
             android:theme="@style/MyLeanbackTheme.Preferences" />
 
     <activity android:name="com.archos.mediacenter.video.streaming.PreviewRemoteDetailsActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />

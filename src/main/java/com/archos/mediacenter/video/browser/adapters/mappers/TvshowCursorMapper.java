@@ -18,8 +18,8 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.provider.BaseColumns;
 
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
-import com.archos.mediacenter.video.browser.loader.AllTvshowsLoader;
 import com.archos.mediaprovider.video.VideoStore;
 import java.util.Calendar;
 import java.util.TimeZone;
@@ -54,9 +54,9 @@ public class TvshowCursorMapper implements CompatibleCursorMapper {
         mIdColumn = cursor.getColumnIndexOrThrow(BaseColumns._ID);
         mNameColumn = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_TITLE);
         mPosterPathColumn = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_COVER);
-        mSeasonCountColumn = cursor.getColumnIndexOrThrow(AllTvshowsLoader.COLUMN_SEASON_COUNT);
-        mEpisodeCountColumn = cursor.getColumnIndexOrThrow(AllTvshowsLoader.COLUMN_EPISODE_COUNT);
-        mEpisodeWatchedCountColumn = cursor.getColumnIndex(AllTvshowsLoader.COLUMN_EPISODE_WATCHED_COUNT);
+        mSeasonCountColumn = cursor.getColumnIndexOrThrow(LibraryRows.COLUMN_SEASON_COUNT);
+        mEpisodeCountColumn = cursor.getColumnIndexOrThrow(LibraryRows.COLUMN_EPISODE_COUNT);
+        mEpisodeWatchedCountColumn = cursor.getColumnIndex(LibraryRows.COLUMN_EPISODE_WATCHED_COUNT);
         mTraktSeenColumn = cursor.getColumnIndexOrThrow( VideoStore.Video.VideoColumns.ARCHOS_TRAKT_SEEN);
         mTraktLibraryColumn = cursor.getColumnIndexOrThrow( VideoStore.Video.VideoColumns.ARCHOS_TRAKT_LIBRARY);
         mYearColumn = cursor.getColumnIndexOrThrow( VideoStore.Video.VideoColumns.SCRAPER_S_PREMIERED);

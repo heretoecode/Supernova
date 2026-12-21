@@ -67,15 +67,28 @@ public final class SharedMetadata {
                                              : String.format(java.util.Locale.US, "%.1f", rounded);
     }
 
-    /** A bare language code ("ara", "en") as its name ("Arabic", "English"); anything else unchanged (DT9). */
+    /** What missing information says everywhere (RULES §6). */
+    public static final String UNKNOWN = "Unknown";
+
+    /**
+     * A bare language code ("ara", "en") as its name ("Arabic", "English"); anything else unchanged (DT9). R259: the
+     * codes for "undetermined" (und, mis) and any code with no name are "Unknown", never the code itself; "several"
+     * and "none spoken" say so.
+     */
     public static String languageName(String code) {
         String value = code == null ? "" : code.trim();
         if (!value.matches("[A-Za-z]{2,3}"))
             return value;
         // R223: the one language-name step: "fre" and "fra" are both French (bibliographic codes included).
         String lang = PreviewLanguageIcon.twoLetter(value).toLowerCase(java.util.Locale.ROOT);
+        if (lang.equals("und") || lang.equals("mis"))
+            return UNKNOWN;
+        if (lang.equals("mul"))
+            return "Several languages";
+        if (lang.equals("zxx") || lang.equals("xx"))
+            return "No spoken language";
         String name = new java.util.Locale(lang).getDisplayLanguage(java.util.Locale.ENGLISH);
-        return name.isEmpty() || name.equalsIgnoreCase(value) ? value : name;
+        return name.isEmpty() || name.equalsIgnoreCase(value) || name.equalsIgnoreCase(lang) ? UNKNOWN : name;
     }
 
     public static String count(int value, String singular) {

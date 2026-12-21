@@ -1,21 +1,12 @@
 package com.archos.mediacenter.video.leanback;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
-import android.content.Context;
-import android.graphics.Color;
-import android.view.Gravity;
-import android.view.View;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
-import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /**
@@ -31,15 +22,5 @@ public class R189R190HeadingsTest
     public void theSentenceCaseHelperKeepsCapitals()
     {
         assertEquals("Shown on TV", SupernovaStyle.sentence("Shown On TV"));
-    }
-
-    @Test
-    public void theYearListHasIconsOnlyWhereTheyTellItemsApart()
-    {
-        assertEquals("infinity", LibraryFilters.yearIcon("Any year"));
-        assertEquals("time", LibraryFilters.yearIcon("Last 5 years · 2022–2026"));
-        assertEquals(LibraryFilters.NO_ICON, LibraryFilters.yearIcon("This year · 2026"));
-        assertEquals(LibraryFilters.NO_ICON, LibraryFilters.yearIcon("1990s"));
-        assertEquals(LibraryFilters.NO_ICON, LibraryFilters.yearIcon("From"));
     }
 }

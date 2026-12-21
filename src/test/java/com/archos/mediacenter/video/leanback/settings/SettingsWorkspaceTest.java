@@ -7,9 +7,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.StateListDrawable;
 import android.os.*;
 import android.view.*;
 import android.widget.*;
@@ -1246,7 +1244,7 @@ public class SettingsWorkspaceTest {
         assertNotNull(picker);
         java.util.ArrayList<View> heading = new java.util.ArrayList<>();
         // Pop-up menus carry no visible title (RULES, 2 Nov 2026); the task is named on the panel.
-        picker.getWindow().getDecorView().findViewsWithText(heading, BackupFolderPicker.TITLE,
+        picker.getWindow().getDecorView().findViewsWithText(heading, FolderChooser.BACKUPS,
                                                             View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
         assertFalse("the picker's heading states the task", heading.isEmpty());
         View focused = picker.getWindow().getDecorView().findFocus();

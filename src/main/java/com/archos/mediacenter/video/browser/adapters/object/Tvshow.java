@@ -94,7 +94,7 @@ public class Tvshow extends Base implements Serializable {
                   String contentRating,
                   long pinned,
                   String filePath) {
-        super(name, posterUri);
+        super(ShowTitles.shown(name, year), posterUri);
         mTvshowId = tvshowId;
         mSeasonCount = seasonCount;
         mIsTraktSeen = traktSeen;

@@ -9,7 +9,6 @@ import static org.junit.Assert.assertTrue;
 import android.app.Application;
 import android.app.Dialog;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import com.archos.mediacenter.video.R;
@@ -137,7 +136,7 @@ public class R114R124DetailsTest
     {
         String panel = source("src/main/java/com/archos/mediacenter/video/leanback/details/PreviewArtworkPanel.java");
         assertTrue(panel.contains("\"artwork.scroll\""));
-        assertTrue(panel.contains("FadeBands.attach("));
+        assertTrue(panel.contains("FadeBands.List("));
         assertTrue(panel.contains("setClipToPadding(true)") || panel.contains("setClipChildren(true)"));
     }
 }

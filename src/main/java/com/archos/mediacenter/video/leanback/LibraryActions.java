@@ -8,6 +8,7 @@ import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.Season;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.utils.DbUtils;
 import com.archos.mediaprovider.video.VideoStore;
 import java.util.ArrayList;
@@ -156,7 +157,7 @@ public final class LibraryActions
      */
     public static void openShowMatch(Context context, Tvshow show)
     {
-        Class<?> page = com.archos.mediacenter.video.leanback.scrapping.ManualShowScrappingActivity.class;
+        Class<?> page = com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity.class;
         android.content.Intent intent = new android.content.Intent(context, page);
         intent.putExtra(ShowMatch.NAME, show.getName());
         intent.putExtra(ShowMatch.ID, show.getTvshowId());
@@ -168,14 +169,14 @@ public final class LibraryActions
         context.startActivity(intent);
     }
 
-    /** The whole-show Fix match page's extras (ManualShowScrappingActivity's names). */
+    /** The whole-show Fix match page's extras (FixMatchActivity's names). */
     static final class ShowMatch
     {
-        static final String NAME = com.archos.mediacenter.video.leanback.scrapping.ManualShowScrappingActivity
+        static final String NAME = com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity
             .EXTRA_TVSHOW_NAME;
-        static final String ID = com.archos.mediacenter.video.leanback.scrapping.ManualShowScrappingActivity
+        static final String ID = com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity
             .EXTRA_TVSHOW_ID;
-        static final String POSTER = com.archos.mediacenter.video.leanback.scrapping.ManualShowScrappingActivity
+        static final String POSTER = com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity
             .EXTRA_TVSHOW_POSTER;
 
         private ShowMatch()
@@ -457,7 +458,7 @@ public final class LibraryActions
         {
             return result;
         }
-        // R19: a plain database query, never NOVA's EpisodesLoader: a screen loader needs a main-thread handler,
+        // R19: a plain database query, never a screen loader: that needs a main-thread handler,
         // and this runs on a background thread ("Can't create handler inside thread", 6 Dec 03:34).
         String sort = media instanceof Tvshow ? VideoStore.Video.VideoColumns.SCRAPER_E_SEASON + ", "
                                                     + VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE
@@ -491,7 +492,7 @@ public final class LibraryActions
     /** The columns the delete warning reads: the library's usual video columns, no loader needed. */
     static String[] warningProjection()
     {
-        return com.archos.mediacenter.video.browser.loader.VideoLoader.mProjection;
+        return LibraryRows.videoColumns();
     }
 
     private static DeleteWarning.File file(Context context, Video video)

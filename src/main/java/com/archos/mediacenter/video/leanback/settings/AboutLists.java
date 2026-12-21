@@ -39,6 +39,9 @@ final class AboutLists
                                                    "TheIntroDB", "IntroDB", "ChaptersDB", "YouTube"};
     private static final Map<String, String> SERVICE_LINES = new LinkedHashMap<>();
 
+    /** R266 (owner, 19 Dec): what each open-source part does, in one plain line. */
+    private static final Map<String, String> COMPONENT_LINES = new LinkedHashMap<>();
+
     static
     {
         SERVICE_LINES.put("TMDB", "Details, pictures, cast");
@@ -50,6 +53,71 @@ final class AboutLists
         SERVICE_LINES.put("IntroDB", "Skip times");
         SERVICE_LINES.put("ChaptersDB", "Chapter names");
         SERVICE_LINES.put("YouTube", "Trailers");
+        COMPONENT_LINES.put("Android native helper", "Lets the player's engine talk to Android");
+        COMPONENT_LINES.put("Android NDK / libc++", "The building blocks the player's engine stands on");
+        COMPONENT_LINES.put("AndroidX", "Android's own kit for TV apps");
+        COMPONENT_LINES.put("annotations", "Runs the parts written in Kotlin");
+        COMPONENT_LINES.put("asn-one", "Reads the messages network shares send");
+        COMPONENT_LINES.put("AudioCompress", "Evens out loud and quiet sound");
+        COMPONENT_LINES.put("AVOS / NOVA native engine", "Plays your videos: picture, sound and subtitles");
+        COMPONENT_LINES.put("bcpkix-jdk18on", "Encrypts connections to your servers");
+        COMPONENT_LINES.put("commons-codec", "Packs and unpacks text and passwords for sending");
+        COMPONENT_LINES.put("commons-io", "Reads and copies files");
+        COMPONENT_LINES.put("commons-lang3", "Everyday helpers for the other libraries");
+        COMPONENT_LINES.put("commons-net", "Opens FTP servers");
+        COMPONENT_LINES.put("commons-text", "Tidies and compares text");
+        COMPONENT_LINES.put("core", "Draws QR codes");
+        COMPONENT_LINES.put("dav1d", "Plays AV1 video");
+        COMPONENT_LINES.put("desugar_jdk_libs_configuration_nio", "Lets newer Java code run on older Android");
+        COMPONENT_LINES.put("desugar_jdk_libs_nio", "Lets newer Java code run on older Android");
+        COMPONENT_LINES.put("dlg", "Notes any font problems for fault-finding");
+        COMPONENT_LINES.put("epitaph", "Reads Android's own crash notes for Diagnostics");
+        COMPONENT_LINES.put("error_prone_annotations", "Helps catch mistakes while the app is built");
+        COMPONENT_LINES.put("FFmpeg", "Plays most video and audio formats");
+        COMPONENT_LINES.put("FileCoreLibrary", "Opens files on drives and network connections");
+        COMPONENT_LINES.put("flag-icons regional flags", "Flags for Catalan, Galician, Basque and Arabic");
+        COMPONENT_LINES.put("fontconfig", "Finds the right font for each subtitle");
+        COMPONENT_LINES.put("FreeType", "Draws the letters in subtitles");
+        COMPONENT_LINES.put("FriBidi", "Lays out right-to-left subtitles");
+        COMPONENT_LINES.put("gson", "Reads the replies web services send");
+        COMPONENT_LINES.put("HarfBuzz", "Shapes joined-up scripts in subtitles");
+        COMPONENT_LINES.put("httpcore5", "Carries web requests");
+        COMPONENT_LINES.put("javax.servlet-api", "Lets the app hand files to other devices");
+        COMPONENT_LINES.put("jcifs-ng", "Opens older Windows network shares");
+        COMPONENT_LINES.put("jetty-io", "Streams files over your home network");
+        COMPONENT_LINES.put("jsch-mwiede", "Opens SFTP servers");
+        COMPONENT_LINES.put("jspecify", "Helps catch mistakes while the app is built");
+        COMPONENT_LINES.put("libass", "Draws styled subtitles");
+        COMPONENT_LINES.put("libmysofa", "Makes surround sound work in headphones");
+        COMPONENT_LINES.put("libpng", "Draws colour pictures inside fonts");
+        COMPONENT_LINES.put("libunibreak", "Breaks subtitle lines in the right places");
+        COMPONENT_LINES.put("libxml2", "Reads the font settings");
+        COMPONENT_LINES.put("listenablefuture", "Keeps slow jobs in the background");
+        COMPONENT_LINES.put("logback-android", "Writes the diagnostics log");
+        COMPONENT_LINES.put("material", "Buttons and panels in Android's style");
+        COMPONENT_LINES.put("mbassador", "Passes messages between parts of the app");
+        COMPONENT_LINES.put("MediaLib", "Keeps your library: finds, matches and stores titles");
+        COMPONENT_LINES.put("okhttp-android", "Fetches details and pictures from the web");
+        COMPONENT_LINES.put("okio-jvm", "Moves data quickly for web requests");
+        COMPONENT_LINES.put("OpenSSL", "Keeps web streams private");
+        COMPONENT_LINES.put("Opus", "Plays Opus audio");
+        COMPONENT_LINES.put("org.apache.oltu.oauth2.client", "Signs in to services safely");
+        COMPONENT_LINES.put("org.jupnp", "Finds media servers on your network");
+        COMPONENT_LINES.put("oro", "Searches text for the other libraries");
+        COMPONENT_LINES.put("picasso", "Loads and keeps pictures");
+        COMPONENT_LINES.put("retrofit", "Asks web services for details");
+        COMPONENT_LINES.put("sardine-android", "Opens WebDAV servers");
+        COMPONENT_LINES.put("simple-xml", "Reads and writes settings files");
+        COMPONENT_LINES.put("slf4j-api", "Passes notes to the diagnostics log");
+        COMPONENT_LINES.put("smbj", "Opens Windows network shares");
+        COMPONENT_LINES.put("sshj", "Opens SFTP servers");
+        COMPONENT_LINES.put("threetenabp", "Works out dates and times");
+        COMPONENT_LINES.put("threetenbp", "Works out dates and times");
+        COMPONENT_LINES.put("tmdb-java", "Talks to TMDB for film and TV details");
+        COMPONENT_LINES.put("trakt-java", "Talks to Trakt for your history and lists");
+        COMPONENT_LINES.put("Twemoji country and subdivision flags", "Country flags beside languages");
+        COMPONENT_LINES.put("VideoLAN deinterlace / NEON routines", "Smooths older interlaced TV recordings");
+        COMPONENT_LINES.put("zlib", "Unpacks compressed subtitles");
     }
 
     private AboutLists()
@@ -67,6 +135,19 @@ final class AboutLists
     {
         String line = SERVICE_LINES.get(name);
         return line != null ? line : role;
+    }
+
+    /** R266: a component's plain line ("Evens out loud and quiet sound"); its own notes when not listed. Pure. */
+    static String componentLine(String name, String role)
+    {
+        String line = COMPONENT_LINES.get(name);
+        return line != null ? line : role;
+    }
+
+    /** R266: the technical notes for the opened card, in full; empty where the credit says nothing more. Pure. */
+    static String technicalNotes(String role)
+    {
+        return role == null || role.startsWith("Runtime software support for") ? "" : role;
     }
 
     /** A licence in short (`19`): "Apache 2.0", "LGPL 2.1", "MIT", "BSD 3-Clause". Pure. */
@@ -288,10 +369,14 @@ final class AboutLists
     private static final java.util.regex.Pattern LIST_ITEM =
         java.util.regex.Pattern.compile("^([-*\u2022]|\\(?[0-9a-zA-Z]{1,3}[.)])\\s.*");
 
+    /** A line drawn with dashes or equals signs under a heading. */
+    private static final java.util.regex.Pattern RULE = java.util.regex.Pattern.compile("[-=*_]{4,}");
+
     /**
      * R139 (owner, 12 Dec): a licence file's text as paragraphs reflowed to the column: the file's hard line breaks
      * inside a paragraph become spaces; a blank line starts a new paragraph, and so does a line that starts a list
-     * item ("-", "*", "1.", "(a)") or is indented, so lists and headings keep their shape. Pure.
+     * item ("-", "*", "1.", "(a)"). R263 (owner, 19 Dec): an indented line only carries its paragraph on; treating
+     * it as a new one cut (a) to (d) short with a gap after every line. A row of dashes is dropped. Pure.
      */
     static List<String> paragraphs(String text)
     {
@@ -304,14 +389,13 @@ final class AboutLists
         for (String raw : text.replace("\r", "").split("\n", -1))
         {
             String line = raw.trim();
-            boolean starts = line.isEmpty() || raw.startsWith("  ") || raw.startsWith("\t")
-                             || LIST_ITEM.matcher(line).matches();
+            boolean starts = line.isEmpty() || RULE.matcher(line).matches() || LIST_ITEM.matcher(line).matches();
             if (starts && current.length() > 0)
             {
                 paragraphs.add(current.toString());
                 current.setLength(0);
             }
-            if (line.isEmpty())
+            if (line.isEmpty() || RULE.matcher(line).matches())
             {
                 continue;
             }
@@ -319,7 +403,7 @@ final class AboutLists
             {
                 current.append(' ');
             }
-            current.append(line);
+            current.append(line.replaceAll("\\s{2,}", " "));
         }
         if (current.length() > 0)
         {

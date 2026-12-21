@@ -115,7 +115,7 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
 - **Default Appearance** (the same rows as the player's Subtitle Appearance, one for one; Playback Settings' "For
   This Series" saves per show): Text size (Small · Medium · Large · Extra large) · Text colour (colour dots) ·
   Vertical position (− value +) · Outline (switch) · Background (switch) · Background opacity (25 · 50 · 75 · 100%) ·
-  Font (› list, previewed) · Custom fonts folder (› folder picker) · Use the black bars (switch) · Text encoding (›
+  Font (› list, previewed) · Custom fonts folder (› Supernova's own folder picker, as for backups; never Android's) · Use the black bars (switch) · Text encoding (›
   Automatic, then by language with flags).
 
 ## Library (`14-b3-library`)
@@ -211,6 +211,10 @@ These win over anything older on this sheet.
 - **About** (`tv/02`): our icon with no box round it; What's New and Earlier versions show a dot before each note;
   Earlier versions grouped by page with icons, like What's New (notes with no page under General). QR codes drawn
   off the main thread, once, only the focused row's (R143).
+- **Licences, 0.159.4 (owner, 19 Dec 2026):** only **Read the licence** takes focus, and Down goes from one licence's
+  button to the next (R264); a long name ends in "…" with a gap before its description and scrolls while focused
+  (R265); one plain line each, the technical notes in the opened card (R266); the text is reflowed, one block per
+  paragraph (R263). "Based on NOVA …" is one value, set by each NOVA check (R267).
 - **Licence text** (`tv/02` frame 3): fills the right column, reflowed to its full width, split into pages; no Back
   to the list button, only the quiet line "Back returns to the list · Up and Down scroll a page at a time"; Back or
   Left returns to the row.

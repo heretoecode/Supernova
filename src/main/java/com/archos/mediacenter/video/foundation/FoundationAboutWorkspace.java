@@ -19,6 +19,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.preference.PreferenceFragmentCompat;
+import com.archos.mediacenter.video.about.NovaBase;
 import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
@@ -472,7 +473,8 @@ public final class FoundationAboutWorkspace extends LinearLayout {
         wordmark.setGravity(Gravity.CENTER);
         detailsBody.addView(wordmark, new LayoutParams(-1, -2));
         TextView info =
-            text("Version " + BuildConfig.VERSION_NAME + "\n\nBased on NOVA Video Player 6.6.4\n\nApplication: "
+            text("Version " + BuildConfig.VERSION_NAME + "\n\nBased on NOVA Video Player " + NovaBase.VERSION
+                    + "\n\nApplication: "
                     + BuildConfig.APPLICATION_ID + "\nBuilt (UTC): " + BuildConfig.PREVIEW_BUILD_UTC,
                 16);
         info.setPadding(0, dp(20), 0, 0);
@@ -645,7 +647,8 @@ public final class FoundationAboutWorkspace extends LinearLayout {
             }
             row(entry.getString("name") + "\n" + entry.getString("role"),
                 ()
-                    -> showDetails(entry.optString("name"), entry.optString("text"), entry.optString("url"),
+                    -> showDetails(entry.optString("name"), NovaBase.fill(entry.optString("text")),
+                        entry.optString("url"),
                         entry.optString("logo")),
                 null);
         }
@@ -694,7 +697,7 @@ public final class FoundationAboutWorkspace extends LinearLayout {
                     "Version: " + BuildConfig.VERSION_NAME + "\nVersion code: " + BuildConfig.VERSION_CODE
                         + "\nApplication ID: " + BuildConfig.APPLICATION_ID + "\nBuild type: " + BuildConfig.BUILD_TYPE
                         + "\nSource: " + BuildConfig.PREVIEW_GIT_SHA + "\nBuilt (UTC): " + BuildConfig.PREVIEW_BUILD_UTC
-                        + "\nUpstream: NOVA Video Player 6.6.4",
+                        + "\nUpstream: NOVA Video Player " + NovaBase.VERSION,
                     null, null),
             null);
         row("Device & Android TV",

@@ -69,21 +69,20 @@ import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.UiModePolicy;
-import com.archos.mediacenter.video.browser.loader.MoviesLoader;
 import com.archos.mediacenter.video.browser.subtitlesmanager.ISO639codes;
+import com.archos.mediacenter.video.data.BackgroundWork;
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.foundation.FoundationAboutEntry;
 import com.archos.mediacenter.video.leanback.LeanbackActivity;
 import com.archos.mediacenter.video.leanback.MainFragment;
 import com.archos.mediacenter.video.leanback.animes.AnimesSortOrderEntry;
 import com.archos.mediacenter.video.leanback.movies.MoviesSortOrderEntry;
+import com.archos.mediacenter.video.leanback.settings.FolderChooser;
 import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
-import com.archos.mediacenter.video.leanback.settings.VideoSettingsLicencesActivity;
-import com.archos.mediacenter.video.leanback.settings.VideoSettingsMoreLeanbackActivity;
 import com.archos.mediacenter.video.leanback.tvshow.TvshowsSortOrderEntry;
 import com.archos.mediacenter.video.streaming.StreamingPreferences;
 import com.archos.mediacenter.video.tvshow.AnimeShowSortOrderEntries;
 import com.archos.mediacenter.video.tvshow.TvshowSortOrderEntries;
-import com.archos.mediacenter.video.utils.credentialsmanager.CredentialsManagerPreferenceActivity;
 import com.archos.medialib.MediaFactory;
 import com.archos.mediaprovider.VideoDb;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
@@ -197,9 +196,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     public static final String KEY_SHOW_ALL_ANIMES_ROW = "show_all_animes_row";
     public static final String KEY_ANIMES_SORT_ORDER = "preferences_animes_sort_order";
 
-    public static final String KEY_MAKE_TIME_NEGATIVE = "make_time_negative";
-    public static final String KEY_HIDE_TRAILER_ROW = "hide_trailer_row";
-    public static final String KEY_SHOW_BY_RATING = "show_by_rating";
     public static final String KEY_SHOW_DOCUMENTARIES = "show_documentaries";
 
     public static final String KEY_VIDEO_OS = "preferences_video_os";
@@ -215,13 +211,8 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     public static final String KEY_AUDIO_DECODER_CHOICE = "audio_decoder_choice";
     public static final String KEY_SUBTITLES_HIDE = "subtitles_hide_default";
     public static final String KEY_SUBTITLES_SHOW_FULL_FOR_LOCAL_AUDIO = "subtitles_show_full_for_local_audio";
-    // KEY_SUBTITLE_FONTS_FOLDER stores a plain filesystem path to this app's private
-    // fonts store dir (SubtitleFontsFolderSync.getFontsStoreDir(), under getFilesDir())
-    // that native code reads directly -- NOT the user-facing folder they picked. That's
-    // KEY_SUBTITLE_FONTS_FOLDER_URI below (the durable SAF content:// tree URI), which
-    // Settings uses to re-sync the store dir and render the preference summary. This
-    // pref is only refreshed here in Settings; Player.java reads the store dir via
-    // SubtitleFontsFolderSync.getFontsStorePath() instead of this pref directly.
+    // Where the app keeps its own copy of the fonts, and the folder chosen in Settings they come from
+    // (SubtitleFontsFolderSync).
     public static final String KEY_SUBTITLE_FONTS_FOLDER = "subtitle_fonts_folder";
     public static final String KEY_SUBTITLE_FONTS_FOLDER_URI = "subtitle_fonts_folder_uri";
     public static final String KEY_SUBTITLE_DEFAULT_FONT = "subtitle_default_font";
@@ -259,9 +250,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     public static final boolean SHOW_ALL_TV_SHOWS_ROW_DEFAULT = false;
     public static final boolean SHOW_ALL_ANIMES_ROW_DEFAULT = false;
 
-    public static final boolean MAKE_TIME_NEGATIVE_DEFAULT = false;
-    public static final boolean HIDE_TRAILER_ROW_DEFAULT = false;
-    public static final boolean SHOW_BY_RATING_DEFAULT = false;
     public static final boolean SHOW_DOCUMENTARIES_DEFAULT = true;
 
     public static final boolean TRAKT_SYNC_COLLECTION_DEFAULT = false;
@@ -278,8 +266,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     private long mAdvancedPrefsClickLastTime = 0;
     private int mEmailMediaDBPrefsClickCount = 0;
     private long mEmailMediaDBPrefsClickLastTime = 0;
-    private int mMoreLeanbackPrefsClickCount = 0;
-    private long mMoreLeanbackPrefsClickLastTime = 0;
     private ListPreference mDecChoicePreferences = null;
     private ListPreference mParserSyncMode = null;
     private ListPreference mAudioInterfaceChoicePreferences = null;
@@ -363,7 +349,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     List<String> UiLanguageListEntries = new ArrayList<>();
     List<String> UiLanguageListEntryValues = new ArrayList<>();
 
-    private final ActivityResultLauncher<Intent> mFontsFolderTreeLauncher;
     private final ActivityResultLauncher<Intent> mTraktAuthLauncher;
 
     private final ActivityResultLauncher<String> backupDestination;
@@ -402,112 +387,42 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
                     backupReview = new BackupReview(preferencesFragment);
             }
         });
-        mFontsFolderTreeLauncher = preferencesFragment.registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(), this::onFontsFolderTreeResult);
         mTraktAuthLauncher = preferencesFragment.registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::onTraktAuthResult);
     }
 
-    // Handles the result of FontsFolderSafPreference's ACTION_OPEN_DOCUMENT_TREE launch.
-    // Separate from onFolderPickerResult() above both because it's a structurally different
-    // result shape (a content:// tree URI, not a plain path string) and because
-    // registerForActivityResult() callbacks are matched by request code under the hood --
-    // routing two different pickers through one shared callback isn't workable here anyway.
-    //
-    // Why SAF instead of the old FolderPicker-based flow: this app only holds the granular
-    // "Photos and videos" media permissions, not MANAGE_EXTERNAL_STORAGE. Under scoped
-    // storage, a plain filesystem folder listing only shows files the OS classifies as
-    // photo/video/audio, or files the app created -- confirmed by direct logcat testing that
-    // a .ttf placed in a folder doesn't appear even in the RAW unfiltered File.listFiles()
-    // result for that directory. ACTION_OPEN_DOCUMENT_TREE is a separate access path,
-    // unaffected by that media-only permission scope: the user grants access to one specific
-    // folder via the system Files app, and the resulting content:// tree URI can be
-    // persisted indefinitely via takePersistableUriPermission().
-    @SuppressLint("WrongConstant")
-    // lint can't reduce Intent.getFlags() & (READ|WRITE) to @Intent.AccessUriMode, see https://developer.android.com/training/data-storage/shared/documents-files#persist-permissions
-    private void onFontsFolderTreeResult(ActivityResult result) {
-        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null)
-            return;
-        Uri treeUri = result.getData().getData();
-        if (treeUri == null)
-            return;
-
+    /** Custom fonts folder: Settings' own folder picker, then the folder's fonts are copied for the player. */
+    private void chooseFontsFolder(Preference row) {
         Context context = getActivity();
         if (context == null)
             return;
-
-        // Persist the grant so it survives app restarts/reboots -- without this, the
-        // content:// URI stops being readable the next time the process starts, since SAF
-        // grants are otherwise scoped to the lifetime of this specific result callback.
-        try {
-            context.getContentResolver().takePersistableUriPermission(
-                treeUri, result.getData().getFlags() &
-                             (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
-        } catch (SecurityException e) {
-            log.warn("onFontsFolderTreeResult: failed to persist URI permission for '{}': {}", treeUri, e.getMessage());
-            return;
-        }
-
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit()
-            .putString(KEY_SUBTITLE_FONTS_FOLDER_URI, treeUri.toString())
-            .apply();
-
-        FontsFolderSafPreference pref = (FontsFolderSafPreference)findPreference(KEY_SUBTITLE_FONTS_FOLDER_URI);
-        if (pref != null)
-            pref.notifyChanged();
-
-        // The actual copy-into-cache-dir work does file I/O (reads every font file via
-        // ContentResolver) -- must not run on the UI thread this callback fires on.
-        syncFontsFolderAndRefreshList(context, treeUri);
-    }
-
-    // Shared "given a sync/check result count, update prefs + refresh the ListPreference"
-    // tail -- called from both entry points below (picker-result and Settings-reopened) so
-    // this UI-thread bookkeeping isn't duplicated between them. Must be called on the UI
-    // thread; both callers post to it via Handler(Looper.getMainLooper()) after their
-    // background-thread SubtitleFontsFolderSync call returns.
-    private void onFontsFolderSynced(Context context, Uri treeUri, int resultCount) {
-        File storeDir = SubtitleFontsFolderSync.getFontsStoreDir(context);
-        if (resultCount >= 0) {
-            // Only the store path (not the SAF URI) is what Player.java/native code
-            // ever reads -- see the KEY_SUBTITLE_FONTS_FOLDER comment at its
-            // declaration above.
+        File current = SubtitleFontsFolderSync.chosenFolder(context);
+        FolderChooser.show(context, FolderChooser.FONTS, current, folder -> {
             PreferenceManager.getDefaultSharedPreferences(context)
                 .edit()
-                .putString(KEY_SUBTITLE_FONTS_FOLDER, storeDir.getAbsolutePath())
+                .putString(KEY_SUBTITLE_FONTS_FOLDER_URI, folder.getPath())
                 .apply();
-        } else {
-            log.warn("onFontsFolderSynced: sync failed for '{}', leaving previous store dir contents in place",
-                     treeUri);
-        }
-        refreshSubtitleDefaultFontList(storeDir);
+            row.setSummary(FolderChooser.label(folder));
+            syncFontsFolder(context, folder);
+        });
     }
 
-    // Entry point for the picker-result path (onFontsFolderTreeResult): a resync is always
-    // needed here (the user just picked/changed the folder), so this goes straight to
-    // SubtitleFontsFolderSync.syncFromTree() on a background thread -- no signature check
-    // first, since we already know one would come back stale.
-    private void syncFontsFolderAndRefreshList(Context context, Uri treeUri) {
-        new Thread(() -> {
-            int copied = SubtitleFontsFolderSync.syncFromTree(context, treeUri);
-            new Handler(Looper.getMainLooper()).post(() -> onFontsFolderSynced(context, treeUri, copied));
-        }, "SubtitleFontsFolderSync").start();
-    }
-
-    // Entry point for the Settings-screen-(re)opened path (onCreatePreferences): unlike the
-    // picker-result path above, here we don't yet know whether a resync is even needed.
-    // SubtitleFontsFolderSync.syncIfNeeded() does exactly ONE SAF query total to both decide
-    // AND (if needed) perform the resync, run on a background thread -- both the check
-    // itself and, in the "already up to date" case, refreshSubtitleDefaultFontList() (which
-    // calls the native FreeType-based FontNameParser.parse() once per cached font file) used
-    // to run directly on the UI thread here, which was a real source of jank opening Settings
-    // whenever a fonts folder was configured.
-    private void refreshFontsFolderAsync(Context context, Uri treeUri) {
-        new Thread(() -> {
-            int count = SubtitleFontsFolderSync.syncIfNeeded(context, treeUri);
-            new Handler(Looper.getMainLooper()).post(() -> onFontsFolderSynced(context, treeUri, count));
-        }, "SubtitleFontsFolderCheck").start();
+    /**
+     * Copies the folder's fonts into the app's own store when they have changed, then lists them. File reads and the
+     * fonts' own names are read on a background thread; only the list itself is filled in on the main one.
+     */
+    private void syncFontsFolder(Context context, File folder) {
+        BackgroundWork.run(() -> {
+            int found = SubtitleFontsFolderSync.sync(context, folder);
+            File store = SubtitleFontsFolderSync.getFontsStoreDir(context);
+            if (found >= 0) {
+                PreferenceManager.getDefaultSharedPreferences(context)
+                    .edit()
+                    .putString(KEY_SUBTITLE_FONTS_FOLDER, store.getAbsolutePath())
+                    .apply();
+            }
+            new Handler(Looper.getMainLooper()).post(() -> refreshSubtitleDefaultFontList(store));
+        });
     }
 
     // Populates the "default font" ListPreference from whatever's currently in the app's
@@ -969,23 +884,18 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         addPreferencesFromResource(R.xml.preferences_video);
         mStreamingPreferences = new StreamingPreferences(mPreferencesFragment);
 
-        FontsFolderSafPreference fontsFolderPref =
-            (FontsFolderSafPreference)findPreference(KEY_SUBTITLE_FONTS_FOLDER_URI);
-        if (fontsFolderPref != null) {
-            fontsFolderPref.setTreePickerLauncher(mFontsFolderTreeLauncher);
-            String savedUriString = mSharedPreferences.getString(KEY_SUBTITLE_FONTS_FOLDER_URI, null);
-            if (savedUriString != null) {
-                Uri savedTreeUri = Uri.parse(savedUriString);
-                Context context = getActivity();
-                // Re-sync opportunistically when the Settings screen is reopened: SAF trees
-                // can change (fonts added/removed via a file manager) without this app ever
-                // being told, unlike a live filesystem watch. The whole check-and-maybe-sync
-                // (SubtitleFontsFolderSync.syncIfNeeded(), one SAF query total either way) and
-                // the list refresh run off the UI thread -- see refreshFontsFolderAsync()'s
-                // doc comment for why that's needed here.
-                if (context != null) {
-                    refreshFontsFolderAsync(context, savedTreeUri);
-                }
+        Preference fontsFolder = findPreference(KEY_SUBTITLE_FONTS_FOLDER_URI);
+        if (fontsFolder != null) {
+            fontsFolder.setOnPreferenceClickListener(row -> {
+                chooseFontsFolder(row);
+                return true;
+            });
+            Context context = getActivity();
+            File chosen = context == null ? null : SubtitleFontsFolderSync.chosenFolder(context);
+            if (chosen != null) {
+                fontsFolder.setSummary(FolderChooser.label(chosen));
+                // Fonts can be added or taken away while the app isn't looking.
+                syncFontsFolder(context, chosen);
             }
         }
 
@@ -1007,11 +917,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
             videoPreferenceTraktClick();
             return false;
         });
-        findPreference(KEY_LICENCES).setOnPreferenceClickListener(preference -> {
-            startActivity(new Intent(getActivity(), VideoSettingsLicencesActivity.class));
-            return false;
-        });
-
         mDecChoicePreferences = (ListPreference)findPreference(KEY_DEC_CHOICE);
         mAudioInterfaceChoicePreferences = (ListPreference)findPreference(KEY_AUDIO_INTERFACE_CHOICE);
         mAudioDecoderChoicePreferences = (ListPreference)findPreference(KEY_AUDIO_DECODER_CHOICE);
@@ -1404,11 +1309,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         });
 
         mTraktFull = findPreference(KEY_TRAKT_GETFULL);
-        findPreference(KEY_SHARED_FOLDERS).setOnPreferenceClickListener(preference -> {
-            startActivity(new Intent(getActivity(), CredentialsManagerPreferenceActivity.class));
-            return false;
-        });
-
         mForceSwDecPreferences.setOnPreferenceClickListener(preference -> {
             long currentTime = System.currentTimeMillis();
             if (currentTime - mAdvancedPrefsClickLastTime > 1000)
@@ -1833,7 +1733,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
                     getActivity(), LibrarySortPreferences.MOVIES_SORT_ORDERS));
 
                 if (movieSortOrderPref.getValue() == null)
-                    movieSortOrderPref.setValue(MoviesLoader.DEFAULT_SORT);
+                    movieSortOrderPref.setValue(LibraryRows.TITLE_SORT);
 
                 ListPreference tvshowSortOrderPref = (ListPreference)findPreference(KEY_TV_SHOW_SORT_ORDER);
 
@@ -1859,23 +1759,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
                         animesSortOrderPref.setValue(AnimeShowSortOrderEntries.DEFAULT_SORT);
                 }
 
-                findPreference(KEY_SHOW_ALL_TV_SHOWS_ROW).setOnPreferenceClickListener(preference -> {
-                    // Check click speed
-                    long currentTime = System.currentTimeMillis();
-                    if (currentTime - mMoreLeanbackPrefsClickLastTime < 1000) {
-                        mMoreLeanbackPrefsClickCount++;
-                    } else {
-                        mMoreLeanbackPrefsClickCount = 0;
-                    }
-                    mMoreLeanbackPrefsClickLastTime = currentTime;
-
-                    if (mMoreLeanbackPrefsClickCount > 4) {
-                        if (UiModePolicy.applicationIsInLeanbackMode(getActivity()))
-                            startActivity(new Intent(getActivity(), VideoSettingsMoreLeanbackActivity.class));
-                        mMoreLeanbackPrefsClickCount = 0; // reset
-                    }
-                    return false;
-                });
             }
         }
 
@@ -2352,10 +2235,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
 
                 // Check if this is a leanback settings activity
                 boolean isLeanbackSettings =
-                    (activity instanceof VideoSettingsActivity) ||
-                    (activity instanceof
-                     VideoSettingsMoreLeanbackActivity) ||
-                    (activity instanceof VideoSettingsLicencesActivity);
+                    activity instanceof VideoSettingsActivity;
 
                 if (isLeanbackSettings) {
                     // Recreate settings activity so theme changes immediately

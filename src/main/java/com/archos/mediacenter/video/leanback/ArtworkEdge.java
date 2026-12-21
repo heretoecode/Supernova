@@ -32,6 +32,10 @@ public final class ArtworkEdge extends Drawable
     /** R174: the height at the foot (px) the shade leaves alone: a poster's caption panel stays flat to the line. */
     private int shadeFreeFootPx;
     private final Paint shadePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Rect shadedBounds = new Rect();
+    private int shadedFoot = -1;
+    private android.graphics.Path shadeClip;
+    private android.graphics.Path shadeFrame;
 
     public ArtworkEdge(Context context, float radiusDp, boolean focused)
     {
@@ -59,6 +63,18 @@ public final class ArtworkEdge extends Drawable
         int bottom = bounds.bottom - shadeFreeFootPx;
         if (bottom - bounds.top <= 0)
             return;
+        if (!bounds.equals(shadedBounds) || shadedFoot != shadeFreeFootPx)
+            shapeShade(bounds, bottom, radius);
+        shadePaint.setAlpha(Math.min(255, 2 * FADE_START_ALPHA * alpha / 255));
+        int saved = canvas.save();
+        canvas.clipPath(shadeClip);
+        canvas.drawPath(shadeFrame, shadePaint);
+        canvas.restoreToCount(saved);
+    }
+
+    /** R271: the shade's shapes are kept until the artwork's size changes; its blur is one for every edge. */
+    private void shapeShade(Rect bounds, int bottom, float radius)
+    {
         RectF area = new RectF(bounds.left, bounds.top, bounds.right, bottom);
         float lower = shadeFreeFootPx > 0 ? 0 : radius;
         android.graphics.Path clip = roundRect(area, radius, lower);
@@ -76,13 +92,24 @@ public final class ArtworkEdge extends Drawable
         shadePaint.setStyle(Paint.Style.FILL);
         shadePaint.setColor(0xFF000000);
         // A blur halves the darkness at the edge it softens: twice the start darkness gives 35 % at the line.
-        shadePaint.setAlpha(Math.min(255, 2 * FADE_START_ALPHA * alpha / 255));
-        shadePaint.setMaskFilter(new android.graphics.BlurMaskFilter(fadePx / 2f,
-                                                                    android.graphics.BlurMaskFilter.Blur.NORMAL));
-        int saved = canvas.save();
-        canvas.clipPath(clip);
-        canvas.drawPath(frame, shadePaint);
-        canvas.restoreToCount(saved);
+        shadePaint.setMaskFilter(blur(fadePx));
+        shadeClip = clip;
+        shadeFrame = frame;
+        shadedBounds.set(bounds);
+        shadedFoot = shadeFreeFootPx;
+    }
+
+    private static android.graphics.BlurMaskFilter sharedBlur;
+    private static float sharedBlurPx;
+
+    private static synchronized android.graphics.BlurMaskFilter blur(float fade)
+    {
+        if (sharedBlur == null || sharedBlurPx != fade)
+        {
+            sharedBlur = new android.graphics.BlurMaskFilter(fade / 2f, android.graphics.BlurMaskFilter.Blur.NORMAL);
+            sharedBlurPx = fade;
+        }
+        return sharedBlur;
     }
 
     /** A rectangle with {@code top} radius on its upper corners and {@code bottom} radius on its lower ones. */

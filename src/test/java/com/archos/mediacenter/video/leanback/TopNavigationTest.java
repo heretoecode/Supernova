@@ -170,16 +170,6 @@ public class TopNavigationTest {
     }
 
     @Test
-    public void sectionsDoNotLeakIntoEachOther() {
-        assertTrue(MainFragment.belongsToTab(MainFragment.ROW_ID_ALL_MOVIES, 1));
-        assertFalse(MainFragment.belongsToTab(MainFragment.ROW_ID_ALL_MOVIES, 2));
-        assertTrue(MainFragment.belongsToTab(MainFragment.ROW_ID_TVSHOW, 2));
-        assertFalse(MainFragment.belongsToTab(MainFragment.ROW_ID_FILES, 0));
-        assertTrue(MainFragment.belongsToTab(MainFragment.ROW_ID_FILES, 3));
-        assertFalse(MainFragment.belongsToTab(MainFragment.ROW_ID_PREFERENCES, 0));
-    }
-
-    @Test
     public void classicBrowseRetainsItsTitle() {
         PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication())
             .edit()

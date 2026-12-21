@@ -82,7 +82,7 @@ final class BackupRows
         folder.setTitle("Backups folder");
         folder.setSummaryProvider(p -> BackupFolder.label(BackupFolder.folder(c)));
         folder.setOnPreferenceClickListener(p -> {
-            BackupFolderPicker.show(c, BackupFolder.folder(c), chosen -> {
+            FolderChooser.show(c, FolderChooser.BACKUPS, BackupFolder.folder(c), chosen -> {
                 BackupFolder.use(c, chosen);
             });
             return true;

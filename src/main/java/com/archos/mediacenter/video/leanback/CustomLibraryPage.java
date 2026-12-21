@@ -101,13 +101,12 @@ public final class CustomLibraryPage {
 
     /** "Any", "2005", "2003 – 2006", "From 2010", "Up to 1989". */
     String yearSummary() {
-        if (year <= 0 && yearTo <= 0)
-            return "Any";
-        if (year > 0 && yearTo == year)
-            return String.valueOf(year);
-        if (year > 0 && yearTo > 0)
-            return year + " – " + yearTo;
-        return year > 0 ? "From " + year : "Up to " + yearTo;
+        return LibraryLists.yearSummary(year, yearTo);
+    }
+
+    /** The studios and networks chosen (R258: several), kept as one line in the saved page. */
+    Set<String> studios() {
+        return PreviewGenres.parse(studio);
     }
 
     public boolean save(Context c) {
@@ -145,6 +144,15 @@ public final class CustomLibraryPage {
             + "|" + collection + "|" + watched + "|" + rating + "|" + sort + "|" + descending;
     }
 
+    private boolean inLanguage(String title) {
+        return language.isEmpty() || LibraryLists.languageKey(language).equals(LibraryLists.languageKey(title));
+    }
+
+    private boolean fromStudio(String title) {
+        Set<String> chosen = studios();
+        return chosen.isEmpty() || PreviewGenres.parse(title).stream().anyMatch(chosen::contains);
+    }
+
     private List<Entry> filter(Snapshot snapshot) {
         List<Entry> source = new ArrayList<>(), result = new ArrayList<>();
         Set<String> continuing = new java.util.HashSet<>();
@@ -158,8 +166,8 @@ public final class CustomLibraryPage {
             Set<String> available = PreviewGenres.parseJoined(entry.genres);
             boolean match = genres.isEmpty()
                 || (allGenres ? available.containsAll(genres) : genres.stream().anyMatch(available::contains));
-            if (!match || !inYears(entry.year()) || !language.isEmpty() && !language.equals(entry.language)
-                || !studio.isEmpty() && !PreviewGenres.parse(entry.studio).contains(studio)
+            if (!match || !inYears(entry.year()) || !inLanguage(entry.language)
+                || !fromStudio(entry.studio)
                 || !collection.isEmpty() && !collection.equals(entry.collection))
                 continue;
             boolean seen = entry.media instanceof Video ? ((Video) entry.media).isWatched()

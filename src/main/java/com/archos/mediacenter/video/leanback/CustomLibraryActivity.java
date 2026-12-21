@@ -9,7 +9,6 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
 import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
-import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import java.util.concurrent.*;
 
 /**
@@ -170,7 +169,8 @@ public final class CustomLibraryActivity extends LeanbackActivity {
         /** Customise page: the floating panel; each change saves the page and shows it at once. */
         void customise() {
             closePanel();
-            panel = LibraryCustomisePanel.show(getContext(), sharedLibrary.libraryHost(this::saveDraft, this::delete));
+            panel = LibraryCustomisePanel.show(getContext(), sharedLibrary.libraryHost(this::saveDraft, this::delete),
+                                               sharedLibrary.findFocus());
             panel.setOnDismissListener(d -> {
                 panel = null;
                 if (sharedLibrary != null)

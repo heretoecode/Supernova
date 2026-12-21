@@ -60,7 +60,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -738,14 +737,47 @@ public final class Diagnostics
             if (!visible || bounds.width() <= 0 || bounds.height() <= 0)
                 event("focus_anomaly_suspected", "kind", "offscreen_focus", "screen", screen, "target", viewId(next));
         }, OFFSCREEN_SETTLE_MS);
-        if (previous == next && !consumed && key != KeyEvent.KEYCODE_DPAD_CENTER)
+        if (previous != next || consumed || key == KeyEvent.KEYCODE_DPAD_CENTER)
         {
-            if (++unhandledNavigation == 4)
-                event("focus_anomaly_suspected", "kind", "repeated_unhandled_navigation", "screen", uiScreen, "target",
-                      viewId(next));
-        }
-        else
             unhandledNavigation = 0;
+            return;
+        }
+        // R273 (19 Dec report): this is asked before Android has moved the focus, so every press Android itself moved
+        // was counted as swallowed (Home, 28 times). Looked at again afterwards: a press is swallowed only when there
+        // was somewhere to go that way and the focus stayed; the end of a row or list is not a fault.
+        int direction = direction(key);
+        next.post(() -> {
+            if (!enabled || !next.isFocused())
+            {
+                unhandledNavigation = 0;
+                return;
+            }
+            View beyond = next.focusSearch(direction);
+            if (swallowed(next, beyond) && ++unhandledNavigation == 4)
+                event("focus_anomaly_suspected", "kind", "repeated_unhandled_navigation", "screen", screen, "target",
+                      viewId(next), "input", key);
+        });
+    }
+
+    /** R273: focus stayed on {@code stayed} although {@code beyond} was there to go to. */
+    static boolean swallowed(View stayed, View beyond)
+    {
+        return beyond != null && beyond != stayed && beyond.isShown() && beyond.isFocusable();
+    }
+
+    private static int direction(int key)
+    {
+        switch (key)
+        {
+            case KeyEvent.KEYCODE_DPAD_UP:
+                return View.FOCUS_UP;
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                return View.FOCUS_DOWN;
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                return View.FOCUS_LEFT;
+            default:
+                return View.FOCUS_RIGHT;
+        }
     }
 
     static void inspectFocusGeometry(View target)
@@ -1337,14 +1369,42 @@ public final class Diagnostics
                 freezeReported = true;
                 freezesThisSession++;
                 Thread main = Looper.getMainLooper().getThread();
+                StackTraceElement[] doing = main.getStackTrace();
+                if (systemStop(doing))
+                {
+                    // R196: Android putting the screen's drawing to sleep as the app leaves; nothing here to fix.
+                    freezeReported = false;
+                    freezeAck = Long.MAX_VALUE;
+                    event("system_drawing_stop", "screen", uiScreen, "page", uiPage);
+                    return;
+                }
                 event("main_thread_freeze", "screen", uiScreen, "page", uiPage, "waited_ms", now - freezeAck,
-                      "trace", appFrames(main.getStackTrace()));
+                      "trace", appFrames(doing));
             }
         }
         catch (RuntimeException ignored)
         {
             // Diagnostics never disturb the app.
         }
+    }
+
+    /**
+     * R196 (0.158.25's report): the wait is Android's own, stopping or freeing the screen's drawing as the app goes
+     * to the background, not work of the app's: the renderer's own call is on top, before any of the app's frames.
+     */
+    static boolean systemStop(StackTraceElement[] frames)
+    {
+        for (StackTraceElement frame : frames)
+        {
+            String name = frame.getClassName();
+            if (name.startsWith("com.archos.") || name.startsWith("app.supernova."))
+                return false;
+            boolean renderer = name.equals("android.graphics.HardwareRenderer")
+                || name.equals("android.view.ThreadedRenderer");
+            if (renderer && frame.getMethodName().matches("n?[sS]etStopped|n?[dD]estroy.*|n?[pP]ause.*"))
+                return true;
+        }
+        return false;
     }
 
     /** The frames that tell what is slow: every app frame, and the platform frame each one calls into. */

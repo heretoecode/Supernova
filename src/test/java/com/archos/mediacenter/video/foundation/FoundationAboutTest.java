@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.foundation;
 
+import com.archos.mediacenter.video.about.NovaBase;
 import android.app.Application;
 import android.graphics.Bitmap;
 import android.os.Bundle;
@@ -139,7 +140,7 @@ public class FoundationAboutTest {
         workspace.show(about);
         String text = allText(workspace);
         assertTrue(text.contains(BuildConfig.VERSION_NAME));
-        assertTrue(text.contains("Based on NOVA Video Player 6.6.4"));
+        assertTrue(text.contains("Based on NOVA Video Player " + NovaBase.VERSION));
         assertFalse(text.contains("Check for Updates"));
         assertFalse(text.contains("Upstream SHA"));
     }

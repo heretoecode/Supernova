@@ -34,7 +34,7 @@ underline, this sheet wins.
 - Going into Details from the hero, the card stays exactly where it is (the Home-to-Details glide).
 
 ## Rows
-- One card size: 16:9, 400×225 (focused 440×248), 24 px gap, a sliver of the next card at the edge.
+- One card size: 16:9, 400×225 (focused 432×243), 40 px gap, a sliver of the next card at the edge.
 - **Row design A (owner, 19 Nov; RULES §14c; replaces the caption box under each card):** title and one soft line
   over the bottom of the artwork on a dark fade; progress as the corner badge, never a bar; no play icon on library
   items.
@@ -49,12 +49,17 @@ underline, this sheet wins.
 ## Customise Home (`03`)
 Opened from the **Customise Home** button at the bottom of Home, below the last row (as today).
 Floating side panel on the right; changes apply live; Back closes.
-- **Your Rows** first (each with ›, opens its settings), **Add a row**, then **Built-In Rows** with a switch each:
-  Continue Watching, Recently Added, Watch Next, Trending on Trakt, Popular on Trakt, Recently Watched, Because You
-  Watched. Order with the move gesture.
+- **Two groups (0.158; corrected here 21 Dec 2026): Shown On Home · Hidden.** Every row, built-in or your own, sits in
+  one of them, in Home's order. Built-in rows: Continue Watching, Recently Added, Watch Next, Trending on Trakt (the
+  rising arrow), Popular on Trakt (the star; R246), Recently Watched, Because You Watched.
+- A focused row offers **Move · Hide** (a hidden one **Show**); your own rows also open their settings. Move uses the
+  move gesture (RULES §16). **Add a row** below.
+- The panel keeps at least 24 px clear of the Customise Home button (R247).
 - **Add a row / a row's settings** (`05`, `06`), opening on top of Customise Home (panel behind darkened): Row name (one
-  keyboard), Icon (opens the icon picker), Includes, Genres (+ Match), Years, Minimum rating, Sort by, Order, Maximum
+  keyboard), Icon (opens the icon picker), Includes, Genres (+ Match), Years (the one Year list, RULES §10), Minimum rating, Sort by, Order, Maximum
   items (10 · 15 · 20 · 25 · 30), Add new titles automatically; Delete row at the foot apart by a plain line.
+  Add a row and a row's settings are one panel, 732 px wide (R251); stepped values show ‹ › (R250); Row name is typed
+  in its own row, the keyboard straight under it (R248).
 - **Icon picker** (`07`; redrawn `home-v3/tv/18`, owner 21 Nov): opens under the Icon row, the panel's width,
   never covering the Icon row; a grid of icons with names, tick on the current one, no box on tiles at rest. Automatic icon:
   the first genre chosen gives its icon; no genre, a plain list icon.

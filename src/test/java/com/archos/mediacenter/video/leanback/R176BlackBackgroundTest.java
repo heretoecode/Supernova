@@ -26,7 +26,6 @@ public class R176BlackBackgroundTest
     {
         assertEquals(0xFF000000, PreviewUtilityBackground.SPECKLE_BASE);
         assertEquals(0x000000, TopNavigation.FADE_COLOUR);
-        assertEquals(0xFF000000, FadeBands.PAGE);
         assertEquals(0xFF000000, PreviewMatchSearch.PAGE);
     }
 

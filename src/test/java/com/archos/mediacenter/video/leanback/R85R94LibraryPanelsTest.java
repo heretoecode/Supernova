@@ -1,6 +1,5 @@
 package com.archos.mediacenter.video.leanback;
 
-import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -125,7 +124,7 @@ public class R85R94LibraryPanelsTest
             {
             }
         };
-        Dialog dialog = LibraryCustomisePanel.show(host.get(), fake);
+        Dialog dialog = LibraryCustomisePanel.show(host.get(), fake, null);
         ShadowLooper.idleMainLooper();
         return dialog;
     }
@@ -167,14 +166,6 @@ public class R85R94LibraryPanelsTest
         });
         icon.setColorFilter(null);
         assertEquals(1, redrawn[0]);
-    }
-
-    @Test
-    public void r86ListsOpenBesideTheMenu()
-    {
-        assertArrayEquals(new int[] {104 + 400 + 24}, PreviewDialog.besideMenu(104, 400, 600, 1920, 28, 24));
-        assertArrayEquals("no room on the right: on the left",
-                          new int[] {1400 - 24 - 600}, PreviewDialog.besideMenu(1400, 400, 600, 1920, 28, 24));
     }
 
     @Test
@@ -229,27 +220,6 @@ public class R85R94LibraryPanelsTest
         icon.setBounds(0, 0, 48, 48);
         icon.draw(new Canvas(bitmap));
         return bitmap;
-    }
-
-    @Test
-    public void r88YourOwnRangeComesFirstAndEveryQuickChoiceHoldsTitles()
-    {
-        List<Entry> pool = new ArrayList<>(snapshot.movies);
-        List<String> labels = new ArrayList<>();
-        List<int[]> ranges = new ArrayList<>();
-        int[] rows = LibraryFilters.yearRows(pool, 0, 0, labels, ranges);
-        assertArrayEquals(new int[] {1, 2}, rows);
-        assertEquals("— Your own range", labels.get(0));
-        assertEquals("From · Any", labels.get(1));
-        assertEquals("To · Any", labels.get(2));
-        assertEquals("— Quick choices", labels.get(3));
-        for (int i = 4; i < labels.size(); i++) {
-            int[] range = ranges.get(i);
-            if (range != null && (range[0] > 0 || range[1] > 0)) {
-                assertTrue("a count: " + labels.get(i), labels.get(i).matches(".* · \\d+ titles?$"));
-                assertFalse("no empty choice: " + labels.get(i), labels.get(i).endsWith(" · 0 titles"));
-            }
-        }
     }
 
     @Test

@@ -17,9 +17,8 @@ package com.archos.mediacenter.video.browser.adapters.mappers;
 import android.database.Cursor;
 import android.net.Uri;
 
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.browser.adapters.object.Season;
-import com.archos.mediacenter.video.browser.loader.SeasonsLoader;
-import com.archos.mediacenter.video.browser.loader.VideoLoader;
 import com.archos.mediaprovider.video.VideoStore;
 
 /**
@@ -41,10 +40,10 @@ public class SeasonCursorMapper implements CompatibleCursorMapper {
     public void bindColumns(Cursor cursor) {
         mShowIdColumn = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID);
         mShowNameColumn = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_TITLE);
-        mSeasonPosterPathColumn = cursor.getColumnIndexOrThrow(VideoLoader.COLUMN_COVER_PATH);
+        mSeasonPosterPathColumn = cursor.getColumnIndexOrThrow(LibraryRows.COLUMN_COVER_PATH);
         mSeasonNumberColumn = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_E_SEASON);
-        mEpisodeTotalCountColumn = cursor.getColumnIndexOrThrow(SeasonsLoader.COLUMN_EPISODE_TOTAL_COUNT);
-        mEpisodeWatchedCountColumn =  cursor.getColumnIndexOrThrow(SeasonsLoader.COLUMN_EPISODE_WATCHED_COUNT);
+        mEpisodeTotalCountColumn = cursor.getColumnIndexOrThrow(LibraryRows.COLUMN_EPISODE_TOTAL_COUNT);
+        mEpisodeWatchedCountColumn =  cursor.getColumnIndexOrThrow(LibraryRows.COLUMN_EPISODE_WATCHED_COUNT);
     }
 
     @Override

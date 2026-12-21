@@ -23,6 +23,9 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import com.archos.mediacenter.video.data.LibraryRowsLoader;
+import com.archos.mediacenter.video.data.LibraryRows;
+import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import com.archos.mediacenter.video.leanback.PreviewArtworkPicker;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
@@ -34,7 +37,6 @@ import com.archos.mediacenter.video.leanback.PreviewVersionsDialog;
 import com.archos.mediacenter.video.leanback.TopNavigation;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
 import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
-import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediacenter.video.picasso.FidelityTransformation;
 import com.archos.mediacenter.video.streaming.StreamingActions;
 import android.content.DialogInterface;
@@ -86,7 +88,6 @@ import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
 import androidx.loader.app.LoaderManager;
-import androidx.loader.content.CursorLoader;
 import androidx.loader.content.Loader;
 import androidx.palette.graphics.Palette;
 import androidx.preference.PreferenceManager;
@@ -111,14 +112,8 @@ import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.NonIndexedVideo;
-import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.browser.loader.EpisodesLoader;
-import com.archos.mediacenter.video.browser.loader.MoviesLoader;
-import com.archos.mediacenter.video.browser.loader.NextEpisodeLoader;
-import com.archos.mediacenter.video.browser.loader.VideoLoader;
 import com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager;
-import com.archos.mediacenter.video.info.MultipleVideoLoader;
 import com.archos.mediacenter.video.info.SortByFavoriteSources;
 import com.archos.mediacenter.video.info.VideoInfoContract;
 import com.archos.mediacenter.video.info.VideoInfoCommonClass;
@@ -126,7 +121,6 @@ import com.archos.mediacenter.video.leanback.CompatibleCursorMapperConverter;
 import com.archos.mediacenter.video.leanback.DetailsBackdropController;
 import com.archos.mediacenter.video.leanback.adapter.object.WebPageLink;
 import com.archos.mediacenter.video.leanback.channels.ChannelManager;
-import com.archos.mediacenter.video.leanback.filebrowsing.ListingActivity;
 import com.archos.mediacenter.video.leanback.overlay.Overlay;
 import com.archos.mediacenter.video.leanback.presenter.PresenterUtils;
 import com.archos.mediacenter.video.leanback.presenter.ScraperImageBackdropPresenter;
@@ -134,7 +128,7 @@ import com.archos.mediacenter.video.leanback.presenter.ScraperImagePosterPresent
 import com.archos.mediacenter.video.leanback.presenter.TrailerPresenter;
 import com.archos.mediacenter.video.leanback.presenter.VideoBadgePresenter;
 import com.archos.mediacenter.video.leanback.presenter.WebLinkPresenter;
-import com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity;
+import com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity;
 import com.archos.mediacenter.video.picasso.ThumbnailRequestHandler;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.player.PrivateMode;
@@ -147,7 +141,6 @@ import com.archos.mediacenter.video.utils.StoreRatingDialogBuilder;
 import com.archos.mediacenter.video.leanback.OnlineSubtitlesList;
 import com.archos.mediacenter.video.utils.VideoMetadata;
 import com.archos.mediacenter.video.utils.ThemeManager;
-import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import com.archos.mediacenter.video.utils.WebUtils;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediaprovider.video.VideoStoreImportImpl;
@@ -516,7 +509,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     private boolean mHasRetrievedDetails;
     private Handler mHandler;
     private ListRow mTrailersRow;
-    private ThumbnailAsyncTask mThumbnailAsyncTask;
+    private ThumbnailTask mThumbnailTask;
     private Bitmap mThumbnail;
     private boolean mAnimationIsRunning;
     private int mColor;
@@ -913,8 +906,8 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             mPosterSaverTask.cancel();
         if (mBackdropSaverTask != null)
             mBackdropSaverTask.cancel();
-        if (mThumbnailAsyncTask != null)
-            mThumbnailAsyncTask.cancel();
+        if (mThumbnailTask != null)
+            mThumbnailTask.cancel();
         //do not update remote resume
         if (log.isDebugEnabled())
             log.debug("removeParseListener");
@@ -965,9 +958,9 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             if (log.isDebugEnabled())
                 log.debug("onResume: not the same video than before (repeat mode?) target is {}", mVideoPathFromPlayer);
             // get mVideo set to new video
-            CursorLoader loader = playerVideoUri != null ? new MultipleVideoLoader(getActivity(), mVideoPathFromPlayer)
-                                                         : new MultipleVideoLoader(getActivity(), playerVideoId);
-            Cursor c = loader.loadInBackground();
+            LibraryRead copies = playerVideoUri != null ? LibraryRows.copies(mVideoPathFromPlayer)
+                                                        : LibraryRows.copies(playerVideoId);
+            Cursor c = copies.read(getActivity());
             if (c != null && c.getCount() > 0) {
                 mVideo = findPlayedVideoInCursor(c, playerVideoId, playerVideoUri);
                 if (mVideo != null) {
@@ -990,8 +983,8 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             if (log.isDebugEnabled())
                 log.debug("onResume: mFirstOnResume");
             if (mVideo != null) {
-                if (mThumbnailAsyncTask != null)
-                    mThumbnailAsyncTask.cancel();
+                if (mThumbnailTask != null)
+                    mThumbnailTask.cancel();
             }
             // We start the loader in all cases to get DB updates that will trigger details update if need be
             traceDetails("details-loader-restart-requested");
@@ -1179,8 +1172,8 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 if (!NetworkState.isNetworkConnected(getActivity())) {
                     Toast.makeText(getActivity(), R.string.scrap_no_network, Toast.LENGTH_SHORT).show();
                 } else {
-                    Intent intent = new Intent(getActivity(), ManualVideoScrappingActivity.class);
-                    intent.putExtra(ManualVideoScrappingActivity.EXTRA_VIDEO, mVideo);
+                    Intent intent = new Intent(getActivity(), FixMatchActivity.class);
+                    intent.putExtra(FixMatchActivity.EXTRA_VIDEO, mVideo);
                     startActivity(intent);
                 }
             } else if (action.getId() == VideoActionAdapter.ACTION_UNSCRAP) {
@@ -1238,7 +1231,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
 
     //--------------------------------------------------------------------
     // Implements LoaderCallbacks<Cursor>
-    // We use a SingleVideoLoader to get updated from the DB using the Loader framework
+    // A loader keeps it updated from the DB using the Loader framework
     //--------------------------------------------------------------------
     @Override
     public Loader<Cursor> onCreateLoader(int i, Bundle bundle) {
@@ -1248,23 +1241,23 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             if (mVideoIdFromPlayer >= 0) {
                 if (log.isDebugEnabled())
                     log.debug("onCreateLoader: mVideo is null, working from mVideoIdFromPlayer {}", mVideoIdFromPlayer);
-                return new MultipleVideoLoader(getActivity(), mVideoIdFromPlayer);
+                return new LibraryRowsLoader(getActivity(), LibraryRows.copies(mVideoIdFromPlayer));
             } else {
                 if (log.isDebugEnabled())
                     log.debug(
                         "onCreateLoader: mVideo is null, working from mVideoPathFromPlayer {}", mVideoPathFromPlayer);
-                return new MultipleVideoLoader(getActivity(), mVideoPathFromPlayer);
+                return new LibraryRowsLoader(getActivity(), LibraryRows.copies(mVideoPathFromPlayer));
             }
         }
         // If we already have the Video object
         else if (mVideo.isIndexed()) {
             if (log.isDebugEnabled())
                 log.debug("onCreateLoader: mVideo is known and indexed with id {}", mVideo.getId());
-            return new MultipleVideoLoader(getActivity(), mVideo.getId());
+            return new LibraryRowsLoader(getActivity(), LibraryRows.copies(mVideo.getId()));
         } else {
             if (log.isDebugEnabled())
                 log.debug("onCreateLoader: mVideo is known not indexed with path {}", mVideo.getFilePath());
-            return new MultipleVideoLoader(getActivity(), mVideo.getFilePath());
+            return new LibraryRowsLoader(getActivity(), LibraryRows.copies(mVideo.getFilePath()));
         }
     }
 
@@ -1420,8 +1413,8 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             if (mDetailRowBuilderTask != null) {
                 mDetailRowBuilderTask.cancel();
             }
-            if (mThumbnailAsyncTask != null)
-                mThumbnailAsyncTask.cancel();
+            if (mThumbnailTask != null)
+                mThumbnailTask.cancel();
             mDetailRowBuilderTask = new DetailRowBuilderTask();
             traceDetails("detail-row-builder-queued");
             mDetailRowBuilderTask.execute(mVideo);
@@ -1677,9 +1670,9 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             mDetailRowBuilderTask.cancel();
             mDetailRowBuilderTask = null;
         }
-        if (mThumbnailAsyncTask != null) {
-            mThumbnailAsyncTask.cancel();
-            mThumbnailAsyncTask = null;
+        if (mThumbnailTask != null) {
+            mThumbnailTask.cancel();
+            mThumbnailTask = null;
         }
         if (mSubtitleFilesListerTask != null) {
             mSubtitleFilesListerTask.cancel();
@@ -1697,7 +1690,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
 
     //putting in thread to avoid async tasks to be locked
 
-    private class ThumbnailAsyncTask {
+    private class ThumbnailTask {
         private final ExecutorService executor = Executors.newSingleThreadExecutor();
         private final Handler handler = new Handler(Looper.getMainLooper());
         private volatile boolean isCancelled = false;
@@ -1733,7 +1726,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 } catch (IOException e) {
                     log.error("DetailsOverviewRow Picasso load exception", e);
                 } catch (Exception e) {
-                    log.error("ThumbnailAsyncTask failed", e);
+                    log.error("ThumbnailTask failed", e);
                 } finally {
                     executor.shutdown();
                 }
@@ -1963,8 +1956,8 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     ContextCompat.getDrawable(getActivity(), R.drawable.filetype_new_video));
                 mDetailsOverviewRow.setImageScaleUpAllowed(false);
             }
-            mThumbnailAsyncTask = new ThumbnailAsyncTask();
-            mThumbnailAsyncTask.execute(mVideo);
+            mThumbnailTask = new ThumbnailTask();
+            mThumbnailTask.execute(mVideo);
         } else {
             if (log.isDebugEnabled())
                 log.debug(
@@ -2250,7 +2243,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     // Check if we have the next episode
                     if (tags instanceof EpisodeTags) {
                         // R19: a plain database read, never a screen loader, off the main thread.
-                        Cursor c = NextEpisodeLoader.plain((EpisodeTags) tags).read(mActivity);
+                        Cursor c = LibraryRows.nextEpisode((EpisodeTags) tags).read(mActivity);
                         if (c != null && c.getCount() > 0) {
                             c.moveToFirst();
                             mNextEpisode =
@@ -2337,11 +2330,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                         }
                     }
 
-                    SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getActivity());
-                    boolean hideTrailerRow = prefs.getBoolean(
-                        VideoPreferencesCommon.KEY_HIDE_TRAILER_ROW, VideoPreferencesCommon.HIDE_TRAILER_ROW_DEFAULT);
-
-                    if (finalTrailers != null && finalTrailers.size() > 0 && !hideTrailerRow) {
+                    if (finalTrailers != null && finalTrailers.size() > 0) {
                         ArrayObjectAdapter postersRowAdapter =
                             new ArrayObjectAdapter(new TrailerPresenter(getActivity()));
                         postersRowAdapter.addAll(0, finalTrailers);
@@ -2889,10 +2878,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     private void sendDeleteResult(Uri file) {
         if (log.isDebugEnabled())
             log.debug("sendDeleteResult: {}", file);
-        Intent intent = new Intent();
-        intent.setData(file);
-        if (getActivity() != null)
-            getActivity().setResult(ListingActivity.RESULT_FILE_DELETED, intent);
         // TODO: do not finish if there are multiple videos under same name check counter
         // TODO: do the same for phoneUI
         slightlyDelayedFinish();
@@ -3038,20 +3023,18 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         }
 
         if (direction != -1) {
-            CursorLoader loader = null;
+            LibraryRead titles = null;
             if (mVideo instanceof Movie) {
                 SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getActivity());
-                String sortOrder = prefs.getString(LibrarySortPreferences.MOVIES_SORT_KEY, MoviesLoader.DEFAULT_SORT);
+                String sortOrder = prefs.getString(LibrarySortPreferences.MOVIES_SORT_KEY, LibraryRows.TITLE_SORT);
                 boolean showWatched = prefs.getBoolean(LibrarySortPreferences.MOVIES_SHOW_WATCHED_KEY, LibrarySortPreferences.SHOW_WATCHED_DEFAULT);
-                loader = new MoviesLoader(getActivity(), sortOrder, showWatched, true, VideoLoader.GRIDVIDEO_THROTTLE,
-                    VideoLoader.GRIDVIDEO_THROTTLE_DELAY);
+                titles = LibraryRows.films(getActivity(), sortOrder, showWatched);
             } else if (mVideo instanceof Episode) {
                 EpisodeTags tags = (EpisodeTags) mVideo.getFullScraperTags(getActivity());
-                loader = new EpisodesLoader(getActivity(), tags.getShowId(), -1, true);
+                titles = LibraryRows.episodesOnce(tags.getShowId());
             }
-            if (loader != null) {
-                // R19: key handling runs on the main thread, where a loader has its Looper.
-                Cursor c = loader.loadInBackground();
+            Cursor c = titles == null ? null : titles.read(getActivity());
+            if (c != null) {
                 Video video = null;
                 for (int i = 0; i < c.getCount(); i++) {
                     c.moveToPosition(i);

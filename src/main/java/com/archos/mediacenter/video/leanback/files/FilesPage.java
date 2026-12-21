@@ -5,7 +5,6 @@ import com.archos.mediacenter.video.leanback.LiftedPenLine;
 import com.archos.mediacenter.video.leanback.HeadingReveal;
 import com.archos.mediacenter.video.leanback.TvLayout;
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
@@ -196,6 +195,17 @@ public final class FilesPage extends LinearLayout
      */
     public boolean back()
     {
+        // R236: the connection form (and its keyboard) answers Back first, whatever else this tab holds.
+        if (form != null && tabs.openTab() == CONNECTIONS)
+        {
+            if (!form.back())
+            {
+                form = null;
+                show(CONNECTIONS);
+                focusContent();
+            }
+            return true;
+        }
         if (browser != null)
         {
             if (!browser.up())
@@ -205,16 +215,6 @@ public final class FilesPage extends LinearLayout
                 show(tabs.openTab());
             }
             focusContent();
-            return true;
-        }
-        if (form != null && tabs.openTab() == CONNECTIONS)
-        {
-            if (!form.back())
-            {
-                form = null;
-                show(CONNECTIONS);
-                focusContent();
-            }
             return true;
         }
         if (carePage != null && tabs.openTab() == LIBRARY_CARE)
@@ -412,6 +412,18 @@ public final class FilesPage extends LinearLayout
         devices.addAll(latest);
         openDevice = open;
         show(tabs.openTab());
+    }
+
+    /** R274: the drives' new reading: drawn only when This Device is open and something in it changed. */
+    public void refreshDevices(List<Device> latest)
+    {
+        boolean same = DeviceLine.same(latest, devices);
+        devices.clear();
+        devices.addAll(latest);
+        if (!same && tabs.openTab() == THIS_DEVICE && browsers.get(THIS_DEVICE) == null)
+        {
+            show(THIS_DEVICE);
+        }
     }
 
     /** A saved connection on the Connections tab. */

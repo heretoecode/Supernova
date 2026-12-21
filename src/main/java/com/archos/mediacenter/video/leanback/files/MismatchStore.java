@@ -52,9 +52,14 @@ public final class MismatchStore
         return new String[] {file, FilesPage.showFolder(uri), matched};
     }
 
-    private static String key(String[] written)
+    /**
+     * What an answer was worked out from: the file's address and the matched name as they are. R271: the folder's
+     * name was picked out with a pattern for every title each time Files opened, on the main thread.
+     */
+    private static String key(Video video)
     {
-        return written[0] + "\u0000" + written[1] + "\u0000" + written[2];
+        String matched = video instanceof Episode ? ((Episode) video).getShowName() : video.getName();
+        return video.getFileUri() + "\u0000" + matched;
     }
 
     /** The stored answer; false while it hasn't been worked out yet (it is, in the background). */
@@ -63,7 +68,7 @@ public final class MismatchStore
         Answer answer = ANSWERS.get(video.getId());
         if (answer == null)
             return false;
-        return answer.wrong && answer.from.equals(key(written(video)));
+        return answer.wrong && answer.from.equals(key(video));
     }
 
     /** True when every matched title has a current answer. */
@@ -73,7 +78,7 @@ public final class MismatchStore
             if (item instanceof Movie || item instanceof Episode)
             {
                 Answer answer = ANSWERS.get(((Video) item).getId());
-                if (answer == null || !answer.from.equals(key(written((Video) item))))
+                if (answer == null || !answer.from.equals(key((Video) item)))
                     return false;
             }
         return true;
@@ -99,11 +104,11 @@ public final class MismatchStore
             if (!(item instanceof Movie || item instanceof Episode))
                 continue;
             Video video = (Video) item;
-            String[] written = written(video);
-            String from = key(written);
+            String from = key(video);
             Answer known = ANSWERS.get(video.getId());
             if (known != null && known.from.equals(from))
                 continue;
+            String[] written = written(video);
             ANSWERS.put(video.getId(), new Answer(from, MatchSanity.looksWrong(written[0], written[1], written[2])));
             checked++;
         }

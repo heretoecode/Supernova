@@ -29,6 +29,17 @@ public final class PreviewSearchTestAccess
         return PreviewSearch.recent(context);
     }
 
+    /** The genres of Search's landing, read as the page reads them, with their counts. */
+    public static java.util.Map<String, Integer> genreCounts(Context context)
+    {
+        java.util.Map<String, Integer> counts = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (SearchLanding.Card genre : SearchLanding.load(context).genres)
+        {
+            counts.put(genre.name, genre.titles);
+        }
+        return counts;
+    }
+
     /** Puts a made-up landing in place: {name, titles, artwork} per genre and per person. */
     public static void landing(PreviewSearch search, String[][] genres, String[][] people)
     {

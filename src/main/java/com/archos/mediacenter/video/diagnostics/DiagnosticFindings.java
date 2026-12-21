@@ -85,7 +85,14 @@ final class DiagnosticFindings
             return "Memory trend: no readings in this report\n\n";
         List<String> order = new ArrayList<>(sessions.keySet());
         order.sort((a, b) -> Long.compare(starts.get(a), starts.get(b)));
-        StringBuilder out = new StringBuilder("Memory trend per session (app heap · native · graphics)\n");
+        // R275: the Shield never gives a graphics figure (Android answers 0), so the column shows only where it does.
+        boolean graphics = false;
+        for (List<JSONObject> readings : sessions.values())
+            for (JSONObject sample : readings)
+                graphics |= sample.optLong("graphics_kb") > 0;
+        StringBuilder out = new StringBuilder(
+            graphics ? "Memory trend per session (app heap · native · graphics)\n"
+                     : "Memory trend per session (app heap · native)\n");
         for (String key : order)
         {
             List<JSONObject> readings = sessions.get(key);
@@ -97,9 +104,9 @@ final class DiagnosticFindings
                     peak = sample;
             out.append("- ").append(DiagnosticReportWindow.when(first.optLong("utc_ms"))).append(", ")
                 .append(readings.size()).append(readings.size() == 1 ? " reading" : " readings").append(": start ")
-                .append(mb(first)).append("; peak ").append(mb(peak)).append(" at ")
+                .append(mb(first, graphics)).append("; peak ").append(mb(peak, graphics)).append(" at ")
                 .append(DiagnosticReportWindow.when(peak.optLong("utc_ms"))).append(" on ")
-                .append(peak.optString("screen", "unknown")).append("; end ").append(mb(last)).append('\n');
+                .append(peak.optString("screen", "unknown")).append("; end ").append(mb(last, graphics)).append('\n');
         }
         return out.append('\n').toString();
     }
@@ -137,10 +144,10 @@ final class DiagnosticFindings
         return sample.optLong("java_kb") + sample.optLong("native_kb") + sample.optLong("graphics_kb");
     }
 
-    private static String mb(JSONObject sample)
+    private static String mb(JSONObject sample, boolean graphics)
     {
-        return sample.optLong("java_kb") / 1024 + " · " + sample.optLong("native_kb") / 1024 + " · "
-            + sample.optLong("graphics_kb") / 1024 + " MB";
+        return sample.optLong("java_kb") / 1024 + " · " + sample.optLong("native_kb") / 1024
+            + (graphics ? " · " + sample.optLong("graphics_kb") / 1024 : "") + " MB";
     }
 
     /** Most call sites listed under "Slow work on screen"; the rest are counted in one line. */
@@ -277,7 +284,7 @@ final class DiagnosticFindings
         int backups = named(window, "backup_auto_done").size();
         int playingWrites = 0;
         for (JSONObject write : named(window, "setting_written"))
-            if (write.optBoolean("playing"))
+            if (write.optBoolean("playing") && !scannerKey(write.optString("key")))
                 playingWrites++;
         StringBuilder text = new StringBuilder("Spot-checks\n");
         text.append("  Library reads: ").append(reads).append(" for ").append(visits).append(" page visits");
@@ -288,8 +295,32 @@ final class DiagnosticFindings
         if (playingWrites > 0)
             text.append(" · FINDING: playback should write nothing until it ends");
         text.append('\n');
-        text.append("  Automatic backups: ").append(backups).append('\n');
+        text.append("  Automatic backups: ").append(backups);
+        List<JSONObject> states = named(window, "backup_auto_state");
+        if (!states.isEmpty())
+        {
+            // R197: whether none was due, or one was missed.
+            JSONObject state = states.get(states.size() - 1);
+            String every = state.optString("every");
+            long last = state.optLong("last_ms");
+            text.append(" · set to ").append(every).append(" · last ")
+                .append(last <= 0 ? "never" : DiagnosticReportWindow.when(last));
+            long overdue = state.optLong("overdue_ms");
+            if (backups == 0 && overdue > 24L * 60 * 60 * 1000)
+                text.append(" · FINDING: overdue by ").append(overdue / (24L * 60 * 60 * 1000)).append(" days");
+        }
+        text.append('\n');
         return text.append('\n').toString();
+    }
+
+    /**
+     * R276: results the library's own work writes down (scan times and outcomes, a backup's status) while something
+     * plays are not the player's; they made "Settings written while playing" a false alarm.
+     */
+    static boolean scannerKey(String key)
+    {
+        return key.contains("scan") || key.contains("import") || key.startsWith("supernova_backup_auto")
+            || key.startsWith("supernova_backup_status");
     }
 
     /** Items 4 and 5: step timings of slow jobs, and jobs run twice at once or straight after themselves. */

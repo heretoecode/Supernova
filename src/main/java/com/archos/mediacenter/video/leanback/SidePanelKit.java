@@ -301,15 +301,14 @@ public final class SidePanelKit {
         }
     }
 
-    /** Wraps its content up to a maximum height, then scrolls. */
-    public static final class FittedScroll extends ScrollView {
+    /** Wraps its content up to a maximum height, then scrolls with the one fade (P53). */
+    public static final class FittedScroll extends FadeBands.List {
         private int max = Integer.MAX_VALUE;
 
         public FittedScroll(Context c) {
             super(c);
             setSmoothScrollingEnabled(false);
             setFocusable(false);
-            FadeBands.attach(this); // P53: the fade band where a panel scrolls
         }
 
         public void setMax(int px) {

@@ -22,6 +22,10 @@ public class OldScreensGone0159Test
     static final String[] REMOVED = {
         "SubtitlesDownloaderActivity2", "SubtitlesWizardActivity", "PreviewSubtitleChooser",
         "PreviewSubtitleResults",
+        "ManualVideoScrapping", "ManualShowScrapping", "FolderPicker", "CredentialsManagerPreference",
+        "VideoSettingsLicences", "VideoSettingsMoreLeanback", "HelpOverlayActivity", "MainActivityStereo",
+        "VideosByListActivity", "VideosByFragment", "ListingActivity", "ListingFragment", "HiddenNovaContent",
+        "VideoSearchFragment", "CategoryBrowseFragment",
     };
 
     @Test

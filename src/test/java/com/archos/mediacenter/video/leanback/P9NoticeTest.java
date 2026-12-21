@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
 
 /**
  * P9 (owner, 27 Nov): removing a card from Continue Watching shows "<Title> removed from Continue Watching" with
- * Undo · Mark as unwatched. Proof: the notice has both buttons, Undo focused, and each runs its own action and closes
+ * Undo · Reset watch status. Proof: the notice has both buttons, Undo focused, and each runs its own action and closes
  * the notice; the plain notice (no second label) still has Undo only.
  */
 @RunWith(RobolectricTestRunner.class)
@@ -28,14 +28,14 @@ public class P9NoticeTest {
             AtomicInteger undone = new AtomicInteger();
             AtomicInteger reset = new AtomicInteger();
             Dialog notice = UndoNotice.show(host.get(), "Film 1 removed from Continue Watching",
-                                            undone::incrementAndGet, "Mark as unwatched", "check",
+                                            undone::incrementAndGet, "Reset watch status", "check",
                                             reset::incrementAndGet);
             View root = notice.getWindow().getDecorView();
             View undo = root.findViewWithTag("undo.notice.undo");
             View second = root.findViewWithTag("undo.notice.second");
             assertNotNull(undo);
-            assertNotNull("Mark as unwatched is there", second);
-            assertEquals("Mark as unwatched", ((android.widget.TextView)second).getText().toString());
+            assertNotNull("Reset watch status is there", second);
+            assertEquals("Reset watch status", ((android.widget.TextView)second).getText().toString());
             assertTrue("Undo is focused", undo.isFocused());
             View line = root.findViewWithTag("undo.notice");
             View decor = notice.getWindow().getDecorView();

@@ -16,6 +16,7 @@ public final class LibraryChanges
 {
     private static volatile int version;
     private static volatile boolean listening;
+    private static volatile long changedAt = System.nanoTime();
     /** The application the notices are heard for; a new one (a restart, each test) counts as a change. */
     private static Context watched;
 
@@ -38,6 +39,32 @@ public final class LibraryChanges
     public static void changed()
     {
         version++;
+        changedAt = System.nanoTime();
+    }
+
+    /**
+     * R269 (19 Dec report): a scan or a match announces its results one by one, and each notice started a read of its
+     * own. Waits until nothing has changed for {@code quietMs}, never longer than {@code mostMs}, so a burst is one
+     * read. Never on the main thread.
+     */
+    public static void settle(long quietMs, long mostMs)
+    {
+        long started = System.nanoTime();
+        while (System.nanoTime() - started < mostMs * 1_000_000L)
+        {
+            long left = quietMs - (System.nanoTime() - changedAt) / 1_000_000L;
+            if (left <= 0)
+                return;
+            try
+            {
+                Thread.sleep(Math.min(left, 100));
+            }
+            catch (InterruptedException stopped)
+            {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
     }
 
     /** Tests stand in for the change notices here. */

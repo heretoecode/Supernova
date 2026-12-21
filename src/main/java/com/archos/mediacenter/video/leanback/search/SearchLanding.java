@@ -3,6 +3,8 @@ package com.archos.mediacenter.video.leanback.search;
 import android.content.Context;
 import android.database.Cursor;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.leanback.LibraryLists;
+import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediaprovider.video.VideoStore;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -86,12 +88,21 @@ public final class SearchLanding
      */
     static List<Card> genres(List<Title> titles)
     {
+        return genres(titles, null);
+    }
+
+    /**
+     * R261 (owner, 19 Dec): {@code counts} is the one genre count (LibraryLists), from the library read every other
+     * list uses, so Search never disagrees with Filters or Customise; null counts the titles given.
+     */
+    static List<Card> genres(List<Title> titles, Map<String, Integer> counts)
+    {
         Map<String, Set<String>> keys = new LinkedHashMap<>();
         Map<String, String> names = new HashMap<>();
         Map<String, List<String>> art = new HashMap<>();
         for (Title title : titles)
         {
-            for (String genre : com.archos.mediacenter.video.leanback.PreviewGenres.parse(title.genres))
+            for (String genre : com.archos.mediacenter.video.leanback.PreviewGenres.parseJoined(title.genres))
             {
                 String key = genre.toLowerCase(Locale.ROOT);
                 names.putIfAbsent(key, genre);
@@ -102,7 +113,7 @@ public final class SearchLanding
                 }
             }
         }
-        List<Card> ranked = ranked(keys, names, new HashMap<>(), Integer.MAX_VALUE);
+        List<Card> ranked = counts == null ? ranked(keys, names, new HashMap<>(), Integer.MAX_VALUE) : ranked(counts);
         Set<String> used = new HashSet<>();
         List<Card> cards = new ArrayList<>();
         for (Card card : ranked)
@@ -229,6 +240,19 @@ public final class SearchLanding
     private static final java.util.regex.Pattern SUFFIX =
         java.util.regex.Pattern.compile("(?i)(jr|sr|jnr|snr)\\.?|i{2,3}|iv|v|vi");
 
+    private static List<Card> ranked(Map<String, Integer> counts)
+    {
+        List<Card> cards = new ArrayList<>();
+        for (Map.Entry<String, Integer> genre : counts.entrySet())
+        {
+            cards.add(new Card(genre.getKey(), genre.getValue(), ""));
+        }
+        cards.sort(Comparator.comparingInt((Card card) -> card.titles)
+                       .reversed()
+                       .thenComparing(card -> card.name, String.CASE_INSENSITIVE_ORDER));
+        return cards;
+    }
+
     private static List<Card> ranked(Map<String, Set<String>> keys, Map<String, String> names,
                                      Map<String, String> art, int most)
     {
@@ -289,7 +313,14 @@ public final class SearchLanding
         List<Title> list = new ArrayList<>(titles.values());
         // R188: newest watched or added first, so People start from what you have been watching lately.
         list.sort(Comparator.comparingLong((Title title) -> title.recent).reversed());
-        return new SearchLanding(genres(list), people(list, PersonPhotos.all(context)));
+        return new SearchLanding(genres(list, libraryCounts()), people(list, PersonPhotos.all(context)));
+    }
+
+    /** The counts from the one library read; null before the library was first read. */
+    private static Map<String, Integer> libraryCounts()
+    {
+        PreviewLibraryLoader.Snapshot snapshot = PreviewLibraryLoader.memoryCache();
+        return snapshot == null ? null : LibraryLists.genreCounts(LibraryLists.everything(snapshot));
     }
 
     private static String text(Cursor cursor, int index)

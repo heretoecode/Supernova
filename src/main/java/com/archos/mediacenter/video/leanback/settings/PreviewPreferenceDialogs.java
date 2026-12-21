@@ -122,10 +122,10 @@ final class PreviewPreferenceDialogs {
                     for (int j = 0; j < values.length; j++)
                         if (selected.contains(values[j].toString()))
                             checked.add(j);
-                    PreviewDialog.updateChecksSelectedFirst(d[0], checked, labels);
+                    PreviewDialog.updateChecks(d[0], checked);
                 }
             });
-        PreviewDialog.updateChecksSelectedFirst(d[0], checked, labels);
+        PreviewDialog.chosenFirst(d[0], checked, labels, "All Languages", 0); // R258
         languageIcons(d[0], p, values);
     }
 

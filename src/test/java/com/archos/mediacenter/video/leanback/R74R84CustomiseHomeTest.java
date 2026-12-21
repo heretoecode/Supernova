@@ -102,6 +102,24 @@ public class R74R84CustomiseHomeTest
         panel.dismiss();
     }
 
+    private static android.graphics.Bitmap drawn(String kind)
+    {
+        android.graphics.Bitmap picture =
+                android.graphics.Bitmap.createBitmap(48, 48, android.graphics.Bitmap.Config.ARGB_8888);
+        PreviewIcon icon = new PreviewIcon(kind);
+        icon.setBounds(0, 0, 48, 48);
+        icon.draw(new android.graphics.Canvas(picture));
+        return picture;
+    }
+
+    /** R246: the panel and Home's heading draw the same icon for each, and the two rows' icons differ. */
+    @Test
+    public void r246TrendingAndPopularHaveTheirOwnIcons()
+    {
+        assertTrue("Trending is not the star", !drawn("trending").sameAs(drawn("star")));
+        assertTrue("Popular is the star", drawn("popular").sameAs(drawn("star")));
+    }
+
     @Test
     public void r76r77AnIconRedrawsWhenItsColourChanges()
     {
@@ -248,13 +266,13 @@ public class R74R84CustomiseHomeTest
         ShadowLooper.idleMainLooper();
         Dialog picker = ShadowDialog.getLatestDialog();
         WindowManager.LayoutParams at = picker.getWindow().getAttributes();
-        assertEquals(HomeIconPicker.width(host.get()), at.width);
         assertEquals(HomeIconPicker.height(host.get()), at.height);
-        assertEquals("about 640 px at 1080p", SupernovaStyle.dp(host.get(), 320), at.width);
+        assertEquals("about 640 px at 1080p", SupernovaStyle.dp(host.get(), 320), HomeIconPicker.width(host.get()));
+        assertEquals("R257: as wide as the panel it lies on", settings.getWindow().getDecorView().getWidth(), at.width);
         assertNotNull("it scrolls", find(picker, "home.icon.picker.scroll"));
         ViewGroup grid = (ViewGroup) find(picker, "home.icon.picker");
         assertEquals("four across", 4, ((ViewGroup) grid.getChildAt(0)).getChildCount());
-        assertTrue("opens below the top bar", at.y > TvLayout.heroTop(host.get()));
+        assertTrue("opens on its panel, below the top bar (R257)", at.y >= TvLayout.heroTop(host.get()));
         capture(picker, "r81-icon-picker");
         picker.dismiss();
         settings.dismiss();

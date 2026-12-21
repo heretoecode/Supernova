@@ -9,7 +9,7 @@ import android.widget.TextView;
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.browser.loader.SearchVideoLoader;
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.leanback.search.PreviewSearch;
 import com.archos.mediaprovider.DbHolder;
 import com.archos.mediaprovider.video.*;
@@ -111,11 +111,7 @@ public class PreviewSearchNativeIndexTest {
             assertTrue("Native original title row", original.moveToFirst());
             assertEquals("Le Film Original", original.getString(1));
         }
-        SearchVideoLoader all =
-            new SearchVideoLoader(app);
-        all.setQuery("");
-        try (Cursor nativeFiles = app.getContentResolver().query(
-                 all.getUri(), all.getProjection(), all.getSelection(), all.getSelectionArgs(), all.getSortOrder())) {
+        try (Cursor nativeFiles = LibraryRows.search(app, "").read(app)) {
             assertNotNull(nativeFiles);
             assertTrue("Native search loader row", nativeFiles.moveToFirst());
             var mapper = new VideoCursorMapper();

@@ -1,6 +1,8 @@
 package com.archos.mediacenter.video.leanback.search;
 
 import android.app.Activity;
+import com.archos.mediacenter.video.data.LibraryRows;
+import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.leanback.TvLayout;
 import android.content.Context;
 import android.database.Cursor;
@@ -22,9 +24,7 @@ import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediacenter.video.browser.adapters.mappers.TvshowCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
-import com.archos.mediacenter.video.browser.loader.*;
 import com.archos.mediacenter.video.leanback.*;
-import com.archos.mediacenter.video.leanback.PreviewVariants;
 import com.archos.mediaprovider.video.ScraperStore;
 import com.archos.mediaprovider.video.VideoStore;
 import com.squareup.picasso.Picasso;
@@ -249,7 +249,7 @@ public final class PreviewSearch extends LinearLayout {
         resultColumn.addView(top, new LayoutParams(-1, -2));
         resultColumn.addView(searchingLine(), new LayoutParams(-1, -2));
         filters.setVisibility(GONE);
-        results = new PreviewFocusRecycler(activity);
+        results = new com.archos.mediacenter.video.leanback.FadingRecycler(activity);
         results.setId(View.generateViewId());
         query.setNextFocusRightId(results.getId());
         layout = new LinearLayoutManager(activity);
@@ -258,7 +258,6 @@ public final class PreviewSearch extends LinearLayout {
         results.setPadding(0, dp(4), 0, dp(8));
         results.setClipToPadding(false);
         // R148: the fade band and arrow at the top and foot, full width, never a hard edge or a scroll bar.
-        com.archos.mediacenter.video.leanback.FadeBands.attachOnPage(results);
         FrameLayout resultArea = new FrameLayout(activity);
         resultColumn.addView(resultArea, new LayoutParams(-1, 0, 1));
         resultArea.addView(splitLists(), new FrameLayout.LayoutParams(-1, -1));
@@ -873,7 +872,7 @@ public final class PreviewSearch extends LinearLayout {
         streamHeadingSize.topMargin = dp(20);
         streamHeadingSize.bottomMargin = dp(7);
         streamPart.addView(streamTitle, streamHeadingSize);
-        streamResults = new PreviewFocusRecycler(activity);
+        streamResults = new com.archos.mediacenter.video.leanback.FadingRecycler(activity);
         streamResults.setId(View.generateViewId());
         streamResults.setTag("search.streaming.list");
         streamResults.setLayoutManager(new LinearLayoutManager(activity));
@@ -881,7 +880,6 @@ public final class PreviewSearch extends LinearLayout {
         streamResults.setPadding(0, dp(4), 0, dp(8));
         streamResults.setClipToPadding(false);
         streamResults.addItemDecoration(new GroupHeadings());
-        com.archos.mediacenter.video.leanback.FadeBands.attachOnPage(streamResults);
         streamPart.addView(streamResults, new LayoutParams(-1, 0, 1));
         split.addView(streamPart, new LayoutParams(-1, 0, 1));
         libraryPart.setVisibility(GONE);
@@ -1327,29 +1325,13 @@ public final class PreviewSearch extends LinearLayout {
     private void load(String value, int request) {
         final long started = SystemClock.elapsedRealtime();
         final String operation = Diagnostics.operation("search");
-        VideoLoader loader;
-        switch (mode) {
-        case VideoSearchActivity.SEARCH_MODE_MOVIE:
-            SearchMovieLoader movie = new SearchMovieLoader(activity);
-            movie.setQuery("");
-            loader = movie;
-            break;
-        case VideoSearchActivity.SEARCH_MODE_EPISODE:
-            SearchEpisodeLoader ep = new SearchEpisodeLoader(activity);
-            ep.setQuery("");
-            loader = ep;
-            break;
-        case VideoSearchActivity.SEARCH_MODE_NON_SCRAPED:
-            SearchNonScrapedVideoLoader file = new SearchNonScrapedVideoLoader(activity);
-            file.setQuery("");
-            loader = file;
-            break;
-        default:
-            SearchVideoLoader all = new SearchVideoLoader(activity);
-            all.setQuery("");
-            loader = all;
-        }
-        Uri uri = loader.getUri();
+        LibraryRead films = switch (mode) {
+            case VideoSearchActivity.SEARCH_MODE_MOVIE -> LibraryRows.searchFilms("");
+            case VideoSearchActivity.SEARCH_MODE_EPISODE -> LibraryRows.searchEpisodes(activity, "");
+            case VideoSearchActivity.SEARCH_MODE_NON_SCRAPED -> LibraryRows.searchUnmatched("");
+            default -> LibraryRows.search(activity, "");
+        };
+        Uri uri = films.uri;
         String[] extra = {
             VideoStore.Video.VideoColumns.SCRAPER_M_GENRES,  VideoStore.Video.VideoColumns.SCRAPER_S_GENRES,
             VideoStore.Video.VideoColumns.SCRAPER_ACTORS,    VideoStore.Video.VideoColumns.SCRAPER_DIRECTORS,
@@ -1358,23 +1340,18 @@ public final class PreviewSearch extends LinearLayout {
             VideoStore.Video.VideoColumns.SCRAPER_E_WRITERS, VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID};
         String[] art = {VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_URL,
                         VideoStore.Video.VideoColumns.SCRAPER_S_BACKDROP_URL};
-        String[] projection = Arrays.copyOf(loader.getProjection(),
-                                            loader.getProjection().length + extra.length + art.length);
-        System.arraycopy(extra, 0, projection, loader.getProjection().length, extra.length);
-        System.arraycopy(art, 0, projection, loader.getProjection().length + extra.length, art.length);
-        String selection = loader.getSelection(), sort = loader.getSortOrder();
-        String[] args = loader.getSelectionArgs();
+        String[] projection = LibraryRows.with(LibraryRows.with(films.projection, extra), art);
+        String selection = films.selection;
+        String sort = films.sortOrder;
+        String[] args = films.selectionArgs;
         CancellationSignal signal = new CancellationSignal();
         cancellation = signal;
         Context app = activity.getApplicationContext();
-        AllTvshowsLoader showLoader = new AllTvshowsLoader(activity);
-        Uri showUri = showLoader.getUri();
-        String[] showProjection = showLoader.getProjection(), showArgs = showLoader.getSelectionArgs();
-        String showSelection = showLoader.getSelection(), showSort = showLoader.getSortOrder();
+        LibraryRead series = LibraryRows.shows(activity, false);
         worker.execute(() -> {
             try {
                 searchLibrary(value, request, operation, started, uri, projection, extra, selection, args, sort,
-                              signal, app, showUri, showProjection, showSelection, showArgs, showSort);
+                              signal, app, series);
             } catch (RuntimeException failure) {
                 // R17: one bad title can never end the app; the search says it couldn't finish.
                 Diagnostics.error("search_worker_failed", failure);
@@ -1400,8 +1377,7 @@ public final class PreviewSearch extends LinearLayout {
 
     private void searchLibrary(String value, int request, String operation, long started, Uri uri,
                                String[] projection, String[] extra, String selection, String[] args, String sort,
-                               CancellationSignal signal, Context app, Uri showUri, String[] showProjection,
-                               String showSelection, String[] showArgs, String showSort) {
+                               CancellationSignal signal, Context app, LibraryRead series) {
         // R11: the library is read and cleaned once into a prepared index, kept until the library changes.
         SearchIndex.watch(app);
         boolean wantShows = mode != VideoSearchActivity.SEARCH_MODE_MOVIE
@@ -1427,8 +1403,7 @@ public final class PreviewSearch extends LinearLayout {
                 shows = SearchIndex.kept(showKey);
                 if (shows == null) {
                     cached = false;
-                    shows = buildShowIndex(app, videos, showUri, showProjection, showSelection, showArgs, showSort,
-                                           keepBuilding);
+                    shows = buildShowIndex(app, videos, series, keepBuilding);
                     SearchIndex.keep(showKey, shows);
                 }
             }
@@ -1543,7 +1518,7 @@ public final class PreviewSearch extends LinearLayout {
     private static SearchIndex.Entry<Indexed> videoEntry(Cursor cursor, Video video, List<String> peopleColumns,
                                                          Map<Long, String[]> movieNames,
                                                          Map<Long, String[]> showNames) {
-        String name = cell(cursor, VideoLoader.COLUMN_NAME);
+        String name = cell(cursor, LibraryRows.COLUMN_NAME);
         String episode = cell(cursor, VideoStore.Video.VideoColumns.SCRAPER_E_NAME);
         String path = cell(cursor, VideoStore.Video.VideoColumns.DATA);
         Indexed item = new Indexed();
@@ -1590,9 +1565,8 @@ public final class PreviewSearch extends LinearLayout {
         return names;
     }
 
-    private SearchIndex<Indexed> buildShowIndex(Context app, SearchIndex<Indexed> videos, Uri showUri,
-                                                String[] showProjection, String showSelection, String[] showArgs,
-                                                String showSort, CancellationSignal signal) {
+    private SearchIndex<Indexed> buildShowIndex(Context app, SearchIndex<Indexed> videos,
+                                                LibraryRead series, CancellationSignal signal) {
         int version = SearchIndex.version();
         Map<Long, String[]> showNames = metadata(app, true, signal);
         Map<Long, Uri> showArt = new HashMap<>();
@@ -1608,8 +1582,8 @@ public final class PreviewSearch extends LinearLayout {
             }
         List<SearchIndex.Entry<Indexed>> entries = new ArrayList<>();
         List<String> columns = Collections.singletonList("actors");
-        try (Cursor cursor = app.getContentResolver().query(showUri, showProjection, showSelection, showArgs,
-                                                            showSort, signal)) {
+        try (Cursor cursor = app.getContentResolver().query(series.uri, series.projection, series.selection,
+                                                            series.selectionArgs, series.sortOrder, signal)) {
             if (cursor == null)
                 return new SearchIndex<>(entries, version);
             TvshowCursorMapper mapper = new TvshowCursorMapper();
@@ -1926,9 +1900,12 @@ public final class PreviewSearch extends LinearLayout {
         if (start != null)
             spec.playFromStart = () -> PlayUtils.startVideo(activity, start, PlayerActivity.RESUME_NO, false, -1,
                                                             null, -1);
-        boolean watched = spec.watched;
         spec.markWatched = () -> {
-            LibraryActions.markWatched(activity, media, !watched);
+            LibraryActions.markWatched(activity, media, true);
+            changed.run();
+        };
+        spec.resetWatch = () -> {
+            LibraryActions.markWatched(activity, media, false);
             changed.run();
         };
         Video matchable = r.video != null ? r.video : start;
@@ -1937,8 +1914,8 @@ public final class PreviewSearch extends LinearLayout {
         else if (matchable != null)
             spec.fixMatch = () -> {
                 android.content.Intent fix = new android.content.Intent(
-                    activity, com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity.class);
-                fix.putExtra(com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity.EXTRA_VIDEO,
+                    activity, com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity.class);
+                fix.putExtra(com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity.EXTRA_VIDEO,
                              matchable);
                 activity.startActivity(fix);
             };

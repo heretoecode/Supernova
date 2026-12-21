@@ -64,23 +64,10 @@ public class Overlay {
             throw new IllegalStateException("Overlay must be created once the fragment has its view created!");
         }
 
-        int parentViewId = -1;
-        if (fragment instanceof BrowseSupportFragment) {
-            parentViewId = R.id.browse_frame;
-        } else if (fragment instanceof MyVerticalGridFragment) {
-            parentViewId = R.id.browse_dummy;
-        } else if (fragment instanceof DetailsSupportFragment) {
-            parentViewId = R.id.details_fragment_root;
-        } else if (fragment instanceof GuidedStepSupportFragment) {
-            parentViewId = R.id.guidedstep_background_view_root;
-        } else {
-            throw new IllegalStateException("Overlay is not compatible with this fragment: "+fragment);
-        }
-
-        TopNavigation previewNav=findPreviewNavigation(fragmentView);
-        ViewGroup parentView = previewNav!=null
+        TopNavigation previewNav = findPreviewNavigation(fragmentView);
+        ViewGroup parentView = previewNav != null
             ? previewNav.getStatusContainer()
-            : (ViewGroup)fragmentView.findViewById(parentViewId);
+            : fragmentView.findViewById(novaFrame(fragment));
         if (parentView==null) {
             throw new IllegalStateException("parentView not found! Maybe IDs in the leanback library have been changed?");
         }
@@ -100,6 +87,19 @@ public class Overlay {
             ((ViewGroup)progress.getParent()).removeView(progress);
             nav.getScanContainer().addView(progress, new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.BOTTOM));
         }
+    }
+
+    /** Where the overlay goes on a page with no Supernova top bar. */
+    private static int novaFrame(Fragment fragment) {
+        if (fragment instanceof BrowseSupportFragment)
+            return R.id.browse_frame;
+        if (fragment instanceof MyVerticalGridFragment)
+            return R.id.browse_dummy;
+        if (fragment instanceof DetailsSupportFragment)
+            return R.id.details_fragment_root;
+        if (fragment instanceof GuidedStepSupportFragment)
+            return R.id.guidedstep_background_view_root;
+        throw new IllegalStateException("Overlay is not compatible with this fragment: " + fragment);
     }
 
     private static TopNavigation findPreviewNavigation(View view){

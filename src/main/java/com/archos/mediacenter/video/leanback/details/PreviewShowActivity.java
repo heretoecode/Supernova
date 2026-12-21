@@ -9,7 +9,6 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 
 import androidx.leanback.widget.Action;
-import androidx.loader.content.CursorLoader;
 
 import com.archos.mediacenter.video.browser.adapters.mappers.SeasonCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.mappers.TvshowCursorMapper;
@@ -18,10 +17,8 @@ import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Season;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.browser.loader.EpisodesLoader;
-import com.archos.mediacenter.video.browser.loader.PlainQuery;
-import com.archos.mediacenter.video.browser.loader.SeasonsLoader;
-import com.archos.mediacenter.video.browser.loader.TvshowLoader;
+import com.archos.mediacenter.video.data.LibraryRows;
+import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.CustomLibraryActivity;
 import com.archos.mediacenter.video.leanback.LeanbackActivity;
@@ -180,8 +177,8 @@ public final class PreviewShowActivity extends LeanbackActivity
     /** Reads the show, its episodes and its tags off the main thread, then shows them. */
     private void reload(long id)
     {
-        PlainQuery showQuery = query(new TvshowLoader(this, id));
-        PlainQuery episodeQuery = query(new EpisodesLoader(this, id, -1, true));
+        LibraryRead showQuery = LibraryRows.show(id);
+        LibraryRead episodeQuery = LibraryRows.episodesOnce(id);
         Context app = getApplicationContext();
         worker.execute(() -> {
             Tvshow found = readShow(app, showQuery);
@@ -233,14 +230,7 @@ public final class PreviewShowActivity extends LeanbackActivity
         });
     }
 
-    /** A NOVA loader's own query, built here on the main thread and read on the worker. */
-    private static PlainQuery query(CursorLoader loader)
-    {
-        return new PlainQuery(loader.getUri(), loader.getProjection(), loader.getSelection(),
-                              loader.getSelectionArgs(), loader.getSortOrder());
-    }
-
-    private static Tvshow readShow(Context app, PlainQuery query)
+    private static Tvshow readShow(Context app, LibraryRead query)
     {
         try (Cursor cursor = query.read(app))
         {
@@ -259,7 +249,7 @@ public final class PreviewShowActivity extends LeanbackActivity
         }
     }
 
-    private static List<Episode> readEpisodes(Context app, PlainQuery query)
+    private static List<Episode> readEpisodes(Context app, LibraryRead query)
     {
         List<Episode> read = new ArrayList<>();
         try (Cursor cursor = query.read(app))
@@ -399,7 +389,7 @@ public final class PreviewShowActivity extends LeanbackActivity
         Context app = getApplicationContext();
         worker.execute(() -> {
             List<Season> seasons = new ArrayList<>();
-            try (Cursor cursor = SeasonsLoader.plain(target.getTvshowId()).read(app))
+            try (Cursor cursor = LibraryRows.seasons(target.getTvshowId()).read(app))
             {
                 if (cursor != null)
                 {

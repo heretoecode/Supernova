@@ -17,15 +17,13 @@ package com.archos.mediacenter.video.browser;
 
 import android.app.SearchManager;
 import android.content.ContentProvider;
-import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.res.Configuration;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.BaseColumns;
 
-import com.archos.mediacenter.video.browser.loader.SearchViewVideoLoader;
-import com.archos.mediaprovider.video.VideoStore;
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediaprovider.video.VideoStore.MediaColumns;
 import com.archos.mediaprovider.video.VideoStore.Video.VideoColumns;
 
@@ -54,11 +52,9 @@ public class SearchProviderVideo extends ContentProvider {
             + MediaColumns.TITLE + " LIKE ?";
 
     private String[] mProjection;
-    private SearchViewVideoLoader mSearchViewVideoLoader;
 
     @Override
     public boolean onCreate() {
-        mSearchViewVideoLoader = new SearchViewVideoLoader(getContext());
         return true;
     }
 
@@ -74,15 +70,7 @@ public class SearchProviderVideo extends ContentProvider {
         Cursor result = null;
 
         if (selectionArgs != null && selectionArgs.length > 0 && !selectionArgs[0].isEmpty()) {
-            // SQL regexp == *selectionArgs[0]*, twice because we have 2 '?'
-            String[] extendedSelectionArgs = {
-                "%" + selectionArgs[0] + "%",
-                "%" + selectionArgs[0] + "%"
-            };
-            mSearchViewVideoLoader.setQuery(selectionArgs[0]);
-            Uri u = VideoStore.Video.Media.EXTERNAL_CONTENT_URI;
-            ContentResolver cr = getContext().getContentResolver();
-            result = cr.query(u, mSearchViewVideoLoader.getProjection(), mSearchViewVideoLoader.getSelection(), mSearchViewVideoLoader.getSelectionArgs(), mSearchViewVideoLoader.getSortOrder());
+            result = LibraryRows.searchForAndroid(getContext(), selectionArgs[0]).read(getContext());
         }
         return result;
     }

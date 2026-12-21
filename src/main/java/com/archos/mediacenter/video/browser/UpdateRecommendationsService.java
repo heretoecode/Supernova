@@ -27,7 +27,6 @@ import android.content.Context;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ProcessLifecycleOwner;
-import com.archos.mediacenter.video.browser.loader.PlainQuery;
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteException;
@@ -50,6 +49,7 @@ import android.util.Log;
 
 import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.utils.ThemeManager;
 import com.archos.mediaprovider.video.LoaderUtils;
@@ -169,7 +169,7 @@ public class UpdateRecommendationsService extends Service implements DefaultLife
 		try {
 			// R19: a plain database read, never a screen loader, on the service's worker thread.
 			String selection = SELECT_LAST_PLAYED + HIDE_WATCHED_FILTER + " AND " + LoaderUtils.HIDE_USER_HIDDEN_FILTER;
-			c = new PlainQuery(mProjection, selection, null, SORT_LAST_PLAYED).read(this);
+			c = new LibraryRead(mProjection, selection, null, SORT_LAST_PLAYED).read(this);
 			if (c == null)
 				return;
 			mNameColumn = c.getColumnIndex(Columns.NAME);

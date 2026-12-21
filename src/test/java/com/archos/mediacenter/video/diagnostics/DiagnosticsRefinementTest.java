@@ -76,7 +76,13 @@ public class DiagnosticsRefinementTest {
         try {
             Button button = new Button(host.get());
             button.setFocusableInTouchMode(true);
-            host.get().setContentView(button);
+            Button below = new Button(host.get());
+            below.setFocusableInTouchMode(true);
+            android.widget.LinearLayout column = new android.widget.LinearLayout(host.get());
+            column.setOrientation(android.widget.LinearLayout.VERTICAL);
+            column.addView(button);
+            column.addView(below);
+            host.get().setContentView(column);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             button.measure(View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(50, View.MeasureSpec.EXACTLY));
@@ -88,7 +94,21 @@ public class DiagnosticsRefinementTest {
                 Diagnostics.navigation(button, button, KeyEvent.KEYCODE_DPAD_DOWN, true);
             assertFalse(flight().contains("repeated_unhandled_navigation"));
             for (int n = 0; n < 4; n++)
+                Diagnostics.navigation(button, button, KeyEvent.KEYCODE_DPAD_UP, false);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertFalse("R273: the end of a list is no fault", flight().contains("repeated_unhandled_navigation"));
+            for (int n = 0; n < 4; n++) {
+                // Android moves the focus after the press was reported: not swallowed.
+                button.requestFocus();
                 Diagnostics.navigation(button, button, KeyEvent.KEYCODE_DPAD_DOWN, false);
+                below.requestFocus();
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+            }
+            assertFalse("R273: moved by Android", flight().contains("repeated_unhandled_navigation"));
+            button.requestFocus();
+            for (int n = 0; n < 4; n++)
+                Diagnostics.navigation(button, button, KeyEvent.KEYCODE_DPAD_DOWN, false);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
             assertTrue(flight().contains("repeated_unhandled_navigation"));
         } finally {
             host.pause().stop().destroy();

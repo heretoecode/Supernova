@@ -285,7 +285,8 @@ public final class DiagnosticTimings
         if (!className.startsWith("com.archos."))
             return false;
         String simple = className.substring(className.lastIndexOf('.') + 1);
-        if (simple.startsWith("Preview") || simple.startsWith("Supernova") || simple.startsWith("Foundation"))
+        if (simple.startsWith("Preview") || simple.startsWith("Supernova") || simple.startsWith("Foundation")
+            || simple.startsWith("FixMatch") || simple.equals("MainFragment"))
             return false;
         for (String ours : new String[] {".leanback.files.", ".leanback.settings.Settings", ".leanback.search.",
                                          ".diagnostics.", ".streaming."})

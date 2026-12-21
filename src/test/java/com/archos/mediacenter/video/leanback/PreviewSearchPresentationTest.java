@@ -142,8 +142,9 @@ public class PreviewSearchPresentationTest {
             assertTrue(query.isCursorVisible());
             assertEquals("Movies, TV shows, people…", query.getHint().toString());
             assertNotNull(search.findViewWithTag("semantic:keyboard:Caps Lock"));
-            assertEquals("⇧",
-                ((TextView) search.findViewWithTag("semantic:keyboard:Caps Lock")).getText().toString());
+            // R252 (owner, 18 Dec): Shift is an icon at the letters' size.
+            assertEquals("",
+                ((TextView) search.findViewWithTag("semantic:keyboard:Caps Lock")).getText().toString().trim());
             assertNull("R211: no Done row anywhere", search.findViewWithTag("semantic:keyboard:Done"));
             assertNotNull(PreviewPagesTest.findText(search, "What you can search"));
             assertNull(PreviewPagesTest.findText(search, "Shift"));

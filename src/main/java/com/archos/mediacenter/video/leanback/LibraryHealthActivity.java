@@ -6,13 +6,12 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.view.*;
 import android.widget.*;
-import com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity;
+import com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import com.archos.mediacenter.video.leanback.details.*;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
 import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
-import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediaprovider.ImportState;
 import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
@@ -306,8 +305,8 @@ public final class LibraryHealthActivity extends LeanbackActivity {
                                 .putExtra(VideoDetailsFragment.EXTRA_VIDEO, video))));
                 context.addView(SharedThreePanel.accentAction(getContext(), "Find a Match",
                     ()
-                        -> startActivity(new Intent(LibraryHealthActivity.this, ManualVideoScrappingActivity.class)
-                                .putExtra(ManualVideoScrappingActivity.EXTRA_VIDEO, video))));
+                        -> startActivity(new Intent(LibraryHealthActivity.this, FixMatchActivity.class)
+                                .putExtra(FixMatchActivity.EXTRA_VIDEO, video))));
                 if (category == 1)
                     context.addView(SharedThreePanel.accentAction(getContext(), "Match is correct", () -> {
                         getContext()

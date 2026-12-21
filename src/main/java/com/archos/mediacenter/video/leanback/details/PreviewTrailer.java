@@ -3,12 +3,10 @@ package com.archos.mediacenter.video.leanback.details;
 import android.app.*;
 import android.content.*;
 import android.net.Uri;
-import android.text.TextUtils;
 import android.webkit.*;
 import android.view.*;
 import android.widget.*;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
-import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediascraper.ScraperTrailer;
 
 /** Official embedded player, with an explicit fallback on devices without a WebView provider. */
@@ -21,6 +19,30 @@ public final class PreviewTrailer {
             if (cameFrom.isAttachedToWindow() && cameFrom.isShown())
                 cameFrom.requestFocus();
         });
+    }
+
+    private static volatile boolean warmed;
+
+    /**
+     * R271: the first web view loads the system's web engine, which held the screen for over a second when a trailer
+     * was pressed. Details asks for it in the background once a page with trailers is up.
+     */
+    static void warm(Context context) {
+        if (warmed)
+            return;
+        warmed = true;
+        Context app = context.getApplicationContext();
+        com.archos.mediacenter.video.data.BackgroundWork.run(() -> {
+            try {
+                WebSettings.getDefaultUserAgent(app);
+            } catch (RuntimeException unavailable) {
+                // No web engine on this device: show() says so and offers the YouTube app.
+            }
+        });
+    }
+
+    static boolean warmed() {
+        return warmed;
     }
 
     public static void show(Activity activity, ScraperTrailer trailer) {

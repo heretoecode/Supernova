@@ -2,20 +2,16 @@ package com.archos.mediacenter.video.leanback;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.graphics.Rect;
 import android.view.View;
 import android.widget.TextView;
 import com.archos.mediacenter.video.leanback.PreviewHomeRows.Row;
-import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.UUID;
 
 /**
@@ -44,20 +40,26 @@ final class HomeCustomisePanel
     private final PreviewHomeRows model;
     private final Runnable changed;
     private final Snapshot snapshot;
+    /** The Customise Home button, which the panel keeps clear of (R247). */
+    private final Rect button;
     private FloatingPanel panel;
 
-    private HomeCustomisePanel(Context context, PreviewHomeRows model, Runnable changed)
+    private HomeCustomisePanel(Context context, PreviewHomeRows model, Runnable changed, View opener)
     {
         this.context = context;
+        button = FloatingPanel.onScreen(opener);
         this.model = model;
         this.changed = changed;
         Snapshot cached = PreviewLibraryLoader.memoryCache();
         snapshot = cached == null ? new Snapshot() : cached;
     }
 
-    static Dialog show(Context context, PreviewHomeRows model, Runnable changed)
+    /** R251: Add a row and a row's settings are one panel with one width: 732 px at 1080p. */
+    static final int ROW_SETTINGS_DP = 366;
+
+    static Dialog show(Context context, PreviewHomeRows model, Runnable changed, View opener)
     {
-        HomeCustomisePanel built = new HomeCustomisePanel(context, model, changed);
+        HomeCustomisePanel built = new HomeCustomisePanel(context, model, changed, opener);
         built.build(null);
         return built.panel.dialog;
     }
@@ -137,6 +139,7 @@ final class HomeCustomisePanel
                 });
             }
         }
+        panel.clearOf(button);
         panel.show(remembered == null ? null : panel.body.findViewWithTag(remembered));
     }
 
@@ -271,6 +274,8 @@ final class HomeCustomisePanel
     private void rowSettings(Row row, boolean adding)
     {
         FloatingPanel settings = new FloatingPanel(context, row.name);
+        settings.fixedWidth(ROW_SETTINGS_DP);
+        settings.clearOf(button);
         boolean[] added = {!adding};
         Runnable apply = () -> {
             if (!added[0])
@@ -281,17 +286,19 @@ final class HomeCustomisePanel
             save();
         };
         TextView[] name = {null};
+        // R248 (owner, 18 Dec): the Row name row is the text box; only the keyboard opens, under the row, the panel's
+        // width (as the library's Page name). Back closes the keyboard and keeps the name (R236).
         name[0] = settings.opener("home.row.name", "letter-t", "Row name", row.name, () ->
-            PreviewTextInput.showLive(context, "Row name", row.name, settings.leftEdge() - settings.dp(12), typed -> {
+            PreviewTextInput.showLiveOver(context, "Row name", row.name, (View) name[0].getParent(), typed -> {
+                name[0].setText(typed);
                 String value = typed.trim();
                 if (value.isEmpty() || value.length() > 40)
                 {
                     return;
                 }
                 row.name = value;
-                name[0].setText(value);
                 apply.run();
-            }));
+            }).setOnDismissListener(closed -> name[0].setText(row.name)));
         TextView[] icon = {null};
         icon[0] = settings.opener("home.row.icon", "shapes", "Icon",
                                   PreviewGenres.known(row.icon) ? row.icon : "Automatic", () -> chooseIcon(row, () -> {
@@ -419,12 +426,7 @@ final class HomeCustomisePanel
 
     static String yearSummary(Row row)
     {
-        if (row.yearFrom <= 0 && row.yearTo <= 0)
-        {
-            return "Any";
-        }
-        return (row.yearFrom > 0 ? String.valueOf(row.yearFrom) : "Any") + " – "
-            + (row.yearTo > 0 ? String.valueOf(row.yearTo) : "Any");
+        return LibraryLists.yearSummary(row.yearFrom, row.yearTo);
     }
 
     /**
@@ -439,97 +441,23 @@ final class HomeCustomisePanel
         });
     }
 
+    /** The one Genres list (R258, R261). */
     private void chooseGenres(Row row, Runnable done)
     {
-        Map<String, Integer> counts = new TreeMap<>();
-        List<Entry> all = new ArrayList<>(snapshot.movies);
-        all.addAll(snapshot.shows);
-        for (Entry entry : all)
-        {
-            for (String genre : PreviewGenres.parseJoined(entry.genres))
-            {
-                counts.merge(genre, 1, Integer::sum);
-            }
-        }
         Set<String> chosen = new LinkedHashSet<>(PreviewGenres.parse(row.genreRule));
-        for (String genre : chosen)
-        {
-            counts.putIfAbsent(genre, 0);
-        }
-        List<String> names = new ArrayList<>(counts.keySet());
-        List<String> labels = new ArrayList<>();
-        List<String> icons = new ArrayList<>();
-        labels.add("Match");
-        icons.add("ticked-list"); // R87: as on the library pages, two chips in the row
-        for (String genre : names)
-        {
-            int count = counts.get(genre);
-            labels.add(genre + " · " + count + (count == 1 ? " title" : " titles"));
-            icons.add(genre);
-        }
-        Set<Integer> ticked = new HashSet<>();
-        for (int i = 0; i < names.size(); i++)
-        {
-            if (chosen.contains(names.get(i)))
-            {
-                ticked.add(i + 1);
-            }
-        }
-        Dialog[] list = {null};
-        list[0] = PreviewDialog.menuBelow(context, null, "Genres", labels.toArray(new String[0]),
-                                          icons.toArray(new String[0]), ticked, 0, false, true, n -> {
-                                              if (n == 0)
-                                              {
-                                                  row.matchAll = !row.matchAll;
-                                                  PreviewDialog.setChip(list[0], 0, row.matchAll ? 1 : 0);
-                                              }
-                                              else if (!chosen.add(names.get(n - 1)))
-                                              {
-                                                  chosen.remove(names.get(n - 1));
-                                              }
-                                              Set<Integer> now = new HashSet<>();
-                                              for (int i = 0; i < names.size(); i++)
-                                              {
-                                                  if (chosen.contains(names.get(i)))
-                                                  {
-                                                      now.add(i + 1);
-                                                  }
-                                              }
-                                              PreviewDialog.updateChecks(list[0], now);
-                                              row.genreRule = String.join("|", chosen);
-                                              done.run();
-                                          });
-        PreviewDialog.inlineChips(list[0], 0, LibraryFilters.MATCH, row.matchAll ? 1 : 0, chip -> {
-            row.matchAll = chip == 1;
+        LibraryLists.genres(context, LibraryLists.everything(snapshot), chosen, row.matchAll, all -> {
+            row.matchAll = all;
+            row.genreRule = String.join("|", chosen);
             done.run();
         });
     }
 
+    /** The one Year list (R249). */
     private void chooseYears(Row row, Runnable done)
     {
-        List<Integer> present = LibraryFilters.years(snapshot);
-        List<String> labels = new ArrayList<>();
-        List<int[]> ranges = new ArrayList<>();
-        LibraryFilters.quickYears(present, labels, ranges);
-        String[] icons = new String[labels.size()];
-        Set<Integer> ticked = new HashSet<>();
-        for (int i = 0; i < labels.size(); i++)
-        {
-            int[] range = ranges.get(i);
-            icons[i] = range == null ? null : "year";
-            if (range != null && range[0] == row.yearFrom && range[1] == row.yearTo)
-            {
-                ticked.add(i);
-            }
-        }
-        PreviewDialog.menuBelow(context, null, "Years", labels.toArray(new String[0]), icons, ticked, 1, true, n -> {
-            int[] range = ranges.get(n);
-            if (range == null)
-            {
-                return;
-            }
-            row.yearFrom = range[0];
-            row.yearTo = range[1];
+        LibraryLists.years(context, LibraryLists.everything(snapshot), row.yearFrom, row.yearTo, (from, to) -> {
+            row.yearFrom = from;
+            row.yearTo = to;
             done.run();
         });
     }

@@ -1,11 +1,11 @@
 {
   "note": "0.159.1 item 11. Counts may only go down. Lower a number when it drops; never raise one. Warning counts recorded from conformance run 50124317152 (17 Dec 2026).",
   "giant_files": {
-    "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java": 6927,
+    "src/main/java/com/archos/mediacenter/video/player/PlayerActivity.java": 6889,
     "src/main/java/com/archos/mediacenter/video/player/PlayerService.java": 4852,
-    "src/main/java/com/archos/mediacenter/video/leanback/PreviewPages.java": 4377,
-    "src/main/java/com/archos/mediacenter/video/player/PlayerController.java": 3918,
-    "src/main/java/com/archos/mediacenter/video/leanback/files/FilesPage.java": 3439
+    "src/main/java/com/archos/mediacenter/video/leanback/PreviewPages.java": 4236,
+    "src/main/java/com/archos/mediacenter/video/player/PlayerController.java": 3916,
+    "src/main/java/com/archos/mediacenter/video/leanback/files/FilesPage.java": 3435
   },
   "build_warnings": 351,
   "lint_warnings": 1369

@@ -949,6 +949,12 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             PreviewLibraryLoader.warmCache(this);
         // restore persisted private mode state so it survives process restarts for all UIs
         PrivateMode.init(mContext);
+        // R271/R272: made ready in the background while Home is being set up, never on the main thread.
+        com.archos.mediacenter.video.data.BackgroundWork.loadSettingsAhead(mContext,
+            com.archos.mediaprovider.video.SupernovaLibraryPolicy.HEALTH,
+            com.archos.mediacenter.video.leanback.HeroExclusions.PREFS, "supernova_scan_rule",
+            com.archos.mediacenter.video.leanback.files.FilesPageData.NAMES);
+        com.archos.mediacenter.video.leanback.PreviewUtilityBackground.prepare(mContext);
         // must be done after context is available
         log = LoggerFactory.getLogger(CustomApplication.class);
         configureFullLoggingAsync();

@@ -33,6 +33,8 @@ public final class PreviewKeyboard extends LinearLayout {
     static final String SYMBOLS_KEY = "Symbols";
     static final String LETTERS_KEY = "Letters";
     static final String VOICE = "Voice";
+    /** R252: the Shift icon as tall as a capital letter's box at the keys' 15 sp. */
+    static final int SHIFT_ICON_DP = 16;
     /** About 30 px at 1080p between the text box above and the keyboard's outline (owner, 13 Dec). */
     static final int GAP_ABOVE_DP = 15;
     /** The outline's corners: a little rounder than a key's (keys use SMALL_BOX_RADIUS_DP). */
@@ -85,6 +87,8 @@ public final class PreviewKeyboard extends LinearLayout {
             if (r == 3) {
                 shiftKey = action(row, SHIFT, "⇧", 1f, this::toggleCaps);
                 shiftKey.setContentDescription("Shift");
+                // R252 (owner, 18 Dec: small and grey): an icon at the letters' size, white, black on focus.
+                ((KeyboardKey) shiftKey).setCentreIcon("shift", SHIFT_ICON_DP);
                 keys.add(shiftKey);
             }
             for (char c : ROWS[r].toCharArray())
@@ -114,7 +118,8 @@ public final class PreviewKeyboard extends LinearLayout {
         voiceKey.setContentDescription("Voice search");
         // R147: the microphone alone, centred on the key.
         ((KeyboardKey) voiceKey).setCentreIcon("mic", 16);
-        voiceKey.setVisibility(GONE);
+        // R256 (owner, 19 Dec): the microphone key on every keyboard, so every keyboard has the same bottom row.
+        voice = () -> KeyboardVoice.listen(input);
         // R147: Space and Delete are the word alone (the backspace icon wasn't recognisable).
         TextView space = action(last, "Space", "Space", 3.3f, () -> replace(input, " "));
         TextView delete = action(last, "Backspace", "Delete", 1.6f, this::delete);
@@ -141,7 +146,63 @@ public final class PreviewKeyboard extends LinearLayout {
                 requestLayout();
             }
         }
+        scaleTo(MeasureSpec.getSize(widthSpec));
         super.onMeasure(widthSpec, heightSpec);
+    }
+
+    /** R256: Search's key pitch (68 px at 1080p): a 60 px key and the 8 px gap beside it. */
+    static final int PITCH_DP = 34;
+    /** R256: Search's key height (64 px at 1080p). */
+    static final int KEY_HEIGHT_DP = 32;
+    static final int ROW_GAP_DP = 4;
+    static final int KEY_GAP_DP = 2;
+    private float scale = 1f;
+    private final java.util.Map<TextView, Float> baseSizes = new java.util.HashMap<>();
+
+    /**
+     * R256 (owner, 19 Dec; RULES §15): one keyboard everywhere, only its size changes, as one piece. The keys take
+     * their width from the room given; their height, gaps and lettering keep Search's ratios.
+     */
+    private void scaleTo(int width) {
+        if (width <= 0)
+            return;
+        float pitch = (width - getPaddingLeft() - getPaddingRight()) / (float) ROWS[0].length();
+        float next = pitch / (PITCH_DP * getResources().getDisplayMetrics().density);
+        if (Math.abs(next - scale) < 0.01f)
+            return;
+        scale = next;
+        for (int i = 0; i < getChildCount(); i++) {
+            View row = getChildAt(i);
+            if (!(row instanceof LinearLayout))
+                continue;
+            LayoutParams line = (LayoutParams) row.getLayoutParams();
+            line.height = scaled(KEY_HEIGHT_DP);
+            line.topMargin = scaled(ROW_GAP_DP);
+            for (int k = 0; k < ((LinearLayout) row).getChildCount(); k++) {
+                View key = ((LinearLayout) row).getChildAt(k);
+                LayoutParams size = (LayoutParams) key.getLayoutParams();
+                size.leftMargin = scaled(KEY_GAP_DP);
+                size.rightMargin = scaled(KEY_GAP_DP);
+                if (key instanceof TextView) {
+                    TextView words = (TextView) key;
+                    Float base = baseSizes.get(words);
+                    if (base == null) {
+                        base = words.getTextSize();
+                        baseSizes.put(words, base);
+                    }
+                    words.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, base * scale);
+                }
+            }
+        }
+    }
+
+    private int scaled(int dp) {
+        return Math.max(1, Math.round(dp * scale * getResources().getDisplayMetrics().density));
+    }
+
+    /** The keys' scale against Search's (tests). */
+    float keyScale() {
+        return scale;
     }
 
     /** True when a visible view sits straight above the keyboard in a column (the text box it types into). */
@@ -215,10 +276,9 @@ public final class PreviewKeyboard extends LinearLayout {
             confirm.run();
     }
 
-    /** Voice (the Shield remote's microphone) shows only when the host can listen. */
+    /** R256: the page's own listening (Search's "Listening…" in the box); null keeps the keyboard's own. */
     public void setVoice(Runnable listen) {
-        voice = listen;
-        voiceKey.setVisibility(listen == null ? GONE : VISIBLE);
+        voice = listen != null ? listen : () -> KeyboardVoice.listen(input);
     }
 
     public boolean capsLocked() {
@@ -233,10 +293,11 @@ public final class PreviewKeyboard extends LinearLayout {
         leaveDown = action;
     }
 
+    /**
+     * R256 (owner, 19 Dec: the Customise keys were darker than Search's and barely showed): one keyboard, one look.
+     * Kept so hosts need no change; the keys keep the look every keyboard has.
+     */
     public void useMenuFoundation() {
-        for (List<TextView> row : rows())
-            for (TextView key : row)
-                SupernovaStyle.applyButton(key, SupernovaStyle.Surface.STANDARD);
     }
 
     public boolean focusLastKey() {
@@ -418,8 +479,16 @@ public final class PreviewKeyboard extends LinearLayout {
         }
         if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) {
             int target = r + (code == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
-            if (target < 0)
-                return false; // The host owns entry into global navigation.
+            if (target < 0) {
+                // R237 (owner, 18 Dec: Up from the number row landed on the form's first row): Up from the top row
+                // goes to the row being typed into, the same as Back, never to another row. Search, where the
+                // keyboard stays up and Back belongs to the page, still hands Up to the page.
+                if (closesOnBack && (back != null || confirm != null)) {
+                    closeKeepingText();
+                    return true;
+                }
+                return false;
+            }
             if (target >= rows.size()) {
                 if (leaveDown != null)
                     leaveDown.run();

@@ -25,11 +25,15 @@ public final class AutoBackup
 {
     public static final String KEY = "supernova_backup_auto";
     static final String LAST = "supernova_backup_auto_last";
+    /** R197: when one was last tried; {@link #LAST} is when one last finished. */
+    static final String TRIED = "supernova_backup_auto_tried";
+    static final long TRY_AGAIN_MS = 6L * 60 * 60 * 1000;
     static final String PREFIX = "Supernova automatic backup ";
     static final String[] VALUES = {"off", "day", "week", "month"};
     static final String[] NAMES = {"Off", "Every day", "Every week", "Every month"};
     static final int KEEP = 5;
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
+    private static final AtomicBoolean STATED = new AtomicBoolean();
 
     private AutoBackup()
     {
@@ -57,6 +61,24 @@ public final class AutoBackup
     {
         long period = periodMs(value);
         return period > 0 && (last <= 0 || now - last >= period || now < last);
+    }
+
+    /**
+     * R197 (0.158.25's report: none in 67 h): the time was written down before the backup ran, so one that failed or
+     * was cut short by Android closing the app waited a whole period for its next chance. Now only a finished backup
+     * counts, and one that didn't finish is tried again after six hours. Pure.
+     */
+    static boolean dueNow(String value, long last, long tried, long now)
+    {
+        boolean rested = tried <= 0 || now < tried || now - tried >= TRY_AGAIN_MS;
+        return due(value, last, now) && rested;
+    }
+
+    /** How long a backup is overdue; 0 when none is. Pure. */
+    static long overdueMs(String value, long last, long now)
+    {
+        long period = periodMs(value);
+        return period == 0 || last <= 0 ? 0 : Math.max(0, now - last - period);
     }
 
     /** "Supernova automatic backup 2026-12-03 1240.zip". Pure. */
@@ -97,11 +119,18 @@ public final class AutoBackup
         Context app = context.getApplicationContext();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
         long now = System.currentTimeMillis();
-        if (!due(prefs.getString(KEY, "week"), prefs.getLong(LAST, 0), now) || !RUNNING.compareAndSet(false, true))
+        String every = prefs.getString(KEY, "week");
+        long last = prefs.getLong(LAST, 0);
+        if (STATED.compareAndSet(false, true))
+        {
+            Diagnostics.event("backup_auto_state", "every", every, "last_ms", last, "overdue_ms",
+                              overdueMs(every, last, now));
+        }
+        if (!dueNow(every, last, prefs.getLong(TRIED, 0), now) || !RUNNING.compareAndSet(false, true))
         {
             return;
         }
-        prefs.edit().putLong(LAST, now).apply();
+        prefs.edit().putLong(TRIED, now).apply();
         new Thread(() -> {
             try
             {
@@ -141,7 +170,8 @@ public final class AutoBackup
                 }
             }
             String when = new SimpleDateFormat("d MMM · HH:mm", Locale.UK).format(new Date(now));
-            prefs.edit().putString(BackupFolder.STATUS, "Last automatic backup " + when).apply();
+            prefs.edit().putLong(LAST, now).putString(BackupFolder.STATUS, "Last automatic backup " + when)
+                .apply();
             Diagnostics.event("backup_auto_done", "bytes", target.length());
         }
         catch (Exception | LinkageError failed)

@@ -1,18 +1,15 @@
 package com.archos.mediacenter.video.leanback.filebrowsing;
 
-import android.content.Context;
 import android.net.Uri;
-import com.archos.mediacenter.video.browser.loader.PlainQuery;
-import com.archos.mediacenter.video.browser.loader.VideoLoader;
-import com.archos.mediacenter.video.browser.loader.VideosInFolderLoader;
+import com.archos.mediacenter.video.data.LibraryRows;
+import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediaprovider.video.VideoStore;
 
 /** Browser enrichment uses physical rows, independently of Library's watched/hidden display filters. */
-public final class LibraryFileLookup extends VideosInFolderLoader
+public final class LibraryFileLookup
 {
-    public LibraryFileLookup(Context context, Uri folder)
+    private LibraryFileLookup()
     {
-        super(context, databasePath(folder));
     }
 
     static String databasePath(Uri uri)
@@ -30,11 +27,11 @@ public final class LibraryFileLookup extends VideosInFolderLoader
         return path.startsWith("/") ? "file:" + path : key(Uri.parse(path));
     }
 
-    /** R19: the rows of {@code new LibraryFileLookup(context, folder)} as a plain read, for worker threads. */
-    public static PlainQuery plain(Uri folder)
+    /** The library rows of the files directly in a folder. */
+    public static LibraryRead plain(Uri folder)
     {
-        String path = VideosInFolderLoader.folderPath(databasePath(folder));
-        return new PlainQuery(VideoLoader.mProjection, lookupSelection(), lookupArgs(path), null);
+        String path = LibraryRows.folderPath(databasePath(folder));
+        return new LibraryRead(LibraryRows.videoColumns(), lookupSelection(), lookupArgs(path), null);
     }
 
     private static String lookupSelection()
@@ -48,19 +45,5 @@ public final class LibraryFileLookup extends VideosInFolderLoader
         // Preserve literal '%' and '_' in real folder names.
         String escaped = folder.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         return new String[] {escaped + "%/%", escaped + "%"};
-    }
-
-    @Override
-    public String getSelection()
-    {
-        return lookupSelection();
-    }
-
-    @Override
-    public String[] getSelectionArgs()
-    {
-        // Parent loader adds the trailing slash.
-        String[] original = super.getSelectionArgs();
-        return lookupArgs(original[0].substring(0, original[0].length() - 3));
     }
 }

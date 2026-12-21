@@ -306,12 +306,17 @@ public final class PreviewHomeRows {
     }
 
     public static void customise(Context c, Runnable changed) {
-        new PreviewHomeRows(c).editor(changed);
+        customise(c, changed, null);
+    }
+
+    /** {@code opener}: the button pressed, which the panel keeps clear of (R247). */
+    public static void customise(Context c, Runnable changed, android.view.View opener) {
+        new PreviewHomeRows(c).editor(changed, opener);
     }
 
     /** Customise Home (page sheet HOME.md; `home-v2/03`): the floating side panel on the right. */
-    private void editor(Runnable changed) {
-        HomeCustomisePanel.show(context, this, changed);
+    private void editor(Runnable changed, android.view.View opener) {
+        HomeCustomisePanel.show(context, this, changed, opener);
     }
 
     public static final int[] MAXIMUM_PRESETS = {

@@ -129,6 +129,34 @@ public final class PreviewIcon extends Drawable {
         } else if (kind.equals("arrow-up")) {
             line(c, 12, 21, 12, 3);
             line(c, 5, 10, 12, 3, 19, 10);
+        } else if (kind.equals("trending")) {
+            // R246: a rising arrow; the star stays with Popular
+            line(c, 2, 18, 9, 11, 13, 15, 22, 6);
+            line(c, 15, 6, 22, 6, 22, 13);
+        } else if (kind.equals("clock-minus")) {
+            // R244: Remove from Continue Watching, a clock with a minus
+            c.drawArc(2, 2, 18, 18, 75, 300, false, p);
+            line(c, 10, 6, 10, 10, 13, 12);
+            line(c, 14, 19, 22, 19);
+        } else if (kind.equals("eye-reset")) {
+            // R245: Reset watch status, an eye under a curved arrow
+            c.drawOval(3, 10, 21, 21, p);
+            c.drawCircle(12, 15.5f, 2, p);
+            c.drawArc(5, 2, 19, 14, 200, 125, false, p);
+            line(c, 5, 2, 5, 7, 10, 7);
+        } else if (kind.equals("range-from")) {
+            // R249: From, an arrow running to a wall on the right
+            line(c, 3, 12, 16, 12);
+            line(c, 11, 7, 16, 12, 11, 17);
+            line(c, 20, 5, 20, 19);
+        } else if (kind.equals("range-to")) {
+            // R249: To, an arrow running back to a wall on the left
+            line(c, 21, 12, 8, 12);
+            line(c, 13, 7, 8, 12, 13, 17);
+            line(c, 4, 5, 4, 19);
+        } else if (kind.equals("shift")) {
+            // R252: the keyboard's Shift, a hollow arrow, drawn at the letters' size
+            line(c, 12, 3, 21, 12, 16, 12, 16, 20, 8, 20, 8, 12, 3, 12, 12, 3);
         } else if (kind.equals("arrow-down")) {
             line(c, 12, 3, 12, 21);
             line(c, 5, 14, 12, 21, 19, 14);

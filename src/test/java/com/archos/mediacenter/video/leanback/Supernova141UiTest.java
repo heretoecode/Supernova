@@ -106,9 +106,10 @@ public class Supernova141UiTest {
             assertEquals(".,/\\", input.getText().toString());
             View caps = panel.findViewWithTag("semantic:keyboard:Caps Lock");
             assertEquals(0, ((ViewGroup)caps.getParent()).indexOfChild(caps));
-            // Approved 0.156 keyboard: lower case by default, Shift (⇧) for capitals.
+            // Approved 0.156 keyboard: lower case by default, Shift for capitals.
             assertFalse(keyboard.capsLocked());
-            assertEquals("⇧", ((TextView)caps).getText().toString());
+            // R252 (owner, 18 Dec): Shift is an icon at the letters' size, not a thin grey ⇧.
+            assertEquals("", ((TextView)caps).getText().toString().trim());
             panel.findViewWithTag("semantic:keyboard:A").performClick();
             assertEquals(".,/\\a", input.getText().toString());
             caps.performClick();

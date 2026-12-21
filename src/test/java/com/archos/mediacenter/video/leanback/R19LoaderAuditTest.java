@@ -9,13 +9,8 @@ import android.app.Application;
 import android.content.Context;
 import android.database.Cursor;
 import android.net.Uri;
-import com.archos.mediacenter.video.browser.loader.EpisodesLoader;
-import com.archos.mediacenter.video.browser.loader.NextEpisodeLoader;
-import com.archos.mediacenter.video.browser.loader.PlainQuery;
-import com.archos.mediacenter.video.browser.loader.SeasonsLoader;
-import com.archos.mediacenter.video.browser.loader.VideoLoader;
-import com.archos.mediacenter.video.browser.loader.VideosInFolderLoader;
-import com.archos.mediacenter.video.info.SingleVideoLoader;
+import com.archos.mediacenter.video.data.LibraryRead;
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.leanback.filebrowsing.LibraryFileLookup;
 import com.archos.mediascraper.EpisodeTags;
 import com.archos.mediascraper.ShowTags;
@@ -92,20 +87,37 @@ public class R19LoaderAuditTest
         assertTrue("Looper.prepare() hides a loader on a worker thread: " + found, found.isEmpty());
     }
 
+    /** Item 8: NOVA's own loaders are left only for the switched-off Android TV channels; nothing else may use one. */
     @Test
-    public void thePlainReadsAskForTheLoadersRows()
+    public void novasLoadersServeOnlyTheSwitchedOffChannels() throws IOException
     {
-        Context context = RuntimeEnvironment.getApplication();
-        same(new SeasonsLoader(context, 42), SeasonsLoader.plain(42));
-        same(new EpisodesLoader(context, 42, 3, false), EpisodesLoader.plain(42, 3));
-        same(new EpisodesLoader(context, 42, -1, false), EpisodesLoader.plain(42, -1));
-        EpisodeTags tags = new EpisodeTags(new ShowTags(), 2, 5);
-        same(new NextEpisodeLoader(context, tags), NextEpisodeLoader.plain(tags));
-        same(new VideosInFolderLoader(context, "/storage/fixture/Films"),
-             VideosInFolderLoader.plain("/storage/fixture/Films"));
-        Uri folder = Uri.parse("file:///storage/fixture/100%_Films");
-        same(new LibraryFileLookup(context, folder), LibraryFileLookup.plain(folder));
-        PlainQuery one = SingleVideoLoader.plainByPath("/storage/fixture/Films/A Very Long Film Name (2026).mkv");
+        String novas = "com.archos.mediacenter.video.browser.loader";
+        List<String> found = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(Path.of("src/main/java")))
+        {
+            for (Path file : (Iterable<Path>) files.filter(p -> p.toString().endsWith(".java"))::iterator)
+            {
+                String name = file.getFileName().toString();
+                String text = Files.readString(file);
+                if (name.equals("ChannelManager.java") || text.contains("package " + novas + ";"))
+                    continue;
+                if (text.contains(novas))
+                    found.add(name + " uses a NOVA loader");
+                if (text.contains("AsyncTask;") || text.contains("extends AsyncTask"))
+                    found.add(name + " uses AsyncTask");
+            }
+        }
+        assertTrue("Read the library with LibraryRows: " + found, found.isEmpty());
+    }
+
+    @Test
+    public void aSeasonIsReadInOrderAndAnEpisodeOnce()
+    {
+        LibraryRead season = LibraryRows.episodes(42, 3);
+        assertArrayEquals(new String[] {"42", "3"}, season.selectionArgs);
+        assertTrue(season.sortOrder.startsWith("e_season"));
+        assertTrue(LibraryRows.episodesOnce(42).uri.getQueryParameter("group").contains("e_online_id"));
+        LibraryRead one = LibraryRows.file("/storage/fixture/Films/A Very Long Film Name (2026).mkv");
         assertArrayEquals(new String[] {"/storage/fixture/Films/A Very Long Film Name (2026).mkv"}, one.selectionArgs);
         assertTrue(one.selection.endsWith("_data = ?"));
     }
@@ -118,19 +130,19 @@ public class R19LoaderAuditTest
         Thread worker = new Thread(() -> {
             try
             {
-                for (PlainQuery query : new PlainQuery[] {
-                    SeasonsLoader.plain(42),
-                    EpisodesLoader.plain(42, 3),
-                    NextEpisodeLoader.plain(new EpisodeTags(new ShowTags(), 2, 5)),
-                    VideosInFolderLoader.plain("/storage/fixture/Films"),
+                for (LibraryRead query : new LibraryRead[] {
+                    LibraryRows.seasons(42),
+                    LibraryRows.episodes(42, 3),
+                    LibraryRows.nextEpisode(new EpisodeTags(new ShowTags(), 2, 5)),
+                    LibraryRows.inFolder("/storage/fixture/Films"),
                     LibraryFileLookup.plain(Uri.parse("file:///storage/fixture/Films")),
-                    SingleVideoLoader.plainByPath("/storage/fixture/Films/Film.mkv")})
+                    LibraryRows.file("/storage/fixture/Films/Film.mkv")})
                 {
                     Cursor cursor = query.read(context);
                     if (cursor != null)
                         cursor.close();
                 }
-                assertNull(SeasonsLoader.plain(1).read(null));
+                assertNull(LibraryRows.seasons(1).read(null));
             }
             catch (Throwable failure)
             {
@@ -140,15 +152,6 @@ public class R19LoaderAuditTest
         worker.start();
         worker.join(10_000);
         assertNull("A plain read threw on a worker thread: " + thrown.get(), thrown.get());
-    }
-
-    private static void same(VideoLoader loader, PlainQuery plain)
-    {
-        assertEquals(loader.getUri(), plain.uri);
-        assertArrayEquals(loader.getProjection(), plain.projection);
-        assertEquals(loader.getSelection().trim(), plain.selection.trim());
-        assertArrayEquals(loader.getSelectionArgs(), plain.selectionArgs);
-        assertEquals(loader.getSortOrder(), plain.sortOrder);
     }
 
     /** Each loader built inside a block whose header starts background work (a worker, a thread, a task). */

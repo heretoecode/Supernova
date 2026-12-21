@@ -44,8 +44,6 @@ import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediacenter.video.utils.SortUtils;
 import com.archos.mediacenter.video.utils.SubtitleDiscovery;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
-import com.archos.mediaprovider.video.NetworkScannerReceiver;
-import com.archos.mediaprovider.video.NetworkScannerServiceVideo;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.squareup.picasso.Picasso;
 import java.util.*;
@@ -2728,12 +2726,7 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private String yearSummary() {
-        if (yearFrom[tab] <= 0 && yearTo[tab] <= 0)
-            return "Any";
-        if (yearFrom[tab] == yearTo[tab])
-            return String.valueOf(yearFrom[tab]);
-        return (yearFrom[tab] > 0 ? String.valueOf(yearFrom[tab]) : "Any") + " – " +
-            (yearTo[tab] > 0 ? String.valueOf(yearTo[tab]) : "Any");
+        return LibraryLists.yearSummary(yearFrom[tab], yearTo[tab]);
     }
 
     private String providerSummary() {
@@ -2812,132 +2805,28 @@ public final class PreviewPages extends FrameLayout {
                                 });
     }
 
-    /** Genres present on the page with counts and genre icons; Match: Any · All at the top (sheet). */
+    /** The one Genres list (R258, R261), counted over this page's titles. */
     private void chooseGenres(Runnable refreshMenu) {
-        Map<String, Integer> counts = new TreeMap<>();
-        for (Entry e : source())
-            for (String genre : PreviewGenres.parseJoined(e.genres))
-                counts.merge(genre, 1, Integer::sum);
-        List<String> names = new ArrayList<>(counts.keySet());
-        List<String> labels = new ArrayList<>();
-        List<String> icons = new ArrayList<>();
-        labels.add("Match");
-        icons.add("ticked-list"); // R87: a ticked list, its two choices as chips in the row
-        for (String name : names) {
-            labels.add(name + " · " + titles(counts.get(name)));
-            icons.add(name);
-        }
         Set<String> chosen = new LinkedHashSet<>(PreviewGenres.parse(genres[tab]));
-        Set<Integer> ticked = new HashSet<>();
-        for (int i = 0; i < names.size(); i++)
-            if (chosen.contains(names.get(i)))
-                ticked.add(i + 1);
-        Dialog[] list = {null};
-        list[0] = PreviewDialog.menuBelow(getContext(), null, "Genres", labels.toArray(new String[0]),
-                                          icons.toArray(new String[0]), ticked, 0, false, true, n -> {
-            if (n == 0) {
-                genreAll[tab] = !genreAll[tab];
-                PreviewDialog.setChip(list[0], 0, genreAll[tab] ? 1 : 0);
-            } else if (!chosen.add(names.get(n - 1))) {
-                chosen.remove(names.get(n - 1));
-            }
-            Set<Integer> now = new HashSet<>();
-            for (int i = 0; i < names.size(); i++)
-                if (chosen.contains(names.get(i)))
-                    now.add(i + 1);
-            PreviewDialog.updateChecks(list[0], now);
+        LibraryLists.genres(getContext(), source(), chosen, genreAll[tab], all -> {
+            genreAll[tab] = all;
             genres[tab] = TextUtils.join("|", chosen);
-            quietOrder.clear();
-            render("filter_genres");
-            refreshMenu.run();
-        });
-        PreviewDialog.inlineChips(list[0], 0, LibraryFilters.MATCH, genreAll[tab] ? 1 : 0, chip -> {
-            genreAll[tab] = chip == 1;
             quietOrder.clear();
             render("filter_genres");
             refreshMenu.run();
         });
     }
 
-    /** Year: quick choices that hold titles (with counts), then From / To (`library-pages/24`). */
+    /** The one Year list (R249). */
     private void chooseYears(Runnable refreshMenu) {
-        List<Entry> pool = source();
-        List<Integer> present = LibraryFilters.years(pool);
-        List<String> labels = new ArrayList<>();
-        List<int[]> ranges = new ArrayList<>();
-        // R88: Your Own Range first, then Quick Choices with their counts.
-        int[] rangeRows = LibraryFilters.yearRows(pool, yearFrom[tab], yearTo[tab], labels, ranges);
-        String[] icons = new String[labels.size()];
-        Set<Integer> ticked = new HashSet<>();
-        for (int i = 0; i < labels.size(); i++) {
-            int[] range = ranges.get(i);
-            icons[i] = LibraryFilters.yearIcon(labels.get(i));
-            if (range != null && range[0] >= 0 && range[1] >= 0 && range[0] == yearFrom[tab] &&
-                range[1] == yearTo[tab])
-                ticked.add(i);
-        }
-        int fromRow = rangeRows[0];
-        int toRow = rangeRows[1];
-        Dialog yearMenu = PreviewDialog.menuBelow(getContext(), null, "Year", labels.toArray(new String[0]), icons,
-                                                  ticked, 1, true, n -> {
-            int[] range = ranges.get(n);
-            if (range == null)
-                return;
-            if (range[0] < 0 || range[1] < 0) {
-                boolean from = range[0] < 0;
-                LibraryFilters.chooseYear(getContext(), present, from ? "From" : "To",
-                                          from ? yearFrom[tab] : yearTo[tab], year -> {
-                    if (from)
-                        yearFrom[tab] = year;
-                    else
-                        yearTo[tab] = year;
-                    if (yearFrom[tab] > 0 && yearTo[tab] > 0 && yearTo[tab] < yearFrom[tab])
-                        yearTo[tab] = yearFrom[tab];
-                    selectedYears[tab] = "";
-                    quietOrder.clear();
-                    render("filter_years");
-                    refreshMenu.run();
-                });
-                return;
-            }
-            yearFrom[tab] = range[0];
-            yearTo[tab] = range[1];
+        LibraryLists.years(getContext(), source(), yearFrom[tab], yearTo[tab], (from, to) -> {
+            yearFrom[tab] = from;
+            yearTo[tab] = to;
             selectedYears[tab] = "";
             years[tab] = 0;
             quietOrder.clear();
             render("filter_years");
             refreshMenu.run();
-        });
-        // Left / Right on From or To steps through the years that hold titles, applied at once (sheet).
-        yearMenu.setOnKeyListener((d, key, event) -> {
-            if (key != KeyEvent.KEYCODE_DPAD_LEFT && key != KeyEvent.KEYCODE_DPAD_RIGHT)
-                return false;
-            View focused = yearMenu.getCurrentFocus();
-            if (focused == null || !(focused.getTag() instanceof Integer))
-                return false;
-            int row = (Integer)focused.getTag();
-            if (row != fromRow && row != toRow)
-                return false;
-            if (event.getAction() != KeyEvent.ACTION_DOWN)
-                return true;
-            int direction = key == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1;
-            if (row == fromRow) {
-                yearFrom[tab] = LibraryFilters.stepYear(present, yearFrom[tab], direction, true);
-                if (yearFrom[tab] > 0 && yearTo[tab] > 0 && yearTo[tab] < yearFrom[tab])
-                    yearTo[tab] = yearFrom[tab];
-            } else {
-                yearTo[tab] = LibraryFilters.stepYear(present, yearTo[tab], direction, false);
-                if (yearFrom[tab] > 0 && yearTo[tab] > 0 && yearTo[tab] < yearFrom[tab])
-                    yearFrom[tab] = yearTo[tab];
-            }
-            PreviewDialog.updateLabel(yearMenu, fromRow, "From · " + (yearFrom[tab] > 0 ? yearFrom[tab] : "Any"));
-            PreviewDialog.updateLabel(yearMenu, toRow, "To · " + (yearTo[tab] > 0 ? yearTo[tab] : "Any"));
-            selectedYears[tab] = "";
-            years[tab] = 0;
-            quietOrder.clear();
-            render("filter_years");
-            refreshMenu.run();
-            return true;
         });
     }
 
@@ -2957,30 +2846,16 @@ public final class PreviewPages extends FrameLayout {
             ids.add(String.valueOf(provider.id));
         }
         Set<String> chosen = new LinkedHashSet<>(PreviewGenres.parse(providers[tab]));
-        Set<Integer> ticked = new HashSet<>();
-        for (int i = 0; i < ids.size(); i++)
-            if (chosen.contains(ids.get(i)))
-                ticked.add(i);
-        Dialog[] list = {null};
-        list[0] = PreviewDialog.menuBelow(getContext(), null, "Streaming services", labels.toArray(new String[0]),
-                                          new String[labels.size()], ticked, 0, false, true, n -> {
-            if (!chosen.add(ids.get(n)))
-                chosen.remove(ids.get(n));
-            Set<Integer> now = new HashSet<>();
-            for (int i = 0; i < ids.size(); i++)
-                if (chosen.contains(ids.get(i)))
-                    now.add(i);
-            // Ticked services glide up under Selected, A–Z (RULES §9; mock-up library-pages/24).
-            PreviewDialog.updateChecksSelectedFirst(list[0], now, labels.toArray(new String[0]));
+        // R258: what is chosen first, then All Services; a tick moves its row only when the list next opens.
+        Dialog list = LibraryLists.several(getContext(), "Streaming services", "All Services", ids, labels,
+                                           Collections.nCopies(ids.size(), null), 0, chosen, () -> {
             providers[tab] = TextUtils.join("|", chosen);
             quietOrder.clear();
             render("filter_services");
             refreshMenu.run();
         });
         for (int i = 0; i < selected.size(); i++)
-            PreviewProviderIcons.bindProvider(list[0], i, selected.get(i), "library.filters");
-        if (!ticked.isEmpty())
-            PreviewDialog.updateChecksSelectedFirst(list[0], ticked, labels.toArray(new String[0]));
+            PreviewProviderIcons.bindProvider(list, i, selected.get(i), "library.filters");
     }
 
     /** Customise page: the floating side panel on the right (sheet), for Movies, TV Shows and your own page. */
@@ -2990,7 +2865,7 @@ public final class PreviewPages extends FrameLayout {
                 customEdit.run();
             return;
         }
-        LibraryCustomisePanel.show(getContext(), libraryHost(null, null));
+        LibraryCustomisePanel.show(getContext(), libraryHost(null, null), findFocus());
     }
 
     /** What the Customise page panel changes on this page. {@code changed}/{@code delete} serve your own page. */
@@ -3089,9 +2964,8 @@ public final class PreviewPages extends FrameLayout {
             if (spec.started)
                 spec.playFromStart = () -> playFromStart(e);
         }
-        // P10: watched or started → Mark as unwatched (which also forgets where you stopped).
-        boolean seen = spec.watched || spec.started;
-        spec.markWatched = () -> markWatched(e, !seen);
+        spec.markWatched = () -> markWatched(e, true);
+        spec.resetWatch = () -> markWatched(e, false);
         if (continuing(e))
             spec.removeFromContinueWatching = () -> removeFromContinueWatching(e);
         Video matchable = e.media instanceof Video ? (Video)e.media
@@ -3271,8 +3145,8 @@ public final class PreviewPages extends FrameLayout {
         if (first != null)
             spec.playFromStart = () -> playFromStart(first);
         spec.details = () -> open(e, anchor);
-        boolean watched = spec.watched;
-        spec.markWatched = () -> markWatched(e, !watched);
+        spec.markWatched = () -> markWatched(e, true);
+        spec.resetWatch = () -> markWatched(e, false);
         spec.excludeFromHero = () -> excludeFromHero(e);
         LibraryItemMenu.show(getContext(), anchor, spec);
     }
@@ -3290,7 +3164,7 @@ public final class PreviewPages extends FrameLayout {
 
     /**
      * P9 (owner, 27 Nov): the card leaves Continue Watching at once, watch status kept; the notice offers Undo and
-     * Mark as unwatched (Claude's recommendation, as Exclude from hero).
+     * Reset watch status (Claude's recommendation, as Exclude from hero).
      */
     private void removeFromContinueWatching(Entry e) {
         PreviewHomeRows rows = new PreviewHomeRows(getContext());
@@ -3299,7 +3173,7 @@ public final class PreviewPages extends FrameLayout {
         UndoNotice.show(getContext(), displayName(e) + " removed from Continue Watching", () -> {
             new PreviewHomeRows(getContext()).undismiss(e);
             render();
-        }, "Mark as unwatched", "check", () -> markWatched(e, false));
+        }, LibraryItemMenu.RESET, LibraryItemMenu.RESET_ICON, () -> markWatched(e, false));
     }
 
     /** Exclude from hero: the title leaves the carousel at once, with an Undo notice (owner, 21 Nov). */
@@ -3338,7 +3212,7 @@ public final class PreviewPages extends FrameLayout {
     }
 
     /**
-     * Mark as watched: at once, with no notice (owner, 20 Nov; LIBRARY.md); the menu then reads Mark as unwatched, so
+     * Mark as watched: at once, with no notice (owner, 20 Nov; LIBRARY.md); the menu then reads Reset watch status, so
      * it is undone from the same menu. Caption and tick update.
      */
     private void markWatched(Entry e, boolean watched) {
@@ -3799,7 +3673,7 @@ public final class PreviewPages extends FrameLayout {
                 v.setGravity(Gravity.CENTER);
                 v.setClipChildren(false);
                 TextView custom =
-                    button("Customise Home", () -> PreviewHomeRows.customise(getContext(), () -> { render(); }));
+                    button("Customise Home", () -> PreviewHomeRows.customise(getContext(), () -> render(), findFocus()));
                 custom.setTag("home:customise");
                 v.addView(custom);
                 // R74: centred between the last row's cards and the screen's foot (once scrolled to the end).
@@ -4018,7 +3892,8 @@ public final class PreviewPages extends FrameLayout {
                                 .getLong("preview_scan_result_time", 0);
             boolean scanning = PreviewLibraryScan.active();
             List<com.archos.mediacenter.video.leanback.files.FilesPage.Device> devices =
-                com.archos.mediacenter.video.leanback.files.FilesPageData.devices(files, media);
+                com.archos.mediacenter.video.leanback.files.FilesPageData.devicesNow(
+                    files, media, filesPage::refreshDevices);
             filesPage.update(counts, com.archos.mediacenter.video.leanback.files.FilesPageData.videoCount(media),
                              lastScan, scanning);
             filesPage.setDevices(devices, device -> {
@@ -4092,8 +3967,8 @@ public final class PreviewPages extends FrameLayout {
             if (!(item instanceof Video))
                 return;
             Intent intent = new Intent(
-                getContext(), com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity.class);
-            intent.putExtra(com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity.EXTRA_VIDEO,
+                getContext(), com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity.class);
+            intent.putExtra(com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity.EXTRA_VIDEO,
                             (Video)item);
             getContext().startActivity(intent);
         }

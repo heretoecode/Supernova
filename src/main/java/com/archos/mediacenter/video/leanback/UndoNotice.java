@@ -31,7 +31,7 @@ public final class UndoNotice
     }
 
     /**
-     * The notice with a second button after Undo (P9: "Undo · Mark as unwatched"); with a null label it is the plain
+     * The notice with a second button after Undo (P9: "Undo · Reset watch status"); with a null label it is the plain
      * notice. The second button also closes the notice.
      */
     public static Dialog show(Context context, String message, Runnable undo, String secondLabel, String secondIcon,

@@ -51,6 +51,85 @@ public class R18LibraryOnceTest
         assertTrue("a second visit is under 300 ms: " + slowest, slowest < 300);
     }
 
+    /** R269: ten requests at once are one read; each has its rows, and no job is left counted as running. */
+    @Test
+    public void tenRequestsAtOnceMakeOneLibraryRead() throws Exception
+    {
+        Context context = RuntimeEnvironment.getApplication();
+        LibraryChanges.watch(context);
+        LibraryChanges.listening();
+        PreviewLibraryLoader.invalidateHistoryCache(context);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        int before = PreviewLibraryLoader.READS.get();
+        PreviewLibraryLoader[] pages = new PreviewLibraryLoader[10];
+        for (int i = 0; i < pages.length; i++)
+            pages[i] = new PreviewLibraryLoader(context);
+        java.util.concurrent.ExecutorService workers = java.util.concurrent.Executors.newFixedThreadPool(10);
+        PreviewLibraryLoader.LIBRARY_READ.lock();
+        for (PreviewLibraryLoader page : pages)
+            workers.execute(() -> {
+                Cursor cursor = page.loadInBackground();
+                if (cursor != null)
+                    cursor.close();
+            });
+        Thread.sleep(500);
+        PreviewLibraryLoader.LIBRARY_READ.unlock();
+        workers.shutdown();
+        assertTrue(workers.awaitTermination(30, java.util.concurrent.TimeUnit.SECONDS));
+        assertEquals("ten requests, one library read", 1, PreviewLibraryLoader.READS.get() - before);
+        for (PreviewLibraryLoader page : pages)
+            assertSame(pages[0].snapshot, page.snapshot);
+    }
+
+    /** R269: a burst of notices is waited out, but never for longer than the limit. */
+    @Test
+    public void aBurstOfChangesIsGathered() throws Exception
+    {
+        Thread burst = new Thread(() -> {
+            for (int i = 0; i < 6; i++)
+            {
+                LibraryChanges.changed();
+                Pause.of(50);
+            }
+        });
+        LibraryChanges.changed();
+        long started = System.nanoTime();
+        burst.start();
+        LibraryChanges.settle(200, 5000);
+        long waited = (System.nanoTime() - started) / 1_000_000L;
+        assertTrue("waited out the burst: " + waited, waited >= 400);
+        burst.join();
+        LibraryChanges.changed();
+        started = System.nanoTime();
+        LibraryChanges.settle(10_000, 150);
+        assertTrue("never past its limit", (System.nanoTime() - started) / 1_000_000L < 2000);
+    }
+
+    private static final class Pause
+    {
+        static void of(long ms)
+        {
+            try
+            {
+                Thread.sleep(ms);
+            }
+            catch (InterruptedException stopped)
+            {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    /** R269: every way out of a read ends its job in the report. */
+    @Test
+    public void aReadGivenUpEndsItsJob() throws Exception
+    {
+        String source = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(
+            "src/main/java/com/archos/mediacenter/video/leanback/PreviewLibraryLoader.java")), "UTF-8");
+        String last = source.substring(source.lastIndexOf("LIBRARY_READ.leave(place);"));
+        assertTrue(last.substring(0, last.indexOf("LIBRARY_READ.unlock()")).contains("job.end()"));
+    }
+
     @Test
     public void aLibraryChangeMeansAFreshRead()
     {

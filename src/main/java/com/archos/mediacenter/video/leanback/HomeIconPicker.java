@@ -53,13 +53,13 @@ final class HomeIconPicker
         grid.setPadding(pad, pad, pad, pad);
         grid.setClipChildren(false);
         grid.setClipToPadding(false);
-        android.widget.ScrollView scroll = new android.widget.ScrollView(context);
+        android.widget.ScrollView scroll = new FadeBands.List(context);
         scroll.setTag("home.icon.picker.scroll");
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setBackground(SupernovaStyle.glass(context));
         scroll.setClipToPadding(false);
+        grid.setGravity(Gravity.CENTER_HORIZONTAL);
         scroll.addView(grid);
-        FadeBands.attach(scroll);
         List<String> names = new ArrayList<>();
         names.add(AUTOMATIC);
         for (String genre : PreviewGenres.NAMES)
@@ -88,6 +88,8 @@ final class HomeIconPicker
                 focus = tile;
             }
         }
+        // R257: opened from a row's settings, the picker lies on top of that panel, over the same spot.
+        android.graphics.Rect panel = PreviewDialog.panelBehind(context);
         dialog.setContentView(scroll);
         dialog.show();
         Window window = dialog.getWindow();
@@ -100,6 +102,12 @@ final class HomeIconPicker
         at.y = TvLayout.heroTop(context) + SupernovaStyle.dp(context, INSET_TOP_DP);
         at.width = width(context);
         at.height = height(context);
+        if (panel != null)
+        {
+            at.width = Math.max(at.width, panel.width());
+            at.x = context.getResources().getDisplayMetrics().widthPixels - panel.right;
+            at.y = panel.top;
+        }
         window.setAttributes(at);
         if (focus != null)
         {

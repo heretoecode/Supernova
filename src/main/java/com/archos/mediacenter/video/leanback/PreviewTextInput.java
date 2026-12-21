@@ -123,6 +123,15 @@ public final class PreviewTextInput {
      */
     public static Dialog showLive(Context c, String prompt, String previous, int rightEdge,
                                   Consumer<String> changed) {
+        return showLive(c, prompt, previous, rightEdge, changed, false);
+    }
+
+    /**
+     * @param typedInRow R248 (owner, 18 Dec): the row being named is the text box; the keyboard opens alone, with no
+     *                   second box repeating the row (the box stays as the keys' buffer, hidden).
+     */
+    private static Dialog showLive(Context c, String prompt, String previous, int rightEdge,
+                                   Consumer<String> changed, boolean typedInRow) {
         Dialog d = PreviewDialog.create(c);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout panel = new MenuFoundation.WindowPanel(c);
@@ -139,6 +148,10 @@ public final class PreviewTextInput {
         SupernovaStyle.applyButton(input, SupernovaStyle.Surface.STANDARD);
         input.setPadding(dp(c, 12), 0, dp(c, 12), 0);
         panel.addView(input, new LinearLayout.LayoutParams(-1, KeyboardInput.compactHeight(c)));
+        if (typedInRow) {
+            input.setVisibility(View.GONE);
+            panel.setPadding(dp(c, 12), dp(c, 12), dp(c, 12), dp(c, 12));
+        }
         input.setSelection(input.length());
         input.addTextChangedListener(new android.text.TextWatcher() {
             @Override
@@ -197,7 +210,7 @@ public final class PreviewTextInput {
         ViewGroup.LayoutParams window = sidePanel.getLayoutParams();
         int panelWidth = window != null && window.width > 0 ? window.width : sidePanel.getWidth();
         int width = Math.max(dp(c, 320), panelWidth);
-        Dialog d = showLive(c, prompt, previous, panelAt[0] + width, changed);
+        Dialog d = showLive(c, prompt, previous, panelAt[0] + width, changed, true);
         Window keyboardWindow = d.getWindow();
         if (keyboardWindow == null)
             return d;

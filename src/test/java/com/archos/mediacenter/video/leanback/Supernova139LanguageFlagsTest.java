@@ -108,7 +108,7 @@ public class Supernova139LanguageFlagsTest {
         assertTrue(regional.stream().anyMatch(color -> Color.red(color) > 170 && Color.blue(color) < 150));
         assertTrue(regional.stream().anyMatch(color -> Color.blue(color) > Color.red(color) + 30));
         Bitmap neutral = Bitmap.createBitmap(72, 72, Bitmap.Config.ARGB_8888);
-        PreviewLanguageIcon generic = new PreviewLanguageIcon(context, "und");
+        PreviewLanguageIcon generic = new PreviewLanguageIcon(context, "automatic");
         generic.setBounds(0, 0, 72, 72);
         generic.draw(new Canvas(neutral));
         // RULES §9 (P81, 0.158.21): the neutral mark is a soft grey tile with a white sparkle, never the globe.

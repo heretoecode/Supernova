@@ -14,10 +14,10 @@
 
 package com.archos.mediacenter.video.leanback.animes;
 
+import com.archos.mediacenter.video.data.LibraryRows;
 import android.content.Context;
 import android.util.SparseArray;
 
-import com.archos.mediacenter.video.browser.loader.AnimesLoader;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,7 +54,7 @@ public class AnimesSortOrderEntry {
         if (item >= 0 && item < indexer.size()) {
             return indexer.get(item).mSortOrder;
         } else {
-            return AnimesLoader.DEFAULT_SORT;
+            return LibraryRows.TITLE_SORT;
         }
     }
 

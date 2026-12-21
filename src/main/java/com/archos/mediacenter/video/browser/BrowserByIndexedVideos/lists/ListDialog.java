@@ -33,7 +33,7 @@ import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.utils.trakt.TraktService;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.browser.loader.ListsLoader;
+import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediascraper.BaseTags;
 import com.archos.mediascraper.EpisodeTags;
@@ -134,7 +134,9 @@ public class ListDialog extends DialogFragment {
 
     private Adapter getAdapter() {
 
-        mAdapter = new Adapter(getContext(), new ListsLoader(getContext()).loadInBackground(), true);
+        LibraryRead lists =
+            new LibraryRead(VideoStore.List.LIST_CONTENT_URI, VideoStore.List.Columns.COLUMNS, null, null, null);
+        mAdapter = new Adapter(getContext(), lists.read(getContext()), true);
         return mAdapter;
     }
 }

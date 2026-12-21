@@ -9,7 +9,7 @@ import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.browser.loader.VideoLoader;
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
 import com.archos.mediaprovider.video.ScraperStore;
@@ -94,7 +94,7 @@ public final class LogicalBackupCatalog
             database.execSQL("SAVEPOINT supernova_backup_read");
             try
             {
-                Set<String> columns = new LinkedHashSet<>(Arrays.asList(VideoLoader.mProjection));
+                Set<String> columns = new LinkedHashSet<>(Arrays.asList(LibraryRows.videoColumns()));
                 columns.addAll(List.of(VideoStore.Video.VideoColumns.DATE_ADDED,
                                        VideoStore.Video.VideoColumns.SCRAPER_M_GENRES,
                                        VideoStore.Video.VideoColumns.SCRAPER_S_GENRES,

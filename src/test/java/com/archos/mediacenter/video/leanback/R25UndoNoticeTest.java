@@ -13,7 +13,7 @@ import org.robolectric.annotation.GraphicsMode;
 import static org.junit.Assert.*;
 
 /**
- * R25 (owner, 0.158.20 walkthrough): with a long title the Undo notice cut "Mark as unwatched" in half. Proof: a
+ * R25 (owner, 0.158.20 walkthrough): with a long title the Undo notice cut "Reset watch status" in half. Proof: a
  * 60-character title leaves both buttons whole, keeps "removed from Continue Watching" whole, shortens only the title
  * with "…", and the notice stays inside 90% of the screen width.
  */
@@ -38,7 +38,7 @@ public class R25UndoNoticeTest {
         var host = Robolectric.buildActivity(FragmentActivity.class).setup().visible();
         try {
             Dialog notice = UndoNotice.show(host.get(), TITLE + " removed from Continue Watching", () -> {
-            }, "Mark as unwatched", "check", () -> {
+            }, "Reset watch status", "check", () -> {
             });
             View decor = notice.getWindow().getDecorView();
             decor.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.AT_MOST),

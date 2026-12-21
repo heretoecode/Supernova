@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback.files;
 
 import com.archos.mediacenter.video.leanback.HeadingReveal;
 import com.archos.mediacenter.video.leanback.TvLayout;
+import com.archos.mediacenter.video.leanback.LibraryItemMenu;
 import com.archos.mediacenter.video.leanback.UndoNotice;
 import com.archos.mediacenter.video.leanback.settings.OpenBackup;
 import android.content.Context;
@@ -1160,7 +1161,7 @@ public final class FolderBrowser extends LinearLayout
         if (inLibrary)
         {
             labels.add("Details");
-            labels.add(watched ? "Mark as unwatched" : "Mark as watched");
+            labels.add(watched ? LibraryItemMenu.RESET : "Mark as watched");
         }
         labels.add("Exclude");
         if (inLibrary)
@@ -1191,8 +1192,9 @@ public final class FolderBrowser extends LinearLayout
             case "Details":
                 return "details";
             case "Mark as watched":
-            case "Mark as unwatched":
                 return "check";
+            case LibraryItemMenu.RESET:
+                return LibraryItemMenu.RESET_ICON;
             case "Fix match":
                 return "edit";
             default:
@@ -1207,6 +1209,11 @@ public final class FolderBrowser extends LinearLayout
         List<String> labels = file.isDirectory()
             ? menuItems(true, !held.isEmpty(), false, oneTitle(held))
             : menuItems(false, inLibrary != null, watched);
+        if (!watched && inLibrary instanceof Video && ((Video) inLibrary).getResumeMs() > 0)
+        {
+            // R245: a started title offers both.
+            labels.add(labels.indexOf("Mark as watched") + 1, LibraryItemMenu.RESET);
+        }
         if (file.isDirectory() && oneTitle(held))
         {
             inLibrary = held.get(0);
@@ -1249,7 +1256,7 @@ public final class FolderBrowser extends LinearLayout
             case "Mark as watched":
                 com.archos.mediacenter.video.utils.DbUtils.markAsRead(context, (Video) inLibrary);
                 break;
-            case "Mark as unwatched":
+            case LibraryItemMenu.RESET:
                 com.archos.mediacenter.video.utils.DbUtils.markAsNotRead(context, (Video) inLibrary);
                 break;
             case "Add to library":

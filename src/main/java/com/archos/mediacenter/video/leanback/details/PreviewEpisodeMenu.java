@@ -8,9 +8,10 @@ import android.view.View;
 import com.archos.mediacenter.video.browser.Delete;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.leanback.LibraryActions;
+import com.archos.mediacenter.video.leanback.LibraryItemMenu;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.UndoNotice;
-import com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity;
+import com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediaprovider.video.VideoStore;
@@ -31,6 +32,15 @@ final class PreviewEpisodeMenu {
 
     /** OK on an episode card: plays it, from where you stopped. */
     /** P10: watched, or started (a resume point) and not finished. Pure, for tests. */
+    private static void setWatched(Activity activity, Episode episode, boolean watched, String notice) {
+        LibraryActions.markWatched(activity, episode, watched);
+        UndoNotice.show(activity, notice, () -> {
+            LibraryActions.markWatched(activity, episode, !watched);
+            refresh(activity);
+        });
+        refresh(activity);
+    }
+
     static boolean watchedOrStarted(Episode episode) {
         return com.archos.mediacenter.video.leanback.PreviewSeriesJourney.completed(episode)
             || episode.getResumeMs() > 0;
@@ -107,20 +117,17 @@ final class PreviewEpisodeMenu {
             add(labels, icons, commands, "Restart episode", "history",
                 () -> PlayUtils.startVideo(activity, episode, PlayerActivity.RESUME_NO, false, -1, null, -1));
         add(labels, icons, commands, "— Library", null, null);
-        // P10 (owner, 27 Nov): a watched or started episode offers Mark as unwatched (it also forgets where you
-        // stopped); one not started offers Mark as watched.
-        boolean seen = watchedOrStarted(episode);
-        add(labels, icons, commands, seen ? "Mark as unwatched" : "Mark as watched", "check", () -> {
-            LibraryActions.markWatched(activity, episode, !seen);
-            UndoNotice.show(activity, seen ? "Marked as unwatched" : "Marked as watched", () -> {
-                LibraryActions.markWatched(activity, episode, seen);
-                refresh(activity);
-            });
-            refresh(activity);
-        });
+        // R245 (owner, 18 Dec; replaces P10's wording): not started, Mark as watched; started, both; watched, Reset
+        // watch status (it also forgets where you stopped).
+        if (!watched)
+            add(labels, icons, commands, "Mark as watched", "check",
+                () -> setWatched(activity, episode, true, "Marked as watched"));
+        if (watchedOrStarted(episode))
+            add(labels, icons, commands, LibraryItemMenu.RESET, LibraryItemMenu.RESET_ICON,
+                () -> setWatched(activity, episode, false, "Watch status reset"));
         add(labels, icons, commands, "Fix match", "edit",
-            () -> activity.startActivity(new android.content.Intent(activity, ManualVideoScrappingActivity.class)
-                                             .putExtra(ManualVideoScrappingActivity.EXTRA_VIDEO, episode)));
+            () -> activity.startActivity(new android.content.Intent(activity, FixMatchActivity.class)
+                                             .putExtra(FixMatchActivity.EXTRA_VIDEO, episode)));
         // P11 (owner, 27 Nov): Remove from library beside Delete; the file stays where it is.
         add(labels, icons, commands, "Remove from library", "remove library", () -> {
             LibraryActions.removeFromLibrary(activity, episode, true);

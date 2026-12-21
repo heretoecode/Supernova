@@ -64,7 +64,8 @@ Sizes are at 1080p. Sources: `docs/0.157/OWNER_NOTES.md` (§n), `docs/0.157/REVI
 - **Behind the top bar, every page (owner, 21 Nov):** content scrolled up runs behind the bar blurred and dimmed,
   fading out at the bar's foot; never a solid band or a hard line (Home, library pages, Details).
   **One fade, one piece of code (owner, 19 Dec 2026, R253):** identical on Home and every library page; one smooth
-  curve, full behind the bar's words, gone by about 150 px at 1080p.
+  curve, full behind the bar's words, gone by about 150 px at 1080p. **Built in 0.159.4** (`TopNavigation.drawFade`,
+  the only copy).
 - **Details marks where you came from (owner, 6 Dec):** on Details (and any page opened from another), the top bar's
   open-page mark sits on the page it was opened from: **Home** from the Home hero or a Home row; **Movies, TV Shows or
   your own page** from that library page; **Search** from Search. Never by the title's kind (a film opened from Home
@@ -160,6 +161,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   **Exception (owner, 12 Dec 2026, R119):** a missing score in Details › Reception reads "Unavailable"; all five
   Reception rows always show.
 - **No blue for text or values** anywhere (§6). Single values (steppers, lists) are plain white.
+- **The year is never part of a title** (0.159.4): it belongs in the facts line and in the streaming results'
+  "title · year" line. A show filed as "Name (2019)" reads "Name" everywhere, even when two shows share the name.
 - Dates: day month year, e.g. "12 Nov 2026"; with a time "5 Nov · 14:40". Say "local time", never a place or zone.
 - Dots (·) separate facts in a line of text, never places or buttons.
 - **Nothing vanishes from the middle of a line** (owner, 13 Nov): anything temporary gets a line of its own and the
@@ -266,8 +269,11 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   their approved name + pills rows). Short action menus (More, long-press, Sort) stay menus.
 - **Width:** the longest item in the whole list plus the standard padding (min 360 px, max 40% of the screen, "…").
 - **One choice:** OK ticks and closes. **Several:** OK ticks / unticks, the list stays open; ticked items sit under
-  **Selected, A–Z**; a ticked item glides up into its place (about ¼ s), an unticked one glides back; focus stays where
-  you were (next row).
+  **Chosen, A–Z**, above the rest under **All Genres** (All Studios, All Languages …; owner, 19 Dec 2026, R258).
+  **Rows move only when the list next opens,** never under the remote: focus stays on the row just ticked. (Replaces
+  "glides up into its place", 13 Nov.) Several studios or networks can be ticked, as genres can.
+- **Studio / Network icons (R94):** a network (the name a TV show is filed under) shows the TV icon, a film's studio
+  the building. Their logos stay on the polish list.
 - **Search appears automatically when a choice list has more than 12 items** (grouped menus such as Sort excepted) (more than one screen), at the top, worded for
   the list ("Search countries", "Search services"); a list that grows past 12 (services come and go) gains it, one that
   shrinks loses it. OK opens the shared keyboard in its own matching panel beside the list; results filter live.
@@ -325,8 +331,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - Focused item: filled white, black text and icon (section 3).
 - **A list opened from a panel opens over the same spot (owner, 19 Dec 2026, R257):** the panel stays, darkened and
   pushed back as below, and the list sits on top of it, over the panel's own place, never off to its left: the
-  screen never holds panels side by side. Everywhere a list opens from a side panel. The 13 Nov wording below stands
-  except "offset a little down and left".
+  screen never holds panels side by side. Everywhere a list opens from a side panel; it replaces R86's "beside the Filters menu". The 13 Nov wording below
+  stands except "offset a little down and left".
+- **A panel keeps clear of the button that opened it** (owner, 18–19 Dec 2026, R247/R262): at least 24 px, so the
+  button stays in view.
 - **A list opened from a panel sits on top of it** (owner, 13 Nov; replaces "never stack", 0.156 P5): the panel behind
   is darkened and pushed back slightly (about 45% brightness, 96% size) with the row you came from still visible; the
   list in front is offset a little down and left, with the faint edge and a deeper shadow; no title or back header;
@@ -379,7 +387,7 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   scaled with it.
   **A long title (0.159.2, cut-off titles):** comes down from 24 px to 20 px to fit before it ends in "…"; the box
   keeps its height. Home's hero title, like Details', takes two lines and shrinks (30 to 18) before it is cut.
-- **One row card size:** 16:9, 400×225 (focused 440×248), 24 px gap, a sliver of the next card at the edge (§9).
+- **One row card size:** 16:9, 400×225 (focused 432×243), 40 px gap (§14d), a sliver of the next card at the edge (§9).
   Title and details inside the picture on a shade; no blue caption bars. Library posters keep one portrait size on
   every library page, with a plain white title and grey line underneath.
 - **Heroes:** Home and Details the same size and place, 1776×820, the next row or tabs peeking below; Home has
@@ -410,7 +418,8 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   px above that, an optional title line ("Season 2 · Episode 8 · Title") above it, the logo (inside 900 × 240) 24 px
   above. Left edge of text and buttons 64 px in.
 - **The row is one shared component** wherever rows appear (Home, Details Episodes / Extras / More Like This, and any
-  row added later): heading with its icon (32 px, medium), 26 px to the cards; cards 400 × 225, 24 px apart, row
+  row added later): heading with its icon (32 px, medium), 26 px to the cards; cards 400 × 225, **40 px apart** (was
+  24; see Decided below), row
   design A (title and one line over the artwork's foot), the corner badge; focus grows to 440 × 248 with the 4 px
   ring. The player's rows are separate.
 - **Decided (owner, 21 Nov):** the description is two lines at most. **The first line under the hero lines up on
@@ -512,7 +521,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   **In a menu, panel or pop-up list that scrolls: a fade band (owner, 30 Nov; replaces the arrows in the menu's right
   margin of 20 Nov):** the full width of the list, about 84 px at 1080p, fading from the list into dark, with a down
   arrow in its middle at the foot; the same with an up arrow at the top once there is something above; each band only
-  while there is more that way (`trakt-list-row/tv-v3/02`). Pages keep the small arrows in the right margin, **except
+  while there is more that way (`trakt-list-row/tv-v3/02`). **The band fades the list's own rows, never paints over the
+  page (owner, 19 Dec 2026, R260/R268):** the words grow transparent towards the edge, the background and its speckle
+  run on behind them, and the arrow sits in the band's empty middle, never on a word. One shared piece. Pages keep the small arrows in the right margin, **except
   Search's two result lists** (owner, 12 Dec, R148/R153), which use the fade band.
 - Rows a left arrow appears beside: move the whole row right to make room; never just the first card (§19).
 
@@ -666,6 +677,9 @@ capitalise only the first letter ("2 seasons · 16 episodes", "S1 E4 · 3 of 8 l
 Title Case is for headings and names only.
 
 ## Replaced rules (do not use)
+- A ticked item glides up at once → it moves when the list next opens (§9, 19 Dec 2026, R258).
+- Lists opening beside the Filters menu or a panel (R86) → on top of it, over the same spot (§11, 19 Dec 2026, R257).
+- A scroll band painted in black → the rows themselves fade (§16, 19 Dec 2026, R268).
 - The keyboard's Phone key (14 Nov) → no key; the phone app types into the box as in other apps (§15, 25 Nov).
 - Up to five choices as inline chips → two choices as chips, more than two stepped with Left / Right (§8, 21 Nov).
 - Keyboard beside a panel, never covering it → over the panel, straight under the row (§15, 21 Nov).

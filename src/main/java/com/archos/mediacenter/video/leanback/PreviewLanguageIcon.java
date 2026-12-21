@@ -124,6 +124,8 @@ public final class PreviewLanguageIcon extends Drawable {
     private final Paint tile = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint letters = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final String mark;
+    /** R259: no language known: the grey tile alone (the sparkle means Automatic). */
+    private final boolean plain;
     private final Bitmap flag;
 
     /** Contextless callers retain the neutral safe fallback. App consumers use bundled resources. */
@@ -149,7 +151,8 @@ public final class PreviewLanguageIcon extends Drawable {
             }
         }
         flag = bitmap;
-        mark = neutralMark(code);
+        plain = unknown(code);
+        mark = plain ? "" : neutralMark(code);
         tile.setColor(0xFF62656D);
         letters.setColor(0xFFFFFFFF);
         letters.setTextAlign(Paint.Align.CENTER);
@@ -171,6 +174,16 @@ public final class PreviewLanguageIcon extends Drawable {
                 return "";
         }
         return clean.substring(0, 2).toUpperCase(Locale.ROOT);
+    }
+
+    /** R259: "undetermined", "none" and the like: a title nobody gave a language. */
+    static boolean unknown(String code) {
+        String clean = code == null ? "" : code.trim().toLowerCase(Locale.ROOT);
+        return Arrays.asList("und", "unk", "mis", "mul", "zxx", "xx").contains(clean);
+    }
+
+    boolean plain() {
+        return plain && flag == null;
     }
 
     /** R131: a country list's row: "@GB" draws the country's own flag, never a language's. */
@@ -248,6 +261,8 @@ public final class PreviewLanguageIcon extends Drawable {
     private void drawNeutral(Canvas canvas, Rect bounds) {
         float radius = Math.max(1f, bounds.height() * .16f);
         canvas.drawRoundRect(new RectF(bounds), radius, radius, tile);
+        if (plain)
+            return;
         float cx = bounds.exactCenterX();
         float cy = bounds.exactCenterY();
         if (!mark.isEmpty()) {

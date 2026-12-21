@@ -67,8 +67,6 @@
     <logger name="com.hierynomus.smbj.share.SmbjPrefetchInputStream" level="INFO"/>
     <logger name="com.archos.filecorelibrary.webdav" level="INFO"/>
 
-    <logger name="com.archos.mediacenter.video.leanback.filebrowsing.ListingFragment" level="INFO"/>
-
     <logger name="com.archos.mediacenter.filecoreextension.upnp2" level="INFO"/>
     <logger name="com.archos.mediacenter.upnp" level="INFO"/>
     <logger name="org.jupnp" level="ERROR"/>

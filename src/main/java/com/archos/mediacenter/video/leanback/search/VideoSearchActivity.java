@@ -19,21 +19,16 @@ import android.speech.RecognizerIntent;
 import android.view.WindowManager;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.fragment.app.Fragment;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.leanback.app.SearchSupportFragment;
 import androidx.fragment.app.FragmentActivity;
 
 import android.view.KeyEvent;
 
-import androidx.preference.PreferenceManager;
-import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import com.archos.mediacenter.video.leanback.TopNavigation;
 
 import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
-import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import java.util.ArrayList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -71,43 +66,31 @@ public class VideoSearchActivity extends FragmentActivity {
             return;
         }
 
-        if(PreferenceManager.getDefaultSharedPreferences(this).getBoolean("try_new_ui",false)){
-            getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
-            previewSearch=new PreviewSearch(this,getIntent().getIntExtra(EXTRA_SEARCH_MODE,SEARCH_MODE_ALL),savedInstanceState);
-            if (savedInstanceState == null) previewSearch.acceptVoice(SearchIntentContract.query(intent));
-            TopNavigation nav = new TopNavigation(this, previewSearch, index -> {
-                if (index == 5) {
-                    previewSearch.focusQuery();
-                    return;
-                }
-                if (index == 4) {
-                    startActivity(new Intent(this, SettingsActivity.class));
-                    return;
-                }
-                Intent home = new Intent(this, MainActivityLeanback.class)
-                    .putExtra("preview_tab", index)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                startActivity(home);
-                finish();
-            }, previewSearch::atTop);
-            nav.selectTab(5);
-            nav.setScrolled(true);
-            setContentView(nav);
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            return;
-        }
-
-        setContentView(R.layout.androidtv_search_activity);
-
-        Bundle args = new Bundle();
-        args.putInt(EXTRA_SEARCH_MODE, getIntent().getIntExtra(EXTRA_SEARCH_MODE, SEARCH_MODE_ALL));
-        args.putString(android.app.SearchManager.QUERY, SearchIntentContract.query(intent));
-
-        VideoSearchFragment frag = new VideoSearchFragment();
-        frag.setArguments(args);
-        if (getSupportFragmentManager().findFragmentById(R.id.video_search_fragment) == null) {
-            getSupportFragmentManager().beginTransaction().add(R.id.video_search_fragment, frag).commit();
-        }
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+                                         | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+        int mode = getIntent().getIntExtra(EXTRA_SEARCH_MODE, SEARCH_MODE_ALL);
+        previewSearch = new PreviewSearch(this, mode, savedInstanceState);
+        if (savedInstanceState == null)
+            previewSearch.acceptVoice(SearchIntentContract.query(intent));
+        TopNavigation nav = new TopNavigation(this, previewSearch, index -> {
+            if (index == 5) {
+                previewSearch.focusQuery();
+                return;
+            }
+            if (index == 4) {
+                startActivity(new Intent(this, SettingsActivity.class));
+                return;
+            }
+            Intent home = new Intent(this, MainActivityLeanback.class)
+                .putExtra("preview_tab", index)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(home);
+            finish();
+        }, previewSearch::atTop);
+        nav.selectTab(5);
+        nav.setScrolled(true);
+        setContentView(nav);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
     }
 
     /** Voice search with the Shield remote's microphone (the keyboard's Voice key and the Search button). */
@@ -141,13 +124,6 @@ public class VideoSearchActivity extends FragmentActivity {
         if (event.getKeyCode() == KeyEvent.KEYCODE_SEARCH && previewSearch != null) {
             startVoice();
             return true;
-        }
-        if (event.getKeyCode() == KeyEvent.KEYCODE_SEARCH) {
-            Fragment f = getSupportFragmentManager().findFragmentById(R.id.video_search_fragment);
-            if (f instanceof SearchSupportFragment) {
-                ((SearchSupportFragment)f).startRecognition();
-                return true;
-            }
         }
         return super.onKeyDown(keyCode, event); // default
     }

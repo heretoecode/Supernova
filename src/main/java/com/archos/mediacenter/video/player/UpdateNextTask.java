@@ -14,6 +14,7 @@
 
 package com.archos.mediacenter.video.player;
 
+import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.diagnostics.DiagnosticRedactor;
 import android.content.ContentResolver;
 import android.database.Cursor;
@@ -30,7 +31,6 @@ import com.archos.filecorelibrary.ListingEngine;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.mediacenter.filecoreextension.UriUtils;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.browser.loader.NextEpisodeLoader;
 import com.archos.mediaprovider.video.ListTables;
 import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.VideoStore;
@@ -278,7 +278,7 @@ public class UpdateNextTask
                 if (binge && currentEpisodeId != -1)
                 {
                     // R19: a plain database read, never a screen loader, on this worker thread.
-                    Cursor c = NextEpisodeLoader.plain((EpisodeTags) tags).read(ArchosUtils.getGlobalContext());
+                    Cursor c = LibraryRows.nextEpisode((EpisodeTags) tags).read(ArchosUtils.getGlobalContext());
                     if (c != null && c.getCount() > 0)
                     {
                         c.moveToFirst();

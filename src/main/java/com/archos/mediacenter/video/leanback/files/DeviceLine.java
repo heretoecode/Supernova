@@ -79,6 +79,20 @@ public final class DeviceLine
         return byName != 0 ? byName : a.name.compareTo(b.name);
     };
 
+    /** R274: whether two readings of the drives would draw the same rows. */
+    static boolean same(java.util.List<FilesPage.Device> one, java.util.List<FilesPage.Device> other)
+    {
+        boolean same = one.size() == other.size();
+        for (int i = 0; same && i < one.size(); i++)
+        {
+            FilesPage.Device a = one.get(i);
+            FilesPage.Device b = other.get(i);
+            same = a.name.equals(b.name) && a.videos == b.videos && a.freeBytes == b.freeBytes
+                   && a.totalBytes == b.totalBytes;
+        }
+        return same;
+    }
+
     /** Share of the drive in use, 0–1000 for a progress bar. */
     public static int used(long freeBytes, long totalBytes)
     {

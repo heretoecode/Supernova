@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -64,6 +65,51 @@ public class P113TopBarFadeTest
         int below = image.getPixel(4, TopNavigation.FADE_HEIGHT_DP + 20);
         assertTrue("below the fade it is untouched: " + Integer.toHexString(below), Color.red(below) > 240);
         PreviewPagesTest.capture(nav, "p113-top-bar-fade-android-11");
+        host.finish();
+    }
+
+    /** R253 (owner, 19 Dec): one smooth curve, full behind the words, gone by 150 px at 1080p, no bend. */
+    @Test
+    public void theFadeIsOneSmoothCurveGoneByOneHundredAndFiftyPixels()
+    {
+        assertEquals("full to the foot of the words", 1f, TopNavigation.fadeAt(42), 0f);
+        assertEquals("gone by 150 px", 0f, TopNavigation.fadeAt(75), 0f);
+        float before = 0f;
+        for (float dp = 0f; dp <= 90f; dp += .5f)
+        {
+            float slope = (TopNavigation.fadeAt(dp) - TopNavigation.fadeAt(dp + .5f)) / .5f;
+            assertTrue("never darker further down", slope >= 0f);
+            assertTrue("no bend at " + dp, Math.abs(slope - before) < .004f);
+            before = slope;
+        }
+    }
+
+    /** R253: Home, Movies, TV Shows and an own page draw the very same fade, at every point of the scroll. */
+    @Test
+    public void everyPageDrawsTheSameFade()
+    {
+        Activity host = Robolectric.buildActivity(Activity.class).setup().get();
+        for (int offset : new int[] {0, 12, 30, 45, 60, 400})
+        {
+            Bitmap first = null;
+            for (int tab : new int[] {0, 1, 2, 6})
+            {
+                TopNavigation nav = new TopNavigation(host, new View(host), index -> {
+                }, () -> false);
+                nav.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
+                nav.layout(0, 0, 960, 540);
+                nav.selectTab(tab);
+                nav.setScrollOffset(offset);
+                Bitmap drawn = Bitmap.createBitmap(960, 120, Bitmap.Config.ARGB_8888);
+                drawn.eraseColor(Color.WHITE);
+                nav.drawFade(new Canvas(drawn));
+                assertTrue("page " + tab + " at " + offset, first == null || first.sameAs(drawn));
+                first = drawn;
+            }
+            assertEquals("nothing at the top of a page", offset == 0, Color.red(first.getPixel(4, 4)) == 255);
+            assertEquals("untouched below 150 px", 255, Color.red(first.getPixel(4, 76)));
+        }
         host.finish();
     }
 }

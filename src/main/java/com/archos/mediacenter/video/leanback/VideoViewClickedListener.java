@@ -72,10 +72,7 @@ public class VideoViewClickedListener implements OnItemViewClickedListener {
     @Override
     public void onItemClicked(Presenter.ViewHolder itemViewHolder, Object item, RowPresenter.ViewHolder rowViewHolder, Row row) {
         if (item instanceof Video) {
-            if (!(mActivity instanceof VideosByListActivity))
-                showVideoDetails(mActivity, (Video) item, itemViewHolder, true, -1);
-            else
-                showVideoDetails(mActivity, (Video) item, itemViewHolder, false, row!=null?row.getId():-1);
+            showVideoDetails(mActivity, (Video) item, itemViewHolder, true, -1);
         }
         else if (item instanceof Tvshow) {
             showTvshowDetails(mActivity, (Tvshow) item, itemViewHolder);

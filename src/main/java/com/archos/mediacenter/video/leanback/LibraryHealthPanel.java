@@ -13,7 +13,7 @@ import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import java.util.*;
 import com.archos.mediacenter.video.health.MissingFilesRepository;
-import com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity;
+import com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity;
 
 /** Library Health uses its host browser's centre and Information panels; no second shell. */
 public final class LibraryHealthPanel {
@@ -253,8 +253,8 @@ public final class LibraryHealthPanel {
                         .putExtra(VideoDetailsFragment.EXTRA_VIDEO, video))));
         right.addView(action("Find a Match",
             ()
-                -> context.startActivity(new Intent(context, ManualVideoScrappingActivity.class)
-                        .putExtra(ManualVideoScrappingActivity.EXTRA_VIDEO, video))));
+                -> context.startActivity(new Intent(context, FixMatchActivity.class)
+                        .putExtra(FixMatchActivity.EXTRA_VIDEO, video))));
         if (category == 1)
             right.addView(action("Match Is Correct", () -> {
                 context.getSharedPreferences(SupernovaLibraryPolicy.HEALTH, 0)

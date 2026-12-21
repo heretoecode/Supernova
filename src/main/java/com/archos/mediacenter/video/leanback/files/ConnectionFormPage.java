@@ -67,6 +67,8 @@ public final class ConnectionFormPage extends LinearLayout
     private boolean showPassword;
     private boolean nameTouched;
     private int editing = -1;
+    /** R236: the row last typed into, where Back from the keyboard returns. */
+    private int lastEdited = -1;
     private String before = "";
     private Uri editingUri;
     private DraftConnectionTest.Job test;
@@ -635,6 +637,7 @@ public final class ConnectionFormPage extends LinearLayout
     private void startEditing(int which)
     {
         editing = which;
+        lastEdited = which;
         before = values[which];
         buffer.setText(values[which]);
         buffer.setSelection(buffer.getText().length());
@@ -643,7 +646,7 @@ public final class ConnectionFormPage extends LinearLayout
 
     private void finishEditing()
     {
-        int done = editing;
+        int done = editing >= 0 ? editing : lastEdited;
         editing = -1;
         View row = done < 0 ? null : fields.findViewWithTag("files.form.field:" + LABELS[done]);
         if (row != null)
@@ -668,7 +671,11 @@ public final class ConnectionFormPage extends LinearLayout
      */
     public boolean back()
     {
-        if (editing >= 0)
+        // R236 (owner, 18 Dec: Back while typing a user name left the form): while the remote is anywhere on the
+        // keyboard, Back closes the keyboard only and returns to the row being typed into.
+        View focus = findFocus();
+        boolean onKeyboard = focus != null && isInside(keyboard, focus);
+        if (editing >= 0 || onKeyboard)
         {
             finishEditing();
             return true;
@@ -677,6 +684,18 @@ public final class ConnectionFormPage extends LinearLayout
         {
             test.close();
             test = null;
+        }
+        return false;
+    }
+
+    private static boolean isInside(View parent, View child)
+    {
+        for (View v = child; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null)
+        {
+            if (v == parent)
+            {
+                return true;
+            }
         }
         return false;
     }

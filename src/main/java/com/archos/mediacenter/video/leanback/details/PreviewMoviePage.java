@@ -5,7 +5,6 @@ import android.content.*;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Outline;
-import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -15,7 +14,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
 import android.text.TextUtils;
-import android.text.format.DateFormat;
 import android.text.format.Formatter;
 import android.util.TypedValue;
 import android.view.*;
@@ -41,7 +39,6 @@ import com.archos.mediacenter.video.streaming.PreviewProviderIcons;
 import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediacenter.video.utils.SubtitleDiscovery;
 import com.archos.mediacenter.video.utils.VideoMetadata;
-import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediascraper.*;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.NetworkPolicy;
@@ -2741,6 +2738,7 @@ public final class PreviewMoviePage extends ScrollView {
             railSize.leftMargin = -side;
             railSize.rightMargin = -side;
             trailers.addView(rail, railSize);
+            PreviewTrailer.warm(getContext());
             for (ScraperTrailer extra : category.getValue()) {
                 PreviewLandscapeCard card = new PreviewLandscapeCard(getContext());
                 card.bind(safe(extra.mName),
@@ -3272,15 +3270,21 @@ public final class PreviewMoviePage extends ScrollView {
                 long id = watched.getId();
                 boolean markWatched = id == VideoActionAdapter.ACTION_MARK_AS_WATCHED ||
                                       id == TvshowActionAdapter.ACTION_MARK_SHOW_AS_WATCHED;
-                moreItem(labels, icons, commands, markWatched ? "Mark as watched" : "Mark as unwatched", "check",
-                         () -> action.accept(toggle));
+                if (markWatched)
+                    moreItem(labels, icons, commands, "Mark as watched", "check", () -> action.accept(toggle));
+                // R245: a started film or episode has both; a watched one only the reset.
+                if (!markWatched || movie != null && movie.getResumeMs() > 0)
+                    moreItem(labels, icons, commands, LibraryItemMenu.RESET, LibraryItemMenu.RESET_ICON,
+                             () -> action.accept(markWatched
+                                 ? new Action(VideoActionAdapter.ACTION_MARK_AS_NOT_WATCHED, LibraryItemMenu.RESET)
+                                 : toggle));
             }
             if (movie != null) {
                 moreItem(labels, icons, commands, "Fix match", "edit",
                          () -> getContext().startActivity(new android.content.Intent(
                              getContext(), com.archos.mediacenter.video.leanback.scrapping
-                                               .ManualVideoScrappingActivity.class)
-                             .putExtra(com.archos.mediacenter.video.leanback.scrapping.ManualVideoScrappingActivity
+                                               .FixMatchActivity.class)
+                             .putExtra(com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity
                                            .EXTRA_VIDEO, movie)));
             }
             if (movie == null && fixShow != null) {

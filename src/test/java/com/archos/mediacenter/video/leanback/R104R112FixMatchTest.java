@@ -209,7 +209,7 @@ public class R104R112FixMatchTest
         keyboardFits(root);
         PreviewPagesTest.capture(root, "r105-fix-match-one-episode");
         String fragment = source(
-            "src/main/java/com/archos/mediacenter/video/leanback/scrapping/ManualScrappingSearchFragment.java");
+            "src/main/java/com/archos/mediacenter/video/leanback/scrapping/FixMatchFragment.java");
         assertFalse("No Match Preview pop-up", fragment.contains("\"Match Preview\""));
     }
 
@@ -234,11 +234,11 @@ public class R104R112FixMatchTest
     public void r110r112FixMatchIsInTheReportAndCancelsAreNotFaults() throws Exception
     {
         String base = source(
-            "src/main/java/com/archos/mediacenter/video/leanback/scrapping/ManualScrappingSearchFragment.java");
+            "src/main/java/com/archos/mediacenter/video/leanback/scrapping/FixMatchFragment.java");
         assertTrue(base.contains("\"fix_match_search\""));
         assertTrue(base.contains("\"fix_match_chosen\""));
         String video = source(
-            "src/main/java/com/archos/mediacenter/video/leanback/scrapping/ManualVideoScrappingSearchFragment.java");
+            "src/main/java/com/archos/mediacenter/video/leanback/scrapping/FixMatchTitleFragment.java");
         assertTrue(video.contains("\"fix_match_saved\""));
         assertTrue(com.archos.mediacenter.video.streaming.StreamingRepository.cancelled(
             new java.io.InterruptedIOException("interrupted")));

@@ -14,7 +14,7 @@ public final class PreviewUtilityBackground extends Drawable {
     /** The speckled background's base: pure black (owner, 13 Dec, R176; RULES §1; was the old charcoal). */
     public static final int SPECKLE_BASE = 0xFF000000;
     private static Bitmap image;
-    private static Bitmap speckle;
+    private static volatile Bitmap speckle;
     private final Paint speckPaint = new Paint();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
 
@@ -80,22 +80,95 @@ public final class PreviewUtilityBackground extends Drawable {
                 top = -where[1];
             }
         }
-        Bitmap grains = speckleFor(width, height);
-        if (grains != null)
+        Bitmap grains = speckle;
+        if (!covers(grains, width, height)) {
+            if (madeWhenDrawn) {
+                make(width, height);
+                grains = speckle;
+            } else {
+                // R271: black until the grains are ready, or the kept pattern repeated under a longer page.
+                makeInBackground(width, height);
+            }
+        }
+        if (grains == null)
+            return;
+        if (covers(grains, width, height)) {
             canvas.drawBitmap(grains, left, top, speckPaint);
+            return;
+        }
+        for (int y = top; y < b.bottom; y += grains.getHeight())
+            for (int x = left; x < b.right; x += grains.getWidth())
+                canvas.drawBitmap(grains, x, y, speckPaint);
     }
 
-    /** The one speckle pattern at this size, made once (the size of the screen, so it is never scaled). */
-    static synchronized Bitmap speckleFor(int width, int height) {
-        if (speckle != null && speckle.getWidth() == width && speckle.getHeight() == height)
-            return speckle;
-        try {
-            int[] pixels = speckle(width, height);
-            speckle = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888);
-        } catch (OutOfMemoryError e) {
-            speckle = null;
+    /** The render tool draws a page once and can't wait for the grains: it makes them there and then. */
+    static boolean madeWhenDrawn = "robolectric".equals(Build.FINGERPRINT);
+    private static boolean making;
+
+    /** A pattern as big as asked, or bigger: a dialog or a shorter page uses the screen's own (R271). */
+    static boolean covers(Bitmap grains, int width, int height) {
+        return grains != null && grains.getWidth() >= width && grains.getHeight() >= height;
+    }
+
+    /** R271: the grains for this screen, made in the background as the app starts and kept. */
+    public static void prepare(Context context) {
+        if (!BuildConfig.FOUNDATION)
+            return;
+        android.util.DisplayMetrics screen = new android.util.DisplayMetrics();
+        android.view.WindowManager windows =
+            (android.view.WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+        windows.getDefaultDisplay().getRealMetrics(screen);
+        if (screen.widthPixels <= 0 || screen.heightPixels <= 0)
+            return;
+        synchronized (PreviewUtilityBackground.class) {
+            if (making || covers(speckle, screen.widthPixels, screen.heightPixels))
+                return;
+            making = true;
         }
+        com.archos.mediacenter.video.data.BackgroundWork.run(() -> make(screen.widthPixels, screen.heightPixels));
+    }
+
+    private void makeInBackground(int width, int height) {
+        synchronized (PreviewUtilityBackground.class) {
+            if (making) {
+                // Another page asked first: look again once its pattern is there.
+                scheduleSelf(this::invalidateSelf, android.os.SystemClock.uptimeMillis() + 50);
+                return;
+            }
+            making = true;
+        }
+        com.archos.mediacenter.video.data.BackgroundWork.read(() -> {
+            make(width, height);
+            return true;
+        }, made -> invalidateSelf());
+    }
+
+    /** The one speckle pattern, never smaller than the one before, so it is not made again for every window. */
+    private static void make(int width, int height) {
+        Bitmap before = speckle;
+        int w = before == null ? width : Math.max(width, before.getWidth());
+        int h = before == null ? height : Math.max(height, before.getHeight());
+        Bitmap made = null;
+        try {
+            made = Bitmap.createBitmap(speckle(w, h), w, h, Bitmap.Config.ARGB_8888);
+        } catch (OutOfMemoryError e) {
+            // The page stays black without its grains.
+        }
+        synchronized (PreviewUtilityBackground.class) {
+            if (made != null)
+                speckle = made;
+            making = false;
+        }
+    }
+
+    /** Tests: the pattern kept now. */
+    static Bitmap kept() {
         return speckle;
+    }
+
+    /** Tests start from nothing. */
+    static void forget() {
+        speckle = null;
     }
 
     /**

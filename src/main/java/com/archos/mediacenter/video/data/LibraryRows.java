@@ -1,0 +1,402 @@
+package com.archos.mediacenter.video.data;
+
+import android.app.SearchManager;
+import android.content.Context;
+import android.net.Uri;
+import android.os.Environment;
+import android.provider.BaseColumns;
+import android.provider.MediaStore;
+import com.archos.filecorelibrary.FileUtils;
+import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.player.PlayerActivity;
+import com.archos.mediacenter.video.tvshow.TvshowSortOrderEntries;
+import com.archos.mediacenter.video.utils.SortUtils;
+import com.archos.mediaprovider.video.LoaderUtils;
+import com.archos.mediaprovider.video.PersonalVideoActions;
+import com.archos.mediaprovider.video.VideoStore;
+import com.archos.mediaprovider.video.VideoStore.Video.VideoColumns;
+import com.archos.mediascraper.EpisodeTags;
+import java.util.Arrays;
+
+/**
+ * Every read Supernova makes of the library database, in one place (0.159.4, REVIEW_0159_1 item 8). Each is plain
+ * words for the database: it needs no screen, no main thread and none of NOVA's screen loaders.
+ */
+public final class LibraryRows
+{
+    public static final String COLUMN_NAME = "name";
+    public static final String COLUMN_COUNT = "count";
+    public static final String COLUMN_COVER_PATH = "cover";
+    public static final String COLUMN_PLOT = "plot";
+    public static final String COLUMN_DATE = "date";
+    public static final String COLUMN_RATING = "rating";
+    public static final String COLUMN_CONTENT_RATING = "content_rating";
+    public static final String COLUMN_SEASON_COUNT = "season_count";
+    public static final String COLUMN_EPISODE_COUNT = "episode_count";
+    public static final String COLUMN_EPISODE_TOTAL_COUNT = "episode_total_count";
+    public static final String COLUMN_EPISODE_WATCHED_COUNT = "episode_watched_count";
+    public static final String COLUMN_LAST_ADDED = "max_date";
+
+    public static final String TITLE_SORT = "name COLLATE LOCALIZED ASC";
+    static final String EPISODE_SORT = VideoColumns.SCRAPER_E_SEASON + ", " + VideoColumns.SCRAPER_E_EPISODE;
+    private static final String TITLE_THEN_EPISODE_SORT =
+        "name COLLATE LOCALIZED ASC," + VideoColumns.SCRAPER_E_SEASON + " ASC ," + VideoColumns.SCRAPER_E_EPISODE
+        + " ASC";
+
+    public static final String COVER = "COALESCE(" + VideoColumns.SCRAPER_COVER + ",'') AS " + COLUMN_COVER_PATH;
+    public static final String NAME =
+        "COALESCE(" + VideoColumns.SCRAPER_TITLE + "," + VideoStore.MediaColumns.TITLE + ") AS " + COLUMN_NAME;
+    private static final String DATE =
+        "COALESCE(" + VideoColumns.SCRAPER_M_YEAR + "," + VideoColumns.SCRAPER_E_AIRED + ") as " + COLUMN_DATE;
+    private static final String RATING =
+        "COALESCE(" + VideoColumns.SCRAPER_RATING + ",'-1') AS " + COLUMN_RATING;
+    private static final String CONTENT_RATING =
+        "COALESCE(" + VideoColumns.SCRAPER_CONTENT_RATING + ",'') AS " + COLUMN_CONTENT_RATING;
+    private static final String PLOT =
+        "COALESCE(" + VideoColumns.SCRAPER_M_PLOT + "," + VideoColumns.SCRAPER_E_PLOT + ") as " + COLUMN_PLOT;
+
+    /** The columns every video row is read with. */
+    private static final String[] VIDEO = {
+        VideoColumns._ID,
+        "poster_id",
+        VideoColumns.DATA,
+        NAME,
+        VideoColumns.BOOKMARK,
+        VideoColumns.ARCHOS_BOOKMARK,
+        VideoColumns.ARCHOS_LAST_TIME_PLAYED,
+        COVER,
+        VideoColumns.DURATION,
+        VideoColumns.SIZE,
+        VideoColumns.ARCHOS_TRAKT_SEEN,
+        VideoColumns.ARCHOS_TRAKT_LIBRARY,
+        VideoColumns.ARCHOS_VIDEO_STEREO,
+        VideoColumns.ARCHOS_VIDEO_DEFINITION,
+        VideoColumns.ARCHOS_HIDDEN_BY_USER,
+        VideoColumns.SUBTITLE_COUNT_EXTERNAL,
+        VideoColumns.SCRAPER_ONLINE_ID,
+        VideoColumns.ARCHOS_MEDIA_SCRAPER_TYPE,
+        VideoColumns.SCRAPER_S_ONLINE_ID,
+        VideoColumns.SCRAPER_TITLE,
+        VideoColumns.SCRAPER_SORT_NAME,
+        VideoColumns.SCRAPER_BACKDROP_LARGE_URL,
+        VideoColumns.SCRAPER_BACKDROP_LARGE_FILE,
+        DATE,
+        RATING,
+        CONTENT_RATING,
+        PLOT,
+        VideoColumns.ARCHOS_MEDIA_SCRAPER_ID,
+        VideoColumns.SCRAPER_MOVIE_ID,
+        VideoColumns.SCRAPER_C_ID,
+        VideoColumns.SCRAPER_SHOW_ID,
+        VideoColumns.SCRAPER_EPISODE_ID,
+        VideoColumns.SCRAPER_E_NAME,
+        VideoColumns.SCRAPER_E_SEASON,
+        VideoColumns.SCRAPER_E_EPISODE,
+        VideoColumns.SCRAPER_E_PICTURE,
+        VideoColumns.NOVA_PINNED,
+    };
+
+    /** What Details reads as well: the file's sound and picture. */
+    private static final String[] FILE_FACTS = {
+        VideoColumns.ARCHOS_CALCULATED_BEST_AUDIOTRACK_FORMAT,
+        VideoColumns.ARCHOS_CALCULATED_VIDEO_FORMAT,
+        VideoColumns.ARCHOS_GUESSED_AUDIO_FORMAT,
+        VideoColumns.ARCHOS_GUESSED_VIDEO_FORMAT,
+        VideoColumns.ARCHOS_VIDEO_BITRATE,
+        VideoColumns.ARCHOS_FRAMES_PER_THOUSAND_SECONDS,
+        MediaStore.Video.VideoColumns.HEIGHT,
+        MediaStore.Video.VideoColumns.WIDTH,
+    };
+
+    /** Each title once: files of the same film or episode are one row, counted, with the latest play. */
+    private static final String[] GROUPED = {
+        "max(" + VideoColumns.ARCHOS_LAST_TIME_PLAYED + ") as last",
+        "COUNT(*) as " + COLUMN_COUNT,
+    };
+
+    private LibraryRows()
+    {
+    }
+
+    /** The columns of a video row; the caller may change its copy. */
+    public static String[] videoColumns()
+    {
+        return VIDEO.clone();
+    }
+
+    public static String[] with(String[] columns, String... more)
+    {
+        String[] all = Arrays.copyOf(columns, columns.length + more.length);
+        System.arraycopy(more, 0, all, columns.length, more.length);
+        return all;
+    }
+
+    /** What every list leaves out: files hidden by the owner and, where the setting says so, watched ones. */
+    public static String visible(boolean hideWatched)
+    {
+        StringBuilder text = new StringBuilder(PersonalVideoActions.VISIBLE);
+        if (LoaderUtils.mustHideUserHiddenObjects())
+            text.append(" AND ").append(LoaderUtils.HIDE_USER_HIDDEN_FILTER);
+        if (LoaderUtils.mustHideWatchedVideo() || hideWatched)
+            text.append(" AND ").append(LoaderUtils.HIDE_WATCHED_FILTER);
+        return text.toString();
+    }
+
+    /** Every video in the library, films by title and episodes in order. */
+    public static LibraryRead videos(Context context, String... more)
+    {
+        String sort = SortUtils.resolveSortOrder(context, SortUtils.SortScope.VIDEO_VIEW, TITLE_THEN_EPISODE_SORT);
+        return new LibraryRead(with(VIDEO, more), visible(false), null, sort);
+    }
+
+    /** Every show with its counts of seasons, episodes and watched episodes. */
+    public static LibraryRead shows(Context context, boolean watchedToo)
+    {
+        String visible = visible(false);
+        if (watchedToo)
+            visible = visible.replace(LoaderUtils.HIDE_WATCHED_FILTER, "1");
+        String selection = visible + " AND " + VideoColumns.SCRAPER_SHOW_ID + " > '0') GROUP BY ("
+            + VideoColumns.SCRAPER_SHOW_ID;
+        String sort =
+            SortUtils.resolveSortOrder(context, SortUtils.SortScope.SHOW, TvshowSortOrderEntries.DEFAULT_SORT);
+        return new LibraryRead(showColumns(), selection, null, sort);
+    }
+
+    /** One show with its counts. */
+    public static LibraryRead show(long show)
+    {
+        return new LibraryRead(showColumns(), visible(false) + " AND " + VideoColumns.SCRAPER_SHOW_ID + " = ?",
+                               new String[] {Long.toString(show)}, null);
+    }
+
+    private static String[] showColumns()
+    {
+        return new String[] {
+            VideoStore.MediaColumns.DATA,
+            VideoColumns.SCRAPER_SHOW_ID + " AS " + BaseColumns._ID,
+            VideoColumns.SCRAPER_TITLE,
+            VideoColumns.SCRAPER_S_SORT_NAME,
+            VideoColumns.SCRAPER_S_ONLINE_ID,
+            VideoColumns.SCRAPER_S_COVER,
+            VideoColumns.SCRAPER_S_POSTER_ID,
+            VideoColumns.SCRAPER_E_SEASON,
+            VideoColumns.SCRAPER_S_PREMIERED,
+            VideoColumns.SCRAPER_S_STUDIOS,
+            VideoColumns.SCRAPER_S_PLOT,
+            VideoColumns.SCRAPER_E_ACTORS,
+            VideoColumns.SCRAPER_S_RATING,
+            VideoColumns.SCRAPER_S_CONTENT_RATING,
+            "max(" + VideoColumns.DATE_ADDED + ") AS " + COLUMN_LAST_ADDED,
+            "COUNT(DISTINCT " + VideoColumns.SCRAPER_E_SEASON + ") AS " + COLUMN_SEASON_COUNT,
+            "COUNT(DISTINCT " + VideoColumns.SCRAPER_E_SEASON + " || ',' || " + VideoColumns.SCRAPER_E_EPISODE
+                + ") AS " + COLUMN_EPISODE_COUNT,
+            watchedCount(true),
+            everyEpisode(VideoColumns.ARCHOS_TRAKT_SEEN),
+            everyEpisode(VideoColumns.ARCHOS_TRAKT_LIBRARY),
+            VideoColumns.NOVA_PINNED,
+        };
+    }
+
+    /** 1 when every episode has the mark. */
+    private static String everyEpisode(String mark)
+    {
+        return "CASE WHEN TOTAL(" + mark + ") >= COUNT(" + VideoColumns.SCRAPER_E_EPISODE
+            + ") THEN 1 ELSE 0 END AS " + mark;
+    }
+
+    /** Watched episodes, each counted once however many files it has. */
+    public static String watchedCount(boolean wholeShow)
+    {
+        String episode = VideoColumns.SCRAPER_E_EPISODE;
+        if (wholeShow)
+            episode = VideoColumns.SCRAPER_E_SEASON + " || ',' || " + episode;
+        return "COUNT(DISTINCT CASE WHEN " + VideoColumns.BOOKMARK + "=" + PlayerActivity.LAST_POSITION_END + " THEN "
+            + episode + " ELSE NULL END) AS " + COLUMN_EPISODE_WATCHED_COUNT;
+    }
+
+    /** A show's seasons with their episode and watched counts. */
+    public static LibraryRead seasons(long show)
+    {
+        String[] columns = {
+            VideoStore.MediaColumns.DATA,
+            VideoColumns.SCRAPER_SHOW_ID,
+            VideoColumns.SCRAPER_E_SEASON + " AS " + BaseColumns._ID,
+            VideoColumns.SCRAPER_TITLE,
+            COVER,
+            VideoColumns.SCRAPER_E_SEASON,
+            "COUNT(DISTINCT " + VideoColumns.SCRAPER_E_EPISODE + ") AS " + COLUMN_EPISODE_TOTAL_COUNT,
+            watchedCount(false),
+        };
+        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_SHOW_ID + "=?) GROUP BY ("
+            + VideoColumns.SCRAPER_E_SEASON;
+        return new LibraryRead(columns, selection, new String[] {Long.toString(show)}, VideoColumns.SCRAPER_E_SEASON);
+    }
+
+    /** The files of a show's episodes, one season or all of them (-1). */
+    public static LibraryRead episodes(long show, int season)
+    {
+        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_SHOW_ID + "=?";
+        if (season == -1)
+            return new LibraryRead(VIDEO, selection, new String[] {Long.toString(show)}, EPISODE_SORT);
+        return new LibraryRead(VIDEO, selection + " AND " + VideoColumns.SCRAPER_E_SEASON + "=?",
+                               new String[] {Long.toString(show), Integer.toString(season)}, EPISODE_SORT);
+    }
+
+    /** A show's episodes, each once however many files it has. */
+    public static LibraryRead episodesOnce(long show)
+    {
+        LibraryRead files = episodes(show, -1);
+        return new LibraryRead(once(VideoColumns.SCRAPER_E_ONLINE_ID), with(VIDEO, GROUPED), files.selection,
+                               files.selectionArgs, files.sortOrder);
+    }
+
+    /** The library's films, each once, in the order chosen on Movies. */
+    public static LibraryRead films(Context context, String sort, boolean watchedToo)
+    {
+        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_MOVIE_ID + " IS NOT NULL";
+        if (!watchedToo)
+            selection += " AND " + LoaderUtils.HIDE_WATCHED_FILTER;
+        return new LibraryRead(once(VideoColumns.SCRAPER_VIDEO_ONLINE_ID), with(VIDEO, GROUPED), selection, null,
+                               SortUtils.resolveSortOrder(context, SortUtils.SortScope.MOVIE, sort));
+    }
+
+    private static Uri once(String onlineId)
+    {
+        String group = "CASE\nWHEN " + onlineId + ">0 THEN " + onlineId + "\n ELSE " + VideoColumns._ID + "\nEND";
+        return VideoStore.Video.Media.EXTERNAL_CONTENT_URI.buildUpon().appendQueryParameter("group", group).build();
+    }
+
+    /** The next episode: the next number in the same season, or the next season's first. */
+    public static LibraryRead nextEpisode(EpisodeTags episode)
+    {
+        String place = VideoColumns.SCRAPER_E_SEASON + "=? AND " + VideoColumns.SCRAPER_E_EPISODE + "=?";
+        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_SHOW_ID + "=? AND ( (" + place + " ) OR ( "
+            + place + " ) ) ";
+        String[] args = {
+            Long.toString(episode.getShowId()),
+            Integer.toString(episode.getSeason()),
+            Integer.toString(episode.getEpisode() + 1),
+            Integer.toString(episode.getSeason() + 1),
+            Integer.toString(1),
+        };
+        return new LibraryRead(VIDEO, selection, args, EPISODE_SORT + " LIMIT 1");
+    }
+
+    /** The videos directly in a folder, as the database names it. */
+    public static LibraryRead inFolder(String path)
+    {
+        String folder = folderPath(path);
+        String selection = visible(false) + " AND " + VideoColumns.DATA + " NOT LIKE ? AND " + VideoColumns.DATA
+            + " LIKE ?";
+        return new LibraryRead(VIDEO, selection, new String[] {folder + "%/%", folder + "%.%"}, null);
+    }
+
+    /** The folder as the database stores it: a trailing slash, except for content addresses. */
+    public static String folderPath(String path)
+    {
+        return path.endsWith("/") || path.startsWith("content") ? path : path + "/";
+    }
+
+    /** One file by its address. */
+    public static LibraryRead file(String path)
+    {
+        String selection = VideoColumns.DATA + " = ?";
+        if (LoaderUtils.mustHideUserHiddenObjects())
+            selection = LoaderUtils.HIDE_USER_HIDDEN_FILTER + " AND " + selection;
+        return new LibraryRead(VIDEO, selection, new String[] {path}, null);
+    }
+
+    /** A title's files, with their sound and picture: the one with this id and every other copy of the same title. */
+    public static LibraryRead copies(long id)
+    {
+        return copies(VideoColumns._ID, Long.toString(id));
+    }
+
+    /** As {@link #copies(long)}, from a file's address. */
+    public static LibraryRead copies(String path)
+    {
+        return copies(VideoColumns.DATA, FileUtils.getMediaDbPath(Uri.parse(path)));
+    }
+
+    private static LibraryRead copies(String key, String value)
+    {
+        boolean hide = LoaderUtils.mustHideUserHiddenObjects();
+        String hidden = hide ? " AND " + LoaderUtils.HIDE_USER_HIDDEN_FILTER : "";
+        String online = VideoColumns.SCRAPER_VIDEO_ONLINE_ID;
+        String selection = (hide ? LoaderUtils.HIDE_USER_HIDDEN_FILTER + " AND " : "")
+            + "(" + online + " = (SELECT " + online + " FROM video WHERE " + key + " = ?" + hidden + ")"
+            + " AND " + online + " > 0"
+            // Only copies of the same kind: a film and an episode can share a number.
+            + " AND (" + sameKind(VideoColumns.SCRAPER_MOVIE_ID, key)
+            + " OR " + sameKind(VideoColumns.SCRAPER_EPISODE_ID, key) + "))"
+            + " OR " + key + " = ? " + hidden;
+        return new LibraryRead(with(VIDEO, FILE_FACTS), selection, new String[] {value, value, value, value}, null);
+    }
+
+    private static String sameKind(String kind, String key)
+    {
+        return "(" + kind + " IS NOT NULL AND (SELECT " + kind + " FROM video WHERE " + key + " = ?) IS NOT NULL)";
+    }
+
+    /** Films whose title or file name holds the words. */
+    public static LibraryRead searchFilms(String words)
+    {
+        String like = "%" + words + "%";
+        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_MOVIE_ID + " IS NOT NULL AND ("
+            + VideoColumns.SCRAPER_TITLE + " LIKE ? OR " + VideoStore.MediaColumns.TITLE + " LIKE ? )";
+        return new LibraryRead(VIDEO, selection, new String[] {like, like}, "name COLLATE NOCASE");
+    }
+
+    /** Episodes whose show, name or file name holds the words. */
+    public static LibraryRead searchEpisodes(Context context, String words)
+    {
+        String like = "%" + words + "%";
+        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_EPISODE_ID + " IS NOT NULL AND ("
+            + VideoColumns.SCRAPER_TITLE + " LIKE ? OR " + VideoColumns.SCRAPER_E_NAME + " LIKE ? OR "
+            + VideoStore.MediaColumns.TITLE + " LIKE ?)";
+        String sort = SortUtils.resolveSortOrder(context, SortUtils.SortScope.VIDEO_VIEW, "name COLLATE LOCALIZED,"
+            + VideoColumns.SCRAPER_E_SEASON + " ASC," + VideoColumns.SCRAPER_E_EPISODE + " ASC");
+        return new LibraryRead(VIDEO, selection, new String[] {like, like, like}, sort);
+    }
+
+    /** Files with no match, by file name; the camera's own videos are left out. */
+    public static LibraryRead searchUnmatched(String words)
+    {
+        String camera =
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM).getPath() + "/Camera/%";
+        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_MOVIE_ID + " IS NULL AND "
+            + VideoColumns.SCRAPER_SHOW_ID + " IS NULL AND " + VideoStore.MediaColumns.TITLE + " LIKE ? AND "
+            + VideoStore.MediaColumns.DATA + " NOT LIKE ?";
+        return new LibraryRead(VIDEO, selection, new String[] {"%" + words + "%", camera}, TITLE_SORT);
+    }
+
+    /** Everything whose title, episode name or file name holds the words; titles that start with them first. */
+    public static LibraryRead search(Context context, String words)
+    {
+        String like = "%" + words + "%";
+        String first = words + "%";
+        String selection = visible(false) + " AND (" + VideoColumns.SCRAPER_TITLE + " LIKE ? OR "
+            + VideoStore.MediaColumns.TITLE + " LIKE ? OR " + VideoColumns.SCRAPER_E_NAME + " LIKE ? )";
+        String sort = "CASE WHEN " + VideoColumns.SCRAPER_TITLE + " LIKE ? THEN 0 WHEN "
+            + VideoStore.MediaColumns.TITLE + " LIKE ? THEN 0 ELSE 1 END, CASE WHEN "
+            + VideoColumns.SCRAPER_M_IMDB_ID + " > 0 THEN 0 ELSE 1 END, " + TITLE_THEN_EPISODE_SORT;
+        return new LibraryRead(VIDEO, selection, new String[] {like, like, like, first, first},
+                               SortUtils.resolveSortOrder(context, SortUtils.SortScope.VIDEO_VIEW, sort));
+    }
+
+    /** {@link #search} with the four columns Android's own search shows: title, "S1E4 'Name'", picture and id. */
+    public static LibraryRead searchForAndroid(Context context, String words)
+    {
+        LibraryRead found = search(context, words);
+        String quoted = context.getString(R.string.quotation_format, "'||" + VideoColumns.SCRAPER_E_NAME + "||'");
+        String title = "coalesce(" + VideoColumns.SCRAPER_TITLE + "," + VideoStore.MediaColumns.TITLE + ") AS "
+            + SearchManager.SUGGEST_COLUMN_TEXT_1;
+        String episode = "'S'||" + VideoColumns.SCRAPER_E_SEASON + "||'E'||" + VideoColumns.SCRAPER_E_EPISODE
+            + "||' " + quoted + "' AS " + SearchManager.SUGGEST_COLUMN_TEXT_2;
+        String picture =
+            "'file://'||" + VideoColumns.SCRAPER_COVER + " AS " + SearchManager.SUGGEST_COLUMN_ICON_1;
+        String id = BaseColumns._ID + " AS " + SearchManager.SUGGEST_COLUMN_INTENT_DATA_ID;
+        return new LibraryRead(with(VIDEO, title, episode, picture, id), found.selection, found.selectionArgs,
+                               found.sortOrder);
+    }
+}

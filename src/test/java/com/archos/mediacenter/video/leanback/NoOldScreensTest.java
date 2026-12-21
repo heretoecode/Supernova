@@ -190,8 +190,7 @@ public class NoOldScreensTest
     {
         List<String> found = new ArrayList<>();
         String main = read(Path.of("src/main/java/com/archos/mediacenter/video/leanback/MainFragment.java"));
-        String listener = between(main, "class MainViewClickedListener", "} else if (item instanceof Icon)");
-        assertTrue("The local file boxes are still handled here", listener.contains("case FOLDERS ->"));
+        assertTrue("NOVA's own home is not built behind Supernova's", !main.contains("BrowseSupportFragment"));
         check("AndroidManifest.xml", read(Path.of("AndroidManifest.xml")), REMOVED_OLD_LIBRARY_SCREENS, found);
         try (Stream<Path> sources = Files.walk(Path.of("src/main/java")))
         {

@@ -38,11 +38,11 @@ public class LibrarySortPreferencesTest {
                 LibrarySortPreferences.SHOW_WATCHED_DEFAULT));
         assertTrue(prefs.getBoolean(LibrarySortPreferences.TVSHOWS_SHOW_WATCHED_KEY,
                 LibrarySortPreferences.SHOW_WATCHED_DEFAULT));
-        assertEquals(com.archos.mediacenter.video.browser.loader.MoviesLoader.DEFAULT_SORT,
+        assertEquals(com.archos.mediacenter.video.data.LibraryRows.TITLE_SORT,
                 LibrarySortPreferences.MOVIES_DEFAULT_SORT);
-        assertEquals(com.archos.mediacenter.video.browser.loader.FilmsLoader.DEFAULT_SORT,
+        assertEquals(com.archos.mediacenter.video.data.LibraryRows.TITLE_SORT,
                 LibrarySortPreferences.FILMS_DEFAULT_SORT);
-        assertEquals(com.archos.mediacenter.video.browser.loader.AnimesLoader.DEFAULT_SORT,
+        assertEquals(com.archos.mediacenter.video.data.LibraryRows.TITLE_SORT,
                 LibrarySortPreferences.ANIMES_DEFAULT_SORT);
         assertEquals(com.archos.mediacenter.video.tvshow.TvshowSortOrderEntries.DEFAULT_SORT,
                 LibrarySortPreferences.TVSHOWS_DEFAULT_SORT);

@@ -29,6 +29,8 @@ public final class LibraryItemMenu
         /** P127 (owner, 11 Dec): every Home row's menu starts with Details (info icon), above Playback. */
         public boolean detailsFirst;
         public Runnable markWatched;
+        /** R245 (owner, 18 Dec): clears the watched mark and where you stopped; for a watched or started title. */
+        public Runnable resetWatch;
         public Runnable fixMatch;
         public Runnable remove;
         public Runnable delete;
@@ -86,22 +88,16 @@ public final class LibraryItemMenu
         if (spec.excludeFromHero != null)
         {
             rows.group("This Title");
-            if (spec.markWatched != null)
-            {
-                rows.add(watchedLabel(spec), "check", spec.markWatched);
-            }
+            watchRows(rows, spec);
             rows.add("Exclude from hero", "hero-exclude", spec.excludeFromHero);
             return rows;
         }
         rows.group("Library");
         if (spec.removeFromContinueWatching != null)
         {
-            rows.add("Remove from Continue Watching", "history", spec.removeFromContinueWatching);
+            rows.add("Remove from Continue Watching", "clock-minus", spec.removeFromContinueWatching);
         }
-        if (spec.markWatched != null)
-        {
-            rows.add(watchedLabel(spec), "check", spec.markWatched);
-        }
+        watchRows(rows, spec);
         if (spec.fixMatch != null)
         {
             rows.add("Fix match", "edit", spec.fixMatch);
@@ -118,11 +114,24 @@ public final class LibraryItemMenu
         return rows;
     }
 
-    /** P10 (owner, 27 Nov): a watched or started title offers Mark as unwatched; one not started, Mark as watched. */
-    static String watchedLabel(Spec spec)
+    /** R245: the one name for clearing the watched mark and the resume point, in every menu and notice. */
+    public static final String RESET = "Reset watch status";
+    public static final String RESET_ICON = "eye-reset";
+
+    /**
+     * R245 (owner, 18 Dec; replaces P10's wording): not started, Mark as watched; started, both; watched, Reset watch
+     * status.
+     */
+    private static void watchRows(Rows rows, Spec spec)
     {
-        return spec.watched || spec.started ? (spec.show ? "Mark show as unwatched" : "Mark as unwatched")
-                            : (spec.show ? "Mark show as watched" : "Mark as watched");
+        if (!spec.watched && spec.markWatched != null)
+        {
+            rows.add(spec.show ? "Mark show as watched" : "Mark as watched", "check", spec.markWatched);
+        }
+        if ((spec.watched || spec.started) && spec.resetWatch != null)
+        {
+            rows.add(RESET, RESET_ICON, spec.resetWatch);
+        }
     }
 
     /** Opens the menu beside the anchor; focus starts on the first row (Resume / Play). */
