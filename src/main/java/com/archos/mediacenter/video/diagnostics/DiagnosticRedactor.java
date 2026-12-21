@@ -30,10 +30,29 @@ public final class DiagnosticRedactor
     {
         if (value == null)
             return "";
+        if (plain(value))
+            return value;
         String clean = PATH.matcher(LOCATION.matcher(value).replaceAll("[location]")).replaceAll("[path]");
         clean = HEADER.matcher(clean).replaceAll("[redacted]");
         clean = redactAssignments(clean);
         return clean.length() > MAX ? clean.substring(0, MAX) + "\n[diagnostic text truncated at 256 KiB]" : clean;
+    }
+
+    /**
+     * P50 (0.159.5): most values are one word ("ready", "home.row"). Everything removed below holds a slash, a colon,
+     * an equals sign or a space, so a value with none of them has nothing to remove and skips the searches.
+     */
+    static boolean plain(String value)
+    {
+        if (value.length() > MAX)
+            return false;
+        for (int i = 0; i < value.length(); i++)
+        {
+            char c = value.charAt(i);
+            if (c == '/' || c == ':' || c == '=' || c <= ' ' || c > '~')
+                return false;
+        }
+        return true;
     }
 
     /** Scan each key/value once; long words and quoted values must not trigger regex backtracking. */

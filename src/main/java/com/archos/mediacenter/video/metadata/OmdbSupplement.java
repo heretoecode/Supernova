@@ -186,6 +186,12 @@ public final class OmdbSupplement
         return data == null ? Ratings.EMPTY : parse(data, data.optString("imdbID"), omdbKind(kind));
     }
 
+    /** R270: true when {@link #rated} and {@link #cached} answer from memory, so the screen's own thread may ask. */
+    public static boolean ready(Context context, String kind, long titleId)
+    {
+        return new OmdbRatingsCache(context, kind, titleId).ready();
+    }
+
     /**
      * P126: OMDb's "Rated" (a US rating) from the kept answer, or null. Only kept when the owner has entered an OMDb
      * key, so without one this is always null.

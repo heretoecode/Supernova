@@ -6,6 +6,8 @@ import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Process;
 
+import androidx.annotation.WorkerThread;
+
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 
 import java.io.File;
@@ -29,6 +31,7 @@ import java.util.concurrent.Executors;
 public final class CardPosters
 {
     static final String FOLDER = "card-posters";
+    static final String SCHEME = "card-poster";
     private static final ExecutorService MAKER = Executors.newSingleThreadExecutor(work -> {
         Thread thread = new Thread(() -> {
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
@@ -39,20 +42,53 @@ public final class CardPosters
     });
     private static final Set<String> QUEUED = Collections.synchronizedSet(new HashSet<>());
     private static volatile File folder;
+    private static volatile boolean handled;
 
     private CardPosters()
     {
     }
 
-    /** The card-sized copy when there is one, else the original. Only local poster files get copies. */
-    public static Uri prefer(Context context, Uri original, int width, int height)
+    /**
+     * R270 (0.159.5): what a card asks the picture loader for. No file is touched here, so the screen's own thread
+     * never waits for storage: {@link CardPosterRequestHandler} looks for the copy on the loader's thread, reads it or
+     * the original, and has the copy made. Artwork that isn't a local file is asked for as it is.
+     */
+    public static Uri request(Uri original, int width, int height)
+    {
+        if (!handled || original == null || width <= 0 || height <= 0 || !ArtworkRecovery.isLocalFile(original))
+            return original;
+        String path = original.getPath();
+        if (path == null || path.contains("/" + FOLDER + "/"))
+            return original;
+        return new Uri.Builder().scheme(SCHEME).authority("copy").path(path)
+            .appendQueryParameter("w", String.valueOf(width))
+            .appendQueryParameter("h", String.valueOf(height))
+            .build();
+    }
+
+    /** The original's own address inside a {@link #request}. */
+    static Uri original(Uri request)
+    {
+        return Uri.fromFile(new File(request.getPath()));
+    }
+
+    /** The loader now answers {@link #request}; until then a card asks for the original. */
+    static void handled(boolean answered)
+    {
+        handled = answered;
+    }
+
+    /** The card-sized copy when there is one, else the original. Reads storage: never on the screen's own thread. */
+    @WorkerThread
+    static Uri prefer(Context context, Uri original, int width, int height)
     {
         File copy = copyFile(context, original, width, height);
         return copy != null && copy.isFile() ? Uri.fromFile(copy) : original;
     }
 
     /** Makes the copy in the background, once, if the original is a local file and no copy exists yet. */
-    public static void make(Context context, Uri original, int width, int height)
+    @WorkerThread
+    static void make(Context context, Uri original, int width, int height)
     {
         File copy = copyFile(context, original, width, height);
         if (copy == null || copy.isFile() || !QUEUED.add(copy.getPath()))

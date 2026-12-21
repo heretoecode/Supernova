@@ -46,6 +46,7 @@ final class PreviewPlaybackLoading extends FrameLayout {
     PreviewPlaybackLoading(Context context, Intent intent, boolean curtain) {
         super(context);
         this.curtain = curtain;
+        source = Diagnostics.sourceType(intent == null ? null : intent.getData());
         setId(R.id.progress_indicator);
         setVisibility(VISIBLE);
         setBackground(new PreviewUtilityBackground(context));
@@ -267,6 +268,8 @@ final class PreviewPlaybackLoading extends FrameLayout {
     private long ageFor = -1;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final long createdAt = SystemClock.uptimeMillis();
+    /** P48: the kind of source being played, so the report can say how long each takes to its first picture. */
+    private final String source;
     private long begunAt = SystemClock.uptimeMillis();
     /** The facts line without the badge ("2019 · 2 h 51 min · Drama · Crime"). */
     private String details = "";
@@ -447,7 +450,8 @@ final class PreviewPlaybackLoading extends FrameLayout {
 
     private void reveal(String signal) {
         waitingForFrame = false;
-        Diagnostics.event("first_frame", "signal", signal, "ms", SystemClock.uptimeMillis() - begunAt);
+        Diagnostics.event("first_frame", "signal", signal, "ms", SystemClock.uptimeMillis() - begunAt,
+                          "source", source);
         animate()
             .alpha(0f)
             .setDuration(CROSS_FADE_MS)

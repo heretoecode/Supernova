@@ -1,0 +1,17 @@
+# P42 (0.159.5): Android compiles these ahead, when the app is installed or updated, instead of interpreting them the
+# first few times they run: starting up, Home, the library pages, Details, and the scrolling and pictures they use.
+HSPLcom/archos/mediacenter/video/CustomApplication;->**(**)**
+HSPLcom/archos/mediacenter/video/leanback/**->**(**)**
+HSPLcom/archos/mediacenter/video/browser/adapters/object/**->**(**)**
+HSPLcom/archos/mediacenter/video/data/**->**(**)**
+HSPLcom/archos/mediacenter/video/diagnostics/**->**(**)**
+HSPLcom/archos/mediacenter/video/metadata/**->**(**)**
+HSPLcom/archos/mediacenter/video/streaming/**->**(**)**
+HSPLcom/archos/mediaprovider/video/VideoProvider;->**(**)**
+HSPLcom/archos/mediaprovider/video/VideoOpenHelper;->**(**)**
+HSPLcom/squareup/picasso/**->**(**)**
+HSPLandroidx/leanback/widget/**->**(**)**
+HSPLandroidx/recyclerview/widget/**->**(**)**
+Lcom/archos/mediacenter/video/leanback/*;
+Lcom/archos/mediacenter/video/leanback/presenter/*;
+Lcom/archos/mediacenter/video/leanback/details/*;

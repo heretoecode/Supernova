@@ -872,6 +872,14 @@ public final class Diagnostics
     public static synchronized void clearAll(Context caller) throws IOException
     {
         context = caller.getApplicationContext();
+        synchronized (INCIDENT)
+        {
+            clearFiles(caller);
+        }
+    }
+
+    private static void clearFiles(Context caller) throws IOException
+    {
         synchronized (LOCK)
         {
             storageGeneration++;
@@ -1149,7 +1157,7 @@ public final class Diagnostics
             final String postTarget = !anomaly && now < captureUntil ? captureIncident : null;
             if (important(event) || anomaly)
                 IMPORTANT.execute(new NamedTask(event, () -> {
-                    synchronized (Diagnostics.class)
+                    synchronized (INCIDENT)
                     {
                         if (!enabled || generation != storageGeneration)
                             return;
@@ -1876,12 +1884,26 @@ public final class Diagnostics
             }
     }
 
-    private static synchronized void freeze(String reason)
+    /**
+     * P50 (0.159.5): guards the incident being kept. It was the class's own lock, which every event() takes, so the
+     * screen waited for these files to be written. Taken before LOCK, never the other way round.
+     */
+    private static final Object INCIDENT = new Object();
+
+    private static void freeze(String reason)
     {
         freeze(reason, new UiSnapshot(), FLIGHT.capture(SystemClock.elapsedRealtime()));
     }
 
-    private static synchronized void freeze(String reason, UiSnapshot state, DiagnosticFlightRecorder.Capture flight)
+    private static void freeze(String reason, UiSnapshot state, DiagnosticFlightRecorder.Capture flight)
+    {
+        synchronized (INCIDENT)
+        {
+            freezeHeld(reason, state, flight);
+        }
+    }
+
+    private static void freezeHeld(String reason, UiSnapshot state, DiagnosticFlightRecorder.Capture flight)
     {
         if (context == null)
             return;
@@ -2168,6 +2190,15 @@ public final class Diagnostics
         return DiagnosticRedactor.clean(value);
     }
 
+    /** P50 (0.159.5): each field name is judged once; it was matched against two new patterns for every event. */
+    private static final Map<String, Boolean> KEYS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static boolean keyAllowed(String key)
+    {
+        return key.matches("[a-z_]{1,48}") &&
+            !key.matches(".*(password|credential|token|secret|header|cookie|path|url|uri|api_key).*");
+    }
+
     private static String record(String event, Object... fields)
     {
         return recordWithContext(event, playback, appSession, lastOperation, fields);
@@ -2195,8 +2226,7 @@ public final class Diagnostics
             for (int i = 0; i + 1 < fields.length; i += 2)
             {
                 String key = String.valueOf(fields[i]);
-                if (!key.matches("[a-z_]{1,48}") ||
-                    key.matches(".*(password|credential|token|secret|header|cookie|path|url|uri|api_key).*"))
+                if (!KEYS.computeIfAbsent(key, Diagnostics::keyAllowed))
                     continue;
                 if ("elapsed_ms".equals(key))
                     key = "duration_ms";

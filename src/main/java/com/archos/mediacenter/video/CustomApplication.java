@@ -72,6 +72,7 @@ import com.archos.mediacenter.video.foundation.FoundationVersion;
 import com.archos.mediacenter.video.leanback.PreviewAutoScanPolicy;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewLibraryScan;
+import com.archos.mediacenter.video.leanback.presenter.CardPosterRequestHandler;
 import com.archos.mediacenter.video.picasso.SmbRequestHandler;
 import com.archos.mediacenter.video.picasso.ThumbnailRequestHandler;
 import com.archos.mediacenter.video.player.Player;
@@ -1013,13 +1014,14 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         // itself up to 4 threads on WiFi/Ethernet (see PicassoExecutorService.adjustThreadCount),
         // so a cores-based cap gives no real headroom on hexa/octa-core boxes. Cap at 2 regardless
         // of core count to guarantee slack for the UI thread during that launch burst.
-        ExecutorService picassoExecutor = Executors.newFixedThreadPool(2);
+        ExecutorService picassoExecutor = new com.squareup.picasso.ArtworkExecutor();
         try {
             if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.N_MR1) {
                 // for Android versions below 7.1.1 we need to trust letsencrypt certificates
                 Picasso.setSingletonInstance(new Picasso.Builder(mContext)
                         .addRequestHandler(new ThumbnailRequestHandler(mContext))
                         .addRequestHandler(new SmbRequestHandler(mContext))
+                        .addRequestHandler(new CardPosterRequestHandler(mContext))
                         .downloader(new TrustingOkHttp3Downloader(mContext))
                         .executor(picassoExecutor)
                         .memoryCache(ARTWORK_CACHE)
@@ -1028,6 +1030,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                 Picasso.setSingletonInstance(new Picasso.Builder(mContext)
                         .addRequestHandler(new ThumbnailRequestHandler(mContext))
                         .addRequestHandler(new SmbRequestHandler(mContext))
+                        .addRequestHandler(new CardPosterRequestHandler(mContext))
                         .executor(picassoExecutor)
                         .memoryCache(ARTWORK_CACHE)
                         .build());
