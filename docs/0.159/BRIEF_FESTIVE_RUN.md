@@ -134,13 +134,18 @@ From `docs/ROADMAP.md` (approved 15 Dec).
 ## If usage remains after 0.160.1 (owner, 21 Dec 2026)
 
 Before the final report, if the run still has usage (the 2x offer runs to 3 Jan), build these in order as
-**0.160.2**, signed with its own release notes, What's New entry and done-checklist lines like every step:
+**0.160.2** (owner, 21 Dec: anything needing nothing more from the owner is approved), signed with its own release notes, What's New entry and done-checklist lines like every step:
 1. **R94: studio and network logos from TMDB**, drawn white, as approved 11 Dec (`tv/03`, picture 6); the stand-in
    icons (step 1's TV icon and building) stay where TMDB has none. Take it off `docs/POLISH_AFTER_0160.md` once built.
 2. **P47: subtitle listing for network folders** back on (held out in 0.158.17 until SFTP playback is sound;
    ROADMAP › 0.160 item 3). Build it only if the engine and speed steps left SFTP playback sound (tests and the
    reports say so); otherwise list it as blocked with the reason.
-3. **Rules check of the three Ready features, in words only** (no mock-ups, no code): read
+3. **Subtitles for the hard of hearing (SDH: Prefer · Avoid · Either) and Hide spoilers** in Settings, approved
+   27 Nov (`docs/design/pages/SETTINGS.md`, mock-ups `settings-v3/tv/03`–`10`; parked until after 0.160, now
+   approved by the owner for this list, 21 Dec). Build to the sheet with RULES.md as it stands now; where the 27 Nov
+   drawings and today's rules differ, today's rules win: list each such difference in the judgement calls. Take them
+   off `docs/REVISIT_LATER.md` once built.
+4. **Rules check of the three Ready features, in words only** (no mock-ups, no code): read
    `docs/design/pages/ONBOARDING.md`, `TRAKT_ROW.md` and `USERS_TAGS.md` against `docs/design/RULES.md` as it stands
    and write every difference, screen by screen, with the proposed change, in `docs/0.160/READY_RULES_CHECK.md`
    for the owner to discuss. Nothing is redrawn until the owner has read it.
