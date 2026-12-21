@@ -60,9 +60,8 @@ public class AboutCreditsTest
         {
             assertTrue(declarations.group(1), byId.containsKey(declarations.group(1)));
         }
-        JSONObject nativeLock = json(".github/build/native-supernova156.lock.json");
-        JSONArray nativeSources = nativeLock.getJSONObject("sources").getJSONObject("third_party_native_stack")
-                                     .getJSONArray("sources");
+        JSONObject nativeLock = json(".github/build/engine-supernova159.lock.json");
+        JSONArray nativeSources = nativeLock.getJSONArray("sources");
         for (int i = 0; i < nativeSources.length(); i++)
         {
             JSONObject source = nativeSources.getJSONObject(i);
@@ -72,18 +71,25 @@ public class AboutCreditsTest
             if (version.isEmpty() || version.equals("null"))
                 version = source.getString("commit");
             if (source.getString("name").equals("opus"))
-                version = "1.6.1-84-g084bb732";
+                version = nativeLock.getString("opus_version");
             assertEquals(id, version, byId.get(id).version);
         }
-        assertEquals(nativeLock.getJSONObject("sources").getJSONObject("avos").getString("commit"),
-            byId.get("module:avos").version);
-        JSONObject wrappers = nativeLock.getJSONObject("wrapper_sources");
-        assertEquals(wrappers.getJSONObject("FileCoreLibrary").getString("commit"),
-            byId.get("module:FileCoreLibrary").version);
-        assertEquals(wrappers.getJSONObject("native/libnativehelper").getString("commit"),
-            byId.get("module:libnativehelper").version);
-        assertEquals(wrappers.getJSONObject("native/audiocompress").getString("commit"),
-            byId.get("native:AudioCompress").version);
+        Map<String, String> commits = new HashMap<>();
+        JSONArray modules = nativeLock.getJSONArray("modules");
+        for (int i = 0; i < modules.length(); i++)
+            commits.put(modules.getJSONObject(i).getString("name"), modules.getJSONObject(i).getString("commit"));
+        JSONArray libraries = json(".github/build/libraries.json").getJSONArray("libraries");
+        for (int i = 0; i < libraries.length(); i++)
+        {
+            String name = libraries.getJSONObject(i).getString("name");
+            String commit = libraries.getJSONObject(i).getString("commit");
+            assertEquals(name, commit, byId.get("module:" + name).version);
+            assertEquals("The engine and the app are built from one " + name, commit,
+                commits.getOrDefault(name, commit));
+        }
+        assertEquals(commits.get("native/avos"), byId.get("module:avos").version);
+        assertEquals(commits.get("native/libnativehelper"), byId.get("module:libnativehelper").version);
+        assertEquals(commits.get("native/audiocompress"), byId.get("native:AudioCompress").version);
         JSONArray credits = json("assets/" + AboutCredits.ASSET).getJSONArray("entries");
         for (int i = 0; i < credits.length(); i++)
         {
@@ -145,7 +151,7 @@ public class AboutCreditsTest
     public void releaseHistoryHasBothVersionsWithoutClaimingAnUnsignedReleaseIsShipped() throws Exception
     {
         JSONObject history = json("assets/foundation/release-history.json");
-        assertEquals("0.159.5", history.getJSONObject("current").getString("version"));
+        assertEquals("0.159.6", history.getJSONObject("current").getString("version"));
         assertEquals("docs/0.159/", history.getJSONObject("current").getString("documentation"));
         JSONObject previous = history.getJSONArray("history").getJSONObject(0);
         assertEquals("0.158", previous.getString("version"));

@@ -9,8 +9,13 @@ import com.archos.medialib.AvosMediaPlayer;
 import com.archos.medialib.IMediaPlayer;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 /** 0.159.6 (NOVA 1099ea1, 7f583da): how far the sound can be held back follows what the engine really sends out. */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = android.app.Application.class, sdk = 33)
 public class AudioOutputStateTest
 {
     @Test

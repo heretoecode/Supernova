@@ -52,6 +52,9 @@ only); numbers − +; › for rows that open a list. Never scrolls.
 - **Subtitles:** Subtitle Selection: Subtitles (switch) · Subtitle track (language + pills ›) · Download subtitles ›
   · Subtitle delay (− +). Subtitle Appearance: Text size (stepper) · Text colour (dots) · Vertical position (− +) ·
   Outline (switch) · Background (switch) · Background opacity (stepper). This Show: Remember for this show.
+  A **picture track** (Blu-ray PGS, DVD VobSub; 0.159.6, Brief B item 10) shows two rows there instead: **Vertical
+  position** (− +, steps of 5%: Original, Raised 5%, Lowered 5%, Top, Bottom) and **Size** (‹ ›, 50% to 300%); the real
+  subtitles stay on screen while they are open.
 - **Audio:** Audio Selection: Audio track (language + pills ›). Audio Adjustments: Audio delay (− +) · Audio boost
   (Off · Low · Medium · High) · Night mode · Spatial audio (switches). This Show: Remember for this show.
 - **Playback:** Picture and Speed: Format · Speed. Playing On: Stop playing at · Still watching? · Play mode ·
