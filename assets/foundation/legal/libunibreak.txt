@@ -1,5 +1,5 @@
 libunibreak libunibreak_8_0
-Exact source: 28a2756b864c343f438cd22537d49d394d4666a5
+Exact source: ff24f284a567a006c183b3507b6c650d6ec68b94
 
 
 LICENCE

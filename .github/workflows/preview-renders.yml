@@ -11,10 +11,6 @@ on:
 permissions:
   contents: write
   actions: read
-env:
-  ENGINE_RUN: 41848351713
-  ENGINE_SOURCE: a8c82ae523533e8dc92cc30c203212f08a491148
-  ENGINE_ARCHIVE_SHA256: 42e1990bc5e584747242ecffc8d83d1244f55b9babf72ebeaa3a4be272d2e738
 concurrency:
   group: preview-renders
   cancel-in-progress: true
@@ -34,25 +30,29 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Download the reviewed arm64 engine
+      - name: Read the pinned engine
+        id: engine
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PYENGINE'
+          import json
+          pin = json.load(open('nova/Video/.github/build/engine-supernova159.release.json'))
+          print('run=' + str(pin['run']))
+          print('artifact=' + pin['artifact'])
+          PYENGINE
+      - name: Download the pinned arm64 engine
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: supernova-0156-native-arm64-v8a
+          name: ${{ steps.engine.outputs.artifact }}
           path: engine
-          run-id: ${{ env.ENGINE_RUN }}
+          run-id: ${{ steps.engine.outputs.run }}
           github-token: ${{ github.token }}
       - name: Prepare dependency source (same as conformance)
         run: |
           set -euo pipefail
-          python3 nova/Video/.github/build/prepare-supernova155-workspace.py --root nova
-          git -C nova/Video worktree add --detach "$RUNNER_TEMP/engine-recipe" "$ENGINE_SOURCE"
-          python3 "$RUNNER_TEMP/engine-recipe/.github/build/package-supernova156-native.py" --root nova \
-            --archive engine/_temp/native156/delivery/Supernova_0.156_native_arm64-v8a.tar.gz \
-            --archive-sha256 "$ENGINE_ARCHIVE_SHA256" --source-commit "$ENGINE_SOURCE" \
-            --evidence "$RUNNER_TEMP/native155/packaging-inputs.json" > /dev/null
+          python3 nova/Video/.github/build/prepare-supernova159-workspace.py --root nova
+          python3 nova/Video/.github/build/install-supernova159-engine.py --root nova --artifact engine \
+            --evidence "$RUNNER_TEMP/engine-evidence/packaging-inputs.json"
           python3 nova/Video/.github/build/build-supernova146-jetty.py --workspace nova/Video/build/supernova146-jetty
-          git -C nova/FileCoreLibrary apply "$GITHUB_WORKSPACE/nova/Video/.github/build/next-filecore-test-fixtures.patch"
-          git -C nova/MediaLib apply "$GITHUB_WORKSPACE/nova/Video/.github/build/next-medialib-test-fixtures.patch"
       - name: Run requested capture tests
         run: |
           set +e -uo pipefail

@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: lint-report
   cancel-in-progress: true
@@ -28,18 +29,28 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Download pinned source-built native artifacts
+      - name: Read the pinned engine
+        id: engine
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PYENGINE'
+          import json
+          pin = json.load(open('nova/Video/.github/build/engine-supernova159.release.json'))
+          print('run=' + str(pin['run']))
+          print('artifact=' + pin['artifact'])
+          PYENGINE
+      - name: Download the pinned arm64 engine
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          pattern: supernova-0146-native-*
-          path: native-artifacts
-          run-id: 40843685431
+          name: ${{ steps.engine.outputs.artifact }}
+          path: engine
+          run-id: ${{ steps.engine.outputs.run }}
           github-token: ${{ github.token }}
       - name: Prepare dependency source
         run: |
           set -euo pipefail
-          python3 nova/Video/.github/build/prepare-supernova146-workspace.py --root nova
-          python3 nova/Video/.github/build/package-supernova146-native.py --root nova --artifacts native-artifacts --workspace "$RUNNER_TEMP/native146-packaging" > /dev/null
+          python3 nova/Video/.github/build/prepare-supernova159-workspace.py --root nova
+          python3 nova/Video/.github/build/install-supernova159-engine.py --root nova --artifact engine \
+            --evidence "$RUNNER_TEMP/engine-evidence/packaging-inputs.json"
           python3 nova/Video/.github/build/build-supernova146-jetty.py --workspace nova/Video/build/supernova146-jetty
       - name: Run Android lint
         run: |
@@ -47,7 +58,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' > /dev/null
           cd nova/Video
           chmod +x gradlew
-          ./gradlew lintNoamazonRelease -PfoundationVerify -PsupernovaQa -Puniversal --no-daemon --max-workers=4 \
+          ./gradlew lintNoamazonRelease -PfoundationVerify -PsupernovaQa -Puniversal -Parm64only --no-daemon --max-workers=4 \
             -x :FileCoreLibrary:ndkBuild -x :MediaLib:ndkBuild > "$RUNNER_TEMP/gradle.log" 2>&1
           echo "gradle exit=$?" | tee "$RUNNER_TEMP/lint-exit"
           grep -E "BUILD|Lint found|errors|warnings" "$RUNNER_TEMP/gradle.log" | tail -20 | tee -a "$RUNNER_TEMP/lint-exit"

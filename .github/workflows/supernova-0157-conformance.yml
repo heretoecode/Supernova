@@ -1,7 +1,6 @@
 name: Supernova 0.157 unsigned conformance
-# 0.157: app source of this branch + the reviewed prebuilt engine from native run 41848351713 (built from a8c82ae52;
-# archive SHA-256 42e1990b…ae8c), installed with that commit's own packaging recipe. Checks the APK is 0.159.5 (1611).
-# MediaLib/FileCore are prepared exactly as 0.154, without the retired avos source patches.
+# The app of this branch, its libraries at the commits in libraries.json and the engine pinned in
+# engine-supernova159.release.json. Checks the APK is 0.159.6 (1612).
 on:
   push:
     branches: [claude/supernova-github-access-yfhe89]
@@ -13,10 +12,6 @@ concurrency:
 permissions:
   contents: read
   actions: read
-env:
-  ENGINE_RUN: 41848351713
-  ENGINE_SOURCE: a8c82ae523533e8dc92cc30c203212f08a491148
-  ENGINE_ARCHIVE_SHA256: 42e1990bc5e584747242ecffc8d83d1244f55b9babf72ebeaa3a4be272d2e738
 jobs:
   conformance:
     runs-on: ubuntu-latest
@@ -33,25 +28,29 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Download the reviewed arm64 engine
+      - name: Read the pinned engine
+        id: engine
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PYENGINE'
+          import json
+          pin = json.load(open('nova/Video/.github/build/engine-supernova159.release.json'))
+          print('run=' + str(pin['run']))
+          print('artifact=' + pin['artifact'])
+          PYENGINE
+      - name: Download the pinned arm64 engine
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: supernova-0156-native-arm64-v8a
+          name: ${{ steps.engine.outputs.artifact }}
           path: engine
-          run-id: ${{ env.ENGINE_RUN }}
+          run-id: ${{ steps.engine.outputs.run }}
           github-token: ${{ github.token }}
       - name: Prepare dependency source and install the verified engine
         run: |
           set -euo pipefail
-          python3 nova/Video/.github/build/prepare-supernova155-workspace.py --root nova
-          git -C nova/Video worktree add --detach "$RUNNER_TEMP/engine-recipe" "$ENGINE_SOURCE"
-          python3 "$RUNNER_TEMP/engine-recipe/.github/build/package-supernova156-native.py" --root nova \
-            --archive engine/_temp/native156/delivery/Supernova_0.156_native_arm64-v8a.tar.gz \
-            --archive-sha256 "$ENGINE_ARCHIVE_SHA256" --source-commit "$ENGINE_SOURCE" \
-            --evidence "$RUNNER_TEMP/native155/packaging-inputs.json" 2>&1 | tee native155-packaging.log
+          python3 nova/Video/.github/build/prepare-supernova159-workspace.py --root nova
+          python3 nova/Video/.github/build/install-supernova159-engine.py --root nova --artifact engine \
+            --evidence "$RUNNER_TEMP/engine-evidence/packaging-inputs.json"
           python3 nova/Video/.github/build/build-supernova146-jetty.py --workspace nova/Video/build/supernova146-jetty
-          git -C nova/FileCoreLibrary apply "$GITHUB_WORKSPACE/nova/Video/.github/build/next-filecore-test-fixtures.patch"
-          git -C nova/MediaLib apply "$GITHUB_WORKSPACE/nova/Video/.github/build/next-medialib-test-fixtures.patch"
       - name: Validate release history and source contracts before compiling
         run: python3 nova/Video/.github/build/verify-next-qa.py --root nova
       - name: Complete application and library tests, lint and unsigned APK build
@@ -86,16 +85,16 @@ jobs:
           test "${#apks[@]}" = 1
           analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
           test "$("$analyzer" manifest application-id "${apks[0]}")" = app.supernova.player
-          test "$("$analyzer" manifest version-name "${apks[0]}")" = 0.159.5
-          test "$("$analyzer" manifest version-code "${apks[0]}")" = 1611
-          python3 .github/build/verify-supernova155-native-apk.py --apk "${apks[0]}" --evidence "$RUNNER_TEMP/native155/packaging-inputs.json" | tee build/native155-apk.txt
+          test "$("$analyzer" manifest version-name "${apks[0]}")" = 0.159.6
+          test "$("$analyzer" manifest version-code "${apks[0]}")" = 1612
+          python3 .github/build/verify-supernova155-native-apk.py --apk "${apks[0]}" --evidence "$RUNNER_TEMP/engine-evidence/packaging-inputs.json" | tee build/native155-apk.txt
           mkdir -p "$GITHUB_WORKSPACE/delivery"
-          cp "${apks[0]}" "$GITHUB_WORKSPACE/delivery/Supernova_0.159.5_unsigned.apk"
+          cp "${apks[0]}" "$GITHUB_WORKSPACE/delivery/Supernova_0.159.6_unsigned.apk"
           python3 - "$GITHUB_WORKSPACE/delivery" <<'PYREC'
-          import glob,hashlib,json,subprocess,sys,os
+          import glob,hashlib,json,subprocess,sys
           import xml.etree.ElementTree as ET
           from pathlib import Path
-          d=Path(sys.argv[1]);apk=d/'Supernova_0.159.5_unsigned.apk'
+          d=Path(sys.argv[1]);apk=d/'Supernova_0.159.6_unsigned.apk'
           def suite(pattern):
               t=f=e=s=0;classes=set()
               for x in glob.glob(pattern,recursive=True):
@@ -108,14 +107,14 @@ jobs:
           lint_errors=0
           for x in glob.glob('build/reports/lint-results*.xml'):
               lint_errors+=sum(1 for i in ET.parse(x).getroot().iter('issue') if i.get('severity') in ('Error','Fatal'))
-          rec={'schema':1,'version_name':'0.159.5','version_code':1611,'application_id':'app.supernova.player',
+          rec={'schema':1,'version_name':'0.159.6','version_code':1612,'application_id':'app.supernova.player',
                'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                'signed':False,'apk_sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),'apk_bytes':apk.stat().st_size,
                'unit':{k:app[k] for k in ('tests','failures','errors','skipped')},'unit_classes':app['classes'],
                'library_suites':{'MediaLib':{k:v for k,v in suite('../MediaLib/build/test-results/**/*.xml').items() if k!='classes'},
                                  'FileCoreLibrary':{k:v for k,v in suite('../FileCoreLibrary/build/test-results/**/*.xml').items() if k!='classes'}},
                'lint_errors':lint_errors,'tooling':json.loads(Path('build/tooling-results.json').read_text()),
-               'engine':{'run':int(os.environ['ENGINE_RUN']),'source_commit':os.environ['ENGINE_SOURCE'],'archive_sha256':os.environ['ENGINE_ARCHIVE_SHA256']},
+               'engine':json.loads(Path('.github/build/engine-supernova159.release.json').read_text()),
                'engine_apk_check':Path('build/native155-apk.txt').read_text()}
           (d/'unsigned-conformance.json').write_text(json.dumps(rec,indent=2)+'\n');print(json.dumps({k:v for k,v in rec.items() if k!='unit_classes'},indent=2))
           PYREC
@@ -146,8 +145,7 @@ jobs:
         with:
           name: supernova-0157-conformance-evidence
           path: |
-            native155-packaging.log
-            ${{ runner.temp }}/native155/packaging-inputs.json
+            ${{ runner.temp }}/engine-evidence/packaging-inputs.json
             nova/Video/build/supernova155-conformance.log
             nova/Video/build/tooling-results.json
             nova/Video/build/ratchets.txt
@@ -158,7 +156,7 @@ jobs:
             nova/Video/build/reports/preview-ui/**
             nova/MediaLib/build/test-results/**
             nova/FileCoreLibrary/build/test-results/**
-            nova/supernova155-source-preparation.json
+            nova/libraries-receipt.json
             test-thread-dumps.txt
           if-no-files-found: warn
       - name: Name the R8 mapping file by its map id (step 4 item 3, readable crash traces)
