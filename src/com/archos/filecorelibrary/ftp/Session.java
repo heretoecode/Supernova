@@ -169,6 +169,7 @@ public class Session {
             // Never retry on authentication failure
             throw e;
         } catch (IOException e) {
+            com.archos.filecorelibrary.TransportOperationTrace.retry();
             log.warn("getNewFTPClient: connection to {} failed ({}), retrying once", path, e.getMessage());
             try {
                 return connectNewFTPClient(path, mode);
@@ -249,6 +250,7 @@ public class Session {
             // Never retry on authentication failure
             throw e;
         } catch (IOException e) {
+            com.archos.filecorelibrary.TransportOperationTrace.retry();
             log.warn("getNewFTPSClient: connection to {} failed ({}), retrying once", path, e.getMessage());
             try {
                 return connectNewFTPSClient(path, mode);

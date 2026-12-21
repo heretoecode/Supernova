@@ -27,6 +27,7 @@ import org.slf4j.LoggerFactory;
 
 import com.archos.filecorelibrary.AuthenticationException;
 import com.archos.filecorelibrary.TransportReadObserver;
+import com.archos.filecorelibrary.TransportOperationTrace;
 import com.archos.filecorelibrary.FileEditor;
 import android.net.Uri;
 
@@ -182,7 +183,25 @@ public class FtpFileEditor extends FileEditor {
     }
 
     @Override
-    public InputStream getInputStream() throws AuthenticationException, SocketException, IOException {
+    public InputStream getInputStream() throws AuthenticationException, SocketException, IOException
+    {
+        try (TransportOperationTrace operation = TransportOperationTrace.begin(
+            "ftps".equalsIgnoreCase(mUri.getScheme()) ?
+                TransportReadObserver.Protocol.FTPS : TransportReadObserver.Protocol.FTP))
+        {
+            try
+            {
+                return operation.observe(observedgetInputStream());
+            }
+            catch (Exception | Error failure)
+            {
+                operation.failed(failure);
+                throw failure;
+            }
+        }
+    }
+
+    private InputStream observedgetInputStream() throws AuthenticationException, SocketException, IOException {
         if (log.isDebugEnabled()) log.debug("getInputStream: {}", mUri.getPath());
         FTPClient ftp = null;
         try {
@@ -206,7 +225,25 @@ public class FtpFileEditor extends FileEditor {
     }
 
     @Override
-    public InputStream getInputStream(long from) throws Exception {
+    public InputStream getInputStream(long from) throws Exception
+    {
+        try (TransportOperationTrace operation = TransportOperationTrace.begin(
+            "ftps".equalsIgnoreCase(mUri.getScheme()) ?
+                TransportReadObserver.Protocol.FTPS : TransportReadObserver.Protocol.FTP))
+        {
+            try
+            {
+                return operation.observe(observedgetInputStream(from));
+            }
+            catch (Exception | Error failure)
+            {
+                operation.failed(failure);
+                throw failure;
+            }
+        }
+    }
+
+    private InputStream observedgetInputStream(long from) throws Exception {
         if (log.isDebugEnabled()) log.debug("getInputStream: {} from {}", mUri.getPath(), from);
         FTPClient ftp = null;
         try {

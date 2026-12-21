@@ -18,6 +18,7 @@ import android.net.Uri;
 import android.util.Log;
 
 import com.archos.filecorelibrary.TransportReadObserver;
+import com.archos.filecorelibrary.TransportOperationTrace;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.OwnedStreams;
 import com.archos.filecorelibrary.ReadOptions;
@@ -87,7 +88,24 @@ public class SftpFileEditor  extends FileEditor{
         }
     }
 
-    private InputStream openInputStream(long from, ReadOptions options) throws JSchException, SftpException {
+    private InputStream openInputStream(long from, ReadOptions options) throws JSchException, SftpException
+    {
+        try (TransportOperationTrace operation = TransportOperationTrace.begin(
+            TransportReadObserver.Protocol.SFTP))
+        {
+            try
+            {
+                return operation.observe(observedopenInputStream(from, options));
+            }
+            catch (Exception | Error failure)
+            {
+                operation.failed(failure);
+                throw failure;
+            }
+        }
+    }
+
+    private InputStream observedopenInputStream(long from, ReadOptions options) throws JSchException, SftpException {
         if (from < 0) throw new IllegalArgumentException("Negative file offset");
         Channel channel = SFTPSession.getInstance().getSFTPChannel(mUri);
         try {

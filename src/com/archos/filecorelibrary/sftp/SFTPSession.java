@@ -167,6 +167,7 @@ public class SFTPSession {
                     if (log.isDebugEnabled()) log.debug("getSession: reconnecting stale session for {}", path);
                     session.connect();
                 } catch (JSchException e1) {
+                    com.archos.filecorelibrary.TransportOperationTrace.retry();
                     log.warn("getSession: failed to reconnect stale session for {}, removing and retrying", path, e1);
                     removeSession(path);
                     return getSession(path);

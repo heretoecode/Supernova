@@ -27,6 +27,7 @@ import jcifs.smb.SmbFileInputStream;
 import jcifs.smb.SmbFileOutputStream;
 
 import com.archos.filecorelibrary.TransportReadObserver;
+import com.archos.filecorelibrary.TransportOperationTrace;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.FileUtils;
 
@@ -66,12 +67,46 @@ public class JcifsFileEditor extends FileEditor{
     }
 
     @Override
-    public InputStream getInputStream() throws IOException {
+    public InputStream getInputStream() throws IOException
+    {
+        try (TransportOperationTrace operation = TransportOperationTrace.begin(
+            TransportReadObserver.Protocol.SMB))
+        {
+            try
+            {
+                return operation.observe(observedgetInputStream());
+            }
+            catch (Exception | Error failure)
+            {
+                operation.failed(failure);
+                throw failure;
+            }
+        }
+    }
+
+    private InputStream observedgetInputStream() throws IOException {
         return TransportReadObserver.observe(TransportReadObserver.Protocol.SMB,new SmbFileInputStream(getSmbFile(mUri).smbFile));
     }
 
     @Override
-    public InputStream getInputStream(long from) throws Exception {
+    public InputStream getInputStream(long from) throws Exception
+    {
+        try (TransportOperationTrace operation = TransportOperationTrace.begin(
+            TransportReadObserver.Protocol.SMB))
+        {
+            try
+            {
+                return operation.observe(observedgetInputStream(from));
+            }
+            catch (Exception | Error failure)
+            {
+                operation.failed(failure);
+                throw failure;
+            }
+        }
+    }
+
+    private InputStream observedgetInputStream(long from) throws Exception {
         InputStream is = new SmbFileInputStream(getSmbFile(mUri).smbFile);
         is.skip(from);
         return TransportReadObserver.observe(TransportReadObserver.Protocol.SMB,is);

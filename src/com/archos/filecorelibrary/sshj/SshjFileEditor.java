@@ -22,6 +22,7 @@ import android.net.Uri;
 
 import com.archos.filecorelibrary.AuthenticationException;
 import com.archos.filecorelibrary.TransportReadObserver;
+import com.archos.filecorelibrary.TransportOperationTrace;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.OwnedStreams;
 import com.archos.filecorelibrary.ReadOptions;
@@ -64,7 +65,24 @@ public class SshjFileEditor extends FileEditor {
     }
 
     @Override
-    public InputStream getInputStream(long from, ReadOptions options) throws Exception {
+    public InputStream getInputStream(long from, ReadOptions options) throws Exception
+    {
+        try (TransportOperationTrace operation = TransportOperationTrace.begin(
+            TransportReadObserver.Protocol.SSHJ))
+        {
+            try
+            {
+                return operation.observe(observedgetInputStream(from, options));
+            }
+            catch (Exception | Error failure)
+            {
+                operation.failed(failure);
+                throw failure;
+            }
+        }
+    }
+
+    private InputStream observedgetInputStream(long from, ReadOptions options) throws Exception {
         if (from < 0) throw new IllegalArgumentException("Negative file offset");
         RemoteFile file = SshjUtils.peekInstance().getSFTPClient(mUri).open(getSftpPath(mUri));
         try {

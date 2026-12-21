@@ -547,6 +547,15 @@ public class FileUtils {
     }
 
     // dump database to storage
+    private static volatile java.util.function.BiFunction<Context, String, File> databaseLocator =
+        Context::getDatabasePath;
+
+    /** Optional application storage mapping; applies only to the explicit database export helper. */
+    public static void installDatabaseLocator(java.util.function.BiFunction<Context, String, File> locator)
+    {
+        databaseLocator = locator == null ? Context::getDatabasePath : locator;
+    }
+
     public static void backupDatabase(Context context, String dbFileName) {
         try {
             File sdCard = context.getExternalFilesDir(null);
@@ -559,7 +568,7 @@ public class FileUtils {
                 String currentDbPath = String.format(Locale.ROOT, "//data//%s//databases//%s",
                         packageName, dbFileName);
                 String backupDbPath = String.format(Locale.ROOT, "%s-%s", packageName, dbFileName);
-                File currentDb = new File(dataDir, currentDbPath);
+                File currentDb = databaseLocator.apply(context, dbFileName);
                 File backupDb = new File(sdCard, backupDbPath);
 
                 if (currentDb.exists()) {

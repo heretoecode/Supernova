@@ -20,6 +20,7 @@ import android.content.Context;
 import android.net.Uri;
 
 import com.archos.filecorelibrary.TransportReadObserver;
+import com.archos.filecorelibrary.TransportOperationTrace;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.OwnedStreams;
 import com.archos.filecorelibrary.FileUtils;
@@ -62,7 +63,25 @@ public class WebdavFileEditor extends FileEditor {
     }
 
     @Override
-    public InputStream getInputStream(long from) throws Exception {
+    public InputStream getInputStream(long from) throws Exception
+    {
+        try (TransportOperationTrace operation = TransportOperationTrace.begin(
+            "webdavs".equalsIgnoreCase(mUri.getScheme()) ?
+                TransportReadObserver.Protocol.WEBDAVS : TransportReadObserver.Protocol.WEBDAV))
+        {
+            try
+            {
+                return operation.observe(observedgetInputStream(from));
+            }
+            catch (Exception | Error failure)
+            {
+                operation.failed(failure);
+                throw failure;
+            }
+        }
+    }
+
+    private InputStream observedgetInputStream(long from) throws Exception {
         var uri = WebdavFile2.uriToHttp(mUri);
         if (log.isTraceEnabled()) log.trace("getInputStream: requesting length for {}", uri);
         var reqBuilder = new Request.Builder()
@@ -76,6 +95,7 @@ public class WebdavFileEditor extends FileEditor {
         var req = reqBuilder.build();
         var call = mHttpClient.newCall(req);
         var resp = call.execute();
+        TransportOperationTrace.response(resp.code());
         try {
             if (from >= 0) {
                 if (resp.code() == 416) {

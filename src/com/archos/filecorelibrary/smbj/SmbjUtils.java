@@ -290,6 +290,7 @@ public class SmbjUtils {
             lock.readLock().unlock();
         }
         if (!isRetryable.test(firstError)) throw firstError;
+        com.archos.filecorelibrary.TransportOperationTrace.retry();
         log.warn("{}: error (out of credits or transport) for {}, resetting connection and retrying", tag, uri, firstError);
         // must not hold the read lock while resetting (a thread cannot upgrade its own read lock to
         // a write lock without releasing it first, that would deadlock waiting on itself)

@@ -23,6 +23,7 @@ import android.net.Uri;
 import com.archos.environment.ObservableInputStream;
 import com.archos.environment.ObservableOutputStream;
 import com.archos.filecorelibrary.TransportReadObserver;
+import com.archos.filecorelibrary.TransportOperationTrace;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.ReadOptions;
 import com.archos.filecorelibrary.OwnedStreams;
@@ -84,7 +85,24 @@ public class SmbjFileEditor extends FileEditor {
         return getInputStream(0, options);
     }
 
-    @Override public InputStream getInputStream(long from, ReadOptions options) throws Exception {
+    @Override public InputStream getInputStream(long from, ReadOptions options) throws Exception
+    {
+        try (TransportOperationTrace operation = TransportOperationTrace.begin(
+            TransportReadObserver.Protocol.SMBJ))
+        {
+            try
+            {
+                return operation.observe(observedgetInputStream(from, options));
+            }
+            catch (Exception | Error failure)
+            {
+                operation.failed(failure);
+                throw failure;
+            }
+        }
+    }
+
+    private InputStream observedgetInputStream(long from, ReadOptions options) throws Exception {
         if (from < 0) throw new IllegalArgumentException("Negative file offset");
         File file = openReadOnlyFile(requireUtils(), options);
         try {
