@@ -1,13 +1,15 @@
 # Brief: the festive run, four builds in steps (owner, 19 Dec 2026)
 
-**Order changed (owner, 21 Dec 2026; overrides the order and version numbers below).** Build in this order:
-**step 1 (0.159.4, refinement) → step 3 (0.159.5, speed) → STOP → step 2 (0.159.6, engine) → step 4 (0.160.1).**
-- **No stop between step 1 and step 3.** When 0.159.4 is signed and its paperwork done, carry straight on with
-  step 3's NOVA check and items as 0.159.5. Step 3's NOVA check covers only what is new since step 1's.
-- **Stop after 0.159.5 is signed** (one short message, as in "How the run goes" › 6): the owner raises the thinking
-  level for steps 2 and 4, then answers "continue".
-- **Step 2 then step 4 may run without a stop between them** if the owner says so when continuing; otherwise stop
-  after 0.159.6 as usual.
+**Order changed (owner, 21 Dec 2026, evening; replaces the earlier 21 Dec wording and overrides the order, the
+version numbers and every "Stop" below).** Build in this order, **with no stops at all**:
+**step 1 (0.159.4, refinement) → step 3 (0.159.5, speed) → step 2 (0.159.6, engine) → step 4 (0.160.1).**
+- The owner raised the thinking level for the whole run (21 Dec), so nothing waits for them.
+- After each step is signed and its paperwork done, post one short line (what was built, run numbers, where the APK
+  is, anything not proven) and **carry straight on** with the next step's NOVA check and items. Each later NOVA
+  check covers only what is new since the last one.
+- Stop only at the very end, after 0.160.1 is signed: then the final report ("At the very end").
+- An hourly scheduled nudge from the owner restarts the run if it stops (usage limit or anything else): on it, git
+  pull, re-read this block and carry on from where you left off.
 - Step 3 now comes before the engine: its "faster playback start" number is measured on the old engine, so step 4
   re-measures playback start after the engine build and records both numbers in its done checklist.
 - R270's main-thread artwork work, if moved out of step 1, goes to step 3 as before (now the very next build).
