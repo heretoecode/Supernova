@@ -36,8 +36,16 @@ public class OfficialTitleBindingTest {
     private int captures;
     @Rule public TestName name = new TestName();
 
+    private List<okhttp3.Interceptor> realInterceptors;
+
     @Before
     public void setup() throws Exception {
+        // R218 fetches a missing logo for next time: without this a build machine asked the real TMDB for it.
+        okhttp3.OkHttpClient client = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "HTTP");
+        realInterceptors = client.interceptors();
+        ReflectionHelpers.setField(client, "interceptors", List.<okhttp3.Interceptor>of(chain -> {
+            throw new IOException("No network in this test");
+        }));
         previous = Locale.getDefault();
         Locale.setDefault(Locale.US);
         settle();
@@ -61,6 +69,8 @@ public class OfficialTitleBindingTest {
     @After
     public void teardown() throws Exception {
         settle();
+        okhttp3.OkHttpClient client = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "HTTP");
+        ReflectionHelpers.setField(client, "interceptors", realInterceptors);
         host.pause().stop().destroy();
         Locale.setDefault(previous);
     }

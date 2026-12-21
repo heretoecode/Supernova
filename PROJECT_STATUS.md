@@ -1,5 +1,9 @@
 # Supernova — project status
 
+**21 December 2026 (discussion): the three Ready features redrawn on today's rules** (onboarding v5, Trakt list
+row v4, users and tags v8; Drive "2026-12-21 …"; page sheets updated). Waiting for the owner's check; then ready to
+build. The festive run's 0.160.2 item 4 (words-only rules check) is dropped as redundant.
+
 **20 December 2026: 0.159.3 (code 1609) SIGNED** by run 50576882745 from conformance run 50571544628 (every test
 passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). `BRIEF_0159_3.md`, all 4 items:
 the hero placed from the layout alone (R240, with R199/R226), the slide's full time (R241), every logo request

@@ -3,7 +3,8 @@
 The one place to build users and tags from. Discussed 15–18 Nov (`docs/REVISIT_LATER.md` › Profiles, Tags and views,
 rounds 1–8), settled 30 Nov; redrawn on today's rules 30 Nov – 2 Dec and **approved by the owner 2 Dec**: mock-ups
 `users-tags-v7/tv/01`–`17` plus `16b`, `16c` (Drive "2026-11-30 Users and tags v7"; for 01, 04, 05, 06, 10, 12, 13 the "v2" files are the
-latest). This sheet wins over the diary notes. RULES §2 (top bar), §3 (focus), §7b (warnings and options), §8
+latest). **Redrawn 21 Dec** on today's rules: `users-tags-v8/tv/01`–`18`, `03g`,
+`16b`, `16c` (Drive "2026-12-21 Users and tags v8"), awaiting the owner's check; see the last section. This sheet wins over the diary notes. RULES §2 (top bar), §3 (focus), §7b (warnings and options), §8
 (steppers), §10–11 (menus, panels), §14c–d (rows, cards), §15 (one keyboard), §18b (Trakt never tracks on sign-in).
 
 ## What it is
@@ -111,3 +112,23 @@ Two people, Guest Guest; a tag with no icon chosen shows a plain tag icon. The I
 ## Never
 Profiles, sign-ins or PINs; a title locked away from anyone; a "New user" anywhere but Edit users and tags; a Switch
 user button on the Guest notice; stacked keyboards or Android's keyboard; Trakt tracking turned on by connecting.
+
+## Redrawn 21 Dec 2026 on today's rules (awaiting the owner's check)
+Redrawn by the discussion session on RULES.md as of 21 Dec (pure black speckle, 66 px boxes, plain buttons at rest, panels and lists over the same spot, the one keyboard without Done or Cancel, the new two-ring mark). Nothing in the behaviour below changed. **Once the owner has checked them, these frames replace the earlier ones** and the frame names in this sheet point at them. Judgement calls are listed per sheet below.
+- **What changed:** the user icon at the far left of the top bar on every frame; side panels and menus in today's
+  style; the Tags list opens **on top of** the long-press menu over the same spot, the menu behind dimmed and
+  shrunk (R257); the long-press menu reads Mark as watched · Reset watch status (R245); New tag uses the one keyboard
+  without Done; the Details hero on today's geometry (age badge first, no dot after it) with the users and tags as
+  pills under the facts; Filters with three-way steppers for users and tags; Library Care with the current tab row,
+  lifted-pen line, pills in a fixed column and the inline button on the focused row; select-mode posters with their
+  caption boxes; Search with the one keyboard; the Undo notice as Understood · Undo with a running line; the icon
+  picker opens under the Icon row at the panel's width, the Icon row staying in view.
+- **New frames:** `03g` Edit Guest (in the sheet, never drawn: Clear guest acts at once with the Undo notice) and `18`
+  the onboarding "Who's watching?" step (Me · Add a person · a Guest switch; Continue · Skip this step).
+- **Judgement calls:** New tag has no Done key: Back closes the keyboard, keeps the text and makes the tag (empty =
+  nothing made); the Tags list keeps its Users and Tags groups; Delete a user opens with **Keep Alex** focused (the
+  safe choice); Edit a tag's dates are From · Until rows with chevrons; the Guest notice times out with focus staying
+  where it was.
+- **Still not drawn:** the folder rules row (above). Proposal in words for the owner: an "Automatic tagging" group on
+  Edit a user and Edit a tag with one row, "Folders", value "None" or "2 folders", opening the one folder picker
+  (RULES §7b) with ticks; new videos in a ticked folder get that user or tag. To discuss before drawing.

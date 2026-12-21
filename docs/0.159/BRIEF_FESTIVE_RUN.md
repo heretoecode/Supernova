@@ -152,7 +152,8 @@ Before the final report, if the run still has usage (the 2x offer runs to 3 Jan)
    approved by the owner for this list, 21 Dec). Build to the sheet with RULES.md as it stands now; where the 27 Nov
    drawings and today's rules differ, today's rules win: list each such difference in the judgement calls. Take them
    off `docs/REVISIT_LATER.md` once built.
-4. **Rules check of the three Ready features, in words only** (no mock-ups, no code): read
+4. **[Dropped 21 Dec: the discussion session redrew all three on today's rules instead; skip this item.]**
+   ~~Rules check of the three Ready features, in words only~~ (no mock-ups, no code): read
    `docs/design/pages/ONBOARDING.md`, `TRAKT_ROW.md` and `USERS_TAGS.md` against `docs/design/RULES.md` as it stands
    and write every difference, screen by screen, with the proposed change, in `docs/0.160/READY_RULES_CHECK.md`
    for the owner to discuss. Nothing is redrawn until the owner has read it.
