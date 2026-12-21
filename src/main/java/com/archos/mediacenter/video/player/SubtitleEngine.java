@@ -686,6 +686,43 @@ public class SubtitleEngine implements TextureView.SurfaceTextureListener, Surfa
             redraw3DIfNeeded();
         }
     }
+
+    /** Pixels at the bottom of the canvas the controls take; picture subtitles stay above them (NOVA 68e316f). */
+    public void setBottomInset(int pixels)
+    {
+        if (mNativeEngineHandle != 0)
+        {
+            nativeSetBottomInset(mNativeEngineHandle, Math.max(pixels, 0));
+            redraw3DIfNeeded();
+        }
+    }
+
+    /** Picture subtitles: -100 bottom, 0 as the disc has them, 100 top (NOVA 13545901). */
+    public void setPicturePosition(int percent)
+    {
+        if (mNativeEngineHandle != 0)
+        {
+            nativeSetGfxPosition(mNativeEngineHandle, PictureSubtitleControls.checkedPosition(percent));
+            redraw3DIfNeeded();
+        }
+    }
+
+    /** Picture subtitles: percent of the size that fits them to the picture (NOVA 820bef1). */
+    public void setPictureSize(int percent)
+    {
+        if (mNativeEngineHandle != 0)
+        {
+            nativeSetGfxScale(mNativeEngineHandle, PictureSubtitleControls.checkedSize(percent));
+            redraw3DIfNeeded();
+        }
+    }
+
+    private native void nativeSetBottomInset(long handle, int pixels);
+    private native void nativeSetGfxPosition(long handle, int value);
+    private native void nativeSetGfxScale(long handle, int percent);
+    private native void nativeSetOriginalFourThreeBox(long handle, int x, int y, int w, int h);
+    private native void nativeSetTopCroppedVideoBox(long handle, int x, int w, int h, int canvasHeight);
+
     public void setOverrideMode(int mode)
     {
         if (mNativeEngineHandle != 0)

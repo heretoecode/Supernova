@@ -140,6 +140,8 @@ final class SubtitlePlaybackBackend implements PlaybackSubtitlePanel.Backend {
         case "size":
         case "colour":
         case "position":
+        case "pictureposition":
+        case "picturesize":
         case "outline":
         case "background":
         case "opacity":
@@ -279,6 +281,12 @@ final class SubtitlePlaybackBackend implements PlaybackSubtitlePanel.Backend {
     }
 
     @Override
+    public boolean pictureSubtitles() {
+        SubtitleManager m = manager();
+        return m != null && m.isGraphic();
+    }
+
+    @Override
     public boolean available() {
         return manager() != null;
     }
@@ -306,6 +314,8 @@ final class SubtitlePlaybackBackend implements PlaybackSubtitlePanel.Backend {
         case "size":
         case "colour":
         case "position":
+        case "pictureposition":
+        case "picturesize":
         case "outline":
         case "background":
         case "opacity":

@@ -80,6 +80,12 @@ public class PlaybackSubtitlePanelTest {
 
         boolean appearance;
         int samples;
+        boolean pictures;
+
+        @Override
+        public boolean pictureSubtitles() {
+            return pictures;
+        }
 
         @Override
         public void appearancePreview(boolean shown) {
@@ -393,6 +399,41 @@ public class PlaybackSubtitlePanelTest {
         assertTrue(row("enabled").hasFocus());
         key(row("enabled"), KeyEvent.KEYCODE_DPAD_UP);
         assertTrue(tagged("playback.tab:1").hasFocus());
+    }
+
+    /** 0.159.6 (Brief B item 10): a picture track has two appearance rows, and they move the real subtitles. */
+    @Test
+    public void aPictureTrackShowsVerticalPositionAndSizeInPlaceOfTheTextRows() throws Exception {
+        model.values.put("pictureposition", 0);
+        model.values.put("picturesize", 100);
+        assertTrue(row("track").requestFocus());
+        model.pictures = true;
+        panel.refresh();
+        layout(main);
+        assertTrue("Focus stays on the track just chosen", row("track").hasFocus());
+        for (String text : new String[] {"size", "colour", "position", "outline", "background", "opacity"})
+            assertNull(text, row(text));
+        View position = row("pictureposition");
+        assertEquals("Original", value(position));
+        assertTrue(position.requestFocus());
+        assertFalse("The real subtitles stay on screen", model.appearance);
+        key(position, KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals("Raised 5%", value(position));
+        key(position, KeyEvent.KEYCODE_DPAD_LEFT);
+        key(position, KeyEvent.KEYCODE_DPAD_LEFT);
+        assertEquals("Lowered 5%", value(position));
+        View size = row("picturesize");
+        assertTrue(size.requestFocus());
+        key(size, KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals(125, model.get("picturesize"));
+        assertTrue(size.hasFocus());
+        capture(main, "picture-subtitle-rows");
+        model.pictures = false;
+        panel.refresh();
+        layout(main);
+        assertNotNull(row("size"));
+        assertNull(row("picturesize"));
+        assertNotNull("Focus never leaves the panel", main.getWindow().getDecorView().findFocus());
     }
 
     /** Owner's preview rule (#35): the appearance rows swap the real subtitles for one sample line. */
