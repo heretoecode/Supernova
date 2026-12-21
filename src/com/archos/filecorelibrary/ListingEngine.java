@@ -206,7 +206,7 @@ public abstract class ListingEngine {
 
     protected boolean keepDirectory(String filename) {
         // don't keep a hidden directory
-        if (filename.startsWith(".")) {
+        if (filename.startsWith(".") && !mKeepHiddenFiles) {
             return false;
         }
         // don't keep a weird directory
