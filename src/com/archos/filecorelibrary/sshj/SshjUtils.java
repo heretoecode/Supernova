@@ -84,7 +84,13 @@ public class SshjUtils {
                 if (log.isTraceEnabled()) log.trace("getSshClient: sshClient is null or not connected for {}, connecting to {}", uri, server);
                 DefaultConfig sshjConfig = new DefaultConfig();
                 sshClient = new SSHClient(sshjConfig);
-                sshClient.addHostKeyVerifier(new PromiscuousVerifier());
+                sshClient.addHostKeyVerifier(new net.schmizz.sshj.transport.verification.HostKeyVerifier() {
+                    public boolean verify(String hostname,int port,java.security.PublicKey key) {
+                        return com.archos.filecorelibrary.sftp.SftpHostTrust.verify(hostname,port,
+                                new net.schmizz.sshj.common.Buffer.PlainBuffer().putPublicKey(key).getCompactData());
+                    }
+                    public java.util.List<String> findExistingAlgorithms(String hostname,int port) { return java.util.Collections.emptyList(); }
+                });
                 if (port != -1) sshClient.connect(server, port);
                 else sshClient.connect(server);
                 sshClient.authPassword(username, password.toCharArray());

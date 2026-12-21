@@ -91,7 +91,7 @@ public class StreamOverHttp {
 		mUri= f.getUri();
 		mName = f.getName();
 		fileMimeType = forceMimeType!=null ? forceMimeType : "*/*";
-		serverSocket = new ServerSocket(0);
+		serverSocket = new ServerSocket(0, 50, java.net.InetAddress.getByName("127.0.0.1"));
 		mainThread = new Thread(new Runnable(){
 			public void run(){
 				try {
@@ -113,7 +113,7 @@ public class StreamOverHttp {
 		mUri = uri;
 		mName = FileUtils.getName(mUri);
         fileMimeType = forceMimeType!=null ? forceMimeType : "*/*";
-        serverSocket = new ServerSocket(0);
+        serverSocket = new ServerSocket(0, 50, java.net.InetAddress.getByName("127.0.0.1"));
         mainThread = new Thread(new Runnable(){
             public void run(){
                 try {
@@ -518,7 +518,7 @@ public class StreamOverHttp {
 	 */
 	public Uri getUri(String fileName){
 		int port = serverSocket.getLocalPort();
-		String url = "http://localhost:"+port;
+		String url = "http://127.0.0.1:"+port;
 		if(fileName!=null)
 			url += '/'+fileName;
 		return Uri.parse(url);
@@ -526,7 +526,7 @@ public class StreamOverHttp {
 
 	public Uri getEncodedUri(String fileName){
 		int port = serverSocket.getLocalPort();
-		String url = "http://localhost:"+port;
+		String url = "http://127.0.0.1:"+port;
 		if(fileName!=null) {
 			try {
 				// URL encode the filename to handle spaces and special characters

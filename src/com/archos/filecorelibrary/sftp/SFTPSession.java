@@ -181,7 +181,18 @@ public class SFTPSession {
             session = jsch.getSession(username, path.getHost(), port);
             session.setPassword(password);
             java.util.Properties config = new java.util.Properties();
-            config.put("StrictHostKeyChecking", "no");
+            final String host = path.getHost();
+            final int trustedPort = port;
+            jsch.setHostKeyRepository(new com.jcraft.jsch.HostKeyRepository() {
+                public int check(String ignored, byte[] key) { return SftpHostTrust.verify(host,trustedPort,key)?OK:CHANGED; }
+                public void add(com.jcraft.jsch.HostKey key,com.jcraft.jsch.UserInfo info) { }
+                public void remove(String host,String type) { }
+                public void remove(String host,String type,byte[] key) { }
+                public String getKnownHostsRepositoryID() { return "Supernova persisted SSH identity"; }
+                public com.jcraft.jsch.HostKey[] getHostKey() { return new com.jcraft.jsch.HostKey[0]; }
+                public com.jcraft.jsch.HostKey[] getHostKey(String host,String type) { return getHostKey(); }
+            });
+            config.put("StrictHostKeyChecking", "yes");
             session.setConfig(config);
             session.connect();
             currentSessions.put(cred, session);
