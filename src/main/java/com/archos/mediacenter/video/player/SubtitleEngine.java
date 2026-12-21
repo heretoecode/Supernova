@@ -59,7 +59,8 @@ public class SubtitleEngine implements TextureView.SurfaceTextureListener, Surfa
     // setVideoBox() can't deliver the older box last.
     private final Object mBoxLock = new Object();
     private boolean mHasVideoBox = false;
-    private int mBoxX, mBoxY, mBoxW, mBoxH;
+    private boolean mOriginalFourThree;
+    private int mBoxX, mBoxY, mBoxW, mBoxH, mTopCropCanvasHeight;
 
     // Cached target for the "redraw right now" path used by style setters while paused in
     // 3D mode (see redraw3DIfNeeded() below). Kept in sync every time draw3DSubtitles() runs
@@ -223,12 +224,20 @@ public class SubtitleEngine implements TextureView.SurfaceTextureListener, Surfa
      */
     public void setVideoBox(int x, int y, int w, int h)
     {
+        onVideoBoxChanged(x, y, w, h, 0, false);
+    }
+
+    @Override
+    public void onVideoBoxChanged(int x, int y, int w, int h, int topCropCanvasHeight, boolean originalFourThree)
+    {
         synchronized (mBoxLock)
         {
             mBoxX = x;
             mBoxY = y;
             mBoxW = w;
             mBoxH = h;
+            mTopCropCanvasHeight = topCropCanvasHeight;
+            mOriginalFourThree = originalFourThree;
             mHasVideoBox = true;
             sendVideoBoxLocked();
         }
@@ -267,6 +276,14 @@ public class SubtitleEngine implements TextureView.SurfaceTextureListener, Surfa
         {
             nativeSetVideoBox(mNativeEngineHandle, 0, 0, 0, 0);
         }
+        else if (mTopCropCanvasHeight > 0)
+        {
+            nativeSetTopCroppedVideoBox(mNativeEngineHandle, mBoxX, mBoxW, mBoxH, mTopCropCanvasHeight);
+        }
+        else if (mOriginalFourThree)
+        {
+            nativeSetOriginalFourThreeBox(mNativeEngineHandle, mBoxX, mBoxY, mBoxW, mBoxH);
+        }
         else
         {
             nativeSetVideoBox(mNativeEngineHandle, mBoxX, mBoxY, mBoxW, mBoxH);
@@ -285,13 +302,6 @@ public class SubtitleEngine implements TextureView.SurfaceTextureListener, Surfa
         {
             sendVideoBoxLocked();
         }
-    }
-
-    // SurfaceController.VideoBoxListener -- see setSubtitleTextureCallback()'s sibling
-    // registration of `this` in Player.java for the TextureView.SurfaceTextureListener side.
-    @Override public void onVideoBoxChanged(int x, int y, int w, int h)
-    {
-        setVideoBox(x, y, w, h);
     }
 
     @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture surfaceTexture)
