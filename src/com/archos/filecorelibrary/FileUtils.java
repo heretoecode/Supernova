@@ -245,23 +245,33 @@ public class FileUtils {
         Cursor cursor = null;
 
         String[] proj = { MediaStore.Video.Media.DATA };
-        cursor = context.getContentResolver().query(contentUri,  proj, null, null, null);
-        if(cursor==null)
-            return contentUri;
-        int column_index = cursor.getColumnIndex(MediaStore.Video.Media.DATA);
-        cursor.moveToFirst();
-        if(cursor.getCount()==0
-                ||column_index<0||cursor.getString(column_index)==null) {
-            cursor.close();
-            return contentUri;
-        }
-        String uri = cursor.getString(column_index);
-        Uri parsed = Uri.parse(uri);
-        cursor.close();
-        if (parsed.getPath() != null)
-            if(!(new File(parsed.getPath()).canRead())) // if not openable do not try
+        try {
+            cursor = context.getContentResolver().query(contentUri,  proj, null, null, null);
+            if(cursor==null)
                 return contentUri;
-        return parsed;
+            int column_index = cursor.getColumnIndex(MediaStore.Video.Media.DATA);
+            cursor.moveToFirst();
+            if(cursor.getCount()==0
+                    ||column_index<0||cursor.getString(column_index)==null) {
+                return contentUri;
+            }
+            String uri = cursor.getString(column_index);
+            Uri parsed = Uri.parse(uri);
+            if (parsed.getPath() != null)
+                if(!(new File(parsed.getPath()).canRead())) // if not openable do not try
+                    return contentUri;
+            return parsed;
+        } catch (SecurityException | IllegalArgumentException e) {
+            // NOVA 37ba078: a provider that is not exported (e.g. a TV file manager) refuses the query; this
+            // lookup is best-effort, so keep the content:// URI instead of letting the denial kill the app.
+            // NOVA 2825569: log only the authority and the exception type, never the path.
+            log.warn("getRealUriFromVideoURI: cannot resolve authority={} ({}); keeping content uri",
+                    contentUri.getAuthority(), e.getClass().getSimpleName());
+            return contentUri;
+        } finally {
+            if (cursor != null)
+                cursor.close();
+        }
     }
 
     public static Uri getContentUriFromFileURI(Context context, Uri dataUri) {
