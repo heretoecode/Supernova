@@ -16,6 +16,8 @@
 
 #ifndef _STREAM_H
 #define _STREAM_H
+#include "seek_picture.h"
+#include "frame_observation.h"
 
 #include "av.h"
 #include "frame_q.h"
@@ -513,6 +515,7 @@ typedef enum {
 	STREAM_AUDIO_OUTPUT_PCM,
 	STREAM_AUDIO_OUTPUT_COMPRESSED,
 	STREAM_AUDIO_OUTPUT_AC3_RECODE,
+	STREAM_SEEK_PICTURE_READY,
 } STREAM_MESSAGE;
 
 typedef enum {
@@ -944,6 +947,9 @@ typedef struct STREAM {
 	int		speed;
 	int		seek_paused;
 	int 		seek_epoch;
+    FRAME_OBSERVATION frame_observation;
+    SEEK_PICTURE_GATE seek_picture;
+    uint32_t seek_picture_notified_token;
 	int		muted;
 
 	int		sync_audio;
@@ -1304,6 +1310,7 @@ void 	stream_set_buffer_flags( STREAM *s, int flags, void *opaque );
 void 	stream_set_aspect_ratio( STREAM *s, int aspect_n, int aspect_d );
 void 	stream_set_max_video_dimensions( STREAM *s, int max_width, int max_height );
 void	stream_set_audio_max_channels( STREAM *s, int max_channels );
+void stream_seek_picture_ready(struct STREAM *s, int epoch);
 void 	stream_set_message_cb( STREAM *s, STREAM_MESSAGE_CB message_cb );
 void 	stream_set_ask_audio( STREAM *s, STREAM_ASK_AUDIO ask );
 void 	stream_set_ask_video( STREAM *s, STREAM_ASK_VIDEO ask );

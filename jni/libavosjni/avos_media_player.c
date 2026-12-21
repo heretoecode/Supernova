@@ -577,6 +577,14 @@ Java_com_archos_medialib_AvosMediaPlayer_seekTo(JNIEnv *env, jobject thiz, int m
     CHECK(avos->seek_async(mp, msec));
 }
 
+jboolean
+Java_com_archos_medialib_AvosMediaPlayer_nativeSeekToTracked(JNIEnv *env, jobject thiz, jint msec, jint token)
+{
+    avos_mp_t *mp __attribute__((cleanup(release_mp_call))) = get_mp_or_throw(env, thiz);
+    if (!mp || token <= 0 || msec < 0) return JNI_FALSE;
+    return avos->seek_async_tracked(mp, (uint32_t)msec, (uint32_t)token) == AVOS_ERR_OK ? JNI_TRUE : JNI_FALSE;
+}
+
 void
 Java_com_archos_medialib_AvosMediaPlayer_nativeSetStartTime(JNIEnv *env, jobject thiz, int msec)
 {
@@ -776,4 +784,22 @@ Java_com_archos_medialib_AvosMediaPlayer_setNextTrack(JNIEnv *env, jobject thiz,
         CHECK(avos->setnextrack(mp, cPath));
     }
     (*env)->ReleaseStringUTFChars(env, path, cPath);
+}
+
+jlongArray Java_com_archos_medialib_AvosMediaPlayer_nativeFrameMetrics(JNIEnv *env, jobject thiz)
+{
+    avos_mp_t *mp __attribute__((cleanup(release_mp_call))) = get_mp_or_throw(env, thiz);
+    avos_frame_metrics_t metrics = {0};
+    if (!mp || avos->frame_metrics(mp, &metrics) != AVOS_ERR_OK) return NULL;
+    jlongArray result = (*env)->NewLongArray(env, 9);
+    if (result) (*env)->SetLongArrayRegion(env, result, 0, 9, (const jlong *)metrics.values);
+    return result;
+}
+
+jstring Java_com_archos_medialib_AvosMediaPlayer_nativeInitializedDecoder(JNIEnv *env, jobject thiz)
+{
+    avos_mp_t *mp __attribute__((cleanup(release_mp_call))) = get_mp_or_throw(env, thiz);
+    avos_frame_metrics_t metrics = {0};
+    if (!mp || avos->frame_metrics(mp, &metrics) != AVOS_ERR_OK || !metrics.initialized_decoder[0]) return NULL;
+    return (*env)->NewStringUTF(env, metrics.initialized_decoder);
 }

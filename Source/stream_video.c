@@ -1857,6 +1857,7 @@ static void _queue_sink_frames( STREAM *s )
 		s->video_drop   = (frame->blit_time == -1);
 		if( s->video_sink->put_time ) {
 			frames_dropped += s->video_drop;
+        if (s->video_drop) frame_observation_increment(&s->frame_observation.early);
 		}
 		frame->time = -1;
 		if( frame->locked ) {
@@ -3270,6 +3271,18 @@ DBGV2 serprintf("  <NSR %d/%d>", frame->time, reftime );
 //
 // ************************************************************
 
+void stream_seek_picture_ready(STREAM *s, int epoch)
+{
+    if (!s || epoch < 0) return;
+    frame_observation_increment(&s->frame_observation.accepted);
+    __atomic_fetch_or(&s->frame_observation.coverage, 1, __ATOMIC_RELAXED);
+    uint32_t token = seek_picture_take(&s->seek_picture, (uint32_t)epoch);
+    if (token && s->message_cb) {
+        __atomic_store_n(&s->seek_picture_notified_token, token, __ATOMIC_RELEASE);
+        s->message_cb(s, STREAM_SEEK_PICTURE_READY);
+    }
+}
+
 static int _put_frame_in_sink( STREAM *s, VIDEO_FRAME *frame, int time )
 {
 	int real_time_calc = _real_time( s, time ); // should be ts
@@ -3529,6 +3542,7 @@ DBGQ serprintf("OUT[%2d|%2d] ", frame->index, frame_q_count( &s->decode_q ) );
 				int sink_ref_time = stream_sync_anchor_adjust_sink( s,
 					-RST_TO_TS_DELTA(s->video->msPerFrame, int) );
 				frames_dropped ++;
+                frame_observation_increment(&s->frame_observation.early);
 				DBG serprintf("FRAME_DROP: msPerFrame=%d, speed=%.2fx, sink_ref_time=%d\n", 
 					RST_TO_TS_DELTA(s->video->msPerFrame, int), audio_interface_get_audio_speed(), sink_ref_time);
 DBGY serprintf("[-%8d] ", frame->time );
@@ -4221,6 +4235,7 @@ static int _droppable( STREAM *s, int type )
 	if( s->drop > 0 && s->video->format == VIDEO_FORMAT_MJPG ) {
 		s->drop --;
 		frames_dropped ++;
+                frame_observation_increment(&s->frame_observation.early);
 		return 1;
 	}
 	
@@ -4230,6 +4245,7 @@ serprintf("b!");
 		if( s->drop ) {
 			s->drop --;
 			frames_B_dropped ++;
+            frame_observation_increment(&s->frame_observation.early);
 		}
 
 		return 1;
@@ -5322,6 +5338,7 @@ serprintf("STUFF_ZERO!\n");
 	// output from the previous seek remains distinguishable and can be discarded.
 	if( s->video->valid ) {
 		s->seek_epoch++;
+        seek_picture_bind(&s->seek_picture, (uint32_t)s->seek_epoch);
 	}
 	if( s->video_dec) {
 		// A newly opened async decoder has no pre-seek frames to discard. Some

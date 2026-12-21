@@ -28,6 +28,11 @@ typedef struct avos_mp avos_mp_t;
 
 typedef void (*avos_mp_event_cb_t) (avos_mp_t *mp, int what, int ext1, int ext2, avos_msg_t *msg /* need to be freed if not NULL */);
 
+typedef struct avos_frame_metrics {
+    uint64_t values[9];
+    char initialized_decoder[128];
+} avos_frame_metrics_t;
+
 typedef struct avos_mp_handle_t {
 	avos_mp_t *(*create)	(avos_mp_event_cb_t event_cb);
 	int (*destroy)		(avos_mp_t *mp);
@@ -68,6 +73,8 @@ typedef struct avos_mp_handle_t {
 	// destroy interrupts pending work, then waits for retained callers.
 	int (*retain)(avos_mp_t *mp);
 	void (*release)(avos_mp_t *mp);
+    int (*seek_async_tracked)(avos_mp_t *mp, uint32_t msec, uint32_t token);
+    int (*frame_metrics)(avos_mp_t *mp, avos_frame_metrics_t *metrics);
 } avos_mp_handle_t;
 
 const avos_mp_handle_t *avos_mp_get_handle();
@@ -157,6 +164,9 @@ enum media_info_type {
 	MEDIA_INFO_SUBTITLE_TRACK_APPLIED = 10003,
 	MEDIA_INFO_SUBTITLE_TRACK_FAILED = 10004,
 	MEDIA_INFO_AUDIO_OUTPUT_COMPRESSED = 10005, // extra: 0 PCM, 1 direct compressed, >1 recoder maximum audio delay (ms)
+	// Supernova: the picture of a requested seek was shown, or never will be. Its token is in arg2.
+	MEDIA_INFO_SEEK_PICTURE_READY = 10011,
+	MEDIA_INFO_SEEK_PICTURE_FAILED = 10012,
 };
 
 #if __cplusplus

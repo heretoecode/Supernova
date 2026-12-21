@@ -175,6 +175,10 @@ static void stream_msg_cb(STREAM *s, STREAM_MESSAGE message)
 
 	DBG MPLOG("%d", message);
 	switch (message) {
+	case STREAM_SEEK_PICTURE_READY:
+		avos_mp_sendevent(mp, MEDIA_INFO, MEDIA_INFO_SEEK_PICTURE_READY,
+			(int)__atomic_load_n(&s->seek_picture_notified_token, __ATOMIC_ACQUIRE));
+		break;
 	case STREAM_AUDIO_OUTPUT_AC3_RECODE:
 		avos_mp_sendevent(mp, MEDIA_INFO, MEDIA_INFO_AUDIO_OUTPUT_COMPRESSED, AC3_RECODE_MAX_DELAY_MS);
 		break;
@@ -462,17 +466,33 @@ int avos_mp_video_isplaying(avos_mp_t *mp, avos_mp_video_t *video, int *ret)
 	return AVOS_ERR_OK;
 }
 
-int avos_mp_video_seek(avos_mp_t *mp, avos_mp_video_t *video, uint32_t pos)
+int avos_mp_video_seek_tracked(avos_mp_t *mp, avos_mp_video_t *video, uint32_t pos, uint32_t token)
 {
+    if (!video || !video->s || !video->s->video || !video->s->video->valid) {
+        if (token)
+            avos_mp_sendevent(mp, MEDIA_INFO, MEDIA_INFO_SEEK_PICTURE_FAILED, (int)token);
+        return AVOS_ERR;
+    }
+    seek_picture_arm(&video->s->seek_picture, token);
+    int result = 1;
 	if (is_stream_seekable(mp, video)) {
 		int wind_start, stream_total = 0, dir;
 
 		wind_start = stream_get_current_pos(video->s, &stream_total);
 		dir = pos >= wind_start ? STREAM_SEEK_FORWARD : STREAM_SEEK_BACKWARD;
 		serprintf("avos_mp_video:avos_mp_video_seek current_pos=%d to pos=%d direction=%d\n", wind_start, pos, dir);
-		stream_seek_pos(video->s, pos, dir, STREAM_SEEK_RELAXED );
-	}
-	return AVOS_ERR_OK;
+        result = stream_seek_pos(video->s, pos, dir, STREAM_SEEK_RELAXED);
+    }
+    if (result && token) {
+        seek_picture_arm(&video->s->seek_picture, 0);
+        avos_mp_sendevent(mp, MEDIA_INFO, MEDIA_INFO_SEEK_PICTURE_FAILED, (int)token);
+    }
+    return result ? AVOS_ERR : AVOS_ERR_OK;
+}
+
+int avos_mp_video_seek(avos_mp_t *mp, avos_mp_video_t *video, uint32_t pos)
+{
+    return avos_mp_video_seek_tracked(mp, video, pos, 0);
 }
 
 void avos_mp_video_supersede_seek_preview(avos_mp_video_t *video)
@@ -592,4 +612,21 @@ int avos_mp_video_setavdelay(avos_mp_t *mp, avos_mp_video_t *video, int delay)
 int avos_mp_video_setavspeed(avos_mp_t *mp, avos_mp_video_t *video, float speed)
 {
 	return stream_set_av_speed(video->s, speed) == 0 ? AVOS_ERR_OK : AVOS_ERR;
+}
+
+int avos_mp_video_frame_metrics(avos_mp_video_t *video, avos_frame_metrics_t *metrics)
+{
+    if (!video || !video->s) return AVOS_ERR;
+    FRAME_OBSERVATION *value = &video->s->frame_observation;
+    metrics->values[0] = 1;
+    metrics->values[1] = 16 | __atomic_load_n(&value->coverage, __ATOMIC_ACQUIRE);
+    metrics->values[2] = __atomic_load_n(&value->accepted, __ATOMIC_RELAXED);
+    metrics->values[3] = __atomic_load_n(&value->late, __ATOMIC_RELAXED);
+    metrics->values[4] = __atomic_load_n(&value->stale, __ATOMIC_RELAXED);
+    metrics->values[5] = __atomic_load_n(&value->early, __ATOMIC_RELAXED);
+    metrics->values[6] = __atomic_load_n(&value->last_submit_ns, __ATOMIC_RELAXED);
+    metrics->values[7] = __atomic_load_n(&value->scheduled_phase_ms, __ATOMIC_RELAXED);
+    metrics->values[8] = 0; /* Physical display timestamp / measured hardware A/V drift unavailable. */
+    frame_observation_name(value, metrics->initialized_decoder, sizeof(metrics->initialized_decoder));
+    return AVOS_ERR_OK;
 }

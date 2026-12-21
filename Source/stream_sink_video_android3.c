@@ -340,6 +340,7 @@ DBGSI serprintf("<BLIT %8d >", frame->time);
 				if (s) stream_set_error(s, VE_VIDEO_CODEC_ERROR);
 			} else {
 				p->blit_frames_state[blit_frame->index] = FRAME_STATE_QUEUED;
+                stream_seek_picture_ready(s, frame->epoch);
 				p->presentation_end_ms = atime64() + MAX(0, (int64_t)frame->blit_time - _get_time(p)) + MAX(0, frame->duration);
 			}
 

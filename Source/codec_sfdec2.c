@@ -2364,6 +2364,7 @@ static void *videosink_thread(void *ctx)
 				f = frame_q_get(&p->locked.venc_q);
 				consumed = 1;
 				stale_epoch_drop = 1;
+                frame_observation_increment(&s->frame_observation.stale);
 				DBGSI serprintf("android_sync: stale epoch frame drop f_time=%d frame_epoch=%d seek_epoch=%d\n",
 					f->time, f->epoch, s->seek_epoch);
 				break;
@@ -2452,6 +2453,7 @@ static void *videosink_thread(void *ctx)
 				f = frame_q_get(&p->locked.venc_q);
 				consumed = 1;
 				stale_epoch_drop = 1;
+                frame_observation_increment(&s->frame_observation.stale);
 				break;
 			}
 			int mode2_dynamic_active = passthrough == 2 ?
@@ -2582,6 +2584,7 @@ static void *videosink_thread(void *ctx)
 					goto endloop;
 				}
 				p->dropped++;
+                if (s) frame_observation_increment(&s->frame_observation.late);
 				// Keep flush from invalidating the MediaCodec buffer while the
 				// timeout path releases it outside the queue lock.
 				add_state_l(p, THREAD_STATE_RENDERING);
@@ -3032,6 +3035,7 @@ static void *videosink_thread(void *ctx)
 				// Drop/release buffer immediately without rendering to catch up
 				render_error = video_flow_render(p->sfdec, (sfbuf_t *)f->android_handle, 0, 0, trace_flow, &flow_call_ns);
 				p->dropped++;
+				if (s) frame_observation_increment(&s->frame_observation.late);
 				DBGSI serprintf("android_sync: late frame drop f_time=%d lateness=%lldms dropped=%d\n",
 					f->time, lateness_ns / 1000000LL, p->dropped);
 			} else {
@@ -3041,6 +3045,16 @@ static void *videosink_thread(void *ctx)
 				render_error = video_flow_render(p->sfdec, (sfbuf_t *)f->android_handle, 1, render_ts_ns, trace_flow, &flow_call_ns);
 				presented = !render_error;
 				if (presented) {
+					stream_seek_picture_ready(s, f->epoch);
+					if (s) {
+						__atomic_store_n(&s->frame_observation.last_submit_ns, now_ns, __ATOMIC_RELAXED);
+						if (!render_preview && diag_ref_ms >= 0 && diag_heard >= 0) {
+							int64_t phase = (int64_t)f->time - diag_heard -
+								(render_ts_ns / NSEC_PER_MSEC - diag_ref_ms) + diag_user_delay;
+							__atomic_store_n(&s->frame_observation.scheduled_phase_ms, phase, __ATOMIC_RELAXED);
+							__atomic_fetch_or(&s->frame_observation.coverage, 8, __ATOMIC_RELEASE);
+						}
+					}
 					// Count successful submissions independently of logging. A gap
 					// in this sequence identifies missing diagnostic records.
 					p->render_submit_seq++;
@@ -3540,6 +3554,12 @@ retry_decoder_candidate:
 			sfdec_codec, flags, decoder_name ? decoder_name : "(default)");
 		goto next_decoder_candidate;
 	}
+
+    STREAM *observed_stream = dec->ctx;
+    if (observed_stream) {
+        frame_observation_decoder(&observed_stream->frame_observation, decoder_name);
+        __atomic_fetch_or(&observed_stream->frame_observation.coverage, 7, __ATOMIC_RELEASE);
+    }
 
 	if (decoder_name) {
 		afree((void *)decoder_name);

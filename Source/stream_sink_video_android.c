@@ -194,6 +194,7 @@ DBGSI serprintf(" ok\n");
 				LOG("WARNING: frame(%d): android_buffer_queue failed",frame->index);
 				goto endloop;
 			}
+            stream_seek_picture_ready(s, frame->epoch);
 			p->frames_state[frame->index] = FRAME_STATE_QUEUED;
 			p->frames_num_owned--;
 		}
@@ -267,6 +268,7 @@ static void *copy_thread(void *ctx)
 		}
 		venc_frame->time      = user_frame->time;
 		venc_frame->blit_time = user_frame->blit_time;
+        venc_frame->epoch = user_frame->epoch;
 		venc_frame->ofs_x     = user_frame->ofs_x;
 		venc_frame->ofs_y     = user_frame->ofs_y;
 		venc_frame->deinterlace = user_frame->deinterlace;

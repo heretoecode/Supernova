@@ -135,6 +135,7 @@ int avos_mp_video_start(avos_mp_t *mp, avos_mp_video_t *video);
 int avos_mp_video_pause(avos_mp_t *mp, avos_mp_video_t *video);
 int avos_mp_video_isplaying(avos_mp_t *mp, avos_mp_video_t *video, int *ret);
 int avos_mp_video_seek(avos_mp_t *mp, avos_mp_video_t *video, uint32_t msec);
+int avos_mp_video_seek_tracked(avos_mp_t *mp, avos_mp_video_t *video, uint32_t msec, uint32_t token);
 void avos_mp_video_supersede_seek_preview(avos_mp_video_t *video);
 int avos_mp_video_getpos(avos_mp_t *mp, avos_mp_video_t *video, uint32_t *ret);
 int avos_mp_video_getduration(avos_mp_t *mp, avos_mp_video_t *video, uint32_t *ret);
@@ -739,7 +740,10 @@ static void *async_thread(void *ctx)
 				break;
 			}
 			case ASYNC_CMD_SEEK:
-				avos_mp_seek_common(mp, command.arg);
+                if (command.arg2 > 0 && mp->type == TYPE_VID && mp->media)
+                    avos_mp_video_seek_tracked(mp, mp->media, command.arg, (uint32_t)command.arg2);
+                else
+                    avos_mp_seek_common(mp, command.arg);
 				break;
 			case ASYNC_CMD_START:
 			case ASYNC_CMD_PAUSE: {
@@ -814,7 +818,7 @@ static int async_cmd_get_cached_isplaying(avos_mp_t *mp, int *isplaying)
 	return running;
 }
 
-static int async_cmd_add(avos_mp_t *mp, int id, int arg)
+static int async_cmd_add_picture(avos_mp_t *mp, int id, int arg, int token)
 {
 	pthread_mutex_lock(&mp->async.mtx);
 	if ((mp->async.closing && id != ASYNC_CMD_WAIT && id != ASYNC_CMD_EXIT) ||
@@ -852,9 +856,15 @@ static int async_cmd_add(avos_mp_t *mp, int id, int arg)
 	}
 	mp->async.next_cmd.id = id;
 	mp->async.next_cmd.arg = arg;
+    mp->async.next_cmd.arg2 = token;
 	pthread_cond_broadcast(&mp->async.cond);
 	pthread_mutex_unlock(&mp->async.mtx);
 	return AVOS_ERR_OK;
+}
+
+static int async_cmd_add(avos_mp_t *mp, int id, int arg)
+{
+    return async_cmd_add_picture(mp, id, arg, 0);
 }
 
 static int async_cmd_set_transport(avos_mp_t *mp, int command)
@@ -1242,6 +1252,22 @@ static int avos_mp_seek(avos_mp_t *mp, uint32_t msec)
 	return ret;
 }
 
+int avos_mp_video_frame_metrics(avos_mp_video_t *video, avos_frame_metrics_t *metrics);
+
+static int avos_mp_frame_metrics(avos_mp_t *mp, avos_frame_metrics_t *metrics)
+{
+    MP_MEDIA_TRY_GUARD(mp);
+    if (!media_guard || !metrics || mp->type != TYPE_VID) return AVOS_ERR;
+    return avos_mp_video_frame_metrics(mp->media, metrics);
+}
+
+static int avos_mp_seek_async_tracked(avos_mp_t *mp, uint32_t msec, uint32_t token)
+{
+    if (!token || token > INT32_MAX || mp->type != TYPE_VID)
+        return AVOS_ERR;
+    return async_cmd_add_picture(mp, ASYNC_CMD_SEEK, msec, (int)token);
+}
+
 static int avos_mp_seek_async(avos_mp_t *mp, uint32_t msec)
 {
 	MPLOGV();
@@ -1421,6 +1447,8 @@ static const avos_mp_handle_t avos_mp_handle = {
 	.isplaying = avos_mp_isplaying,
 	.seek = avos_mp_seek,
 	.seek_async = avos_mp_seek_async,
+    .seek_async_tracked = avos_mp_seek_async_tracked,
+    .frame_metrics = avos_mp_frame_metrics,
 	.setstarttime = avos_mp_setstarttime,
 	.getpos = avos_mp_getpos,
 	.getduration = avos_mp_getduration,
