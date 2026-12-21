@@ -155,4 +155,43 @@ public class SFTPSessionLifecycleTest {
             assertEquals(1, releases[0]);
         } finally { singleton.set(null, previous); }
     }
+
+    /** P49 (0.159.5): five idle minutes close a connection; one with a file open, or just used, stays. */
+    @Test public void onlyAnIdleConnectionCloses() throws Exception {
+        SFTPSession manager = new SFTPSession();
+        TrackingSession idle = new TrackingSession() {
+            @Override public boolean isConnected() { return true; }
+        };
+        TrackingSession playing = new TrackingSession() {
+            @Override public boolean isConnected() { return true; }
+        };
+        map(manager, "currentSessions").put(new Credential("anonymous", "", "sftp://idle.test", "", true), idle);
+        map(manager, "currentSessions").put(new Credential("anonymous", "", "sftp://playing.test", "", true), playing);
+        assertTrue(manager.openAhead(Uri.parse("sftp://idle.test/film.mkv")));
+        assertTrue(manager.openAhead(Uri.parse("sftp://playing.test/film.mkv")));
+        Channel open = channel(playing);
+        map(manager, "usedSessions").put(playing, new HashSet<>(java.util.Collections.singleton(open)));
+        java.lang.reflect.Method close = SFTPSession.class.getDeclaredMethod("closeIdle", long.class);
+        close.setAccessible(true);
+        long now = android.os.SystemClock.elapsedRealtime();
+        assertEquals("four minutes: kept", 0, close.invoke(manager, now + 4 * 60_000L));
+        assertEquals("six minutes: the idle one", 1, close.invoke(manager, now + 6 * 60_000L));
+        assertEquals(1, idle.disconnects);
+        assertEquals("a film being read is never cut", 0, playing.disconnects);
+        manager.releaseSession(open);
+        assertEquals("idle from the moment it was given back", 1, close.invoke(manager, now + 12 * 60_000L));
+        assertEquals(1, playing.disconnects);
+    }
+
+    /** P48 (0.159.5): with no limit, a server that never answered held Play until Android gave up. */
+    @Test public void aServerThatNeverAnswersIsGivenUpOn() throws Exception {
+        try (java.net.ServerSocket silent = new java.net.ServerSocket(0, 5, java.net.InetAddress.getLoopbackAddress())) {
+            Session session = new JSch().getSession("test", "127.0.0.1", silent.getLocalPort());
+            session.setServerAliveInterval(400);
+            long started = System.nanoTime();
+            assertThrows(JSchException.class, session::connect);
+            long took = (System.nanoTime() - started) / 1_000_000;
+            assertTrue("given up after " + took + " ms", took < 5000);
+        }
+    }
 }

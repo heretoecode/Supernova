@@ -41,6 +41,17 @@ public class SFTPSession {
     //Keep a cached Session ( = connection) per server
     private ConcurrentHashMap<Credential, Session> currentSessions;
     private ConcurrentHashMap<Session, HashSet<Channel>> usedSessions; // keep used session to avoid deconnection while, for example, a sftp channel is being used
+    /** P49: when each connection was last asked for or given back; only the ones with nothing open may close. */
+    private final ConcurrentHashMap<Session, Long> lastUsed = new ConcurrentHashMap<>();
+    /** Connecting, and any wait for the server while nothing is heard from it, ends after this. */
+    static final int REPLY_TIMEOUT_MS = 15_000;
+    /** A server that leaves this many "are you there?" messages unanswered is taken as gone. */
+    static final int MISSED_REPLIES = 2;
+    /** A connection nobody has used for this long is closed. */
+    static final long IDLE_CLOSE_MS = 5 * 60_000L;
+    private static final long IDLE_CHECK_MS = 60_000L;
+    private java.util.concurrent.ScheduledExecutorService idleCheck;
+
     public SFTPSession(){
         currentSessions = new ConcurrentHashMap<>();
         usedSessions = new ConcurrentHashMap<>();
@@ -62,7 +73,7 @@ public class SFTPSession {
             boolean acquired = false;
             try {
                 channel = getSession(cred).openChannel("sftp");
-                channel.connect();
+                channel.connect(REPLY_TIMEOUT_MS);
                 acquireSession(channel);
                 acquired = true;
                 return channel;
@@ -104,7 +115,10 @@ public class SFTPSession {
                 if(channels.isEmpty()) {
                     usedSessions.remove(session);
                     // Keep the cached connection, but no empty usage entry.
-                    if(currentSessions.values().contains(session)) return;
+                    if(currentSessions.values().contains(session)) {
+                        used(session);
+                        return;
+                    }
                     if (log.isDebugEnabled()) log.debug("releaseSession: no more channels in use, disconnecting session {}", session);
                     session.disconnect();
                     usedSessions.remove(session);
@@ -130,6 +144,7 @@ public class SFTPSession {
                 if (session == null) continue;
                 synchronized (session) {
                     currentSessions.remove(c, session);
+                    lastUsed.remove(session);
                     HashSet<Channel> channels = usedSessions.get(session);
                     if (channels == null || channels.isEmpty()) {
                         usedSessions.remove(session);
@@ -139,6 +154,55 @@ public class SFTPSession {
                 }
             }
         }
+    }
+
+    /**
+     * P48: opens the server's connection before anything is played, so Play finds it ready. Does nothing when it is
+     * already open, and says nothing when it can't be: Play tries again and reports it.
+     */
+    public boolean openAhead(Uri file) {
+        try {
+            return getSession(file).isConnected();
+        } catch (JSchException unavailable) {
+            if (log.isDebugEnabled()) log.debug("openAhead: not reachable now", unavailable);
+            return false;
+        }
+    }
+
+    private void used(Session session) {
+        lastUsed.put(session, android.os.SystemClock.elapsedRealtime());
+        synchronized (this) {
+            if (idleCheck != null) return;
+            idleCheck = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(work -> {
+                Thread thread = new Thread(work, "SftpIdleCheck");
+                thread.setDaemon(true);
+                return thread;
+            });
+            idleCheck.scheduleWithFixedDelay(() -> closeIdle(android.os.SystemClock.elapsedRealtime()),
+                    IDLE_CHECK_MS, IDLE_CHECK_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+        }
+    }
+
+    /** P49: closes the connections with nothing open that nobody has asked for lately. Returns how many. */
+    int closeIdle(long now) {
+        int closed = 0;
+        for (java.util.Map.Entry<Credential, Session> known : currentSessions.entrySet()) {
+            Session session = known.getValue();
+            synchronized (connectionLocks.forUri(Uri.parse(known.getKey().getUriString()))) {
+                synchronized (session) {
+                    HashSet<Channel> channels = usedSessions.get(session);
+                    Long last = lastUsed.get(session);
+                    if (channels != null && !channels.isEmpty() || last == null || now - last < IDLE_CLOSE_MS)
+                        continue;
+                    if (currentSessions.remove(known.getKey(), session)) {
+                        lastUsed.remove(session);
+                        session.disconnect();
+                        closed++;
+                    }
+                }
+            }
+        }
+        return closed;
     }
 
     private Uri buildKeyFromUri(Uri uri) {
@@ -175,6 +239,7 @@ public class SFTPSession {
                     return getSession(path);
                 }
             else if (log.isTraceEnabled()) log.trace("getSession: reusing session for {}", path);
+            used(session);
             return session;
         }
         JSch jsch=new JSch();
@@ -200,8 +265,12 @@ public class SFTPSession {
             });
             config.put("StrictHostKeyChecking", "yes");
             session.setConfig(config);
+            // P48: a server that has gone away is noticed while the connection waits, not when Play is pressed.
+            session.setServerAliveInterval(REPLY_TIMEOUT_MS);
+            session.setServerAliveCountMax(MISSED_REPLIES);
             session.connect();
             currentSessions.put(cred, session);
+            used(session);
             return session;
         } catch (JSchException e) {
             if (session != null) session.disconnect();
