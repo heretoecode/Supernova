@@ -24,9 +24,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import io.sentry.Breadcrumb;
-import io.sentry.Sentry;
-import io.sentry.SentryLevel;
 
 public final class ArchosUtils {
     private static final String TAG = "ArchosUtils";
@@ -85,12 +82,9 @@ public final class ArchosUtils {
         return globalContext;
     }
 
-    public static void addBreadcrumb(SentryLevel level, String category, String message) {
-        Breadcrumb breadcrumb = new Breadcrumb();
-        breadcrumb.setCategory(category);
-        breadcrumb.setMessage(message);
-        breadcrumb.setLevel(level);
-        Sentry.addBreadcrumb(breadcrumb);
+    /** Supernova 0.159.1: a debug log line. NOVA sent these to Sentry, which Supernova has removed. */
+    public static void addBreadcrumb(String category, String message) {
+        Log.d("Breadcrumb", category + ": " + message);
     }
 
 }
