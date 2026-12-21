@@ -259,6 +259,10 @@ static int avos_mr_fillmetadata(avos_mr_t *mr)
 			ADD_INT(gap_key + AVOS_MR_METADATA_VIDEO_TRACK_FPS_SCALE, videop->scale);
 
 		ADD_INT(gap_key + AVOS_MR_METADATA_VIDEO_TRACK_S3D_MODE, videop->stereo_mode);
+		ADD_INT(gap_key + AVOS_MR_METADATA_VIDEO_TRACK_COLOR_TRC, videop->color_trc);
+		ADD_INT(gap_key + AVOS_MR_METADATA_VIDEO_TRACK_DOVI_PROFILE, videop->dv_source_profile);
+		ADD_INT(gap_key + AVOS_MR_METADATA_VIDEO_TRACK_HDR10_PLUS, videop->hdr10_plus);
+        ADD_INT(gap_key + AVOS_MR_METADATA_VIDEO_TRACK_DOVI_COMPAT, videop->dv_bl_signal_compatibility_id);
 	}
 	if (mr->type == TYPE_AUD)
 		av->as_max = 1;

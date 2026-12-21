@@ -649,6 +649,8 @@ serprintf("FF: parse H264 SPS\n");
                 const AVContentLightMetadata *light = NULL;
                 for (int j = 0; j < codecpar->nb_coded_side_data; ++j) {
                     const AVPacketSideData *sd = &codecpar->coded_side_data[j];
+                    if (sd->data && sd->type == AV_PKT_DATA_DYNAMIC_HDR10_PLUS && sd->size > 0)
+                        video->hdr10_plus = 1;
                     if (sd->data && sd->type == AV_PKT_DATA_MASTERING_DISPLAY_METADATA &&
                         sd->size >= sizeof(*mastering))
                         mastering = (const void *)sd->data;
@@ -695,6 +697,7 @@ serprintf("FF: parse H264 SPS\n");
                         dovi_mode = acodecs_get_dovi_mode();
 #endif
                         video->dv_profile = 0;
+                        video->dv_source_profile = 0;
                         video->dv_bitstream_profile = 0;
                         video->dv_bl_present_flag = 0;
                         video->dv_bl_signal_compatibility_id = 0;
@@ -711,6 +714,7 @@ serprintf("FF: parse H264 SPS\n");
                             dv_bl_signal_compatibility_id) + sizeof(((AVDOVIDecoderConfigurationRecord*)0)->dv_bl_signal_compatibility_id);
                         if (side_data && side_data_size >= dovi_min_size) {
                             const AVDOVIDecoderConfigurationRecord *record = (const void*)side_data;
+                            video->dv_source_profile = record->dv_profile;
                             video->dv_bitstream_profile = record->dv_profile;
                             video->dv_bl_present_flag = record->bl_present_flag;
                             video->dv_bl_signal_compatibility_id = record->dv_bl_signal_compatibility_id;

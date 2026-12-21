@@ -311,6 +311,9 @@ int avos_mp_fillmetadata(avos_mp_t *mp, int type, uint64_t size, ID3_TAG *id3_ta
 		ADD_BOOL(gap_key + AVOS_MP_METADATA_VIDEO_TRACK_DOVI_COLOR_UNSUPPORTED,
 		    decoder != MP_DECODER_ANY && video_dovi_colors_unsupported(videop) &&
 		    !videop->dv_reshape_active);
+		ADD_INT(gap_key + AVOS_MP_METADATA_VIDEO_TRACK_DOVI_PROFILE, videop->dv_source_profile);
+		ADD_INT(gap_key + AVOS_MP_METADATA_VIDEO_TRACK_HDR10_PLUS, videop->hdr10_plus);
+        ADD_INT(gap_key + AVOS_MP_METADATA_VIDEO_TRACK_DOVI_COMPAT, videop->dv_bl_signal_compatibility_id);
 	}
 	if (av && type == TYPE_AUD)
 		av->as_max = 1;

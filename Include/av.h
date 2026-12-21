@@ -662,6 +662,8 @@ typedef struct _video_props {
 
     // for dolby vision
     int dv_profile;
+    int dv_source_profile; // Container identity, independent of decoder fallback.
+    int hdr10_plus;        // Verified dynamic HDR10+ side data.
     int dv_bl_signal_compatibility_id;
     int dv_bitstream_profile; // original profile, before the Android profile mapping
     int dv_bl_present_flag;
