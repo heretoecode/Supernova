@@ -22,7 +22,6 @@ import android.util.DisplayMetrics;
 import android.util.Log;
 
 import android.view.ViewGroup;
-import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.player.FocusableTVCardView;
 
@@ -98,7 +97,7 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
     }
 
     private void init() {
-        if (PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("try_new_ui", false)) minAlpha = 230;
+        minAlpha = 230;
         this.isChecked = false;
         this.others = new ArrayList<View>();
         this.lastFocused = 0;
@@ -111,8 +110,7 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
     //dimensions for animations
 
     private int expandedHeightLimit() {
-        return PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("try_new_ui", false)
-            ? (int)(getResources().getDisplayMetrics().heightPixels * .8f) : originalHeight * 2;
+        return (int)(getResources().getDisplayMetrics().heightPixels * .8f);
     }
     @Override
     public TVCardView getSlaveView(){return slaveView;}
@@ -600,7 +598,7 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
     public View createSlaveView() {
         // TODO Auto-generated method stub
         
-        View v = (View)LayoutInflater.from(mContext).inflate(PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("try_new_ui", false) ? R.layout.card_layout_experimental : R.layout.card_layout, null);
+        View v = (View)LayoutInflater.from(mContext).inflate(R.layout.card_layout_experimental, null);
         TVCardView tvcv =(TVCardView) v.findViewById(R.id.card_view);
         tvcv.setParentView(v);
         setSlaveView(tvcv);

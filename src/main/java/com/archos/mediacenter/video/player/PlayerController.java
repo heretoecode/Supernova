@@ -2322,8 +2322,7 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
     }
 
     private boolean experimentalUi() {
-        return TVUtils.isTV(mContext) &&
-            PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("try_new_ui", false);
+        return TVUtils.isTV(mContext);
     }
 
     private void setNextSeekPos(int way) {

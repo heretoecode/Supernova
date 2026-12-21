@@ -102,7 +102,6 @@ public class PreviewStartupTest {
         } finally { worker.shutdownNow(); }
     }
     @Test public void savedPreviewPreferenceSurvivesStartupAndRecreation(){
-        PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()).edit().putBoolean("try_new_ui",true).commit();
         ActivityController<TopNavigationTest.Host> host=Robolectric.buildActivity(TopNavigationTest.Host.class).setup();
         try {
             MainFragment fragment=new MainFragment();

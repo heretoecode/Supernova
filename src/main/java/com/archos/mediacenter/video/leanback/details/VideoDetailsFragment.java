@@ -114,7 +114,6 @@ import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.NonIndexedVideo;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager;
-import com.archos.mediacenter.video.info.SortByFavoriteSources;
 import com.archos.mediacenter.video.info.VideoInfoContract;
 import com.archos.mediacenter.video.info.VideoInfoCommonClass;
 import com.archos.mediacenter.video.leanback.CompatibleCursorMapperConverter;
@@ -218,8 +217,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
         View nativeView = super.onCreateView(inflater, parent, state);
-        if (mVideo == null || mLaunchedFromPlayer
-            || !PreferenceManager.getDefaultSharedPreferences(requireContext()).getBoolean("try_new_ui", false))
+        if (mVideo == null || mLaunchedFromPlayer)
             return nativeView;
         mNativeDetails = nativeView;
         FrameLayout container = new FrameLayout(requireContext());
@@ -608,9 +606,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         // TransitionListener wrappers.
         Intent launchIntent = getActivity().getIntent();
         boolean cinematic = launchIntent.getSerializableExtra(EXTRA_VIDEO) instanceof Video
-            && !launchIntent.getBooleanExtra(EXTRA_LAUNCHED_FROM_PLAYER, false)
-            && PreferenceManager.getDefaultSharedPreferences(requireContext())
-                   .getBoolean("try_new_ui", false);
+            && !launchIntent.getBooleanExtra(EXTRA_LAUNCHED_FROM_PLAYER, false);
         if (cinematic) {
             getActivity().getWindow().setSharedElementEnterTransition(null);
             getActivity().getWindow().setSharedElementReturnTransition(null);
@@ -1369,22 +1365,18 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     mVideo = video;
                 }
             } while (cursor.moveToNext());
-            if (PreferenceManager.getDefaultSharedPreferences(requireContext()).getBoolean("try_new_ui", false)) {
-                Video history = mVideo;
-                Collections.sort(mVideoList, PreviewVariants.BEST_FIRST);
-                mVideo = PreviewVariants.choose(requireContext(), mVideoList);
-                if (history != null && history.getResumeMs() > 0) {
-                    mVideo.setAutomaticResumeMs(history.getResumeMs());
-                    mVideo.setRemoteResumeMs(history.getRemoteResumeMs());
-                }
-            } else
-                Collections.sort(mVideoList, new SortByFavoriteSources(oldVideoList));
+            Video history = mVideo;
+            Collections.sort(mVideoList, PreviewVariants.BEST_FIRST);
+            mVideo = PreviewVariants.choose(requireContext(), mVideoList);
+            if (history != null && history.getResumeMs() > 0) {
+                mVideo.setAutomaticResumeMs(history.getResumeMs());
+                mVideo.setRemoteResumeMs(history.getRemoteResumeMs());
+            }
 
             mSelectCurrentVideo = true;
             if (mVideo == null)
                 mVideo = mVideoList.get(0);
-            if (PreferenceManager.getDefaultSharedPreferences(requireContext()).getBoolean("try_new_ui", false))
-                PreviewVariants.restoreTitleResume(mVideoList, mVideo);
+            PreviewVariants.restoreTitleResume(mVideoList, mVideo);
             if (mVideoList.size() > 1) {
                 int i = 0;
                 for (Video video : mVideoList) {
@@ -2061,17 +2053,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     traceDetails("detail-row-builder-main-thread");
                     mPoster = finalResult;
                     if (finalResult != null) {
-                        Palette palette = Palette.from(finalResult).generate();
-                        if (palette.getDarkVibrantSwatch() != null)
-                            mColor = ThemeManager.getInstance(getActivity()).isSlateTheme()
-                                ? ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor()
-                                : palette.getDarkVibrantSwatch().getRgb();
-                        else if (palette.getDarkMutedSwatch() != null)
-                            mColor = ThemeManager.getInstance(getActivity()).isSlateTheme()
-                                ? ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor()
-                                : palette.getDarkMutedSwatch().getRgb();
-                        else
-                            mColor = ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor();
+                        mColor = ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor();
                         dominantColor = mColor;
                         mVideoBadgePresenter.setSelectedBackgroundColor(mColor);
                         mOverviewRowPresenter.updateBackgroundColor(mColor);
@@ -2668,9 +2650,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                             color = ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor();
 
                         if (color != mColor) {
-                            mColor = ThemeManager.getInstance(getActivity()).isSlateTheme()
-                                ? ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor()
-                                : color;
+                            mColor = ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor();
 
                             mVideoBadgePresenter.setSelectedBackgroundColor(color);
                             mOverviewRowPresenter.updateBackgroundColor(color);

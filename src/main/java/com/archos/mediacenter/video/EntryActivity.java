@@ -16,16 +16,12 @@ package com.archos.mediacenter.video;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.archos.mediacenter.video.foundation.FoundationUiPolicy;
 import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import com.archos.mediacenter.video.leanback.PreviewStartupSurface;
-import com.archos.mediacenter.video.utils.ThemeManager;
-import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,12 +34,10 @@ import org.slf4j.LoggerFactory;
 public class EntryActivity extends AppCompatActivity {
 
     private static final Logger log = LoggerFactory.getLogger(EntryActivity.class);
-    private SharedPreferences.OnSharedPreferenceChangeListener mThemeChangeListener;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // Apply theme before super.onCreate() to avoid visual flash
-        FoundationUiPolicy.apply(this);
         // EntryActivity uses launcher theme which is already neutral black
         // The TV activity applies its own theme.
         ((CustomApplication) getApplication()).loadLocale();
@@ -55,16 +49,6 @@ public class EntryActivity extends AppCompatActivity {
         startActivity(tvIntent(this, getIntent()));
 
         finish();
-
-        mThemeChangeListener = new SharedPreferences.OnSharedPreferenceChangeListener() {
-            @Override
-            public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-                if (VideoPreferencesCommon.KEY_APP_THEME.equals(key)) {
-                    recreate();
-                }
-            }
-        };
-        ThemeManager.getInstance(this).registerThemeChangeListener(mThemeChangeListener);
     }
 
     static Intent tvIntent(Context context, Intent origin) {
@@ -81,13 +65,4 @@ public class EntryActivity extends AppCompatActivity {
         super.onResume();
         ((CustomApplication) getApplication()).loadLocale();
     }
-
-    @Override
-    protected void onDestroy() {
-        if (mThemeChangeListener != null) {
-            ThemeManager.getInstance(this).unregisterThemeChangeListener(mThemeChangeListener);
-        }
-        super.onDestroy();
-    }
-
 }

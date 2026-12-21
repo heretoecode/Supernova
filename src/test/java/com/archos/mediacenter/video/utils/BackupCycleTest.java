@@ -91,7 +91,6 @@ public class BackupCycleTest {
         assertTrue(preferences.getString("supernova_custom_library_page", "").contains("My Page"));
         assertFalse(preferences.contains("trakt_access_token"));
         assertFalse(context.getDatabasePath("credentials_db").exists());
-        assertTrue(preferences.getBoolean("try_new_ui", false));
         var history = ViewingHistory.read(context);
         assertEquals(12345, history.get("tmdb:movie:99").position);
         assertTrue(history.get("tmdb:tv:123:1:1").completed);

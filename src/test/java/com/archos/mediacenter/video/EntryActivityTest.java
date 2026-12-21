@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import androidx.preference.PreferenceManager;
-import com.archos.mediacenter.video.foundation.FoundationUiPolicy;
 import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -23,9 +22,7 @@ public class EntryActivityTest {
         Context context = RuntimeEnvironment.getApplication();
         var preferences = PreferenceManager.getDefaultSharedPreferences(context);
         preferences.edit().putBoolean("always_leanback_on_tv_key", false)
-                .putString("uimode_leanback", "tablet").putBoolean("try_new_ui", false).commit();
-        FoundationUiPolicy.apply(context);
-        assertTrue(preferences.getBoolean("try_new_ui", false));
+                .putString("uimode_leanback", "tablet").commit();
         assertTrue(UiModePolicy.applicationIsInLeanbackMode(context));
         Uri uri = Uri.parse("content://fixture/video/1");
         for (String action : new String[] {Intent.ACTION_VIEW, Intent.ACTION_SEARCH, Intent.ACTION_MAIN}) {

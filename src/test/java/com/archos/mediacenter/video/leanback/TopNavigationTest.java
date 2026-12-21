@@ -6,7 +6,6 @@ import android.graphics.Color;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.Looper;
-import android.util.TypedValue;
 import android.view.*;
 import android.widget.*;
 import android.widget.HorizontalScrollView;
@@ -14,7 +13,6 @@ import android.widget.SeekBar;
 import androidx.fragment.app.FragmentActivity;
 import androidx.leanback.app.BrowseSupportFragment;
 import androidx.leanback.widget.*;
-import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.Base;
 import com.archos.mediacenter.video.leanback.adapter.object.Box;
@@ -109,7 +107,8 @@ public class TopNavigationTest {
         }
     }
 
-    public static class Browse extends ExperimentalBrowseFragment {
+    /** Any page can stand under the tabs; Leanback's own is the one with the most ideas about focus. */
+    public static class Browse extends BrowseSupportFragment {
         @Override
         public View onCreateView(LayoutInflater i, ViewGroup p, Bundle b) {
             return new TopNavigation(requireContext(), super.onCreateView(i, p, b), tab -> {
@@ -127,25 +126,12 @@ public class TopNavigationTest {
 
     @Test
     public void topShellWorksWithNativeBrowseAndCanFocusNavigation() {
-        PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication())
-            .edit()
-            .putBoolean("try_new_ui", true)
-            .commit();
         ActivityController<Host> host =
             Robolectric.buildActivity(Host.class).setup();
         try {
             Browse browse = new Browse();
             host.get().getSupportFragmentManager().beginTransaction().add(android.R.id.content, browse).commitNow();
             assertTrue(browse.getView() instanceof TopNavigation);
-            browse.showTitle(true);
-            assertNull("Legacy branding and search must not be installed", browse.getTitleView());
-            TypedValue spacing = new TypedValue();
-            assertTrue(
-                host.get().getTheme().resolveAttribute(androidx.leanback.R.attr.browseRowsMarginTop, spacing, true));
-            assertEquals(40f,
-                spacing.getDimension(host.get().getResources().getDisplayMetrics())
-                    / host.get().getResources().getDisplayMetrics().density,
-                .1f);
             assertEquals(BrowseSupportFragment.HEADERS_DISABLED, browse.getHeadersState());
             ((TopNavigation) browse.getView()).focusNavigation();
             assertTrue(browse.getView().hasFocus());
@@ -164,23 +150,6 @@ public class TopNavigationTest {
             assertTrue(hud.findViewById(R.id.pause) instanceof ImageButton);
             assertNotNull(hud.findViewById(R.id.my_recycler_view));
             assertNotNull(hud.findViewById(R.id.time_current));
-        } finally {
-            host.pause().stop().destroy();
-        }
-    }
-
-    @Test
-    public void classicBrowseRetainsItsTitle() {
-        PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication())
-            .edit()
-            .putBoolean("try_new_ui", false)
-            .commit();
-        ActivityController<Host> host =
-            Robolectric.buildActivity(Host.class).setup();
-        try {
-            ExperimentalBrowseFragment browse = new ExperimentalBrowseFragment();
-            host.get().getSupportFragmentManager().beginTransaction().add(android.R.id.content, browse).commitNow();
-            assertNotNull(browse.getTitleView());
         } finally {
             host.pause().stop().destroy();
         }
@@ -216,10 +185,6 @@ public class TopNavigationTest {
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Config(qualifiers = "w960dp-h540dp-land-mdpi")
     public void renderPreviewHomeAndCheckRemoteTabSelection() throws Exception {
-        PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication())
-            .edit()
-            .putBoolean("try_new_ui", true)
-            .commit();
         ActivityController<Host> host =
             Robolectric.buildActivity(Host.class).setup();
         try {

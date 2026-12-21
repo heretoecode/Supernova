@@ -25,7 +25,6 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
-import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.R;
 
 /**
@@ -40,17 +39,18 @@ public class CustomImageCardview extends ImageCardView {
 
     private void init() {
         mainRoot = new FrameLayout(getContext());
-        if (PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean("try_new_ui", false)) {
-            TextView title = findViewById(R.id.title_text);
-            title.setSingleLine(false); title.setMaxLines(2); title.setMinLines(2);
-            title.setEllipsize(TextUtils.TruncateAt.END); title.setTextSize(14);
-            title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-            title.setTextColor(Color.WHITE);
-            TextView content = findViewById(R.id.content_text);
-            content.setTextColor(0xffd5e1ee); content.setTextSize(12);
-            setInfoAreaBackgroundColor(0xff223447);
-        }
-
+        TextView title = findViewById(R.id.title_text);
+        title.setSingleLine(false);
+        title.setMaxLines(2);
+        title.setMinLines(2);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        title.setTextSize(14);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTextColor(Color.WHITE);
+        TextView content = findViewById(R.id.content_text);
+        content.setTextColor(0xffd5e1ee);
+        content.setTextSize(12);
+        setInfoAreaBackgroundColor(0xff223447);
 
         removeView(getMainImageView());
         addView(mainRoot, LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);

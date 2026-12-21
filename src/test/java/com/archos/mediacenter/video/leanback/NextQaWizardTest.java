@@ -1,5 +1,4 @@
 package com.archos.mediacenter.video.leanback;
-import android.graphics.Rect;
 import android.os.Looper;
 import android.view.*;
 import androidx.preference.PreferenceManager;
@@ -7,7 +6,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.archos.mediacenter.video.CustomApplication;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
 import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
@@ -28,7 +26,6 @@ public class NextQaWizardTest {
         PreviewAsyncFixtures.offlineTransport();
         PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication())
             .edit()
-            .putBoolean("try_new_ui", true)
             .putBoolean("supernova_onboarding_complete", true)
             .remove(CustomLibraryPage.KEY)
             .commit();

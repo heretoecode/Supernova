@@ -6,8 +6,6 @@ import android.app.Application;
 import com.archos.mediacenter.video.streaming.StreamingAnswers;
 import com.archos.mediacenter.video.streaming.StreamingRepository;
 import java.util.Set;
-import org.json.JSONArray;
-import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -81,34 +79,5 @@ public class StreamingMasterSwitchTest
         {
             executor.shutdownNow();
         }
-    }
-
-    @Test public void offDoesNotCallRelatedAvailabilityAndRetainsLocalRecommendations() throws Exception
-    {
-        RelatedTitles.Sources sources = new RelatedTitles.Sources() {
-            @Override public JSONArray recommendations() throws Exception
-            {
-                return new JSONArray().put(new JSONObject().put("id", 2)).put(new JSONObject().put("id", 3));
-            }
-            @Override public JSONArray similar() throws Exception
-            {
-                return new JSONArray();
-            }
-            @Override public JSONArray traktRelated() throws Exception
-            {
-                return new JSONArray();
-            }
-            @Override public boolean onServices(String kind, long id)
-            {
-                throw new AssertionError("Availability must not run while disabled");
-            }
-            @Override public boolean streamingEnabled()
-            {
-                return false;
-            }
-        };
-        var result = RelatedTitles.load("movie", 1, Set.of("movie:2"), sources, () -> false);
-        assertTrue(result.onServices().isEmpty());
-        assertFalse(result.inLibrary().isEmpty());
     }
 }

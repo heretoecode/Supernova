@@ -27,7 +27,6 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.player.AudioSpeedPickerAbstract;
@@ -91,15 +90,7 @@ public class AudioSpeedTVPicker extends AudioSpeedPickerAbstract implements TVSl
     }
 
     public void setFocus(boolean hasFocus) {
-        if (PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean("try_new_ui", false)) {
-            setBackground(PreviewDialog.focus(getContext()));
-            return;
-        }
-        if (hasFocus) {
-            this.setBackgroundResource(R.color.video_info_next_prev_button_focused);
-        } else {
-            this.setBackground(null);
-        }
+        setBackground(PreviewDialog.focus(getContext()));
     }
 
     @Override
@@ -202,8 +193,7 @@ public class AudioSpeedTVPicker extends AudioSpeedPickerAbstract implements TVSl
     }
 
     public void updateTextViewSpeed() {
-        setText(PreviewAdjustmentValue.enabled(mContext)
-                ?PreviewAdjustmentValue.speed(getSpeed()):getFormattedSpeed().toString());
+        setText(PreviewAdjustmentValue.speed(getSpeed()));
     }
 
     public void setTextSize(int size) {

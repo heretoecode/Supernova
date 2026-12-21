@@ -23,7 +23,6 @@ import android.content.Intent;
 import android.database.sqlite.SQLiteDatabase;
 import android.media.MediaScannerConnection;
 
-import android.util.Log;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -43,10 +42,7 @@ import android.provider.MediaStore;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentManager;
-import androidx.lifecycle.DefaultLifecycleObserver;
-import androidx.lifecycle.LifecycleOwner;
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
@@ -73,12 +69,10 @@ import com.archos.mediacenter.video.browser.subtitlesmanager.ISO639codes;
 import com.archos.mediacenter.video.data.BackgroundWork;
 import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.foundation.FoundationAboutEntry;
-import com.archos.mediacenter.video.leanback.LeanbackActivity;
 import com.archos.mediacenter.video.leanback.MainFragment;
 import com.archos.mediacenter.video.leanback.animes.AnimesSortOrderEntry;
 import com.archos.mediacenter.video.leanback.movies.MoviesSortOrderEntry;
 import com.archos.mediacenter.video.leanback.settings.FolderChooser;
-import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediacenter.video.leanback.tvshow.TvshowsSortOrderEntry;
 import com.archos.mediacenter.video.streaming.StreamingPreferences;
 import com.archos.mediacenter.video.tvshow.AnimeShowSortOrderEntries;
@@ -93,10 +87,8 @@ import com.archos.mediascraper.AutoScrapeService;
 import com.archos.mediaprovider.video.LoaderUtils;
 
 import java.io.File;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -238,7 +230,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     public static final String KEY_SMB_DISABLE_UDP_DISCOVERY = "pref_smb_disable_udp_discovery";
     public static final String KEY_SMB_DISABLE_MDNS_DISCOVERY = "pref_smb_disable_mdns_discovery";
     public static final String KEY_SMBJ = "pref_smbj";
-    public static final String KEY_APP_THEME = "app_theme";
 
     public static final boolean SORT_IGNORE_ARTICLES_DEFAULT = false;
     public static final boolean SEPARATE_ANIME_MOVIE_SHOW_DEFAULT = true;
@@ -330,7 +321,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
 
     final public static int ACTIVITY_RESULT_UI_MODE_CHANGED = 665;
     final public static int ACTIVITY_RESULT_UI_ZOOM_CHANGED = 667;
-    final public static int ACTIVITY_RESULT_THEME_CHANGED = 668;
     private Preference mExportManualPreference;
     private Preference mDbExportManualPreference = null;
 
@@ -351,42 +341,9 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
 
     private final ActivityResultLauncher<Intent> mTraktAuthLauncher;
 
-    private final ActivityResultLauncher<String> backupDestination;
-    private final ActivityResultLauncher<String[]> backupSource;
-    private BackupReview backupReview;
 
     public VideoPreferencesCommon(PreferenceFragmentCompat preferencesFragment) {
         mPreferencesFragment = preferencesFragment;
-        backupDestination = preferencesFragment.registerForActivityResult(
-            new ActivityResultContracts.CreateDocument("application/octet-stream"), uri -> {
-                if (uri == null)
-                    return;
-                try {
-                    getContext().getContentResolver().takePersistableUriPermission(
-                        uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                } catch (SecurityException transientGrant) {
-                    Log.d("NovaPreview", "Backup provider offers a temporary grant");
-                }
-                Intent intent = new Intent(MediaLibraryBackupService.ACTION_EXPORT, null, getActivity(),
-                                           MediaLibraryBackupService.class);
-                intent.putExtra(MediaLibraryBackupService.EXTRA_EXPORT_URI, uri.toString());
-                ContextCompat.startForegroundService(getContext(), intent);
-            });
-        backupSource =
-            preferencesFragment.registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri == null)
-                    return;
-                reviewBackup(uri);
-            });
-        preferencesFragment.getLifecycle().addObserver(new DefaultLifecycleObserver() {
-            @Override
-            public void onCreate(LifecycleOwner owner) {
-                if (!PreferenceManager
-                         .getDefaultSharedPreferences(preferencesFragment.requireContext())
-                         .getBoolean("try_new_ui", false))
-                    backupReview = new BackupReview(preferencesFragment);
-            }
-        });
         mTraktAuthLauncher = preferencesFragment.registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::onTraktAuthResult);
     }
@@ -629,10 +586,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         PreferenceCategory prefScraperCategory = (PreferenceCategory)findPreference(KEY_SCRAPER_CATEGORY);
         if (mSharedPreferences.getBoolean(KEY_ADVANCED_VIDEO_ENABLED, false)) {
             // advanced preferences
-            Editor editor = mSharedPreferences.edit();
-            if (!BuildConfig.FOUNDATION && !mSharedPreferences.getBoolean("try_new_ui", false))
-                editor.remove(KEY_FORCE_SW);
-            editor.apply();
             // no need of the enable sponsor link if not installed from ggplay
             if (!ArchosUtils.isInstalledfromPlayStore(getContext())) {
                 removeOwned(mEnableSponsor);
@@ -657,13 +610,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
                 addOwned(prefScraperCategory, mAdultScrape);
         } else {
             // normal preferences
-            //Editor editor = mDecChoicePreferences.getEditor();
-            Editor editor = mSharedPreferences.edit();
-            if (!BuildConfig.FOUNDATION && !mSharedPreferences.getBoolean("try_new_ui", false)) {
-                editor.remove(KEY_DEC_CHOICE);
-                editor.remove(KEY_AUDIO_INTERFACE_CHOICE);
-            }
-            editor.apply();
             removeOwned(mEnableSponsor);
             removeOwned(mDecChoicePreferences);
             removeOwned(mAudioInterfaceChoicePreferences);
@@ -1209,50 +1155,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
 
             backupDatabase(getContext(), "media.db");
             Toast.makeText(getActivity(), R.string.db_export_in_progress, Toast.LENGTH_SHORT).show();
-            return true;
-        });
-
-        Preference exportLibraryPreference = findPreference(getString(R.string.media_library_export_prefkey));
-        exportLibraryPreference.setSummary(
-            "Selected configuration and viewing choices. Media and credentials are excluded. Unencrypted; keep backups private.");
-        exportLibraryPreference.setOnPreferenceClickListener(preference -> {
-            new AlertDialog.Builder(getActivity())
-                .setTitle("Back up Supernova?")
-                .setMessage(
-                    "This backup is unencrypted. Selected configuration and history can reveal private viewing interests. Media, artwork, subtitle files, credentials, accounts, access grants and legacy Collections are excluded. Filenames and locations are Off by default. Reconnect services, sources and Android permissions separately.")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton(
-                    "Continue",
-                    (confirmation, which) -> {
-                        try {
-                            backupDestination.launch(
-                                "nova-backup-" +
-                                new SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.ROOT)
-                                    .format(new Date()) +
-                                ".zip.in-progress");
-                        } catch (ActivityNotFoundException missing) {
-                            new AlertDialog.Builder(getActivity())
-                                .setMessage(
-                                    "Install a document picker to choose a backup location. You can still export to SUPERNOVA's folder.")
-                                .setPositiveButton("Export here",
-                                                   (d, w)
-                                                       -> getContext().startService(
-                                                           new Intent(MediaLibraryBackupService.ACTION_EXPORT, null,
-                                                                      getActivity(), MediaLibraryBackupService.class)))
-                                .setNegativeButton(android.R.string.cancel, null)
-                                .show();
-                        }
-                    })
-                .show();
-            return true;
-        });
-        Preference importLibraryPreference = findPreference(getString(R.string.media_library_import_prefkey));
-        importLibraryPreference.setOnPreferenceClickListener(preference -> {
-            try {
-                backupSource.launch(new String[] {"application/zip", "application/octet-stream"});
-            } catch (ActivityNotFoundException missing) {
-                showImportDialog();
-            }
             return true;
         });
 
@@ -2171,38 +2073,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         return mTraktSignedIn;
     }
 
-    private void showImportDialog() {
-        File exportDir = getContext().getExternalFilesDir(null);
-        if (exportDir == null || !exportDir.exists()) {
-            Toast.makeText(getActivity(), R.string.media_library_export_dir_not_found, Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        File backupFile = new File(exportDir, "backup.zip");
-        if (!backupFile.exists()) {
-            Toast.makeText(getActivity(), R.string.media_library_no_backup_found, Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        // Show backup file info and proceed to confirmation
-        long fileSizeMB = backupFile.length() / (1024 * 1024);
-        String message = getContext().getString(R.string.media_library_backup_info, fileSizeMB);
-
-        new AlertDialog.Builder(getActivity())
-            .setTitle(R.string.media_library_import_dialog_title)
-            .setMessage(message)
-            .setPositiveButton(android.R.string.ok,
-                               (dialog, which) -> { reviewBackup(Uri.fromFile(backupFile)); })
-            .setNegativeButton(android.R.string.cancel, null)
-            .show();
-    }
-
-    private void reviewBackup(Uri source) {
-        if (backupReview == null)
-            backupReview = new BackupReview(mPreferencesFragment);
-        backupReview.open(source);
-    }
-
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         if (Trakt.KEY_TRAKT_ACCESS_TOKEN.equals(key)) {
@@ -2225,24 +2095,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
                                                          TraktService.FLAG_SYNC_TO_TRAKT_COLLECTION);
                 } else {
                     new TraktService.Client(getActivity(), null, false).wipeCollection();
-                }
-            }
-        } else if (key.equals(KEY_APP_THEME)) {
-            // Theme changed - set result code and restart activity to apply new theme
-            Activity activity = getActivity();
-            if (activity != null) {
-                activity.setResult(ACTIVITY_RESULT_THEME_CHANGED);
-
-                // Check if this is a leanback settings activity
-                boolean isLeanbackSettings =
-                    activity instanceof VideoSettingsActivity;
-
-                if (isLeanbackSettings) {
-                    // Recreate settings activity so theme changes immediately
-                    activity.recreate();
-                } else if (!(activity instanceof LeanbackActivity)) {
-                    // Phone mode: recreate to apply theme
-                    activity.recreate();
                 }
             }
         } else if (key.equals("force_audio_passthrough_multiple") || key.equals(KEY_FORCE_AUDIO_PASSTHROUGH)) {

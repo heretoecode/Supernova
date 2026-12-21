@@ -25,7 +25,7 @@ public class SetupPolicyTest {
   Context app=RuntimeEnvironment.getApplication();context=mock(Context.class);resolver=mock(ContentResolver.class);
   when(context.getPackageName()).thenReturn("app.supernova.player");when(context.getApplicationContext()).thenReturn(context);when(context.getContentResolver()).thenReturn(resolver);
   when(context.getSharedPreferences(anyString(),anyInt())).thenAnswer(call->app.getSharedPreferences(call.getArgument(0),call.getArgument(1)));
-  PreferenceManager.getDefaultSharedPreferences(context).edit().clear().putBoolean("try_new_ui",true).commit();
+  PreferenceManager.getDefaultSharedPreferences(context).edit().clear().commit();
  }
  private void inventory(String...paths){when(resolver.query(any(Uri.class),any(String[].class),nullable(String.class),nullable(String[].class),nullable(String.class))).thenAnswer(call->{
   MatrixCursor result=new MatrixCursor(new String[]{"_data"});String selection=call.getArgument(2);

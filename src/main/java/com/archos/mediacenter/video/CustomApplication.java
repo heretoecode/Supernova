@@ -67,7 +67,6 @@ import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.utils.trakt.TraktService;
 import com.archos.mediacenter.video.browser.BootupRecommandationService;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
-import com.archos.mediacenter.video.foundation.FoundationUiPolicy;
 import com.archos.mediacenter.video.foundation.FoundationVersion;
 import com.archos.mediacenter.video.leanback.PreviewAutoScanPolicy;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
@@ -92,7 +91,6 @@ import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediaprovider.video.VideoStoreImportReceiver;
 import com.archos.mediascraper.AutoScrapeService;
 import com.archos.mediascraper.MediaScraper;
-import com.archos.mediascraper.ScraperImage;
 import com.jakewharton.threetenabp.AndroidThreeTen;
 import com.squareup.picasso.Picasso;
 
@@ -120,7 +118,6 @@ import java.util.regex.Pattern;
 import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /** Initializes application services and exposes shared playback, version and audio capability state. */
 public class CustomApplication extends Application implements DefaultLifecycleObserver {
@@ -887,7 +884,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         com.archos.filecorelibrary.FileUtils.installDatabaseLocator((context, name) ->
             "media.db".equals(name) ? com.archos.mediaprovider.video.VideoOpenHelper.getDatabaseFile(context)
                                    : context.getDatabasePath(name));
-        FoundationUiPolicy.apply(this);
         // P46: the safety net first, so the diagnostics handler records a crash before it returns to Home.
         com.archos.mediacenter.video.leanback.CrashSafetyNet.install(this);
         Diagnostics.install(this);
@@ -911,11 +907,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                 //.penaltyDeath()
                 .build());
         */
-        // Apply the agreed theme once when upgrading the previous personal build.
-        SharedPreferences markPrefs = PreferenceManager.getDefaultSharedPreferences(this);
-        if (!markPrefs.getBoolean("mark_slate_applied", false)) {
-            markPrefs.edit().putString("app_theme", "slate").putBoolean("mark_slate_applied", true).apply();
-        }
         AndroidThreeTen.init(this);
 
         if (BuildConfig.DEBUG) {
@@ -946,8 +937,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
 
         // init application context to make it available to all static methods
         mContext = getApplicationContext();
-        if (PreferenceManager.getDefaultSharedPreferences(this).getBoolean("try_new_ui", false))
-            PreviewLibraryLoader.warmCache(this);
+        PreviewLibraryLoader.warmCache(this);
         // restore persisted private mode state so it survives process restarts for all UIs
         PrivateMode.init(mContext);
         // R271/R272: made ready in the background while Home is being set up, never on the main thread.
@@ -1611,7 +1601,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         @Override
         public void run() {
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(CustomApplication.this);
-            if (!isForeground || !prefs.getBoolean("try_new_ui", false))
+            if (!isForeground)
                 return;
             // Settings › System › Back up automatically: checked with the library, while the app is in front.
             com.archos.mediacenter.video.leanback.settings.AutoBackup.runIfDue(CustomApplication.this);
@@ -1661,8 +1651,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
 
     private void requestPreviewNetworkRefresh() {
         if (!SupernovaLibraryPolicy.configured(this))
-            return;
-        if (!PreferenceManager.getDefaultSharedPreferences(this).getBoolean("try_new_ui", false))
             return;
         previewScanOnReturn = NetworkAutoRefresh.autoRescanAtStart(this);
         previewRefreshRequestedWallTime = 0;

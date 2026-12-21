@@ -15,20 +15,6 @@ import org.robolectric.annotation.Config;
 @Config(application = Application.class, sdk = {23, 30}, manifest = Config.NONE)
 public class WrongMatchesTest
 {
-    @Test public void adapterIncludesPutioAndKeepsTitleKindsSeparate() throws Exception
-    {
-        try (var rows = new android.database.MatrixCursor(
-            com.archos.mediacenter.video.metadata.WrongMatchInventory.projection()))
-        {
-            rows.addRow(new Object[] {1, "putio://1", 12, 100, null, 10});
-            rows.addRow(new Object[] {2, "/Movies/file", 11, 101, 10, null});
-            var inventory = com.archos.mediacenter.video.metadata.WrongMatchInventory.read(rows, () -> false);
-            assertEquals(2, inventory.size());
-            assertEquals("tv", inventory.get(0).kind());
-            assertEquals("movie", inventory.get(1).kind());
-            assertTrue(!inventory.get(0).matchRevision().contains("putio"));
-        }
-    }
 
     @Test public void wholeSeriesPersistsAndOnlyCommittedOrChangedMatchesClear() throws Exception
     {

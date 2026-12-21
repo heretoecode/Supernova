@@ -27,7 +27,7 @@ public class PlayerControllerLaunchTest {
         Player previous=Player.sPlayer;PlayerService previousService=PlayerService.sPlayerService;
         try {
             Activity activity=host.get();
-            PreferenceManager.getDefaultSharedPreferences(activity).edit().putBoolean("try_new_ui",true).putString("uimode","2").commit();
+            PreferenceManager.getDefaultSharedPreferences(activity).edit().putString("uimode","2").commit();
             Player player=mock(Player.class);Player.sPlayer=player;PlayerService.sPlayerService=null;
             when(player.getDuration()).thenReturn(20000);when(player.getCurrentPosition()).thenReturn(0);
             PlayerController controller=mock(PlayerController.class,CALLS_REAL_METHODS);

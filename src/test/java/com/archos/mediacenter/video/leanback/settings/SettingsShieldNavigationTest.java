@@ -1,21 +1,17 @@
 package com.archos.mediacenter.video.leanback.settings;
 
 import android.app.Application;
-import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.preference.ListPreference;
 import androidx.preference.PreferenceManager;
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
-import com.archos.mediacenter.video.foundation.FoundationAboutWorkspace;
 import com.archos.mediacenter.video.leanback.PreviewAsyncFixtures;
 import com.archos.mediacenter.video.leanback.TopNavigationTest;
 import com.squareup.picasso.Picasso;
@@ -56,7 +52,7 @@ public class SettingsShieldNavigationTest {
         ReflectionHelpers.setStaticField(
             CustomApplication.class, "log", LoggerFactory.getLogger(CustomApplication.class));
         ArchosUtils.setGlobalContext(app);
-        PreferenceManager.getDefaultSharedPreferences(app).edit().clear().putBoolean("try_new_ui", true).commit();
+        PreferenceManager.getDefaultSharedPreferences(app).edit().clear().commit();
         try {
             Picasso.get();
         } catch (IllegalStateException absent) {

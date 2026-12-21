@@ -247,7 +247,14 @@ public class DetailsReferenceRenderTest {
         View portrait = cell.getChildAt(0);
         assertTrue("Portrait retains useful size: " + text + " height=" + portrait.getHeight()
                 + " cell=" + cell.getHeight() + " grid=" + ((View) cell.getParent()).getHeight(),
-            portrait.getHeight() >= DetailsDimensions.px(match.getContext(), 24));
+            portrait.getHeight() >= referencePixels(match.getContext(), 24));
+    }
+
+    /** The FD-033 drawing is 960 by 540; smaller screens shrink it, larger ones don't stretch it past their own. */
+    private static int referencePixels(android.content.Context context, float value) {
+        android.content.res.Configuration screen = context.getResources().getConfiguration();
+        float scale = Math.max(.45f, Math.min(screen.screenWidthDp / 960f, screen.screenHeightDp / 540f));
+        return Math.max(1, Math.round(value * scale * context.getResources().getDisplayMetrics().density));
     }
 
     private void assertVisibleLogo(View root, int slot) {

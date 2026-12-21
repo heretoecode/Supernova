@@ -27,7 +27,7 @@ public class HourlyScanDefaultsTest
     {
         Application app = RuntimeEnvironment.getApplication();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
-        prefs.edit().putBoolean("try_new_ui", true).putBoolean("supernova_onboarding_complete", true).commit();
+        prefs.edit().putBoolean("supernova_onboarding_complete", true).commit();
         PreviewAutoScanPolicy.initialise(app);
         assertEquals(6 * 3600000, prefs.getInt(NetworkAutoRefresh.AUTO_RESCAN_PERIOD, 0));
         assertTrue(prefs.getBoolean("auto_rescan_on_app_restart", false));
@@ -51,7 +51,7 @@ public class HourlyScanDefaultsTest
     {
         Application app = RuntimeEnvironment.getApplication();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
-        prefs.edit().putBoolean("try_new_ui", true).putBoolean("supernova_onboarding_complete", true)
+        prefs.edit().putBoolean("supernova_onboarding_complete", true)
             .putBoolean("auto_rescan_on_app_restart", false)
             .putInt(NetworkAutoRefresh.AUTO_RESCAN_PERIOD, 12 * 3600000).commit();
         PreviewAutoScanPolicy.initialise(app);

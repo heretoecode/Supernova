@@ -104,8 +104,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
@@ -128,10 +126,8 @@ import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.PermissionChecker;
-import com.archos.mediacenter.video.info.VideoInfoContract;
 import com.archos.mediacenter.video.info.VideoInfoCommonClass;
 import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
-import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import com.archos.mediacenter.video.player.TrackInfoController.TrackInfoListener;
 import com.archos.mediacenter.video.player.tvmenu.AudioDelayTVPicker;
 import com.archos.mediacenter.video.player.tvmenu.AudioSpeedTVPicker;
@@ -174,7 +170,6 @@ import java.util.UUID;
 import static com.archos.environment.ArchosFeatures.isChromeOS;
 import static com.archos.filecorelibrary.FileUtils.hasManageExternalStoragePermission;
 import static com.archos.mediacenter.video.browser.subtitlesmanager.ISO639codes.generateTrackName;
-import static com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager.getSubLanguageFromSubPathAndVideoPath;
 import static com.archos.mediacenter.video.utils.MiscUtils.isEmulator;
 
 import com.archos.mediacenter.utils.ISO639codes;
@@ -923,8 +918,7 @@ public class PlayerActivity extends AppCompatActivity
         actionBar.setDisplayShowHomeEnabled(false);
         actionBar.setDisplayShowTitleEnabled(false);
         actionBar.setBackgroundDrawable(null);
-        if (mPreferences.getBoolean("try_new_ui", false))
-            actionBar.hide();
+        actionBar.hide();
 
         mPaused = false;
         mPlayerControllerPlaceholder = findViewById(R.id.player_controller_placeholder);
@@ -946,18 +940,15 @@ public class PlayerActivity extends AppCompatActivity
 
         View menuAnchor = mRootView.findViewById(R.id.menu_anchor);
         mProgressView = mRootView.findViewById(R.id.progress_indicator);
-        if (mPreferences.getBoolean("try_new_ui", false))
-        {
-            ViewGroup parent = (ViewGroup)mProgressView.getParent();
-            int index = parent.indexOfChild(mProgressView);
-            ViewGroup.LayoutParams params = mProgressView.getLayoutParams();
-            params.width = ViewGroup.LayoutParams.MATCH_PARENT;
-            params.height = ViewGroup.LayoutParams.MATCH_PARENT;
-            parent.removeView(mProgressView);
-            mProgressView = new PreviewPlaybackLoading(this, getIntent());
-            parent.addView(mProgressView, index, params);
-            PreparingGate.watch(mProgressView);
-        }
+        ViewGroup parent = (ViewGroup)mProgressView.getParent();
+        int index = parent.indexOfChild(mProgressView);
+        ViewGroup.LayoutParams params = mProgressView.getLayoutParams();
+        params.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        params.height = ViewGroup.LayoutParams.MATCH_PARENT;
+        parent.removeView(mProgressView);
+        mProgressView = new PreviewPlaybackLoading(this, getIntent());
+        parent.addView(mProgressView, index, params);
+        PreparingGate.watch(mProgressView);
         mBufferView = (TextView)mRootView.findViewById(R.id.buffer_percentage);
 
         mPlayerController =
@@ -1157,14 +1148,11 @@ public class PlayerActivity extends AppCompatActivity
     @Override protected void onStart()
     {
         super.onStart();
-        if (isTVMode && PreferenceManager.getDefaultSharedPreferences(this).getBoolean("try_new_ui", false) &&
-            previewUpNext == null)
+        if (isTVMode && previewUpNext == null)
             previewUpNext = new PreviewUpNext(this);
-        if (isTVMode && PreferenceManager.getDefaultSharedPreferences(this).getBoolean("try_new_ui", false) &&
-            firstPlayTip == null)
+        if (isTVMode && firstPlayTip == null)
             firstPlayTip = new PlayerFirstPlayTip(this);
-        if (isTVMode && PreferenceManager.getDefaultSharedPreferences(this).getBoolean("try_new_ui", false) &&
-            stillWatching == null)
+        if (isTVMode && stillWatching == null)
             stillWatching = new PlayerStillWatching(this, PlayerStillWatching.fromPlayer(this));
         if (log.isDebugEnabled())
             log.debug("onStart()");
@@ -3549,8 +3537,7 @@ public class PlayerActivity extends AppCompatActivity
             final TVMenu tm = tma.createTVMenu();
 
             tcv.addOtherView(tm);
-            if (mPreferences.getBoolean("try_new_ui", false))
-                tma.setCardViewVisibility(View.GONE, tcv);
+            tma.setCardViewVisibility(View.GONE, tcv);
             //[/infomenu]
 
             // Scale (format) type
@@ -3971,8 +3958,7 @@ public class PlayerActivity extends AppCompatActivity
         // be updated anyway after loading the video
         if (mInfoMenuItem != null)
         {
-            mInfoMenuItem.setVisible(mStreamingUri != null &&
-                                     !(mPreferences.getBoolean("try_new_ui", false) && isTVMode));
+            mInfoMenuItem.setVisible(mStreamingUri != null && !isTVMode);
         }
         // The first time onPrepareOptionsMenu() is called we don't know yet if
         // the "set bookmark" item can be enabled or not. However this does not
@@ -4513,14 +4499,9 @@ public class PlayerActivity extends AppCompatActivity
 
     void showVideoInfos()
     {
-        if (mPreferences != null && mPreferences.getBoolean("try_new_ui", false) && isTVMode)
+        if (isTVMode)
             return;
         Diagnostics.event("playback_information_open", "player_present", mPlayer != null);
-        if (mPreferences.getBoolean("try_new_ui", false) && isTVMode)
-        {
-            showNativeVideoInfos();
-            return;
-        }
         showNativeVideoInfos();
     }
 
@@ -4984,8 +4965,7 @@ public class PlayerActivity extends AppCompatActivity
             // Now that the video is loaded, Video info should be avalaible
             if (mInfoMenuItem != null)
             {
-                mInfoMenuItem.setVisible(mStreamingUri != null &&
-                                         !(mPreferences.getBoolean("try_new_ui", false) && isTVMode));
+                mInfoMenuItem.setVisible(mStreamingUri != null && !isTVMode);
             }
             // Now that the video is loaded we know if the "set bookmark" item can be enabled or not
             if (mBookmarkMenuItem != null)
@@ -6261,8 +6241,7 @@ public class PlayerActivity extends AppCompatActivity
             sendExternalPlayerResult();
         }
         super.finish();
-        if (mPreferences != null && mPreferences.getBoolean("try_new_ui", false))
-            overridePendingTransition(0, 0);
+        overridePendingTransition(0, 0);
     }
 
     /*
@@ -6501,7 +6480,7 @@ public class PlayerActivity extends AppCompatActivity
                     name = getText(R.string.player_track) + " " + (i + 1);
                 CharSequence summary =
                     audio.format + (audio.channels == null || audio.channels.isEmpty() ? "" : " · " + audio.channels);
-                if (mPreferences.getBoolean("try_new_ui", false) && audio.channels != null && !audio.channels.isEmpty())
+                if (audio.channels != null && !audio.channels.isEmpty())
                     name = name + " · " + audio.channels;
                 mAudioInfoController.addTrack(name, summary, false);
             }

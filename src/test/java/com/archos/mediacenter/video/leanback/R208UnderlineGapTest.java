@@ -50,7 +50,7 @@ public class R208UnderlineGapTest
         ReflectionHelpers.setStaticField(CustomApplication.class, "log",
                                          LoggerFactory.getLogger(CustomApplication.class));
         ArchosUtils.setGlobalContext(app);
-        PreferenceManager.getDefaultSharedPreferences(app).edit().clear().putBoolean("try_new_ui", true).commit();
+        PreferenceManager.getDefaultSharedPreferences(app).edit().clear().commit();
         try
         {
             Picasso.get();

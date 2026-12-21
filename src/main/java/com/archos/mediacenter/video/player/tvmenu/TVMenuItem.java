@@ -30,7 +30,6 @@ import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.Switch;
 import android.widget.TextView;
-import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.R;
 
 import com.archos.mediacenter.video.leanback.PreviewDialog;
@@ -84,18 +83,8 @@ public class TVMenuItem extends LinearLayout implements Checkable, TVSlaveView{
             }
         });  
     }
-    public void setFocus(boolean hasFocus){
-        if (log.isDebugEnabled()) log.debug("setFocus hasFocus:{}", hasFocus);
-        if (PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean("try_new_ui",false)) {
-            setBackground(PreviewDialog.focus(getContext()));
-            return;
-        }
-        if(hasFocus){
-     
-            this.setBackgroundResource(R.color.video_info_next_prev_button_focused);
-        }
-        else
-            this.setBackground(null);
+    public void setFocus(boolean hasFocus) {
+        setBackground(PreviewDialog.focus(getContext()));
     }
 
     @Override

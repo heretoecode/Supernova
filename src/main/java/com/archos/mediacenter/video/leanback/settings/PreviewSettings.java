@@ -4,7 +4,6 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
-import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -261,9 +260,9 @@ public final class PreviewSettings {
             new String[] {
                 "always_leanback_on_tv_key", "reset_last_played_row", "reset_last_played_section",
                 "preferences_movie_sort_order", "preferences_tv_show_sort_order", "preferences_animes_sort_order",
-                "try_new_ui", "smart_recently_rows", "separate_anime_movie_show", "show_last_added_row",
+                "smart_recently_rows", "separate_anime_movie_show", "show_last_added_row",
                 "show_last_played_row", "show_watching_up_next_row", "show_all_movies_row", "show_all_tv_shows_row",
-                "show_all_animes_row", "show_documentaries", "hide_trailer_row", "show_by_rating", "app_theme"
+                "show_all_animes_row", "show_documentaries", "hide_trailer_row", "show_by_rating"
             }) {
                 Preference p = root.findPreference(key);
                 if (p != null) {
@@ -272,8 +271,6 @@ public final class PreviewSettings {
                     p.setSelectable(false);
                     p.setSummary(key.equals("player_projector_mode_key")
                         ? "Legacy: aligns video and effects to the top of the screen. Existing value is preserved; presentation control retired pending device QA."
-                        : key.equals("app_theme")
-                        ? "Legacy theme retained for classic surfaces. Use Accent & Colour in Appearance."
                         : "Deprecated in this interface — underlying behaviour and saved value preserved");
                 }
             }
@@ -613,8 +610,7 @@ public final class PreviewSettings {
             backupGroup.setTitle("Backup & Restore");
             advanced.addPreference(backupGroup);
             for (String key : new String[] {
-                "media_library_export_prefkey", "media_library_import_prefkey",
-                 "supernova_backup_history", "supernova_backup_resume"
+                "supernova_backup_history", "supernova_backup_resume"
             })
                 move(root, backupGroup, key);
             PreferenceCategory diagnosticGroup = new PreferenceCategory(fragment.requireContext());

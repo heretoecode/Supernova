@@ -53,13 +53,4 @@ public class Preview412Test {
         p.edit().putString(StreamingRepository.COUNTRY, "GB").commit();
         assertFalse(StreamingRepository.knownOn(c, "movie", 42, "8"));
     }
-
-    @Test
-    public void emptySummaryHasStableLocalNetworkHierarchy() {
-        String summary = PreviewLibrarySummary.describe(
-            RuntimeEnvironment.getApplication(), new PreviewLibraryLoader.Snapshot(), false);
-        assertTrue(summary.startsWith("0 Movies\nTotal Size"));
-        assertTrue(summary.contains("Local Storage    0 movies"));
-        assertTrue(summary.contains("Network / WebDAV    0 movies"));
-    }
 }

@@ -308,16 +308,6 @@
             android:title="@string/hide_controls_on_pause"
             app:iconSpaceReserved="false"/>
 
-        <ListPreference
-            android:defaultValue="slate"
-            android:dialogTitle="@string/theme_selection_title"
-            android:entries="@array/theme_selection_entries"
-            android:entryValues="@array/theme_selection_entryvalues"
-            android:key="app_theme"
-            android:persistent="true"
-            android:summary="@string/theme_selection_summary"
-            android:title="@string/theme_selection_title"
-            app:iconSpaceReserved="false"/>
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/preferences_leanback_user_interface" android:key="category_leanback_user_interface"
         app:iconSpaceReserved="false" >
@@ -377,8 +367,6 @@
             android:title="@string/preferences_movie_sort_order_title"
         app:iconSpaceReserved="false"/>
 
-        <SwitchPreferenceCompat android:key="try_new_ui" android:defaultValue="false"
-            android:title="Try new UI" android:summary="Use top navigation. Turn off to restore the classic sidebar." app:iconSpaceReserved="false"/>
         <CheckBoxPreference android:key="show_documentaries" android:defaultValue="true"
             android:title="Show documentaries" android:summary="Show Documentaries in the TV shows row" app:iconSpaceReserved="false"/>
         <CheckBoxPreference
@@ -701,16 +689,6 @@
             android:key="@string/db_export_manual_prefkey"
             android:summary="@string/db_export_manual_summary"
             android:title="@string/db_export_manual_title"
-            app:iconSpaceReserved="false"/>
-        <Preference
-            android:key="@string/media_library_export_prefkey"
-            android:summary="@string/media_library_export_summary"
-            android:title="@string/media_library_export_title"
-            app:iconSpaceReserved="false"/>
-        <Preference
-            android:key="@string/media_library_import_prefkey"
-            android:summary="@string/media_library_import_summary"
-            android:title="@string/media_library_import_title"
             app:iconSpaceReserved="false"/>
         <CheckBoxPreference
             android:defaultValue="false"

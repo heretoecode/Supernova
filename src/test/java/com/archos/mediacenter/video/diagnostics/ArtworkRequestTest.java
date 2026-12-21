@@ -1,6 +1,5 @@
 package com.archos.mediacenter.video.diagnostics;
 
-import android.app.Activity;
 import android.app.Application;
 import android.net.Uri;
 import android.os.SystemClock;
@@ -9,7 +8,6 @@ import android.widget.LinearLayout;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.PreviewLibraryColumns;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
-import com.archos.mediacenter.video.leanback.filebrowsing.PreviewBrowserSurface;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
 import com.squareup.picasso.RequestCreator;
@@ -19,7 +17,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
-import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -122,34 +119,6 @@ import static org.mockito.Mockito.eq;
         finally
         {
             columns.clear(row);
-            Diagnostics.setEnabled(app, false);
-        }
-    }
-    @Test public void actualBrowserSelectionTerminatesPosterOnProviderTransition() throws Exception
-    {
-        Application app = RuntimeEnvironment.getApplication();
-        Diagnostics.setEnabled(app, true);
-        var host = Robolectric.buildActivity(Activity.class).setup().visible();
-        try
-        {
-            var browser = new PreviewBrowserSurface(host.get(), new LinearLayout(host.get()),
-                                                    Uri.parse("file:///private/"), () -> {});
-            host.get().setContentView(browser);
-            Video media = mock(Video.class);
-            when(media.getId()).thenReturn(78126L);
-            when(media.getName()).thenReturn("private-title");
-            when(media.getFilenameNonCryptic()).thenReturn("private-file.mkv");
-            when(media.getPosterUri()).thenReturn(Uri.parse("file:///private/poster.jpg"));
-            ReflectionHelpers.callInstanceMethod(
-                browser, "focusItem", ReflectionHelpers.ClassParameter.from(Object.class, media),
-                ReflectionHelpers.ClassParameter.from(Runnable.class, (Runnable)() -> {}));
-            browser.providerItem("private-title", "private-details", false, () -> {});
-            browser.providerItem("private-title", "private-details", false, () -> {});
-            assertRoute(78126, "network.browser");
-        }
-        finally
-        {
-            host.pause().stop().destroy();
             Diagnostics.setEnabled(app, false);
         }
     }

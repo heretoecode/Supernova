@@ -42,7 +42,6 @@ public class Preview411Test {
         SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(c);
         p.edit()
             .clear()
-            .putBoolean("try_new_ui", true)
             .putBoolean("auto_rescan_on_app_restart", false)
             .putInt("auto_rescan_period", 0)
             .commit();

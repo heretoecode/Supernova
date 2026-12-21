@@ -12,7 +12,6 @@ import android.widget.*;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.preference.*;
 import androidx.recyclerview.widget.RecyclerView;
-import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.foundation.FoundationAboutWorkspace;
@@ -61,11 +60,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             schedule();
         }
     };
-
-    static boolean enabled(Context c) {
-        return BuildConfig.FOUNDATION ||
-            PreferenceManager.getDefaultSharedPreferences(c).getBoolean("try_new_ui", false);
-    }
 
     SettingsWorkspace(VideoSettingsFragment.PrefsFragment fragment, BackupSettingsController backup, Bundle state) {
         super(fragment.requireContext());

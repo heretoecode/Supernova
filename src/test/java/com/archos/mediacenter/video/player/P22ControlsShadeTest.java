@@ -6,7 +6,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
-import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.R;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -34,7 +33,6 @@ public class P22ControlsShadeTest
         try
         {
             Activity a = host.get();
-            PreferenceManager.getDefaultSharedPreferences(a).edit().putBoolean("try_new_ui", true).commit();
             View root = LayoutInflater.from(a).inflate(R.layout.player_controller_experimental, null);
             a.setContentView(root);
             View bar = root.findViewById(R.id.control_bar);

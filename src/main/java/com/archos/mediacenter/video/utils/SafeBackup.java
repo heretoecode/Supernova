@@ -376,8 +376,6 @@ public final class SafeBackup {
                     SharedPreferences.Editor followup =
                         PreferenceManager.getDefaultSharedPreferences(c).edit().putBoolean(
                             "preview_restore_artwork_pending", true);
-                    if ("app.supernova.player".equals(c.getPackageName()))
-                        followup.putBoolean("try_new_ui", true);
                     if (!followup.commit())
                         throw new IOException("Cannot save legacy restore follow-up state");
                     RestoreJournal.commit(c, journal);

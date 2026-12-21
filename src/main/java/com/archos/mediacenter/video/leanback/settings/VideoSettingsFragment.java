@@ -14,7 +14,6 @@
 
 package com.archos.mediacenter.video.leanback.settings;
 
-import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -25,18 +24,16 @@ import android.widget.FrameLayout;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.preference.PreferenceManager;
 import androidx.leanback.preference.LeanbackPreferenceFragmentCompat;
 import androidx.leanback.preference.LeanbackSettingsFragmentCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.archos.mediacenter.video.utils.ThemeManager;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 
 /** Displays TV Settings preference screens and their dialogs. */
 public class VideoSettingsFragment extends LeanbackSettingsFragmentCompat {
     private PrefsFragment mPrefsFragment;
-    private SharedPreferences.OnSharedPreferenceChangeListener mThemeChangeListener;
+
 
     @Override
     public void onPreferenceStartInitialScreen() {
@@ -59,35 +56,6 @@ public class VideoSettingsFragment extends LeanbackSettingsFragmentCompat {
         return true;
     }
 
-    @Override
-    public void onViewCreated(View view, Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-
-        // Note: Don't apply window theme for leanback preferences
-        // The activity uses MyLeanbackTheme.Preferences which has translucent window
-        // Applying a background would break the overlay appearance
-
-        // Set up theme change listener - MainActivityLeanback will handle the window theme update
-        mThemeChangeListener = (sharedPreferences, key) -> {
-            if (key.equals(VideoPreferencesCommon.KEY_APP_THEME)) {
-                // Signal to parent that theme changed - it will update its window
-                getActivity().setResult(VideoPreferencesCommon.ACTIVITY_RESULT_THEME_CHANGED);
-            }
-        };
-        PreferenceManager.getDefaultSharedPreferences(requireContext())
-            .registerOnSharedPreferenceChangeListener(mThemeChangeListener);
-    }
-
-    @Override
-    public void onDestroyView() {
-        // Unregister theme change listener
-        if (mThemeChangeListener != null) {
-            PreferenceManager.getDefaultSharedPreferences(requireContext())
-                .unregisterOnSharedPreferenceChangeListener(mThemeChangeListener);
-        }
-        super.onDestroyView();
-    }
-
     public static class PrefsFragment extends LeanbackPreferenceFragmentCompat {
         SettingsWorkspace workspace;
         private Bundle workspaceState;
@@ -98,15 +66,13 @@ public class VideoSettingsFragment extends LeanbackSettingsFragmentCompat {
         public void onCreate(Bundle state) {
             super.onCreate(state);
             workspaceState = state;
-            if (SettingsWorkspace.enabled(requireContext())) {
-                backupController = new BackupSettingsController(this);
-                backupViewState = state == null ? null : state.getBundle("supernova_backup_view");
-            }
+            backupController = new BackupSettingsController(this);
+            backupViewState = state == null ? null : state.getBundle("supernova_backup_view");
         }
 
         @Override
         public void onDisplayPreferenceDialog(Preference pref) {
-            if (SettingsWorkspace.enabled(requireContext()) && PreviewPreferenceDialogs.show(this, pref))
+            if (PreviewPreferenceDialogs.show(this, pref))
                 return;
             super.onDisplayPreferenceDialog(pref);
         }
@@ -114,16 +80,13 @@ public class VideoSettingsFragment extends LeanbackSettingsFragmentCompat {
         @Override
         public RecyclerView onCreateRecyclerView(
             LayoutInflater inflater, ViewGroup parent, Bundle state) {
-            return SettingsWorkspace.enabled(requireContext()) ? PreviewSettings.grid(requireContext())
-                                                               : super.onCreateRecyclerView(inflater, parent, state);
+            return PreviewSettings.grid(requireContext());
         }
 
         @Override
         public View onCreateView(
             LayoutInflater inflater, ViewGroup container, Bundle state) {
             View nativeView = super.onCreateView(inflater, container, state);
-            if (!SettingsWorkspace.enabled(requireContext()))
-                return nativeView;
             RecyclerView list = getListView();
             if (list.getParent() instanceof ViewGroup)
                 ((ViewGroup) list.getParent()).removeView(list);
@@ -136,8 +99,7 @@ public class VideoSettingsFragment extends LeanbackSettingsFragmentCompat {
 
         @Override
         protected RecyclerView.Adapter onCreateAdapter(PreferenceScreen screen) {
-            return SettingsWorkspace.enabled(requireContext()) ? PreviewSettings.adapter(screen)
-                                                               : super.onCreateAdapter(screen);
+            return PreviewSettings.adapter(screen);
         }
 
         private VideoPreferencesCommon mPreferencesCommon = new VideoPreferencesCommon(this);
@@ -145,8 +107,7 @@ public class VideoSettingsFragment extends LeanbackSettingsFragmentCompat {
         @Override
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
             mPreferencesCommon.onCreatePreferences(savedInstanceState, rootKey);
-            if (SettingsWorkspace.enabled(requireContext()))
-                PreviewSettings.organise(this);
+            PreviewSettings.organise(this);
         }
 
         @Override
@@ -156,23 +117,14 @@ public class VideoSettingsFragment extends LeanbackSettingsFragmentCompat {
             // This colors only the right-side content area, not the entire window
             final RecyclerView list = getListView();
             if (list != null) {
-                list.setBackgroundColor(SettingsWorkspace.enabled(requireContext())
-                        ? Color.TRANSPARENT
-                        : ThemeManager.getInstance(requireContext()).getLeanbackBackgroundColor());
+                list.setBackgroundColor(Color.TRANSPARENT);
             }
-            if (!SettingsWorkspace.enabled(requireContext())
-                && requireActivity().getIntent().getBooleanExtra("show_streaming_settings", false)) {
-                scrollToPreference("streaming_category");
-                requireActivity().getIntent().removeExtra("show_streaming_settings");
-            }
-            if (SettingsWorkspace.enabled(requireContext())) {
-                ViewGroup host = (ViewGroup) getListView().getParent();
-                host.setPadding(0, 0, 0, 0);
-                getListView().setVisibility(View.GONE);
-                workspace = new SettingsWorkspace(this, backupController, workspaceState);
-                host.addView(workspace, new FrameLayout.LayoutParams(-1, -1));
-                workspaceState = null;
-            }
+            ViewGroup host = (ViewGroup) getListView().getParent();
+            host.setPadding(0, 0, 0, 0);
+            getListView().setVisibility(View.GONE);
+            workspace = new SettingsWorkspace(this, backupController, workspaceState);
+            host.addView(workspace, new FrameLayout.LayoutParams(-1, -1));
+            workspaceState = null;
             if (backupController != null && backupViewState != null) {
                 backupController.restoreViewState(backupViewState);
                 backupViewState = null;

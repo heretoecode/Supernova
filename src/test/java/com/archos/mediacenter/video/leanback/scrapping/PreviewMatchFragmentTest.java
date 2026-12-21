@@ -5,7 +5,6 @@ import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
 import androidx.fragment.app.FragmentActivity;
-import androidx.preference.PreferenceManager;
 import com.archos.mediascraper.*;
 import java.io.IOException;
 import java.util.Collections;
@@ -40,7 +39,6 @@ public class PreviewMatchFragmentTest {
         protected BaseTags getNfoTags(){return null;}
     }
     @Test public void thePageOpensWithItsKeyboardAndSurvivesItsLifecycle(){
-        PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()).edit().putBoolean("try_new_ui",true).commit();
         ActivityController<FragmentActivity> host=Robolectric.buildActivity(FragmentActivity.class).setup();
         try{
             Fixture fragment=new Fixture();host.get().getSupportFragmentManager().beginTransaction().add(android.R.id.content,fragment).commitNow();

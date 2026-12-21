@@ -5,13 +5,9 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
-import androidx.fragment.app.FragmentActivity;
-import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
-import androidx.preference.SwitchPreferenceCompat;
 import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.CustomApplication;
-import com.archos.mediacenter.video.leanback.settings.PreviewSettings;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -19,7 +15,6 @@ import java.util.Map;
 import org.junit.Assume;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
@@ -58,29 +53,5 @@ public class FoundationApplicationIdentityTest {
         Map<String,?> before=preferences.getAll();
         Method migrate=CustomApplication.class.getDeclaredMethod("upgradeActions",Context.class);migrate.setAccessible(true);migrate.invoke(new CustomApplication(),context);
         assertEquals(before,preferences.getAll());
-    }
-    @Test public void restoredFalseUiPreferenceUsesApprovedFoundationUiWithoutResettingUserChoices() {
-        Assume.assumeTrue(BuildConfig.FOUNDATION);
-        SharedPreferences p=PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
-        p.edit().putBoolean("try_new_ui",false).putBoolean("force_audio_passthrough",true).putString("streaming_country","GB").commit();
-        FoundationUiPolicy.apply(RuntimeEnvironment.getApplication());
-        assertTrue(p.getBoolean("try_new_ui",false));assertTrue(p.getBoolean("force_audio_passthrough",false));assertEquals("GB",p.getString("streaming_country",""));
-        Map<String,?> before=p.getAll();FoundationUiPolicy.apply(RuntimeEnvironment.getApplication());assertEquals(before,p.getAll());
-    }
-    @Test public void freshFoundationUiPreferenceIsEnabled() {
-        Assume.assumeTrue(BuildConfig.FOUNDATION);
-        SharedPreferences p=PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());p.edit().remove("try_new_ui").commit();
-        FoundationUiPolicy.apply(RuntimeEnvironment.getApplication());assertTrue(p.getBoolean("try_new_ui",false));
-    }
-    @Test public void foundationSettingsOrganisationDoesNotExposeObsoleteUiToggle() {
-        Assume.assumeTrue(BuildConfig.FOUNDATION);
-        var host=Robolectric.buildActivity(FragmentActivity.class).setup();
-        try {
-            FoundationAboutTest.Prefs fragment=new FoundationAboutTest.Prefs();host.get().getSupportFragmentManager().beginTransaction().add(fragment,"preferences").commitNow();
-            SwitchPreferenceCompat toggle=new SwitchPreferenceCompat(host.get());toggle.setKey("try_new_ui");toggle.setTitle("Try New UI");fragment.getPreferenceScreen().addPreference(toggle);
-            PreviewSettings.organise(fragment);
-            Preference hidden=fragment.findPreference("try_new_ui");
-            assertNotNull(hidden);assertFalse(hidden.isEnabled());assertFalse(hidden.isSelectable());assertFalse(hidden.getParent().isVisible());
-        } finally {host.pause().stop().destroy();}
     }
 }

@@ -269,10 +269,6 @@ public class DiagnosticsTest {
     @Test
     public void nativeConfirmationTracksModalWithoutReplacingDismissOrDeleteCallbacks() throws Exception {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
-        PreferenceManager.getDefaultSharedPreferences(activity)
-            .edit()
-            .putBoolean("try_new_ui", true)
-            .commit();
         Button opener = new Button(activity);
         opener.setFocusableInTouchMode(true);
         activity.setContentView(opener);

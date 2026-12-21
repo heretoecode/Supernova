@@ -27,12 +27,10 @@ import android.widget.ImageView;
 import android.widget.NumberPicker;
 import android.widget.TextView;
 
-import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.player.PreviewAdjustmentValue;
 import com.archos.mediacenter.video.player.SubtitleDelayPickerAbstract;
-import com.archos.mediacenter.video.player.SubtitleDelayPickerDialog;
 import java.util.Formatter;
 import java.util.Locale;
 
@@ -127,17 +125,8 @@ public class SubtitleDelayTVPicker extends SubtitleDelayPickerAbstract implement
        });
         
     }
-    public void setFocus(boolean hasFocus){
-        if (PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean("try_new_ui", false)) {
-            setBackground(PreviewDialog.focus(getContext()));
-            return;
-        }
-        if(hasFocus){
-     
-            this.setBackgroundResource(R.color.video_info_next_prev_button_focused);
-        }
-        else
-            this.setBackground(null);
+    public void setFocus(boolean hasFocus) {
+        setBackground(PreviewDialog.focus(getContext()));
     }
 
     @Override
@@ -241,9 +230,7 @@ public class SubtitleDelayTVPicker extends SubtitleDelayPickerAbstract implement
     }
    public void updateTextViewDelay(int delay){
        
-       setText(mHourFormat&&PreviewAdjustmentValue.enabled(mContext)
-               ?PreviewAdjustmentValue.delay(delay)
-               :mHourFormat? SubtitleDelayPickerDialog.getFormattedDelay(mContext, delay).toString():""+(delay/100));
+       setText(mHourFormat ? PreviewAdjustmentValue.delay(delay) : "" + delay / 100);
        
    }
    public void setTextSize(int size){

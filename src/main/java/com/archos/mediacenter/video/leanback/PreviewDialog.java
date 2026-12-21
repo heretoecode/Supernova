@@ -21,7 +21,6 @@ import android.widget.*;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleEventObserver;
 import androidx.lifecycle.LifecycleOwner;
-import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -241,8 +240,6 @@ public final class PreviewDialog {
     /** Presentation only for retained credential/artwork dialogs; original listeners and inputs remain. */
     public static void styleNative(Dialog dialog) {
         Context c = dialog.getContext();
-        if (!PreferenceManager.getDefaultSharedPreferences(c).getBoolean("try_new_ui", false))
-            return;
         Window window = dialog.getWindow();
         if (window == null)
             return;

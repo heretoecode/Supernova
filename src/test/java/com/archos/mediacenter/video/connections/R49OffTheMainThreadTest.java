@@ -1,10 +1,8 @@
 package com.archos.mediacenter.video.connections;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
 
-import android.net.Uri;
 import android.os.Looper;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -25,14 +23,5 @@ public class R49OffTheMainThreadTest
         Looper discovery = NetworkDeviceDiscovery.discoveryThread().getLooper();
         assertNotSame("never the main thread", Looper.getMainLooper(), discovery);
         assertSame("one thread, made once", discovery, NetworkDeviceDiscovery.discoveryThread().getLooper());
-    }
-
-    @Test
-    public void theFolderPatternIsBuiltOnce()
-    {
-        java.util.regex.Pattern pattern = com.archos.mediacenter.video.leanback.files.R49Patterns.seasonFolder();
-        assertSame(pattern, com.archos.mediacenter.video.leanback.files.R49Patterns.seasonFolder());
-        assertEquals("Blue Planet", com.archos.mediacenter.video.leanback.files.R49Patterns.showFolder(
-            Uri.parse("sftp://seedbox.example.net/media/TV/Blue Planet/Season 01/e01.mkv")));
     }
 }

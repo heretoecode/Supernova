@@ -73,7 +73,6 @@ public class P105SeekBoxTest
         host = Robolectric.buildActivity(Activity.class).setup().visible();
         Activity a = host.get();
         PreferenceManager.getDefaultSharedPreferences(a).edit()
-            .putBoolean("try_new_ui", true)
             .putString("uimode", "2")
             .putString(SeekThumbnailPreferences.MODE_KEY, SeekThumbnailPreferences.FRAMES)
             .commit();

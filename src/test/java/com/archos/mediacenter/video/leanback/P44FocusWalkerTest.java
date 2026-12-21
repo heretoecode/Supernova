@@ -39,7 +39,6 @@ public class P44FocusWalkerTest {
         PreviewAsyncFixtures.offlineTransport();
         PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication())
             .edit()
-            .putBoolean("try_new_ui", true)
             .putBoolean("supernova_onboarding_complete", true)
             .commit();
         try {

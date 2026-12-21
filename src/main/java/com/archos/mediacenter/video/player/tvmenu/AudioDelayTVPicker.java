@@ -26,7 +26,6 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.preference.PreferenceManager;
 
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
@@ -120,16 +119,7 @@ public class AudioDelayTVPicker extends AudioDelayPickerAbstract implements TVSl
     }
 
     public void setFocus(boolean hasFocus) {
-        if (PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean("try_new_ui", false)) {
-            setBackground(PreviewDialog.focus(getContext()));
-            return;
-        }
-        if (log.isDebugEnabled()) log.debug("setFocus: {}", hasFocus);
-        if (hasFocus) {
-            this.setBackgroundResource(R.color.video_info_next_prev_button_focused);
-        } else {
-            this.setBackground(null);
-        }
+        setBackground(PreviewDialog.focus(getContext()));
     }
 
     @Override
@@ -241,9 +231,7 @@ public class AudioDelayTVPicker extends AudioDelayPickerAbstract implements TVSl
     }
 
     public void updateTextViewDelay() {
-        setText(PreviewAdjustmentValue.enabled(mContext)
-                ?PreviewAdjustmentValue.delay(getDelay())
-                :mHourFormat ? getFormattedDelay().toString() : "" + getDelay());
+        setText(PreviewAdjustmentValue.delay(getDelay()));
     }
 
     public void setTextSize(int size) {

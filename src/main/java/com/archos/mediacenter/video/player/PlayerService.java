@@ -19,8 +19,6 @@ import com.archos.mediacenter.video.utils.PlaybackWriteHold;
 import android.media.AudioManager;
 import android.annotation.SuppressLint;
 
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.BroadcastReceiver;
@@ -29,7 +27,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.content.pm.ServiceInfo;
 import android.database.ContentObserver;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -47,10 +44,8 @@ import android.os.Looper;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
-import androidx.core.app.ServiceCompat;
 import androidx.core.content.IntentCompat;
 import androidx.preference.PreferenceManager;
-import androidx.core.app.NotificationCompat;
 
 import com.archos.environment.ArchosFeatures;
 import com.archos.filecorelibrary.FileUtils;
@@ -111,7 +106,6 @@ import java.util.concurrent.ExecutionException;
 
 import static com.archos.filecorelibrary.FileUtils.removeFileSlashSlash;
 import static com.archos.mediacenter.video.browser.subtitlesmanager.ISO639codes.generateTrackName;
-import static com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager.getSubLanguageFromSubPathAndVideoPath;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import static com.archos.mediascraper.StringUtils.stringContainsForced;
 
@@ -571,7 +565,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         mNextUri = null;
         mNextVideoId = -1;
         cancelNextLookup();
-        if (binge && mPreferences.getBoolean("try_new_ui", false) && mVideoInfo != null && mVideoInfo.isShow &&
+        if (binge && mVideoInfo != null && mVideoInfo.isShow &&
             mVideoInfo.id == mVideoId)
         {
             PreviewLibraryLoader.Snapshot library = PreviewLibraryLoader.memoryCache();
@@ -2834,7 +2828,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         if (skip == null)
             return;
         // Up Next owns the decision to leave the credits; Cancel must keep the current file.
-        if (mPreferences.getBoolean("try_new_ui", false) && mPlayMode == PLAYMODE_BINGE &&
+        if (mPlayMode == PLAYMODE_BINGE &&
             (skip.type == IntroSegments.Type.OUTRO || skip.type == IntroSegments.Type.CREDITS) &&
             previewAdjacentEpisode(1) != null)
             return;

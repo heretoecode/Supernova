@@ -61,7 +61,7 @@ public class SettingsWorkspaceTest {
         ReflectionHelpers.setStaticField(CustomApplication.class, "log",
                                          LoggerFactory.getLogger(CustomApplication.class));
         ArchosUtils.setGlobalContext(app);
-        PreferenceManager.getDefaultSharedPreferences(app).edit().clear().putBoolean("try_new_ui", true).commit();
+        PreferenceManager.getDefaultSharedPreferences(app).edit().clear().commit();
         try {
             Picasso.get();
         } catch (IllegalStateException absent) {
@@ -632,8 +632,6 @@ public class SettingsWorkspaceTest {
         assertEquals(!before,
                      PreferenceManager.getDefaultSharedPreferences(host.get()).getBoolean("hide_controls_on_pause", true));
         assertTrue(row.hasFocus());
-        assertNull(root.findViewWithTag("settings.preference.try_new_ui"));
-        assertNull(root.findViewWithTag("settings.preference.app_theme"));
         workspace.back();
         workspace.open(0, null);
         layout();
@@ -914,7 +912,6 @@ public class SettingsWorkspaceTest {
         assertNotNull(fragment.findPreference("dec_choice"));
         assertNull("Basic decoder control must leave the model after advanced unlock",
                    fragment.findPreference("force_software_decoding"));
-        assertNull(root.findViewWithTag("settings.preference.try_new_ui"));
         assertNotNull(root.findFocus());
         assertTrue(String.valueOf(root.findFocus().getTag()).startsWith("settings.preference."));
         Preference quit =

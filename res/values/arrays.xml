@@ -249,17 +249,7 @@
         <item>force</item>
     </string-array>
 
-    <string-array name="theme_selection_entries" translatable="false">
-        <item>@string/theme_blue</item>
-        <item>@string/theme_black</item>
-        <item>@string/theme_slate</item>
-    </string-array>
 
-    <string-array name="theme_selection_entryvalues">
-        <item>blue</item>
-        <item>black</item>
-        <item>slate</item>
-    </string-array>
     <string-array name="supernova_pcm_speed_engines"><item>FFmpeg atempo</item><item>Sonic</item></string-array>
     <string-array name="supernova_pcm_speed_engine_values" translatable="false"><item>2</item><item>3</item></string-array>
     <!-- Settings › Playback › Seek preview (PLAYER.md, owner 21 Nov 2026). -->

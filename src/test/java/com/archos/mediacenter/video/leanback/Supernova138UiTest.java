@@ -512,7 +512,6 @@ public class Supernova138UiTest {
             ReflectionHelpers.setField(controller, "mContext", host.get());
             PreferenceManager.getDefaultSharedPreferences(host.get())
                 .edit()
-                .putBoolean("try_new_ui", true)
                 .putString("uimode", "2")
                 .commit();
             ReflectionHelpers.setField(controller, "mControllerViewLeft", root);

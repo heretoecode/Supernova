@@ -4,8 +4,6 @@ import android.app.*;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.StateListDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.*;
@@ -85,7 +83,6 @@ public class NextHudTest {
         Activity a = host.get();
         PreferenceManager.getDefaultSharedPreferences(a)
             .edit()
-            .putBoolean("try_new_ui", true)
             .putString("uimode", "2")
             .commit();
         root = LayoutInflater.from(a).inflate(R.layout.player_controller_experimental, null);

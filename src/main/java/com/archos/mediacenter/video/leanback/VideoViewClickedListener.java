@@ -17,20 +17,17 @@ package com.archos.mediacenter.video.leanback;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
-import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.ImageView;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.core.app.ActivityOptionsCompat;
 import androidx.leanback.widget.ImageCardView;
 import androidx.leanback.widget.OnItemViewClickedListener;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
 
-import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsActivity;
@@ -113,38 +110,11 @@ public class VideoViewClickedListener implements OnItemViewClickedListener {
             }
         }
         intent.putExtra(VideoDetailsFragment.EXTRA_HAS_SHARED_ELEMENT, isPortraitPoster);
-        // Cinematic Preview has no native poster transition target. Never start an
-        // unmatched shared-element transition (including the return transition).
-        boolean cinematic = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("try_new_ui", false);
-        if (animate && sourceView != null && !cinematic) {
-            traceVideoDetailsLaunch(launchUptimeMs, "source-transition-options-start");
-            ActivityOptionsCompat opts;
-            if (isPortraitPoster) {
-                opts = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                        activity, sourceView, VideoDetailsActivity.SHARED_ELEMENT_NAME);
-            } else {
-                opts = ActivityOptionsCompat.makeSceneTransitionAnimation(activity);
-            }
-            Bundle optionsBundle = opts.toBundle();
-            traceVideoDetailsLaunch(launchUptimeMs, "source-transition-options-ready");
-            if (isPortraitPoster) {
-                traceNextSourceFrame(sourceView, launchUptimeMs);
-            }
-            if (launcher != null) {
-                traceVideoDetailsLaunch(launchUptimeMs, "source-before-launcher-launch");
-                launcher.launch(intent, opts);
-                traceVideoDetailsLaunch(launchUptimeMs, "source-after-launcher-launch");
-            } else {
-                traceVideoDetailsLaunch(launchUptimeMs, "source-before-startActivity");
-                activity.startActivity(intent, optionsBundle);
-                traceVideoDetailsLaunch(launchUptimeMs, "source-after-startActivity");
-            }
-        } else {
-            if (launcher != null)
-                launcher.launch(intent);
-            else
-                activity.startActivity(intent);
-        }
+        // Details has no poster to fly to, so nothing flies: an unmatched transition would also spoil the way back.
+        if (launcher != null)
+            launcher.launch(intent);
+        else
+            activity.startActivity(intent);
     }
 
     /** A show opens Supernova's own show Details (0.159.1 item 5; DETAILS.md). */

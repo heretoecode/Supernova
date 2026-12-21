@@ -17,7 +17,7 @@ import org.json.JSONObject;
 /** Explicit known-choice allowlist plus value sanitisation. Recovery journals use raw private state. */
 public final class BackupPrivacy {
     private static final Set<String> CHOICES = new HashSet<>(Arrays.asList("about_category", "account",
-        "account_status", "activate_tv_switch", "allow_3rd_party_player", "always_leanback_on_tv_key", "app_theme",
+        "account_status", "activate_tv_switch", "allow_3rd_party_player", "always_leanback_on_tv_key",
         "app_updated", "artwork_failures_retained", "artwork_requests_retained", "audio_decoder_choice",
         "audio_interface_choice", "audio_speed_audiotrack", "supernova_pcm_speed_engine",
         "subtitles_show_full_for_local_audio", "subtitle_use_margins", "auto_rescan_on_app_restart", "brightness_saved",
@@ -62,7 +62,7 @@ public final class BackupPrivacy {
         "supernova_backup_resume", "supernova_integration_trakt",
         "supernova_integration_opensubtitles", "text_asset", "time", "title", "total", "trakt_category",
         "trakt_force_pull", "trakt_force_push", "trakt_getfull", "trakt_last_sync", "trakt_live_scrobbling",
-        "trakt_signin", "trakt_sync_resume", "trakt_wipe", "try_new_ui", "type", "ui_lang", "ui_zoom", "uimode",
+        "trakt_signin", "trakt_sync_resume", "trakt_wipe", "type", "ui_lang", "ui_zoom", "uimode",
         "uimode_leanback", "used", "user_id", "user_paused_video", "username", "value", "version"));
     private static final Set<String> NAMED = new HashSet<>(
         Arrays.asList("supernova_library_health_v1"));
@@ -88,7 +88,7 @@ public final class BackupPrivacy {
     public static boolean setting(String key) {
         if (!key.equals(cleanText(key)) || secretKey(key)
             || Arrays
-                .asList("try_new_ui", "uimode", "uimode_leanback", "theme", "username", "user_id", "account",
+                .asList("uimode", "uimode_leanback", "theme", "username", "user_id", "account",
                     "account_status", "trakt_signin", "network_bookmarks")
                 .contains(key))
             return false;

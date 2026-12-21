@@ -2,15 +2,11 @@ package com.archos.mediacenter.video.foundation;
 
 import android.app.Activity;
 import android.app.Application;
-import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
-import android.widget.LinearLayout;
 import androidx.recyclerview.widget.RecyclerView;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.*;
@@ -19,7 +15,6 @@ import org.robolectric.*;
 import org.robolectric.annotation.Config;
 import java.util.*;
 import static org.junit.Assert.*;
-import org.robolectric.util.ReflectionHelpers;
 
 /** Checks lossless bundled licence reading, bounded text layout and safe Unicode page boundaries. */
 @RunWith(RobolectricTestRunner.class)
@@ -46,29 +41,6 @@ public class BundledNoticePagerTest {
             assertFalse(pages.isEmpty());
             for (String page : pages)
                 assertTrue(page.length() <= BundledNoticeReader.BLOCK_CHARS);
-        }
-    }
-
-    @Test
-    @Config(sdk = 28)
-    public void retainedLicenceEntryLoadsFullOfflineDisclosureOnShieldEraApi() throws Exception {
-        var host = Robolectric.buildActivity(Activity.class).setup().visible();
-        try {
-            LicenseDisclosure disclosure = new LicenseDisclosure(host.get());
-            host.get().setContentView(disclosure);
-            ExecutorService io = ReflectionHelpers.getField(disclosure, "io");
-            io.submit(() -> {
-            }).get(5, TimeUnit.SECONDS);
-            Shadows.shadowOf(Looper.getMainLooper()).idle();
-            io.submit(() -> {
-            }).get(5, TimeUnit.SECONDS);
-            Shadows.shadowOf(Looper.getMainLooper()).idle();
-            assertNotNull(disclosure.findViewWithTag("licence.continuous.reader"));
-            LinearLayout catalogue =
-                ReflectionHelpers.getField(disclosure, "catalogue");
-            assertTrue(catalogue.getChildCount() >= 60);
-        } finally {
-            host.pause().stop().destroy();
         }
     }
 

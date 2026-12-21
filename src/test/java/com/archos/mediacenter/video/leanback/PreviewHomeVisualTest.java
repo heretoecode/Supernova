@@ -7,7 +7,6 @@ import android.graphics.Rect;
 import android.os.Looper;
 import android.view.*;
 import android.widget.*;
-import androidx.preference.PreferenceManager;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.time.Duration;
 import org.junit.*;
@@ -85,10 +84,6 @@ public class PreviewHomeVisualTest {
     public void deleteConfirmationKeepsBothButtonsInsideWindow() throws Exception {
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
-            PreferenceManager.getDefaultSharedPreferences(host.get())
-                .edit()
-                .putBoolean("try_new_ui", true)
-                .commit();
             boolean[] deleted = {false};
             AlertDialog dialog = (AlertDialog)PreviewDialog.confirmDelete(
                 host.get(), "Delete row?", "Titles remain in your library. Only this Home row is removed.",

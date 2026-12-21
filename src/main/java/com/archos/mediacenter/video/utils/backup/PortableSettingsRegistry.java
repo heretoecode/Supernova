@@ -48,7 +48,6 @@ public final class PortableSettingsRegistry {
         rules(Category.APPEARANCE, Type.INT, "preview_accent41 user_defined_density");
         rules(Category.APPEARANCE, Type.BOOLEAN, "enable_sponsor");
         rules(Category.APPEARANCE, Type.LANGUAGE, "ui_lang");
-        rules(Category.APPEARANCE, Type.CHOICE, "app_theme");
         rules(Category.AUDIO, Type.BOOLEAN,
             "force_passthrough audio_speed_audiotrack enable_dynamic_audio_delay player_spatialization_enabled disable_downmix enable_downmix_androidtv prefer_original_audio_track");
         rules(Category.AUDIO, Type.CHOICE,
@@ -98,7 +97,6 @@ public final class PortableSettingsRegistry {
 
     static {
         choices("supernova_pcm_speed_engine", "2|3");
-        choices("app_theme", "blue|black|slate");
         choices("dec_choice", "0|4|1|-1");
         choices("audio_interface_choice", "0|1|2");
         choices("audio_decoder_choice", "0|1|2");

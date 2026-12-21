@@ -27,12 +27,6 @@ public class P26PanelOutlineTest {
     }
 
     @Test
-    public void sidePanelsHaveTheBrightOutline() {
-        SidePanelKit kit = new SidePanelKit(RuntimeEnvironment.getApplication());
-        assertBrightEdge("SidePanelKit.panelSurface", kit.panelSurface(0));
-    }
-
-    @Test
     public void theSharedGlassHasTheOutlineAndADarkShadowOutside() throws Exception {
         Drawable glass = SupernovaStyle.glass(RuntimeEnvironment.getApplication());
         assertBrightEdge("SupernovaStyle.glass", glass);

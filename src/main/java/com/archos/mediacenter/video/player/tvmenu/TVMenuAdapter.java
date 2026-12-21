@@ -28,7 +28,6 @@ import android.view.animation.Animation;
 import android.view.animation.Transformation;
 import android.widget.FrameLayout;
 
-import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.player.tvmenu.TVCardView.onFocusOutListener;
 
@@ -116,10 +115,8 @@ public class TVMenuAdapter {
 
     public View createView(Drawable on, Drawable off, String text){
         View v = (View)LayoutInflater.from(mActivity)
-                .inflate(PreferenceManager.getDefaultSharedPreferences(mActivity).getBoolean("try_new_ui", false) ? R.layout.card_layout_experimental : R.layout.card_layout, null);
-        if (PreferenceManager.getDefaultSharedPreferences(mActivity).getBoolean("try_new_ui", false)) {
-            v.findViewById(R.id.card_view).setBackgroundResource(R.drawable.mark_hud_focus);
-        }
+                .inflate(R.layout.card_layout_experimental, null);
+        v.findViewById(R.id.card_view).setBackgroundResource(R.drawable.mark_hud_focus);
         ((TVCardView)v.findViewById(R.id.card_view)).setText(text);v.findViewById(R.id.card_view).setTag(text);
         ((TVCardView)v.findViewById(R.id.card_view)).setOffDrawable(off);
         ((TVCardView)v.findViewById(R.id.card_view)).setOnDrawable(on);

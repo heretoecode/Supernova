@@ -31,8 +31,8 @@ public class MarkChangesTest {
     @Test public void settingsTypesSurviveRoundTrip() throws Exception {
         Context c=RuntimeEnvironment.getApplication();
         SharedPreferences from=c.getSharedPreferences("source",0), to=c.getSharedPreferences("target",0);
-        from.edit().clear().putBoolean("try_new_ui",true).putInt("count",4).putLong("time",12345678901L)
-            .putFloat("speed",1.25f).putString("app_theme","slate").putStringSet("providers",new HashSet<>(Arrays.asList("8","337"))).commit();
+        from.edit().clear().putBoolean("a_switch",true).putInt("count",4).putLong("time",12345678901L)
+            .putFloat("speed",1.25f).putString("a_word","slate").putStringSet("providers",new HashSet<>(Arrays.asList("8","337"))).commit();
         assertTrue(SettingsBackup.decode(to,SettingsBackup.encode(from)).commit());
         assertEquals(from.getAll(),to.getAll());
     }
