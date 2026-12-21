@@ -28,3 +28,8 @@ aos-AVP `2ddd650` (20 Dec). New since 19 Dec: two commits, neither taken.
 
 Step 1 takes the three app-side changes recommended on 19 Dec (`5057d146`, `37ba078`, `2825569`); the file-descriptor
 pair waits for step 2.
+
+## 21 Dec 2026, evening (discussion, owner asked)
+
+Branch heads on v6.6 unchanged since the 20 Dec check: aos-Video `6db5e58`, aos-MediaLib `a97ec07`, aos-avos
+`1d30a44`, aos-FileCoreLibrary `2825569`; no new tag. Nothing new to take.
