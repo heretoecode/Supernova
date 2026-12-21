@@ -134,7 +134,7 @@ static void send_metadata(avos_mp_t *mp, avos_mp_video_t *video, int notify)
 	    video->last_duration,
 	    video->last_seekable,
 	    video->last_pauseable,
-	    decoder);
+	    decoder, video->s->embedded_chapters ? video->s->num_chapters : 0, video->s->chapters, video->s->chapter_origin_ms);
 	if (changed && notify) {
 		MPLOG("changed");
 		avos_mp_sendevent(mp, MEDIA_INFO, MEDIA_INFO_METADATA_UPDATE, 0);

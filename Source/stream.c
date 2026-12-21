@@ -1586,6 +1586,8 @@ static void _free_chapters( STREAM *s )
 		}
 	}
 	s->num_chapters = 0;
+	s->embedded_chapters = 0;
+	s->chapter_origin_ms = 0;
 }
 
 // ************************************************************

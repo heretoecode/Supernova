@@ -593,6 +593,8 @@ typedef struct STREAM {
 	
 	STREAM_CHAPTER	*chapters[STREAM_MAX_CHAPTERS];
 	int		num_chapters;
+	int embedded_chapters; /* Only parser-supplied chapters may reach the HUD. */
+	int chapter_origin_ms;
 	
 	int 		aspect_n;		// aspect ratio set by user
 	int		aspect_d;		// aspect ratio set by user

@@ -99,7 +99,7 @@ static void send_audio_track_info(avos_mp_t *mp, avos_mp_audio_t *audio)
 	    audio->last_duration,
 	    audio->last_seekable,
 	    audio->last_pauseable,
-	    0);
+	    0, 0, NULL, 0);
 	afree(av);
 	if (changed) {
 		MPLOG("changed");

@@ -1084,7 +1084,10 @@ DBGP serprintf("chapters:\r\n");
 			DBGP serprintf( "[%2d] id %08X  start/end %8lld/%8lld  [%s]\r\n", i, ch->id, start, end,
 							t ? t->value : "(no title)" );
 			if( priv->s ) {
-				stream_add_chapter( priv->s, start, end, t ? t->value : "s_unknown" );
+				if (!stream_add_chapter( priv->s, start, end, t ? t->value : "" )) {
+					priv->s->embedded_chapters = 1;
+					priv->s->chapter_origin_ms = priv->start_time;
+				}
 			}
 		}
 DBGP serprintf("\r\n");

@@ -31,6 +31,7 @@
 #include "athread.h"
 #include "audio_interface.h"
 #include "stream_config.h"
+#include "stream.h"
 #include "device_config.h"
 #include "video_dovi.h"
 
@@ -198,7 +199,7 @@ avos_mp_audio_t *avos_mp_getaudio(avos_mp_t *mp)
 	return (avos_mp_audio_t *)mp->media;
 }
 
-int avos_mp_fillmetadata(avos_mp_t *mp, int type, uint64_t size, ID3_TAG *id3_tag, AV_PROPERTIES *av, const char *mimetype, int duration, int seekable, int pauseable, int decoder)
+int avos_mp_fillmetadata(avos_mp_t *mp, int type, uint64_t size, ID3_TAG *id3_tag, AV_PROPERTIES *av, const char *mimetype, int duration, int seekable, int pauseable, int decoder, int chapter_count, struct STREAM_CHAPTER **chapters, int chapter_origin_ms)
 {
 #define ADD_STR(_id, _str) do { \
 	if (avos_metadata_append_str(buffer, (_id), (_str)) == -1) \
@@ -248,6 +249,16 @@ int avos_mp_fillmetadata(avos_mp_t *mp, int type, uint64_t size, ID3_TAG *id3_ta
 
 	if (duration > 0)
 		ADD_INT(AVOS_MP_METADATA_DURATION, duration);
+	/* Existing metadata parcel is copied under this mutex. No network lookup. */
+	if (!chapters || chapter_count < 0 || chapter_count > STREAM_MAX_CHAPTERS)
+		chapter_count = 0;
+	ADD_INT(AVOS_MP_METADATA_NB_CHAPTER, chapter_count);
+	for (i = 0; i < chapter_count; ++i) {
+		if (!chapters[i]) continue;
+		gap_key = AVOS_MP_METADATA_CHAPTER + i * AVOS_MP_METADATA_CHAPTER_MAX;
+		ADD_INT64(gap_key + AVOS_MP_METADATA_CHAPTER_START, (int64_t)chapters[i]->start - chapter_origin_ms);
+		ADD_STR(gap_key + AVOS_MP_METADATA_CHAPTER_TITLE, chapters[i]->title);
+	}
 	ADD_BOOL(AVOS_MP_METADATA_PAUSE_AVAILABLE, pauseable);
 	ADD_BOOL(AVOS_MP_METADATA_SEEK_BACKWARD_AVAILABLE, seekable);
 	ADD_BOOL(AVOS_MP_METADATA_SEEK_FORWARD_AVAILABLE, seekable);
