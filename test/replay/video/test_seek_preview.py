@@ -22,7 +22,9 @@ typedef int64_t INT64;
 #define pthread_mutex_lock(x) ((void)(x))
 #define pthread_mutex_unlock(x) ((void)(x))
 #define pthread_cond_broadcast(x) ((void)(x))
-typedef struct {int seek_paused, play_n_video_frames, seek_epoch, seek_video_drop, seek_video_target_ts;} STREAM;
+typedef struct {int stale;} FRAME_OBSERVATION;
+static void frame_observation_increment(int *counter) {(*counter)++;}
+typedef struct {FRAME_OBSERVATION frame_observation; int seek_paused, play_n_video_frames, seek_epoch, seek_video_drop, seek_video_target_ts;} STREAM;
 typedef struct {int android_seek_preview, epoch, time;} VIDEO_FRAME;
 typedef struct {
  struct {int mtx,cond; VIDEO_FRAME *venc_q;} locked;

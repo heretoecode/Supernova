@@ -22,7 +22,7 @@ from test_dovi_base_codec import PREAMBLE
 
 
 VIDEO = PREAMBLE.replace('int format, fourcc, codec_id,',
-                        'int dv_profile, dv_bitstream_profile, dv_bl_present_flag, '
+                        'int dv_profile, dv_source_profile, dv_bitstream_profile, dv_bl_present_flag, '
                         'dv_bl_signal_compatibility_id, dv_rpu_probe_count, dv_rpu_profile, '
                         'dv_rpu_el_type, dv_nal_unit_size, dv_rewrite, dv_rewrite_logged, '
                         'dv_rewrite_errors, format, fourcc, codec_id,')
