@@ -310,6 +310,53 @@ public class CodecDiscovery
         return doViMode;
     }
 
+    /**
+     * Asked by the engine: does a hardware decoder itself say it plays this profile? Forced Dolby Vision also accepts
+     * decoders that don't (NOVA dadb717).
+     */
+    public static boolean isProfileAdvertised(String mimeType, int profile)
+    {
+        if (Build.VERSION.SDK_INT < 27)
+            return false;
+        try
+        {
+            for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.ALL_CODECS).getCodecInfos())
+            {
+                if (advertises(info, mimeType, profile))
+                    return true;
+            }
+        }
+        catch (RuntimeException e)
+        {
+            log.warn("Cannot enumerate video codecs", e);
+        }
+        return false;
+    }
+
+    private static boolean advertises(MediaCodecInfo info, String mimeType, int profile)
+    {
+        try
+        {
+            if (!isCodecInfoSupported(info, mimeType, false) || Build.VERSION.SDK_INT >= 29 && info.isAlias())
+                return false;
+            MediaCodecInfo.CodecCapabilities caps = info.getCapabilitiesForType(mimeType);
+            if (caps.isFeatureRequired(MediaCodecInfo.CodecCapabilities.FEATURE_SecurePlayback) ||
+                caps.isFeatureRequired(MediaCodecInfo.CodecCapabilities.FEATURE_TunneledPlayback) ||
+                caps.profileLevels == null)
+                return false;
+            for (MediaCodecInfo.CodecProfileLevel level : caps.profileLevels)
+            {
+                if (level.profile == profile)
+                    return true;
+            }
+        }
+        catch (RuntimeException e)
+        {
+            log.warn("Cannot inspect video codec {}", info.getName(), e);
+        }
+        return false;
+    }
+
     private static boolean isCodecTypeSupported(String codecType, boolean allowSwCodec, int kind)
     {
         MediaCodecList codecList = new MediaCodecList(kind);
