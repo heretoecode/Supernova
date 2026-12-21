@@ -264,9 +264,12 @@ static void ffmpeg_close_fd_input(FF_PRIV *priv)
 	}
 }
 
+#include "stream_hls_compat.h"
+
 static int ffmpeg_open_input(FF_PRIV *priv, const char *url, AVDictionary **options)
 {
-	if (strncmp(url, "fd://", 5)) return avformat_open_input(&priv->fmt, url, NULL, options);
+    const AVInputFormat *input_format = stream_hls_compat_url(&url) ? av_find_input_format("hls") : NULL;
+	if (strncmp(url, "fd://", 5)) return avformat_open_input(&priv->fmt, url, input_format, options);
 	int fd;
 	int64_t offset, length;
 	if (stream_fd_parse_url(url, &fd, &offset, &length)) return AVERROR(EINVAL);
@@ -283,7 +286,7 @@ static int ffmpeg_open_input(FF_PRIV *priv, const char *url, AVDictionary **opti
 	if (!priv->fd_io) { av_free(buffer); return AVERROR(ENOMEM); }
 	priv->fmt->pb = priv->fd_io;
 	priv->fmt->flags |= AVFMT_FLAG_CUSTOM_IO;
-	return avformat_open_input(&priv->fmt, NULL, NULL, options);
+	return avformat_open_input(&priv->fmt, NULL, input_format, options);
 }
 
 static int ff_force_seek = 1;
