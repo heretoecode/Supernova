@@ -34,8 +34,18 @@ public class NetworkCredentialsDatabaseLookupTest {
     private NetworkCredentialsDatabase db;
 
     @Before
-    public void setUp() {
+    public void setUp() throws Exception {
+        // Supernova 0.159.1 (R194): passwords are sealed with a Keystore key; Robolectric has no Keystore.
+        javax.crypto.KeyGenerator generator = javax.crypto.KeyGenerator.getInstance("AES");
+        generator.init(256);
+        javax.crypto.SecretKey key = generator.generateKey();
+        NetworkCredentialsDatabase.setKeysForTest(() -> key);
         db = new NetworkCredentialsDatabase();
+    }
+
+    @org.junit.After
+    public void tearDown() {
+        NetworkCredentialsDatabase.setKeysForTest(null);
     }
 
     private void add(String user, String uri) {
