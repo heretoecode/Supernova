@@ -148,6 +148,43 @@ public final class PreviewKeyboard extends LinearLayout {
         }
         scaleTo(MeasureSpec.getSize(widthSpec));
         super.onMeasure(widthSpec, heightSpec);
+        if (fitWords())
+            super.onMeasure(widthSpec, heightSpec);
+    }
+
+    /**
+     * R256: a key's word stays on one line inside its key. With the TV's larger text, Delete was wider than its key and
+     * wrapped onto a second line that the key cut off; a word too wide for its key is now drawn a little smaller.
+     */
+    private boolean fitWords() {
+        boolean changed = false;
+        for (List<TextView> row : rows()) {
+            for (TextView key : row) {
+                int room = key.getMeasuredWidth() - key.getTotalPaddingLeft() - key.getTotalPaddingRight();
+                if (room <= 0 || key.length() == 0)
+                    continue;
+                android.graphics.Paint paint = new android.graphics.Paint(key.getPaint());
+                float full = baseSize(key) * scale;
+                paint.setTextSize(full);
+                float width = paint.measureText(key.getText().toString());
+                float size = width > room ? (float) Math.floor(full * room / width) : full;
+                if (Math.abs(size - key.getTextSize()) < 0.5f)
+                    continue;
+                key.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /** A key's lettering at Search's size, before the keyboard is scaled to its room. */
+    private float baseSize(TextView words) {
+        Float base = baseSizes.get(words);
+        if (base == null) {
+            base = words.getTextSize();
+            baseSizes.put(words, base);
+        }
+        return base;
     }
 
     /** R256: Search's key pitch (68 px at 1080p): a 60 px key and the 8 px gap beside it. */
@@ -185,12 +222,7 @@ public final class PreviewKeyboard extends LinearLayout {
                 size.rightMargin = scaled(KEY_GAP_DP);
                 if (key instanceof TextView) {
                     TextView words = (TextView) key;
-                    Float base = baseSizes.get(words);
-                    if (base == null) {
-                        base = words.getTextSize();
-                        baseSizes.put(words, base);
-                    }
-                    words.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, base * scale);
+                    words.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, baseSize(words) * scale);
                 }
             }
         }

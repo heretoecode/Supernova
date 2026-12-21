@@ -18,11 +18,15 @@ watch-history store. When their turn comes (after the polish build that follows 
 against RULES.md as it then stands and lists every difference; redraws only the screens that changed; the owner checks
 those; then they are built. Not done earlier, so nothing is approved twice.
 
-- **Onboarding** — `docs/design/pages/ONBOARDING.md`, mock-ups `onboarding-v4/tv/01`–`10` (approved 30 Nov).
+**Redrawn on today's rules 21 Dec (owner asked):** all three below were redrawn by the discussion session on RULES.md as
+of 21 Dec; the owner checks them when free (Drive folders "2026-12-21 …"). Once checked they are ready to build.
+
+- **Onboarding** — `docs/design/pages/ONBOARDING.md`, mock-ups `onboarding-v4/tv/01`–`10` (approved 30 Nov);
+  redrawn `onboarding-v5/tv/01`–`10`, `06b` (21 Dec, to check).
 - **Trakt list row on Home** — `docs/design/pages/TRAKT_ROW.md`, mock-ups `trakt-list-row/tv-v3/01`–`05` (approved
-  30 Nov).
+  30 Nov); redrawn `trakt-list-row/tv-v4/01`–`05`, `03b` (21 Dec, to check).
 - **Users and tags** — `docs/design/pages/USERS_TAGS.md`, mock-ups `users-tags-v7/tv/01`–`17`, `16b`, `16c` (approved 2 Dec;
-  with the "Who's watching?" onboarding step).
+  with the "Who's watching?" onboarding step); redrawn `users-tags-v8/tv/01`–`18`, `03g`, `16b`, `16c` (21 Dec, to check).
 
 ### Designed, needs a refresh before deployment
 

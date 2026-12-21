@@ -2,6 +2,8 @@
 
 The one place to build onboarding from (CLAUDE.md "Definition of done"). Approved 14 Nov (`onboarding/03` v3);
 redrawn on today's rules 30 Nov (`onboarding-v4/tv/01`–`10`, Drive "2026-11-30 Onboarding v4"; `01` and `05` v2).
+**Redrawn 21 Dec** on today's rules: `onboarding-v5/tv/01`–`10`, `06b` (Drive "2026-12-21 Onboarding v5"),
+awaiting the owner's check; see the last section.
 RULES §23 (never blocks the app, smart steps, "Step n of 3" in words), §22 ("this device"), §7b (folder picker).
 
 ## Whole flow
@@ -27,3 +29,14 @@ RULES §23 (never blocks the app, smart steps, "Step n of 3" in words), §22 ("t
 ## Never opens from onboarding
 Android's file picker or keyboard, NOVA's old welcome pop-up, "Choose Your Media Folders", `PermissionChecker`'s
 screens (beyond Android's one access screen).
+
+## Redrawn 21 Dec 2026 on today's rules (awaiting the owner's check)
+Redrawn by the discussion session on RULES.md as of 21 Dec (pure black speckle, 66 px boxes, plain buttons at rest, panels and lists over the same spot, the one keyboard without Done or Cancel, the new two-ring mark). Nothing in the behaviour below changed. **Once the owner has checked them, these frames replace the earlier ones** and the frame names in this sheet point at them. Judgement calls are listed per sheet below.
+- **What changed:** the two-ring Supernova mark on Welcome and Finding your videos (was the old pinwheel and ring);
+  buttons plain at rest, white box only on focus; rows at the flat-page size (128 px, names 36 px); flags on the
+  language rows; backup dates as "Today · 21:10"; version numbers brought up to date.
+- **Judgement calls:** the column stays centred (860–1460 px wide content at x 460); `06b` drops its "Back to Welcome"
+  button for a soft line "Or press Back to start fresh." (Back already does it; one fewer button); `05` and `08` keep
+  focus in the top bar on Home, as nothing on the page can take it.
+- With users and tags built, Start fresh gains the optional "Who's watching?" step (`users-tags-v8/tv/18`), and the
+  step labels read "Step n of 4".
