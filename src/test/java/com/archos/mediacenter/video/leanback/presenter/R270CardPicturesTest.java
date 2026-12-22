@@ -146,6 +146,19 @@ public class R270CardPicturesTest
         }
     }
 
+    /** Picasso asks for more or fewer threads as the network changes; the screen keeps its room to draw. */
+    @Test
+    public void picturesNeverTakeMoreThanTwoThreads()
+    {
+        ArtworkExecutor executor = new ArtworkExecutor();
+        assertEquals(2, executor.getCorePoolSize());
+        executor.setCorePoolSize(4);
+        executor.setMaximumPoolSize(4);
+        assertEquals(2, executor.getCorePoolSize());
+        assertEquals(2, executor.getMaximumPoolSize());
+        executor.shutdown();
+    }
+
     private static long bytes(RequestHandler.Result result) throws IOException
     {
         return Okio.buffer(result.getSource()).readByteArray().length;

@@ -1,7 +1,5 @@
 package com.squareup.picasso;
 
-import android.net.NetworkInfo;
-
 /**
  * R270 (0.159.5): Picasso's own queue, which takes a picture a card is showing before one loaded ahead of its card
  * (Priority.LOW). The plain two-thread pool used before took them strictly in the order asked, so a card could wait
@@ -14,13 +12,20 @@ public final class ArtworkExecutor extends PicassoExecutorService
 
     public ArtworkExecutor()
     {
-        setCorePoolSize(THREADS);
-        setMaximumPoolSize(THREADS);
+        super.setCorePoolSize(THREADS);
+        super.setMaximumPoolSize(THREADS);
+    }
+
+    /** Picasso sets the number by the kind of network; here it is always two. */
+    @Override
+    public void setCorePoolSize(int ignored)
+    {
+        super.setCorePoolSize(THREADS);
     }
 
     @Override
-    void adjustThreadCount(NetworkInfo info)
+    public void setMaximumPoolSize(int ignored)
     {
-        // Always two threads.
+        super.setMaximumPoolSize(THREADS);
     }
 }
