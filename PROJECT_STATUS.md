@@ -1,5 +1,12 @@
 # Supernova — project status
 
+**22 December 2026: 0.160.2 (code 1614) SIGNED** by run 51052895593 from conformance run 51033928017 (every test
+passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). The brief's "if usage remains"
+list: studio and network logos (R94), subtitle files beside videos on network folders found again (P47), Subtitles for
+the hard of hearing and Hide spoilers. Proof `docs/0.160/DONE_CHECKLIST.md`, judgement calls
+`docs/0.160/JUDGEMENT_CALLS_0160_2.md`.
+**Next, in the same run, no stops:** 0.160.3 (the tool-led health check) → 0.160.4 (diagnostics that see more).
+
 **22 December 2026: 0.160.1 (code 1613) SIGNED** by run 51033498876 from conformance run 51023555877 (every test
 passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). `BRIEF_FESTIVE_RUN.md` step 4, the
 bug hunt and spring clean: 16 faults found and fixed (`docs/0.160/AUDIT.md`), the reformat queue empty, unused code and

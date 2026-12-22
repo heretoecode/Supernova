@@ -1,6 +1,9 @@
 # Supernova 0.160 release notes
 
-## 0.160.2 (code 1614) — SIGNED_LINE_0160_2
+## 0.160.2 (code 1614) — signed 22 Dec 2026: logos, spoilers and subtitles
+
+Signed by run 51052895593 from conformance run 51033928017 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 Three things the owner approved earlier and left until after the bug hunt (`docs/0.159/BRIEF_FESTIVE_RUN.md`, "If usage
 remains"). Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_2.md`.
