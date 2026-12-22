@@ -18,6 +18,9 @@ Made while the owner was away; each can be changed later.
 7. **Diagnostics (P50):** every event is still recorded. What changed is what the screen pays for it.
 8. **Start-up profile (P42):** written by hand by package, not recorded on a device (there is none here).
 9. **Scans (NOVA 4c516d6):** only the parts Supernova lacked; paging by file was already ours.
+10. **Start-up freeze (added 22 Dec):** the first conformance run of 0.159.4 hung for half an hour: two threads each
+    started one of BouncyCastle's random generators and waited on each other. The same could freeze the app at launch,
+    though no report has ever shown it. 0.159.4 is signed without the fix (not something it brought in); it is in here.
 
 ## Candidates looked at and not built (no measurement shows a need)
 

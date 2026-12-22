@@ -143,6 +143,7 @@ the owner's next Shield report gives the after number.
 | P48 the report says how long Play takes to the first picture, by source | `DiagnosticHealthSummaryTest.playToFirstPictureIsShownForEachSource` | — | not proven (nothing to see; read in the report) |
 | P49 idle connections close; a silent server is given up on | `SFTPSessionLifecycleTest` in the file library (`onlyAnIdleConnectionCloses`, `aServerThatNeverAnswersIsGivenUpOn`) | — | not proven (library test, outside this checklist's check) |
 | P50 an event never waits for a fault's files to be written | `P50CheapRecordingTest.anEventNeverWaitsForAnIncidentToBeWritten`, `P50CheapRecordingTest.aPlainWordSkipsTheSearchesAndNothingElseDoes` | — | not proven (measured here: one event 25 to 34 µs before, 8 to 13 µs after; the Shield: next report) |
+| Start-up freeze: BouncyCastle's two random generators are ready before the network's set-up needs them (it hung the first 0.159.4 conformance run) | `RandomStartTest.preparedGeneratorsNeverWaitOnEachOther`, `RandomStartTest.theAppPreparesThemBeforeTheNetwork` | — | not proven (the test forces the freeze and shows it gone; never seen on the Shield) |
 | NOVA 4c516d6: a scan stops when its reader has gone | `ScanStopsWithItsReaderTest` in the media library | — | not proven (library test, outside this checklist's check) |
 
 ## 0.159.6 (BRIEF_FESTIVE_RUN step 2: the engine build)
