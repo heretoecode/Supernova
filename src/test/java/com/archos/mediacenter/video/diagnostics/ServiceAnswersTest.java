@@ -9,6 +9,7 @@ import android.app.Application;
 import com.archos.medialib.ServiceCalls;
 import java.io.IOException;
 import java.net.InetAddress;
+import java.net.Proxy;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -52,7 +53,9 @@ public class ServiceAnswersTest
             }
         });
         server.start(InetAddress.getByName("127.0.0.1"), 0);
+        // Every address is this computer's, so the wall that keeps tests off the internet isn't needed here.
         client = new OkHttpClient.Builder()
+            .proxy(Proxy.NO_PROXY)
             .addInterceptor(ServiceCalls.watch())
             .dns(host -> {
                 if (host.contains("omdb"))
