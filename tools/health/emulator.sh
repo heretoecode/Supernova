@@ -53,7 +53,13 @@ adb shell getprop ro.product.cpu.abilist
 adb shell settings put global window_animation_scale 1
 # Room for a whole run of random buttons, so an early crash is still there at the end
 adb logcat -G 16M
-adb install -g "$apk"
+# A new emulator can drop its line once more after it says it has started
+for attempt in 1 2 3; do
+  timeout 120 adb wait-for-device
+  timeout 300 adb install -g "$apk" && break
+  [ "$attempt" = 3 ] && { echo "The app could not be installed"; tail -40 emulator.log; exit 1; }
+  sleep 15
+done
 adb shell appops set app.supernova.player MANAGE_EXTERNAL_STORAGE allow
 adb shell mkdir -p /sdcard/Movies/Supernova
 adb push -q "$library/." /sdcard/Movies/Supernova/ > /dev/null
