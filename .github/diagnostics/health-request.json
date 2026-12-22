@@ -1,5 +1,8 @@
 {
-  "request": 6,
+  "request": 7,
   "apk_run": 51000359361,
-  "note": "Each change on claude/peaceful-gauss-hnrazz starts one emulator health check (supernova-health.yml)."
+  "note": "Each change on claude/peaceful-gauss-hnrazz starts one emulator health check (supernova-health.yml).",
+  "checks": [
+    "walk"
+  ]
 }
