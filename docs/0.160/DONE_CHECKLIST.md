@@ -83,10 +83,10 @@ Nothing on screen changes, so there is nothing to render.
 
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
-| 1 — Every page's main states compared with an approved picture; a change nobody meant fails the build | `tools/test_page_pictures.py` | `src/test/pictures/pictures.json` | PICTURES_ROW |
+| 1 — Every page's main states compared with an approved picture; a change nobody meant fails the build | `tools/test_page_pictures.py` | `src/test/pictures/pictures.json` | done (122 pictures of seven pages; each one looked at before it was kept) |
 | 2 — Start-up profiles made on the emulator and shipped; cold starts before and after | `tools/test_health_startup.py` | — | not proven (made, shipped and used by Android, but no gain measured: median of ten cold starts 832 ms before, 830 ms after, on an emulator with an empty library (run 51053369640); under the 4000 ms limit. The Shield's last report said 3944 ms, so its next one is the real test) |
 | 3 — The reformat queue | `tools/test_code_layout.py` | — | not proven (nothing to do: it has been empty since 0.160.1) |
-| 4 — How much of the code the tests run, measured in every build; the figure may only go up | `tools/test_coverage_figures.py` | `docs/0.160/COVERAGE.json` | COVERAGE_ROW |
+| 4 — How much of the code the tests run, measured in every build; the figure may only go up | `tools/test_coverage_figures.py` | `docs/0.160/COVERAGE.json` | not proven (a measurement, no picture: 50.1 % of all code, player control 38.1 %, network shares 23.6 %, database 36.6 %, Continue Watching 83.6 %; conformance fails if one falls) |
 | 4 — None of the app's own tests can reach the internet (one library test asks TMDb on purpose) | `NoOutsideWorldTest` | — | not proven (a guard, no picture) |
 | 4 — Network shares of every kind keep the same promises: this device, FTP (old and new servers), SFTP by both libraries, WebDAV | `ShareContract` (file library) | — | not proven (a behaviour, no picture; the FTP ones failed before R288 and R289 were mended) |
 | 4 — A whole scan, from a share to the library: every film once; nothing lost when the share is off, half read or empty | `ScanOfAShareTest.everyFilmOnTheShareIsInTheLibraryOnce`, `ScanOfAShareTest.aFolderThatCannotBeReadKeepsItsFilms`, `ScanOfAShareTest.aShareThatComesBackEmptyLosesNothing`, `ScanOfAShareTest.aShareThatIsOffLosesNothing` | — | not proven (guards what already worked) |

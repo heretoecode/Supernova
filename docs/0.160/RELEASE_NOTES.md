@@ -10,7 +10,8 @@ changes, except as fixes. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDG
 - Android is told which code Supernova starts and scrolls with, so it has it ready. On the test
   emulator it made no measurable difference (a cold start took 832 ms without it, 830 ms with it); your next report
   shows whether the Shield does better
-- How much of the code the tests run is measured in every build, and may only go up: COVERAGE_LINE
+- How much of the code the tests run is measured in every build, and may only go up: half of it
+  today, and 84 % of what decides Continue Watching. The network shares have the most left to cover (24 %)
 - None of the app's own tests can reach the internet any more, so none depends on what a website says that day. (One
   test of the media library still asks TMDb on purpose, to notice when its answers change.)
 
