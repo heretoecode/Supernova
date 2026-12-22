@@ -10,8 +10,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: supernova-health-${{ github.ref }}
-  cancel-in-progress: true
+  group: supernova-health-${{ github.sha }}
 env:
   IMAGE: system-images;android-36;android-tv;x86_64
 jobs:
@@ -20,6 +19,7 @@ jobs:
     timeout-minutes: 45
     outputs:
       run: ${{ steps.which.outputs.run }}
+      checks: ${{ steps.which.outputs.checks }}
     steps:
       - name: Checkout the source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -33,9 +33,11 @@ jobs:
           python3 - >> "$GITHUB_OUTPUT" <<'PYRUN'
           import json
           import os
-          asked = json.load(open('nova/Video/.github/diagnostics/health-request.json')).get('apk_run', '')
+          request = json.load(open('nova/Video/.github/diagnostics/health-request.json'))
+          asked = request.get('apk_run', '')
           print('build=' + ('no' if asked else 'yes'))
           print('run=' + str(asked or os.environ['GITHUB_RUN_ID']))
+          print('checks=' + json.dumps(request.get('checks', ['walk', 'monkey'])))
           PYRUN
       - name: Java21
         if: steps.which.outputs.build == 'yes'
@@ -114,7 +116,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [walk, monkey]
+        check: ${{ fromJson(needs.apk.outputs.checks) }}
     steps:
       - name: Checkout the tools
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -135,7 +137,7 @@ jobs:
       - name: Make the library
         run: |
           set -euo pipefail
-          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg python3-pil > /dev/null
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg python3-pil libpulse0 > /dev/null
           /usr/bin/python3 tools/health/library.py --to "$RUNNER_TEMP/library"
           du -sh "$RUNNER_TEMP/library"
       - name: Start the emulator
@@ -159,7 +161,7 @@ jobs:
         if: always()
         run: |
           mkdir -p health
-          adb logcat -d -v threadtime > health/logcat.txt || true
+          timeout 60 adb logcat -d -v threadtime > health/logcat.txt || true
           python3 tools/health/report.py health | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The report's own limits (0.160.4 item 6)
         if: always() && matrix.check == 'walk'

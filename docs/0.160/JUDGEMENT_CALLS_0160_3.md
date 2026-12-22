@@ -15,3 +15,7 @@ Made without stopping for questions. Each can be changed.
 7. **No other library was updated,** as none has a known fault. The 80 newer versions wait for small helpings.
 8. **The scanners' remaining findings are not silenced:** they stay in the count, so a new one shows.
 9. **522 methods nothing calls stay for now:** small pieces in many files, better removed as each file is worked on.
+10. **The engine is not rebuilt.** Until now a test asked for the engine and the app to be built from the very same
+    commit of NOVA's file library. Only that library's C code (`jni`) is in the engine, and it hasn't changed, so the
+    build now checks exactly that and stops if it ever differs. The engine you play films with stays the one from
+    0.159.6, and your playback check of it holds for this build too.

@@ -25,6 +25,18 @@ def fetch(item, folder):
     git(folder, "checkout", "-q", "--detach", "FETCH_HEAD")
     if git(folder, "rev-parse", "HEAD") != item["commit"]:
         raise ValueError("Another commit than the pinned one: " + item["name"])
+    same_engine_source(item, folder)
+
+
+def same_engine_source(item, folder):
+    """The engine holds a part of this library, built from engine_commit: that part's source must still be the same."""
+    built_from = item.get("engine_commit", item["commit"])
+    if built_from == item["commit"]:
+        return
+    git(folder, "fetch", "-q", "--depth=1", item["repository"], built_from)
+    for part in item["engine_source"]:
+        if git(folder, "rev-parse", built_from + ":" + part) != git(folder, "rev-parse", "HEAD:" + part):
+            raise ValueError(item["name"] + "/" + part + " changed since the engine was built: rebuild the engine")
 
 
 def main():

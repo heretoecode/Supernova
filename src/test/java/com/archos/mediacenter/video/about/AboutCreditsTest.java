@@ -84,8 +84,9 @@ public class AboutCreditsTest
             String name = libraries.getJSONObject(i).getString("name");
             String commit = libraries.getJSONObject(i).getString("commit");
             assertEquals(name, commit, byId.get("module:" + name).version);
-            assertEquals("The engine and the app are built from one " + name, commit,
-                commits.getOrDefault(name, commit));
+            // The app's part may move on; the workspace check fails the build if the engine's own part differs.
+            String engine = libraries.getJSONObject(i).optString("engine_commit", commit);
+            assertEquals("The engine was built from this " + name, engine, commits.getOrDefault(name, engine));
         }
         assertEquals(commits.get("native/avos"), byId.get("module:avos").version);
         assertEquals(commits.get("native/libnativehelper"), byId.get("module:libnativehelper").version);
