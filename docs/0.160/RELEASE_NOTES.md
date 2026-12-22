@@ -1,6 +1,9 @@
 # Supernova 0.160 release notes
 
-## 0.160.4 (code 1616) — SIGNED_LINE_0160_4
+## 0.160.4 (code 1616) — signed 22 Dec 2026: diagnostics that see more
+
+Signed by run 51073441145 from conformance run 51064286657 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 Diagnostics that see more (`docs/0.159/BRIEF_FESTIVE_RUN.md`). Nothing on screen changes: everything here is in the
 report, apart from one fix. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_4.md`.
