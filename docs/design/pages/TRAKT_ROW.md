@@ -39,3 +39,7 @@ Redrawn by the discussion session on RULES.md as of 21 Dec (pure black speckle, 
   with ‹ › always shown; cards are design A with the service logos in full colour, no background.
 - **Judgement calls:** the window keeps its two columns at 1656 px wide (list 760 px); the scroll hint at the foot of
   the list is a down arrow with the rows fading above it (fade bands); "On your services" reads "21 of 48" as a value.
+
+## Built 22 Dec 2026 on `claude/features-0161` (0.161)
+Item by item, with the test and picture that prove each: `docs/0.161/DONE_CHECKLIST.md`. Choices made while building:
+`docs/0.161/JUDGEMENT_CALLS_0161.md`.

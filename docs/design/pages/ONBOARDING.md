@@ -53,4 +53,5 @@ Redrawn by the discussion session on RULES.md as of 21 Dec (pure black speckle, 
   button for a soft line "Or press Back to start fresh." (Back already does it; one fewer button); `05` and `08` keep
   focus in the top bar on Home, as nothing on the page can take it.
 - With users and tags built, Start fresh gains the optional "Who's watching?" step (`users-tags-v8/tv/18`), and the
-  step labels read "Step n of 4".
+  step labels read "Step n of 4". Built 22 Dec 2026 on `claude/features-0161` (0.161), as is the rest of this sheet;
+  choices made while building in `docs/0.161/JUDGEMENT_CALLS_0161.md`.

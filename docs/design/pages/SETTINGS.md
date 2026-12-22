@@ -165,8 +165,13 @@ The Supernova screensaver (approved design `settings/16`–`17`, parked 5 Nov) r
 is idle; choose it in Android's settings") with **Open Android settings ›** (opens Android's own screensaver chooser;
 not ours to draw) · **Shows** ‹Films · TV shows · Both› · **Change picture every** ‹10 · 20 · 30 s› · **Show the title
 and clock** (switch, on). The screensaver (`02`): one library backdrop at a time, slow drift and cross-fade, the
-title's logo (or name) and facts small at bottom left, the clock at bottom right; any key ends it. Not built until the
-owner checks it.
+title's logo (or name) and facts small at bottom left, the clock at bottom right; any key ends it. Built 22 Dec 2026 on
+`claude/features-0161` (0.161): `leanback/screensaver/`; choices made while building in
+`docs/0.161/JUDGEMENT_CALLS_0161.md`.
+
+## Library › Shield Home Screen (22 Dec)
+`home-screen-rows-v1/tv/01`: four rows after Home Hero (HOME_SCREEN_ROWS.md). With the main switch off the rows below
+stay listed, quiet, and say "Turn on Supernova on the home screen first". Built 22 Dec 2026 on `claude/features-0161`.
 
 ## About (`24-b4-about`, `25`, `27`)
 - Header: "Supernova 0.158.x" and "Built <date> · based on NOVA 6.6.x · Android TV <n>" (no App information row).

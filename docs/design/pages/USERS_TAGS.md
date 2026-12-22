@@ -169,3 +169,7 @@ Frames `users-tags-v8/tv/23`–`27` (Drive "2026-12-22 Users and tags v8 – gro
 - **Keeps the tag list short:** only tags that already exist, plus new tags shared by 5 or more of the titles (the
   same rule as `16b`); new tags get a suggested icon. Users (people and groups) are never added by auto-tagging.
 - Skipped suggestions stay skipped; a title already carrying a suggested tag isn't counted.
+
+## Built 22 Dec 2026 on `claude/features-0161` (0.161)
+Item by item, with the test and picture that prove each: `docs/0.161/DONE_CHECKLIST.md`. Choices made while building:
+`docs/0.161/JUDGEMENT_CALLS_0161.md`.

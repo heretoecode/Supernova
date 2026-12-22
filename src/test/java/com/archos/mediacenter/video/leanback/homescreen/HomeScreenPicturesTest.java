@@ -13,7 +13,12 @@ import android.content.ContentValues;
 import android.content.pm.ProviderInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.graphics.Shader;
 import android.net.Uri;
 
 import com.archos.mediacenter.video.leanback.PeopleScreen;
@@ -144,5 +149,45 @@ public final class HomeScreenPicturesTest
             throw new AssertionError(stopped);
         }
         assertEquals(made[1], made[0]);
+    }
+
+    /** Light and dark artwork as the home screen gets it, with words over it where `04` has them. */
+    @Test
+    public void lightAndDarkCardsBesideTheMockup() throws Exception
+    {
+        int[][] art = {{0xFF7A5B3C, 0xFF3A2A1C}, {0xFFE9E2D3, 0xFFC4CDD3}, {0xFF6B3A5B, 0xFF2D1A2B},
+                       {0xFFF3EDE2, 0xFFDCCBA5}};
+        String[][] words = {{"Marshals", "S1 E6 · 38 min left"}, {"Northern Lights", "1 h 12 min left"},
+                            {"Slow Harbour", "S2 E3 · 12 min left"}, {"Glass Harbour", "1 h 50 min left"}};
+        Bitmap row = Bitmap.createBitmap(1760, 245, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(row);
+        canvas.drawColor(0xFF1D2126);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        for (int i = 0; i < art.length; i++)
+        {
+            Bitmap picture = white();
+            paint.setShader(new LinearGradient(0, 0, picture.getWidth(), picture.getHeight(), art[i][0], art[i][1],
+                                               Shader.TileMode.CLAMP));
+            new Canvas(picture).drawPaint(paint);
+            paint.setShader(null);
+            int left = 10 + i * 432;
+            canvas.drawBitmap(HomeScreenPictures.draw(picture), null, new Rect(left, 10, left + 400, 235), paint);
+            paint.setColor(Color.WHITE);
+            paint.setTextSize(23);
+            canvas.drawText(words[i][0], left + 18, 172, paint);
+            paint.setTextSize(18);
+            canvas.drawText(words[i][1], left + 18, 202, paint);
+        }
+        save(row, "home-screen-06-cards");
+    }
+
+    private static void save(Bitmap picture, String name) throws Exception
+    {
+        File file = new File("build/reports/preview-ui/" + name + ".png");
+        file.getParentFile().mkdirs();
+        try (FileOutputStream out = new FileOutputStream(file))
+        {
+            assertTrue(picture.compress(Bitmap.CompressFormat.PNG, 100, out));
+        }
     }
 }

@@ -89,7 +89,7 @@ public final class UsersAndTagsScreensTest
 
     private void picture(String name) throws Exception
     {
-        page.picture("people-" + name);
+        page.picture(name);
     }
 
     private View row(String tag)
@@ -125,7 +125,7 @@ public final class UsersAndTagsScreensTest
         assertEquals("Default user on this device", words("people.watch:1", "second"));
         assertEquals("Alex and Me", words("people.watch:" + together.id, "second"));
         assertEquals("Watches anything; changes nothing", words("people.watch:" + people.guest().id, "second"));
-        picture("01-user-switcher");
+        picture("people-01-user-switcher");
         press("people.watch:" + alex.id);
         page.waitFor(() -> "Watching as Alex".contentEquals(page.icon().getContentDescription()));
         assertEquals(alex.id, Viewer.id(app));
@@ -138,7 +138,7 @@ public final class UsersAndTagsScreensTest
     public void everybodyAndEveryTagIsInOnePanel() throws Exception
     {
         editor();
-        picture("23-edit-users-and-tags");
+        picture("people-23-edit-users-and-tags");
         assertTrue(words("people.user:1", "second").startsWith("Default user on this device"));
         assertEquals("Alex and Me", words("people.user:" + together.id, "second").split(" · ")[0]);
         assertNotNull(row("people.add.user"));
@@ -146,7 +146,7 @@ public final class UsersAndTagsScreensTest
         assertNotNull(row("people.add.tag"));
         press("people.default");
         assertEquals("people.default:1", page.focused());
-        picture("02-default-user");
+        picture("people-02-default-user");
         press("people.default:" + alex.id);
         assertEquals(alex.id, Viewer.first(app).id);
         assertEquals("back on the row", "people.default", page.focused());
@@ -160,15 +160,15 @@ public final class UsersAndTagsScreensTest
     {
         editor();
         press("people.user:" + alex.id);
-        picture("03-edit-a-user");
+        picture("people-03-edit-a-user");
         assertEquals("Not connected", page.value("people.trakt"));
         press("people.icon");
-        picture("17-icon-picker");
+        picture("people-17-icon-picker");
         page.pressDescribed("Crown");
         assertEquals("Crown", people.user(alex.id).icon);
         assertEquals("the picker closes on Icon", "people.icon", page.focused());
         press("people.folders");
-        picture("20-folders-list");
+        picture("people-20-folders-list");
         assertEquals("people.rule.add", page.focused());
         page.back();
         page.back();
@@ -180,11 +180,11 @@ public final class UsersAndTagsScreensTest
     {
         editor();
         press("people.user:" + people.guest().id);
-        picture("03g-edit-guest");
+        picture("people-03g-edit-guest");
         assertNull("no Trakt for Guest", page.find("people.trakt"));
         assertNull(page.find("people.delete"));
         press("people.clear");
-        picture("03g-guest-cleared");
+        picture("people-03g-guest-cleared");
         assertNotNull("done at once, with Undo", page.text("Guest cleared"));
     }
 
@@ -197,7 +197,7 @@ public final class UsersAndTagsScreensTest
         editor();
         press("people.user:" + alex.id);
         press("people.delete");
-        picture("04-delete-a-user");
+        picture("people-04-delete-a-user");
         assertEquals("the safe choice has the remote", "people.delete.choice.0", page.focused());
         assertNotNull(page.text("Alex’s progress goes."));
         assertNotNull("Together would be one person", page.text("a group needs two people"));
@@ -221,7 +221,7 @@ public final class UsersAndTagsScreensTest
         editor();
         press("people.user:" + together.id);
         press("people.members");
-        picture("24-edit-a-group");
+        picture("people-24-edit-a-group");
         press("people.member:" + jo.id);
         assertEquals(Set.of(alex.id, Person.FIRST, jo.id), people.user(together.id).members);
         press("people.member:" + jo.id);
@@ -232,7 +232,7 @@ public final class UsersAndTagsScreensTest
         page.back();
         assertEquals("people.members", page.focused());
         press("people.delete");
-        picture("24-delete-a-group");
+        picture("people-24-delete-a-group");
         page.pressText("Delete Together");
         assertNull(people.user(together.id));
         assertEquals("its titles go back to them both", Set.of(alex.id, Person.FIRST), people.usersOf(films.get(3)));
@@ -244,12 +244,12 @@ public final class UsersAndTagsScreensTest
         editor();
         press("people.add.user");
         assertTrue("the keyboard is open for the name", page.keyboard() != null);
-        picture("25-add-a-user-name");
+        picture("people-25-add-a-user-name");
         page.type("Jo");
         Person jo = people.people().get(2);
         assertEquals("Jo", jo.name);
         press("people.groups");
-        picture("25-also-in");
+        picture("people-25-also-in");
         press("people.group:" + together.id);
         assertTrue(people.user(together.id).members.contains(jo.id));
     }
@@ -275,17 +275,17 @@ public final class UsersAndTagsScreensTest
     {
         editor();
         press("people.tag:" + christmas.id);
-        picture("15-edit-a-tag");
+        picture("people-15-edit-a-tag");
         assertEquals("1 Dec", page.value("people.from"));
         assertEquals("6 Jan", page.value("people.until"));
         press("people.from");
-        picture("15-from-day");
+        picture("people-15-from-day");
         page.back();
         page.key("people.home", KeyEvent.KEYCODE_DPAD_LEFT);
         assertEquals(Tag.ALWAYS, people.tag(christmas.id).home);
         assertFalse("no days for a row that is always there", row("people.from").isShown());
         press("people.delete");
-        picture("15-delete-a-tag");
+        picture("people-15-delete-a-tag");
         page.back();
         assertEquals("Back keeps it, on the row it was asked from", "people.delete", page.focused());
         press("people.delete");
@@ -306,7 +306,7 @@ public final class UsersAndTagsScreensTest
         TagsList.forAll(page.activity(), List.of(film), () -> {
         });
         page.settle();
-        picture("06-tags-list");
+        picture("people-06-tags-list");
         press("tags.user:" + alex.id);
         assertEquals("no Save", Set.of(alex.id), people.usersOf(film));
         press("tags.tag:" + classics.id);
@@ -315,7 +315,7 @@ public final class UsersAndTagsScreensTest
         assertEquals(Set.of(classics.id), people.tagsOf(film));
         press("tags.new");
         assertTrue(page.keyboard() != null);
-        picture("07-new-tag");
+        picture("people-07-new-tag");
         page.type("Rainy days");
         Tag made = people.tag("Rainy days");
         assertNotNull(made);
@@ -370,14 +370,14 @@ public final class UsersAndTagsScreensTest
         press("people.rule.add");
         page.waitFor(() -> page.text("Use this folder") != null);
         assertNotNull(page.text("Choose a folder for Alex"));
-        picture("21-choose-a-folder");
+        picture("people-21-choose-a-folder");
         page.focus("› TV Shows");
         page.pressText("Open");
         page.waitFor(() -> page.text("Harbour Lights") != null);
         assertNotNull("what the library has in it", page.text("3 videos"));
         assertNotNull("nothing in this one", page.text("Nothing from here in your library yet"));
         page.focus("Garden Wars");
-        picture("21-inside");
+        picture("people-21-inside");
         page.pressText("Use this folder");
         List<String> three = films.subList(8, 11);
         three.forEach(film -> assertEquals(Set.of(alex.id), people.usersOf(film)));
@@ -385,7 +385,7 @@ public final class UsersAndTagsScreensTest
         assertEquals(1, people.rulesOf(alex.id, 0).size());
         assertNotNull(page.text("Garden Wars added · 3 videos now Alex’s"));
         assertEquals("the notice has the remote", "undo.notice.understood", page.focused());
-        picture("22-folder-added");
+        picture("people-22-folder-added");
         page.pressText("Undo");
         three.forEach(film -> assertTrue(people.usersOf(film).isEmpty()));
         assertTrue(people.rulesOf(alex.id, 0).isEmpty());
@@ -440,7 +440,7 @@ public final class UsersAndTagsScreensTest
         press("people.edit");
         assertFalse("nothing opens", page.dialogShowing());
         assertNotNull(page.text("You’re watching as Guest"));
-        picture("13-guest-notice");
+        picture("people-13-guest-notice");
         assertTrue(GuestNotice.locks(page.activity()));
         page.pass(8000);
         assertNull("it goes by itself", page.text("You’re watching as Guest"));

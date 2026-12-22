@@ -97,7 +97,7 @@ public final class PeopleOnPagesTest
 
     private void picture(String name) throws Exception
     {
-        page.picture("people-" + name);
+        page.picture(name);
     }
 
     private String facts()
@@ -128,10 +128,10 @@ public final class PeopleOnPagesTest
         open("movies");
         hold(poster("Conclave"));
         assertNotNull("the title's own under the row", page.text("Christmas"));
-        picture("05-long-press");
+        picture("people-05-long-press");
         page.pressText("Tags");
         page.press("tags.user:" + alex.id);
-        picture("06-over-the-menu");
+        picture("people-06-over-the-menu");
         assertEquals(Set.of(alex.id), people.usersOf(films.get(0)));
         page.back();
         assertNotNull("the row keeps up", page.text("Alex · Christmas"));
@@ -159,7 +159,7 @@ public final class PeopleOnPagesTest
         assertEquals("10 titles · 4 hidden by Me", facts());
         page.press("control:0");
         assertNotNull(page.text("Me's view hides Alex and Together"));
-        picture("09-filters");
+        picture("people-09-filters");
         View row = page.clickable("Alex");
         page.key(row, KeyEvent.KEYCODE_DPAD_LEFT);
         assertNotNull("Off: theirs are back among the rest", Review0158Fixture.byDescription(page.pages, "Conclave"));
@@ -168,7 +168,7 @@ public final class PeopleOnPagesTest
         page.key(row, KeyEvent.KEYCODE_DPAD_RIGHT);
         assertNull("Only: nothing else", Review0158Fixture.byDescription(page.pages, "Dune"));
         assertNotNull(Review0158Fixture.byDescription(page.pages, "Conclave"));
-        picture("09-only-alex");
+        picture("people-09-only-alex");
     }
 
     @Test
@@ -177,7 +177,7 @@ public final class PeopleOnPagesTest
         people.giveTo(films, alex.id, true);
         open("movies");
         assertNotNull(page.text("hidden by Me"));
-        picture("09-everything-hidden");
+        picture("people-09-everything-hidden");
     }
 
     @Test
@@ -189,7 +189,7 @@ public final class PeopleOnPagesTest
         open("home");
         assertNotNull("the tag has a row", page.text("Christmas"));
         assertNull("without what is hidden", Review0158Fixture.byDescription(page.pages, "Dune: Part Two"));
-        picture("15-tag-row-on-home");
+        picture("people-15-tag-row-on-home");
         assertEquals("the library itself is whole", films.size(), library.movies.size());
         assertEquals(films.size() - 2, UserViews.of(app, library).movies.size());
     }
@@ -205,7 +205,7 @@ public final class PeopleOnPagesTest
         assertEquals("Select mode · 1 of 14 ticked", facts());
         page.press(poster("Not ticked, Conclave"));
         page.press(poster("Not ticked, Flow"));
-        picture("11-select-mode");
+        picture("people-11-select-mode");
         assertNotNull(page.text("Tag 3 titles"));
         page.press("control:select.tag");
         page.press("tags.tag:" + christmas.id);
@@ -231,7 +231,7 @@ public final class PeopleOnPagesTest
         PreviewSearchTestAccess.results(search, "co", List.of(library.movies.get(0).media, library.movies.get(1).media),
                                         null);
         page.settle();
-        picture("12-search");
+        picture("people-12-search");
         assertNotNull(page.text("Alex’s, hidden from Me’s view"));
         assertEquals("only the one that is hidden", 1, page.count("hidden from"));
     }
@@ -270,11 +270,11 @@ public final class PeopleOnPagesTest
         page.waitFor(() -> page.text("Looking…") == null);
         assertNotNull(page.text("New titles without a user"));
         assertNotNull("three came this month", page.text("3 titles"));
-        picture("10-library-care");
+        picture("people-10-library-care");
         page.focus("New titles without a user");
         page.pressText("Show them");
         assertNotNull(page.text("New titles without a user · 3 titles"));
-        picture("10-new-titles");
+        picture("people-10-new-titles");
         page.press(page.clickable("Conclave"));
         page.press("tags.user:" + alex.id);
         page.back();
@@ -361,16 +361,16 @@ public final class PeopleOnPagesTest
         page.waitFor(() -> page.text("Looking…") == null);
         page.press(page.clickable("Suggested tags"));
         page.settle();
-        picture("27-suggested-tags");
+        picture("people-27-suggested-tags");
         assertNotNull(page.text("same collection as 3 you tagged Christmas"));
         assertNotNull("a tag for six films by one studio", page.text("Ghibli"));
         page.focus("Ghibli");
-        picture("16b-new-tag");
+        picture("people-16b-new-tag");
         page.press(page.clickable("Ghibli"));
         Tag made = people.tag("Ghibli");
         assertNotNull(made);
         assertEquals(6, people.titlesWith(made.id).size());
-        picture("16c-new-tag-made");
+        picture("people-16c-new-tag-made");
         page.pressText("Undo");
         assertNull("Undo takes the tag back too", people.tag("Ghibli"));
         assertTrue(people.titlesWith(made.id).isEmpty());
@@ -378,7 +378,7 @@ public final class PeopleOnPagesTest
         assertTrue(people.tagsOf(films.get(3)).contains(christmas.id));
         page.press("files.row.first");
         page.waitFor(page::dialogShowing);
-        picture("26-preview");
+        picture("people-26-preview");
         page.press("suggested.choice.0");
         assertTrue("applied to every title at once", people.tagsOf(films.get(4)).contains(christmas.id));
     }
@@ -424,7 +424,7 @@ public final class PeopleOnPagesTest
         AtomicInteger played = new AtomicInteger();
         assertTrue(WatchWithout.asked(page.activity(), film, played::incrementAndGet));
         page.waitFor(page::dialogShowing);
-        picture("14-watch-without");
+        picture("people-14-watch-without");
         assertEquals("waiting has the remote", "watch.wait", page.focused());
         assertNotNull(page.text("Alex hasn’t seen Conclave yet."));
         page.press("watch.wait");

@@ -111,3 +111,39 @@ The plan of what is kept where was written first: `docs/0.161/USERS_TAGS_PLAN.md
 | Each user's own settings and Trakt account; opens as the device's default user | `UserSwitchTest.aPersonsOwnSettingsGoWithThemAndTheDevicesStay`, `UserSwitchTest.eachUserHasTheirOwnTraktAccount`, `UserSwitchTest.supernovaOpensAsTheDevicesDefaultUser` | — | not proven (a behaviour, no picture; two real Trakt accounts need the Shield) |
 | Part of Backup and Restore; a kept sign-in never reaches a backup or a report | `UserSwitchTest.usersAndTagsComeBackWithWhatEachOfThemWatched`, `UserSwitchTest.withoutTheHistoryEveryoneKeepsWhatTheyWatchedHere`, `UserSwitchTest.aSpoiltBackupChangesNothing`, `UserSwitchTest.aSignInKeptForSomeoneElseNeverReachesAReport` | — | not proven (a behaviour, no picture; tested) |
 | Its part of the diagnostics report | `FeatureReportsTest.usersAndTagsSayWhatHappenedAndNeverAName` | — | not proven (words in the report, no picture; tested) |
+
+## 6. Network statistics (`FILES.md` › Your Library, frame `network-stats-v1/tv/01`, #121)
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| How Your Connections Did: a row per connection with its verdict, average speed and reliability; By connection type last | `YourLibraryConnectionsTest.theWeekAsItIsDrawn` | `network-01-how-your-connections-did` | done |
+| Nothing measured yet, and logging switched off, are said plainly | `YourLibraryConnectionsTest.nothingMeasuredYetSaysSo`, `YourLibraryConnectionsTest.loggingSwitchedOffIsSaid` | `network-03-nothing-measured` | done |
+| The section is read only: Down scrolls past it, the remote stays on the tab | `YourLibraryConnectionsTest.nothingInTheSectionTakesTheRemote` | `network-04-scrolled` | done |
+| R300 — By Source uses your own names for connections and drives, not the server's address | `YourLibraryConnectionsTest.bySourceUsesYourOwnNames` | `network-02-by-source` | done |
+| The figures are 0.160.4's: seven days, one row per server, nothing the report doesn't measure | `ConnectionFiguresTest` | — | not proven (a behaviour, no picture; tested with made-up reads. Real speeds need the Shield) |
+
+## 7. Supernova on the Shield's home screen (`HOME_SCREEN_ROWS.md`, frames `home-screen-rows-v1/tv/`, #78)
+
+Android's store of home-screen rows is stood in for by a copy that keeps Android's rules (a row stays unseen until
+somebody says yes, and it refuses a search with conditions). **How the Shield's own launcher draws it all is for the
+Shield to show.**
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| `01` Settings › Library › Shield Home Screen: the four rows; Rows for only with more than one user | `HomeScreenSettingsTest.theSectionBesideItsMockup`, `HomeScreenSettingsTest.withOneUserThereIsNobodyToChoose` | `home-screen-01-settings` | done |
+| `02` Rows on the home screen: a switch per Home row, in Home's order | `HomeScreenSettingsTest.thePanelListsHomesRowsInHomesOrder` | `home-screen-02-rows` | done |
+| `03` Android asks once; a yes keeps the switch on | `HomeScreenSettingsTest.aYesPutsTheRowOnTheHomeScreen` | `home-screen-03-row-on` | done |
+| `03` A no turns the switch off again and says why | `HomeScreenSettingsTest.aNoTurnsTheSwitchOffAgainAndSaysWhy` | `home-screen-04-android-said-no` | done |
+| `01` Off takes every row and Play Next entry away; the rows below say what to turn on; on again Android is asked about each | `HomeScreenUpdateTest.switchedOffEverythingGoes`, `HomeScreenSettingsTest.offTheRowsBelowAreQuietAndOnAgainAndroidIsAskedAboutEach` | `home-screen-05-off` | done |
+| `04` Artwork with a dark fade baked in: white words readable on the lightest picture | `HomeScreenPicturesTest.whiteWordsAreReadableOnTheLightestPicture`, `HomeScreenPicturesTest.lightAndDarkCardsBesideTheMockup` | `home-screen-06-cards` | done |
+| `04` Up to 20 titles a row, in Home's order | `HomeScreenUpdateTest.recentlyAddedIsThereWithTwentyTitlesInHomesOrder`, `HomeScreenUpdateTest.rowsStandInHomesOrderAndTraktListsAreNotAmongThem` | — | not proven (Android draws them; tested) |
+| `04` Play Next: over two minutes, under 90%, the next episode of a series; gone when finished, hidden or deleted | `HomeScreenUpdateTest.playNextHoldsTheFilmHalfWayThroughAndTheEpisode`, `HomeScreenUpdateTest.onlyOverTwoMinutesAndUnderNinetyPercent`, `HomeScreenUpdateTest.aTitleThatIsFinishedOrGoneLeavesPlayNext` | — | not proven (Android draws it; tested) |
+| `04` OK plays or opens Details, as the row's user; Back leads to the home screen | `HomeScreenOpenTest.playNextCarriesOnWhereYouLeftOff`, `HomeScreenOpenTest.aFilmsTitleOpensItsDetails`, `HomeScreenOpenTest.aShowsTitleOpensTheShowsDetails`, `HomeScreenOpenTest.theRowsOwnUserIsWhoIsWatchingThen`, `HomeScreenOpenTest.backLeadsToTheHomeScreenOnlyFromWhatWasOpenedThere` | — | not proven (tested; how quickly it opens needs the Shield) |
+| A title that has gone opens Home, which says so | `HomeScreenOpenTest.aTitleThatHasGoneOpensHomeWhichSaysSo`, `HomeScreenOpenTest.theNoticeComesOnce` | — | not proven (a behaviour, no picture; its test found a show that opened an empty Details page) |
+| What a user may not see never gets there; Rows for one user or whoever watched last | `HomeScreenUpdateTest.whatAUserMayNotSeeNeverGetsThere`, `HomeScreenUpdateTest.rowsForOneUserShowTheirsWhileAnotherWatches`, `HomeScreenUpdateTest.whoeverWatchedLastIsWhoTheRowsAreFor` | — | not proven (a behaviour, no picture; tested) |
+| A row or title taken off on the Shield stays off | `HomeScreenUpdateTest.aRowTakenOffOnTheShieldTurnsItsSwitchOff`, `HomeScreenUpdateTest.aTitleTakenOutOfPlayNextComesBackOnceWatchedAgain` | — | not proven (a behaviour, no picture; tested) |
+| Only what changed is written, and never on the screen's own thread | `HomeScreenStoreTest.onlyWhatChangedIsWritten`, `HomeScreenUpdateTest.aSecondUpdateWritesNothing` | — | not proven (a behaviour, no picture; tested) |
+| Another app can neither play a title, nor switch user, nor look through the pictures | `HomeScreenOpenTest.anotherAppCanOnlyOpenSupernova`, `HomeScreenPicturesTest.theHomeScreenReadsItByNameAndNothingElse` | — | not proven (a behaviour, no picture; tested) |
+| NOVA's own home-screen rows are deleted, and rows it left behind go | `HomeScreenStoreTest.novasOldRowsGo`, `R19LoaderAuditTest.novasLoadersAreGone` | — | not proven (a behaviour, no picture; tested) |
+| The Shield's launcher, Android's question and Play Next, as they really look | — | — | not proven (needs the Shield) |
+| Its part of the diagnostics report | `FeatureReportsTest.theHomeScreenSaysWhatIsThereAndWhatAndroidRefused` | — | not proven (words in the report, no picture; tested) |

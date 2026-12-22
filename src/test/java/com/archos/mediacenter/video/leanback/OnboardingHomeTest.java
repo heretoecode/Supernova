@@ -162,7 +162,7 @@ public class OnboardingHomeTest
 
     private void picture(String name) throws Exception
     {
-        Review0157RenderTest.save(navigation, "onboarding-" + name);
+        Review0157RenderTest.save(navigation, name);
     }
 
     @Test
@@ -174,7 +174,7 @@ public class OnboardingHomeTest
         assertNull("No old welcome pop-up", ShadowDialog.getLatestDialog());
         assertEquals("start", focused());
         assertTrue("Up reaches the top bar", pages.atTop());
-        picture("01-welcome");
+        picture("onboarding-01-welcome");
     }
 
     @Test
@@ -185,11 +185,11 @@ public class OnboardingHomeTest
         assertEquals("Access to your files", heading());
         assertEquals("Step 1 of 4", words("onboarding.step"));
         assertEquals("allow", focused());
-        picture("02-access");
+        picture("onboarding-02-access");
         press("not_now");
         assertEquals("Add your videos", heading());
         assertNotNull(PreviewPagesTest.findText(pages, "Needs access to your files first"));
-        picture("10-add-videos-no-access");
+        picture("onboarding-10-add-videos-no-access");
         press("continue");
         assertEquals("Who’s watching?", heading());
         press("skip");
@@ -212,7 +212,7 @@ public class OnboardingHomeTest
         assertFalse(SupernovaLibraryPolicy.configured(app));
         press("continue");
         press("continue");
-        picture("04-languages");
+        picture("onboarding-04-languages");
         assertTrue(pages.browserBack(() -> {
         }));
         settle();
@@ -222,7 +222,7 @@ public class OnboardingHomeTest
         settle();
         assertEquals("Back is the step before", "Add your videos", heading());
         assertNotNull(pages.findViewWithTag("onboarding.tick"));
-        picture("03-add-videos");
+        picture("onboarding-03-add-videos");
         press("continue");
         press("continue");
         press("finish");
@@ -230,7 +230,7 @@ public class OnboardingHomeTest
         assertFalse(Onboarding.holdsScanning());
         assertNotNull(pages.findViewWithTag("onboarding.finding"));
         assertNull("The remote is in the top bar", pages.findFocus());
-        picture("05-finding");
+        picture("onboarding-05-finding");
     }
 
     @Test
@@ -311,7 +311,7 @@ public class OnboardingHomeTest
         assertEquals("The remote is on Me", "user:1", focused());
         People people = People.of(app);
         assertNull("Guest is off until switched on", people.guest());
-        picture("18-whos-watching");
+        picture("onboarding-18-whos-watching");
         press("guest");
         assertNotNull(people.guest());
         press("guest");
@@ -332,7 +332,7 @@ public class OnboardingHomeTest
         }));
         settle();
         assertNotNull("Alex is on the list", PreviewPagesTest.findText(pages, "Alex"));
-        picture("18-with-alex");
+        picture("onboarding-18-with-alex");
     }
 
     @Test
@@ -371,13 +371,13 @@ public class OnboardingHomeTest
         open();
         press("restore");
         waitFor("No backups found yet");
-        picture("06b-no-backups");
+        picture("onboarding-06b-no-backups");
         preferences.edit().putString("favAudioLang", "fra").commit();
         File made = LogicalBackupExporter.preparePrivate(app, EnumSet.allOf(BackupCategory.class), () -> false);
         Files.copy(made.toPath(), new File(folder, "Supernova backup 2026-12-21 2110.zip").toPath());
         preferences.edit().remove("favAudioLang").commit();
         waitFor("Choose a backup");
-        picture("06-choose-backup");
+        picture("onboarding-06-choose-backup");
         press("backup:Supernova backup 2026-12-21 2110.zip");
         long until = System.currentTimeMillis() + 20_000;
         while (pages.findViewWithTag("restore_this") == null && System.currentTimeMillis() < until)
@@ -387,10 +387,10 @@ public class OnboardingHomeTest
         }
         assertNotNull("In this backup", pages.findViewWithTag("restore_this"));
         assertNotNull(PreviewPagesTest.findText(pages, "Fixed matches and hidden titles"));
-        picture("07-in-this-backup");
+        picture("onboarding-07-in-this-backup");
         press("restore_this");
         waitFor("Restored");
-        picture("09-restored");
+        picture("onboarding-09-restored");
         assertEquals("fra", preferences.getString("favAudioLang", ""));
         press("later".equals(focused()) ? "later" : "restart");
         assertTrue(SupernovaLibraryPolicy.configured(app));

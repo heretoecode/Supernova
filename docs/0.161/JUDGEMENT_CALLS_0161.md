@@ -102,3 +102,28 @@ changes.
 25. Everyone's watch history goes in when Viewing history is chosen, folder rules when locations are, and Trakt
     sign-ins never. Restoring users and tags without the history keeps what each remaining user watched here.
 26. In the restore list, "Filenames and locations" shares its row with what is left over.
+
+## Network statistics (#121)
+1. The week is the last seven days by the clock on the wall, today included.
+2. "Fine for everything" starts at 100 MB/s, "Fine for 4K" at 10.
+3. A pause counts once a film has been running for ten seconds, so starting and skipping don't. The page can therefore
+   show fewer pauses than the report, which counts them all.
+4. One row per server, even with two logins on it. USB drives are one row, and any read error there turns it red.
+5. Only while Diagnostic logging is on; with it off the note says so. Clear diagnostics keeps the week's figures.
+6. By Source now uses your own names too (R300): it showed a server's address, and called USB drives "This device".
+
+## Supernova on the Shield's home screen (#78)
+1. **Recently Added** is on from the start: Android lets an app have its first row without asking. Every other row
+   starts off.
+2. A row taken off on the Shield, or that Android refused, turns its own switch off; one taken out of Play Next stays
+   out until you watch the title again.
+3. Turning the main switch on again asks Android about each chosen row, one after the other.
+4. It is brought up to date after a scan, after playback, when the user changes, on leaving Supernova if something
+   changed, and otherwise every 30 minutes while it is open and every six hours while it is closed.
+5. Guest and private mode leave the home screen as it was. Nothing is updated while a video plays.
+6. OK switches to the user the row is for before it opens the title. In Play Next it follows Settings › Playback ›
+   When a video was started.
+7. Trakt list rows aren't offered: their titles are on streaming services, so there is no Details to open.
+8. Recently Added leaves out what you have started, as Home does: those are in Play Next.
+9. A tag's row can be chosen too, once the tag has a row on Home.
+10. NOVA's old home-screen code is deleted, not left switched off: nothing used it any more.
