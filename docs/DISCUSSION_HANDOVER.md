@@ -2,6 +2,10 @@
 
 ## 21 Dec — discussion 13 continued (START HERE next time)
 
+- **22 Dec: Media Transfers and the screensaver redrawn too** (owner asked): `transfers-v6/tv/01`–`07` (new sheet
+  `docs/design/pages/TRANSFERS.md`) and `screensaver-v2/tv/01`–`02` (SETTINGS.md › System › Screensaver); Drive
+  "2026-12-22 …". Awaiting the owner's check. Shield home-screen rows: questions put to the owner in words first.
+
 - **The three Ready features were redrawn on today's rules** (owner asked): onboarding v5, Trakt list row v4, users
   and tags v8, each in its own Drive folder "2026-12-21 …" and under `docs/design/proposals/`. Shared renderer:
   `docs/design/proposals/redraw-0159/common.js`. Page sheets updated (last section of each: what changed, judgement

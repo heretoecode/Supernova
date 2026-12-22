@@ -105,6 +105,16 @@ const P = {
   cloud: '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/>',
   from: '<path d="M3 12h13M12 7l5 5-5 5M20 5v14"/>',
   to: '<path d="M21 12H8M12 7l-5 5 5 5M4 5v14"/>',
+  down: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  warn: '<path d="M12 4l9 16H3z M12 10v4 M12 17v.5"/>',
+  pause: '<path d="M9 5v14M15 5v14"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  gauge: '<path d="M4 17a8 8 0 1 1 16 0M12 17l4-5"/>',
+  layers: '<path d="M12 4l9 5-9 5-9-5z M3 14l9 5 9-5"/>',
+  gear: '<path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  image: '<path d="M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.3"/>',
+  done: '<path d="M4 12l5 5L20 6"/>',
+  drive: '<path d="M3 14h18v5H3z M5 14l2-8h10l2 8 M17 16.5h.5"/>',
   wifi: '<path d="M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01"/>',
 };
 const sv = (k, s = 28, sw = 1.9) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" ` +
@@ -193,10 +203,11 @@ async function render(outDir, frames) {
 }
 
 // Top bar (RULES §2). open: name of the open page; focus: name focused; user: icon key or null.
-function top({ open = 'Home', focus = null, third = '+', user = null, userF = false, clock = '18:40' } = {}) {
+function top({ open = 'Home', focus = null, third = '+', user = null, userF = false, clock = '18:40', dot = false } = {}) {
   const w = (t) => `<span class="w${t === focus ? ' f' : t === open && focus !== t ? ' open' : ''}">${t}</span>`;
   const u = user ? `<span class="user${userF ? ' f' : ''}"><span class="c">${sv(user, 28)}</span></span>` : '';
   return `<div class="top">${u}${w('Home')}${w('Movies')}${w('TV Shows')}${w(third)}<span style="margin-left:auto"></span>` +
+    `${dot ? '<span style="width:12px;height:12px;border-radius:6px;background:#fff;margin-right:10px"></span>' : ''}` +
     `${w('Files')}${w('Search')}${w('Settings')}<span class="w" style="padding-right:0">${clock}</span></div>`;
 }
 
@@ -388,5 +399,65 @@ const svcLogo = (n, s = 40) => {
   return `<span class="svc" style="font-size:${s}px;color:${L[1]};text-shadow:0 2px 6px rgba(0,0,0,.6)">${L[0]}</span>`;
 };
 
-module.exports = { sv, P, render, top, pen, mr, gh, sep, pop, kb, mark, flag, badge, card, poster, hero, head, undo,
+
+// Shared tab row (Files and Settings, RULES §4): boxes from y 116, the open tab white with its underline 12 px under
+// the letters, the lifted-pen line 12 px below the boxes. tabs: [[icon, name, badge]]; right: html at the right end.
+function tabRow(tabs, open, right = '', focus = null) {
+  const t = tabs.map(([i, n, b]) => {
+    const isOpen = n === open;
+    const f = n === focus;
+    const col = f ? '#0B0D12' : isOpen ? '#fff' : '#9AA4B6';
+    const badge = b ? `<span style="margin-left:4px;min-width:30px;height:30px;border-radius:15px;padding:0 8px;` +
+      `background:${f ? '#0B0D12' : '#fff'};color:${f ? '#fff' : '#000'};font-size:19px;font-weight:700;display:flex;` +
+      `align-items:center;justify-content:center">${b}</span>` : '';
+    const ul = isOpen && !f ? '<span style="position:absolute;left:22px;right:22px;top:56px;height:3px;' +
+      'border-radius:2px;background:rgba(255,255,255,.45)"></span>' : '';
+    return `<span style="height:66px;padding:0 22px;display:flex;align-items:center;gap:12px;position:relative;` +
+      `border-radius:20px;color:${col};${f ? 'background:#F4F6FB;' : ''}">${sv(i, 26)}${n}${badge}${ul}</span>`;
+  }).join('');
+  return `<div class="a" style="left:52px;top:116px;display:flex;gap:16px;font-size:28px">${t}</div>` +
+    `<div class="a" style="right:52px;top:116px;height:66px;display:flex;align-items:center;gap:12px;font-size:26px">` +
+    `${right}</div>` + pen(194);
+}
+
+// Flat-page row (Files and Settings, RULES §1/§14): 128 px (96 without a second line), icon or thumbnail, name,
+// second line, pill in a fixed column, inline buttons on the focused row, control on the right.
+function prow(r, x = 52, w = 1816) {
+  const f = r.f;
+  const h = r.s ? 128 : 96;
+  const lead = r.thumb ? `<span style="width:128px;height:72px;border-radius:8px;flex:none;background:` +
+    `linear-gradient(135deg,${r.thumb[0]},${r.thumb[1]});box-shadow:inset 0 0 0 1px #fff"></span>` : sv(r.ic, 32);
+  const inkSoft = f ? '#3b4250' : '#C9D3E6';
+  const bar = r.bar !== undefined ? `<div style="margin-top:10px;width:520px;height:6px;border-radius:3px;` +
+    `background:${f ? 'rgba(11,13,18,.18)' : 'rgba(255,255,255,.2)'}"><div style="width:${r.bar * 100}%;height:6px;` +
+    `border-radius:3px;background:${f ? '#0B0D12' : '#fff'}"></div></div>` : '';
+  const pill = r.pill !== undefined ? `<div style="width:260px;flex:none">${r.pill ? `<span class="pill" ` +
+    `style="width:236px;justify-content:center">${r.pill}</span>` : ''}</div>` : '';
+  const btns = f && r.btns ? r.btns.map((b, i) => `<span class="btn" style="${i === (r.bf || 0) ?
+    'background:#0B0D12;color:#fff' : 'color:#0B0D12'}">${b[0] ? sv(b[0], 26) : ''}${b[1]}</span>`).join('') : '';
+  let ctl = '';
+  if (r.step !== undefined) {
+    ctl = `<span style="display:flex;align-items:center;font-size:30px;font-weight:500"><span style="color:` +
+      `${f ? '#0B0D12' : 'rgba(255,255,255,.45)'};padding:0 10px">‹</span>${r.step}<span style="color:` +
+      `${f ? '#0B0D12' : 'rgba(255,255,255,.45)'};padding:0 10px">›</span></span>`;
+  } else if (r.sw) {
+    ctl = `<span class="mr${f ? ' f' : ''}" style="padding:0;min-height:0;background:none"><span class="sw ${r.sw}">` +
+      '</span></span>';
+  } else if (r.v !== undefined) {
+    ctl = `<span style="font-size:30px;font-weight:500">${r.v}</span>`;
+  } else if (r.act) {
+    ctl = `<span style="font-size:30px;font-weight:500">${r.act}</span>`;
+  }
+  const chev = r.chev ? sv('chev', 30, 2) : '';
+  const line = r.line ? `<div class="a" style="left:${x + 28}px;top:${r.y + h}px;width:${w - 56}px;height:1px;` +
+    'background:rgba(255,255,255,.1)"></div>' : '';
+  return `<div class="a${f ? ' f' : ''}" style="left:${x}px;top:${r.y}px;width:${w}px;height:${h}px;border-radius:20px;` +
+    `display:flex;align-items:center;padding:0 28px;gap:28px;${f ? 'background:#F4F6FB;color:#0B0D12' : ''}">${lead}` +
+    `<div style="width:${r.tw || 760}px;flex:none"><div style="font-size:36px">${r.t}</div>` +
+    (r.s ? `<div style="font-size:27px;margin-top:4px;color:${r.red && !f ? '#ff9a8a' : inkSoft}">${r.s}</div>` : '') +
+    `${bar}</div>${pill}<div style="margin-left:auto;display:flex;align-items:center;gap:18px">${btns}${ctl}${chev}` +
+    `</div></div>${line}`;
+}
+
+module.exports = { tabRow, prow, sv, P, render, top, pen, mr, gh, sep, pop, kb, mark, flag, badge, card, poster, hero, head, undo,
   svcLogo };

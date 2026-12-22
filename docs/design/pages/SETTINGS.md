@@ -155,6 +155,16 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
 - **Advanced: removed (owner, 2 Dec);** its rows move to Playback › Picture, Playback › Streaming and Audio › Sound
   (see the review's 2 Dec note).
 
+## System › Screensaver (redrawn 22 Dec; awaiting the owner's check)
+The Supernova screensaver (approved design `settings/16`–`17`, parked 5 Nov) redrawn on today's rules:
+`screensaver-v2/tv/01`–`02` (Drive "2026-12-22 Supernova screensaver v2"). Appearance is gone, so its rows sit in
+**System** as a **Screensaver** group after General: **Supernova screensaver** ("Your library's pictures when the TV
+is idle; choose it in Android's settings") with **Open Android settings ›** (opens Android's own screensaver chooser;
+not ours to draw) · **Shows** ‹Films · TV shows · Both› · **Change picture every** ‹10 · 20 · 30 s› · **Show the title
+and clock** (switch, on). The screensaver (`02`): one library backdrop at a time, slow drift and cross-fade, the
+title's logo (or name) and facts small at bottom left, the clock at bottom right; any key ends it. Not built until the
+owner checks it.
+
 ## About (`24-b4-about`, `25`, `27`)
 - Header: "Supernova 0.158.x" and "Built <date> · based on NOVA 6.6.x · Android TV <n>" (no App information row).
 - **Replaced 11 Dec (P120): the About page is two columns, `about-redesign/tv/05`–`09`, refined `10`, `11`; all approved 11 Dec.** The

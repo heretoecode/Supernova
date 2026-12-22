@@ -43,3 +43,8 @@ Branch heads on v6.6 unchanged: aos-Video `6db5e58`, aos-MediaLib `a97ec07`, aos
 
 Branch heads on v6.6 unchanged: aos-Video `6db5e58`, aos-MediaLib `a97ec07`, aos-avos `1d30a44`, aos-FileCoreLibrary
 `2825569`. Nothing new to take; the engine was built from these.
+
+## 22 Dec 2026, morning (discussion, owner asked)
+
+Branch heads on v6.6 unchanged: aos-Video `6db5e58`, aos-MediaLib `a97ec07`, aos-avos `1d30a44`, aos-FileCoreLibrary
+`2825569`, aos-AVP `2ddd650`. No new tags. Nothing new to take.
