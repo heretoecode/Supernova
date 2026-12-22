@@ -241,10 +241,81 @@ before the next starts):
 5. **Users and tags** — `docs/design/pages/USERS_TAGS.md` (v8, folder rules 19–22). Last: it changes the database
    most. Plan the schema first (users, tags, title-tag links, folder rules) with a test per rule. Issue #105.
 
+6. **Network statistics** — FILES.md › Your Library › How Your Connections Did (`network-stats-v1/tv/01`), from
+   0.160.4's network-per-connection figures. Issue #121.
+7. **Supernova on the Shield's home screen** — `docs/design/pages/HOME_SCREEN_ROWS.md` (`home-screen-rows-v1/tv/01`–`04`):
+   new code with `TvContractCompat` (NOVA's `ChannelManager` stays off). Issue #78. Last: it follows users and tags.
+
+**Every feature reports on itself (owner, 22 Dec 2026):** each feature's work includes its diagnostics events,
+tested like the rest: Transfers (copy started, speed, check passed or failed, paused, resumed, failure with reason),
+home-screen rows (row updated, refused by Android, title opened from the home screen), onboarding (path taken, step
+where it was left), users and tags (user switched, folder rule applied), network statistics (uses 0.160.4's figures).
+The report gets a section per feature.
+
 Commits say "Part of #n"; the issues close when the features join a signed build (0.161).
 
 The owner may still change the drawings when they check them; note anything the sheet leaves open as a judgement
 call so it is easy to change.
+
+## 0.160.6, diagnostics round two (owner approved, 22 Dec 2026; built before the deep audit, owner 22 Dec)
+
+After the seven features, before the deep audit, on the working branch; same rules: sign when green, paperwork. Nothing on screen changes.
+
+1. **Online services:** for TMDB, Trakt, OMDb, IntroDB and JustWatch: answer time, failures, and refusals for being
+   too busy (rate limits), per service, in the report.
+2. **Remote-to-screen delay:** time from a key press to the screen changing, per page; a limit in the report like the
+   other speed limits.
+3. **Temperature and slowdown:** the Shield's temperature and any slowing down for heat during playback and scans,
+   where Android lets the app read it (mark "not available" otherwise).
+4. **A report that saves itself:** after a crash, a freeze or a playback failure, a report is saved by itself to the
+   diagnostics folder (at most one an hour; the oldest trimmed with "Keep diagnostics for").
+5. **Top 3 at the top:** the report opens with the three things most worth fixing, in plain words, each with its
+   evidence line, before the health summary.
+
+Then merge these diagnostics into `claude/features-0161` too, so the audit's emulator runs (soak test, big library)
+produce the full report. Then the deep audit.
+
+## The deep audit, at the highest thinking level (owner, 22 Dec 2026)
+
+Last of all, once 0.160.1–0.160.6 are signed and all seven features are green on `claude/features-0161`. The audit
+also covers 0.160.6's diagnostics code, and reads the reports its own emulator runs produce.
+**The whole audit runs at max thinking (owner, 22 Dec 2026).** Stop only when everything else is finished and every
+conformance run is green (nothing left running or failing). Then one short message to the owner ("Ready for the deep
+audit: everything else done and green. Switch this session to max thinking and say continue"). Book no `send_later`;
+the hourly nudge must not restart the audit at the old level, so pause that scheduled task before ending the turn
+(it is deleted at the very end anyway). End the turn. On "continue": turn the nudge back on, then:
+
+1. **Scope:** everything written in this run: the working branch since 0.159.4 and the whole of
+   `claude/features-0161`; older code only where new code calls into it.
+2. **Bug hunt:** the 0.160.1 checklist (`docs/0.160/AUDIT.md`) again, plus for the features: database changes and
+   their tests (users and tags, folder rules), the transfer engine (power cut, full disk, a connection dropping
+   mid-copy, two copies of one file, standby), Android's home-screen rows (permission refused, titles gone, user
+   switched), onboarding's every path (Back on every step, nothing set up, restore instead).
+3. **Memory and leaks:** the emulator walk and leak finder from 0.160.3 over the new pages; anything kept after its
+   page closes is fixed; memory per page before and after in the done checklist.
+4. **Speed and optimisation:** new code on the main thread (strict mode), database reads without an index, work
+   repeated per frame or per row, pictures decoded too big; before and after numbers.
+5. **Simplify:** duplicated code between features joined up; dead code removed; the ratchets only go down.
+6. **Security and privacy:** the home-screen rows' way in from outside (only titles in the library open, nothing
+   else reachable); no password, token or private path in logs or reports (the new network and drive figures
+   included); Put.io and Trakt logins stay in the Keystore; every exported component deliberate.
+7. **Soak test:** hours on the emulator playing, scanning, copying and switching pages; memory, open files and
+   threads end where they started.
+8. **Big library:** a made-up library of 10,000 titles and 50,000 episodes through every page; times and memory
+   within the report's limits.
+9. **Upgrade:** 0.161 installed over 0.160 starts cleanly with the new database (old data may go, but no crash).
+10. **Clock and calendar:** full speed hours across midnight, the clocks changing, a wrong clock at start-up, the
+    turn of the year.
+11. **Disk use over time:** caches, artwork, diagnostics logs and half-finished copies trimmed; Supernova never
+    slowly fills the storage.
+12. **No network at all:** every page opens with "Unknown" or a plain message; no spinner that never ends.
+13. **Odd names:** emoji, accents, very long names, brackets and duplicate names through every new page and the
+    transfer copier.
+14. **Second opinion:** the code-review and security-review tools over the whole change, after the checks above.
+
+Each finding becomes an issue (CLAUDE.md › GitHub Issues), fixed with a test that failed before. Fixes on the working
+branch are signed as **0.160.7**; fixes on the features branch stay there (not signed). The audit's report goes in
+`docs/0.160/DEEP_AUDIT.md`. Then the final report.
 
 ## At the very end
 
