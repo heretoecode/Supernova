@@ -1,5 +1,13 @@
 # Supernova — project status
 
+**22 December 2026: 0.160.5 (code 1617) SIGNED** by run 51181084315 from conformance run 51132508397 (every test
+passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). Guard rails: 122 pictures of the
+app's pages compared with approved ones in every build, a start-up profile, the share of the code the tests run
+measured and allowed only up, and the faults they found mended (backups that left settings out, FTP folders, the
+length of a film). Proof `docs/0.160/DONE_CHECKLIST.md`, judgement calls `docs/0.160/JUDGEMENT_CALLS_0160_5.md`.
+**Next, in the same run, no stops:** the seven features on their own branch `claude/features-0161`, one after the
+other, then 0.160.6 (diagnostics round two), everything merged and signed as **0.161**, and the deep audit.
+
 **22 December 2026: 0.160.4 (code 1616) SIGNED** by run 51073441145 from conformance run 51064286657 (every test
 passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). Diagnostics that see more: why the
 app was closed, "Since last time", playback per film, network per connection, USB drive health, and the report's limits

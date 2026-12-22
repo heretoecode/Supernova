@@ -1,6 +1,9 @@
 # Supernova 0.160 release notes
 
-## 0.160.5 (code 1617) — SIGNED_LINE_0160_5
+## 0.160.5 (code 1617) — signed 22 Dec 2026: guard rails
+
+Signed by run 51181084315 from conformance run 51132508397 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 Guard rails (`docs/0.159/BRIEF_FESTIVE_RUN.md`): checks that stop old faults from coming back. Nothing on screen
 changes, except as fixes. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_5.md`.
