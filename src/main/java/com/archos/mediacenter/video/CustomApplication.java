@@ -77,6 +77,7 @@ import com.archos.mediacenter.video.utils.CodecDiscovery;
 import com.archos.mediacenter.video.utils.LocaleConfigParser;
 import com.archos.mediacenter.video.utils.MigrationBackup;
 import com.archos.mediacenter.video.utils.OpenSubtitlesApiHelper;
+import com.archos.mediacenter.video.utils.RandomStart;
 import com.archos.mediacenter.video.utils.RestoreJournal;
 import com.archos.mediacenter.video.utils.TrustingOkHttp3Downloader;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
@@ -648,6 +649,14 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         SftpHostTrust.initialise(base);
     }
 
+    private static void prepareRandom() {
+        try {
+            RandomStart.prepare();
+        } catch (java.security.GeneralSecurityException missing) {
+            LoggerFactory.getLogger(CustomApplication.class).warn("Random generators not prepared", missing);
+        }
+    }
+
     public static String BASEDIR;
     private boolean mAutoScraperActive;
     private HttpImageManager mHttpImageManager;
@@ -863,6 +872,9 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         super.onCreate();
         if (com.archos.mediacenter.video.player.NextListingWorkerBootstrap.install(this))
             return;
+        // Nothing to do on a device here: Android's own provider is first until the network is set up below.
+        if (RandomStart.first())
+            prepareRandom();
         com.archos.filecorelibrary.FileUtils.installDatabaseLocator((context, name) ->
             "media.db".equals(name) ? com.archos.mediaprovider.video.VideoOpenHelper.getDatabaseFile(context)
                                    : context.getDatabasePath(name));
@@ -931,7 +943,11 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         // must be done after context is available
         log = LoggerFactory.getLogger(CustomApplication.class);
         configureFullLoggingAsync();
-        NetworkInitialization.start(mContext);
+        // The network's set-up makes BouncyCastle the first provider, so its generators are ready before that.
+        new Thread(() -> {
+            prepareRandom();
+            NetworkInitialization.start(mContext);
+        }, "SupernovaRandom").start();
 
         systemLocale = Locale.getDefault();
         getDefaultLocale();
@@ -950,6 +966,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         new Thread(() -> {
             // Let network-initialization finish setting up the crypto provider first: two threads initialising
             // BouncyCastle's random generator at once can wait on each other for ever (seen in conformance, 3 Dec).
+            prepareRandom();
             try {
                 NetworkInitialization.awaitReady(mContext);
             } catch (Exception notReady) {
