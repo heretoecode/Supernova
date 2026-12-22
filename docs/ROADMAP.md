@@ -45,8 +45,7 @@ Nothing at the moment (Media Transfers and the screensaver were redrawn 22 Dec a
 
 ### To discuss (owner, 16 Nov)
 
-- **Mark a moment (22 Dec):** a quick remote press that stamps the diagnostics report when something looks wrong, so
-  the exact second can be found. To design: which press (a held key, or a row in Settings › System › Diagnostics).
+- [Already built, found 22 Dec: P121, ≡ Menu pressed three times within 1.5 s; to confirm on the Shield, #108] Mark a moment.
 - [Drawn and approved for building 22 Dec: now under Ready] Supernova on the Shield's home screen.
 
 - [Given a version, 20 Nov: 0.159] NOVA clean-out.

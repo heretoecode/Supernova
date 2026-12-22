@@ -206,7 +206,8 @@ Each item gets a report section or line, a test with made-up data, and a line in
 6. **The report's limits checked on the emulator** (0.160.3's run): the same limits the report uses (cold start, page
    times, freezes, memory) fail the emulator job when exceeded; report-only for the first green run, then enforcing.
 
-Not in this build: **Mark a moment** (a remote press that stamps the report) needs designing with the owner first.
+**Mark a moment** is already built (P121, 11 Dec: ≡ Menu pressed three times within 1.5 s; `DiagnosticMark`); only the
+Shield can confirm the press reaches Supernova (#108, not-proven).
 
 ## 0.160.5, guard rails (owner approved, 22 Dec 2026)
 
