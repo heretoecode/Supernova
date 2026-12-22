@@ -301,7 +301,6 @@ public class PlayerActivity extends AppCompatActivity
     // from WindowManagerPolicy.java ; should be aligned in case of change
     private static final String ACTION_HDMI_PLUGGED = "android.intent.action.HDMI_PLUGGED";
     private static final String EXTRA_HDMI_PLUGGED_STATE = "state";
-    private static final String[] GENERIC_TEXT_SUBTITLE_FORMATS = {"srt", "vtt", "smi", "sami"};
 
     private String previewPendingSubtitlePath;
 
@@ -5286,7 +5285,7 @@ public class PlayerActivity extends AppCompatActivity
                             {
                                 language = ISO639codes.getLanguageNameForLetterCode(track.language);
                             }
-                            mVideoInfo.subtitleLanguage = extractLanguageCode(language).toLowerCase(Locale.ROOT);
+                            mVideoInfo.subtitleLanguage = SubtitleLanguages.code(language).toLowerCase(Locale.ROOT);
                             if (log.isDebugEnabled())
                                 log.debug("onTrackSelected: saved subtitleLanguage={} for track {}",
                                           mVideoInfo.subtitleLanguage, mVideoInfo.subtitleTrack);
@@ -5415,51 +5414,6 @@ public class PlayerActivity extends AppCompatActivity
         android.graphics.Rect anchor = row == null || panel == null ? null : OnlineSubtitlesList.below(row, panel);
         OnlineSubtitlesList.open(this, PlayerService.sPlayerService.getStreamingUri().toString(), mTitle, anchor,
                                  this::onSubtitleSaved);
-    }
-
-    private static boolean isGenericTextSubtitleFormat(String lang)
-    {
-        if (lang == null)
-            return false;
-        for (String format : GENERIC_TEXT_SUBTITLE_FORMATS)
-        {
-            if (format.equalsIgnoreCase(lang))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Extract 2-letter ISO 639-1 language code from a language name or code string.
-     * Uses ISO639codes utility to handle conversions from full names or different code formats.
-     * Returns lowercase 2-letter code or empty string if unable to extract.
-     */
-    private static String extractLanguageCode(String languageStr)
-    {
-        if (languageStr == null || languageStr.isEmpty())
-        {
-            return "";
-        }
-        // Handle special cases for known subtitle formats (e.g. SRT, VTT)
-        if (isGenericTextSubtitleFormat(languageStr))
-        {
-            return languageStr.toLowerCase(Locale.ROOT);
-        }
-        // Use ISO639codes utility to convert any format (2-letter, 3-letter, or full name) to 2-letter code
-        String code = ISO639codes.getISO6391ForLetterCode(languageStr);
-        if (code != null && !code.isEmpty())
-        {
-            return code.toLowerCase(Locale.ROOT);
-        }
-        // Fallback: if it's already a 2-letter code, use it
-        if (languageStr.length() == 2 && !languageStr.contains(" "))
-        {
-            return languageStr.toLowerCase(Locale.ROOT);
-        }
-        // Last resort: return first 2 chars
-        return languageStr.substring(0, Math.min(2, languageStr.length())).toLowerCase(Locale.ROOT);
     }
 
     protected boolean forceExitOnTouch()

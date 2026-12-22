@@ -501,7 +501,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     static final String KEY_AUDIO_FILT =
         "pref_audio_filt_int_key"; // used to be "pref_audio_filt_key", containing a string
     private static final String KEY_AUDIO_FILT_NIGHT = "pref_audio_filt_night_int_key";
-    private static final String[] GENERIC_TEXT_SUBTITLE_FORMATS = {"srt", "vtt", "smi", "sami"};
     private boolean mCallOnDataUriOKWhenVideoInfoIsSet;
     private boolean mIsPreparingSubs;
     private String mSubsFavoriteLanguage;
@@ -3696,7 +3695,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     {
                         currentLanguage = ISO639codes.getLanguageNameForLetterCode(trackAtIndex.language);
                     }
-                    String currentLang2Letter = extractLanguageCode(currentLanguage).toLowerCase(Locale.ROOT);
+                    String currentLang2Letter = SubtitleLanguages.code(currentLanguage).toLowerCase(Locale.ROOT);
                     String savedLang2Letter = mVideoInfo.subtitleLanguage.toLowerCase(Locale.ROOT);
                     if (!savedLang2Letter.equals(currentLang2Letter))
                     {
@@ -3825,7 +3824,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                             else
                             {
                                 String trackLangCode =
-                                    subTrack.isExternal ? extractLanguageCode(lang) : subTrack.language;
+                                    subTrack.isExternal ? SubtitleLanguages.code(lang) : subTrack.language;
                                 if (ISO639codes.isFavoriteLanguageMatch(mSubsFavoriteLanguage, trackLangCode))
                                 {
                                     favouriteTracks.add(i);
@@ -3891,7 +3890,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                                 }
                             }
                         }
-                        if (subTrack.isExternal && isGenericTextSubtitleFormat(lang))
+                        if (subTrack.isExternal && SubtitleLanguages.format(lang))
                         {
                             if (log.isDebugEnabled())
                                 log.debug("onSubtitleMetadataUpdated: found external text track {} ({}) -> setting "
@@ -4001,7 +4000,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                         {
                             language = ISO639codes.getLanguageNameForLetterCode(track.language);
                         }
-                        mVideoInfo.subtitleLanguage = extractLanguageCode(language).toLowerCase(Locale.ROOT);
+                        mVideoInfo.subtitleLanguage = SubtitleLanguages.code(language).toLowerCase(Locale.ROOT);
                         if (log.isDebugEnabled())
                             log.debug("onSubtitleMetadataUpdated: auto-selected track {} with language={}",
                                       mVideoInfo.subtitleTrack, mVideoInfo.subtitleLanguage);
@@ -4147,7 +4146,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             }
             String language = SubtitleManager.getExternalTrackLanguage(getApplicationContext(), subtitleTrack,
                                                                     videoMetadata.getFile().getPath());
-            if (isGenericTextSubtitleFormat(language))
+            if (SubtitleLanguages.format(language))
             {
                 return i;
             }
@@ -4221,7 +4220,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             language = SubtitleManager.getExternalTrackLanguage(getApplicationContext(), subtitleTrack,
                                                              videoMetadata.getFile().getPath());
         }
-        if (language == null || language.isEmpty() || isGenericTextSubtitleFormat(language) ||
+        if (language == null || language.isEmpty() || SubtitleLanguages.format(language) ||
             stringContainsForced(language))
         {
             return true;
@@ -4242,62 +4241,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             subtitleLanguage = SubtitleManager.getExternalTrackLanguage(getApplicationContext(), subtitleTrack,
                                                                      videoMetadata.getFile().getPath());
         }
-        return ISO639codes.isFavoriteLanguageMatch(language, extractLanguageCode(subtitleLanguage));
-    }
-
-    private static boolean isGenericTextSubtitleFormat(String lang)
-    {
-        if (lang == null)
-            return false;
-        for (String format : GENERIC_TEXT_SUBTITLE_FORMATS)
-        {
-            if (format.equalsIgnoreCase(lang))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Extract 2-letter ISO 639-1 language code from a language name or code string.
-     * Uses ISO639codes utility to handle conversions from different code formats and also
-     * recognizes language names localized for the device (for example French "Anglais").
-     * Returns lowercase 2-letter code or empty string if unable to extract.
-     */
-    private static String extractLanguageCode(String languageStr)
-    {
-        if (languageStr == null || languageStr.isEmpty())
-        {
-            return "";
-        }
-        // Handle special cases for known subtitle formats (e.g. SRT, VTT)
-        if (isGenericTextSubtitleFormat(languageStr))
-        {
-            return languageStr.toLowerCase(Locale.ROOT);
-        }
-        // Use ISO639codes utility to convert any format (2-letter, 3-letter, or full name) to 2-letter code
-        String code = ISO639codes.getISO6391ForLetterCode(languageStr);
-        if (code != null && !code.isEmpty())
-        {
-            return code.toLowerCase(Locale.ROOT);
-        }
-        for (String iso6391 : Locale.getISOLanguages())
-        {
-            Locale locale = Locale.forLanguageTag(iso6391);
-            if (languageStr.equalsIgnoreCase(locale.getDisplayLanguage()) ||
-                languageStr.equalsIgnoreCase(locale.getDisplayLanguage(Locale.ENGLISH)))
-            {
-                return iso6391.toLowerCase(Locale.ROOT);
-            }
-        }
-        // Fallback: if it's already a 2-letter code, use it
-        if (languageStr.length() == 2 && !languageStr.contains(" "))
-        {
-            return languageStr.toLowerCase(Locale.ROOT);
-        }
-        // Last resort: return first 2 chars
-        return languageStr.substring(0, Math.min(2, languageStr.length())).toLowerCase(Locale.ROOT);
+        return ISO639codes.isFavoriteLanguageMatch(language, SubtitleLanguages.code(subtitleLanguage));
     }
 
     @Override public void onBufferingUpdate(int percent)
