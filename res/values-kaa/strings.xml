@@ -18,7 +18,6 @@
     <string name="file_info_files">fayllar</string>
     <string name="network_shared_folders">ulıwma papkalar</string>
     <!-- Archos file manager core -->
-    <string name="file_copy_pattern">kóshirip alıw</string>
     <!-- Samba share settings -->
     <string name="samba_add_server">Server qosıw</string>
     <string name="samba_server">Serverdi anıqlaw</string>

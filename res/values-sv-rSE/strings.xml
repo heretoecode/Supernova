@@ -20,7 +20,6 @@
     <string name="network_media_servers">Mediaservrar (UPnP)</string>
     <string name="network_shared_folders">Delade mappar (SMB)</string>
     <!-- Archos file manager core -->
-    <string name="file_copy_pattern">kopiera</string>
     <string name="fast_scroll_numeric_alphabet">\u00200123456789ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ</string>
     <!-- Samba share settings -->
     <string name="samba_settings_title">Inställningar för delade mappar</string>

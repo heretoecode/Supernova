@@ -24,7 +24,6 @@
 
     <!-- Archos file manager core -->
 
-    <string name="file_copy_pattern">copy</string>
 
     <string name="fast_scroll_numeric_alphabet">\u00200123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
 

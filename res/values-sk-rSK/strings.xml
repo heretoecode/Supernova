@@ -20,7 +20,6 @@
     <string name="network_media_servers">Servery médií (UPnP)</string>
     <string name="network_shared_folders">Zdieľané priečinky (SMB)</string>
     <!-- Archos file manager core -->
-    <string name="file_copy_pattern">kopírovanie</string>
     <string name="fast_scroll_numeric_alphabet">\u00200123456789AÁBCČDĎEÉĚFGHCHIÍJKLMNŇOÓPQRŘSŠTŤUÚVWXYÝZŽ</string>
     <!-- Samba share settings -->
     <string name="samba_settings_title">Nastavenia zdieľaných priečinkov</string>

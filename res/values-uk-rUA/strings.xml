@@ -20,7 +20,6 @@
     <string name="network_media_servers">Медіасервер (UPnP)</string>
     <string name="network_shared_folders">Спільні теки (SMB)</string>
     <!-- Archos file manager core -->
-    <string name="file_copy_pattern">копіювати</string>
     <string name="fast_scroll_numeric_alphabet">\u00200123456789АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ</string>
     <!-- Samba share settings -->
     <string name="samba_settings_title">Налаштування спільних тек</string>

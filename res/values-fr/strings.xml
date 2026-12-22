@@ -20,7 +20,6 @@
     <string name="network_media_servers">Serveurs de Média (UPnP)</string>
     <string name="network_shared_folders">Dossiers partagés (SMB)</string>
     <!-- Archos file manager core -->
-    <string name="file_copy_pattern">copie</string>
     <string name="fast_scroll_numeric_alphabet"> 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- Samba share settings -->
     <string name="samba_settings_title">Paramètres des dossiers partagés</string>

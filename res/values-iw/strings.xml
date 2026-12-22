@@ -20,7 +20,6 @@
     <string name="network_media_servers">שרתי מדיה (UPnP)</string>
     <string name="network_shared_folders">תיקיות משותפות (SMB)</string>
     <!-- Archos file manager core -->
-    <string name="file_copy_pattern">העתק</string>
     <string name="fast_scroll_numeric_alphabet">\u00200123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- Samba share settings -->
     <string name="samba_settings_title">הגדרות תיקיות משותפות</string>

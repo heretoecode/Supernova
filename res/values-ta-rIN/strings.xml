@@ -20,7 +20,6 @@
     <string name="network_media_servers">மீடியா சர்வர்கள் (UPnP)</string>
     <string name="network_shared_folders">பகிரப்பட்ட கோப்புறைகள் (SMB)</string>
     <!-- Archos file manager core -->
-    <string name="file_copy_pattern">நகல்</string>
     <string name="fast_scroll_numeric_alphabet">0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- Samba share settings -->
     <string name="samba_settings_title">பகிரப்பட்ட கோப்புறை அமைப்புகள்</string>

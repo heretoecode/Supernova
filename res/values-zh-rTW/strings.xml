@@ -20,7 +20,6 @@
     <string name="network_media_servers">媒體伺服器 (UPnP)</string>
     <string name="network_shared_folders">共用資料夾 (SMB)</string>
     <!-- Archos file manager core -->
-    <string name="file_copy_pattern">複製</string>
     <string name="fast_scroll_numeric_alphabet">\u00200123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- Samba share settings -->
     <string name="samba_settings_title">共用資料夾設定</string>

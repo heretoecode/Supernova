@@ -20,7 +20,6 @@
     <string name="network_media_servers">Pêşkêşgerên medyayê (UPnP)</string>
     <string name="network_shared_folders">Peldankên hevbeş (SMB)</string>
     <!-- Archos file manager core -->
-    <string name="file_copy_pattern">kopî</string>
     <string name="fast_scroll_numeric_alphabet">\u00200123456789ABCÇDEÊFGHIÎJKLMNOPQRSŞTUÛVWXYZ</string>
     <!-- Samba share settings -->
     <string name="samba_settings_title">Mîhengên peldankên hevbeş</string>

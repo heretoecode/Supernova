@@ -20,7 +20,6 @@
     <string name="network_media_servers">Media servers (UPnP)</string>
     <string name="network_shared_folders">Thư mục chia sẻ (SMB)</string>
     <!-- Archos file manager core -->
-    <string name="file_copy_pattern">sao chép</string>
     <string name="fast_scroll_numeric_alphabet">\u00200123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- Samba share settings -->
     <string name="samba_settings_title">Cài đặt thư mục chia sẻ</string>
