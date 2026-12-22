@@ -78,3 +78,36 @@ in `docs/design/pages/` is what each was built from, and the render was compared
 | Copies go on while the Shield is in standby | — | — | not proven (needs the Shield: start a big copy, switch the TV off, look at Files › Transfers later; the report says how much came across in standby) |
 | Real copies from a real share, sign-in and speed | — | — | not proven (pretend servers in the tests; needs the Shield) |
 | Its part of the diagnostics report | `FeatureReportsTest.copiesSayWhatCameAcrossHowFastAndWhatHeldThemUp`, `FeatureReportsTest.copiesThatWentWrongAreFindings`, `TransfersTest.theReportIsToldOfPausesAndOfWhatCameAcrossInStandby` | — | not proven (words in the report, no picture; tested) |
+
+## 5. Users and tags (`USERS_TAGS.md`, frames `users-tags-v8/tv/`, #105)
+
+The plan of what is kept where was written first: `docs/0.161/USERS_TAGS_PLAN.md`.
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| `01` The user icon in the top bar and its menu | `UsersAndTagsScreensTest.theIconOpensEveryoneWithATickOnWhoIsWatching` | `people-01-user-switcher` | done |
+| `02`, `23` Edit users and tags: Users, Groups, Tags, This Device | `UsersAndTagsScreensTest.everybodyAndEveryTagIsInOnePanel` | `people-23-edit-users-and-tags` | done |
+| `03`, `19` Edit a user: Name, Icon, Trakt, Folders | `UsersAndTagsScreensTest.aUsersNameIconFoldersAndTrakt` | `people-03-edit-a-user` | done |
+| `03g` Edit Guest: Clear guest at once, with Undo; no Trakt, no Delete | `UsersAndTagsScreensTest.guestCanBeClearedButNotDeleted`, `UserSwitchTest.clearingGuestLeavesEveryoneElseAlone` | `people-03g-guest-cleared` | done |
+| `04` Delete a user: Keep first, where the titles go, their tags, a new default user | `UsersAndTagsScreensTest.deletingAlexAsksWhereEverythingGoes`, `PeopleTest.theLastPersonAndGuestStay`, `UserSwitchTest.aDeletedUsersProgressIsGoneAndNoFileIs` | `people-04-delete-a-user` | done |
+| `05` Tags on every long-press menu | `PeopleOnPagesTest.everyTitlesMenuHasItsTags`, `PeopleOnPagesTest.homesCardsHaveItToo`, `PeopleOnPagesTest.aTitleMetElsewhereHasTheSameTagsRow`, `Review01572FilesTest.everyFilesActionPressed` | `people-05-long-press` | done |
+| `06`, `07` The Tags list ticks at once; New tag inside it | `UsersAndTagsScreensTest.theTagsListTicksAtOnceAndMakesATagInside`, `UsersAndTagsScreensTest.forSeveralTitlesTheListSaysHowMany` | `people-06-tags-list` | done |
+| `08` Details' hero shows whose it is and its tags | `PeopleOnPagesTest.detailsShowsWhoseItIsAndItsTags` | — | not proven (the pills are tested; no picture of the whole Details page with them yet) |
+| `09` Filters: Off, Hide, Only for each user and tag; the page says what is hidden | `PeopleOnPagesTest.somebodyElsesTitlesLeaveThePageAndFiltersBringThemBack`, `PeopleOnPagesTest.aPageThatIsAllSomebodyElsesSaysSo` | `people-09-filters` | done |
+| `10` Library Care › Tags: new titles without a user, Tag them, Show them | `PeopleOnPagesTest.libraryCareListsNewTitlesNobodyHas`, `PeopleOnPagesTest.tagThemTicksTheNewOnesOnTheirPageAndDoneComesBack` | `people-10-library-care` | done |
+| `11` Select mode | `PeopleOnPagesTest.severalTitlesAreTickedAndTaggedAtOnce` | `people-11-select-mode` | done |
+| `12` Search finds everything and says whose it is | `PeopleOnPagesTest.searchFindsEverythingAndSaysWhoseItIs` | `people-12-search` | done |
+| `13` Guest changes nothing: Files, Settings and the locked rows show the notice, which goes by itself | `UsersAndTagsScreensTest.guestIsToldAndNothingChanges`, `UsersAndTagsScreensTest.guestGetsTheNoticeInsteadOfFilesAndSettings`, `PeopleOnPagesTest.guestsMenuSaysWhyNot` | `people-13-guest-notice` | done |
+| `14` Watch without Alex? | `PeopleOnPagesTest.aGroupsFilmStartedAloneAsksFirst`, `PeopleOnPagesTest.nothingIsAskedOfAnybodyElse` | `people-14-watch-without` | done |
+| `15` Edit a tag: its row on Home, always or in season | `UsersAndTagsScreensTest.aTagsRowOnHomeAndItsSeason`, `PeopleTest.aSeasonMayRunOverNewYear`, `PeopleOnPagesTest.homeShowsTheUsersOwnAndATagsRow` | `people-15-edit-a-tag` | done |
+| `16`, `16b`, `16c` Suggested tags, and a new tag made from them, with Undo | `PeopleOnPagesTest.suggestedTagsAreAddedOneByOneOrMade`, `SuggestionsTest.theStrongestReasonIsShownAndASkippedOneNeverComesBack`, `SuggestionsTest.fiveOfAKindOfferANewTag` | `people-16b-new-tag` | done |
+| `17` The one icon picker | `UsersAndTagsScreensTest.aUsersNameIconFoldersAndTrakt` | `people-17-icon-picker` | done |
+| `18` Onboarding's Who's watching? step | `OnboardingHomeTest.whoIsWatchingIsAnOptionalStep` | `onboarding-18-whos-watching` | done |
+| `20`, `21`, `22` Folder rules: choose a folder, its videos follow, Undo; removing one untags nothing | `UsersAndTagsScreensTest.aFoldersVideosBecomeAlexsAtOnceAndUndoTakesThemBack`, `UsersAndTagsScreensTest.takingAFolderOffUntagsNothing`, `PeopleTest.aTitleInTwoRuledFoldersGetsBoth`, `PeopleOnPagesTest.aNewMatchKeepsWhatTheFileWasGivenAndNewVideosFollowTheirFolder` | `people-22-folder-added` | done |
+| `24`, `25` Groups: members ticked at once, never fewer than two, never Guest | `UsersAndTagsScreensTest.aGroupsMembersAreTickedAtOnceAndNeverFewerThanTwo`, `UsersAndTagsScreensTest.someoneNewIsNamedFirstThenPutInGroups`, `PeopleTest.aGroupNeedsTwoPeopleAndNeverGuest`, `PeopleTest.deletingAGroupGivesItsTitlesToAllItsMembers` | `people-24-edit-a-group` | done |
+| `26`, `27` Suggested tags for many titles at once, shown first | `PeopleOnPagesTest.suggestedTagsAreAddedOneByOneOrMade`, `SuggestionsTest.severalAtOnceTakesTheStrongestAndNeverAddsAUser`, `SuggestionsTest.forTheTickedTitlesANewTagNeedsFiveOfThem` | `people-26-preview` | done |
+| Each user sees their own titles and untagged ones; a group its own and untagged ones; Guest everything | `PeopleTest.eachUserSeesTheirOwnTitlesAndUntaggedOnes`, `PeopleTest.aGroupSeesItsOwnTitlesAndUntaggedOnes` | — | not proven (a behaviour, no picture; tested) |
+| Progress and watched state per user; what a group finishes counts for each member; what was there already is Me's | `UserSwitchTest.eachUserKeepsTheirOwnPlaceAndWatchedState`, `UserSwitchTest.whatAGroupFinishesCountsForEveryMember`, `UserSwitchTest.whatWasWatchedBeforeUsersArrivedIsMine`, `PeopleTest.whoWatchedEachPlayIsKeptFromTheStart` | — | not proven (a behaviour, no picture; tested in the library's real database) |
+| Each user's own settings and Trakt account; opens as the device's default user | `UserSwitchTest.aPersonsOwnSettingsGoWithThemAndTheDevicesStay`, `UserSwitchTest.eachUserHasTheirOwnTraktAccount`, `UserSwitchTest.supernovaOpensAsTheDevicesDefaultUser` | — | not proven (a behaviour, no picture; two real Trakt accounts need the Shield) |
+| Part of Backup and Restore; a kept sign-in never reaches a backup or a report | `UserSwitchTest.usersAndTagsComeBackWithWhatEachOfThemWatched`, `UserSwitchTest.withoutTheHistoryEveryoneKeepsWhatTheyWatchedHere`, `UserSwitchTest.aSpoiltBackupChangesNothing`, `UserSwitchTest.aSignInKeptForSomeoneElseNeverReachesAReport` | — | not proven (a behaviour, no picture; tested) |
+| Its part of the diagnostics report | `FeatureReportsTest.usersAndTagsSayWhatHappenedAndNeverAName` | — | not proven (words in the report, no picture; tested) |

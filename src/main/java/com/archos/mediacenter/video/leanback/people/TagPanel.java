@@ -14,6 +14,7 @@ import com.archos.mediacenter.video.people.Viewer;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.LongConsumer;
 
@@ -31,6 +32,7 @@ final class TagPanel
     private Tag tag;
     private String icon = "";
     private Sheet sheet;
+    private FolderRules folderRules;
     private FloatingPanel.Head head;
 
     TagPanel(Context context, LongConsumer back)
@@ -102,7 +104,8 @@ final class TagPanel
             change(new Tag(tag.id, tag.name, tag.icon, tag.madeBy, tag.home, tag.from, day)));
         show(season, tag.home.equals(Tag.SEASON));
         panel.heading("Automatic Tagging");
-        FolderRules.row(sheet, 0, tag.id, "New videos in these folders get the " + tag.name + " tag", this::folders);
+        folderRules = FolderRules.row(sheet, 0, tag.id, "New videos in these folders get the " + tag.name + " tag",
+                                      this::folders);
         panel.line();
         int titles = PeopleWords.count(people, tag);
         String comes = titles == 0 ? "No videos are deleted"
@@ -183,13 +186,11 @@ final class TagPanel
         sheet.go(() -> build("people.name"));
     }
 
-    private void folders(boolean again)
+    /** Drawn again after the folder picker, then what comes next. */
+    private void folders(Consumer<FolderRules> then)
     {
         build("people.folders");
-        if (again)
-        {
-            sheet.then(() -> sheet.panel.body.findViewWithTag("people.folders").performClick());
-        }
+        sheet.then(() -> then.accept(folderRules));
     }
 
     private void delete(String comes)

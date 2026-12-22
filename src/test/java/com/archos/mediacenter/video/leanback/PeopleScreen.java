@@ -172,11 +172,25 @@ public final class PeopleScreen
             Thread.sleep(20);
             settle();
         }
-        assertTrue("Waited in vain", done.getAsBoolean());
+        assertTrue("Waited in vain; the screen says " + said(layers().get(0)), done.getAsBoolean());
         settle();
     }
 
     // What is on the screen.
+
+    private static List<String> said(View view)
+    {
+        List<String> said = new ArrayList<>();
+        if (view instanceof TextView && view.isShown())
+        {
+            said.add(((TextView) view).getText().toString());
+        }
+        for (int i = 0; view instanceof ViewGroup && i < ((ViewGroup) view).getChildCount(); i++)
+        {
+            said.addAll(said(((ViewGroup) view).getChildAt(i)));
+        }
+        return said;
+    }
 
     /** The open windows, the lowest first. */
     private static List<Dialog> showing()
@@ -330,6 +344,13 @@ public final class PeopleScreen
     public void pressIcon()
     {
         press(icon());
+    }
+
+    /** The remote on the row that says this; its buttons come up. */
+    public void focus(String words)
+    {
+        clickable(words).requestFocus();
+        settle();
     }
 
     public void pressText(String words)

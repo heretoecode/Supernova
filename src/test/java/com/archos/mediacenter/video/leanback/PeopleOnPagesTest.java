@@ -15,6 +15,7 @@ import android.widget.TextView;
 import androidx.preference.PreferenceManager;
 
 import com.archos.environment.ArchosUtils;
+import com.archos.mediacenter.video.browser.adapters.object.Base;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
@@ -23,6 +24,7 @@ import com.archos.mediacenter.video.leanback.people.HeroPeople;
 import com.archos.mediacenter.video.leanback.people.WatchWithout;
 import com.archos.mediacenter.video.leanback.search.PreviewSearch;
 import com.archos.mediacenter.video.leanback.search.PreviewSearchTestAccess;
+import com.archos.mediacenter.video.leanback.search.TitleMenu;
 import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.people.Person;
 import com.archos.mediacenter.video.people.Tag;
@@ -30,6 +32,7 @@ import com.archos.mediacenter.video.people.Titles;
 import com.archos.mediacenter.video.people.UserSwitchAccess;
 import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.people.Viewer;
+import com.archos.mediacenter.video.streaming.StreamingRepository;
 
 import org.junit.After;
 import org.junit.Before;
@@ -268,7 +271,86 @@ public final class PeopleOnPagesTest
         assertNotNull(page.text("New titles without a user"));
         assertNotNull("three came this month", page.text("3 titles"));
         picture("10-library-care");
-        page.press(page.clickable("New titles without a user"));
+        page.focus("New titles without a user");
+        page.pressText("Show them");
+        assertNotNull(page.text("New titles without a user · 3 titles"));
+        picture("10-new-titles");
+        page.press(page.clickable("Conclave"));
+        page.press("tags.user:" + alex.id);
+        page.back();
+        assertEquals(Set.of(alex.id), people.usersOf(films.get(0)));
+        assertNotNull("one fewer", page.text("New titles without a user · 2 titles"));
+    }
+
+    @Test
+    public void tagThemTicksTheNewOnesOnTheirPageAndDoneComesBack() throws Exception
+    {
+        suggestions();
+        open("network");
+        page.tabs().select(FilesPage.LIBRARY_CARE);
+        page.waitFor(() -> page.text("Looking…") == null);
+        page.focus("New titles without a user");
+        page.pressText("Tag them");
+        assertNotNull(page.text("Tag 3 titles"));
+        assertEquals("Select mode · 3 of 3 ticked", facts());
+        page.press("control:select.done");
+        assertNotNull("back where it was pressed", page.text("New titles without a user"));
+    }
+
+    // More Like This and Search have the same menu.
+
+    @Test
+    public void aTitleMetElsewhereHasTheSameTagsRow() throws Exception
+    {
+        open("home");
+        View card = poster("Conclave");
+        Base film = library.movies.get(0).media;
+        LibraryItemMenu.show(page.activity(), card, TitleMenu.of(page.activity(), film, List.of(), () -> {
+        }));
+        page.settle();
+        page.pressText("Tags");
+        page.press("tags.tag:" + christmas.id);
+        assertEquals(Set.of(christmas.id), people.tagsOf(films.get(0)));
+    }
+
+    // A file that gets its match, and a folder with a rule.
+
+    @Test
+    public void aNewMatchKeepsWhatTheFileWasGivenAndNewVideosFollowTheirFolder()
+    {
+        Entry matched = library.movies.get(0);
+        String before = Titles.movie(0, matched.path);
+        people.giveTo(List.of(before), alex.id, true);
+        people.tag(List.of(before), christmas.id, true);
+        String folder = matched.path.substring(0, matched.path.lastIndexOf('/') + 1);
+        people.addRule(folder, "Movies", "Backup #2", together.id, 0);
+        UserViews.afterRead(app, library);
+        assertEquals("both the file's own and its folder's", Set.of(alex.id, together.id),
+                     people.usersOf(films.get(0)));
+        assertEquals(Set.of(christmas.id), people.tagsOf(films.get(0)));
+        assertEquals(Set.of(together.id), people.usersOf(films.get(5)));
+    }
+
+    // 13 Guest: the rows are there and say why not.
+
+    @Test
+    public void guestsMenuSaysWhyNot() throws Exception
+    {
+        PreferenceManager.getDefaultSharedPreferences(app).edit().putBoolean(StreamingRepository.ENABLED, true)
+            .commit();
+        assertTrue(StreamingRepository.enabled(app));
+        UserSwitchAccess.now(app, people.guest().id);
+        open("movies");
+        for (String locked : List.of("Tags", "Select titles", "Fix match", "Remove from library", "Delete file"))
+        {
+            hold(poster("Conclave"));
+            page.pressText(locked);
+            assertNotNull(locked, page.text("Guest watches anything; changes nothing."));
+            assertFalse(locked + " opens nothing", page.dialogShowing());
+            page.pass(8000);
+        }
+        assertTrue(people.tagsOf(films.get(0)).isEmpty());
+        assertFalse("no streaming for Guest", StreamingRepository.enabled(app));
     }
 
     @Test
@@ -282,7 +364,7 @@ public final class PeopleOnPagesTest
         picture("27-suggested-tags");
         assertNotNull(page.text("same collection as 3 you tagged Christmas"));
         assertNotNull("a tag for six films by one studio", page.text("Ghibli"));
-        page.clickable("Ghibli").requestFocus();
+        page.focus("Ghibli");
         picture("16b-new-tag");
         page.press(page.clickable("Ghibli"));
         Tag made = people.tag("Ghibli");

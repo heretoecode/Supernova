@@ -31,10 +31,13 @@ final class FolderRules
     private final Sheet sheet;
     private final long user;
     private final long tag;
-    /** Draws the panel again; true opens the list as well. */
-    private final Consumer<Boolean> again;
+    /** Draws the panel again; what it is given comes next, with the new panel's own list. */
+    private final Consumer<Consumer<FolderRules>> again;
+    /** The row's "2 folders". */
+    private TextView value;
+    private FloatingPanel list;
 
-    private FolderRules(Sheet sheet, long user, long tag, Consumer<Boolean> again)
+    private FolderRules(Sheet sheet, long user, long tag, Consumer<Consumer<FolderRules>> again)
     {
         context = sheet.context;
         people = People.of(context);
@@ -45,12 +48,12 @@ final class FolderRules
     }
 
     /** The Folders row: "None" or "2 folders". One of {@code user} and {@code tag} is 0. */
-    static void row(Sheet sheet, long user, long tag, String second, Consumer<Boolean> again)
+    static FolderRules row(Sheet sheet, long user, long tag, String second, Consumer<Consumer<FolderRules>> again)
     {
         FolderRules rules = new FolderRules(sheet, user, tag, again);
-        TextView[] value = {null};
-        value[0] = sheet.panel.opener("people.folders", "folder", "Folders", second, rules.count(),
-                                      () -> rules.list(value[0], null));
+        rules.value = sheet.panel.opener("people.folders", "folder", "Folders", second, rules.count(),
+                                         () -> rules.list(null));
+        return rules;
     }
 
     private String count()
@@ -65,36 +68,37 @@ final class FolderRules
     }
 
     /** `20`, `22`. */
-    private void list(TextView value, String focus)
+    private void list(String focus)
     {
         List<FolderRule> rules = people.rulesOf(user, tag);
-        FloatingPanel list = new FloatingPanel(context, "Folders");
+        FloatingPanel shown = new FloatingPanel(context, "Folders");
+        list = shown;
         String become = user > 0 ? "become " + people.user(user).owns() + " by themselves."
             : "get the " + owner() + " tag by themselves.";
-        list.note("New videos that arrive in these folders " + become);
-        list.heading(user > 0 ? people.user(user).owns() + " Folders" : owner() + " Folders");
+        shown.note("New videos that arrive in these folders " + become);
+        shown.heading(user > 0 ? people.user(user).owns() + " Folders" : owner() + " Folders");
         if (rules.isEmpty())
         {
-            list.note("No folders yet.");
+            shown.note("No folders yet.");
         }
         for (FolderRule rule : rules)
         {
-            list.buttons("people.rule:" + rule.id, "folder", rule.name, line(rule), new String[] {"Remove"},
-                         pressed -> {
-                             people.removeRule(rule.id);
-                             list.dismiss();
-                             value.setText(count());
-                             list(value, "people.rule.add");
-                         });
+            shown.buttons("people.rule:" + rule.id, "folder", rule.name, line(rule), new String[] {"Remove"},
+                          pressed -> {
+                              people.removeRule(rule.id);
+                              shown.dismiss();
+                              value.setText(count());
+                              list("people.rule.add");
+                          });
         }
-        View add = list.door("people.rule.add", "plus", "Add a folder", "Opens the folder picker", () -> {
-            list.dismiss();
+        View add = shown.door("people.rule.add", "plus", "Add a folder", "Opens the folder picker", () -> {
+            shown.dismiss();
             sheet.go(this::pick);
         });
         add.findViewWithTag("chevron").setVisibility(View.GONE);
-        list.under((View) value.getParent());
-        View wanted = focus == null ? null : list.body.findViewWithTag(focus);
-        list.show(wanted == null ? add : wanted);
+        shown.under((View) value.getParent());
+        View wanted = focus == null ? null : shown.body.findViewWithTag(focus);
+        shown.show(wanted == null ? add : wanted);
     }
 
     private static String line(FolderRule rule)
@@ -124,7 +128,8 @@ final class FolderRules
     /** `21`. */
     private void pick()
     {
-        RuleFolderPage.show(context, "Choose a folder for " + owner(), this::use, () -> again.accept(true));
+        RuleFolderPage.show(context, "Choose a folder for " + owner(), this::use,
+                            () -> again.accept(rules -> rules.list(null)));
     }
 
     /** `22`: what is in the folder already is given away at once; Undo puts it all back. */
@@ -138,20 +143,28 @@ final class FolderRules
                                              : UserViews.titlesIn(library, rule.folder);
         People.Kept kept = people.keep(titles);
         people.applyRule(rule, titles);
-        again.accept(true);
-        if (!isNew)
-        {
-            return;
-        }
         int videos = videos(rule);
         String now = user > 0 ? " now " + people.user(user).owns() : " now tagged " + owner();
         String title = place.name + " added" + (videos == 0 ? "" : " · " + (videos == 1 ? "1 video" : videos
             + " videos") + now);
         String icon = PickerIcons.mark(user > 0 ? people.user(user).icon : people.tag(tag).icon);
-        UndoNotice.started(context, icon, title, "New videos in it follow by themselves.", () -> {
-            people.removeRule(rule.id);
-            people.putBack(kept);
-            again.accept(true);
+        again.accept(rules -> {
+            rules.list("people.rule:" + rule.id);
+            if (isNew)
+            {
+                UndoNotice.started(context, icon, title, "New videos in it follow by themselves.", () -> {
+                    people.removeRule(rule.id);
+                    people.putBack(kept);
+                    rules.anew();
+                });
+            }
         });
+    }
+
+    /** The panel and its list drawn anew, after Undo. */
+    private void anew()
+    {
+        list.dismiss();
+        sheet.go(() -> again.accept(rules -> rules.list(null)));
     }
 }

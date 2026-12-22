@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 
 /**
@@ -37,6 +38,7 @@ final class UserPanel
     private String name = "";
     private String icon = Person.PERSON_ICON;
     private Sheet sheet;
+    private FolderRules folderRules;
     private FloatingPanel.Head head;
     private TextView groups;
 
@@ -109,7 +111,8 @@ final class UserPanel
         panel.opener("people.trakt", "trakt", "Trakt", user.owns() + " own account; tracking off until turned on",
                      connected, () -> trakt(account != null));
         panel.heading("Automatic Tagging");
-        FolderRules.row(sheet, id, 0, "New videos in these folders become " + user.owns(), this::folders);
+        folderRules = FolderRules.row(sheet, id, 0, "New videos in these folders become " + user.owns(),
+                                      this::folders);
         if (people.mayDelete(user))
         {
             panel.line();
@@ -161,13 +164,11 @@ final class UserPanel
         sheet.go(() -> build(focus));
     }
 
-    private void folders(boolean again)
+    /** Drawn again after the folder picker, then what comes next. */
+    private void folders(Consumer<FolderRules> then)
     {
         build("people.folders");
-        if (again)
-        {
-            sheet.then(() -> sheet.panel.body.findViewWithTag("people.folders").performClick());
-        }
+        sheet.then(() -> then.accept(folderRules));
     }
 
     // ---- groups ----

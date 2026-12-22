@@ -15,6 +15,8 @@ import androidx.preference.PreferenceManager;
 
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.leanback.PeopleScreen;
+import com.archos.mediacenter.video.leanback.filebrowsing.BrowserSelection;
+import com.archos.mediacenter.video.people.FolderRule;
 import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.people.Person;
 import com.archos.mediacenter.video.people.Tag;
@@ -23,7 +25,9 @@ import com.archos.mediacenter.video.people.Viewer;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
@@ -31,6 +35,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowDialog;
 
+import java.io.File;
 import java.util.List;
 import java.util.Set;
 
@@ -43,6 +48,8 @@ import java.util.Set;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public final class UsersAndTagsScreensTest
 {
+    @Rule
+    public final TemporaryFolder folder = new TemporaryFolder();
     private Application app;
     private PeopleScreen page;
     private People people;
@@ -323,7 +330,99 @@ public final class UsersAndTagsScreensTest
         eight.forEach(film -> assertFalse(people.usersOf(film).contains(alex.id)));
     }
 
+    // 19 to 22 Folder rules.
+
+    /** The library's files in folders that are really there: three of Garden Wars, one film elsewhere. */
+    private File drive() throws Exception
+    {
+        File drive = new File(folder.getRoot(), "Media Drive");
+        for (String name : List.of("TV Shows/Garden Wars", "TV Shows/Harbour Lights", "Movies"))
+        {
+            assertTrue(new File(drive, name).mkdirs());
+        }
+        for (int i = 0; i < 4; i++)
+        {
+            String in = i < 3 ? "TV Shows/Garden Wars/" : "Movies/";
+            page.library.technical.get(8 + i).path = new File(drive, in + "Part " + i + ".mkv").getPath();
+        }
+        PreferenceManager.getDefaultSharedPreferences(app).edit()
+            .putStringSet(BrowserSelection.ROOTS, Set.of(new File(drive, "TV Shows").toURI().toString(),
+                                                         new File(drive, "Movies").toURI().toString())).commit();
+        return drive;
+    }
+
+    @Test
+    public void aFoldersVideosBecomeAlexsAtOnceAndUndoTakesThemBack() throws Exception
+    {
+        drive();
+        editor();
+        press("people.user:" + alex.id);
+        assertEquals("None", page.value("people.folders"));
+        press("people.folders");
+        assertNotNull(page.text("No folders yet."));
+        press("people.rule.add");
+        page.waitFor(() -> page.text("Use this folder") != null);
+        assertNotNull(page.text("Choose a folder for Alex"));
+        picture("21-choose-a-folder");
+        page.focus("› TV Shows");
+        page.pressText("Open");
+        page.waitFor(() -> page.text("Harbour Lights") != null);
+        assertNotNull("what the library has in it", page.text("3 videos"));
+        assertNotNull("nothing in this one", page.text("Nothing from here in your library yet"));
+        page.focus("Garden Wars");
+        picture("21-inside");
+        page.pressText("Use this folder");
+        List<String> three = films.subList(8, 11);
+        three.forEach(film -> assertEquals(Set.of(alex.id), people.usersOf(film)));
+        assertTrue("only what is in it", people.usersOf(films.get(11)).isEmpty());
+        assertEquals(1, people.rulesOf(alex.id, 0).size());
+        assertNotNull(page.text("Garden Wars added · 3 videos now Alex’s"));
+        assertEquals("the notice has the remote", "undo.notice.understood", page.focused());
+        picture("22-folder-added");
+        page.pressText("Undo");
+        three.forEach(film -> assertTrue(people.usersOf(film).isEmpty()));
+        assertTrue(people.rulesOf(alex.id, 0).isEmpty());
+        assertEquals("the list again, without it", "people.rule.add", page.focused());
+        assertNotNull(page.text("No folders yet."));
+        page.back();
+        assertEquals("and the panel under it", "None", page.value("people.folders"));
+        page.back();
+        assertEquals("one panel, not two", "people.user:" + alex.id, page.focused());
+    }
+
+    @Test
+    public void takingAFolderOffUntagsNothing() throws Exception
+    {
+        File drive = drive();
+        String garden = new File(drive, "TV Shows/Garden Wars").getPath() + "/";
+        FolderRule rule = people.addRule(garden, "Garden Wars", "Media Drive › TV Shows", 0, christmas.id);
+        people.applyRule(rule, films.subList(8, 11));
+        editor();
+        press("people.tag:" + christmas.id);
+        press("people.folders");
+        assertNotNull(page.text("Media Drive › TV Shows · 3 videos"));
+        row("people.rule:" + rule.id).requestFocus();
+        page.pressText("Remove");
+        assertTrue(people.rulesOf(0, christmas.id).isEmpty());
+        assertTrue(people.tagsOf(films.get(8)).contains(christmas.id));
+        assertNotNull(page.text("No folders yet."));
+    }
+
     // 13 Guest.
+
+    @Test
+    public void guestGetsTheNoticeInsteadOfFilesAndSettings() throws Exception
+    {
+        UserSwitchAccess.now(app, people.guest().id);
+        page.settle();
+        for (String locked : List.of("network", "settings"))
+        {
+            page.press("semantic:topnav." + locked);
+            assertNotNull(locked, page.text("Files and Settings aren’t available to Guest."));
+            assertNotNull("Home stays", page.text("Continue Watching"));
+            page.pass(8000);
+        }
+    }
 
     @Test
     public void guestIsToldAndNothingChanges() throws Exception
