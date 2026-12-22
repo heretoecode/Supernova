@@ -229,8 +229,19 @@ into the working branch or signed until the owner says so** (stability first: th
 owner's walkthrough of 0.160.x says the base is solid). Conformance green on that branch is the finish line for each;
 no signing, no What's New. Build from the page sheet, one feature at a time, each with its done-checklist lines:
 
-1. **Onboarding** — `docs/design/pages/ONBOARDING.md` (v5, redrawn 21 Dec).
-2. [Others added here only when the owner says so: Trakt list row, Media Transfers, the screensaver, users and tags.]
+**All five approved by the owner, 22 Dec 2026, in this order** (each finished, conformance green on the branch, pushed,
+before the next starts):
+
+1. **Onboarding** — `docs/design/pages/ONBOARDING.md` (v5, redrawn 21 Dec). Issue #103.
+2. **Trakt list row** — `docs/design/pages/TRAKT_ROW.md` (v4). Issue #104.
+3. **Supernova screensaver** — `docs/design/pages/SETTINGS.md` › System › Screensaver (v2): a `DreamService`, the
+   System rows, Open Android settings. Issue #107.
+4. **Media Transfers** — `docs/design/pages/TRANSFERS.md` (v6). First the technical check (copies while the Shield is
+   in standby: a foreground job or wake lock while copying); write what was found in the done checklist. Issue #106.
+5. **Users and tags** — `docs/design/pages/USERS_TAGS.md` (v8, folder rules 19–22). Last: it changes the database
+   most. Plan the schema first (users, tags, title-tag links, folder rules) with a test per rule. Issue #105.
+
+Commits say "Part of #n"; the issues close when the features join a signed build (0.161).
 
 The owner may still change the drawings when they check them; note anything the sheet leaves open as a judgement
 call so it is easy to change.

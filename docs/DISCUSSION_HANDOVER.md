@@ -14,7 +14,8 @@
   Keep `codex/0154-2026-11-03` (9 commits never merged; old 0.154 work). Keep `claude/peaceful-gauss-hnrazz` (the
   festive run's own branch) until that run ends.
 - **22 Dec: festive brief grew** 0.160.3 (tool-led health check), 0.160.4 (diagnostics that see more), 0.160.5 (guard
-  rails) and "Features built ahead" on `claude/features-0161` (onboarding approved; the others on the owner's word).
+  rails) and "Features built ahead" on `claude/features-0161` (all five approved 22 Dec, in the order onboarding, Trakt row, screensaver, Transfers, users and tags; the owner
+  checks the mock-ups after, small changes made on that branch).
 
 - **22 Dec: Media Transfers and the screensaver redrawn too** (owner asked): `transfers-v6/tv/01`–`07` (new sheet
   `docs/design/pages/TRANSFERS.md`) and `screensaver-v2/tv/01`–`02` (SETTINGS.md › System › Screensaver); Drive

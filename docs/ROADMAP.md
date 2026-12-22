@@ -18,8 +18,11 @@ watch-history store. When their turn comes (after the polish build that follows 
 against RULES.md as it then stands and lists every difference; redraws only the screens that changed; the owner checks
 those; then they are built. Not done earlier, so nothing is approved twice.
 
-**Redrawn on today's rules 21 Dec (owner asked):** all three below were redrawn by the discussion session on RULES.md as
-of 21 Dec; the owner checks them when free (Drive folders "2026-12-21 …"). Once checked they are ready to build.
+**Approved for building (owner, 22 Dec 2026):** all five below, redrawn on today's rules 21–22 Dec (Drive folders
+"2026-12-21 …" and "2026-12-22 …"), approved ahead of the owner's look at the mock-ups; small adjustments may follow.
+Being built by the festive run on `claude/features-0161` in this order: onboarding, Trakt list row, screensaver,
+Media Transfers, users and tags. They join the app as **0.161** once the owner's walkthrough of 0.160.x says the base
+is solid. Issues #103–#107, milestone 0.161.
 
 - **Onboarding** — `docs/design/pages/ONBOARDING.md`, mock-ups `onboarding-v4/tv/01`–`10` (approved 30 Nov);
   redrawn `onboarding-v5/tv/01`–`10`, `06b` (21 Dec, to check).
@@ -27,19 +30,13 @@ of 21 Dec; the owner checks them when free (Drive folders "2026-12-21 …"). Onc
   30 Nov); redrawn `trakt-list-row/tv-v4/01`–`05`, `03b` (21 Dec, to check).
 - **Users and tags** — `docs/design/pages/USERS_TAGS.md`, mock-ups `users-tags-v7/tv/01`–`17`, `16b`, `16c` (approved 2 Dec;
   with the "Who's watching?" onboarding step); redrawn `users-tags-v8/tv/01`–`22` (19–22 the folder rules, new), `03g`, `16b`, `16c` (21 Dec, to check).
+- **Supernova screensaver** — SETTINGS.md › System › Screensaver, redrawn `screensaver-v2/tv/01`–`02` (22 Dec).
+- **Media Transfers** — `docs/design/pages/TRANSFERS.md`, redrawn `transfers-v6/tv/01`–`07` (22 Dec); reasoning in
+  `docs/0.158/MEDIA_TRANSFERS.md`.
 
 ### Designed, needs a refresh before deployment
 
-Approved earlier, on older rules: redraw on today's rules, the owner checks, write the page sheet; then it moves up.
-**Not before its turn (owner, 12 Dec):** each is refreshed only when it is about to be built (after the three ready
-features), with a full walkthrough with the owner then, so it is drawn on the rules as they stand at that point.
-
-- **Media Transfers** (designed 16 Nov): copy, checks, resilience, keep free, While you watch, full speed hours, Boost,
-  per-series "Bring new episodes" (`docs/0.158/MEDIA_TRANSFERS.md`, mock-ups `transfers-settings/`). **Redrawn on
-  today's rules 22 Dec (owner asked):** `transfers-v6/tv/01`–`07`, page sheet `docs/design/pages/TRANSFERS.md`; moves
-  to Ready once the owner has checked it.
-- **Supernova screensaver** (designed, `settings/16`–`17`). **Redrawn 22 Dec:** `screensaver-v2/tv/01`–`02`, in
-  Settings › System (SETTINGS.md › System › Screensaver); moves to Ready once checked.
+Nothing at the moment (Media Transfers and the screensaver were redrawn 22 Dec and moved to Ready).
 
 ### To discuss (owner, 16 Nov)
 
