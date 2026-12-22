@@ -1,0 +1,40 @@
+// Test coverage (0.160.5 item 4): which of Supernova's own code its tests run. An init script, so only a build that
+// asks for it (`-I .github/build/coverage.gradle … supernovaCoverage`) pays for it, and no release build ever has it.
+// tools/coverage_figures.py reads the result; docs/0.160/COVERAGE.json holds the figures, which may only go up.
+allprojects { project ->
+    project.pluginManager.withPlugin("com.android.base") {
+        project.pluginManager.apply("jacoco")
+        project.jacoco.toolVersion = "0.8.16"
+        project.tasks.withType(Test).configureEach {
+            jacoco {
+                includes = ["com.archos.*"]
+                // Robolectric loads the app's classes itself, without saying where they came from
+                includeNoLocationClasses = true
+            }
+        }
+    }
+}
+
+gradle.projectsEvaluated {
+    def app = gradle.rootProject
+    def parts = app.allprojects.findAll { it.plugins.hasPlugin("com.android.base") }
+    app.tasks.register("supernovaCoverage", JacocoReport) {
+        description = "How much of Supernova's own code the tests that have run covered"
+        mustRunAfter(parts.collect { it.tasks.withType(Test) })
+        executionData.setFrom(parts.collect { part ->
+            part.fileTree(part.layout.buildDirectory) { include "jacoco/*.exec" }
+        })
+        classDirectories.setFrom(parts.collect { part ->
+            part.fileTree(part.layout.buildDirectory.dir("intermediates/javac")) {
+                include "*elease/compile*JavaWithJavac/classes/com/archos/**"
+                exclude "**/R.class", "**/R\$*.class", "**/BuildConfig.class", "**/databinding/**"
+            }
+        })
+        reports {
+            xml.required = true
+            xml.outputLocation = app.layout.buildDirectory.file("reports/coverage/coverage.xml")
+            html.required = false
+            csv.required = false
+        }
+    }
+}
