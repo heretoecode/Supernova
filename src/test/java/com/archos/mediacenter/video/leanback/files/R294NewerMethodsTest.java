@@ -40,7 +40,7 @@ public class R294NewerMethodsTest
     @Test
     public void networkOptionsShowsTheMethodsInUse()
     {
-        Activity activity = Robolectric.setupActivity(Activity.class);
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         preferences.edit().remove("pref_smbj").remove("pref_sshj").commit();
         NetworkOptionsPanel.show(activity, () -> {

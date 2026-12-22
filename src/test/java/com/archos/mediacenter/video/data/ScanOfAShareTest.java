@@ -31,7 +31,6 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.annotation.SQLiteMode;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
@@ -41,7 +40,6 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, sdk = 33)
-@SQLiteMode(SQLiteMode.Mode.NATIVE)
 public class ScanOfAShareTest
 {
     private static final int A_FILM = 700_000_000;
