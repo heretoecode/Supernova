@@ -312,7 +312,8 @@ def why_empty():
     log = remote.adb("logcat", "-d", "-v", "time", timeout=120).splitlines()
     words = ("VideoStoreImport", "LocalImport", "local import", "full import", "part import", "copyData", "FATAL",
              "AndroidRuntime", "ANR in", "am_crash", "tombstoned", "has died", "Killing", "libc    ", "DEBUG   ")
-    for line in [line for line in log if any(word in line for word in words)][-120:]:
+    told = [line for line in log if any(word in line for word in words) and "libart.so" not in line]
+    for line in told[-120:]:
         print("  ", line[:300], flush=True)
     frozen(log)
     if not ask("report"):
