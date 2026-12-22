@@ -8,6 +8,7 @@ or network use on the screen's own thread. It reports; it never decides (tools/h
 import argparse
 import io
 import json
+import re
 import time
 import zipfile
 from pathlib import Path
@@ -22,6 +23,8 @@ SETTINGS_TABS = "settings.tab."
 PLACES = ["home", "movies", "tv", "custom", "network", "search", "settings"]
 NAMES = {"home": "Home", "movies": "Movies", "tv": "TV Shows", "custom": "Your own page", "network": "Files",
          "search": "Search", "settings": "Settings"}
+CLOCK = ("event", "utc_ms", "elapsed_ms", "sequence", "pid", "process", "session", "app_session", "app_version",
+         "severity", "trace", "trace_origin")
 WANDER = ["down", "right", "right", "down", "right", "left", "down", "down", "up"]
 
 
@@ -69,7 +72,7 @@ class Walk:
             press("left")
         for _ in range(PLACES.index(name)):
             press("right")
-        if focus() != BAR + name:
+        if not arrived(BAR + name):
             self.problem(NAMES[name], "the top bar never reached it; focus is on " + focus())
             return False
         # The library pages open by themselves once the remote rests on them; the tools wait for OK
@@ -124,7 +127,7 @@ class Walk:
         if self.heaps:
             target = f"/data/local/tmp/after-{len(self.dumps):02d}.hprof"
             shell(f"am dumpheap -g {remote.APP} {target}", timeout=180)
-            time.sleep(4)
+            finished(target)
             self.dumps.append({"after": where, "file": target})
 
     def tabbed(self, name, tabs=TABS):
@@ -232,6 +235,54 @@ class Walk:
         self.tabbed("settings", SETTINGS_TABS)
 
 
+def arrived(place, limit=5):
+    """The remote's press has been dealt with; a busy emulator takes a moment."""
+    until = time.time() + limit
+    while time.time() < until:
+        if focus() == place:
+            return True
+        time.sleep(0.3)
+    return False
+
+
+def finished(dump, limit=60):
+    """The app stands still while its memory is written down; the walk goes on once the file has stopped growing."""
+    before, until = "", time.time() + limit
+    while time.time() < until:
+        time.sleep(2)
+        size = shell(f"stat -c %s {dump} 2>/dev/null")
+        if size and size != "0" and size == before and state():
+            return True
+        before = size
+    return False
+
+
+def diary(saved):
+    """The app's own diagnostics report, kept beside the walk; its events, a line each."""
+    if not ask("report"):
+        return ""
+    saved.write_bytes(remote.app_file("health-report.zip"))
+    with zipfile.ZipFile(saved) as report:
+        return report.read("events.jsonl").decode(errors="replace")
+
+
+def failures(events):
+    """What the app itself wrote down as failed: each kind once, with how often and its last facts."""
+    kinds = {}
+    for line in events.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        name = str(event.get("event", ""))
+        if not re.search(r"fail|refused|crash|error", name):
+            continue
+        facts = {key: value for key, value in event.items() if key not in CLOCK}
+        times = kinds.get(name, (0, ""))[0] + 1
+        kinds[name] = (times, json.dumps(facts, ensure_ascii=False)[:300])
+    return [f"{name} ×{times}: {facts}" for name, (times, facts) in kinds.items()]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
@@ -257,9 +308,9 @@ def main():
     try:
         walk.go()
     finally:
-        report.update(stops=walk.stops, problems=walk.problems, dumps=walk.dumps, findings=remote.from_app("findings", "health-findings.json"))
-        ask("report")
-        (arguments.out / "report.zip").write_bytes(remote.app_file("health-report.zip"))
+        report.update(stops=walk.stops, problems=walk.problems, dumps=walk.dumps,
+                      findings=remote.from_app("findings", "health-findings.json"))
+        report["failures"] = failures(diary(arguments.out / "report.zip"))
         (arguments.out / "walk.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
 
 

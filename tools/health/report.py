@@ -58,6 +58,9 @@ def walked(walk):
     problems = walk.get("problems", [])
     parts.append(f"## Problems on the walk: {len(problems)}")
     parts += [f"- **{problem['where']}**: {problem['what']}" for problem in problems]
+    if walk.get("failures"):
+        parts.append("## What the app wrote down as failed")
+        parts += [f"- {failure}" for failure in walk["failures"]]
     findings = sorted(walk.get("findings", {}).get("findings", []), key=lambda one: -one["times"])
     parts.append(f"## Work on the screen's own thread: {len(findings)} places")
     parts.append(table(["Times", "Kind", "Where", "Page"], [
@@ -90,6 +93,11 @@ def pressed(runs):
             parts.append(f"  - In the app {100 * inside // sum(pages.values())} % of the time: "
                          + ", ".join(sorted(page for page in pages if page != "outside")))
         parts += [f"  - **{fault['kind']}**: {fault['what']} {fault['frame']}" for fault in run["faults"]]
+        for stood in run.get("standing", []):
+            parts.append("The app's main thread in the freeze (" + stood["load"] + "):\n```\n" + "\n".join(stood["main"])
+                         + "\n```")
+        if run.get("before"):
+            parts.append("The seconds before it:\n```\n" + "\n".join(line[:230] for line in run["before"]) + "\n```")
     return parts
 
 

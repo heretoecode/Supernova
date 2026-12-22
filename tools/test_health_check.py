@@ -3,12 +3,14 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "health"))
 import monkey  # noqa: E402
 import remote  # noqa: E402
 import report  # noqa: E402
+import walk as walking  # noqa: E402
 
 MEMINFO = """
  App Summary
@@ -28,6 +30,29 @@ CRASH = """12-22 10:00:01.000  100  100 E AndroidRuntime: FATAL EXCEPTION: main
 12-22 10:00:01.000  100  100 E AndroidRuntime: \tat com.archos.mediacenter.video.Example.press(Example.java:7)
 12-22 10:00:09.000  100  100 E AndroidRuntime: FATAL EXCEPTION: main
 12-22 10:00:09.000  100  100 E AndroidRuntime: Process: com.example.other, PID: 200
+"""
+FREEZE = """12-22 10:00:30.000  1  1 I ActivityManager: long before
+12-22 10:00:55.000  1  1 I ActivityTaskManager: MainThread asks for focus
+12-22 10:01:00.000  1  1 E ActivityManager: ANR in app.supernova.player (app.supernova.player/.Main)
+12-22 10:01:00.000  1  1 E ActivityManager: Reason: Input dispatching timed out
+12-22 10:01:01.000  1  1 E ActivityManager: ANR in app.supernova.player (app.supernova.player/.Main)
+12-22 10:01:01.000  1  1 E ActivityManager: Reason: Input dispatching timed out
+"""
+DROPBOX = """Drop box contents: 2 entries
+
+========================================
+2026-12-22 10:01:00 data_app_anr (compressed text, 100 bytes)
+Process: com.example.other
+Load: 1.0 / 1.0 / 1.0
+========================================
+2026-12-22 10:01:00 data_app_anr (compressed text, 100 bytes)
+Process: app.supernova.player
+Load: 9.1 / 8.2 / 7.3
+
+"main" prio=5 tid=1 Waiting
+  at com.archos.mediacenter.video.Example.wait(Example.java:7)
+
+"other" prio=5 tid=2 Runnable
 """
 LEAK = """====================================
 2 APPLICATION LEAKS
@@ -71,6 +96,15 @@ class HealthCheckTests(unittest.TestCase):
         self.assertIn("made up", found[0]["what"])
         self.assertIn("Example.press", found[0]["frame"])
 
+    def test_one_freeze_is_counted_once_and_says_where_the_app_stood(self):
+        self.assertEqual(["freeze"], [fault["kind"] for fault in monkey.faults(FREEZE)])
+        self.assertEqual(["MainThread asks for focus"],
+                         [line.split(": ", 1)[1] for line in monkey.before_it(FREEZE)])
+        stood = monkey.standing(DROPBOX)
+        self.assertEqual(1, len(stood))
+        self.assertEqual("Load: 9.1 / 8.2 / 7.3", stood[0]["load"])
+        self.assertEqual("at com.archos.mediacenter.video.Example.wait(Example.java:7)", stood[0]["main"][1])
+
     def test_a_kept_page_is_named_with_what_holds_it(self):
         found = report.leaks(LEAK)
         self.assertEqual("com.archos.mediacenter.video.PageActivity", found[0]["held"])
@@ -86,6 +120,30 @@ class HealthCheckTests(unittest.TestCase):
             words = report.report(Path(folder))
         self.assertIn("nothing has focus after down", words)
         self.assertIn("Example.read:9", words)
+
+
+class WalkTests(unittest.TestCase):
+    """0.160.5: the third walk gave up on two pages it had only just asked for, while the emulator wrote its memory."""
+
+    def test_the_top_bar_is_given_time_to_arrive(self):
+        places = iter(["semantic:topnav.tv", "semantic:topnav.tv", "semantic:topnav.custom"])
+        with mock.patch.object(walking, "focus", lambda: next(places)), mock.patch.object(walking.time, "sleep"):
+            self.assertTrue(walking.arrived("semantic:topnav.custom"))
+
+    def test_the_walk_waits_until_the_memory_is_written_down(self):
+        sizes = iter(["", "0", "900", "5000", "5000"])
+        asked = []
+        with mock.patch.object(walking, "shell", lambda command: asked.append(command) or next(sizes)), \
+                mock.patch.object(walking, "state", lambda: {"focus": "x"}), mock.patch.object(walking.time, "sleep"):
+            self.assertTrue(walking.finished("/data/local/tmp/after-01.hprof"))
+        self.assertEqual(5, len(asked))
+
+    def test_what_the_app_wrote_down_as_failed_is_told_once_each(self):
+        lines = [json.dumps({"event": "backup_auto_failed", "reason": reason, "utc_ms": 1, "app_version": 1617})
+                 for reason in ("IOException", "SQLiteException")]
+        lines += [json.dumps({"event": "backup_auto_done", "bytes": 5}), "half a li"]
+        self.assertEqual(['backup_auto_failed ×2: {"reason": "SQLiteException"}'],
+                         walking.failures("\n".join(lines)))
 
 
 class PicturesTest(unittest.TestCase):

@@ -21,6 +21,7 @@ jobs:
       run: ${{ steps.which.outputs.run }}
       checks: ${{ steps.which.outputs.checks }}
       gpus: ${{ steps.which.outputs.gpus }}
+      seeds: ${{ steps.which.outputs.seeds }}
     steps:
       - name: Checkout the source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -39,6 +40,7 @@ jobs:
           print('build=' + ('no' if asked else 'yes'))
           print('run=' + str(asked or os.environ['GITHUB_RUN_ID']))
           print('checks=' + json.dumps(request.get('checks', ['walk', 'monkey'])))
+          print('seeds=' + ' '.join(str(int(seed)) for seed in request.get('seeds', [1, 2, 3])))
           print('gpus=' + json.dumps(request.get('gpus', ['swangle_indirect'])))
           PYRUN
       - name: Java21
@@ -173,11 +175,13 @@ jobs:
           tools/health/heaps.sh health
       - name: Press random buttons
         if: matrix.check == 'monkey'
+        env:
+          SEEDS: ${{ needs.apk.outputs.seeds }}
         run: |
           set -euo pipefail
           python3 tools/health/walk.py --out health --roots file:///storage/emulated/0/Movies/Supernova --videos 75 \
             --only-library
-          python3 tools/health/monkey.py --out health
+          python3 tools/health/monkey.py --out health --seeds $SEEDS
       - name: Note what a start and a scroll use (0.160.5 item 2)
         if: matrix.check == 'profile'
         run: |

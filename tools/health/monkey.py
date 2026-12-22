@@ -44,9 +44,45 @@ def faults(log):
                                             lines[0])
         reason = next((line for line in lines if line.startswith("Reason:")), "") if freeze else ""
         frame = next((line.strip() for line in lines if re.search(r"at (com\.archos|app\.supernova)", line)), "")
+        if freeze and found and found[-1]["kind"] == "freeze" and not frame:
+            continue  # Android writes one freeze down up to three times, in a row
         found.append({"kind": "freeze" if freeze else "crash", "what": (what + " " + reason).strip(), "frame": frame,
                       "log": "\n".join(lines[:40])})
     return found
+
+
+def standing(record):
+    """
+    Where the app stood in each freeze: how busy the machine was, and the main thread's stack, from Android's own record
+    of it (dropbox). Pure, for its test.
+    """
+    found = []
+    for block in re.split(r"(?m)^={10,}$", record):
+        if "Cmd line: " + remote.APP not in block and "Process: " + remote.APP not in block:
+            continue
+        load = re.search(r"Load: [^\n]*", block)
+        main_thread = re.search(r'"main" prio=.*?(?=\n\n|\Z)', block, re.S)
+        lines = main_thread.group(0).splitlines() if main_thread else ["The main thread is not in the record"]
+        found.append({"load": load.group(0) if load else "", "main": [line.strip() for line in lines[:45]]})
+    return found
+
+
+def before_it(log, seconds=12):
+    """What Android and the app wrote in the seconds before the first freeze. Pure, for its test."""
+    lines = log.splitlines()
+    at = next((i for i, line in enumerate(lines) if "ANR in " + remote.APP in line), None)
+    if at is None:
+        return []
+
+    def clock(line):
+        found = re.match(r"\d\d-\d\d (\d\d):(\d\d):(\d\d)", line)
+        return int(found[1]) * 3600 + int(found[2]) * 60 + int(found[3]) if found else None
+
+    end = clock(lines[at])
+    told = re.compile(r"ActivityTaskManager|WindowManager|ActivityManager|InputDispatcher|Choreographer|supernova", re.I)
+    close = [line for line in lines[:at] if told.search(line) and clock(line) is not None
+             and 0 <= end - clock(line) <= seconds]
+    return close[-60:]
 
 
 def watch(stop, seen):
@@ -70,6 +106,8 @@ def run(seed, presses, between_ms, out):
         adb("push", keys.name, "/data/local/tmp/keys.txt")
     shell("am force-stop " + remote.APP)
     adb("logcat", "-c")
+    shell("logcat -G 16M")
+    earlier = len(standing(shell("dumpsys dropbox --print data_app_anr", timeout=120)))
     before = time.time()
     stop, seen = threading.Event(), {}
     watcher = threading.Thread(target=watch, args=(stop, seen))
@@ -84,6 +122,9 @@ def run(seed, presses, between_ms, out):
     (out / f"logcat-{seed}.txt").write_text(log)
     result = {"seed": seed, "presses": presses, "seconds": round(time.time() - before), "faults": faults(log),
               "pages": seen, "memory": memory(), "alive": bool(remote.alive())}
+    if any(fault["kind"] == "freeze" for fault in result["faults"]):
+        result["standing"] = standing(shell("dumpsys dropbox --print data_app_anr", timeout=120))[earlier:]
+        result["before"] = before_it(log)
     print(json.dumps({**result, "faults": [fault["what"] for fault in result["faults"]]}), flush=True)
     return result
 
