@@ -9,7 +9,8 @@ import tempfile
 from pathlib import Path
 
 BUILD = Path(__file__).resolve().parent
-ABI = "arm64-v8a"
+# The app's engine, and the one for the health check's emulator, each pinned by its run and SHA-256.
+RELEASES = {"arm64-v8a": "engine-supernova159.release.json", "x86_64": "engine-supernova159.emulator.json"}
 
 
 def sha256(path):
@@ -31,7 +32,7 @@ def check(payload, receipt, release, lock):
     require(listed and listed == found, "The engine's files differ from its receipt")
 
 
-def install(archive, root, evidence, release, lock):
+def install(archive, root, evidence, release, lock, abi="arm64-v8a"):
     require(sha256(archive) == release["archive_sha256"], "Another engine archive than the pinned one")
     with tempfile.TemporaryDirectory(prefix="engine-") as temporary:
         payload = Path(temporary)
@@ -40,10 +41,10 @@ def install(archive, root, evidence, release, lock):
         receipt = json.loads((payload / "engine.json").read_text())
         check(payload, receipt, release, lock)
         for module in ("MediaLib", "FileCoreLibrary"):
-            destination = root / module / "libs" / ABI
+            destination = root / module / "libs" / abi
             # An old library left behind would be packed with the new ones.
             require(not destination.exists() or not any(destination.iterdir()), "Not empty: " + str(destination))
-            shutil.copytree(payload / "libraries" / module / "libs" / ABI, destination, dirs_exist_ok=True)
+            shutil.copytree(payload / "libraries" / module / "libs" / abi, destination, dirs_exist_ok=True)
     evidence.parent.mkdir(parents=True, exist_ok=True)
     evidence.write_text(json.dumps({"archive_sha256": release["archive_sha256"], "engine": receipt}, indent=2) + "\n")
 
@@ -53,12 +54,13 @@ def main():
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--artifact", type=Path, required=True, help="The engine run's unpacked artifact")
     parser.add_argument("--evidence", type=Path, required=True)
+    parser.add_argument("--abi", choices=sorted(RELEASES), default="arm64-v8a")
     arguments = parser.parse_args()
-    archives = list(arguments.artifact.rglob("Supernova_*_engine_arm64-v8a.tar.gz"))
+    archives = list(arguments.artifact.rglob("Supernova_*_engine_" + arguments.abi + ".tar.gz"))
     require(len(archives) == 1, "One engine archive expected, found " + str(len(archives)))
-    release = json.loads((BUILD / "engine-supernova159.release.json").read_text())
+    release = json.loads((BUILD / RELEASES[arguments.abi]).read_text())
     install(archives[0], arguments.root.resolve(), arguments.evidence, release,
-            BUILD / "engine-supernova159.lock.json")
+            BUILD / "engine-supernova159.lock.json", arguments.abi)
 
 
 if __name__ == "__main__":

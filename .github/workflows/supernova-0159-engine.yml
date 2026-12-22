@@ -1,7 +1,8 @@
-name: Supernova 0.159.6 engine (arm64)
+name: Supernova 0.159.6 engine
 # Builds the playback engine from the source pinned in .github/build/engine-supernova159.lock.json: FFmpeg and its
 # codecs, OpenSSL, the subtitle libraries, libdovi (Dolby Vision) and the player from the library/avos branch.
-# The app's conformance and render builds install the archive this makes, by its run and SHA-256.
+# The app's conformance and render builds install the arm64 archive this makes, by its run and SHA-256. The x86_64 one is
+# only for the health check's emulator (supernova-health.yml).
 on:
   push:
     branches: [claude/supernova-github-access-yfhe89, claude/peaceful-gauss-hnrazz]
@@ -19,6 +20,12 @@ jobs:
   engine:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {abi: arm64-v8a, rust: aarch64-linux-android}
+          - {abi: x86_64, rust: x86_64-linux-android}
     steps:
       - name: Checkout the recipe
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -30,17 +37,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential git unzip autoconf automake autopoint libtool gettext gperf \
             meson ninja-build cmake nasm pkg-config
-          rustup target add aarch64-linux-android
+          rustup target add ${{ matrix.rust }}
           cargo install cargo-c --version 0.10.26+cargo-0.100.0 --locked
       - name: Build the engine
         run: |
           set -euo pipefail
-          python3 .github/build/engine_supernova159.py --workspace "$RUNNER_TEMP/engine" --jobs 4 2>&1 | tee engine-build.log
+          python3 .github/build/engine_supernova159.py --workspace "$RUNNER_TEMP/engine" --jobs 4 \
+            --abi ${{ matrix.abi }} 2>&1 | tee engine-build.log
       - name: Keep the engine, its receipt and the logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: supernova-0159-engine-arm64-v8a
+          name: supernova-0159-engine-${{ matrix.abi }}
           compression-level: 0
           retention-days: 90
           path: |

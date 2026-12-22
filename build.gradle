@@ -30,9 +30,15 @@ if (shouldApplyPlayPlugin) {
 def foundationRelease = project.hasProperty("foundationRelease")
 // Verification produces an unsigned release only; it never receives signing secrets.
 def foundationVerify = project.hasProperty("foundationVerify")
-def foundationIdentity = foundationRelease || foundationVerify
+// 0.160.3: the emulator's debug build (Intel engine, the walk's probe). Never a release, never signed for the Shield.
+def healthCheck = project.hasProperty("supernovaHealthCheck")
+def foundationIdentity = foundationRelease || foundationVerify || healthCheck
+if (healthCheck && (foundationRelease || foundationVerify ||
+        gradle.startParameter.taskNames.any { it.toLowerCase(Locale.ROOT).contains("release") })) {
+    throw new GradleException("The health check builds the emulator's debug APK only")
+}
 if (foundationRelease && foundationVerify) throw new GradleException("Choose signed release or unsigned verification, never both")
-if (foundationIdentity && gradle.startParameter.taskNames.any { it.toLowerCase(Locale.ROOT).contains("debug") }) {
+if (foundationIdentity && !healthCheck && gradle.startParameter.taskNames.any { it.toLowerCase(Locale.ROOT).contains("debug") }) {
     throw new GradleException("Foundation verification and signing use release variants only")
 }
 if (foundationIdentity && (project.hasProperty("markPreview") || project.hasProperty("markSigning") || rootProject.file("keystore.properties").exists())) {
@@ -202,6 +208,9 @@ android {
             // Supernova targets the NVIDIA Shield (64-bit ARM): only the arm64-v8a engines are packaged
             // (owner decision, 3 Nov 2026). Rebuild without -Parm64only for other devices.
             ndk { abiFilters 'arm64-v8a' }
+        }
+        if (healthCheck) {
+            ndk { abiFilters 'x86_64' }
         }
         applicationId = foundationIdentity ? "app.supernova.player" : project.hasProperty("markPreview") ? "org.courville.nova.markpreview" : "org.courville.nova"
         manifestPlaceholders = [novaLaunchTheme: foundationIdentity ? "@style/FoundationLaunch" : project.hasProperty("markPreview") ? "@style/PreviewLaunch" : "@style/MyLeanbackTheme.Launcher", novaEntryTheme: foundationIdentity ? "@style/FoundationEntry" : project.hasProperty("markPreview") ? "@style/PreviewEntry" : "@style/ArchosThemeLauncher", novaIcon: foundationIdentity ? "@mipmap/foundation_launcher" : project.hasProperty("markPreview") ? "@drawable/preview_custom_icon" : "@mipmap/ic_launcher", novaBanner: foundationIdentity ? "@drawable/foundation_banner" : project.hasProperty("markPreview") ? "@drawable/preview_custom_banner" : "@drawable/nova_banner", novaLabel: foundationIdentity ? "Supernova" : "@string/nova"]

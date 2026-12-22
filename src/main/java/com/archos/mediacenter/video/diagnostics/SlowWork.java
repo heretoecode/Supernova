@@ -13,6 +13,7 @@ import androidx.annotation.RequiresApi;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * 0.159.1 step 1 item 3 (ROADMAP (a), the slow-work catcher): file, database and network work done on the screen's own
@@ -29,6 +30,8 @@ public final class SlowWork
     private static volatile long messageStarted;
     private static volatile long lastMessageMs;
     private static boolean installed;
+    /** The health check's debug build lists every finding with its whole trace (0.160.3); null in the app itself. */
+    static volatile Consumer<Violation> everyFinding;
 
     private SlowWork()
     {
@@ -67,6 +70,9 @@ public final class SlowWork
     {
         try
         {
+            Consumer<Violation> listener = everyFinding;
+            if (listener != null)
+                listener.accept(violation);
             if (!Diagnostics.enabled())
                 return;
             StackTraceElement[] stack = violation.getStackTrace();

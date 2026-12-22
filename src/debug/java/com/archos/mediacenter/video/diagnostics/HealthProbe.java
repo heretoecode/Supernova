@@ -1,0 +1,279 @@
+package com.archos.mediacenter.video.diagnostics;
+
+import android.content.BroadcastReceiver;
+import android.content.ContentProvider;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.graphics.Rect;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.os.strictmode.Violation;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inspector.WindowInspector;
+import android.widget.TextView;
+
+import androidx.preference.PreferenceManager;
+
+import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.leanback.PreviewLibraryScan;
+import com.archos.mediaprovider.video.VideoStore;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The health check's eyes inside the app (0.160.3 items 1 to 3). Only the emulator's debug build has it: it tells the
+ * walk where the remote is, sets up the made-up library, and lists every disk, database or network use on the
+ * screen's own thread. Its receiver answers adb alone (android.permission.DUMP).
+ */
+public final class HealthProbe extends BroadcastReceiver
+{
+    private static final int FRAMES = 14;
+    private static final Map<String, JSONObject> FINDINGS = new LinkedHashMap<>();
+
+    /** Starts before the app does, so the first findings of a cold start are listed too. */
+    public static final class Starter extends ContentProvider
+    {
+        @Override
+        public boolean onCreate()
+        {
+            SlowWork.everyFinding = HealthProbe::found;
+            SlowWork.install();
+            return true;
+        }
+
+        @Override
+        public Cursor query(Uri uri, String[] columns, String where, String[] values, String order)
+        {
+            return null;
+        }
+
+        @Override
+        public String getType(Uri uri)
+        {
+            return null;
+        }
+
+        @Override
+        public Uri insert(Uri uri, ContentValues values)
+        {
+            return null;
+        }
+
+        @Override
+        public int delete(Uri uri, String where, String[] values)
+        {
+            return 0;
+        }
+
+        @Override
+        public int update(Uri uri, ContentValues values, String where, String[] arguments)
+        {
+            return 0;
+        }
+    }
+
+    private static void found(Violation violation)
+    {
+        StackTraceElement[] stack = violation.getStackTrace();
+        String kind = SlowWork.kind(violation, stack);
+        String key = kind + "|" + SlowWork.site(stack);
+        synchronized (FINDINGS)
+        {
+            try
+            {
+                JSONObject finding = FINDINGS.get(key);
+                if (finding == null)
+                {
+                    JSONArray frames = new JSONArray();
+                    for (int i = 0; i < stack.length && frames.length() < FRAMES; i++)
+                        if (!stack[i].getClassName().startsWith("android.os.StrictMode"))
+                            frames.put(stack[i].toString());
+                    finding = new JSONObject()
+                                  .put("kind", kind)
+                                  .put("site", SlowWork.site(stack))
+                                  .put("screen", Diagnostics.screenNow())
+                                  .put("page", Diagnostics.openPage())
+                                  .put("stack", frames)
+                                  .put("times", 0);
+                    FINDINGS.put(key, finding);
+                }
+                finding.put("times", finding.getInt("times") + 1);
+            }
+            catch (JSONException impossible)
+            {
+                throw new IllegalStateException(impossible);
+            }
+        }
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent)
+    {
+        String ask = intent.getStringExtra("ask");
+        try
+        {
+            if ("state".equals(ask))
+                answer(state());
+            else if ("setup".equals(ask))
+                answer(setUp(context, intent.getStringExtra("roots")));
+            else if ("library".equals(ask))
+                later(context, HealthProbe::library);
+            else if ("findings".equals(ask))
+                answer(findings());
+            else
+                answer(new JSONObject().put("error", "ask: state, setup, library or findings"));
+        }
+        catch (JSONException | RuntimeException failed)
+        {
+            setResult(1, String.valueOf(failed), null);
+        }
+    }
+
+    private interface Reading
+    {
+        JSONObject read(Context context) throws JSONException;
+    }
+
+    private void later(Context context, Reading reading)
+    {
+        PendingResult result = goAsync();
+        new Thread(() -> {
+            try
+            {
+                result.setResult(0, reading.read(context).toString(), null);
+            }
+            catch (JSONException | RuntimeException failed)
+            {
+                result.setResult(1, String.valueOf(failed), null);
+            }
+            result.finish();
+        }, "HealthProbe").start();
+    }
+
+    private void answer(JSONObject words)
+    {
+        setResult(0, words.toString(), null);
+    }
+
+    /** Where the remote is: the window in front, what has focus, and roughly how much is on the page. */
+    private static JSONObject state() throws JSONException
+    {
+        JSONObject state = new JSONObject()
+                               .put("screen", Diagnostics.screenNow())
+                               .put("page", Diagnostics.openPage())
+                               .put("uptime", SystemClock.uptimeMillis());
+        List<View> windows = WindowInspector.getGlobalWindowViews();
+        state.put("windows", windows.size());
+        for (View window : windows)
+        {
+            if (!window.hasWindowFocus())
+                continue;
+            int[] seen = new int[2];
+            count(window, seen);
+            state.put("texts", seen[0]).put("views", seen[1]);
+            View focused = window.findFocus();
+            if (focused != null)
+                state.put("focus", focus(focused));
+        }
+        return state;
+    }
+
+    private static JSONObject focus(View view) throws JSONException
+    {
+        Rect box = new Rect();
+        view.getGlobalVisibleRect(box);
+        Object tag = view.getTag(R.id.preview_diagnostic_semantic);
+        if (!(tag instanceof String))
+            tag = view.getTag();
+        StringBuilder words = new StringBuilder();
+        words(view, words);
+        return new JSONObject()
+            .put("type", view.getClass().getSimpleName())
+            .put("tag", tag instanceof String ? tag : "")
+            .put("says", view.getContentDescription() == null ? "" : view.getContentDescription().toString())
+            .put("words", words.toString())
+            .put("box", box.flattenToString());
+    }
+
+    private static void words(View view, StringBuilder into)
+    {
+        if (view.getVisibility() != View.VISIBLE || into.length() > 80)
+            return;
+        if (view instanceof TextView && ((TextView) view).length() > 0)
+            into.append(into.length() == 0 ? "" : " · ").append(((TextView) view).getText());
+        if (view instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
+                words(((ViewGroup) view).getChildAt(i), into);
+    }
+
+    private static void count(View view, int[] seen)
+    {
+        if (view.getVisibility() != View.VISIBLE || view.getAlpha() == 0)
+            return;
+        seen[1]++;
+        if (view instanceof TextView && ((TextView) view).length() > 0 && view.getGlobalVisibleRect(new Rect()))
+            seen[0]++;
+        if (view instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
+                count(((ViewGroup) view).getChildAt(i), seen);
+    }
+
+    /** What Files' Save does for a first library: its folders, then a scan. */
+    private static JSONObject setUp(Context context, String folders) throws JSONException
+    {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        Set<String> roots = new LinkedHashSet<>(Arrays.asList(folders.split(",")));
+        boolean saved = prefs.edit()
+                            .putStringSet("supernova_library_roots", roots)
+                            .putBoolean("supernova_library_policy_initialized", true)
+                            .putBoolean("supernova_onboarding_complete", true)
+                            .commit();
+        new Handler(Looper.getMainLooper()).post(() -> PreviewLibraryScan.request(context));
+        return new JSONObject().put("saved", saved).put("roots", new JSONArray(roots));
+    }
+
+    /** How much of the made-up library is in, and how much of it has its details. */
+    private static JSONObject library(Context context) throws JSONException
+    {
+        JSONObject library = new JSONObject();
+        library.put("videos", rows(context, null));
+        library.put("matched", rows(context, VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_ID + ">0"));
+        return library;
+    }
+
+    private static int rows(Context context, String where)
+    {
+        try (Cursor cursor = context.getContentResolver().query(VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
+                                                                new String[] {VideoStore.Video.VideoColumns._ID}, where,
+                                                                null, null))
+        {
+            return cursor == null ? -1 : cursor.getCount();
+        }
+    }
+
+    private static JSONObject findings() throws JSONException
+    {
+        synchronized (FINDINGS)
+        {
+            JSONArray all = new JSONArray();
+            for (JSONObject finding : FINDINGS.values())
+                all.put(finding);
+            return new JSONObject().put("findings", all);
+        }
+    }
+}
