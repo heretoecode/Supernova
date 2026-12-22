@@ -278,7 +278,10 @@ public final class ConnectionFormPage extends LinearLayout
 
     /** Row height: 32 (was 46) so every row, the switches and both buttons fit on one 1080p screen (FL4). */
     static final int ROW_DP = 32;
-    /** Wide enough for "Encryption (HTTPS)" and "Remember password" whole (render check, 19 Nov 2026). */
+    /**
+     * The names' column: the values start after it. A longer name takes the room it needs (R283: "Remember password"
+     * lost its last letter), which only the switch rows have, whose switch sits at the far right.
+     */
     static final int LABEL_DP = 166;
 
     private void build()
@@ -535,7 +538,9 @@ public final class ConnectionFormPage extends LinearLayout
         TextView name = text(label, 16, SupernovaStyle.TEXT_SECONDARY);
         // Every row has an icon (FILES.md).
         PreviewIcon.apply(name, rowIcon(label), 14);
-        row.addView(name, new LayoutParams(dp(LABEL_DP), -2));
+        name.setTag("form.name");
+        name.setMinWidth(dp(LABEL_DP));
+        row.addView(name, new LayoutParams(-2, -2));
         return row;
     }
 

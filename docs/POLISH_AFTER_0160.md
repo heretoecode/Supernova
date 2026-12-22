@@ -9,3 +9,4 @@ onboarding, then the owner's fresh install and restore test.
 
 | Date | Page | Tweak | From |
 | --- | --- | --- | --- |
+| 22 Dec | Files › Connections › New connection | The Port row's value is cut: "443 · the usual port with encry…". Shorter words, e.g. "443 · usual with encryption" | Claude, the picture tests (0.160.5) |

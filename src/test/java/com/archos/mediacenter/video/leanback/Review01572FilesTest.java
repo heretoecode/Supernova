@@ -8,6 +8,7 @@ import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
@@ -281,6 +282,7 @@ public class Review01572FilesTest
             settle(nav);
             assertInFiles(nav, page, "Opening the connection form");
             save(nav, "01572-files-14c-connection-form");
+            assertNamesWhole(page);
             // Type first: OK opens a menu with the four kinds (FILES.md tv/12c); SFTP chosen from it.
             View type = page.findViewWithTag("files.form.type");
             assertNotNull(type);
@@ -588,6 +590,25 @@ public class Review01572FilesTest
         if (view == null)
             return "none";
         return view.getClass().getSimpleName() + " '" + view.getContentDescription() + "'";
+    }
+
+    /** R283: "Remember password" had lost its last letter; no row's name may be cut. */
+    private static void assertNamesWhole(View view)
+    {
+        if ("form.name".equals(view.getTag()))
+        {
+            TextView name = (TextView)view;
+            float words = name.getPaint().measureText(name.getText().toString());
+            int room = name.getWidth() - name.getCompoundPaddingLeft() - name.getCompoundPaddingRight();
+            assertTrue(name.getText() + " is cut: " + words + " px of words in " + room, words <= room);
+        }
+        if (view instanceof ViewGroup)
+        {
+            for (int i = 0; i < ((ViewGroup)view).getChildCount(); i++)
+            {
+                assertNamesWhole(((ViewGroup)view).getChildAt(i));
+            }
+        }
     }
 
     private static View byDescription(View view, String start)
