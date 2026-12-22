@@ -1,7 +1,7 @@
 package com.archos.mediacenter.video.leanback;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -13,6 +13,8 @@ import static org.mockito.Mockito.when;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import androidx.leanback.widget.HorizontalGridView;
 import androidx.leanback.widget.ListRowPresenter;
@@ -26,6 +28,8 @@ import com.archos.mediacenter.video.utils.OnlineSubtitles;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -34,7 +38,6 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.util.ReflectionHelpers;
 
 /** 0.160.3: faults the code scanners found in the app; each of these ended in a crash or an open file. */
 @RunWith(RobolectricTestRunner.class)
@@ -64,16 +67,31 @@ public class HealthCheckFindingsTest
     @Test
     public void aPageTakesItsSettingsFromTheApp()
     {
-        Activity page = Robolectric.buildActivity(SettingsPage.class).get();
-        assertSame(PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()),
+        Application app = RuntimeEnvironment.getApplication();
+        List<String> looked = new ArrayList<>();
+        SettingsPage page = new SettingsPage();
+        page.attachBaseContext(new ContextWrapper(app) {
+            @Override
+            public SharedPreferences getSharedPreferences(String name, int mode)
+            {
+                looked.add(name);
+                return super.getSharedPreferences(name, mode);
+            }
+        });
+        assertSame(PreferenceManager.getDefaultSharedPreferences(app),
                    PreferenceManager.getDefaultSharedPreferences(page));
         page.getSharedPreferences("files_library_care", Context.MODE_PRIVATE);
-        assertNull(ReflectionHelpers.getField(page.getBaseContext(), "mSharedPrefsPaths"));
+        assertEquals(List.of(), looked);
     }
 
     /** Any of the app's own pages, before it draws anything. */
     public static final class SettingsPage extends LeanbackActivity
     {
+        @Override
+        protected void attachBaseContext(Context base)
+        {
+            super.attachBaseContext(base);
+        }
     }
 
     /** A row asked to choose a card before its cards arrive waits for them. */
