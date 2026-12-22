@@ -7,10 +7,8 @@ import static org.junit.Assert.fail;
 
 import android.app.Application;
 import com.archos.medialib.ServiceCalls;
-import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetAddress;
-import java.net.InetSocketAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,6 +17,10 @@ import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
+import okhttp3.mockwebserver.Dispatcher;
+import okhttp3.mockwebserver.MockResponse;
+import okhttp3.mockwebserver.MockWebServer;
+import okhttp3.mockwebserver.RecordedRequest;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -31,21 +33,25 @@ import org.robolectric.annotation.Config;
 @Config(application = Application.class, sdk = 30)
 public class ServiceAnswersTest
 {
-    private HttpServer server;
+    private MockWebServer server;
     private OkHttpClient client;
     private final List<String> told = new ArrayList<>();
 
     @Before
     public void open() throws Exception
     {
-        server = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0);
-        server.createContext("/", exchange -> {
-            String path = exchange.getRequestURI().getPath();
-            int status = path.contains("busy") ? 429 : path.contains("missing") ? 404 : 200;
-            exchange.sendResponseHeaders(status, -1);
-            exchange.close();
+        server = new MockWebServer();
+        server.setDispatcher(new Dispatcher()
+        {
+            @Override
+            public MockResponse dispatch(RecordedRequest request)
+            {
+                String path = String.valueOf(request.getPath());
+                return new MockResponse().setResponseCode(path.contains("busy") ? 429
+                                                              : path.contains("missing") ? 404 : 200);
+            }
         });
-        server.start();
+        server.start(InetAddress.getByName("127.0.0.1"), 0);
         client = new OkHttpClient.Builder()
             .addInterceptor(ServiceCalls.watch())
             .dns(host -> {
@@ -59,16 +65,16 @@ public class ServiceAnswersTest
     }
 
     @After
-    public void close()
+    public void close() throws Exception
     {
         ServiceCalls.listen(null);
-        server.stop(0);
+        server.shutdown();
         RequestMinutes.reset();
     }
 
     private void ask(String host, String path) throws IOException
     {
-        String url = "http://" + host + ":" + server.getAddress().getPort() + path;
+        String url = "http://" + host + ":" + server.getPort() + path;
         try (Response answer = client.newCall(new Request.Builder().url(url).build()).execute())
         {
             assertTrue(answer.code() > 0);

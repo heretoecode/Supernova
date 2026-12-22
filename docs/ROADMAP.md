@@ -391,7 +391,7 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
   quota shown) (30 Nov; with Seerr)
 - Night mode / clearer dialogue; Rate it when it ends (Trakt) (30 Nov)
 - Jellyfin and the *arr apps: delete through Sonarr / Radarr, watched state with Jellyfin (30 Nov; low priority)
-- Finer settings, compared with Plozz (owner, 25 Nov; candidates listed, chosen at the Settings review)
+- **[Drawn 22 Dec, waiting for the owner's look: `design/FINER_SETTINGS.md`, F1–F25]** Finer settings, compared with Plozz, Infuse, Kodi and Just Player
 
 ### Planned
 

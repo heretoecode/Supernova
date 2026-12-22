@@ -537,3 +537,9 @@ recheck only what NOVA adds after 25 Nov (CLAUDE.md).
     behaviour (focus jumps, timing, flicker).
 - Push check: after every push confirm `git ls-remote` matches HEAD (a restart once left commits unpushed).
 - Owner's notes while Claude is unavailable: `docs/INBOX.md` or a GitHub issue titled "Inbox: …".
+- **22 Dec, late (discussion 13 continued):** Discover and request (Seerr) drawn, 12 frames, `pages/DISCOVER_REQUEST.md`;
+  finer settings compared and all 25 drawn, `design/FINER_SETTINGS.md`. Both wait for the owner's look; neither is in
+  the coding brief yet. Drive folders split by feature (owner asked). The AI feature lists (Gemini, ChatGPT) were
+  triaged: shortlist of 11 in the chat (Surprise me, gentler HDR subtitles, "What did they say?", worth upgrading,
+  QR typing, back after a while, bookmarks, viewing year, PIN per user, playing at its best, go to a time); the owner
+  hasn't chosen yet. Mark a moment found already built (Menu ×3, #108 not-proven).
