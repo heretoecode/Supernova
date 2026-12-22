@@ -735,11 +735,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     Intent browserIntent = new Intent(Intent.ACTION_VIEW, ((ScraperTrailer) item).getUrl());
                     ActivityInfo activityInfo = browserIntent.resolveActivityInfo(
                         getActivity().getPackageManager(), PackageManager.MATCH_DEFAULT_ONLY);
-                    if (activityInfo == null)
-                        if (log.isDebugEnabled())
-                            log.debug("onCreate.onItemClicked: activity identified null");
-                        else if (log.isDebugEnabled())
-                            log.debug("onCreate.onItemClicked: activity identified {}", activityInfo.processName);
                     if (activityInfo != null) {
                         // not used to exclude !activityInfo.processName.equals("com.google.android.tv.frameworkpackagestubs") but was preventing opening youtube on ADTV
                         if (log.isDebugEnabled())
@@ -2892,11 +2887,13 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     //---------------------------------------------------
 
     private void deleteFile_async(Video video) {
+        if (video == null) // the file went while the question was on screen
+            return;
         if (log.isDebugEnabled())
             log.debug("deleteFile_async: {}", video.getFileUri());
         delete = new Delete(this, getActivity());
         deleteOperation = Delete.OP_SINGLE_FILE;
-        deleteFileSize = video != null ? video.getSize() : 0L;
+        deleteFileSize = video.getSize();
         if (deleteFileSize > 0) {
             delete.setCurrentVideoFileToDeleteSize(deleteFileSize);
         }

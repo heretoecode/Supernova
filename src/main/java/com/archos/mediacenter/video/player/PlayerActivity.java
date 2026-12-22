@@ -3128,13 +3128,14 @@ public class PlayerActivity extends AppCompatActivity
             tvmAutoSkip.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v)
                 {
-                    boolean enabled = !PlayerService.sPlayerService.segmentSkippingEnabled();
-                    PlayerService.sPlayerService.segmentOverride(enabled);
+                    PlayerService service = PlayerService.sPlayerService;
+                    if (service == null) // playback stopped while the menu was open
+                        return;
+                    boolean enabled = !service.segmentSkippingEnabled();
+                    service.segmentOverride(enabled);
                     tvmAutoSkip.setChecked(enabled);
-                    if (enabled && PlayerService.sPlayerService != null)
-                    {
-                        PlayerService.sPlayerService.fetchIntroDbIfNeeded();
-                    }
+                    if (enabled)
+                        service.fetchIntroDbIfNeeded();
                 }
             });
 

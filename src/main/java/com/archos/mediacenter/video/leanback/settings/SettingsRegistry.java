@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback.settings;
 
 import android.content.Context;
+import android.text.TextUtils;
 import androidx.preference.*;
 import com.archos.mediacenter.video.streaming.StreamingRepository;
 import java.io.ByteArrayOutputStream;
@@ -132,7 +133,7 @@ final class SettingsRegistry {
     private static Preference findTitle(PreferenceGroup group, String title) {
         for (int i = 0; i < group.getPreferenceCount(); i++) {
             Preference p = group.getPreference(i);
-            if (title.contentEquals(p.getTitle()))
+            if (TextUtils.equals(title, p.getTitle()))
                 return p;
             if (p instanceof PreferenceGroup) {
                 Preference match = findTitle((PreferenceGroup)p, title);

@@ -16,7 +16,7 @@ package com.archos.mediacenter.video.leanback.details;
 
 import androidx.leanback.widget.ListRowPresenter;
 import androidx.leanback.widget.RowPresenter;
-import android.util.Log;
+import androidx.recyclerview.widget.RecyclerView;
 import android.view.ViewGroup;
 
 /**
@@ -41,18 +41,13 @@ public class SelectableListRowPresenter extends ListRowPresenter {
         super.onBindRowViewHolder(holder, item);
 
         setSelectedPosition((ListRowPresenter.ViewHolder)holder,((SelectableListRow)item).getStartingSelectedPosition());
-        Log.d("changedebug", "onBindRowViewHolder " + ((ListRowPresenter.ViewHolder) holder).getGridView().getAdapter().getItemCount());
-
     }
 
-
     public void setSelectedPosition(ViewHolder item, int i) {
-        Log.d("changedebug", "setSelectedPosition "+i);
-
-        if(item!=null&&item.getGridView()!=null&&item.getGridView().getAdapter()!=null&&item.getGridView().getAdapter().getItemCount()>i) {
+        if (item == null || item.getGridView() == null)
+            return;
+        RecyclerView.Adapter<?> cards = item.getGridView().getAdapter();
+        if (cards != null && cards.getItemCount() > i)
             item.getGridView().setSelectedPosition(i);
-            Log.d("changedebug", "selecting "+i);
-
-        }
     }
 }

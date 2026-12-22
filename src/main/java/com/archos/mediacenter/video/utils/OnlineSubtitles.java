@@ -329,10 +329,10 @@ public final class OnlineSubtitles {
             FileEditor editor = FileEditorFactory.getFileEditorForUrl(Uri.parse(beside), host);
             if (editor.exists())
                 return SubtitleReplacement.confirm(host, new Handler(Looper.getMainLooper()), cancelled);
-            OutputStream probe = editor.getOutputStream();
-            probe.write(0);
-            probe.flush();
-            probe.close();
+            try (OutputStream probe = editor.getOutputStream()) {
+                probe.write(0);
+                probe.flush();
+            }
             return editor.exists();
         } catch (Exception failure) {
             return false;
