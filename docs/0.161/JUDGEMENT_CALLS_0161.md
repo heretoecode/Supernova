@@ -50,3 +50,55 @@ changes.
 12. UPnP servers aren't offered: they don't give the file itself, only a stream.
 13. The notice follows RULES §7b (Understood first, the line that runs down). The older Undo notices don't yet; noted
     on `docs/POLISH_AFTER_0160.md`.
+
+## Users and tags (#105)
+**Who is watching**
+1. The user icon stays hidden until Supernova is set up. After a switch, Home is drawn afresh and any other page is
+   opened anew; the remote stays on the icon.
+2. After four hours away the device's default user is back, as if Supernova had just been opened.
+3. The drawings mention a watchlist. Supernova has none of its own (Trakt's belongs to each user's account), so the
+   words say "Progress reset" and "Each person gets their own progress and Continue Watching".
+4. What was watched before users arrived is Me's. A place kept beside a file on the network is the default user's
+   alone.
+5. "Watch without Alex?" isn't asked for something you are part-way through or have watched, nor for a title that is
+   also yours. With more than two people the buttons read "Wait for them" and "We're all here".
+
+**Guest**
+6. Also locked for Guest: Customise Home, moving and hiding rows, editing or adding a page of your own, Artwork and
+   Edit users and tags. For these the notice says "Guest watches anything; changes nothing."
+7. **Clear guest** is carried out when its notice goes, so Undo keeps everything as it was.
+8. In onboarding Guest starts switched off. Left out, "Add Guest" waits in Edit users and tags.
+
+**Groups**
+9. "Also in" shows only while adding a user; later it is changed from the group.
+10. A new group exists once it has a name and two people. Groups have no Trakt row.
+11. Deleting someone from a group of two deletes the group too. "Move to …" offers the groups that stay, then other
+    groups, then people, then Leave untagged.
+
+**Tags and suggestions**
+12. New titles are those of the last four weeks. The row has a second button, "Show them", for the list.
+13. "Tag them" shows just those titles on Movies (or TV Shows when there are no films); Done goes back to Library
+    Care.
+14. New tags are offered from collections, studios, directors and a fixed list of subjects, at most three at a time. A
+    very large studio never makes one.
+15. "Only Alex watches this" isn't suggested for the device's default user, who watches most things alone.
+16. A Fix match copies users and tags to the new title; the old name keeps them, should the match be put back.
+17. In select mode, "Select all" turns into "Untick all"; holding OK does nothing there. It is also in list view's
+    toolbar.
+18. The Tags list says "3 of 8" beside a tag only some of the ticked titles have.
+
+**Pages**
+19. In Filters another user starts at Hide; Off brings theirs back; Only shows nothing else. Several Onlys add up; a
+    user and a tag together narrow it down. The choices belong to whoever made them.
+20. The users and tags groups appear in Filters once there is another user or a tag, and the page's line only when
+    something is hidden.
+21. A tag's row on Home sits under Continue Watching and Watch Next, newest first, at most 50 titles. It is moved and
+    hidden from Edit a tag, not on Home.
+22. Details shows as many users and tags as the description is wide, then "+2".
+23. The long-press menu on More Like This has Playback, watch status and Tags; not Add to Watch Next.
+24. The folder picker starts from the folders your library uses, since only their videos can be given to anyone.
+
+**Backup**
+25. Everyone's watch history goes in when Viewing history is chosen, folder rules when locations are, and Trakt
+    sign-ins never. Restoring users and tags without the history keeps what each remaining user watched here.
+26. In the restore list, "Filenames and locations" shares its row with what is left over.

@@ -2190,15 +2190,8 @@ public final class PreviewPages extends FrameLayout {
                 cells.add(new Cell(HERO, "Featured", HomePlaceholder.Kind.HERO));
             if (featured() != null)
                 cells.add(new Cell(HERO, "Featured", featured()));
-            List<Entry> continuing = new ArrayList<>(snapshot.continuingMovies);
-            continuing.addAll(snapshot.continuingShows);
-            continuing.sort(Comparator.comparingLong((Entry e) -> e.playedAt).reversed());
             PreviewHomeRows home = new PreviewHomeRows(getContext());
-            Set<String> continuingKeys = new HashSet<>();
-            for (Entry e : continuing)
-                continuingKeys.add(e.key());
-            continuing.removeIf(home::dismissed);
-            home.supersedeWatchNext(continuingKeys);
+            HomeRowTitles titles = new HomeRowTitles(home, snapshot, discovery);
             boolean tagged = false;
             for (PreviewHomeRows.Row row : home.rows) {
                 if (!tagged && !row.id.equals("continue") && !row.id.equals("watchnext")) {
@@ -2211,40 +2204,11 @@ public final class PreviewPages extends FrameLayout {
                     traktRow(row);
                     continue;
                 }
-                List<Entry> entries = new ArrayList<>();
-                String name = row.name;
-                switch (row.id) {
-                case "continue":
-                    entries = new ArrayList<>(continuing);
-                    break;
-                case "recent":
-                    for (Entry e : snapshot.recent)
-                        if (!e.started && !continuingKeys.contains(e.key()) && entries.size() < 50)
-                            entries.add(e);
-                    break;
-                case "trending":
-                    entries = discovery.matches(snapshot, true);
-                    break;
-                case "popular":
-                    entries = discovery.matches(snapshot, false);
-                    break;
-                case "watched":
-                    entries = snapshot.watched;
-                    break;
-                case "similar":
-                    Entry seed = snapshot.played.isEmpty() ? null : snapshot.played.get(0);
-                    if (seed != null) {
-                        entries = PreviewDiscovery.similar(seed, snapshot);
-                        name = "Because You Watched " + displayName(seed);
-                    }
-                    break;
-                default:
-                    entries = home.members(row, snapshot);
-                }
+                List<Entry> entries = titles.of(row);
                 if (!row.custom() && !row.id.equals("watchnext"))
                     entries = new ArrayList<>(entries.subList(0, Math.min(15, entries.size())));
                 int before = cells.size();
-                rail(name, entries);
+                rail(titles.name(row), entries);
                 if (cells.size() > before) {
                     cells.get(cells.size() - 1).homeRowId = row.id;
                     cells.get(before).homeRowId = row.id;

@@ -67,6 +67,7 @@ public final class PortableSettingsRegistry {
         rules(Category.LIBRARY, Type.BOOLEAN,
             "hide_watched sort_ignore_articles remember_library_views enable_auto_scrap_key network_nfo_parse scrape_from_database_key nfo_export_auto enable_adult_scrap_key smart_recently_rows hide_trailer_row show_by_rating separate_anime_movie_show show_last_added_row show_last_played_row show_watching_up_next_row show_all_movies_row show_documentaries show_all_tv_shows_row show_all_animes_row");
         rules(Category.LIBRARY, Type.BOOLEAN, "supernova_hide_spoilers supernova_watch_device");
+        rules(Category.LIBRARY, Type.BOOLEAN, "supernova_home_screen supernova_home_screen_play_next");
         rules(Category.LIBRARY, Type.CHOICE, "supernova_look_for_new supernova_skip_small_mb");
         rules(Category.LIBRARY, Type.NAMES, "supernova_skip_folders supernova_skip_folder_names");
         rules(Category.LIBRARY, Type.LANGUAGE, "favScraperLang");

@@ -27,6 +27,10 @@ final class FileRows
     static final String ROW = "files.row";
     /** Row height (mock-up network-files-tabs/39: 96px at 1080p). */
     static final int ROW_HEIGHT_DP = 48;
+    /** Two figures side by side: each keeps its own column (network-stats-v1/tv/01: 268px at 1080p). */
+    static final int FIGURE_DP = 134;
+    /** The soft red of a line that is worth a look. */
+    static final int WORTH_A_LOOK = 0xFFFF9A8A;
 
     private final Context context;
 
@@ -234,6 +238,36 @@ final class FileRows
         statRow(column, icon, name, line, value, "", first);
     }
 
+    /** A section's plain sentence, straight under its heading and in line with it. */
+    void note(LinearLayout column, String words)
+    {
+        TextView note = text(words, 13.5f, FilesPage.SECOND_LINE);
+        LayoutParams size = new LayoutParams(-2, -2);
+        size.bottomMargin = SupernovaStyle.dp(context, 12);
+        column.addView(note, size);
+    }
+
+    /** "1.4 TB", as sizes read everywhere in Files. */
+    String size(long bytes)
+    {
+        return android.text.format.Formatter.formatShortFileSize(context, bytes);
+    }
+
+    /** One figure at the right of a fact row, stacked over a quieter word or count ("92 MB/s" over "average speed"). */
+    static final class Figure
+    {
+        final String value;
+        final String under;
+        final int underColour;
+
+        Figure(String value, String under, int underColour)
+        {
+            this.value = value;
+            this.under = under;
+            this.underColour = underColour;
+        }
+    }
+
     /**
      * One read-only fact row of Your Library (FILES.md, tv/22 v2): nothing focusable (Down / Up scroll the tab); the
      * value on the right is stacked over a quieter one ("1.4 TB" over "212 videos"), so sizes line up in one column.
@@ -241,37 +275,43 @@ final class FileRows
     void statRow(LinearLayout column, String icon, String name, String line, String value, String under,
                          boolean first)
     {
+        LinearLayout row = statRow(column, icon, name, line, FilesPage.SECOND_LINE,
+                                   new Figure(value, under, FilesPage.SECOND_LINE));
+        if (first)
+        {
+            row.setTag("files.stat.first");
+        }
+    }
+
+    /** A fact row with any number of figures; every one but the last starts from its own column. */
+    LinearLayout statRow(LinearLayout column, String icon, String name, String line, int lineColour, Figure... figures)
+    {
         LinearLayout row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setFocusable(false);
         row.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         int pad = SupernovaStyle.dp(context, SIDE_DP);
         row.setPadding(pad, 0, pad, 0);
-        row.setContentDescription(under.isEmpty() ? name + ", " + value : name + ", " + value + ", " + under);
         TextView mark = new TextView(context);
         PreviewIcon.apply(mark, icon, 16);
         row.addView(mark, new LayoutParams(SupernovaStyle.dp(context, ICON_DP), -2));
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
         words.addView(text(name, 18, Color.WHITE));
-        words.addView(text(line, 13.5f, FilesPage.SECOND_LINE));
+        words.addView(text(line, 13.5f, lineColour));
         row.addView(words, new LayoutParams(0, -2, 1));
-        LinearLayout figures = new LinearLayout(context);
-        figures.setOrientation(LinearLayout.VERTICAL);
-        figures.setGravity(Gravity.END);
-        TextView figure = text(value, 15, Color.WHITE);
-        figure.setGravity(Gravity.END);
-        figure.setFontFeatureSettings("tnum");
-        figure.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-        figures.addView(figure);
-        if (!under.isEmpty())
+        StringBuilder spoken = new StringBuilder(name);
+        for (Figure figure : figures)
         {
-            TextView quiet = text(under, 13.5f, FilesPage.SECOND_LINE);
-            quiet.setGravity(Gravity.END);
-            quiet.setFontFeatureSettings("tnum");
-            figures.addView(quiet);
+            spoken.append(", ").append(figure.value);
+            if (!figure.under.isEmpty())
+            {
+                spoken.append(", ").append(figure.under);
+            }
+            int width = figures.length == 1 ? -2 : SupernovaStyle.dp(context, FIGURE_DP);
+            row.addView(stacked(figure), new LayoutParams(width, -2));
         }
-        row.addView(figures, new LayoutParams(-2, -2));
+        row.setContentDescription(spoken);
         Object previous = column.getChildCount() == 0 ? null : column.getChildAt(column.getChildCount() - 1).getTag();
         if (previous instanceof String && ((String) previous).startsWith(ROW))
         {
@@ -281,8 +321,29 @@ final class FileRows
             divider.setAlpha(0.5f);
             column.addView(divider, new LayoutParams(-1, Math.max(1, SupernovaStyle.dp(context, 1))));
         }
-        row.setTag(first ? "files.stat.first" : ROW);
+        row.setTag(ROW);
         column.addView(row, new LayoutParams(-1, SupernovaStyle.dp(context, ROW_HEIGHT_DP)));
+        return row;
+    }
+
+    private LinearLayout stacked(Figure figure)
+    {
+        LinearLayout figures = new LinearLayout(context);
+        figures.setOrientation(LinearLayout.VERTICAL);
+        figures.setGravity(Gravity.END);
+        TextView value = text(figure.value, 15, Color.WHITE);
+        value.setGravity(Gravity.END);
+        value.setFontFeatureSettings("tnum");
+        value.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        figures.addView(value);
+        if (!figure.under.isEmpty())
+        {
+            TextView quiet = text(figure.under, 13.5f, figure.underColour);
+            quiet.setGravity(Gravity.END);
+            quiet.setFontFeatureSettings("tnum");
+            figures.addView(quiet);
+        }
+        return figures;
     }
 
     void divider(LinearLayout column)

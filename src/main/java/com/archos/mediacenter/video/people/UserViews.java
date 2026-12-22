@@ -67,6 +67,15 @@ public final class UserViews
         return lastView;
     }
 
+    /**
+     * The library as another user may see it, for something kept for them alone (their rows on the Shield's home
+     * screen). Its progress is still that of whoever is watching.
+     */
+    public static Snapshot as(Context context, Snapshot library, Person user)
+    {
+        return view(library.whole == null ? library : library.whole, People.of(context), user);
+    }
+
     static Snapshot view(Snapshot whole, People people, Person viewer)
     {
         Snapshot view = new Snapshot();

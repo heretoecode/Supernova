@@ -14,7 +14,7 @@ final class DiagnosticFeatures
     static String all(List<JSONObject> window)
     {
         return settingUp(window) + traktRows(window) + screensaver(window) + copies(window)
-            + people(window);
+            + people(window) + homeScreen(window);
     }
 
     /** Setting Supernova up on Home: the way taken, and how it ended or where it was left. */
@@ -169,6 +169,71 @@ final class DiagnosticFeatures
         if (missed > 0)
             text.append("  Pictures that couldn't be read: ").append(missed)
                 .append(missed > pictures ? " · FINDING\n" : "\n");
+        return text.append('\n').toString();
+    }
+
+    /** Supernova on the Shield's home screen: what was put there, what Android refused, and what was opened there. */
+    static String homeScreen(List<JSONObject> window)
+    {
+        int updates = 0;
+        int written = 0;
+        int refused = 0;
+        int allowed = 0;
+        int takenOff = 0;
+        int opened = 0;
+        int played = 0;
+        int gone = 0;
+        int problems = 0;
+        long slowest = 0;
+        JSONObject last = null;
+        for (JSONObject record : window)
+        {
+            switch (record.optString("event"))
+            {
+                case "home_screen_updated" ->
+                {
+                    updates++;
+                    written += record.optInt("written");
+                    slowest = Math.max(slowest, record.optLong("elapsed_ms"));
+                    last = record;
+                }
+                case "home_screen_row_asked" ->
+                {
+                    allowed += record.optBoolean("allowed") ? 1 : 0;
+                    refused += record.optBoolean("allowed") ? 0 : 1;
+                }
+                case "home_screen_row_taken_off" -> takenOff++;
+                case "home_screen_opened" ->
+                {
+                    opened++;
+                    played += record.optString("how").equals("play") ? 1 : 0;
+                    gone += record.optBoolean("found") ? 0 : 1;
+                }
+                case "home_screen_failed", "home_screen_row_failed", "home_screen_unread" -> problems++;
+                default ->
+                {
+                }
+            }
+        }
+        if (updates + refused + allowed + takenOff + opened + problems == 0)
+            return "On the Shield's home screen: nothing since the last report\n\n";
+        StringBuilder text = new StringBuilder("On the Shield's home screen\n  Updates: ").append(updates);
+        if (last != null)
+            text.append(", ").append(written).append(" titles or rows written; the slowest took ").append(slowest)
+                .append(" ms\n  Last one ").append(DiagnosticReportWindow.when(last.optLong("utc_ms"))).append(" (")
+                .append(last.optString("why")).append("): ").append(last.optInt("rows")).append(" rows, ")
+                .append(last.optInt("titles")).append(" titles, ").append(last.optInt("play_next"))
+                .append(" in Play Next");
+        text.append("\n  Rows Android was asked for: ").append(allowed + refused).append(", refused ").append(refused);
+        if (takenOff > 0)
+            text.append("\n  Rows taken off on the Shield: ").append(takenOff);
+        text.append("\n  Titles opened from there: ").append(opened).append(", of which ").append(played)
+            .append(" in Play Next");
+        if (gone > 0)
+            text.append("; ").append(gone).append(" had left the library");
+        text.append('\n');
+        if (problems > 0)
+            text.append("  Problems: ").append(problems).append(" · FINDING\n");
         return text.append('\n').toString();
     }
 

@@ -71,7 +71,7 @@ import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewSeriesJourney;
 import com.archos.mediacenter.video.leanback.PreviewVariants;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
-import com.archos.mediacenter.video.leanback.channels.ChannelManager;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.people.Viewer;
 import com.archos.mediacenter.video.utils.MiscUtils;
 import com.archos.mediacenter.video.utils.SubtitleDiscovery;
@@ -1818,7 +1818,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                             sendBroadcast(intent);
                         }
                         else
-                            ChannelManager.refreshChannels(this);
+                            HomeScreen.played(this);
                 }
             }
         }

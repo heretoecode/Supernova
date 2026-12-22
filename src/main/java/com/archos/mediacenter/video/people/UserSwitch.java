@@ -14,6 +14,7 @@ import com.archos.mediacenter.utils.videodb.IndexHelper;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediaprovider.video.ViewerProgress;
 
@@ -131,6 +132,7 @@ public final class UserSwitch
         }
         PreviewLibraryLoader.invalidateHistoryCache(app);
         People.viewerChanged();
+        HomeScreen.userChanged(app);
         return true;
     }
 

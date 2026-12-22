@@ -7,7 +7,6 @@ import android.widget.TextView;
 import com.archos.mediacenter.video.leanback.FloatingPanel;
 import com.archos.mediacenter.video.leanback.IconPicker;
 import com.archos.mediacenter.video.leanback.PickerIcons;
-import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.people.Tag;
 import com.archos.mediacenter.video.people.Viewer;
@@ -195,10 +194,9 @@ final class TagPanel
 
     private void delete(String comes)
     {
-        PreviewDialog.warning(context, "Delete " + tag.name + "?", comes + ".", "Keep " + tag.name,
-                              "Delete " + tag.name, () -> sheet.go(() -> {
-                                  people.deleteTag(tag.id);
-                                  back.accept(0);
-                              }));
+        sheet.go(() -> Sheet.delete(context, tag.name, comes + ".", () -> build("people.delete"), () -> {
+            people.deleteTag(tag.id);
+            back.accept(0);
+        }));
     }
 }

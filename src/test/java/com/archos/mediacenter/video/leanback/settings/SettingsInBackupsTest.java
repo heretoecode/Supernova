@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.HideSpoilers;
 import com.archos.mediacenter.video.leanback.PlayWhichCopy;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.screensaver.Screensaver;
 import com.archos.mediacenter.video.player.ForeignPartsOverlay;
 import com.archos.mediacenter.video.player.HearingSubtitles;
@@ -54,6 +55,8 @@ public class SettingsInBackupsTest
     /** Folders and files of this one device. */
     private static final Set<String> THIS_DEVICE = Set.of("subtitle_default_font", "subtitle_fonts_folder_uri",
                                                           "supernova_backups_folder");
+    /** Rows of this one device's own home screen: another device's Android has not been asked about them. */
+    private static final Set<String> THIS_HOME_SCREEN = Set.of(HomeScreen.ROWS, HomeScreen.FOR);
 
     private static SharedPreferences prefs(String name)
     {
@@ -73,7 +76,8 @@ public class SettingsInBackupsTest
                 for (String row : SettingsLayout.keys(tab, section))
                 {
                     boolean known = ACTIONS.contains(row) || SHOWN_THE_OTHER_WAY.contains(row)
-                        || SIGN_INS.contains(row) || THIS_DEVICE.contains(row);
+                        || SIGN_INS.contains(row) || THIS_DEVICE.contains(row)
+                        || THIS_HOME_SCREEN.contains(row);
                     String key = row.replace("{country}", "GB");
                     if (!known && PortableSettingsRegistry.rule(key) == null)
                     {

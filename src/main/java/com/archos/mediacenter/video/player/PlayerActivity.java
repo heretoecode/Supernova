@@ -5621,6 +5621,7 @@ public class PlayerActivity extends AppCompatActivity
                 log.debug("finish() called - sending result before finish");
             sendExternalPlayerResult();
         }
+        com.archos.mediacenter.video.leanback.homescreen.HomeScreen.closing(this);
         super.finish();
         overridePendingTransition(0, 0);
     }

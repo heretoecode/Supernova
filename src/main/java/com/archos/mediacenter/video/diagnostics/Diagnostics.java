@@ -414,6 +414,7 @@ public final class Diagnostics
             heartbeatInstalled = true;
             HEARTBEAT.scheduleWithFixedDelay(Diagnostics::heartbeat, 10, 10, TimeUnit.SECONDS);
             HEARTBEAT.scheduleWithFixedDelay(Diagnostics::freezeWatch, 1, FREEZE_TICK_MS, TimeUnit.MILLISECONDS);
+            measureConnections(app);
         }
         PreferenceManager.getDefaultSharedPreferences(app).registerOnSharedPreferenceChangeListener(CONFIG);
         for (Map.Entry<String, ?> setting : PreferenceManager.getDefaultSharedPreferences(app).getAll().entrySet())
@@ -963,6 +964,31 @@ public final class Diagnostics
     }
 
     private static volatile PlaceNumbers placeNumbers;
+    private static volatile ConnectionFigures connectionFigures;
+
+    /** 0.161 (#121): the week's figures for Files; films, scans and copies all run in the app's own process. */
+    private static void measureConnections(Application app)
+    {
+        if (!mainProcess(app))
+            return;
+        ConnectionFigures figures = new ConnectionFigures(app.getNoBackupFilesDir());
+        connectionFigures = figures;
+        HEARTBEAT.execute(() -> figures.read(System.currentTimeMillis()));
+        HEARTBEAT.scheduleWithFixedDelay(() -> figures.save(System.currentTimeMillis()), 20, 20, TimeUnit.SECONDS);
+    }
+
+    /** How each connection and drive did over the last 7 days, by its number ("SMB 1"); see {@link #placeOf}. */
+    public static Map<String, ConnectionFigures.Did> connectionWeek()
+    {
+        ConnectionFigures figures = connectionFigures;
+        return figures == null ? Collections.emptyMap() : figures.week(System.currentTimeMillis());
+    }
+
+    /** The number a connection's or a drive's figures are kept under, or "" when it has none. */
+    public static String placeOf(Uri uri)
+    {
+        return place(uri);
+    }
     private static final DriveReads DRIVES = new DriveReads(Diagnostics::event);
 
     public static String sourceType(Uri uri)
@@ -1146,6 +1172,9 @@ public final class Diagnostics
             }
             lastSignature = signature;
             lastSignatureAt = now;
+            ConnectionFigures measured = connectionFigures;
+            if (measured != null)
+                measured.heard(event, fields, System.currentTimeMillis(), now);
             String line = record(event, fields), session = playback;
             if (line.isEmpty())
                 return;
@@ -2681,7 +2710,8 @@ public final class Diagnostics
             + DiagnosticSinceLast.compare(lastDigest(), digest)
             + DiagnosticReportWindow.crashes(window) + DiagnosticCloses.all(window) + DiagnosticReportWindow.frustration(window)
             + DiagnosticFindings.all(window) + DiagnosticPlays.all(window) + DiagnosticPlaces.connections(window)
-            + DiagnosticPlaces.drives(window, driveStates()) + DiagnosticFeatures.all(window);
+            + DiagnosticPlaces.drives(window, driveStates()) + DiagnosticFeatures.all(window)
+            + ConnectionFigures.report(connectionWeek());
         return top + DiagnosticHealthSummary.build(window)
             + "\nHistory: everything kept, older versions included\n" + linked +
             "Supernova diagnostic summary\nCompleteness: PARTIAL (native/direct transport coverage is incomplete)\n" +

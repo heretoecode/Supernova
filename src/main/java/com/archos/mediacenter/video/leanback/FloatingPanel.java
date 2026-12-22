@@ -450,6 +450,27 @@ public final class FloatingPanel
         }
     }
 
+    /** A line of words among the rows, lined up with their icons. */
+    public TextView words(String tag, String words, float size, int colour, int above)
+    {
+        TextView text = new TextView(context);
+        text.setTag(tag);
+        text.setText(words);
+        text.setTextSize(size);
+        text.setTextColor(colour);
+        text.setIncludeFontPadding(false);
+        if (size > 14)
+        {
+            text.setTypeface(SupernovaStyle.LABEL);
+        }
+        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(-1, -2);
+        at.topMargin = dp(above);
+        at.leftMargin = dp(10);
+        at.rightMargin = dp(10);
+        body.addView(text, at);
+        return text;
+    }
+
     public Head head(String icon, String name, String line)
     {
         LinearLayout head = new LinearLayout(context);

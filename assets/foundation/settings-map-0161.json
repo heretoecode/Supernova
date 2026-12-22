@@ -41,6 +41,34 @@
    "destination": "System & Maintenance",
    "subsection": "Backup export categories",
    "disposition": "Owner, approved 22 Dec 2026 (USERS_TAGS.md): Users and tags are part of Backup; with What's included › Viewing history"
+  },
+  {
+   "id": "N16107",
+   "key": "supernova_home_screen",
+   "destination": "Library & Home",
+   "subsection": "Shield Home Screen",
+   "disposition": "Owner, approved 22 Dec 2026 (HOME_SCREEN_ROWS.md, `home-screen-rows-v1/tv/01`): Supernova on the home screen (switch, on)"
+  },
+  {
+   "id": "N16108",
+   "key": "supernova_home_screen_play_next",
+   "destination": "Library & Home",
+   "subsection": "Shield Home Screen",
+   "disposition": "Owner, approved 22 Dec 2026 (HOME_SCREEN_ROWS.md, `home-screen-rows-v1/tv/01`): Continue Watching in Play Next (switch, on)"
+  },
+  {
+   "id": "N16109",
+   "key": "supernova_home_screen_rows",
+   "destination": "Library & Home",
+   "subsection": "Shield Home Screen",
+   "disposition": "Owner, approved 22 Dec 2026 (HOME_SCREEN_ROWS.md, `home-screen-rows-v1/tv/01`): Rows on the home screen (› its panel; how many are on)"
+  },
+  {
+   "id": "N16110",
+   "key": "supernova_home_screen_for",
+   "destination": "Library & Home",
+   "subsection": "Shield Home Screen",
+   "disposition": "Owner, approved 22 Dec 2026 (HOME_SCREEN_ROWS.md, `home-screen-rows-v1/tv/01`): Rows for (Whoever watched last · each user), only with more than one user"
   }
  ]
 }

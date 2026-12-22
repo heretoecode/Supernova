@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback.settings;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.HideSpoilers;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.screensaver.Screensaver;
 
 import java.util.Arrays;
@@ -107,6 +108,8 @@ final class SettingsLayout {
              "Home Hero", new String[] {"preview_featured_recent", "preview_featured_trending",
                                         "preview_featured_popular", "preview_featured_because",
                                         "preview_featured_interval"},
+             "Shield Home Screen", new String[] {HomeScreen.ON, HomeScreen.PLAY_NEXT, HomeScreen.ROWS,
+                                                 HomeScreen.FOR},
              "Viewing History", new String[] {"supernova_track_viewing_history", "supernova_clear_history",
                                               "supernova_keep_search_history", "supernova_clear_search_history"});
         page(4,
@@ -235,6 +238,12 @@ final class SettingsLayout {
         copy("preview_featured_popular", "Popular on Trakt", "In the Home hero");
         copy("preview_featured_because", "Because you watched", "In the Home hero");
         copy("preview_featured_interval", "Change every", "Titles you have started leave the hero");
+        copy(HomeScreen.ON, "Supernova on the home screen", "Your rows and titles on the Shield's own home screen");
+        copy(HomeScreen.PLAY_NEXT, "Continue Watching in Play Next",
+             "Titles you've started join the Shield's Play Next row; OK carries on playing");
+        copy(HomeScreen.ROWS, "Rows on the home screen",
+             "Which of your Home rows appear; OK on a title opens its Details");
+        copy(HomeScreen.FOR, "Rows for", "With more than one person: whose rows and Play Next show");
         copy(com.archos.mediacenter.video.scanning.LookForNewVideos.KEY, "Look for new videos",
              "Plugging in a drive or Scan library always looks at once");
         copy(com.archos.mediaprovider.video.ScanRules.WATCH_DEVICE, "Watch this device",
@@ -359,6 +368,10 @@ final class SettingsLayout {
         ICONS.put("network_nfo_parse", "file");
         ICONS.put("nfo_export_auto", "save");
         ICONS.put("export_manual_prefkey", "files");
+        ICONS.put(HomeScreen.ON, "tv");
+        ICONS.put(HomeScreen.PLAY_NEXT, "play");
+        ICONS.put(HomeScreen.ROWS, "layers");
+        ICONS.put(HomeScreen.FOR, "person");
         ICONS.put("preview_featured_recent", "plus");
         ICONS.put("preview_featured_trending", "chart");
         ICONS.put("preview_featured_popular", "trophy");

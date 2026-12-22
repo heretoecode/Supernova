@@ -1,6 +1,5 @@
 package com.archos.mediacenter.video.leanback.people;
 
-import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -188,12 +187,12 @@ public final class SuggestedTags
         Diagnostics.event("suggested_tags_added", "tags", plan.tags, "titles", plan.adds.size(), "new_tags",
                           made.size());
         applied.run();
-        Dialog notice = UndoNotice.show(context, count(plan.tags, "tag") + " added to "
-                                                     + count(plan.adds.size(), "title"), () -> {
-                                                         people.putBack(kept);
-                                                         made.forEach(tag -> people.deleteTag(tag.id));
-                                                         applied.run();
-                                                     });
-        notice.setTitle("Suggested tags added");
+        UndoNotice.started(context, "sparkle",
+                           count(plan.tags, "tag") + " added to " + count(plan.adds.size(), "title"),
+                           "Change them on any title: hold OK, then Tags.", () -> {
+                               people.putBack(kept);
+                               made.forEach(tag -> people.deleteTag(tag.id));
+                               applied.run();
+                           });
     }
 }

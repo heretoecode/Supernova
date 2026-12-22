@@ -23,6 +23,7 @@ import com.archos.mediaprovider.video.VideoStoreImportService;
 import com.archos.mediaprovider.ArchosMediaIntent;
 import com.archos.mediaprovider.ImportState;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediascraper.AutoScrapeService;
 import com.archos.mediacenter.video.scanning.LibraryScanController;
 import com.archos.mediacenter.video.scanning.ScanProgress;
@@ -115,7 +116,7 @@ public final class PreviewLibraryScan
                     String logged = stopped && next.endsWith("failed") ? next.replace("failed", "cancelled") : next;
                     Diagnostics.event(
                         "scan_" + logged, "operation_id", operation, "batch_id", batch, "trigger", trigger, "source_id",
-                        source, "source_kind", intent.getStringExtra("source_kind"), "stage",
+                        source, "place", place(intent), "source_kind", intent.getStringExtra("source_kind"), "stage",
                         intent.getStringExtra("failure_stage"), "failure_class", intent.getStringExtra("failure_class"),
                         "failure_message", intent.getStringExtra("failure_message"), "failure_trace",
                         intent.getStringExtra("failure_trace"), "checked", checked, "new", added, "updated", updated,
@@ -135,6 +136,10 @@ public final class PreviewLibraryScan
                                                                                : ""))
                             .putLong("preview_scan_result_time", System.currentTimeMillis())
                             .apply();
+                    if (added + updated > 0)
+                    {
+                        HomeScreen.scanned(c);
+                    }
                     if (next.startsWith("batch_"))
                     {
                         // R35: a memory reading after each network scan batch.
@@ -412,6 +417,19 @@ public final class PreviewLibraryScan
     }
 
     /** Scan events carry their counts as whole numbers of either width. */
+    /** 0.161 (#121): the scanned connection's number in the report ("SMB 1"), so its scans can be counted. */
+    private static String place(Intent intent)
+    {
+        String kind = intent.getStringExtra("source_kind");
+        String location = intent.getStringExtra("source_location");
+        if (kind == null || location == null || !kind.matches("[a-z][a-z0-9]*"))
+            return "";
+        int folder = location.indexOf('/');
+        String host = folder < 0 ? location : location.substring(0, folder);
+        int port = intent.getIntExtra("source_port", -1);
+        return host.isEmpty() ? "" : Diagnostics.placeOf(Uri.parse(kind + "://" + host + (port < 0 ? "" : ":" + port)));
+    }
+
     private static int count(Intent intent, String name)
     {
         Object value = intent.getExtras() == null ? null : intent.getExtras().get(name);

@@ -779,7 +779,8 @@ public final class FilesPage extends LinearLayout
                     false);
         }
         ownPage(column);
-        bySource(column);
+        SourceRows.draw(rows, column, devices, connections);
+        ConnectionWeek.draw(rows, column, ConnectionWeek.lines(connections, devices));
         biggestMovies(column);
         if (!s.heaviest.isEmpty())
         {
@@ -827,56 +828,10 @@ public final class FilesPage extends LinearLayout
         rows.statRow(column, "library", page.name, "Your own library page", size(bytes), count(titles, "title"), false);
     }
 
-    /** Your Library › By Source (FILES.md): the videos on each drive or connection, then by connection type. */
-    private void bySource(LinearLayout column)
+    /** The icon of a connection's row, the same on every tab. */
+    static String connectionIcon(String kind)
     {
-        com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot snapshot =
-            com.archos.mediacenter.video.leanback.PreviewLibraryLoader.memoryCache();
-        if (snapshot == null)
-        {
-            return;
-        }
-        java.util.Map<String, long[]> sources = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-        java.util.Map<String, long[]> kinds = new java.util.TreeMap<>();
-        java.util.List<com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry> all =
-            new java.util.ArrayList<>(snapshot.movies);
-        all.addAll(snapshot.episodes);
-        for (com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry entry : all)
-        {
-            if (!(entry.media instanceof com.archos.mediacenter.video.browser.adapters.object.Video))
-            {
-                continue;
-            }
-            com.archos.mediacenter.video.browser.adapters.object.Video video =
-                (com.archos.mediacenter.video.browser.adapters.object.Video) entry.media;
-            android.net.Uri uri = video.getFileUri();
-            String kind = sourceKind(uri);
-            String name = com.archos.mediacenter.video.browser.Delete.serverName(uri) + " · " + kind;
-            long[] source = sources.computeIfAbsent(name, k -> new long[2]);
-            source[0]++;
-            source[1] += Math.max(0, video.getSize());
-            long[] byKind = kinds.computeIfAbsent(kind, k -> new long[2]);
-            byKind[0]++;
-            byKind[1] += Math.max(0, video.getSize());
-        }
-        if (sources.isEmpty())
-        {
-            return;
-        }
-        rows.heading(column, "By Source", "storage", true);
-        rows.statRow(column, "info", "The videos in your library on each source",
-                "Not the space left on it", "", false);
-        for (java.util.Map.Entry<String, long[]> source : sources.entrySet())
-        {
-            rows.statRow(column, "source", source.getKey(), "Videos in your library here", size(source.getValue()[1]),
-                    count(source.getValue()[0], "video"), false);
-        }
-        List<String> parts = new java.util.ArrayList<>();
-        for (java.util.Map.Entry<String, long[]> kind : kinds.entrySet())
-        {
-            parts.add(kind.getKey() + " " + size(kind.getValue()[1]));
-        }
-        rows.statRow(column, "network", "By connection type", TextUtils.join(" · ", parts), "", false);
+        return kind.equals("WebDAV") ? "cloud" : "integration";
     }
 
     /** "USB", "This device", or the connection's plain name ("SMB", "WebDAV", "SFTP", "FTP", "UPnP"). */
@@ -947,14 +902,14 @@ public final class FilesPage extends LinearLayout
         return TextUtils.join(" · ", parts);
     }
 
-    private static String count(long value, String noun)
+    static String count(long value, String noun)
     {
         return String.format(java.util.Locale.UK, "%,d", value) + " " + noun + (value == 1 ? "" : "s");
     }
 
     private String size(long bytes)
     {
-        return android.text.format.Formatter.formatShortFileSize(getContext(), bytes);
+        return rows.size(bytes);
     }
 
     /** On this device and on the network, the two sizes in a mock-up line. */
@@ -2052,7 +2007,7 @@ public final class FilesPage extends LinearLayout
         }
         for (com.archos.mediacenter.video.scanning.ScanTranscript.Line step : steps)
         {
-            TextView line = rows.text(step.text(), 14, step.failed ? 0xFFFF8A80 : SECOND_LINE);
+            TextView line = rows.text(step.text(), 14, step.failed ? FileRows.WORTH_A_LOOK : SECOND_LINE);
             line.setFontFeatureSettings("tnum");
             line.setPadding(SupernovaStyle.dp(getContext(), 20), SupernovaStyle.dp(getContext(), 3), 0,
                             SupernovaStyle.dp(getContext(), 3));
@@ -2330,8 +2285,7 @@ public final class FilesPage extends LinearLayout
             boolean paused = !off && pausedFolder(connection);
             String pill = off ? "Off" : paused ? ConnectionLine.NEEDS_A_LOOK
                 : connection.reachable == null ? null : ConnectionLine.pill(connection.reachable);
-            String mark = ConnectionLine.kind(scheme).equals("WebDAV") ? "cloud" : "integration";
-            rows.actionRow(column, mark, title, second, pill, actions, true);
+            rows.actionRow(column, connectionIcon(ConnectionLine.kind(scheme)), title, second, pill, actions, true);
             if (off)
             {
                 column.getChildAt(column.getChildCount() - 1).setAlpha(.6f);

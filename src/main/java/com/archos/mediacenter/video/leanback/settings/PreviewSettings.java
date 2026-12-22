@@ -329,6 +329,7 @@ public final class PreviewSettings {
         every.setEntryValues(new String[] {"8000", "12000", "20000"});
         every.setDefaultValue("8000");
         categories.get("Home & Discovery").addPreference(every);
+        HomeScreenSettings.install(fragment.requireActivity(), categories.get("Home & Discovery"));
         ListPreference look = new ListPreference(fragment.requireContext());
         look.setKey(com.archos.mediacenter.video.scanning.LookForNewVideos.KEY);
         look.setTitle("Look for new videos");

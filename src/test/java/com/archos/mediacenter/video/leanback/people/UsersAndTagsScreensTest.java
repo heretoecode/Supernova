@@ -285,6 +285,13 @@ public final class UsersAndTagsScreensTest
         assertEquals(Tag.ALWAYS, people.tag(christmas.id).home);
         assertFalse("no days for a row that is always there", row("people.from").isShown());
         press("people.delete");
+        picture("15-delete-a-tag");
+        page.back();
+        assertEquals("Back keeps it, on the row it was asked from", "people.delete", page.focused());
+        press("people.delete");
+        page.pressText("Keep Christmas");
+        assertEquals("people.delete", page.focused());
+        press("people.delete");
         page.pressText("Delete Christmas");
         assertNull(people.tag(christmas.id));
         assertTrue("no title is lost", people.tagsOf(films.get(0)).isEmpty());

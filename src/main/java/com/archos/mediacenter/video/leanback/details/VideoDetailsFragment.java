@@ -119,7 +119,7 @@ import com.archos.mediacenter.video.info.VideoInfoCommonClass;
 import com.archos.mediacenter.video.leanback.CompatibleCursorMapperConverter;
 import com.archos.mediacenter.video.leanback.DetailsBackdropController;
 import com.archos.mediacenter.video.leanback.adapter.object.WebPageLink;
-import com.archos.mediacenter.video.leanback.channels.ChannelManager;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.overlay.Overlay;
 import com.archos.mediacenter.video.leanback.presenter.PresenterUtils;
 import com.archos.mediacenter.video.leanback.presenter.ScraperImageBackdropPresenter;
@@ -2914,7 +2914,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 intent.setPackage(ArchosUtils.getGlobalContext().getPackageName());
                 getActivity().sendBroadcast(intent);
             } else
-                ChannelManager.refreshChannels(getContext());
+                HomeScreen.removed(getContext());
         if (numberDeleted != 1) {
             if (getActivity() != null)
                 Toast.makeText(getActivity(), R.string.error, Toast.LENGTH_SHORT).show();

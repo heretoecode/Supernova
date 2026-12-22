@@ -57,6 +57,7 @@ public final class PreviewHomeRows {
     private final Context context;
     private final SharedPreferences prefs;
     public final List<Row> rows = new ArrayList<>();
+    private boolean reading;
 
     public PreviewHomeRows(Context c) {
         context = c;
@@ -136,7 +137,16 @@ public final class PreviewHomeRows {
         return data.toString();
     }
 
+    /** The rows as they are now for a worker to read: nothing it works out is ever written over a choice made since. */
+    public static PreviewHomeRows toRead(Context context) {
+        PreviewHomeRows rows = new PreviewHomeRows(context);
+        rows.reading = true;
+        return rows;
+    }
+
     void save() {
+        if (reading)
+            return;
         try {
             prefs.edit().putString("preview_home_rows41", encode()).apply();
         } catch (JSONException error) {

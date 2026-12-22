@@ -8,7 +8,6 @@ import android.widget.TextView;
 import com.archos.mediacenter.video.leanback.FloatingPanel;
 import com.archos.mediacenter.video.leanback.IconPicker;
 import com.archos.mediacenter.video.leanback.PickerIcons;
-import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.people.Person;
 import com.archos.mediacenter.video.people.UserSwitch;
@@ -185,11 +184,11 @@ final class GroupPanel
         int titles = PeopleWords.count(people, group);
         String go = titles == 0 ? "" : "Its " + PeopleWords.titles(titles) + (titles == 1 ? " goes" : " go")
             + " back to " + people.membersOf(group) + ". ";
-        PreviewDialog.warning(context, "Delete " + name + "?", go + "Its progress goes. No videos are deleted.",
-                              "Keep " + name, "Delete " + name, () -> sheet.go(() -> {
-                                  gone(context, people.delete(id, 0, new LinkedHashSet<>()));
-                                  back.accept(0);
-                              }));
+        sheet.go(() -> Sheet.delete(context, name, go + "Its progress goes. No videos are deleted.",
+                                    () -> build("people.delete"), () -> {
+                                        gone(context, people.delete(id, 0, new LinkedHashSet<>()));
+                                        back.accept(0);
+                                    }));
     }
 
     /** What the users who went leave behind: this device opens as someone else, and nobody watches as them. */

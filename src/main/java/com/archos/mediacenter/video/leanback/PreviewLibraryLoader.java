@@ -17,6 +17,7 @@ import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.details.PreviewMediaInfo;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.people.UserSwitch;
 import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.player.PrivateMode;
@@ -828,6 +829,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
                 operation, "visited", visited, "rejected", rejected, "movies", result.movies.size(), "shows",
                 result.shows.size(), "episodes", result.episodes.size());
             UserViews.afterRead(getContext(), result);
+            HomeScreen.libraryRead(getContext());
             job.step("finish");
             // R269: the page has gone, but its read is kept above: the next page shows it instead of reading again.
             if (isLoadInBackgroundCanceled())

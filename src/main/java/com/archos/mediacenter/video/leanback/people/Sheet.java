@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback.people;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.graphics.Color;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
@@ -45,22 +46,26 @@ final class Sheet
     /** A line of words among the rows, lined up with their icons. */
     static TextView text(FloatingPanel panel, String tag, String words, float size, int colour, int above)
     {
-        TextView text = new TextView(panel.body.getContext());
-        text.setTag(tag);
-        text.setText(words);
-        text.setTextSize(size);
-        text.setTextColor(colour);
-        text.setIncludeFontPadding(false);
-        if (size > 14)
-        {
-            text.setTypeface(SupernovaStyle.LABEL);
-        }
-        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(-1, -2);
-        at.topMargin = panel.dp(above);
-        at.leftMargin = panel.dp(10);
-        at.rightMargin = panel.dp(10);
-        panel.body.addView(text, at);
-        return text;
+        return panel.words(tag, words, size, colour, above);
+    }
+
+    /** "Delete Christmas?": what goes, Keep with the remote on it, and Delete ("tv/04"); Back keeps it too. */
+    static void delete(Context context, String name, String line, Runnable kept, Runnable delete)
+    {
+        Sheet sheet = new Sheet(context, "Delete " + name, kept);
+        text(sheet.panel, "people.delete.title", "Delete " + name + "?", 18, Color.WHITE, 9);
+        text(sheet.panel, "people.delete.line", line, 14, Color.WHITE, 9);
+        sheet.panel.show(sheet.panel.foot("people.delete.choice", new String[] {"Keep " + name, "Delete " + name},
+                                          new String[] {null, "delete"}, which -> {
+                                              if (which == 0)
+                                              {
+                                                  sheet.panel.dismiss();
+                                              }
+                                              else
+                                              {
+                                                  sheet.go(delete);
+                                              }
+                                          }));
     }
 
     /** To another panel (or the page's own next thing), in this one's place. */

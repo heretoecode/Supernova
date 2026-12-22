@@ -261,7 +261,7 @@ public class NoOldScreensTest
         assertTrue("Old show screens still named: " + found, found.isEmpty());
         String leanback = "src/main/java/com/archos/mediacenter/video/leanback/";
         String[] routes = {"VideoViewClickedListener.java", "details/VideoDetailsFragment.java",
-                           "channels/ChannelManager.java"};
+                           "homescreen/HomeScreenOpen.java"};
         for (String route : routes)
         {
             assertTrue(route + " opens the show's Details",

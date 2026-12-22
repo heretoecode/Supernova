@@ -1823,6 +1823,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         // Handle background state
         isForeground = false;
         com.archos.mediacenter.video.leanback.ReopenMemory.left(this, System.currentTimeMillis());
+        com.archos.mediacenter.video.leanback.homescreen.HomeScreen.left(this);
         if (log.isDebugEnabled())
             log.debug("onStop: lifecycle app now in BackGround");
         handleForeGround(false);
