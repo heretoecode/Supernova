@@ -55,4 +55,6 @@ adb install -g "$apk"
 adb shell appops set app.supernova.player MANAGE_EXTERNAL_STORAGE allow
 adb shell mkdir -p /sdcard/Movies/Supernova
 adb push -q "$library/." /sdcard/Movies/Supernova/ > /dev/null
+# Android indexes new files in its own time; asked to now, as it would have been hours ago on a real box
+adb shell content call --uri content://media --method scan_volume --arg external_primary | cut -c1-200
 adb shell 'find /sdcard/Movies/Supernova -name "*.mkv" | wc -l'
