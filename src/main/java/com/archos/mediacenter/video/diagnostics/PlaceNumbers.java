@@ -138,7 +138,7 @@ final class PlaceNumbers
     {
         Map<String, String> states = new TreeMap<>();
         StorageManager storage = (StorageManager) context.getSystemService(Context.STORAGE_SERVICE);
-        if (storage == null)
+        if (storage == null || android.os.Build.VERSION.SDK_INT < 24)
             return states;
         for (StorageVolume volume : storage.getStorageVolumes())
         {
