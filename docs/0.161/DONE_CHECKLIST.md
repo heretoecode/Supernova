@@ -7,15 +7,15 @@ in `docs/design/pages/` is what each was built from, and the render was compared
 
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
-| `01` Welcome stands in place of the hero and rows; nothing pops up over Home | `OnboardingHomeTest.welcomeStandsInPlaceOfTheHeroAndRowsAndNothingPopsUp` | `01-welcome` | done |
-| `02` Access to your files, three numbered lines; without access every step still goes on | `OnboardingHomeTest.withoutAccessEveryStepStillCarriesOn` | `02-access` | done |
-| `03` Add your videos: this device, each drive, servers; a drive or folder ticked in the one picker | `OnboardingHomeTest.foldersOnThisDeviceAreTickedInTheOnePicker`, `FoldersPickerTest.theWholeDriveIsFirstAndFocusedAndIsAnAnswerInItself`, `FoldersPickerTest.foldersAreTickedAndAddKeepsThem`, `OnboardingPlacesTest.aServersFoldersAreLookedForWhereItWasSignedInTo` | `03-add-videos` | done |
-| `04` Languages; Finish starts the scanning, nothing is scanned before it | `OnboardingHomeTest.aFolderChosenIsTickedAndFinishStartsTheScanning`, `OnboardingHomeTest.aLanguageChosenHereIsTicked` | `04-languages` | done |
-| `05` Finding your videos, until the first title is in | `OnboardingHomeTest.aFolderChosenIsTickedAndFinishStartsTheScanning` | `05-finding` | done |
-| `06`, `06b` Choose a backup; one copied in appears by itself | `OnboardingHomeTest.aBackupCopiedInAppearsByItselfAndIsRestored`, `OnboardingWordsTest.aBackupsDayIsSaidThePlainWay` | `06-choose-backup`, `06b-no-backups` | done |
-| `07`, `09` In this backup, then Restored with the connections that need signing in | `OnboardingHomeTest.aBackupCopiedInAppearsByItselfAndIsRestored` | `07-in-this-backup`, `09-restored` | done |
+| `01` Welcome stands in place of the hero and rows; nothing pops up over Home | `OnboardingHomeTest.welcomeStandsInPlaceOfTheHeroAndRowsAndNothingPopsUp` | `onboarding-01-welcome` | done |
+| `02` Access to your files, three numbered lines; without access every step still goes on | `OnboardingHomeTest.withoutAccessEveryStepStillCarriesOn` | `onboarding-02-access` | done |
+| `03` Add your videos: this device, each drive, servers; a drive or folder ticked in the one picker | `OnboardingHomeTest.foldersOnThisDeviceAreTickedInTheOnePicker`, `FoldersPickerTest.theWholeDriveIsFirstAndFocusedAndIsAnAnswerInItself`, `FoldersPickerTest.foldersAreTickedAndAddKeepsThem`, `OnboardingPlacesTest.aServersFoldersAreLookedForWhereItWasSignedInTo` | `onboarding-03-add-videos` | done |
+| `04` Languages; Finish starts the scanning, nothing is scanned before it | `OnboardingHomeTest.aFolderChosenIsTickedAndFinishStartsTheScanning`, `OnboardingHomeTest.aLanguageChosenHereIsTicked` | `onboarding-04-languages` | done |
+| `05` Finding your videos, until the first title is in | `OnboardingHomeTest.aFolderChosenIsTickedAndFinishStartsTheScanning` | `onboarding-05-finding` | done |
+| `06`, `06b` Choose a backup; one copied in appears by itself | `OnboardingHomeTest.aBackupCopiedInAppearsByItselfAndIsRestored`, `OnboardingWordsTest.aBackupsDayIsSaidThePlainWay` | `onboarding-06-choose-backup`, `onboarding-06b-no-backups` | done |
+| `07`, `09` In this backup, then Restored with the connections that need signing in | `OnboardingHomeTest.aBackupCopiedInAppearsByItselfAndIsRestored` | `onboarding-07-in-this-backup`, `onboarding-09-restored` | done |
 | `08` Restoring, words and a bar | `OnboardingWordsTest.aRestoreSaysWhatItIsDoingAsItGoes` | — | not proven (on the screen for under a second in the test; its words are tested) |
-| `10` Add your videos after "Not now" | `OnboardingHomeTest.withoutAccessEveryStepStillCarriesOn` | `10-add-videos-no-access` | done |
+| `10` Add your videos after "Not now" | `OnboardingHomeTest.withoutAccessEveryStepStillCarriesOn` | `onboarding-10-add-videos-no-access` | done |
 | Android's own access page opens and comes back to the next step | — | — | not proven (needs the Shield: Android's page isn't in the test) |
 | Its part of the diagnostics report | `FeatureReportsTest.settingUpSaysTheWayTakenAndThatItWasFinished`, `FeatureReportsTest.settingUpLeftHalfWaySaysWhere` | — | not proven (words in the report, no picture; tested) |
 
