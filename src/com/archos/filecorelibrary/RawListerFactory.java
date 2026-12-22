@@ -31,7 +31,6 @@ import com.archos.filecorelibrary.sshj.SshjFile2;
 import com.archos.filecorelibrary.sshj.SshjRawLister;
 import com.archos.filecorelibrary.webdav.WebdavRawLister;
 import com.archos.filecorelibrary.smbj.SmbjRawLister;
-import com.archos.filecorelibrary.zip.ZipRawLister;
 
 public class RawListerFactory {
 
@@ -51,9 +50,6 @@ public class RawListerFactory {
         }
         else if ("sshj".equals(uri.getScheme())) {
             return new SshjRawLister(uri);
-        }
-        else if ("zip".equals(uri.getScheme())) {
-            return new ZipRawLister(uri);
         }
         else if ("content".equals(uri.getScheme())) {
             return new ContentStorageRawLister(uri);

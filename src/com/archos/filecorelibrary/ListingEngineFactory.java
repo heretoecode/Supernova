@@ -26,7 +26,6 @@ import com.archos.filecorelibrary.smbj.SmbjListingEngine;
 import com.archos.filecorelibrary.smbj.SmbjUtils;
 import com.archos.filecorelibrary.sshj.SshjListingEngine;
 import com.archos.filecorelibrary.webdav.WebdavListingEngine;
-import com.archos.filecorelibrary.zip.ZipListingEngine;
 
 public class ListingEngineFactory {
     public static ListingEngine getListingEngineForUrl(Context context, Uri uri) {
@@ -56,9 +55,6 @@ public class ListingEngineFactory {
         else if (uri.getScheme().equals("smbj")) {
             if (uri.getPath() == null || uri.getPath().isEmpty() || uri.getPath().equals("/")) return new JcifListingEngine(context, uri);
             else return new SmbjListingEngine(context, uri);
-        }
-        else if (uri.getScheme().equals("zip")) {
-            return new ZipListingEngine(context, uri);
         }
         else {
             try {
