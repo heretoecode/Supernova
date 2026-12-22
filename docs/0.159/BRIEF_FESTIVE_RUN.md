@@ -279,8 +279,11 @@ produce the full report. Then the deep audit.
 
 Last of all, once 0.160.1–0.160.6 are signed and all seven features are green on `claude/features-0161`. The audit
 also covers 0.160.6's diagnostics code, and reads the reports its own emulator runs produce.
-**First stop once:** one short message to the owner ("Ready for the deep audit: switch this session to max
-thinking and say continue"); book no `send_later`, end the turn. On "continue":
+**The whole audit runs at max thinking (owner, 22 Dec 2026).** Stop only when everything else is finished and every
+conformance run is green (nothing left running or failing). Then one short message to the owner ("Ready for the deep
+audit: everything else done and green. Switch this session to max thinking and say continue"). Book no `send_later`;
+the hourly nudge must not restart the audit at the old level, so pause that scheduled task before ending the turn
+(it is deleted at the very end anyway). End the turn. On "continue": turn the nudge back on, then:
 
 1. **Scope:** everything written in this run: the working branch since 0.159.4 and the whole of
    `claude/features-0161`; older code only where new code calls into it.
