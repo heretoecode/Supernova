@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback.details;
 
+import com.archos.mediacenter.video.leanback.SharedMetadata;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -110,7 +111,7 @@ final class DetailsKindFacts
         long average = Math.round((double) sum / minutes.size());
         key.put("Episode length", "Average " + average + " min");
         long total = average * Math.max(episodes, minutes.size());
-        key.put("Total running time", total >= 60 ? total / 60 + " h " + total % 60 + " min" : total + " min");
+        key.put("Total running time", SharedMetadata.runtime(total));
     }
 
     private static List<Integer> minutes(JSONArray episodes)

@@ -918,8 +918,7 @@ public final class FilesPage extends LinearLayout
             }
             if (ms > 0)
             {
-                long minutes = ms / 60000;
-                facts.add(minutes >= 60 ? minutes / 60 + " h " + minutes % 60 + " min" : minutes + " min");
+                facts.add(com.archos.mediacenter.video.player.TitleBlockLine.length(ms));
             }
             statRow(column, "film", video.getName(), TextUtils.join(" · ", facts), size(bytes(film)), false);
         }

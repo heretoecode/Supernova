@@ -144,16 +144,7 @@ final class LibraryPageModel
     /** "1 h 24 min", "42 min". */
     static String duration(long ms)
     {
-        if (ms <= 0)
-        {
-            return "";
-        }
-        long minutes = Math.max(1, ms / 60000);
-        if (minutes < 60)
-        {
-            return minutes + " min";
-        }
-        return minutes % 60 == 0 ? minutes / 60 + " h" : minutes / 60 + " h " + minutes % 60 + " min";
+        return com.archos.mediacenter.video.player.TitleBlockLine.length(ms);
     }
 
     /**

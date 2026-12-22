@@ -1984,12 +1984,7 @@ public final class PreviewSearch extends LinearLayout {
 
     /** "52 min", "1 h 52 min", "2 h" (RULES §6, as the library pages). */
     static String length(long ms) {
-        if (ms <= 0)
-            return "";
-        long minutes = Math.max(1, ms / 60000);
-        if (minutes < 60)
-            return minutes + " min";
-        return minutes % 60 == 0 ? minutes / 60 + " h" : minutes / 60 + " h " + minutes % 60 + " min";
+        return com.archos.mediacenter.video.player.TitleBlockLine.length(ms);
     }
 
     /**

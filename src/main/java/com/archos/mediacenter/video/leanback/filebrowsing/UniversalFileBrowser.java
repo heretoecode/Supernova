@@ -2513,7 +2513,8 @@ public final class UniversalFileBrowser extends LinearLayout {
                 body.append("\n\nAudio\n").append(audio);
         }
         if (video != null && video.getDurationMs() > 0)
-            body.append("\n\nDuration\n").append(video.getDurationMs() / 60000).append(" min");
+            body.append("\n\nDuration\n")
+                .append(com.archos.mediacenter.video.player.TitleBlockLine.length(video.getDurationMs()));
         information.setText(body);
         informationScroll.scrollTo(0, 0);
         if (actionIndex < 0)

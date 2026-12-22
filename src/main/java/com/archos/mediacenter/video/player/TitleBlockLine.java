@@ -76,9 +76,9 @@ public final class TitleBlockLine
         java.util.List<String> parts = new java.util.ArrayList<>();
         if (year > 0)
             parts.add(String.valueOf(year));
-        long minutes = minutes(durationMs);
-        if (minutes > 0)
-            parts.add(minutes >= 60 ? minutes / 60 + " h " + minutes % 60 + " min" : minutes + " min");
+        String length = length(durationMs);
+        if (!length.isEmpty())
+            parts.add(length);
         int shown = 0;
         for (String genre : genres == null ? java.util.Collections.<String>emptyList() : genres)
         {
@@ -99,6 +99,12 @@ public final class TitleBlockLine
         if (durationMs <= 0)
             return 0;
         return Math.max(1, Math.round(durationMs / 60000d));
+    }
+
+    /** R290: a file's length in words, the same on every page and in the player: "1 h 52 min", "2 h", "48 min". */
+    public static String length(long durationMs)
+    {
+        return com.archos.mediacenter.video.leanback.SharedMetadata.runtime(minutes(durationMs));
     }
 
     /**

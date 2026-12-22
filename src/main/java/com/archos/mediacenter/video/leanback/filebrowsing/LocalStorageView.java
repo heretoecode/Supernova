@@ -1649,7 +1649,7 @@ public final class LocalStorageView extends LinearLayout {
     static String describe(MetaFile2 file, Video video, boolean excluded) {
         List<String> parts = new ArrayList<>();
         if (video != null && video.getDurationMs() > 0)
-            parts.add(Math.max(1, Math.round(video.getDurationMs() / 60000f)) + " min");
+            parts.add(com.archos.mediacenter.video.player.TitleBlockLine.minutes(video.getDurationMs()) + " min");
         if (video != null) {
             String resolution = resolution(video.getMeasuredWidth(), video.getMeasuredHeight());
             if (!resolution.isEmpty())

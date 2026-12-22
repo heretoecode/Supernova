@@ -8,6 +8,7 @@ import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
+import com.archos.mediacenter.video.player.TitleBlockLine;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import com.archos.mediacenter.video.streaming.*;
@@ -99,7 +100,7 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler {
                 card.setClickable(false);
                 if (ep != null) {
                     card.bind(ep.getEpisodeNumber() + " · " + ep.getEpisodeName(),
-                        (ep.getDurationMs() > 0 ? ep.getDurationMs() / 60000 + " min" : "")
+                        (ep.getDurationMs() > 0 ? TitleBlockLine.minutes(ep.getDurationMs()) + " min" : "")
                             + (PreviewSeriesJourney.completed(ep) ? " · Watched" : ""),
                         ep.getPictureUri() != null ? ep.getPictureUri() : ep.getPreviewBackdrop(), true, ep.getId(),
                         "details.episodes", "episode_still",
