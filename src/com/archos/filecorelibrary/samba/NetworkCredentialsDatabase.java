@@ -79,7 +79,7 @@ public class NetworkCredentialsDatabase {
     // Supernova 0.159.1 (R194): passwords are sealed with AES-GCM under a key held in the Android Keystore.
     // NOVA's Blowfish scrambling used a key printed in its public source; those rows are dropped, never read.
     private static final String KEY_ALIAS = "supernova.credentials.aes.v1";
-    static final String SEALED_PREFIX = "k1:";
+    public static final String SEALED_PREFIX = "k1:";
     private static final int IV_BYTES = 12;
     /** Where the sealing key comes from: the Android Keystore on the device, a software key in tests. */
     public interface Keys {
@@ -463,7 +463,8 @@ public class NetworkCredentialsDatabase {
         sKeys = keys != null ? keys : NetworkCredentialsDatabase::deviceKey;
     }
 
-    private static SecretKey deviceKey() throws Exception {
+    // One at a time: two first uses together would each make a key, and only the later one's stays.
+    private static synchronized SecretKey deviceKey() throws Exception {
         KeyStore store = KeyStore.getInstance("AndroidKeyStore");
         store.load(null);
         if (store.containsAlias(KEY_ALIAS)) {
@@ -480,8 +481,8 @@ public class NetworkCredentialsDatabase {
         return generator.generateKey();
     }
 
-    /** Sealed text, or null when the key can't be had: then nothing readable is written. */
-    static String encrypt(String password) {
+    /** Sealed text, or null when the key can't be had: then nothing readable is written. For other logins too. */
+    public static String encrypt(String password) {
         if (password == null) {
             return null;
         }
@@ -505,7 +506,7 @@ public class NetworkCredentialsDatabase {
     }
 
     /** The password, or null for an old NOVA row, a damaged row or one sealed with another key. */
-    static String decrypt(String stored) {
+    public static String decrypt(String stored) {
         if (stored == null || !stored.startsWith(SEALED_PREFIX)) {
             return null;
         }
