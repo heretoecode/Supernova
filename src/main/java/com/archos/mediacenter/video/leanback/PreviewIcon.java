@@ -591,6 +591,11 @@ public final class PreviewIcon extends Drawable {
     }
 
     @Override
+    public ColorFilter getColorFilter() {
+        return p.getColorFilter();
+    }
+
+    @Override
     public int getOpacity() {
         return PixelFormat.TRANSLUCENT;
     }

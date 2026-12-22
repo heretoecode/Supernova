@@ -417,8 +417,9 @@ public final class SupernovaStyle {
         boolean changed = false;
         boolean artwork = usesArtworkContent(view);
         for (int i = 0; i < 4; i++)
-            if (isMonochromeIcon(d[i])) {
-                Drawable wrapped = artwork ? new StateIcon(d[i], artworkButtonContent()) : new StateIcon(d[i]);
+            if (isMonochromeIcon(d[i]) || followsOtherColours(d[i], artwork)) {
+                Drawable bare = d[i] instanceof StateIcon ? ((StateIcon) d[i]).icon() : d[i];
+                Drawable wrapped = new StateIcon(bare, artwork ? artworkButtonContent() : buttonContent());
                 wrapped.setBounds(d[i].getBounds());
                 d[i] = wrapped;
                 changed = true;
@@ -429,6 +430,15 @@ public final class SupernovaStyle {
             view.setCompoundDrawablesRelative(d[0], d[1], d[2], d[3]);
         else
             view.setCompoundDrawables(d[0], d[1], d[2], d[3]);
+    }
+
+    /**
+     * R281: an icon already wrapped for the other kind of button. Details' tabs start as the hero's artwork buttons
+     * and are then styled as ordinary ones; their icons kept the hero's colours and went white on the white box
+     * whenever a window sat over the page.
+     */
+    private static boolean followsOtherColours(Drawable d, boolean artwork) {
+        return d instanceof StateIcon && ((StateIcon) d).followsArtwork() != artwork;
     }
 
     /**
@@ -552,6 +562,12 @@ public final class SupernovaStyle {
 
         public Drawable icon() {
             return icon;
+        }
+
+        /** True for the colours of a button on artwork, which are black only while its window has the focus (R205). */
+        boolean followsArtwork() {
+            int[] menuOpen = {android.R.attr.state_enabled, android.R.attr.state_focused};
+            return colours.getColorForState(menuOpen, 0) == TEXT;
         }
 
         /** The colour the icon is drawn in right now (for tests). */

@@ -7,6 +7,9 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -147,6 +150,19 @@ public class R104R112FixMatchTest
         Review0158Fixture.settle(root);
         assertTrue(Review0158Fixture.anyText(first, "Refresh and return") != null);
         PreviewPagesTest.capture(root, "r104-fix-match-movie");
+        // R280: both buttons on one line, whole, inside the row, each icon in its words' colour.
+        for (String tag : new String[] {"semantic:match.return", "semantic:match.stay"})
+        {
+            TextView button = first.findViewWithTag(tag);
+            assertEquals(tag + " is on one line", 1, button.getLineCount());
+            assertEquals(tag + " is whole", 0, button.getLayout().getEllipsisCount(0));
+            Rect place = new Rect(0, 0, button.getWidth(), button.getHeight());
+            ((ViewGroup) first).offsetDescendantRectToMyCoords(button, place);
+            assertTrue(tag + " fits its row", place.right <= first.getWidth());
+            assertEquals(tag + ": the icon is in the words' colour",
+                         new PorterDuffColorFilter(button.getCurrentTextColor(), PorterDuff.Mode.SRC_IN),
+                         button.getCompoundDrawables()[0].getColorFilter());
+        }
     }
 
     @Test

@@ -90,6 +90,10 @@ public class P15DetailsTabsTest {
             page.scrollTo(0, Math.max(0, at[1] - pageAt[1] + page.getScrollY() - 120));
             PreviewPagesTest.layout(shell);
             PreviewPagesTest.capture(shell, "p15-details-tabs");
+            // R281: the focused tab's icon is as black as its word, also while another window has the focus.
+            TextView focused = (TextView) details;
+            Drawable icon = focused.getCompoundDrawables()[0];
+            assertEquals(focused.getCurrentTextColor(), ((SupernovaStyle.StateIcon) icon).colour());
         } finally {
             host.pause().stop().destroy();
         }

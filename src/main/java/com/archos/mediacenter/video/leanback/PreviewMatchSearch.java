@@ -201,6 +201,7 @@ public final class PreviewMatchSearch extends LinearLayout {
         PreviewIcon.apply(buttons[1], "check", 14);
         for (int i = 0; i < buttons.length; i++) {
             buttons[i].setPadding(dp(14), dp(6), dp(14), dp(6));
+            buttons[i].setSingleLine(true);
             buttons[i].setVisibility(INVISIBLE);
             buttons[i].setTag(i == 0 ? "semantic:match.return" : "semantic:match.stay");
             LayoutParams size = new LayoutParams(-2, -2);
@@ -220,7 +221,10 @@ public final class PreviewMatchSearch extends LinearLayout {
             else
                 box.setStroke(Math.max(1, dp(1)), SupernovaStyle.FOCUS_TEXT);
             buttons[i].setBackground(box);
-            buttons[i].setTextColor(i == chosen ? Color.WHITE : SupernovaStyle.FOCUS_TEXT);
+            int ink = i == chosen ? Color.WHITE : SupernovaStyle.FOCUS_TEXT;
+            buttons[i].setTextColor(ink);
+            // R280: the icon is in its words' colour (it stayed white on the white row).
+            SupernovaStyle.inkIcons(buttons[i], ink);
         }
     }
 
@@ -556,9 +560,17 @@ public final class PreviewMatchSearch extends LinearLayout {
             plot.setVisibility(GONE);
             words.addView(plot);
         }
-        LayoutParams wordsSize = new LayoutParams(0, -2, 1);
-        wordsSize.leftMargin = dp(12);
-        row.addView(words, wordsSize);
+        // R280: the words and the pill share a line; the buttons get the whole width under it (the pill's column took
+        // so much of it that the second button broke over four lines).
+        LinearLayout beside = new LinearLayout(getContext());
+        beside.setGravity(Gravity.CENTER_VERTICAL);
+        beside.addView(words, new LayoutParams(0, -2, 1));
+        LinearLayout column = new LinearLayout(getContext());
+        column.setOrientation(VERTICAL);
+        column.addView(beside, new LayoutParams(-1, -2));
+        LayoutParams columnSize = new LayoutParams(0, -2, 1);
+        columnSize.leftMargin = dp(12);
+        row.addView(column, columnSize);
         boolean current = currentOnlineId > 0 && tags.getOnlineId() == currentOnlineId;
         TextView pill = null;
         if (current || index == 0) {
@@ -575,14 +587,14 @@ public final class PreviewMatchSearch extends LinearLayout {
             pills.addView(pill, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL));
         LayoutParams pillsSize = new LayoutParams(dp(PILLS_DP), -2);
         pillsSize.leftMargin = dp(10);
-        row.addView(pills, pillsSize);
+        beside.addView(pills, pillsSize);
         row.setContentDescription(label(tags));
         // The focused match offers Match and return (first) and Match and stay; on the current match, Refresh.
         int[] choice = {0};
         LinearLayout buttonLine = new LinearLayout(getContext());
         buttonLine.setVisibility(GONE);
         buttonLine.setPadding(0, dp(8), 0, 0);
-        words.addView(buttonLine);
+        column.addView(buttonLine);
         TextView[] actions = matchButtons(buttonLine, current);
         TextView focusPill = pill;
         TextView focusPlot = plot;
