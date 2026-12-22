@@ -22,6 +22,7 @@ Step 3 of `BRIEF_FESTIVE_RUN.md`: the speed build, led by the 19 Dec diagnostics
 - Start-up and scrolling are prepared in advance when the app is installed
 - A scan stops when the part of the app that reads the files has gone, instead of trying every file
 - Keeping the diagnostics report costs the screen less, and it now says how long Play takes to the first picture
+- A rare freeze at start-up can no longer happen
 
 ## 0.159.4 (code 1610) — SIGNED_LINE
 
