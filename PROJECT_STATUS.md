@@ -1,5 +1,14 @@
 # Supernova — project status
 
+**22 December 2026: 0.160.3 (code 1615) SIGNED** by run 51063930072 from conformance run 51054105104 (every test
+passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). The health check by tools: the app
+walked and pressed at random on an Android TV emulator (`supernova-health.yml`), strict mode, the deeper code scanners,
+database speed, artwork memory and the tidy-up. What was found and what is left: `docs/0.160/HEALTH_CHECK_0160_3.md`;
+proof `docs/0.160/DONE_CHECKLIST.md`; judgement calls `docs/0.160/JUDGEMENT_CALLS_0160_3.md`.
+**Next, in the same run, no stops:** 0.160.4 (diagnostics that see more), 0.160.5 (guard rails), then the features on
+their own branch `claude/features-0161`, 0.160.6 (diagnostics round two), everything merged and signed as **0.161**,
+and the deep audit.
+
 **22 December 2026: 0.160.2 (code 1614) SIGNED** by run 51052895593 from conformance run 51033928017 (every test
 passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). The brief's "if usage remains"
 list: studio and network logos (R94), subtitle files beside videos on network folders found again (P47), Subtitles for
