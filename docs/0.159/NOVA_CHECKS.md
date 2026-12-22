@@ -68,3 +68,8 @@ Branch heads on v6.6 unchanged: aos-Video `6db5e58`, aos-MediaLib `a97ec07`, aos
 
 Branch heads on v6.6 unchanged: aos-Video `6db5e58`, aos-MediaLib `a97ec07`, aos-avos `1d30a44`, aos-FileCoreLibrary
 `2825569`; newest tag still 6.6.16. Nothing new to take.
+
+## 22 Dec 2026, afternoon (festive run, before 0.160.5)
+
+Branch heads on v6.6 unchanged: aos-Video `6db5e58`, aos-MediaLib `a97ec07`, aos-avos `1d30a44`, aos-FileCoreLibrary
+`2825569`; newest tag still 6.6.16. Nothing new to take.
