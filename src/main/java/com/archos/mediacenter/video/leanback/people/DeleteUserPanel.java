@@ -51,9 +51,9 @@ final class DeleteUserPanel
         FloatingPanel panel = sheet.panel;
         List<Person> going = going();
         String titles = "Delete " + user.name + "?";
-        text(panel, "people.delete.title", titles, 18, Color.WHITE, 9);
-        text(panel, "people.delete.line", user.owns() + " progress goes.", 14, Color.WHITE, 9);
-        text(panel, "people.delete.more", more(going), 11, SupernovaStyle.TEXT_SECONDARY, 4);
+        Sheet.text(panel, "people.delete.title", titles, 18, Color.WHITE, 9);
+        Sheet.text(panel, "people.delete.line", user.owns() + " progress goes.", 14, Color.WHITE, 9);
+        Sheet.text(panel, "people.delete.more", more(going), 11, SupernovaStyle.TEXT_SECONDARY, 4);
         titles(panel, going);
         tags(panel);
         if (Viewer.first(context).id == user.id)
@@ -71,25 +71,6 @@ final class DeleteUserPanel
                                       sheet.go(this::delete);
                                   }
                               }));
-    }
-
-    private void text(FloatingPanel panel, String tag, String words, float size, int colour, int above)
-    {
-        TextView text = new TextView(context);
-        text.setTag(tag);
-        text.setText(words);
-        text.setTextSize(size);
-        text.setTextColor(colour);
-        text.setIncludeFontPadding(false);
-        if (size > 14)
-        {
-            text.setTypeface(SupernovaStyle.LABEL);
-        }
-        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(-1, -2);
-        at.topMargin = panel.dp(above);
-        at.leftMargin = panel.dp(10);
-        at.rightMargin = panel.dp(10);
-        panel.body.addView(text, at);
     }
 
     /** With this user: the groups that would be left with one person. */

@@ -4,10 +4,12 @@ import android.app.Dialog;
 import android.content.Context;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.archos.mediacenter.video.leanback.FloatingPanel;
 import com.archos.mediacenter.video.leanback.PreviewTextInput;
+import com.archos.mediacenter.video.leanback.SupernovaStyle;
 
 import java.util.function.Consumer;
 
@@ -38,6 +40,27 @@ final class Sheet
                 back.run();
             }
         });
+    }
+
+    /** A line of words among the rows, lined up with their icons. */
+    static TextView text(FloatingPanel panel, String tag, String words, float size, int colour, int above)
+    {
+        TextView text = new TextView(panel.body.getContext());
+        text.setTag(tag);
+        text.setText(words);
+        text.setTextSize(size);
+        text.setTextColor(colour);
+        text.setIncludeFontPadding(false);
+        if (size > 14)
+        {
+            text.setTypeface(SupernovaStyle.LABEL);
+        }
+        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(-1, -2);
+        at.topMargin = panel.dp(above);
+        at.leftMargin = panel.dp(10);
+        at.rightMargin = panel.dp(10);
+        panel.body.addView(text, at);
+        return text;
     }
 
     /** To another panel (or the page's own next thing), in this one's place. */

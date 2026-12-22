@@ -226,6 +226,8 @@ public final class PreviewMoviePage extends ScrollView {
         pills = new LinearLayout(c);
         pills.setVisibility(GONE);
         heroText.withFacts(pills);
+        heroPeople = new com.archos.mediacenter.video.leanback.people.HeroPeople(c, this::titleKey);
+        heroText.withFacts(heroPeople);
         // The full synopsis feeds the Details tab; the card itself shows the hero line (tagline, else a
         // two-line synopsis), the same as the Home hero (owner, 3 Nov 2026).
         plot = text("", 14);
@@ -1743,6 +1745,7 @@ public final class PreviewMoviePage extends ScrollView {
         if (!signature.equals(summarySignature)) {
             summarySignature = signature;
             SharedMetadata.bindCard(meta, pills, summary, false);
+            heroPeople.show();
         }
         updateHeroLine();
     }
@@ -3340,6 +3343,8 @@ public final class PreviewMoviePage extends ScrollView {
             }
         });
     }
+
+    private final com.archos.mediacenter.video.leanback.people.HeroPeople heroPeople;
 
     /** Users and tags: this title's name where they are kept; null for one that isn't in the library. */
     private String titleKey() {

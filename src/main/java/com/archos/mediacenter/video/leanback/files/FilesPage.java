@@ -9,6 +9,7 @@ import android.graphics.Color;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -61,6 +62,7 @@ public final class FilesPage extends LinearLayout
     {
         super(context);
         rows = new FileRows(context);
+        careTags = new CareTags(context, rows, careHost);
         setOrientation(VERTICAL);
         setBackground(new com.archos.mediacenter.video.leanback.PreviewUtilityBackground(context));
         setClipChildren(false);
@@ -1193,6 +1195,7 @@ public final class FilesPage extends LinearLayout
             com.archos.mediacenter.video.leanback.PreviewLibraryLoader.memoryCache()).size();
         rows.row(column, "hero-exclude", "Excluded from hero", "Titles kept off Home's hero",
             LibraryCareCounts.pill(hidden, "title", "titles"), hidden > 0 ? () -> openCare("hero") : null, false);
+        careTags.section(column);
         scanOneSource(column);
         recentScans(column);
     }
@@ -1213,6 +1216,83 @@ public final class FilesPage extends LinearLayout
         {
             loadUnreadable();
         }
+        careTags.opened();
+        show(LIBRARY_CARE);
+        focusContent();
+    }
+
+    private java.util.function.Consumer<java.util.Collection<String>> tagger = titles -> {
+    };
+
+    /** Users and tags: where Tag them leads, a library page in select mode (supplied by the hosting page). */
+    public void setTagger(java.util.function.Consumer<java.util.Collection<String>> tagger)
+    {
+        this.tagger = tagger;
+    }
+
+    private final CareTags careTags;
+    private final CareTags.Host careHost = new CareTags.Host()
+    {
+        @Override
+        public void redraw()
+        {
+            if (tabs.openTab() == LIBRARY_CARE && browser == null)
+            {
+                careAgain();
+            }
+        }
+
+        @Override
+        public void open(String page)
+        {
+            openCare(page);
+        }
+
+        @Override
+        public void tag(java.util.Collection<String> titles)
+        {
+            tagger.accept(titles);
+        }
+    };
+
+    /** Library Care drawn anew: when the row the remote was on has gone, the one that took its place has it. */
+    private void careAgain()
+    {
+        View focus = findFocus();
+        String key = keyOf(focus);
+        int at = -1;
+        List<View> before = careRows();
+        for (int n = 0; focus != null && n < before.size(); n++)
+        {
+            at = isInside(before.get(n), focus) ? n : at;
+        }
+        show(LIBRARY_CARE);
+        List<View> now = careRows();
+        if (at >= 0 && !now.isEmpty() && (key == null || findByKey(body, key) == null))
+        {
+            now.get(Math.min(at, now.size() - 1)).requestFocus();
+        }
+    }
+
+    private List<View> careRows()
+    {
+        List<View> found = new java.util.ArrayList<>();
+        View scroll = body.getChildCount() == 0 ? null : body.getChildAt(0);
+        ViewGroup column = scroll instanceof ScrollView ? (ViewGroup) ((ScrollView) scroll).getChildAt(0) : null;
+        for (int n = 0; column != null && n < column.getChildCount(); n++)
+        {
+            if (column.getChildAt(n).isFocusable())
+            {
+                found.add(column.getChildAt(n));
+            }
+        }
+        return found;
+    }
+
+    /** Back from select mode to where Tag them was pressed. */
+    public void openLibraryCare()
+    {
+        tabs.select(LIBRARY_CARE);
         show(LIBRARY_CARE);
         focusContent();
     }
@@ -1286,6 +1366,10 @@ public final class FilesPage extends LinearLayout
         String[] titles = {"missing", "Missing files", "unreadable", "Couldn't be read", "unmatched", "Not matched",
                            "review", "Check matches", "scans", "All scans", "fix", "To fix",
                            "hero", "Excluded from hero"};
+        if (careTags.page(column, carePage))
+        {
+            return;
+        }
         String title = carePage;
         for (int index = 0; index < titles.length; index += 2)
         {

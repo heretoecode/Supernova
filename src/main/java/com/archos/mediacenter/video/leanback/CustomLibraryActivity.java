@@ -35,7 +35,8 @@ public final class CustomLibraryActivity extends LeanbackActivity {
         setContentView(navigation);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             public void handleOnBackPressed() {
-                finish();
+                if (workspace.sharedLibrary == null || !workspace.sharedLibrary.browserBack(null))
+                    finish();
             }
         });
         Snapshot cache = PreviewLibraryLoader.memoryCache();

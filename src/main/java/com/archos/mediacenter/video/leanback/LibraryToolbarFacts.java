@@ -13,6 +13,16 @@ final class LibraryToolbarFacts
     {
     }
 
+    /** The controls in a row of their own, free to scroll. */
+    static View alone(PreviewToolbar controls)
+    {
+        LinearLayout row = new LinearLayout(controls.getContext());
+        row.setClipChildren(false);
+        row.setClipToPadding(false);
+        row.addView(PreviewToolbar.viewport(controls), new LinearLayout.LayoutParams(0, -2, 1));
+        return row;
+    }
+
     /** The row with the words added at {@code at}, level with its buttons; the row as it was when there are none. */
     static View beside(View toolbar, int at, String words)
     {

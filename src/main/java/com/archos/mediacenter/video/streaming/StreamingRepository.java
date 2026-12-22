@@ -204,7 +204,7 @@ public final class StreamingRepository
         if (!(kind.equals("movie") || kind.equals("tv")) || id <= 0 ||
             !(Arrays
                   .asList("", "videos", "recommendations", "similar", "credits", "images", "external_ids",
-                          "release_dates", "content_ratings", "alternative_titles")
+                          "release_dates", "content_ratings", "alternative_titles", "keywords")
                   .contains(section) ||
               kind.equals("tv") && (section.matches("season/[0-9]{1,4}") ||
                                     section.matches("season/[0-9]{1,4}/episode/[0-9]{1,4}/external_ids"))))

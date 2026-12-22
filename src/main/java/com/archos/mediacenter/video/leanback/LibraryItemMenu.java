@@ -43,6 +43,8 @@ public final class LibraryItemMenu
         /** Users and tags: whose it is and its tags; the row's words ({@link TagsList#label}) and what it opens. */
         public String tagsLabel;
         public Runnable tags;
+        /** Library pages only: select mode, this title ticked (USERS_TAGS.md `11`). */
+        public Runnable select;
         /** P9 (owner, 27 Nov): a Continue Watching card offers Remove from Continue Watching. */
         public Runnable removeFromContinueWatching;
     }
@@ -149,11 +151,16 @@ public final class LibraryItemMenu
         {
             rows.add(spec.tagsLabel, TagsList.ICON, spec.tags);
         }
+        if (spec.select != null)
+        {
+            rows.add("Select titles", PickerIcons.MARK + "Select", spec.select);
+        }
     }
 
     /** Guest changes nothing: the rows stay, and say so when pressed (USERS_TAGS.md, frame 13). */
     private static void lock(Context context, Spec spec)
     {
+        spec.select = GuestNotice.guard(context, spec.select);
         spec.fixMatch = GuestNotice.guard(context, spec.fixMatch);
         spec.remove = GuestNotice.guard(context, spec.remove);
         spec.delete = GuestNotice.guard(context, spec.delete);
