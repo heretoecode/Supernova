@@ -249,8 +249,8 @@ before the next starts):
 how-to lines and the note under the buttons (re-rendered); onboarding `03`'s rows act as ONBOARDING.md › "Add your
 videos: what each row does" says; Transfers `04` fixed (shorter second line while focused, so Choose another folder
 fits); home-screen cards get the baked dark fade and more room under the title (HOME_SCREEN_ROWS.md).
-Users and tags: groups of users and bulk auto-tagging are being decided with the owner; build users and tags as the
-sheet stands and leave room for them (a user may later have members).
+Users and tags includes **groups of users** and **bulk auto-tagging** (owner approved 22 Dec; USERS_TAGS.md ›
+"Groups and bulk auto-tagging", frames `23`–`27`).
 
 **Every feature reports on itself (owner, 22 Dec 2026):** each feature's work includes its diagnostics events,
 tested like the rest: Transfers (copy started, speed, check passed or failed, paused, resumed, failure with reason),

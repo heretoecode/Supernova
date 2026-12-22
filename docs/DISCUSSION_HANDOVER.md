@@ -4,8 +4,8 @@
 
 - **22 Dec, owner's notes on the mock-ups:** onboarding `02` how-to lines and `03` row actions; Transfers `04`
   clipping fixed; home-screen cards readable (baked fade). Features merge into one code base, signed as **0.161**,
-  then the deep audit over everything (fixes 0.161.1). **Open with the owner:** groups of users (a person in several
-  groups, made when adding a user) and bulk auto-tagging (select many titles → add their top n suggested tags).
+  then the deep audit over everything (fixes 0.161.1). Groups of users and bulk auto-tagging drawn and approved (USERS_TAGS.md, frames 23–27).
+  The owner approved everything on Claude's recommendations without reviewing (22 Dec); adjust on the Shield.
 - **22 Dec: Shield home-screen rows and network statistics drawn and approved for building** (owner asked):
   `home-screen-rows-v1/tv/01`–`04` (sheet `HOME_SCREEN_ROWS.md`, issue #78) and `network-stats-v1/tv/01` (FILES.md ›
   Your Library, issue #121); features 6 and 7 in the festive brief. The owner checks all mock-ups later.
