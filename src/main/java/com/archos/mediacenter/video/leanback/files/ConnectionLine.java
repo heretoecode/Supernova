@@ -15,12 +15,15 @@ public final class ConnectionLine
         String value = scheme == null ? "" : scheme.toLowerCase(Locale.ROOT);
         switch (value)
         {
+            // R294: the newer methods are what the connection form saves; the person only ever chose SMB or SFTP.
             case "smb":
+            case "smbj":
                 return "SMB";
             case "webdav":
             case "webdavs":
                 return "WebDAV";
             case "sftp":
+            case "sshj":
                 return "SFTP";
             case "ftp":
             case "ftps":

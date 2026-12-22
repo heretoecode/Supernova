@@ -20,8 +20,9 @@ public final class NetworkOptionsPanel
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         FloatingPanel panel = new FloatingPanel(context, "Network options");
         panel.heading("Windows Shares (SMB)");
+        // R294: on until switched off, as the connection form has it; these two showed Off while they were in use.
         panel.toggle("network.smbj", "network", "Newer SMB method", "Faster with most newer computers and NAS",
-                     prefs.getBoolean("pref_smbj", false), on -> prefs.edit().putBoolean("pref_smbj", on).apply());
+                     prefs.getBoolean("pref_smbj", true), on -> prefs.edit().putBoolean("pref_smbj", on).apply());
         panel.toggle("network.smbv2", "settings.nodes", "SMBv2 support", "Turn off only for very old servers",
                      prefs.getBoolean("pref_smbv2", true), on -> prefs.edit().putBoolean("pref_smbv2", on).apply());
         panel.chips("network.resolv", "search", "Name lookup order", new String[] {"Network first", "Local first"},
@@ -33,7 +34,7 @@ public final class NetworkOptionsPanel
         lookOver(panel, prefs, "mDNS (Bonjour)", "pref_smb_disable_mdns_discovery", "Finds Macs and most NAS boxes");
         panel.heading("SFTP");
         panel.toggle("network.sshj", "settings.radio", "Newer SFTP method", "Works with more modern servers",
-                     prefs.getBoolean("pref_sshj", false), on -> prefs.edit().putBoolean("pref_sshj", on).apply());
+                     prefs.getBoolean("pref_sshj", true), on -> prefs.edit().putBoolean("pref_sshj", on).apply());
         panel.onClosed(closed);
         panel.show(null);
     }

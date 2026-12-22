@@ -868,6 +868,7 @@ public final class FilesPage extends LinearLayout
         switch (scheme)
         {
         case "smb":
+        case "smbj":
             return "SMB";
         case "webdav":
         case "webdavs":
@@ -875,6 +876,7 @@ public final class FilesPage extends LinearLayout
         case "http":
             return "WebDAV";
         case "sftp":
+        case "sshj":
             return "SFTP";
         case "ftp":
         case "ftps":
