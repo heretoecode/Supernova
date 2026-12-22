@@ -77,7 +77,7 @@ done with the Shield's own numbers from the next report.
   where the build can fetch it.
 - **80 libraries have a newer version.** None is needed for safety. **Proposed:** a few at a time, as with NOVA's
   changes, never all in one build.
-- **Removed:** 73 classes nothing reaches (about 13,500 lines), one unused picture library, unused layouts, pictures
+- **Removed:** 72 classes nothing reaches (about 13,500 lines), one unused picture library, unused layouts, pictures
   and 112 unused values.
 
 ## Left for later, each with a proposed fix
