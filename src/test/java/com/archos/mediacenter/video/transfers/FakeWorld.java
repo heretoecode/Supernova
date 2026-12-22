@@ -22,6 +22,7 @@ final class FakeWorld implements Surroundings
     final List<File> library = Collections.synchronizedList(new ArrayList<>());
     volatile boolean scanning;
     volatile boolean watching;
+    volatile boolean standby;
     volatile boolean unreachable;
     volatile boolean driveAway;
     volatile boolean companionsFail;
@@ -55,6 +56,11 @@ final class FakeWorld implements Surroundings
     @Override public boolean watching()
     {
         return watching;
+    }
+
+    @Override public boolean standby()
+    {
+        return standby;
     }
 
     @Override public long now()

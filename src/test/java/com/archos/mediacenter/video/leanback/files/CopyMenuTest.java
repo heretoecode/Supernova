@@ -9,6 +9,7 @@ import android.app.Application;
 import android.app.Dialog;
 import android.net.Uri;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import com.archos.filecorelibrary.MetaFile2;
@@ -187,6 +188,23 @@ public class CopyMenuTest
         int width = dialog.getWindow().getAttributes().width;
         view.measure(width > 0 ? View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY) : free, free);
         view.layout(0, 0, view.getMeasuredWidth(), view.getMeasuredHeight());
+        placeWords(view);
         PreviewPagesTest.capture(view, name);
+    }
+
+    /** One line of words centred in a button finds its place just before the first drawing. */
+    private static void placeWords(View view)
+    {
+        if (view instanceof TextView)
+        {
+            ((TextView) view).onPreDraw();
+        }
+        if (view instanceof ViewGroup)
+        {
+            for (int index = 0; index < ((ViewGroup) view).getChildCount(); index++)
+            {
+                placeWords(((ViewGroup) view).getChildAt(index));
+            }
+        }
     }
 }

@@ -1,6 +1,6 @@
 """Proof, or it isn't done (owner, 30 Nov 2026; CLAUDE.md Definition of done 7).
 
-Reads the DONE_CHECKLIST.md of 0.158, 0.159 and 0.160. Every table row is: item | test | render | status. A row whose status is "done"
+Reads the DONE_CHECKLIST.md of 0.158 to 0.161. Every table row is: item | test | render | status. A row whose status is "done"
 must name at least one test that exists in src/test (a class, or Class.method with the method present in that class)
 and at least one render that a test writes (a PreviewPagesTest.capture name), a render kept in
 docs/0.158/proof/renders/, or a file committed in the repository.
@@ -13,7 +13,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHECKLIST = ROOT / "docs" / "0.158" / "DONE_CHECKLIST.md"
-CHECKLISTS = [CHECKLIST] + [ROOT / "docs" / version / "DONE_CHECKLIST.md" for version in ("0.159", "0.160")]
+CHECKLISTS = [CHECKLIST] + [ROOT / "docs" / version / "DONE_CHECKLIST.md" for version in ("0.159", "0.160", "0.161")]
 TESTS = ROOT / "src" / "test" / "java"
 RENDERS = ROOT / "docs" / "0.158" / "proof" / "renders"
 DONE = "done"
@@ -62,7 +62,7 @@ def test_exists(name, sources):
 
 def render_exists(name, sources):
     stem = name[:-4] if name.endswith(".png") else name
-    capture = re.compile(r"capture(?:Menu)?\([^;]*\"" + re.escape(stem) + r"\"")
+    capture = re.compile(r"(?:capture(?:Menu)?|saveWithMenu|save|picture)\([^;]*\"" + re.escape(stem) + r"\"")
     if any(capture.search(source) for source in sources.values()):
         return True
     if (ROOT / name).is_file():

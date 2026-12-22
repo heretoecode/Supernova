@@ -13,7 +13,7 @@ final class DiagnosticFeatures
 
     static String all(List<JSONObject> window)
     {
-        return settingUp(window) + traktRows(window) + screensaver(window);
+        return settingUp(window) + traktRows(window) + screensaver(window) + copies(window);
     }
 
     /** Setting Supernova up on Home: the way taken, and how it ended or where it was left. */
@@ -116,6 +116,17 @@ final class DiagnosticFeatures
         if (unread > 0)
             text.append("  Times Trakt didn't answer the window: ").append(unread).append('\n');
         return text.append('\n').toString();
+    }
+
+    /** Media Transfers: what was copied to the device, how fast, in standby or not, and what held it up. */
+    static String copies(List<JSONObject> window)
+    {
+        Copies seen = new Copies();
+        for (JSONObject record : window)
+        {
+            seen.add(record);
+        }
+        return seen.words();
     }
 
     /** The Supernova screensaver: how often and how long it ran, its pictures, and any that couldn't be shown. */

@@ -127,6 +127,7 @@ public final class UndoNotice
         words.setOrientation(LinearLayout.VERTICAL);
         TextView name = words(context, title, 14, Color.WHITE);
         name.setTag("undo.notice.title");
+        name.setTypeface(SupernovaStyle.LABEL);
         words.addView(name);
         TextView more = words(context, second, 11, SupernovaStyle.TEXT_SECONDARY);
         more.setTag("undo.notice.rest");
@@ -137,17 +138,19 @@ public final class UndoNotice
         line.addView(words, between);
         TextView understood = action(context, "Understood", null, dialog::dismiss);
         understood.setTag("undo.notice.understood");
-        TextView back = action(context, "Undo", "history", () -> {
+        TextView back = action(context, "Undo", "restart", () -> {
             dialog.dismiss();
             undo.run();
         });
         back.setTag("undo.notice.undo");
         line.addView(understood);
-        line.addView(back);
+        LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(-2, -2);
+        beside.leftMargin = SupernovaStyle.dp(context, 10);
+        line.addView(back, beside);
         int free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
         understood.measure(free, free);
         back.measure(free, free);
-        int taken = size + pad * 6 + understood.getMeasuredWidth() + back.getMeasuredWidth();
+        int taken = size + pad * 7 + understood.getMeasuredWidth() + back.getMeasuredWidth();
         int room = Math.round(context.getResources().getDisplayMetrics().widthPixels * MAX_SHARE) - taken;
         name.setMaxWidth(room);
         more.setMaxWidth(room);
@@ -155,7 +158,7 @@ public final class UndoNotice
         View left = new View(context);
         left.setTag("undo.notice.time");
         left.setBackgroundColor(Color.WHITE);
-        LinearLayout.LayoutParams foot = new LinearLayout.LayoutParams(-1, Math.max(1, SupernovaStyle.dp(context, 1)));
+        LinearLayout.LayoutParams foot = new LinearLayout.LayoutParams(-1, SupernovaStyle.dp(context, 1.5f));
         foot.topMargin = SupernovaStyle.dp(context, 8);
         box.addView(left, foot);
         dialog.setContentView(box);
@@ -192,6 +195,8 @@ public final class UndoNotice
         button.setFocusableInTouchMode(true);
         button.setGravity(Gravity.CENTER);
         SupernovaStyle.applyButton(button, SupernovaStyle.Surface.PANEL);
+        // Plain at rest: the only box is where the remote is (RULES §3).
+        SupernovaStyle.applyPlainButton(button);
         int side = SupernovaStyle.dp(context, SupernovaStyle.SMALL_BOX_SIDE_DP);
         button.setPadding(side, 0, side, 0);
         button.setHeight(SupernovaStyle.dp(context, SupernovaStyle.SMALL_BOX_HEIGHT_DP));

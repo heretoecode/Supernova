@@ -1,0 +1,39 @@
+{
+ "rows": [
+  {
+   "id": "N16101",
+   "key": "supernova_screensaver_open",
+   "destination": "System & Maintenance",
+   "subsection": "Screensaver",
+   "disposition": "Owner, approved 22 Dec 2026 (SETTINGS.md, `screensaver-v2/tv/01`): Supernova screensaver (Open Android settings) in System › Screensaver"
+  },
+  {
+   "id": "N16102",
+   "key": "supernova_screensaver_shows",
+   "destination": "System & Maintenance",
+   "subsection": "Screensaver",
+   "disposition": "Owner, approved 22 Dec 2026: Shows (Films · TV · Both, default Both) in System › Screensaver"
+  },
+  {
+   "id": "N16103",
+   "key": "supernova_screensaver_every",
+   "destination": "System & Maintenance",
+   "subsection": "Screensaver",
+   "disposition": "Owner, approved 22 Dec 2026: Change picture every (10 · 20 · 30 s, default 20) in System › Screensaver"
+  },
+  {
+   "id": "N16104",
+   "key": "supernova_screensaver_words",
+   "destination": "System & Maintenance",
+   "subsection": "Screensaver",
+   "disposition": "Owner, approved 22 Dec 2026: Show the title and clock (switch, on) in System › Screensaver"
+  },
+  {
+   "id": "N16105",
+   "key": "supernova_streaming_links_test",
+   "destination": "System & Maintenance",
+   "subsection": "Diagnostics",
+   "disposition": "Owner, approved 12 Dec 2026 (R154): Test streaming links in System › Diagnostics; written in 0.158.26 but never listed here, so it never showed (R297)"
+  }
+ ]
+}

@@ -40,6 +40,9 @@ interface Surroundings
     /** Something is open in the player. */
     boolean watching();
 
+    /** The TV is off or the screen is dark: what is copied now is copied in standby. */
+    boolean standby();
+
     long now();
 
     /** The hour of the day here. */

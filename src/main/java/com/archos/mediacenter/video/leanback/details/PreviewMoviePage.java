@@ -3291,6 +3291,8 @@ public final class PreviewMoviePage extends ScrollView {
             }
         }
         moreItem(labels, icons, commands, "— Files & Media", null, null);
+        if (show != null)
+            SeriesCopies.addTo(labels, icons, commands, getContext(), metadataIdentity(), show.getName(), artworkUri);
         if (movie != null)
             moreItem(labels, icons, commands, "Subtitles", "sub",
                      this::subtitlesPanel);

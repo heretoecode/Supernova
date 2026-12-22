@@ -28,6 +28,8 @@ final class CopyRun extends Thread implements FileCopier.Gate
     private long told;
     private long copied;
     private long busyMs;
+    private long copiedWhenTold;
+    private long inStandby;
 
     CopyRun(Transfers queue, Transfer transfer, TransferStore store, Surroundings world)
     {
@@ -92,6 +94,26 @@ final class CopyRun extends Thread implements FileCopier.Gate
                 transfer.state = Transfer.State.WAITING;
             }
         }
+        if (asked == Transfers.Asked.STAND_ASIDE || asked == Transfers.Asked.PAUSE)
+        {
+            world.event("transfer_paused", "why", pausedFor(), "percent", transfer.percent(), "mb_in_standby",
+                        mbInStandby());
+        }
+    }
+
+    private long mbInStandby()
+    {
+        standby();
+        return inStandby >> 20;
+    }
+
+    private String pausedFor()
+    {
+        if (asked == Transfers.Asked.PAUSE)
+        {
+            return "owner";
+        }
+        return world.scanning() ? "scan" : "watching";
     }
 
     private void bring() throws Exception
@@ -252,7 +274,7 @@ final class CopyRun extends Thread implements FileCopier.Gate
         }
         world.event("transfer_finished", "source", Transfers.kind(transfer), "mb", transfer.size >> 20, "listed",
                     listed.name().toLowerCase(Locale.ROOT), "source_removed", removed, "mb_a_second",
-                    busyMs == 0 ? 0 : copied * 10 / 1049 / busyMs / 10.0);
+                    busyMs == 0 ? 0 : copied * 10 / 1049 / busyMs / 10.0, "mb_in_standby", mbInStandby());
     }
 
     private void become(Transfer.State state)
@@ -274,15 +296,30 @@ final class CopyRun extends Thread implements FileCopier.Gate
         if (now - told >= TELL_EVERY_MS || now < told)
         {
             told = now;
+            standby();
             queue.changed(false);
         }
+    }
+
+    /** Counts what comes across while the TV is in standby: the one thing only a report from the device can show. */
+    private void standby()
+    {
+        if (world.standby())
+        {
+            inStandby += copied - copiedWhenTold;
+        }
+        copiedWhenTold = copied;
     }
 
     /** After every piece: is anything asked, and how long to rest so the copy keeps to its pace. */
     @Override public boolean go(int bytes, long tookMs)
     {
-        copied += bytes;
-        busyMs += tookMs;
+        if (transfer.state != Transfer.State.CHECKING)
+        {
+            // Reading the copy back is this device's own speed, not the connection's.
+            copied += bytes;
+            busyMs += tookMs;
+        }
         if (transfer.state == Transfer.State.COPYING && copied > BlockLog.BLOCK)
         {
             // It is getting somewhere: the next failure is a first one again.
@@ -329,7 +366,8 @@ final class CopyRun extends Thread implements FileCopier.Gate
             transfer.nextTry = world.now() + TransferRules.nextTry(transfer.tries);
         }
         world.event("transfer_waits", "source", Transfers.kind(transfer), "why", why.name().toLowerCase(Locale.ROOT),
-                    "tries", transfer.tries, "error", cause == null ? "none" : cause.getClass().getSimpleName());
+                    "tries", transfer.tries, "error", cause == null ? "none" : cause.getClass().getSimpleName(),
+                    "mb_in_standby", mbInStandby());
     }
 
     private void stop(Transfer.Why why)

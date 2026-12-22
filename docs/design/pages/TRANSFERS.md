@@ -27,6 +27,15 @@ connection; overruns up to 2% of the amount kept free go ahead, bigger ones paus
 a full disk stops with an error; watched copies are never cleaned up; Remove the network copy only after a checked,
 matched copy; the Files dot (top bar) while something needs your OK; no Android notifications.
 **Technical check before building:** copies while the Shield is in standby (may need a keep-awake while copying).
+**Checked 22 Dec 2026:** a foreground job and a wake lock while copies run; findings in `docs/0.161/DONE_CHECKLIST.md`.
+
+## Built 22 Dec 2026 on `claude/features-0161` (0.161)
+- `transfers/` holds the queue, the rules, the copying and checking; `leanback/files/TransfersTab` the page;
+  `CopyMenu` the menu item and the pills in Files; `BoostQuestion` frame `06`; `SeriesCopies` frame `07`.
+- Said where the frames are silent: "Nothing is being copied" with how to start, before the first copy; a copy waiting
+  for its next try offers **Try now**; a stopped one says why in its second line, with Try again; a paused one stays
+  under Copying now with Resume.
+- Choices made while building: `docs/0.161/JUDGEMENT_CALLS_0161.md`.
 
 ## Judgement calls (22 Dec redraw)
 - Transfers is the fifth tab; the old facts at the tab row's right ("1 copying · 1 waiting · 412 GB free") are dropped

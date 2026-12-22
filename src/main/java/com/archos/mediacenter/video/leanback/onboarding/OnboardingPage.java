@@ -215,18 +215,6 @@ public final class OnboardingPage extends FrameLayout
         return above == null || above == focus;
     }
 
-    private boolean inside(View view)
-    {
-        for (View at = view; at != null; at = at.getParent() instanceof View ? (View) at.getParent() : null)
-        {
-            if (at == this)
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
     /** Back: out of the connection form, else the step before; false when there is nothing to go back to here. */
     public boolean back()
     {

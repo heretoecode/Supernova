@@ -115,4 +115,46 @@ public class FeatureReportsTest
         assertEquals("Screensaver: not used since the last report\n\n",
                      DiagnosticFeatures.screensaver(Collections.singletonList(record("playback_begin"))));
     }
+
+    @Test
+    public void copiesSayWhatCameAcrossHowFastAndWhatHeldThemUp()
+    {
+        assertEquals("Media Transfers: nothing copied since the last report\n\n",
+                     DiagnosticFeatures.copies(Collections.emptyList()));
+        String text = DiagnosticFeatures.copies(Arrays.asList(
+            record("transfer_queued", "source", "smb", "new_episode", false),
+            record("transfer_queued", "source", "sftp", "new_episode", true),
+            record("transfer_started", "source", "smb", "mb", 4000, "from_percent", 0),
+            record("transfer_paused", "why", "watching", "percent", 40, "mb_in_standby", 0),
+            record("transfer_started", "source", "smb", "mb", 4000, "from_percent", 40),
+            record("transfer_finished", "source", "smb", "mb", 4000, "listed", "matched", "source_removed", false,
+                   "mb_a_second", 41.5, "mb_in_standby", 1200),
+            record("transfer_waits", "source", "sftp", "why", "unreachable", "tries", 1, "mb_in_standby", 0),
+            record("transfer_finished", "source", "sftp", "mb", 2000, "listed", "unmatched", "source_removed", false,
+                   "mb_a_second", 11.2, "mb_in_standby", 300)));
+        assertTrue(text, text.contains("Asked for: 2, 1 of them new episodes"));
+        assertTrue(text, text.contains("Copied and checked: 2, 6000 MB, 11.2–41.5 MB a second"));
+        assertTrue(text, text.contains("Copied with the TV in standby: 1500 MB"));
+        assertTrue(text, text.contains("Went on from where they were: 1"));
+        assertTrue(text, text.contains("Paused for (watching): 1"));
+        assertTrue(text, text.contains("Tried again later (sftp unreachable): 1"));
+        assertTrue(text, text.contains("Finished without a match to carry over: 1"));
+        assertFalse("nothing went wrong", text.contains("FINDING"));
+    }
+
+    @Test
+    public void copiesThatWentWrongAreFindings()
+    {
+        String text = DiagnosticFeatures.copies(Arrays.asList(
+            record("transfer_check_failed", "source", "smb", "again", true),
+            record("transfer_stopped", "source", "smb", "why", "cannot_write", "percent", 12),
+            record("transfer_source_kept", "error", "IOException"),
+            record("transfer_service_timeout"),
+            record("transfers_queue_unreadable", "reason", "End of input")));
+        assertTrue(text, text.contains("differed from the original and were made again: 1 · FINDING"));
+        assertTrue(text, text.contains("Stopped (smb cannot write): 1 · FINDING"));
+        assertTrue(text, text.contains("couldn't be removed: 1 · FINDING"));
+        assertTrue(text, text.contains("Android stopped the job that keeps copies going: 1 · FINDING"));
+        assertTrue(text, text.contains("couldn't be read or kept: 1 · FINDING"));
+    }
 }

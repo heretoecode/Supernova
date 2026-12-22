@@ -237,6 +237,30 @@ public final class TransfersTest
         untilState("1", State.FINISHED);
     }
 
+    @Test public void theReportIsToldOfPausesAndOfWhatCameAcrossInStandby() throws Exception
+    {
+        world.put(FILM, (int) BlockLog.BLOCK + 2_000_000);
+        world.gateOpen = false;
+        world.standby = true;
+        settings.set(TransferSettings.WHILE_WATCHING, TransferRules.PAUSE);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.COPYING);
+        world.watching = true;
+        world.gateOpen = true;
+        until("it said why it paused", () -> told("transfer_paused", "why, watching"));
+        world.watching = false;
+        untilState("1", State.FINISHED);
+        until("it said how much came across in standby", () -> told("transfer_finished", "mb_in_standby, 1"));
+    }
+
+    private boolean told(String event, String fact)
+    {
+        synchronized (world.events)
+        {
+            return world.events.stream().anyMatch(told -> told.startsWith(event) && told.contains(fact));
+        }
+    }
+
     @Test public void pressingPlayAsksOnlyDuringABoost() throws Exception
     {
         world.put(FILM, SMALL);

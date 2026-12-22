@@ -86,6 +86,22 @@ public class SettingsInBackupsTest
         assertNotNull(PortableSettingsRegistry.rule("subtitles_hide_default"));
     }
 
+    /** R297: a row the page lists but its map doesn't know is silently left out: two were, for a week and more. */
+    @Test
+    public void everyRowThePageListsIsReallyThere()
+    {
+        SettingsRegistry registry = new SettingsRegistry(RuntimeEnvironment.getApplication());
+        for (int tab : SettingsLayout.TABS)
+        {
+            for (String section : SettingsLayout.sections(tab))
+            {
+                List<String> shown = new ArrayList<>();
+                registry.in(tab, section).forEach(entry -> shown.add(entry.key));
+                assertEquals(section, SettingsLayout.keys(tab, section), shown);
+            }
+        }
+    }
+
     /** Puts one value in a made-up device's settings, and takes it through a backup to another's. */
     private static void there(String key, Object value) throws Exception
     {

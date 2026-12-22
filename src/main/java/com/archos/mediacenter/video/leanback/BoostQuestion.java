@@ -68,11 +68,12 @@ public final class BoostQuestion
         keep.setTag("boost.keep");
         buttons.addView(gentle);
         LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(-2, -2);
-        beside.leftMargin = SupernovaStyle.dp(context, 4);
+        beside.leftMargin = SupernovaStyle.dp(context, 7);
         buttons.addView(keep, beside);
         LinearLayout.LayoutParams at = under(context, 13);
-        // The first button's box starts a little outside the words, as drawn: its own words line up with nothing else.
+        // The first button's box starts a little outside the words, as drawn, and is not cut off there.
         at.leftMargin = -SupernovaStyle.dp(context, 7);
+        panel.setClipToPadding(false);
         panel.addView(buttons, at);
         dialog.setContentView(panel);
         Window window = dialog.getWindow();
@@ -101,6 +102,8 @@ public final class BoostQuestion
         button.setGravity(Gravity.CENTER);
         button.setSingleLine(true);
         SupernovaStyle.applyButton(button, SupernovaStyle.Surface.PANEL);
+        // Plain at rest: the only box is where the remote is (RULES §3).
+        SupernovaStyle.applyPlainButton(button);
         int side = SupernovaStyle.dp(context, SupernovaStyle.SMALL_BOX_SIDE_DP);
         button.setPadding(side, 0, side, 0);
         button.setHeight(SupernovaStyle.dp(context, SupernovaStyle.SMALL_BOX_HEIGHT_DP));

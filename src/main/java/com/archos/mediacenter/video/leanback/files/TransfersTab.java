@@ -8,6 +8,7 @@ import android.widget.LinearLayout;
 import com.archos.mediacenter.video.data.BackgroundWork;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.archos.mediacenter.video.leanback.UndoNotice;
+import com.archos.mediacenter.video.leanback.details.SeriesCopies;
 import com.archos.mediacenter.video.leanback.settings.FolderChooser;
 import com.archos.mediacenter.video.transfers.FollowedSeries;
 import com.archos.mediacenter.video.transfers.Transfer;
@@ -372,8 +373,7 @@ final class TransfersTab extends FrameLayout
         FollowedSeries stopped = queue.stopFollowing(series.online);
         if (stopped != null)
         {
-            UndoNotice.started(getContext(), "tv", "New episodes of " + series.name + " stay where they are",
-                               "Episodes already copied stay on this device.", () -> queue.follow(stopped));
+            SeriesCopies.stoppedNotice(getContext(), stopped);
         }
     }
 

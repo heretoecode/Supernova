@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.transfers;
 
 import android.content.Context;
 import android.net.Uri;
+import android.os.PowerManager;
 import android.os.StatFs;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.filebrowsing.BrowserSelection;
@@ -36,6 +37,12 @@ final class DeviceSurroundings implements Surroundings
     @Override public boolean watching()
     {
         return PlayerService.sPlayerService != null;
+    }
+
+    @Override public boolean standby()
+    {
+        PowerManager power = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+        return power != null && !power.isInteractive();
     }
 
     @Override public long now()
