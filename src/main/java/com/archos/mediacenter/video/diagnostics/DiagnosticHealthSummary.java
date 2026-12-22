@@ -207,6 +207,12 @@ final class DiagnosticHealthSummary
      */
     static String lastRunEnded(JSONObject exit)
     {
+        return "Last run ended: " + whyClosed(exit);
+    }
+
+    /** One close in plain words, with the memory held then. */
+    static String whyClosed(JSONObject exit)
+    {
         int reason = exit.optInt("reason", 0);
         boolean background = exit.optInt("importance", 100) > 200;
         String words;
@@ -263,7 +269,7 @@ final class DiagnosticHealthSummary
         long kb = exit.optLong("pss_kb", 0);
         if (kb <= 0)
             kb = exit.optLong("rss_kb", 0);
-        return "Last run ended: " + words + (kb > 0 ? ", holding " + kb / 1024 + " MB" : "");
+        return words + (kb > 0 ? ", holding " + kb / 1024 + " MB" : "");
     }
 
     /**

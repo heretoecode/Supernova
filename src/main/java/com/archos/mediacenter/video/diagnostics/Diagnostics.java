@@ -404,6 +404,7 @@ public final class Diagnostics
     {
         context = app.getApplicationContext();
         enabled = PreferenceManager.getDefaultSharedPreferences(app).getBoolean(KEY, defaultEnabled());
+        placeNumbers = new PlaceNumbers(context);
         installTransportReads();
         PreferenceManager.getDefaultSharedPreferences(app).getString(LEVEL, "qa");
         keepMs = keepWeeks(PreferenceManager.getDefaultSharedPreferences(app).getAll().get(KEEP_WEEKS)) * WEEK_MS;
@@ -418,6 +419,8 @@ public final class Diagnostics
             if (setting.getValue() != null)
                 SETTINGS_SEEN.put(setting.getKey(), setting.getValue());
         sessionState = processSessionState(app, currentProcessName(app));
+        previousPage = sessionState.getString("last_page", "");
+        previousMemoryKb = sessionState.getLong("last_memory_kb", 0);
         if (enabled)
         {
             String previousProcess = sessionState.getString("process", "");
@@ -935,7 +938,7 @@ public final class Diagnostics
     public static void beginPlayback(Uri source)
     {
         playback = UUID.randomUUID().toString();
-        event("playback_begin", "source", sourceType(source));
+        event("playback_begin", "source", sourceType(source), "place", place(source));
     }
 
     public static void endPlayback(String reason)
@@ -943,6 +946,23 @@ public final class Diagnostics
         event("playback_end", "reason", reason);
         playback = "";
     }
+
+    /** 0.160.4: the connection or drive, by its number only ("SMB 1", "Drive 2"). */
+    private static String place(Uri uri)
+    {
+        PlaceNumbers numbers = placeNumbers;
+        try
+        {
+            return numbers == null ? "" : numbers.name(uri);
+        }
+        catch (RuntimeException unavailable)
+        {
+            return "";
+        }
+    }
+
+    private static volatile PlaceNumbers placeNumbers;
+    private static final DriveReads DRIVES = new DriveReads(Diagnostics::event);
 
     public static String sourceType(Uri uri)
     {
@@ -977,12 +997,20 @@ public final class Diagnostics
             return (boundary, bytes, calls, nanos, elapsed) ->
                 metrics.boundary(boundary.name(), bytes, calls, nanos, elapsed);
         } : null);
+        com.archos.filecorelibrary.TransportOperationTrace.installPlaces(enabled ? Diagnostics::place : null);
+        com.archos.filecorelibrary.TransportOperationTrace.installDrives(enabled ? uri -> {
+            String drive = place(uri);
+            if (!drive.startsWith("Drive "))
+                return null;
+            return read -> DRIVES.heard(drive, read, SystemClock.elapsedRealtime());
+        } : null);
         com.archos.filecorelibrary.TransportOperationTrace.installFactory(enabled ? protocol -> {
             final String session = playback;
             return observation -> {
                 if (enabled)
                     event("transport_read", "schema", 3, "stream_id", PROCESS + ":read:" + observation.id(),
-                          "playback_session", session, "source", observation.protocol().name(), "boundary",
+                          "playback_session", session, "source", observation.protocol().name(), "place",
+                          observation.place(), "boundary",
                           observation.boundary().name(), "elapsed_ns", observation.elapsedNanos(), "open_ns",
                           observation.openNanos(), "bytes", observation.bytes(), "read_calls", observation.calls(),
                           "read_ns", observation.readNanos(), "http_status", observation.httpStatus(),
@@ -1578,7 +1606,14 @@ public final class Diagnostics
         DiagnosticActions.add(words, System.currentTimeMillis());
         SharedPreferences state = sessionState;
         if (state != null)
-            state.edit().putString("last_actions", DiagnosticActions.joined()).apply();
+            state.edit().putString("last_actions", DiagnosticActions.joined()).putString("last_page", where()).apply();
+    }
+
+    /** 0.160.4 item 1: the page on the screen, for a close the app itself never sees. */
+    private static String where()
+    {
+        String page = openPage.isEmpty() ? uiScreen : openPage;
+        return playback.isEmpty() ? page : page + ", playing";
     }
 
     /** R48: a setting put back within a minute counts only when it was changed on a settings page. Pure. */
@@ -1738,8 +1773,14 @@ public final class Diagnostics
             lastCpu = cpu;
             if (trendSamples >= 6)
             {
+                DRIVES.write(now);
                 Debug.MemoryInfo memory = new Debug.MemoryInfo();
                 Debug.getMemoryInfo(memory);
+                if (sessionState != null)
+                    sessionState.edit()
+                        .putLong("last_memory_kb", memory.getTotalPss())
+                        .putString("last_page", foreground > 0 ? where() : "none (in the background)")
+                        .apply();
                 // Where the memory is, and on which page (0.157: the process reached about 750 MB).
                 event("performance_trend", "samples", trendSamples, "heap_min", heapMin, "heap_max", heapMax,
                       "heap_average", heapTotal / trendSamples, "native_max", nativeMax, "pss_kb", memory.getTotalPss(),
@@ -1786,6 +1827,10 @@ public final class Diagnostics
         return "android_process_exit";
     }
 
+    /** What the run before this one saved last, read before this one opens a page. */
+    private static String previousPage = "";
+    private static long previousMemoryKb;
+
     private static void previousExitEvidence()
     {
         if (!enabled || Build.VERSION.SDK_INT < 30)
@@ -1802,7 +1847,7 @@ public final class Diagnostics
             java.util.Set<String> seen = new java.util.HashSet<>(
                 sessionState.getStringSet("exits_logged", java.util.Collections.emptySet()));
             List<ApplicationExitInfo> fresh = new ArrayList<>();
-            for (ApplicationExitInfo info : manager.getHistoricalProcessExitReasons(context.getPackageName(), 0, 8))
+            for (ApplicationExitInfo info : manager.getHistoricalProcessExitReasons(context.getPackageName(), 0, 16))
             {
                 if (!DiagnosticExits.firstTime(seen, info.getPid(), info.getTimestamp(), since))
                     continue;
@@ -1810,6 +1855,9 @@ public final class Diagnostics
                 fresh.add(info);
             }
             fresh.sort((a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
+            // 0.160.4 item 1: the page and memory the last run saved belong to the newest close only.
+            String lastPage = previousPage;
+            long lastMemory = previousMemoryKb;
             // Item 14 (12 Dec: three lines for one exit): the app's processes ending together are one exit, one line.
             for (int first = 0; first < fresh.size();)
             {
@@ -1827,6 +1875,7 @@ public final class Diagnostics
                     if (other != info)
                         others.append(others.length() == 0 ? "" : ", ").append(other.getProcessName());
                 event(exitEventName(info.getReason()), "last_actions", sessionState.getString("last_actions", ""),
+                      "last_page", first == 0 ? lastPage : "", "last_memory_kb", first == 0 ? lastMemory : 0,
                       "reason", info.getReason(), "status", info.getStatus(),
                       "importance", info.getImportance(), "pss_kb", info.getPss(), "rss_kb", info.getRss(),
                       "exit_utc_ms", info.getTimestamp(), "exit_pid", info.getPid(), "evidence", "android_os",
@@ -2622,10 +2671,15 @@ public final class Diagnostics
         long lastReport = sessionState == null ? 0 : sessionState.getLong(LAST_REPORT, 0);
         long start = DiagnosticReportWindow.start(lastReport, first == Long.MAX_VALUE ? 0 : first);
         List<JSONObject> window = DiagnosticReportWindow.window(retainedRecords, start, BuildConfig.VERSION_CODE);
+        JSONObject digest = DiagnosticSinceLast.digest(window, BuildConfig.VERSION_NAME, System.currentTimeMillis());
+        if (sessionState != null)
+            sessionState.edit().putString(NEXT_DIGEST, digest.toString()).apply();
         String top = DiagnosticReportWindow.header(BuildConfig.VERSION_NAME, start, last,
                                                    first == Long.MAX_VALUE ? 0 : first, keepMs / WEEK_MS)
-            + DiagnosticReportWindow.crashes(window) + DiagnosticReportWindow.frustration(window)
-            + DiagnosticFindings.all(window);
+            + DiagnosticSinceLast.compare(lastDigest(), digest)
+            + DiagnosticReportWindow.crashes(window) + DiagnosticCloses.all(window) + DiagnosticReportWindow.frustration(window)
+            + DiagnosticFindings.all(window) + DiagnosticPlays.all(window) + DiagnosticPlaces.connections(window)
+            + DiagnosticPlaces.drives(window, driveStates());
         return top + DiagnosticHealthSummary.build(window)
             + "\nHistory: everything kept, older versions included\n" + linked +
             "Supernova diagnostic summary\nCompleteness: PARTIAL (native/direct transport coverage is incomplete)\n" +
@@ -2643,12 +2697,45 @@ public final class Diagnostics
     /** When the last report was saved: the next report's summary starts there (step 4 item 1). */
     static final String LAST_REPORT = "last_report_utc";
 
-    /** A report was saved: the next one covers what happens from now. */
+    /** 0.160.4 item 2: the last saved report's few numbers, and this one's until it is saved. */
+    static final String LAST_DIGEST = "last_report_digest";
+    static final String NEXT_DIGEST = "next_report_digest";
+
+    private static JSONObject lastDigest()
+    {
+        String kept = sessionState == null ? "" : sessionState.getString(LAST_DIGEST, "");
+        try
+        {
+            return kept.isEmpty() ? null : new JSONObject(kept);
+        }
+        catch (JSONException unreadable)
+        {
+            return null;
+        }
+    }
+
+    private static Map<String, String> driveStates()
+    {
+        PlaceNumbers numbers = placeNumbers;
+        try
+        {
+            return numbers == null ? new TreeMap<>() : numbers.drives(context);
+        }
+        catch (RuntimeException unavailable)
+        {
+            return new TreeMap<>();
+        }
+    }
+
+    /** A report was saved: the next one covers what happens from now, and is compared with this one. */
     public static void reportSaved()
     {
         SharedPreferences state = sessionState;
         if (state != null)
-            state.edit().putLong(LAST_REPORT, System.currentTimeMillis()).apply();
+            state.edit()
+                .putLong(LAST_REPORT, System.currentTimeMillis())
+                .putString(LAST_DIGEST, state.getString(NEXT_DIGEST, ""))
+                .apply();
     }
 
     private static void entry(ZipOutputStream zip, String name, byte[] bytes) throws IOException

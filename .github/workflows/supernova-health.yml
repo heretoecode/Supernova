@@ -136,6 +136,9 @@ jobs:
         run: |
           adb logcat -d -v threadtime > health/logcat.txt || true
           python3 tools/health/report.py health | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The report's own limits (0.160.4 item 6)
+        if: always() && matrix.check == 'walk'
+        run: python3 tools/health/limits.py health | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The pictures, small, in the log
         if: always() && matrix.check == 'walk'
         continue-on-error: true
