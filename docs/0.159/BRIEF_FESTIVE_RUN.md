@@ -257,9 +257,28 @@ Commits say "Part of #n"; the issues close when the features join a signed build
 The owner may still change the drawings when they check them; note anything the sheet leaves open as a judgement
 call so it is easy to change.
 
+## 0.160.6, diagnostics round two (owner approved, 22 Dec 2026; built before the deep audit, owner 22 Dec)
+
+After the seven features, before the deep audit, on the working branch; same rules: sign when green, paperwork. Nothing on screen changes.
+
+1. **Online services:** for TMDB, Trakt, OMDb, IntroDB and JustWatch: answer time, failures, and refusals for being
+   too busy (rate limits), per service, in the report.
+2. **Remote-to-screen delay:** time from a key press to the screen changing, per page; a limit in the report like the
+   other speed limits.
+3. **Temperature and slowdown:** the Shield's temperature and any slowing down for heat during playback and scans,
+   where Android lets the app read it (mark "not available" otherwise).
+4. **A report that saves itself:** after a crash, a freeze or a playback failure, a report is saved by itself to the
+   diagnostics folder (at most one an hour; the oldest trimmed with "Keep diagnostics for").
+5. **Top 3 at the top:** the report opens with the three things most worth fixing, in plain words, each with its
+   evidence line, before the health summary.
+
+Then merge these diagnostics into `claude/features-0161` too, so the audit's emulator runs (soak test, big library)
+produce the full report. Then the deep audit.
+
 ## The deep audit, at the highest thinking level (owner, 22 Dec 2026)
 
-Last of all, once 0.160.1–0.160.5 are signed and all seven features are green on `claude/features-0161`.
+Last of all, once 0.160.1–0.160.6 are signed and all seven features are green on `claude/features-0161`. The audit
+also covers 0.160.6's diagnostics code, and reads the reports its own emulator runs produce.
 **First stop once:** one short message to the owner ("Ready for the deep audit: switch this session to max
 thinking and say continue"); book no `send_later`, end the turn. On "continue":
 
@@ -292,25 +311,8 @@ thinking and say continue"); book no `send_later`, end the turn. On "continue":
 14. **Second opinion:** the code-review and security-review tools over the whole change, after the checks above.
 
 Each finding becomes an issue (CLAUDE.md › GitHub Issues), fixed with a test that failed before. Fixes on the working
-branch are signed as **0.160.6**; fixes on the features branch stay there (not signed). The audit's report goes in
-`docs/0.160/DEEP_AUDIT.md`. Then 0.160.7.
-
-## 0.160.7, diagnostics round two (owner approved, 22 Dec 2026)
-
-After the deep audit (and 0.160.6), same rules: sign when green, paperwork. Nothing on screen changes.
-
-1. **Online services:** for TMDB, Trakt, OMDb, IntroDB and JustWatch: answer time, failures, and refusals for being
-   too busy (rate limits), per service, in the report.
-2. **Remote-to-screen delay:** time from a key press to the screen changing, per page; a limit in the report like the
-   other speed limits.
-3. **Temperature and slowdown:** the Shield's temperature and any slowing down for heat during playback and scans,
-   where Android lets the app read it (mark "not available" otherwise).
-4. **A report that saves itself:** after a crash, a freeze or a playback failure, a report is saved by itself to the
-   diagnostics folder (at most one an hour; the oldest trimmed with "Keep diagnostics for").
-5. **Top 3 at the top:** the report opens with the three things most worth fixing, in plain words, each with its
-   evidence line, before the health summary.
-
-Then the final report.
+branch are signed as **0.160.7**; fixes on the features branch stay there (not signed). The audit's report goes in
+`docs/0.160/DEEP_AUDIT.md`. Then the final report.
 
 ## At the very end
 
