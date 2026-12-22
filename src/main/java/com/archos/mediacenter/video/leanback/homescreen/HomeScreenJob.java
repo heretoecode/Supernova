@@ -35,7 +35,7 @@ public final class HomeScreenJob extends JobService
     public boolean onStartJob(JobParameters job)
     {
         Context app = getApplicationContext();
-        HomeScreen.work(() -> {
+        HomeScreen.update(() -> {
             HomeScreen.now(app, "job");
             jobFinished(job, false);
         });

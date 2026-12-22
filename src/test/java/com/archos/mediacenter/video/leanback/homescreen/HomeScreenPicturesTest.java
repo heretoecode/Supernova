@@ -22,6 +22,9 @@ import android.graphics.Shader;
 import android.net.Uri;
 
 import com.archos.mediacenter.video.leanback.PeopleScreen;
+import com.squareup.picasso.Picasso;
+import com.squareup.picasso.Request;
+import com.squareup.picasso.RequestHandler;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -31,11 +34,14 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.net.UnknownHostException;
 import java.util.Set;
 
 /** #78: the picture Supernova sends has the dark fade in it, because Android's home screen writes the words itself. */
@@ -95,9 +101,7 @@ public final class HomeScreenPicturesTest
             white().compress(Bitmap.CompressFormat.PNG, 100, out);
         }
         Uri[] made = {null};
-        Thread worker = new Thread(() -> made[0] = HomeScreenPictures.of(app, Uri.fromFile(art)));
-        worker.start();
-        worker.join();
+        onWorker(() -> made[0] = new HomeScreenPictures.Maker(app).of(Uri.fromFile(art), null));
         assertNotNull(made[0]);
         try (InputStream in = resolver.openInputStream(made[0]))
         {
@@ -121,34 +125,108 @@ public final class HomeScreenPicturesTest
     @Test
     public void picturesOfTitlesThatHaveGoneGoToo()
     {
-        Uri plain = HomeScreenPictures.of(app, null);
+        HomeScreenPictures.Maker first = new HomeScreenPictures.Maker(app);
+        Uri plain = first.of(null, null);
         File folder = new File(app.getNoBackupFilesDir(), "home-screen");
         assertEquals(1, folder.list().length);
-        HomeScreenPictures.keepOnly(app, Set.of(plain.getLastPathSegment()));
+        first.clearUnused();
         assertEquals(1, folder.list().length);
-        HomeScreenPictures.keepOnly(app, Set.of());
+        HomeScreenPictures.Maker second = new HomeScreenPictures.Maker(app);
+        second.keep(Set.of(plain.getLastPathSegment()));
+        second.clearUnused();
+        assertEquals("a row that is left as it is keeps its pictures", 1, folder.list().length);
+        new HomeScreenPictures.Maker(app).clearUnused();
         assertEquals(0, folder.list().length);
         assertFalse(new File(folder, plain.getLastPathSegment()).exists());
     }
 
     @Test
-    public void aPictureThatCannotBeReadIsAPlainCardForNow()
+    public void aPictureThatCannotBeReadIsAPlainCardForNow() throws Exception
     {
         Uri[] made = {null, null};
-        Thread worker = new Thread(() -> {
-            made[0] = HomeScreenPictures.of(app, Uri.parse("file:///nowhere/backdrop.jpg"));
-            made[1] = HomeScreenPictures.of(app, null);
+        onWorker(() -> {
+            HomeScreenPictures.Maker maker = new HomeScreenPictures.Maker(app);
+            made[0] = maker.of(Uri.parse("file:///nowhere/backdrop.jpg"), null);
+            made[1] = maker.of(null, null);
         });
-        worker.start();
+        assertEquals(made[1], made[0]);
+    }
+
+    /** As on Home's own cards: a poster is shown whole, not a strip of it, also when its backdrop has gone. */
+    @Test
+    public void aTitleWithoutABackdropShowsItsPosterWhole() throws Exception
+    {
+        File art = new File(app.getCacheDir(), "poster.png");
+        Bitmap poster = Bitmap.createBitmap(400, 600, Bitmap.Config.ARGB_8888);
+        poster.eraseColor(Color.WHITE);
+        try (FileOutputStream out = new FileOutputStream(art))
+        {
+            poster.compress(Bitmap.CompressFormat.PNG, 100, out);
+        }
+        Uri[] made = {null};
+        onWorker(() -> made[0] = new HomeScreenPictures.Maker(app).of(Uri.parse("file:///nowhere/backdrop.jpg"),
+                                                                       Uri.fromFile(art)));
+        try (InputStream in = resolver.openInputStream(made[0]))
+        {
+            Bitmap read = BitmapFactory.decodeStream(in);
+            assertArrayEquals(new int[] {960, 540}, new int[] {read.getWidth(), read.getHeight()});
+            assertTrue("the poster in the middle", Color.red(read.getPixel(480, 20)) > 240);
+            assertTrue("the card beside it", Color.red(read.getPixel(200, 20)) < 40);
+            assertTrue("and there", Color.red(read.getPixel(760, 20)) < 40);
+        }
+    }
+
+    /** With the network gone or very slow, one update doesn't try all of a hundred pictures. */
+    @Test
+    public void afterAFewThatCantBeHadTheRestWaitForTheNextUpdate() throws Exception
+    {
+        int[] asked = {0};
+        Picasso real = Picasso.get();
+        Picasso offline = new Picasso.Builder(app).addRequestHandler(new RequestHandler()
+        {
+            @Override
+            public boolean canHandleRequest(Request request)
+            {
+                return true;
+            }
+
+            @Override
+            public Result load(Request request, int network) throws IOException
+            {
+                asked[0]++;
+                throw new UnknownHostException("offline");
+            }
+        }).build();
+        ReflectionHelpers.setStaticField(Picasso.class, "singleton", offline);
         try
         {
-            worker.join();
+            onWorker(() -> {
+                HomeScreenPictures.Maker maker = new HomeScreenPictures.Maker(app);
+                for (int i = 0; i < 20; i++)
+                {
+                    assertNotNull(maker.of(Uri.parse("https://art.example/" + i + ".jpg"), null));
+                }
+            });
         }
-        catch (InterruptedException stopped)
+        finally
         {
-            throw new AssertionError(stopped);
+            ReflectionHelpers.setStaticField(Picasso.class, "singleton", real);
         }
-        assertEquals(made[1], made[0]);
+        assertEquals(3, asked[0]);
+    }
+
+    /** Picasso reads no picture on the main thread. */
+    private static void onWorker(Runnable work) throws InterruptedException
+    {
+        Throwable[] failed = {null};
+        Thread worker = new Thread(work);
+        worker.setUncaughtExceptionHandler((thread, failure) -> failed[0] = failure);
+        worker.start();
+        worker.join();
+        if (failed[0] != null)
+        {
+            throw new AssertionError(failed[0]);
+        }
     }
 
     /** Light and dark artwork as the home screen gets it, with words over it where `04` has them. */

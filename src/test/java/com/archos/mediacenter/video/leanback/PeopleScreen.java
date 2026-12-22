@@ -144,6 +144,20 @@ public final class PeopleScreen
         return host.get();
     }
 
+    /** Something else is on its way to the front, or has gone again. */
+    public void paused(boolean paused)
+    {
+        if (paused)
+        {
+            host.pause();
+        }
+        else
+        {
+            host.resume();
+        }
+        settle();
+    }
+
     /** What the library's films are called where users and tags are kept, in its order. */
     public List<String> films()
     {

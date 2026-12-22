@@ -12,8 +12,10 @@ import android.graphics.Shader;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 
+import com.archos.mediacenter.video.leanback.presenter.ArtworkRecovery;
 import com.squareup.picasso.MemoryPolicy;
 import com.squareup.picasso.Picasso;
+import com.squareup.picasso.RequestCreator;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -23,6 +25,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -49,23 +52,103 @@ public final class HomeScreenPictures extends ContentProvider
         return new File(context.getNoBackupFilesDir(), "home-screen");
     }
 
-    /** Where the launcher finds the faded picture of {@code source}; it is made now if it isn't there. Worker only. */
-    static Uri of(Context context, Uri source)
+    /** Makes the pictures of one update, and knows which are used in it. Worker only. */
+    static final class Maker
     {
-        File picture = new File(folder(context), name(source) + ".jpg");
-        if (!picture.isFile())
+        /** This many in a row that can't be had: the network is gone or very slow, and the rest can wait. */
+        private static final int PATIENCE = 3;
+
+        private final Context context;
+        private final Set<String> used = new HashSet<>();
+        private int missed;
+
+        Maker(Context context)
         {
+            this.context = context;
+        }
+
+        /**
+         * Where the launcher finds a title's faded picture; it is made now if it isn't there. Without a backdrop it
+         * is the poster, whole, as on Home's own cards, and without either a plain card. One that can't be had just
+         * now is asked for again at the next update. Null only when there is no room to keep a picture.
+         */
+        Uri of(Uri backdrop, Uri poster)
+        {
+            File picture = made(ArtworkRecovery.resolve(backdrop), false);
+            if (picture == null)
+            {
+                picture = made(ArtworkRecovery.resolve(poster), true);
+            }
+            if (picture == null)
+            {
+                picture = plain();
+            }
+            if (picture == null)
+            {
+                return null;
+            }
+            used.add(picture.getName());
+            return new Uri.Builder().scheme("content").authority(authority(context)).appendPath(picture.getName())
+                .build();
+        }
+
+        /** Pictures of titles that are left as they are. */
+        void keep(Set<String> names)
+        {
+            used.addAll(names);
+        }
+
+        /** Pictures of titles that are no longer on the home screen go. */
+        void clearUnused()
+        {
+            keepOnly(context, used);
+        }
+
+        private File made(Uri source, boolean whole)
+        {
+            if (source == null)
+            {
+                return null;
+            }
+            File picture = new File(folder(context), name((whole ? "whole|" : "") + source) + ".jpg");
+            if (picture.isFile())
+            {
+                return picture;
+            }
+            boolean here = ArtworkRecovery.isLocalFile(source);
+            if (ArtworkRecovery.missingLocal(source) || !here && missed >= PATIENCE)
+            {
+                return null;
+            }
             try
             {
-                write(draw(source == null ? null : read(source)), picture);
+                write(draw(read(source, whole)), picture);
+                missed = 0;
+                return picture;
             }
             catch (IOException | RuntimeException unavailable)
             {
-                // No network just now: the plain card meanwhile, and the picture at the next update.
-                return source == null ? null : of(context, null);
+                missed += here ? 0 : 1;
+                return null;
             }
         }
-        return new Uri.Builder().scheme("content").authority(authority(context)).appendPath(picture.getName()).build();
+
+        private File plain()
+        {
+            File picture = new File(folder(context), name("plain") + ".jpg");
+            try
+            {
+                if (!picture.isFile())
+                {
+                    write(draw(null), picture);
+                }
+                return picture;
+            }
+            catch (IOException full)
+            {
+                return null;
+            }
+        }
     }
 
     private static String authority(Context context)
@@ -73,21 +156,22 @@ public final class HomeScreenPictures extends ContentProvider
         return context.getPackageName() + ".homescreen";
     }
 
-    private static Bitmap read(Uri source) throws IOException
+    private static Bitmap read(Uri source, boolean whole) throws IOException
     {
-        return Picasso.get().load(source).resize(WIDTH, HEIGHT).centerCrop()
+        RequestCreator request = Picasso.get().load(source).resize(WIDTH, HEIGHT);
+        return (whole ? request.centerInside() : request.centerCrop())
             .memoryPolicy(MemoryPolicy.NO_CACHE, MemoryPolicy.NO_STORE).get();
     }
 
-    /** The backdrop with the fade over its lower part, or a plain dark card for a title without a picture. */
-    static Bitmap draw(Bitmap backdrop)
+    /** The artwork with the fade over its lower part, or a plain dark card for a title without any. */
+    static Bitmap draw(Bitmap artwork)
     {
         Bitmap picture = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(picture);
         canvas.drawColor(PLAIN);
-        if (backdrop != null)
+        if (artwork != null)
         {
-            canvas.drawBitmap(backdrop, 0, 0, null);
+            canvas.drawBitmap(artwork, (WIDTH - artwork.getWidth()) / 2f, (HEIGHT - artwork.getHeight()) / 2f, null);
         }
         Paint fade = new Paint();
         float from = HEIGHT * FADE_FROM;
@@ -134,7 +218,7 @@ public final class HomeScreenPictures extends ContentProvider
         }
     }
 
-    private static String name(Uri source)
+    private static String name(String source)
     {
         try
         {

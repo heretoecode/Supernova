@@ -39,6 +39,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -46,9 +47,24 @@ import java.util.Set;
 /**
  * One update of the home screen (HOME_SCREEN_ROWS.md › Behaviour): the chosen rows with up to 20 titles each in Home's
  * order, and Play Next. What a user may not see never gets there, because it goes by that user's view of the library.
+ * First everything is made ready, pictures and all, which can take a while; then what differs is written, which can't.
  */
 final class HomeScreenUpdate
 {
+    /** What a chosen row is to hold. */
+    private static final class Ready
+    {
+        final String name;
+        /** Null when only the user the rows are for can say, and somebody else is watching. */
+        final List<ContentValues> titles;
+
+        Ready(String name, List<ContentValues> titles)
+        {
+            this.name = name;
+            this.titles = titles;
+        }
+    }
+
     static final int TITLES = 20;
     private static final long STARTED_MS = 2 * 60_000L;
     static final String NAME = "Supernova · ";
@@ -56,12 +72,16 @@ final class HomeScreenUpdate
     private final Context app;
     private final SharedPreferences prefs;
     private final HomeScreenStore store;
-    private final Set<String> pictures = new HashSet<>();
+    private final HomeScreenPictures.Maker pictures;
     private final Person of;
     /** False while somebody else is watching than the one user the rows are for: what they watched isn't at hand. */
     private final boolean own;
     private final Snapshot view;
     private final PreviewHomeRows home;
+    private final List<Choice> choices;
+    private final Map<String, Ready> readyRows = new HashMap<>();
+    /** Null while there is nothing to say about Play Next. */
+    private Map<Entry, ContentValues> readyNext;
     private int written;
     private int shownTitles;
 
@@ -75,6 +95,8 @@ final class HomeScreenUpdate
         own = of.id == viewer.id;
         view = own ? UserViews.of(app, library) : UserViews.as(app, library, of);
         home = PreviewHomeRows.toRead(app);
+        choices = HomeScreenRows.of(app, home);
+        pictures = new HomeScreenPictures.Maker(app);
     }
 
     static void run(Context app, HomeScreenStore store, Snapshot library, String why)
@@ -85,9 +107,15 @@ final class HomeScreenUpdate
         {
             return;
         }
-        int rows = update.rows();
-        int playNext = update.playNext();
-        HomeScreenPictures.keepOnly(app, update.pictures);
+        update.prepare();
+        int rows;
+        int playNext;
+        synchronized (HomeScreen.WRITES)
+        {
+            rows = update.rows();
+            playNext = update.playNext();
+            update.pictures.clearUnused();
+        }
         Diagnostics.event("home_screen_updated", "why", why, "rows", rows, "titles", update.shownTitles, "play_next",
                           playNext, "written", update.written, "elapsed_ms", SystemClock.elapsedRealtime() - began);
     }
@@ -105,18 +133,40 @@ final class HomeScreenUpdate
         return viewer;
     }
 
+    private void prepare()
+    {
+        Set<String> wanted = HomeScreen.rows(prefs);
+        Map<Tag, List<Entry>> tags = TagRows.of(app, view, TagRows.today());
+        boolean charts = wanted.contains("trending") || wanted.contains("popular");
+        HomeRowTitles titles = new HomeRowTitles(home, view, charts ? PreviewDiscovery.load(app)
+                                                                    : new PreviewDiscovery());
+        for (Choice choice : choices)
+        {
+            if (wanted.contains(choice.id))
+            {
+                List<Entry> entries = choice.tag != null ? named(tags, choice.tag) : titles(titles, choice.row);
+                String name = NAME + (choice.id.equals("similar") ? titles.name(choice.row) : choice.name);
+                readyRows.put(choice.id, new Ready(name, entries == null ? null : programs(entries)));
+            }
+        }
+        if (own && prefs.getBoolean(HomeScreen.PLAY_NEXT, true))
+        {
+            readyNext = new LinkedHashMap<>();
+            for (Entry entry : titles.continuing())
+            {
+                readyNext.put(entry, carriesOn(entry, watchedOf(entry)) ? next(entry) : null);
+            }
+        }
+    }
+
     private int rows()
     {
         Set<String> wanted = HomeScreen.rows(prefs);
         Set<String> off = new HashSet<>();
         Set<String> shown = new HashSet<>(prefs.getStringSet(HomeScreen.SHOWN, Set.of()));
         Map<String, There> there = store.rows();
-        Map<Tag, List<Entry>> tags = TagRows.of(app, view, TagRows.today());
-        boolean charts = wanted.contains("trending") || wanted.contains("popular");
-        HomeRowTitles titles = new HomeRowTitles(home, view, charts ? PreviewDiscovery.load(app)
-                                                                    : new PreviewDiscovery());
         int count = 0;
-        for (Choice choice : HomeScreenRows.of(app, home))
+        for (Choice choice : choices)
         {
             There row = there.remove(choice.id);
             if (!wanted.contains(choice.id))
@@ -133,19 +183,19 @@ final class HomeScreenUpdate
                 remove(row);
                 continue;
             }
-            List<Entry> entries = choice.tag != null ? named(tags, choice.tag) : titles(titles, choice.row);
-            if (entries == null || row == null && entries.isEmpty())
+            Ready ready = readyRows.get(choice.id);
+            if (ready == null || ready.titles == null || row == null && ready.titles.isEmpty())
             {
-                // Nothing to say about it now (it goes by what another user watched), or nothing to show yet.
+                // Turned on a moment ago (its own update comes), nothing to say about it now (it goes by what another
+                // user watched), or nothing to show yet.
                 if (row != null)
                 {
-                    pictures.addAll(store.pictures(row));
+                    pictures.keep(store.pictures(row));
                     count++;
                 }
                 continue;
             }
-            String name = NAME + (choice.id.equals("similar") ? titles.name(choice.row) : choice.name);
-            row = put(row, choice.id, name);
+            row = put(row, choice.id, ready.name);
             if (row == null)
             {
                 continue;
@@ -154,8 +204,8 @@ final class HomeScreenUpdate
             {
                 shown.add(choice.id);
             }
-            written += store.titles(row, programs(entries));
-            shownTitles += Math.min(TITLES, entries.size());
+            written += store.titles(row, ready.titles);
+            shownTitles += ready.titles.size();
             count++;
         }
         for (There gone : there.values())
@@ -255,10 +305,11 @@ final class HomeScreenUpdate
         title.put(PreviewPrograms.COLUMN_TYPE, type(entry));
         title.put(PreviewPrograms.COLUMN_TITLE, PreviewPages.displayName(entry));
         title.put(PreviewPrograms.COLUMN_SHORT_DESCRIPTION, line);
-        Uri picture = HomeScreenPictures.of(app, entry.backdrop != null ? entry.backdrop
-                                                                         : entry.media.getPosterUri());
-        pictures.add(picture.getLastPathSegment());
-        title.put(PreviewPrograms.COLUMN_POSTER_ART_URI, picture.toString());
+        Uri picture = pictures.of(entry.backdrop, entry.media.getPosterUri());
+        if (picture != null)
+        {
+            title.put(PreviewPrograms.COLUMN_POSTER_ART_URI, picture.toString());
+        }
         title.put(PreviewPrograms.COLUMN_POSTER_ART_ASPECT_RATIO, PreviewPrograms.ASPECT_RATIO_16_9);
         return title;
     }
@@ -289,21 +340,24 @@ final class HomeScreenUpdate
             }
             else
             {
-                pictures.addAll(store.playNextPictures());
+                pictures.keep(store.playNextPictures());
             }
             return 0;
         }
-        List<Entry> continuing = new HomeRowTitles(home, view, new PreviewDiscovery()).continuing();
-        Map<String, Long> out = takenOut(continuing);
-        List<ContentValues> programs = new ArrayList<>();
-        for (Entry entry : continuing)
+        if (readyNext == null)
         {
-            Long before = out.get(entry.key());
-            if (carriesOn(entry, watchedOf(entry)) && (before == null || watchedAt(entry) > before))
-            {
-                programs.add(next(entry));
-            }
+            // Turned on a moment ago: its own update comes.
+            return 0;
         }
+        Map<String, Long> out = takenOut(readyNext.keySet());
+        List<ContentValues> programs = new ArrayList<>();
+        readyNext.forEach((entry, title) -> {
+            Long before = out.get(entry.key());
+            if (title != null && (before == null || watchedAt(entry) > before))
+            {
+                programs.add(title);
+            }
+        });
         written += store.playNext(programs);
         prefs.edit().putLong(HomeScreen.OWNER, of.id).putString(HomeScreen.TAKEN_OUT, new JSONObject(out).toString())
             .apply();
@@ -311,7 +365,7 @@ final class HomeScreenUpdate
     }
 
     /** Titles somebody took out of Play Next on the Shield stay out until they are watched again. */
-    private Map<String, Long> takenOut(List<Entry> continuing)
+    private Map<String, Long> takenOut(Set<Entry> continuing)
     {
         Map<String, Long> known = new HashMap<>();
         if (prefs.getLong(HomeScreen.OWNER, of.id) == of.id)

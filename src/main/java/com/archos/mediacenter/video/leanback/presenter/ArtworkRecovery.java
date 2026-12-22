@@ -39,7 +39,7 @@ public final class ArtworkRecovery
     }
 
     /** True for artwork that should be a file on this device. */
-    static boolean isLocalFile(Uri uri)
+    public static boolean isLocalFile(Uri uri)
     {
         if (uri == null)
             return false;

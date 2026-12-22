@@ -16,6 +16,7 @@ import androidx.tvprovider.media.tv.TvContractCompat.PreviewPrograms;
 import androidx.tvprovider.media.tv.TvContractCompat.WatchNextPrograms;
 
 import org.robolectric.Robolectric;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -25,6 +26,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ScheduledFuture;
 
 /**
  * Android's own store of what apps have on the home screen, in memory: a row stays unseen until somebody says yes, and
@@ -46,6 +49,22 @@ public final class FakeHomeScreen extends ContentProvider
         info.authority = TvContractCompat.AUTHORITY;
         info.grantUriPermissions = true;
         return Robolectric.buildContentProvider(FakeHomeScreen.class).create(info).get();
+    }
+
+    /** Nothing goes on into the next test: an update that is booked goes, and one that is running ends. */
+    public static void quiet() throws InterruptedException
+    {
+        ScheduledFuture<?> booked = ReflectionHelpers.getStaticField(HomeScreen.class, "next");
+        if (booked != null)
+        {
+            booked.cancel(false);
+        }
+        for (String worker : List.of("UPDATES", "ANSWERS"))
+        {
+            ExecutorService all = ReflectionHelpers.getStaticField(HomeScreen.class, worker);
+            SlowLibrary.waitFor(all.submit(() -> {
+            })::isDone);
+        }
     }
 
     // What somebody does with the remote.

@@ -24,6 +24,7 @@ import com.archos.mediacenter.video.leanback.PeopleScreen;
 import com.archos.mediacenter.video.leanback.TopNavigation;
 import com.archos.mediacenter.video.leanback.homescreen.FakeHomeScreen;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
+import com.archos.mediacenter.video.leanback.homescreen.SlowLibrary;
 import com.archos.mediacenter.video.people.People;
 
 import org.junit.After;
@@ -82,6 +83,7 @@ public final class HomeScreenSettingsTest
     @After
     public void tearDown() throws Exception
     {
+        FakeHomeScreen.quiet();
         if (screen != null)
         {
             screen.close();
@@ -210,6 +212,48 @@ public final class HomeScreenSettingsTest
         assertNotNull("the panel stays open", screen.find(ROW + "watchnext"));
         assertTrue(android.rowNames().contains("Supernova · Watch Next"));
         screen.picture("home-screen-03-row-on");
+    }
+
+    /** A busy box takes a while to put Android's question up. */
+    @Test
+    public void aQuestionThatIsStillOnItsWayIsNotANo() throws Exception
+    {
+        settings();
+        panel();
+        screen.press(ROW + "watchnext");
+        question();
+        screen.paused(true);
+        for (int i = 0; i < 4; i++)
+        {
+            screen.pass(1500);
+            Thread.sleep(50);
+        }
+        assertTrue("still being asked", chosen().contains("watchnext"));
+        assertTrue(android.rowNames().contains("Supernova · Watch Next"));
+        android.allow("Supernova · Watch Next");
+        screen.paused(false);
+        answered(screen.find(ROW + "watchnext"));
+        Thread.sleep(300);
+        screen.settle();
+        assertTrue(chosen().contains("watchnext"));
+        assertTrue(android.rowNames().contains("Supernova · Watch Next"));
+    }
+
+    /** A big library takes seconds to read, and every row that is turned on or off has it read again. */
+    @Test
+    public void nothingHereWaitsForTheLibraryToBeRead() throws Exception
+    {
+        settings();
+        SlowLibrary slow = SlowLibrary.install();
+        HomeScreen.settingChanged(app);
+        slow.waitUntilRead();
+        panel();
+        screen.press(ROW + "watchnext");
+        assertEquals("Supernova · Watch Next", android.asked(question()));
+        android.allow("Supernova · Watch Next");
+        answered(screen.find(ROW + "watchnext"));
+        slow.done();
+        assertTrue(chosen().contains("watchnext"));
     }
 
     @Test

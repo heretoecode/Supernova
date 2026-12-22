@@ -65,8 +65,9 @@ public final class HomeScreenUpdateTest
     }
 
     @After
-    public void nobodyIsHiding()
+    public void nobodyIsHiding() throws Exception
     {
+        FakeHomeScreen.quiet();
         PrivateMode.setActive(app, false);
     }
 
@@ -325,6 +326,20 @@ public final class HomeScreenUpdateTest
         assertTrue(android.playNext.isEmpty());
         assertNull(prefs.getStringSet(HomeScreen.SHOWN, null));
         assertEquals("which rows were chosen is kept", Set.of("recent"), HomeScreen.rows(prefs));
+    }
+
+    @Test
+    public void whatChangesWhileTheLibraryIsBeingReadGetsItsOwnUpdate() throws Exception
+    {
+        updateAndAllow();
+        SlowLibrary slow = SlowLibrary.install();
+        HomeScreen.soon(app, "test", 0);
+        slow.waitUntilRead();
+        prefs.edit().putBoolean(HomeScreen.ON, false).commit();
+        HomeScreen.settingChanged(app);
+        slow.done();
+        SlowLibrary.waitFor(() -> android.channels.isEmpty());
+        assertTrue(android.playNext.isEmpty());
     }
 
     @Test

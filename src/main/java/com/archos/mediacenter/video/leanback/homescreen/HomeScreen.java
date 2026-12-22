@@ -67,14 +67,13 @@ public final class HomeScreen
     private static final long AFTER_SETTING_MS = 300;
     private static final long AGAIN_MS = 60_000;
 
-    private static final ScheduledExecutorService WORKER = Executors.newSingleThreadScheduledExecutor(work -> {
-        Thread worker = new Thread(() -> {
-            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
-            work.run();
-        }, "SupernovaHomeScreen");
-        worker.setDaemon(true);
-        return worker;
-    });
+    /** Reads the library, which takes a while with a big one, and brings the home screen up to date with it. */
+    private static final ScheduledExecutorService UPDATES = worker("SupernovaHomeScreen");
+    /** What somebody waits for in Settings: never queued behind the library being read. */
+    private static final ScheduledExecutorService ANSWERS = worker("SupernovaHomeAnswers");
+    /** Held by whoever changes the home screen, so two never do at once. */
+    static final Object WRITES = new Object();
+    /** The update that is booked; one that has begun is no longer here, so what changes meanwhile books another. */
     private static ScheduledFuture<?> next;
     /** The row Android is being asked about: nobody has said no to it yet. */
     static volatile String asking;
@@ -83,6 +82,18 @@ public final class HomeScreen
 
     private HomeScreen()
     {
+    }
+
+    private static ScheduledExecutorService worker(String name)
+    {
+        return Executors.newSingleThreadScheduledExecutor(work -> {
+            Thread worker = new Thread(() -> {
+                Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+                work.run();
+            }, name);
+            worker.setDaemon(true);
+            return worker;
+        });
     }
 
     static SharedPreferences prefs(Context context)
@@ -198,13 +209,32 @@ public final class HomeScreen
             }
             next.cancel(false);
         }
-        next = WORKER.schedule(() -> now(app, why), delayMs, TimeUnit.MILLISECONDS);
+        next = UPDATES.schedule(() -> {
+            begun();
+            now(app, why);
+        }, delayMs, TimeUnit.MILLISECONDS);
     }
 
-    /** Something to do on the same worker, so two never write to the home screen at once. */
-    static void work(Runnable work)
+    private static synchronized void begun()
     {
-        WORKER.execute(work);
+        next = null;
+    }
+
+    /** Something somebody waits for in Settings: at most a write has to end first, never the library's read. */
+    static void answer(Runnable work)
+    {
+        ANSWERS.execute(() -> {
+            synchronized (WRITES)
+            {
+                work.run();
+            }
+        });
+    }
+
+    /** An update that goes by its own clock, on the worker of all others. */
+    static void update(Runnable update)
+    {
+        UPDATES.execute(update);
     }
 
     /** Worker only. */
@@ -215,7 +245,10 @@ public final class HomeScreen
             HomeScreenStore store = new HomeScreenStore(app);
             if (!on(app))
             {
-                clear(app, store);
+                synchronized (WRITES)
+                {
+                    clear(app, store);
+                }
                 return;
             }
             // Private mode and Guest leave no trace: what is there stays as it is.
@@ -230,8 +263,9 @@ public final class HomeScreen
             {
                 return;
             }
-            HomeScreenUpdate.run(app, store, library, why);
+            // Whatever changes from here on is for the next update.
             changed = false;
+            HomeScreenUpdate.run(app, store, library, why);
             updatedAt = SystemClock.elapsedRealtime();
         }
         catch (OperationCanceledException | androidx.core.os.OperationCanceledException moving)

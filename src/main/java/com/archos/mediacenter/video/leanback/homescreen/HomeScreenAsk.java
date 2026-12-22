@@ -8,6 +8,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.tvprovider.media.tv.TvContractCompat;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
@@ -57,7 +59,7 @@ final class HomeScreenAsk
     void about(Choice choice)
     {
         HomeScreen.asking = choice.id;
-        HomeScreen.work(() -> {
+        HomeScreen.answer(() -> {
             There row = made(choice);
             main.post(() -> ask(choice, row));
         });
@@ -92,17 +94,29 @@ final class HomeScreenAsk
         {
             page.startActivityForResult(new Intent(TvContractCompat.ACTION_REQUEST_CHANNEL_BROWSABLE)
                                             .putExtra(TvContractCompat.EXTRA_CHANNEL_ID, row.id), ASK);
-            main.postDelayed(() -> {
-                if (watched.hasWindowFocus())
-                {
-                    answered();
-                }
-            }, UNASKED_MS);
+            main.postDelayed(this::unasked, UNASKED_MS);
         }
         catch (ActivityNotFoundException | SecurityException noQuestion)
         {
             answered();
         }
+    }
+
+    /** While this page is paused the question is still on its way, however long a busy box takes over it. */
+    private void unasked()
+    {
+        if (asking == null || page.isDestroyed())
+        {
+            return;
+        }
+        boolean paused = page instanceof LifecycleOwner
+            && !((LifecycleOwner) page).getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED);
+        if (paused || !watched.hasWindowFocus())
+        {
+            main.postDelayed(this::unasked, UNASKED_MS);
+            return;
+        }
+        answered();
     }
 
     private void answered()
@@ -113,7 +127,7 @@ final class HomeScreenAsk
             return;
         }
         asking = null;
-        HomeScreen.work(() -> {
+        HomeScreen.answer(() -> {
             boolean yes = seen(choice);
             HomeScreen.asking = null;
             Diagnostics.event("home_screen_row_asked", "row", HomeScreenUpdate.kind(choice), "allowed", yes);

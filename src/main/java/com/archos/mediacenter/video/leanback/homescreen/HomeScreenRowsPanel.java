@@ -74,7 +74,7 @@ public final class HomeScreenRowsPanel
     /** Which rows are really there is asked of Android first: one can be taken off on the Shield itself. */
     private void look(String focus)
     {
-        HomeScreen.work(() -> {
+        HomeScreen.answer(() -> {
             Set<String> unseen = new HashSet<>();
             try
             {
