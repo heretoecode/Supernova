@@ -615,8 +615,8 @@ public final class PreviewCardPresenter extends Presenter {
         Uri card = CardPosters.request(uri, width, height);
         boolean spoiler = entry.backdrop == null && entry.media instanceof Episode
             && ((Episode) entry.media).getPictureUri() != null && HideSpoilers.hides(context, entry.media);
-        HideSpoilers.guard(rowRequest(card, width, height, !landscape[0]), spoiler)
-            .priority(Picasso.Priority.LOW)
+        HideSpoilers
+            .guard(rowRequest(card, width, height, !landscape[0]).priority(Picasso.Priority.LOW), spoiler)
             .fetch();
     }
 
