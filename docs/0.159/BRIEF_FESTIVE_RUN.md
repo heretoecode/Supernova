@@ -186,6 +186,28 @@ Each finding fixed gets a test that failed before and passes after; findings too
 7. **Tidy-up:** outdated libraries with known security advisories (update the safe ones; list the rest); unused
    images, layouts and code removed (the APK size before and after in the release notes).
 
+## 0.160.4, diagnostics that see more (owner approved, 22 Dec 2026)
+
+After 0.160.3, same rules. Nothing on screen changes; everything lands in the diagnostics report (and its tests).
+Each item gets a report section or line, a test with made-up data, and a line in the done checklist.
+
+1. **Why the app was closed:** Android's own exit records (`ApplicationExitInfo`): crash, not responding, killed for
+   low memory, killed by the system, with time, page and memory at the time; the report lists each since the last
+   report, including deaths the app never saw.
+2. **Since last time:** the report keeps a small summary of itself; the next report opens with what got better, what
+   got worse and what is new against it (cold start, page times, freezes, focus slips, memory peak, crashes).
+3. **Playback per film:** decoder (hardware or software, which codec), whether the TV switched to the film's frame
+   rate, whether surround sound passed straight through or was converted, sound-and-picture drift, rebuffering,
+   any subtitle that failed to load; one line per play.
+4. **Network per connection:** speed, response time, reconnects and errors for each source and protocol (WebDAV,
+   SMB, SFTP); the base for the parked network statistics idea.
+5. **USB drive health:** read speed and read errors per drive, measured lightly during normal reading (never a test
+   that hammers the drive; never writes to it).
+6. **The report's limits checked on the emulator** (0.160.3's run): the same limits the report uses (cold start, page
+   times, freezes, memory) fail the emulator job when exceeded; report-only for the first green run, then enforcing.
+
+Not in this build: **Mark a moment** (a remote press that stamps the report) needs designing with the owner first.
+
 ## At the very end
 
 After step 4's stop message and the owner's word: the final report (what was built in all four, what is not proven,
