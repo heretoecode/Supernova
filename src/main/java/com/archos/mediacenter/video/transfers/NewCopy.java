@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.transfers;
 
 import android.content.Context;
 import android.net.Uri;
+import com.archos.filecorelibrary.MetaFile2;
 import com.archos.mediacenter.video.browser.adapters.object.Base;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
@@ -32,6 +33,14 @@ public final class NewCopy
     {
         return file != null && file.getScheme() != null
             && NETWORK.contains(file.getScheme().toLowerCase(Locale.ROOT));
+    }
+
+    /** A copy of a listed file: its size is known before it begins. */
+    public static Transfer of(Context context, MetaFile2 file, Base known)
+    {
+        Transfer copy = of(context, file.getUri(), known);
+        copy.size = Math.max(0, file.length());
+        return copy;
     }
 
     /** {@code known} is the file's title in the library, or null. */

@@ -10,14 +10,14 @@ import java.util.List;
 import java.util.Locale;
 
 /** Onboarding's words that depend on what was found ({@code onboarding-v5}). Pure. */
-final class OnboardingWords
+public final class OnboardingWords
 {
     private OnboardingWords()
     {
     }
 
     /** "Today · 21:10", "Yesterday · 21:10", "14 Dec · 21:10", and with its year once that has changed. */
-    static String when(long when, long now)
+    public static String when(long when, long now)
     {
         Calendar day = Calendar.getInstance(Locale.UK);
         day.setTimeInMillis(now);

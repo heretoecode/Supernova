@@ -79,6 +79,20 @@ public final class DeviceLine
         return byName != 0 ? byName : a.name.compareTo(b.name);
     };
 
+    /** The drives that can be unplugged, folder to name: "/storage/1234-ABCD" to "Holiday films". */
+    static java.util.Map<String, String> removable(java.util.List<FilesPage.Device> devices)
+    {
+        java.util.Map<String, String> drives = new java.util.LinkedHashMap<>();
+        for (FilesPage.Device device : devices)
+        {
+            if (device.removable && device.path != null && !device.path.isEmpty())
+            {
+                drives.put(device.path.replaceAll("/+$", ""), device.name.split(" · ")[0]);
+            }
+        }
+        return drives;
+    }
+
     /** R274: whether two readings of the drives would draw the same rows. */
     static boolean same(java.util.List<FilesPage.Device> one, java.util.List<FilesPage.Device> other)
     {

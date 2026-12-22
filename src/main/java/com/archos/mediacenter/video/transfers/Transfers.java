@@ -184,6 +184,13 @@ public final class Transfers
         return null;
     }
 
+    /** The size of the drive films or episodes go to; 0 while it isn't there. Not for the main thread. */
+    public long driveSize(boolean episodes)
+    {
+        Surroundings.Drive drive = world.drive(settings.folder(episodes));
+        return drive == null ? 0 : drive.total();
+    }
+
     public TransferSettings settings()
     {
         return settings;

@@ -592,6 +592,29 @@ public final class PreviewIcon extends Drawable {
             line(c, 10, 4, 4, 4, 4, 20, 10, 20);
             line(c, 9, 12, 20, 12);
             line(c, 16, 8, 20, 12, 16, 16);
+        } else if (kind.equals("warning")) {
+            // Files › Transfers (`transfers-v6/tv/03`–`05`): needs your OK, boost, how copies run, full speed hours.
+            line(c, 12, 3.5f, 21.5f, 20, 2.5f, 20, 12, 3.5f);
+            line(c, 12, 10, 12, 14.5f);
+            line(c, 12, 17, 12, 17.1f);
+        } else if (kind.equals("bolt")) {
+            line(c, 13, 3, 5, 13.5f, 11.5f, 13.5f, 11, 21, 19, 10.5f, 12.5f, 10.5f, 13, 3);
+        } else if (kind.equals("gauge")) {
+            c.drawArc(3, 6, 21, 24, 180, 180, false, p);
+            line(c, 3, 15, 3, 18);
+            line(c, 21, 15, 21, 18);
+            line(c, 12, 17.5f, 16.5f, 10);
+        } else if (kind.equals("moon")) {
+            android.graphics.Path moon = new android.graphics.Path();
+            moon.moveTo(20.5f, 14.5f);
+            moon.cubicTo(17.5f, 21.5f, 8, 22, 4.5f, 15);
+            moon.cubicTo(2, 9.5f, 5, 4, 10.5f, 3);
+            moon.cubicTo(8, 9, 12.5f, 16.5f, 20.5f, 14.5f);
+            c.drawPath(moon, p);
+        } else if (kind.equals("hard drive")) {
+            line(c, 3, 13, 21, 13, 21, 19, 3, 19, 3, 13);
+            line(c, 3, 13, 6, 5, 18, 5, 21, 13);
+            line(c, 16.5f, 16, 17.5f, 16);
         } else if (kind.equals("pause")) {
             line(c, 8, 5, 8, 19);
             line(c, 16, 5, 16, 19);

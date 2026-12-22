@@ -79,6 +79,12 @@ public final class TransferRules
         return allowed || left >= keep || smallOverrun ? Room.ENOUGH : Room.NEEDS_OK;
     }
 
+    /** The hour full speed ends. */
+    public static int fullSpeedUntil(int from)
+    {
+        return (from + FULL_SPEED_HOURS) % 24;
+    }
+
     /** True between the chosen hour and five hours later, over midnight too. */
     public static boolean fullSpeed(int from, int hour)
     {

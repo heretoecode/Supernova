@@ -34,6 +34,7 @@ import com.archos.mediacenter.video.leanback.ArtworkEdge;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
+import com.archos.mediacenter.video.transfers.NewCopy;
 import com.archos.mediaprovider.ArchosMediaFile;
 import com.squareup.picasso.Picasso;
 
@@ -125,9 +126,18 @@ public final class FolderBrowser extends LinearLayout
     /** The item to focus once the folder is shown: the folder just left, or the file just played. */
     private String focusName;
 
+    /** Files › Transfers: "Copy to this device" and the pills of what is on its way. */
+    private final CopyMenu copies;
+    private final Runnable repill = this::repill;
+    private final Runnable copiesChanged = () -> {
+        main.removeCallbacks(repill);
+        main.postDelayed(repill, 250);
+    };
+
     public FolderBrowser(Context context, Opener opener, Runnable leave)
     {
         super(context);
+        copies = new CopyMenu(context);
         this.opener = opener;
         this.leave = leave;
         preferences = PreferenceManager.getDefaultSharedPreferences(context);
@@ -202,6 +212,54 @@ public final class FolderBrowser extends LinearLayout
         {
             actions = latest;
         }
+    }
+
+    void setDrives(Map<String, String> drives)
+    {
+        copies.setDrives(drives);
+    }
+
+    @Override
+    protected void onAttachedToWindow()
+    {
+        super.onAttachedToWindow();
+        copies.queue().listen(copiesChanged);
+    }
+
+    @Override
+    protected void onDetachedFromWindow()
+    {
+        copies.queue().stopListening(copiesChanged);
+        main.removeCallbacks(repill);
+        super.onDetachedFromWindow();
+    }
+
+    /** A copy got further, began or ended: only the pills' words change (RULES §7). */
+    private void repill()
+    {
+        for (MetaFile2 file : listed)
+        {
+            boolean titled = file.isDirectory() || video(file);
+            TextView status = titled && NewCopy.canCopy(file.getUri())
+                ? items.findViewWithTag(PILL + file.getName()) : null;
+            if (status == null)
+            {
+                continue;
+            }
+            boolean isIn = file.isDirectory() ? !inside(file).isEmpty() : inLibrary(file) != null;
+            String words = pillOf(file, isIn || addedNow.contains(key(file.getUri().toString())));
+            if (!words.contentEquals(status.getText()))
+            {
+                status.setText(words);
+            }
+        }
+    }
+
+    /** What an item's pill says: its copy while one is on its way, else where it stands with the library. */
+    private String pillOf(MetaFile2 file, boolean isIn)
+    {
+        String copying = copies.pill(file.getUri(), file.isDirectory());
+        return copying != null ? copying : pill(isIn, excluded(file));
     }
 
     /** The library's videos, so each item can say In library / Not added and show its artwork. */
@@ -867,7 +925,7 @@ public final class FolderBrowser extends LinearLayout
         boolean playable = folder || video(file) || backup != null;
         boolean isIn = folder ? !inside(file).isEmpty() : inLibrary != null;
         isIn = isIn || addedNow.contains(key(file.getUri().toString()));
-        String pill = backup != null ? "Backup" : playable ? pill(isIn, excluded(file)) : null;
+        String pill = backup != null ? "Backup" : playable ? pillOf(file, isIn) : null;
         LinearLayout row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setFocusable(playable);
@@ -1173,6 +1231,10 @@ public final class FolderBrowser extends LinearLayout
 
     private static String menuIcon(String label)
     {
+        if (label.startsWith(CopyMenu.LABEL))
+        {
+            return CopyMenu.ICON;
+        }
         switch (label)
         {
             case "Open":
@@ -1219,6 +1281,11 @@ public final class FolderBrowser extends LinearLayout
             inLibrary = held.get(0);
         }
         Base target = inLibrary;
+        String copy = copies.item(file, inLibrary, held);
+        if (copy != null)
+        {
+            labels.add(labels.indexOf("Exclude"), copy);
+        }
         String[] icons = new String[labels.size()];
         for (int index = 0; index < icons.length; index++)
         {
@@ -1237,6 +1304,11 @@ public final class FolderBrowser extends LinearLayout
             // R157: both open Settings' In This Backup for this file; Back returns here.
             focusName = file.getName();
             context.startActivity(OpenBackup.intent(context, new File(file.getUri().getPath())));
+            return;
+        }
+        if (label.startsWith(CopyMenu.LABEL))
+        {
+            copies.start(file, inLibrary, this::inLibrary);
             return;
         }
         switch (label)
@@ -1333,7 +1405,7 @@ public final class FolderBrowser extends LinearLayout
             if (status != null)
             {
                 boolean isIn = file.isDirectory() ? !inside(file).isEmpty() : inLibrary(file) != null;
-                status.setText(pill(isIn || addedNow.contains(key(file.getUri().toString())), excluded(file)));
+                status.setText(pillOf(file, isIn || addedNow.contains(key(file.getUri().toString()))));
                 status.setVisibility(VISIBLE);
             }
             return;
@@ -1508,7 +1580,7 @@ public final class FolderBrowser extends LinearLayout
                                                      new int[] {0xE0000000, 0x00000000}));
             card.addView(shade, new FrameLayout.LayoutParams(-1, -1));
         }
-        String pill = playable ? pill(folder ? !inside(file).isEmpty() : inLibrary != null, excluded(file)) : null;
+        String pill = playable ? pillOf(file, folder ? !inside(file).isEmpty() : inLibrary != null) : null;
         if (pill != null)
         {
             TextView status = text(pill, 11, Color.WHITE);

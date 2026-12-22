@@ -152,7 +152,8 @@ public final class Transfer
 
     public Transfer copy()
     {
-        Transfer copy = new Transfer(id, source, title, place, episode, folder, name, video, picture, newEpisode, added);
+        Transfer copy = new Transfer(id, source, title, place, episode, folder, name, video, picture, newEpisode,
+                                     added);
         copy.root = root;
         copy.state = state;
         copy.why = why;
