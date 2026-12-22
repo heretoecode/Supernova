@@ -7,6 +7,7 @@ from pathlib import Path
 
 LEAKS_SHOWN = 25
 SLOW_SHOWN = 60
+STACK_SHOWN = 14
 
 
 def leaks(text):
@@ -54,6 +55,8 @@ def walked(walk):
     parts.append(f"## Work on the screen's own thread: {len(findings)} places")
     parts.append(table(["Times", "Kind", "Where", "Page"], [
         [one["times"], one["kind"], one["site"], one["page"] or one["screen"]] for one in findings[:SLOW_SHOWN]]))
+    parts += ["**" + one["site"] + "**\n\n```\n" + "\n".join(one["stack"][:STACK_SHOWN]) + "\n```"
+              for one in findings[:SLOW_SHOWN] if one.get("stack")]
     return parts
 
 

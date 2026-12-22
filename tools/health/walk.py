@@ -15,6 +15,7 @@ from remote import ask, focus, memory, press, settled, shell, state
 
 BAR = "semantic:topnav."
 TABS = "semantic:tabs."
+GROUPS = "semantic:settings:category:"
 PLACES = ["home", "movies", "tv", "custom", "network", "search", "settings"]
 NAMES = {"home": "Home", "movies": "Movies", "tv": "TV Shows", "custom": "Your own page", "network": "Files",
          "search": "Search", "settings": "Settings"}
@@ -62,15 +63,16 @@ class Walk:
             if focus() == BAR + "home":
                 break
             press("left")
-        for _ in range(len(PLACES)):
-            if focus() == BAR + name:
-                break
+        for _ in range(PLACES.index(name)):
             press("right")
         if focus() != BAR + name:
             self.problem(NAMES[name], "the top bar never reached it; focus is on " + focus())
             return False
-        if name in ("custom", "settings", "network", "search"):
+        # The library pages open by themselves once the remote rests on them; the tools wait for OK
+        if name in ("settings", "network", "search"):
             press("ok")
+        else:
+            time.sleep(1.5)
         return True
 
     def wander(self, where, keys):
@@ -103,6 +105,7 @@ class Walk:
         self.living(where)
         self.stops.append(record)
         print(where, took, record["memory"], flush=True)
+        print("    " + " | ".join(record["path"]), flush=True)
         return record
 
     def left(self, where):
@@ -126,14 +129,20 @@ class Walk:
         if not self.place(name):
             return
         settled()
-        if not focus().startswith(TABS):
-            press("down")
+        opened = False
+        for key in ("down", "up", "up"):
+            if focus().startswith(TABS):
+                break
+            press(key)
         for _ in range(8):
             now = state()
             at = focus(now)
             if not at.startswith(TABS):
-                self.problem(where, "the tab row does not have focus; it is on " + at)
+                # Right of the last tab is the page's own button (Scan library): the end of the row
+                if not opened:
+                    self.problem(where, "the tab row does not have focus; it is on " + at)
                 break
+            opened = True
             name = now["focus"].get("words") or at.removeprefix(TABS)
             self.stop(f"{where} › {name}", ["down", "down", "down", "down", "up"])
             for _ in range(12):
@@ -144,6 +153,32 @@ class Walk:
             if focus() == at:
                 break
         self.left(where)
+
+    def settings(self):
+        """Settings has its groups down the left: each one opened, and its rows walked."""
+        if not self.place("settings"):
+            return
+        settled()
+        seen = set()
+        for _ in range(12):
+            for _ in range(4):
+                if focus().startswith(GROUPS):
+                    break
+                press("left")
+            at = focus()
+            if not at.startswith(GROUPS):
+                self.problem("Settings", "Left did not reach the groups; it is on " + at)
+                break
+            if at in seen:
+                break
+            seen.add(at)
+            self.stop("Settings › " + at.removeprefix(GROUPS), ["right", "down", "down", "down", "up"])
+            for _ in range(4):
+                if focus() == at:
+                    break
+                press("left")
+            press("down")
+        self.left("Settings")
 
     def film(self):
         """The first film's Details, its tabs, then the player and back."""
@@ -214,7 +249,7 @@ class Walk:
         if self.place("search"):
             self.stop("Search", ["ok", "left", "ok", "down", "ok", "right", "right", "right", "right", "right", "right"])
             self.left("Search")
-        self.tabbed("settings")
+        self.settings()
 
 
 def main():
@@ -258,7 +293,23 @@ def wait_for_library(videos, limit=600):
             print("library", now, flush=True)
         if videos and now.get("matched", 0) >= videos - 1 or time.time() - changed > 60:
             break
+    if last.get("videos", 0) < videos:
+        why_empty()
     return dict(last, seconds=round(time.time() - started))
+
+
+def why_empty():
+    """Said in the run's log when the made-up library is not all in: what Android knows, and the scan's own words."""
+    known = shell("content query --uri content://media/external/file --projection _data "
+                  "--where \"_data LIKE '%/Movies/Supernova/%.mkv'\" | wc -l", timeout=60)
+    print("Android's own index has", known.strip(), "of the videos", flush=True)
+    for permission in ("MANAGE_EXTERNAL_STORAGE", "READ_MEDIA_VIDEO"):
+        print(shell(f"appops get {remote.APP} {permission}").strip(), flush=True)
+    log = remote.adb("logcat", "-d", "-v", "time", timeout=120).splitlines()
+    words = ("VideoStoreImport", "LocalImport", "local import", "LocalSourceScan", "SCAN_", "scan_", "MediaProvider",
+             "ModernMediaScanner", "ForegroundService", "FATAL")
+    for line in [line for line in log if any(word in line for word in words)][-150:]:
+        print("  ", line[:260], flush=True)
 
 
 if __name__ == "__main__":
