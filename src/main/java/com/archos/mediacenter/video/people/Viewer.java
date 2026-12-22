@@ -17,9 +17,11 @@ public final class Viewer
     {
     }
 
+    /** While Android is still making the app (an interrupted restore is finished then), there is no app to ask yet. */
     private static SharedPreferences prefs(Context context)
     {
-        return PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext());
+        Context app = context.getApplicationContext();
+        return PreferenceManager.getDefaultSharedPreferences(app == null ? context : app);
     }
 
     public static long id(Context context)

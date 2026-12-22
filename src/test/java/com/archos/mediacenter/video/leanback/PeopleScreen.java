@@ -67,6 +67,12 @@ public final class PeopleScreen
         }
     }
 
+    /** Films and shows with made-up names, one of each half-way through. */
+    public static Snapshot madeUp()
+    {
+        return Review0158Fixture.snapshot();
+    }
+
     public PeopleScreen(String tab)
     {
         this(tab, Review0158Fixture.snapshot());
@@ -382,6 +388,15 @@ public final class PeopleScreen
         view.requestFocus();
         view.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
         view.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
+        settle();
+    }
+
+    /** A key as the remote sends it: to the window in front, whatever has the focus there. */
+    public void remote(int key)
+    {
+        View window = layers().get(0);
+        window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
+        window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
         settle();
     }
 

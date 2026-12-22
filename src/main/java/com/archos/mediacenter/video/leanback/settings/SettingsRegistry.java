@@ -75,10 +75,10 @@ final class SettingsRegistry {
         // 0.160.2: Subtitles for the hard of hearing; Hide spoilers.
         if (entries.size() != 193)
             throw new IllegalStateException("Incomplete 0.158 Settings page extension");
-        // 0.161: the four Screensaver rows, Test streaming links (R154), which was never listed (R297), and Backup's
-        // Users and tags.
+        // 0.161: the four Screensaver rows, Test streaming links (R154), which was never listed (R297), Backup's
+        // Users and tags, and the four rows of Shield Home Screen.
         read(context, "foundation/settings-map-0161.json", ids);
-        if (entries.size() != 199)
+        if (entries.size() != 203)
             throw new IllegalStateException("Incomplete 0.161 Settings page extension");
     }
 

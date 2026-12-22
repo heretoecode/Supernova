@@ -495,6 +495,8 @@ final class SettingsLayout {
             return "Not available on this TV";
         if (key.startsWith("trakt_"))
             return "Sign in to Trakt first";
+        if (key.startsWith(HomeScreen.ON))
+            return "Turn on Supernova on the home screen first";
         if (key.equals("player_spatialization_enabled"))
             return "Needs an amplifier that decodes surround";
         if (key.equals("subtitle_default_font"))

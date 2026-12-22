@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.FloatingPanel;
@@ -28,6 +29,7 @@ public final class HomeScreenRowsPanel
     static final String TITLE = "Rows on the home screen";
     static final String NOTE = "In Home’s order. Android asks once for each new row.";
     private static final int WIDTH_DP = 380;
+    private static final int UNDER_NOTE_DP = 7;
 
     private final Activity page;
     private final SharedPreferences prefs;
@@ -103,7 +105,9 @@ public final class HomeScreenRowsPanel
         panel.fixedWidth(WIDTH_DP);
         panel.dimPage();
         panel.words("home.screen.rows.title", TITLE, 15, Color.WHITE, 9);
-        panel.words("home.screen.rows.note", NOTE, 11, SupernovaStyle.TEXT_SECONDARY, 5);
+        View note = panel.words("home.screen.rows.note", NOTE, 11, SupernovaStyle.TEXT_SECONDARY, 5);
+        ((ViewGroup.MarginLayoutParams) note.getLayoutParams()).bottomMargin =
+            SupernovaStyle.dp(page, UNDER_NOTE_DP);
         Set<String> wanted = HomeScreen.rows(prefs);
         for (Choice choice : HomeScreenRows.of(page, PreviewHomeRows.toRead(page)))
         {

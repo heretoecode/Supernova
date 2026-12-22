@@ -223,7 +223,7 @@ public class YourLibraryConnectionsTest
             if (child instanceof TextView)
             {
                 under = ((TextView) child).getText().toString().equals(heading)
-                    || under && ((TextView) child).getCompoundDrawablesRelative()[0] == null;
+                    || under && ((TextView) child).getCompoundDrawables()[0] == null;
                 continue;
             }
             if (under && child.getContentDescription() != null
@@ -312,7 +312,7 @@ public class YourLibraryConnectionsTest
     }
 
     @Test
-    public void nothingInTheSectionTakesTheRemote()
+    public void nothingInTheSectionTakesTheRemote() throws Exception
     {
         FilesPage page = yourLibrary();
         View tab = screen.tabs().tab(FilesPage.YOUR_LIBRARY);
@@ -320,7 +320,8 @@ public class YourLibraryConnectionsTest
                                 .getParent();
         for (int i = 0; i < 3; i++)
         {
-            screen.key(tab, KeyEvent.KEYCODE_DPAD_DOWN);
+            screen.remote(KeyEvent.KEYCODE_DPAD_DOWN);
+            screen.picture("network-04-scrolled");
         }
         assertTrue("Down scrolls while the remote stays on the tab", tab.isFocused() && scroll.getScrollY() > 0);
         assertFalse(scroll.getChildAt(0).hasFocusable());

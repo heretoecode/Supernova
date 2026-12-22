@@ -179,4 +179,29 @@ public class FeatureReportsTest
         assertEquals("Users and tags: not used since the last report\n\n",
                      DiagnosticFeatures.people(Collections.singletonList(record("playback_begin"))));
     }
+
+    @Test
+    public void theHomeScreenSaysWhatIsThereAndWhatAndroidRefused()
+    {
+        String text = DiagnosticFeatures.homeScreen(Arrays.asList(
+            record("home_screen_updated", "why", "start", "rows", 1, "titles", 20, "play_next", 3, "written", 24,
+                   "elapsed_ms", 640),
+            record("home_screen_row_asked", "row", "watchnext", "allowed", true),
+            record("home_screen_row_asked", "row", "own", "allowed", false),
+            record("home_screen_updated", "why", "scan", "rows", 2, "titles", 31, "play_next", 4, "written", 12,
+                   "elapsed_ms", 210),
+            record("home_screen_row_taken_off", "row", "watchnext"),
+            record("home_screen_opened", "how", "play", "found", true, "elapsed_ms", 90),
+            record("home_screen_opened", "how", "details", "found", false, "elapsed_ms", 60)));
+        assertTrue(text, text.contains("Updates: 2, 36 titles or rows written; the slowest took 640 ms\n"));
+        assertTrue(text, text.contains("(scan): 2 rows, 31 titles, 4 in Play Next\n"));
+        assertTrue(text, text.contains("Rows Android was asked for: 2, refused 1\n"));
+        assertTrue(text, text.contains("Rows taken off on the Shield: 1\n"));
+        assertTrue(text, text.contains("Titles opened from there: 2, of which 1 in Play Next; 1 had left the library\n"));
+        assertFalse(text, text.contains("FINDING"));
+        String refused = DiagnosticFeatures.homeScreen(Collections.singletonList(record("home_screen_failed")));
+        assertTrue(refused, refused.contains("Problems: 1 · FINDING"));
+        assertEquals("On the Shield's home screen: nothing since the last report\n\n",
+                     DiagnosticFeatures.homeScreen(Collections.singletonList(record("playback_begin"))));
+    }
 }

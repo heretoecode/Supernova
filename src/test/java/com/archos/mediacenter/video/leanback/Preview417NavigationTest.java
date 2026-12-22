@@ -61,7 +61,9 @@ public class Preview417NavigationTest {
         LinearLayout bar = (LinearLayout) shell.getChildAt(0);
         LinearLayout rail = (LinearLayout) ((HorizontalScrollView) bar.getChildAt(0)).getChildAt(0);
         assertTrue(rail instanceof PreviewFocusRail);
-        View home = rail.getChildAt(0), settings = shell.findViewWithTag("semantic:topnav.settings"),
+        // 0.161: with one user alone, the button that switches between users isn't there.
+        assertEquals(View.GONE, rail.getChildAt(0).getVisibility());
+        View home = shell.findViewWithTag("semantic:topnav.home"), settings = shell.findViewWithTag("semantic:topnav.settings"),
              search = shell.findViewWithTag("semantic:topnav.search");
         home.requestFocus();
         shell.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT));

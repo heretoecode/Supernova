@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.provider.BaseColumns;
 
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
@@ -42,6 +43,7 @@ public final class HomeScreenOpen extends Activity
     private static final long NOTHING_MS = 600;
 
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable nothing = this::nothingOpened;
     private long askedAt;
     private boolean opened;
     private boolean asking;
@@ -161,14 +163,14 @@ public final class HomeScreenOpen extends Activity
     public void onWindowFocusChanged(boolean focused)
     {
         super.onWindowFocusChanged(focused);
-        main.removeCallbacks(this::nothing);
+        main.removeCallbacks(nothing);
         if (focused && asking)
         {
-            main.postDelayed(this::nothing, NOTHING_MS);
+            main.postDelayed(nothing, NOTHING_MS);
         }
     }
 
-    private void nothing()
+    private void nothingOpened()
     {
         if (!opened && hasWindowFocus())
         {
@@ -182,10 +184,9 @@ public final class HomeScreenOpen extends Activity
         finish();
     }
 
-    /** The file with this number, or another copy of the same title when that one has gone. */
+    /** The file with this number; null when it isn't in the library any more. */
     static Video video(Context context, long id)
     {
-        Video first = null;
         try (Cursor rows = LibraryRows.copies(id).read(context))
         {
             if (rows == null)
@@ -201,10 +202,9 @@ public final class HomeScreenOpen extends Activity
                 {
                     return one;
                 }
-                first = first == null ? one : first;
             }
         }
-        return first;
+        return null;
     }
 
     private static Intent page(Context context, String key)
@@ -221,7 +221,10 @@ public final class HomeScreenOpen extends Activity
         }
         try (Cursor show = LibraryRows.show(id).read(context))
         {
-            return show == null || show.getCount() == 0 ? null : PreviewShowActivity.intent(context, id);
+            // Its counts are one line even when there is nothing to count.
+            boolean there = show != null && show.moveToFirst()
+                && show.getLong(show.getColumnIndexOrThrow(BaseColumns._ID)) == id;
+            return there ? PreviewShowActivity.intent(context, id) : null;
         }
     }
 

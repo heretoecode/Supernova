@@ -10,6 +10,7 @@ import com.archos.mediacenter.video.browser.adapters.object.Base;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.leanback.PageTabs;
+import com.archos.mediacenter.video.people.People;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -71,6 +72,8 @@ public class R13FilesLagTest
         page.update(LibraryCareCounts.count(media, false, video -> false), media.size(), 0, false);
         page.setMedia(media);
         PageTabs tabs = FilesPageTest.findTabs(page);
+        // As in the app, which reads its users and tags as it starts; the first test to do so unpacks the database engine.
+        People.of(activity);
         long started = System.nanoTime();
         tabs.select(FilesPage.LIBRARY_CARE);
         tabs.select(FilesPage.THIS_DEVICE);
