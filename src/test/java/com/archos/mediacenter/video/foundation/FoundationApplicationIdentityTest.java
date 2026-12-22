@@ -3,15 +3,11 @@ package com.archos.mediacenter.video.foundation;
 import android.app.Application;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
-import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.CustomApplication;
-import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.Map;
 import org.junit.Assume;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -54,7 +50,7 @@ public class FoundationApplicationIdentityTest {
         assertEquals(parts.length > 2 ? Integer.parseInt(parts[2]) : 0, CustomApplication.getNovaVersionArray()[2]);
     }
     @Test
-    public void foundationCounterDoesNotRunLegacyPreferenceResetMigrations() throws Exception {
+    public void internalServicesRejectOutsideCallers() throws Exception {
         Assume.assumeTrue(BuildConfig.FOUNDATION);
         Context manifestContext = RuntimeEnvironment.getApplication();
         for (String service : new String[] {
@@ -63,18 +59,5 @@ public class FoundationApplicationIdentityTest {
                 manifestContext.getPackageManager()
                     .getServiceInfo(new ComponentName(manifestContext, service), 0)
                     .exported);
-        Context context = RuntimeEnvironment.getApplication();
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
-        preferences.edit()
-            .putBoolean("force_audio_passthrough", true)
-            .putBoolean("enable_dynamic_audio_delay", false)
-            .putBoolean("playback_speed", false)
-            .putBoolean(VideoPreferencesCommon.KEY_SMBJ, true)
-            .commit();
-        Map<String, ?> before = preferences.getAll();
-        Method migrate = CustomApplication.class.getDeclaredMethod("upgradeActions", Context.class);
-        migrate.setAccessible(true);
-        migrate.invoke(new CustomApplication(), context);
-        assertEquals(before, preferences.getAll());
     }
 }

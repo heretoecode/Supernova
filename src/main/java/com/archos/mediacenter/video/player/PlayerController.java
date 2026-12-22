@@ -3715,7 +3715,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                 PlayerActivity a = (PlayerActivity)mContext;
                 if (!mTVMenuAdapter.isCreated())
                     a.createPlayerTVMenu();
-                a.refreshPlayModeIntroSummary();
                 PreviewPlaybackMenus.show(a, mTVMenuAdapter, null);
                 return;
             }
@@ -3723,9 +3722,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                 PreviewPlaybackMenus.close();
         }
 
-        if (show && mContext instanceof PlayerActivity) {
-            ((PlayerActivity)mContext).refreshPlayModeIntroSummary();
-        }
         if (mTVMenuView != null) {
             mTVMenuView.setVisibility(show ? View.VISIBLE : View.GONE);
             if (show && !isTVMenuDisplayed) {

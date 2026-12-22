@@ -16,7 +16,6 @@ package com.archos.mediacenter.video.leanback.overlay;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.Animatable;
 import android.graphics.drawable.GradientDrawable;
@@ -31,11 +30,9 @@ import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
 
-import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
-import com.archos.mediacenter.video.leanback.ThinSpinner;
 import com.archos.mediacenter.video.utils.ActiveOperationMonitor;
 import com.archos.mediaprovider.ImportState;
 import com.archos.mediaprovider.video.LoaderUtils;
@@ -111,25 +108,19 @@ public class ScannerAndScraperProgress {
         mBadge.setTextSize(12);
         mBadge.setMaxWidth(pad * 36);
         mBadge.setEllipsize(TextUtils.TruncateAt.END);
-        mProgressWheel.setIndeterminateDrawable(BuildConfig.FOUNDATION
-                ? new DoubleRingDrawable()
-                : new ThinSpinner());
+        mProgressWheel.setIndeterminateDrawable(new DoubleRingDrawable());
         ViewGroup.LayoutParams wheel = mProgressWheel.getLayoutParams();
         wheel.width = wheel.height = pad * 2;
         mProgressWheel.setLayoutParams(wheel);
-        if (!BuildConfig.FOUNDATION)
-            mProgressWheel.setIndeterminateTintList(ColorStateList.valueOf(0xff85c9f5));
     }
 
     public void destroy() {
         if (log.isDebugEnabled())
             log.debug("destroy");
         mRepeatHandler.removeCallbacks(mRepeatRunnable);
-        if (BuildConfig.FOUNDATION) {
-            mProgressGroup.setVisibility(View.GONE);
-            if (mProgressWheel.getIndeterminateDrawable() instanceof Animatable)
-                ((Animatable) mProgressWheel.getIndeterminateDrawable()).stop();
-        }
+        mProgressGroup.setVisibility(View.GONE);
+        if (mProgressWheel.getIndeterminateDrawable() instanceof Animatable)
+            ((Animatable) mProgressWheel.getIndeterminateDrawable()).stop();
     }
 
     public void resume() {

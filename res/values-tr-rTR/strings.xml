@@ -570,9 +570,6 @@
     <string name="spdif_audio_capabilities">S/PDIF ses özellikleri:</string>
     <string name="max_audio_channels">Maksimum ses kanalı sayısı:</string>
     <string name="supported_refresh_rates">Desteklenen yenileme hızları:</string>
-    <string name="upgrade_info">Güncelleme bilgileri</string>
-    <string name="v5_v6_upgrade_info">UYARI: Bu Nova büyük güncellemesi, multimedya bilgilerinin yeniden alınması için tüm video koleksiyonunun yeniden taranmasını gerektirir.
-        Sorun yaşamamak için sistemi temiz bir kurulumdan yeniden başlatmanız şiddetle tavsiye edilir. Ayrıntılar için lütfen SSS bölümüne bakın.</string>
     <string name="external_player_service_title">Harici oynatıcıda oynatma</string>
     <string name="external_player_service_description">Nova Video Player, harici bir oynatıcıya içerik sağlar</string>
     <string name="stop">Dur</string>

@@ -26,7 +26,6 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.archos.filecorelibrary.sftp.SftpHostTrust;
 import com.archos.mediacenter.utils.introdb.IntroSegments;
-import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.foundation.FoundationAboutWorkspace;
 import com.archos.mediacenter.video.leanback.PreviewFocusRecycler;
@@ -463,8 +462,6 @@ public final class PreviewSettings {
         translate.setTitle("Also translate other languages");
         translate.setDefaultValue(true);
         categories.get("Advanced").addPreference(translate);
-        if (!BuildConfig.FOUNDATION)
-            PreviewBuildInfo.install(fragment, categories.get("About"));
         for (String[] choice :
             new String[][] {
                 {
@@ -1187,10 +1184,7 @@ public final class PreviewSettings {
             if (backup != null)
                 backup.attach(split, middle, helpScroll);
             final FoundationAboutWorkspace about =
-            BuildConfig.FOUNDATION
-            ? new FoundationAboutWorkspace(
-                  fragment, split, middle, helpScroll, links)
-            : null;
+                new FoundationAboutWorkspace(fragment, split, middle, helpScroll, links);
             HELP.put(activityContext(c), new WeakReference<>(help));
             parent.addView(SharedThreePanel.viewport(split), index, original);
             PreferenceScreen root = fragment.getPreferenceScreen();

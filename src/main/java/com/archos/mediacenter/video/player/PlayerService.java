@@ -54,7 +54,6 @@ import com.archos.mediacenter.filecoreextension.upnp2.StreamUriFinder;
 import com.archos.mediacenter.utils.BitmapUtils;
 import com.archos.mediacenter.utils.ISO639codes;
 import com.archos.mediacenter.utils.introdb.IntroDbManager;
-import com.archos.mediacenter.video.BuildConfig;
 import android.os.SystemClock;
 import com.archos.mediacenter.utils.introdb.IntroDbQueryParams;
 import com.archos.mediacenter.utils.introdb.IntroSegments;
@@ -1471,13 +1470,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         default void onPlayingAnotherCopy(String notice)
         {
         }
-
-        // Called on the main thread once intro/outro segments have been fetched, so the
-        // UI (e.g. the Play mode tile summary) can refresh if it is already displayed.
-        void onIntroDbReady();
-
-        void onShowSkipPrompt(IntroSegments.Type type, long targetMs);
-        void onHideSkipPrompt();
     }
 
     /**
@@ -1859,14 +1851,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 mHandler.removeCallbacks(mAutoSaveTask);
             if (mAutoSkipTask != null)
                 mHandler.removeCallbacks(mAutoSkipTask);
-            if (mIsSkipPromptShowing)
-            {
-                mIsSkipPromptShowing = false;
-                if (mPlayerFrontend != null)
-                {
-                    mPlayerFrontend.onHideSkipPrompt();
-                }
-            }
             mPlayer.pause(PlayerController.STATE_OTHER);
             mPlayer.stopPlayback(continuingQueue);
             mPlayerState = PlayerState.STOPPED;
@@ -2266,8 +2250,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     // auto-skip toggle, shared with the in-player play-mode tile/menu (TV + phone/tablet).
     // Recap has no separate toggle: it is skipped automatically when this toggle is on AND we
     // are genuinely binge-watching (PLAYMODE_BINGE on an auto-advanced episode), see autoSkipIfNeeded.
-    public static final String KEY_INTRODB_ENABLED = "introdb_enabled";
-    public static final boolean DEFAULT_INTRODB_ENABLED = false;
     // how often the auto-skip task checks the playback position against the fetched segments
     private static final long AUTO_SKIP_INTERVAL = 1000;
     // Safety buffer (ms) subtracted from segment end (0ms so skip lands at segment end)
@@ -2347,7 +2329,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
 
     // end (ms) of the last segment we prompted to skip
     private long mLastPromptedEndMs = -1;
-    private boolean mIsSkipPromptShowing = false;
     // true when the current episode was reached by auto-advancing from the previous one (binge),
     // not by the user manually starting it. Recap auto-skip only fires when this is set.
     private boolean mArrivedViaBingeTransition = false;
@@ -2623,19 +2604,12 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     {
         if (mVideoInfo == null)
             return;
-        if (BuildConfig.FOUNDATION ? !segmentSkippingEnabled()
-                                   : !mPreferences.getBoolean(KEY_INTRODB_ENABLED, DEFAULT_INTRODB_ENABLED))
+        if (!segmentSkippingEnabled())
             return;
         if (!mVideoInfo.isScraped)
         {
             if (log.isDebugEnabled())
                 log.debug("fetchIntroDbIfNeeded: not scraped, skipping");
-            if (mIsSkipPromptShowing)
-            {
-                mIsSkipPromptShowing = false;
-                if (mPlayerFrontend != null)
-                    mPlayerFrontend.onHideSkipPrompt();
-            }
             return;
         }
         final Uri uri = mVideoInfo.uri;
@@ -2643,20 +2617,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             return;
         // Cache and in-flight ownership belong to this exact video.
         if (uri.equals(mIntroDbFetchedUri))
-        {
-            if (mIntroSegments != null && mPlayerFrontend != null)
-                mPlayerFrontend.onIntroDbReady();
             return;
-        }
         mIntroDbFetchedUri = uri;
         mIntroSegments = null; // drop any stale data from the previous video
         mLastAutoSkippedEndMs = -1;
         mLastPromptedEndMs = -1;
-        mIsSkipPromptShowing = false;
-        if (mPlayerFrontend != null)
-        {
-            mPlayerFrontend.onHideSkipPrompt();
-        }
 
         final IntroDbQueryParams query = buildIntroDbQuery();
         if (query == null)
@@ -2682,13 +2647,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                         return;
                     mIntroSegments = segments;
                     keepCreditsMarker(segments);
-                    if (segments != null)
-                    {
-                        if (log.isTraceEnabled())
-                            showIntroDbDebugToast(segments.toDebugString(introLabels(getApplicationContext())));
-                        if (mPlayerFrontend != null)
-                            mPlayerFrontend.onIntroDbReady();
-                    }
+                    if (segments != null && log.isTraceEnabled())
+                        showIntroDbDebugToast(segments.toDebugString(introLabels(getApplicationContext())));
                 });
             }
         }.start();
@@ -2760,9 +2720,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     }
 
     /**
-     * Periodic check during playback. If the current position falls inside an
-     * intro, recap, outro, or credits segment, prompts the user with a Netflix-style
-     * skip button via PlayerFrontend.
+     * Periodic check during playback: inside an intro, recap or credits part, skips it or offers to, as Settings says.
      */
     private void autoSkipIfNeeded()
     {
@@ -2771,84 +2729,15 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         {
             if (log.isTraceEnabled())
                 log.trace("autoSkipIfNeeded: no data yet");
-            if (mIsSkipPromptShowing)
-            {
-                mIsSkipPromptShowing = false;
-                if (mPlayerFrontend != null)
-                {
-                    mPlayerFrontend.onHideSkipPrompt();
-                }
-            }
             return;
         }
         boolean playing = mPlayer != null && Player.sPlayer != null && mPlayer.isPlaying();
         int position = (Player.sPlayer != null) ? Player.sPlayer.getCurrentPosition() : -1;
         if (log.isDebugEnabled())
-            log.debug("autoSkipIfNeeded: tick pos={} playing={} pref={}", position, playing,
-                      mPreferences.getBoolean(KEY_INTRODB_ENABLED, DEFAULT_INTRODB_ENABLED));
+            log.debug("autoSkipIfNeeded: tick pos={} playing={}", position, playing);
         if (mPlayer == null || Player.sPlayer == null || !mPlayer.isPlaying())
             return;
-        if (BuildConfig.FOUNDATION)
-        {
-            applySegmentPolicies(segments, position, Player.sPlayer.getDuration());
-            return;
-        }
-        boolean introEnabled = mPreferences.getBoolean(KEY_INTRODB_ENABLED, DEFAULT_INTRODB_ENABLED);
-        if (!introEnabled)
-        {
-            if (mIsSkipPromptShowing)
-            {
-                mIsSkipPromptShowing = false;
-                if (mPlayerFrontend != null)
-                    mPlayerFrontend.onHideSkipPrompt();
-            }
-            return;
-        }
-        if (position < 0)
-            return;
-        int duration = Player.sPlayer.getDuration();
-        boolean recapEnabled = mPlayMode == PLAYMODE_BINGE && mArrivedViaBingeTransition;
-        IntroSegments.Skip skip = segments.findSkip(position, duration, introEnabled, recapEnabled);
-        if (skip == null)
-            return;
-        // Up Next owns the decision to leave the credits; Cancel must keep the current file.
-        if (mPlayMode == PLAYMODE_BINGE &&
-            (skip.type == IntroSegments.Type.OUTRO || skip.type == IntroSegments.Type.CREDITS) &&
-            previewAdjacentEpisode(1) != null)
-            return;
-        long targetMs = Math.max(0, skip.endMs - AUTO_SKIP_BUFFER_MS);
-        if (targetMs <= position)
-            return;
-        // don't re-skip the same segment if the user deliberately seeks back into it
-        if (skip.endMs == mLastAutoSkippedEndMs)
-            return;
-        mLastAutoSkippedEndMs = skip.endMs;
-        // Provider metadata is not engine EOF. Let the backend reach the real end;
-        // an out-of-range seek must never commit watched state or erase resume.
-        if (!isSafeAutoSkipTarget(targetMs, duration))
-        {
-            Diagnostics.event("auto_skip_declined", "target_ms", targetMs, "duration_ms", duration);
-            return;
-        }
-        if (log.isDebugEnabled())
-            log.debug("executeSkip: skipping {} to {}", skip.type, targetMs);
-        Diagnostics.event("introdb_skip_used", "mode", "auto", "segment", skip.type.name(), "target_ms", targetMs);
-        Player.sPlayer.seekTo((int)targetMs);
-        showAutoSkipToast(skip.type);
-    }
-
-    public void executeSkip(IntroSegments.Type type, long targetMs)
-    {
-        if (BuildConfig.FOUNDATION)
-        {
-            skipPrompt();
-            return;
-        }
-        if (Player.sPlayer == null || !isSafeAutoSkipTarget(targetMs, Player.sPlayer.getDuration()))
-            return;
-        Diagnostics.event("introdb_skip_used", "mode", "manual", "segment", type.name(), "target_ms", targetMs);
-        Player.sPlayer.seekTo((int)targetMs);
-        showAutoSkipToast(type);
+        applySegmentPolicies(segments, position, Player.sPlayer.getDuration());
     }
 
     private void applySegmentPolicies(IntroSegments segments, int position, int duration)

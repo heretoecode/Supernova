@@ -16,7 +16,6 @@ package com.archos.mediacenter.video.player;
 
 import android.annotation.SuppressLint;
 
-import com.archos.mediacenter.utils.introdb.IntroSegments;
 
 import android.app.Service;
 import android.content.BroadcastReceiver;
@@ -49,9 +48,6 @@ import android.view.Surface;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.view.animation.AlphaAnimation;
-import android.view.animation.Animation;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.Toast;
@@ -122,25 +118,6 @@ public class FloatingPlayerService extends Service implements PlayerService.Play
     private ImageView mNormalButton;
     private WindowManager.LayoutParams mNormalButtonLayoutParams;
     private Intent mStartIntent;
-    private ViewGroup mSkipButtonContainer;
-    private Button mSkipButton;
-    private IntroSegments.Type mCurrentSkipType;
-    private long mCurrentSkipTargetMs;
-    private boolean mIsSkipPromptShowing = false;
-    private SkipProgressDrawable mSkipProgress;
-    private long mSkipProgressStartMs = -1;
-    private long mSkipProgressTargetMs = -1;
-    private static final long SKIP_PROGRESS_TICK_MS = 200;
-    private final Runnable mSkipProgressTicker = new Runnable() {
-        @Override public void run()
-        {
-            if (!mIsSkipPromptShowing || mSkipProgress == null || mSkipButton == null)
-                return;
-            updateSkipProgress();
-            mSkipButton.postDelayed(this, SKIP_PROGRESS_TICK_MS);
-        }
-    };
-
     @Override public void onCreate()
     {
         super.onCreate();
@@ -206,9 +183,6 @@ public class FloatingPlayerService extends Service implements PlayerService.Play
     @Override public void onDestroy()
     {
         super.onDestroy();
-        hideSkipPrompt();
-        mSkipButtonContainer = null;
-        mSkipButton = null;
         sFloatingPlayerService = null;
         mFloatingPlayerRootView = null;
         unbindService(mPlayerServiceConnection);
@@ -355,7 +329,6 @@ public class FloatingPlayerService extends Service implements PlayerService.Play
             mFloatingPlayerRootView.findViewById(R.id.surface_view).setAlpha((float)0.5);
             mWindowManager.addView(mFloatingPlayerRootView, mParamsF);
             contains = true;
-            initSkipButton();
             try
             {
 
@@ -661,19 +634,6 @@ public class FloatingPlayerService extends Service implements PlayerService.Play
     {
         if (contains)
         {
-            hideSkipPrompt();
-            if (mSkipButtonContainer != null && mFloatingPlayerRootView != null)
-            {
-                try
-                {
-                    ((ViewGroup)mFloatingPlayerRootView).removeView(mSkipButtonContainer);
-                }
-                catch (Exception ignored)
-                {
-                }
-                mSkipButtonContainer = null;
-                mSkipButton = null;
-            }
             if (PlayerService.sPlayerService != null)
                 PlayerService.sPlayerService.removePlayerFrontend(this, isStartingPlayerActivity);
             try
@@ -743,179 +703,6 @@ public class FloatingPlayerService extends Service implements PlayerService.Play
 
     @Override public void onFirstPlay()
     {
-    }
-
-    @Override public void onIntroDbReady()
-    {
-        // no TV menu in floating mode
-    }
-
-    @Override public void onShowSkipPrompt(final IntroSegments.Type type, final long targetMs)
-    {
-        mHandler.post(new Runnable() {
-            @Override public void run()
-            {
-                showSkipPrompt(type, targetMs);
-            }
-        });
-    }
-
-    @Override public void onHideSkipPrompt()
-    {
-        mHandler.post(new Runnable() {
-            @Override public void run()
-            {
-                hideSkipPrompt();
-            }
-        });
-    }
-
-    private void initSkipButton()
-    {
-        if (mFloatingPlayerRootView == null)
-            return;
-        LayoutInflater inflater = LayoutInflater.from(this);
-        mSkipButtonContainer = (ViewGroup)inflater.inflate(R.layout.floating_skip_button_layout,
-                                                           (ViewGroup)mFloatingPlayerRootView, false);
-        mSkipButton = (Button)mSkipButtonContainer.findViewById(R.id.floating_skip_button);
-        mSkipProgress = new SkipProgressDrawable(this);
-        mSkipButton.setForeground(mSkipProgress);
-        ((ViewGroup)mFloatingPlayerRootView).addView(mSkipButtonContainer);
-        mSkipButtonContainer.bringToFront();
-
-        mSkipButton.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v)
-            {
-                executeSkipPrompt();
-            }
-        });
-    }
-
-    private void updateSkipButtonText(IntroSegments.Type type)
-    {
-        if (mSkipButton == null)
-            return;
-        int textRes;
-        if (type == IntroSegments.Type.RECAP)
-        {
-            textRes = R.string.skip_recap_button;
-        }
-        else if (type == IntroSegments.Type.OUTRO || type == IntroSegments.Type.CREDITS)
-        {
-            textRes = R.string.skip_credits_button;
-        }
-        else if (type == IntroSegments.Type.PREVIEW)
-        {
-            textRes = R.string.skip_preview_button;
-        }
-        else
-        {
-            textRes = R.string.skip_intro_button;
-        }
-        mSkipButton.setText(textRes);
-    }
-
-    private void executeSkipPrompt()
-    {
-        if (mCurrentSkipTargetMs < 0)
-            return;
-        long targetMs = mCurrentSkipTargetMs;
-        IntroSegments.Type type = mCurrentSkipType;
-        hideSkipPrompt();
-        if (PlayerService.sPlayerService != null)
-        {
-            PlayerService.sPlayerService.executeSkip(type, targetMs);
-        }
-    }
-
-    private void showSkipPrompt(final IntroSegments.Type type, final long targetMs)
-    {
-        if (mFloatingPlayerRootView == null || mSkipButtonContainer == null || mSkipButton == null)
-            return;
-
-        mCurrentSkipType = type;
-        mCurrentSkipTargetMs = targetMs;
-        updateSkipButtonText(type);
-
-        mIsSkipPromptShowing = true;
-        startSkipProgress(targetMs);
-        mSkipButtonContainer.clearAnimation();
-        mSkipButtonContainer.bringToFront();
-        if (mSkipButtonContainer.getVisibility() != View.VISIBLE)
-        {
-            mSkipButtonContainer.setVisibility(View.VISIBLE);
-            Animation fadeIn = new AlphaAnimation(0f, 1f);
-            fadeIn.setDuration(250);
-            mSkipButtonContainer.startAnimation(fadeIn);
-        }
-        else
-        {
-            mSkipButtonContainer.setAlpha(1f);
-        }
-    }
-
-    private void startSkipProgress(long targetMs)
-    {
-        if (mSkipProgress == null || mSkipButton == null)
-            return;
-        if (mSkipProgressTargetMs != targetMs)
-        {
-            mSkipProgressTargetMs = targetMs;
-            mSkipProgressStartMs = (Player.sPlayer != null) ? Player.sPlayer.getCurrentPosition() : targetMs;
-        }
-        mSkipButton.removeCallbacks(mSkipProgressTicker);
-        updateSkipProgress();
-        mSkipButton.postDelayed(mSkipProgressTicker, SKIP_PROGRESS_TICK_MS);
-    }
-
-    private void updateSkipProgress()
-    {
-        if (mSkipProgress == null)
-            return;
-        final long span = mSkipProgressTargetMs - mSkipProgressStartMs;
-        if (span <= 0 || Player.sPlayer == null)
-        {
-            mSkipProgress.setLevel(0);
-            return;
-        }
-        final long position = Player.sPlayer.getCurrentPosition();
-        float fraction = (position - mSkipProgressStartMs) / (float)span;
-        if (fraction < 0f)
-            fraction = 0f;
-        else if (fraction > 1f)
-            fraction = 1f;
-        mSkipProgress.setLevel(Math.round(fraction * 10000f));
-    }
-
-    private void hideSkipPrompt()
-    {
-        mIsSkipPromptShowing = false;
-        mCurrentSkipTargetMs = -1;
-        if (mSkipButton != null)
-            mSkipButton.removeCallbacks(mSkipProgressTicker);
-        mSkipProgressStartMs = -1;
-        mSkipProgressTargetMs = -1;
-        if (mSkipButtonContainer != null && mSkipButtonContainer.getVisibility() == View.VISIBLE)
-        {
-            Animation fadeOut = new AlphaAnimation(1f, 0f);
-            fadeOut.setDuration(250);
-            fadeOut.setAnimationListener(new Animation.AnimationListener() {
-                @Override public void onAnimationStart(Animation animation)
-                {
-                }
-                @Override public void onAnimationEnd(Animation animation)
-                {
-                    if (!mIsSkipPromptShowing && mSkipButtonContainer != null)
-                    {
-                        mSkipButtonContainer.setVisibility(View.GONE);
-                    }
-                }
-                @Override public void onAnimationRepeat(Animation animation)
-                {
-                }
-            });
-            mSkipButtonContainer.startAnimation(fadeOut);
-        }
     }
 
     @Override public void onPrepared()

@@ -124,13 +124,11 @@
     <string name="pref_play_mode_entry_repeat_folder">重复文件夹</string>
     <string name="pref_play_mode_entry_repeat_single">单次重复</string>
     <string name="pref_play_mode_entry_binge">连续播放</string>
-    <string name="pref_introdb_autoskip_title">跳过片头/片尾</string>
     <string name="introdb_autoskip">自动跳过</string>
     <string name="introdb_segment_intro">片头</string>
     <string name="introdb_segment_recap">前情提要</string>
     <string name="introdb_segment_credits">演职员表</string>
     <string name="introdb_segment_preview">预告</string>
-    <string name="introdb_segment_end">结束</string>
     <string name="pref_audio_parameters_title">声音</string>
     <string name="pref_audio_filt_title">音频增强</string>
     <string name="pref_audio_filt_night_mode">夜间模式</string>
@@ -605,9 +603,6 @@
     <string name="spdif_audio_capabilities">S/PDIF 音频功能：</string>
     <string name="max_audio_channels">最大音频声道数：</string>
     <string name="supported_refresh_rates">支持的刷新率：</string>
-    <string name="upgrade_info">升级信息</string>
-    <string name="v5_v6_upgrade_info">警告：此版本 Nova 有重大更新，需要重新扫描所有视频合集库以重新获取多媒体信息。
-        强烈建议重新安装后重新启动，以避免出现问题。详情请参阅“常见问题”。</string>
     <string name="external_player_service_title">外部播放器播放</string>
     <string name="external_player_service_description">Nova 视频播放器为外部播放器提供内容</string>
     <string name="stop">停止</string>

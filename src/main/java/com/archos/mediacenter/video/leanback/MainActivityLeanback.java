@@ -190,7 +190,6 @@ public class MainActivityLeanback extends LeanbackActivity {
             }
         });
 
-        CustomApplication.showChangelogDialog(CustomApplication.getChangelog(this.getApplicationContext()), this);
     }
 
 

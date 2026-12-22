@@ -2,7 +2,6 @@ package com.archos.mediacenter.video.player;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -16,17 +15,14 @@ import android.util.Log;
 import android.view.*;
 import android.view.PixelCopy;
 import android.widget.*;
-import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
 import com.archos.mediacenter.video.leanback.OfficialTitleArtwork;
-import com.archos.mediacenter.video.leanback.PreviewAccent;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewUtilityBackground;
-import com.archos.mediacenter.video.leanback.ThinSpinner;
 import com.squareup.picasso.NetworkPolicy;
 import com.squareup.picasso.Picasso;
 import com.squareup.picasso.RequestCreator;
@@ -107,12 +103,7 @@ final class PreviewPlaybackLoading extends FrameLayout {
         status.setPadding(0, dp(18), 0, 0);
         labels.addView(status);
         ProgressBar spinner = new ProgressBar(context, null, android.R.attr.progressBarStyleSmall);
-        spinner.setIndeterminateDrawable(BuildConfig.FOUNDATION
-                ? new DoubleRingDrawable()
-                : new ThinSpinner());
-        if (!BuildConfig.FOUNDATION)
-            spinner.setIndeterminateTintList(ColorStateList.valueOf(
-                PreviewAccent.color(context)));
+        spinner.setIndeterminateDrawable(new DoubleRingDrawable());
         status.addView(spinner, new LinearLayout.LayoutParams(dp(28), dp(28)));
         TextView starting = text("Preparing playback…", 16);
         starting.setPadding(dp(14), 0, dp(8), 0);

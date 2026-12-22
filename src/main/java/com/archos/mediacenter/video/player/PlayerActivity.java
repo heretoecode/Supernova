@@ -17,7 +17,6 @@ package com.archos.mediacenter.video.player;
 import com.archos.mediacenter.video.utils.PlaybackWriteHold;
 import android.widget.RelativeLayout;
 import com.archos.mediacenter.utils.BitmapUtils;
-import com.archos.mediacenter.video.BuildConfig;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.OfficialTitleArtwork;
@@ -71,7 +70,6 @@ import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.Rational;
-import android.util.TypedValue;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -87,10 +85,7 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.WindowMetrics;
-import android.view.animation.AlphaAnimation;
-import android.view.animation.Animation;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.Checkable;
 import android.widget.CompoundButton;
 import android.widget.CompoundButton.OnCheckedChangeListener;
@@ -482,31 +477,7 @@ public class PlayerActivity extends AppCompatActivity
     private TVMenuItem mSubtitleDelayMenuItem;
     private TVCardView mSubtitleTVCardView;
     private TVCardView mAudioTracksTVCardView;
-    private TVCardView mPlayModeTVCardView;
     private TVMenu mAudioTracksTVMenu;
-    private TVMenu mPlayModeTVMenu;
-    private TVMenuItem mPlayModeAutoSkipMenuItem;
-    private TVMenuItem mIntroSummaryMenuItem;
-    private View mIntroSummarySeparator;
-    private TextView mPhonePlayModeIntroFooter;
-    private ViewGroup mSkipButtonContainer;
-    private Button mSkipButton;
-    private IntroSegments.Type mCurrentSkipType;
-    private long mCurrentSkipTargetMs;
-    private boolean mIsSkipPromptShowing = false;
-    private SkipProgressDrawable mSkipProgress;
-    private long mSkipProgressStartMs = -1;
-    private long mSkipProgressTargetMs = -1;
-    private static final long SKIP_PROGRESS_TICK_MS = 200;
-    private final Runnable mSkipProgressTicker = new Runnable() {
-        @Override public void run()
-        {
-            if (!mIsSkipPromptShowing || mSkipProgress == null || mSkipButton == null)
-                return;
-            updateSkipProgress();
-            mSkipButton.postDelayed(this, SKIP_PROGRESS_TICK_MS);
-        }
-    };
     private boolean isTVMode;
 
     private Runnable r = null;
@@ -796,20 +767,6 @@ public class PlayerActivity extends AppCompatActivity
                 if (mPlayerController != null && mPlayerController.handleBackPressed())
                 {
                     // The player controller dismisses a nested TV card before the main TV menu.
-                    if (isTVMode && mSkipButtonContainer != null &&
-                        mSkipButtonContainer.getVisibility() == View.VISIBLE && !isMenuOrDialogDisplayed())
-                    {
-                        mSkipButton.post(new Runnable() {
-                            @Override public void run()
-                            {
-                                requestSkipButtonFocus();
-                            }
-                        });
-                    }
-                }
-                else if (mSkipButtonContainer != null && mSkipButtonContainer.getVisibility() == View.VISIBLE)
-                {
-                    hideSkipPrompt();
                 }
                 else
                 {
@@ -963,13 +920,6 @@ public class PlayerActivity extends AppCompatActivity
             {
                 mSubtitleManager.onControlBarVisibilityChanged();
             }
-            // NOVA 60df7be7 (25 Nov): the control bar reports itself hidden before the other bars are, so the OSD
-            // still counts as showing here; wait until hide() has finished, requestSkipButtonFocus() checks again.
-            if (!visible && isTVMode && mSkipButton != null && mSkipButtonContainer != null &&
-                mSkipButtonContainer.getVisibility() == View.VISIBLE)
-            {
-                mSkipButton.post(this::requestSkipButtonFocus);
-            }
         });
         mSubtitleInfoController = new TrackInfoController(mContext, getLayoutInflater(), menuAnchor, actionBar);
         mSubtitleInfoController.setListener(this);
@@ -977,7 +927,6 @@ public class PlayerActivity extends AppCompatActivity
         mResumeFromLast = false;
 
         mPlayer = new Player(mContext, getWindow(), mSurfaceController, false);
-        initSkipButton();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1)
         { //detect any kind of rotation, even from 270 to 90°
@@ -1383,7 +1332,6 @@ public class PlayerActivity extends AppCompatActivity
                                           .setActions(pipActions().actions(mPlayer != null && mPlayer.isPlaying()))
                                           .build());
         }
-        adjustSkipButtonForPiP(isInPict);
     }
 
     @androidx.annotation.RequiresApi(Build.VERSION_CODES.O)
@@ -1616,7 +1564,6 @@ public class PlayerActivity extends AppCompatActivity
 
         stopDialog();
 
-        hideSkipPrompt();
 
         mPlayerController.hide();
 
@@ -2109,32 +2056,9 @@ public class PlayerActivity extends AppCompatActivity
         {
 
         case KeyEvent.KEYCODE_DPAD_UP:
-            if (mSkipButton != null && (mSkipButton.hasFocus() || mSkipButton.isFocused()))
-            {
-                if (mPlayerControllerPlaceholder != null)
-                {
-                    mPlayerControllerPlaceholder.requestFocus();
-                }
-                if (mPlayerController != null)
-                {
-                    return mPlayerController.onKey(keyCode, event);
-                }
-                return true;
-            }
             if (mPlayerController != null)
             {
                 return mPlayerController.onKey(keyCode, event);
-            }
-            break;
-        case KeyEvent.KEYCODE_DPAD_DOWN:
-            if (isTVMode && mPlayerControllerPlaceholder != null && mPlayerControllerPlaceholder.hasFocus() &&
-                mSkipButtonContainer != null && mSkipButtonContainer.getVisibility() == View.VISIBLE &&
-                !isMenuOrDialogDisplayed())
-            {
-                if (mSkipButton != null && mSkipButton.requestFocus())
-                {
-                    return true;
-                }
             }
             break;
         case KeyEvent.KEYCODE_I:
@@ -2983,446 +2907,6 @@ public class PlayerActivity extends AppCompatActivity
         }
     }
 
-    // The intro/outro timings are fetched asynchronously and may not be known when the Play
-    // mode tile is first built. This adds (or updates) the summary line inside the Play mode
-    // menu once the segments become available; safe to call repeatedly (e.g. on each menu show).
-    public void refreshPlayModeIntroSummary()
-    {
-        if (mPlayModeTVMenu == null || BuildConfig.FOUNDATION)
-            return;
-        IntroSegments segments =
-            (PlayerService.sPlayerService != null) ? PlayerService.sPlayerService.getIntroSegments() : null;
-        String summary = (segments != null) ? segments.toSummaryString(PlayerService.introLabels(this),
-                                                                       getString(R.string.introdb_segment_end))
-                                            : null;
-        if (summary == null)
-        {
-            if (mIntroSummaryMenuItem != null)
-                mIntroSummaryMenuItem.setVisibility(View.GONE);
-            if (mIntroSummarySeparator != null)
-                mIntroSummarySeparator.setVisibility(View.GONE);
-            triggerPlayModeTVCardViewReFocus();
-            return;
-        }
-        if (mIntroSummaryMenuItem == null)
-        {
-            mIntroSummarySeparator = mPlayModeTVMenu.createAndAddSeparator();
-            mIntroSummaryMenuItem = mPlayModeTVMenu.createAndAddTVMenuItem(summary, false);
-            ViewGroup.LayoutParams lp = mIntroSummaryMenuItem.getLayoutParams();
-            if (lp != null)
-            {
-                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-                mIntroSummaryMenuItem.setLayoutParams(lp);
-            }
-        }
-        else
-        {
-            mIntroSummaryMenuItem.setText(summary);
-        }
-        if (mIntroSummarySeparator != null)
-            mIntroSummarySeparator.setVisibility(View.VISIBLE);
-        mIntroSummaryMenuItem.setVisibility(View.VISIBLE);
-        TextView summaryText = (TextView)mIntroSummaryMenuItem.findViewById(R.id.info_text);
-        if (summaryText != null)
-        {
-            summaryText.setSingleLine(false);
-            summaryText.setMaxLines(6);
-            summaryText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
-        }
-        triggerPlayModeTVCardViewReFocus();
-    }
-
-    private void triggerPlayModeTVCardViewReFocus()
-    {
-        if (mPlayModeTVCardView != null && mPlayModeTVCardView.hasFocus())
-        {
-            mPlayModeTVCardView.post(new Runnable() {
-                @Override public void run()
-                {
-                    if (mPlayModeTVCardView != null && mPlayModeTVCardView.hasFocus())
-                    {
-                        mPlayModeTVCardView.focus(true);
-                    }
-                }
-            });
-        }
-    }
-
-    private void refreshPhonePlayModeIntroSummary()
-    {
-        if (mPhonePlayModeIntroFooter == null)
-            return;
-        boolean enabled =
-            mPreferences.getBoolean(PlayerService.KEY_INTRODB_ENABLED, PlayerService.DEFAULT_INTRODB_ENABLED);
-        if (!enabled)
-        {
-            mPhonePlayModeIntroFooter.setVisibility(View.GONE);
-            return;
-        }
-        IntroSegments segments =
-            (PlayerService.sPlayerService != null) ? PlayerService.sPlayerService.getIntroSegments() : null;
-        String summary = (segments != null) ? segments.toSummaryString(PlayerService.introLabels(this),
-                                                                       getString(R.string.introdb_segment_end))
-                                            : null;
-        if (summary != null)
-        {
-            mPhonePlayModeIntroFooter.setText(summary);
-            mPhonePlayModeIntroFooter.setVisibility(View.VISIBLE);
-        }
-        else
-        {
-            mPhonePlayModeIntroFooter.setVisibility(View.GONE);
-        }
-    }
-
-    private void initSkipButton()
-    {
-        if (BuildConfig.FOUNDATION)
-            return;
-        LayoutInflater inflater = getLayoutInflater();
-        mSkipButtonContainer = (ViewGroup)inflater.inflate(R.layout.skip_button_layout, (ViewGroup)mRootView, false);
-        mSkipButton = (Button)mSkipButtonContainer.findViewById(R.id.skip_button);
-        mSkipProgress = new SkipProgressDrawable(this);
-        mSkipButton.setForeground(mSkipProgress);
-        ((ViewGroup)mRootView).addView(mSkipButtonContainer);
-        mSkipButtonContainer.bringToFront();
-
-        mSkipButton.setNextFocusDownId(R.id.player_controller_placeholder);
-
-        mSkipButton.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v)
-            {
-                executeSkipPrompt();
-            }
-        });
-
-        mSkipButton.setOnKeyListener(new View.OnKeyListener() {
-            @Override public boolean onKey(View v, int keyCode, KeyEvent event)
-            {
-                if (event.getAction() == KeyEvent.ACTION_DOWN)
-                {
-                    switch (keyCode)
-                    {
-                    case KeyEvent.KEYCODE_DPAD_DOWN:
-                        if (mPlayerControllerPlaceholder != null)
-                        {
-                            mPlayerControllerPlaceholder.requestFocus();
-                        }
-                        if (mPlayerController != null)
-                        {
-                            mPlayerController.showControlBar();
-                        }
-                        return true;
-                    case KeyEvent.KEYCODE_DPAD_UP:
-                        if (mPlayerControllerPlaceholder != null)
-                        {
-                            mPlayerControllerPlaceholder.requestFocus();
-                        }
-                        if (mPlayerController != null)
-                        {
-                            return mPlayerController.onKey(keyCode, event);
-                        }
-                        return true;
-                    case KeyEvent.KEYCODE_DPAD_LEFT:
-                    case KeyEvent.KEYCODE_DPAD_RIGHT:
-                        if (mPlayerController != null)
-                        {
-                            return mPlayerController.onKey(keyCode, event);
-                        }
-                        return true;
-                    case KeyEvent.KEYCODE_BACK:
-                        hideSkipPrompt();
-                        return true;
-                    }
-                }
-                else if (event.getAction() == KeyEvent.ACTION_UP)
-                {
-                    switch (keyCode)
-                    {
-                    case KeyEvent.KEYCODE_DPAD_LEFT:
-                    case KeyEvent.KEYCODE_DPAD_RIGHT:
-                        if (mPlayerController != null)
-                        {
-                            return mPlayerController.onKey(keyCode, event);
-                        }
-                        return true;
-                    }
-                }
-                return false;
-            }
-        });
-    }
-
-    private boolean isMenuOrDialogDisplayed()
-    {
-        if (mPlayerController != null && (mPlayerController.isTVMenuDisplayed() || mPlayerController.isShowing()))
-        {
-            return true;
-        }
-        if (mShowingDialogId != DIALOG_NO)
-        {
-            return true;
-        }
-        if (mDialog != null && mDialog.isShowing())
-        {
-            return true;
-        }
-        return false;
-    }
-
-    private void requestSkipButtonFocus()
-    {
-        if (!isTVMode || mSkipButton == null || mSkipButtonContainer == null)
-            return;
-        if (mSkipButtonContainer.getVisibility() != View.VISIBLE)
-            return;
-        if (isMenuOrDialogDisplayed())
-            return;
-
-        if (hasWindowFocus())
-        {
-            boolean focused = mSkipButton.requestFocus();
-            if (!focused)
-            {
-                mSkipButton.post(new Runnable() {
-                    @Override public void run()
-                    {
-                        if (isTVMode && hasWindowFocus() && !isMenuOrDialogDisplayed() &&
-                            mSkipButtonContainer != null && mSkipButtonContainer.getVisibility() == View.VISIBLE)
-                        {
-                            mSkipButton.requestFocus();
-                        }
-                    }
-                });
-            }
-        }
-    }
-
-    private void updateSkipButtonText(IntroSegments.Type type)
-    {
-        if (mSkipButton == null)
-            return;
-        int textRes;
-        if (type == IntroSegments.Type.RECAP)
-        {
-            textRes = R.string.skip_recap_button;
-        }
-        else if (type == IntroSegments.Type.OUTRO || type == IntroSegments.Type.CREDITS)
-        {
-            textRes = R.string.skip_credits_button;
-        }
-        else if (type == IntroSegments.Type.PREVIEW)
-        {
-            textRes = R.string.skip_preview_button;
-        }
-        else
-        {
-            textRes = R.string.skip_intro_button;
-        }
-        mSkipButton.setText(textRes);
-    }
-
-    private void executeSkipPrompt()
-    {
-        if (mCurrentSkipTargetMs < 0)
-            return;
-        long targetMs = mCurrentSkipTargetMs;
-        IntroSegments.Type type = mCurrentSkipType;
-        hideSkipPrompt();
-        if (PlayerService.sPlayerService != null)
-        {
-            PlayerService.sPlayerService.executeSkip(type, targetMs);
-        }
-    }
-
-    private void adjustSkipButtonForPiP(boolean isPiP)
-    {
-        if (mSkipButtonContainer == null || mSkipButton == null)
-            return;
-        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams)mSkipButtonContainer.getLayoutParams();
-        float density = getResources().getDisplayMetrics().density;
-        if (lp != null)
-        {
-            int margin = isPiP ? (int)(8 * density) : (int)(32 * density);
-            int bottomMargin = isPiP ? (int)(8 * density) : (int)(90 * density);
-            lp.setMarginEnd(margin);
-            lp.bottomMargin = bottomMargin;
-            mSkipButtonContainer.setLayoutParams(lp);
-        }
-        if (isPiP)
-        {
-            mSkipButton.setTextSize(10);
-            int padH = (int)(8 * density);
-            int padTop = (int)(4 * density);
-            int padBottom = (int)(14 * density);
-            mSkipButton.setPadding(padH, padTop, padH, padBottom);
-            mSkipButton.setMinHeight((int)(28 * density));
-            mSkipButton.setMinWidth((int)(60 * density));
-        }
-        else
-        {
-            // PL8 (owner, 18 Nov 2026; player/29, 30): the one small-box size (RULES §3), as the controls' buttons.
-            mSkipButton.setTextSize(12);
-            int padH = (int)(11 * density);
-            mSkipButton.setPadding(padH, 0, padH, 0);
-            mSkipButton.setMinHeight((int)(26 * density));
-            mSkipButton.setMinimumHeight((int)(26 * density));
-            mSkipButton.setMinWidth(0);
-            mSkipButton.setMinimumWidth(0);
-        }
-    }
-
-    private void showSkipPrompt(final IntroSegments.Type type, final long targetMs)
-    {
-        if (isFinishing() || isDestroyed() || mStopped)
-            return;
-        if (mSkipButtonContainer == null || mSkipButton == null)
-            return;
-
-        boolean isPiP = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode();
-        adjustSkipButtonForPiP(isPiP);
-
-        mCurrentSkipType = type;
-        mCurrentSkipTargetMs = targetMs;
-        updateSkipButtonText(type);
-
-        mIsSkipPromptShowing = true;
-        startSkipProgress(targetMs);
-        mSkipButtonContainer.clearAnimation();
-        mSkipButtonContainer.bringToFront();
-        if (mSkipButtonContainer.getVisibility() != View.VISIBLE)
-        {
-            mSkipButtonContainer.setVisibility(View.VISIBLE);
-            Animation fadeIn = new AlphaAnimation(0f, 1f);
-            fadeIn.setDuration(250);
-            mSkipButtonContainer.startAnimation(fadeIn);
-        }
-        else
-        {
-            mSkipButtonContainer.setAlpha(1f);
-        }
-
-        if (isTVMode && !isMenuOrDialogDisplayed())
-        {
-            requestSkipButtonFocus();
-        }
-    }
-
-    private void startSkipProgress(long targetMs)
-    {
-        if (mSkipProgress == null || mSkipButton == null)
-            return;
-        if (mSkipProgressTargetMs != targetMs)
-        {
-            mSkipProgressTargetMs = targetMs;
-            mSkipProgressStartMs = (Player.sPlayer != null) ? Player.sPlayer.getCurrentPosition() : targetMs;
-        }
-        mSkipButton.removeCallbacks(mSkipProgressTicker);
-        updateSkipProgress();
-        mSkipButton.postDelayed(mSkipProgressTicker, SKIP_PROGRESS_TICK_MS);
-    }
-
-    private android.view.ViewGroup.LayoutParams mSkipFloatingParams;
-
-    /**
-     * While the controls show, the skip button sits at the end of the control row (owner, 12 Nov 2026); otherwise
-     * it floats in the bottom corner as before. Called as the skip bar ticks, so it follows the controls.
-     */
-    private void placeSkipButton()
-    {
-        if (mSkipButtonContainer == null || !(mRootView instanceof ViewGroup))
-            return;
-        ViewGroup row = findViewById(R.id.preview_transport);
-        View bar = findViewById(R.id.control_bar);
-        boolean inRow = row != null && bar != null && bar.getVisibility() == View.VISIBLE && bar.isShown();
-        ViewGroup target = inRow ? row : (ViewGroup)mRootView;
-        if (mSkipButtonContainer.getParent() == target)
-            return;
-        boolean hadFocus = mSkipButtonContainer.hasFocus();
-        if (mSkipButtonContainer.getParent() instanceof ViewGroup) {
-            if (mSkipFloatingParams == null && mSkipButtonContainer.getParent() == mRootView)
-                mSkipFloatingParams = mSkipButtonContainer.getLayoutParams();
-            ((ViewGroup)mSkipButtonContainer.getParent()).removeView(mSkipButtonContainer);
-        }
-        if (inRow) {
-            android.widget.LinearLayout.LayoutParams end = new android.widget.LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            end.setMarginStart(Math.round(12 * getResources().getDisplayMetrics().density));
-            end.gravity = android.view.Gravity.CENTER_VERTICAL;
-            row.addView(mSkipButtonContainer, end);
-        } else if (mSkipFloatingParams != null) {
-            ((ViewGroup)mRootView).addView(mSkipButtonContainer, mSkipFloatingParams);
-        } else {
-            ((ViewGroup)mRootView).addView(mSkipButtonContainer);
-        }
-        if (hadFocus)
-            mSkipButton.requestFocus();
-    }
-
-    private void updateSkipProgress()
-    {
-        placeSkipButton();
-        if (mSkipProgress == null)
-            return;
-        final long span = mSkipProgressTargetMs - mSkipProgressStartMs;
-        if (span <= 0 || Player.sPlayer == null)
-        {
-            mSkipProgress.setLevel(0);
-            return;
-        }
-        final long position = Player.sPlayer.getCurrentPosition();
-        float fraction = (position - mSkipProgressStartMs) / (float)span;
-        if (fraction < 0f)
-            fraction = 0f;
-        else if (fraction > 1f)
-            fraction = 1f;
-        mSkipProgress.setLevel(Math.round(fraction * 10000f));
-    }
-
-    private void hideSkipPrompt()
-    {
-        mIsSkipPromptShowing = false;
-        mCurrentSkipTargetMs = -1;
-        if (mSkipButton != null)
-            mSkipButton.removeCallbacks(mSkipProgressTicker);
-        mSkipProgressStartMs = -1;
-        mSkipProgressTargetMs = -1;
-        if (mSkipButtonContainer != null && mSkipButtonContainer.getVisibility() == View.VISIBLE)
-        {
-            boolean buttonHadFocus = mSkipButton != null && (mSkipButton.hasFocus() || mSkipButton.isFocused());
-            if (buttonHadFocus && isTVMode && mPlayerControllerPlaceholder != null)
-            {
-                mPlayerControllerPlaceholder.requestFocus();
-            }
-            Animation fadeOut = new AlphaAnimation(1f, 0f);
-            fadeOut.setDuration(250);
-            fadeOut.setAnimationListener(new Animation.AnimationListener() {
-                @Override public void onAnimationStart(Animation animation)
-                {
-                }
-                @Override public void onAnimationEnd(Animation animation)
-                {
-                    if (!mIsSkipPromptShowing && mSkipButtonContainer != null)
-                    {
-                        mSkipButtonContainer.setVisibility(View.GONE);
-                    }
-                    if (isTVMode && mPlayerControllerPlaceholder != null && !isMenuOrDialogDisplayed())
-                    {
-                        View currentFocus = getCurrentFocus();
-                        if (currentFocus == null || currentFocus == mSkipButton || currentFocus == mSkipButtonContainer)
-                        {
-                            mPlayerControllerPlaceholder.requestFocus();
-                        }
-                    }
-                }
-                @Override public void onAnimationRepeat(Animation animation)
-                {
-                }
-            });
-            mSkipButtonContainer.startAnimation(fadeOut);
-        }
-    }
-
     public void createPlayerTVMenu()
     {
         if (mPlayerController != null && mPlayerController.getTVMenuAdapter() != null)
@@ -3641,38 +3125,21 @@ public class PlayerActivity extends AppCompatActivity
 
             tvmPlayMode.createAndAddSeparator();
             final TVMenuItem tvmAutoSkip = tvmPlayMode.createAndAddTVSwitchableMenuItem(
-                BuildConfig.FOUNDATION ? "Segment Skipping (this session)"
-                                       : getResources().getString(R.string.pref_introdb_autoskip_title),
-                BuildConfig.FOUNDATION ? PlayerService.sPlayerService.segmentSkippingEnabled()
-                                       : mPreferences.getBoolean(PlayerService.KEY_INTRODB_ENABLED,
-                                                                 PlayerService.DEFAULT_INTRODB_ENABLED));
+                "Segment Skipping (this session)", PlayerService.sPlayerService.segmentSkippingEnabled());
             tvmAutoSkip.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v)
                 {
-                    boolean enabled = BuildConfig.FOUNDATION
-                                          ? !PlayerService.sPlayerService.segmentSkippingEnabled()
-                                          : !mPreferences.getBoolean(PlayerService.KEY_INTRODB_ENABLED,
-                                                                     PlayerService.DEFAULT_INTRODB_ENABLED);
-                    if (BuildConfig.FOUNDATION)
-                        PlayerService.sPlayerService.segmentOverride(enabled);
-                    else
-                        mPreferences.edit().putBoolean(PlayerService.KEY_INTRODB_ENABLED, enabled).apply();
+                    boolean enabled = !PlayerService.sPlayerService.segmentSkippingEnabled();
+                    PlayerService.sPlayerService.segmentOverride(enabled);
                     tvmAutoSkip.setChecked(enabled);
                     if (enabled && PlayerService.sPlayerService != null)
                     {
                         PlayerService.sPlayerService.fetchIntroDbIfNeeded();
                     }
-                    refreshPlayModeIntroSummary();
                 }
             });
 
-            mPlayModeTVMenu = tvmPlayMode;
-            mPlayModeTVCardView = tcv;
-            mIntroSummaryMenuItem = null;
-            mIntroSummarySeparator = null;
-            mPlayModeAutoSkipMenuItem = tvmAutoSkip;
             tcv.addOtherView(tvmPlayMode);
-            refreshPlayModeIntroSummary();
             //[/playmode]
             /*
             //[sleep timer]
@@ -4078,49 +3545,20 @@ public class PlayerActivity extends AppCompatActivity
             }
 
             Switch tb = new Switch(mContext);
-            if (BuildConfig.FOUNDATION)
-                tb.setText("Segment Skipping (this session)");
-            else
-                tb.setText(R.string.pref_introdb_autoskip_title);
+            tb.setText("Segment Skipping (this session)");
             tb.setPadding(pad, pad, pad, pad);
-            tb.setChecked(BuildConfig.FOUNDATION ? PlayerService.sPlayerService.segmentSkippingEnabled()
-                                                 : mPreferences.getBoolean(PlayerService.KEY_INTRODB_ENABLED,
-                                                                           PlayerService.DEFAULT_INTRODB_ENABLED));
+            tb.setChecked(PlayerService.sPlayerService.segmentSkippingEnabled());
             tb.setOnCheckedChangeListener(new OnCheckedChangeListener() {
                 @Override public void onCheckedChanged(CompoundButton buttonView, boolean isChecked)
                 {
-                    if (BuildConfig.FOUNDATION)
-                        PlayerService.sPlayerService.segmentOverride(isChecked);
-                    else
-                        mPreferences.edit().putBoolean(PlayerService.KEY_INTRODB_ENABLED, isChecked).apply();
+                    PlayerService.sPlayerService.segmentOverride(isChecked);
                 }
             });
             content.addView(tb);
 
-            IntroSegments introSegmentsPhone =
-                (PlayerService.sPlayerService != null) ? PlayerService.sPlayerService.getIntroSegments() : null;
-            String introSummaryPhone = (introSegmentsPhone != null)
-                                           ? introSegmentsPhone.toSummaryString(PlayerService.introLabels(this),
-                                                                                getString(R.string.introdb_segment_end))
-                                           : null;
-            if (introSummaryPhone != null && !BuildConfig.FOUNDATION)
-            {
-                TextView footer = new TextView(mContext);
-                footer.setText(introSummaryPhone);
-                footer.setEnabled(false);
-                footer.setPadding(pad, pad / 2, pad, pad / 2);
-                content.addView(footer);
-            }
-
             ScrollView scroll = new ScrollView(mContext);
             scroll.addView(content);
             adb.setView(scroll);
-            adb.setOnDismissListener(new DialogInterface.OnDismissListener() {
-                @Override public void onDismiss(DialogInterface dialog)
-                {
-                    mPhonePlayModeIntroFooter = null;
-                }
-            });
             AlertDialog dialog = adb.create();
             dialog.show();
 
@@ -4773,16 +4211,6 @@ public class PlayerActivity extends AppCompatActivity
         // this is called when systembar gets implicitly visible
         // when top menu gets visible
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus && isTVMode && mSkipButtonContainer != null &&
-            mSkipButtonContainer.getVisibility() == View.VISIBLE && !isMenuOrDialogDisplayed())
-        {
-            mSkipButton.post(new Runnable() {
-                @Override public void run()
-                {
-                    requestSkipButtonFocus();
-                }
-            });
-        }
     }
 
     @Override public boolean onSearchRequested()
@@ -6365,37 +5793,11 @@ public class PlayerActivity extends AppCompatActivity
             applySeriesPlayback();
         }
 
-        @Override public void onIntroDbReady()
-        {
-            refreshPlayModeIntroSummary();
-            refreshPhonePlayModeIntroSummary();
-        }
-
         /** NOVA 6.6.10 (b8d59b7c): another copy plays where the opening one failed; the notice says so (J2). */
         @Override public void onPlayingAnotherCopy(String notice)
         {
             if (!isFinishing())
                 com.archos.mediacenter.video.leanback.PreviewNotice.show(PlayerActivity.this, notice, false);
-        }
-
-        @Override public void onShowSkipPrompt(final IntroSegments.Type type, final long targetMs)
-        {
-            runOnUiThread(new Runnable() {
-                @Override public void run()
-                {
-                    showSkipPrompt(type, targetMs);
-                }
-            });
-        }
-
-        @Override public void onHideSkipPrompt()
-        {
-            runOnUiThread(new Runnable() {
-                @Override public void run()
-                {
-                    hideSkipPrompt();
-                }
-            });
         }
 
         @Override public void onPause(int state)

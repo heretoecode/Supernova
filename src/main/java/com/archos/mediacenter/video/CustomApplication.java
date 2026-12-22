@@ -22,11 +22,9 @@ import android.os.SystemClock;
 import static com.archos.filecorelibrary.FileUtils.getPermissions;
 import static com.archos.filecorelibrary.FileUtils.hasPermission;
 
-import android.app.Activity;
 import android.app.Application;
 import android.content.BroadcastReceiver;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
@@ -45,7 +43,6 @@ import android.os.StrictMode;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
@@ -90,7 +87,6 @@ import com.archos.mediaprovider.video.NetworkScannerServiceVideo;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediaprovider.video.VideoStoreImportReceiver;
 import com.archos.mediascraper.AutoScrapeService;
-import com.archos.mediascraper.MediaScraper;
 import com.jakewharton.threetenabp.AndroidThreeTen;
 import com.squareup.picasso.Picasso;
 
@@ -112,8 +108,6 @@ import java.beans.PropertyChangeListener;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import java.lang.reflect.Field;
 import java.util.Map;
@@ -290,13 +284,11 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
     }
 
     private static int[] novaVersionArray;
-    private static int[] novaPreviousVersionArray;
     private static boolean novaVersionStateInitialized = false;
     private static String novaLongVersion;
     private static String novaShortVersion;
     private static int novaVersionCode = -1;
     private static String novaVersionName;
-    private static boolean novaUpdated = false;
 
     public static int[] getNovaVersionArray() {
         return novaVersionArray;
@@ -316,16 +308,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
 
     public static String getNovaVersionName() {
         return novaVersionName;
-    }
-
-    public static boolean isNovaUpdated() {
-        return novaUpdated;
-    }
-
-    public static void clearUpdatedFlag(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        sharedPreferences.edit().putBoolean("app_updated", false).apply();
-        novaUpdated = false;
     }
 
     // AVOS encoding values are aligned with Android AudioFormat ones
@@ -1096,7 +1078,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                 launchSambaDiscovery();
                 if (openSubtitlesApiHelper == null)
                     openSubtitlesApiHelper = OpenSubtitlesApiHelper.getInstance();
-                upgradeActions(appContext);
                 refreshMediaCodecAudioCapabilities("onCreate");
                 audioRouteHandler.post(() -> {
                     // The flaky test (0.158.12 signing): this posted task can run after the app's context is gone
@@ -1231,7 +1212,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
      * for a network change or a real resume; the deferred start-up and the first foreground share one discovery.
      */
     private synchronized void launchSambaDiscovery(boolean forceRestart) {
-        if (BuildConfig.FOUNDATION && !SupernovaLibraryPolicy.configured(this))
+        if (!SupernovaLibraryPolicy.configured(this))
             return;
         String process = Diagnostics.currentProcessName(this);
         if (!process.startsWith("unknown_") && !process.equals(getPackageName())) {
@@ -1697,54 +1678,28 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             novaVersionCode = info.versionCode;
             novaVersionName = info.versionName;
             try {
-                if (BuildConfig.FOUNDATION) {
-                    novaVersionArray = FoundationVersion.array(novaVersionName);
-                    novaLongVersion = "Supernova " + novaVersionName;
-                    novaShortVersion = "v" + novaVersionName;
-                } else {
-                    novaVersionArray = splitVersion(novaVersionName);
-                    novaLongVersion = "Nova v" + novaVersionArray[0] + "." + novaVersionArray[1] + "."
-                        + novaVersionArray[2] + " (" + novaVersionArray[3]
-                        + String.format(Locale.ROOT, "%02d", novaVersionArray[4])
-                        + String.format(Locale.ROOT, "%02d", novaVersionArray[5]) + "."
-                        + String.format(Locale.ROOT, "%02d", novaVersionArray[6])
-                        + String.format(Locale.ROOT, "%02d", novaVersionArray[7]) + ")";
-                    novaShortVersion =
-                        "v" + novaVersionArray[0] + "." + novaVersionArray[1] + "." + novaVersionArray[2];
-                }
+                novaVersionArray = FoundationVersion.array(novaVersionName);
+                novaLongVersion = "Supernova " + novaVersionName;
+                novaShortVersion = "v" + novaVersionName;
             } catch (IllegalArgumentException ie) {
                 novaVersionArray = new int[] {
                     0, 0, 0, 0, 0, 0, 0, 0
                 };
                 log.error("updateVersionState: cannot split application version {}", novaVersionName);
-                novaLongVersion = "Nova v" + novaVersionName;
+                novaLongVersion = "Supernova " + novaVersionName;
             }
             SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
             int previousVersion = sharedPreferences.getInt("current_versionCode", -1);
             sharedPreferences.edit().putString("nova_version", novaLongVersion).apply();
             String previousVersionName = sharedPreferences.getString("current_versionName", "0.0.0");
-            try {
-                novaPreviousVersionArray = BuildConfig.FOUNDATION
-                    ? (previousVersion > 0
-                              ? FoundationVersion.array(previousVersionName)
-                              : emptyVersionArray())
-                    : splitVersion(previousVersionName);
-            } catch (IllegalArgumentException ie) {
-                novaPreviousVersionArray = new int[] {
-                    0, 0, 0, 0, 0, 0, 0, 0
-                };
-                log.error("updateVersionState: cannot split application previous version {}", previousVersionName);
-            }
             if (previousVersion > 0) {
                 if (previousVersion != novaVersionCode) {
                     sharedPreferences.edit()
                         .putInt("current_versionCode", novaVersionCode)
                         .putInt("previous_versionCode", previousVersion)
-                        .putBoolean("app_updated", true)
                         .putString("current_versionName", novaVersionName)
                         .putString("previous_versionName", previousVersionName)
                         .apply();
-                    novaUpdated = true;
                     if (log.isDebugEnabled())
                         log.debug("updateVersionState: update from {}({}) to {}({})", previousVersionName,
                             previousVersion, novaVersionName, novaVersionCode);
@@ -1762,7 +1717,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             }
         } catch (PackageManager.NameNotFoundException e) {
             novaVersionArray = emptyVersionArray();
-            novaPreviousVersionArray = emptyVersionArray();
             log.error("updateVersionState: caught NameNotFoundException", e);
         }
         novaVersionStateInitialized = true;
@@ -1772,59 +1726,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         return new int[] {
             0, 0, 0, 0, 0, 0, 0, 0
         };
-    }
-
-    // takes version major.minor.revision-YYYYMMDD.HHMMSS and convert it into an integer array
-    static int[] splitVersion(String version) throws IllegalArgumentException {
-        Matcher m = Pattern.compile("(\\d+)\\.(\\d+)\\.(\\d+)-(\\d\\d\\d\\d)(\\d\\d)(\\d\\d)\\.(\\d\\d)(\\d\\d)?")
-                        .matcher(version);
-        if (!m.matches())
-            throw new IllegalArgumentException("Malformed application version");
-        return new int[] {
-            Integer.parseInt(m.group(1)), // major
-            Integer.parseInt(m.group(2)), // minor
-            Integer.parseInt(m.group(3)), // version
-            Integer.parseInt(m.group(4)), // year
-            Integer.parseInt(m.group(5)), // month
-            Integer.parseInt(m.group(6)), // day
-            Integer.parseInt(m.group(7)), // hour
-            Integer.parseInt(m.group(8)) // minute
-        };
-    }
-
-    public static String getChangelog(Context context) {
-        if (novaPreviousVersionArray == null || novaVersionArray == null) {
-            updateVersionState(context);
-        }
-        if (log.isDebugEnabled())
-            log.debug("getChangelog: {}->{}", novaPreviousVersionArray[0], novaVersionArray[0]);
-        if (novaPreviousVersionArray[0] > 0 && novaPreviousVersionArray[0] <= 5 && novaVersionArray[0] > 5)
-            return context.getResources().getString(R.string.v5_v6_upgrade_info);
-        else
-            return null;
-    }
-
-    public static void showChangelogDialog(String changelog, final Activity activity) {
-        if (changelog == null) {
-            clearUpdatedFlag(activity);
-            return;
-        } else {
-            if (log.isDebugEnabled())
-                log.debug("showChangelogDialog: changelog is null, nothing to do.");
-        }
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                                 .setTitle(R.string.upgrade_info)
-                                 .setMessage(changelog)
-                                 .setPositiveButton(android.R.string.ok,
-                                     new DialogInterface.OnClickListener() {
-                                         @Override
-                                         public void onClick(DialogInterface dialog, int which) {
-                                             clearUpdatedFlag(activity);
-                                             dialog.cancel();
-                                             updateVersionState(activity); // be sure not to display twice
-                                         }
-                                     })
-                                 .show();
     }
 
     static boolean DBG = false;
@@ -1876,98 +1777,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         Configuration config = new Configuration();
         config.setLocale(locale); // Use setLocale() instead of deprecated locale field
         resources.updateConfiguration(config, resources.getDisplayMetrics());
-    }
-
-    private void upgradeActions(Context context) {
-        // The new install identity has no old NOVA preferences. Its 0.N counter
-        // must never run source-era NOVA migrations that reset choices/caches.
-        if (BuildConfig.FOUNDATION)
-            return;
-        log.info("upgradeActions: check for upgrade actions from version: {}.{}.{} to {}.{}.{}",
-            novaPreviousVersionArray[0], novaPreviousVersionArray[1], novaPreviousVersionArray[2], novaVersionArray[0],
-            novaVersionArray[1], novaVersionArray[2]);
-
-        // if nova is upgraded from 6.4.22 and below disable force_passthrough and android frame timing
-        if ((novaPreviousVersionArray[0] < 6) || (novaPreviousVersionArray[0] == 6 && novaPreviousVersionArray[1] < 4)
-            || (novaPreviousVersionArray[0] == 6 && novaPreviousVersionArray[1] == 4
-                && novaPreviousVersionArray[2] <= 36)) {
-            PreferenceManager.getDefaultSharedPreferences(context)
-                .edit()
-                .putBoolean(VideoPreferencesCommon.KEY_FORCE_AUDIO_PASSTHROUGH, false)
-                .apply();
-            PreferenceManager.getDefaultSharedPreferences(context)
-                .edit()
-                .putBoolean(VideoPreferencesCommon.KEY_ENABLE_DYNAMIC_AUDIO_DELAY, true)
-                .apply();
-            PreferenceManager.getDefaultSharedPreferences(context)
-                .edit()
-                .putString(VideoPreferencesCommon.KEY_AUDIO_SPEED_MODE, VideoPreferencesCommon.AUDIO_SPEED_MODE_ATEMPO)
-                .apply();
-            // disable smbj since it is now no longer faster than jcfis-ng
-            PreferenceManager.getDefaultSharedPreferences(context)
-                .edit()
-                .putBoolean(VideoPreferencesCommon.KEY_SMBJ, false)
-                .apply();
-        }
-        // do not replace lastPlayed row with watchingUpNext one since it is still a little slow on shield
-        /*
-        if (novaPreviousVersionArray[0] == 6 && novaPreviousVersionArray[1] == 4 && novaPreviousVersionArray[2] < 7) {
-            // now watch up next row is the next last played
-            PreferenceManager.getDefaultSharedPreferences(context)
-                    .edit()
-                    .putBoolean(VideoPreferencesCommon.KEY_SHOW_WATCHING_UP_NEXT_ROW, true)
-                    .apply();
-            PreferenceManager.getDefaultSharedPreferences(context)
-                    .edit()
-                    .putBoolean(VideoPreferencesCommon.KEY_SHOW_LAST_PLAYED_ROW, false)
-                    .apply();
-        }
-         */
-
-        // Upgraded from 6.4.64 and below: "playback_speed" + "audio_speed_audiotrack" booleans
-        // replaced by a single "audio_speed_mode" multi-choice preference (Disabled/AudioTrack/atempo/Sonic).
-        if ((novaPreviousVersionArray[0] < 6) || (novaPreviousVersionArray[0] == 6 && novaPreviousVersionArray[1] < 4)
-            || (novaPreviousVersionArray[0] == 6 && novaPreviousVersionArray[1] == 4
-                && novaPreviousVersionArray[2] <= 64)) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
-            if (preferences.contains("playback_speed")) {
-                boolean wasEnabled = preferences.getBoolean("playback_speed", true);
-                boolean wasAudiotrack = preferences.getBoolean("audio_speed_audiotrack", false);
-                String migratedMode = !wasEnabled ? VideoPreferencesCommon.AUDIO_SPEED_MODE_DISABLED
-                    : wasAudiotrack ? VideoPreferencesCommon.AUDIO_SPEED_MODE_AUDIOTRACK
-                                                  : VideoPreferencesCommon.AUDIO_SPEED_MODE_ATEMPO;
-                preferences.edit()
-                    .putString(VideoPreferencesCommon.KEY_AUDIO_SPEED_MODE, migratedMode)
-                    .remove("playback_speed")
-                    .remove("audio_speed_audiotrack")
-                    .apply();
-            }
-        }
-
-        // Upgraded from 6.4.31 and below: TMDb image sizes changed (posters w342->w780, stills w342->w300,
-        // thumbs w154->w185). Clear download caches only — poster/still storage files are still referenced
-        // by the database and will be naturally replaced at higher quality when videos are re-scraped.
-        if ((novaPreviousVersionArray[0] < 6) || (novaPreviousVersionArray[0] == 6 && novaPreviousVersionArray[1] < 4)
-            || (novaPreviousVersionArray[0] == 6 && novaPreviousVersionArray[1] == 4
-                && novaPreviousVersionArray[2] <= 31)) {
-            log.info("upgradeActions: clearing image download caches for TMDb image quality upgrade");
-            clearDirectory(MediaScraper.getImageCacheDirectory(context));
-            clearDirectory(MediaScraper.getPictureCacheDirectory(context));
-        }
-    }
-
-    /** Deletes all files in a directory without removing the directory itself */
-    private static void clearDirectory(File dir) {
-        if (dir != null && dir.isDirectory()) {
-            File[] files = dir.listFiles();
-            if (files != null) {
-                for (File f : files) {
-                    if (f.isFile()) {
-                        f.delete();
-                    }
-                }
-            }
-        }
     }
 
     public static CustomApplication getApplication() {

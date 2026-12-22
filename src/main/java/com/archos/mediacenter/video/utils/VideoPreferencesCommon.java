@@ -701,17 +701,14 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     /** Retained Supernova switches own enablement and AudioTrack selection; the new
      * PCM selector adds Sonic without migrating or deleting either saved boolean. */
     public static String audioSpeedMode(SharedPreferences preferences) {
-        if (BuildConfig.FOUNDATION) {
-            if (!preferences.getBoolean("playback_speed", true))
-                return AUDIO_SPEED_MODE_DISABLED;
-            if (preferences.getBoolean("audio_speed_audiotrack", false))
-                return AUDIO_SPEED_MODE_AUDIOTRACK;
-            return AUDIO_SPEED_MODE_SONIC.equals(
-                       preferences.getString("supernova_pcm_speed_engine", AUDIO_SPEED_MODE_ATEMPO))
-                ? AUDIO_SPEED_MODE_SONIC
-                : AUDIO_SPEED_MODE_ATEMPO;
-        }
-        return preferences.getString(KEY_AUDIO_SPEED_MODE, AUDIO_SPEED_MODE_ATEMPO);
+        if (!preferences.getBoolean("playback_speed", true))
+            return AUDIO_SPEED_MODE_DISABLED;
+        if (preferences.getBoolean("audio_speed_audiotrack", false))
+            return AUDIO_SPEED_MODE_AUDIOTRACK;
+        return AUDIO_SPEED_MODE_SONIC.equals(
+                   preferences.getString("supernova_pcm_speed_engine", AUDIO_SPEED_MODE_ATEMPO))
+            ? AUDIO_SPEED_MODE_SONIC
+            : AUDIO_SPEED_MODE_ATEMPO;
     }
 
     public static boolean isAudioSpeedEnabled(SharedPreferences preferences) {
@@ -1001,8 +998,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         // Approved 2 Nov 2026: the old build box (outdated aos-Video link and "Base NOVA 6.4.63") is removed;
         // version and build information live in the About / Build information screens.
 
-        if (BuildConfig.FOUNDATION)
-            FoundationAboutEntry.install(mPreferencesFragment);
+        FoundationAboutEntry.install(mPreferencesFragment);
         mSmb2 = (CheckBoxPreference)findPreference(KEY_SMB2);
         mSmbResolver = (CheckBoxPreference)findPreference(KEY_SMB_RESOLV);
         mSmbDisableTcpDiscovery = (CheckBoxPreference)findPreference(KEY_SMB_DISABLE_TCP_DISCOVERY);

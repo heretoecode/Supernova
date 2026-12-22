@@ -32,7 +32,6 @@ import com.archos.filecorelibrary.StreamOverHttp;
 import com.archos.mediacenter.filecoreextension.upnp2.StreamUriFinder;
 import com.archos.mediacenter.utils.videodb.IndexHelper;
 import com.archos.mediacenter.utils.videodb.VideoDbInfo;
-import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager;
@@ -114,10 +113,10 @@ public class PlayUtils implements IndexHelper.Listener {
         final ExternalPlayerWithResultStarter
             externalPlayerWithResultStarter, //mxplayer will call onResult after playing video
         final long playlistId) {
-        final Video video = BuildConfig.FOUNDATION && requested != null
+        final Video video = requested != null
             ? PreviewVariants.resolve(context, requested)
             : requested;
-        if (BuildConfig.FOUNDATION && video != null) {
+        if (video != null) {
             LibraryHealth.State state =
                 LibraryHealth.state(context, video);
             if (state != LibraryHealth.State.AVAILABLE) {
@@ -127,7 +126,7 @@ public class PlayUtils implements IndexHelper.Listener {
                 return;
             }
         }
-        if (BuildConfig.FOUNDATION && video != null && resume == PlayerActivity.RESUME_FROM_LAST_POS
+        if (video != null && resume == PlayerActivity.RESUME_FROM_LAST_POS
             && !resumeChosen && video.getResumeMs() > 0) {
             // Settings › Playback › Resume › When a video was started (page sheet): Ask · Resume · Start over.
             String choice = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
@@ -455,9 +454,7 @@ public class PlayUtils implements IndexHelper.Listener {
                         // TODO FIXME passing file to 3rd party player is not working
                         subFile = new File(subPath);
                         subUri = FileProvider.getUriForFile(context,
-                            BuildConfig.FOUNDATION ? context.getPackageName() + ".provider"
-                                                                                : "org.courville.nova.provider",
-                            subFile);
+                            context.getPackageName() + ".provider", subFile);
                         MxSubPaths.add(subUri);
                     }
                     if (log.isDebugEnabled())

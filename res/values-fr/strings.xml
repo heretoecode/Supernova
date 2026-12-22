@@ -127,13 +127,11 @@
     <string name="pref_play_mode_entry_repeat_folder">Répétition du dossier</string>
     <string name="pref_play_mode_entry_repeat_single">Répétition du fichier</string>
     <string name="pref_play_mode_entry_binge">Rafale (binge)</string>
-    <string name="pref_introdb_autoskip_title">Passer l\'intro/l\'outro</string>
     <string name="introdb_autoskip">Saut automatique</string>
     <string name="introdb_segment_intro">Intro</string>
     <string name="introdb_segment_recap">Récap</string>
     <string name="introdb_segment_credits">Générique</string>
     <string name="introdb_segment_preview">Aperçu</string>
-    <string name="introdb_segment_end">fin</string>
     <string name="pref_audio_parameters_title">Audio</string>
     <string name="pref_audio_filt_title">Boost audio</string>
     <string name="pref_audio_filt_night_mode">Mode nuit</string>
@@ -608,8 +606,6 @@
     <string name="spdif_audio_capabilities">Capacités audio S/PDIF:</string>
     <string name="max_audio_channels">Nombre maximum de canaux audio :</string>
     <string name="supported_refresh_rates">Taux de rafraîchissement pris en charge :</string>
-    <string name="upgrade_info">Informations sur la mise à jour</string>
-    <string name="v5_v6_upgrade_info">ATTENTION : cette mise à jour majeure de Nova nécessite de re-scanner toute la bibliothèque de vidéos pour réacquérir les informations multimédia. Il est fortement conseillé de reinstaller complètement l\'application afin d\'éviter les problèmes. Veuillez consulter la FAQ pour plus de détails.</string>
     <string name="external_player_service_title">Lecture du lecteur externe</string>
     <string name="external_player_service_description">Nova Video Player fournit du contenu pour un lecteur externe</string>
     <string name="stop">Arrêt</string>

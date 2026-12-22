@@ -16,13 +16,11 @@
       <ns0:g id="count">%d</ns0:g> σεζόν</item>
   </plurals>
   <string name="player_track">Κομμάτι</string>
-  <string name="pref_introdb_autoskip_title">Παράλειψη εισαγωγής/επιλόγου</string>
   <string name="introdb_autoskip">Αυτόματη παράλειψη</string>
   <string name="introdb_segment_intro">Εισαγωγή</string>
   <string name="introdb_segment_recap">Ανάκτηση</string>
   <string name="introdb_segment_credits">Ευχαριστίες</string>
   <string name="introdb_segment_preview">Προεπισκόπηση</string>
-  <string name="introdb_segment_end">τέλος</string>
   <string name="subs_HI">Προβλήματα ακοής</string>
   <string name="subs_SDH">Υπότιτλοι για τους κωφούς και μειωμένης ακοής</string>
   <string name="s_chinese_mainland">Κινέζικα (Κίνα)</string>

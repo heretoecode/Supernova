@@ -554,6 +554,4 @@
     <string name="refreshrate_failed">Не удалось задать желаемую частоту обновления</string>
     <string name="enable_sponsor_title">Ссылка для поддержки Nova</string>
     <string name="enable_sponsor_summary">Перейти по ссылке для пожертвований: важна любая помощь проекту.</string>
-    <string name="upgrade_info">Информация об обновлении</string>
-    <string name="v5_v6_upgrade_info">ВНИМАНИЕ: Это обновление Nova потребует пересканировать всю библиотеку мультимедиа. Чтобы избежать проблем, настоятельно рекомендуется полностью переустановить программу. Пожалуйста, ознакомьтесь с FAQ для подробностей.</string>
 </resources>

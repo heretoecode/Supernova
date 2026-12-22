@@ -133,13 +133,11 @@
     <string name="pref_play_mode_entry_repeat_folder">Powtórz folder</string>
     <string name="pref_play_mode_entry_repeat_single">Potwórz pojedynczy</string>
     <string name="pref_play_mode_entry_binge">Odcinek po odcinku</string>
-    <string name="pref_introdb_autoskip_title">Pomiń in/out</string>
     <string name="introdb_autoskip">Autopomijanie</string>
     <string name="introdb_segment_intro">Wstęp</string>
     <string name="introdb_segment_recap">Podsumowanie</string>
     <string name="introdb_segment_credits">Twórcy</string>
     <string name="introdb_segment_preview">Zapowiedź</string>
-    <string name="introdb_segment_end">koniec</string>
     <string name="pref_audio_parameters_title">Dźwięk</string>
     <string name="pref_audio_filt_title">Wzmocnienie</string>
     <string name="pref_audio_filt_night_mode">Tryb nocny</string>
@@ -614,9 +612,6 @@
     <string name="spdif_audio_capabilities">Możliwości audio S/PDIF:</string>
     <string name="max_audio_channels">Maksymalna liczba kanałów audio:</string>
     <string name="supported_refresh_rates">Obsługiwane częstotliwości odświeżania:</string>
-    <string name="upgrade_info">Informacje o aktualizacji</string>
-    <string name="v5_v6_upgrade_info">OSTRZEŻENIE: ta główna aktualizacja oprogramowania Nova wymaga ponownego przeskanowania całej kolekcji wideo w celu ponownego uzyskania informacji multimedialnych.
-         Aby uniknąć problemów, zdecydowanie zaleca się ponowne uruchomienie systemu od czystej instalacji. Aby poznać szczegóły, sprawdź FAQ.</string>
     <string name="external_player_service_title">Odtwarzanie w zewnętrznym odtwarzaczu</string>
     <string name="external_player_service_description">Nova Video Player udostępnia zawartość zewnętrznemu odtwarzaczowi</string>
     <string name="stop">Zatrzymaj</string>

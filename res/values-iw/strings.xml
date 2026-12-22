@@ -498,7 +498,4 @@
     <string name="refreshrate_failed">קביעת קצב הרענון המבוקש נכשלה</string>
     <string name="enable_sponsor_title">אפשר קישור מתן חסות</string>
     <string name="enable_sponsor_summary">אפשר קישור מתן חסות עבור תרומות: כל תמיכה עוזרת.</string>
-    <string name="upgrade_info">מידע שדרוג</string>
-    <string name="v5_v6_upgrade_info">אזהרה: עדכון משמעותי זה דורש סריקה מחדש של כל אוסף הוידאו על מנת לאסוף את פרטי המדיה.
-        מאד מומלץ להתחיל מחדש עם התקנה נקייה כדי למנוע בעיות. לפרטים ראה שאלות נפוצות.</string>
 </resources>

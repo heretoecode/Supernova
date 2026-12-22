@@ -14,7 +14,6 @@ import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.Fragment;
-import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewUtilityBackground;
@@ -25,10 +24,6 @@ public final class FoundationAboutActivity extends FragmentActivity {
     protected void onCreate(Bundle saved) {
         setTheme(R.style.FoundationEntry);
         super.onCreate(saved);
-        if (!BuildConfig.FOUNDATION) {
-            finish();
-            return;
-        }
         FrameLayout container = new FrameLayout(this);
         container.setId(R.id.foundation_about_host);
         setContentView(container);

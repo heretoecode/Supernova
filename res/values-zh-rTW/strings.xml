@@ -498,7 +498,4 @@
     <string name="refreshrate_failed">設定重新整理頻率失敗</string>
     <string name="enable_sponsor_title">開啟 Nova 贊助連結</string>
     <string name="enable_sponsor_summary">開啟捐贈贊助連結：每分捐獻都有幫助。</string>
-    <string name="upgrade_info">升級資訊</string>
-    <string name="v5_v6_upgrade_info">警告：本版本 Nova 有重大更新，需要重新掃描所有影片的收藏以重新獲得多媒體資訊。
-        強烈建議重新安裝後重起以避免發生問題，詳細資訊請參閱「説明 / 常見問題」。</string>
 </resources>

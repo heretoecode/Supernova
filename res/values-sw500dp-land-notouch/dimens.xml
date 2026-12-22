@@ -18,11 +18,7 @@
 <dimen name="player2014_bar_width">40dip</dimen>
     
     <!-- ============ COVER ROLL ============ -->
-<dimen name="MessageBox_width">150dip</dimen>
-<dimen name="MessageBox_fontsize">12dip</dimen>
 <dimen name="ContentLabel_fontsize">13dip</dimen>
-<dimen name="cover_description_floating_large">17px</dimen>
-<dimen name="cover_description_floating_small">12px</dimen>
 
     <!-- ============ MUSIC & VIDEO BROWSER ============ -->
 <dimen name="content_list_vertical_spacing_between_items">1dip</dimen>
@@ -53,10 +49,8 @@
 <dimen name="radio_button_width">30dp</dimen>
 
     <!-- ============ QUICK ACTION ============ -->
-<dimen name="popup_horizontal_offset">12dip</dimen>
 
     <!-- must be set so that the arrows and the popup are exactly overlapping -->
-<dimen name="quick_action_anchor_size">18dip</dimen>
 
    <!-- ============ VIDEO PLAYER ============ -->
 <dimen name="volume_button_vertical_margin">0dip</dimen>

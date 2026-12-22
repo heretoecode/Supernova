@@ -497,7 +497,4 @@
     <string name="refreshrate_failed">Không thể đặt tốc độ làm mới mong muốn</string>
     <string name="enable_sponsor_title">Kích hoạt liên kết nhà tài trợ Nova</string>
     <string name="enable_sponsor_summary">Bật liên kết nhà tài trợ để quyên góp: mọi đóng góp đều có ích.</string>
-    <string name="upgrade_info">Nâng cấp thông tin</string>
-    <string name="v5_v6_upgrade_info">CẢNH BÁO: bản cập nhật lớn này của Nova yêu cầu quét lại tất cả bộ sưu tập băng hình để thu thập lại thông tin đa phương tiện.
-        Khuyên bạn nên khởi động lại từ một cài đặt sạch để tránh các vấn đề. Vui lòng kiểm tra FAQ để biết chi tiết.</string>
 </resources>

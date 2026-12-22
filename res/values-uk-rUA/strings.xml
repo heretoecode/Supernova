@@ -570,8 +570,6 @@
     <string name="spdif_audio_capabilities">Підтримувані аудіоформати S/PDIF:</string>
     <string name="max_audio_channels">Максимальна кількість аудіоканалів:</string>
     <string name="supported_refresh_rates">Підтримувані частоти оновлення:</string>
-    <string name="upgrade_info">Інформація про оновлення</string>
-    <string name="v5_v6_upgrade_info">УВАГА: Це оновлення Nova вимагає пересканування всієї бібліотеки. Щоб уникнути проблем, настійно рекомендується повністю перевстановити програму. Будь ласка, ознайомтеся з FAQ.</string>
     <string name="external_player_service_title">Відтворення у зовнішньому плеєрі</string>
     <string name="external_player_service_description">Nova Video Player надає вміст для зовнішнього плеєра</string>
     <string name="stop">Зупинити</string>

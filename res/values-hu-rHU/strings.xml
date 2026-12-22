@@ -550,9 +550,6 @@
     <string name="hdmi_audio_capabilities">A HDMI vevő hangtulajdonságai:</string>
     <string name="max_audio_channels">Hangcsatornák maximális száma:</string>
     <string name="supported_refresh_rates">Támogatott frissítési ráták:</string>
-    <string name="upgrade_info">Frissítési információk</string>
-    <string name="v5_v6_upgrade_info">FIGYELMEZTETÉS:  a Nova jelentős frissítése megköveteli az összes videogyűjtemény újraolvasását a multimédiás információk újra beszerzéséhez.
-         A problémák elkerülése érdekében erősen ajánlott tiszta telepítésről újraindítani. Kérjük, olvassa el a GYIK-ot a részletekért.</string>
     <string name="external_player_service_title">Külső lejátszó</string>
     <string name="stop">Leállítás</string>
     <string name="s_descriptions">leírások</string>

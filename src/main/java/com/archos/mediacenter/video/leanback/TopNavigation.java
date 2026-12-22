@@ -26,7 +26,6 @@ import android.widget.ScrollView;
 import android.widget.TextClock;
 import android.widget.TextView;
 import androidx.preference.PreferenceManager;
-import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.filebrowsing.UniversalFileBrowser;
 import java.util.function.IntConsumer;
@@ -67,9 +66,9 @@ public final class TopNavigation extends LinearLayout {
         TvLayout.applyInsets(this);
         setWillNotDraw(false);
         artwork = new PreviewBackdrop(c);
-        artwork.setFoundationHome(BuildConfig.FOUNDATION);
+        artwork.setFoundationHome(true);
         // One plain charcoal behind every page, Home and the library pages included (owner, 17 Nov 2026; F27).
-        setBackground(BuildConfig.FOUNDATION ? new PreviewUtilityBackground(c) : artwork);
+        setBackground(new PreviewUtilityBackground(c));
         bar = new LinearLayout(c);
         bar.setClipChildren(true);
         bar.setClipToPadding(true);
@@ -700,10 +699,9 @@ public final class TopNavigation extends LinearLayout {
             com.archos.mediacenter.video.CustomApplication.releaseArtwork();
         selectedIndex = index;
         artwork.setPage(index);
-        artwork.setFoundationHome(BuildConfig.FOUNDATION && index == 0);
+        artwork.setFoundationHome(index == 0);
         // Plain charcoal on every page (F27): Home and the library pages match Files, Settings and Search exactly.
-        setBackground(BuildConfig.FOUNDATION || index >= 3 && index <= 5 ? new PreviewUtilityBackground(getContext())
-                                                                         : artwork);
+        setBackground(new PreviewUtilityBackground(getContext()));
         for (TextView t : tabs)
             t.setSelected(false);
         selected = tabs[index];

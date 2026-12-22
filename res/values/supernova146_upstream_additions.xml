@@ -10,10 +10,6 @@
   <attr name="subtitleHeaderHeight" format="dimension" />
   <attr name="subtitlePreviewHeight" format="dimension" />
   <item name="sp_tile_rgb" type="id" />
-  <string name="skip_intro_button">Skip Intro</string>
-  <string name="skip_recap_button">Skip Recap</string>
-  <string name="skip_credits_button">Skip Credits</string>
-  <string name="skip_preview_button">Skip Preview</string>
   <string name="subtitle_use_margins_title">Render subtitles in black bars</string>
   <string name="subtitle_use_margins_summary">Show subtitles in the letterbox area below the picture instead of overlapping the video</string>
   <string name="subtitle_fonts_folder_title">Custom fonts folder</string>

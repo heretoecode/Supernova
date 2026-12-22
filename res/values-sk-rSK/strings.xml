@@ -133,13 +133,11 @@
     <string name="pref_play_mode_entry_repeat_folder">Opakovať priečinok</string>
     <string name="pref_play_mode_entry_repeat_single">Opakovanie jednej položky</string>
     <string name="pref_play_mode_entry_binge">Nepretržité sledovanie</string>
-    <string name="pref_introdb_autoskip_title">Preskočiť úvod/záver</string>
     <string name="introdb_autoskip">Automatické preskočenie</string>
     <string name="introdb_segment_intro">Úvod</string>
     <string name="introdb_segment_recap">Zhrnutie</string>
     <string name="introdb_segment_credits">Zoznam účinkujúcich</string>
     <string name="introdb_segment_preview">Náhľad</string>
-    <string name="introdb_segment_end">Koniec</string>
     <string name="pref_audio_parameters_title">Zvuk</string>
     <string name="pref_audio_filt_title">Zosilnenie zvuku</string>
     <string name="pref_audio_filt_night_mode">Nočný režim</string>
@@ -614,9 +612,6 @@
     <string name="spdif_audio_capabilities">Funkcie zvuku S/PDIF:</string>
     <string name="max_audio_channels">Maximálny počet zvukových kanálov:</string>
     <string name="supported_refresh_rates">Podporované obnovovacie frekvencie:</string>
-    <string name="upgrade_info">Informácie o aktualizácii</string>
-    <string name="v5_v6_upgrade_info">UPOZORNENIE: Táto veľká aktualizácia aplikácie Nova si vyžaduje opätovné skenovanie celej zbierky videí s cieľom opätovného získania multimediálnych informácií.
-        Dôrazne odporúčame spustiť systém nanovo po čistej inštalácii, aby sa predišlo problémom. Podrobnosti nájdete v častiach s často kladenými otázkami (FAQ).</string>
     <string name="external_player_service_title">Prehrávanie cez externý prehrávač</string>
     <string name="external_player_service_description">Nova Video Player poskytuje obsah pre externý prehrávač</string>
     <string name="stop">Stop</string>

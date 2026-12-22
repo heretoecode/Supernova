@@ -127,13 +127,11 @@
     <string name="pref_play_mode_entry_repeat_folder">Ordner wiederholt</string>
     <string name="pref_play_mode_entry_repeat_single">Einzeln wiederholt</string>
     <string name="pref_play_mode_entry_binge">Binge Watching</string>
-    <string name="pref_introdb_autoskip_title">Intro/Outro überspringen</string>
     <string name="introdb_autoskip">Automatisch überspringen</string>
     <string name="introdb_segment_intro">Intro</string>
     <string name="introdb_segment_recap">Zusammenfassung</string>
     <string name="introdb_segment_credits">Mitwirkende</string>
     <string name="introdb_segment_preview">Vorschau</string>
-    <string name="introdb_segment_end">Ende</string>
     <string name="pref_audio_parameters_title">Sound</string>
     <string name="pref_audio_filt_title">Lautstärke erhöhen</string>
     <string name="pref_audio_filt_night_mode">Nachtmodus</string>
@@ -605,9 +603,6 @@
     <string name="spdif_audio_capabilities">S/PDIF Audio-Funktionen:</string>
     <string name="max_audio_channels">Maximale Anzahl an Audiokanälen:</string>
     <string name="supported_refresh_rates">Unterstützte Aktualisierungsraten:</string>
-    <string name="upgrade_info">Upgrade-Information</string>
-    <string name="v5_v6_upgrade_info">WARNUNG: Diese Nova-Hauptaktualisierung erfordert ein erneutes Scannen der gesamten Videosammlung zur erneuten Erfassung von Multimedia-Informationen.
-        Es wird dringend empfohlen, die App neu zu installieren, um Probleme zu vermeiden. Bitte lesen Sie die FAQ für Details.</string>
     <string name="external_player_service_title">Externe Player-Wiedergabe</string>
     <string name="external_player_service_description">Nova Video Player bietet Inhalte für einen externen Player an</string>
     <string name="stop">Stopp</string>

@@ -127,13 +127,11 @@
     <string name="pref_play_mode_entry_repeat_folder">Repetir pasta</string>
     <string name="pref_play_mode_entry_repeat_single">Repetir atual</string>
     <string name="pref_play_mode_entry_binge">Visualização contínua</string>
-    <string name="pref_introdb_autoskip_title">Pular abertura/encerramento</string>
     <string name="introdb_autoskip">Pulo automático</string>
     <string name="introdb_segment_intro">Abertura</string>
     <string name="introdb_segment_recap">Recapitulação</string>
     <string name="introdb_segment_credits">Créditos</string>
     <string name="introdb_segment_preview">Prévia</string>
-    <string name="introdb_segment_end">fim</string>
     <string name="pref_audio_parameters_title">Som</string>
     <string name="pref_audio_filt_title">Audio Boost</string>
     <string name="pref_audio_filt_night_mode">Modo Noturno</string>
@@ -608,9 +606,6 @@
     <string name="spdif_audio_capabilities">Recursos de áudio S/PDIF:</string>
     <string name="max_audio_channels">Máximo de canais de áudio:</string>
     <string name="supported_refresh_rates">Taxas de atualização compatíveis:</string>
-    <string name="upgrade_info">Informações de atualização</string>
-    <string name="v5_v6_upgrade_info">AVISO: esta atualização principal do Nova exige uma nova verificação de toda a coleção de vídeos para obter as informações multimídia novamente.
-        É altamente recomendável reiniciar a partir de uma instalação limpa para evitar problemas. Por favor, consulte as Perguntas Frequentes (FAQ) para mais detalhes.</string>
     <string name="external_player_service_title">Reprodução em player externo</string>
     <string name="external_player_service_description">O Nova Video Player fornece conteúdo para um player externo</string>
     <string name="stop">Parar</string>
