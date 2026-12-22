@@ -29,13 +29,11 @@ public class SupernovaStyleConformanceTest {
 
     /** XML selectors with focus states, with the reason. */
     static final Map<String, String> XML_EXCEPTIONS = Map.of(
-        "drawable/skip_button_selector.xml", "XML mirror of the shared button style (values checked below)",
-        "color/skip_button_text_selector.xml", "XML mirror of the shared button content colours (values checked below)",
-        "drawable/preview_seek_thumb.xml", "seek bar thumb, not a button", "drawable/mark_hud_focus.xml",
-        "legacy native player menu cards, only hosted inside the playback panel", "drawable/subtitle_swatch.xml",
-        "upstream NOVA 6.6.2 subtitle dialog resource", "drawable/subtitle_row_bg.xml",
-        "upstream NOVA 6.6.2 subtitle dialog resource", "drawable/square_button.xml", "original NOVA phone browser",
-        "drawable/big_button.xml", "original NOVA phone/network dialogs", "drawable/button_selector_holo_dark.xml",
+        "drawable/preview_seek_thumb.xml",
+        "seek bar thumb, not a button",
+        "drawable/mark_hud_focus.xml",
+        "legacy native player menu cards, only hosted inside the playback panel",
+        "drawable/button_selector_holo_dark.xml",
         "upstream NOVA dialogs");
 
     private static List<Path> files(Path root, String suffix) throws IOException {
@@ -86,16 +84,6 @@ public class SupernovaStyleConformanceTest {
                 offenders.add(name);
         }
         assertTrue("XML focus selectors outside the shared style: " + offenders, offenders.isEmpty());
-    }
-
-    @Test
-    public void xmlMirrorsMatchTheSharedStyle() throws IOException {
-        String skip = read(RES.resolve("drawable/skip_button_selector.xml")).toUpperCase(Locale.ROOT);
-        assertTrue(skip.contains(String.format("#%08X", SupernovaStyle.FOCUS_FILL)));
-        assertTrue(skip.contains(String.format("#%08X", SupernovaStyle.BUTTON_REST)));
-        assertTrue(skip.contains("12DP"));
-        String text = read(RES.resolve("color/skip_button_text_selector.xml")).toUpperCase(Locale.ROOT);
-        assertTrue(text.contains(String.format("#%08X", SupernovaStyle.FOCUS_TEXT)));
     }
 
     @Test
