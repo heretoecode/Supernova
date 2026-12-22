@@ -59,11 +59,7 @@
     <!-- These dimens provide baseline phone values matching MediaLib/res/values/dimens.xml,
          preventing MissingDefaultResource lint errors and Resources.NotFoundException while
          preserving correct phone layout scaling and 2:3 poster aspect ratios. -->
-    <dimen name="content_list_space_between_thumbnail_and_name">12dip</dimen>
     <dimen name="content_list_vertical_spacing_between_items">2dip</dimen>
-    <dimen name="item_horizontal_offset">0dp</dimen>
-    <dimen name="list_expanded_padding">10dip</dimen>
-    <dimen name="radio_button_width">40dp</dimen>
     <dimen name="subtitles_settings_dialog_margin_large">4dip</dimen>
     <dimen name="subtitles_settings_dialog_margin_outerframe">10dip</dimen>
     <dimen name="subtitles_settings_dialog_margin_small">2dip</dimen>
@@ -71,12 +67,5 @@
     <dimen name="track_menu_layout_width">48dip</dimen>
     <dimen name="track_menu_minWidth">196dip</dimen>
     <dimen name="track_menu_padding">16dip</dimen>
-    <dimen name="video_list_item_height">64dip</dimen>
-    <dimen name="video_list_thumbnail_height">60dip</dimen>
-    <dimen name="video_list_thumbnail_margin_bottom">2dip</dimen>
-    <dimen name="video_list_thumbnail_margin_left">2dip</dimen>
-    <dimen name="video_list_thumbnail_margin_top">2dip</dimen>
-    <dimen name="video_list_thumbnail_width">90dip</dimen>
-    <dimen name="video_resume_slider_length_list">55dp</dimen>
 
 </resources>
