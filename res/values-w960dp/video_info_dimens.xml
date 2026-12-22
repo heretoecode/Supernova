@@ -17,9 +17,6 @@
 <resources>
     <!-- This is for A80 and A101 landscape -->
     <!-- item = image + (2 x margin) -->
-    <dimen name="video_info_backdrop_chooser_item_width">260dip</dimen>
-    <dimen name="video_info_backdrop_chooser_item_height">148dip</dimen>
-    <dimen name="video_info_backdrop_chooser_image_margin">2dip</dimen>
     <dimen name="video_info_backdrop_chooser_image_width">256dip</dimen>
     <dimen name="video_info_backdrop_chooser_image_height">144dip</dimen>
 

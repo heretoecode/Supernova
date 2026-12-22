@@ -50,20 +50,6 @@
     </style>
 
     <!-- Now playing -->
-    <style name="NowPlaying" parent="textAppearanceSmall">
-        <item name="android:typeface">sans</item>
-        <item name="android:shadowColor">#000000</item>
-        <item name="android:shadowRadius">2</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-    </style>
-
-    <style name="NowPlaying.Video">
-        <item name="android:singleLine">false</item>
-        <item name="android:maxLines">2</item>
-        <item name="android:textColor">#ffffff</item>
-    </style>
 
     <!-- Video Player -->
     <style name="PlayerControlButton">
@@ -75,25 +61,7 @@
 
     <!-- Player Settings -->
 
-
     <!-- Archos GridView theme for the browser -->
-    <style name="ArchosGridView">
-        <item name="android:id">@id/browser_items</item>
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:paddingTop">10dip</item>
-        <item name="android:paddingLeft">@dimen/content_list_left_margin</item>
-        <item name="android:paddingRight">@dimen/content_list_right_margin</item>
-        <item name="android:clipToPadding">false</item>
-
-        <item name="android:textSize">18sp</item>
-        <item name="android:drawSelectorOnTop">false</item>
-        <item name="android:fastScrollEnabled">false</item><!-- true lead to errors on 4.0 -->
-        <item name="android:choiceMode">singleChoice</item>
-        <item name="android:cacheColorHint">#00000000</item>
-        <item name="android:textFilterEnabled">true</item>
-        <item name="android:scrollbarStyle">outsideOverlay</item>
-    </style>
 
     <!-- Common styles for Music and Video Browsers -->
 
@@ -107,11 +75,6 @@
         <item name="android:typeface">sans</item>
         <item name="android:textColor">@android:color/white</item>
         <item name="android:textSize">14dip</item>
-    </style>
-
-    <style name="TinyLine" parent="textAppearanceSmall">
-        <item name="android:textColor">@android:color/white</item>
-        <item name="android:typeface">sans</item>
     </style>
 
     <style name="BrowserText.Name" parent="MainLine">
@@ -128,33 +91,6 @@
         <item name="android:ellipsize">end</item>
         <item name="android:scrollHorizontally">true</item>
     </style>
-    <style name="BrowserText.Info.InfoBlue" parent="SecondaryLine">
-        <item name="android:textColor">@color/lightblue500</item>
-    </style>
-
-    <style name="BrowserText.Details" parent="MainLine">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:textSize">17dip</item>
-    </style>
-
-    <style name="BrowserTinyText.Name" parent="TinyLine">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:singleLine">false</item>
-        <item name="android:minLines">2</item>
-        <item name="android:maxLines">2</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:scrollHorizontally">true</item>
-    </style>
-
-    <style name="BrowserTinyText.Info" parent="TinyLine">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:singleLine">true</item>
-        <item name="android:ellipsize">end</item>
-    </style>
 
     <style name="BrowserText.Name.Video">
         <item name="android:paddingTop">0dip</item>
@@ -165,35 +101,6 @@
     </style>
 
     <!-- Cover text descriptions -->
-    <style name="CoverDescription">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:typeface">sans</item>
-        <item name="android:ellipsize">end</item>
-    </style>
-
-    <style name="CoverDescription.Title">
-        <item name="android:maxLines">3</item>
-        <item name="android:textSize">@dimen/cover_description_floating_large</item>
-        <item name="android:textColor">@android:color/white</item>
-    </style>
-
-    <style name="CoverDescription.Secondary">
-        <item name="android:maxLines">1</item>
-        <item name="android:textSize">@dimen/cover_description_floating_small</item>
-        <item name="android:textColor">@android:color/white</item>
-    </style>
-
-    <style name="CoverDescription.Duration">
-        <item name="android:maxLines">1</item>
-        <item name="android:textSize">@dimen/cover_description_floating_small</item>
-        <item name="android:textColor">@color/lightblue500</item>
-    </style>
-
-    <style name="CoverDescription.Overlay">
-        <item name="android:background">#BB555555</item>
-        <item name="android:paddingLeft">10dip</item>
-    </style>
 
     <!-- ArchosProgressSlider -->
 
@@ -230,29 +137,6 @@
         <item name="android:paddingRight">6dip</item>
     </style>
 
-    <style name="VideoInfoButton">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:paddingLeft">20dip</item>
-        <item name="android:paddingRight">20dip</item>
-    </style>
-
-    <style name="VideoInfoFileInfo" parent="textAppearanceMedium">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-    </style>
-
-    <style name="VideoInfoFileInfo.Title2">
-        <item name="android:textColor">@color/white_text</item>
-        <item name="android:alpha">0.5</item>
-        <item name="android:drawablePadding">6dip</item>
-        <item name="android:textSize">@dimen/video_info_small_text</item>
-    </style>
-
-    <style name="VideoInfoFileInfo.CardViewTitle" parent="VideoInfoFileInfo.Title2">
-        <item name="android:paddingTop">8dip</item>
-        <item name="android:paddingLeft">8dip</item>
-    </style>
     <style name="VideoPreferenceAboutButton">
         <item name="android:layout_width">140dip</item>
         <item name="android:layout_height">match_parent</item>
@@ -280,7 +164,4 @@
     <item name="browser_items" type="id" />
 
     <!-- Force same size for ToolbarTitle in portrait/landscape. -->
-    <style name="ToolbarTitle" parent="@style/TextAppearance.Widget.AppCompat.Toolbar.Title">
-        <item name="android:textSize">20sp</item>
-    </style>
 </resources>

@@ -18,25 +18,19 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2" tools:ignore="MissingTranslation">
     <!-- Menu item that takes the user back to the top level screen of the music player -->
-    <string name="goto_start">Biblioteka</string>
     <!-- Menu item that takes the user to the "now playing" screen of the music player -->
     <!-- Menu item to refresh servers list -->
-    <string name="refresh_servers_list">Odśwież listę serwerów</string>
     <!-- Menu item to enable network shares -->
-    <string name="initial_scan">Skanowanie wstępne</string>
     <!-- Library screen, menu item -->
-    <string name="search_title">Szukaj</string>
     <!-- Default name of track that doesn't have a name in the metadata -->
     <string name="unknown_track_name">Nieznany</string>
     <!-- Toast after turning shuffle on -->
     <!-- Toast after turning shuffle off -->
     <!-- Toast after turning single repeat on -->
     <!-- Context menu item -->
-    <string name="info">Informacje</string>
     <!-- Context menu item -->
     <string name="play_selection">Odtwórz</string>
     <!-- Context menu item -->
-    <string name="multiple_selection">Wybór wielokrotny</string>
     <!-- Context menu item -->
     <string name="play_from_beginning">Odtwórz od początku</string>
     <!-- Dialog box button -->
@@ -46,147 +40,46 @@
     <string name="video_sources">Źródła</string>
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Informacje o pliku</string>
-    <string name="info_menu_backdrop_select">Tło</string>
-    <string name="info_menu_series_backdrop_select">Tło serialu</string>
-    <string name="info_menu_poster_select">Wybierz inny plakat</string>
-    <string name="info_menu_series_poster_select">Wybierz inny plakat</string>
     <!-- COVER ROLL -->
     <string name="watching_up_next">Oglądane/Następne</string>
     <string name="recently_added">Ostatnio dodane</string>
-    <string name="recently_added_videos">Ostatnio dodane</string>
     <string name="recently_played">Ostatnio odtwarzane</string>
-    <string name="recently_played_videos">Ostatnio odtwarzane</string>
-    <string name="new_and_unwatched_videos">Nowości</string>
-    <string name="keep_watching_videos">Oglądaj dalej</string>
     <!-- The string used in main storage list -->
-    <string name="external_storage">Pamięć zewnętrzna</string>
     <string name="internal_storage">Pamięć wewnętrzna</string>
     <string name="network_storage">Zasoby sieciowe</string>
     <string name="sd_card_storage">Karta SD</string>
     <string name="usb_host_storage">Dysk zewnętrzny</string>
     <string name="other_storage">Dysk</string>
-    <string name="network_media_servers">Serwery mediów (UPnP)</string>
     <string name="network_shared_folders">Foldery udostępnione (SMB)</string>
-    <string name="network_connected_as">Połączono jako %s</string>
-    <string name="network_guest">gość</string>
-    <string name="network_jcifs">Samba (eksperymentalne)</string>
-    <string name="network_cling">UPNP (eksperymentalne)</string>
-    <string name="root_storage">Pamięć wewnętrzna</string>
     <!-- VIDEO -->
-    <string name="all_videos">Wszystkie filmy</string>
-    <string name="not_played_yet_videos">Nieodtwarzane</string>
-    <string name="video_folder">Foldery</string>
     <string name="all_movies">Wszystkie filmy</string>
-    <string name="all_movies_format">Wszystkie filmy - %d</string>
-    <string name="all_animes_format">Filmy animowane  -  %d</string>
-    <string name="all_collections">Wszystkie kolekcje</string>
-    <string name="all_collections_format">Wszystkie kolekcje -  %d</string>
-    <string name="not_watched_movies_format">Nieobejrzane - %d</string>
-    <string name="not_watched_animes_format">Nieobejrzane - %d</string>
-    <string name="movies_by_alpha">Filmy wg tytułu</string>
     <string name="all_tvshows">Wszystkie seriale</string>
     <string name="all_animes">Wszystkie filmy animowane</string>
-    <string name="animes_by_alpha">Filmy animowane wg tytułu</string>
-    <string name="animes_by_rating">Filmy animowane wg oceny</string>
-    <string name="all_tvshows_format">Wszystkie seriale - %d</string>
-    <string name="not_watched_tvshows_format">Nieobejrzane - %d</string>
-    <string name="all_animeshows_format">Seriale animowane  -  %d</string>
-    <string name="not_watched_animeshows_format">Nieobejrzane - %d</string>
-    <string name="all_seasons">Wszystkie sezony</string>
-    <string name="tvshows_by_alpha">Seriale wg tytułu</string>
-    <string name="animation_shows_by_alpha">Filmy animowane wg tytułu</string>
-    <string name="date_view_week">Tydzień</string>
-    <string name="date_view_month">Miesiąc</string>
-    <string name="date_view_year">Rok</string>
     <string name="all_movies_and_tv_shows">Filmy i seriale</string>
-    <string name="non_scraped_videos_format">Nierozpoznane pliki wideo  -  %d</string>
-    <string name="cannot_open_video">Nie można otworzyć filmu</string>
-    <string name="confirm_delete">Czy na pewno chcesz usunąć wybrany element?</string>
-    <string name="deleting">Trwa usuwanie…</string>
-    <string name="directory_deleted">Folder został usunięty</string>
     <string name="resume">Wznów</string>
     <string name="remote_resume">Zdalne wznawianie</string>
-    <string name="bookmark">Zakładka</string>
     <string name="delete">Usuń</string>
     <string name="confirm_delete_short">Potwierdź usunięcie</string>
-    <string name="delete_resume">Usuń czas wznowienia</string>
     <string name="mark_as_watched">Oznacz jako obejrzany</string>
     <string name="mark_as_not_watched">Oznacz jako nieobejrzany</string>
-    <string name="scrap_no_info">Nie masz opisu dla tego filmu lub serialu.</string>
     <string name="scrap_remove">Usuń opis</string>
-    <string name="scrap_remove_short">Usuń</string>
     <!-- for small screens -->
     <string name="scrap_change">Zmień informacje dla wszystkich odcinków</string>
-    <string name="scrap_series_change">Zmień informacje o serialu</string>
-    <string name="scrap_change_confirmation">Zmienić wszystkie odcinki z\n\t\"%1$s\"\nna\n\t\"%2$s\"?</string>
     <string name="scrap_change_title">Modyfikuj wszystkie odcinki</string>
     <string name="scrap_change_initializing">Inicjowanie…</string>
     <string name="scrap_change_finalizing">Finalizowanie…</string>
-    <string name="scrap_get_title">Pobieranie informacji</string>
     <!-- Generic strings for Movies or TV shows -->
     <string name="scrap_director">Reżyseria</string>
-    <string name="scrap_writer">Scenariusz</string>
-    <string name="scrap_director_format">Reżyseria: %s</string>
-    <string name="scrap_writer_format">Scenariusz: %s</string>
-    <string name="scrap_rating">Ocena</string>
-    <string name="scrap_rating_format">Ocena: %s</string>
-    <string name="scrap_year">Rok</string>
-    <string name="scrap_year_format">Rok: %d</string>
-    <string name="scrap_studio">Studio</string>
     <string name="scrap_plot">Fabuła</string>
     <string name="scrap_trailer">Zwiastuny</string>
     <string name="scrap_cast">Obsada</string>
-    <string name="scrap_cast_format">Obsada: %s</string>
-    <string name="scrap_genre">Gatunek</string>
     <string name="scrap_genre_title">Gatunki</string>
-    <string name="scrap_aired">Premiera</string>
-    <string name="scrap_aired_format">Premiera: %s</string>
     <!-- Specific strings for TV shows -->
-    <string name="episode_name">Odcinek</string>
-    <string name="episode_season">Sezon</string>
-    <string name="episode_specials">Specjalne</string>
     <string name="episode_identification">Sezon %1$d Odcinek %2$d</string>
-    <string name="season_identification">Sezon %1$d</string>
     <string name="next_episode">Następny odcinek</string>
     <string name="list_episodes">Lista odcinków</string>
-    <string name="how_to_mark_season_watched">Wybierz sezon, aby zaznaczyć wszystkie odcinki jako obejrzane lub nieobejrzane</string>
-    <string name="how_to_unindex_season">Wybierz sezon, aby usunąć wszystkie jego odcinki z biblioteki</string>
-    <string name="how_to_delete_season">Wybierz sezon, aby usunąć wszystkie jego odcinki</string>
-    <string name="no_episode_watched">Brak obejrzanych odcinków</string>
-    <string name="all_episodes_watched">Wszystkie odcinki obejrzane</string>
-    <plurals name="n_episodes_watched">
-        <item quantity="one">%d obejrzany odcinek</item>
-        <item quantity="few">%d obejrzanych odcinków</item>
-        <item quantity="many">%d obejrzanych odcinków</item>
-        <item quantity="other">%d obejrzane odcinki</item>
-    </plurals>
-    <string name="scrap_processing">Pobieranie metadanych…</string>
     <string name="scrap_no_network">Brak połączenia z siecią.</string>
-    <string name="scrap_enable_network_first">"Aby uruchomić tę aplikację, najpierw połącz się z siecią."</string>
-    <string name="scrap_failed">Nie znaleziono filmu w bazie danych.</string>
-    <string name="start_auto_scraper_activity">Wyszukaj informacje w internecie</string>
     <string name="scraper_settigns">Plakat &amp; opis</string>
-    <string name="scrap_status_initial">W kolejce</string>
-    <string name="scrap_status_busy">Wyszukiwanie…</string>
-    <string name="scrap_status_success">Zaktualizowano</string>
-    <string name="scrap_status_failed">Nie znaleziono informacji</string>
-    <string name="scrap_status_rejected">Informacje usunięte</string>
-    <string name="scrap_status_unknown">Nieznany</string>
-    <string name="scraper_abort_request">Czy na pewno chcesz przerwać wyszukiwanie?</string>
-    <string name="scraper_no_files">Brak plików do przetworzenia</string>
-    <string name="scraper_no_new_files">Brak nowych plików do przetworzenia</string>
-    <string name="scraper_no_new_files_in_folder">Brak nowych plików w tym folderze do przetworzenia</string>
-    <string name="scraper_folder_no_files">Nadal jest %d filmów, dla których wcześniej nie znaleziono informacji.</string>
-    <string name="scraper_folder_no_file">Nadal pozostał jeden plik wideo, dla którego nie znaleziono informacji.</string>
-    <string name="scraper_folder_try_again">Czy chcesz spróbować ponownie?</string>
-    <string name="scraper_notification_title">Wyszukaj informacje w internecie</string>
-    <string name="scraper_notification_progress">\"%1$d z %2$d plików przetworzono</string>
-    <string name="scraper_no_episode_found">Nie znaleziono odcinka</string>
-    <string name="scraper_suggest_message">Możesz przeglądać plakaty i informacje online dla swoich filmów korzystając z menu \"Szukaj informacji online\".</string>
-    <string name="scraper_no_movie_text">Obecnie nie posiadasz plakatów ani opisów dla twoich filmów</string>
-    <string name="scraper_no_movie_button_label">Wyszukaj informacje o filmie w internecie</string>
-    <string name="scraper_no_tv_show_text">Obecnie nie posiadasz plakatów ani opisów dla twoich seriali</string>
-    <string name="scraper_no_tv_show_button_label">Wyszukaj informacje o serialu w internecie</string>
     <string name="imdb_title_url">https://www.imdb.com/title/</string>
     <!-- To be translated only in case there is a localized IMDB -->
     <string name="storage">Pamięć wewnętrzna</string>
@@ -195,23 +88,11 @@
     <string name="rescan_storage_summary">Ponowne skanowanie karty SD i napędów USB</string>
     <string name="preference_display_all_files">Wyświetl wszystkie pliki w przeglądarce</string>
     <string name="preference_display_all_files_summary">Wyświetl również pliki niebędące filmami</string>
-    <string name="info_processing">Sprawdzanie właściwości mediów…</string>
-    <string name="info_audio">Dźwięk</string>
     <string name="info_audio_vbr">VBR</string>
     <string name="info_subtitle">Napisy</string>
-    <string name="info_file">Informacje o pliku</string>
     <string name="use_remote_resume">Używać wznawiania z sieci?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_recently_added_video">Nie znaleziono ostatnio dodanych filmów</string>
-    <string name="you_have_no_recently_played_video">Nie znaleziono ostatnio odtwarzanych filmów</string>
     <string name="you_have_no_video">Brak filmów</string>
-    <string name="you_have_no_video_yet">Wyszukiwanie plików wideo&#8230;</string>
-    <string name="you_have_no_animes">Brak filmów animowanych</string>
-    <string name="you_have_no_movie_collections">Brak kolekcji</string>
-    <string name="you_have_no_anime_collections">Brak kolekcji animacji</string>
-    <string name="you_have_no_tv_shows">Brak seriali</string>
-    <string name="you_have_no_anime_shows">Brak seriali animowanych</string>
-    <string name="you_have_no_non_scraped_videos">Brak nierozpoznanych filmów</string>
     <plurals name="Nmovies">
         <item quantity="one">1 film</item>
         <item quantity="few"><xliff:g id="count">%d</xliff:g> filmy</item>
@@ -233,8 +114,6 @@
         <item quantity="other"><xliff:g id="count">%d</xliff:g> sezonów</item>
     </plurals>
     <!-- Media Center -->
-    <string name="mediacenterlabel">Centrum multimediów</string>
-    <string name="view_mode">Tryb wyświetlania</string>
     <!-- VideoPlayer -->
     <string name="player_track">Ścieżka</string>
     <string name="player_loading_video">Ładowanie filmu\u2026</string>
@@ -247,7 +126,6 @@
     <string name="floating_player_play">Odtwórz</string>
     <string name="floating_player_pause">Wstrzymaj</string>
     <string name="player_pref_audio_delay_title">Opóźnienie dźwięku</string>
-    <string name="now_playing">Teraz odtwarzane</string>
     <string name="player_window_mode">Tryb okna</string>
     <string name="pref_play_mode_title">Tryb odtwarzania</string>
     <string name="pref_play_mode_entry_single">Pojedynczy</string>
@@ -259,7 +137,6 @@
     <string name="introdb_autoskip">Autopomijanie</string>
     <string name="introdb_segment_intro">Wstęp</string>
     <string name="introdb_segment_recap">Podsumowanie</string>
-    <string name="introdb_segment_outro">Zakończenie</string>
     <string name="introdb_segment_credits">Twórcy</string>
     <string name="introdb_segment_preview">Zapowiedź</string>
     <string name="introdb_segment_end">koniec</string>
@@ -281,8 +158,6 @@
     <string name="menu_bookmark">Wstaw zakładkę</string>
     <string name="menu_brightness_settings">Jasność</string>
     <string name="menu_player_settings">Ustawienia</string>
-    <string name="menu_change_folder">Zmień folder</string>
-    <string name="menu_change_folder_details">Wybierz folder startowy</string>
     <string name="unlock_instructions">Przytrzymaj na ikonie, aby odblokować</string>
     <string name="seek_to_percentage">Przeskakiwanie do %s%%</string>
     <!-- Subtitles/Audio languages -->
@@ -332,22 +207,11 @@
     <string name="player_plugin_video_msg">Ten plik zawiera format wideo <xliff:g id="video">%1$s</xliff:g>.</string>
     <string name="player_plugin_audio_msg">Ten plik zawiera format audio <xliff:g id="audio">%1$s</xliff:g>.</string>
     <string name="player_plugin_video_audio_msg">Ten plik zawiera format wideo <xliff:g id="video">%1$s</xliff:g> i format audio <xliff:g id="audio">%2$s</xliff:g>.</string>
-    <string name="player_plugin_purchase">Idź do Sklepu</string>
     <string name="player_plugin_purchase_google_play_button">Przejdź do sklepu Play</string>
     <string name="plugin_update_required_title">Wymagana aktualizacja kodeka</string>
     <string name="plugin_update_required_message">Wygląda na to, że masz już zainstalowane dodatkowe kodeki dla programu Nova Video Player.\n\nTa nowa wersja programu Nova Video Player wymaga aktualizacji tych kodeków.\n\nPrzejdź do sklepu Google Play, aby zaktualizować i ponownie zainstalować kodeki.</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">Wybierz napisy z dysku</string>
-    <string name="subtitles_wizard_no_files">Nie znaleziono napisów</string>
-    <string name="subtitles_wizard_current_files">Aktualne pliki napisów</string>
-    <string name="subtitles_wizard_available_files">Dostępne pliki napisów</string>
-    <string name="subtitles_wizard_associate">Powiąż ten plik z wideo</string>
-    <string name="subtitles_wizard_delete">Usuń ten plik</string>
-    <string name="subtitles_wizard_empty_list">Nie znaleziono pliku</string>
-    <string name="subtitles_wizard_add_files">Możesz skopiować więcej plików napisów do tego folderu, aby powiązać je z tym filmem.</string>
-    <string name="subtitles_wizard_help">Wybierz dowolny plik napisów, aby powiązać go z filmem %s. Nazwa pliku zostanie zmieniona zgodnie z filmem.</string>
-    <string name="subtitles_wizard_empty_list_help">Nie znaleziono plików napisów. Musisz skopiować co najmniej jeden plik napisów do tego folderu, aby powiązać go z filmem %s.</string>
-    <string name="subtitles_wizard_cache">Pamięć podręczna</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">Pobierz napisy z sieci</string>
     <string name="dialog_subloader_copying">Kopiowanie napisów…</string>
@@ -382,50 +246,15 @@
     because the right part of the quote is
     not visible otherwise -->
     <string name="quotation_format">&#x201C;%s&#x201D;&#x2003;</string>
-    <string name="error_permission">Brak wymaganych uprawnień</string>
     <string name="error_permission_storage">Nova Video Player wymaga uprawnień do odczytu z pamięci lokalnej plików wideo, proszę udzielić tego uprawnienia.</string>
     <string name="error_permission_all_file_access">Nova Video Player potrzebuje wszystkich uprawnień do zarządzania zewnętrznym magazynem. Aby prawidłowo zarządzać lokalnymi plikami wideo/NFO prosimy o przyznanie tych uprawnień.</string>
     <string name="allow">Zezwól</string>
     <string name="exit">Zakończ</string>
     <!-- torrent -->
     <string name="error">Wystąpił błąd</string>
-    <string name="error_protocol_not_supported">Błąd: protokół nie jest obsługiwany</string>
-    <string name="loading_torrent">Ładowanie torrenta…</string>
-    <string name="error_no_video_file">Brak pliku wideo</string>
     <!-- Shortcuts -->
-    <string name="browse_net_server">Przeglądaj udziały sieciowe</string>
-    <string name="add_ssh_server">Przeglądaj serwer FTP</string>
-    <string name="add_ssh_shortcut">Dodaj jako skrót</string>
-    <string name="ssh_prompt">Typ FTP</string>
-    <string name="protocol_prompt">Typ protokołu</string>
-    <string name="remove_from_shortcuts">Usuń skrót</string>
-    <string name="shortcut_removed">Skrót %s usunięty</string>
-    <string name="server_not_available">Serwer jest obecnie niedostępny</string>
-    <string name="network_shortcuts">Skróty sieciowe</string>
-    <string name="shortcut_list_empty">Nie utworzono skrótów sieciowych.\n\nAby utworzyć skróty do ulubionych folderów udostępnionych, przytrzymaj na folderze docelowym i wybierz \"%s\" na górnym pasku akcji.</string>
-    <string name="ftp_shortcut_list_empty">Aby utworzyć skróty do ulubionych folderów zdalnych, wybierz \"%s\" na górnym pasku akcji podczas przeglądania serwera.</string>
-    <string name="indexed_folders">Foldery zindeksowane</string>
-    <string name="ftp_shortcuts">Skróty FTP</string>
-    <string name="add_to_library">Dodaj do biblioteki</string>
-    <string name="add_all_items_to_library">Dodać natychmiast wszystkie filmy do biblioteki?</string>
-    <string name="invalid_host">Nieprawidłowy format adresu hosta</string>
-    <string name="invalid_port">Nieprawidłowy format portu</string>
-    <string name="invalid_path">Nieprawidłowy format ścieżki</string>
-    <string name="shortcut_folder_added">Folder %s dodany jako skrót</string>
-    <string name="indexed_folders_list_empty">Brak obecnie indeksowanych folderów sieciowych.\n\nMożesz dodać zawartość folderu sieciowego do biblioteki przeglądając ten folder i wybierając \"%s\" na górnym pasku akcji.</string>
-    <string name="indexed_folders_list_empty_ftp">Brak aktualnie zindeksowanych folderów FTP.</string>
-    <string name="indexed_folders_list_empty_network">Brak aktualnie zindeksowanych folderów sieciowych.</string>
-    <string name="open_indexed_folder">"Otwórz"</string>
-    <string name="rescan_indexed_folders">Ponowne skanowanie indeksowanych folderów</string>
-    <string name="last_rescan_never">Nigdy</string>
-    <string name="upnp_indexing_warning_title">Indeksowania UPnP</string>
-    <string name="upnp_indexing_warning_message">Indeksowanie UPnP nie pozwala na tak wiele funkcji jak indeksowanie SMB.\nZaleca się indeksowanie folderu SMB, jeśli twój serwer lub komputer go obsługuje\n</string>
-    <string name="ssh_remote_address">Adres zdalny</string>
-    <string name="ssh_port">Port</string>
     <string name="ssh_password">Hasło</string>
     <string name="ssh_username">Nazwa użytkownika</string>
-    <string name="ssh_shortcut_name">Nazwa skrótu</string>
-    <string name="smb_domain">Domena (opcjonalnie)</string>
     <!-- Preferences -->
     <string name="preferences">Ustawienia</string>
     <string name="upgrade_to_add_free_version">Uaktualnij do wersji bez reklam</string>
@@ -444,7 +273,6 @@
     <string name="preferences_parser_sync_mode_sample">oparte na próbce</string>
     <string name="preferences_parser_sync_mode_summary">Tryb synchronizacji w parserze lavc. ⚠️ Funkcja eksperymentalna, może skutkować skumulowanym opóźnieniem A/V</string>
     <string name="preferences_stream_buffer_size_title">Rozmiar buforu strumienia</string>
-    <string name="preferences_stream_buffer_size_summary">Ilość pamięci podręcznej przed analizatorem do rozwiązywania problemów buforowania w MB</string>
     <string name="preferences_stream_max_iframe_size_title">Maksymalny rozmiar i-frame</string>
     <string name="preferences_stream_max_iframe_size_summary">Maksymalny rozmiar kompresji i-frame w MB</string>
     <string name="preferences_force_passthrough">Wymuś przekazywanie dźwięku</string>
@@ -500,10 +328,6 @@
     <string name="UiLang_summary">Ustaw język interfejsu Nova, taki sam jak język systemowy</string>
     <string name="ui_mode_title">Tryb interfejsu użytkownika</string>
     <string name="ui_mode_summary">Wybierz interfejs: TV lub tablet/telefon</string>
-    <string name="theme_selection_title">Kolor motywu</string>
-    <string name="theme_selection_summary">Wybierz preferowany kolor motywu</string>
-    <string name="theme_blue">Niebieski</string>
-    <string name="theme_black">Czarny</string>
     <string name="preferences_video_about">O aplikacji</string>
     <string name="preferences_video_os_text">Dostawcy napisów</string>
     <string name="preferences_video_tmdb_text">Informacje o filmach/serialach dostarcza</string>
@@ -516,7 +340,6 @@
     <string name="preferences_video_advanced">Zaawansowane</string>
     <string name="preferences_video_advanced_quit_title">Ustawienia zwykłe</string>
     <string name="preferences_video_advanced_quit_summary">Wróć do zwykłych ustawień</string>
-    <string name="trakt_change">Modyfikacja Trakt API wymaga restartu połączenia.</string>
     <string name="enable_auto_scrap">Automatycznie pobierz opis dla nowych filmów</string>
     <string name="enable_scrape_from_db_title">Użyj pobranych wcześniej informacji</string>
     <string name="enable_scrape_from_db_summary">Jeśli zostanie znaleziony duplikat filmu, skorzystaj z już zebranych informacji. Wyłącz tę opcję, aby przyspieszyć wstępne zbieranie danych</string>
@@ -527,13 +350,9 @@
     <string name="scraper_language_summary">Ustaw język używany do pobierania opisów wideo</string>
     <string name="yes">Tak</string>
     <string name="no">Nie</string>
-    <string name="abort">Przerwij</string>
     <!--  Title of the video picker activity. -->
     <string name="video_picker_title">Wybierz film wideo</string>
     <!-- Archos File Info -->
-    <string name="video_info_custom_search_file_hint">"\"\"Nazwa filmu\" lub \"Nazwa serialu S01E01\""</string>
-    <string name="video_info_custom_search_show_hint">Nazwa serialu</string>
-    <string name="scrap_show_no_result">Nie odnaleziono pasujących seriali.</string>
     <string name="notification_mode">Powiadomienia</string>
     <string name="notifications_all">Wszystkie powiadomienia</string>
     <string name="notifications_alerts">Tylko powiadomienia</string>
@@ -550,14 +369,7 @@
     <string name="rotation_unlock">Automatyczna orientacja ekranu</string>
     <string name="rotation_locked">Automatyczna rotacja ekranu wyłączona</string>
     <string name="rotation_unlocked">Automatyczna rotacja ekranu włączona</string>
-    <string name="network_reindex">Ponowne skanowanie zawartości</string>
     <!-- Help overlay -->
-    <string name="help_overlay_network_indexing_text1">Wybierz, aby zintegrować zawartość tego folderu i jego podfolderów z biblioteką wideo.</string>
-    <string name="help_overlay_network_indexing_text2">Pozwala na pobieranie plakatów i opisów dla filmów i seriali.</string>
-    <string name="help_overlay_scraper_text">Wybierz, aby wyszukać plakaty i opisy online dla filmów. </string>
-    <string name="help_overlay_network_shortcut_text1_lb">Użyj przycisku +, aby dodać ten folder jako skrót sieciowy i mieć możliwość dodawania jego zawartości i podfolderów do biblioteki wideo.</string>
-    <string name="new_videos_count">Nowe filmy: %d</string>
-    <string name="new_videos_scrape_message">Masz nowe filmy, które nie mają jeszcze informacji i plakatów.</string>
     <string name="network_bookmarks">Wznów punkty i zakładki pozycji w sieci</string>
     <string name="network_thumbnails">Utwórz zdalne miniaturki</string>
     <string name="network_thumbnails_summary">Utwórz miniaturki ze zdalnych filmów, gdy nie ma dostępnego plakatu</string>
@@ -576,7 +388,6 @@
     <string name="share_folders_smb_disable_udp_discovery_summary">Wyłącz wyszukiwanie UDP, jeśli na niektórych urządzeniach występują niestabilne Wi-Fi (np. Amazon Fire 10 HD)</string>
     <string name="share_folders_smb_disable_mdns_discovery">Wyłącz wyszukiwanie SMB TCP</string>
     <string name="share_folders_smb_disable_mdns_discovery_summary">Wyłącz odkrywanie mDNS, jeśli na niektórych urządzeniach występują niestabilne WiFi.</string>
-    <string name="connection_reset">Resetowanie</string>
     <!-- Info dialog, not indexed file -->
     <string name="video_browser_index_file">Dodaj do biblioteki</string>
     <string name="video_browser_unindex_file">Usuń z biblioteki</string>
@@ -584,25 +395,13 @@
     <!--  Nfo File parsing -->
     <string name="network_nfo_parse">Przetwórz pliki \'nfo\'</string>
     <string name="network_nfo_parse_summary">Czytaj pliki Kodi \'.nfo\' podczas (ponownego) skanowania w celu zebrania informacji o mediach i plakatach</string>
-    <string name="ask_to_mail_media_DB">Czy chcesz przesłać swoją bazę danych wideo do zespołu programistów Nova, aby pomóc im sprawdzić błąd?\n\nPliki wideo (oczywiście) nie są wysyłane, ale pełna lista nazw plików już tak.</string>
-    <string name="no_email_installed">Nie odnaleziono klienta poczty e-mail</string>
-    <string name="zipping_library_before_mailing">Zainicjowanie kopii biblioteki przed wysłaniem jej…</string>
-    <string name="zipped_library_mail_subject">Zrzut Nova Video Database</string>
-    <string name="zipped_library_mail_text">Proszę opisać problem, którego doświadczasz\n\n</string>
     <string name="sort_by_name_asc">Sortuj wg tytułu (A - Z)</string>
-    <string name="sort_by_release_date_desc">Sortuj wg daty premiery (najpierw nowsze)</string>
-    <string name="sort_by_year_asc">Sortuj wg daty premiery (najpierw starsze)</string>
     <string name="sort_by_year_desc">Sortuj wg daty premiery (najpierw nowsze)</string>
     <string name="sort_by_duration_asc">Sortuj wg czasu trwania (najpierw krótsze)</string>
-    <string name="sort_by_duration_desc">Sortuj wg czasu trwania (najpierw dłuższe)</string>
-    <string name="sort_by_genre_asc">Sortuj wg gatunku (a &gt; z)</string>
-    <string name="sort_by_genre_desc">Sortuj wg gatunku (z &gt; a)</string>
     <string name="sort_by_rating_asc">Sortuj wg oceny (najpierw wyższe)</string>
     <string name="sort_by_date_added_desc">Sortuj wg daty dodania (najpierw nowsze)</string>
-    <string name="sort_by_date_added_asc">Sortuj wg daty dodania (najpierw starsze)</string>
     <string name="sort_by_date_played_desc">Sortuj wg daty odtwarzania (najpierw nowsze)</string>
     <string name="sort_by_date_premiered_desc">Sortuj wg daty premiery (najpierw nowsze)</string>
-    <string name="sort_by_date_premiered_asc">Sortuj wg daty premiery (najpierw starsze)</string>
     <string name="sort_by_date_aired_desc">Sortuj wg daty emisji odcinka (najpierw nowsze)</string>
     <string name="sort_by_recently_added_episode_desc">Najpierw ostatnio dodane odcinki</string>
     <string name="dec_choice_title">Wybierz dekoder</string>
@@ -702,18 +501,8 @@
     <string name="codepage_extra_1256">(CP1256)</string>
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
-    <string name="torrent_path">Ścieżka pobierania</string>
-    <string name="torrent_blocklist">Czarna lista</string>
-    <string name="blocklist_empty">Adres URL nie może być pusty</string>
-    <string name="blocklist_invalid">Nieprawidłowa czarna lista</string>
-    <string name="blocklist_success">Czarna lista została zaktualizowana</string>
-    <string name="sdk_not_supported">Android 4.3 nie jest jeszcze obsługiwany.\nCiężko pracujemy, aby to zmienić i mamy nadzieję, że nowa wersja pojawi się wkrótce!</string>
-    <string name="manually_create_share">Dodaj zindeksowany folder przez URI</string>
-    <string name="share_infos_incomplete">Musisz wypełnić ścieżkę</string>
-    <string name="share_path">Ścieżka</string>
     <string name="category_trakt">Trakt.tv</string>
     <string name="trakt_signin">Zaloguj się</string>
-    <string name="trakt_list_signin">Zaloguj do Trakt.tv</string>
     <string name="trakt_signin_summary_logged">Zalogowano</string>
     <string name="trakt_signin_summary_logged_error">Błąd uwierzytelniania</string>
     <string name="trakt_signin_summary">Nie zalogowano</string>
@@ -724,14 +513,12 @@
     <string name="trakt_live_scrobbling_title">Synchronizuj z Trakt.tv</string>
     <string name="trakt_live_scrobbling_summary">Udostępnij materiały oglądane na Trakt.tv</string>
     <string name="trakt_getfull_summary">Trakt jest dostępny tylko w płatnej wersji</string>
-    <string name="trakt_sync_collection_title">Synchronizuj seriale i filmy</string>
     <string name="trakt_sync_trakt_resume_title">Synchronizuj pozycję wznowienia Trakt.tv</string>
     <string name="trakt_sync_trakt_resume">Użyj pozycji wznawiania Trakt, gdy jest bardziej zaawansowana niż lokalna</string>
     <string name="trakt_force_push_title">Wymuś ponowny eksport do Trakt.tv</string>
     <string name="trakt_force_push_summary">Jednorazowy eksport danych do Trakt.tv</string>
     <string name="trakt_force_pull_title">Wymuś ponowny import z Trakt.tv</string>
     <string name="trakt_force_pull_summary">Jednorazowy import danych z Trakt.tv</string>
-    <string name="trakt_sync_collection_summary">Automatycznie dodaj wszystkie materiały z biblioteki Nova do swojej kolekcji Trakt</string>
     <string name="trakt_toast_syncing">Synchronizowanie z Trakt&#8230;</string>
     <string name="trakt_device_auth_step1">1. Na telefonie lub komputerze przejdź do:</string>
     <string name="trakt_device_auth_step2">2. Wprowadź ten kod:</string>
@@ -753,10 +540,6 @@
     <string name="trakt_sync_status_error_locked">Konto zablokowane - odblokuj na trakt.tv</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="trakt_signin_summary_logged_sync">Zalogowano · %1$s</string>
-    <string name="show_all">Wszystkie wideo</string>
-    <string name="hide_seen">Nieobejrzane</string>
-    <string name="activate_private_mode">Aktywuj tryb prywatny</string>
-    <string name="deactivate_private_mode">Deaktywuj tryb prywatny</string>
     <string name="private_mode">Tryb prywatny</string>
     <string name="private_mode_description">W trybie prywatnym, następujące funkcje są wyłączone:\n
         - Automatyczne indeksowanie i automatyczne usuwanie odtwarzanych filmów\n
@@ -775,9 +558,7 @@
     <string name="leanback_weblinks_header">Linki</string>
     <string name="leanback_action_more_details">Więcej szczegółów</string>
     <string name="leanback_scrap">Pobierz opis</string>
-    <string name="leanback_scrap_searching_tvshow_hint">Nazwa serialu</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
-    <string name="leanback_legacy_ui">Starszy interfejs</string>
     <string name="leanback_archos_video_webview">Nova Video WebView</string>
     <string name="file_access_error">Nie udało się uzyskać dostępu do pliku</string>
     <string name="always_leanback_on_tv">Zawsze uruchamiaj w interfejsie TV</string>
@@ -788,37 +569,11 @@
     <string name="interface_size_small">Mały (hdpi)</string>
     <string name="interface_size_standard">Standard (xhdpi)</string>
     <string name="interface_size_large">Duży (xxhdpi)</string>
-    <string name="rescan_description">Przeskanuj ponownie zindeksowane foldery, aby dodać nową zawartość do biblioteki</string>
-    <string name="rescan_now">Przeskanuj teraz</string>
-    <string name="rescan_now_description">Przeskanuj ręcznie</string>
-    <string name="rescan_select_shares">Wybierz skróty</string>
-    <string name="rescan_select_shares_description">Wybierz skróty sieciowe do ponownego skanowania automatycznie</string>
-    <string name="rescan_error_wifi_info_standby">WiFi wydaje się być wyłączone w trybie czuwania. Aby zapewnić powodzenie automatycznego skanowania, włącz WiFi w trybie czuwania.</string>
-    <string name="rescan_error_wifi">Błąd: Wi-Fi zostało wyłączone podczas ponownego skanowania</string>
-    <string name="rescan_error_wifi_click_for_more_info">kliknij po więcej informacji</string>
-    <string name="rescan_error_server">Błąd: nie można połączyć się z serwerem</string>
-    <string name="scan_running">Skanowanie uruchomione</string>
-    <string name="scheduled_rescan">Zaplanowane skanowanie</string>
-    <string name="scheduled_rescan_period">Czas skanowania</string>
-    <string name="scheduled_rescan_period_no">Brak</string>
-    <string name="scheduled_rescan_period_once_a_day">Raz dziennie</string>
-    <string name="scheduled_rescan_period_twice_a_day">Dwa razy dziennie</string>
-    <string name="scheduled_rescan_period_every_six_hours">Co 6 godzin</string>
-    <string name="scheduled_rescan_period_every_two_hours">Co 2 godziny</string>
-    <string name="scheduled_rescan_period_every_hour">Co godzinę</string>
-    <string name="scheduled_rescan_time">Czas ponownego skanowania</string>
-    <string name="rescan_when_opening_application">Przeskanuj ponownie po otwarciu aplikacji</string>
-    <string name="last_rescan_occured">Ostatni skan:</string>
     <string name="error_permission_display_over_apps">Tryb okna wymaga specjalnych uprawnień do wyświetlania nad innymi aplikacjami. Proszę przyznać Nova Video Player uprawnienia do wyświetlania nad innymi aplikacjami, aby przełączyć się na tryb okna.</string>
-    <string name="drawer_open">draweropen</string>
-    <string name="drawer_close">drawer_close</string>
-    <string name="view_more">Zobacz więcej</string>
     <string name="nfo_export_in_progress">Trwa eksportowanie NFO</string>
     <string name="rescrap_in_progress">Aktualizowanie całej biblioteki</string>
     <string name="rescrap_movies_in_progress">Zaktualizuj wszystkie filmy</string>
     <string name="rescrap_collections_in_progress">Zaktualizuj informacje dla wszystkich kolekcji</string>
-    <string name="acquire_external_usb_permission">Nova Video wymaga specjalnego pozwolenia na dostęp do pamięci zewnętrznej. Wybierz swoją pamięć na następnym ekranie</string>
-    <string name="rescrap_not_found">Aktualizuj pliki bez opisu</string>
     <string name="rescrap_all_title">Aktualizuj wszystko</string>
     <string name="rescrap_all_movies_title">Zaktualizuj wszystkie filmy</string>
     <string name="rescrap_all_collections_title">Zaktualizuj informacje dla wszystkich kolekcji</string>
@@ -831,36 +586,22 @@
     <string name="db_export_manual_title">Eksportuj bazę multimediów</string>
     <string name="db_export_manual_summary">Eksportuj plik media.db do /sdcard dla celów debugowania</string>
     <string name="db_export_in_progress">Eksport bazy danych w toku</string>
-    <string name="media_library_export_title">Eksportuj bibliotekę multimediów + dane uwierzytelniające + skróty</string>
-    <string name="media_library_export_summary">Eksportuj media.db, dane uwierzytelniające sieci (SMB/FTP/SFTP), skróty sieciowe i obrazy z pamięci podręcznej do pliku zip</string>
-    <string name="media_library_import_title">Importuj bibliotekę multimediów + dane uwierzytelniające + skróty</string>
-    <string name="media_library_import_summary">Importuj media.db, dane uwierzytelniające sieci (SMB/FTP/SFTP), skróty sieciowe i obrazy z pamięci podręcznej z pliku zip</string>
     <string name="media_library_export_in_progress">Eksportuj bibliotekę multimediów, dane uwierzytelniające i skróty</string>
     <string name="media_library_import_in_progress">Importuj bibliotekę multimediów, dane uwierzytelniające i skróty</string>
     <string name="media_library_export_success">Biblioteka multimediów, dane uwierzytelniające i skróty wyeksportowane pomyślnie do:\n%s</string>
     <string name="media_library_import_success">Biblioteka multimediów, dane uwierzytelniające, i skróty zaimportowane pomyślnie. Trwa ponowne uruchamianie aplikacji&#8230;</string>
     <string name="media_library_import_error">Błąd podczas importowania biblioteki multimediów</string>
     <string name="media_library_export_error">Błąd podczas eksportowania biblioteki multimediów</string>
-    <string name="media_library_export_dir_not_found">Nie znaleziono katalogu eksportu</string>
-    <string name="media_library_no_backup_found">Nie znaleziono pliku kopii zapasowej. Najpierw wyeksportuj.</string>
-    <string name="media_library_backup_info">Znaleziono plik kopii zapasowej: backup.zip\nRozmiar: %d MB\n\n⚠️ Zawiera: metadane, dane uwierzytelniające, skróty, obrazy\n\nCzy kontynuować importowanie?</string>
-    <string name="media_library_import_dialog_title">Importuj bibliotekę multimediów + dane uwierzytelniające + skróty</string>
-    <string name="media_library_import_confirm_title">⚠️ ZATWIERDŹ PEŁNE ZASTĄPIENIE ZAWARTOŚCI</string>
-    <string name="media_library_import_warning">⚠️ UWAGA: PEŁNE ZASTĄPIENIE ZAWARTOŚCI ⚠️\n\nSpowoduje to CAŁKOWITE USUNIĘCIE bieżącej biblioteki multimediów i zastąpienie jej kopią zapasową.\n\nWSZYSTKIE bieżące dane zostaną TRWALE UTRACONE:\n• Wszystkie pobrane metadane filmów/seriali\n• Wszystkie zapisane w pamięci podręcznej plakaty i tła\n• Cały postęp i historia oglądania\n• Wszystkie dane uwierzytelniające sieci (SMB/FTP/SFTP/WebDAV)\n• Wszystkie skróty/zakładki sieciowe\n• Wszystkie własne poprawki i ustawienia\n\nTej operacji NIE MOŻNA COFNĄĆ!\n\nAplikacja uruchomi się ponownie automatycznie po imporcie.\n\nCzy na pewno chcesz kontynuować?</string>
-    <string name="media_library_import_button_confirm">TAK, USUŃ I ZAMIEŃ</string>
     <string name="system">System</string>
     <string name="keep_setting">Zapamiętaj to ustawienie</string>
     <string name="sleep_timer_title">Wyłącznik czasowy</string>
     <string name="sleep_timer_description">Zatrzymaj odtwarzanie po: </string>
     <string name="picture_in_picture">Obraz w obrazie</string>
-    <string name="cast">Przesyłaj</string>
     <string name="cast_audio_background">Gdy odtwarzacz Nova działa w tle, nie ma dźwięku</string>
-    <string name="provider_folders">Chmura</string>
     <string name="rate_us">Jeśli lubisz tę aplikację, wesprzyj nas oceniając na 5 gwiazdek</string>
     <string name="rate_us_title">☆ Wesprzyj nas</string>
     <string name="create_new_list">Utwórz nową listę</string>
     <string name="add_to_list">Dodaj do listy</string>
-    <string name="no_resume_available">Brak punktów wznowienia odtwarzania</string>
     <string name="remove_from_list">Usuń z listy</string>
     <string name="warning_swdec">Ostrzeżenie: dekodowanie sprzętowe wyłączone!</string>
     <string name="list_title">Tytuł listy</string>

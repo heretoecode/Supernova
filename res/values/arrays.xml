@@ -202,17 +202,6 @@
         <item>949</item>
     </string-array>
 
-    <string-array name="protocol_types">
-        <item>FTP</item>
-        <item>SFTP</item>
-        <item>FTPS</item>
-        <item>SSHJ</item>
-        <item>SMB</item>
-        <item>SMBJ</item>
-        <item>WebDAV</item>
-        <item>WebDAVS</item>
-    </string-array>
-
     <!-- sync with avos av.h -->
     <string-array name="subtitles_types">
         <item>None</item>
@@ -248,7 +237,6 @@
         <item>off</item>
         <item>force</item>
     </string-array>
-
 
     <string-array name="supernova_pcm_speed_engines"><item>FFmpeg atempo</item><item>Sonic</item></string-array>
     <string-array name="supernova_pcm_speed_engine_values" translatable="false"><item>2</item><item>3</item></string-array>

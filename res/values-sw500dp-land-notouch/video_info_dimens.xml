@@ -17,14 +17,6 @@
 <resources>
 
     <!-- The following 4 values are to be used here and there in the video info layout, for consistancy -->
-    <dimen name="video_info_margin_quarter">8dip</dimen>
-    <dimen name="video_info_margin_half">16dip</dimen>
     <dimen name="video_info_margin_simple">32dip</dimen>
-    <dimen name="video_info_margin_double">64dip</dimen>
-
-    <dimen name="video_info_poster_width">180dip</dimen>
-    <dimen name="video_info_poster_height">270dip</dimen>
-
-    <dimen name="video_info_poster_chooser_width">140dip</dimen>
 
 </resources>

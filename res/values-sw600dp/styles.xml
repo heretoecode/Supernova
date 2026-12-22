@@ -14,9 +14,4 @@
         <item name="android:textSize">17dip</item>
     </style>
 
-    <style name="TinyLine" parent="textAppearanceSmall">
-        <item name="android:textColor">@android:color/white</item>
-        <item name="android:typeface">sans</item>
-    </style>
-
 </resources>

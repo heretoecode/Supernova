@@ -23,22 +23,12 @@
 <dimen name="ContentLabel_fontsize">13dip</dimen>
 <dimen name="cover_description_floating_large">17px</dimen>
 <dimen name="cover_description_floating_small">12px</dimen>
-<dimen name="cover_description_overlay_medium">9px</dimen>
-<dimen name="cover_description_overlay_small">7px</dimen>
 
     <!-- ============ MUSIC & VIDEO BROWSER ============ -->
-<dimen name="content_list_left_margin">18dip</dimen>
-<dimen name="content_list_right_margin">18dip</dimen>
 <dimen name="content_list_vertical_spacing_between_items">1dip</dimen>
-<dimen name="content_grid_vertical_spacing_between_items">12dip</dimen>
 <dimen name="content_list_space_between_thumbnail_and_name">9dip</dimen>
 
     <!-- ============ GLOBAL RESUME ============ -->
-<dimen name="global_resume_video_height">69dip</dimen>
-<dimen name="global_resume_playbutton_width">36dip</dimen>
-<dimen name="global_resume_playbutton_height">36dip</dimen>
-<dimen name="global_resume_icon_padding_left">22dip</dimen>
-<dimen name="global_resume_icon_padding_right">7dip</dimen>
 
     <!-- ============ MUSIC BROWSER ============ -->
     <!-- LIST -->
@@ -49,20 +39,6 @@
     <!-- ============ MUSIC PLAYER ============ -->
 
     <!-- ============ VIDEO BROWSER ============ -->
-<dimen name="video_grid_column_width">142dip</dimen>
-<dimen name="video_grid_poster_width">139dip</dimen>
-<dimen name="video_grid_poster_height">209dip</dimen>
-<dimen name="video_grid_poster_margin_top">1dip</dimen>
-<dimen name="video_grid_poster_margin_left">1dip</dimen>
-<dimen name="video_grid_poster_margin_right">1dip</dimen>
-
-<dimen name="video_details_item_height">183dip</dimen>
-<dimen name="video_details_poster_height">180dip</dimen>
-<dimen name="video_details_poster_width">120dip</dimen>
-<dimen name="video_details_poster_margin_top">1dip</dimen>
-<dimen name="video_details_poster_margin_bottom">10dip</dimen>
-<dimen name="video_details_poster_margin_left">10dip</dimen>
-<dimen name="video_show_details_item_height">135dip</dimen>
 
 <dimen name="video_list_item_height">57dip</dimen>
 <dimen name="video_list_thumbnail_height">54dip</dimen>
@@ -75,10 +51,6 @@
 <dimen name="video_resume_slider_length_list">75dp</dimen>
     
 <dimen name="radio_button_width">30dp</dimen>
-
-<dimen name="connection_button_height">28dip</dimen>
-<dimen name="connection_button_vertical_spacing">2dip</dimen>
-<dimen name="connection_button_padding">12dip</dimen>
 
     <!-- ============ QUICK ACTION ============ -->
 <dimen name="popup_horizontal_offset">12dip</dimen>
@@ -97,7 +69,6 @@
 <dimen name="player_button_margin_half">2dip</dimen>
 <dimen name="player_subtitles_popup_width">225dip</dimen>
 
-    
     <!-- based on base/core/res/res/layout/popup_menu_item_layout.xml -->
     
 <dimen name="track_menu_minWidth">147dip</dimen>
@@ -110,21 +81,6 @@
 <dimen name="subtitles_settings_dialog_sample_min_height">75dip</dimen>
 
     <!-- ============ SCRAPER ============ -->
-<dimen name="scraper_selection_spinbar_size">30dip</dimen>
-
-<dimen name="auto_scraper_thumbnail_item_height">63dip</dimen>
-<dimen name="auto_scraper_thumbnail_height">60dip</dimen>
-<dimen name="auto_scraper_thumbnail_width">90dip</dimen>
-<dimen name="auto_scraper_thumbnail_margin_top">1dip</dimen>
-<dimen name="auto_scraper_thumbnail_margin_bottom">1dip</dimen>
-<dimen name="auto_scraper_thumbnail_margin_left">1dip</dimen>
-
-<dimen name="auto_scraper_poster_item_height">138dip</dimen>
-<dimen name="auto_scraper_poster_height">135dip</dimen>
-<dimen name="auto_scraper_poster_width">90dip</dimen>
-<dimen name="auto_scraper_poster_margin_top">1dip</dimen>
-<dimen name="auto_scraper_poster_margin_bottom">1dip</dimen>
-<dimen name="auto_scraper_poster_margin_left">1dip</dimen>
 
     <!-- ============ ALBUMART EXTRACTION ============ -->
 

@@ -16,33 +16,16 @@
 
 <resources>
     <!-- The following 4 values are to be used here and there in the video info layout, for consistancy -->
-    <dimen name="video_info_margin_quarter">4dip</dimen>
-    <dimen name="video_info_margin_half">8dip</dimen>
     <dimen name="video_info_margin_simple">16dip</dimen>
-    <dimen name="video_info_margin_double">32dip</dimen>
 
     <dimen name="video_info_cardview_top_margin">20dip</dimen>
-    <dimen name="video_info_action_button_padding_vertical">10dip</dimen>
     <dimen name="video_info_small_text">14sp</dimen>
     <dimen name="video_info_medium_text">18sp</dimen>
-    <dimen name="video_info_big_text">22sp</dimen>
-    <dimen name="video_info_very_big_text">30sp</dimen>
-
-    <dimen name="video_info_poster_width">180dip</dimen>
-    <dimen name="video_info_poster_height">270dip</dimen>
-    
-    <dimen name="video_info_poster_chooser_width">120dip</dimen>
-    <dimen name="video_info_poster_chooser_height">180dip</dimen>
 
     <!-- This is for A80 and A101 portrait -->
     <!-- item = image + (2 x margin) -->
-    <dimen name="video_info_backdrop_chooser_item_width">140dip</dimen>
-    <dimen name="video_info_backdrop_chooser_item_height">80dip</dimen>
-    <dimen name="video_info_backdrop_chooser_image_margin">2dip</dimen>
     <dimen name="video_info_backdrop_chooser_image_width">178dip</dimen>
     <dimen name="video_info_backdrop_chooser_image_height">100dip</dimen>
 
     <!-- size used for pre-scaling the images, config independant -->
-    <dimen name="video_info_backdrop_chooser_image_width_max">256dip</dimen>
-    <dimen name="video_info_backdrop_chooser_image_height_max">144dip</dimen>
 </resources>
