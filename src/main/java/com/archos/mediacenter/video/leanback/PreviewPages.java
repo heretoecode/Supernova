@@ -2705,6 +2705,7 @@ public final class PreviewPages extends FrameLayout {
      * The shared toolbar gives what it holds a box at rest; library buttons are plain until focused (RULES §12).
      */
     private void keepOwnLook(TextView button) {
+        button.setCompoundDrawablePadding(dp(9));
         SupernovaStyle.applyPlainButton(button);
     }
 

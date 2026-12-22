@@ -242,6 +242,7 @@ final class FileRows
     void note(LinearLayout column, String words)
     {
         TextView note = text(words, 13.5f, FilesPage.SECOND_LINE);
+        note.setSingleLine(false);
         LayoutParams size = new LayoutParams(-2, -2);
         size.bottomMargin = SupernovaStyle.dp(context, 12);
         column.addView(note, size);
