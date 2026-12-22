@@ -56,7 +56,6 @@
     <string name="recently_added_videos">Nyligen tillagda</string>
     <string name="recently_played">Nyligen spelade</string>
     <string name="recently_played_videos">Nyligen spelade</string>
-    <string name="video_lists">Spellistor</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">Extern</string>
     <string name="internal_storage">Intern</string>
@@ -72,32 +71,19 @@
     <string name="network_cling">UPNP (Experimentell)</string>
     <string name="root_storage">Intern lagring</string>
     <!-- VIDEO -->
-    <string name="videos">Videor</string>
     <string name="all_videos">Alla videor</string>
     <string name="not_played_yet_videos">Ej spelade</string>
     <string name="video_folder">Mappar</string>
-    <string name="movies">Filmer</string>
-    <string name="animes">Animationer</string>
     <string name="all_movies">Alla filmer</string>
     <string name="all_movies_format">Alla filmer -  %d</string>
     <string name="all_animes_format">Animationsfilmer -  %d</string>
     <string name="all_collections">Alla samlingar</string>
     <string name="all_collections_format">Alla samlingar -  %d</string>
     <string name="movies_by_alpha">Filmer alfabetiskt</string>
-    <string name="movies_by_genre">Filmer efter genre</string>
-    <string name="movies_by_rating">Filmer efter betyg</string>
-    <string name="movie_collections">Samlingar</string>
-    <string name="anime_collections">Animesamlingar</string>
-    <string name="movies_by_year">Filmer efter år</string>
-    <string name="all_tv_shows">TV-serier</string>
     <string name="all_tvshows">Alla TV-serier</string>
     <string name="all_animes">Alla animerade filmer</string>
-    <string name="all_animes_row">Alla animeringar</string>
-    <string name="all_animeshows">Alla animerade TV-serier</string>
     <string name="animes_by_alpha">Animerade filmer alfabetiskt</string>
-    <string name="animes_by_genre">Animerade filmer efter genre</string>
     <string name="animes_by_rating">Animerade filmer efter betyg</string>
-    <string name="animes_by_year">Animerade filmer efter år</string>
     <string name="all_tvshows_format">Alla TV-serier - %d</string>
     <string name="not_watched_tvshows_format">Inte sedd -  %d</string>
     <string name="all_animeshows_format">Animerade TV-serier - %d</string>
@@ -156,7 +142,6 @@
     <string name="you_have_no_recently_played_video">Ingen nyligen spelade videor</string>
     <string name="you_have_no_video">Inga videor</string>
     <string name="you_have_no_video_yet">Söker efter videor&#8230;</string>
-    <string name="you_have_no_movies">Inga filmer</string>
     <string name="you_have_no_animes">Inga animeringsfilmer</string>
     <string name="you_have_no_movie_collections">Inga samlingar</string>
     <string name="you_have_no_anime_collections">Inga anime-samlingar</string>
@@ -170,8 +155,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">Media Center</string>
     <string name="view_mode">Visningsläge</string>
-    <string name="switch_to_list">Lista</string>
-    <string name="switch_to_grid">Rutnät</string>
     <!-- VideoPlayer -->
     <string name="player_loading_video">Laddar video\u2026</string>
     <string name="player_audio_track_toast">Ljudspår:</string>
@@ -243,7 +226,6 @@
     <string name="subtitles_wizard_cache">Cacheminne</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">Hämta undertexter online</string>
-    <string name="toast_subloader_service_unreachable">undertext-server-avbrott</string>
     <string name="dialog_subloader_copying">Kopierar undertexter…</string>
     <!-- Subtitle Settings Dialog -->
     <!-- Subtitle Delay Dialog -->
@@ -257,12 +239,8 @@
     <string name="ftp_shortcut_list_empty">För att skapa genvägar till dina favoritmappar väljer du \"%s\" i det översta åtgärdsfältet när du bläddrar på en server.</string>
     <string name="indexed_folders">Indexerade mappar</string>
     <string name="ftp_shortcuts">FTP genvägar</string>
-    <string name="add_to_indexed_folders">Indexerade mappar</string>
     <string name="add_to_library">Lägg till i bibliotek</string>
     <string name="add_all_items_to_library">Lägg till alla videor till biblioteket direkt?</string>
-    <string name="indexed_folder_added">Mappen %s har lagts till i biblioteket</string>
-    <string name="remove_from_indexed_folders">Ta bort från bibliotek</string>
-    <string name="indexed_folder_removed">Mappen %s borttagen från biblioteket</string>
     <string name="indexed_folders_list_empty">Inga nätverksmappar indexeras för närvarande.\n\nDu kan lägga till innehållet i en nätverksmapp till biblioteket genom att bläddra till den här mappen och välja \"%s\" i åtgärdsfältet överst.</string>
     <string name="indexed_folders_list_empty_ftp">Inga ftp-mappar indexeras för närvarande.</string>
     <string name="open_indexed_folder">"Öppna"</string>

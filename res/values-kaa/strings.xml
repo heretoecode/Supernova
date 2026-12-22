@@ -46,14 +46,12 @@
     <!-- The string used in main storage list -->
     <string name="network_storage">Tarmaq</string>
     <!-- VIDEO -->
-    <string name="videos">Videolar</string>
     <string name="all_videos">Barlıq videolar</string>
     <string name="video_folder">Papkalar</string>
     <string name="all_collections">Barlıq toplamlar</string>
     <string name="all_collections_format">Barlıq toplamlar - %d</string>
     <string name="not_watched_movies_format">Kórilmedi - %d</string>
     <string name="not_watched_animes_format">Kórilmedi - %d</string>
-    <string name="movie_collections">Toplamlar</string>
     <string name="not_watched_tvshows_format">Kórilmedi - %d</string>
     <string name="date_view_week">Hápte</string>
     <string name="date_view_month">Ay</string>
@@ -83,7 +81,6 @@
     <!-- VIDEO COVER ROLL -->
     <string name="you_have_no_video">Videolar joq</string>
     <!-- Media Center -->
-    <string name="switch_to_list">Dizim</string>
     <!-- VideoPlayer -->
     <string name="floating_player_play">Qoyıw</string>
     <string name="floating_player_pause">Pauza</string>
@@ -125,7 +122,6 @@
     <!-- Shortcuts -->
     <string name="ssh_prompt">FTP túri</string>
     <string name="add_to_library">Kitapxanaǵa qosıw</string>
-    <string name="remove_from_indexed_folders">Kitapxanadan alıp taslaw</string>
     <string name="open_indexed_folder">"Ashıw"</string>
     <string name="last_rescan_never">Heshqashan</string>
     <string name="ssh_password">Parol</string>
@@ -165,7 +161,6 @@
     <string name="leanback_weblinks_header">Siltemeler</string>
     <string name="leanback_action_more_details">Kóbirek maǵlıwmat</string>
     <string name="leanback_scrap">Maǵlıwmattı alıw</string>
-    <string name="leanback_scrap_choose_the_description">Maǵlıwmattı tańlaw</string>
     <string name="view_more">Kóbirek kóriw</string>
     <string name="rate_us_title">☆ Bizdi qollap-quwatlań</string>
     <string name="create_new_list">Jańa dizim jaratıw</string>

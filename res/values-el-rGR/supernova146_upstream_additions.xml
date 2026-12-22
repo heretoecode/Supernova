@@ -1,8 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" xmlns:ns1="http://schemas.android.com/tools">
-  <string name="new_and_unwatched">Νέο για να παρακολουθήσετε</string>
   <string name="new_and_unwatched_videos">Νέο για να παρακολουθήσετε</string>
-  <string name="keep_watching">Συνεχίστε να παρακολουθείτε</string>
   <string name="keep_watching_videos">Συνεχίστε να παρακολουθείτε</string>
   <string name="non_scraped_videos_format">Βίντεο από τα οποία δεν έχουν ανακτηθεί πληροφορίες - %d</string>
   <plurals name="n_episodes_watched">
@@ -107,13 +105,10 @@
   <string name="share_folders_smb_disable_udp_discovery_summary">Απενεργοποιήστε την ανακάλυψη UDP εάν αντιμετωπίζετε ασταθές Wi-Fi σε ορισμένες συσκευές (π.χ. Fire 10 HD).</string>
   <string name="share_folders_smb_disable_mdns_discovery">Απενεργοποίηση εντοπισμού SMB mDNS</string>
   <string name="share_folders_smb_disable_mdns_discovery_summary">Απενεργοποιήστε την ανακάλυψη mDNS εάν αντιμετωπίζετε ασταθές Wi-Fi σε ορισμένες συσκευές.</string>
-  <string name="connection_abnormally_long">Η σύνδεση φαίνεται ασυνήθιστα μεγάλη. Θα θέλατε να την επαναφέρετε;</string>
   <string name="ask_to_mail_media_DB">Θέλετε να στείλετε μήνυμα στη βάση δεδομένων του βίντεο στην ομάδα ανάπτυξης Nova, προκειμένου να τους βοηθήσετε να ελέγξουν ένα σφάλμα;\n\nΤα αρχεία βίντεο (φυσικά) δεν θα αποσταλούν, αλλά η πλήρης λίστα των ονομάτων θα αποσταλεί.</string>
   <string name="zipping_library_before_mailing">Συμπίεση του αντιγράφου της βιβλιοθήκης πριν την αποστολή...</string>
   <string name="zipped_library_mail_subject">Αντίγραφο βάσης δεδομένων του Nova</string>
   <string name="sort_by_release_date_desc">Ταξινόμηση κατά ημερομηνία κυκλοφορίας (νεότερη πρώτα)</string>
-  <string name="sort_by_size_asc">Ταξινόμηση κατά μέγεθος (μικρότερη πρώτα)</string>
-  <string name="sort_by_size_desc">Ταξινόμηση κατά μέγεθος (μεγαλύτερο πρώτα)</string>
   <string name="dec_unknown">Άγνωστη αποκωδικοποίηση</string>
   <string name="dec_android">Android MediaPlayer</string>
   <string name="audio_decoder_choice_title">Επιλογή αποκωδικοποιητή ήχου</string>
@@ -214,7 +209,6 @@
   <string name="media_library_import_confirm_title">⚠️ ΕΠΙΒΕΒΑΙΩΣΗ ΠΛΗΡΟΥΣ ΑΝΤΙΚΑΤΑΣΤΑΣΗΣ</string>
   <string name="media_library_import_warning">ΠΡΟΕΙΔΟΠΟΙΗΣΗ: ΠΛΗΡΗΣ ΑΝΤΙΚΑΤΑΣΤΑΣΗ ⚠️\n\nΑυτή η ενέργεια θα ΔΙΑΓΡΑΨΕΙ ΠΛΗΡΩΣ την τρέχουσα βιβλιοθήκη πολυμέσων σας και θα την αντικαταστήσει με το αντίγραφο ασφαλείας.\n\nΌλα τα τρέχοντα δεδομένα θα ΧΑΘΟΥΝ ΟΡΙΣΤΙΚΑ:\n• Όλα τα μεταδεδομένα ταινιών/τηλεοπτικών σειρών που έχουν ανακτηθεί\n• Όλες οι αποθηκευμένες αφίσες και εικόνες φόντου\n• Όλη η πρόοδος και το ιστορικό προβολής\n• Όλα τα διαπιστευτήρια δικτύου (SMB/FTP/SFTP/WebDAV)\n• Όλες οι συντομεύσεις/σελιδοδείκτες δικτύου\n• Όλες οι προσαρμοσμένες ρυθμίσεις και τροποποιήσεις\n\nΑυτή η ενέργεια ΔΕΝ μπορεί να αναιρεθεί!\n\nΗ εφαρμογή θα επανεκκινήσει αυτόματα μετά την εισαγωγή.\n\nΕίστε απολύτως βέβαιοι ότι θέλετε να συνεχίσετε;</string>
   <string name="media_library_import_button_confirm">ΝΑΙ, ΔΙΑΓΡΑΦΗ ΚΑΙ ΑΝΤΙΚΑΤΑΣΤΑΣΗ</string>
-  <string name="not_available_during_media_scanning">Μη διαθέσιμο κατά τη σάρωση πολυμέσων.</string>
   <string name="hdr_capability">Δυνατότητα οθόνης HDR:</string>
   <string name="hdmi_audio_capabilities">Δυνατότητες ήχου δέκτη HDMΙ:</string>
   <string name="spdif_audio_capabilities">Δυνατότητες ήχου S/PDIF:</string>

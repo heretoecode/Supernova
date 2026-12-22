@@ -56,7 +56,6 @@
     <string name="recently_added_videos">נוספו לאחרונה</string>
     <string name="recently_played">הופעלו לאחרונה</string>
     <string name="recently_played_videos">הופעלו לאחרונה</string>
-    <string name="video_lists">רשימות ניגון</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">חיצוני</string>
     <string name="internal_storage">פנימי</string>
@@ -72,12 +71,9 @@
     <string name="network_cling">UPNP (ניסיוני)</string>
     <string name="root_storage">אחסון פנימי</string>
     <!-- VIDEO -->
-    <string name="videos">וידאו</string>
     <string name="all_videos">כל הוידאו</string>
     <string name="not_played_yet_videos">לא הופעל עדיין</string>
     <string name="video_folder">תיקיות</string>
-    <string name="movies">סרטים</string>
-    <string name="animes">אנימציות</string>
     <string name="all_movies">כל הסרטים</string>
     <string name="all_movies_format">כל הסרטים - %d</string>
     <string name="all_animes_format">סרטי אנימציה - %d</string>
@@ -86,35 +82,21 @@
     <string name="not_watched_movies_format">לא נצפו - %d</string>
     <string name="not_watched_animes_format">לא נצפו - %d</string>
     <string name="movies_by_alpha">סרטים לפי א\"ב</string>
-    <string name="movies_by_genre">סרטים לפי ז\'אנר</string>
-    <string name="movies_by_rating">סרטים לפי דרוג</string>
-    <string name="movie_collections">אוספים</string>
-    <string name="anime_collections">אוספי אנימה</string>
-    <string name="movies_by_year">סרטים לפי שנה</string>
-    <string name="all_tv_shows">סדרות</string>
     <string name="all_tvshows">כל הסדרות</string>
     <string name="all_animes">כל סרטי האנימציה</string>
-    <string name="all_animes_row">כל האנימציות</string>
-    <string name="all_animeshows">כל סדרות האנימציה</string>
     <string name="animes_by_alpha">סרטי אנימציה לפי א\"ב</string>
-    <string name="animes_by_genre">סרטי אנימציה לפי ז\'אנר</string>
     <string name="animes_by_rating">סרטי אנימציה לפי דרוג</string>
-    <string name="animes_by_year">סרטי אנימציה לפי שנה</string>
     <string name="all_tvshows_format">כל הסדרות - %d</string>
     <string name="not_watched_tvshows_format">לא נצפו - %d</string>
     <string name="all_animeshows_format">סדרות אנימציה - %d</string>
     <string name="not_watched_animeshows_format">לא נצפו - %d</string>
     <string name="all_seasons">כל העונות</string>
     <string name="tvshows_by_alpha">סדרות לפי א\"ב</string>
-    <string name="tvshows_by_genre">סדרות לפי ז\'אנר</string>
-    <string name="tvshows_by_rating">סדרות לפי דירוג</string>
     <string name="animation_shows_by_alpha">סדרות אנימציה לפי א\"ב</string>
-    <string name="episodes_by_date">פרקים לפי תאריך</string>
     <string name="date_view_week">שבוע</string>
     <string name="date_view_month">חודש</string>
     <string name="date_view_year">שנה</string>
     <string name="all_movies_and_tv_shows">סרטים וסדרות</string>
-    <string name="non_scraped_videos">קבצי וידאו ללא מידע מדיה</string>
     <string name="cannot_open_video">לא ניתן לפתוח וידאו זה</string>
     <string name="confirm_delete">האם אתה בטוח שברצונך למחוק אותו?</string>
     <string name="deleting">אנא המתן בזמן המחיקה…</string>
@@ -220,7 +202,6 @@
     <string name="you_have_no_recently_played_video">לא הופעל וידאו לאחרונה</string>
     <string name="you_have_no_video">אין וידאו</string>
     <string name="you_have_no_video_yet">מחפש וידאו&#8230;</string>
-    <string name="you_have_no_movies">אין סרטים</string>
     <string name="you_have_no_animes">אין סרטי אנימציה</string>
     <string name="you_have_no_movie_collections">אין אוספים</string>
     <string name="you_have_no_anime_collections">אין אוספי אנימה</string>
@@ -247,8 +228,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">מרכז המדיה</string>
     <string name="view_mode">מצב תצוגה</string>
-    <string name="switch_to_list">רשימה</string>
-    <string name="switch_to_grid">רשת</string>
     <!-- VideoPlayer -->
     <string name="player_track">רצועה</string>
     <string name="player_loading_video">טוען וידאו\u2026</string>
@@ -355,18 +334,11 @@
     <string name="subtitles_wizard_cache">מטמון</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">קבל כתוביות באופן מקוון</string>
-    <string name="toast_subloader_service_unreachable">הופסק שירות חיפוש כתוביות</string>
     <string name="dialog_subloader_copying">מעתיק כתוביות…</string>
-    <string name="dialog_subloader_fails">כתוביות לא נמצאו עבור:</string>
-    <string name="dialog_subloader_nonetwork_title">אין חיבור אינטרנט</string>
-    <string name="dialog_subloader_nonetwork_message">חיבור אינטרנט נדרש ע\"מ להוריד כתוביות</string>
-    <string name="dialog_subloader_connecting">מתחבר אל www.opensubtitles.com…</string>
     <string name="opensubtitles_quota_download_remaining">מכסת הורדה של OpenSubtitles: נותר %1$d/%2$d</string>
     <string name="dialog_subloader_credentials">פרטי משתמש Opensubtitles</string>
     <string name="dialog_subloader_credentials_empty">עליך לציין שם משתמש וסיסמה תקפים!</string>
-    <string name="toast_subloader_credentials_empty">הזן את פרטי משתמש ה-opensubtitles שלך בהגדרות, על מנת שתוכל להוריד כתוביות</string>
     <string name="toast_subloader_login_failed">פרטי משתמש opensubtitles לא נכונים, או שהשרות לא זמין</string>
-    <string name="toast_subloader_quota_exceeded">חריגה ממכסת ההורדה של OpenSubtitles</string>
     <string name="opensubtitles_quota_reset_time_remaining">מכסה מתאפסת תוך %s</string>
     <!-- Subtitle Settings Dialog -->
     <string name="subtitle_sample_text">\"דוגמא\"</string>
@@ -408,16 +380,12 @@
     <string name="ftp_shortcut_list_empty">כדי ליצור קיצורי דרך לתיקיות מרוחקות מועדפות, בחר \"%s\" בתפריט הראשי כאשר אתה מדפדף בשרת.</string>
     <string name="indexed_folders">תיקיות מקוטלגות</string>
     <string name="ftp_shortcuts">קיצורי דרך של FTP</string>
-    <string name="add_to_indexed_folders">הוסף לקטלוג התיקיות</string>
     <string name="add_to_library">הוסף לספרייה</string>
     <string name="add_all_items_to_library">להוסיף מייד את כל קבצי הוידאו לסיפרייה?</string>
     <string name="invalid_host">מבנה לא תקין של כתובת שרת</string>
     <string name="invalid_port">מבנה לא תקין של ערוץ</string>
     <string name="invalid_path">מבנה לא תקין של נתיב</string>
     <string name="shortcut_folder_added">תיקייה %s נוספה כקיצור דרך</string>
-    <string name="indexed_folder_added">התיקייה %s התווספה לקטלוג התיקיות</string>
-    <string name="remove_from_indexed_folders">הסר מקטלוג התיקיות</string>
-    <string name="indexed_folder_removed">התיקייה %s הוסרה מקטלוג התיקיות</string>
     <string name="indexed_folders_list_empty">אין תיקיות רשתיות בקטלוג התיקיות.\n\nבאפשרותך להוסיף את תוכנה של תיקייה רשתית לספרייה באמצעות כניסה לתיקייה זו ובחירת \"%s\" בסרגל הכלים העליון.</string>
     <string name="indexed_folders_list_empty_ftp">אין כרגע תיקיות FTP מקוטלגות.</string>
     <string name="indexed_folders_list_empty_network">אין כרגע תיקיות רשת מקוטלגות.</string>
@@ -546,7 +514,6 @@
     <string name="share_folders_smb_disable_udp_discovery_summary">השבת גילוי דרך UDP במקרה של Wi-Fi לא יציב במכשירים מסוימים (למשל Fire 10 HD).</string>
     <string name="share_folders_smb_disable_mdns_discovery">השבת גילוי SMB דרך mDNS</string>
     <string name="share_folders_smb_disable_mdns_discovery_summary">השבת גילוי דרך mDNS במקרה של Wi-Fi לא יציב במכשירים מסוימים.</string>
-    <string name="connection_abnormally_long">ההתחברות נמשכת זמן רב מאד. האם תרצה לאתחל את התהליך?</string>
     <string name="connection_reset">איפוס</string>
     <!-- Info dialog, not indexed file -->
     <string name="video_browser_index_file">הוסף לספרייה</string>
@@ -560,13 +527,9 @@
     <string name="zipping_library_before_mailing">דוחס עותק של הסיפרייה לפני השליחה…</string>
     <string name="zipped_library_mail_subject">Nova Video Database Dump</string>
     <string name="zipped_library_mail_text">תאר בבקשה את הבעיה שבה נתקלת\n\n</string>
-    <string name="sort_mode">שיטת המיון</string>
     <string name="sort_by_name_asc">מיין לפי שם (א - ת)</string>
-    <string name="sort_by_name_desc">מיין לפי שם (ת - א)</string>
     <string name="sort_by_year_asc">מיין לפי שנה (ישן קודם)</string>
     <string name="sort_by_year_desc">מיין לפי שנה (חדש קודם)</string>
-    <string name="sort_by_date_asc">מיין לפי תאריך (ישן קודם)</string>
-    <string name="sort_by_date_desc">מיין לפי תאריך (חדש קודם)</string>
     <string name="sort_by_duration_asc">מיין לפי משך (קצר קודם)</string>
     <string name="sort_by_duration_desc">מיין לפי משך (ארוך קודם)</string>
     <string name="sort_by_genre_asc">מיין לפי ז\'אנר (א - ת)</string>
@@ -579,8 +542,6 @@
     <string name="sort_by_date_premiered_asc">מיין לפי תאריך בכורה (ישן קודם)</string>
     <string name="sort_by_date_aired_desc">מיין לפי תאריך שידור (חדש קודם)</string>
     <string name="sort_by_recently_added_episode_desc">פרקים שנוספו לאחרונה קודם</string>
-    <string name="sort_by_size_asc">מיין לפי גודל (קטן קודם)</string>
-    <string name="sort_by_size_desc">מיין לפי גודל (גדול קודם)</string>
     <string name="dec_choice_title">בחר מפענח</string>
     <string name="dec_choice_summary">העדפה מתקדמת, תיתכן פגיעה בפיענוח הוידאו.</string>
     <string name="dec_hw_omx">פענוח בחומרה (IOMX עם swbuf)</string>
@@ -685,14 +646,8 @@
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="show_all">כל הוידאו</string>
     <string name="hide_seen">לא נצפו</string>
-    <string name="search_results">תוצאות החיפוש</string>
-    <string name="no_results_found">לא נמצאו תוצאות.</string>
-    <string name="no_results_found_show_helper">עבור סדרה, ציין עונה ופרק בצורה \"S01E01\"</string>
-    <string name="leanback_video_info_custom_search_file_hint">"סרט או סדרה S01E01"</string>
     <string name="activate_private_mode">הפעל מצב פרטי</string>
     <string name="deactivate_private_mode">הפסק מצב פרטי</string>
-    <string name="private_mode_is_on">מצב פרטי מופעל</string>
-    <string name="private_mode_is_off">מצב פרטי מופסק</string>
     <string name="private_mode">מצב פרטי</string>
     <string name="private_mode_description">במצב פרטי, התכונות הבאות מושבתות:\n
         - קיטלוג אוטומטי ואיסוף מידע אוטומטי של קבצים מנוגנים\n
@@ -700,7 +655,6 @@
         - נקודת חזרה\n
         - סנכרון עם Trakt</string>
     <string name="dont_show_again">אל תציג שוב</string>
-    <string name="leanback_browsing" comment="header for network, internal, usb, sdcard">רשת וקבצים</string>
     <string name="leanback_subtitles_integrated">מובנות</string>
     <string name="leanback_subtitles_external">חיצוניות</string>
     <string name="leanback_posters_header">פוסטרים</string>
@@ -712,12 +666,9 @@
     <string name="leanback_weblinks_header">קישורים</string>
     <string name="leanback_action_more_details">פרטים נוספים</string>
     <string name="leanback_scrap">קבל מידע</string>
-    <string name="leanback_scrap_choose_the_description">בחר מידע</string>
-    <string name="leanback_scrap_choose_the_description_for">"בחר מידע עבור \"%s\""</string>
     <string name="leanback_scrap_searching_tvshow_hint">שם של סדרה</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_legacy_ui">ממשק מקורי</string>
-    <string name="leanback_hint_long_press_on_back">רמז: לחיצה ארוכה על מקש חזור תסגור את סייר הקבצים</string>
     <string name="leanback_archos_video_webview">Nova Video WebView</string>
     <string name="file_access_error">לא ניתן לגשת לקובץ</string>
     <string name="interface_size">גודל ממשק</string>
@@ -726,7 +677,6 @@
     <string name="interface_size_small">קטן (hdpi)</string>
     <string name="interface_size_standard">רגיל (xhdpi)</string>
     <string name="interface_size_large">גדול (xxhdpi)</string>
-    <string name="rescan">סריקה מחדש</string>
     <string name="rescan_description">סרוק מחדש תיקיות מקוטלגות כדי להוסיף תוכן חדש לסיפרייה</string>
     <string name="rescan_now">סרוק מחדש עכשיו</string>
     <string name="rescan_now_description">סריקה מחדש ידנית</string>
@@ -768,26 +718,22 @@
     <string name="db_export_in_progress">ייצוא מסד הנתונים מתבצע</string>
     <string name="system">מערכת</string>
     <string name="keep_setting">שמור הגדרה זו גלובלית</string>
-    <string name="select_sub_file"><![CDATA[לא נמצאו כתוביות מדויקות עבור הקובץ <font color=#29b6f6><i>%s</i></font><br />אנא נסה מתוך הרשימה:]]></string>
     <string name="sleep_timer_title">טיימר שינה</string>
     <string name="sleep_timer_description">הפסק וידאו אחרי: </string>
     <string name="picture_in_picture">תמונה בתוך תמונה</string>
     <string name="cast">הקרנה</string>
     <string name="cast_audio_background">השמע לא יעבוד כאשר Nova Video Player רץ ברקע</string>
-    <string name="help_faq">עזרה / שאלות נפוצות</string>
     <string name="provider_folders">ענן</string>
     <string name="rate_us">אם אתה אוהב את האפליקציה, אנא תמוך בנו עם דירוג של 5 כוכבים</string>
     <string name="rate_us_title">☆ תמוך בנו</string>
     <string name="create_new_list">צור רשימה חדשה</string>
     <string name="add_to_list">הוסף לרשימה</string>
     <string name="no_resume_available">אין נקודת המשך זמינה כרגע</string>
-    <string name="no_list_detected">לא זוהתה רשימה. ניתן ליצור רשימה על ידי הוספת פריטים ישירות ממידע הוידאו, או על ידי סינכרון עם חשבון Trakt שלך.</string>
     <string name="remove_from_list">הסר מהרשימה</string>
     <string name="warning_swdec">אזהרה: פענוח בחומרה מושבת!</string>
     <string name="list_title">כותרת רשימה</string>
     <string name="loading">טוען…</string>
     <string name="refreshrate_failed">קביעת קצב הרענון המבוקש נכשלה</string>
-    <string name="sponsor">תן חסות</string>
     <string name="enable_sponsor_title">אפשר קישור מתן חסות</string>
     <string name="enable_sponsor_summary">אפשר קישור מתן חסות עבור תרומות: כל תמיכה עוזרת.</string>
     <string name="upgrade_info">מידע שדרוג</string>

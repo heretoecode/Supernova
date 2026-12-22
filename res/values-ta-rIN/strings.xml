@@ -56,7 +56,6 @@
     <string name="recently_added_videos">சமீபத்தில் சேர்க்கப்பட்டது</string>
     <string name="recently_played">சமீபத்தில் விளையாடியது</string>
     <string name="recently_played_videos">சமீபத்தில் விளையாடியது</string>
-    <string name="video_lists">இசைப்பட்டியல்கள்</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">வெளி</string>
     <string name="internal_storage">உள்</string>
@@ -72,16 +71,10 @@
     <string name="network_cling">UPNP (பரிசோதனை)</string>
     <string name="root_storage">அகச் சேமிப்பகம்</string>
     <!-- VIDEO -->
-    <string name="videos">காணொளிகள்</string>
     <string name="all_videos">அனைத்து காணொளிகள்</string>
     <string name="not_played_yet_videos">பார்க்காத காணொளிகள்</string>
     <string name="video_folder">கோப்புரைகள்</string>
-    <string name="movies">திரைப்படம்</string>
-    <string name="animes">அனிமேஷன்</string>
     <string name="all_movies">அனைத்து திரைப்படங்கள்</string>
-    <string name="movie_collections">குழுமங்கள்</string>
-    <string name="movies_by_year">வருட வாரியான படங்கள்</string>
-    <string name="all_tv_shows">டிவி நிகழ்ச்சிகள்</string>
     <string name="all_tvshows">அனைத்து டிவி நிகழ்ச்சிகள்</string>
     <string name="resume">தொடரவும்</string>
     <string name="bookmark">புத்தகக்குறிகள்</string>
@@ -127,8 +120,6 @@
     <!-- VIDEO COVER ROLL -->
     <string name="you_have_no_video">வீடியோக்கள் இல்லை</string>
     <!-- Media Center -->
-    <string name="switch_to_list">பட்டியல்</string>
-    <string name="switch_to_grid">கட்டம்</string>
     <!-- VideoPlayer -->
     <string name="player_audio_track_toast">ஆடியோ டிராக்:</string>
     <string name="pref_audio_parameters_title">ஒலி</string>
