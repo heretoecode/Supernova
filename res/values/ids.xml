@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <item name="settingsFragment" type="id"/>
     <item name="number" type="id"/>
     <item name="preview_settings_return" type="id"/>
     <item name="about_code_link" type="id"/>

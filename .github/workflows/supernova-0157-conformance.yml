@@ -1,6 +1,6 @@
 name: Supernova 0.157 unsigned conformance
 # The app of this branch, its libraries at the commits in libraries.json and the engine pinned in
-# engine-supernova159.release.json. Checks the APK is 0.159.6 (1612).
+# engine-supernova159.release.json. Checks the APK is 0.160.1 (1613).
 on:
   push:
     branches: [claude/supernova-github-access-yfhe89]
@@ -85,16 +85,16 @@ jobs:
           test "${#apks[@]}" = 1
           analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
           test "$("$analyzer" manifest application-id "${apks[0]}")" = app.supernova.player
-          test "$("$analyzer" manifest version-name "${apks[0]}")" = 0.159.6
-          test "$("$analyzer" manifest version-code "${apks[0]}")" = 1612
+          test "$("$analyzer" manifest version-name "${apks[0]}")" = 0.160.1
+          test "$("$analyzer" manifest version-code "${apks[0]}")" = 1613
           python3 .github/build/verify-supernova155-native-apk.py --apk "${apks[0]}" --evidence "$RUNNER_TEMP/engine-evidence/packaging-inputs.json" | tee build/native155-apk.txt
           mkdir -p "$GITHUB_WORKSPACE/delivery"
-          cp "${apks[0]}" "$GITHUB_WORKSPACE/delivery/Supernova_0.159.6_unsigned.apk"
+          cp "${apks[0]}" "$GITHUB_WORKSPACE/delivery/Supernova_0.160.1_unsigned.apk"
           python3 - "$GITHUB_WORKSPACE/delivery" <<'PYREC'
           import glob,hashlib,json,subprocess,sys
           import xml.etree.ElementTree as ET
           from pathlib import Path
-          d=Path(sys.argv[1]);apk=d/'Supernova_0.159.6_unsigned.apk'
+          d=Path(sys.argv[1]);apk=d/'Supernova_0.160.1_unsigned.apk'
           def suite(pattern):
               t=f=e=s=0;classes=set()
               for x in glob.glob(pattern,recursive=True):
@@ -107,7 +107,7 @@ jobs:
           lint_errors=0
           for x in glob.glob('build/reports/lint-results*.xml'):
               lint_errors+=sum(1 for i in ET.parse(x).getroot().iter('issue') if i.get('severity') in ('Error','Fatal'))
-          rec={'schema':1,'version_name':'0.159.6','version_code':1612,'application_id':'app.supernova.player',
+          rec={'schema':1,'version_name':'0.160.1','version_code':1613,'application_id':'app.supernova.player',
                'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                'signed':False,'apk_sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),'apk_bytes':apk.stat().st_size,
                'unit':{k:app[k] for k in ('tests','failures','errors','skipped')},'unit_classes':app['classes'],

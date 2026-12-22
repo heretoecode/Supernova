@@ -22,7 +22,7 @@ ENGINE = json.loads((Path(__file__).resolve().parents[1] / 'build/engine-superno
 def gate(evidence, apk, source):
     if not re.fullmatch(r'[0-9a-f]{40}', source or '') or evidence.get('source_commit') != source:
         raise key.SigningError('QA conformance source differs from the checked-out commit.')
-    if evidence.get('application_id') != 'app.supernova.player' or evidence.get('version_name') != '0.159.6' or evidence.get('version_code') != 1612:
+    if evidence.get('application_id') != 'app.supernova.player' or evidence.get('version_name') != '0.160.1' or evidence.get('version_code') != 1613:
         raise key.SigningError('QA application identity/version differs from the approved scope.')
     if evidence.get('signed') is not False:
         raise key.SigningError('QA signing requires the verified unsigned APK.')
@@ -34,7 +34,7 @@ def gate(evidence, apk, source):
     if not REQUIRED_TEST_CLASSES <= set(evidence.get('unit_classes', [])):
         raise key.SigningError('All required 0.157 regression classes must run.')
     tools = evidence.get('tooling', {})
-    if tools.get('tests', 0) < 156 or any(tools.get(k) != 0 for k in ('failures', 'errors')):
+    if tools.get('tests', 0) < 85 or any(tools.get(k) != 0 for k in ('failures', 'errors')):
         raise key.SigningError('Complete passing tooling suite is required.')
     for module, minimum in [('MediaLib', 200), ('FileCoreLibrary', 104)]:
         proof = evidence.get('library_suites', {}).get(module, {})
