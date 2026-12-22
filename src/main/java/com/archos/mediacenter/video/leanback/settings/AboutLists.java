@@ -88,6 +88,7 @@ final class AboutLists
         COMPONENT_LINES.put("jsch-mwiede", "Opens SFTP servers");
         COMPONENT_LINES.put("jspecify", "Helps catch mistakes while the app is built");
         COMPONENT_LINES.put("libass", "Draws styled subtitles");
+        COMPONENT_LINES.put("libdovi", "Keeps Dolby Vision colours right");
         COMPONENT_LINES.put("libmysofa", "Makes surround sound work in headphones");
         COMPONENT_LINES.put("libpng", "Draws colour pictures inside fonts");
         COMPONENT_LINES.put("libunibreak", "Breaks subtitle lines in the right places");
@@ -185,7 +186,7 @@ final class AboutLists
     static String group(String name, String role)
     {
         String words = (name + " " + role).toLowerCase(Locale.ROOT);
-        for (String player : new String[] {"ffmpeg", "dav1d", "opus", "libmysofa", "avos", "audiocompress",
+        for (String player : new String[] {"ffmpeg", "dav1d", "opus", "libmysofa", "libdovi", "avos", "audiocompress",
                                            "deinterlace", "exoplayer", "media3", "native engine"})
         {
             if (words.contains(player))
