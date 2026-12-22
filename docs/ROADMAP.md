@@ -386,7 +386,7 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
 
 ### To discuss
 
-- Release notes: proper notes for every version (0.156 has two vague lines)
+- [Settled 19 Nov: every APK gets its own notes and What's New entry, CLAUDE.md] Release notes
 - Request titles not in the library through Seerr, from Search (owner, 25 Nov; joins Discovery in Search; 30 Nov: also TV gaps and film collections)
 - Coming to your library (Sonarr's calendar on Home), Arriving now (download progress), Space saver (remove watched,
   quota shown) (30 Nov; with Seerr)
@@ -396,8 +396,7 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
 
 ### Planned
 
-- Newer NOVA engine stack, as its own version (checked 19 Nov: our engine is NOVA's of 4 Nov, 29 changes behind:
-  Dolby Vision profile 7 → 8.1 and profile 5, picture-subtitle position and size, HDR metadata)
+- [Built in 0.159.6, the engine build, 22 Dec] Newer NOVA engine stack
 - Make the repository private; private Releases page
 - “Going public” checklist (history, titles, privacy, diagnostics cut back)
 - Supernova’s own TMDB key
@@ -406,7 +405,7 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
 
 - **Google developer verification for sideloading: look into before the 2027 worldwide rollout** (15 Dec)
 - Updates through Obtainium (publish APKs as GitHub Releases) · in-app update check after 0.160
-- Supernova screensaver (designed)
+- [Approved for building 22 Dec: under Ready] Supernova screensaver
 - Picture in picture could return
 - Documentation website
 - Built-in OMDb key (ratings without your own key)
@@ -414,7 +413,7 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
 
 ### Old ideas (concept only)
 
-- Launcher channels on the home screen [now a feature to discuss, 12 Dec: "Supernova on the Shield's home screen"]
+- [Approved for building 22 Dec: under Ready] Launcher channels on the home screen
 - [Replaced by users and tags, 2 Dec: now under Ready, `USERS_TAGS.md`] Profiles
 - Person pages
 - More than one custom library page
