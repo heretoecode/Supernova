@@ -188,11 +188,13 @@ public class Supernova141UiTest {
                     list.scrollToPosition(position);
                     settle(pages);
                     View item = manager.findViewByPosition(position);
-                    assertNotNull(item);
-                    // The card can be re-bound while its poster arrives (failed three runs in four on 9-10 Dec):
-                    // find it again and ask once more, so the test measures the settling, not that race.
-                    boolean focused = item.requestFocus();
+                    // The card can be re-bound while its poster arrives (failed three runs in four on 9-10 Dec), and a
+                    // refresh landing now returns the page to the row that last had focus, as it should (22 Dec; a
+                    // remote never scrolls without focus): go to the row and ask again, so the test measures the
+                    // settling, not those races.
+                    boolean focused = item != null && item.requestFocus();
                     for (int retry = 0; retry < 5 && !focused; retry++) {
+                        list.scrollToPosition(position);
                         settle(pages);
                         item = manager.findViewByPosition(position);
                         focused = item != null && item.requestFocus();
