@@ -155,7 +155,7 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
 - **Advanced: removed (owner, 2 Dec);** its rows move to Playback › Picture, Playback › Streaming and Audio › Sound
   (see the review's 2 Dec note).
 
-## System › Screensaver (redrawn 22 Dec; awaiting the owner's check)
+## System › Screensaver (redrawn 22 Dec; approved for building 22 Dec)
 The Supernova screensaver (approved design `settings/16`–`17`, parked 5 Nov) redrawn on today's rules:
 `screensaver-v2/tv/01`–`02` (Drive "2026-12-22 Supernova screensaver v2"). Appearance is gone, so its rows sit in
 **System** as a **Screensaver** group after General: **Supernova screensaver** ("Your library's pictures when the TV

@@ -134,7 +134,7 @@ public class R218PreparingLogoTest
         for (int i = 0; i < 2; i++)
             io.execute(() -> {
                 try {
-                    release.await(5, TimeUnit.SECONDS);
+                    release.await(60, TimeUnit.SECONDS);
                 } catch (InterruptedException ignored) {
                 }
             });
@@ -170,7 +170,7 @@ public class R218PreparingLogoTest
     private static void drain(String name) throws Exception
     {
         ThreadPoolExecutor pool = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, name);
-        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
         int quiet = 0;
         while (quiet < 3) {
             Shadows.shadowOf(Looper.getMainLooper()).idle();

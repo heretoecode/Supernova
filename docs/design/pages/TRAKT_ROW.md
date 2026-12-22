@@ -1,5 +1,8 @@
 # Page sheet: Trakt list row (Home)
 
+**Approved for building (owner, 22 Dec 2026)** ahead of the owner's look at the redrawn mock-ups; small
+adjustments may follow and are made on `claude/features-0161`.
+
 The one place to build the Trakt list row from. Designed 16 Nov (`trakt-list-row/trakt-optB-*`); redrawn and approved on
 today's rules 30 Nov (`trakt-list-row/tv-v3/01`–`05`, Drive "2026-11-30 Trakt list row v3", latest of each). **Redrawn 21 Dec** on today's rules:
 `trakt-list-row/tv-v4/01`–`05`, `03b` (Drive "2026-12-21 Trakt list row v4"), awaiting the owner's check; see the last

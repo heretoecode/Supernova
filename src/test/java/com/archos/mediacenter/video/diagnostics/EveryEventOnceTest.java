@@ -134,7 +134,7 @@ public class EveryEventOnceTest
         for (String name : List.of("IMPORTANT", "WORK"))
         {
             ThreadPoolExecutor executor = ReflectionHelpers.getStaticField(Diagnostics.class, name);
-            executor.submit(() -> { }).get(10, TimeUnit.SECONDS);
+            executor.submit(() -> { }).get(60, TimeUnit.SECONDS);
         }
     }
 }

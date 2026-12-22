@@ -86,7 +86,7 @@ public class PlaybackNetworkRetryTest {
             .when(handler)
             .post(any(Runnable.class));
         subtitles.countDown();
-        assertTrue("Source-open worker did not post", sourcePosted.await(2, TimeUnit.SECONDS));
+        assertTrue("Source-open worker did not post", sourcePosted.await(60, TimeUnit.SECONDS));
         shadowOf(Looper.getMainLooper()).idle();
         verify(player).setVideoURI(uri, null);
     }

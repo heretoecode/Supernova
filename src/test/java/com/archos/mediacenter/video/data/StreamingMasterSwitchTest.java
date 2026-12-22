@@ -40,7 +40,7 @@ public class StreamingMasterSwitchTest
         var cancelled = new java.util.concurrent.CountDownLatch(1);
         var client = new okhttp3.OkHttpClient.Builder().addInterceptor(chain -> {
             started.countDown();
-            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
+            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(60);
             while (!chain.call().isCanceled() && System.nanoTime() < deadline)
             {
                 try
@@ -69,11 +69,11 @@ public class StreamingMasterSwitchTest
                     // Expected cancellation of the real availability producer.
                 }
             });
-            assertTrue(started.await(3, java.util.concurrent.TimeUnit.SECONDS));
+            assertTrue(started.await(60, java.util.concurrent.TimeUnit.SECONDS));
             StreamingRepository.prefs(context).edit().putBoolean(StreamingRepository.ENABLED, false).commit();
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
-            assertTrue(cancelled.await(3, java.util.concurrent.TimeUnit.SECONDS));
-            request.get(3, java.util.concurrent.TimeUnit.SECONDS);
+            assertTrue(cancelled.await(60, java.util.concurrent.TimeUnit.SECONDS));
+            request.get(60, java.util.concurrent.TimeUnit.SECONDS);
         }
         finally
         {

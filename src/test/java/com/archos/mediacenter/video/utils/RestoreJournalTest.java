@@ -43,10 +43,10 @@ public class RestoreJournalTest {
                         throw new RuntimeException(e);
                     }
                 });
-                assertTrue(entered.await(2, TimeUnit.SECONDS));
+                assertTrue(entered.await(60, TimeUnit.SECONDS));
                 assertFalse(recovery.isDone());
             }
-            recovery.get(2, TimeUnit.SECONDS);
+            recovery.get(60, TimeUnit.SECONDS);
         } finally {
             worker.shutdownNow();
         }

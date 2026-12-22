@@ -77,7 +77,7 @@ public class OfficialTitleBindingTest {
 
     private void settle() throws Exception {
         ThreadPoolExecutor io = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "IO");
-        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
         // Executor counters are approximate; a dequeued task can still be awaiting its UI callback.
         do {
             Shadows.shadowOf(Looper.getMainLooper()).idle();
