@@ -11,7 +11,7 @@ import com.archos.mediacenter.utils.introdb.IntroSegments;
  */
 public final class SeriesPlaybackChoices
 {
-    private static final String FILE = "supernova_series_playback";
+    public static final String FILE = "supernova_series_playback";
 
     /** The skipping choice of the series now playing, or null to use the everyday setting. */
     private static volatile SegmentSkippingPolicy.Mode skipOverride;

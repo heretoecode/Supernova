@@ -18,6 +18,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -32,6 +36,7 @@ public final class ForeignPartsOverlay
 {
     public static final String KEY = "supernova_translate_other_languages";
     static final String TAG = "player.foreign-parts";
+    private static final Executor WORKER = Executors.newSingleThreadExecutor();
     private static final Pattern TIME = Pattern.compile(
         "(\\d{1,2}):(\\d{2}):(\\d{2})[,.](\\d{1,3})\\s*-->\\s*(\\d{1,2}):(\\d{2}):(\\d{2})[,.](\\d{1,3})");
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -84,36 +89,56 @@ public final class ForeignPartsOverlay
     }
 
     /**
-     * Starts the overlay when the setting is on and a foreign-parts file sits beside a video on this device, unless
-     * that file is already the chosen subtitle. Returns null when there is nothing to show.
+     * Shows the overlay when the setting is on and a foreign-parts file sits beside a video on this device, unless
+     * that file is already the chosen subtitle. The folder and the file are read on a worker (a big folder on a USB
+     * drive held the first picture up); {@code ready} is told on the screen's thread, and only when there is
+     * something to show and the video is still {@code wanted}.
      */
-    static ForeignPartsOverlay start(ViewGroup root, Uri video, String chosenPath, LongSupplier position)
+    static void start(ViewGroup root, Uri video, String chosenPath, LongSupplier position, BooleanSupplier wanted,
+                      Consumer<ForeignPartsOverlay> ready)
     {
         if (root == null || video == null || !enabled(root.getContext()))
         {
-            return null;
+            return;
         }
         String path = "file".equals(video.getScheme()) || video.getScheme() == null ? video.getPath() : null;
-        File found = path == null ? null : find(new File(path));
+        if (path == null)
+        {
+            return;
+        }
+        WORKER.execute(() -> {
+            List<Cue> cues = beside(new File(path), chosenPath);
+            if (cues.isEmpty())
+            {
+                return;
+            }
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (!wanted.getAsBoolean())
+                {
+                    return;
+                }
+                ForeignPartsOverlay overlay = new ForeignPartsOverlay(root, cues, position);
+                overlay.run();
+                ready.accept(overlay);
+            });
+        });
+    }
+
+    /** What the foreign-parts file beside the video says; empty when there is none, or it is the chosen subtitle. */
+    static List<Cue> beside(File video, String chosenPath)
+    {
+        File found = find(video);
         if (found == null || chosenPath != null && Uri.decode(chosenPath).endsWith(found.getName()))
         {
-            return null;
+            return List.of();
         }
         try
         {
-            String body = read(found);
-            List<Cue> cues = parseSrt(body);
-            if (cues.isEmpty())
-            {
-                return null;
-            }
-            ForeignPartsOverlay overlay = new ForeignPartsOverlay(root, cues, position);
-            overlay.run();
-            return overlay;
+            return parseSrt(read(found));
         }
         catch (Exception unreadable)
         {
-            return null;
+            return List.of();
         }
     }
 

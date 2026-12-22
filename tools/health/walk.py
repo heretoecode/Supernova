@@ -17,7 +17,8 @@ from remote import ask, focus, memory, press, settled, shell, state
 
 BAR = "semantic:topnav."
 TABS = "semantic:tabs."
-GROUPS = "semantic:settings:category:"
+PLAY = "semantic:details.action.play"
+SETTINGS_TABS = "settings.tab."
 PLACES = ["home", "movies", "tv", "custom", "network", "search", "settings"]
 NAMES = {"home": "Home", "movies": "Movies", "tv": "TV Shows", "custom": "Your own page", "network": "Files",
          "search": "Search", "settings": "Settings"}
@@ -126,62 +127,36 @@ class Walk:
             time.sleep(4)
             self.dumps.append({"after": where, "file": target})
 
-    def tabbed(self, name):
-        """A page with tabs: each tab opened from the row, and its rows walked."""
+    def tabbed(self, name, tabs=TABS):
+        """A page with tabs (Files, Settings): each tab opened from the row, and its rows walked."""
         where = NAMES[name]
         if not self.place(name):
             return
         settled()
         opened = False
         for key in ("down", "up", "up"):
-            if focus().startswith(TABS):
+            if focus().startswith(tabs):
                 break
             press(key)
         for _ in range(8):
             now = state()
             at = focus(now)
-            if not at.startswith(TABS):
+            if not at.startswith(tabs):
                 # Right of the last tab is the page's own button (Scan library): the end of the row
                 if not opened:
                     self.problem(where, "the tab row does not have focus; it is on " + at)
                 break
             opened = True
-            name = now["focus"].get("words") or at.removeprefix(TABS)
+            name = now["focus"].get("words") or at.removeprefix(tabs)
             self.stop(f"{where} › {name}", ["down", "down", "down", "down", "up"])
             for _ in range(12):
-                if focus().startswith(TABS):
+                if focus().startswith(tabs):
                     break
                 press("up")
             press("right")
             if focus() == at:
                 break
         self.left(where)
-
-    def settings(self):
-        """Settings has its groups down the left: each one opened, and its rows walked."""
-        if not self.place("settings"):
-            return
-        settled()
-        seen = set()
-        for _ in range(12):
-            for _ in range(4):
-                if focus().startswith(GROUPS):
-                    break
-                press("left")
-            at = focus()
-            if not at.startswith(GROUPS):
-                self.problem("Settings", "Left did not reach the groups; it is on " + at)
-                break
-            if at in seen:
-                break
-            seen.add(at)
-            self.stop("Settings › " + at.removeprefix(GROUPS), ["right", "down", "down", "down", "up"])
-            for _ in range(4):
-                if focus() == at:
-                    break
-                press("left")
-            press("down")
-        self.left("Settings")
 
     def film(self):
         """The first film's Details, its tabs, then the player and back."""
@@ -203,16 +178,18 @@ class Walk:
         press("down", "down", pause=0.8)
         press("ok", pause=2.0)
         self.stop("Show Details", ["down", "right", "right", "down", "down", "right", "up"])
-        press("ok", pause=2.0)
-        self.stop("Episode Details", ["down", "right", "left", "up"])
+        self.player("Episode player")
         self.left("Show Details")
 
     def player(self, where):
         """Plays the test clip: starts, pauses, seeks, opens the settings panel and leaves."""
-        for _ in range(12):
-            if any(word in focus() for word in ("Play", "Resume")):
+        for key in ("up", "up", "up", "left", "left", "left"):
+            if focus() == PLAY:
                 break
-            press("up", "left")
+            press(key)
+        if focus() != PLAY:
+            self.problem(where, "Play was not reached; focus is on " + focus())
+            return
         press("ok", pause=1.0)
         started = time.time()
         for _ in range(40):
@@ -252,7 +229,7 @@ class Walk:
         if self.place("search"):
             self.stop("Search", ["ok", "left", "ok", "down", "ok", "right", "right", "right", "right", "right", "right"])
             self.left("Search")
-        self.settings()
+        self.tabbed("settings", SETTINGS_TABS)
 
 
 def main():

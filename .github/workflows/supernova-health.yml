@@ -39,7 +39,7 @@ jobs:
           print('build=' + ('no' if asked else 'yes'))
           print('run=' + str(asked or os.environ['GITHUB_RUN_ID']))
           print('checks=' + json.dumps(request.get('checks', ['walk', 'monkey'])))
-          print('gpus=' + json.dumps(request.get('gpus', ['swiftshader_indirect'])))
+          print('gpus=' + json.dumps(request.get('gpus', ['swangle_indirect'])))
           PYRUN
       - name: Java21
         if: steps.which.outputs.build == 'yes'
