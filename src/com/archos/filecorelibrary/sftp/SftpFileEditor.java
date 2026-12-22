@@ -93,7 +93,7 @@ public class SftpFileEditor  extends FileEditor{
     private InputStream openInputStream(long from, ReadOptions options) throws JSchException, SftpException
     {
         try (TransportOperationTrace operation = TransportOperationTrace.begin(
-            TransportReadObserver.Protocol.SFTP))
+            TransportReadObserver.Protocol.SFTP, mUri))
         {
             try
             {

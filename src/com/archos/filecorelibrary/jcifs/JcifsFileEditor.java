@@ -70,7 +70,7 @@ public class JcifsFileEditor extends FileEditor{
     public InputStream getInputStream() throws IOException
     {
         try (TransportOperationTrace operation = TransportOperationTrace.begin(
-            TransportReadObserver.Protocol.SMB))
+            TransportReadObserver.Protocol.SMB, mUri))
         {
             try
             {
@@ -92,7 +92,7 @@ public class JcifsFileEditor extends FileEditor{
     public InputStream getInputStream(long from) throws Exception
     {
         try (TransportOperationTrace operation = TransportOperationTrace.begin(
-            TransportReadObserver.Protocol.SMB))
+            TransportReadObserver.Protocol.SMB, mUri))
         {
             try
             {

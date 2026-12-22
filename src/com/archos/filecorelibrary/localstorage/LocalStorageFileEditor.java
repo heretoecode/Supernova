@@ -24,12 +24,15 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.system.ErrnoException;
+import android.system.OsConstants;
 
 import com.archos.filecorelibrary.ExtStorageManager;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.FileUtils;
 import com.archos.filecorelibrary.FileUtilsQ;
 import com.archos.filecorelibrary.MetaFile2;
+import com.archos.filecorelibrary.TransportOperationTrace;
 import com.archos.environment.ArchosUtils;
 
 import org.slf4j.Logger;
@@ -74,7 +77,24 @@ public class LocalStorageFileEditor extends FileEditor {
     }
 
     public InputStream getInputStream() throws FileNotFoundException {
-        return new FileInputStream(new File(mUri.getPath()));
+        try (TransportOperationTrace read = TransportOperationTrace.drive(mUri)) {
+            try {
+                return read.observe(new FileInputStream(new File(mUri.getPath())));
+            }
+            catch (FileNotFoundException unopened) {
+                notOpened(read, unopened);
+                throw unopened;
+            }
+        }
+    }
+
+    /** A file that isn't there is an everyday answer; anything else is the drive's fault (0.160.4 item 5). */
+    private static void notOpened(TransportOperationTrace read, FileNotFoundException unopened) {
+        Throwable cause = unopened.getCause();
+        if (cause instanceof ErrnoException && ((ErrnoException) cause).errno == OsConstants.EIO)
+            read.failed(unopened);
+        else
+            read.missing();
     }
 
     // Our FileEditor API throw an exception when the delete fails.
@@ -94,14 +114,24 @@ public class LocalStorageFileEditor extends FileEditor {
 
     @Override
     public InputStream getInputStream(long from) throws Exception {
-        RandomAccessFile raf = new RandomAccessFile(new File(mUri.getPath()), "r");
-        try {
-            raf.seek(from);
-            return Channels.newInputStream(raf.getChannel());
-        } catch (Throwable failure) {
-            try { raf.close(); }
-            catch (Throwable closeFailure) { failure.addSuppressed(closeFailure); }
-            throw failure;
+        try (TransportOperationTrace read = TransportOperationTrace.drive(mUri)) {
+            RandomAccessFile raf;
+            try {
+                raf = new RandomAccessFile(new File(mUri.getPath()), "r");
+            }
+            catch (FileNotFoundException unopened) {
+                notOpened(read, unopened);
+                throw unopened;
+            }
+            try {
+                raf.seek(from);
+                return read.observe(Channels.newInputStream(raf.getChannel()));
+            } catch (Throwable failure) {
+                read.failed(failure);
+                try { raf.close(); }
+                catch (Throwable closeFailure) { failure.addSuppressed(closeFailure); }
+                throw failure;
+            }
         }
     }
 

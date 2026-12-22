@@ -1,5 +1,9 @@
 package com.archos.filecorelibrary;
 
+import android.net.Uri;
+import android.system.ErrnoException;
+import android.system.OsConstants;
+
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -19,21 +23,24 @@ public final class TransportOperationTrace implements AutoCloseable
     public enum Boundary { REQUESTED, OPENED, RESPONSE, RETRY, FIRST_BYTES, WINDOW, EOF, CLOSED, FAILED, TIMEOUT, STOPPED }
     public record Event(long id, TransportReadObserver.Protocol protocol, Boundary boundary, long elapsedNanos,
                         long openNanos, long bytes, long calls, long readNanos, int httpStatus, int explicitRetries,
-                        long windowNanos, long windowBytes, String failure)
+                        long windowNanos, long windowBytes, String failure, String place)
     {
         public Event(long id, TransportReadObserver.Protocol protocol, Boundary boundary, long elapsedNanos,
                      long openNanos, long bytes, long calls, long readNanos, int httpStatus, int explicitRetries,
                      long windowNanos, long windowBytes)
         {
             this(id, protocol, boundary, elapsedNanos, openNanos, bytes, calls, readNanos, httpStatus,
-                 explicitRetries, windowNanos, windowBytes, null);
+                 explicitRetries, windowNanos, windowBytes, null, "");
         }
     }
     private static final AtomicLong IDS = new AtomicLong();
     private static final ThreadLocal<TransportOperationTrace> CURRENT = new ThreadLocal<>();
     private static volatile Function<TransportReadObserver.Protocol, Consumer<Event>> installed;
+    private static volatile Function<Uri, String> places;
+    private static volatile Function<Uri, Consumer<Event>> drives;
     private final Consumer<Event> sink;
     private final TransportReadObserver.Protocol protocol;
+    private final String place;
     private final LongSupplier clock;
     private final TransportOperationTrace previous;
     private final long id = IDS.incrementAndGet();
@@ -54,27 +61,62 @@ public final class TransportOperationTrace implements AutoCloseable
         installed = observer;
     }
 
+    /** 0.160.4: what a server is called in the report: a number of the app's choosing, never its address. */
+    public static void installPlaces(Function<Uri, String> namer)
+    {
+        places = namer;
+    }
+
+    /** 0.160.4: who hears about reads from drives plugged into the box; it answers null for any other file. */
+    public static void installDrives(Function<Uri, Consumer<Event>> observer)
+    {
+        drives = observer;
+    }
+
     public static TransportOperationTrace begin(TransportReadObserver.Protocol protocol)
     {
         return new TransportOperationTrace(protocol, System::nanoTime);
     }
 
+    public static TransportOperationTrace begin(TransportReadObserver.Protocol protocol, Uri uri)
+    {
+        String place = answer(places, uri);
+        return new TransportOperationTrace(protocol, System::nanoTime, answer(installed, protocol),
+                                           place == null ? "" : place);
+    }
+
+    /** A read of a file on the box itself; heard only when the file is on a drive plugged into it. */
+    public static TransportOperationTrace drive(Uri uri)
+    {
+        return new TransportOperationTrace(TransportReadObserver.Protocol.LOCAL, System::nanoTime, answer(drives, uri),
+                                           "");
+    }
+
     TransportOperationTrace(TransportReadObserver.Protocol protocol, LongSupplier clock)
     {
-        this.protocol = protocol;
-        this.clock = clock;
-        Function<TransportReadObserver.Protocol, Consumer<Event>> current = installed;
-        Consumer<Event> selected = null;
+        this(protocol, clock, answer(installed, protocol), "");
+    }
+
+    /** Diagnostics cannot prevent an open. */
+    private static <A, B> B answer(Function<A, B> asked, A about)
+    {
         try
         {
-            if (current != null)
-                selected = current.apply(protocol);
+            return asked == null ? null : asked.apply(about);
         }
         catch (RuntimeException unavailable)
         {
-            // Diagnostics cannot prevent an open.
+            return null;
         }
-        sink = selected;
+    }
+
+    private TransportOperationTrace(TransportReadObserver.Protocol protocol, LongSupplier clock, Consumer<Event> sink,
+                                    String place)
+    {
+        this.protocol = protocol;
+        this.clock = clock;
+        this.sink = sink;
+        this.place = place;
         started = clock.getAsLong();
         previous = CURRENT.get();
         CURRENT.set(this);
@@ -115,6 +157,12 @@ public final class TransportOperationTrace implements AutoCloseable
         this.failure = describe(failure);
         emit(failure instanceof SocketTimeoutException ? Boundary.TIMEOUT :
              failure instanceof InterruptedIOException ? Boundary.STOPPED : Boundary.FAILED);
+    }
+
+    /** The file isn't there: an answer, not a fault. */
+    public void missing()
+    {
+        terminal = true;
     }
 
     public InputStream observe(InputStream input)
@@ -230,7 +278,7 @@ public final class TransportOperationTrace implements AutoCloseable
         {
             sink.accept(new Event(id, protocol, boundary, Math.max(0, now - started), opened, bytes, calls,
                                   readNanos, status, retries, opened < 0 ? -1 : Math.max(0, now - windowAt),
-                                  bytes - windowBytes, failure));
+                                  bytes - windowBytes, failure, place));
         }
         catch (RuntimeException unavailable)
         {
@@ -255,7 +303,9 @@ public final class TransportOperationTrace implements AutoCloseable
                 text.append(" < ");
             text.append(at.getClass().getSimpleName());
             String message = at.getMessage();
-            if (message == null)
+            if (at instanceof ErrnoException)
+                text.append("(").append(OsConstants.errnoName(((ErrnoException) at).errno)).append(")");
+            else if (message == null)
                 text.append("(no message)");
             else if (safe(message))
                 text.append("(").append(message.trim()).append(")");

@@ -87,7 +87,7 @@ public class SmbjFileEditor extends FileEditor {
     @Override public InputStream getInputStream(long from, ReadOptions options) throws Exception
     {
         try (TransportOperationTrace operation = TransportOperationTrace.begin(
-            TransportReadObserver.Protocol.SMBJ))
+            TransportReadObserver.Protocol.SMBJ, mUri))
         {
             try
             {

@@ -189,7 +189,7 @@ public class FtpFileEditor extends FileEditor {
     {
         try (TransportOperationTrace operation = TransportOperationTrace.begin(
             "ftps".equalsIgnoreCase(mUri.getScheme()) ?
-                TransportReadObserver.Protocol.FTPS : TransportReadObserver.Protocol.FTP))
+                TransportReadObserver.Protocol.FTPS : TransportReadObserver.Protocol.FTP, mUri))
         {
             try
             {
@@ -231,7 +231,7 @@ public class FtpFileEditor extends FileEditor {
     {
         try (TransportOperationTrace operation = TransportOperationTrace.begin(
             "ftps".equalsIgnoreCase(mUri.getScheme()) ?
-                TransportReadObserver.Protocol.FTPS : TransportReadObserver.Protocol.FTP))
+                TransportReadObserver.Protocol.FTPS : TransportReadObserver.Protocol.FTP, mUri))
         {
             try
             {

@@ -7,7 +7,7 @@ import java.net.SocketTimeoutException;
 
 /** Optional numeric read observations. Media addresses and exception text never cross this API. */
 public final class TransportReadObserver {
-    public enum Protocol { SMB, SMBJ, SFTP, SSHJ, FTP, FTPS, WEBDAV, WEBDAVS }
+    public enum Protocol { SMB, SMBJ, SFTP, SSHJ, FTP, FTPS, WEBDAV, WEBDAVS, LOCAL }
     public enum Boundary { OPENED, FIRST_BYTES, END_OF_INPUT, CLOSED, FAILED, TIMEOUT, INTERRUPTED }
     public interface Sink { void accept(Boundary boundary,long bytes,long calls,long readNanos,long elapsedNanos); }
     public interface Factory { Sink opened(Protocol protocol); }

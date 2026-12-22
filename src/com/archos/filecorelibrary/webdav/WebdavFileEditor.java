@@ -67,7 +67,7 @@ public class WebdavFileEditor extends FileEditor {
     {
         try (TransportOperationTrace operation = TransportOperationTrace.begin(
             "webdavs".equalsIgnoreCase(mUri.getScheme()) ?
-                TransportReadObserver.Protocol.WEBDAVS : TransportReadObserver.Protocol.WEBDAV))
+                TransportReadObserver.Protocol.WEBDAVS : TransportReadObserver.Protocol.WEBDAV, mUri))
         {
             try
             {

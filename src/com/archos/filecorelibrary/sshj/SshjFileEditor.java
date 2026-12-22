@@ -68,7 +68,7 @@ public class SshjFileEditor extends FileEditor {
     public InputStream getInputStream(long from, ReadOptions options) throws Exception
     {
         try (TransportOperationTrace operation = TransportOperationTrace.begin(
-            TransportReadObserver.Protocol.SSHJ))
+            TransportReadObserver.Protocol.SSHJ, mUri))
         {
             try
             {
