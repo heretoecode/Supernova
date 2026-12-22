@@ -96,4 +96,23 @@ public class FeatureReportsTest
         assertEquals("Trakt list rows: none checked since the last report\n\n",
                      DiagnosticFeatures.traktRows(Collections.singletonList(record("playback_begin"))));
     }
+
+    @Test
+    public void theScreensaverSaysHowLongItRanAndWhatItMissed()
+    {
+        String text = DiagnosticFeatures.screensaver(Arrays.asList(
+            record("screensaver_started", "titles", 412, "every_s", 20),
+            record("screensaver_ended", "minutes", 42, "pictures", 126, "missed", 2),
+            record("screensaver_started", "titles", 412, "every_s", 30)));
+        assertTrue(text, text.contains("Times: 2, 42 min in all, 126 pictures"));
+        assertTrue(text, text.contains("412 titles to choose from, a new one every 30 s"));
+        assertTrue(text, text.contains("Pictures that couldn't be read: 2\n"));
+        assertFalse(text, text.contains("FINDING"));
+        String black = DiagnosticFeatures.screensaver(Arrays.asList(
+            record("screensaver_started", "titles", 412, "every_s", 20),
+            record("screensaver_ended", "minutes", 10, "pictures", 0, "missed", 30)));
+        assertTrue(black, black.contains("No picture was shown · FINDING"));
+        assertEquals("Screensaver: not used since the last report\n\n",
+                     DiagnosticFeatures.screensaver(Collections.singletonList(record("playback_begin"))));
+    }
 }

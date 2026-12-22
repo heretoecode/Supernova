@@ -204,6 +204,19 @@ public final class PreviewIcon extends Drawable {
             // R190: Any year, the one choice with no limit.
             c.drawCircle(7.5f, 12, 4.5f, p);
             c.drawCircle(16.5f, 12, 4.5f, p);
+        } else if (kind.equals("picture")) {
+            // A framed picture: hills with the sun over them (the screensaver).
+            c.drawRoundRect(3, 4, 21, 20, 1.5f, 1.5f, p);
+            line(c, 5, 17, 9.5f, 11, 13, 15, 15.5f, 12.5f, 19, 17);
+            c.drawCircle(15.5f, 8.5f, 1.4f, p);
+        } else if (kind.equals("clock")) {
+            c.drawCircle(12, 12, 9, p);
+            line(c, 12, 7, 12, 12, 15.5f, 14);
+        } else if (kind.equals("stopwatch")) {
+            c.drawCircle(12, 13.5f, 7.5f, p);
+            line(c, 12, 13.5f, 12, 9.5f);
+            line(c, 9.5f, 2.5f, 14.5f, 2.5f);
+            line(c, 12, 2.5f, 12, 6);
         } else if (kind.equals("history")) {
             c.drawArc(3, 3, 21, 21, -90, 290, false, p);
             line(c, 3, 4, 3, 10, 8, 10);

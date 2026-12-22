@@ -13,7 +13,7 @@ final class DiagnosticFeatures
 
     static String all(List<JSONObject> window)
     {
-        return settingUp(window) + traktRows(window);
+        return settingUp(window) + traktRows(window) + screensaver(window);
     }
 
     /** Setting Supernova up on Home: the way taken, and how it ended or where it was left. */
@@ -115,6 +115,48 @@ final class DiagnosticFeatures
             text.append("  Lists chosen in the window: ").append(chosen).append('\n');
         if (unread > 0)
             text.append("  Times Trakt didn't answer the window: ").append(unread).append('\n');
+        return text.append('\n').toString();
+    }
+
+    /** The Supernova screensaver: how often and how long it ran, its pictures, and any that couldn't be shown. */
+    static String screensaver(List<JSONObject> window)
+    {
+        int times = 0;
+        int ended = 0;
+        long minutes = 0;
+        long pictures = 0;
+        long missed = 0;
+        JSONObject last = null;
+        for (JSONObject record : window)
+        {
+            String event = record.optString("event");
+            if (event.equals("screensaver_started"))
+            {
+                times++;
+                last = record;
+            }
+            else if (event.equals("screensaver_ended"))
+            {
+                ended++;
+                minutes += record.optLong("minutes");
+                pictures += record.optLong("pictures");
+                missed += record.optLong("missed");
+            }
+        }
+        if (times == 0)
+            return "Screensaver: not used since the last report\n\n";
+        StringBuilder text = new StringBuilder("Screensaver\n  Times: ").append(times).append(", ").append(minutes)
+            .append(" min in all, ").append(pictures).append(" pictures\n  Last one ")
+            .append(DiagnosticReportWindow.when(last.optLong("utc_ms"))).append(": ")
+            .append(last.optInt("titles")).append(" titles to choose from, a new one every ")
+            .append(last.optInt("every_s")).append(" s\n");
+        if (last.optInt("titles") == 0)
+            text.append("  No title had a picture · FINDING\n");
+        else if (ended > 0 && pictures == 0)
+            text.append("  No picture was shown · FINDING\n");
+        if (missed > 0)
+            text.append("  Pictures that couldn't be read: ").append(missed)
+                .append(missed > pictures ? " · FINDING\n" : "\n");
         return text.append('\n').toString();
     }
 }

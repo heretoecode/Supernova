@@ -54,6 +54,8 @@ public final class PortableSettingsRegistry {
             "audio_interface_choice audio_decoder_choice force_audio_passthrough_multiple supernova_pcm_speed_engine");
         rules(Category.AUDIO, Type.LANGUAGE, "favAudioLang");
         rules(Category.AUDIO, Type.FLOAT, "save_audio_speed_setting_pref_key");
+        rules(Category.APPEARANCE, Type.CHOICE, "supernova_screensaver_shows supernova_screensaver_every");
+        rules(Category.APPEARANCE, Type.BOOLEAN, "supernova_screensaver_words");
         rules(Category.AUDIO, Type.INT, "pref_audio_filt_int_key");
         rules(Category.AUDIO, Type.BOOLEAN, "pref_audio_filt_night_int_key");
         rules(Category.DIAGNOSTICS, Type.BOOLEAN, "supernova_diagnostic_logging");
@@ -119,6 +121,8 @@ public final class PortableSettingsRegistry {
         choices("parser_sync_mode", "0|1");
         choices("enable_tv_refreshrate_switch_mode", "0|1|2");
         choices("dolby_vision_mode", "auto|off|force");
+        choices("supernova_screensaver_shows", "films|tv|both");
+        choices("supernova_screensaver_every", "10|20|30");
         choices("preview_featured_interval", "8000|12000|20000");
         choices("supernova_resume_choice", "ask|resume|start");
         choices("seek_preview_mode", "off|chapters|frames");

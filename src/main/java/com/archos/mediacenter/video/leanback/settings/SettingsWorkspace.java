@@ -587,6 +587,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "OpenSubtitles": return "sub";
             case "Backup & restore": return "save";
             case "Backup": return "save";
+            case "Screensaver": return "picture";
             case "Diagnostics": return "health";
             case "Advanced": return "advanced";
             default: return "info";

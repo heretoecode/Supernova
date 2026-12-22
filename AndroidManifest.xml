@@ -1095,6 +1095,19 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- The Supernova screensaver (Settings › System › Screensaver): only Android itself may start it. -->
+        <service
+            android:name=".leanback.screensaver.SupernovaDream"
+            android:exported="true"
+            android:icon="${novaIcon}"
+            android:label="@string/nova"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
         <service android:name="com.archos.mediascraper.AutoScrapeService"/>
             <!-- android:foregroundServiceType="dataSync"/>-->
         <service android:name="com.archos.mediascraper.AllCollectionScrapeService"/>

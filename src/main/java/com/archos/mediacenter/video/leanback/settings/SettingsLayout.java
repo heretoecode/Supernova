@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback.settings;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.HideSpoilers;
+import com.archos.mediacenter.video.leanback.screensaver.Screensaver;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -117,6 +118,8 @@ final class SettingsLayout {
              "Ratings", new String[] {"omdb_api_key"});
         page(5,
              "General", new String[] {"ui_lang"},
+             "Screensaver", new String[] {Screensaver.OPEN, Screensaver.SHOWS, Screensaver.EVERY,
+                                          Screensaver.WORDS},
              "Backup", new String[] {"supernova_backup_what", AutoBackup.KEY, "supernova_backups_folder",
                                      "supernova_backup_now", "supernova_restore"},
              "Diagnostics", new String[] {"supernova_diagnostic_logging", Diagnostics.KEEP_WEEKS,
@@ -246,6 +249,11 @@ final class SettingsLayout {
         copy("trakt_force_push", "Send everything to Trakt again", "Fixes Trakt when it has missed something");
         copy("trakt_force_pull", "Fetch everything from Trakt again", "Fixes Supernova when it has missed something");
         copy("omdb_api_key", "OMDb ratings key", "For Rotten Tomatoes and Metacritic scores");
+        copy(Screensaver.OPEN, "Supernova screensaver",
+             "Your library's pictures when the TV is idle; choose it in Android's settings");
+        copy(Screensaver.SHOWS, "Shows", "Pictures from these titles");
+        copy(Screensaver.EVERY, "Change picture every", "With a slow drift and a cross-fade");
+        copy(Screensaver.WORDS, "Show the title and clock", "Small, in the bottom corners");
         copy("supernova_backup_what", "What to back up", "Everything, settings only, or pick the parts");
         copy(com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY, "Also translate other languages · Experimental",
              "Shows a foreign-parts subtitle file beside the video together with your subtitles");
@@ -269,6 +277,7 @@ final class SettingsLayout {
 
         VERBS.put("export_diagnostic_report", "Save");
         VERBS.put("supernova_backup_now", "Back up");
+        VERBS.put(Screensaver.OPEN, "Open Android settings   ›");
         VERBS.put("supernova_backups_folder", "Change");
         VERBS.put("supernova_diagnostic_clear", "Clear");
         VERBS.put("supernova_clear_history", "Clear");
@@ -372,6 +381,10 @@ final class SettingsLayout {
         ICONS.put("trakt_wipe", "discard");
         ICONS.put("omdb_api_key", "trophy");
         ICONS.put("ui_lang", "language");
+        ICONS.put(Screensaver.OPEN, "picture");
+        ICONS.put(Screensaver.SHOWS, "film");
+        ICONS.put(Screensaver.EVERY, "stopwatch");
+        ICONS.put(Screensaver.WORDS, "clock");
         ICONS.put("supernova_backup_what", "select");
         ICONS.put(AutoBackup.KEY, "history");
         ICONS.put("supernova_backups_folder", "folder");

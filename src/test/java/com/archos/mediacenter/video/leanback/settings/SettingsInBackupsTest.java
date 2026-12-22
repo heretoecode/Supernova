@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.HideSpoilers;
 import com.archos.mediacenter.video.leanback.PlayWhichCopy;
+import com.archos.mediacenter.video.leanback.screensaver.Screensaver;
 import com.archos.mediacenter.video.player.ForeignPartsOverlay;
 import com.archos.mediacenter.video.player.HearingSubtitles;
 import com.archos.mediacenter.video.player.PlaybackLimits;
@@ -45,7 +46,7 @@ public class SettingsInBackupsTest
         "export_manual_prefkey", "supernova_clear_history", "supernova_clear_search_history", "(JustWatch)",
         "trakt_getfull", "trakt_force_push", "trakt_force_pull", "trakt_wipe", "supernova_backup_what",
         "supernova_backup_now", "supernova_restore", "export_diagnostic_report", "supernova_diagnostic_clear",
-        "supernova_streaming_links_test");
+        "supernova_streaming_links_test", Screensaver.OPEN);
     /** The switch shown is the other way round of {@code subtitles_hide_default}, which is the one kept. */
     private static final Set<String> SHOWN_THE_OTHER_WAY = Set.of("preview_subtitles_by_default");
     /** Sign-ins and keys: never in the settings part of a backup. */
@@ -140,6 +141,9 @@ public class SettingsInBackupsTest
         each(HearingSubtitles.KEY, HearingSubtitles.VALUES);
         each(AutoBackup.KEY, AutoBackup.VALUES);
         each(Diagnostics.KEEP_WEEKS, "1", "2", "4");
+        each(Screensaver.SHOWS, Screensaver.SHOWS_VALUES);
+        each(Screensaver.EVERY, Screensaver.EVERY_VALUES);
+        there(Screensaver.WORDS, false);
         there(ForeignPartsOverlay.KEY, false);
         there(HideSpoilers.KEY, true);
         there(ScanRules.WATCH_DEVICE, false);
