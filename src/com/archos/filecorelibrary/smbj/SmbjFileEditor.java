@@ -20,7 +20,6 @@ import static com.archos.filecorelibrary.FileUtils.getParentDirectoryPath;
 
 import android.net.Uri;
 
-import com.archos.environment.ObservableInputStream;
 import com.archos.environment.ObservableOutputStream;
 import com.archos.filecorelibrary.TransportReadObserver;
 import com.archos.filecorelibrary.TransportOperationTrace;
