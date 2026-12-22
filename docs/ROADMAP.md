@@ -43,6 +43,8 @@ features), with a full walkthrough with the owner then, so it is drawn on the ru
 
 ### To discuss (owner, 16 Nov)
 
+- **Mark a moment (22 Dec):** a quick remote press that stamps the diagnostics report when something looks wrong, so
+  the exact second can be found. To design: which press (a held key, or a row in Settings › System › Diagnostics).
 - **Supernova on the Shield's home screen (owner, 12 Dec; joins FD-004 and NOVA 6.6.9's Continue Watching, #2042):**
   Supernova's own rows on the Shield home screen and its titles in the Shield's Continue Watching row, so pressing a
   title launches Supernova straight to it. **Designed and built with users and tags** (rows follow who's watching).
