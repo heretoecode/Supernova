@@ -52,7 +52,10 @@ Load: 9.1 / 8.2 / 7.3
 "main" prio=5 tid=1 Waiting
   at com.archos.mediacenter.video.Example.wait(Example.java:7)
 
-"other" prio=5 tid=2 Runnable
+"RenderThread" daemon prio=7 tid=2 Native
+  native: #00 libc.so (ioctl+7)
+
+"other" prio=5 tid=3 Runnable
 """
 LEAK = """====================================
 2 APPLICATION LEAKS
@@ -104,6 +107,8 @@ class HealthCheckTests(unittest.TestCase):
         self.assertEqual(1, len(stood))
         self.assertEqual("Load: 9.1 / 8.2 / 7.3", stood[0]["load"])
         self.assertEqual("at com.archos.mediacenter.video.Example.wait(Example.java:7)", stood[0]["main"][1])
+        self.assertEqual(['"RenderThread" daemon prio=7 tid=2 Native', "native: #00 libc.so (ioctl+7)"],
+                         stood[0]["drawing"])
 
     def test_a_kept_page_is_named_with_what_holds_it(self):
         found = report.leaks(LEAK)

@@ -1,15 +1,15 @@
 {
-  "request": 20,
+  "request": 22,
   "note": "Each change on claude/peaceful-gauss-hnrazz starts one emulator health check (supernova-health.yml).",
   "checks": [
     "walk",
-    "monkey",
-    "startup"
+    "monkey"
   ],
   "gpus": [
     "swangle_indirect"
   ],
   "seeds": [
-    2
+    4,
+    5
   ]
 }

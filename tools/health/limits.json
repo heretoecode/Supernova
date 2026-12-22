@@ -1,4 +1,20 @@
 {
-  "enforcing": false,
-  "allowances": []
+  "enforcing": true,
+  "allowances": [
+    {
+      "line": "Cold start to Home",
+      "up_to": 13000,
+      "why": "8923 ms on 22 Dec: the first start after installing, on a machine without a graphics chip; later starts were 1950 to 2241 ms. Over half as much again fails."
+    },
+    {
+      "line": "Slowest page switch",
+      "up_to": 1600,
+      "why": "1081 ms on 22 Dec, Files to TV Shows, drawn by the processor instead of a graphics chip."
+    },
+    {
+      "line": "Freezes",
+      "up_to": 18,
+      "why": "12 on 22 Dec, the longest 2264 ms: pictures drawn by the processor while the library is read. None is allowed on the Shield."
+    }
+  ]
 }

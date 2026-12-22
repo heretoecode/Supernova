@@ -861,27 +861,21 @@ public final class FilesPage extends LinearLayout
         statRow(column, "network", "By connection type", TextUtils.join(" · ", parts), "", false);
     }
 
-    /** "USB", "SMB", "WebDAV", "SFTP", "FTP" or "This device". */
+    /** "USB", "This device", or the connection's plain name ("SMB", "WebDAV", "SFTP", "FTP", "UPnP"). */
     static String sourceKind(android.net.Uri uri)
     {
         String scheme = uri == null || uri.getScheme() == null ? "file" : uri.getScheme().toLowerCase(Locale.ROOT);
         switch (scheme)
         {
-        case "smb":
-            return "SMB";
-        case "webdav":
-        case "webdavs":
         case "https":
         case "http":
             return "WebDAV";
-        case "sftp":
-            return "SFTP";
-        case "ftp":
-        case "ftps":
-            return "FTP";
-        default:
+        case "file":
+        case "content":
             String path = uri == null ? "" : String.valueOf(uri.getPath());
             return path.startsWith("/storage/") && !path.startsWith("/storage/emulated") ? "USB" : "This device";
+        default:
+            return ConnectionLine.kind(scheme);
         }
     }
 

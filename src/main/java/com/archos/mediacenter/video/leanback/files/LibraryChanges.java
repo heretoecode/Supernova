@@ -8,8 +8,10 @@ import android.net.Uri;
 import androidx.preference.PreferenceManager;
 
 import com.archos.mediacenter.utils.ShortcutDbAdapter;
+import com.archos.mediacenter.video.leanback.PreviewAutoScanPolicy;
 import com.archos.mediacenter.video.leanback.PreviewLibraryScan;
 import com.archos.mediacenter.video.leanback.filebrowsing.BrowserSelection;
+import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -46,6 +48,7 @@ public final class LibraryChanges
         }
         if (!selection.changed())
         {
+            finishSetUp(context);
             return true;
         }
         boolean written;
@@ -66,9 +69,31 @@ public final class LibraryChanges
         if (written)
         {
             selection.applied();
-            PreviewLibraryScan.requestAfterChanges(context);
+            if (!finishSetUp(context))
+            {
+                PreviewLibraryScan.requestAfterChanges(context);
+            }
         }
         return written;
+    }
+
+    /**
+     * R293: a library with a folder in it is set up, so scanning may start. Only the old browser's Save & Finish said
+     * so, and on a fresh install the folders added in Files (or put back by a restore) were kept but never looked in.
+     * True when this was the moment: the scan times are set and the first scan has been asked for.
+     */
+    public static boolean finishSetUp(Context context)
+    {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        if (SupernovaLibraryPolicy.configured(context)
+            || preferences.getStringSet(BrowserSelection.ROOTS, Collections.emptySet()).isEmpty())
+        {
+            return false;
+        }
+        preferences.edit().putBoolean("supernova_onboarding_complete", true).commit();
+        PreviewAutoScanPolicy.initialise(context);
+        PreviewLibraryScan.requestAfterChanges(context);
+        return true;
     }
 
     /** True when the library leaves this place out (it or a folder above it was excluded). */

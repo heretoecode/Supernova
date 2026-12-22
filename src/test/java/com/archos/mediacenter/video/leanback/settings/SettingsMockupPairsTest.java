@@ -336,7 +336,7 @@ public class SettingsMockupPairsTest {
         assertNotNull(whatsNew);
         assertTrue("Down from the tab lands on What's New", whatsNew.hasFocus());
         assertNotNull("the newest version on the right", root.findViewWithTag("about.whatsnew"));
-        // 0.160.4's notes start with diagnostics, which has no page of its own (R138).
+        // 0.160.5's notes start with General.
         assertNotNull("its notes grouped by page", root.findViewWithTag("about.group.General"));
         PreviewPagesTest.capture(beside(root, ABOUT + "05-whats-new"), "p120-about-05-whats-new");
         View earlier = root.findViewWithTag("about.left.earlier");

@@ -104,13 +104,17 @@ const panelRows = (f) => '<div style="padding:14px 22px 6px;font-size:30px;font-
 // Supernova's rows each led by the Supernova tile. OK on Play Next plays from where you left off; OK on a row's title
 // opens Supernova on its Details; Back from there returns to the home screen.
 {
-  const T = [['#7b5e3c', '#1e140b'], ['#3b5b7a', '#0f1824'], ['#6a3d5c', '#1a0e17'], ['#3d6a55', '#0d1a14'],
-    ['#7a6a3b', '#1e1a0c'], ['#4a4a7a', '#12122a'], ['#7a3b3b', '#240f0f']];
+  // Some light artwork on purpose: the dark fade baked into the bottom of every picture keeps the words readable.
+  const T = [['#7b5e3c', '#1e140b'], ['#e9e4d8', '#b9c4cf'], ['#6a3d5c', '#1a0e17'], ['#f2efe6', '#d6c39a'],
+    ['#7a6a3b', '#1e1a0c'], ['#dfe7ee', '#a9b8c6'], ['#7a3b3b', '#240f0f']];
   const tile = (x, y, w, hh, t, s, i, prog, f) => `<div class="a" style="left:${x}px;top:${y}px;width:${w}px;` +
     `height:${hh}px;border-radius:10px;overflow:hidden;background:linear-gradient(150deg,${T[i % 7][0]},` +
     `${T[i % 7][1]});${f ? 'box-shadow:0 0 0 4px #fff;' : ''}">` +
-    `<div style="position:absolute;left:16px;bottom:${prog !== undefined ? 22 : 14}px;font-size:22px;` +
-    `font-weight:500">${t}<div style="font-size:17px;font-weight:400;color:#dfe3ea">${s}</div></div>` +
+    '<div style="position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(transparent,' +
+    'rgba(0,0,0,.55) 45%,rgba(0,0,0,.85))"></div>' +
+    `<div style="position:absolute;left:18px;right:18px;bottom:${prog !== undefined ? 28 : 18}px;font-size:23px;` +
+    'font-weight:500;line-height:28px;text-shadow:0 1px 3px rgba(0,0,0,.8)">' +
+    `${t}<div style="font-size:18px;font-weight:400;color:#e6e9ef;margin-top:6px;line-height:22px">${s}</div></div>` +
     (prog !== undefined ? `<div style="position:absolute;left:0;right:0;bottom:0;height:6px;background:` +
       `rgba(255,255,255,.25)"><div style="width:${prog * 100}%;height:6px;background:#fff"></div></div>` : '') +
     '</div>';
