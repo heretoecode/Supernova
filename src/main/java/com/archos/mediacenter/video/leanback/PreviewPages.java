@@ -29,7 +29,6 @@ import androidx.recyclerview.widget.AdapterListUpdateCallback;
 import androidx.recyclerview.widget.ListUpdateCallback;
 import com.archos.mediacenter.utils.ShortcutDbAdapter;
 import com.archos.mediacenter.video.browser.ShortcutDb;
-import com.archos.mediacenter.video.data.ArtworkMemory;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import com.archos.mediacenter.video.leanback.adapter.GenericNetworkShortcutMapper;
@@ -46,9 +45,6 @@ import com.archos.mediacenter.video.utils.SortUtils;
 import com.archos.mediacenter.video.utils.SubtitleDiscovery;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
-import com.squareup.picasso.MemoryPolicy;
-import com.squareup.picasso.Picasso;
-import com.squareup.picasso.RequestCreator;
 import java.util.*;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import java.util.Iterator;
@@ -599,8 +595,7 @@ public final class PreviewPages extends FrameLayout {
         Entry next = candidates.get(Math.floorMod(featuredIndex + 1, candidates.size()));
         if (next.backdrop != null)
             try {
-                // The card's own request, so the card finds it: the whole file used to be decoded (33 MB in 4K).
-                PreviewFeaturedCard.heroArtwork(getContext(), next.backdrop, true).fetch();
+                HeroPictures.fetch(getContext(), next);
             } catch (RuntimeException unavailable) {
                 // Prefetching is best effort; the change still loads the picture as before.
             }
@@ -3274,21 +3269,9 @@ public final class PreviewPages extends FrameLayout {
         if (!isAttachedToWindow() || tab != 0)
             return;
         heroWarmAt = SystemClock.elapsedRealtime();
-        List<Entry> catalogue = featuredCandidates();
-        for (int i = 0; i < Math.min(8, catalogue.size()); i++) {
-            Entry candidate = catalogue.get(Math.floorMod(featuredIndex + i, catalogue.size()));
-            OfficialTitleArtwork.prefetch(getContext(), candidate.media);
-            Uri uri = candidate.backdrop != null ? candidate.backdrop : candidate.media.getPosterUri();
-            if (uri == null)
-                continue;
-            RequestCreator picture =
-                PreviewFeaturedCard.heroArtwork(getContext(), uri, candidate.backdrop != null);
-            if (ArtworkMemory.keepsHero(i, catalogue.size()))
-                picture.fetch();
-            else if (uri.getScheme() != null && uri.getScheme().startsWith("http"))
-                picture.memoryPolicy(MemoryPolicy.NO_STORE).fetch(); // downloaded ahead, not kept decoded
-        }
+        HeroPictures.warm(getContext(), featuredCandidates(), featuredIndex);
     };
+    private final HeroPictures heroPictures = new HeroPictures();
     private final LinkedHashMap<String, PreviewFeaturedCard> heroWindow = new LinkedHashMap<>();
 
     private PreviewFeaturedCard preparedHero(Entry e, View opener) {
@@ -3313,10 +3296,7 @@ public final class PreviewPages extends FrameLayout {
                 activeKey = key;
             keep.add(key);
             OfficialTitleArtwork.prefetch(getContext(), candidate.media);
-            Uri uri = candidate.backdrop != null ? candidate.backdrop : candidate.media.getPosterUri();
-            if (uri != null) {
-                PreviewFeaturedCard.heroArtwork(getContext(), uri, candidate.backdrop != null).fetch();
-            }
+            HeroPictures.fetch(getContext(), candidate);
             if (!heroWindow.containsKey(key)) {
                 PreviewFeaturedCard card =
                     new PreviewFeaturedCard(getContext(), entries, index,
@@ -3337,6 +3317,7 @@ public final class PreviewPages extends FrameLayout {
                 retained.remove();
             }
         }
+        heroPictures.moved(entries, current);
         PreviewFeaturedCard card = heroWindow.get(activeKey);
         card.resetMotion();
         if (card.getParent() instanceof ViewGroup)

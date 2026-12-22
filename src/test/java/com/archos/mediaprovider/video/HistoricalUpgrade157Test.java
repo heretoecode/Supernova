@@ -58,7 +58,7 @@ public class HistoricalUpgrade157Test
             try (VideoOpenHelper helper = new VideoOpenHelper(app))
             {
                 SQLiteDatabase db = helper.getWritableDatabase();
-                assertEquals(65, db.getVersion());
+                assertEquals(66, db.getVersion());
                 try (Cursor row = db.rawQuery("SELECT _data,bookmark,Archos_traktSeen,Archos_hiddenByUser,"
                     + "Supernova_personalVideo FROM files WHERE _id=31", null))
                 {

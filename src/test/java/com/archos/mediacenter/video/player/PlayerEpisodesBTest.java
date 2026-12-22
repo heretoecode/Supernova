@@ -68,6 +68,9 @@ public class PlayerEpisodesBTest
         String columns = names.stream().map(name -> "\"" + name + "\" NUMERIC")
                 .collect(Collectors.joining(","));
         db.execSQL("CREATE TABLE video (" + columns + "," + PersonalVideoActions.COLUMN + " INTEGER)");
+        // The real tables beside the view, as far as a show's pages look things up in them
+        db.execSQL("CREATE VIEW episode AS SELECT _id AS video_id, s_id AS show_episode FROM video");
+        db.execSQL("CREATE VIEW show AS SELECT DISTINCT s_id AS _id, s_online_id FROM video");
         resolver = mock(ContentResolver.class);
         context = mock(Context.class);
         when(context.getContentResolver()).thenReturn(resolver);

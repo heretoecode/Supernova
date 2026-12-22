@@ -74,8 +74,8 @@ public class ArtworkMemoryTest
     public void theCapIsAShareOfTheAppsMemory()
     {
         assertEquals(64 * MB, ArtworkMemory.cacheBytes(512 * MB));
-        assertEquals(32 * MB, ArtworkMemory.cacheBytes(256 * MB));
-        assertEquals("the hero, its neighbours and the rows still fit", 24 * MB, ArtworkMemory.cacheBytes(96 * MB));
+        assertEquals(48 * MB, ArtworkMemory.cacheBytes(384 * MB));
+        assertEquals("the hero, its neighbours and the rows still fit", 36 * MB, ArtworkMemory.cacheBytes(96 * MB));
         assertEquals("never more than a library page needs", 64 * MB, ArtworkMemory.cacheBytes(4096 * MB));
     }
 
@@ -84,14 +84,15 @@ public class ArtworkMemoryTest
     {
         assertTrue(ArtworkMemory.keepsHero(0, 12));
         assertTrue(ArtworkMemory.keepsHero(1, 12));
-        assertFalse(ArtworkMemory.keepsHero(2, 12));
+        assertTrue("its edge shows beside the next one", ArtworkMemory.keepsHero(2, 12));
+        assertFalse(ArtworkMemory.keepsHero(3, 12));
         assertFalse(ArtworkMemory.keepsHero(7, 12));
         assertTrue("the one before the first", ArtworkMemory.keepsHero(11, 12));
         assertTrue(ArtworkMemory.keepsHero(0, 1));
     }
 
     @Test
-    public void homeWithTwelve4KBackdropsKeepsThreeHeroes() throws Exception
+    public void homeKeepsFiveHeroesHoweverManyWereSeen() throws Exception
     {
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try
@@ -102,12 +103,16 @@ public class ArtworkMemoryTest
             host.get().setContentView(screen);
             pages.setSnapshot(films(12));
             settle(screen, 30);
-            ReflectionHelpers.callInstanceMethod(pages, "prefetchNextHero");
-            settle(screen, 10);
-            assertTrue("the fixture's pictures were asked for: " + asked, asked.size() >= 3);
+            for (int press = 0; press < 6; press++)
+            {
+                ReflectionHelpers.callInstanceMethod(pages, "changeFeatured",
+                                                     ReflectionHelpers.ClassParameter.from(int.class, 1));
+                settle(screen, 10);
+            }
+            assertTrue("the fixture's pictures were asked for: " + asked, asked.size() >= 10);
             int hero = TvLayout.heroWidth(host.get()) * TvLayout.heroHeight(host.get()) * 4;
-            assertTrue("held " + cache.size() / 1024 + " KB, a hero is " + hero / 1024 + " KB",
-                       cache.size() <= 3 * hero + 2 * MB);
+            assertTrue("held " + cache.size() / 1024 + " KB, a hero is " + hero / 1024 + " KB: " + asked,
+                       cache.size() <= 5 * hero + 2 * MB);
         }
         finally
         {
