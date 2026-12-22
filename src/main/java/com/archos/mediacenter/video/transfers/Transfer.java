@@ -34,6 +34,8 @@ public final class Transfer
         NONE,
         /** The source doesn't answer: tried again by itself. */
         UNREACHABLE,
+        /** The file is still being written where it comes from: copied by itself once it stays as it is. */
+        CHANGING,
         /** The drive the copy goes to isn't there: tried again by itself. */
         DRIVE_AWAY,
         /** The drive filled up. */

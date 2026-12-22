@@ -133,8 +133,7 @@ public final class TransferWords
     {
         if (transfer.nextTry > now.time)
         {
-            return transfer.why == Transfer.Why.DRIVE_AWAY ? "goes on when its drive is back"
-                                                           : "no answer yet, tries again by itself";
+            return nextTry(transfer.why);
         }
         switch (transfer.hold)
         {
@@ -150,6 +149,21 @@ public final class TransferWords
                 return now.atOnce == 1 ? "one copy at a time" : now.atOnce + " copies at a time";
             default:
                 return transfer.newEpisode ? "new episode" : "about to start";
+        }
+    }
+
+    private static String nextTry(Transfer.Why why)
+    {
+        switch (why)
+        {
+            case DRIVE_AWAY:
+                return "goes on when its drive is back";
+            case CHANGING:
+                return "still being written, tries again by itself";
+            case CHECK_FAILED:
+                return "didn't match, copied again by itself";
+            default:
+                return "no answer yet, tries again by itself";
         }
     }
 

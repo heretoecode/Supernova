@@ -30,6 +30,7 @@ import com.archos.mediacenter.video.people.Titles;
 import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.people.Viewer;
 
+import java.lang.ref.WeakReference;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,8 +55,6 @@ final class CareTags
     static final String SUGGESTED = "suggested";
     /** "New" titles are this recent: four weeks. */
     static final long NEW_FOR_MS = TimeUnit.DAYS.toMillis(28);
-    /** Rows drawn at once; the next ones come up as these are answered. */
-    private static final int ROWS = 40;
 
     /** The Library Care tab. */
     interface Host
@@ -76,6 +75,9 @@ final class CareTags
     private List<Suggestions.NewTag> newTags;
     private int most = SuggestedTags.USUAL;
     private boolean looking;
+    /** When each show's first episode came, and the library that was read from: worked out once for each. */
+    private Map<Long, Long> firstCame = Collections.emptyMap();
+    private WeakReference<Snapshot> cameFrom = new WeakReference<>(null);
 
     CareTags(Context context, FileRows rows, Host host)
     {
@@ -151,18 +153,14 @@ final class CareTags
         {
             return Collections.emptyList();
         }
-        Snapshot whole = library.whole == null ? library : library.whole;
-        Map<Long, Long> came = new HashMap<>();
-        for (Entry episode : whole.episodes)
-        {
-            came.merge(episode.show, episode.added, Math::min);
-        }
+        Map<Long, Long> came = firstCame(library.whole == null ? library : library.whole);
         People people = People.of(context);
         List<Entry> found = new ArrayList<>();
+        long since = TimeUnit.MILLISECONDS.toSeconds(since());
         for (Entry entry : UserViews.everything(library))
         {
             long added = entry.media instanceof Tvshow ? came.getOrDefault(entry.show, entry.added) : entry.added;
-            String title = TimeUnit.SECONDS.toMillis(added) < since() ? null : Titles.of(entry);
+            String title = added < since ? null : Titles.of(entry);
             if (title != null && people.usersOf(title).isEmpty())
             {
                 found.add(entry);
@@ -170,6 +168,21 @@ final class CareTags
         }
         found.sort(Comparator.comparingLong(entry -> -entry.added));
         return found;
+    }
+
+    private Map<Long, Long> firstCame(Snapshot whole)
+    {
+        if (cameFrom.get() != whole)
+        {
+            Map<Long, Long> came = new HashMap<>();
+            for (Entry episode : whole.episodes)
+            {
+                came.merge(episode.show, episode.added, Math::min);
+            }
+            firstCame = came;
+            cameFrom = new WeakReference<>(whole);
+        }
+        return firstCame;
     }
 
     private static List<String> names(List<Entry> entries)
@@ -230,7 +243,7 @@ final class CareTags
             return;
         }
         SimpleDateFormat day = new SimpleDateFormat("d MMM", Locale.UK);
-        for (Entry entry : untagged.subList(0, Math.min(ROWS, untagged.size())))
+        for (Entry entry : FileRows.shown(untagged))
         {
             boolean show = entry.media instanceof Tvshow;
             String line = (show ? "TV show" : (entry.year() > 0 ? entry.year() + " · " : "") + "Movie") + " · added "
@@ -240,24 +253,7 @@ final class CareTags
             rows.actionRow(column, show ? "tv" : "film", PreviewPages.displayName(entry), line, null,
                            Collections.singletonList(tag), false);
         }
-        more(column, untagged.size());
-    }
-
-    /** What is left of a long list, under it. */
-    private void more(LinearLayout column, int count)
-    {
-        if (count > ROWS)
-        {
-            note(column, "and " + (count - ROWS) + " more, as these are done");
-        }
-    }
-
-    private void note(LinearLayout column, String words)
-    {
-        TextView note = rows.text(words, 14, FilesPage.SECOND_LINE);
-        note.setSingleLine(false);
-        note.setPadding(SupernovaStyle.dp(context, 14), SupernovaStyle.dp(context, 14), 0, 0);
-        column.addView(note);
+        rows.more(column, untagged);
     }
 
     private static String count(int count, String what)
@@ -298,10 +294,10 @@ final class CareTags
         if (!titles.isEmpty())
         {
             rows.heading(column, "Titles", "sparkle", true);
-            titles.subList(0, Math.min(ROWS, titles.size())).forEach(one -> title(column, one));
-            more(column, titles.size());
+            FileRows.shown(titles).forEach(one -> title(column, one));
+            rows.more(column, titles);
         }
-        note(column, "Nothing is tagged until you press; a skipped suggestion doesn't come back. Folder rules you set "
+        rows.foot(column, "Nothing is tagged until you press; a skipped suggestion doesn't come back. Folder rules you set "
             + "apply on their own.");
     }
 

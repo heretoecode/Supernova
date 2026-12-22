@@ -35,9 +35,11 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
+import java.io.File;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -124,6 +126,27 @@ public final class UserSwitchTest
     {
         assertTrue(UserSwitch.now(app, user));
         assertEquals(user, Viewer.id(app));
+    }
+
+    /** Android can't write the settings: a folder stands where the file goes, as if the drive were full. */
+    private void nothingCanBeWritten() throws Exception
+    {
+        File kept = new File(app.getDataDir(), "shared_prefs/" + app.getPackageName() + "_preferences.xml");
+        File before = new File(kept.getPath() + ".bak");
+        assertTrue(before.exists() || before.createNewFile());
+        assertTrue(!kept.exists() || kept.delete());
+        assertTrue(new File(kept, "full").mkdirs());
+        assertFalse(prefs.edit().putBoolean("anything", true).commit());
+    }
+
+    @Test
+    public void aFullDriveStillSwitchesForNow() throws Exception
+    {
+        nothingCanBeWritten();
+        watching(alex);
+        Viewer.setFirst(app, me);
+        UserSwitch.open(app);
+        assertEquals("nor does the app fail to open", me, Viewer.id(app));
     }
 
     @Test
@@ -213,6 +236,25 @@ public final class UserSwitchTest
         TraktAccounts.signOut(app, me);
         assertNull(TraktAccounts.name(app, me));
         assertEquals("only that one", "made-up-alex", Trakt.getAccessTokenFromPreferences(prefs));
+    }
+
+    @Test
+    public void aSignInRenewedAsItsUserLeavesIsStillTheirs()
+    {
+        prefs.edit().putString(Trakt.KEY_TRAKT_ACCESS_TOKEN, "made-up-old")
+            .putString(Trakt.KEY_TRAKT_REFRESH_TOKEN, "made-up-spent").commit();
+        Map<String, Object> renewed = Map.of(Trakt.KEY_TRAKT_ACCESS_TOKEN, "made-up-new",
+                                             Trakt.KEY_TRAKT_REFRESH_TOKEN, "made-up-next");
+        watching(alex);
+        UserSwitch.renewed(app, "made-up-spent"::equals, renewed);
+        assertNull("nobody else gets it", Trakt.getAccessTokenFromPreferences(prefs));
+        watching(me);
+        assertEquals("made-up-new", Trakt.getAccessTokenFromPreferences(prefs));
+        assertEquals("made-up-next", prefs.getString(Trakt.KEY_TRAKT_REFRESH_TOKEN, null));
+        UserSwitch.renewed(app, "made-up-spent"::equals, Map.of(Trakt.KEY_TRAKT_ACCESS_TOKEN, "made-up-late"));
+        assertEquals("an answer to nobody's sign-in", "made-up-new", Trakt.getAccessTokenFromPreferences(prefs));
+        UserSwitch.renewed(app, "made-up-next"::equals, Map.of(Trakt.KEY_TRAKT_ACCESS_TOKEN, "made-up-back"));
+        assertEquals("they were back before it came", "made-up-back", Trakt.getAccessTokenFromPreferences(prefs));
     }
 
     @Test

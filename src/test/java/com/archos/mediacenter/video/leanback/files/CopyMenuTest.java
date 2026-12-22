@@ -131,15 +131,15 @@ public class CopyMenuTest
     {
         Transfer copy = TransferScenes.put(queue, "salt", "The Salt Road", "Seedbox", false, 1000);
         Uri address = Uri.parse("smb://nas/films/salt.mkv");
-        assertEquals("Waiting", CopyMenu.pill(address, false, queue.all()));
+        assertEquals("Waiting", CopyMenu.pill(address, false, queue.underWay()));
         copy.state = Transfer.State.COPYING;
         copy.done = 30;
-        assertEquals("Copying · 3%", CopyMenu.pill(address, false, queue.all()));
+        assertEquals("Copying · 3%", CopyMenu.pill(address, false, queue.underWay()));
         assertEquals("its folder says so too", "Copying", CopyMenu.pill(Uri.parse("smb://nas/films"), true,
-                                                                        queue.all()));
-        assertNull("a folder beside it doesn't", CopyMenu.pill(Uri.parse("smb://nas/fil"), true, queue.all()));
+                                                                        queue.underWay()));
+        assertNull("a folder beside it doesn't", CopyMenu.pill(Uri.parse("smb://nas/fil"), true, queue.underWay()));
         copy.state = Transfer.State.FINISHED;
-        assertNull(CopyMenu.pill(address, false, queue.all()));
+        assertNull(CopyMenu.pill(address, false, queue.underWay()));
     }
 
     @Test public void startingACopySaysSoAndUndoTakesItBack() throws Exception

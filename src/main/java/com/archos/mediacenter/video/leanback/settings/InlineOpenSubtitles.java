@@ -31,6 +31,7 @@ import com.archos.mediacenter.video.leanback.PreviewKeyboard;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.archos.mediacenter.video.utils.OpenSubtitlesApiHelper;
 import com.archos.mediacenter.video.utils.OpenSubtitlesCredentialsDialog;
+import com.archos.medialib.SealedText;
 import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -510,7 +511,7 @@ final class InlineOpenSubtitles {
         context.getSharedPreferences(CREDENTIALS, 0)
             .edit()
             .putString(OpenSubtitlesCredentialsDialog.OPENSUBTITLES_USERNAME, user)
-            .putString(OpenSubtitlesCredentialsDialog.OPENSUBTITLES_PASSWORD, secret)
+            .putString(OpenSubtitlesCredentialsDialog.OPENSUBTITLES_PASSWORD, SealedText.seal(secret))
             .apply();
         OpenSubtitlesApiHelper.persistStatus(context, OpenSubtitlesApiHelper.OS_STATUS_OK);
         if (signedIn != null)

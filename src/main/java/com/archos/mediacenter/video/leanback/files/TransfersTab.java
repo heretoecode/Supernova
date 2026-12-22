@@ -41,6 +41,11 @@ final class TransfersTab extends FrameLayout
         Map<String, String> drives();
     }
 
+    /** The headings the copies stand under. */
+    private static final int OK = 0;
+    private static final int NOW = 1;
+    private static final int WAITING = 2;
+    private static final int FINISHED = 3;
     private static final String[] WHILE_WATCHING =
         {TransferRules.PAUSE, TransferRules.SLOW_DOWN, TransferRules.CARRY_ON};
 
@@ -48,7 +53,12 @@ final class TransfersTab extends FrameLayout
     private final TransferSettings settings;
     private final Opens opens;
     private final Map<String, TransferRow> rows = new LinkedHashMap<>();
-    private final Runnable changed = () -> post(this::refresh);
+    private final Runnable refresh = this::refresh;
+    /** Told of every step of every copy, on any thread: one look round on the page's own answers them all. */
+    private final Runnable changed = () -> {
+        removeCallbacks(refresh);
+        post(refresh);
+    };
     private String drawn = "";
     private LinearLayout page;
     private long movieDrive;
@@ -77,6 +87,7 @@ final class TransfersTab extends FrameLayout
     @Override protected void onDetachedFromWindow()
     {
         queue.stopListening(changed);
+        removeCallbacks(refresh);
         super.onDetachedFromWindow();
     }
 
@@ -107,9 +118,11 @@ final class TransfersTab extends FrameLayout
     private static String shape(List<Transfer> copies, List<FollowedSeries> series)
     {
         StringBuilder shape = new StringBuilder();
-        for (Transfer copy : copies)
+        for (int section = OK; section <= FINISHED; section++)
         {
-            shape.append(copy.id).append(section(copy)).append(' ');
+            List<Transfer> all = in(copies, section);
+            shape.append(section).append(' ').append(all.size()).append(' ');
+            FileRows.shown(all).forEach(copy -> shape.append(copy.id).append(' '));
         }
         for (FollowedSeries one : series)
         {
@@ -122,13 +135,27 @@ final class TransfersTab extends FrameLayout
     {
         if (copy.needsLook())
         {
-            return 0;
+            return OK;
         }
         if (copy.active() || copy.state == Transfer.State.PAUSED)
         {
-            return 1;
+            return NOW;
         }
-        return copy.state == Transfer.State.WAITING ? 2 : 3;
+        return copy.state == Transfer.State.WAITING ? WAITING : FINISHED;
+    }
+
+    /** The copies under one heading, as they are listed: the newest finished one first. */
+    private static List<Transfer> in(List<Transfer> copies, int section)
+    {
+        List<Transfer> found = new ArrayList<>();
+        for (Transfer copy : copies)
+        {
+            if (section(copy) == section)
+            {
+                found.add(section == FINISHED ? 0 : found.size(), copy);
+            }
+        }
+        return found;
     }
 
     private void refresh()
@@ -155,13 +182,15 @@ final class TransfersTab extends FrameLayout
         page = new LinearLayout(getContext());
         page.setOrientation(LinearLayout.VERTICAL);
         page.setClipChildren(false);
-        copies(copies, 0, "Needs your OK", "warning");
-        copies(copies, 1, "Copying now", "download");
-        copies(copies, 2, "Waiting", "clock");
+        section(in(copies, OK), "Needs your OK", "warning");
+        section(in(copies, NOW), "Copying now", "download");
+        if (copies.isEmpty())
+        {
+            nothingYet("Copying now", "download");
+        }
+        section(in(copies, WAITING), "Waiting", "clock");
         following(series);
-        java.util.Collections.reverse(copies);
-        copies(copies, 3, "Finished", "check");
-        java.util.Collections.reverse(copies);
+        section(in(copies, FINISHED), "Finished", "check");
         settings();
         words(copies);
         settingsWords();
@@ -193,26 +222,18 @@ final class TransfersTab extends FrameLayout
         new FileRows(getContext()).heading(page, title, icon, page.getChildCount() > 0);
     }
 
-    private void copies(List<Transfer> copies, int section, String title, String icon)
+    private void section(List<Transfer> copies, String title, String icon)
     {
-        boolean any = false;
-        for (Transfer copy : copies)
+        if (copies.isEmpty())
         {
-            if (section(copy) != section)
-            {
-                continue;
-            }
-            if (!any)
-            {
-                heading(title, icon);
-            }
-            any = true;
+            return;
+        }
+        heading(title, icon);
+        for (Transfer copy : FileRows.shown(copies))
+        {
             add(new TransferRow(getContext(), copy.id, copy.episode ? "tv" : "film", copy.picture));
         }
-        if (section == 1 && !any && copies.isEmpty())
-        {
-            nothingYet(title, icon);
-        }
+        new FileRows(getContext()).more(page, copies);
     }
 
     /** Before the first copy: how one is started. */

@@ -178,6 +178,29 @@ public final class FileCopierTest
         assertArrayEquals(film, Files.readAllBytes(free.toPath()));
     }
 
+    @Test public void aCopyThatFilledTheDriveGivesSomeRoomBack() throws Exception
+    {
+        FileCopier copier = copier(1);
+        int[] pieces = {0};
+        assertFalse(copier.copy(this::from, (bytes, took) -> ++pieces[0] < 33, done -> {
+        }));
+        assertEquals("two pieces are written down", 2 * BlockLog.BLOCK, copier.already());
+        assertTrue("and the start of the third is there", part.length() > 2 * BlockLog.BLOCK);
+        assertEquals("the last piece goes back", BlockLog.BLOCK, copier.giveBack(BlockLog.BLOCK));
+        assertEquals(BlockLog.BLOCK, part.length());
+        assertTrue("the rest goes on from there", copier.copy(this::from, OPEN, done -> {
+        }));
+        assertEquals(FileCopier.Check.SAME, copier.check(OPEN));
+        assertEquals("never more than there is", 0, copier.giveBack(100 * BlockLog.BLOCK));
+        assertEquals(0, part.length());
+    }
+
+    @Test public void aNameIsWrittenOutToTheDrive()
+    {
+        assertTrue(FileCopier.settled(folder.getRoot()));
+        assertFalse("a drive that isn't there", FileCopier.settled(new File(folder.getRoot(), "gone")));
+    }
+
     @Test public void aDriveThatRefusesIsToldApartFromALostSource() throws Exception
     {
         assertTrue(part.mkdir());

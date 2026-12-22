@@ -13,10 +13,13 @@ import com.archos.mediacenter.video.people.ViewRules;
 import com.archos.mediacenter.video.people.Viewer;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 
 /**
  * A library page's Users and Tags filters (USERS_TAGS.md, `users-tags-v8/tv/09`): Off · Hide · Only for each. Somebody
@@ -157,8 +160,12 @@ public final class PeopleFilter
     /** The view with the titles these choices bring back; the same view when they bring none. */
     public Snapshot pool(Snapshot view)
     {
+        if (view.hidden.isEmpty())
+        {
+            return view;
+        }
         List<Entry> back = new ArrayList<>(view.hidden);
-        back.removeIf(this::stays);
+        back.removeIf(new Pass()::stays);
         if (back.isEmpty())
         {
             return view;
@@ -176,8 +183,9 @@ public final class PeopleFilter
     /** What the page still leaves out, for its count. */
     public Snapshot left(Snapshot view)
     {
+        Pass now = new Pass();
         List<Entry> out = new ArrayList<>(view.hidden);
-        out.removeIf(entry -> !stays(entry));
+        out.removeIf(entry -> !now.stays(entry));
         return with(out, new Snapshot());
     }
 
@@ -194,53 +202,68 @@ public final class PeopleFilter
         return all;
     }
 
-    /** True while everybody this title belongs to is at Hide. */
-    private boolean stays(Entry entry)
+    /** The choices as they are now, for all the titles of a page: who is let in, who and what is asked for. */
+    private final class Pass implements Predicate<Entry>
     {
-        People people = People.of(context);
-        for (long owner : people.usersOf(Titles.of(entry)))
+        private final People people = People.of(context);
+        private final long watching = Viewer.id(context);
+        private final boolean all = !active();
+        private final Set<Long> notHidden = new HashSet<>();
+        private final Set<Long> onlyUsers = new HashSet<>();
+        private final Set<Long> onlyTags = new HashSet<>();
+        private final Set<Long> hiddenTags = new HashSet<>();
+
+        Pass()
         {
-            Person user = people.user(owner);
-            if (user != null && state(user) != HIDE)
+            for (Person user : people.users())
             {
-                return false;
+                int state = state(user);
+                if (state != HIDE)
+                {
+                    notHidden.add(user.id);
+                }
+                if (state == ONLY && !user.guest() && user.id != watching)
+                {
+                    onlyUsers.add(user.id);
+                }
+            }
+            for (Tag tag : people.tags())
+            {
+                int state = state(tag);
+                if (state != OFF)
+                {
+                    (state == HIDE ? hiddenTags : onlyTags).add(tag.id);
+                }
             }
         }
-        return true;
+
+        /** True while everybody this title belongs to is at Hide. */
+        boolean stays(Entry entry)
+        {
+            return Collections.disjoint(people.usersOf(Titles.of(entry)), notHidden);
+        }
+
+        @Override
+        public boolean test(Entry entry)
+        {
+            if (all)
+            {
+                return true;
+            }
+            String title = Titles.of(entry);
+            Set<Long> owners = people.usersOf(title);
+            Set<Long> tags = people.tagsOf(title);
+            // Guest sees everybody's until told otherwise; everyone else's view has already left these out.
+            boolean hidden = !owners.isEmpty() && !owners.contains(watching) && Collections.disjoint(owners, notHidden);
+            return !hidden && Collections.disjoint(tags, hiddenTags)
+                && (onlyUsers.isEmpty() || !Collections.disjoint(owners, onlyUsers))
+                && (onlyTags.isEmpty() || !Collections.disjoint(tags, onlyTags));
+        }
     }
 
-    public boolean matches(Entry entry)
+    /** Whether a title belongs on the page: asked once, then used for every title on it. */
+    public Predicate<Entry> pass()
     {
-        if (!active())
-        {
-            return true;
-        }
-        People people = People.of(context);
-        String title = Titles.of(entry);
-        Set<Long> owners = people.usersOf(title);
-        Set<Long> tags = people.tagsOf(title);
-        boolean onlyUser = false;
-        boolean theirs = false;
-        for (Person user : others())
-        {
-            boolean only = state(user) == ONLY;
-            onlyUser |= only;
-            theirs |= only && owners.contains(user.id);
-        }
-        boolean onlyTag = false;
-        boolean tagged = false;
-        for (Tag tag : people.tags())
-        {
-            int state = state(tag);
-            if (state == HIDE && tags.contains(tag.id))
-            {
-                return false;
-            }
-            onlyTag |= state == ONLY;
-            tagged |= state == ONLY && tags.contains(tag.id);
-        }
-        // Guest sees everybody's until told otherwise; everyone else's view has already left these out.
-        boolean hidden = !owners.isEmpty() && !owners.contains(Viewer.id(context)) && stays(entry);
-        return !hidden && (theirs || !onlyUser) && (tagged || !onlyTag);
+        return new Pass();
     }
 }

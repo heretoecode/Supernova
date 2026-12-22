@@ -2381,8 +2381,10 @@ public final class PreviewMoviePage extends ScrollView {
                     shown.add("id:" + id);
                 }
             }
-        if (snapshot != null)
-            for (Entry entry : PreviewDiscovery.similar(selected, UserViews.of(getContext(), snapshot))) {
+        // None while the library was read as another user: someone else pressed Play here a moment ago.
+        Snapshot theirs = snapshot == null ? null : UserViews.of(getContext(), snapshot);
+        if (theirs != null)
+            for (Entry entry : PreviewDiscovery.similar(selected, theirs)) {
                 if (landscapeCards.size() >= 12)
                     break;
                 if (television ? !(entry.media instanceof Tvshow) : !(entry.media instanceof Movie))

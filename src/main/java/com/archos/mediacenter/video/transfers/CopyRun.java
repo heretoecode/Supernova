@@ -17,6 +17,8 @@ final class CopyRun extends Thread implements FileCopier.Gate
     /** The library lists a new file within seconds; after this many looks the copy is done without it. */
     private static final int LOOKS_AT_LIBRARY = 6;
     private static final long TELL_EVERY_MS = 1000;
+    /** What a copy that filled the drive gives back, so the device itself has room to work. */
+    private static final long GIVEN_BACK = 512L * 1024 * 1024;
     /** Two copies never settle on the same name at the same moment. */
     private static final Object NAMING = new Object();
 
@@ -83,6 +85,12 @@ final class CopyRun extends Thread implements FileCopier.Gate
         }
     }
 
+    /** The owner pressed Pause or Cancel: that stands, whatever else happens to the copy at that moment. */
+    private boolean ownerSaid()
+    {
+        return asked == Transfers.Asked.PAUSE || asked == Transfers.Asked.CANCEL;
+    }
+
     /** Asked to stand aside for a scan or for playback: it waits its turn again. */
     private void stoodAside()
     {
@@ -131,6 +139,11 @@ final class CopyRun extends Thread implements FileCopier.Gate
             stop(Transfer.Why.GONE);
             return;
         }
+        if (stillChanging(remote))
+        {
+            later(Transfer.Why.CHANGING, null);
+            return;
+        }
         File part = Transfers.part(transfer);
         File named = transfer.file.isEmpty() ? null : new File(transfer.file);
         if (named != null && !part.exists() && named.length() == remote.size())
@@ -146,16 +159,16 @@ final class CopyRun extends Thread implements FileCopier.Gate
             transfer.size = remote.size();
             transfer.modified = remote.modified();
             transfer.done = copier.already();
+            if (asked != Transfers.Asked.NOTHING)
+            {
+                return;
+            }
             TransferRules.Room room = queue.room(transfer, drive);
             if (room != TransferRules.Room.ENOUGH)
             {
                 transfer.state = Transfer.State.NEEDS_OK;
                 transfer.why = room == TransferRules.Room.TOO_LITTLE ? Transfer.Why.FULL : Transfer.Why.NONE;
                 world.event("transfer_needs_ok", "fits", room == TransferRules.Room.NEEDS_OK);
-                return;
-            }
-            if (asked != Transfers.Asked.NOTHING)
-            {
                 return;
             }
             transfer.state = Transfer.State.COPYING;
@@ -174,20 +187,34 @@ final class CopyRun extends Thread implements FileCopier.Gate
         {
             return;
         }
-        if (!same(remote))
+        Surroundings.Remote after = world.remote(transfer.source);
+        if (after == null || changed(after))
         {
-            // Still being written there, or replaced while it was copied: from the start, a little later.
+            // Still being written there, or replaced while it was copied: from the start, once it stays as it is.
             copier.forget();
-            later(Transfer.Why.UNREACHABLE, new IOException("The file changed while it was copied"));
+            later(Transfer.Why.CHANGING, null);
             return;
         }
         check(copier, folder, remote);
     }
 
-    private boolean same(Surroundings.Remote before) throws Exception
+    /** Whether the file is another than when it was last looked at; from here on this is the last look. */
+    private boolean changed(Surroundings.Remote remote)
     {
-        Surroundings.Remote after = world.remote(transfer.source);
-        return after != null && after.size() == before.size() && after.modified() == before.modified();
+        synchronized (queue)
+        {
+            boolean changed = remote.size() != transfer.size || remote.modified() != transfer.modified;
+            transfer.size = remote.size();
+            transfer.modified = remote.modified();
+            transfer.done = changed ? 0 : transfer.done;
+            return changed;
+        }
+    }
+
+    /** One that changed while it was copied is left alone until two looks, some time apart, find it the same. */
+    private boolean stillChanging(Surroundings.Remote remote)
+    {
+        return transfer.why == Transfer.Why.CHANGING && changed(remote);
     }
 
     private void check(FileCopier copier, File folder, Surroundings.Remote remote) throws IOException
@@ -250,6 +277,12 @@ final class CopyRun extends Thread implements FileCopier.Gate
     private void match(File named)
     {
         Surroundings.Listed listed = world.adopt(transfer, named);
+        if (!named.isFile() && (world.drive(new File(transfer.root)) == null || Transfers.part(transfer).exists()))
+        {
+            // Its drive was pulled out, or a power cut took the new name away: nothing is finished yet.
+            later(Transfer.Why.DRIVE_AWAY, null);
+            return;
+        }
         if (listed == Surroundings.Listed.NOT_YET && transfer.tries < LOOKS_AT_LIBRARY && named.isFile())
         {
             synchronized (queue)
@@ -261,8 +294,8 @@ final class CopyRun extends Thread implements FileCopier.Gate
         }
         boolean safe = listed == Surroundings.Listed.MATCHED && transfer.why == Transfer.Why.NONE
             && named.length() == transfer.size;
-        boolean toRemove = safe && queue.settings().removesSource();
-        boolean removed = toRemove && world.removeSource(transfer);
+        boolean toRemove = safe && asked != Transfers.Asked.CANCEL && queue.settings().removesSource();
+        boolean removed = toRemove && world.removeSource(transfer, named);
         synchronized (queue)
         {
             transfer.state = Transfer.State.FINISHED;
@@ -360,6 +393,10 @@ final class CopyRun extends Thread implements FileCopier.Gate
     {
         synchronized (queue)
         {
+            if (ownerSaid())
+            {
+                return;
+            }
             transfer.state = Transfer.State.WAITING;
             transfer.why = why;
             transfer.tries++;
@@ -374,6 +411,10 @@ final class CopyRun extends Thread implements FileCopier.Gate
     {
         synchronized (queue)
         {
+            if (ownerSaid())
+            {
+                return;
+            }
             transfer.state = Transfer.State.STOPPED;
             transfer.why = why;
         }
@@ -384,12 +425,32 @@ final class CopyRun extends Thread implements FileCopier.Gate
     /** The drive wouldn't take it: gone, full, too small a drive format, or closed to Supernova. */
     private void refused(FileCopier.WriteFailure failure)
     {
-        if (world.drive(new File(transfer.root)) == null)
+        Surroundings.Drive drive = world.drive(new File(transfer.root));
+        if (drive == null)
         {
             later(Transfer.Why.DRIVE_AWAY, failure);
             return;
         }
-        stop(why(failure));
+        // Some drives only say "failed" when what was written no longer fits.
+        Transfer.Why why = drive.free() < BlockLog.BLOCK ? Transfer.Why.FULL : why(failure);
+        if (why == Transfer.Why.FULL)
+        {
+            makeRoom();
+        }
+        stop(why);
+    }
+
+    private void makeRoom()
+    {
+        try
+        {
+            transfer.done = new FileCopier(Transfers.part(transfer), store.log(transfer.id), transfer.size,
+                                           transfer.modified).giveBack(GIVEN_BACK);
+        }
+        catch (IOException refused)
+        {
+            world.event("transfer_room_not_given_back", "error", refused.getClass().getSimpleName());
+        }
     }
 
     static Transfer.Why why(Throwable failure)

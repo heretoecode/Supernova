@@ -38,7 +38,7 @@ final class SettingsTraktPage extends LinearLayout
 
     static boolean signedIn(SharedPreferences prefs)
     {
-        return Trakt.getAccessTokenFromPreferences(prefs) != null;
+        return Trakt.isSignedIn(prefs);
     }
 
     /** The QR code's link: Trakt's activate page with the code filled in. Pure. */

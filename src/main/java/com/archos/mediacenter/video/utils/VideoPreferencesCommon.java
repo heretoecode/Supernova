@@ -1411,7 +1411,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         mTraktForcePullPreference = findPreference("trakt_force_pull");
         if (mTraktForcePushPreference != null) {
             mTraktForcePushPreference.setOnPreferenceClickListener(preference -> {
-                if (Trakt.getAccessTokenFromPreferences(mSharedPreferences) == null)
+                if (!Trakt.isSignedIn(mSharedPreferences))
                     return false;
                 new TraktService.Client(getActivity(), null, false).forcePush();
                 return true;
@@ -1419,7 +1419,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         }
         if (mTraktForcePullPreference != null) {
             mTraktForcePullPreference.setOnPreferenceClickListener(preference -> {
-                if (Trakt.getAccessTokenFromPreferences(mSharedPreferences) == null)
+                if (!Trakt.isSignedIn(mSharedPreferences))
                     return false;
                 new TraktService.Client(getActivity(), null, false).forcePull();
                 return true;
@@ -1881,7 +1881,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         if (mTraktSigninPreference == null)
             return;
         // Guard: if not signed in, reset to the default unsigned summary and stop.
-        if (Trakt.getAccessTokenFromPreferences(mSharedPreferences) == null) {
+        if (!Trakt.isSignedIn(mSharedPreferences)) {
             mTraktSigninPreference.setSummary(R.string.trakt_signin_summary);
             return;
         }

@@ -71,6 +71,12 @@ public final class TransferWordsTest
         copy.why = Transfer.Why.UNREACHABLE;
         assertEquals("From Seedbox · 400 MB of 4.2 GB · no answer yet, tries again by itself",
                      TransferWords.second(copy, now(1)));
+        copy.why = Transfer.Why.CHANGING;
+        assertEquals("From Seedbox · 400 MB of 4.2 GB · still being written, tries again by itself",
+                     TransferWords.second(copy, now(1)));
+        copy.why = Transfer.Why.CHECK_FAILED;
+        assertEquals("From Seedbox · 400 MB of 4.2 GB · didn't match, copied again by itself",
+                     TransferWords.second(copy, now(1)));
         copy.why = Transfer.Why.DRIVE_AWAY;
         assertEquals("From Seedbox · 400 MB of 4.2 GB · goes on when its drive is back",
                      TransferWords.second(copy, now(1)));

@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Predicate;
 
 /**
  * Another user takes over (docs/0.161/USERS_TAGS_PLAN.md). Everything Supernova reads (a file's progress, Continue
@@ -130,45 +131,93 @@ public final class UserSwitch
             settled = false;
             settle(app);
         }
+        Trakt.makeReady(app);
         PreviewLibraryLoader.invalidateHistoryCache(app);
         People.viewerChanged();
         HomeScreen.userChanged(app);
         return true;
     }
 
-    /** One commit: the old user's things put away, the new one's brought out, and who it is now. */
+    /**
+     * One commit: the old user's things put away, the new one's brought out, and who it is now. Never while Trakt is
+     * putting a renewed sign-in in its place: that would leave one user's in another's settings.
+     */
     private static void settings(Context app, long user)
     {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
-        long before = Viewer.id(app);
-        SharedPreferences.Editor edit = prefs.edit();
-        JSONObject old = new JSONObject();
-        try
+        synchronized (Trakt.class)
         {
-            for (Map.Entry<String, ?> one : prefs.getAll().entrySet())
+            long before = Viewer.id(app);
+            SharedPreferences.Editor edit = prefs.edit();
+            JSONObject old = new JSONObject();
+            try
             {
-                if (personal(one.getKey()))
+                for (Map.Entry<String, ?> one : prefs.getAll().entrySet())
                 {
-                    old.put(one.getKey(), kept(one.getValue()));
-                    edit.remove(one.getKey());
+                    if (personal(one.getKey()))
+                    {
+                        old.put(one.getKey(), kept(one.getValue()));
+                        edit.remove(one.getKey());
+                    }
+                }
+                String next = prefs.getString(KEPT + user, null);
+                putBack(edit, next == null ? fresh() : new JSONObject(next));
+            }
+            catch (JSONException impossible)
+            {
+                throw new IllegalStateException(impossible);
+            }
+            edit.putString(KEPT + before, old.toString());
+            edit.remove(KEPT + user);
+            edit.putLong(Viewer.NOW, user);
+            swappedAt = SystemClock.elapsedRealtime();
+            if (!edit.commit())
+            {
+                // A full drive: they are watching all the same, and the next start is as before the switch.
+                Diagnostics.event("user_switch_unkept");
+            }
+            Trakt.accountChanged();
+        }
+    }
+
+    /**
+     * Trakt renewed a sign-in just as its user stopped watching: the one it was renewed from is spent, so the new one
+     * goes to wherever theirs is kept.
+     */
+    static void renewed(Context app, Predicate<String> spent, Map<String, Object> renewed)
+    {
+        synchronized (LOCK)
+        {
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
+            synchronized (Trakt.class)
+            {
+                if (spent.test(prefs.getString(Trakt.KEY_TRAKT_REFRESH_TOKEN, null)))
+                {
+                    SharedPreferences.Editor edit = prefs.edit();
+                    renewed.forEach((key, value) -> edit.putString(key, (String) value));
+                    edit.commit();
+                    Trakt.accountChanged();
+                    return;
                 }
             }
-            String next = prefs.getString(KEPT + user, null);
-            putBack(edit, next == null ? fresh() : new JSONObject(next));
+            for (Person user : People.of(app).users())
+            {
+                JSONObject kept = kept(app, user.id);
+                if (spent.test(TraktAccounts.value(kept, Trakt.KEY_TRAKT_REFRESH_TOKEN)))
+                {
+                    try
+                    {
+                        put(kept, renewed);
+                    }
+                    catch (JSONException impossible)
+                    {
+                        throw new IllegalStateException(impossible);
+                    }
+                    keep(app, user.id, kept);
+                    return;
+                }
+            }
         }
-        catch (JSONException impossible)
-        {
-            throw new IllegalStateException(impossible);
-        }
-        edit.putString(KEPT + before, old.toString());
-        edit.remove(KEPT + user);
-        edit.putLong(Viewer.NOW, user);
-        swappedAt = SystemClock.elapsedRealtime();
-        if (!edit.commit())
-        {
-            throw new IllegalStateException("The new user could not be kept");
-        }
-        Trakt.accountChanged();
     }
 
     static JSONArray kept(Object value)
@@ -259,6 +308,7 @@ public final class UserSwitch
     public static void open(Context context)
     {
         Context app = context.getApplicationContext();
+        Trakt.keepRenewed((spent, renewed) -> renewed(app, spent, renewed));
         if (Viewer.id(app) == Viewer.firstId(app))
         {
             return;

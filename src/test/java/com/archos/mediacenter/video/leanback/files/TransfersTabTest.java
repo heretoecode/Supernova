@@ -194,6 +194,27 @@ public class TransfersTabTest
         assertTrue(TransferScenes.held(queue, "dune").allowed);
     }
 
+    /** R319: a folder of thousands of files drew a row for each, and the settings below were as far away. */
+    @Test public void aBigFolderShowsItsNextFewAndHowManyMore()
+    {
+        for (int file = 0; file < 300; file++)
+        {
+            TransferScenes.put(queue, "file" + file, "Lantern Street · S1 E" + file, "Seedbox", true, 1);
+        }
+        show();
+        List<String> keys = tab().keys();
+        assertTrue(keys.contains("file0") && keys.contains("file37"));
+        assertFalse("the two that were waiting and 38 of these", keys.contains("file38"));
+        assertTrue(words(tab()).toString(), words(tab()).contains("and 262 more, as these are done"));
+        tab().rowOf("file1").requestFocus();
+        TransferScenes.held(queue, "conclave").state = Transfer.State.COPYING;
+        TransferScenes.tell(queue);
+        settle(1080);
+        assertTrue("the next one comes up", tab().keys().contains("file38"));
+        assertTrue(words(tab()).contains("and 261 more, as these are done"));
+        assertTrue(tab().rowOf("file1").isFocused());
+    }
+
     @Test public void focusStaysWithTheRowWhenItMovesToAnotherSection()
     {
         show();

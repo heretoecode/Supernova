@@ -12,13 +12,16 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.preference.PreferenceManager;
 
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.browser.adapters.object.Base;
+import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
+import com.archos.mediacenter.video.leanback.details.PreviewMoviePage;
 import com.archos.mediacenter.video.leanback.files.FilesPage;
 import com.archos.mediacenter.video.leanback.people.HeroPeople;
 import com.archos.mediacenter.video.leanback.people.WatchWithout;
@@ -33,6 +36,7 @@ import com.archos.mediacenter.video.people.UserSwitchAccess;
 import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.people.Viewer;
 import com.archos.mediacenter.video.streaming.StreamingRepository;
+import com.archos.mediascraper.MovieTags;
 
 import org.junit.After;
 import org.junit.Before;
@@ -411,6 +415,29 @@ public final class PeopleOnPagesTest
             }
         }
         return false;
+    }
+
+    /** "We're both here" switches the user; the page behind was read as the one before (R312). */
+    @Test
+    public void detailsStaysUpWhenSomebodyElseIsWatchingAMomentLater()
+    {
+        open("home");
+        library.viewer = Person.FIRST;
+        MovieTags tags = new MovieTags();
+        tags.setTitle("Conclave");
+        tags.addGenreIfAbsent("Drama");
+        PreviewMoviePage details =
+            new PreviewMoviePage(page.activity(), ArrayObjectAdapter::new, action -> {
+            }, () -> {
+            }, uri -> {
+            });
+        details.bind((Movie) library.movies.get(0).media);
+        details.setTags(tags, null, null);
+        details.setSnapshot(library);
+        assertNotNull("another drama", Review0158Fixture.byDescription(details, "The Zone of Interest"));
+        UserSwitchAccess.now(app, alex.id);
+        details.setSnapshot(library);
+        assertNull(Review0158Fixture.byDescription(details, "The Zone of Interest"));
     }
 
     // 14 Watch without Alex?

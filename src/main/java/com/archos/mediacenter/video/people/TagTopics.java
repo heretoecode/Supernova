@@ -1,9 +1,12 @@
 package com.archos.mediacenter.video.people;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * What may become a new tag, and what it is called. TMDB's keywords run to thousands ("based on novel or book"), and a
@@ -13,6 +16,12 @@ final class TagTopics
 {
     /** A keyword's subject and the icon it suggests; null for the icon most of the titles share. */
     private static final Map<String, String> SUBJECTS = new LinkedHashMap<>();
+    /** The same subjects as whole words ({@link TitleFacts#spaced}), the longest first. */
+    private static final List<String> LONGEST_FIRST = new ArrayList<>();
+    private static final Pattern COMPANY = Pattern.compile(" (inc|llc|ltd)$");
+    private static final Pattern STUDIO_FIRST = Pattern.compile("(?i)^studio (?=\\S)");
+    private static final Pattern STUDIO_LAST = Pattern.compile(
+        "(?i)(?<=\\S) (animation|collection|entertainment|films?|pictures|productions?|studios?|television)$");
     private static final Set<String> LARGE = Set.of(
         "warner bros pictures", "warner bros", "warner bros television", "universal pictures", "paramount",
         "paramount pictures", "columbia pictures", "20th century fox", "20th century studios", "sony pictures",
@@ -49,6 +58,8 @@ final class TagTopics
         {
             SUBJECTS.put(subject, null);
         }
+        SUBJECTS.keySet().forEach(subject -> LONGEST_FIRST.add(TitleFacts.spaced(subject)));
+        LONGEST_FIRST.sort(Comparator.comparingInt(subject -> -subject.length()));
     }
 
     private TagTopics()
@@ -58,15 +69,20 @@ final class TagTopics
     /** The subject a keyword is about: "christmas party" is about "christmas"; null for one that makes no tag. */
     static String subject(String keyword)
     {
-        String found = null;
-        for (String subject : SUBJECTS.keySet())
+        return subjectOf(TitleFacts.spaced(keyword));
+    }
+
+    /** The same for a keyword that is spaced already. */
+    static String subjectOf(String spaced)
+    {
+        for (String subject : LONGEST_FIRST)
         {
-            if (TitleFacts.holds(keyword, subject) && (found == null || subject.length() > found.length()))
+            if (spaced.contains(subject))
             {
-                found = subject;
+                return subject.trim();
             }
         }
-        return found;
+        return null;
     }
 
     static String icon(String subject)
@@ -76,7 +92,7 @@ final class TagTopics
 
     static boolean large(String studio)
     {
-        return LARGE.contains(TitleFacts.plain(studio).replaceAll(" (inc|llc|ltd)$", ""));
+        return LARGE.contains(COMPANY.matcher(TitleFacts.plain(studio)).replaceAll(""));
     }
 
     /** "Studio Ghibli" makes Ghibli, "Pixar Animation Studios" Pixar, "The Long Night Collection" The Long Night. */
@@ -86,9 +102,7 @@ final class TagTopics
         for (String before = ""; !before.equals(made);)
         {
             before = made;
-            made = made.replaceAll("(?i)^studio (?=\\S)", "")
-                       .replaceAll("(?i)(?<=\\S) (animation|collection|entertainment|films?|pictures|productions?"
-                                       + "|studios?|television)$", "");
+            made = STUDIO_LAST.matcher(STUDIO_FIRST.matcher(made).replaceAll("")).replaceAll("");
         }
         return made;
     }

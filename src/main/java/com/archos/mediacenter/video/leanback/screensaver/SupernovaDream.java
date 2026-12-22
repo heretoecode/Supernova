@@ -45,7 +45,7 @@ public class SupernovaDream extends DreamService
         startedAt = SystemClock.elapsedRealtime();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
         String shows = Screensaver.shows(prefs);
-        worker = Executors.newSingleThreadExecutor();
+        worker = Executors.newSingleThreadExecutor(task -> new Thread(task, "SupernovaScreensaver"));
         worker.execute(() -> {
             List<Title> titles = Screensaver.titles(getApplicationContext(), shows);
             Diagnostics.event("screensaver_started", "shows", shows, "every_s", Screensaver.everyMs(prefs) / 1000,

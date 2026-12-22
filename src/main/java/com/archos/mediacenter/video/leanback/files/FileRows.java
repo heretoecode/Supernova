@@ -29,6 +29,8 @@ final class FileRows
     static final int ROW_HEIGHT_DP = 48;
     /** Two figures side by side: each keeps its own column (network-stats-v1/tv/01: 268px at 1080p). */
     static final int FIGURE_DP = 134;
+    /** A list as long as the library or a big folder shows this many; the next ones come up as these are done. */
+    static final int LONG_LIST = 40;
     /** The soft red of a line that is worth a look. */
     static final int WORTH_A_LOOK = 0xFFFF9A8A;
 
@@ -47,6 +49,29 @@ final class FileRows
         size.topMargin = gapAbove ? SupernovaStyle.dp(context, 32) : 0;
         size.bottomMargin = SupernovaStyle.dp(context, 13);
         column.addView(heading, size);
+    }
+
+    static <T> List<T> shown(List<T> all)
+    {
+        return all.subList(0, Math.min(LONG_LIST, all.size()));
+    }
+
+    /** What is left of a long list, under it. */
+    void more(LinearLayout column, List<?> all)
+    {
+        if (all.size() > LONG_LIST)
+        {
+            foot(column, "and " + (all.size() - LONG_LIST) + " more, as these are done");
+        }
+    }
+
+    /** A plain line under a list. */
+    void foot(LinearLayout column, String words)
+    {
+        TextView note = text(words, 14, FilesPage.SECOND_LINE);
+        note.setSingleLine(false);
+        note.setPadding(SupernovaStyle.dp(context, 14), SupernovaStyle.dp(context, 14), 0, 0);
+        column.addView(note);
     }
 
     /**

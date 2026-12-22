@@ -87,7 +87,7 @@ public final class TraktCode
 
     public static boolean signedIn(Context context)
     {
-        return Trakt.getAccessTokenFromPreferences(PreferenceManager.getDefaultSharedPreferences(context)) != null;
+        return Trakt.isSignedIn(PreferenceManager.getDefaultSharedPreferences(context));
     }
 
     public void newCode()
@@ -193,7 +193,7 @@ public final class TraktCode
         }
         // Step 5 (NOVA 8576e38): tokens, a fresh playback account and collection sync off, in one call. A new
         // account replacing an old one starts its own fresh sync; otherwise sync once here.
-        boolean replacing = Trakt.getAccessTokenFromPreferences(prefs) != null;
+        boolean replacing = Trakt.isSignedIn(prefs);
         Trakt.completeSignIn(context, token);
         if (!replacing)
         {

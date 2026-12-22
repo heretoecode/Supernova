@@ -79,12 +79,14 @@ import com.archos.mediacenter.video.utils.CodecDiscovery;
 import com.archos.mediacenter.video.utils.LocaleConfigParser;
 import com.archos.mediacenter.video.utils.MigrationBackup;
 import com.archos.mediacenter.video.utils.OpenSubtitlesApiHelper;
+import com.archos.mediacenter.video.utils.OpenSubtitlesCredentialsDialog;
 import com.archos.mediacenter.video.utils.RandomStart;
 import com.archos.mediacenter.video.utils.RestoreJournal;
 import com.archos.mediacenter.video.utils.TrustingOkHttp3Downloader;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import com.archos.mediacenter.video.utils.backup.PreferenceRestoreTransaction;
 import com.archos.medialib.LibAvos;
+import com.archos.medialib.SealedText;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
 import com.archos.mediaprovider.video.NetworkScannerServiceVideo;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
@@ -864,6 +866,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             com.archos.mediacenter.video.leanback.OfficialTitleArtwork.release();
             com.archos.mediacenter.video.leanback.StudioLogos.release();
             com.archos.mediacenter.video.leanback.files.FolderBrowser.releaseStills();
+            com.archos.mediacenter.video.people.SuggestionReader.release();
             Diagnostics.event("memory_trimmed", "level", level);
         }
     }
@@ -1099,6 +1102,9 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                     Diagnostics.error("setup_migration_deferred", unavailable);
                 }
                 Trakt.initApiKeys(appContext);
+                if (Diagnostics.mainProcess(appContext)) {
+                    logInsReady(appContext);
+                }
                 launchSambaDiscovery();
                 if (openSubtitlesApiHelper == null)
                     openSubtitlesApiHelper = OpenSubtitlesApiHelper.getInstance();
@@ -1116,6 +1122,13 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                 });
             }
         }.start();
+    }
+
+    /** R318: logins kept before 0.161 are sealed, and Trakt's is open before the first page asks. On a worker. */
+    public static void logInsReady(Context context) {
+        Trakt.makeReady(context);
+        SealedText.sealOld(context.getSharedPreferences(OpenSubtitlesApiHelper.OS_PREFS_NAME, MODE_PRIVATE),
+                           OpenSubtitlesCredentialsDialog.OPENSUBTITLES_PASSWORD);
     }
 
     @SuppressLint("PrivateApi")

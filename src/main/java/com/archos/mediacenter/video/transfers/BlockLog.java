@@ -66,6 +66,16 @@ final class BlockLog
         }
     }
 
+    /** Only the first {@code blocks} pieces still count. */
+    void cut(int blocks) throws IOException
+    {
+        try (RandomAccessFile log = new RandomAccessFile(file, "rw"))
+        {
+            log.setLength(Math.min(log.length(), HEADER + blocks * 8L));
+            log.getFD().sync();
+        }
+    }
+
     long[] checksums() throws IOException
     {
         try (RandomAccessFile log = new RandomAccessFile(file, "r"))

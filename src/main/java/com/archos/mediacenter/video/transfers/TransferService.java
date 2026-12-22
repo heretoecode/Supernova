@@ -37,6 +37,8 @@ public final class TransferService extends Service
 
     private static TransferService current;
     private static boolean wanted;
+    /** Android said no last time: said once, however often it is asked again. */
+    private static boolean refused;
     private static long alarm;
 
     private PowerManager.WakeLock processor;
@@ -74,12 +76,17 @@ public final class TransferService extends Service
         try
         {
             ContextCompat.startForegroundService(context, new Intent(context, TransferService.class));
+            refused = false;
             return true;
         }
         catch (IllegalStateException inTheBackground)
         {
             // Android 12 and later refuse it from the background: the copy still runs while the app does.
-            Diagnostics.event("transfer_service_refused", "reason", inTheBackground.getClass().getSimpleName());
+            if (!refused)
+            {
+                Diagnostics.event("transfer_service_refused", "reason", inTheBackground.getClass().getSimpleName());
+            }
+            refused = true;
             return false;
         }
     }

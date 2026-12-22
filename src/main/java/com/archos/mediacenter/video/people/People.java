@@ -4,6 +4,8 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteDiskIOException;
+import android.database.sqlite.SQLiteFullException;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -24,6 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
 
 /**
  * Users, groups, tags and who each title belongs to (USERS_TAGS.md). Read once and kept in memory; every change is
@@ -42,8 +46,12 @@ public final class People
     private final Map<Long, Set<String>> ruleTitles = new HashMap<>();
     private final Map<String, Set<String>> skipped = new HashMap<>();
 
-    /** Counts changes, so what is made from users and tags is made again only after one. */
-    private volatile int version;
+    /**
+     * Counts changes, so what is made from users and tags is made again only after one. It goes on counting after a
+     * restore: a number never stands for two different states.
+     */
+    private static final AtomicInteger CHANGES = new AtomicInteger();
+    private volatile int version = CHANGES.incrementAndGet();
     private static final List<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Runnable TELL = () -> LISTENERS.forEach(Runnable::run);
@@ -132,36 +140,30 @@ public final class People
         return !usersOf(title).isEmpty() || !tagsOf(title).isEmpty();
     }
 
-    private SQLiteDatabase open(PeopleStore store)
-    {
-        return store.getWritableDatabase();
-    }
-
     private void load()
     {
-        try (PeopleStore store = new PeopleStore(context))
-        {
-            SQLiteDatabase db = open(store);
-            Map<Long, Set<Long>> members = new HashMap<>();
-            each(db, "SELECT in_group, person FROM members ORDER BY rowid", row -> members
-                .computeIfAbsent(row.getLong(0), k -> new LinkedHashSet<>()).add(row.getLong(1)));
-            each(db, "SELECT id, kind, name, icon FROM users ORDER BY id", row -> users.put(row.getLong(0),
-                new Person(row.getLong(0), row.getString(1), row.getString(2), row.getString(3),
-                           members.getOrDefault(row.getLong(0), Collections.emptySet()))));
-            each(db, "SELECT id, name, icon, made_by, home, from_day, until_day FROM tags ORDER BY id",
-                 row -> tags.put(row.getLong(0), new Tag(row.getLong(0), row.getString(1), row.getString(2),
-                                                         row.getLong(3), row.getString(4), row.getInt(5),
-                                                         row.getInt(6))));
-            each(db, "SELECT title, user FROM title_users", row -> add(titleUsers, row.getString(0), row.getLong(1)));
-            each(db, "SELECT title, tag FROM title_tags", row -> add(titleTags, row.getString(0), row.getLong(1)));
-            each(db, "SELECT id, folder, name, place, user, tag FROM folder_rules ORDER BY id",
-                 row -> rules.put(row.getLong(0), new FolderRule(row.getLong(0), row.getString(1), row.getString(2),
-                                                                 row.getString(3), row.getLong(4), row.getLong(5))));
-            each(db, "SELECT rule, title FROM rule_titles", row -> ruleTitles
-                .computeIfAbsent(row.getLong(0), k -> new HashSet<>()).add(row.getString(1)));
-            each(db, "SELECT title, what FROM skipped", row -> skipped
-                .computeIfAbsent(row.getString(0), k -> new HashSet<>()).add(row.getString(1)));
-        }
+        SQLiteDatabase db = PeopleStore.of(context);
+        Map<Long, Set<Long>> members = new HashMap<>();
+        each(db, "SELECT in_group, person FROM members ORDER BY rowid",
+             row -> members.computeIfAbsent(row.getLong(0), k -> new LinkedHashSet<>()).add(row.getLong(1)));
+        each(db, "SELECT id, kind, name, icon FROM users ORDER BY id",
+             row -> users.put(row.getLong(0), new Person(row.getLong(0), row.getString(1), row.getString(2),
+                                                         row.getString(3),
+                                                         members.getOrDefault(row.getLong(0),
+                                                                              Collections.emptySet()))));
+        each(db, "SELECT id, name, icon, made_by, home, from_day, until_day FROM tags ORDER BY id",
+             row -> tags.put(row.getLong(0), new Tag(row.getLong(0), row.getString(1), row.getString(2),
+                                                     row.getLong(3), row.getString(4), row.getInt(5),
+                                                     row.getInt(6))));
+        each(db, "SELECT title, user FROM title_users", row -> add(titleUsers, row.getString(0), row.getLong(1)));
+        each(db, "SELECT title, tag FROM title_tags", row -> add(titleTags, row.getString(0), row.getLong(1)));
+        each(db, "SELECT id, folder, name, place, user, tag FROM folder_rules ORDER BY id",
+             row -> rules.put(row.getLong(0), new FolderRule(row.getLong(0), row.getString(1), row.getString(2),
+                                                             row.getString(3), row.getLong(4), row.getLong(5))));
+        each(db, "SELECT rule, title FROM rule_titles",
+             row -> ruleTitles.computeIfAbsent(row.getLong(0), k -> new HashSet<>()).add(row.getString(1)));
+        each(db, "SELECT title, what FROM skipped",
+             row -> skipped.computeIfAbsent(row.getString(0), k -> new HashSet<>()).add(row.getString(1)));
     }
 
     private interface Row
@@ -190,28 +192,34 @@ public final class People
         void make(SQLiteDatabase db);
     }
 
+    /** A device with no room left never closes the app: the change then lasts until Supernova is closed. */
     private void write(Change change)
     {
-        commit(change);
-        version++;
+        try
+        {
+            commit(change);
+        }
+        catch (SQLiteFullException | SQLiteDiskIOException noRoom)
+        {
+            Diagnostics.error("people_not_written", noRoom);
+        }
+        version = CHANGES.incrementAndGet();
         tell();
     }
 
+    /** All of a change, or none of it. */
     private void commit(Change change)
     {
-        try (PeopleStore store = new PeopleStore(context))
+        SQLiteDatabase db = PeopleStore.of(context);
+        db.beginTransaction();
+        try
         {
-            SQLiteDatabase db = open(store);
-            db.beginTransaction();
-            try
-            {
-                change.make(db);
-                db.setTransactionSuccessful();
-            }
-            finally
-            {
-                db.endTransaction();
-            }
+            change.make(db);
+            db.setTransactionSuccessful();
+        }
+        finally
+        {
+            db.endTransaction();
         }
     }
 
@@ -340,18 +348,18 @@ public final class People
     private Person addUser(String kind, String wanted, String icon, Collection<Long> members)
     {
         String name = unused(wanted, 0);
-        long[] id = new long[1];
+        // Never a number used before: what a deleted user watched can't become a new one's.
+        long id = nextUser(PeopleStore.of(context));
         write(db -> {
             ContentValues row = new ContentValues();
-            // Never a number used before: what a deleted user watched can't become a new one's.
-            row.put("id", nextUser(db));
+            row.put("id", id);
             row.put("kind", kind);
             row.put("name", name);
             row.put("icon", icon);
-            id[0] = db.insertOrThrow("users", null, row);
-            putMembers(db, id[0], members);
+            db.insertOrThrow("users", null, row);
+            putMembers(db, id, members);
         });
-        Person made = new Person(id[0], kind, name, icon, members);
+        Person made = new Person(id, kind, name, icon, members);
         users.put(made.id, made);
         return made;
     }
@@ -481,31 +489,27 @@ public final class People
                 all.add(group);
             }
         }
+        Map<Long, Set<Long>> heirs = new LinkedHashMap<>();
         for (Person one : all)
         {
-            Set<Long> to = new LinkedHashSet<>();
-            if (one.group() && one == gone)
-            {
-                to.addAll(one.members);
-            }
-            else if (titlesTo > 0 && !left(all, titlesTo))
-            {
-                to.add(titlesTo);
-            }
-            for (String title : titlesOf(one.id))
-            {
-                Set<Long> owners = new LinkedHashSet<>(usersOf(title));
-                owners.remove(one.id);
-                owners.addAll(to);
-                putUsers(title, owners);
-            }
+            boolean toOneUser = titlesTo > 0 && !left(all, titlesTo);
+            Set<Long> to = toOneUser ? Collections.singleton(titlesTo) : Collections.emptySet();
+            heirs.put(one.id, one.group() && one == gone ? one.members : to);
         }
         write(db -> {
-            for (Person one : all)
-            {
-                db.delete("users", "id=?", new String[] {Long.toString(one.id)});
-            }
+            heirs.forEach((one, to) -> to.forEach(next -> db.execSQL(
+                "INSERT OR IGNORE INTO title_users (title, user) SELECT title, ? FROM title_users WHERE user=?",
+                new Object[] {next, one})));
+            // What else was theirs (titles, places in a group, folder rules) goes with them.
+            heirs.keySet().forEach(one -> db.delete("users", "id=?", new String[] {Long.toString(one)}));
+            tagsToo.forEach(tag -> db.delete("tags", "id=?", new String[] {Long.toString(tag)}));
         });
+        titleUsers.values().forEach(owners -> heirs.forEach((one, to) -> {
+            if (owners.remove(one))
+            {
+                owners.addAll(to);
+            }
+        }));
         for (Person one : all)
         {
             users.remove(one.id);
@@ -516,11 +520,8 @@ public final class People
             rest.remove(user);
             users.put(group.id, new Person(group.id, group.kind, group.name, group.icon, rest));
         }
-        rules.values().removeIf(rule -> left(all, rule.user));
-        for (Long tag : tagsToo)
-        {
-            deleteTag(tag);
-        }
+        forgetRules(rule -> left(all, rule.user));
+        tagsToo.forEach(this::forgetTag);
         return all;
     }
 
@@ -568,12 +569,20 @@ public final class People
         {
             return same;
         }
-        Tag made = new Tag(0, name.trim(), icon, madeBy, Tag.OFF, 1201, 106);
-        long[] id = new long[1];
-        write(db -> id[0] = db.insertOrThrow("tags", null, row(made)));
-        Tag kept = new Tag(id[0], made.name, icon, madeBy, made.home, made.from, made.until);
-        tags.put(kept.id, kept);
-        return kept;
+        Tag made = new Tag(next(tags), name.trim(), icon, madeBy, Tag.OFF, 1201, 106);
+        write(db -> {
+            ContentValues row = row(made);
+            row.put("id", made.id);
+            db.insertOrThrow("tags", null, row);
+        });
+        tags.put(made.id, made);
+        return made;
+    }
+
+    /** One more than the highest number in use. */
+    private static long next(Map<Long, ?> used)
+    {
+        return used.isEmpty() ? 1 : Collections.max(used.keySet()) + 1;
     }
 
     private static ContentValues row(Tag tag)
@@ -598,9 +607,20 @@ public final class People
     public synchronized void deleteTag(long tag)
     {
         write(db -> db.delete("tags", "id=?", new String[] {Long.toString(tag)}));
+        forgetTag(tag);
+    }
+
+    private void forgetTag(long tag)
+    {
         tags.remove(tag);
         titleTags.values().forEach(ids -> ids.remove(tag));
-        rules.values().removeIf(rule -> rule.tag == tag);
+        forgetRules(rule -> rule.tag == tag);
+    }
+
+    private void forgetRules(Predicate<FolderRule> which)
+    {
+        rules.values().removeIf(which);
+        ruleTitles.keySet().retainAll(rules.keySet());
     }
 
     public synchronized List<Tag> madeBy(long user)
@@ -716,7 +736,9 @@ public final class People
         Map<String, Set<Long>> changed = new LinkedHashMap<>();
         more.forEach((title, ids) -> {
             Set<Long> has = tagsOf(title);
-            if (has.addAll(ids))
+            Set<Long> there = new LinkedHashSet<>(ids);
+            there.retainAll(tags.keySet());
+            if (has.addAll(there))
             {
                 changed.put(title, has);
             }
@@ -782,12 +804,30 @@ public final class People
         }
     }
 
-    /** A file now matched: what it was given before is its title's, and nothing is left under the old name. */
-    synchronized void moved(String before, String after)
+    /**
+     * Files now matched, their old names to their titles': what each was given before is its title's now, and nothing
+     * is left under the old names. One write, however many a scan has matched.
+     */
+    synchronized void moved(Map<String, String> matched)
     {
-        renamed(before, after);
-        putUsers(before, Collections.emptySet());
-        putTags(before, Collections.emptySet());
+        Map<String, Set<Long>> owners = new LinkedHashMap<>();
+        Map<String, Set<Long>> has = new LinkedHashMap<>();
+        matched.forEach((before, after) -> {
+            move(titleUsers, before, after, owners);
+            move(titleTags, before, after, has);
+        });
+        put(owners, has);
+    }
+
+    private static void move(Map<String, Set<Long>> where, String before, String after, Map<String, Set<Long>> to)
+    {
+        Set<Long> given = where.getOrDefault(before, Collections.emptySet());
+        if (!given.isEmpty())
+        {
+            to.computeIfAbsent(after, k -> new LinkedHashSet<>(where.getOrDefault(k, Collections.emptySet())))
+                .addAll(given);
+            to.put(before, Collections.emptySet());
+        }
     }
 
     // Folder rules.
@@ -820,9 +860,10 @@ public final class People
                 return rule;
             }
         }
-        long[] id = new long[1];
+        long id = next(rules);
         write(db -> {
             ContentValues row = new ContentValues();
+            row.put("id", id);
             row.put("folder", at);
             row.put("name", name);
             row.put("place", place);
@@ -834,9 +875,9 @@ public final class People
             {
                 row.put("tag", tag);
             }
-            id[0] = db.insertOrThrow("folder_rules", null, row);
+            db.insertOrThrow("folder_rules", null, row);
         });
-        FolderRule made = new FolderRule(id[0], at, name, place, user, tag);
+        FolderRule made = new FolderRule(id, at, name, place, user, tag);
         rules.put(made.id, made);
         return made;
     }
@@ -851,44 +892,51 @@ public final class People
 
     /**
      * Gives a rule's folder's titles to its user or tag, each title once: one taken off again by hand stays off.
-     * Answers with the titles that changed.
+     * Answers with the titles that changed; none for a rule that was removed while the library was being read.
      */
     public synchronized Set<String> applyRule(FolderRule rule, Collection<String> titles)
     {
-        Set<String> done = ruleTitles.computeIfAbsent(rule.id, k -> new HashSet<>());
         Set<String> fresh = new LinkedHashSet<>(titles);
-        fresh.removeAll(done);
-        if (fresh.isEmpty())
+        fresh.removeAll(ruleTitles.getOrDefault(rule.id, Collections.emptySet()));
+        if (fresh.isEmpty() || !rules.containsKey(rule.id))
         {
-            return fresh;
+            return Collections.emptySet();
         }
-        Set<String> changed = new LinkedHashSet<>();
+        boolean forUser = rule.user > 0;
+        Map<String, Set<Long>> changed = new LinkedHashMap<>();
         for (String title : fresh)
         {
-            if (!(rule.user > 0 ? usersOf(title).contains(rule.user) : tagsOf(title).contains(rule.tag)))
+            Set<Long> has = forUser ? usersOf(title) : tagsOf(title);
+            if (has.add(forUser ? rule.user : rule.tag))
             {
-                changed.add(title);
+                changed.put(title, has);
             }
         }
-        if (rule.user > 0)
+        Change change = db -> {
+            changed.forEach((title, ids) -> put(db, forUser ? "title_users" : "title_tags", forUser ? "user" : "tag",
+                                                title, ids));
+            fresh.forEach(title -> given(db, rule.id, title));
+        };
+        if (changed.isEmpty())
         {
-            giveTo(changed, rule.user, true);
+            // Nothing a page shows is different.
+            commit(change);
         }
         else
         {
-            tag(changed, rule.tag, true);
+            write(change);
         }
-        commit(db -> {
-            for (String title : fresh)
-            {
-                ContentValues row = new ContentValues();
-                row.put("rule", rule.id);
-                row.put("title", title);
-                db.insertWithOnConflict("rule_titles", null, row, SQLiteDatabase.CONFLICT_IGNORE);
-            }
-        });
-        done.addAll(fresh);
-        return changed;
+        (forUser ? titleUsers : titleTags).putAll(changed);
+        ruleTitles.computeIfAbsent(rule.id, k -> new HashSet<>()).addAll(fresh);
+        return changed.keySet();
+    }
+
+    private static void given(SQLiteDatabase db, long rule, String title)
+    {
+        ContentValues row = new ContentValues();
+        row.put("rule", rule);
+        row.put("title", title);
+        db.insertWithOnConflict("rule_titles", null, row, SQLiteDatabase.CONFLICT_IGNORE);
     }
 
     // Suggestions that were skipped.
@@ -956,11 +1004,8 @@ public final class People
     public Map<String, Set<Long>> whoWatched()
     {
         Map<String, Set<Long>> found = new HashMap<>();
-        try (PeopleStore store = new PeopleStore(context))
-        {
-            each(open(store), "SELECT DISTINCT title, user FROM plays",
-                 row -> add(found, row.getString(0), row.getLong(1)));
-        }
+        each(PeopleStore.of(context), "SELECT DISTINCT title, user FROM plays",
+             row -> add(found, row.getString(0), row.getLong(1)));
         return found;
     }
 
@@ -974,13 +1019,9 @@ public final class People
     public synchronized JSONObject export() throws JSONException
     {
         JSONObject all = new JSONObject();
-        try (PeopleStore store = new PeopleStore(context))
+        for (String table : TABLES)
         {
-            SQLiteDatabase db = open(store);
-            for (String table : TABLES)
-            {
-                all.put(table, rows(db, table));
-            }
+            all.put(table, rows(PeopleStore.of(context), table));
         }
         return all;
     }
@@ -1010,33 +1051,30 @@ public final class People
     /** Puts a backup's users and tags in place of these; all of it, or none. */
     public static void restore(Context context, JSONObject all) throws JSONException
     {
-        try (PeopleStore store = new PeopleStore(context.getApplicationContext()))
+        SQLiteDatabase db = PeopleStore.of(context);
+        db.beginTransaction();
+        try
         {
-            SQLiteDatabase db = store.getWritableDatabase();
-            db.beginTransaction();
-            try
+            for (int at = TABLES.length - 1; at >= 0; at--)
             {
-                for (int at = TABLES.length - 1; at >= 0; at--)
-                {
-                    db.delete(TABLES[at], null, null);
-                }
-                for (String table : TABLES)
-                {
-                    putRows(db, table, all.getJSONArray(table));
-                }
-                try (Cursor people = db.rawQuery("SELECT COUNT(*) FROM users WHERE kind='person'", null))
-                {
-                    if (!people.moveToFirst() || people.getInt(0) == 0)
-                    {
-                        throw new JSONException("A backup without a single user");
-                    }
-                }
-                db.setTransactionSuccessful();
+                db.delete(TABLES[at], null, null);
             }
-            finally
+            for (String table : TABLES)
             {
-                db.endTransaction();
+                putRows(db, table, all.getJSONArray(table));
             }
+            try (Cursor people = db.rawQuery("SELECT COUNT(*) FROM users WHERE kind='person'", null))
+            {
+                if (!people.moveToFirst() || people.getInt(0) == 0)
+                {
+                    throw new JSONException("A backup without a single user");
+                }
+            }
+            db.setTransactionSuccessful();
+        }
+        finally
+        {
+            db.endTransaction();
         }
         reread();
     }

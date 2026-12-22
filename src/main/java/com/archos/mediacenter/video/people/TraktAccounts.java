@@ -34,18 +34,18 @@ public final class TraktAccounts
         if (user == Viewer.id(context))
         {
             SharedPreferences now = PreferenceManager.getDefaultSharedPreferences(context);
-            return said(Trakt.getAccessTokenFromPreferences(now), Trakt.getUserFromPreferences(now));
+            return said(Trakt.isSignedIn(now), Trakt.getUserFromPreferences(now));
         }
         JSONObject kept = UserSwitch.kept(context, user);
-        return said(value(kept, Trakt.KEY_TRAKT_ACCESS_TOKEN), value(kept, Trakt.KEY_TRAKT_USER));
+        return said(value(kept, Trakt.KEY_TRAKT_ACCESS_TOKEN) != null, value(kept, Trakt.KEY_TRAKT_USER));
     }
 
-    private static String said(String token, String name)
+    private static String said(boolean connected, String name)
     {
-        return token == null ? null : name == null ? "" : name;
+        return !connected ? null : name == null ? "" : name;
     }
 
-    private static String value(JSONObject kept, String key)
+    static String value(JSONObject kept, String key)
     {
         JSONArray value = kept.optJSONArray(key);
         return value == null || value.isNull(1) ? null : value.optString(1, null);

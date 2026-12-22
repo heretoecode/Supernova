@@ -324,6 +324,21 @@ public final class UsersAndTagsScreensTest
     }
 
     @Test
+    public void aTagMadeInTheListIsNoLongerThanOneMadeInSettings() throws Exception
+    {
+        String film = films.get(8);
+        TagsList.forAll(page.activity(), List.of(film), () -> {
+        });
+        page.settle();
+        press("tags.new");
+        page.type("Rainy days with the whole family and both dogs");
+        assertNotNull(people.tags().toString(), people.tag("Rainy days with the whole fami"));
+        press("tags.new");
+        page.type("Twenty-nine letters and a box\uD83C\uDF84");
+        assertNotNull("never half of a picture", people.tag("Twenty-nine letters and a box"));
+    }
+
+    @Test
     public void forSeveralTitlesTheListSaysHowMany() throws Exception
     {
         List<String> eight = films.subList(0, 8);

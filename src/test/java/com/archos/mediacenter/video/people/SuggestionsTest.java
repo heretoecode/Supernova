@@ -17,7 +17,9 @@ import org.robolectric.annotation.Config;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 /** What is suggested and why (USERS_TAGS.md › Tag suggestions from TMDB and from your own use; Bulk auto-tagging). */
 @RunWith(RobolectricTestRunner.class)
@@ -85,6 +87,73 @@ public final class SuggestionsTest
         TitleFacts garden = film("Garden Wars");
         garden.folders.add("Alex");
         assertEquals("Alex: in the folder Alex", line(look(), garden));
+    }
+
+    /** A Mac spells the letter in a folder's name as an e and two dots after it. */
+    @Test
+    public void anAccentCountsHoweverTheFolderSpellsIt()
+    {
+        people.addTag("No\u00ebl", "Christmas tree", 1);
+        TitleFacts tree = film("Tree");
+        tree.folders.add("Noe\u0308l");
+        assertEquals("No\u00ebl: in the folder Noe\u0308l", line(look(), tree));
+    }
+
+    @Test
+    public void aNameWithoutALetterIsOnlyItself()
+    {
+        people.addTag("\uD83C\uDF84", "Christmas tree", 1);
+        TitleFacts other = film("Other");
+        other.folders.add("!!!");
+        other.keywords.add("\u2026");
+        TitleFacts tree = film("Tree");
+        tree.folders.add("\uD83C\uDF84");
+        Suggestions found = look();
+        assertNull("not whatever else has no letters", line(found, other));
+        assertEquals("\uD83C\uDF84: in the folder \uD83C\uDF84", line(found, tree));
+    }
+
+    /** Fifteen keywords each, as TMDB gives them: many titles share a few, most words belong to one or two. */
+    private void aLargeLibrary()
+    {
+        Random random = new Random(7);
+        for (int n = 0; n < 10_000; n++)
+        {
+            TitleFacts one = film("Title " + n);
+            one.year = 1950 + random.nextInt(75);
+            one.rating = 4 + random.nextInt(50) / 10.0;
+            one.genres.add("Genre " + n % 18);
+            one.studios.add("Studio " + random.nextInt(2000));
+            one.directors.add("Director " + random.nextInt(3000));
+            one.leads.add("Lead " + random.nextInt(4000));
+            one.folders.add("Folder " + n % 400);
+            one.keywords.add(random.nextInt(40) == 0 ? "christmas party" : "heist gone wrong " + n % 50);
+            for (int word = 0; word < 14; word++)
+            {
+                one.keywords.add("word " + random.nextInt(20_000) + " of many");
+            }
+        }
+    }
+
+    @Test
+    public void tenThousandTitlesAreLookedThroughInMoments()
+    {
+        aLargeLibrary();
+        for (int n = 0; n < 12; n++)
+        {
+            Tag tag = people.addTag("Tag " + n, "Star", 1);
+            List<String> some = new ArrayList<>();
+            library.subList(n * 100, n * 100 + 60).forEach(one -> some.add(one.title));
+            people.tag(some, tag.id, true);
+        }
+        people.addTag("Christmas", "Christmas tree", 1);
+        long started = System.nanoTime();
+        Suggestions found = look();
+        Suggestions.Plan plan = found.plan(null, 2);
+        long took = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+        assertTrue(plan.adds.size() > 100);
+        System.out.println("suggestions for 10,000 titles: " + took + " ms");
+        assertTrue("every keyword is read once, not once for each tag and subject: " + took + " ms", took < 6000);
     }
 
     @Test

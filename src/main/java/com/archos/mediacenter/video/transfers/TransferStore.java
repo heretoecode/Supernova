@@ -12,8 +12,10 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The queue on the device's own private storage, written whole each time something changes and swapped in at once, so
@@ -30,6 +32,8 @@ final class TransferStore
         final List<FollowedSeries> series = new ArrayList<>();
         /** Unfinished copies of cancelled transfers, still to be cleared away, each with the folder it was sent to. */
         final Map<String, String> leftovers = new LinkedHashMap<>();
+        /** The folders already looked through for unfinished copies nothing knows of. */
+        final Set<String> lookedThrough = new LinkedHashSet<>();
         boolean boostAll;
     }
 
@@ -82,6 +86,11 @@ final class TransferStore
                 String path = paths.next();
                 kept.leftovers.put(path, leftovers.getString(path));
             }
+            JSONArray lookedThrough = all.getJSONArray("lookedThrough");
+            for (int index = 0; index < lookedThrough.length(); index++)
+            {
+                kept.lookedThrough.add(lookedThrough.getString(index));
+            }
             kept.boostAll = all.optBoolean("boostAll");
         }
         catch (JSONException damaged)
@@ -110,6 +119,7 @@ final class TransferStore
             all.put("transfers", transfers);
             all.put("series", series);
             all.put("leftovers", new JSONObject(kept.leftovers));
+            all.put("lookedThrough", new JSONArray(kept.lookedThrough));
             all.put("boostAll", kept.boostAll);
         }
         catch (JSONException impossible)

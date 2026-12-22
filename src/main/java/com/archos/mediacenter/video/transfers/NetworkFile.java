@@ -8,6 +8,7 @@ import com.archos.filecorelibrary.NetworkInitialization;
 import com.archos.filecorelibrary.RawListerFactory;
 import com.archos.filecorelibrary.ReadOptions;
 import com.archos.mediacenter.video.browser.Delete;
+import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediaprovider.ArchosMediaFile;
 
 import java.io.File;
@@ -31,7 +32,7 @@ final class NetworkFile implements Surroundings.Remote
     private final MetaFile2 file;
     private final List<MetaFile2> subtitles;
 
-    private NetworkFile(Context context, MetaFile2 file, List<MetaFile2> subtitles)
+    NetworkFile(Context context, MetaFile2 file, List<MetaFile2> subtitles)
     {
         this.context = context;
         this.file = file;
@@ -121,12 +122,17 @@ final class NetworkFile implements Surroundings.Remote
         boolean all = true;
         for (MetaFile2 subtitle : subtitles)
         {
-            // The subtitle keeps the part after the film's own name, and takes the copy's name before it.
-            String rest = subtitle.getName().substring(stem(file.getName()).length());
-            File target = new File(copy.getParentFile(), stem(copy.getName()) + rest);
+            File target = beside(copy, subtitle);
             all &= target.exists() || bring(subtitle, target);
         }
         return all;
+    }
+
+    /** Where a subtitle goes: it keeps the part after the film's own name, and takes the copy's name before it. */
+    private File beside(File copy, MetaFile2 subtitle)
+    {
+        String rest = subtitle.getName().substring(stem(file.getName()).length());
+        return new File(copy.getParentFile(), stem(copy.getName()) + rest);
     }
 
     private boolean bring(MetaFile2 from, File target)
@@ -155,22 +161,37 @@ final class NetworkFile implements Surroundings.Remote
         return whole;
     }
 
-    /** Deletes the file and the subtitles that were brought with it; everything else beside it stays. */
-    static boolean remove(Context context, Uri address) throws Exception
+    /**
+     * Deletes the file and the subtitles that came across with it. Everything stays when the file is no longer the
+     * one that was copied, or when a subtitle beside it won't come across; whatever else lies there always stays.
+     */
+    boolean remove(Transfer copied, File copy) throws Exception
     {
-        NetworkFile found = find(context, address);
-        if (found == null)
-        {
-            return true;
-        }
-        if (Boolean.FALSE.equals(found.file.getFileEditorInstance(context).delete()))
+        boolean same = size() == copied.size && modified() == copied.modified;
+        if (!same || !bringCompanions(copy) || Boolean.FALSE.equals(file.getFileEditorInstance(context).delete()))
         {
             return false;
         }
-        for (MetaFile2 subtitle : found.subtitles)
+        for (MetaFile2 subtitle : subtitles)
+        {
+            if (beside(copy, subtitle).length() == subtitle.length())
+            {
+                removeSubtitle(subtitle);
+            }
+        }
+        return true;
+    }
+
+    private void removeSubtitle(MetaFile2 subtitle)
+    {
+        try
         {
             subtitle.getFileEditorInstance(context).delete();
         }
-        return true;
+        catch (Exception refused)
+        {
+            // The film itself has gone; a subtitle left behind does no harm.
+            Diagnostics.event("transfer_subtitle_left", "error", refused.getClass().getSimpleName());
+        }
     }
 }

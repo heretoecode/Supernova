@@ -5,6 +5,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.RandomAccessFile;
+import java.nio.channels.FileChannel;
+import java.nio.file.StandardOpenOption;
 import java.util.function.LongConsumer;
 import java.util.zip.CRC32;
 
@@ -211,7 +213,40 @@ final class FileCopier
         {
             throw new IOException("The copy couldn't be given its name");
         }
+        settled(target.getParentFile());
         log.delete();
+    }
+
+    /**
+     * Writes the folder itself out to the drive, so a name given a moment ago outlives a power cut; false when the
+     * drive refused.
+     */
+    static boolean settled(File folder)
+    {
+        try (FileChannel names = FileChannel.open(folder.toPath(), StandardOpenOption.READ))
+        {
+            names.force(true);
+            return true;
+        }
+        catch (IOException refused)
+        {
+            return false;
+        }
+    }
+
+    /**
+     * The drive is full: gives back the last {@code bytes} of the unfinished copy, so everything else that uses the
+     * drive can go on. The rest still counts; the copy goes on from there.
+     */
+    long giveBack(long bytes) throws IOException
+    {
+        int blocks = (int) (Math.max(0, already() - bytes) / BlockLog.BLOCK);
+        log.cut(blocks);
+        try (RandomAccessFile out = new RandomAccessFile(part, "rw"))
+        {
+            out.setLength(blocks * BlockLog.BLOCK);
+        }
+        return already();
     }
 
     /** Starts from nothing next time. */

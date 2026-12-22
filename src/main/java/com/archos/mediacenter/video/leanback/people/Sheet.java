@@ -94,6 +94,17 @@ final class Sheet
         panel.show(row);
     }
 
+    /** What was typed, no longer than a name may be; never half of an emoji at the end. */
+    static String fit(String typed)
+    {
+        if (typed.length() <= LONGEST_NAME)
+        {
+            return typed;
+        }
+        boolean half = Character.isHighSurrogate(typed.charAt(LONGEST_NAME - 1));
+        return typed.substring(0, half ? LONGEST_NAME - 1 : LONGEST_NAME);
+    }
+
     /** The Name row: its value at the right, no chevron; OK types over it with the one keyboard under the row. */
     TextView name(String tag, String name, Consumer<String> typed, Runnable done)
     {
@@ -109,7 +120,7 @@ final class Sheet
     {
         View row = (View) value.getParent();
         Dialog keyboard = PreviewTextInput.showLiveOver(context, "Name", value.getText().toString(), row, text -> {
-            String name = text.length() > LONGEST_NAME ? text.substring(0, LONGEST_NAME) : text;
+            String name = fit(text);
             value.setText(name);
             row.setContentDescription("Name, " + name);
             typed.accept(name);

@@ -37,6 +37,9 @@ final class FakeWorld implements Surroundings
     /** Reading waits here while it is closed, so a test can look at a copy that is running. */
     volatile boolean gateOpen = true;
     volatile Listed listed = Listed.MATCHED;
+    /** Something that happens while the library is asked about a copy, or while a drive's room is looked at: once. */
+    volatile Runnable whileAdopting;
+    volatile Runnable whileLookingAtTheDrive;
     volatile boolean awake;
     volatile long nextTry;
 
@@ -141,7 +144,18 @@ final class FakeWorld implements Surroundings
 
     @Override public Drive drive(File folder)
     {
+        Runnable happens = whileLookingAtTheDrive;
+        whileLookingAtTheDrive = null;
+        run(happens);
         return driveAway ? null : new Drive(free, total);
+    }
+
+    private static void run(Runnable happens)
+    {
+        if (happens != null)
+        {
+            happens.run();
+        }
     }
 
     @Override public void addToLibrary(File root)
@@ -151,10 +165,13 @@ final class FakeWorld implements Surroundings
 
     @Override public Listed adopt(Transfer transfer, File copy)
     {
+        Runnable happens = whileAdopting;
+        whileAdopting = null;
+        run(happens);
         return listed;
     }
 
-    @Override public boolean removeSource(Transfer transfer)
+    @Override public boolean removeSource(Transfer transfer, File copy)
     {
         if (deleteFails)
         {

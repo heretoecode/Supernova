@@ -37,6 +37,7 @@ import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.archos.mediacenter.video.leanback.people.TagsList;
 import com.archos.mediacenter.video.people.Titles;
 import com.archos.mediacenter.video.transfers.NewCopy;
+import com.archos.mediacenter.video.transfers.Transfer;
 import com.archos.mediaprovider.ArchosMediaFile;
 import com.squareup.picasso.Picasso;
 
@@ -50,6 +51,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Browsing a drive, folder or connection inside Files (page sheet docs/design/pages/FILES.md, "Browsing"): the
@@ -131,9 +133,15 @@ public final class FolderBrowser extends LinearLayout
     /** Files › Transfers: "Copy to this device" and the pills of what is on its way. */
     private final CopyMenu copies;
     private final Runnable repill = this::repill;
+    /** The files on their way to this device when the rows were last drawn or their pills last changed. */
+    private Map<String, Transfer> underWay = new HashMap<>();
+    private final AtomicBoolean repillAsked = new AtomicBoolean();
+    /** Told of every step of every copy, on any thread: the pills change a few times a second at most. */
     private final Runnable copiesChanged = () -> {
-        main.removeCallbacks(repill);
-        main.postDelayed(repill, 250);
+        if (!repillAsked.getAndSet(true))
+        {
+            main.postDelayed(repill, 250);
+        }
     };
 
     public FolderBrowser(Context context, Opener opener, Runnable leave)
@@ -233,12 +241,15 @@ public final class FolderBrowser extends LinearLayout
     {
         copies.queue().stopListening(copiesChanged);
         main.removeCallbacks(repill);
+        repillAsked.set(false);
         super.onDetachedFromWindow();
     }
 
     /** A copy got further, began or ended: only the pills' words change (RULES §7). */
     private void repill()
     {
+        repillAsked.set(false);
+        underWay = copies.queue().underWay();
         for (MetaFile2 file : listed)
         {
             boolean titled = file.isDirectory() || video(file);
@@ -260,7 +271,7 @@ public final class FolderBrowser extends LinearLayout
     /** What an item's pill says: its copy while one is on its way, else where it stands with the library. */
     private String pillOf(MetaFile2 file, boolean isIn)
     {
-        String copying = copies.pill(file.getUri(), file.isDirectory());
+        String copying = CopyMenu.pill(file.getUri(), file.isDirectory(), underWay);
         return copying != null ? copying : pill(isIn, excluded(file));
     }
 
@@ -624,6 +635,7 @@ public final class FolderBrowser extends LinearLayout
 
     private void render()
     {
+        underWay = copies.queue().underWay();
         labels();
         List<MetaFile2> shown = new ArrayList<>();
         for (MetaFile2 file : listed)

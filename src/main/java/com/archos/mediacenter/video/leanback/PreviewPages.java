@@ -57,6 +57,7 @@ import java.util.TimeZone;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /** Recycled native TV grids. Only visible artwork is decoded. Classic Browse remains untouched. */
 public final class PreviewPages extends FrameLayout {
@@ -2562,9 +2563,10 @@ public final class PreviewPages extends FrameLayout {
 
     private List<Entry> filtered() {
         List<Entry> entries = new ArrayList<>();
+        Predicate<Entry> theirs = people[tab].pass();
         for (Entry e : source())
             if (selection.pool() != null || !hiddenByWatchedPreference(getContext(), e) && !removedKeys.contains(e.key()) &&
-                LibraryFilters.watchedMatches(e, watchedFilter[tab]) && people[tab].matches(e) &&
+                LibraryFilters.watchedMatches(e, watchedFilter[tab]) && theirs.test(e) &&
                 LibraryFilters.yearMatches(e, yearFrom[tab], yearTo[tab]) &&
                 PreviewGenres.matches(e.genres, PreviewGenres.parse(genres[tab]), genreAll[tab]) &&
                 (selectedYears[tab].isEmpty() ||

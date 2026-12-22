@@ -34,7 +34,7 @@ final class Copies
         {
             case "transfer_queued" ->
             {
-                queued++;
+                queued += Math.max(1, record.optInt("files"));
                 newEpisodes += record.optBoolean("new_episode") ? 1 : 0;
             }
             case "transfer_started" -> resumed += record.optInt("from_percent") > 0 ? 1 : 0;

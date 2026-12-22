@@ -12,16 +12,49 @@ final class PeopleStore extends SQLiteOpenHelper
 {
     static final String DATABASE = "supernova-people.db";
     private static final int VERSION = 1;
+    private static PeopleStore shared;
 
-    PeopleStore(Context context)
+    private final String at;
+
+    private PeopleStore(Context context, String at)
     {
         super(context, DATABASE, null, VERSION);
+        this.at = at;
     }
 
+    /**
+     * The app's one connection, open from its first use: opening the file anew for every tick took longer than the
+     * tick. A test's own files come with a folder of their own.
+     */
+    static synchronized SQLiteDatabase of(Context context)
+    {
+        String at = context.getDatabasePath(DATABASE).getPath();
+        if (shared == null || !shared.at.equals(at))
+        {
+            if (shared != null)
+            {
+                shared.close();
+            }
+            shared = new PeopleStore(context.getApplicationContext(), at);
+        }
+        return shared.getWritableDatabase();
+    }
+
+    /**
+     * Changes go into a log beside the file first: a tick is one short write, and a power cut leaves either all of a
+     * change or none of it.
+     */
     @Override
     public void onConfigure(SQLiteDatabase db)
     {
+        db.enableWriteAheadLogging();
         db.setForeignKeyConstraintsEnabled(true);
+    }
+
+    @Override
+    public void onOpen(SQLiteDatabase db)
+    {
+        db.execSQL("PRAGMA synchronous=NORMAL");
     }
 
     @Override

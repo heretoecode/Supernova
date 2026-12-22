@@ -108,17 +108,20 @@ final class DeviceSurroundings implements Surroundings
         return CopiedTitle.adopt(context, transfer, copy);
     }
 
-    @Override public boolean removeSource(Transfer transfer)
+    @Override public boolean removeSource(Transfer transfer, File copy)
     {
         Uri address = Uri.parse(transfer.source);
-        if (ProviderDiscoveryGate.protects(context, address))
+        // The copy's name has to be on the drive before the network copy may go: a power cut could take it back.
+        if (ProviderDiscoveryGate.protects(context, address) || !FileCopier.settled(copy.getParentFile()))
         {
             return false;
         }
         try
         {
-            if (!NetworkFile.remove(context, address))
+            NetworkFile found = NetworkFile.find(context, address);
+            if (found != null && !found.remove(transfer, copy))
             {
+                event("transfer_source_kept", "error", "changed");
                 return false;
             }
         }

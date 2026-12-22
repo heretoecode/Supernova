@@ -184,7 +184,7 @@ public final class FoldersPicker
     {
         int now = ++asked;
         main.postDelayed(() -> {
-            if (now == asked && !gone())
+            if (now == asked)
             {
                 looking(at, now);
             }
@@ -192,19 +192,13 @@ public final class FoldersPicker
         LIST.execute(() -> {
             List<Folder> found = folders(at);
             main.post(() -> {
-                if (now == asked && !gone())
+                if (now == asked)
                 {
                     asked++;
                     list(at, found, from);
                 }
             });
         });
-    }
-
-    private boolean gone()
-    {
-        return context instanceof android.app.Activity
-            && (((android.app.Activity) context).isFinishing() || ((android.app.Activity) context).isDestroyed());
     }
 
     /** A server that takes its time says so; Back stops waiting for it. */
@@ -372,7 +366,7 @@ public final class FoldersPicker
     private String label(Folder folder)
     {
         int within = ticked.uses(folder.place) ? 0 : ticked.inside(folder.place);
-        return folder.name + (within > 0 ? " · " + within + " inside" : "") + "   ›";
+        return PreviewDialog.name(folder.name) + (within > 0 ? " · " + within + " inside" : "") + "   ›";
     }
 
     private Set<Integer> ticks(List<Folder> folders, int start)

@@ -35,6 +35,7 @@ import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.R;
 
 import com.archos.mediacenter.video.leanback.PreviewDialog;
+import com.archos.medialib.SealedText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -111,7 +112,7 @@ public class OpenSubtitlesCredentialsDialog extends DialogFragment {
 
     private void storeCredentials(String username, String password) {
         mPreferences.edit().putString(OPENSUBTITLES_USERNAME, username).apply();
-        mPreferences.edit().putString(OPENSUBTITLES_PASSWORD, password).apply();
+        mPreferences.edit().putString(OPENSUBTITLES_PASSWORD, SealedText.seal(password)).apply();
     }
 
     private class ValidateCredentialsTask {

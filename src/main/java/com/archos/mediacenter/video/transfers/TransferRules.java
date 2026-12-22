@@ -30,6 +30,9 @@ public final class TransferRules
     /** Gently: reading no more than half of the time, so the connection stays free for browsing. */
     static final int GENTLE_SHARE = 50;
 
+    /** Between two tries of a copy whose server or drive is away: never more than ten minutes. */
+    static final long LONGEST_WAIT = 600_000L;
+
     /** How fast a copy may go at this moment. */
     public enum Pace
     {
@@ -139,7 +142,7 @@ public final class TransferRules
     static long nextTry(int tries)
     {
         long wait = 30_000L << Math.min(Math.max(0, tries - 1), 5);
-        return Math.min(wait, 600_000L);
+        return Math.min(wait, LONGEST_WAIT);
     }
 
     /**

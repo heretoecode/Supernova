@@ -9,10 +9,12 @@ import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +55,8 @@ public final class UserViews
         People people = People.of(context);
         if (viewer.guest() || !people.anyOwned())
         {
+            lastWhole = null;
+            lastView = null;
             return whole;
         }
         int version = people.version();
@@ -137,6 +141,7 @@ public final class UserViews
     private static void follow(People people, Snapshot whole)
     {
         Set<String> seen = new HashSet<>();
+        Map<String, String> matched = new LinkedHashMap<>();
         for (Entry entry : whole.technical)
         {
             String title = Titles.of(entry);
@@ -148,9 +153,10 @@ public final class UserViews
                                                            : Titles.movie(0, entry.path);
             if (seen.add(before) && !before.equals(title) && people.has(before))
             {
-                people.moved(before, title);
+                matched.put(before, title);
             }
         }
+        people.moved(matched);
     }
 
     /** The titles with a file in this folder or anywhere under it. */
@@ -168,7 +174,8 @@ public final class UserViews
         return found;
     }
 
-    private static Snapshot lastCounted;
+    /** Known by name only: an old library isn't kept in memory for the sake of a count. */
+    private static WeakReference<Snapshot> lastCounted = new WeakReference<>(null);
     private static Set<String> lastTitles = Collections.emptySet();
 
     /** How many of these are still in the library: a title that was removed keeps its user, but isn't counted. */
@@ -180,15 +187,10 @@ public final class UserViews
         {
             return titles.size();
         }
-        if (whole != lastCounted)
+        if (whole != lastCounted.get())
         {
-            Set<String> found = new HashSet<>();
-            for (Entry entry : whole.technical)
-            {
-                found.add(Titles.of(entry));
-            }
-            lastTitles = found;
-            lastCounted = whole;
+            lastTitles = names(whole);
+            lastCounted = new WeakReference<>(whole);
         }
         int count = 0;
         for (String title : titles)
@@ -196,6 +198,21 @@ public final class UserViews
             count += lastTitles.contains(title) ? 1 : 0;
         }
         return count;
+    }
+
+    /** Every title that has a file here; a show's name is made once, not for each of its episodes. */
+    private static Set<String> names(Snapshot whole)
+    {
+        Set<String> found = new HashSet<>();
+        Set<Long> shows = new HashSet<>();
+        for (Entry entry : whole.technical)
+        {
+            if (!(entry.media instanceof Episode) || entry.show <= 0 || shows.add(entry.show))
+            {
+                found.add(Titles.of(entry));
+            }
+        }
+        return found;
     }
 
     /** Films and shows, each once, whoever's they are. */

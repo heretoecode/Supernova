@@ -5,6 +5,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Process;
 
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
@@ -36,14 +37,17 @@ import java.util.function.Consumer;
 /**
  * Gathers what {@link Suggestions} needs, all from this device: the library, the scraper's directors and cast, and the
  * TMDB keywords the page details already keep. Worked out when a page asks, off the screen's thread, and kept until the
- * library, the users or the tags change.
+ * library, the users or the tags change, or Android asks for memory back.
  */
 public final class SuggestionReader
 {
     private static final int LEADS = 3;
-    private static final Executor WORK =
-        Executors.newSingleThreadExecutor(run -> new Thread(run, "SupernovaSuggestions"));
-    private static final Map<String, Set<String>> KEYWORDS = new ConcurrentHashMap<>();
+    /** Behind the page that asked, never beside it: a large library takes a while. */
+    private static final Executor WORK = Executors.newSingleThreadExecutor(run -> new Thread(() -> {
+        Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+        run.run();
+    }, "SupernovaSuggestions"));
+    private static final Map<String, List<String>> KEYWORDS = new ConcurrentHashMap<>();
     private static Snapshot forLibrary;
     private static int forVersion = -1;
     private static Suggestions last;
@@ -91,6 +95,14 @@ public final class SuggestionReader
             keep(none, library, version);
             return none;
         }
+    }
+
+    /** Android asks for memory back: it is worked out again when a page next asks. */
+    public static synchronized void release()
+    {
+        last = null;
+        forLibrary = null;
+        KEYWORDS.clear();
     }
 
     private static synchronized void keep(Suggestions found, Snapshot library, int version)
@@ -158,8 +170,8 @@ public final class SuggestionReader
         one.rating = show ? ((Tvshow) entry.media).getRating()
             : entry.media instanceof Movie ? ((Movie) entry.media).getRating() : 0;
         one.collection = entry.collection == null ? "" : entry.collection.trim();
-        one.genres.addAll(PreviewGenres.parseJoined(entry.genres));
-        one.studios.addAll(PreviewGenres.parse(entry.studio));
+        TitleFacts.add(one.genres, PreviewGenres.parseJoined(entry.genres));
+        TitleFacts.add(one.studios, PreviewGenres.parse(entry.studio));
         if (entry.onlineId > 0)
         {
             String kind = show ? "tv" : "movie";
@@ -171,12 +183,12 @@ public final class SuggestionReader
     }
 
     /** The folders above a file, the drive or server itself left out: they are places, not subjects. */
-    static void folders(String path, Set<String> into)
+    static void folders(String path, List<String> into)
     {
         List<String> parts = path == null ? Collections.<String>emptyList() : Uri.parse(path).getPathSegments();
-        for (int at = 1; at < parts.size() - 1; at++)
+        if (parts.size() > 2)
         {
-            into.add(parts.get(at));
+            TitleFacts.add(into, parts.subList(1, parts.size() - 1));
         }
     }
 
@@ -193,17 +205,17 @@ public final class SuggestionReader
                 TitleFacts one = films.get(rows.getLong(0));
                 if (one != null)
                 {
-                    one.directors.addAll(TitleFacts.people(rows.getString(1), LEADS));
-                    one.leads.addAll(TitleFacts.people(rows.getString(2), LEADS));
+                    TitleFacts.add(one.directors, TitleFacts.people(rows.getString(1), LEADS));
+                    TitleFacts.add(one.leads, TitleFacts.people(rows.getString(2), LEADS));
                 }
             }
         }
     }
 
     /** TMDB's keywords for a title, as kept with its details; none until they have been fetched. */
-    private static Set<String> keywords(Context context, String kind, long id)
+    private static List<String> keywords(Context context, String kind, long id)
     {
-        Set<String> known = KEYWORDS.get(kind + id);
+        List<String> known = KEYWORDS.get(kind + id);
         if (known != null)
         {
             return known;
@@ -212,7 +224,7 @@ public final class SuggestionReader
         JSONObject data = kept == null ? null : kept.optJSONObject("data");
         if (data == null)
         {
-            return Collections.emptySet();
+            return Collections.emptyList();
         }
         Set<String> words = new LinkedHashSet<>();
         JSONArray list = data.optJSONArray(kind.equals("tv") ? "results" : "keywords");
@@ -221,10 +233,11 @@ public final class SuggestionReader
             JSONObject word = list.optJSONObject(at);
             if (word != null && !word.optString("name").isEmpty())
             {
-                words.add(word.optString("name"));
+                words.add(word.optString("name").intern());
             }
         }
-        KEYWORDS.put(kind + id, words);
-        return words;
+        known = new ArrayList<>(words);
+        KEYWORDS.put(kind + id, known);
+        return known;
     }
 }

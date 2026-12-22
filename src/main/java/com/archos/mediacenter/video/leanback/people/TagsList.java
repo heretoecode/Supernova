@@ -180,17 +180,20 @@ public final class TagsList
     {
         list.widen(TYPING_DP);
         TextView name = row.findViewWithTag("label");
+        String[] wanted = {""};
         row.post(() -> {
-            Dialog keyboard = PreviewTextInput.showLiveOver(context, "New tag", "", row, typed ->
-                name.setText(typed.isEmpty() ? "New tag" : typed));
-            keyboard.setOnDismissListener(closed -> made(name.getText().toString().trim()));
+            Dialog keyboard = PreviewTextInput.showLiveOver(context, "New tag", "", row, typed -> {
+                wanted[0] = Sheet.fit(typed);
+                name.setText(typed.isEmpty() ? "New tag" : wanted[0]);
+            });
+            keyboard.setOnDismissListener(closed -> made(wanted[0].trim()));
         });
     }
 
     private void made(String name)
     {
         String focus = "tags.new";
-        if (!name.isEmpty() && !name.equals("New tag"))
+        if (!name.isEmpty())
         {
             Tag tag = people.addTag(name, "", Viewer.id(context));
             people.tag(titles, tag.id, true);

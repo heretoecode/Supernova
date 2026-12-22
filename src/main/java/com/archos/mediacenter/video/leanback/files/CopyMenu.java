@@ -112,10 +112,6 @@ final class CopyMenu
 
     private void found(String folder, List<Transfer> added)
     {
-        if (context instanceof android.app.Activity && ((android.app.Activity) context).isFinishing())
-        {
-            return;
-        }
         if (added == null || added.isEmpty())
         {
             PreviewDialog.read(context, folder, added == null
@@ -137,28 +133,22 @@ final class CopyMenu
         });
     }
 
-    /** What this item's pill says while it is being copied; null otherwise. */
-    String pill(Uri file, boolean folder)
+    /** What an item's pill says while it, or anything in the folder, is being copied; null otherwise. */
+    static String pill(Uri file, boolean folder, Map<String, Transfer> underWay)
     {
-        return NewCopy.canCopy(file) ? pill(file, folder, queue.all()) : null;
-    }
-
-    /** What the rows' pills say now, by address: a file's own progress, "Copying" for a folder with any inside. */
-    static String pill(Uri file, boolean folder, List<Transfer> copies)
-    {
-        String address = file.toString();
-        String inside = address.endsWith("/") ? address : address + "/";
-        for (Transfer copy : copies)
+        if (underWay.isEmpty() || !NewCopy.canCopy(file))
         {
-            if (!copy.unfinished())
-            {
-                continue;
-            }
-            if (!folder && copy.source.equals(address))
-            {
-                return TransferWords.filePill(copy);
-            }
-            if (folder && copy.source.startsWith(inside))
+            return null;
+        }
+        String address = file.toString();
+        if (!folder)
+        {
+            return TransferWords.filePill(underWay.get(address));
+        }
+        String inside = address.endsWith("/") ? address : address + "/";
+        for (String source : underWay.keySet())
+        {
+            if (source.startsWith(inside))
             {
                 return "Copying";
             }

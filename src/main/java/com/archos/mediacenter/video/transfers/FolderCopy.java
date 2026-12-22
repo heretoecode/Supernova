@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.transfers;
 
 import android.content.Context;
 import android.net.Uri;
+import android.os.Process;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.RawListerFactory;
 import com.archos.mediacenter.video.browser.adapters.object.Base;
@@ -39,6 +40,7 @@ public final class FolderCopy
     {
         Context app = context.getApplicationContext();
         new Thread(() -> {
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
             List<Transfer> added = null;
             try
             {
@@ -56,16 +58,16 @@ public final class FolderCopy
     static List<Transfer> queue(Context app, List<MetaFile2> videos, Function<MetaFile2, Base> known)
     {
         Transfers queue = Transfers.of(app);
-        List<Transfer> added = new ArrayList<>();
+        List<Transfer> copies = new ArrayList<>();
         for (MetaFile2 video : videos)
         {
             Transfer copy = NewCopy.of(app, video, known.apply(video));
-            if (!here(queue.settings(), copy) && queue.add(copy))
+            if (!here(queue.settings(), copy))
             {
-                added.add(copy);
+                copies.add(copy);
             }
         }
-        return added;
+        return queue.addAll(copies);
     }
 
     /** True when the file is where a copy of it would go, whole: copying it again would only make a second one. */

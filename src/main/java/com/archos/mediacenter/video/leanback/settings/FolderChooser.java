@@ -110,7 +110,7 @@ public final class FolderChooser
         for (File folder : folders)
         {
             boolean inUse = folder.getPath().equals(current.getPath());
-            rows.add(folder.getName() + (inUse ? " · Current" : "") + "   ›");
+            rows.add(PreviewDialog.name(folder.getName()) + (inUse ? " · Current" : "") + "   ›");
         }
         rows.add("— ");
         rows.add("New folder");

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Which tags would suit which titles (USERS_TAGS.md, "Tag suggestions from TMDB and from your own use"). Only ever a
@@ -41,6 +42,7 @@ public final class Suggestions
         public final Person user;
         public final String why;
         final int strength;
+        private final String what;
 
         Suggestion(TitleFacts title, Tag tag, Person user, String why, int strength)
         {
@@ -49,11 +51,12 @@ public final class Suggestions
             this.user = user;
             this.why = why;
             this.strength = strength;
+            what = tag != null ? "tag:" + tag.id : "user:" + user.id;
         }
 
         public String what()
         {
-            return tag != null ? "tag:" + tag.id : "user:" + user.id;
+            return what;
         }
 
         public String name()
@@ -103,6 +106,14 @@ public final class Suggestions
     private final Map<String, List<TitleFacts>> everyStudio;
     private final Map<String, List<TitleFacts>> everyDirector;
     private final Map<String, List<TitleFacts>> everyLead;
+    private final Map<String, List<TitleFacts>> everyGenre;
+    /** Every keyword and folder name in the library, once, as whole words: ten thousand titles repeat most of them. */
+    private final Map<String, String> keywords;
+    private final Map<String, String> folders;
+    /** The keywords a tag could be named after, and that subject. */
+    private final Map<String, String> subjects = new HashMap<>();
+    private final int usualYear;
+    private final boolean mostForChildren;
 
     private Suggestions(People people, List<TitleFacts> titles, Map<String, Set<Long>> watchedBy, long usual)
     {
@@ -111,6 +122,18 @@ public final class Suggestions
         everyStudio = by(titles, one -> one.studios);
         everyDirector = by(titles, one -> one.directors);
         everyLead = by(titles, one -> one.leads);
+        everyGenre = by(titles, one -> one.genres);
+        keywords = spaced(titles, one -> one.keywords);
+        folders = spaced(titles, one -> one.folders);
+        keywords.forEach((keyword, words) -> {
+            String subject = TagTopics.subjectOf(words);
+            if (subject != null)
+            {
+                subjects.put(keyword, subject);
+            }
+        });
+        usualYear = percentile(titles, one -> one.year, 50);
+        mostForChildren = most(titles, one -> one.forChildren);
         List<Suggestion> all = new ArrayList<>();
         for (Tag tag : people.tags())
         {
@@ -136,6 +159,38 @@ public final class Suggestions
             }
         }
         newTags = newTags(titles);
+    }
+
+    private static Map<String, String> spaced(List<TitleFacts> titles, Function<TitleFacts, List<String>> words)
+    {
+        Map<String, String> spaced = new HashMap<>();
+        titles.forEach(one -> words.apply(one).forEach(
+            word -> spaced.computeIfAbsent(word, TitleFacts::spaced)));
+        return spaced;
+    }
+
+    private static Set<String> those(Map<String, String> words, Predicate<String> which)
+    {
+        Set<String> found = new HashSet<>();
+        words.forEach((word, spaced) -> {
+            if (which.test(spaced))
+            {
+                found.add(word);
+            }
+        });
+        return found;
+    }
+
+    private static String first(List<String> words, Set<String> among)
+    {
+        for (String word : among.isEmpty() ? Collections.<String>emptyList() : words)
+        {
+            if (among.contains(word))
+            {
+                return word;
+            }
+        }
+        return null;
     }
 
     /**
@@ -172,28 +227,25 @@ public final class Suggestions
         Map<String, List<TitleFacts>> studios = tag == null ? Collections.emptyMap() : by(has, one -> one.studios);
         Map<String, List<TitleFacts>> directors = tag == null ? Collections.emptyMap() : by(has, one -> one.directors);
         Map<String, List<TitleFacts>> leads = tag == null ? Collections.emptyMap() : by(has, one -> one.leads);
+        String wanted = TitleFacts.spaced(name);
+        Set<String> said = tag == null ? Collections.emptySet() : those(keywords, words -> words.contains(wanted));
+        Set<String> called = those(folders, wanted::equals);
+        String what = tag != null ? "tag:" + tag.id : "user:" + user.id;
         for (TitleFacts one : others)
         {
-            String what = tag != null ? "tag:" + tag.id : "user:" + user.id;
             if (people.skipped(one.title, what) || user != null && !people.usersOf(one.title).isEmpty())
             {
                 continue;
             }
-            for (String keyword : tag == null ? Collections.<String>emptySet() : one.keywords)
+            String keyword = first(one.keywords, said);
+            if (keyword != null)
             {
-                if (TitleFacts.holds(keyword, name))
-                {
-                    all.add(new Suggestion(one, tag, user, "\"" + keyword + "\" in its TMDB keywords", 100));
-                    break;
-                }
+                all.add(new Suggestion(one, tag, user, "\"" + keyword + "\" in its TMDB keywords", 100));
             }
-            for (String folder : one.folders)
+            String folder = first(one.folders, called);
+            if (folder != null)
             {
-                if (TitleFacts.plain(folder).equals(TitleFacts.plain(name)))
-                {
-                    all.add(new Suggestion(one, tag, user, "in the folder " + folder, 95));
-                    break;
-                }
+                all.add(new Suggestion(one, tag, user, "in the folder " + folder, 95));
             }
             List<TitleFacts> series = collections.get(one.collection);
             if (series != null)
@@ -208,7 +260,7 @@ public final class Suggestions
     }
 
     /** "4 Nolan films are tagged Classics": three or more, and at least half of what there is by them. */
-    private static void alike(TitleFacts one, Tag tag, Set<String> names, Map<String, List<TitleFacts>> tagged,
+    private static void alike(TitleFacts one, Tag tag, List<String> names, Map<String, List<TitleFacts>> tagged,
                               Map<String, List<TitleFacts>> every, boolean person, int strength, List<Suggestion> all)
     {
         for (String name : names)
@@ -254,7 +306,7 @@ public final class Suggestions
         List<String> words = new ArrayList<>();
         List<Function<TitleFacts, Boolean>> traits = new ArrayList<>();
         int until = percentile(has, one -> one.year, 80);
-        if (until > 0 && until <= percentile(titles, one -> one.year, 50) - 10)
+        if (until > 0 && until <= usualYear - 10)
         {
             words.add("older");
             traits.add(one -> one.year > 0 && one.year <= until);
@@ -265,14 +317,14 @@ public final class Suggestions
             words.add("highly rated");
             traits.add(one -> one.rating * 10 >= score);
         }
-        if (most(has, one -> one.forChildren) && !most(titles, one -> one.forChildren))
+        if (most(has, one -> one.forChildren) && !mostForChildren)
         {
             words.add("for children");
             traits.add(one -> one.forChildren);
         }
         by(has, one -> one.genres).forEach((genre, with) -> {
             if (words.size() < 3 && with.size() * 10 >= has.size() * 8
-                && by(titles, one -> one.genres).get(genre).size() * 2 < titles.size())
+                && everyGenre.get(genre).size() * 2 < titles.size())
             {
                 words.add(genre);
                 traits.add(one -> one.genres.contains(genre));
@@ -338,22 +390,22 @@ public final class Suggestions
     public List<NewTag> newTags(List<TitleFacts> among)
     {
         List<NewTag> found = new ArrayList<>();
-        by(among, one -> one.collection.isEmpty() ? Collections.emptyList()
-                                                  : Collections.singletonList(one.collection))
+        enough(among, one -> one.collection.isEmpty() ? Collections.emptyList()
+                                                      : Collections.singletonList(one.collection))
             .forEach((name, has) -> offer(found, "collection:" + name, TagTopics.shorter(name),
                                           count(has) + " from " + name, null, has, 60));
-        by(among, one -> one.studios).forEach((name, has) -> {
+        enough(among, one -> one.studios).forEach((name, has) -> {
             if (!TagTopics.large(name))
             {
                 offer(found, "studio:" + name, TagTopics.shorter(name), has.size() + " " + name + " "
                           + TitleFacts.kind(has), name.contains("Ghibli") ? "Cat" : null, has, 55);
             }
         });
-        by(among, one -> one.directors).forEach((name, has) -> offer(
+        enough(among, one -> one.directors).forEach((name, has) -> offer(
             found, "director:" + name, name, has.size() + " " + name + " " + TitleFacts.kind(has), null, has, 45));
-        by(among, Suggestions::subjects).forEach((subject, has) -> offer(
+        enough(among, this::subjects).forEach((subject, has) -> offer(
             found, "keyword:" + subject, TagTopics.capital(subject),
-            count(has) + " with \"" + subject + "\" in " + (has.size() == 1 ? "its" : "their") + " TMDB keywords",
+            count(has) + " with \"" + subject + "\" in their TMDB keywords",
             TagTopics.icon(subject), has, TagTopics.icon(subject) == null ? 40 : 58));
         found.sort(Comparator.<NewTag>comparingInt(one -> -one.strength - Math.min(20, one.titles.size()))
                        .thenComparing(one -> one.name));
@@ -368,12 +420,20 @@ public final class Suggestions
         return kept;
     }
 
-    private static Set<String> subjects(TitleFacts one)
+    private static Map<String, List<TitleFacts>> enough(List<TitleFacts> titles,
+                                                        Function<TitleFacts, Collection<String>> values)
     {
-        Set<String> subjects = new LinkedHashSet<>();
-        one.keywords.forEach(keyword -> subjects.add(TagTopics.subject(keyword)));
-        subjects.remove(null);
-        return subjects;
+        Map<String, List<TitleFacts>> found = by(titles, values);
+        found.values().removeIf(has -> has.size() < NEW_TAG_FROM);
+        return found;
+    }
+
+    private Collection<String> subjects(TitleFacts one)
+    {
+        Set<String> about = new LinkedHashSet<>();
+        one.keywords.forEach(keyword -> about.add(subjects.get(keyword)));
+        about.remove(null);
+        return about;
     }
 
     private static String count(List<TitleFacts> titles)
@@ -391,7 +451,7 @@ public final class Suggestions
     private void offer(List<NewTag> found, String what, String name, String why, String icon, List<TitleFacts> has,
                        int strength)
     {
-        if (has.size() < NEW_TAG_FROM || name.isEmpty() || people.tag(name) != null || people.skipped(NEW, what))
+        if (name.isEmpty() || people.tag(name) != null || people.skipped(NEW, what))
         {
             return;
         }
@@ -463,8 +523,10 @@ public final class Suggestions
     public Plan plan(Collection<String> wanted, int most)
     {
         List<TitleFacts> among = new ArrayList<>(titles);
-        among.removeIf(one -> wanted != null && !wanted.contains(one.title));
-        List<NewTag> fresh = wanted == null ? newTags : newTags(among);
+        Set<String> those = wanted == null ? null : new HashSet<>(wanted);
+        among.removeIf(one -> those != null && !those.contains(one.title));
+        Map<NewTag, Set<TitleFacts>> fresh = new LinkedHashMap<>();
+        (wanted == null ? newTags : newTags(among)).forEach(tag -> fresh.put(tag, new HashSet<>(tag.titles)));
         Plan plan = new Plan();
         for (TitleFacts one : among)
         {
@@ -476,13 +538,12 @@ public final class Suggestions
                     choices.put(has.tag, has.strength);
                 }
             }
-            for (NewTag tag : fresh)
-            {
-                if (tag.titles.contains(one))
+            fresh.forEach((tag, has) -> {
+                if (has.contains(one))
                 {
                     choices.put(tag, tag.strength);
                 }
-            }
+            });
             List<Object> best = new ArrayList<>(choices.keySet());
             best.sort(Comparator.comparingInt(choice -> -choices.get(choice)));
             best = best.subList(0, Math.min(most, best.size()));

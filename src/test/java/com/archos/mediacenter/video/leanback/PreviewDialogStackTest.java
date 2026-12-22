@@ -56,6 +56,48 @@ public class PreviewDialogStackTest {
         }
     }
 
+    /** R321: a folder whose name begins as a heading does couldn't be pressed. */
+    @Test
+    public void aNameThatBeginsLikeAHeadingIsStillARow() {
+        ActivityController<Activity> host = Robolectric.buildActivity(Activity.class).setup().visible();
+        try {
+            int[] pressed = {-1};
+            String[] rows = {"\u2014 Media Drive", PreviewDialog.name("\u2014 Extras"),
+                             PreviewDialog.name("\u2139 Read me"), PreviewDialog.name("Films\tand more")};
+            Dialog list = PreviewDialog.choose(host.get(), "Folders", rows, 1, index -> pressed[0] = index);
+            View all = list.getWindow().getDecorView();
+            assertFalse("a heading", all.findViewWithTag(0).isFocusable());
+            for (int row = 1; row < rows.length; row++) {
+                assertTrue(rows[row], all.findViewWithTag(row).isFocusable());
+            }
+            TextView third = all.findViewWithTag("preview-label:3");
+            assertEquals("no second column", "Films and more", third.getText().toString());
+            all.findViewWithTag(1).performClick();
+            assertEquals(1, pressed[0]);
+        } finally {
+            host.pause().stop().destroy();
+        }
+    }
+
+    @Test
+    public void anAnswerForAPageThatHasGoneIsNotShown() {
+        ActivityController<Activity> host =
+            Robolectric.buildActivity(Activity.class).setup().visible();
+        Activity activity = host.get();
+        FloatingPanel panel = new FloatingPanel(activity, "Late");
+        panel.toggle("late.row", "check", "A row", null, true, on -> {
+        });
+        activity.finish();
+        panel.show(null);
+        assertFalse("closing already", panel.dialog.isShowing());
+        assertFalse(UndoNotice.show(activity, "Too late", () -> {
+        }).isShowing());
+        host.pause().stop().destroy();
+        Dialog read = PreviewDialog.read(activity, "Films", "This folder doesn't answer.");
+        assertFalse("and gone", read.isShowing());
+        assertNull(PreviewDialog.top(activity));
+    }
+
     @Test
     public void childBackRestoresMoreRowThenParentBackRestoresHero() {
         ActivityController<Activity> host =

@@ -213,6 +213,18 @@ public class FoldersPickerTest
         assertEquals(Arrays.asList(inDrive("Films"), inDrive("TV Shows")), brought);
     }
 
+    /** R321: the row was greyed out, as if the folder were a feature still to come. */
+    @Test
+    public void aFolderCalledComingSoonIsAFolderLikeAnyOther() throws Exception
+    {
+        assertTrue(new File(drive, "Coming soon").mkdirs());
+        show();
+        assertTrue(row("Coming soon   ›").isEnabled());
+        press("Coming soon   ›");
+        press("Add 1 folder");
+        assertEquals(Collections.singletonList(inDrive("Coming soon")), brought);
+    }
+
     @Test
     public void openedAgainWhatIsUsedIsTicked() throws Exception
     {

@@ -59,8 +59,11 @@ interface Surroundings
 
     Listed adopt(Transfer transfer, File copy);
 
-    /** Deletes the network copy. Called only for a copy that was checked and matched. */
-    boolean removeSource(Transfer transfer);
+    /**
+     * Deletes the network file of a copy that was checked and matched, while it is still the very file that was
+     * copied. False when it stays.
+     */
+    boolean removeSource(Transfer transfer, File copy);
 
     /** Something is running, or will: keep the device from sleeping. {@code nextTry} is 0 when nothing is timed. */
     void awake(boolean running, long nextTry);

@@ -9,6 +9,8 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -19,7 +21,9 @@ import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** Who there is, whose a title is and what is tagged (USERS_TAGS.md › How it behaves), one test per rule. */
@@ -66,6 +70,41 @@ public final class PeopleTest
         people.delete(alex.id, 0, Set.of());
         assertEquals(List.of("Me", "Guest"), names(again().users()));
         assertFalse("one person needs nobody told apart", again().several());
+    }
+
+    /** R322: with no room left on the device, the next tick closed the app. */
+    @Test
+    public void onAFullDeviceAChangeLastsUntilTheAppCloses()
+    {
+        Tag rain = people.addTag("Rainy days", "", me.id);
+        room(1);
+        String longest = "Sam ".repeat(5_000).trim();
+        Person sam = people.addPerson(longest, "Rocket");
+        assertNotEquals("a number of their own", alex.id, sam.id);
+        assertSame(sam, people.user(sam.id));
+        Tag wet = people.addTag("Wet ".repeat(5_000), "", me.id);
+        assertNotEquals(rain.id, wet.id);
+        people.tag(List.of(SALT), wet.id, true);
+        assertEquals(Set.of(wet.id), people.tagsOf(SALT));
+        room(1 << 30);
+        assertNull("it couldn't be kept", again().user(sam.id));
+        assertEquals("and nothing else is lost", "Alex", again().user(alex.id).name);
+    }
+
+    /** How many pages the database may grow to; the one connection that writes has to be asked. */
+    private void room(int pages)
+    {
+        SQLiteDatabase db = PeopleStore.of(app);
+        db.beginTransaction();
+        try (Cursor set = db.rawQuery("PRAGMA max_page_count=" + pages, null))
+        {
+            assertTrue(set.moveToFirst());
+            db.setTransactionSuccessful();
+        }
+        finally
+        {
+            db.endTransaction();
+        }
     }
 
     @Test
@@ -289,7 +328,7 @@ public final class PeopleTest
         people.renamed(SALT, TIDE);
         assertEquals(Set.of(alex.id, me.id), again().usersOf(TIDE));
         assertEquals(Set.of(classics.id), again().tagsOf(TIDE));
-        People.of(app).moved(TIDE, LIGHTS);
+        People.of(app).moved(Map.of(TIDE, LIGHTS));
         assertFalse("a file now matched leaves nothing under its old name", again().has(TIDE));
         assertEquals(Set.of(alex.id, me.id), again().usersOf(LIGHTS));
     }
@@ -304,17 +343,96 @@ public final class PeopleTest
         assertEquals(Set.of(alex.id), again().whoWatched().get(TIDE));
     }
 
-    @Test
-    public void aThousandTitlesAreOneChange()
+    private static List<String> aThousand()
     {
         List<String> many = new ArrayList<>();
         for (int n = 0; n < 1000; n++)
         {
             many.add("tmdb:movie:" + (1000 + n));
         }
+        return many;
+    }
+
+    @Test
+    public void aThousandTitlesAreOneChange()
+    {
         int before = people.version();
-        people.giveTo(many, alex.id, true);
+        people.giveTo(aThousand(), alex.id, true);
         assertEquals("pages are told once", before + 1, people.version());
         assertEquals(1000, again().titlesOf(alex.id).size());
+    }
+
+    @Test
+    public void aUserWithAThousandTitlesGoesInOneChange()
+    {
+        Person jo = people.addPerson("Jo", "Flower");
+        Person pair = people.addGroup("Pair", Person.GROUP_ICON, List.of(alex.id, jo.id));
+        Person all = people.addGroup("Everyone", Person.GROUP_ICON, List.of(alex.id, jo.id, me.id));
+        Tag theirs = people.addTag("Space", "Rocket", alex.id);
+        people.giveTo(aThousand(), alex.id, true);
+        people.giveTo(Set.of(SALT, TIDE), pair.id, true);
+        people.giveTo(Set.of(TIDE), jo.id, true);
+        people.tag(Set.of(SALT), theirs.id, true);
+        int before = people.version();
+        assertEquals(List.of("Alex", "Pair"), names(people.delete(alex.id, me.id, Set.of(theirs.id))));
+        assertEquals("all of it, or none", before + 1, people.version());
+        for (People now : List.of(people, again()))
+        {
+            assertEquals(1002, now.titlesOf(me.id).size());
+            assertEquals(Set.of(jo.id, me.id), now.usersOf(TIDE));
+            assertTrue(now.titlesOf(alex.id).isEmpty() && now.titlesOf(pair.id).isEmpty());
+            assertEquals(Set.of(jo.id, me.id), now.user(all.id).members);
+            assertNull(now.tag(theirs.id));
+            assertTrue(now.tagsOf(SALT).isEmpty());
+        }
+    }
+
+    @Test
+    public void everythingAScanMatchedIsOneChange()
+    {
+        Map<String, String> matched = new HashMap<>();
+        List<String> files = new ArrayList<>();
+        for (int n = 0; n < 200; n++)
+        {
+            files.add("file:" + n);
+            matched.put("file:" + n, "tmdb:movie:" + n);
+        }
+        people.giveTo(files, alex.id, true);
+        int before = people.version();
+        people.moved(matched);
+        assertEquals(before + 1, people.version());
+        assertEquals(200, again().titlesOf(alex.id).size());
+        assertFalse(People.of(app).anyUnmatched());
+    }
+
+    @Test
+    public void aRuleRemovedWhileTheLibraryIsReadGivesNothing()
+    {
+        FolderRule rule = people.addRule("smb://nas/children/", "children", "NAS", alex.id, 0);
+        people.removeRule(rule.id);
+        assertTrue(people.applyRule(rule, List.of(SALT)).isEmpty());
+        assertTrue(again().usersOf(SALT).isEmpty());
+
+        Tag christmas = People.of(app).addTag("Christmas", "Christmas tree", me.id);
+        FolderRule tagging = People.of(app).addRule("smb://nas/b/", "b", "NAS", 0, christmas.id);
+        People.of(app).deleteTag(christmas.id);
+        assertTrue(People.of(app).applyRule(tagging, List.of(SALT)).isEmpty());
+        assertTrue(again().tagsOf(SALT).isEmpty());
+    }
+
+    @Test
+    public void aNumberNeverStandsForTwoStates()
+    {
+        int before = people.version();
+        assertTrue("what was made before a restore is made again", again().version() > before);
+    }
+
+    @Test
+    public void theFileStaysOpenBetweenChanges()
+    {
+        SQLiteDatabase first = PeopleStore.of(app);
+        people.giveTo(Set.of(SALT), alex.id, true);
+        assertSame(first, PeopleStore.of(app));
+        assertTrue(first.isWriteAheadLoggingEnabled());
     }
 }

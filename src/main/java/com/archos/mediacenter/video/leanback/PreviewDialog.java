@@ -58,6 +58,15 @@ public final class PreviewDialog {
         Object semantic = opener == null ? null : opener.getTag();
         int id = opener == null ? View.NO_ID : opener.getId();
         Dialog dialog = new Dialog(context) {
+            /** An answer from another thread may come after its page has closed: there is nothing to show it on. */
+            @Override
+            public void show() {
+                if (owner instanceof Activity && (((Activity)owner).isFinishing() || ((Activity)owner).isDestroyed())) {
+                    Diagnostics.event("dialog_after_page", "kind", kind);
+                    return;
+                }
+                super.show();
+            }
             @Override
             protected void onStart() {
                 super.onStart();
@@ -717,8 +726,7 @@ public final class PreviewDialog {
                 height += 13;
                 continue;
             }
-            boolean enabled = !group && !labels[i].endsWith(" (unavailable)") &&
-                              !labels[i].endsWith(" — unavailable") && !labels[i].contains("Coming soon");
+            boolean enabled = !group && !labels[i].endsWith(" — unavailable");
             if (group) {
                 View heading = SupernovaStyle.groupHeading(c, labels[i].substring(2), 11);
                 heading.setTag(i);
@@ -1060,6 +1068,16 @@ public final class PreviewDialog {
     public static final String NOTE = "\u2139 ";
     /** A label starting with this opens a list on top of its menu, which stays open: › in place of the tick. */
     public static final String OPENS = "\u203a ";
+
+    /**
+     * A folder's name as a row's words. One that happens to begin the way a heading or a note does ("— Films") stays a
+     * row that can be pressed: a mark nobody sees goes before it.
+     */
+    public static String name(String name)
+    {
+        boolean marked = name.startsWith("— ") || name.startsWith(NOTE) || name.startsWith(OPENS);
+        return (marked ? "\u2060" : "") + name.replace('\t', ' ').replace('\n', ' ');
+    }
     private static final String CHOSEN_HEADING = "choice.chosen.heading";
     private static final String ALL_HEADING = "choice.all.heading";
 

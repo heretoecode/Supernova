@@ -1,15 +1,16 @@
 package com.archos.mediacenter.video.people;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
+import java.util.regex.Pattern;
 
 /** What a title has in common with others: all {@link Suggestions} is given to work with. */
 public final class TitleFacts
 {
+    private static final Pattern BETWEEN_WORDS = Pattern.compile("[^\\p{L}\\p{N}]+");
     /** Its name where users and tags are kept ({@link Titles}). */
     public final String title;
     public final String name;
@@ -18,19 +19,32 @@ public final class TitleFacts
     public double rating;
     public boolean forChildren;
     public String collection = "";
-    public final Set<String> genres = new LinkedHashSet<>();
-    public final Set<String> studios = new LinkedHashSet<>();
-    public final Set<String> directors = new LinkedHashSet<>();
-    public final Set<String> leads = new LinkedHashSet<>();
-    public final Set<String> keywords = new LinkedHashSet<>();
+    /** Each word once, in short lists: a large library keeps ten thousand of these at a time. */
+    public final List<String> genres = new ArrayList<>(0);
+    public final List<String> studios = new ArrayList<>(0);
+    public final List<String> directors = new ArrayList<>(0);
+    public final List<String> leads = new ArrayList<>(0);
+    public final List<String> keywords = new ArrayList<>(0);
     /** The folders its files are in, by name. */
-    public final Set<String> folders = new LinkedHashSet<>();
+    public final List<String> folders = new ArrayList<>(0);
 
     public TitleFacts(String title, String name, boolean show)
     {
         this.title = title;
         this.name = name;
         this.show = show;
+    }
+
+    /** What isn't among them yet. */
+    static void add(List<String> to, Collection<String> more)
+    {
+        for (String one : more)
+        {
+            if (!to.contains(one))
+            {
+                to.add(one);
+            }
+        }
     }
 
     /** "Ada North (Mia, the pilot), Bo West" is two people; what they play is left out. */
@@ -60,16 +74,24 @@ public final class TitleFacts
         return people;
     }
 
-    /** True when these words hold that word or phrase: "christmas eve" holds "Christmas", "warrior" doesn't hold "war". */
-    static boolean holds(String words, String phrase)
-    {
-        String wanted = plain(phrase);
-        return !wanted.isEmpty() && (" " + plain(words) + " ").contains(" " + wanted + " ");
-    }
-
+    /**
+     * Small letters, and a single space for all that is neither a letter nor a number; "!!!" stays as it is. A folder
+     * named on a Mac spells "ë" as an e and two dots: here it is one letter, as it is everywhere else.
+     */
     static String plain(String words)
     {
-        return words.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
+        String small = Normalizer.normalize(words, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+        String plain = BETWEEN_WORDS.matcher(small).replaceAll(" ").trim();
+        return plain.isEmpty() ? small.trim() : plain;
+    }
+
+    /**
+     * The plain words with a space at either end, so that one holds another only as whole words: "christmas eve" holds
+     * "Christmas", "warrior" doesn't hold "war".
+     */
+    static String spaced(String words)
+    {
+        return " " + plain(words) + " ";
     }
 
     /** "9 films", "1 show", "4 titles" when there are both. */

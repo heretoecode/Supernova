@@ -24,6 +24,7 @@ import com.archos.mediacenter.filecoreextension.upnp2.MetaFileFactoryWithUpnp;
 import com.archos.mediacenter.utils.MediaUtils;
 import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.R;
+import com.archos.medialib.SealedText;
 import com.archos.mediaprovider.ArchosMediaIntent;
 import com.archos.mediaprovider.video.VideoStore;
 
@@ -134,11 +135,17 @@ public final class OnlineSubtitles {
         return "No " + languageName + " subtitles found online";
     }
 
+    /** The password kept in Settings; "" when there is none, or none that can be opened any more. */
+    static String password(SharedPreferences saved) {
+        String kept = SealedText.open(saved.getString(OpenSubtitlesCredentialsDialog.OPENSUBTITLES_PASSWORD, ""));
+        return kept == null ? "" : kept;
+    }
+
     private static String logIn(Context context) {
         SharedPreferences saved =
             context.getApplicationContext().getSharedPreferences("opensubtitles_credentials", Context.MODE_PRIVATE);
         String user = saved.getString(OpenSubtitlesCredentialsDialog.OPENSUBTITLES_USERNAME, "");
-        String password = saved.getString(OpenSubtitlesCredentialsDialog.OPENSUBTITLES_PASSWORD, "");
+        String password = password(saved);
         try {
             String key = context.getApplicationContext().getString(R.string.opensubtitles_api_key);
             boolean ok = OpenSubtitlesApiHelper.login(key, user, password);
