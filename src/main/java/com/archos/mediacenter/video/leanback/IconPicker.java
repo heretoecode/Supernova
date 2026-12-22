@@ -56,9 +56,13 @@ public final class IconPicker
     private static Dialog show(Context context, String current, boolean automatic, View row,
                                android.graphics.Rect panel, Consumer<String> chosen)
     {
+        // The panel's own place, from its window; a column of a wider window is given as it stands on the screen.
+        android.graphics.Rect behind = panel != null ? null : PreviewDialog.panelBehind(context);
+        android.graphics.Rect over = panel != null ? panel
+            : behind != null ? behind : FloatingPanel.onScreen(row.getRootView());
+        int foot = foot(row, behind);
         Dialog dialog = PreviewDialog.create(context, "picker");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        android.graphics.Rect over = panel != null ? panel : FloatingPanel.onScreen(row.getRootView());
         int width = Math.max(over.width(), SupernovaStyle.dp(context, MIN_WIDTH_DP));
         LinearLayout grid = new LinearLayout(context);
         grid.setOrientation(LinearLayout.VERTICAL);
@@ -92,7 +96,7 @@ public final class IconPicker
         }
         dialog.setContentView(scroll);
         dialog.show();
-        place(context, dialog, grid, row, over, width);
+        place(context, dialog, grid, foot > 0 ? foot : over.top, over, width);
         (focus[0] != null ? focus[0] : grid.getFocusables(View.FOCUS_DOWN).get(0)).requestFocus();
         return dialog;
     }
@@ -118,7 +122,20 @@ public final class IconPicker
         }
     }
 
-    private static void place(Context context, Dialog dialog, View grid, View row, android.graphics.Rect over,
+    /** How far down the screen the row ends; 0 when it isn't on it. */
+    private static int foot(View row, android.graphics.Rect behind)
+    {
+        if (behind != null)
+        {
+            int[] at = new int[2];
+            row.getLocationInWindow(at);
+            return behind.top + at[1] + row.getHeight();
+        }
+        android.graphics.Rect from = FloatingPanel.onScreen(row);
+        return from == null ? 0 : from.bottom;
+    }
+
+    private static void place(Context context, Dialog dialog, View grid, int foot, android.graphics.Rect over,
                               int width)
     {
         Window window = dialog.getWindow();
@@ -126,8 +143,7 @@ public final class IconPicker
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         int screenHeight = context.getResources().getDisplayMetrics().heightPixels;
         int margin = SupernovaStyle.dp(context, 16);
-        android.graphics.Rect from = FloatingPanel.onScreen(row);
-        int under = (from == null ? over.top : from.bottom) + SupernovaStyle.dp(context, GAP_DP);
+        int under = foot + SupernovaStyle.dp(context, GAP_DP);
         grid.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                      View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         WindowManager.LayoutParams at = window.getAttributes();

@@ -131,7 +131,7 @@ final class PreviewEpisodeMenu {
         // Users and tags belong to the show, whichever episode they are changed from.
         String title = Titles.of(episode);
         if (title != null)
-            add(labels, icons, commands, TagsList.label(activity, "For the whole show"), TagsList.ICON,
+            add(labels, icons, commands, TagsList.row(activity, "For the whole show"), TagsList.ICON,
                 TagsList.opener(activity, title));
         add(labels, icons, commands, "Fix match", "edit",
             () -> activity.startActivity(new android.content.Intent(activity, FixMatchActivity.class)

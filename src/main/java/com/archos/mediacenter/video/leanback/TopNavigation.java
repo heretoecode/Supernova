@@ -134,6 +134,8 @@ public final class TopNavigation extends LinearLayout {
                     return;
                 if ((index == 3 || index == 4) && GuestNotice.refuses(getContext()))
                     return;
+                if (index == 6 && CustomLibraryPage.load(getContext()) == null && GuestNotice.locks(getContext()))
+                    return;
                 requestBrowserExit(content, () -> {
                     if (index == 6) {
                         if (getContext() instanceof CustomLibraryActivity)

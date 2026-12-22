@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Set;
 
 /** What users and tags say about themselves, the same words wherever they are listed (USERS_TAGS.md). */
-final class PeopleWords
+public final class PeopleWords
 {
     static final String DEFAULT = "Default user on this device";
     static final String GUEST = "Watches anything; changes nothing";
@@ -42,7 +42,7 @@ final class PeopleWords
     }
 
     /** Under a name in the switcher: only what helps to choose; nothing for a person who isn't the default. */
-    static String choosing(Context context, People people, Person user)
+    public static String choosing(Context context, People people, Person user)
     {
         if (user.guest())
         {

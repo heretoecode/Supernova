@@ -78,7 +78,7 @@ public final class StreamingActions {
             adapter.setPresenterSelector(new StreamingActionPresenter.Selector(adapter.getPresenterSelector()));
         String signature = StreamingRepository.country(context) + StreamingRepository.selected(context).toString()
             + StreamingRepository.preferred(context)
-            + StreamingRepository.prefs(context).getBoolean(StreamingRepository.ENABLED, false) + inPlayer
+            + StreamingRepository.enabled(context) + inPlayer
             + PrivateMode.isActive();
         if (controller.item == item && signature.equals(controller.signature))
             return;
@@ -147,7 +147,7 @@ public final class StreamingActions {
             task.cancel(true);
         clear();
         if (item == null || inPlayer || PrivateMode.isActive()
-            || !StreamingRepository.prefs(app).getBoolean(StreamingRepository.ENABLED, false))
+            || !StreamingRepository.enabled(app))
             return;
         if (StreamingRepository.selected(app).isEmpty()) {
             action(0, app.getString(R.string.streaming_title), app.getString(R.string.streaming_select_providers),

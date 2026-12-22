@@ -11,6 +11,8 @@ import com.archos.mediacenter.video.people.Person;
 import com.archos.mediacenter.video.people.Tag;
 import com.archos.mediacenter.video.people.Viewer;
 
+import java.util.function.LongConsumer;
+
 /**
  * Edit users and tags (USERS_TAGS.md, `users-tags-v8/tv/23`): Users with Add a user, Groups with Add a group, Tags
  * with New tag, and this device's default user. Every row opens its own panel in the same place; Back comes back here,
@@ -32,6 +34,25 @@ public final class UsersAndTags
         new UsersAndTags(context).open(null);
     }
 
+    /** One user's panel on its own (onboarding); {@code back} is told whose it was. */
+    public static void edit(Context context, Person user, LongConsumer back)
+    {
+        if (user.group())
+        {
+            new GroupPanel(context, back).edit(user.id);
+        }
+        else
+        {
+            new UserPanel(context, back).edit(user.id);
+        }
+    }
+
+    /** Someone new, from their name on; {@code back} is told who, or 0 when nobody was made. */
+    public static void add(Context context, LongConsumer back)
+    {
+        new UserPanel(context, back).add();
+    }
+
     void open(String focus)
     {
         Sheet sheet = new Sheet(context, "Edit users and tags", null);
@@ -45,7 +66,13 @@ public final class UsersAndTags
             }
         }
         panel.action("people.add.user", "plus", "Add a user",
-                     () -> sheet.go(() -> new UserPanel(context, id -> open("people.user:" + id)).add()));
+                     () -> sheet.go(() -> add(context, id -> open("people.user:" + id))));
+        if (people.guest() == null)
+        {
+            // Left out while setting up: this is the way back.
+            panel.action("people.add.guest", PickerIcons.mark(Person.GUEST_ICON), "Add Guest",
+                         () -> sheet.go(() -> open("people.user:" + people.addGuest().id)));
+        }
         panel.heading("Groups");
         for (Person group : people.groups())
         {
@@ -74,16 +101,8 @@ public final class UsersAndTags
     private void user(Sheet sheet, Person user)
     {
         sheet.panel.door("people.user:" + user.id, PickerIcons.mark(user.icon), user.name,
-                         PeopleWords.editing(context, people, user), () -> sheet.go(() -> {
-                             if (user.group())
-                             {
-                                 new GroupPanel(context, id -> open("people.user:" + id)).edit(user.id);
-                             }
-                             else
-                             {
-                                 new UserPanel(context, id -> open("people.user:" + id)).edit(user.id);
-                             }
-                         }));
+                         PeopleWords.editing(context, people, user),
+                         () -> sheet.go(() -> edit(context, user, id -> open("people.user:" + id))));
     }
 
     /** The users under the Default user row, a tick on the one there is now. */

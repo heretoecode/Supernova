@@ -58,8 +58,11 @@ public class OnboardingWordsTest
     @Test
     public void stepsAreNumberedInWords()
     {
-        assertEquals("", Onboarding.Screen.WELCOME.label());
-        assertEquals("Step 2 of 3", Onboarding.Screen.CHOOSE_BACKUP.label());
-        assertEquals("Step 3 of 3", Onboarding.Screen.RESTORED.label());
+        assertEquals("", Onboarding.Screen.WELCOME.label(Onboarding.Path.NONE));
+        assertEquals("Step 1 of 4", Onboarding.Screen.ACCESS.label(Onboarding.Path.FRESH));
+        assertEquals("Step 3 of 4 · optional", Onboarding.Screen.WHO.label(Onboarding.Path.FRESH));
+        assertEquals("Step 1 of 3", Onboarding.Screen.ACCESS.label(Onboarding.Path.RESTORE));
+        assertEquals("Step 2 of 3", Onboarding.Screen.CHOOSE_BACKUP.label(Onboarding.Path.RESTORE));
+        assertEquals("Step 3 of 3", Onboarding.Screen.RESTORED.label(Onboarding.Path.RESTORE));
     }
 }

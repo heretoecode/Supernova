@@ -9,6 +9,7 @@ import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewAutoScanPolicy;
 import com.archos.mediacenter.video.leanback.PreviewLibraryScan;
+import com.archos.mediacenter.video.people.People;
 import com.archos.mediaprovider.ArchosMediaIntent;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediaprovider.video.VideoStoreImportService;
@@ -34,7 +35,8 @@ public final class Onboarding
         WELCOME(0),
         ACCESS(1),
         ADD_VIDEOS(2),
-        LANGUAGES(3),
+        WHO(3),
+        LANGUAGES(4),
         CHOOSE_BACKUP(2),
         IN_THIS_BACKUP(2),
         RESTORING(3),
@@ -47,10 +49,15 @@ public final class Onboarding
             this.step = step;
         }
 
-        /** "Step 2 of 3"; empty on Welcome. */
-        String label()
+        /** "Step 2 of 4" starting fresh, "Step 2 of 3" restoring; empty on Welcome. */
+        String label(Path path)
         {
-            return step == 0 ? "" : "Step " + step + " of " + STEPS;
+            if (step == 0)
+            {
+                return "";
+            }
+            int of = path == Path.RESTORE ? RESTORE_STEPS : FRESH_STEPS;
+            return "Step " + step + " of " + of + (this == WHO ? " · optional" : "");
         }
     }
 
@@ -61,7 +68,8 @@ public final class Onboarding
         RESTORE
     }
 
-    static final int STEPS = 3;
+    static final int FRESH_STEPS = 4;
+    static final int RESTORE_STEPS = 3;
     /** What the diagnostics report says about setting up, kept past a restart. */
     public static final String REPORT_PATH = "supernova_setup_path";
     public static final String REPORT_STEP = "supernova_setup_step";
@@ -73,6 +81,7 @@ public final class Onboarding
     private Path path = Path.NONE;
     private boolean askedForAccess;
     private boolean finished;
+    private boolean metGuest;
     private long finishedAt;
     /** The servers signed in to, or added, on these pages (the rest were "Added in Files"). */
     final Set<String> addedHere = new LinkedHashSet<>();
@@ -112,6 +121,21 @@ public final class Onboarding
     Path path()
     {
         return path;
+    }
+
+    String label()
+    {
+        return screen.label(path);
+    }
+
+    /** Guest starts switched off when this device has nobody yet (`users-tags-v8/tv/18`). */
+    void meetGuest(People people)
+    {
+        if (!metGuest && !people.several())
+        {
+            people.leaveGuestOut();
+        }
+        metGuest = true;
     }
 
     /** Start fresh, or Restore from a backup; access to the files is asked for first, unless it is there already. */
@@ -166,8 +190,11 @@ public final class Onboarding
                     go(context, Screen.ACCESS);
                 }
                 return true;
-            case LANGUAGES:
+            case WHO:
                 go(context, Screen.ADD_VIDEOS);
+                return true;
+            case LANGUAGES:
+                go(context, Screen.WHO);
                 return true;
             case IN_THIS_BACKUP:
                 go(context, Screen.CHOOSE_BACKUP);

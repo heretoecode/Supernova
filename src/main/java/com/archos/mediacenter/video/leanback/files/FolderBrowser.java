@@ -34,6 +34,8 @@ import com.archos.mediacenter.video.leanback.ArtworkEdge;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
+import com.archos.mediacenter.video.leanback.people.TagsList;
+import com.archos.mediacenter.video.people.Titles;
 import com.archos.mediacenter.video.transfers.NewCopy;
 import com.archos.mediaprovider.ArchosMediaFile;
 import com.squareup.picasso.Picasso;
@@ -1235,6 +1237,10 @@ public final class FolderBrowser extends LinearLayout
         {
             return CopyMenu.ICON;
         }
+        if (label.contains("\n"))
+        {
+            return TagsList.ICON;
+        }
         switch (label)
         {
             case "Open":
@@ -1281,6 +1287,11 @@ public final class FolderBrowser extends LinearLayout
             inLibrary = held.get(0);
         }
         Base target = inLibrary;
+        String title = Titles.of(target);
+        if (title != null)
+        {
+            labels.add(labels.indexOf("Fix match"), TagsList.label(getContext(), title));
+        }
         String copy = copies.item(file, inLibrary, held);
         if (copy != null)
         {
@@ -1292,8 +1303,17 @@ public final class FolderBrowser extends LinearLayout
             icons[index] = menuIcon(labels.get(index));
         }
         focusName = file.getName();
-        PreviewDialog.menu(getContext(), anchor, file.getName(), labels.toArray(new String[0]), icons, -1,
-                           choice -> act(labels.get(choice), file, target));
+        Runnable tags = TagsList.opener(getContext(), title);
+        PreviewDialog.menu(getContext(), anchor, file.getName(), labels.toArray(new String[0]), icons, -1, choice -> {
+            if (icons[choice].equals(TagsList.ICON))
+            {
+                tags.run();
+            }
+            else
+            {
+                act(labels.get(choice), file, target);
+            }
+        });
     }
 
     private void act(String label, MetaFile2 file, Base inLibrary)

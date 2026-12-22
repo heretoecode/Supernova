@@ -53,6 +53,11 @@ public final class Person
     /** "Alex's", "James'": whose it is. */
     public String owns()
     {
+        return owns(name);
+    }
+
+    public static String owns(String name)
+    {
         return name.endsWith("s") || name.endsWith("S") ? name + "’" : name + "’s";
     }
 }

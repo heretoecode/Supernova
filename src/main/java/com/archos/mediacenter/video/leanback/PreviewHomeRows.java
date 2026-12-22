@@ -6,6 +6,7 @@ import android.widget.*;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
+import com.archos.mediacenter.video.leanback.people.GuestNotice;
 import java.util.*;
 import java.util.function.Consumer;
 import org.json.*;
@@ -328,7 +329,8 @@ public final class PreviewHomeRows {
 
     /** {@code opener}: the button pressed, which the panel keeps clear of (R247). */
     public static void customise(Context c, Runnable changed, android.view.View opener) {
-        new PreviewHomeRows(c).editor(changed, opener);
+        if (!GuestNotice.locks(c))
+            new PreviewHomeRows(c).editor(changed, opener);
     }
 
     /** Customise Home (page sheet HOME.md; `home-v2/03`): the floating side panel on the right. */

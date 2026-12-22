@@ -63,7 +63,7 @@ public final class PreviewRemoteDetailsActivity extends Activity {
                 StreamingRepository.Availability availability =
                     StreamingRepository.load(getApplicationContext(), kind, id, StreamingRepository.country(this));
                 List<StreamingRepository.Offer> offers =
-                    StreamingRepository.prefs(this).getBoolean(StreamingRepository.ENABLED, false)
+                    StreamingRepository.enabled(this)
                     ? StreamingRepository.filter(
                           availability, StreamingRepository.selected(this), StreamingRepository.preferred(this))
                     : Collections.emptyList();

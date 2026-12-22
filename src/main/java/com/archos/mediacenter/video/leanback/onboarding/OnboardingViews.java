@@ -20,11 +20,13 @@ import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
 import com.archos.mediacenter.video.leanback.FadeBands;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.PreviewLanguageIcon;
+import com.archos.mediacenter.video.leanback.StandardSwitchDrawable;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.archos.mediacenter.video.leanback.TvButton;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Onboarding's words, rows and buttons ({@code onboarding-v5/render.js}, in dp: half its pixels at 1080p). One centred
@@ -35,6 +37,7 @@ final class OnboardingViews
     /** A row's right-hand end. */
     static final int OPENS = 0;
     static final int TICK = 1;
+    static final int SWITCH = 2;
 
     private static final int COLUMN = 500;
     private static final int ROW = 64;
@@ -232,7 +235,7 @@ final class OnboardingViews
         row.setFocusableInTouchMode(true);
         row.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         ImageView mark = new ImageView(context);
-        mark.setImageDrawable(new PreviewIcon(icon));
+        mark.setImageDrawable(PreviewIcon.of(icon));
         row.addView(mark, new LinearLayout.LayoutParams(dp(17), dp(17)));
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
@@ -254,7 +257,13 @@ final class OnboardingViews
             valueSize.rightMargin = dp(14);
             row.addView(value, valueSize);
         }
-        if (end == TICK)
+        if (end == SWITCH)
+        {
+            ImageView toggle = new ImageView(context);
+            toggle.setTag("onboarding.switch");
+            row.addView(toggle, new LinearLayout.LayoutParams(dp(42), dp(23)));
+        }
+        else if (end == TICK)
         {
             ImageView tick = new ImageView(context);
             tick.setTag("onboarding.tick");
@@ -263,7 +272,9 @@ final class OnboardingViews
         }
         else
         {
-            row.addView(text("›", 20, Color.WHITE));
+            ImageView opens = new ImageView(context);
+            opens.setImageDrawable(new PreviewIcon("chevron"));
+            row.addView(opens, new LinearLayout.LayoutParams(dp(15), dp(15)));
         }
         row.setContentDescription(name + ". " + line + (end == TICK ? ". Done" : ""));
         row.setOnClickListener(pressed -> press.run());
@@ -282,6 +293,27 @@ final class OnboardingViews
         rows.addView(row, new LinearLayout.LayoutParams(-1, dp(ROW)));
         takesFocus.add(row);
         return row;
+    }
+
+    /** A row with a switch, changed at once by OK. */
+    void toggle(String tag, String icon, String name, String line, boolean on, Consumer<Boolean> changed)
+    {
+        boolean[] now = {on};
+        LinearLayout[] row = {null};
+        row[0] = (LinearLayout) row(tag, icon, name, line, null, SWITCH, () -> {
+            now[0] = !now[0];
+            changed.accept(now[0]);
+            switched(row[0], name, line, now[0]);
+        });
+        switched(row[0], name, line, on);
+    }
+
+    private void switched(LinearLayout row, String name, String line, boolean on)
+    {
+        ImageView mark = row.findViewWithTag("onboarding.switch");
+        mark.setSelected(on);
+        row.setContentDescription(name + ". " + line + (on ? ". On" : ". Off"));
+        paint(row, row.isFocused());
     }
 
     /** A value on a row's right: the flag, then its name. */
@@ -330,6 +362,11 @@ final class OnboardingViews
                 boolean soft = i > 0 && group.getChildAt(0) instanceof TextView;
                 ((TextView) child).setTextColor(!soft ? ink : focused ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS
                                                                       : SupernovaStyle.TEXT_SECONDARY);
+            }
+            else if ("onboarding.switch".equals(child.getTag()))
+            {
+                ((ImageView) child).setImageDrawable(
+                    StandardSwitchDrawable.snapshot(child.getContext(), child.isSelected(), focused));
             }
             else if (child instanceof ImageView && !"onboarding.flag".equals(child.getTag()))
             {
@@ -436,7 +473,10 @@ final class OnboardingViews
     void button(String tag, String icon, String words, Runnable press)
     {
         TextView button = TvButton.create(context, words, press, false);
+        SupernovaStyle.smallBox(button);
+        button.setTextSize(13.5f);
         PreviewIcon.apply(button, icon, 14);
+        button.setCompoundDrawablePadding(dp(6));
         SupernovaStyle.tintIcons(button);
         button.setTag(tag);
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, -2);

@@ -52,20 +52,19 @@ public final class TagsList
     {
         if (title != null)
         {
-            spec.tagsLabel = label(context, title, false);
+            spec.tagsLabel = label(context, title);
             spec.tags = opener(context, title);
         }
     }
 
     /** "Tags", over the title's users and tags ("Me · Classics"). */
-    public static String label(Context context, String title, boolean plain)
+    public static String label(Context context, String title)
     {
-        String words = PeopleWords.of(People.of(context), title);
-        return plain ? "Tags\n" + words : label(context, words);
+        return row(context, PeopleWords.of(People.of(context), title));
     }
 
     /** "Tags" over a line of its own. For Guest the row is there, and says why not. */
-    public static String label(Context context, String second)
+    public static String row(Context context, String second)
     {
         return (Viewer.guest(context) ? "" : PreviewDialog.OPENS) + "Tags\n" + second;
     }

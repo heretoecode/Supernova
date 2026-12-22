@@ -12,6 +12,7 @@ import android.widget.FrameLayout;
 import androidx.preference.PreferenceManager;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.leanback.PickerIcons;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewLanguageIcon;
 import com.archos.mediacenter.video.leanback.files.ConnectionFormPage;
@@ -19,9 +20,13 @@ import com.archos.mediacenter.video.leanback.files.DeviceLine;
 import com.archos.mediacenter.video.leanback.files.FilesPage;
 import com.archos.mediacenter.video.leanback.files.FilesPageData;
 import com.archos.mediacenter.video.leanback.files.FoldersPicker;
+import com.archos.mediacenter.video.leanback.people.PeopleWords;
+import com.archos.mediacenter.video.leanback.people.UsersAndTags;
 import com.archos.mediacenter.video.leanback.settings.BackupFolder;
 import com.archos.mediacenter.video.leanback.settings.BackupRows;
 import com.archos.mediacenter.video.leanback.settings.FolderChooser;
+import com.archos.mediacenter.video.people.People;
+import com.archos.mediacenter.video.people.Person;
 import com.archos.mediacenter.video.streaming.StreamingRepository;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 
@@ -156,6 +161,9 @@ public final class OnboardingPage extends FrameLayout
             case ADD_VIDEOS:
                 addVideos();
                 break;
+            case WHO:
+                whosWatching();
+                break;
             case LANGUAGES:
                 languages();
                 break;
@@ -269,7 +277,7 @@ public final class OnboardingPage extends FrameLayout
 
     private void access()
     {
-        views.step(steps().screen().label(), "Access to your files",
+        views.step(steps().label(), "Access to your files",
                    "Supernova asks once, so it can play, copy and delete your videos and read your backups without "
                        + "Android asking each time.");
         views.stepsFrom(200);
@@ -337,7 +345,7 @@ public final class OnboardingPage extends FrameLayout
         {
             tops.add(new File(drive.path));
         }
-        views.step(steps().screen().label(), "Add your videos",
+        views.step(steps().label(), "Add your videos",
                    "Pick where your films and TV shows are. Nothing is scanned until you finish.");
         views.rowsFrom(190);
         List<File> here = places.on(null, tops);
@@ -364,7 +372,7 @@ public final class OnboardingPage extends FrameLayout
         views.row("add_server", "plus", "Add a server", "Computer or NAS, WebDAV, SFTP or FTP", null,
                   OnboardingViews.OPENS, () -> openForm(null, null));
         views.buttonsBelowRows(13);
-        views.button("continue", "check", "Continue", () -> go(Onboarding.Screen.LANGUAGES));
+        views.button("continue", "check", "Continue", () -> go(Onboarding.Screen.WHO));
     }
 
     private static String folderNames(FilesPage.Connection server)
@@ -470,6 +478,59 @@ public final class OnboardingPage extends FrameLayout
         wanted = from;
     }
 
+    // ---- Who's watching? (USERS_TAGS.md, users-tags-v8/tv/18) ----
+
+    /** Optional: everyone added here exists at once, as in Edit users and tags, whose own panels these rows open. */
+    private void whosWatching()
+    {
+        Context context = getContext();
+        People people = People.of(context);
+        steps().meetGuest(people);
+        views.step(steps().label(), "Who’s watching?",
+                   "Each person gets their own progress and Continue Watching. Nothing is ever locked away. Skip this "
+                       + "if it’s just you.");
+        views.rowsFrom(211);
+        for (Person user : people.users())
+        {
+            if (!user.guest())
+            {
+                views.row("user:" + user.id, PickerIcons.mark(user.icon), user.name,
+                          PeopleWords.choosing(context, people, user), null, OnboardingViews.OPENS,
+                          () -> UsersAndTags.edit(context, user, this::knownAs));
+            }
+        }
+        views.row("add_person", "plus", "Add a person", "A name and an icon", null, OnboardingViews.OPENS,
+                  () -> UsersAndTags.add(context, this::knownAs));
+        views.toggle("guest", PickerIcons.mark(Person.GUEST_ICON), "Guest",
+                     "For visitors: watches anything; changes nothing", people.guest() != null, on -> {
+                         if (on)
+                         {
+                             people.addGuest();
+                         }
+                         else
+                         {
+                             people.leaveGuestOut();
+                         }
+                     });
+        views.buttonsBelowRows(14);
+        views.button("continue", "check", "Continue", () -> whoAnswered(false));
+        views.button("skip", "skip", "Skip this step", () -> whoAnswered(true));
+    }
+
+    private void whoAnswered(boolean skipped)
+    {
+        Diagnostics.event("onboarding_users", "users", People.of(getContext()).users().size(), "skipped", skipped);
+        go(Onboarding.Screen.LANGUAGES);
+    }
+
+    /** Back from somebody's panel, on their row. */
+    private void knownAs(long user)
+    {
+        wanted = user > 0 ? "user:" + user : "add_person";
+        show();
+        focusFirst();
+    }
+
     // ---- 04 Languages ----
 
     private void languages()
@@ -477,7 +538,7 @@ public final class OnboardingPage extends FrameLayout
         Context context = getContext();
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         String own = Locale.getDefault().getLanguage();
-        views.step(steps().screen().label(), "Languages", "Change these any time in Settings.");
+        views.step(steps().label(), "Languages", "Change these any time in Settings.");
         views.rowsFrom(190);
         languageRow(preferences, VideoPreferencesCommon.KEY_AUDIO_TRACK_FAV_LANG, "audio", "Audio language",
                     "Chosen first when a film has several", own);
@@ -485,7 +546,7 @@ public final class OnboardingPage extends FrameLayout
                     "On, in this language", own);
         String country = StreamingRepository.country(context);
         boolean chosen = !country.equals(Locale.getDefault().getCountry());
-        views.row(StreamingRepository.COUNTRY, "pin", "Where to watch",
+        views.row(StreamingRepository.COUNTRY, "map-pin", "Where to watch",
                   setWhere(StreamingRepository.COUNTRY, chosen, "From this device"),
                   views.value(PreviewLanguageIcon.countryCode(country), new Locale("", country).getDisplayCountry()),
                   chosen ? OnboardingViews.TICK : OnboardingViews.OPENS, this::chooseCountry);
@@ -590,7 +651,7 @@ public final class OnboardingPage extends FrameLayout
         String place = found.place();
         boolean some = !found.backups().isEmpty();
         String lead = some ? "Found in " : "Supernova looks in ";
-        views.step(steps().screen().label(), some ? "Choose a backup" : "No backups found yet",
+        views.step(steps().label(), some ? "Choose a backup" : "No backups found yet",
                    OnboardingViews.bold(lead, place, found.onDrive() ? "." : " on this device."));
         long now = System.currentTimeMillis();
         if (some)
@@ -714,7 +775,7 @@ public final class OnboardingPage extends FrameLayout
             chooseBackup();
             return;
         }
-        views.step(steps().screen().label(), OnboardingWords.when(backup.facts.when, System.currentTimeMillis()),
+        views.step(steps().label(), OnboardingWords.when(backup.facts.when, System.currentTimeMillis()),
                    OnboardingWords.backup(backup.facts));
         views.factsFrom(190);
         for (String[] part : restore().parts())
@@ -738,7 +799,7 @@ public final class OnboardingPage extends FrameLayout
     private void restoring()
     {
         int percent = restore().percent();
-        views.step(steps().screen().label(), "Restoring", OnboardingWords.restoring(percent));
+        views.step(steps().label(), "Restoring", OnboardingWords.restoring(percent));
         views.bar(195);
         views.progress(percent, OnboardingWords.restoring(percent));
     }
@@ -747,7 +808,7 @@ public final class OnboardingPage extends FrameLayout
     {
         OnboardingPlaces places = OnboardingPlaces.read(getContext());
         boolean servers = !places.servers.isEmpty();
-        views.step(steps().screen().label(), "Restored",
+        views.step(steps().label(), "Restored",
                    "Your settings, rows, history and matches are back."
                        + (servers ? " Backups never keep usernames or passwords, so sign in to these again." : ""));
         views.rowsFrom(210);

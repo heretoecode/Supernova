@@ -152,6 +152,17 @@ public final class PreviewIcon extends Drawable {
         } else if (kind.equals("pin")) {
             line(c, 7, 3, 17, 3, 15, 6, 15, 11, 19, 15, 5, 15, 9, 11, 9, 6, 7, 3);
             line(c, 12, 15, 12, 22);
+        } else if (kind.equals("map-pin")) {
+            // Onboarding › Where to watch: a place on a map.
+            Path place = new Path();
+            place.moveTo(12, 21);
+            place.cubicTo(12, 21, 5, 14.5f, 5, 9);
+            place.arcTo(5, 2, 19, 16, 180, 180, false);
+            place.cubicTo(19, 14.5f, 12, 21, 12, 21);
+            c.drawPath(place, p);
+            c.drawCircle(12, 9, 2.5f, p);
+        } else if (kind.equals("chevron")) {
+            line(c, 9, 5, 16, 12, 9, 19);
         } else if (kind.equals("integration")) {
             c.drawOval(2, 7, 14, 15, p);
             c.drawOval(10, 9, 22, 17, p);

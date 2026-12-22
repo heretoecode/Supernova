@@ -33,6 +33,7 @@ import com.archos.mediacenter.video.leanback.adapter.object.Shortcut;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
 import com.archos.mediacenter.video.leanback.trakt.TraktRows;
 import com.archos.mediacenter.video.people.People;
+import com.archos.mediacenter.video.people.TagRows;
 import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.player.PlayerService;
@@ -1777,6 +1778,14 @@ public final class PreviewPages extends FrameLayout {
         return (List<TraktRows.Stream>)cell.value;
     }
 
+    /** Tags on Home, always or in season (USERS_TAGS.md), right under what is being watched. */
+    private void tagRows() {
+        TagRows.of(getContext(), snapshot, TagRows.today()).forEach((tag, titles) -> {
+            rail(tag.name, titles);
+            cells.get(cells.size() - 2).headingIcon = PickerIcons.mark(tag.icon);
+        });
+    }
+
     /** A Trakt list row (TRAKT_ROW.md); hidden while it has no titles, and while Where to watch is off. */
     private void traktRow(PreviewHomeRows.Row row) {
         List<TraktRows.Stream> shown = TraktStreamRail.titles(getContext(), row, snapshot, loaded, () -> {
@@ -2190,7 +2199,12 @@ public final class PreviewPages extends FrameLayout {
                 continuingKeys.add(e.key());
             continuing.removeIf(home::dismissed);
             home.supersedeWatchNext(continuingKeys);
+            boolean tagged = false;
             for (PreviewHomeRows.Row row : home.rows) {
+                if (!tagged && !row.id.equals("continue") && !row.id.equals("watchnext")) {
+                    tagRows();
+                    tagged = true;
+                }
                 if (!row.visible || !SupernovaLibraryPolicy.configured(getContext()))
                     continue;
                 if (row.trakt()) {
@@ -2978,6 +2992,8 @@ public final class PreviewPages extends FrameLayout {
 
     /** Customise page: the floating side panel on the right (sheet), for Movies, TV Shows and your own page. */
     private void customisePage() {
+        if (GuestNotice.locks(getContext()))
+            return;
         if (customLibrary != null) {
             if (customEdit != null)
                 customEdit.run();

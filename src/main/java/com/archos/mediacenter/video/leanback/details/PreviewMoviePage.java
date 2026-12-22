@@ -31,6 +31,7 @@ import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import com.archos.mediacenter.video.leanback.people.GuestNotice;
 import com.archos.mediacenter.video.leanback.people.TagsList;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
+import com.archos.mediacenter.video.leanback.search.TitleMenu;
 import com.archos.mediacenter.video.leanback.tvshow.TvshowActionAdapter;
 import com.archos.mediacenter.video.metadata.OmdbSupplement;
 import com.archos.mediacenter.video.people.Titles;
@@ -248,7 +249,7 @@ public final class PreviewMoviePage extends ScrollView {
         heroText.description(heroLine, Math.min(dp(440), getResources().getDisplayMetrics().widthPixels - dp(84)));
         matchMetadata = button("Match Metadata", () -> {
             Action match = matchingAction();
-            if (match != null)
+            if (match != null && !GuestNotice.locks(getContext()))
                 action.accept(match);
         });
         matchMetadata.setVisibility(GONE);
@@ -2411,7 +2412,22 @@ public final class PreviewMoviePage extends ScrollView {
         card.setOnClickListener(v
                                 -> new VideoViewClickedListener((Activity)getContext())
                                        .onItemClicked(new Presenter.ViewHolder(v), entry.media, null, null));
+        card.setOnLongClickListener(v -> relatedMenu(entry, v));
+        card.setOnKeyListener((v, key, event) -> {
+            if (key != KeyEvent.KEYCODE_MENU)
+                return false;
+            return event.getAction() != KeyEvent.ACTION_UP || relatedMenu(entry, v);
+        });
         addRecommendation(card, null);
+    }
+
+    /** Hold OK, or Menu, on a title of yours: Playback, then its watch status and Tags (DETAILS.md, USERS_TAGS.md). */
+    private boolean relatedMenu(Entry entry, View card) {
+        Activity activity = (Activity)getContext();
+        List<Entry> episodes = TitleMenu.episodes(activity, entry.media instanceof Tvshow ? (Tvshow)entry.media : null);
+        LibraryItemMenu.show(activity, card, TitleMenu.of(activity, entry.media, episodes, () -> {
+        }));
+        return true;
     }
 
     /**
@@ -3285,7 +3301,7 @@ public final class PreviewMoviePage extends ScrollView {
             }
             String title = titleKey();
             if (title != null)
-                moreItem(labels, icons, commands, TagsList.label(getContext(), title, false), TagsList.ICON,
+                moreItem(labels, icons, commands, TagsList.label(getContext(), title), TagsList.ICON,
                          TagsList.opener(getContext(), title));
             if (movie != null) {
                 moreItem(labels, icons, commands, "Fix match", "edit",

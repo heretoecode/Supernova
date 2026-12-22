@@ -131,7 +131,7 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler {
                        still = remote.optString("still_path");
                 int runtime = remote.optInt("runtime");
                 List<StreamingRepository.Offer> offers = availability != null
-                        && StreamingRepository.prefs(activity).getBoolean(StreamingRepository.ENABLED, false)
+                        && StreamingRepository.enabled(activity)
                         && aired(remote.optString("air_date"))
                     ? StreamingRepository.filter(
                           availability, StreamingRepository.selected(activity), StreamingRepository.preferred(activity))

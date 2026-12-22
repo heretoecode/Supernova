@@ -21,6 +21,7 @@ import com.archos.mediacenter.video.leanback.adapter.object.Box;
 import com.archos.mediacenter.video.leanback.onboarding.Onboarding;
 import com.archos.mediacenter.video.leanback.onboarding.OnboardingTestAccess;
 import com.archos.mediacenter.video.leanback.settings.BackupFolder;
+import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.utils.backup.BackupCategory;
 import com.archos.mediacenter.video.utils.backup.LogicalBackupExporter;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
@@ -71,6 +72,7 @@ public class OnboardingHomeTest
         preferences.edit().clear().commit();
         PreviewAsyncFixtures.offlineTransport();
         OnboardingTestAccess.appStarted();
+        People.reread();
         try
         {
             Picasso.get();
@@ -181,7 +183,7 @@ public class OnboardingHomeTest
         open();
         press("start");
         assertEquals("Access to your files", heading());
-        assertEquals("Step 1 of 3", words("onboarding.step"));
+        assertEquals("Step 1 of 4", words("onboarding.step"));
         assertEquals("allow", focused());
         picture("02-access");
         press("not_now");
@@ -189,6 +191,8 @@ public class OnboardingHomeTest
         assertNotNull(PreviewPagesTest.findText(pages, "Needs access to your files first"));
         picture("10-add-videos-no-access");
         press("continue");
+        assertEquals("Who’s watching?", heading());
+        press("skip");
         assertEquals("Languages", heading());
         press("finish");
         assertNotNull("Nothing chosen: back to the welcome",
@@ -207,13 +211,19 @@ public class OnboardingHomeTest
         assertTrue("Nothing is scanned yet", Onboarding.holdsScanning());
         assertFalse(SupernovaLibraryPolicy.configured(app));
         press("continue");
+        press("continue");
         picture("04-languages");
+        assertTrue(pages.browserBack(() -> {
+        }));
+        settle();
+        assertEquals("Back is the step before", "Who’s watching?", heading());
         assertTrue(pages.browserBack(() -> {
         }));
         settle();
         assertEquals("Back is the step before", "Add your videos", heading());
         assertNotNull(pages.findViewWithTag("onboarding.tick"));
         picture("03-add-videos");
+        press("continue");
         press("continue");
         press("finish");
         assertTrue(SupernovaLibraryPolicy.configured(app));
@@ -289,12 +299,49 @@ public class OnboardingHomeTest
         assertNotNull(PreviewPagesTest.findText(pages, "Welcome to Supernova"));
     }
 
+    /** users-tags-v8/tv/18: optional, Guest off to begin with, and somebody added is there at once. */
+    @Test
+    public void whoIsWatchingIsAnOptionalStep() throws Exception
+    {
+        allowAccess();
+        open();
+        press("start");
+        press("continue");
+        assertEquals("Step 3 of 4 · optional", words("onboarding.step"));
+        assertEquals("The remote is on Me", "user:1", focused());
+        People people = People.of(app);
+        assertNull("Guest is off until switched on", people.guest());
+        picture("18-whos-watching");
+        press("guest");
+        assertNotNull(people.guest());
+        press("guest");
+        assertNull(people.guest());
+        press("add_person");
+        Dialog keyboard = ShadowDialog.getLatestDialog();
+        assertTrue("A name comes first", keyboard.isShowing());
+        for (Dialog open : ShadowDialog.getShownDialogs())
+        {
+            open.dismiss();
+        }
+        settle();
+        assertEquals("Nobody is made without a name", 1, people.users().size());
+        people.addPerson("Alex", "Rocket");
+        press("continue");
+        assertEquals("Languages", heading());
+        assertTrue(pages.browserBack(() -> {
+        }));
+        settle();
+        assertNotNull("Alex is on the list", PreviewPagesTest.findText(pages, "Alex"));
+        picture("18-with-alex");
+    }
+
     @Test
     public void aLanguageChosenHereIsTicked() throws Exception
     {
         allowAccess();
         open();
         press("start");
+        press("continue");
         press("continue");
         press("favSubLang");
         Dialog list = ShadowDialog.getLatestDialog();

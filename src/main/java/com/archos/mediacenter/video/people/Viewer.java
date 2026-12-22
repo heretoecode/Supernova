@@ -11,8 +11,6 @@ public final class Viewer
     static final String NOW = "supernova_viewer";
     static final String DEFAULT = "supernova_default_viewer";
     private static final String NUMBERS = "supernova_viewer_numbers";
-    /** Users exist, and everyone's things are kept apart, from the day this was first written. */
-    private static final String SINCE = "supernova_viewers_since";
 
     private Viewer()
     {
@@ -71,22 +69,5 @@ public final class Viewer
     static void usedUser(Context context, long id)
     {
         prefs(context).edit().putLong(NUMBERS, id).apply();
-    }
-
-    /** "Added since 26 Nov": new titles are looked at from here on; moved on when they have been given out. */
-    public static long since(Context context)
-    {
-        long since = prefs(context).getLong(SINCE, 0);
-        if (since == 0)
-        {
-            since = System.currentTimeMillis();
-            setSince(context, since);
-        }
-        return since;
-    }
-
-    public static void setSince(Context context, long when)
-    {
-        prefs(context).edit().putLong(SINCE, when).apply();
     }
 }

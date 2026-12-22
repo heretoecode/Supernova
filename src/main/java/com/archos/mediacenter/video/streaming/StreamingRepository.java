@@ -9,6 +9,7 @@ import android.util.Base64;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewMetadataCache;
+import com.archos.mediacenter.video.people.Viewer;
 import com.archos.medialib.R;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -133,10 +134,10 @@ public final class StreamingRepository
         return PreferenceManager.getDefaultSharedPreferences(c);
     }
 
-    /** Main-thread-safe feature flag, also used to hide Search's streaming help line. */
+    /** Where to watch is on, and it isn't Guest who is watching: Guest is local only (USERS_TAGS.md). */
     public static boolean enabled(Context context)
     {
-        return prefs(context).getBoolean(ENABLED, false);
+        return prefs(context).getBoolean(ENABLED, false) && !Viewer.guest(context);
     }
 
     private static Availability noAvailability()
@@ -857,6 +858,10 @@ public final class StreamingRepository
     {
         installProviderRefresh(context);
         List<Provider> result = new ArrayList<>();
+        if (Viewer.guest(context))
+        {
+            return result;
+        }
         Set<String> selected = selected(context);
         try
         {
