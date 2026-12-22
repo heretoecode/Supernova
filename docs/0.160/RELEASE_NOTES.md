@@ -19,6 +19,8 @@ changes, except as fixes. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDG
   what goes. Clear viewing history also forgets where you stopped; it clears Trakt's history too only if you switch
   that on in the question (R284, #116; the Trakt row itself is a question for you: R287, #119)
 - Backups keep the Years and Minimum rating of your own Home rows; a restored row picked from everything (R295, #128)
+- Backups keep every setting. About 20 were left out and came back at their defaults, among them "When a video was
+  started", "Look for new videos", "Hide spoilers", Still watching and the subtitles' size and place (R296, #129)
 
 **Network folders**
 - FTP: folders are found on every kind of server, so they can be scanned; a folder that has gone says so instead of

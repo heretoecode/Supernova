@@ -22,7 +22,7 @@ public final class PortableSettingsRegistry {
     }
 
     public enum Type {
-        BOOLEAN, INT, FLOAT, CHOICE, LANGUAGE, LANGUAGES, COUNTRY, PROVIDER, PROVIDERS, COLUMNS
+        BOOLEAN, INT, FLOAT, CHOICE, LANGUAGE, LANGUAGES, COUNTRY, PROVIDER, PROVIDERS, COLUMNS, NAMES
     }
 
     public static final class Rule {
@@ -57,12 +57,16 @@ public final class PortableSettingsRegistry {
         rules(Category.AUDIO, Type.INT, "pref_audio_filt_int_key");
         rules(Category.AUDIO, Type.BOOLEAN, "pref_audio_filt_night_int_key");
         rules(Category.DIAGNOSTICS, Type.BOOLEAN, "supernova_diagnostic_logging");
+        rules(Category.DIAGNOSTICS, Type.CHOICE, "supernova_diagnostic_keep_weeks supernova_backup_auto");
         rules(Category.INTEGRATIONS, Type.BOOLEAN,
             "supernova_integration_trakt supernova_integration_opensubtitles supernova_segment_enabled introdb_enabled trakt_sync_collection trakt_live_scrobbling trakt_sync_resume");
         rules(Category.INTEGRATIONS, Type.CHOICE,
             "supernova_segment_intro supernova_segment_recap supernova_segment_preview supernova_segment_outro supernova_segment_credits");
         rules(Category.LIBRARY, Type.BOOLEAN,
             "hide_watched sort_ignore_articles remember_library_views enable_auto_scrap_key network_nfo_parse scrape_from_database_key nfo_export_auto enable_adult_scrap_key smart_recently_rows hide_trailer_row show_by_rating separate_anime_movie_show show_last_added_row show_last_played_row show_watching_up_next_row show_all_movies_row show_documentaries show_all_tv_shows_row show_all_animes_row");
+        rules(Category.LIBRARY, Type.BOOLEAN, "supernova_hide_spoilers supernova_watch_device");
+        rules(Category.LIBRARY, Type.CHOICE, "supernova_look_for_new supernova_skip_small_mb");
+        rules(Category.LIBRARY, Type.NAMES, "supernova_skip_folders supernova_skip_folder_names");
         rules(Category.LIBRARY, Type.LANGUAGE, "favScraperLang");
         rules(Category.LIBRARY, Type.INT,
             "PREF_ALL_ANIMESHOWS_DISPLAY_MODE PREF_ALL_ANIMES_DISPLAY_MODE PREF_ALL_MOVIES_DISPLAY_MODE PREF_ALL_TVSHOWS_DISPLAY_MODE PREF_ANIME_COLLECTION_DISPLAY_MODE PREF_LISTING_DISPLAY_MODE PREF_MOVIE_COLLECTION_DISPLAY_MODE PREF_NON_SCRAPED_VIDEOS_DISPLAY_MODE");
@@ -72,7 +76,13 @@ public final class PortableSettingsRegistry {
             "pref_smbj pref_smbv2 pref_smb_resolv pref_smb_disable_tcp_discovery pref_smb_disable_udp_discovery pref_smb_disable_mdns_discovery pref_sshj pref_create_remote_thumbs network_bookmarks pref_network_prefer_vpn vpn_mobile auto_rescan_on_app_restart preference_display_all_files");
         rules(Category.NETWORK, Type.INT, "preview_scan_frequency auto_rescan_period auto_rescan_starting_time");
         rules(Category.PLAYBACK, Type.BOOLEAN,
-            "display_resume_box hide_controls_on_pause make_time_negative playback_speed allow_3rd_party_player reset_brightness_on_start supernova_track_viewing_history supernova_keep_search_history supernova_save_resume PREF_PRIVATE_MODE preview_featured_recent preview_featured_trending preview_featured_popular preview_featured_because preview_featured_interval supernova_resume_choice");
+            "display_resume_box hide_controls_on_pause make_time_negative playback_speed allow_3rd_party_player reset_brightness_on_start supernova_track_viewing_history supernova_keep_search_history supernova_save_resume PREF_PRIVATE_MODE preview_featured_recent preview_featured_trending preview_featured_popular preview_featured_because");
+        // R296: these were missing, or held as switches, so a backup left them out and a restore put them back to new.
+        rules(Category.PLAYBACK, Type.CHOICE,
+            "preview_featured_interval supernova_resume_choice seek_preview_mode supernova_start_earlier");
+        rules(Category.PLAYBACK, Type.BOOLEAN,
+            "still_watching_enabled still_watching_count_episodes supernova_play_chosen_copy");
+        rules(Category.PLAYBACK, Type.INT, "still_watching_episodes still_watching_idle_minutes");
         rules(Category.PLAYBACK, Type.INT, "brightness_saved pref_play_mode_int_key notifications_mode");
         rules(Category.PLAYBACK, Type.BOOLEAN, "pref_lock_rotation");
         rules(Category.STREAMING, Type.BOOLEAN, "streaming_enabled");
@@ -83,7 +93,12 @@ public final class PortableSettingsRegistry {
             "pref_play_subtitle_color_key pref_play_subtitle_size_key pref_play_subtitle_vpos_key subtitle_bg_opacity");
         rules(Category.SUBTITLES, Type.LANGUAGE, "favSubLang");
         rules(Category.SUBTITLES, Type.LANGUAGES, "languages_list");
-        rules(Category.SUBTITLES, Type.CHOICE, "codepage");
+        rules(Category.SUBTITLES, Type.CHOICE, "codepage supernova_sdh_subtitles");
+        rules(Category.SUBTITLES, Type.BOOLEAN, "supernova_translate_other_languages");
+        rules(Category.SUBTITLES, Type.INT,
+            "pref_play_subtitle_bg_mode_key pref_play_subtitle_font_size_pt_key subtitle_vertical_position_percent "
+                + "pref_play_subtitle_gfx_vpos_key picture_subtitle_size_percent");
+        rules(Category.SUBTITLES, Type.FLOAT, "pref_play_subtitle_outline_width_key");
         rules(Category.VIDEO, Type.BOOLEAN,
             "force_software_decoding enable_cutout_mode_short_edges enable_cutout_both_sidesx activate_tv_switch player_projector_mode_key preferences_advanced_video_enabled");
         rules(Category.VIDEO, Type.CHOICE,
@@ -104,6 +119,15 @@ public final class PortableSettingsRegistry {
         choices("parser_sync_mode", "0|1");
         choices("enable_tv_refreshrate_switch_mode", "0|1|2");
         choices("dolby_vision_mode", "auto|off|force");
+        choices("preview_featured_interval", "8000|12000|20000");
+        choices("supernova_resume_choice", "ask|resume|start");
+        choices("seek_preview_mode", "off|chapters|frames");
+        choices("supernova_start_earlier", "0|5|10|30");
+        choices("supernova_diagnostic_keep_weeks", "1|2|4");
+        choices("supernova_backup_auto", "off|day|week|month");
+        choices("supernova_look_for_new", "3|6|12|24|0");
+        choices("supernova_skip_small_mb", "0|50|100|300");
+        choices("supernova_sdh_subtitles", "prefer|avoid|either");
         choices("codepage", "0|1250|1251|1252|28606|1253|1254|1255|1256|1257|1258|874|936|950|932|949");
     }
 
@@ -155,12 +179,23 @@ public final class PortableSettingsRegistry {
                     && (!key.equals("user_defined_density")
                         || Arrays.asList(-1L, 160L, 240L, 320L, 480L).contains(((Number) value).longValue()));
             case FLOAT:
-                return value instanceof Number && Float.isFinite(((Number) value).floatValue())
-                    && ((Number) value).doubleValue() > 0 && ((Number) value).doubleValue() <= 4;
+                if (!(value instanceof Number) || !Float.isFinite(((Number) value).floatValue()))
+                    return false;
+                float number = ((Number) value).floatValue();
+                // An outline of 0 is none; the engine's own checks keep it within what it can draw.
+                return key.equals("pref_play_subtitle_outline_width_key") ? number >= 0 && number <= 50
+                                                                          : number > 0 && number <= 4;
             case COUNTRY:
                 return value instanceof String && countries().contains(value);
             case PROVIDER:
                 return string(value, "(?:|[1-9][0-9]{0,8})", 9);
+            case NAMES:
+                if (!(value instanceof Set))
+                    return false;
+                for (Object item : (Set<?>) value)
+                    if (!string(item, "[^/\\p{Cntrl}]{1,255}", 255))
+                        return false;
+                return ((Set<?>) value).size() <= 500;
             case PROVIDERS:
             case LANGUAGES:
                 if (!(value instanceof Set))
@@ -239,7 +274,7 @@ public final class PortableSettingsRegistry {
                 || !rule.type.name().equals(item.getString("type")))
                 throw new JSONException("Unsupported category-owned setting");
             Object value = item.get("value");
-            if (rule.type == Type.PROVIDERS || rule.type == Type.LANGUAGES) {
+            if (rule.type == Type.PROVIDERS || rule.type == Type.LANGUAGES || rule.type == Type.NAMES) {
                 if (!(value instanceof JSONArray))
                     throw new JSONException("Setting set required");
                 Set<String> items = new LinkedHashSet<>();
