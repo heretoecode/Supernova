@@ -65,7 +65,6 @@ import java.util.Set;
  */
 
 public class MiscUtils {
-
     private static final Logger log = LoggerFactory.getLogger(MiscUtils.class);
 
     public static boolean hasCutout = false;
@@ -87,17 +86,17 @@ public class MiscUtils {
         return handler;
     }
 
-    public static boolean isGooglePlayServicesAvailable(Context context){
+    public static boolean isGooglePlayServicesAvailable(Context context) {
         try {
             PackageInfo packageInfo = context.getPackageManager().getPackageInfo("com.google.android.gms", 0);
-            return packageInfo!=null;
+            return packageInfo != null;
         } catch (PackageManager.NameNotFoundException e) {
             return false;
         }
     }
 
     public static boolean isOnTV(Context context) {
-        return(context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK));
+        return (context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK));
     }
 
     public static boolean isAndroidTV(Context context) {
@@ -110,24 +109,16 @@ public class MiscUtils {
             return false;
         }
     }
-    
+
     public static boolean isEmulator() {
         return (Build.BRAND.startsWith("generic") && Build.DEVICE.startsWith("generic"))
-                || Build.FINGERPRINT.startsWith("generic")
-                || Build.FINGERPRINT.startsWith("unknown")
-                || Build.HARDWARE.contains("goldfish")
-                || Build.HARDWARE.contains("ranchu")
-                || Build.MODEL.contains("google_sdk")
-                || Build.MODEL.contains("Emulator")
-                || Build.MODEL.contains("Android SDK built for x86")
-                || Build.MANUFACTURER.contains("Genymotion")
-                || Build.PRODUCT.contains("sdk_google")
-                || Build.PRODUCT.contains("google_sdk")
-                || Build.PRODUCT.contains("sdk")
-                || Build.PRODUCT.contains("sdk_x86")
-                || Build.PRODUCT.contains("vbox86p")
-                || Build.PRODUCT.contains("emulator")
-                || Build.PRODUCT.contains("simulator");
+            || Build.FINGERPRINT.startsWith("generic") || Build.FINGERPRINT.startsWith("unknown")
+            || Build.HARDWARE.contains("goldfish") || Build.HARDWARE.contains("ranchu")
+            || Build.MODEL.contains("google_sdk") || Build.MODEL.contains("Emulator")
+            || Build.MODEL.contains("Android SDK built for x86") || Build.MANUFACTURER.contains("Genymotion")
+            || Build.PRODUCT.contains("sdk_google") || Build.PRODUCT.contains("google_sdk")
+            || Build.PRODUCT.contains("sdk") || Build.PRODUCT.contains("sdk_x86") || Build.PRODUCT.contains("vbox86p")
+            || Build.PRODUCT.contains("emulator") || Build.PRODUCT.contains("simulator");
     }
 
     @SuppressWarnings("deprecation") // bundle.get: debug dumping only
@@ -173,7 +164,8 @@ public class MiscUtils {
         // check if navigation bar is displayed because chromeos reports a navigation_bar_height of 84 but there is none displayed
         if (resourceIdNavBarHeight > 0 && hasNavigationBar(resources))
             navigationBarHeight = resources.getDimensionPixelSize(resourceIdNavBarHeight);
-        if (log.isDebugEnabled()) log.debug("getNavigationBarHeight: navigationBarHeight={}", navigationBarHeight);
+        if (log.isDebugEnabled())
+            log.debug("getNavigationBarHeight: navigationBarHeight={}", navigationBarHeight);
         return navigationBarHeight;
     }
 
@@ -182,7 +174,8 @@ public class MiscUtils {
             WindowManager windowManager = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
             if (windowManager != null) {
                 WindowMetrics windowMetrics = windowManager.getCurrentWindowMetrics();
-                Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemGestures());
+                Insets insets =
+                    windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemGestures());
                 return insets.bottom > 0;
             }
         }
@@ -194,7 +187,8 @@ public class MiscUtils {
             WindowManager windowManager = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
             if (windowManager != null) {
                 WindowMetrics windowMetrics = windowManager.getCurrentWindowMetrics();
-                Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemGestures());
+                Insets insets =
+                    windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemGestures());
                 return insets.bottom;
             }
         }
@@ -207,8 +201,10 @@ public class MiscUtils {
             WindowManager windowManager = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
             if (windowManager != null) {
                 WindowMetrics windowMetrics = windowManager.getCurrentWindowMetrics();
-                Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.statusBars());
-                if (insets.top > 0) return insets.top;
+                Insets insets =
+                    windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.statusBars());
+                if (insets.top > 0)
+                    return insets.top;
             }
         }
         int result = 0;
@@ -221,25 +217,27 @@ public class MiscUtils {
     @SuppressLint("DiscouragedApi")
     private static boolean hasNavigationBar(Resources resources) {
         int navBarId = resources.getIdentifier("config_showNavigationBar", "bool", "android");
-        if (log.isDebugEnabled()) log.debug("hasNavigationBar: navBarId={}, hasNavBar={}", navBarId, resources.getBoolean(navBarId));
+        if (log.isDebugEnabled())
+            log.debug("hasNavigationBar: navBarId={}, hasNavBar={}", navBarId, resources.getBoolean(navBarId));
         return navBarId > 0 && resources.getBoolean(navBarId);
     }
 
     public static boolean isNavBarAtBottom(Context context) {
         // detect navigation bar orientation https://stackoverflow.com/questions/21057035/detect-android-navigation-bar-orientation
-        final boolean isNavAtBottom = (context.getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE)
-                || (context.getResources().getConfiguration().smallestScreenWidthDp >= 600);
-        if (log.isDebugEnabled()) log.debug("isNavBarAtBottom: NavBarAtBottom={}", isNavAtBottom);
+        final boolean isNavAtBottom =
+            (context.getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE)
+            || (context.getResources().getConfiguration().smallestScreenWidthDp >= 600);
+        if (log.isDebugEnabled())
+            log.debug("isNavBarAtBottom: NavBarAtBottom={}", isNavAtBottom);
         return isNavAtBottom;
     }
 
     public static boolean isSystemBarOnBottom(Context mContext) {
-        Resources res=mContext.getResources();
-        Configuration cfg=res.getConfiguration();
-        DisplayMetrics dm=res.getDisplayMetrics();
-        boolean canMove=(dm.widthPixels != dm.heightPixels &&
-                cfg.smallestScreenWidthDp < 600);
-        return(!canMove || dm.widthPixels < dm.heightPixels);
+        Resources res = mContext.getResources();
+        Configuration cfg = res.getConfiguration();
+        DisplayMetrics dm = res.getDisplayMetrics();
+        boolean canMove = (dm.widthPixels != dm.heightPixels && cfg.smallestScreenWidthDp < 600);
+        return (!canMove || dm.widthPixels < dm.heightPixels);
     }
 
     public static boolean isNavigationBarOnBottom(View rootView, Context context) {
@@ -277,8 +275,10 @@ public class MiscUtils {
     @SuppressLint("DiscouragedApi")
     public static boolean hasNavBar(Resources resources) {
         int id = resources.getIdentifier("config_showNavigationBar", "bool", "android");
-        if (id > 0) return resources.getBoolean(id);
-            else return false;
+        if (id > 0)
+            return resources.getBoolean(id);
+        else
+            return false;
     }
 
     @SuppressLint({"InternalInsetResource", "DiscouragedApi"})
@@ -288,31 +288,36 @@ public class MiscUtils {
         int orientation = resources.getConfiguration().orientation;
         //Only phone between 0-599 has navigationbar can move
         boolean isSmartphone = resources.getConfiguration().smallestScreenWidthDp < 600;
-        if (isSmartphone && Configuration.ORIENTATION_LANDSCAPE == orientation) return 0;
-        int id = resources
-                .getIdentifier(orientation == Configuration.ORIENTATION_PORTRAIT ? "navigation_bar_height" : "navigation_bar_height_landscape", "dimen", "android");
-        if (id > 0) return resources.getDimensionPixelSize(id);
+        if (isSmartphone && Configuration.ORIENTATION_LANDSCAPE == orientation)
+            return 0;
+        int id = resources.getIdentifier(orientation == Configuration.ORIENTATION_PORTRAIT
+                ? "navigation_bar_height"
+                : "navigation_bar_height_landscape",
+            "dimen", "android");
+        if (id > 0)
+            return resources.getDimensionPixelSize(id);
         return 0;
     }
 
     @SuppressLint({"InternalInsetResource", "DiscouragedApi"})
     public static int getSystemBarWidth(Resources resources) {
-        if (hasNavBar(resources)) return 0;
+        if (hasNavBar(resources))
+            return 0;
         int orientation = resources.getConfiguration().orientation;
         //Only phone between 0-599 has navigationbar can move
         boolean isSmartphone = resources.getConfiguration().smallestScreenWidthDp < 600;
         if (orientation == Configuration.ORIENTATION_LANDSCAPE && isSmartphone) {
             int id = resources.getIdentifier("navigation_bar_width", "dimen", "android");
-            if (id > 0) return resources.getDimensionPixelSize(id);
+            if (id > 0)
+                return resources.getDimensionPixelSize(id);
         }
         return 0;
     }
 
     public static int getActionBarHeight(Context context) {
         int actionBarHeight = 0;
-        final TypedArray styledAttributes = context.getTheme().obtainStyledAttributes(
-                new int[] { android.R.attr.actionBarSize }
-        );
+        final TypedArray styledAttributes =
+            context.getTheme().obtainStyledAttributes(new int[] {android.R.attr.actionBarSize});
         actionBarHeight = (int) styledAttributes.getDimension(0, 0);
         styledAttributes.recycle();
         return actionBarHeight;
@@ -369,9 +374,9 @@ public class MiscUtils {
 
     public static int calcMarginAvoidEdge(int left, int right, int radius) {
         // this is for left margin but holds with permutations
-        return Math.round((left - right) / 2.0f + Math.max(left + right, Math.max(left, radius) + Math.max(right, radius)) / 2.0f);
+        return Math.round(
+            (left - right) / 2.0f + Math.max(left + right, Math.max(left, radius) + Math.max(right, radius)) / 2.0f);
     }
-
 
     /**
      * Safely obtains a {@link Display} instance.
@@ -379,7 +384,8 @@ public class MiscUtils {
      * catching {@link UnsupportedOperationException} for non-visual contexts (e.g. Service or Application),
      * and finally falls back to {@link DisplayManager} or {@link WindowManager#getDefaultDisplay()}.
      */
-    @SuppressWarnings("deprecation") // getDefaultDisplay: fallback when context.getDisplay() is not supported on non-visual context
+    @SuppressWarnings("deprecation")
+    // getDefaultDisplay: fallback when context.getDisplay() is not supported on non-visual context
     public static Display getDisplay(Context context, View... views) {
         if (views != null) {
             for (View view : views) {
@@ -416,7 +422,8 @@ public class MiscUtils {
      * created from it (e.g. Toasts) show up on that display instead of the default one.
      */
     public static Context getDisplayContext(Context context, View... views) {
-        if (context == null) return null;
+        if (context == null)
+            return null;
         Display display = getDisplay(context, views);
         return display != null ? context.createDisplayContext(display) : context;
     }
@@ -430,35 +437,53 @@ public class MiscUtils {
     }
 
     // this adjust margins but not view size
-    public static void adjustViewLayoutForInsets(Context context, View rootView, View viewLayout, String viewName, boolean navigationBarShowing, boolean systemBarShowing, boolean actionBarShowing,
-                                                 boolean controlBarShowing, boolean isNavBarOnBottom, boolean isGestureAreaShowing,
-                                                 int additionalBottomMargin, int alreadyAppliedBottomMargin,
-                                                 boolean adjustLeft, boolean adjustTop, boolean adjustRight, boolean adjustBottom,
-                                                 boolean avoidCutoutLeft, boolean avoidCutoutTop, boolean avoidCutoutRight, boolean avoidCutoutBottom,
-                                                 boolean avoidRoundEdges, boolean applyGlobalShift) {
+    public static void adjustViewLayoutForInsets(Context context, View rootView, View viewLayout, String viewName,
+        boolean navigationBarShowing, boolean systemBarShowing, boolean actionBarShowing, boolean controlBarShowing,
+        boolean isNavBarOnBottom, boolean isGestureAreaShowing, int additionalBottomMargin,
+        int alreadyAppliedBottomMargin, boolean adjustLeft, boolean adjustTop, boolean adjustRight,
+        boolean adjustBottom, boolean avoidCutoutLeft, boolean avoidCutoutTop, boolean avoidCutoutRight,
+        boolean avoidCutoutBottom, boolean avoidRoundEdges, boolean applyGlobalShift) {
         // additionalBottomMargin is the margin to apply to the bottom of the view (captures for subtitleView the height of playerController control bar being an external component if displayed)
         // alreadyAppliedBottomMargin is the margin already applied to the bottom of the view (captures the vertical position of subtitleView set in subtitles settings)
         // globalShiftLeft and globalShiftUp are to shift the view globally in the screen and needed for subtitleGfxView to match the videoView (surfaceControllerView) that can be larger than the screen size
         if (Player.sPlayer == null) {
-            if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: {} Player.sPlayer is null, aborting", viewName);
+            if (log.isDebugEnabled())
+                log.debug("adjustViewLayoutForInsets: {} Player.sPlayer is null, aborting", viewName);
             return;
         }
         if (viewLayout == null || rootView == null) {
-            if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: {} viewLayout or rootView is null, aborting", viewName);
+            if (log.isDebugEnabled())
+                log.debug("adjustViewLayoutForInsets: {} viewLayout or rootView is null, aborting", viewName);
             return;
         }
-        if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: {} navigationBarShowing={}, systemBarShowing={}, actionBarShowing={}, controlBarShowing={}, isNavBarOnBottom={}, isGestureAreaShowing={}, additionalBottomMargin={}, alreadyAppliedBottomMargin={}",
-                viewName, navigationBarShowing, systemBarShowing, actionBarShowing, controlBarShowing, isNavBarOnBottom, isGestureAreaShowing, additionalBottomMargin, alreadyAppliedBottomMargin);
-        if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: {} getNavigationBarHeight()={}, getGestureAreaHeight()={}, getStatusBarHeight()={}, getActionBarHeight()={}, getSystemBarHeight()={}",
-                viewName, MiscUtils.getNavigationBarHeight(context), MiscUtils.getGestureAreaHeight(context), MiscUtils.getStatusBarHeight(context), MiscUtils.getActionBarHeight(context), MiscUtils.getSystemBarHeight(context.getResources()));
-        if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: {} additionalBottomMargin={}, alreadyAppliedBottomMargin={}", viewName, additionalBottomMargin, alreadyAppliedBottomMargin);
-        if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: {} adjust=({},{},{},{}), avoidCutout=({},{},{},{}), avoidRoundEdges={}, applyGlobalShift={}",
-                viewName, adjustLeft, adjustTop, adjustRight, adjustBottom, avoidCutoutLeft, avoidCutoutTop, avoidCutoutRight, avoidCutoutBottom, avoidRoundEdges, applyGlobalShift);
-        if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: videoSurface=({},{}), ar={}, screen=({},{})", Player.sPlayer.getVideoWidth(), Player.sPlayer.getVideoHeight(), Player.sPlayer.getVideoAspect(), PlayerActivity.getScreenWidth(), PlayerActivity.getScreenHeight());
+        if (log.isDebugEnabled())
+            log.debug(
+                "adjustViewLayoutForInsets: {} navigationBarShowing={}, systemBarShowing={}, actionBarShowing={}, controlBarShowing={}, isNavBarOnBottom={}, isGestureAreaShowing={}, additionalBottomMargin={}, alreadyAppliedBottomMargin={}",
+                viewName, navigationBarShowing, systemBarShowing, actionBarShowing, controlBarShowing, isNavBarOnBottom,
+                isGestureAreaShowing, additionalBottomMargin, alreadyAppliedBottomMargin);
+        if (log.isDebugEnabled())
+            log.debug(
+                "adjustViewLayoutForInsets: {} getNavigationBarHeight()={}, getGestureAreaHeight()={}, getStatusBarHeight()={}, getActionBarHeight()={}, getSystemBarHeight()={}",
+                viewName, MiscUtils.getNavigationBarHeight(context), MiscUtils.getGestureAreaHeight(context),
+                MiscUtils.getStatusBarHeight(context), MiscUtils.getActionBarHeight(context),
+                MiscUtils.getSystemBarHeight(context.getResources()));
+        if (log.isDebugEnabled())
+            log.debug("adjustViewLayoutForInsets: {} additionalBottomMargin={}, alreadyAppliedBottomMargin={}",
+                viewName, additionalBottomMargin, alreadyAppliedBottomMargin);
+        if (log.isDebugEnabled())
+            log.debug(
+                "adjustViewLayoutForInsets: {} adjust=({},{},{},{}), avoidCutout=({},{},{},{}), avoidRoundEdges={}, applyGlobalShift={}",
+                viewName, adjustLeft, adjustTop, adjustRight, adjustBottom, avoidCutoutLeft, avoidCutoutTop,
+                avoidCutoutRight, avoidCutoutBottom, avoidRoundEdges, applyGlobalShift);
+        if (log.isDebugEnabled())
+            log.debug("adjustViewLayoutForInsets: videoSurface=({},{}), ar={}, screen=({},{})",
+                Player.sPlayer.getVideoWidth(), Player.sPlayer.getVideoHeight(), Player.sPlayer.getVideoAspect(),
+                PlayerActivity.getScreenWidth(), PlayerActivity.getScreenHeight());
         int left, top, right, bottom;
         left = top = right = bottom = 0;
         int systemBarLeft, systemBarTop, systemBarRight, systemBarBottom;
-        boolean navAreaPresentOnBottom = (isGestureAreaShowing && controlBarShowing) || (isNavBarOnBottom && navigationBarShowing);
+        boolean navAreaPresentOnBottom =
+            (isGestureAreaShowing && controlBarShowing) || (isNavBarOnBottom && navigationBarShowing);
         int rotation;
         if (PlayerActivity.isRotationLocked()) {
             rotation = PlayerActivity.getLockedRotation();
@@ -467,25 +492,39 @@ public class MiscUtils {
         }
 
         WindowInsets insets = rootView.getRootWindowInsets();
-        if (insets == null) return;
+        if (insets == null)
+            return;
         setCutoutMetrics(insets, rootView, null);
-        if (avoidCutoutLeft) left = mCutoutLeft;
-        if (avoidCutoutTop) top = mCutoutTop;
-        if (avoidCutoutRight) right = mCutoutRight;
-        if (avoidCutoutBottom) bottom = mCutoutBottom;
-        int screenVideoAvailableWidth = PlayerActivity.getScreenWidth() - left - right; // screen width minus cutout insets if applied which provides width of area for videoView
-        int screenVideoAvailableHeight = PlayerActivity.getScreenHeight() - top - bottom; // screen height minus cutout insets if applied which provides height of area for videoView
+        if (avoidCutoutLeft)
+            left = mCutoutLeft;
+        if (avoidCutoutTop)
+            top = mCutoutTop;
+        if (avoidCutoutRight)
+            right = mCutoutRight;
+        if (avoidCutoutBottom)
+            bottom = mCutoutBottom;
+        int screenVideoAvailableWidth = PlayerActivity.getScreenWidth() - left
+            - right; // screen width minus cutout insets if applied which provides width of area for videoView
+        int screenVideoAvailableHeight = PlayerActivity.getScreenHeight() - top
+            - bottom; // screen height minus cutout insets if applied which provides height of area for videoView
         if (Player.sPlayer.getSurfaceControllerWidth() == 0 || Player.sPlayer.getSurfaceControllerHeight() == 0) {
-            if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: {} Player.sPlayer.getSurfaceControllerWidth() or getSurfaceControllerHeight() is 0, aborting", viewName);
+            if (log.isDebugEnabled())
+                log.debug(
+                    "adjustViewLayoutForInsets: {} Player.sPlayer.getSurfaceControllerWidth() or getSurfaceControllerHeight() is 0, aborting",
+                    viewName);
             return;
         }
         // when not null this is the shift to apply to recenter the subtitleView when larger then the screen
-        int globalShiftLeft = Math.min(Math.round((screenVideoAvailableWidth - Player.sPlayer.getSurfaceControllerWidth()) / 2.0f), 0);
-        int globalShiftUp = Math.min(Math.round((screenVideoAvailableHeight - Player.sPlayer.getSurfaceControllerHeight()) / 2.0f), 0);
+        int globalShiftLeft =
+            Math.min(Math.round((screenVideoAvailableWidth - Player.sPlayer.getSurfaceControllerWidth()) / 2.0f), 0);
+        int globalShiftUp =
+            Math.min(Math.round((screenVideoAvailableHeight - Player.sPlayer.getSurfaceControllerHeight()) / 2.0f), 0);
 
         // when not null this is the margin to apply to center the subtitleView in the allowed video space
-        int centerLeftMargin = Math.max(Math.round((screenVideoAvailableWidth - Player.sPlayer.getSurfaceControllerWidth()) / 2.0f), 0);
-        int centerTopMargin = Math.max(Math.round((screenVideoAvailableHeight - Player.sPlayer.getSurfaceControllerHeight()) / 2.0f), 0);
+        int centerLeftMargin =
+            Math.max(Math.round((screenVideoAvailableWidth - Player.sPlayer.getSurfaceControllerWidth()) / 2.0f), 0);
+        int centerTopMargin =
+            Math.max(Math.round((screenVideoAvailableHeight - Player.sPlayer.getSurfaceControllerHeight()) / 2.0f), 0);
 
         int radius = 0; // round edges radius needed to shift subs when using l/r/t/b positions to be determined below
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -493,26 +532,32 @@ public class MiscUtils {
             Insets navigationBarInsets = insets.getInsets(WindowInsets.Type.navigationBars());
             Insets statusBarInsets = insets.getInsets(WindowInsets.Type.statusBars());
             radius = getRoundCornersRadius(insets);
-            if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: {} LTRB systemBarsInsets=({},{},{},{}), navigationBarInsets=({},{},{},{}), statusBarInsets=({},{},{},{}), cutout=({},{},{},{}), roundedCornerRadius={}",
-                    viewName, systemBarsInsets.left, systemBarsInsets.top, systemBarsInsets.right, systemBarsInsets.bottom,
-                    navigationBarInsets.left, navigationBarInsets.top, navigationBarInsets.right, navigationBarInsets.bottom,
-                    statusBarInsets.left, statusBarInsets.top, statusBarInsets.right, statusBarInsets.bottom,
-                    mCutoutLeft, mCutoutTop, mCutoutRight, mCutoutBottom, radius);
+            if (log.isDebugEnabled())
+                log.debug(
+                    "adjustViewLayoutForInsets: {} LTRB systemBarsInsets=({},{},{},{}), navigationBarInsets=({},{},{},{}), statusBarInsets=({},{},{},{}), cutout=({},{},{},{}), roundedCornerRadius={}",
+                    viewName, systemBarsInsets.left, systemBarsInsets.top, systemBarsInsets.right,
+                    systemBarsInsets.bottom, navigationBarInsets.left, navigationBarInsets.top,
+                    navigationBarInsets.right, navigationBarInsets.bottom, statusBarInsets.left, statusBarInsets.top,
+                    statusBarInsets.right, statusBarInsets.bottom, mCutoutLeft, mCutoutTop, mCutoutRight, mCutoutBottom,
+                    radius);
             // exclude the caption bar from the system bar insets: in desktop/freeform windowing systemBars()
             // includes the caption bar which the layout dimensions already exclude (cf. issue #1541), so adding
             // it here would shift the controller down by the caption height a second time and clip it at the
             // bottom. Keeping status/navigation and any other system bar inset preserves the previous top-edge
             // protection.
-            Insets systemBarsNoCaptionInsets = insets.getInsets(
-                    WindowInsets.Type.systemBars() & ~WindowInsets.Type.captionBar());
+            Insets systemBarsNoCaptionInsets =
+                insets.getInsets(WindowInsets.Type.systemBars() & ~WindowInsets.Type.captionBar());
             systemBarLeft = systemBarsNoCaptionInsets.left;
             systemBarTop = systemBarsNoCaptionInsets.top;
             systemBarRight = systemBarsNoCaptionInsets.right;
             systemBarBottom = systemBarsNoCaptionInsets.bottom;
         } else {
             WindowInsetsCompat insetsCompat = WindowInsetsCompat.toWindowInsetsCompat(insets);
-            androidx.core.graphics.Insets systemBarsInsets = insetsCompat.getInsets(WindowInsetsCompat.Type.systemBars());
-            if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: {} LTRB insets=({},{},{},{}), cutout=({},{},{},{})", viewName, systemBarsInsets.left, systemBarsInsets.top, systemBarsInsets.right, systemBarsInsets.bottom,
+            androidx.core.graphics.Insets systemBarsInsets =
+                insetsCompat.getInsets(WindowInsetsCompat.Type.systemBars());
+            if (log.isDebugEnabled())
+                log.debug("adjustViewLayoutForInsets: {} LTRB insets=({},{},{},{}), cutout=({},{},{},{})", viewName,
+                    systemBarsInsets.left, systemBarsInsets.top, systemBarsInsets.right, systemBarsInsets.bottom,
                     mCutoutLeft, mCutoutTop, mCutoutRight, mCutoutBottom);
             radius = 0;
             systemBarLeft = systemBarsInsets.left;
@@ -529,7 +574,8 @@ public class MiscUtils {
             right = calcMarginAvoidEdge(right, left, radius);
             bottom = calcMarginAvoidEdge(bottom, top, 0);
         }
-        int uncompressibleBottom = bottom; // keep it for later since it represents the bottom margin that cannot be compressed i.e. not influenced by OSD playerController or system bars
+        int uncompressibleBottom =
+            bottom; // keep it for later since it represents the bottom margin that cannot be compressed i.e. not influenced by OSD playerController or system bars
         int effectiveBottomInset = systemBarBottom;
         if (isGestureAreaShowing && controlBarShowing) {
             effectiveBottomInset = Math.max(systemBarBottom, MiscUtils.getGestureAreaHeight(context));
@@ -537,39 +583,59 @@ public class MiscUtils {
             effectiveBottomInset = Math.max(systemBarBottom, MiscUtils.getNavigationBarHeight(context));
         }
         // only shift if not already overlapping
-        if (adjustLeft && systemBarShowing && left < systemBarLeft) left += systemBarLeft - left;
-        if (adjustTop && systemBarShowing && top < systemBarTop) top += systemBarTop - top;
-        if (adjustRight && systemBarShowing && right < systemBarRight) right += systemBarRight - right;
-        if (adjustBottom && navAreaPresentOnBottom && bottom < effectiveBottomInset) bottom += effectiveBottomInset - bottom; // bottom margin is 0 if no navigation bar
+        if (adjustLeft && systemBarShowing && left < systemBarLeft)
+            left += systemBarLeft - left;
+        if (adjustTop && systemBarShowing && top < systemBarTop)
+            top += systemBarTop - top;
+        if (adjustRight && systemBarShowing && right < systemBarRight)
+            right += systemBarRight - right;
+        if (adjustBottom && navAreaPresentOnBottom && bottom < effectiveBottomInset)
+            bottom += effectiveBottomInset - bottom; // bottom margin is 0 if no navigation bar
         ViewGroup.MarginLayoutParams layoutParams = (ViewGroup.MarginLayoutParams) viewLayout.getLayoutParams();
         int prevLeft, prevTop, prevRight, prevBottom;
-        prevLeft = layoutParams.leftMargin; prevTop = layoutParams.topMargin; prevRight = layoutParams.rightMargin; prevBottom = layoutParams.bottomMargin;
+        prevLeft = layoutParams.leftMargin;
+        prevTop = layoutParams.topMargin;
+        prevRight = layoutParams.rightMargin;
+        prevBottom = layoutParams.bottomMargin;
         if (applyGlobalShift) { // debias the previous margins
             prevLeft -= globalShiftLeft + centerLeftMargin;
             prevTop -= globalShiftUp + centerTopMargin;
         }
-        if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets, {} orientation is {}({}), isRotationLocked={}", viewName, PlayerActivity.getHumanReadableRotation(rotation), rotation, PlayerActivity.isRotationLocked());
+        if (log.isDebugEnabled())
+            log.debug("adjustViewLayoutForInsets, {} orientation is {}({}), isRotationLocked={}", viewName,
+                PlayerActivity.getHumanReadableRotation(rotation), rotation, PlayerActivity.isRotationLocked());
         // extra logic for subtitles handling that need to be shifted up above controlBar of playerController if the subtitleVposPixel is not shifting them already above
         // Whether Subtitle minimum Vertical Position should be above the StatusBar or not. Only changes the Vertical Position if it is too low.
         int shiftBottom = Math.max(bottom + additionalBottomMargin - alreadyAppliedBottomMargin, 0);
-        if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: {} layoutParams ({},{},{},{})->({},{},{},{}), applyGlobalShift={}, globalShift=({},{}), centerShift=({},{})",
-                viewName, prevLeft, prevTop, prevRight, prevBottom,
-                left, top, right, shiftBottom, applyGlobalShift, globalShiftLeft, globalShiftUp, centerLeftMargin, centerTopMargin);
+        if (log.isDebugEnabled())
+            log.debug(
+                "adjustViewLayoutForInsets: {} layoutParams ({},{},{},{})->({},{},{},{}), applyGlobalShift={}, globalShift=({},{}), centerShift=({},{})",
+                viewName, prevLeft, prevTop, prevRight, prevBottom, left, top, right, shiftBottom, applyGlobalShift,
+                globalShiftLeft, globalShiftUp, centerLeftMargin, centerTopMargin);
         // do not delay when having a gfx subtitle or floating player hence ! applyGlobalShift
-        if (! isGestureAreaShowing && ! applyGlobalShift && prevBottom > uncompressibleBottom && shiftBottom == uncompressibleBottom && navAreaPresentOnBottom) {
-            if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: Delaying relayout due to give time to navigation bar to fade out");
+        if (!isGestureAreaShowing && !applyGlobalShift && prevBottom > uncompressibleBottom
+            && shiftBottom == uncompressibleBottom && navAreaPresentOnBottom) {
+            if (log.isDebugEnabled())
+                log.debug(
+                    "adjustViewLayoutForInsets: Delaying relayout due to give time to navigation bar to fade out");
             // Schedule the delayed relayout
             if (relayoutRunnable != null) {
-                if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: Cancel previous delayed relayout");
+                if (log.isDebugEnabled())
+                    log.debug("adjustViewLayoutForInsets: Cancel previous delayed relayout");
                 getHandler().removeCallbacks(relayoutRunnable);
             }
             final int finalLeft, finalTop, finalRight, finalShiftBottom;
-            finalLeft = left; finalTop = top; finalRight = right; finalShiftBottom = shiftBottom;
+            finalLeft = left;
+            finalTop = top;
+            finalRight = right;
+            finalShiftBottom = shiftBottom;
             relayoutRunnable = () -> {
                 layoutParams.leftMargin = finalLeft;
-                if (applyGlobalShift) layoutParams.leftMargin += globalShiftLeft + centerLeftMargin;
+                if (applyGlobalShift)
+                    layoutParams.leftMargin += globalShiftLeft + centerLeftMargin;
                 layoutParams.topMargin = finalTop;
-                if (applyGlobalShift) layoutParams.topMargin += globalShiftUp + centerTopMargin;
+                if (applyGlobalShift)
+                    layoutParams.topMargin += globalShiftUp + centerTopMargin;
                 layoutParams.rightMargin = finalRight;
                 layoutParams.bottomMargin = finalShiftBottom;
                 if (applyGlobalShift) {
@@ -579,7 +645,8 @@ public class MiscUtils {
                 viewLayout.setLayoutParams(layoutParams);
                 viewLayout.forceLayout();
                 viewLayout.requestLayout();
-                if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: Delayed relayout applied");
+                if (log.isDebugEnabled())
+                    log.debug("adjustViewLayoutForInsets: Delayed relayout applied");
             };
             int delay = (isNavBarOnBottom && navigationBarShowing) ? DELAY_MILLIS_NORMAL : 0;
             // wait a little: avoid a glitch (subtitles being displayed under the system bar for x ms), note that gesture bar fades away slowly
@@ -587,9 +654,11 @@ public class MiscUtils {
         } else {
             // Apply the relayout immediately
             layoutParams.leftMargin = left;
-            if (applyGlobalShift) layoutParams.leftMargin += globalShiftLeft + centerLeftMargin;
+            if (applyGlobalShift)
+                layoutParams.leftMargin += globalShiftLeft + centerLeftMargin;
             layoutParams.topMargin = top;
-            if (applyGlobalShift) layoutParams.topMargin += globalShiftUp + centerTopMargin;
+            if (applyGlobalShift)
+                layoutParams.topMargin += globalShiftUp + centerTopMargin;
             layoutParams.rightMargin = right;
             layoutParams.bottomMargin = shiftBottom;
             if (applyGlobalShift) {
@@ -599,9 +668,13 @@ public class MiscUtils {
             viewLayout.setLayoutParams(layoutParams);
             viewLayout.forceLayout();
             viewLayout.requestLayout();
-            if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: Immediate relayout applied");
+            if (log.isDebugEnabled())
+                log.debug("adjustViewLayoutForInsets: Immediate relayout applied");
         }
-        if (log.isDebugEnabled()) log.debug("adjustViewLayoutForInsets: {} finalLayoutMargins=({},{},{},{}), wh=({},{})", viewName, layoutParams.leftMargin, layoutParams.topMargin, layoutParams.rightMargin, layoutParams.bottomMargin, layoutParams.width, layoutParams.height);
+        if (log.isDebugEnabled())
+            log.debug("adjustViewLayoutForInsets: {} finalLayoutMargins=({},{},{},{}), wh=({},{})", viewName,
+                layoutParams.leftMargin, layoutParams.topMargin, layoutParams.rightMargin, layoutParams.bottomMargin,
+                layoutParams.width, layoutParams.height);
     }
 
     public interface CutoutMetricsSetter {
@@ -636,8 +709,7 @@ public class MiscUtils {
     }
 
     public static void applySystemWindowInsets(View view) {
-        applySystemWindowInsets(view, false, (v, left, top, right, bottom) ->
-                v.setPadding(left, top, right, bottom));
+        applySystemWindowInsets(view, false, (v, left, top, right, bottom) -> v.setPadding(left, top, right, bottom));
     }
 
     /**
@@ -648,7 +720,8 @@ public class MiscUtils {
      * dark icons" - callers must pass whether the background is LIGHT, not whether it is dark.
      */
     public static void applyStatusBarIconContrast(WindowInsetsControllerCompat insetsController, int backgroundColor) {
-        if (insetsController == null) return;
+        if (insetsController == null)
+            return;
         boolean isBackgroundLight = !VideoUtils.isColorDark(backgroundColor);
         insetsController.setAppearanceLightStatusBars(isBackgroundLight);
         insetsController.setAppearanceLightNavigationBars(isBackgroundLight);
@@ -656,7 +729,8 @@ public class MiscUtils {
 
     @SuppressWarnings("deprecation") // getSystemWindowInset*: pre-R fallback
     public static void applySystemWindowInsets(View view, boolean includeCutout, OnSystemInsetsListener listener) {
-        if (view == null) return;
+        if (view == null)
+            return;
         view.setOnApplyWindowInsetsListener((v, insets) -> {
             int left = 0, top = 0, right = 0, bottom = 0;
             try {
@@ -675,13 +749,15 @@ public class MiscUtils {
                     }
                 } else {
                     WindowInsetsCompat insetsCompat = WindowInsetsCompat.toWindowInsetsCompat(insets);
-                    androidx.core.graphics.Insets systemBars = insetsCompat.getInsets(WindowInsetsCompat.Type.systemBars());
+                    androidx.core.graphics.Insets systemBars =
+                        insetsCompat.getInsets(WindowInsetsCompat.Type.systemBars());
                     left = systemBars.left;
                     top = systemBars.top;
                     right = systemBars.right;
                     bottom = systemBars.bottom;
                     if (includeCutout) {
-                        androidx.core.graphics.Insets cutout = insetsCompat.getInsets(WindowInsetsCompat.Type.displayCutout());
+                        androidx.core.graphics.Insets cutout =
+                            insetsCompat.getInsets(WindowInsetsCompat.Type.displayCutout());
                         left = Math.max(left, cutout.left);
                         top = Math.max(top, cutout.top);
                         right = Math.max(right, cutout.right);
@@ -689,13 +765,15 @@ public class MiscUtils {
                     }
                 }
             } catch (Throwable t) {
-                if (log.isDebugEnabled()) log.debug("applySystemWindowInsets: caught exception getting insets", t);
+                if (log.isDebugEnabled())
+                    log.debug("applySystemWindowInsets: caught exception getting insets", t);
                 try {
                     left = insets.getSystemWindowInsetLeft();
                     top = insets.getSystemWindowInsetTop();
                     right = insets.getSystemWindowInsetRight();
                     bottom = insets.getSystemWindowInsetBottom();
-                } catch (Throwable ignored) {}
+                } catch (Throwable ignored) {
+                }
             }
             if (listener != null) {
                 listener.onApplyInsets(v, left, top, right, bottom);

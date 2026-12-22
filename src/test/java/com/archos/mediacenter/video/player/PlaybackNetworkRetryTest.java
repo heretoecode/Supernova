@@ -78,10 +78,15 @@ public class PlaybackNetworkRetryTest {
         verify(player, never()).setVideoURI(any(), any());
 
         CountDownLatch sourcePosted = new CountDownLatch(1);
-        doAnswer(call -> {Object result=call.callRealMethod();sourcePosted.countDown();return result;})
-                .when(handler).post(any(Runnable.class));
+        doAnswer(call -> {
+            Object result = call.callRealMethod();
+            sourcePosted.countDown();
+            return result;
+        })
+            .when(handler)
+            .post(any(Runnable.class));
         subtitles.countDown();
-        assertTrue("Source-open worker did not post",sourcePosted.await(2,TimeUnit.SECONDS));
+        assertTrue("Source-open worker did not post", sourcePosted.await(2, TimeUnit.SECONDS));
         shadowOf(Looper.getMainLooper()).idle();
         verify(player).setVideoURI(uri, null);
     }

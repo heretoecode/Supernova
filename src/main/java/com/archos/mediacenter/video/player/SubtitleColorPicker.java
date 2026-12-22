@@ -36,7 +36,7 @@ import java.util.ArrayList;
 /**
  * Created by alexandre on 13/10/15.
  */
-public class SubtitleColorPicker extends LinearLayout  {
+public class SubtitleColorPicker extends LinearLayout {
     private ColorPickListener mColorPickListener;
     private int mColor;
     private int mSize;
@@ -52,36 +52,42 @@ public class SubtitleColorPicker extends LinearLayout  {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent keyEvent) {
-        if(keyCode == KeyEvent.KEYCODE_DPAD_RIGHT){
-            if(mCurrentlySelectedColor+1<colorBoxes.size()) {
-                colorBoxes.get(mCurrentlySelectedColor).setBackgroundColor(ContextCompat.getColor(getContext(), android.R.color.transparent));
+        if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            if (mCurrentlySelectedColor + 1 < colorBoxes.size()) {
+                colorBoxes.get(mCurrentlySelectedColor)
+                    .setBackgroundColor(ContextCompat.getColor(getContext(), android.R.color.transparent));
                 mCurrentlySelectedColor++;
-                colorBoxes.get(mCurrentlySelectedColor).setBackgroundColor(ContextCompat.getColor(getContext(), R.color.video_info_next_prev_button_pressed));
+                colorBoxes.get(mCurrentlySelectedColor)
+                    .setBackgroundColor(
+                        ContextCompat.getColor(getContext(), R.color.video_info_next_prev_button_pressed));
             }
             return true;
-        }
-        else if(keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
-
-            if (mCurrentlySelectedColor - 1 >= 0){
-                colorBoxes.get(mCurrentlySelectedColor).setBackgroundColor(ContextCompat.getColor(getContext(), android.R.color.transparent));
+        } else if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+            if (mCurrentlySelectedColor - 1 >= 0) {
+                colorBoxes.get(mCurrentlySelectedColor)
+                    .setBackgroundColor(ContextCompat.getColor(getContext(), android.R.color.transparent));
                 mCurrentlySelectedColor--;
-                colorBoxes.get(mCurrentlySelectedColor).setBackgroundColor(ContextCompat.getColor(getContext(), R.color.video_info_next_prev_button_pressed));
+                colorBoxes.get(mCurrentlySelectedColor)
+                    .setBackgroundColor(
+                        ContextCompat.getColor(getContext(), R.color.video_info_next_prev_button_pressed));
             }
             return true;
-        }
-        else if(keyCode == KeyEvent.KEYCODE_DPAD_DOWN&&mCurrentlySelectedColor+ITEM_PER_LINE<colorBoxes.size()){
-            colorBoxes.get(mCurrentlySelectedColor).setBackgroundColor(ContextCompat.getColor(getContext(), android.R.color.transparent));
+        } else if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN
+            && mCurrentlySelectedColor + ITEM_PER_LINE < colorBoxes.size()) {
+            colorBoxes.get(mCurrentlySelectedColor)
+                .setBackgroundColor(ContextCompat.getColor(getContext(), android.R.color.transparent));
             mCurrentlySelectedColor += ITEM_PER_LINE;
-            colorBoxes.get(mCurrentlySelectedColor).setBackgroundColor(ContextCompat.getColor(getContext(), R.color.video_info_next_prev_button_pressed));
+            colorBoxes.get(mCurrentlySelectedColor)
+                .setBackgroundColor(ContextCompat.getColor(getContext(), R.color.video_info_next_prev_button_pressed));
             return true;
-        }
-       else if(keyCode== KeyEvent.KEYCODE_DPAD_UP&&mCurrentlySelectedColor-ITEM_PER_LINE>=0){
-            colorBoxes.get(mCurrentlySelectedColor).setBackgroundColor(ContextCompat.getColor(getContext(), android.R.color.transparent));
-            mCurrentlySelectedColor-=ITEM_PER_LINE;
-            colorBoxes.get(mCurrentlySelectedColor).setBackgroundColor(ContextCompat.getColor(getContext(), R.color.video_info_next_prev_button_pressed));
+        } else if (keyCode == KeyEvent.KEYCODE_DPAD_UP && mCurrentlySelectedColor - ITEM_PER_LINE >= 0) {
+            colorBoxes.get(mCurrentlySelectedColor)
+                .setBackgroundColor(ContextCompat.getColor(getContext(), android.R.color.transparent));
+            mCurrentlySelectedColor -= ITEM_PER_LINE;
+            colorBoxes.get(mCurrentlySelectedColor)
+                .setBackgroundColor(ContextCompat.getColor(getContext(), R.color.video_info_next_prev_button_pressed));
             return true;
-        }
-        else if (TVUtils.isOKKey(keyCode)) {
+        } else if (TVUtils.isOKKey(keyCode)) {
             mColor = colors.get(mCurrentlySelectedColor);
             mColorPickListener.onColorPicked(mColor);
             return true;
@@ -89,13 +95,13 @@ public class SubtitleColorPicker extends LinearLayout  {
         //else, we send it to parent
         ViewParent p;
         View v = this;
-        while((p=v.getParent())!=null){
-            if(p instanceof TVCardView)
-                return ((TVCardView)p).onKeyDown(keyCode, keyEvent);
-            else if(p instanceof TVCardDialog)
-                return ((TVCardDialog)p).onKeyDown(keyCode, keyEvent);
-            else if(p instanceof View)
-                v=(View)p;
+        while ((p = v.getParent()) != null) {
+            if (p instanceof TVCardView)
+                return ((TVCardView) p).onKeyDown(keyCode, keyEvent);
+            else if (p instanceof TVCardDialog)
+                return ((TVCardDialog) p).onKeyDown(keyCode, keyEvent);
+            else if (p instanceof View)
+                v = (View) p;
             else
                 break;
         }
@@ -105,11 +111,11 @@ public class SubtitleColorPicker extends LinearLayout  {
     public boolean onKeyUp(int keyCode, KeyEvent keyEvent) {
         return true;
     }
-    public interface ColorPickListener{
+    public interface ColorPickListener {
         void onColorPicked(int color);
     }
 
-    public void setColorPickListener(ColorPickListener listener){
+    public void setColorPickListener(ColorPickListener listener) {
         mColorPickListener = listener;
     }
     public SubtitleColorPicker(Context context, AttributeSet attrs) {
@@ -123,16 +129,23 @@ public class SubtitleColorPicker extends LinearLayout  {
     }
     @Override
     protected void onFocusChanged(boolean gainFocus, int direction, Rect previouslyFocusedRect) {
-        super.onFocusChanged(gainFocus,direction, previouslyFocusedRect);
-        if(gainFocus)
-            colorBoxes.get(mCurrentlySelectedColor).setBackgroundColor(ContextCompat.getColor(getContext(), R.color.video_info_next_prev_button_pressed));
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
+        if (gainFocus)
+            colorBoxes.get(mCurrentlySelectedColor)
+                .setBackgroundColor(ContextCompat.getColor(getContext(), R.color.video_info_next_prev_button_pressed));
         else
-            colorBoxes.get(mCurrentlySelectedColor).setBackgroundColor(ContextCompat.getColor(getContext(), android.R.color.transparent));
-
+            colorBoxes.get(mCurrentlySelectedColor)
+                .setBackgroundColor(ContextCompat.getColor(getContext(), android.R.color.transparent));
     }
-    public void setSelectedColor(int color){
-        mColor=color;int index=colors.indexOf(color);if(index>=0)mCurrentlySelectedColor=index;
-        for(int i=0;i<colorBoxes.size();i++)colorBoxes.get(i).setBackgroundColor(i==mCurrentlySelectedColor&&hasFocus()?ContextCompat.getColor(getContext(),R.color.video_info_next_prev_button_pressed):Color.TRANSPARENT);
+    public void setSelectedColor(int color) {
+        mColor = color;
+        int index = colors.indexOf(color);
+        if (index >= 0)
+            mCurrentlySelectedColor = index;
+        for (int i = 0; i < colorBoxes.size(); i++)
+            colorBoxes.get(i).setBackgroundColor(i == mCurrentlySelectedColor && hasFocus()
+                    ? ContextCompat.getColor(getContext(), R.color.video_info_next_prev_button_pressed)
+                    : Color.TRANSPARENT);
     }
     private void init() {
         setFocusable(true);
@@ -140,11 +153,10 @@ public class SubtitleColorPicker extends LinearLayout  {
         LinearLayout line = null;
         int i = 0;
 
-        LayoutInflater inflater= LayoutInflater.from(getContext());
+        LayoutInflater inflater = LayoutInflater.from(getContext());
         mSize = getContext().getResources().getStringArray(R.array.color_picker_subtitle).length;
-        for(final String color : getContext().getResources().getStringArray(R.array.color_picker_subtitle)){
-
-            if(i%ITEM_PER_LINE == 0||line==null) {
+        for (final String color : getContext().getResources().getStringArray(R.array.color_picker_subtitle)) {
+            if (i % ITEM_PER_LINE == 0 || line == null) {
                 line = new LinearLayout(getContext());
                 line.setHorizontalGravity(Gravity.CENTER_HORIZONTAL);
                 addView(line);
@@ -165,6 +177,5 @@ public class SubtitleColorPicker extends LinearLayout  {
             line.addView(box);
             i++;
         }
-
     }
 }

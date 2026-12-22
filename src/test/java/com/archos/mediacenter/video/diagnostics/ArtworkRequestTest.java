@@ -31,41 +31,37 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.eq;
 
 /** Checks artwork request correlation, cancellation and privacy when library items are rebound. */
-@RunWith(RobolectricTestRunner.class) @Config(application = Application.class, sdk = 28) public class ArtworkRequestTest
-{
-    @Before public void initialisePicasso()
-    {
-        try
-        {
+@RunWith(RobolectricTestRunner.class)
+@Config(application = Application.class, sdk = 28)
+public class ArtworkRequestTest {
+    @Before
+    public void initialisePicasso() {
+        try {
             Picasso.get();
-        }
-        catch (IllegalStateException uninitialised)
-        {
+        } catch (IllegalStateException uninitialised) {
             Picasso.setSingletonInstance(new Picasso.Builder(RuntimeEnvironment.getApplication()).build());
         }
     }
-    @Test public void rebindTerminatesOldRequestAndDoesNotLeakSourceOrFailureMessage() throws Exception
-    {
+    @Test
+    public void rebindTerminatesOldRequestAndDoesNotLeakSourceOrFailureMessage() throws Exception {
         Application app = RuntimeEnvironment.getApplication();
         Diagnostics.setEnabled(app, true);
         ImageView view = new ImageView(app);
-        try
-        {
+        try {
             RequestCreator first = mock(RequestCreator.class), second = mock(RequestCreator.class);
             ArtworkRequest.load(view, Uri.parse("https://private.example/art.jpg?token=secret"), 78123,
-                                "details.extras", "video_thumbnail", first);
+                "details.extras", "video_thumbnail", first);
             ArgumentCaptor<Callback> oldCallback = ArgumentCaptor.forClass(Callback.class);
             verify(first).into(eq(view), oldCallback.capture());
-            ArtworkRequest.load(view, Uri.parse("file:///private/title.jpg"), 78124, "details.people", "portrait",
-                                second, true);
+            ArtworkRequest.load(
+                view, Uri.parse("file:///private/title.jpg"), 78124, "details.people", "portrait", second, true);
             ArgumentCaptor<Callback> callback = ArgumentCaptor.forClass(Callback.class);
             verify(second).into(eq(view), callback.capture());
             oldCallback.getValue().onSuccess();
             callback.getValue().onError(new IOException("secret private failure"));
             DiagnosticFlightRecorder recorder = ReflectionHelpers.getStaticField(Diagnostics.class, "FLIGHT");
             int cancelled = 0, failed = 0, late = 0;
-            for (String line : recorder.snapshot(SystemClock.elapsedRealtime()).split("\n"))
-            {
+            for (String line : recorder.snapshot(SystemClock.elapsedRealtime()).split("\n")) {
                 if (line.isEmpty())
                     continue;
                 JSONObject row = new JSONObject(line);
@@ -80,8 +76,7 @@ import static org.mockito.Mockito.eq;
                     cancelled++;
                 if (media == 78123 && event.equals("artwork_ready"))
                     late++;
-                if (media == 78124 && event.equals("artwork_failed"))
-                {
+                if (media == 78124 && event.equals("artwork_failed")) {
                     failed++;
                     assertTrue(row.getBoolean("fallback_succeeded"));
                     assertEquals("local", row.getString("source"));
@@ -90,21 +85,18 @@ import static org.mockito.Mockito.eq;
             assertEquals(1, cancelled);
             assertEquals(1, failed);
             assertEquals(0, late);
-        }
-        finally
-        {
+        } finally {
             ArtworkRequest.cancel(view);
             Diagnostics.setEnabled(app, false);
         }
     }
-    @Test public void actualLibraryListBindingCorrelatesAndCancelsPrivateArtwork() throws Exception
-    {
+    @Test
+    public void actualLibraryListBindingCorrelatesAndCancelsPrivateArtwork() throws Exception {
         Application app = RuntimeEnvironment.getApplication();
         Diagnostics.setEnabled(app, true);
         PreviewLibraryColumns columns = new PreviewLibraryColumns(app, false);
         LinearLayout row = columns.newRow();
-        try
-        {
+        try {
             Video media = mock(Video.class);
             when(media.getId()).thenReturn(78125L);
             when(media.getName()).thenReturn("private-title");
@@ -115,21 +107,17 @@ import static org.mockito.Mockito.eq;
             columns.clear(row);
             columns.clear(row);
             assertRoute(78125, "library.list");
-        }
-        finally
-        {
+        } finally {
             columns.clear(row);
             Diagnostics.setEnabled(app, false);
         }
     }
-    private void assertRoute(long media, String surface) throws Exception
-    {
+    private void assertRoute(long media, String surface) throws Exception {
         DiagnosticFlightRecorder recorder = ReflectionHelpers.getStaticField(Diagnostics.class, "FLIGHT");
         int requested = 0, cancelled = 0;
         String operation = null;
         String evidence = recorder.snapshot(SystemClock.elapsedRealtime());
-        for (String line : evidence.split("\n"))
-        {
+        for (String line : evidence.split("\n")) {
             if (line.isEmpty())
                 continue;
             JSONObject row = new JSONObject(line);
@@ -150,8 +138,7 @@ import static org.mockito.Mockito.eq;
         assertEquals(1, requested);
         assertEquals(1, cancelled);
         int ended = 0;
-        for (String line : evidence.split("\n"))
-        {
+        for (String line : evidence.split("\n")) {
             if (line.isEmpty())
                 continue;
             JSONObject row = new JSONObject(line);

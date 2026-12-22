@@ -68,7 +68,7 @@ public class CustomImageCardview extends ImageCardView {
         }
     }
 
-    public void addViewToRoot(View v){
+    public void addViewToRoot(View v) {
         mainRoot.addView(v);
     }
     public CustomImageCardview(Context context, AttributeSet attrs, int defStyleAttr) {
@@ -81,12 +81,6 @@ public class CustomImageCardview extends ImageCardView {
         init();
     }
 
-
-
     private void findChildrenViews() {
-
-
     }
-
-
 }

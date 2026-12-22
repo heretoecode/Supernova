@@ -36,10 +36,8 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 
-
 /** Hosts a TV playback card dialog with focus, scrolling and back handling. */
-public class TVCardDialog extends FrameLayout implements TVSlaveView  {
-
+public class TVCardDialog extends FrameLayout implements TVSlaveView {
     private static final Logger log = LoggerFactory.getLogger(TVCardDialog.class);
 
     private int pos;
@@ -49,19 +47,20 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView  {
     private ArrayList<View> others;
     private String text;
     private TVCardDialog slaveView;
-    public final static int DESTROYED=1;
+    public final static int DESTROYED = 1;
     Context mContext;
     AttributeSet attrs;
     int defStyle;
     private boolean isSlaveView;
     private OnDialogResultListener onResult;
     private Runnable previewDismiss;
-    public void setPreviewDismiss(Runnable callback) { previewDismiss = callback; }
+    public void setPreviewDismiss(Runnable callback) {
+        previewDismiss = callback;
+    }
     private OnBackListener onBackListener;
-    private View header;   // pinned under the title, outside the scrolling content
-    
-    
-    public interface OnDialogResultListener{
+    private View header; // pinned under the title, outside the scrolling content
+
+    public interface OnDialogResultListener {
         public void onResult(int code);
     }
 
@@ -70,17 +69,14 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView  {
         /** @return true if Back was used to go up one level inside the card: the card stays open */
         boolean onBack();
     }
-    
-   
+
     public TVCardDialog(Context context) {
         super(context);
-        mContext=context;
+        mContext = context;
         init();
-
     }
 
     public TVCardDialog(Context context, AttributeSet attrs, int defStyle) {
-
         super(context, attrs, defStyle);
         mContext = context;
         this.attrs = attrs;
@@ -94,22 +90,22 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView  {
         this.attrs = attrs;
         this.defStyle = 0;
         init();
-
     }
 
     private void init() {
         others = new ArrayList<View>();
         pos = 0;
-        originalWidth=0;
-        isSlaveView=false;
-        onResult=null;
+        originalWidth = 0;
+        isSlaveView = false;
+        onResult = null;
 
-        
         requestFocus();
     }
 
     @Override
-    public TVCardDialog getSlaveView(){ return slaveView; }
+    public TVCardDialog getSlaveView() {
+        return slaveView;
+    }
 
     public void setOnSwitchClickListener(OnClickListener ocl) {
         if (findViewById(R.id.imageView) != null)
@@ -117,9 +113,9 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView  {
         this.ocl = ocl;
     }
     @Override
-    public void setSlaveView(View slaveView){
-        if(slaveView instanceof TVCardDialog){
-            this.slaveView=(TVCardDialog)slaveView;
+    public void setSlaveView(View slaveView) {
+        if (slaveView instanceof TVCardDialog) {
+            this.slaveView = (TVCardDialog) slaveView;
             this.slaveView.setText(text);
             this.slaveView.setSlaveMasterStatus(true);
             this.slaveView.setFocusable(false);
@@ -128,12 +124,11 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView  {
             ViewGroup.LayoutParams copy = this.slaveView.getLayoutParams();
             if (own != null && copy != null && own.width > 0)
                 copy.width = own.width;
-            for(View v:others){
-                if(v instanceof TVSlaveView){
-                    if(((TVSlaveView)v).getSlaveView()==null)
-                        ((TVSlaveView)v).createSlaveView();
-                    this.slaveView.addOtherView(((TVSlaveView)v).getSlaveView());
-                    
+            for (View v : others) {
+                if (v instanceof TVSlaveView) {
+                    if (((TVSlaveView) v).getSlaveView() == null)
+                        ((TVSlaveView) v).createSlaveView();
+                    this.slaveView.addOtherView(((TVSlaveView) v).getSlaveView());
                 }
             }
             if (header instanceof TVSlaveView) {
@@ -141,24 +136,29 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView  {
                     ((TVSlaveView) header).createSlaveView();
                 this.slaveView.setHeaderView(((TVSlaveView) header).getSlaveView());
             }
-            ((TVScrollView)findViewById(R.id.contentScrollView)).setOnScrollListener(new TVOnScrollListener() {
+            ((TVScrollView) findViewById(R.id.contentScrollView)).setOnScrollListener(new TVOnScrollListener() {
                 @Override
                 public void onScrollChanged() {
                     // TODO Auto-generated method stub
-                    ((ScrollView)TVCardDialog.this.slaveView.findViewById(R.id.contentScrollView)).setScrollY(((TVScrollView)findViewById(R.id.contentScrollView)).getScrollY());
+                    ((ScrollView) TVCardDialog.this.slaveView.findViewById(R.id.contentScrollView))
+                        .setScrollY(((TVScrollView) findViewById(R.id.contentScrollView)).getScrollY());
                 }
             });
         }
-
     }
-    public void exitDialog(){
-        if (previewDismiss != null) { Runnable finish = previewDismiss; previewDismiss = null; finish.run(); return; }
-        
-        if(slaveView!=null)
+    public void exitDialog() {
+        if (previewDismiss != null) {
+            Runnable finish = previewDismiss;
+            previewDismiss = null;
+            finish.run();
+            return;
+        }
+
+        if (slaveView != null)
             slaveView.setVisibility(View.GONE);
         setVisibility(View.GONE);
         try {
-            if(slaveView!=null)
+            if (slaveView != null)
                 slaveView.finalize();
             this.finalize();
         } catch (Throwable e) {
@@ -191,28 +191,26 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView  {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (log.isDebugEnabled()) log.debug("onKeyDown keyCode:{}", keyCode);
+        if (log.isDebugEnabled())
+            log.debug("onKeyDown keyCode:{}", keyCode);
         //click mapping
-        if (keyCode==KeyEvent.KEYCODE_DPAD_CENTER && ocl != null) {
+        if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER && ocl != null) {
             this.ocl.onClick(this);
 
             return true;
-        }
-        else if (keyCode == KeyEvent.KEYCODE_ESCAPE || keyCode == KeyEvent.KEYCODE_BUTTON_B) {
+        } else if (keyCode == KeyEvent.KEYCODE_ESCAPE || keyCode == KeyEvent.KEYCODE_BUTTON_B) {
             handleBack();
             return true;
-        }
-        else if (keyCode == KeyEvent.KEYCODE_BACK) {
+        } else if (keyCode == KeyEvent.KEYCODE_BACK) {
             // Do not consume BACK here. On devices without predictive back support
             // (API < 33, e.g. Amazon Fire TV) the key must fall through to the activity
             // so it reaches the OnBackPressedDispatcher, which dismisses this dialog once.
             return false;
         }
-        
-        //handle focus on dialog
-       
-        else if (keyCode == KeyEvent.KEYCODE_DPAD_UP||keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
 
+        //handle focus on dialog
+
+        else if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
             // A menu inside the card moves focus by its own item order, not by screen geometry. The
             // geometric search looks at the whole window: on a long, scrolled card the best match for
             // Down can be a view outside the card (or a row past the screen edge is outranked by one),
@@ -228,45 +226,45 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView  {
             }
 
             View focused = findFocus();
-            if (focused == null) { requestFocus(); return true; }
-            View v = focused.focusSearch(keyCode == KeyEvent.KEYCODE_DPAD_UP?FOCUS_UP:FOCUS_DOWN);
-            if(v instanceof TVMenuSeparator)
-            	v=v.focusSearch(keyCode == KeyEvent.KEYCODE_DPAD_UP?FOCUS_UP:FOCUS_DOWN);
-            if(isViewInCard(v))
-            	v.requestFocus();
+            if (focused == null) {
+                requestFocus();
+                return true;
+            }
+            View v = focused.focusSearch(keyCode == KeyEvent.KEYCODE_DPAD_UP ? FOCUS_UP : FOCUS_DOWN);
+            if (v instanceof TVMenuSeparator)
+                v = v.focusSearch(keyCode == KeyEvent.KEYCODE_DPAD_UP ? FOCUS_UP : FOCUS_DOWN);
+            if (isViewInCard(v))
+                v.requestFocus();
             return true;
         }
         return true;
-
     }
 
-    public boolean isViewInCard(View v){
-    	 ViewParent p;
-    	 if (v==this)
-    		 return true;
-    	while(v!=null&&(p=v.getParent())!=null){
-            if(p==this){
+    public boolean isViewInCard(View v) {
+        ViewParent p;
+        if (v == this)
+            return true;
+        while (v != null && (p = v.getParent()) != null) {
+            if (p == this) {
                 return true;
             }
-            if(p instanceof View)
-                v=(View)p;
-            else 
+            if (p instanceof View)
+                v = (View) p;
+            else
                 break;
-        } 
-    	return false;
-    	
+        }
+        return false;
     }
     public void addOtherView(View view) {
         others.add(view);
         ((LinearLayout) findViewById(R.id.content)).addView(view);
 
-        if(!isSlaveView&&slaveView!=null)
-            if(view instanceof TVSlaveView){
-                if(((TVSlaveView)view).getSlaveView()==null)
-                    ((TVSlaveView)view).createSlaveView();
-                this.slaveView.addOtherView(((TVSlaveView)view).getSlaveView());
+        if (!isSlaveView && slaveView != null)
+            if (view instanceof TVSlaveView) {
+                if (((TVSlaveView) view).getSlaveView() == null)
+                    ((TVSlaveView) view).createSlaveView();
+                this.slaveView.addOtherView(((TVSlaveView) view).getSlaveView());
             }
-
     }
 
     /**
@@ -284,15 +282,14 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView  {
     }
 
     public void setText(String txt) {
-        this.text=txt;
+        this.text = txt;
         ((TextView) findViewById(R.id.info_text)).setText(txt);
-        if(slaveView!=null){
+        if (slaveView != null) {
             slaveView.setText(txt);
         }
     }
 
     public void setDrawable(Drawable d) {
-
         if (findViewById(R.id.imageView) != null)
             ((ImageView) findViewById(R.id.imageView)).setImageDrawable(d);
     }
@@ -302,7 +299,8 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView  {
         super.setOnFocusChangeListener(new OnFocusChangeListener() {
             @Override
             public void onFocusChange(View v, boolean hasFocus) {
-                if (log.isDebugEnabled()) log.debug("onFocusChange hasFocus:{}", hasFocus);
+                if (log.isDebugEnabled())
+                    log.debug("onFocusChange hasFocus:{}", hasFocus);
                 ofcl.onFocusChange(v, hasFocus);
                 if (ocl == null && others.size() > 0)
                     others.get(0).requestFocus();
@@ -310,10 +308,10 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView  {
         });
     }
 
-
     @Override
     public boolean hasFocus() {
-        if ((((ImageView) findViewById(R.id.imageView)) != null && ((ImageView) findViewById(R.id.imageView)).isFocused()))
+        if ((((ImageView) findViewById(R.id.imageView)) != null
+                && ((ImageView) findViewById(R.id.imageView)).isFocused()))
             return true;
         if (others.size() > 0)
             for (int i = 0; i < others.size(); i++) {
@@ -321,11 +319,11 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView  {
                     return true;
                 }
             }
-        
+
         return super.hasFocus();
     }
-    public void setOnDialogResultListener(OnDialogResultListener onResult){
-        this.onResult=onResult;
+    public void setOnDialogResultListener(OnDialogResultListener onResult) {
+        this.onResult = onResult;
     }
 
     public void setPos(int i, int offset) {
@@ -335,64 +333,55 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView  {
         setX((originalWidth + 30) * i + offset);
         this.originalX = (originalWidth + 30) * i + offset;
     }
-    public float getOriginalX(){
+    public float getOriginalX() {
         return originalX;
     }
-    public void originalSetX(float x){
+    public void originalSetX(float x) {
         this.originalX = x;
         ViewGroup.LayoutParams lp = getLayoutParams();
         originalWidth = lp.width;
-        if(slaveView!=null)
+        if (slaveView != null)
             slaveView.originalSetX(x);
         super.setX(x);
     }
     public void setPos(int i) {
-
         this.pos = i;
-
     }
-    public int getPos(){
+    public int getPos() {
         return pos;
     }
 
-
-    public void setSlaveMasterStatus(boolean isSlaveView){
+    public void setSlaveMasterStatus(boolean isSlaveView) {
         this.isSlaveView = isSlaveView;
-
     }
 
     @Override
     public void updateSlaveView() {
         // TODO Auto-generated method stub
-        
     }
-    
+
     @SuppressLint("InflateParams")
     @Override
     public View createSlaveView() {
         // Detached template view created for secondary display/slave mirroring
-        View v = (View)LayoutInflater.from(mContext).inflate(R.layout.card_dialog_layout, null);
-        TVCardDialog tvcv =(TVCardDialog) v.findViewById(R.id.card_view);
+        View v = (View) LayoutInflater.from(mContext).inflate(R.layout.card_dialog_layout, null);
+        TVCardDialog tvcv = (TVCardDialog) v.findViewById(R.id.card_view);
 
         setSlaveView(tvcv);
         return v;
     }
 
-   
     @Override
     public void removeSlaveView() {
         // TODO Auto-generated method stub
-        for(View v :others){
-            if(v instanceof TVSlaveView){
-                ((TVSlaveView)v).removeSlaveView();
+        for (View v : others) {
+            if (v instanceof TVSlaveView) {
+                ((TVSlaveView) v).removeSlaveView();
             }
         }
         if (header instanceof TVSlaveView)
             ((TVSlaveView) header).removeSlaveView();
-        Log.d("cardview","removing");
-        slaveView=null;
+        Log.d("cardview", "removing");
+        slaveView = null;
     }
-
-
-
 }

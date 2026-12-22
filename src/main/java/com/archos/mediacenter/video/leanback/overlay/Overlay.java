@@ -53,39 +53,41 @@ public class Overlay {
      * @param fragment
      */
     public Overlay(Fragment fragment) {
-        if (log.isDebugEnabled()) log.debug("Overlay: creation");
+        if (log.isDebugEnabled())
+            log.debug("Overlay: creation");
         if (!fragment.isAdded()) {
             throw new IllegalStateException("Overlay must be created once the fragment is added!");
         }
 
         mContext = fragment.getActivity();
-        ViewGroup fragmentView = (ViewGroup)fragment.getView();
-        if (fragmentView==null) {
+        ViewGroup fragmentView = (ViewGroup) fragment.getView();
+        if (fragmentView == null) {
             throw new IllegalStateException("Overlay must be created once the fragment has its view created!");
         }
 
         TopNavigation previewNav = findPreviewNavigation(fragmentView);
-        ViewGroup parentView = previewNav != null
-            ? previewNav.getStatusContainer()
-            : fragmentView.findViewById(novaFrame(fragment));
-        if (parentView==null) {
-            throw new IllegalStateException("parentView not found! Maybe IDs in the leanback library have been changed?");
+        ViewGroup parentView =
+            previewNav != null ? previewNav.getStatusContainer() : fragmentView.findViewById(novaFrame(fragment));
+        if (parentView == null) {
+            throw new IllegalStateException(
+                "parentView not found! Maybe IDs in the leanback library have been changed?");
         }
 
         LayoutInflater.from(mContext).inflate(R.layout.leanback_overlay, parentView);
         mOverlayRoot = parentView.findViewById(R.id.overlay_root);
         mScanProgress = new ScannerAndScraperProgress(mContext, mOverlayRoot);
         mClock = new Clock(mContext, mOverlayRoot);
-        if (previewNav!=null) {
+        if (previewNav != null) {
             TopNavigation nav = previewNav;
             // P111 (owner, 6 Dec): the top bar keeps its own clock (one clock component, the same on every page and
             // the player); the overlay's light-weight clock is not shown.
             View clock = mOverlayRoot.findViewById(R.id.clock);
-            ((ViewGroup)clock.getParent()).removeView(clock);
+            ((ViewGroup) clock.getParent()).removeView(clock);
             mScanProgress.useFloatingStyle();
             View progress = mOverlayRoot.findViewById(R.id.progress_group);
-            ((ViewGroup)progress.getParent()).removeView(progress);
-            nav.getScanContainer().addView(progress, new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.BOTTOM));
+            ((ViewGroup) progress.getParent()).removeView(progress);
+            nav.getScanContainer().addView(
+                progress, new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.BOTTOM));
         }
     }
 
@@ -102,9 +104,17 @@ public class Overlay {
         throw new IllegalStateException("Overlay is not compatible with this fragment: " + fragment);
     }
 
-    private static TopNavigation findPreviewNavigation(View view){
-        if(view instanceof TopNavigation)return (TopNavigation)view;
-        if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){TopNavigation found=findPreviewNavigation(group.getChildAt(i));if(found!=null)return found;}}
+    private static TopNavigation findPreviewNavigation(View view) {
+        if (view instanceof TopNavigation)
+            return (TopNavigation) view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                TopNavigation found = findPreviewNavigation(group.getChildAt(i));
+                if (found != null)
+                    return found;
+            }
+        }
         return null;
     }
 
@@ -112,7 +122,8 @@ public class Overlay {
      * MUST be called in the fragment onResume method
      */
     public void destroy() {
-        if (log.isDebugEnabled()) log.debug("destroy");
+        if (log.isDebugEnabled())
+            log.debug("destroy");
         mScanProgress.destroy();
         mClock.destroy();
     }
@@ -121,7 +132,8 @@ public class Overlay {
      * MUST be called in the fragment onDestroyView method
      */
     public void resume() {
-        if (log.isDebugEnabled()) log.debug("resume");
+        if (log.isDebugEnabled())
+            log.debug("resume");
         mScanProgress.resume();
         mClock.resume();
     }
@@ -130,7 +142,8 @@ public class Overlay {
      * MUST be called in the fragment onPause method
      */
     public void pause() {
-        if (log.isDebugEnabled()) log.debug("pause");
+        if (log.isDebugEnabled())
+            log.debug("pause");
         mScanProgress.pause();
         mClock.pause();
     }
@@ -139,12 +152,14 @@ public class Overlay {
      * To be called whenever you want to hide the overlay widgets
      */
     public void hide() {
-        if (log.isDebugEnabled()) log.debug("hide");
+        if (log.isDebugEnabled())
+            log.debug("hide");
         mOverlayRoot.setVisibility(View.GONE);
     }
 
     public void show() {
-        if (log.isDebugEnabled()) log.debug("show");
+        if (log.isDebugEnabled())
+            log.debug("show");
         mOverlayRoot.setVisibility(View.VISIBLE);
     }
 }

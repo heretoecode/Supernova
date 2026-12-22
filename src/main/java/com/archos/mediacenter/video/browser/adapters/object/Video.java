@@ -31,13 +31,24 @@ import java.io.Serializable;
  * Created by vapillon on 10/04/15.
  */
 public class Video extends Base implements Serializable {
-    private String previewDynamicRange="";
-    private int previewDolbyVisionProfile,previewDolbyVisionCompatibility;
-    public int getPreviewDolbyVisionProfile(){return previewDolbyVisionProfile;}
-    public int getPreviewDolbyVisionCompatibility(){return previewDolbyVisionCompatibility;}
-    public void setPreviewDolbyVision(int profile,int compatibility){previewDolbyVisionProfile=profile;previewDolbyVisionCompatibility=compatibility;}
-    public String getPreviewDynamicRange(){return previewDynamicRange==null?"":previewDynamicRange;}
-    public void setPreviewDynamicRange(String range){previewDynamicRange=range;}
+    private String previewDynamicRange = "";
+    private int previewDolbyVisionProfile, previewDolbyVisionCompatibility;
+    public int getPreviewDolbyVisionProfile() {
+        return previewDolbyVisionProfile;
+    }
+    public int getPreviewDolbyVisionCompatibility() {
+        return previewDolbyVisionCompatibility;
+    }
+    public void setPreviewDolbyVision(int profile, int compatibility) {
+        previewDolbyVisionProfile = profile;
+        previewDolbyVisionCompatibility = compatibility;
+    }
+    public String getPreviewDynamicRange() {
+        return previewDynamicRange == null ? "" : previewDynamicRange;
+    }
+    public void setPreviewDynamicRange(String range) {
+        previewDynamicRange = range;
+    }
 
     private final static String TAG = "Video";
     private final static boolean DBG = false;
@@ -47,7 +58,7 @@ public class Video extends Base implements Serializable {
     private final boolean mIsTraktLibrary;
     private long mLastTimePlayed;
     private final int mCalculatedWidth;
-    private final int  mCalculatedHeight;
+    private final int mCalculatedHeight;
     private final String mAudioFormat;
     private final String mVideoFormat;
     private final int mCalculatedBestAudiotrack;
@@ -64,9 +75,10 @@ public class Video extends Base implements Serializable {
     int mResumeMs;
     // Only automatic logical-title selection may transfer another file's real bookmark.
     private Integer mAutomaticResumeMs;
-    int mRemoteResume =-1;
+    int mRemoteResume = -1;
 
-    final int mVideo3dMode; // one of ARCHOS_STEREO_2D, ARCHOS_STEREO_3D_UNKNOWN, ARCHOS_STEREO_3D_SBS, ARCHOS_STEREO_3D_TB, ARCHOS_STEREO_3D_ANAGLYPH
+    final int
+        mVideo3dMode; // one of ARCHOS_STEREO_2D, ARCHOS_STEREO_3D_UNKNOWN, ARCHOS_STEREO_3D_SBS, ARCHOS_STEREO_3D_TB, ARCHOS_STEREO_3D_ANAGLYPH
     final int mGuessedDefinition; // one of ARCHOS_DEFINITION_UNKNOWN, ARCHOS_DEFINITION_720P, ARCHOS_DEFINITION_1080P
     boolean mIsTraktSeen;
     final boolean mIsUserHidden;
@@ -75,23 +87,25 @@ public class Video extends Base implements Serializable {
     private VideoMetadata mMetaData;
     private String mStreamingUri;
 
-    public Video(long id, String filePath, String name, Uri posterUri, int durationMs, int resumeMs,
-                 int video3dMode, int guessedDefinition, boolean traktSeen, boolean isTraktLibrary, boolean hasSubs, boolean isUserHidden, long lastTimePlayed, long size) {
-        this(id, filePath, name, posterUri, durationMs, resumeMs,
-        video3dMode, guessedDefinition, traktSeen, isTraktLibrary, hasSubs, isUserHidden, lastTimePlayed,-1, -1, null, null, null, null, -1,1,size);
+    public Video(long id, String filePath, String name, Uri posterUri, int durationMs, int resumeMs, int video3dMode,
+        int guessedDefinition, boolean traktSeen, boolean isTraktLibrary, boolean hasSubs, boolean isUserHidden,
+        long lastTimePlayed, long size) {
+        this(id, filePath, name, posterUri, durationMs, resumeMs, video3dMode, guessedDefinition, traktSeen,
+            isTraktLibrary, hasSubs, isUserHidden, lastTimePlayed, -1, -1, null, null, null, null, -1, 1, size);
     }
 
-    public Video(long id, String filePath, String name, Uri posterUri, int durationMs, int resumeMs,
-                 int video3dMode, int guessedDefinition, boolean traktSeen, boolean isTraktLibrary,
-                 boolean hasSubs,
-                 boolean isUserHidden,
-                 long lastTimePlayed, int calculatedWidth, int calculatedHeight, String audioFormat, String videoFormat, String guessedAudioFormat, String guessedVideoFormat,  int calculatedBestAudiotrack, int occurencies, long size) {
+    public Video(long id, String filePath, String name, Uri posterUri, int durationMs, int resumeMs, int video3dMode,
+        int guessedDefinition, boolean traktSeen, boolean isTraktLibrary, boolean hasSubs, boolean isUserHidden,
+        long lastTimePlayed, int calculatedWidth, int calculatedHeight, String audioFormat, String videoFormat,
+        String guessedAudioFormat, String guessedVideoFormat, int calculatedBestAudiotrack, int occurencies,
+        long size) {
         super(name, posterUri);
-        if (id<0 && !(this instanceof NonIndexedVideo)) {
-            throw new IllegalArgumentException("id MUST be a valid MediaDB id (you must use NonIndexedVideo for non-indexed video files");
+        if (id < 0 && !(this instanceof NonIndexedVideo)) {
+            throw new IllegalArgumentException(
+                "id MUST be a valid MediaDB id (you must use NonIndexedVideo for non-indexed video files");
         }
         mId = id;
-        mSize=size;
+        mSize = size;
         mIsTraktLibrary = isTraktLibrary;
         mFilePath = filePath;
         mFilenameWithExtension = buildFileNameWithExtension(filePath);
@@ -103,13 +117,13 @@ public class Video extends Base implements Serializable {
         mIsUserHidden = isUserHidden;
         mHasSubs = hasSubs;
         mLastTimePlayed = lastTimePlayed;
-        mCalculatedWidth =  calculatedWidth;
-        mCalculatedHeight= calculatedHeight;
+        mCalculatedWidth = calculatedWidth;
+        mCalculatedHeight = calculatedHeight;
         mAudioFormat = audioFormat;
         mVideoFormat = videoFormat;
         mGuessedAudioFormat = guessedAudioFormat;
         mGuessedVideoFormat = guessedVideoFormat;
-        mCalculatedBestAudiotrack= calculatedBestAudiotrack;
+        mCalculatedBestAudiotrack = calculatedBestAudiotrack;
         mOccurencies = occurencies;
     }
 
@@ -119,8 +133,8 @@ public class Video extends Base implements Serializable {
             return "";
         }
         int lastSlash = filePath.lastIndexOf('/');
-        if (lastSlash>=0 && filePath.length()>lastSlash+1) {
-            String name = filePath.substring(lastSlash+1);
+        if (lastSlash >= 0 && filePath.length() > lastSlash + 1) {
+            String name = filePath.substring(lastSlash + 1);
             // Local paths (starting with "/") are raw filesystem paths, not URIs, and must not be
             // decoded. Network paths (smb://, ftp://, etc.) are stored percent-encoded in the DB
             // (see VideoUtils.getFileUriFromMediaLibPath), so decode here or names with special
@@ -146,7 +160,7 @@ public class Video extends Base implements Serializable {
     }
 
     public boolean isIndexed() {
-        return (mId>=0);
+        return (mId >= 0);
     }
 
     /** returns true if this file has a description, a poster, a backdrop, etc. (i.e. if it is a movie or an episode) */
@@ -162,25 +176,41 @@ public class Video extends Base implements Serializable {
         return mFilePath;
     }
 
-    public int getDurationMs() { return mDurationMs; }
+    public int getDurationMs() {
+        return mDurationMs;
+    }
 
-    public int getResumeMs() { return mResumeMs; }
+    public int getResumeMs() {
+        return mResumeMs;
+    }
 
-    public long getSize(){return mSize;}
+    public long getSize() {
+        return mSize;
+    }
 
-    public void setResumeMs(int resumeMs) { mResumeMs = resumeMs; }
-    public void applyIdentityHistory(boolean completed,long played,int position){mIsTraktSeen=completed;mLastTimePlayed=played;mResumeMs=position;}
+    public void setResumeMs(int resumeMs) {
+        mResumeMs = resumeMs;
+    }
+    public void applyIdentityHistory(boolean completed, long played, int position) {
+        mIsTraktSeen = completed;
+        mLastTimePlayed = played;
+        mResumeMs = position;
+    }
     public void setAutomaticResumeMs(int resumeMs) {
         mAutomaticResumeMs = resumeMs > 0 ? resumeMs : null;
         mResumeMs = resumeMs;
     }
-    public int getAutomaticResumeMs() { return mAutomaticResumeMs == null ? -1 : mAutomaticResumeMs; }
-    public void setRemoteResumeMs(int resumeMs) { mRemoteResume = resumeMs; }
+    public int getAutomaticResumeMs() {
+        return mAutomaticResumeMs == null ? -1 : mAutomaticResumeMs;
+    }
+    public void setRemoteResumeMs(int resumeMs) {
+        mRemoteResume = resumeMs;
+    }
     public boolean is3D() {
         return (mVideo3dMode > VideoStore.Video.VideoColumns.ARCHOS_STEREO_2D);
     }
 
-    public int getCalculatedBestAudiotrack(){
+    public int getCalculatedBestAudiotrack() {
         return mCalculatedBestAudiotrack;
     }
 
@@ -191,8 +221,6 @@ public class Video extends Base implements Serializable {
         return mGuessedDefinition;
     }
 
-
-
     /**
      * turns calculated width and height DB or metadata information into one of ARCHOS_DEFINITION_SD, ARCHOS_DEFINITION_720P, ARCHOS_DEFINITION_1080P
      * ore returns getGuessedDefinition when not available
@@ -200,39 +228,48 @@ public class Video extends Base implements Serializable {
      */
 
     private String mPreviewBackdrop;
-    public void setPreviewBackdrop(String uri) { mPreviewBackdrop = uri; }
-    public Uri getPreviewBackdrop() { return mPreviewBackdrop == null ? null : Uri.parse(mPreviewBackdrop); }
+    public void setPreviewBackdrop(String uri) {
+        mPreviewBackdrop = uri;
+    }
+    public Uri getPreviewBackdrop() {
+        return mPreviewBackdrop == null ? null : Uri.parse(mPreviewBackdrop);
+    }
 
-    public boolean hasMeasured4K() { return mCalculatedWidth >= 3840 || mCalculatedHeight >= 2160; }
-    public int getMeasuredWidth() { return mCalculatedWidth; }
-    public int getMeasuredHeight() { return mCalculatedHeight; }
+    public boolean hasMeasured4K() {
+        return mCalculatedWidth >= 3840 || mCalculatedHeight >= 2160;
+    }
+    public int getMeasuredWidth() {
+        return mCalculatedWidth;
+    }
+    public int getMeasuredHeight() {
+        return mCalculatedHeight;
+    }
 
-    public int getNormalizedDefinition(){
+    public int getNormalizedDefinition() {
         int w = mCalculatedWidth;
         int h = mCalculatedHeight;
-        if(getMetadata()!=null){
+        if (getMetadata() != null) {
             w = getMetadata().getVideoWidth();
             h = getMetadata().getVideoHeight();
         }
-        if(w>0&&h>0) {
+        if (w > 0 && h > 0) {
             // Resolution badge
 
             if (w >= 3840 || h >= 2160) {
-                return  VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_4K;
+                return VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_4K;
             }
             // normally you would expect w>=1920 || h>=1080 but based on collection empirical observation we need to include a margin to detect fhd video resolution
             else if (w >= 1728 || h >= 1040) {
-                return  VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_1080P;
+                return VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_1080P;
             }
             // normally you would expect w>=1280 || h>=720 but based on collection empirical observation we need to include a margin to detect hd video resolution
             else if (w >= 1200 || h >= 720) {
-                return  VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_720P;
+                return VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_720P;
             } else if (w > 0 && h > 0) {
-                return  VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_SD;
+                return VideoStore.Video.VideoColumns.ARCHOS_DEFINITION_SD;
             }
         }
         return getGuessedDefinition();
-
     }
 
     public boolean isWatched() {
@@ -266,11 +303,12 @@ public class Video extends Base implements Serializable {
 
     // this point to the stream file, For UPNP this will be a http:// uri Most of the time this will be the same as getFileUri
     public Uri getStreamingUri() {
-        return mStreamingUri ==null?getFileUri():Uri.parse(mStreamingUri);
+        return mStreamingUri == null ? getFileUri() : Uri.parse(mStreamingUri);
     }
 
     public boolean isLocalFile() {
-        if (getFileUri() == null || getFileUri().getScheme() == null) return false;
+        if (getFileUri() == null || getFileUri().getScheme() == null)
+            return false;
         return getFileUri().getScheme().equals("file");
     }
 
@@ -284,8 +322,7 @@ public class Video extends Base implements Serializable {
     public String getFilenameNonCryptic() {
         if (filenameMayBeCryptic()) {
             return getName();
-        }
-        else {
+        } else {
             return getFileNameWithExtension();
         }
     }
@@ -304,7 +341,8 @@ public class Video extends Base implements Serializable {
      */
     public boolean locationSupportsDelete() {
         Uri fileUri = getFileUri();
-        if (fileUri == null) return false;
+        if (fileUri == null)
+            return false;
         if ("upnp".equals(fileUri.getScheme())) {
             return false;
         }
@@ -321,7 +359,8 @@ public class Video extends Base implements Serializable {
      */
     public boolean filenameMayBeCryptic() {
         Uri fileUri = getFileUri();
-        if (fileUri == null) return false;
+        if (fileUri == null)
+            return false;
         if ("upnp".equals(fileUri.getScheme()) || "http".equals(fileUri.getScheme())) {
             return true;
         }
@@ -329,17 +368,20 @@ public class Video extends Base implements Serializable {
     }
 
     public void setStreamingUri(Uri uri) {
-        if (uri != null) mStreamingUri = uri.toString();
-            else mStreamingUri = null;
+        if (uri != null)
+            mStreamingUri = uri.toString();
+        else
+            mStreamingUri = null;
     }
 
-    public void setFriendlyPath(String friendlyUri){
+    public void setFriendlyPath(String friendlyUri) {
         mFriendlyPath = friendlyUri;
     }
-    public String getFriendlyPath(){
-        if(mFriendlyPath !=null)
+    public String getFriendlyPath() {
+        if (mFriendlyPath != null)
             return mFriendlyPath;
-            else return getFilePath();
+        else
+            return getFilePath();
     }
 
     public void setDuration(int duration) {

@@ -33,15 +33,18 @@ import java.util.ArrayList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 /** Hosts TV video search and preserves its navigation state. */
 public class VideoSearchActivity extends FragmentActivity {
-
     private PreviewSearch previewSearch;
     private boolean newSearchIntent;
-    private final ActivityResultLauncher<Intent> voice = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-        if(result.getResultCode()==RESULT_OK&&result.getData()!=null&&previewSearch!=null){ArrayList<String> words=result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);if(words!=null&&!words.isEmpty())previewSearch.acceptVoice(words.get(0));}
-    });
+    private final ActivityResultLauncher<Intent> voice =
+        registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            if (result.getResultCode() == RESULT_OK && result.getData() != null && previewSearch != null) {
+                ArrayList<String> words = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (words != null && !words.isEmpty())
+                    previewSearch.acceptVoice(words.get(0));
+            }
+        });
 
     private static final Logger log = LoggerFactory.getLogger(VideoSearchActivity.class);
 
@@ -67,7 +70,7 @@ public class VideoSearchActivity extends FragmentActivity {
         }
 
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
-                                         | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+            | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
         int mode = getIntent().getIntExtra(EXTRA_SEARCH_MODE, SEARCH_MODE_ALL);
         previewSearch = new PreviewSearch(this, mode, savedInstanceState);
         if (savedInstanceState == null)
@@ -82,8 +85,8 @@ public class VideoSearchActivity extends FragmentActivity {
                 return;
             }
             Intent home = new Intent(this, MainActivityLeanback.class)
-                .putExtra("preview_tab", index)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                              .putExtra("preview_tab", index)
+                              .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(home);
             finish();
         }, previewSearch::atTop);

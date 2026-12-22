@@ -20,18 +20,17 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /** Allow-listed diagnostic streams, deduplicated across events, playback and incident copies. */
-final class DiagnosticArchive
-{
-    static List<File> files(File directory)
-    {
+final class DiagnosticArchive {
+    static List<File> files(File directory) {
         File[] all = directory.listFiles();
         List<File> result = new ArrayList<>();
         if (all != null)
             for (File file : all)
-                if (file.isFile() &&
-                    file.getName().matches("(?:(?:events|playback|flight)\\.jsonl(?:\\.[1-4])?|(?:important|incident-"
-                                           + "manual|incident-auto)-[0-9]{8}\\.jsonl(?:\\.[1-3])?|history-[0-9]{14}"
-                                           + "\\.jsonl)"))
+                if (file.isFile()
+                    && file.getName().matches(
+                        "(?:(?:events|playback|flight)\\.jsonl(?:\\.[1-4])?|(?:important|incident-"
+                        + "manual|incident-auto)-[0-9]{8}\\.jsonl(?:\\.[1-3])?|history-[0-9]{14}"
+                        + "\\.jsonl)"))
                     result.add(file);
         result.sort(Comparator.comparing(File::getName));
         return result;
@@ -44,8 +43,7 @@ final class DiagnosticArchive
     static final long READ_BUDGET = 24L * 1024 * 1024;
 
     /** The files the summary reads: newest first until the read budget is spent, the live streams always. */
-    static List<File> readable(File directory)
-    {
+    static List<File> readable(File directory) {
         List<File> all = files(directory);
         List<File> history = new ArrayList<>();
         List<File> chosen = new ArrayList<>();
@@ -53,14 +51,12 @@ final class DiagnosticArchive
         for (File file : all)
             if (file.getName().startsWith("history-"))
                 history.add(file);
-            else
-            {
+            else {
                 chosen.add(file);
                 bytes += file.length();
             }
         history.sort(Comparator.comparing(File::getName).reversed());
-        for (File file : history)
-        {
+        for (File file : history) {
             if (bytes + file.length() > READ_BUDGET)
                 break;
             chosen.add(file);
@@ -69,35 +65,26 @@ final class DiagnosticArchive
         return chosen;
     }
 
-    static List<JSONObject> records(File directory)
-    {
+    static List<JSONObject> records(File directory) {
         Map<String, JSONObject> unique = new LinkedHashMap<>();
-        for (File file : readable(directory))
-        {
+        for (File file : readable(directory)) {
             try (BufferedReader reader =
-                     new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)))
-            {
+                     new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
                 String line;
-                while ((line = reader.readLine()) != null)
-                {
+                while ((line = reader.readLine()) != null) {
                     // Producer records include a newline and every destination shares the same byte cap.
                     if (line.getBytes(StandardCharsets.UTF_8).length >= Diagnostics.LIMIT)
                         continue;
-                    try
-                    {
+                    try {
                         JSONObject record = new JSONObject(line);
                         String identity = record.has("sequence")
-                                              ? record.optString("process") + ":" + record.optLong("sequence")
-                                              : line;
+                            ? record.optString("process") + ":" + record.optLong("sequence")
+                            : line;
                         unique.putIfAbsent(identity, record);
-                    }
-                    catch (JSONException ignored)
-                    { /* A partial final write is not a complete event. */
+                    } catch (JSONException ignored) { /* A partial final write is not a complete event. */
                     }
                 }
-            }
-            catch (IOException ignored)
-            { /* Preserve the other available streams. */
+            } catch (IOException ignored) { /* Preserve the other available streams. */
             }
         }
         List<JSONObject> records = new ArrayList<>(unique.values());
@@ -105,8 +92,7 @@ final class DiagnosticArchive
         return records;
     }
 
-    static JSONObject manifest(File directory) throws JSONException
-    {
+    static JSONObject manifest(File directory) throws JSONException {
         JSONObject manifest = new JSONObject();
         JSONArray markers = new JSONArray(), incidents = new JSONArray();
         Set<String> processes = new HashSet<>(), sessions = new HashSet<>();
@@ -117,11 +103,9 @@ final class DiagnosticArchive
         Map<String, JSONObject> operations = new LinkedHashMap<>(), playback = new LinkedHashMap<>(),
                                 appSessions = new LinkedHashMap<>();
         long first = Long.MAX_VALUE, last = 0;
-        for (JSONObject record : records(directory))
-        {
+        for (JSONObject record : records(directory)) {
             long time = record.optLong("utc_ms");
-            if (time > 0)
-            {
+            if (time > 0) {
                 first = Math.min(first, time);
                 last = Math.max(last, time);
             }
@@ -133,36 +117,31 @@ final class DiagnosticArchive
             String event = record.optString("event");
             String operation = record.optString("operation_id");
             String appSession = record.optString("app_session");
-            if (!appSession.isEmpty())
-            {
+            if (!appSession.isEmpty()) {
                 JSONObject item = aggregate(appSessions, process + ":" + appSession, record, "session", appSession);
                 if (event.equals("app_session_begin") && record.has("elapsed_ms"))
                     item.put("started_elapsed_ms", record.getLong("elapsed_ms"));
                 if (event.equals("app_session_end") && record.has("elapsed_ms"))
                     item.put("ended_elapsed_ms", record.getLong("elapsed_ms"));
             }
-            if (!operation.isEmpty())
-            {
+            if (!operation.isEmpty()) {
                 JSONObject item = aggregate(operations, process + ":" + operation, record, "operation_id", operation);
-                if ((event.equals("operation_begin") || event.equals("artwork_operation_begin")) &&
-                    record.has("elapsed_ms"))
+                if ((event.equals("operation_begin") || event.equals("artwork_operation_begin"))
+                    && record.has("elapsed_ms"))
                     item.put("started_elapsed_ms", record.getLong("elapsed_ms"));
                 if (event.equals("operation_end") && record.has("elapsed_ms"))
                     item.put("ended_elapsed_ms", record.getLong("elapsed_ms"));
                 if (!record.optString("parent_operation_id").isEmpty())
                     item.put("parent_operation_id", record.getString("parent_operation_id"));
             }
-            if (!session.isEmpty())
-            {
+            if (!session.isEmpty()) {
                 JSONObject item = aggregate(playback, process + ":" + session, record, "session", session);
-                if (event.equals("playback_begin"))
-                {
+                if (event.equals("playback_begin")) {
                     item.put("started_utc_ms", time);
                     if (record.has("elapsed_ms"))
                         item.put("started_elapsed_ms", record.getLong("elapsed_ms"));
                 }
-                if (event.equals("playback_end"))
-                {
+                if (event.equals("playback_end")) {
                     item.put("ended_utc_ms", time);
                     if (record.has("elapsed_ms"))
                         item.put("ended_elapsed_ms", record.getLong("elapsed_ms"));
@@ -170,27 +149,24 @@ final class DiagnosticArchive
             }
             counts.put(event, counts.getOrDefault(event, 0) + 1);
             dropped.put(process, Math.max(dropped.getOrDefault(process, 0L), record.optLong("dropped")));
-            if (!process.isEmpty() && time > 0)
-            {
+            if (!process.isEmpty() && time > 0) {
                 long[] span = spans.get(process);
                 if (span == null)
                     spans.put(process, new long[] {time, time});
-                else
-                {
+                else {
                     span[0] = Math.min(span[0], time);
                     span[1] = Math.max(span[1], time);
                 }
             }
-            if (Diagnostics.important(event) || event.equals("library_scan_requested") || event.startsWith("scan_") ||
-                event.startsWith("artwork_"))
-            {
+            if (Diagnostics.important(event) || event.equals("library_scan_requested") || event.startsWith("scan_")
+                || event.startsWith("artwork_")) {
                 evidence.put(new JSONObject()
-                                 .put("utc_ms", time)
-                                 .put("process", process)
-                                 .put("sequence", record.optLong("sequence"))
-                                 .put("event", event)
-                                 .put("operation_id", record.optString("operation_id"))
-                                 .put("session", session));
+                        .put("utc_ms", time)
+                        .put("process", process)
+                        .put("sequence", record.optLong("sequence"))
+                        .put("event", event)
+                        .put("operation_id", record.optString("operation_id"))
+                        .put("session", session));
             }
             if (record.optString("event").equals("manual_problem_marker"))
                 markers.put(record);
@@ -203,22 +179,21 @@ final class DiagnosticArchive
         JSONArray processSpans = new JSONArray();
         for (Map.Entry<String, long[]> span : spans.entrySet())
             processSpans.put(new JSONObject()
-                                 .put("process", span.getKey())
-                                 .put("first_retained_utc_ms", span.getValue()[0])
-                                 .put("last_retained_utc_ms", span.getValue()[1])
-                                 .put("retained_span_ms", span.getValue()[1] - span.getValue()[0]));
+                    .put("process", span.getKey())
+                    .put("first_retained_utc_ms", span.getValue()[0])
+                    .put("last_retained_utc_ms", span.getValue()[1])
+                    .put("retained_span_ms", span.getValue()[1] - span.getValue()[0]));
         long retainedDropped = 0;
         for (long count : dropped.values())
             retainedDropped += count;
         List<JSONObject> timed = new ArrayList<>(playback.values());
         timed.addAll(appSessions.values());
         timed.addAll(operations.values());
-        for (JSONObject item : timed)
-        {
-            boolean complete = item.has("started_elapsed_ms") && item.has("ended_elapsed_ms") &&
-                               item.getLong("ended_elapsed_ms") >= item.getLong("started_elapsed_ms");
-            item.put("duration_ms", complete ? item.getLong("ended_elapsed_ms") - item.getLong("started_elapsed_ms")
-                                             : JSONObject.NULL);
+        for (JSONObject item : timed) {
+            boolean complete = item.has("started_elapsed_ms") && item.has("ended_elapsed_ms")
+                && item.getLong("ended_elapsed_ms") >= item.getLong("started_elapsed_ms");
+            item.put("duration_ms",
+                complete ? item.getLong("ended_elapsed_ms") - item.getLong("started_elapsed_ms") : JSONObject.NULL);
             item.put("duration_status", complete ? "measured_begin_to_end" : "incomplete_retained_evidence");
         }
         return manifest.put("schema", 3)
@@ -236,27 +211,25 @@ final class DiagnosticArchive
             .put("app_session_summaries", new JSONArray(appSessions.values()))
             .put("app_session_interpretation", "Foreground usage intervals, not Android process lifetime")
             .put("scans_requested_retained",
-                 counts.getOrDefault("scan_requested", 0) + counts.getOrDefault("library_scan_requested", 0))
-            .put("artwork_requests_retained", counts.getOrDefault("artwork_request", 0) +
-                                                  counts.getOrDefault("artwork_requested", 0) +
-                                                  counts.getOrDefault("artwork_backdrop_request", 0))
+                counts.getOrDefault("scan_requested", 0) + counts.getOrDefault("library_scan_requested", 0))
+            .put("artwork_requests_retained",
+                counts.getOrDefault("artwork_request", 0) + counts.getOrDefault("artwork_requested", 0)
+                    + counts.getOrDefault("artwork_backdrop_request", 0))
             .put("artwork_failures_retained",
-                 counts.getOrDefault("artwork_failed", 0) + counts.getOrDefault("artwork_backdrop_failed", 0))
+                counts.getOrDefault("artwork_failed", 0) + counts.getOrDefault("artwork_backdrop_failed", 0))
             .put("dropped_events_retained_process_maxima", retainedDropped)
             .put("launches_retained", counts.getOrDefault("startup", 0))
             .put("clean_shutdowns_retained", counts.getOrDefault("session_clean_shutdown", 0))
             .put("suspected_unclean_exits_retained", counts.getOrDefault("PREVIOUS_SESSION_UNCLEAN_EXIT", 0))
             .put("significant_evidence", evidence)
             .put("duration_interpretation",
-                 "Retained event spans, not complete process lifetimes or verified foreground time")
+                "Retained event spans, not complete process lifetimes or verified foreground time")
             .put("unclean_exit_interpretation", "Missing clean marker; not evidence of a confirmed crash");
     }
-    private static JSONObject aggregate(Map<String, JSONObject> groups, String key, JSONObject record, String idName,
-                                        String id) throws JSONException
-    {
+    private static JSONObject aggregate(
+        Map<String, JSONObject> groups, String key, JSONObject record, String idName, String id) throws JSONException {
         JSONObject item = groups.get(key);
-        if (item == null)
-        {
+        if (item == null) {
             item = new JSONObject()
                        .put(idName, id)
                        .put("process", record.optString("process"))
@@ -271,8 +244,7 @@ final class DiagnosticArchive
             .put("last_event", record.optString("event"))
             .put("event_count", item.getInt("event_count") + 1);
     }
-    static String linkedSummary(File directory) throws JSONException
-    {
+    static String linkedSummary(File directory) throws JSONException {
         JSONObject manifest = manifest(directory);
         StringBuilder text = new StringBuilder("\nRetained scan requests: ")
                                  .append(manifest.getInt("scans_requested_retained"))
@@ -281,12 +253,11 @@ final class DiagnosticArchive
                                  .append("; artwork failures: ")
                                  .append(manifest.getInt("artwork_failures_retained"))
                                  .append('\n');
-        for (String field : new String[] {"app_session_summaries", "playback_session_summaries", "operation_summaries"})
-        {
+        for (String field :
+            new String[] {"app_session_summaries", "playback_session_summaries", "operation_summaries"}) {
             JSONArray items = manifest.getJSONArray(field);
             text.append(field).append(" (process + sequence references identify raw evidence):\n");
-            for (int n = 0; n < Math.min(200, items.length()); n++)
-            {
+            for (int n = 0; n < Math.min(200, items.length()); n++) {
                 JSONObject item = items.getJSONObject(n);
                 text.append(item.optString("session", item.optString("operation_id")))
                     .append(" process=")
@@ -311,7 +282,6 @@ final class DiagnosticArchive
         }
         return text.toString();
     }
-    private DiagnosticArchive()
-    {
+    private DiagnosticArchive() {
     }
 }

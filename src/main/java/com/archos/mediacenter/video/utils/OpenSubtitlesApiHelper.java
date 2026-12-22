@@ -41,7 +41,6 @@ import java.util.TimeZone;
 
 /** Manages OpenSubtitles authentication, subtitle searches, downloads and account limits. */
 public class OpenSubtitlesApiHelper {
-
     private static final Logger log = LoggerFactory.getLogger(OpenSubtitlesApiHelper.class);
 
     // opensubtitles api helper, see. https://www.opensubtitles.com/docs/api/html/index.htm
@@ -98,7 +97,8 @@ public class OpenSubtitlesApiHelper {
     private static int allowedTranslations = 5;
     private static int numberDownloads = 0;
     private static String resetTimeRemaining = "";
-    private static String resetTimeUTC = "2100-04-21T00:00:00Z"; // long live nova video player (I should be dead by then)
+    private static String resetTimeUTC =
+        "2100-04-21T00:00:00Z"; // long live nova video player (I should be dead by then)
     private static boolean vip = false;
     private static int userId = 0;
     private static boolean extInstalled = false;
@@ -108,20 +108,22 @@ public class OpenSubtitlesApiHelper {
 
     public OpenSubtitlesApiHelper() {
         USER_AGENT_VALUE = "novavideoplayer " + CustomApplication.getNovaShortVersion();
-        if (log.isDebugEnabled()) log.debug("OpenSubtitlesApiHelper: USER_AGENT_VALUE = {}", USER_AGENT_VALUE);
+        if (log.isDebugEnabled())
+            log.debug("OpenSubtitlesApiHelper: USER_AGENT_VALUE = {}", USER_AGENT_VALUE);
         httpClient = new OkHttpClient.Builder()
-                .connectTimeout(5, TimeUnit.SECONDS)
-                .readTimeout(10, TimeUnit.SECONDS)
-                .callTimeout(15, TimeUnit.SECONDS)
-                .build();
+                         .connectTimeout(5, TimeUnit.SECONDS)
+                         .readTimeout(10, TimeUnit.SECONDS)
+                         .callTimeout(15, TimeUnit.SECONDS)
+                         .build();
         setBaseUrl(API_BASE_URL);
     }
 
     // get the instance
     public static OpenSubtitlesApiHelper getInstance() {
         if (sInstance == null) {
-            synchronized(OpenSubtitlesApiHelper.class) {
-                if (sInstance == null) sInstance = new OpenSubtitlesApiHelper();
+            synchronized (OpenSubtitlesApiHelper.class) {
+                if (sInstance == null)
+                    sInstance = new OpenSubtitlesApiHelper();
             }
         }
         return sInstance;
@@ -175,9 +177,14 @@ public class OpenSubtitlesApiHelper {
         authTokenValid = false;
     }
 
-    private static boolean integrationEnabled(){Context c=CustomApplication.getAppContext();return c==null||PreferenceManager.getDefaultSharedPreferences(c).getBoolean("supernova_integration_opensubtitles",true);}
+    private static boolean integrationEnabled() {
+        Context c = CustomApplication.getAppContext();
+        return c == null
+            || PreferenceManager.getDefaultSharedPreferences(c).getBoolean("supernova_integration_opensubtitles", true);
+    }
     public static synchronized boolean login(String openSubtitlesApiKey, String u, String p) throws IOException {
-        if(!integrationEnabled())return false;
+        if (!integrationEnabled())
+            return false;
         username = u;
         password = p;
         apiKey = openSubtitlesApiKey;
@@ -193,16 +200,16 @@ public class OpenSubtitlesApiHelper {
             MediaType JSON = MediaType.get("application/json; charset=utf-8");
             RequestBody requestBody = RequestBody.create(authRequest.toString(), JSON);
             Request.Builder requestBuilder = new Request.Builder()
-                    .url(baseUrl + "login")
-                    .post(requestBody)
-                    .addHeader("Accept", "application/json")
-                    .addHeader("Content-Type", "application/json")
-                    .addHeader(USER_AGENT, USER_AGENT_VALUE)
-                    .addHeader(API_KEY, apiKey);
+                                                 .url(baseUrl + "login")
+                                                 .post(requestBody)
+                                                 .addHeader("Accept", "application/json")
+                                                 .addHeader("Content-Type", "application/json")
+                                                 .addHeader(USER_AGENT, USER_AGENT_VALUE)
+                                                 .addHeader(API_KEY, apiKey);
             Request request = requestBuilder.build();
             try (Response response = httpClient.newCall(request).execute()) {
                 parseResponse(response);
-                if (! response.isSuccessful()) {
+                if (!response.isSuccessful()) {
                     log.error("logout: response is not successful, error code={}", LAST_QUERY_RESULT);
                     invalidToken();
                     return false;
@@ -219,7 +226,9 @@ public class OpenSubtitlesApiHelper {
                         return false;
                     }
                     // Check if "base_url" is present in the response
-                    setBaseUrl(jsonResponse.optString("https://"+"base_url", API_BASE_URL));
+                    setBaseUrl(jsonResponse.optString("https://"
+                            + "base_url",
+                        API_BASE_URL));
                     // Check if "user" object is present in the response
                     if (jsonResponse.has("user")) {
                         JSONObject userObject = jsonResponse.getJSONObject("user");
@@ -233,7 +242,8 @@ public class OpenSubtitlesApiHelper {
                             log.debug("auth: allowed_downloads={}, vip={}", allowedDownloads, vip);
                     }
                     if (authToken != null) {
-                        if (log.isDebugEnabled()) log.debug("auth: authentication successful");
+                        if (log.isDebugEnabled())
+                            log.debug("auth: authentication successful");
                         setAuthToken(authToken);
                         authenticated = true;
                         return true;
@@ -253,18 +263,18 @@ public class OpenSubtitlesApiHelper {
         if (authenticated) {
             try {
                 Request.Builder requestBuilder = new Request.Builder()
-                        .url(baseUrl + "logout")
-                        .delete()
-                        .addHeader(USER_AGENT, USER_AGENT_VALUE)
-                        .addHeader(AUTHORIZATION, "Bearer " + authToken);
-                        //.addHeader(API_KEY, apiKey);
+                                                     .url(baseUrl + "logout")
+                                                     .delete()
+                                                     .addHeader(USER_AGENT, USER_AGENT_VALUE)
+                                                     .addHeader(AUTHORIZATION, "Bearer " + authToken);
+                //.addHeader(API_KEY, apiKey);
                 Request request = requestBuilder.build();
                 try (Response response = httpClient.newCall(request).execute()) {
                     parseResponse(response);
                     String responseBody = response.body().string();
                     JSONObject jsonResponse = new JSONObject(responseBody);
                     parseResult(jsonResponse);
-                    if (! response.isSuccessful()) {
+                    if (!response.isSuccessful()) {
                         log.error("logout: response is not successful, error code={}", LAST_QUERY_RESULT);
                     } else {
                         if (log.isDebugEnabled())
@@ -280,22 +290,44 @@ public class OpenSubtitlesApiHelper {
         authToken = null;
     }
 
-    public static synchronized void initializeDiscovery(String key){if(apiKey==null||apiKey.isEmpty())apiKey=key;}
-    public static synchronized long discoveryBlockedUntil(){return discoveryBlockedUntil;}
-    public static synchronized void cachedDiscoverySucceeded(){LAST_QUERY_RESULT=RESULT_CODE_OK;LAST_QUERY_MESSAGE="Cached subtitle search";}
+    public static synchronized void initializeDiscovery(String key) {
+        if (apiKey == null || apiKey.isEmpty())
+            apiKey = key;
+    }
+    public static synchronized long discoveryBlockedUntil() {
+        return discoveryBlockedUntil;
+    }
+    public static synchronized void cachedDiscoverySucceeded() {
+        LAST_QUERY_RESULT = RESULT_CODE_OK;
+        LAST_QUERY_MESSAGE = "Cached subtitle search";
+    }
     private static int parseResponse(Response response) {
         if (response == null) {
             log.warn("parseResponse: response is null");
             return RESULT_CODE_SERVER_ISSUE;
         }
         int status = response.code();
-        long now=System.currentTimeMillis(),retry=SubtitleDiscoveryPolicy.retryAfter(response.header("Retry-After"),now);
-        if(status==429)discoveryBlockedUntil=Math.max(discoveryBlockedUntil,Math.max(retry,now+60000));
-        String remaining=response.header("ratelimit-remaining",response.header("X-RateLimit-Remaining"));String reset=response.header("ratelimit-reset",response.header("X-RateLimit-Reset"));
-        if("0".equals(remaining)){long until=SubtitleDiscoveryPolicy.retryAfter(reset,now);try{long seconds=Long.parseLong(reset);if(seconds>now/1000)until=seconds*1000;}catch(Exception invalid){}discoveryBlockedUntil=Math.max(discoveryBlockedUntil,Math.max(until,now+60000));}
+        long now = System.currentTimeMillis(),
+             retry = SubtitleDiscoveryPolicy.retryAfter(response.header("Retry-After"), now);
+        if (status == 429)
+            discoveryBlockedUntil = Math.max(discoveryBlockedUntil, Math.max(retry, now + 60000));
+        String remaining = response.header("ratelimit-remaining", response.header("X-RateLimit-Remaining"));
+        String reset = response.header("ratelimit-reset", response.header("X-RateLimit-Reset"));
+        if ("0".equals(remaining)) {
+            long until = SubtitleDiscoveryPolicy.retryAfter(reset, now);
+            try {
+                long seconds = Long.parseLong(reset);
+                if (seconds > now / 1000)
+                    until = seconds * 1000;
+            } catch (Exception invalid) {
+            }
+            discoveryBlockedUntil = Math.max(discoveryBlockedUntil, Math.max(until, now + 60000));
+        }
         LAST_QUERY_MESSAGE = response.message();
-        if (status != 200) log.warn("parseResult: status={}", status);
-        else if (log.isTraceEnabled()) log.trace("parseResult: status={}", status);
+        if (status != 200)
+            log.warn("parseResult: status={}", status);
+        else if (log.isTraceEnabled())
+            log.trace("parseResult: status={}", status);
         switch (status) {
             case 200 -> {
                 LAST_QUERY_RESULT = RESULT_CODE_OK;
@@ -351,8 +383,10 @@ public class OpenSubtitlesApiHelper {
         }
         Integer status = jsonResponse.optInt("status", 200);
         LAST_QUERY_MESSAGE = jsonResponse.optString("message", LAST_QUERY_MESSAGE);
-        if (status != 200) log.warn("parseResult: status={}", status);
-        else if (log.isDebugEnabled()) log.debug("parseResult: status={}", status);
+        if (status != 200)
+            log.warn("parseResult: status={}", status);
+        else if (log.isDebugEnabled())
+            log.debug("parseResult: status={}", status);
         // refine 406 error sub-cases
         if (LAST_QUERY_MESSAGE.equals("invalid token")) {
             invalidToken();
@@ -366,7 +400,8 @@ public class OpenSubtitlesApiHelper {
             return LAST_QUERY_RESULT;
         }
         remainingDownloads = jsonResponse.optInt("remaining", remainingDownloads);
-        if (log.isDebugEnabled()) log.debug("parseResult: remaining downloads={}", remainingDownloads);
+        if (log.isDebugEnabled())
+            log.debug("parseResult: remaining downloads={}", remainingDownloads);
         if (LAST_QUERY_RESULT == RESULT_CODE_UNACCEPTABLE && remainingDownloads <= 0) {
             LAST_QUERY_RESULT = RESULT_CODE_QUOTA_EXCEEDED;
             log.warn("parseResult: quota exceeded");
@@ -375,15 +410,15 @@ public class OpenSubtitlesApiHelper {
         return LAST_QUERY_RESULT;
     }
 
-    public static synchronized ArrayList<OpenSubtitlesSearchResult> searchSubtitle(OpenSubtitlesQueryParams fileInfo,
-                                                                                 String languages) throws IOException {
+    public static synchronized ArrayList<OpenSubtitlesSearchResult> searchSubtitle(
+        OpenSubtitlesQueryParams fileInfo, String languages) throws IOException {
         return searchSubtitle(fileInfo, languages, true);
     }
 
-    private static ArrayList<OpenSubtitlesSearchResult> searchSubtitle(OpenSubtitlesQueryParams fileInfo,
-                                                                      String languages, boolean allowRefresh)
-            throws IOException {
-        if(!integrationEnabled())return new ArrayList<>();
+    private static ArrayList<OpenSubtitlesSearchResult> searchSubtitle(
+        OpenSubtitlesQueryParams fileInfo, String languages, boolean allowRefresh) throws IOException {
+        if (!integrationEnabled())
+            return new ArrayList<>();
         // Note: only the first result page is queried because it is assumed that it should be enough with order_by criteria
         // input: languages is a comma separated list of languages (e.g. "en,fr")
         // output: an arrayList of OpenSubtitlesSearchResult for each subtitle found
@@ -393,31 +428,36 @@ public class OpenSubtitlesApiHelper {
         urlBuilder.addQueryParameter("languages", languages);
         urlBuilder.addQueryParameter("order_by", "from_trusted,ratings,download_count");
         if (fileInfo.getTmdbId() != null) {
-            if (fileInfo.isShow()) urlBuilder.addQueryParameter("parent_tmdb_id", fileInfo.getTmdbId());
-                else urlBuilder.addQueryParameter("tmdb_id", fileInfo.getTmdbId());
+            if (fileInfo.isShow())
+                urlBuilder.addQueryParameter("parent_tmdb_id", fileInfo.getTmdbId());
+            else
+                urlBuilder.addQueryParameter("tmdb_id", fileInfo.getTmdbId());
         } else {
             if (fileInfo.getImdbId() != null) {
-                if (fileInfo.isShow()) urlBuilder.addQueryParameter("parent_imdb_id", fileInfo.getImdbId());
-                    else urlBuilder.addQueryParameter("imdb_id", fileInfo.getImdbId());
-            }
-            else {
-                if (fileInfo.getFileName() != null) urlBuilder.addQueryParameter("query", fileInfo.getFileName());
+                if (fileInfo.isShow())
+                    urlBuilder.addQueryParameter("parent_imdb_id", fileInfo.getImdbId());
+                else
+                    urlBuilder.addQueryParameter("imdb_id", fileInfo.getImdbId());
+            } else {
+                if (fileInfo.getFileName() != null)
+                    urlBuilder.addQueryParameter("query", fileInfo.getFileName());
             }
         }
-        if (fileInfo.getFileHash() != null) urlBuilder.addQueryParameter("moviehash", fileInfo.getFileHash());
+        if (fileInfo.getFileHash() != null)
+            urlBuilder.addQueryParameter("moviehash", fileInfo.getFileHash());
         if (fileInfo.isShow()) {
-            if (fileInfo.getSeasonNumber() != null) urlBuilder.addQueryParameter("season_number", fileInfo.getSeasonNumber().toString());
-            if (fileInfo.getEpisodeNumber() != null) urlBuilder.addQueryParameter("episode_number", fileInfo.getEpisodeNumber().toString());
+            if (fileInfo.getSeasonNumber() != null)
+                urlBuilder.addQueryParameter("season_number", fileInfo.getSeasonNumber().toString());
+            if (fileInfo.getEpisodeNumber() != null)
+                urlBuilder.addQueryParameter("episode_number", fileInfo.getEpisodeNumber().toString());
         }
         String url = urlBuilder.build().toString();
 
-        Request.Builder requestBuilder = new Request.Builder()
-                .url(url)
-                .get()
-                .addHeader(USER_AGENT, USER_AGENT_VALUE)
-                .addHeader(API_KEY, apiKey);
+        Request.Builder requestBuilder =
+            new Request.Builder().url(url).get().addHeader(USER_AGENT, USER_AGENT_VALUE).addHeader(API_KEY, apiKey);
 
-        if (authenticated) requestBuilder.addHeader(AUTHORIZATION, "Bearer " + authToken);
+        if (authenticated)
+            requestBuilder.addHeader(AUTHORIZATION, "Bearer " + authToken);
         Request request = requestBuilder.build();
 
         try (Response response = httpClient.newCall(request).execute()) {
@@ -428,15 +468,15 @@ public class OpenSubtitlesApiHelper {
                 parseResult(jsonResponse);
                 if (!response.isSuccessful())
                     log.error("searchSubtitle: response is not successful, error code={}", LAST_QUERY_RESULT);
-                else
-                    if (log.isDebugEnabled())
-                        log.debug("searchSubtitle: status={}", LAST_QUERY_RESULT);
+                else if (log.isDebugEnabled())
+                    log.debug("searchSubtitle: status={}", LAST_QUERY_RESULT);
                 switch (LAST_QUERY_RESULT) {
                     case RESULT_CODE_OK -> {
                         JSONArray dataArray = jsonResponse.getJSONArray("data");
                         int numSubtitles = dataArray.length();
                         ArrayList<OpenSubtitlesSearchResult> subtitleRefs = new ArrayList<>();
-                        if (log.isDebugEnabled()) log.debug("searchSubtitle: found {} subtitles", numSubtitles);
+                        if (log.isDebugEnabled())
+                            log.debug("searchSubtitle: found {} subtitles", numSubtitles);
                         for (int i = 0; i < numSubtitles; i++) {
                             JSONObject subtitleInfo = dataArray.getJSONObject(i);
                             OpenSubtitlesSearchResult subtitleResult = new OpenSubtitlesSearchResult();
@@ -444,10 +484,14 @@ public class OpenSubtitlesApiHelper {
                             subtitleResult.setId(subtitleInfo.optString("id", ""));
                             if (subtitleInfo.has("attributes")) {
                                 JSONObject subtitleAttribute = subtitleInfo.getJSONObject("attributes");
-                                subtitleResult.setLanguage(subtitleAttribute.optString("language", ""));if(subtitleAttribute.has("hearing_impaired"))subtitleResult.setHearingImpaired(subtitleAttribute.optBoolean("hearing_impaired"));
-                                subtitleResult.setMoviehashMatch(subtitleAttribute.optBoolean("moviehash_match", false));
+                                subtitleResult.setLanguage(subtitleAttribute.optString("language", ""));
+                                if (subtitleAttribute.has("hearing_impaired"))
+                                    subtitleResult.setHearingImpaired(subtitleAttribute.optBoolean("hearing_impaired"));
+                                subtitleResult.setMoviehashMatch(
+                                    subtitleAttribute.optBoolean("moviehash_match", false));
                                 if (subtitleAttribute.has("features")) {
-                                    if (log.isDebugEnabled()) log.debug("searchSubtitle: it has features");
+                                    if (log.isDebugEnabled())
+                                        log.debug("searchSubtitle: it has features");
                                     JSONObject subtitleFeatures = subtitleAttribute.getJSONObject("feature");
                                     subtitleResult.setRelease(subtitleFeatures.optString("release", ""));
                                     subtitleResult.setMovieName(subtitleFeatures.optString("movie_name", ""));
@@ -457,7 +501,8 @@ public class OpenSubtitlesApiHelper {
                                     subtitleResult.setParentTitle(subtitleFeatures.optString("parent_title", ""));
                                 }
                                 if (subtitleAttribute.has("files")) {
-                                    if (log.isDebugEnabled()) log.debug("searchSubtitle: it has files");
+                                    if (log.isDebugEnabled())
+                                        log.debug("searchSubtitle: it has files");
                                     JSONArray subtitleFilesArray = subtitleAttribute.getJSONArray("files");
                                     if (subtitleFilesArray.length() > 0) { // Check if the JSONArray is not empty
                                         JSONObject subtitleFiles = subtitleFilesArray.getJSONObject(0);
@@ -466,16 +511,19 @@ public class OpenSubtitlesApiHelper {
                                         if (log.isDebugEnabled())
                                             log.debug("searchSubtitle: file candidate received");
                                     } else {
-                                        if (log.isDebugEnabled()) log.debug("searchSubtitle: no files found");
+                                        if (log.isDebugEnabled())
+                                            log.debug("searchSubtitle: no files found");
                                     }
                                 }
                             }
-                            if (subtitleResult.getFileId() != null) subtitleRefs.add(subtitleResult);
+                            if (subtitleResult.getFileId() != null)
+                                subtitleRefs.add(subtitleResult);
                             if (log.isDebugEnabled())
                                 log.debug("searchSubtitle: candidate parsed");
                             // only return one best match if hash match and single language
                             if (subtitleResult.getMoviehashMatch() && languages.split(",").length == 1) {
-                                if (log.isDebugEnabled()) log.debug("searchSubtitle: hash match, focus on first match as single result");
+                                if (log.isDebugEnabled())
+                                    log.debug("searchSubtitle: hash match, focus on first match as single result");
                                 return new ArrayList<>(Arrays.asList(subtitleResult));
                             }
                         }
@@ -508,7 +556,8 @@ public class OpenSubtitlesApiHelper {
     }
 
     private static String getDownloadSubtitleLink(String file_id, boolean allowRefresh) throws IOException {
-        if(!integrationEnabled())return null;
+        if (!integrationEnabled())
+            return null;
         if (log.isDebugEnabled())
             log.debug("getDownloadSubtitleLink: requested");
         // do not attempt to download subtitle if quota is 0 and we are not past reset time
@@ -530,14 +579,15 @@ public class OpenSubtitlesApiHelper {
         RequestBody requestBody = RequestBody.create(requestData.toString(), JSON);
 
         Request.Builder requestBuilder = new Request.Builder()
-                .url(url)
-                .post(requestBody)
-                .addHeader(USER_AGENT, USER_AGENT_VALUE)
-                .addHeader("Accept", "application/json")
-                .addHeader("Content-Type", "application/json")
-                .addHeader(API_KEY, apiKey);
+                                             .url(url)
+                                             .post(requestBody)
+                                             .addHeader(USER_AGENT, USER_AGENT_VALUE)
+                                             .addHeader("Accept", "application/json")
+                                             .addHeader("Content-Type", "application/json")
+                                             .addHeader(API_KEY, apiKey);
 
-        if (authenticated) requestBuilder.addHeader(AUTHORIZATION, "Bearer " + authToken);
+        if (authenticated)
+            requestBuilder.addHeader(AUTHORIZATION, "Bearer " + authToken);
         Request request = requestBuilder.build();
 
         try (Response response = httpClient.newCall(request).execute()) {
@@ -552,14 +602,16 @@ public class OpenSubtitlesApiHelper {
                 resetTimeUTC = jsonResponse.optString("reset_time_utc", "");
                 if (!response.isSuccessful())
                     log.error("searchSubtitle: response is not successful, error code={}", LAST_QUERY_RESULT);
-                else
-                    if (log.isDebugEnabled())
-                        log.debug("searchSubtitle: status={}", LAST_QUERY_RESULT);
+                else if (log.isDebugEnabled())
+                    log.debug("searchSubtitle: status={}", LAST_QUERY_RESULT);
                 switch (LAST_QUERY_RESULT) {
                     case RESULT_CODE_OK -> {
-                        if (log.isDebugEnabled()) log.debug("getDownloadSubtitleLink: remaining downloads={}, number of downloads={}", remainingDownloads, numberDownloads);
+                        if (log.isDebugEnabled())
+                            log.debug("getDownloadSubtitleLink: remaining downloads={}, number of downloads={}",
+                                remainingDownloads, numberDownloads);
                         String subtitleLink = jsonResponse.optString("link", null);
-                        if (log.isDebugEnabled()) log.debug("getDownloadSubtitleLink: download link received");
+                        if (log.isDebugEnabled())
+                            log.debug("getDownloadSubtitleLink: download link received");
                         return subtitleLink;
                     }
                     case RESULT_CODE_TOKEN_EXPIRED -> {
@@ -592,14 +644,16 @@ public class OpenSubtitlesApiHelper {
     }
 
     public static String getTimeRemainingFromUtc(String utcString) {
-        if (utcString == null || utcString.isEmpty()) return "";
+        if (utcString == null || utcString.isEmpty())
+            return "";
         try {
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US);
             dateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
             Date resetTime = dateFormat.parse(utcString);
             Date currentTime = new Date();
             long timeDifference = resetTime.getTime() - currentTime.getTime();
-            if (timeDifference <= 0) return "";
+            if (timeDifference <= 0)
+                return "";
             return DateUtils.formatElapsedTime(timeDifference / 1000);
         } catch (ParseException e) {
             log.error("getTimeRemainingFromUtc: caught ParseException");
@@ -614,15 +668,14 @@ public class OpenSubtitlesApiHelper {
 
     /** Persist last-use status with explicit quota values (pass -1/-1 when quota is not yet known). */
     public static void persistStatus(Context ctx, int status, int remaining, int allowed, String resetUtc) {
-        SharedPreferences prefs = ctx.getApplicationContext()
-                .getSharedPreferences(OS_PREFS_NAME, Context.MODE_PRIVATE);
+        SharedPreferences prefs = ctx.getApplicationContext().getSharedPreferences(OS_PREFS_NAME, Context.MODE_PRIVATE);
         prefs.edit()
-                .putInt(PREF_LAST_STATUS, status)
-                .putLong(PREF_LAST_STATUS_TIME, System.currentTimeMillis())
-                .putInt(PREF_LAST_REMAINING_DOWNLOADS, remaining)
-                .putInt(PREF_LAST_ALLOWED_DOWNLOADS, allowed)
-                .putString(PREF_LAST_RESET_TIME_UTC, resetUtc != null ? resetUtc : "")
-                .apply();
+            .putInt(PREF_LAST_STATUS, status)
+            .putLong(PREF_LAST_STATUS_TIME, System.currentTimeMillis())
+            .putInt(PREF_LAST_REMAINING_DOWNLOADS, remaining)
+            .putInt(PREF_LAST_ALLOWED_DOWNLOADS, allowed)
+            .putString(PREF_LAST_RESET_TIME_UTC, resetUtc != null ? resetUtc : "")
+            .apply();
     }
 
     public static boolean isCurrentTimeAfterResetTime() {

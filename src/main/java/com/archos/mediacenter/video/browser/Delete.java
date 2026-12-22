@@ -69,16 +69,17 @@ import java.util.List;
  * Created by vapillon on 21/05/15.
  */
 public class Delete {
-
     private static final Logger log = LoggerFactory.getLogger(Delete.class);
 
     public static final int OP_SINGLE_FILE = 1;
     public static final int OP_MULTIPLE_FILES = 2;
     public static final int OP_FOLDER = 3;
 
-    private static final int MAX_DEPTH = 3;//for folder delete : do not delete
-    private static final int MIN_FILE_SIZE = 300000000; //do not delete parent folder if currently deleted file is inferior to min file size
-    private static final int MAX_FOLDER_SIZE = 30000000; //do not delete parent folder if this folder is bigger than that
+    private static final int MAX_DEPTH = 3; //for folder delete : do not delete
+    private static final int MIN_FILE_SIZE =
+        300000000; //do not delete parent folder if currently deleted file is inferior to min file size
+    private static final int MAX_FOLDER_SIZE =
+        30000000; //do not delete parent folder if this folder is bigger than that
 
     private final Handler mHandler;
     private final DeleteListener mListener;
@@ -96,7 +97,8 @@ public class Delete {
      */
     private static final java.util.Map<String, String[]> FAILURES =
         java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<String, String[]>() {
-            @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, String[]> eldest) {
+            @Override
+            protected boolean removeEldestEntry(java.util.Map.Entry<String, String[]> eldest) {
                 return size() > 32;
             }
         });
@@ -131,7 +133,7 @@ public class Delete {
     /** P4's words: the copy's connection is gone, so it has left the library. */
     public static String connectionGoneMessage(Uri uri) {
         return "The connection to " + serverName(uri) + " was removed, so this copy can't be reached. "
-               + "It's been removed from your library.";
+            + "It's been removed from your library.";
     }
 
     public static boolean wasAlreadyGone(Uri uri) {
@@ -162,7 +164,7 @@ public class Delete {
                 return;
             }
             context.getContentResolver().delete(com.archos.mediaprovider.video.VideoStoreInternal.FILES_SCANNED,
-                                                "_data=?", new String[] {uri.toString()});
+                "_data=?", new String[] {uri.toString()});
         } catch (RuntimeException failed) {
             Diagnostics.error("delete_forget_failed", failed, "reason", "library_record_kept");
         }
@@ -230,16 +232,16 @@ public class Delete {
     /** The delete warning's words for why this file could not be deleted (D6, RULES §7b). */
     public static String failureMessage(Uri uri) {
         String[] failure = uri == null ? null : FAILURES.get(uri.toString());
-        return describe(uri, failure == null ? REASON_UNKNOWN : failure[0],
-                        failure == null ? -1 : Integer.parseInt(failure[1]));
+        return describe(
+            uri, failure == null ? REASON_UNKNOWN : failure[0], failure == null ? -1 : Integer.parseInt(failure[1]));
     }
 
     static String describe(Uri uri, String reason, int httpStatus) {
         String server = serverName(uri);
         switch (reason) {
             case REASON_PROVIDER:
-                return server + " looks after this file through your " + server +
-                       " connection, so it can't be deleted from here. Delete it on " + server + ".";
+                return server + " looks after this file through your " + server
+                    + " connection, so it can't be deleted from here. Delete it on " + server + ".";
             case REASON_REFUSED:
                 if (httpStatus == 405)
                     return server + " doesn't allow deleting files over this connection.";
@@ -283,10 +285,13 @@ public class Delete {
         completeSystemDelete(uris, isSuccess, operationKind, currentVideoFileToDeleteSize);
     }
 
-    public void completeSystemDelete(final List<Uri> uris, final boolean isSuccess, final int operationKind, final long deletedFileSize) {
+    public void completeSystemDelete(
+        final List<Uri> uris, final boolean isSuccess, final int operationKind, final long deletedFileSize) {
         Diagnostics.event("delete_android_answer", "success", isSuccess, "files", uris == null ? 0 : uris.size(),
-                          "kind", operationKind);
-        if (log.isDebugEnabled()) log.debug("completeSystemDelete: isSuccess {}, kind {}, deletedFileSize {}, count {}", isSuccess, operationKind, deletedFileSize, uris==null?0:uris.size());
+            "kind", operationKind);
+        if (log.isDebugEnabled())
+            log.debug("completeSystemDelete: isSuccess {}, kind {}, deletedFileSize {}, count {}", isSuccess,
+                operationKind, deletedFileSize, uris == null ? 0 : uris.size());
         if (uris == null || uris.isEmpty()) {
             return;
         }
@@ -298,10 +303,16 @@ public class Delete {
             for (Uri uri : uris) {
                 boolean removed = isSuccess && (!isLocal(uri) || !new File(uri.getPath()).exists());
                 if (operationKind == OP_FOLDER) {
-                    if (removed) deleteFolderOK(uri);
-                        else mHandler.post(() -> { if (mListener != null) mListener.onDeleteVideoFailed(uri); });
+                    if (removed)
+                        deleteFolderOK(uri);
+                    else
+                        mHandler.post(() -> {
+                            if (mListener != null)
+                                mListener.onDeleteVideoFailed(uri);
+                        });
                 } else if (removed) {
-                    if (isLocal(uri)) cleanupDeletedLocal(uri);
+                    if (isLocal(uri))
+                        cleanupDeletedLocal(uri);
                     deleteOK(uri);
                 } else {
                     noteReason(uri, isSuccess ? REASON_STILL_THERE : REASON_SYSTEM_DECLINED);
@@ -312,7 +323,8 @@ public class Delete {
     }
 
     public void deleteOK(List<Uri> fileUris) { // flush backlog
-        if (log.isDebugEnabled()) log.debug("deleteOK: counter {}, count {}", counter, fileUris.size());
+        if (log.isDebugEnabled())
+            log.debug("deleteOK: counter {}, count {}", counter, fileUris.size());
         for (Uri uri : fileUris)
             deleteOK(uri);
     }
@@ -320,41 +332,57 @@ public class Delete {
     public synchronized void deleteOK(Uri fileUri) {
         Diagnostics.event("delete_done", "scheme", fileUri == null ? "" : fileUri.getScheme());
         counter--;
-        if (log.isDebugEnabled()) log.debug("deleteOK: {} counter {}", sourceKind(fileUri), counter);
+        if (log.isDebugEnabled())
+            log.debug("deleteOK: {} counter {}", sourceKind(fileUri), counter);
         if (counter == 0) {
-            if (firstFailure != null) { Uri failed=firstFailure; mHandler.post(() -> { if(mListener!=null)mListener.onDeleteVideoFailed(failed); }); return; }
+            if (firstFailure != null) {
+                Uri failed = firstFailure;
+                mHandler.post(() -> {
+                    if (mListener != null)
+                        mListener.onDeleteVideoFailed(failed);
+                });
+                return;
+            }
             // sometimes we will want to delete parent folder, when empty or only filled with little files like subtitles or nfo
             // then, ask the user
             if (mListener != null) {
                 new Thread(() -> {
                     if (isLocal(fileUri)) { // record if this is a directory being deleted for later
-                        if (log.isDebugEnabled()) log.debug("deleteOK: locale file/folder trying to delete if directory");
+                        if (log.isDebugEnabled())
+                            log.debug("deleteOK: locale file/folder trying to delete if directory");
                         LocalStorageFileEditor editor = new LocalStorageFileEditor(fileUri, mContext);
                         editor.deleteDir(fileUri);
                     }
 
-                    if (isLocal(fileUri) &&
-                            !LocalStorageFileEditor.checkIfShouldNotTouchFolder(FileUtils.getParentUrl(fileUri))) {
-                        long shouldIDelete = getFolderSizeAndStopOnMax(FileUtils.getParentUrl(fileUri), MAX_FOLDER_SIZE, 0, 0);
-                        if ((currentVideoFileToDeleteSize > MIN_FILE_SIZE || shouldIDelete == 0) && MAX_FOLDER_SIZE > shouldIDelete && shouldIDelete >= 0) {
+                    if (isLocal(fileUri)
+                        && !LocalStorageFileEditor.checkIfShouldNotTouchFolder(FileUtils.getParentUrl(fileUri))) {
+                        long shouldIDelete =
+                            getFolderSizeAndStopOnMax(FileUtils.getParentUrl(fileUri), MAX_FOLDER_SIZE, 0, 0);
+                        if ((currentVideoFileToDeleteSize > MIN_FILE_SIZE || shouldIDelete == 0)
+                            && MAX_FOLDER_SIZE > shouldIDelete && shouldIDelete >= 0) {
                             mHandler.post(() -> {
-                                if (log.isDebugEnabled()) log.debug("deleteOK onVideoFileRemoved ask for folder removal {}", sourceKind(fileUri));
+                                if (log.isDebugEnabled())
+                                    log.debug(
+                                        "deleteOK onVideoFileRemoved ask for folder removal {}", sourceKind(fileUri));
                                 mListener.onVideoFileRemoved(fileUri, true, FileUtils.getParentUrl(fileUri));
                             });
                         } else {
                             mHandler.post(() -> {
-                                if (log.isDebugEnabled()) log.debug("deleteOK onVideoFileRemoved {}", sourceKind(fileUri));
+                                if (log.isDebugEnabled())
+                                    log.debug("deleteOK onVideoFileRemoved {}", sourceKind(fileUri));
                                 mListener.onVideoFileRemoved(fileUri, false, null);
                             });
                         }
                     } else {
                         mHandler.post(() -> {
-                            if (log.isDebugEnabled()) log.debug("deleteOK onVideoFileRemoved {}", sourceKind(fileUri));
+                            if (log.isDebugEnabled())
+                                log.debug("deleteOK onVideoFileRemoved {}", sourceKind(fileUri));
                             mListener.onVideoFileRemoved(fileUri, false, null);
                         });
                     }
                     mHandler.post(() -> {
-                        if (log.isDebugEnabled()) log.debug("deleteOK onDeleteSuccess {}", sourceKind(fileUri));
+                        if (log.isDebugEnabled())
+                            log.debug("deleteOK onDeleteSuccess {}", sourceKind(fileUri));
                         mListener.onDeleteSuccess();
                     });
                 }).start();
@@ -369,19 +397,21 @@ public class Delete {
 
     public synchronized void deleteNOK(Uri fileUri) {
         String[] failure = fileUri == null ? null : FAILURES.get(fileUri.toString());
-        Diagnostics.event("delete_failed", "scheme", fileUri == null ? "" : fileUri.getScheme(),
-                          "reason", failureReason(fileUri, "delete"),
-                          "http_status", failure == null ? -1 : Integer.parseInt(failure[1]),
-                          "failure_class", failure == null || failure[2].isEmpty() ? "none" : failure[2]);
-        if (firstFailure == null) firstFailure = fileUri;
+        Diagnostics.event("delete_failed", "scheme", fileUri == null ? "" : fileUri.getScheme(), "reason",
+            failureReason(fileUri, "delete"), "http_status", failure == null ? -1 : Integer.parseInt(failure[1]),
+            "failure_class", failure == null || failure[2].isEmpty() ? "none" : failure[2]);
+        if (firstFailure == null)
+            firstFailure = fileUri;
         counter--;
-        if (log.isDebugEnabled()) log.debug("deleteNOK: {} counter {}", sourceKind(fileUri), counter);
+        if (log.isDebugEnabled())
+            log.debug("deleteNOK: {} counter {}", sourceKind(fileUri), counter);
         if (counter == 0) {
             if (mListener != null)
                 mHandler.post(new Runnable() {
                     @Override
                     public void run() {
-                        if (log.isDebugEnabled()) log.debug("deleteNOK onDeleteVideoFailed {}", sourceKind(fileUri));
+                        if (log.isDebugEnabled())
+                            log.debug("deleteNOK onDeleteVideoFailed {}", sourceKind(fileUri));
                         mListener.onDeleteVideoFailed(fileUri);
                     }
                 });
@@ -389,22 +419,29 @@ public class Delete {
     }
 
     public void deleteFolderOK(Uri folderUri) {
-        if (log.isDebugEnabled()) log.debug("deleteFolderOK: {} counter {}", sourceKind(folderUri), counter);
+        if (log.isDebugEnabled())
+            log.debug("deleteFolderOK: {} counter {}", sourceKind(folderUri), counter);
         if (mListener != null)
             mHandler.post(() -> {
-                if (log.isDebugEnabled()) log.debug("deleteFolder onFolderRemoved {}", sourceKind(folderUri));
+                if (log.isDebugEnabled())
+                    log.debug("deleteFolder onFolderRemoved {}", sourceKind(folderUri));
                 mListener.onFolderRemoved(folderUri);
             });
     }
 
     public void startMultipleDeleteProcess(final List<Uri> toDelete) { // Uri are only video files
-        if (log.isDebugEnabled()) log.debug("startMultipleDeleteProcess: {}", ((toDelete != null) ? toDelete.size() : 0));
-        new Thread(){
+        if (log.isDebugEnabled())
+            log.debug("startMultipleDeleteProcess: {}", ((toDelete != null) ? toDelete.size() : 0));
+        new Thread() {
             @Override
             public void run() {
                 if (toDelete != null) {
-                    synchronized(Delete.this) { counter = toDelete.size(); firstFailure = null; }
-                    if (log.isDebugEnabled()) log.debug("startMultipleDeleteProcess: counter {}", counter);
+                    synchronized (Delete.this) {
+                        counter = toDelete.size();
+                        firstFailure = null;
+                    }
+                    if (log.isDebugEnabled())
+                        log.debug("startMultipleDeleteProcess: counter {}", counter);
                     Boolean allUrisLocal = true;
                     List<Uri> toDeleteLocal = new ArrayList<>();
                     for (Uri toDeleteUri : toDelete) {
@@ -417,7 +454,8 @@ public class Delete {
                             toDeleteLocal.add(fileUri);
                         }
                     }
-                    if (log.isDebugEnabled()) log.debug("startMultipleDeleteProcess: all uris are local {}", allUrisLocal);
+                    if (log.isDebugEnabled())
+                        log.debug("startMultipleDeleteProcess: all uris are local {}", allUrisLocal);
                     // delete local files in a batch
                     deleteLocalFilesAndAssociatedFiles(mContext, toDeleteLocal);
                 }
@@ -425,7 +463,7 @@ public class Delete {
         }.start();
     }
 
-    public interface DeleteListener{
+    public interface DeleteListener {
         void onVideoFileRemoved(Uri videoFile, boolean askForFolderRemoval, Uri folderToDelete);
         void onDeleteVideoFailed(Uri videoFile);
         void onFolderRemoved(Uri folder);
@@ -438,33 +476,53 @@ public class Delete {
         void onDeleteSuccess();
     }
 
-    private static String sourceKind(Uri uri){
-        String scheme=uri==null?null:uri.getScheme();
-        return scheme!=null&&Arrays.asList("file","content","webdav","webdavs","smb","smbj","sshj","sftp","ftp","ftps","http","https","upnp").contains(scheme.toLowerCase(Locale.ROOT))?scheme.toLowerCase(Locale.ROOT):"other";
+    private static String sourceKind(Uri uri) {
+        String scheme = uri == null ? null : uri.getScheme();
+        return scheme != null
+                && Arrays
+                       .asList("file", "content", "webdav", "webdavs", "smb", "smbj", "sshj", "sftp", "ftp", "ftps",
+                           "http", "https", "upnp")
+                       .contains(scheme.toLowerCase(Locale.ROOT))
+            ? scheme.toLowerCase(Locale.ROOT)
+            : "other";
     }
-    private final ThreadLocal<Boolean> absentRemoteSource=new ThreadLocal<Boolean>(){@Override protected Boolean initialValue(){return false;}};
-    private boolean sourceWasAbsent(){boolean absent=Boolean.TRUE.equals(absentRemoteSource.get());absentRemoteSource.remove();return absent;}
-    public Delete(DeleteListener listener, Context context){
+    private final ThreadLocal<Boolean> absentRemoteSource = new ThreadLocal<Boolean>() {
+        @Override
+        protected Boolean initialValue() {
+            return false;
+        }
+    };
+    private boolean sourceWasAbsent() {
+        boolean absent = Boolean.TRUE.equals(absentRemoteSource.get());
+        absentRemoteSource.remove();
+        return absent;
+    }
+    public Delete(DeleteListener listener, Context context) {
         mHandler = new Handler(Looper.getMainLooper());
         mListener = listener;
         mContext = context != null ? context.getApplicationContext() : null;
     }
 
-    public void deleteAssociatedNfoFiles(final Uri fileUri){ //when deleting a description, also delete Nfo
-        if (log.isDebugEnabled()) log.debug("deleteAssociatedNfoFiles: {}", sourceKind(fileUri));
-        new Thread(){
+    public void deleteAssociatedNfoFiles(final Uri fileUri) { //when deleting a description, also delete Nfo
+        if (log.isDebugEnabled())
+            log.debug("deleteAssociatedNfoFiles: {}", sourceKind(fileUri));
+        new Thread() {
             @Override
-            public void run(){
-                if(!UriUtils.isImplementedByFileCore(fileUri)||"upnp".equals(fileUri.getScheme())) //we can't delete files on upnp
+            public void run() {
+                if (!UriUtils.isImplementedByFileCore(fileUri)
+                    || "upnp".equals(fileUri.getScheme())) //we can't delete files on upnp
                     return;
-                if(ProviderDiscoveryGate.protects(mContext,fileUri))return;
+                if (ProviderDiscoveryGate.protects(mContext, fileUri))
+                    return;
                 List<Uri> toDelete = getAssociatedFiles(fileUri);
-                if(toDelete!=null){
-                    if (log.isDebugEnabled()) log.debug("deleteAssociatedNfoFiles: counter {}", counter);
-                    for(Uri uri : toDelete){
+                if (toDelete != null) {
+                    if (log.isDebugEnabled())
+                        log.debug("deleteAssociatedNfoFiles: counter {}", counter);
+                    for (Uri uri : toDelete) {
                         try {
-                            synchronized(ProviderDiscoveryGate.LOCK){
-                                if(!ProviderDiscoveryGate.protects(mContext,uri))FileEditorFactory.getFileEditorForUrl(uri,mContext).delete();
+                            synchronized (ProviderDiscoveryGate.LOCK) {
+                                if (!ProviderDiscoveryGate.protects(mContext, uri))
+                                    FileEditorFactory.getFileEditorForUrl(uri, mContext).delete();
                             }
                         } catch (Exception e) {
                             log.error("deleteAssociatedNfoFiles: error_class={}", e.getClass().getSimpleName());
@@ -475,14 +533,18 @@ public class Delete {
         }.start();
     }
 
-    public void startDeleteProcess(final Uri fileUri){
+    public void startDeleteProcess(final Uri fileUri) {
         // Each delete step is logged (0.157 plan item 26); only the kind of source, never the path.
         Diagnostics.event("delete_started", "scheme", fileUri == null ? "" : fileUri.getScheme());
-        if (log.isDebugEnabled()) log.debug("startDeleteProcess: {}", sourceKind(fileUri));
-        synchronized(this) { counter = 1; firstFailure = null; } // one fileUri
-        new Thread(){
+        if (log.isDebugEnabled())
+            log.debug("startDeleteProcess: {}", sourceKind(fileUri));
+        synchronized (this) {
+            counter = 1;
+            firstFailure = null;
+        } // one fileUri
+        new Thread() {
             @Override
-            public void run(){
+            public void run() {
                 currentVideoFileToDeleteSize = 0;
                 // P4 (owner, 27 Nov): a copy whose connection was removed can't be reached, and never will be; Delete
                 // takes it out of the library and says so, rather than "Couldn't delete the file".
@@ -490,8 +552,8 @@ public class Delete {
                     forget(mContext, fileUri);
                     ALREADY_GONE.add(fileUri.toString());
                     CONNECTION_GONE.add(fileUri.toString());
-                    Diagnostics.event("delete_already_gone", "scheme", fileUri.getScheme(), "reason",
-                                      "connection_removed");
+                    Diagnostics.event(
+                        "delete_already_gone", "scheme", fileUri.getScheme(), "reason", "connection_removed");
                     deleteOK(fileUri);
                     return;
                 }
@@ -503,15 +565,16 @@ public class Delete {
                 } catch (Exception e) {
                     lookup = e;
                 }
-                boolean webdav="webdav".equalsIgnoreCase(fileUri.getScheme())||"webdavs".equalsIgnoreCase(fileUri.getScheme());
-                if (currentVideoFileToDelete==null&&!webdav) {
+                boolean webdav =
+                    "webdav".equalsIgnoreCase(fileUri.getScheme()) || "webdavs".equalsIgnoreCase(fileUri.getScheme());
+                if (currentVideoFileToDelete == null && !webdav) {
                     // M2 (owner, 26 Nov): a file already gone from its source is a delete that succeeded: it
                     // leaves the library and the warning says so. An unreachable server is still a failure.
                     if (alreadyGone(lookup)) {
                         forget(mContext, fileUri);
                         ALREADY_GONE.add(fileUri.toString());
                         Diagnostics.event("delete_already_gone", "scheme", fileUri.getScheme(), "reason",
-                                          lookup == null ? "no_such_file" : lookup.getClass().getSimpleName());
+                            lookup == null ? "no_such_file" : lookup.getClass().getSimpleName());
                         deleteOK(fileUri);
                         return;
                     }
@@ -519,7 +582,7 @@ public class Delete {
                     deleteNOK(fileUri);
                     return;
                 }
-                currentVideoFileToDeleteSize = currentVideoFileToDelete==null?0:currentVideoFileToDelete.length();
+                currentVideoFileToDeleteSize = currentVideoFileToDelete == null ? 0 : currentVideoFileToDelete.length();
                 // async now
                 deleteFileAndAssociatedFiles(mContext, fileUri);
             }
@@ -527,8 +590,10 @@ public class Delete {
     }
 
     public void deleteFileAndAssociatedFiles(Context context, Uri fileUri) {
-        if (! ("upnp".equals(fileUri.getScheme()) || "http".equals(fileUri.getScheme())) ) { // no delete with upnp or http
-            if (log.isDebugEnabled()) log.debug("deleteFileAndAssociatedFiles: {}", sourceKind(fileUri));
+        if (!("upnp".equals(fileUri.getScheme())
+                || "http".equals(fileUri.getScheme()))) { // no delete with upnp or http
+            if (log.isDebugEnabled())
+                log.debug("deleteFileAndAssociatedFiles: {}", sourceKind(fileUri));
             new Thread() {
                 @Override
                 public void run() {
@@ -540,7 +605,8 @@ public class Delete {
                     List<Uri> allFiles = new ArrayList<>(associatedFiles.size() + 1);
                     allFiles.add(fileUri);
                     allFiles.addAll(associatedFiles);
-                    if (log.isDebugEnabled()) log.debug("deleteFileAndAssociatedFiles: counter {}", counter);
+                    if (log.isDebugEnabled())
+                        log.debug("deleteFileAndAssociatedFiles: counter {}", counter);
                     // Delete found associated files
                     for (Uri uri : allFiles) {
                         try {
@@ -548,7 +614,8 @@ public class Delete {
                             if (uri.equals(fileUri)) {
                                 // null means Android's permission UI owns completion; do not
                                 // delete sidecars or announce success before its result arrives.
-                                if (isDeleteOK == null) return;
+                                if (isDeleteOK == null)
+                                    return;
                                 if (!isDeleteOK) {
                                     noteReason(fileUri, REASON_SOURCE_SAID_NO);
                                     deleteNOK(fileUri);
@@ -556,16 +623,25 @@ public class Delete {
                                 }
                                 // Confirmed missing media only removes its own library record.
                                 // Never turn stale-entry cleanup into deletion of surviving sidecars.
-                                if (sourceWasAbsent()) { deleteOK(fileUri); return; }
+                                if (sourceWasAbsent()) {
+                                    deleteOK(fileUri);
+                                    return;
+                                }
                             }
-                            if (log.isDebugEnabled()) log.debug("deleteFileAndAssociatedFiles: delete achieved {}, counter {}", sourceKind(uri), counter);
+                            if (log.isDebugEnabled())
+                                log.debug("deleteFileAndAssociatedFiles: delete achieved {}, counter {}",
+                                    sourceKind(uri), counter);
                         } catch (Exception e) {
-                            log.error("deleteFileAndAssociatedFiles: failed to delete source {}, counter {}, error_class={}", sourceKind(uri), counter, e.getClass().getSimpleName());
+                            log.error(
+                                "deleteFileAndAssociatedFiles: failed to delete source {}, counter {}, error_class={}",
+                                sourceKind(uri), counter, e.getClass().getSimpleName());
                             if (uri == fileUri) // D6: keep the real reason for the warning and diagnostics
                                 recordFailure(fileUri, e);
                             if (uri == fileUri) { // if failure is on main file
                                 deleteNOK(fileUri);
-                                log.error("deleteFileAndAssociatedFiles: failed to delete main source {}, counter {}, error_class={}", sourceKind(uri), counter, e.getClass().getSimpleName());
+                                log.error(
+                                    "deleteFileAndAssociatedFiles: failed to delete main source {}, counter {}, error_class={}",
+                                    sourceKind(uri), counter, e.getClass().getSimpleName());
                                 return;
                             }
                         }
@@ -585,47 +661,54 @@ public class Delete {
      * only after the physical delete succeeds. FileCore's remote null return means
      * success; its local null return means a pending system permission request. */
     private Boolean deletePhysicalFile(Context context, Uri uri) throws Exception {
-        synchronized(ProviderDiscoveryGate.LOCK){
-        if(ProviderDiscoveryGate.protects(context,uri)){
-            // D6: a folder another connection owns is not deleted over WebDAV; say so plainly.
-            recordFailure(uri, REASON_PROVIDER, -1, null);
-            return false;
-        }
-        absentRemoteSource.set(false);
-        FileEditor editor = FileEditorFactory.getFileEditorForUrl(uri, context);
-        Boolean result = editor.delete();
-        if(editor instanceof WebdavFileEditor)
-            absentRemoteSource.set(((WebdavFileEditor)editor).wasAlreadyAbsent());
-        if (editor instanceof LocalStorageFileEditor) {
-            if (result == null) return null;
-            if (!result || new File(uri.getPath()).exists()) return false;
-            ((LocalStorageFileEditor) editor).deleteFromDatabase(uri);
-            notifyLocalDeleted(uri);
-        } else {
-            if (Boolean.FALSE.equals(result)) {
-                recordFailure(uri, REASON_REFUSED, -1, null);
+        synchronized (ProviderDiscoveryGate.LOCK) {
+            if (ProviderDiscoveryGate.protects(context, uri)) {
+                // D6: a folder another connection owns is not deleted over WebDAV; say so plainly.
+                recordFailure(uri, REASON_PROVIDER, -1, null);
                 return false;
             }
-            NetworkScanner.removeVideos(context, uri);
-        }
-        return true;
+            absentRemoteSource.set(false);
+            FileEditor editor = FileEditorFactory.getFileEditorForUrl(uri, context);
+            Boolean result = editor.delete();
+            if (editor instanceof WebdavFileEditor)
+                absentRemoteSource.set(((WebdavFileEditor) editor).wasAlreadyAbsent());
+            if (editor instanceof LocalStorageFileEditor) {
+                if (result == null)
+                    return null;
+                if (!result || new File(uri.getPath()).exists())
+                    return false;
+                ((LocalStorageFileEditor) editor).deleteFromDatabase(uri);
+                notifyLocalDeleted(uri);
+            } else {
+                if (Boolean.FALSE.equals(result)) {
+                    recordFailure(uri, REASON_REFUSED, -1, null);
+                    return false;
+                }
+                NetworkScanner.removeVideos(context, uri);
+            }
+            return true;
         }
     }
 
     private void notifyLocalDeleted(Uri uri) {
         @SuppressWarnings("deprecation")
-        Intent scan = new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE,
-                Uri.parse(VideoUtils.getMediaLibCompatibleFilepathFromUri(uri)));
+        Intent scan = new Intent(
+            Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri.parse(VideoUtils.getMediaLibCompatibleFilepathFromUri(uri)));
         scan.setPackage(mContext.getPackageName());
         mContext.sendBroadcast(scan);
     }
 
     private void cleanupDeletedLocal(Uri uri) {
-        if (new File(uri.getPath()).exists()) return;
+        if (new File(uri.getPath()).exists())
+            return;
         notifyLocalDeleted(uri);
         for (Uri associated : getAssociatedFiles(uri)) {
-            try { deletePhysicalFile(mContext, associated); }
-            catch (Exception unavailable) { log.debug("Optional sidecar cleanup unavailable: error_class={}", unavailable.getClass().getSimpleName()); }
+            try {
+                deletePhysicalFile(mContext, associated);
+            } catch (Exception unavailable) {
+                log.debug(
+                    "Optional sidecar cleanup unavailable: error_class={}", unavailable.getClass().getSimpleName());
+            }
         }
         SubtitleManager.deleteAssociatedSubs(uri, mContext);
         XmlDb.deleteAssociatedResumeDatabase(uri);
@@ -637,7 +720,11 @@ public class Delete {
             List<Uri> deferredFiles = new ArrayList<>();
             for (Uri uri : fileUris) {
                 Uri content = Build.VERSION.SDK_INT > 29 ? FileUtilsQ.getContentUri(uri) : null;
-                if (content != null) { contentUris.add(content); deferredFiles.add(uri); continue; }
+                if (content != null) {
+                    contentUris.add(content);
+                    deferredFiles.add(uri);
+                    continue;
+                }
                 try {
                     Boolean result = deletePhysicalFile(context, uri);
                     if (Boolean.TRUE.equals(result)) {
@@ -655,7 +742,8 @@ public class Delete {
             if (!contentUris.isEmpty()) {
                 try {
                     Boolean result = FileUtilsQ.deleteAll(FileUtilsQ.getDeleteLauncher(), contentUris);
-                    if (result == null) return; // system result calls completeSystemDelete
+                    if (result == null)
+                        return; // system result calls completeSystemDelete
                     for (Uri uri : deferredFiles) {
                         if (result && !new File(uri.getPath()).exists()) {
                             cleanupDeletedLocal(uri);
@@ -674,59 +762,66 @@ public class Delete {
         }, "Nova-delete-local").start();
     }
 
-    public void deleteFolder(final Uri uri){
-        if (log.isDebugEnabled()) log.debug("deleteFolder: {}", sourceKind(uri));
-        new Thread(){
+    public void deleteFolder(final Uri uri) {
+        if (log.isDebugEnabled())
+            log.debug("deleteFolder: {}", sourceKind(uri));
+        new Thread() {
             @Override
             public void run() {
                 try {
-                    synchronized(ProviderDiscoveryGate.LOCK){
-                    if(ProviderDiscoveryGate.protects(mContext,uri))throw new IOException("Use the provider API to manage this folder");
-                    FileEditor editor = FileEditorFactory.getFileEditorForUrl(uri, mContext);
-                    Boolean result = editor.delete();
-                    if (result == null && editor instanceof LocalStorageFileEditor) return;
-                    if (Boolean.FALSE.equals(result)) throw new IOException("Folder deletion failed");
-                    deleteFolderOK(uri);
+                    synchronized (ProviderDiscoveryGate.LOCK) {
+                        if (ProviderDiscoveryGate.protects(mContext, uri))
+                            throw new IOException("Use the provider API to manage this folder");
+                        FileEditor editor = FileEditorFactory.getFileEditorForUrl(uri, mContext);
+                        Boolean result = editor.delete();
+                        if (result == null && editor instanceof LocalStorageFileEditor)
+                            return;
+                        if (Boolean.FALSE.equals(result))
+                            throw new IOException("Folder deletion failed");
+                        deleteFolderOK(uri);
                     }
                 } catch (Exception e) {
-                    mHandler.post(() -> { if (mListener != null) mListener.onDeleteVideoFailed(uri); });
+                    mHandler.post(() -> {
+                        if (mListener != null)
+                            mListener.onDeleteVideoFailed(uri);
+                    });
                 }
             }
         }.start();
     }
 
     private static long getFolderSizeAndStopOnMax(Uri toList, long maxSize, long currentSize, int currentDepth) {
-        if(currentDepth>=MAX_DEPTH)
+        if (currentDepth >= MAX_DEPTH)
             return -1;
-        if(currentSize<maxSize&&toList!=null){
+        if (currentSize < maxSize && toList != null) {
             RawLister lister = RawListerFactoryWithUpnp.getRawListerForUrl(toList);
             try {
                 List<MetaFile2> metaFiles = lister.getFileList();
-                if(metaFiles!=null) {
+                if (metaFiles != null) {
                     for (MetaFile2 metaFile : metaFiles) {
                         long foundSize = 0;
                         if (metaFile.isDirectory())
-                            foundSize = getFolderSizeAndStopOnMax(metaFile.getUri(), maxSize, currentSize, currentDepth++);
+                            foundSize =
+                                getFolderSizeAndStopOnMax(metaFile.getUri(), maxSize, currentSize, currentDepth++);
                         else
                             foundSize = metaFile.length();
-                        if (foundSize == -1)// if foundSize==-1 (error) return error -> an error occured in size retrieval
+                        if (foundSize
+                            == -1) // if foundSize==-1 (error) return error -> an error occured in size retrieval
                             return -1;
                         currentSize += foundSize;
                     }
-                }
-                else
+                } else
                     return -1;
-                if(currentSize>=maxSize)
+                if (currentSize >= maxSize)
                     return currentSize;
             } catch (IOException e) {
                 currentSize = -1;
-            }
-            catch (SftpException e) {
-                currentSize=-1;
+            } catch (SftpException e) {
+                currentSize = -1;
             } catch (JSchException e) {
-                currentSize=-1;
+                currentSize = -1;
             } catch (AuthenticationException e) {
-                currentSize=-1;
+                currentSize = -1;
             }
         }
 
@@ -743,24 +838,21 @@ public class Delete {
         List<Uri> result = new LinkedList<>();
 
         final Uri parentUri = FileUtils.getParentUrl(fileUri);
-        if (parentUri==null) {
+        if (parentUri == null) {
             return result;
         }
 
         final String filenameWithoutExtension = FileUtils.getFileNameWithoutExtension(fileUri);
-        if (filenameWithoutExtension==null || filenameWithoutExtension.isEmpty()) {
+        if (filenameWithoutExtension == null || filenameWithoutExtension.isEmpty()) {
             return result;
         }
-        final String[] extensionsToClean = new String[] {
-                "-fanart.archos.jpg",
-                "-poster.archos.jpg",
-                ".archos.nfo"
-        };
+        final String[] extensionsToClean = new String[] {"-fanart.archos.jpg", "-poster.archos.jpg", ".archos.nfo"};
 
         for (String extension : extensionsToClean) {
             // relocate uri for local files to writeable location to comply with API30
-            Uri uri = FileUtils.relocateNfoAppPublicDirForNfoJpgFiles(Uri.parse(parentUri.toString() + filenameWithoutExtension + extension));
-            if (uri!=null) { // is it possible?
+            Uri uri = FileUtils.relocateNfoAppPublicDirForNfoJpgFiles(
+                Uri.parse(parentUri.toString() + filenameWithoutExtension + extension));
+            if (uri != null) { // is it possible?
                 result.add(uri);
             }
         }
@@ -768,18 +860,17 @@ public class Delete {
         Context app = ArchosUtils.getGlobalContext();
 
         //check if episode of a TV SHOW
-        if("file".equals(fileUri.getScheme()))
+        if ("file".equals(fileUri.getScheme()))
             fileUri = Uri.parse(fileUri.getPath());
         Cursor cursor = LibraryRows.file(fileUri.toString()).read(app);
 
-        if(cursor!=null&&cursor.getCount()>0){
+        if (cursor != null && cursor.getCount() > 0) {
             cursor.moveToFirst();
             VideoCursorMapper videoCursorMapper = new VideoCursorMapper();
             videoCursorMapper.bindColumns(cursor);
             Video video = (Video) videoCursorMapper.bind(cursor);
 
-            if(video!=null && video instanceof Episode){
-
+            if (video != null && video instanceof Episode) {
                 EpisodeTags tags = (EpisodeTags) video.getFullScraperTags(ArchosUtils.getGlobalContext());
                 if (tags != null) {
                     boolean shouldDeleteSeasonExportedFiles =
@@ -789,12 +880,12 @@ public class Delete {
 
                         boolean shouldDeleteShowExportedFiles = nothingElse(app, tags.getShowId(), -1, fileUri);
                         //add season poster file
-                        String formatedName = parentUri + NfoParser.getCustomSeasonPosterName(tags.getShowTitle(), tags.getSeason());
+                        String formatedName =
+                            parentUri + NfoParser.getCustomSeasonPosterName(tags.getShowTitle(), tags.getSeason());
                         if (formatedName != null)
                             result.add(Uri.parse(formatedName));
 
                         if (shouldDeleteShowExportedFiles) {
-
                             //add show files
                             formatedName = NfoParser.getCustomShowNfoName(tags.getShowTitle());
                             if (formatedName != null)
@@ -811,7 +902,8 @@ public class Delete {
             }
         }
 
-        if (cursor != null) cursor.close();
+        if (cursor != null)
+            cursor.close();
 
         return result;
     }

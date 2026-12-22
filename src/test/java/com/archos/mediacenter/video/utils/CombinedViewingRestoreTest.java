@@ -45,17 +45,13 @@ import static org.mockito.Mockito.when;
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, sdk = 28)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
-public class CombinedViewingRestoreTest
-{
+public class CombinedViewingRestoreTest {
     protected Context app;
     protected SharedPreferences prefs, health;
     protected File journal;
     protected PreferenceRestoreTransaction transaction;
-    private static final class ProcessDeath extends Error
-    {
-    }
-    private JSONObject row(String id, boolean completed, int position, long played) throws Exception
-    {
+    private static final class ProcessDeath extends Error {}
+    private JSONObject row(String id, boolean completed, int position, long played) throws Exception {
         return new JSONObject()
             .put("identity", id)
             .put("completed", completed)
@@ -65,56 +61,54 @@ public class CombinedViewingRestoreTest
             .put("played", played)
             .put("completedAt", completed ? played : 0);
     }
-    private JSONObject original() throws Exception
-    {
+    private JSONObject original() throws Exception {
         return new JSONObject()
             .put("schema", 1)
-            .put(
-                "rows",
+            .put("rows",
                 new JSONArray().put(row("tmdb:movie:123", true, -2, 100)).put(row("tmdb:tv:999:2:4", false, 2345, 50)));
     }
-    private JSONObject appearance() throws Exception
-    {
+    private JSONObject appearance() throws Exception {
         return new JSONObject()
             .put("schema", 1)
             .put("category", "APPEARANCE")
             .put("values",
-                 new JSONObject().put("preview_accent41", new JSONObject().put("type", "INT").put("value", 19)));
+                new JSONObject().put("preview_accent41", new JSONObject().put("type", "INT").put("value", 19)));
     }
-    protected Map<BackupCategory, JSONObject> incoming(boolean positions) throws Exception
-    {
+    protected Map<BackupCategory, JSONObject> incoming(boolean positions) throws Exception {
         JSONObject history = new JSONObject()
                                  .put("schema", 1)
                                  .put("kind", "HISTORY")
-                                 .put("rows", new JSONArray().put(new JSONObject()
-                                                                      .put("identity", "tmdb:movie:456")
-                                                                      .put("completed", true)
-                                                                      .put("started", true)
-                                                                      .put("played", 900)
-                                                                      .put("completedAt", 900)));
+                                 .put("rows",
+                                     new JSONArray().put(new JSONObject()
+                                             .put("identity", "tmdb:movie:456")
+                                             .put("completed", true)
+                                             .put("started", true)
+                                             .put("played", 900)
+                                             .put("completedAt", 900)));
         Map<BackupCategory, JSONObject> result = new EnumMap<>(BackupCategory.class);
         result.put(BackupCategory.APPEARANCE, appearance());
         result.put(BackupCategory.HISTORY, history);
         result.put(BackupCategory.REVIEW,
-                   new JSONObject()
-                       .put("schema", 1)
-                       .put("rows", new JSONArray().put(new JSONObject()
-                                                            .put("physical", physical().reference(10))
-                                                            .put("expected", "tmdb:movie:123")
-                                                            .put("incorrect", true))));
+            new JSONObject()
+                .put("schema", 1)
+                .put("rows",
+                    new JSONArray().put(new JSONObject()
+                            .put("physical", physical().reference(10))
+                            .put("expected", "tmdb:movie:123")
+                            .put("incorrect", true))));
         if (positions)
             result.put(BackupCategory.POSITIONS,
-                       new JSONObject()
-                           .put("schema", 1)
-                           .put("kind", "POSITIONS")
-                           .put("rows", new JSONArray().put(new JSONObject()
-                                                                .put("identity", "tmdb:tv:999:2:4")
-                                                                .put("position", 4000)
-                                                                .put("duration", 12000))));
+                new JSONObject()
+                    .put("schema", 1)
+                    .put("kind", "POSITIONS")
+                    .put("rows",
+                        new JSONArray().put(new JSONObject()
+                                .put("identity", "tmdb:tv:999:2:4")
+                                .put("position", 4000)
+                                .put("duration", 12000))));
         return result;
     }
-    protected PortablePhysicalReferences physical()
-    {
+    protected PortablePhysicalReferences physical() {
         Movie video = mock(Movie.class);
         when(video.getId()).thenReturn(10L);
         when(video.getOnlineId()).thenReturn(123L);
@@ -122,15 +116,15 @@ public class CombinedViewingRestoreTest
         when(video.getFileUri()).thenReturn(Uri.parse("file:///media/PATH_CANARY.mkv"));
         return new PortablePhysicalReferences(app, List.of(video));
     }
-    @Test public void physicalFixtureIncludesTheExactStoredLocationForIdentificationGuards() throws Exception
-    {
+    @Test
+    public void physicalFixtureIncludesTheExactStoredLocationForIdentificationGuards() throws Exception {
         var video = physical().video(10);
         assertEquals("file:///media/PATH_CANARY.mkv", video.getFilePath());
         assertEquals(Uri.parse(video.getFilePath()), video.getFileUri());
     }
 
-    @Before public void setup() throws Exception
-    {
+    @Before
+    public void setup() throws Exception {
         app = RuntimeEnvironment.getApplication();
         ViewingHistory.awaitWrites();
         app.deleteDatabase(ViewingHistory.DATABASE);
@@ -148,8 +142,7 @@ public class CombinedViewingRestoreTest
         transaction = new PreferenceRestoreTransaction(app);
         ViewingHistory.replaceRecovery(app, original(), () -> false);
     }
-    protected void assertOriginal(String before) throws Exception
-    {
+    protected void assertOriginal(String before) throws Exception {
         assertEquals(7, prefs.getInt("preview_accent41", 0));
         assertFalse(health.getBoolean("incorrect:10", true));
         assertTrue(health.getBoolean("incorrect:99", false));
@@ -157,52 +150,44 @@ public class CombinedViewingRestoreTest
         assertEquals("AUTH_CANARY", prefs.getString("oauth_token", null));
         assertEquals("CACHE_CANARY", health.getString("offline:source", null));
     }
-    @Test public void deathAtEveryUncompletedStoreBoundaryRecoversAllOriginalsOnFreshCoordinator() throws Exception
-    {
+    @Test
+    public void deathAtEveryUncompletedStoreBoundaryRecoversAllOriginalsOnFreshCoordinator() throws Exception {
         String before = ViewingHistory.captureRecovery(app).toString();
         for (var at : List.of(PreferenceRestoreTransaction.Checkpoint.JOURNAL_DURABLE,
-                              PreferenceRestoreTransaction.Checkpoint.DEFAULT_DURABLE,
-                              PreferenceRestoreTransaction.Checkpoint.HEALTH_DURABLE,
-                              PreferenceRestoreTransaction.Checkpoint.VIEWING_DURABLE,
-                              PreferenceRestoreTransaction.Checkpoint.PREFERENCES_DURABLE))
-        {
+                 PreferenceRestoreTransaction.Checkpoint.DEFAULT_DURABLE,
+                 PreferenceRestoreTransaction.Checkpoint.HEALTH_DURABLE,
+                 PreferenceRestoreTransaction.Checkpoint.VIEWING_DURABLE,
+                 PreferenceRestoreTransaction.Checkpoint.PREFERENCES_DURABLE)) {
             var plan = transaction.prepare(incoming(true), null, physical());
-            try
-            {
+            try {
                 transaction.apply(plan, () -> false, checkpoint -> {
                     if (checkpoint == at)
                         throw new ProcessDeath();
                 });
                 fail();
-            }
-            catch (ProcessDeath expected)
-            {
+            } catch (ProcessDeath expected) {
             }
             String recovery = Files.readString(journal.toPath());
             assertFalse(recovery.contains("CANARY"));
             assertEquals(3, new JSONObject(recovery).getInt("schema"));
-            assertEquals(PreferenceRestoreTransaction.Recovery.ROLLED_BACK,
-                         new PreferenceRestoreTransaction(app).recover());
+            assertEquals(
+                PreferenceRestoreTransaction.Recovery.ROLLED_BACK, new PreferenceRestoreTransaction(app).recover());
             assertOriginal(before);
             assertFalse(journal.exists());
         }
     }
-    @Test public void durableCompletionWinsOverLateCancellationAndRecoveryKeepsEveryNewStore() throws Exception
-    {
+    @Test
+    public void durableCompletionWinsOverLateCancellationAndRecoveryKeepsEveryNewStore() throws Exception {
         var cancel = new AtomicBoolean(false);
-        try
-        {
+        try {
             transaction.apply(transaction.prepare(incoming(true), null, physical()), cancel::get, at -> {
-                if (at == PreferenceRestoreTransaction.Checkpoint.COMPLETION_DURABLE)
-                {
+                if (at == PreferenceRestoreTransaction.Checkpoint.COMPLETION_DURABLE) {
                     cancel.set(true);
                     throw new ProcessDeath();
                 }
             });
             fail();
-        }
-        catch (ProcessDeath expected)
-        {
+        } catch (ProcessDeath expected) {
         }
         assertEquals(PreferenceRestoreTransaction.Recovery.COMPLETED, new PreferenceRestoreTransaction(app).recover());
         assertEquals(19, prefs.getInt("preview_accent41", 0));
@@ -215,67 +200,54 @@ public class CombinedViewingRestoreTest
     }
     @Test
     public void ioFailureAndCancellationAfterDatabaseCommitRollBackPreferencesHealthAndViewingTogether()
-        throws Exception
-    {
+        throws Exception {
         String before = ViewingHistory.captureRecovery(app).toString();
-        try
-        {
+        try {
             transaction.apply(transaction.prepare(incoming(true), null, physical()), () -> false, at -> {
                 if (at == PreferenceRestoreTransaction.Checkpoint.VIEWING_DURABLE)
                     throw new IOException("Injected database boundary failure");
             });
             fail();
-        }
-        catch (IOException expected)
-        {
+        } catch (IOException expected) {
         }
         assertOriginal(before);
         var cancel = new AtomicBoolean(false);
-        try
-        {
+        try {
             transaction.apply(transaction.prepare(incoming(true), null, physical()), cancel::get, at -> {
                 if (at == PreferenceRestoreTransaction.Checkpoint.VIEWING_DURABLE)
                     cancel.set(true);
             });
             fail();
-        }
-        catch (InterruptedIOException expected)
-        {
+        } catch (InterruptedIOException expected) {
         }
         assertOriginal(before);
         assertFalse(journal.exists());
     }
-    @Test public void staleViewingPreviewFailsBeforeAnyPreferenceWriteOrJournalCreation() throws Exception
-    {
+    @Test
+    public void staleViewingPreviewFailsBeforeAnyPreferenceWriteOrJournalCreation() throws Exception {
         var plan = transaction.prepare(incoming(true), null, physical());
         JSONObject changed = original();
         changed.getJSONArray("rows").getJSONObject(1).put("position", 7777);
         ViewingHistory.replaceRecovery(app, changed, () -> false);
         String later = ViewingHistory.captureRecovery(app).toString();
-        try
-        {
+        try {
             transaction.apply(plan, () -> false);
             fail();
-        }
-        catch (IOException expected)
-        {
+        } catch (IOException expected) {
         }
         assertEquals(7, prefs.getInt("preview_accent41", 0));
         assertEquals(later, ViewingHistory.captureRecovery(app).toString());
         assertFalse(journal.exists());
     }
-    @Test public void corruptThirdStoreRecoveryIsRejectedBeforeAnyStoreIsWrittenAndEvidenceIsRetained() throws Exception
-    {
-        try
-        {
+    @Test
+    public void corruptThirdStoreRecoveryIsRejectedBeforeAnyStoreIsWrittenAndEvidenceIsRetained() throws Exception {
+        try {
             transaction.apply(transaction.prepare(incoming(true), null, physical()), () -> false, at -> {
                 if (at == PreferenceRestoreTransaction.Checkpoint.VIEWING_DURABLE)
                     throw new ProcessDeath();
             });
             fail();
-        }
-        catch (ProcessDeath expected)
-        {
+        } catch (ProcessDeath expected) {
         }
         String current = ViewingHistory.captureRecovery(app).toString();
         JSONObject record = new JSONObject(Files.readString(journal.toPath()));
@@ -283,13 +255,10 @@ public class CombinedViewingRestoreTest
             "credentials", "INJECTED_CANARY")
         ;
         Files.writeString(journal.toPath(), record.toString());
-        try
-        {
+        try {
             new PreferenceRestoreTransaction(app).recover();
             fail();
-        }
-        catch (IOException expected)
-        {
+        } catch (IOException expected) {
         }
         assertTrue(journal.exists());
         assertEquals(19, prefs.getInt("preview_accent41", 0));
@@ -298,22 +267,17 @@ public class CombinedViewingRestoreTest
     }
     @Test
     public void historyOnlyRollbackPreservesLaterUnselectedPositionsAndRestoresNegativeCompletionMarker()
-        throws Exception
-    {
-        try
-        {
+        throws Exception {
+        try {
             transaction.apply(transaction.prepare(incoming(false), null, physical()), () -> false, at -> {
                 if (at == PreferenceRestoreTransaction.Checkpoint.VIEWING_DURABLE)
                     throw new ProcessDeath();
             });
             fail();
-        }
-        catch (ProcessDeath expected)
-        {
+        } catch (ProcessDeath expected) {
         }
         JSONObject later = ViewingHistory.captureRecovery(app);
-        for (int i = 0; i < later.getJSONArray("rows").length(); i++)
-        {
+        for (int i = 0; i < later.getJSONArray("rows").length(); i++) {
             JSONObject row = later.getJSONArray("rows").getJSONObject(i);
             if (row.getString("identity").equals("tmdb:tv:999:2:4"))
                 row.put("position", 7777);
@@ -326,51 +290,43 @@ public class CombinedViewingRestoreTest
         assertEquals(7777, rows.get("tmdb:tv:999:2:4").position);
         assertEquals(50, rows.get("tmdb:tv:999:2:4").played);
     }
-    @Test public void cancelledRestoreOnInitiallyAbsentViewingStoreDoesNotLeaveNewDatabaseBehind() throws Exception
-    {
+    @Test
+    public void cancelledRestoreOnInitiallyAbsentViewingStoreDoesNotLeaveNewDatabaseBehind() throws Exception {
         app.deleteDatabase(ViewingHistory.DATABASE);
         var plan = transaction.prepare(incoming(true), null, physical());
         assertFalse(app.getDatabasePath(ViewingHistory.DATABASE).exists());
-        try
-        {
+        try {
             transaction.apply(plan, () -> false, at -> {
                 if (at == PreferenceRestoreTransaction.Checkpoint.VIEWING_DURABLE)
                     throw new ProcessDeath();
             });
             fail();
-        }
-        catch (ProcessDeath expected)
-        {
+        } catch (ProcessDeath expected) {
         }
         assertTrue(app.getDatabasePath(ViewingHistory.DATABASE).exists());
         new PreferenceRestoreTransaction(app).recover();
         assertFalse(app.getDatabasePath(ViewingHistory.DATABASE).exists());
         assertEquals(7, prefs.getInt("preview_accent41", 0));
     }
-    public static class Bootstrap extends CustomApplication
-    {
-        public void attach(Context base)
-        {
+    public static class Bootstrap extends CustomApplication {
+        public void attach(Context base) {
             super.attachBaseContext(base);
         }
     }
-    @Test public void applicationAttachmentRecoversBeforeInitializationWithNoApplicationContextYet() throws Exception
-    {
+    @Test
+    public void applicationAttachmentRecoversBeforeInitializationWithNoApplicationContextYet() throws Exception {
         String before = ViewingHistory.captureRecovery(app).toString();
-        try
-        {
+        try {
             transaction.apply(transaction.prepare(incoming(true), null, physical()), () -> false, at -> {
                 if (at == PreferenceRestoreTransaction.Checkpoint.VIEWING_DURABLE)
                     throw new ProcessDeath();
             });
             fail();
-        }
-        catch (ProcessDeath expected)
-        {
+        } catch (ProcessDeath expected) {
         }
         Context bootstrap = new ContextWrapper(app) {
-            @Override public Context getApplicationContext()
-            {
+            @Override
+            public Context getApplicationContext() {
                 return null;
             }
         };
@@ -378,16 +334,15 @@ public class CombinedViewingRestoreTest
         assertOriginal(before);
         assertFalse(journal.exists());
     }
-    @Test public void verifiedArchiveImportValidatesBothViewingCodecsBeforeCombinedReplacement() throws Exception
-    {
+    @Test
+    public void verifiedArchiveImportValidatesBothViewingCodecsBeforeCombinedReplacement() throws Exception {
         File file = new File(app.getCacheDir(), "combined-viewing.zip");
         LogicalBackupArchive.writeCategories(file, incoming(true), () -> false);
         try (LogicalBackupImport.Prepared imported =
-                 LogicalBackupImport.prepare(app, new FileInputStream(file), () -> false))
-        {
+                 LogicalBackupImport.prepare(app, new FileInputStream(file), () -> false)) {
             assertEquals(Set.of(BackupCategory.APPEARANCE, BackupCategory.REVIEW, BackupCategory.HISTORY,
-                                BackupCategory.POSITIONS),
-                         imported.categories());
+                             BackupCategory.POSITIONS),
+                imported.categories());
             var selected = imported.payloads(() -> false);
             transaction.apply(transaction.prepare(selected, null, physical()), () -> false);
         }
@@ -397,22 +352,17 @@ public class CombinedViewingRestoreTest
         assertTrue(file.delete());
     }
     @Test
-    public void historyOnlyRecoveryDoesNotEraseLaterPositiveProgressOnAnOriginallyCompletedTitle() throws Exception
-    {
-        try
-        {
+    public void historyOnlyRecoveryDoesNotEraseLaterPositiveProgressOnAnOriginallyCompletedTitle() throws Exception {
+        try {
             transaction.apply(transaction.prepare(incoming(false), null, physical()), () -> false, at -> {
                 if (at == PreferenceRestoreTransaction.Checkpoint.VIEWING_DURABLE)
                     throw new ProcessDeath();
             });
             fail();
-        }
-        catch (ProcessDeath expected)
-        {
+        } catch (ProcessDeath expected) {
         }
         JSONObject later = ViewingHistory.captureRecovery(app);
-        for (int i = 0; i < later.getJSONArray("rows").length(); i++)
-        {
+        for (int i = 0; i < later.getJSONArray("rows").length(); i++) {
             JSONObject row = later.getJSONArray("rows").getJSONObject(i);
             if (row.getString("identity").equals("tmdb:movie:123"))
                 row.put("position", 7777);

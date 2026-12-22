@@ -55,7 +55,8 @@ public final class DetailsBackdropController {
     /** Attaches Leanback only for the immediate flat fallback colour. */
     public void attach() {
         BackgroundManager backgroundManager = BackgroundManager.getInstance(mActivity);
-        if (!backgroundManager.isAttached()) backgroundManager.attach(mActivity.getWindow());
+        if (!backgroundManager.isAttached())
+            backgroundManager.attach(mActivity.getWindow());
         backgroundManager.setColor(mFallbackColor);
     }
 
@@ -66,7 +67,8 @@ public final class DetailsBackdropController {
 
     /** Starts the first normal request for this visible details screen. */
     public void loadIfIdle(Object input) {
-        if (mRequestStarted) return;
+        if (mRequestStarted)
+            return;
         mRequestStarted = true;
         start(input);
     }
@@ -96,7 +98,12 @@ public final class DetailsBackdropController {
         if (mTask != null || mCurrentlyDisplayedFile != null) {
             // Keep the composed backdrop while playback covers this still-live Details screen.
             // cancel() clears the ImageView and caused a blank/rebind flash on returning.
-            if(mTask!=null){if(mTask.getLoadedFile()!=null)mCurrentlyDisplayedFile=mTask.getLoadedFile();mTask.cancelTaskOnly();mTask=null;}
+            if (mTask != null) {
+                if (mTask.getLoadedFile() != null)
+                    mCurrentlyDisplayedFile = mTask.getLoadedFile();
+                mTask.cancelTaskOnly();
+                mTask = null;
+            }
             mNeedsRestore = restoreNeeded;
             mRestoreInput = restoreInput;
         }
@@ -105,10 +112,12 @@ public final class DetailsBackdropController {
 
     /** Does nothing during normal first entry; only restores a stopped, still-live activity. */
     public void restoreIfNeeded() {
-        if (!mNeedsRestore) return;
+        if (!mNeedsRestore)
+            return;
         mNeedsRestore = false;
         if (mRestoreInput != null) {
-            if (log.isDebugEnabled()) log.debug("restoring details backdrop after stopped state");
+            if (log.isDebugEnabled())
+                log.debug("restoring details backdrop after stopped state");
             replaceIfDifferent(mRestoreInput);
         }
     }

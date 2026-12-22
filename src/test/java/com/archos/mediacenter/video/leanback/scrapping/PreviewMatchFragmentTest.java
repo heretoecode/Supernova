@@ -18,34 +18,59 @@ import static org.junit.Assert.*;
 
 /** The Fix match page from opening to closing, and a save that fails. */
 @RunWith(RobolectricTestRunner.class)
-@Config(application=Application.class,sdk=28,qualifiers="w960dp-h540dp-land-mdpi")
+@Config(application = Application.class, sdk = 28, qualifiers = "w960dp-h540dp-land-mdpi")
 public class PreviewMatchFragmentTest {
-    @Test public void negativeNativeSaveResultCannotReportAcceptedMatchSuccess()throws Exception{
-        Context context=RuntimeEnvironment.getApplication();
-        for(BaseTags tags:new BaseTags[]{Mockito.mock(MovieTags.class),Mockito.mock(EpisodeTags.class)}){
-            Mockito.when(tags.save(context,12L)).thenReturn(-1L);
-            try{FixMatchTitleFragment.persistAcceptedMatch(context,tags,12L);fail("Failed native save must remain a failed match");}catch(IOException expected){}
-            Mockito.when(tags.save(context,12L)).thenReturn(42L);
-            FixMatchTitleFragment.persistAcceptedMatch(context,tags,12L);
+    @Test
+    public void negativeNativeSaveResultCannotReportAcceptedMatchSuccess() throws Exception {
+        Context context = RuntimeEnvironment.getApplication();
+        for (BaseTags tags : new BaseTags[] {Mockito.mock(MovieTags.class), Mockito.mock(EpisodeTags.class)}) {
+            Mockito.when(tags.save(context, 12L)).thenReturn(-1L);
+            try {
+                FixMatchTitleFragment.persistAcceptedMatch(context, tags, 12L);
+                fail("Failed native save must remain a failed match");
+            } catch (IOException expected) {
+            }
+            Mockito.when(tags.save(context, 12L)).thenReturn(42L);
+            FixMatchTitleFragment.persistAcceptedMatch(context, tags, 12L);
         }
     }
     public static class Fixture extends FixMatchFragment {
-        @Override public void onCreate(Bundle state){super.onCreate(state);setInitialQuery("Example");}
         @Override
-        protected ScrapeSearchResult performSearch(String text){return new ScrapeSearchResult(Collections.emptyList(),true,ScrapeStatus.NOT_FOUND,null);}
-        protected BaseTags getTagFromSearchResult(SearchResult result){return null;}
-        protected void saveTagsAndFinish(BaseTags tags){throw new AssertionError("No explicit match accepted");}
+        public void onCreate(Bundle state) {
+            super.onCreate(state);
+            setInitialQuery("Example");
+        }
         @Override
-        protected BaseTags getNfoTags(){return null;}
+        protected ScrapeSearchResult performSearch(String text) {
+            return new ScrapeSearchResult(Collections.emptyList(), true, ScrapeStatus.NOT_FOUND, null);
+        }
+        protected BaseTags getTagFromSearchResult(SearchResult result) {
+            return null;
+        }
+        protected void saveTagsAndFinish(BaseTags tags) {
+            throw new AssertionError("No explicit match accepted");
+        }
+        @Override
+        protected BaseTags getNfoTags() {
+            return null;
+        }
     }
-    @Test public void thePageOpensWithItsKeyboardAndSurvivesItsLifecycle(){
-        ActivityController<FragmentActivity> host=Robolectric.buildActivity(FragmentActivity.class).setup();
-        try{
-            Fixture fragment=new Fixture();host.get().getSupportFragmentManager().beginTransaction().add(android.R.id.content,fragment).commitNow();
-            View root=fragment.requireView();root.measure(View.MeasureSpec.makeMeasureSpec(960,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(540,View.MeasureSpec.EXACTLY));root.layout(0,0,960,540);
-            assertNotNull(root.findViewWithTag("semantic:match.query"));assertTrue(fragment.focusPreviewSearch());
+    @Test
+    public void thePageOpensWithItsKeyboardAndSurvivesItsLifecycle() {
+        ActivityController<FragmentActivity> host = Robolectric.buildActivity(FragmentActivity.class).setup();
+        try {
+            Fixture fragment = new Fixture();
+            host.get().getSupportFragmentManager().beginTransaction().add(android.R.id.content, fragment).commitNow();
+            View root = fragment.requireView();
+            root.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, 960, 540);
+            assertNotNull(root.findViewWithTag("semantic:match.query"));
+            assertTrue(fragment.focusPreviewSearch());
             assertTrue(root.findViewWithTag("semantic:keyboard:T").hasFocus());
             fragment.search("");
-        }finally{host.pause().stop().destroy();}
+        } finally {
+            host.pause().stop().destroy();
+        }
     }
 }
