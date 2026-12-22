@@ -86,6 +86,21 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/delivery"
           cp build/outputs/apk/noamazon/debug/*.apk "$GITHUB_WORKSPACE/delivery/supernova-debug.apk"
           unzip -l "$GITHUB_WORKSPACE/delivery/supernova-debug.apk" | grep 'lib/'
+      - name: Build the release code for the emulator (start-up times, 0.160.5 item 2)
+        if: steps.which.outputs.build == 'yes' && contains(steps.which.outputs.checks, 'startup')
+        run: |
+          set -euo pipefail
+          cd nova/Video
+          ./gradlew assembleNoamazonRelease -PfoundationVerify -PsupernovaQa -Puniversal --no-daemon \
+            --no-configuration-cache --max-workers=4 -x :FileCoreLibrary:ndkBuild -x :MediaLib:ndkBuild \
+            -x lintVitalNoamazonRelease -x lintVitalReportNoamazonRelease -x lintVitalAnalyzeNoamazonRelease
+          # A key made here and thrown away with this machine: only its own emulator ever takes this APK
+          keytool -genkeypair -keystore "$RUNNER_TEMP/throwaway.jks" -storepass throwaway -alias emulator -keyalg RSA \
+            -dname "CN=Emulator only" -validity 2
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$RUNNER_TEMP/throwaway.jks" \
+            --ks-pass pass:throwaway --out "$GITHUB_WORKSPACE/delivery/supernova-emulator.apk" \
+            build/outputs/apk/noamazon/release/*.apk
+          unzip -l "$GITHUB_WORKSPACE/delivery/supernova-emulator.apk" | grep 'lib/\|dexopt'
       - name: Libraries with known security faults, and newer versions (item 7; report-only)
         if: steps.which.outputs.build == 'yes'
         continue-on-error: true
@@ -109,7 +124,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: supernova-debug-x86_64
-          path: delivery/supernova-debug.apk
+          path: delivery/supernova-*.apk
           retention-days: 14
   emulator:
     needs: apk
@@ -148,7 +163,8 @@ jobs:
           GPU: ${{ matrix.gpu }}
         run: |
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          tools/health/emulator.sh "$IMAGE" apk/supernova-debug.apk "$RUNNER_TEMP/library"
+          tools/health/emulator.sh "$IMAGE" "apk/supernova-${{ matrix.check == 'startup' && 'emulator' || 'debug' }}.apk" \
+            "$RUNNER_TEMP/library"
       - name: Walk every page
         if: matrix.check == 'walk'
         run: |
@@ -162,8 +178,18 @@ jobs:
           python3 tools/health/walk.py --out health --roots file:///storage/emulated/0/Movies/Supernova --videos 75 \
             --only-library
           python3 tools/health/monkey.py --out health
+      - name: Note what a start and a scroll use (0.160.5 item 2)
+        if: matrix.check == 'profile'
+        run: |
+          set -euo pipefail
+          python3 tools/health/walk.py --out health --roots file:///storage/emulated/0/Movies/Supernova --videos 75 \
+            --only-library
+          python3 tools/health/startup.py collect --out health
+      - name: Time cold starts without and with the profile
+        if: matrix.check == 'startup'
+        run: python3 tools/health/startup.py measure --out health
       - name: The report
-        if: always()
+        if: always() && (matrix.check == 'walk' || matrix.check == 'monkey')
         run: |
           mkdir -p health
           timeout 60 adb logcat -d -v threadtime > health/logcat.txt || true
