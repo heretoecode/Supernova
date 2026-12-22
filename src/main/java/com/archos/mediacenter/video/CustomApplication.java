@@ -74,6 +74,7 @@ import com.archos.mediacenter.video.picasso.SmbRequestHandler;
 import com.archos.mediacenter.video.picasso.ThumbnailRequestHandler;
 import com.archos.mediacenter.video.player.Player;
 import com.archos.mediacenter.video.player.PrivateMode;
+import com.archos.mediacenter.video.transfers.Transfers;
 import com.archos.mediacenter.video.utils.CodecDiscovery;
 import com.archos.mediacenter.video.utils.LocaleConfigParser;
 import com.archos.mediacenter.video.utils.MigrationBackup;
@@ -1088,8 +1089,10 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                 try {
                     SupernovaLibraryPolicy.initialiseSetup(appContext);
                     // R293: folders put back by a restore are looked in from the next start.
-                    if (Diagnostics.mainProcess(appContext))
+                    if (Diagnostics.mainProcess(appContext)) {
                         LibraryChanges.finishSetUp(appContext);
+                        Transfers.resume(appContext);
+                    }
                 } catch (RuntimeException unavailable) {
                     Diagnostics.error("setup_migration_deferred", unavailable);
                 }
