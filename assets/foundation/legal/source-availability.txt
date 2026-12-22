@@ -1,4 +1,4 @@
-Supernova 0.160.1 — source availability and library modification
+Supernova 0.160.2 — source availability and library modification
 
 Supernova derives from NOVA Video Player / Archos Video Player Community Edition. The application retains Apache-2.0 terms; each separately licensed component retains its own notices and licence. This catalogue does not replace those terms.
 
