@@ -2,6 +2,20 @@
 
 ## 21 Dec — discussion 13 continued (START HERE next time)
 
+- **22 Dec: GitHub tidy (owner approved).** Issues is now the list of findings (CLAUDE.md › GitHub Issues). 0.156's 47
+  issues closed as shipped; #79, #91, #99 closed; milestones 0.160 and 0.161; features #103–#107 (milestone 0.161),
+  Mark a moment #108, the festive run's not-proven tracker #109. **Branches: the proxy refuses deletes from sessions;
+  the owner deletes these 19 on GitHub (all fully in the working branch, checked 22 Dec):** claude/build-0158-part-b-wsupv2,
+  claude/confident-goldberg-7502kz, claude/design-planning-discussion-9poejm, claude/modest-rubin-x43t7z,
+  claude/nifty-fermi-vuriup, claude/project-discussion-planning-fccq9a, claude/stability-polish-planning-fbm9ta,
+  claude/supernova-github-brief-2u4cnj, claude/supernova-part-c-build-a9mvtg, claude/users-tags-design-planning-ksgvkz,
+  claude/0158-part-a-signed-apk-woiqj6, claude/0158-part-b-continued-d5u9w1, codex/cleanup-2026-11-03,
+  codex/overnight-2026-11-03, -2, -5, codex/0155-code-2026-11-04, codex/0155-prep-2026-11-04, codex/0157-2026-11-06.
+  Keep `codex/0154-2026-11-03` (9 commits never merged; old 0.154 work). Keep `claude/peaceful-gauss-hnrazz` (the
+  festive run's own branch) until that run ends.
+- **22 Dec: festive brief grew** 0.160.3 (tool-led health check), 0.160.4 (diagnostics that see more), 0.160.5 (guard
+  rails) and "Features built ahead" on `claude/features-0161` (onboarding approved; the others on the owner's word).
+
 - **22 Dec: Media Transfers and the screensaver redrawn too** (owner asked): `transfers-v6/tv/01`–`07` (new sheet
   `docs/design/pages/TRANSFERS.md`) and `screensaver-v2/tv/01`–`02` (SETTINGS.md › System › Screensaver); Drive
   "2026-12-22 …". Awaiting the owner's check. Shield home-screen rows: questions put to the owner in words first.
