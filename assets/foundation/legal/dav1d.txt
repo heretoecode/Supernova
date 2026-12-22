@@ -1,4 +1,4 @@
-dav1d 1.5.4
+dav1d 1.5.5
 Exact source: 6c7bee685677fd997a431302be4fea8ea4017606
 
 

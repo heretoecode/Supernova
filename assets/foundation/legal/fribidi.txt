@@ -1,4 +1,4 @@
-FriBidi v1.0.17
+FriBidi v1.0.18
 Exact source: 15393e4937aa95bcf865d92143735746aeb654fa
 
 
