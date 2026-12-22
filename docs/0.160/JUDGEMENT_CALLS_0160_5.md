@@ -19,3 +19,7 @@ Made without stopping for questions. Each can be changed.
 8. **Lengths are rounded to the nearest minute everywhere,** as you decided for the player (R229). A clip of under a
    minute is "1 min".
 9. **A subtitle that can't be copied is left out without a message.** The others arrive; the diagnostics log says it.
+10. **Putting back an older backup sets the newly covered settings to their usual values.** About 20 settings were
+    never in a backup (R296); one made before this version doesn't hold them, so they start fresh.
+11. **The freeze from the random presses is closed without a repair.** The same 2,000 presses gave none the second
+    time, so there was nothing to repair (`HEALTH_CHECK_0160_3.md`).

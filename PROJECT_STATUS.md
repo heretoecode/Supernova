@@ -1,5 +1,14 @@
 # Supernova — project status
 
+**22 December 2026: 0.160.4 (code 1616) SIGNED** by run 51073441145 from conformance run 51064286657 (every test
+passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). Diagnostics that see more: why the
+app was closed, "Since last time", playback per film, network per connection, USB drive health, and the report's limits
+checked on the emulator. Proof `docs/0.160/DONE_CHECKLIST.md`, judgement calls
+`docs/0.160/JUDGEMENT_CALLS_0160_4.md`.
+**Next, in the same run, no stops:** 0.160.5 (guard rails), then the features on their own branch
+`claude/features-0161`, 0.160.6 (diagnostics round two), everything merged and signed as **0.161**, and the deep
+audit.
+
 **22 December 2026: 0.160.3 (code 1615) SIGNED** by run 51063930072 from conformance run 51054105104 (every test
 passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). The health check by tools: the app
 walked and pressed at random on an Android TV emulator (`supernova-health.yml`), strict mode, the deeper code scanners,

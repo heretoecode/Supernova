@@ -31,8 +31,15 @@ without a graphics chip, so its times and memory are for comparing builds, not f
 
 **Random buttons:** 6,000 presses from three fixed seeds, 96 to 98 % of the time inside the app, no crash.
 **One freeze** (seed 2): Home was in front for five seconds without a window taking the remote's keys. The record did
-not say where the app stood; the seed is being played again with that written down, and what it shows is mended in
-0.160.5 under its own issue.
+not say where the app stood, so the same presses were played again with that written down (run 51059638417): 2,000
+presses, no freeze, no crash. Nothing in the app was found to blame; the likeliest cause is the emulator drawing its
+graphics in software. It is not counted as mended, because nothing was; the Shield's own reports would show one, and
+0.160.4 writes down where the app stands if it happens again.
+
+**Later runs** (22 December, 0.160.5's code, run 51066168532): the walk opened every page but one with no leaks and no
+crash. Search was missed because one press to the right along the top bar did nothing. One early run stopped a place
+short of Files in the same way, so it happens now and then. The walk now writes such a press down as a finding of its
+own; the deep audit's runs will show whether it is the app or the emulator.
 
 **Work on the screen's own thread:** 37 places at first, 20 after this build's changes (R286, #118). 0.160.5 moves
 twelve of those (R292, #125). The eight that stay, each a few thousandths of a second on the emulator:

@@ -71,7 +71,12 @@ class Walk:
                 break
             press("left")
         for _ in range(PLACES.index(name)):
+            before = focus()
             press("right")
+            if focus() == before:
+                # Run 22 ended one place short: a press that does nothing is a finding of its own, not a lost page.
+                self.problem(NAMES[name], "a press along the top bar did nothing at " + before)
+                press("right")
         if not arrived(BAR + name):
             self.problem(NAMES[name], "the top bar never reached it; focus is on " + focus())
             return False

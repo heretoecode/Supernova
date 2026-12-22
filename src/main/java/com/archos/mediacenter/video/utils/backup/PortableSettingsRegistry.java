@@ -321,6 +321,7 @@ public final class PortableSettingsRegistry {
                     editor.putFloat(key, ((Number) value).floatValue());
                     break;
                 case LANGUAGES:
+                case NAMES:
                 case PROVIDERS:
                     editor.putStringSet(key, (Set<String>) value);
                     break;

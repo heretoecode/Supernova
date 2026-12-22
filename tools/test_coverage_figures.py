@@ -48,7 +48,7 @@ class CoverageTest(unittest.TestCase):
         kept = json.loads(figures.STORE.read_text())["areas"]
         self.assertEqual({figures.EVERYTHING, *figures.AREAS}, set(kept))
         steps = (ROOT / ".github" / "workflows" / "supernova-0157-conformance.yml").read_text()
-        self.assertRegex(steps, re.compile(r"coverage\.gradle.*supernovaCoverage", re.S))
+        self.assertIn("supernovaCoverage -I .github/build/coverage.gradle", steps)
         self.assertIn("python3 tools/coverage_figures.py", steps)
 
 

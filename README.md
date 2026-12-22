@@ -12,7 +12,7 @@ redesigned player.
 
 ## Current version
 
-**0.160.3** (code 1615), signed 22 December 2026: the health check. What each APK
+**0.160.4** (code 1616), signed 22 December 2026: diagnostics that see more. What each APK
 brought: [`docs/0.159/RELEASE_NOTES.md`](docs/0.159/RELEASE_NOTES.md) and
 [`docs/0.158/RELEASE_NOTES.md`](docs/0.158/RELEASE_NOTES.md) (one section per version).
 

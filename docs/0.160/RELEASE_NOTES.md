@@ -10,7 +10,8 @@ changes, except as fixes. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDG
 - Android is told which code Supernova starts and scrolls with, so it has it ready. On the test
   emulator it made no measurable difference (a cold start took 832 ms without it, 830 ms with it); your next report
   shows whether the Shield does better
-- How much of the code the tests run is measured in every build, and may only go up: COVERAGE_LINE
+- How much of the code the tests run is measured in every build, and may only go up: half of it
+  today, and 84 % of what decides Continue Watching. The network shares have the most left to cover (24 %)
 - None of the app's own tests can reach the internet any more, so none depends on what a website says that day. (One
   test of the media library still asks TMDb on purpose, to notice when its answers change.)
 
@@ -39,7 +40,10 @@ changes, except as fixes. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDG
   R282, #114)
 - Details: the open tab's icon stays black on white while a panel sits over the page (R281, #113)
 
-## 0.160.4 (code 1616) — SIGNED_LINE_0160_4
+## 0.160.4 (code 1616) — signed 22 Dec 2026: diagnostics that see more
+
+Signed by run 51073441145 from conformance run 51064286657 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 Diagnostics that see more (`docs/0.159/BRIEF_FESTIVE_RUN.md`). Nothing on screen changes: everything here is in the
 report, apart from one fix. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_4.md`.
