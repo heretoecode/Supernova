@@ -1,4 +1,4 @@
-HarfBuzz 15.0.0
+HarfBuzz 15.2.0
 Exact source: ed51d202cfd0c29372d3ee056eb0dc715688a410
 
 

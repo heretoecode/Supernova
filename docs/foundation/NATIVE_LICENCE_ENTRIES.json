@@ -25,7 +25,7 @@
   },
   {
     "name": "FFmpeg",
-    "version": "n9.0.2 with reviewed security backports",
+    "version": "n9.1",
     "licence": "LGPL-2.1-or-later",
     "role": "Shared media libraries; LGPL2.1 build, GPL/version3/nonfree disabled",
     "url": "https://ffmpeg.org/legal.html",
@@ -33,7 +33,7 @@
   },
   {
     "name": "OpenSSL",
-    "version": "openssl-4.1.0",
+    "version": "openssl-4.1.1",
     "licence": "Apache-2.0",
     "role": "Static native TLS/crypto with system and bundled trust roots; verification required",
     "url": "https://openssl.org/",
@@ -49,7 +49,7 @@
   },
   {
     "name": "zlib",
-    "version": "v1.3.2 with reviewed security backports",
+    "version": "v1.4",
     "licence": "Zlib",
     "role": "Static subtitle compression support",
     "url": "https://zlib.net/",
@@ -73,7 +73,7 @@
   },
   {
     "name": "FreeType",
-    "version": "VER-2-14-3 with reviewed security backports",
+    "version": "VER-2-15-0",
     "licence": "FTL",
     "role": "Static font parsing/rasterization; FreeType License selected",
     "url": "https://freetype.org/",
@@ -81,7 +81,7 @@
   },
   {
     "name": "FriBidi",
-    "version": "v1.0.17",
+    "version": "v1.0.18",
     "licence": "LGPL-2.1-or-later",
     "role": "Static bidirectional subtitle layout; corresponding source and rebuild recipes supplied",
     "url": "https://github.com/fribidi/fribidi",
@@ -89,7 +89,7 @@
   },
   {
     "name": "HarfBuzz",
-    "version": "15.0.0",
+    "version": "15.2.0",
     "licence": "MIT",
     "role": "Static subtitle text shaping",
     "url": "https://harfbuzz.github.io/",
@@ -97,7 +97,7 @@
   },
   {
     "name": "libunibreak",
-    "version": "libunibreak_8_0",
+    "version": "libunibreak_8_0_1",
     "licence": "Zlib",
     "role": "Static Unicode subtitle line breaking",
     "url": "https://github.com/adah1972/libunibreak",
@@ -121,7 +121,7 @@
   },
   {
     "name": "dav1d",
-    "version": "1.5.4",
+    "version": "1.5.5",
     "licence": "BSD-2-Clause",
     "role": "Shared AV1 decoder",
     "url": "https://code.videolan.org/videolan/dav1d",

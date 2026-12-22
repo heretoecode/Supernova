@@ -357,4 +357,56 @@ frames.push({ name: '16c-new-tag-made', h: 1380, html: careSub('Library Care ›
   frames.push({ name: '18-onboarding-whos-watching', html: h });
 }
 
+
+// 19–22 folder rules (21 Dec, owner approved the proposal): Edit a user › Automatic tagging › Folders.
+// Edit a tag gets the same group; drawn here for a user only.
+const alexRules = (folders, f) => userHead('flower', 'Alex', '14 titles · in Together with Me') +
+  mr({ ic: 't', t: 'Name', v: 'Alex' }) + mr({ ic: 'icons', t: 'Icon', v: 'Flower', chev: true }) +
+  mr({ ic: 'checkc', t: 'Trakt', s: 'Alex\'s own account; tracking off until turned on', q: 'Not connected', chev: true }) +
+  gh('Automatic Tagging') +
+  mr({ ic: 'folder', t: 'Folders', s: 'New videos in these folders become Alex\'s', v: folders, chev: true, f }) +
+  sep() + mr({ ic: 'bin', t: 'Delete Alex' });
+frames.push({ name: '19-automatic-tagging', html: home() + dim + panel(alexRules('None', true)) });
+
+const folderList = (rows) => '<div style="padding:14px 22px 6px;font-size:26px;color:#C9D3E6;line-height:36px">' +
+  'New videos that arrive in these folders become Alex\'s by themselves.</div>' + gh('Alex\'s Folders') + rows +
+  mr({ ic: 'plus', t: 'Add a folder', s: 'Opens the folder picker', f: !rows });
+frames.push({ name: '20-folders-list', html: home() + dim + pop(1868 - PW, 112, PW, alexRules('None', true), 'back') +
+  pop(1868 - PW, 470, PW, folderList('<div class="note" style="padding:6px 22px 14px">No folders yet.</div>')) });
+
+// 21 the one folder picker (RULES §7b), as everywhere: task heading, breadcrumb, Use this folder · Open, New folder.
+{
+  let h = C.top({ open: 'Home', third: 'Documentaries', user: 'person' });
+  h += '<div class="a" style="left:52px;top:130px;font-size:44px;font-weight:500">Choose a folder for Alex</div>' +
+    '<div class="a soft" style="left:52px;top:196px;font-size:27px">Media Drive › <b style="color:#fff;font-weight:500">' +
+    'TV Shows</b></div>';
+  const rows = [['Garden Wars', '2 seasons · 18 videos', true], ['Gardeners\' World', '6 seasons · 140 videos'],
+    ['Harbour Lights', '2 seasons · 16 videos'], ['Northern Lights', '3 seasons · 30 videos'], ['Tidelands', '1 season · 8 videos']];
+  let y = 270;
+  rows.forEach(([t, s2, f], i) => {
+    h += `<div class="a" style="left:52px;top:${y}px;width:1816px;height:128px;border-radius:20px;display:flex;` +
+      `align-items:center;padding:0 28px;gap:28px;${f ? 'background:#F4F6FB;color:#0B0D12' : ''}">${sv('folder', 32)}` +
+      `<div style="flex:1"><div style="font-size:36px">${t}</div><div style="font-size:27px;margin-top:4px;` +
+      `color:${f ? '#3b4250' : '#C9D3E6'}">${s2}</div></div>` +
+      (f ? `${inl('check', 'Use this folder')}${inl2('folder', 'Open')}` : sv('chev', 30, 2)) + '</div>';
+    if (i < rows.length - 1 && !f) {
+      h += `<div class="a" style="left:80px;top:${y + 128}px;width:1760px;height:1px;background:rgba(255,255,255,.1)"></div>`;
+    }
+    y += 128;
+  });
+  h += `<div class="a" style="left:52px;top:${y + 24}px"><span class="btn">${sv('plus', 28)}New folder</span></div>`;
+  frames.push({ name: '21-choose-a-folder', html: h });
+}
+
+// 22 back on the list: the folder added; titles already there become Alex's at once, with Undo.
+{
+  const row = mr({ ic: 'folder', t: 'Garden Wars', s: 'Media Drive › TV Shows · 18 videos', f: true,
+    v: '<span style="display:flex;gap:10px"><span class="btn" style="height:54px;background:#0B0D12;color:#fff;' +
+      `font-size:23px">${sv('minus', 22)}Remove</span></span>` });
+  frames.push({ name: '22-folder-added', html: home() + dim + pop(1868 - PW, 112, PW, alexRules('1 folder'), 'back') +
+    pop(1868 - PW, 470, PW, folderList(row)) +
+    C.undo(1080, 'flower', 'Garden Wars added · 18 videos now Alex\'s',
+      'New videos in it follow by themselves.') });
+}
+
 C.render(`${__dirname}/tv`, frames).then(() => console.log('users done'));

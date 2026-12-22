@@ -55,7 +55,6 @@
     <string name="recently_added_videos">Adicionados recentemente</string>
     <string name="recently_played">Reproduzidos recentemente</string>
     <string name="recently_played_videos">Reproduzidos recentemente</string>
-    <string name="video_lists">Listas de reprodução</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">Externo</string>
     <string name="internal_storage">Interno</string>
@@ -71,12 +70,9 @@
     <string name="network_cling">UPNP (Experimental)</string>
     <string name="root_storage">Armazenamento interno</string>
     <!-- VIDEO -->
-    <string name="videos">Vídeos</string>
     <string name="all_videos">Todos os vídeos</string>
     <string name="not_played_yet_videos">Não reproduzido</string>
     <string name="video_folder">Pastas</string>
-    <string name="movies">Filmes</string>
-    <string name="animes">Animações</string>
     <string name="all_movies">Todos os filmes</string>
     <string name="all_movies_format">Todos os filmes - %d</string>
     <string name="all_animes_format">Filmes de animação - %d</string>
@@ -85,15 +81,8 @@
     <string name="not_watched_movies_format">Não visto - %d</string>
     <string name="not_watched_animes_format">Não visto - %d</string>
     <string name="movies_by_alpha">Filmes por ordem alfabética</string>
-    <string name="movies_by_genre">Filmes por género </string>
-    <string name="movies_by_rating">Filmes por avaliação</string>
-    <string name="movie_collections">Coleções</string>
-    <string name="anime_collections">Coleções \'anime\'</string>
-    <string name="movies_by_year">Filmes por ano</string>
-    <string name="all_tv_shows">Programas de TV</string>
     <string name="all_tvshows">Todos os programas de TV</string>
     <string name="all_animes">Todos os filmes de animação</string>
-    <string name="all_animes_row">Todas as animações</string>
     <string name="all_seasons">Todas as temporadas</string>
     <string name="date_view_week">Semana</string>
     <string name="date_view_month">Mês</string>
@@ -154,8 +143,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">Centro multimédia</string>
     <string name="view_mode">Modo de exibição</string>
-    <string name="switch_to_list">Lista</string>
-    <string name="switch_to_grid">Grelha</string>
     <!-- VideoPlayer -->
     <string name="player_loading_video">A carregar vídeo\u2026</string>
     <string name="player_audio_track_toast">Faixa de áudio:</string>

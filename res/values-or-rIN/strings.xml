@@ -44,25 +44,20 @@
     <string name="info_menu_poster_select">ଅନ୍ୟ ଏକ ପୋଷ୍ଟର୍ ଚୟନ କରନ୍ତୁ</string>
     <string name="info_menu_series_poster_select">ଅନ୍ୟ ଏକ ପୋଷ୍ଟର୍ ଚୟନ କରନ୍ତୁ</string>
     <!-- COVER ROLL -->
-    <string name="video_lists">ଚାଳନତାଲିକା</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">ବହିଃସ୍ଥ</string>
     <string name="internal_storage">ଅନ୍ତଃସ୍ଥ</string>
     <string name="network_guest">ଅତିଥି</string>
     <string name="root_storage">ଅନ୍ତଃ ଷ୍ଟୋରେଜ୍</string>
     <!-- VIDEO -->
-    <string name="videos">ଵିଡ଼ିଓ</string>
     <string name="all_videos">ସବୁ ଵିଡ଼ିଓ</string>
     <string name="video_folder">ଫୋଲ୍ଡର୍</string>
-    <string name="movies">ଚଳଚ୍ଚିତ୍ର</string>
     <string name="all_movies">ସବୁ ଚଳଚ୍ଚିତ୍ର</string>
     <string name="all_movies_format">ସବୁ ଚଳଚ୍ଚିତ୍ର  -  %d</string>
     <string name="all_collections">ସବୁ ସଂଗ୍ରହ</string>
     <string name="all_collections_format">ସବୁ ସଂଗ୍ରହ  -  %d</string>
     <string name="not_watched_movies_format">ଦେଖି ନାହାଁନ୍ତି  -  %d</string>
     <string name="not_watched_animes_format">ଦେଖି ନାହାଁନ୍ତି  -  %d</string>
-    <string name="movie_collections">ସଂଗ୍ରହ</string>
-    <string name="anime_collections">ଅନିମେ ସଂଗ୍ରହ</string>
     <string name="not_watched_tvshows_format">ଦେଖି ନାହାଁନ୍ତି  -  %d</string>
     <string name="not_watched_animeshows_format">ଦେଖି ନାହାଁନ୍ତି  -  %d</string>
     <string name="all_seasons">ସବୁ ଋତୁ</string>
@@ -194,16 +189,10 @@
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="show_all">ସବୁ ଵିଡ଼ିଓ</string>
     <string name="hide_seen">ଦେଖି ନାହାଁନ୍ତି</string>
-    <string name="search_results">ସନ୍ଧାନ ଫଳାଫଳ</string>
-    <string name="no_results_found">କୌଣସି ଫଳାଫଳ ମିଳିଲାନି।</string>
-    <string name="no_results_found_show_helper">ଟିଵି ଶୋ\' ପାଇଁ, \"S01E01\" ପରି ଋତୁ ଓ ଅଧ୍ୟାୟ ଉଲ୍ଲେଖ କରନ୍ତୁ</string>
     <string name="activate_private_mode">ଘରୋଇ ମୋଡ୍ ସକ୍ରିୟ କରିବା</string>
     <string name="deactivate_private_mode">ଘରୋଇ ମୋଡ୍ ନିଷ୍କ୍ରିୟ କରିବା</string>
-    <string name="private_mode_is_on">ଘରୋଇ ମୋଡ୍ ଚାଲୁ ଅଛି</string>
-    <string name="private_mode_is_off">ଘରୋଇ ମୋଡ୍ ବନ୍ଦ ଅଛି</string>
     <string name="private_mode">ଘରୋଇ ମୋଡ୍</string>
     <string name="dont_show_again">ପୁନଃ ଦେଖାନ୍ତୁନି</string>
-    <string name="leanback_browsing" comment="header for network, internal, usb, sdcard">ନେଟୱର୍କ୍ ଓ ଫାଇଲ୍</string>
     <string name="leanback_subtitles_external">ବହିଃସ୍ଥ</string>
     <string name="leanback_posters_header">ପୋଷ୍ଟର୍</string>
     <string name="leanback_season_posters_header">ଋତୁଟିର ପୋଷ୍ଟର୍‌ଗୁଡ଼ା</string>

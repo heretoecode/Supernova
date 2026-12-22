@@ -56,11 +56,8 @@
     <string name="recently_added_videos">Mostanában hozzáadva</string>
     <string name="recently_played">Mostanában lejátszott</string>
     <string name="recently_played_videos">Mostanában lejátszott</string>
-    <string name="new_and_unwatched">Megnézendő</string>
     <string name="new_and_unwatched_videos">Megnézendő</string>
-    <string name="keep_watching">Folytatás</string>
     <string name="keep_watching_videos">Folytatás</string>
-    <string name="video_lists">Lejátszólisták</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">Külső</string>
     <string name="internal_storage">Belső</string>
@@ -76,12 +73,9 @@
     <string name="network_cling">UPNP (kísérleti)</string>
     <string name="root_storage">Belső tárhely</string>
     <!-- VIDEO -->
-    <string name="videos">Videók</string>
     <string name="all_videos">Összes videó</string>
     <string name="not_played_yet_videos">Még nem játszott</string>
     <string name="video_folder">Mappák</string>
-    <string name="movies">Filmek</string>
-    <string name="animes">Animációk</string>
     <string name="all_movies">Összes film</string>
     <string name="all_movies_format">Összes film - %d</string>
     <string name="all_animes_format">Animációs filmek - %d</string>
@@ -90,35 +84,21 @@
     <string name="not_watched_movies_format">Nem látott - %d</string>
     <string name="not_watched_animes_format">Nem látott - %d</string>
     <string name="movies_by_alpha">Filmek cím szerint</string>
-    <string name="movies_by_genre">Filmek műfaj szerint</string>
-    <string name="movies_by_rating">Filmek értékelés szerint</string>
-    <string name="movie_collections">Gyűjtemények</string>
-    <string name="anime_collections">Anime gyűjtemény</string>
-    <string name="movies_by_year">Filmek év szerint</string>
-    <string name="all_tv_shows">Sorozatok</string>
     <string name="all_tvshows">Minden sorozat</string>
     <string name="all_animes">Az összes animációs film</string>
-    <string name="all_animes_row">Az összes animáció</string>
-    <string name="all_animeshows">Az összes animációs sorozat</string>
     <string name="animes_by_alpha">Animációs filmek betűsorrendben</string>
-    <string name="animes_by_genre">Animációs filmek műfaj szerint</string>
     <string name="animes_by_rating">Animációs filmek értékelés szerint</string>
-    <string name="animes_by_year">Animációs filmek év szerint</string>
     <string name="all_tvshows_format">Összes sorozat - %d</string>
     <string name="not_watched_tvshows_format">Nem látott - %d</string>
     <string name="all_animeshows_format">Animációs sorozatok - %d</string>
     <string name="not_watched_animeshows_format">Nem látott - %d</string>
     <string name="all_seasons">Összes évad</string>
     <string name="tvshows_by_alpha">Sorozatok ABC sorrendben</string>
-    <string name="tvshows_by_genre">Sorozatok műfaj szerint</string>
-    <string name="tvshows_by_rating">Sorozatok értékelés szerint</string>
     <string name="animation_shows_by_alpha">Animációs sorozatok betűrendben</string>
-    <string name="episodes_by_date">Epizódok értékelés szerint</string>
     <string name="date_view_week">Hét</string>
     <string name="date_view_month">Hónap</string>
     <string name="date_view_year">Év</string>
     <string name="all_movies_and_tv_shows">Filmek és Sorozatok</string>
-    <string name="non_scraped_videos">Feldolgozatlan videók</string>
     <string name="cannot_open_video">Ezt a videót nem lehet megnyitni</string>
     <string name="confirm_delete">Biztosan törli?</string>
     <string name="deleting">Kérjük, várjon a törlésig…</string>
@@ -223,7 +203,6 @@
     <string name="you_have_no_recently_played_video">Nincs mostanában lejátszott videó</string>
     <string name="you_have_no_video">Nincsenek videók</string>
     <string name="you_have_no_video_yet">Videók keresése&#8230;</string>
-    <string name="you_have_no_movies">Nincsenek filmek</string>
     <string name="you_have_no_animes">Nincs animációs film</string>
     <string name="you_have_no_movie_collections">Nincsenek gyűjtemények</string>
     <string name="you_have_no_anime_collections">Nincs anime gyűjtemény</string>
@@ -247,8 +226,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">Médiaközpont</string>
     <string name="view_mode">Megjelenítési mód</string>
-    <string name="switch_to_list">Lista</string>
-    <string name="switch_to_grid">Rács</string>
     <!-- VideoPlayer -->
     <string name="player_track">Sáv</string>
     <string name="player_loading_video">Videó betöltése\u2026</string>
@@ -357,18 +334,11 @@
     <string name="subtitles_wizard_cache">Gyorsítótár</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">Feliratok lekérése online</string>
-    <string name="toast_subloader_service_unreachable">Felirat webszolgáltatás kiesés</string>
     <string name="dialog_subloader_copying">Feliratok másolása…</string>
-    <string name="dialog_subloader_fails">Felirat nem található ehhez:</string>
-    <string name="dialog_subloader_nonetwork_title">Nincs internetkapcsolat</string>
-    <string name="dialog_subloader_nonetwork_message">Internetkapcsolat szükséges a feliratok letöltéséhez</string>
-    <string name="dialog_subloader_connecting">Csatlakozás a www.opensubtitles.com…</string>
     <string name="opensubtitles_quota_download_remaining">OpenSubtitle letöltési kvóta: %1$d/%2$d maradt</string>
     <string name="dialog_subloader_credentials">Opensubtitles belépési adatok</string>
     <string name="dialog_subloader_credentials_empty">Érvényes felhasználónév és jelszó megadása szükséges!</string>
-    <string name="toast_subloader_credentials_empty">Adja meg az opensubtitles belépési adatait a beállításokban, feliratok letöltéséhez</string>
     <string name="toast_subloader_login_failed">Helytelen opensubtitles belépési adatok, vagy szolgáltatás kiesés</string>
-    <string name="toast_subloader_quota_exceeded">Túllépte az OpenSubtitles felirat-letöltési kvótát</string>
     <string name="opensubtitles_quota_reset_time_remaining">Kvóta visszaállítása %s múlva</string>
     <string name="opensubtitles_summary_user_account">Felhasználói fiók</string>
     <string name="opensubtitles_summary_login_failed">Sikertelen bejelentkezés</string>
@@ -417,16 +387,12 @@
     <string name="ftp_shortcut_list_empty">Könyvjelző létrehozásához a kedvenc távoli mappáihoz, válassza ki a(z) \"%s\" lehetőséget a fenti sávon böngészés közben.</string>
     <string name="indexed_folders">Indexelt mappák</string>
     <string name="ftp_shortcuts">FPT parancsikonok</string>
-    <string name="add_to_indexed_folders">Mappa indexelése</string>
     <string name="add_to_library">Hozzáadás a könyvtárhoz</string>
     <string name="add_all_items_to_library">Az összes videó azonnali hozzáadása a könyvtárhoz?</string>
     <string name="invalid_host">Érvénytelen cím formátum</string>
     <string name="invalid_port">Érvénytelen port formátum</string>
     <string name="invalid_path">Érvénytelen útvonal formátum</string>
     <string name="shortcut_folder_added">%s mappa hozzáadva parancsikonként</string>
-    <string name="indexed_folder_added">%s mappa hozzáadva a könyvtárhoz</string>
-    <string name="remove_from_indexed_folders">Eltávolítás a könyvtárból</string>
-    <string name="indexed_folder_removed">%s mappa eltávolítva a könyvtárból</string>
     <string name="indexed_folders_list_empty">Jelenleg nincs indexelt hálózati mappa.\n\nEgy hálózati mappa tartalmát úgy adhatja hozzá a könyvtárhoz, hogy megnyitja ezt, és rákattint a \"%s\" gombra a legfelső sávon.</string>
     <string name="indexed_folders_list_empty_ftp">Jelenleg nincs indexelt FTP mappa.</string>
     <string name="indexed_folders_list_empty_network">Jelenleg nincs indexelt hálózati mappa.</string>
@@ -583,7 +549,6 @@
     <string name="share_folders_smb_disable_udp_discovery_summary">Kapcsolja ki az UDP felderítést, ha egyes készülékeken ingatag Wi-Fi-t tapasztal (pl. Fire 10 HD).</string>
     <string name="share_folders_smb_disable_mdns_discovery">Az SMB mDNS felderítés kikapcsolása</string>
     <string name="share_folders_smb_disable_mdns_discovery_summary">Kapcsolja ki az mDNS felderítést, ha egyes készülékeken ingatag Wi-Fi-t tapasztal.</string>
-    <string name="connection_abnormally_long">A kapcsolódás szokatlanul hosszúnak tűnik. Szeretnéd visszaállítani?</string>
     <string name="connection_reset">Visszaállítás</string>
     <!-- Info dialog, not indexed file -->
     <string name="video_browser_index_file">Hozzáadás a könyvtárhoz</string>
@@ -597,14 +562,10 @@
     <string name="zipping_library_before_mailing">A könyvtár másolatának tömörítése postázás előtt…</string>
     <string name="zipped_library_mail_subject">Nova videóadatbázis küldése</string>
     <string name="zipped_library_mail_text">Kérjük, írja le a tapasztalt problémát\n\n</string>
-    <string name="sort_mode">Rendezés</string>
     <string name="sort_by_name_asc">Név szerint (a &gt; z)</string>
-    <string name="sort_by_name_desc">Név szerint (z &gt; a)</string>
     <string name="sort_by_release_date_desc">Kiadási dátum szerint (legújabb előbb)</string>
     <string name="sort_by_year_asc">Év szerint (legrégebbi előbb)</string>
     <string name="sort_by_year_desc">Év szerint (legújabb előbb)</string>
-    <string name="sort_by_date_asc">Dátum szerint (legrégebbi előbb)</string>
-    <string name="sort_by_date_desc">Dátum szerint (legújabb előbb)</string>
     <string name="sort_by_duration_asc">Időtartam szerint (legrövidebb előbb)</string>
     <string name="sort_by_duration_desc">Időtartam szerint (leghosszabb előbb)</string>
     <string name="sort_by_genre_asc">Műfaj szerint (a &gt; z)</string>
@@ -617,8 +578,6 @@
     <string name="sort_by_date_premiered_asc">Rendezés premier dátuma szerint (legrégebbi előbb)</string>
     <string name="sort_by_date_aired_desc">Rendezés sugárzási dátum szerint (legújabb előbb)</string>
     <string name="sort_by_recently_added_episode_desc">Mostanában hozzáadott epizódok előbb</string>
-    <string name="sort_by_size_asc">Méret szerint (kisebb előbb)</string>
-    <string name="sort_by_size_desc">Méret szerint (nagyobb előbb)</string>
     <string name="dec_choice_title">Dekóder választása</string>
     <string name="dec_choice_summary">Speciális beállítás, megszakíthatja a videó dekódolását.</string>
     <string name="dec_hw_omx">Hardveres dekódolás (IOMX w/ swbuf)</string>
@@ -739,14 +698,8 @@
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="show_all">Összes videó</string>
     <string name="hide_seen">Nem látott</string>
-    <string name="search_results">Keresési eredmények</string>
-    <string name="no_results_found">Nincs találat.</string>
-    <string name="no_results_found_show_helper">Sorozatok esetén, adja meg az évadot és az epizódot, így \"S01E01\"</string>
-    <string name="leanback_video_info_custom_search_file_hint">"Filmcím vagy Sorozatcím S01E01"</string>
     <string name="activate_private_mode">Privát mód bekapcsolása</string>
     <string name="deactivate_private_mode">Privát mód kikapcsolása</string>
-    <string name="private_mode_is_on">Privát mód BE</string>
-    <string name="private_mode_is_off">Privát mód KI</string>
     <string name="private_mode">Privát mód</string>
     <string name="private_mode_description">Privát módban a következő funkciók nem elérhetőek:\n
         - Lejátszott videók automatikus indexelése és vizsgálata\n
@@ -754,7 +707,6 @@
         - Folytatási pontok\n
         - Trakt szinkronizálás</string>
     <string name="dont_show_again">Ne mutasd többet</string>
-    <string name="leanback_browsing" comment="header for network, internal, usb, sdcard">Hálózat &amp; Fájlok</string>
     <string name="leanback_subtitles_integrated">Beépített</string>
     <string name="leanback_subtitles_external">Külső</string>
     <string name="leanback_posters_header">Poszter</string>
@@ -766,12 +718,9 @@
     <string name="leanback_weblinks_header">Linkek</string>
     <string name="leanback_action_more_details">További részletek</string>
     <string name="leanback_scrap">Leírás lekérése</string>
-    <string name="leanback_scrap_choose_the_description">Leírás kiválasztása</string>
-    <string name="leanback_scrap_choose_the_description_for">"Leírás kiválasztása ehhez: \"%s\""</string>
     <string name="leanback_scrap_searching_tvshow_hint">Sorozat címe</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_legacy_ui">Hagyományos felület</string>
-    <string name="leanback_hint_long_press_on_back">TIPP: a VISSZA gomb hosszan megnyomása bezárja a fájlböngészőt</string>
     <string name="leanback_archos_video_webview">Nova Video WebView</string>
     <string name="file_access_error">A fájlhoz való hozzáférés sikertelen</string>
     <string name="interface_size">Felület mérete</string>
@@ -780,7 +729,6 @@
     <string name="interface_size_small">Kicsi (hdpi)</string>
     <string name="interface_size_standard">Szabványos (xhdpi)</string>
     <string name="interface_size_large">Nagy (xxhdpi)</string>
-    <string name="rescan">Újrafeldolgozás</string>
     <string name="rescan_description">Az indexelt mappák újrafeldolgozása új tartalom hozzáadásához</string>
     <string name="rescan_now">Újrafeldolgozás most</string>
     <string name="rescan_now_description">Kézi újrafeldolgozás</string>
@@ -828,26 +776,22 @@
     <string name="media_library_import_button_confirm">IGEN, TÖRLÉS ÉS FELÜLÍRÁS</string>
     <string name="system">Rendszer</string>
     <string name="keep_setting">Beállítás megjegyzése globálisan</string>
-    <string name="select_sub_file"><![CDATA[Nem található pontos felirat a <font color=#29b6f6><i>%s</i></font><br />fájlhoz, kérjük, próbálja meg a következő listák közül:]]></string>
     <string name="sleep_timer_title">Elalvás időzítő</string>
     <string name="sleep_timer_description">Videó leállítása ennyi idő után: </string>
     <string name="picture_in_picture">Kép a képben</string>
     <string name="cast">Átvitel</string>
     <string name="cast_audio_background">A hang nem fog működni, amíg a Nova Videó Lejátszó a háttérben fut</string>
-    <string name="help_faq">Segítség / GYIK</string>
     <string name="provider_folders">Felhő</string>
     <string name="rate_us">Ha tetszik ez az alkalmazás, kérjük, támogasson minket 5 csillaggal</string>
     <string name="rate_us_title">☆ Támogasson minket</string>
     <string name="create_new_list">Új lista létrehozása</string>
     <string name="add_to_list">Hozzáadás listához</string>
     <string name="no_resume_available">A folytatás jelenleg nem elérhető</string>
-    <string name="no_list_detected">Jelenleg nem található lista. A lista létrehozható új elemek hozzáadásával közvetlenül a videó információiból, vagy szinkronizálható trakt-fiókoddal.</string>
     <string name="remove_from_list">Eltávolítás a listából</string>
     <string name="warning_swdec">Figyelem: hardveres dekódolás kikapcsolva!</string>
     <string name="list_title">Lista címe</string>
     <string name="loading">Betöltés…</string>
     <string name="refreshrate_failed">Hiba a kívánt frissítési érték beállítása közben</string>
-    <string name="sponsor">A Nova támogatása</string>
     <string name="enable_sponsor_title">Nova támogatói link bekapcsolása</string>
     <string name="enable_sponsor_summary">Támogatói link bekapcsolása adományokhoz: minden hozzájárulás segít.</string>
     <string name="hdr_capability">A HDR kijelző tulajdonságai:</string>

@@ -56,7 +56,6 @@
     <string name="recently_added_videos">Προστέθηκαν πρόσφατα</string>
     <string name="recently_played">Έπαιξαν πρόσφατα</string>
     <string name="recently_played_videos">Έπαιξαν πρόσφατα</string>
-    <string name="video_lists">Λίστες αναπαραγωγής</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">Εξωτερικός</string>
     <string name="internal_storage">Εσωτερικός</string>
@@ -72,12 +71,9 @@
     <string name="network_cling">UPNP (Πειραματικό)</string>
     <string name="root_storage">Εσωτερικός αποθηκευτικός χώρος</string>
     <!-- VIDEO -->
-    <string name="videos">Βίντεο</string>
     <string name="all_videos">Όλα τα βίντεο</string>
     <string name="not_played_yet_videos">Δεν παίχτηκε ακόμα</string>
     <string name="video_folder">Φάκελοι</string>
-    <string name="movies">Ταινίες</string>
-    <string name="animes">Κινουμένων Σχέδιων</string>
     <string name="all_movies">Όλες οι ταινίες</string>
     <string name="all_movies_format">Όλες οι ταινίες -  %d</string>
     <string name="all_animes_format">Ταινίες κινουμένων σχεδίων -  %d</string>
@@ -86,35 +82,21 @@
     <string name="not_watched_movies_format">Δεν παρακολουθήθηκε -  %d</string>
     <string name="not_watched_animes_format">Δεν παρακολουθήθηκε -  %d</string>
     <string name="movies_by_alpha">Ταινίες Αλφαβητικά</string>
-    <string name="movies_by_genre">Ταινίες ανά είδος</string>
-    <string name="movies_by_rating">Ταινίες ανά αξιολόγηση</string>
-    <string name="movie_collections">Συλλογές</string>
-    <string name="anime_collections">Συλλογές anime</string>
-    <string name="movies_by_year">Ταινίες ανά έτος</string>
-    <string name="all_tv_shows">Τηλεοπτικές σειρές</string>
     <string name="all_tvshows">Όλες οι τηλεοπτικές σειρές</string>
     <string name="all_animes">Όλες οι ταινίες κινουμένων σχεδίων</string>
-    <string name="all_animes_row">Όλα τα κινούμενα σχέδια</string>
-    <string name="all_animeshows">Όλες οι τηλεοπτικές σειρές κινουμένων σχεδίων</string>
     <string name="animes_by_alpha">Ταινίες κινουμένων σχεδίων αλφαβητικά</string>
-    <string name="animes_by_genre">Ταινίες κινουμένων σχεδίων ανά είδος</string>
     <string name="animes_by_rating">Ταινίες κινουμένων σχεδίων ανα αξιολόγηση</string>
-    <string name="animes_by_year">Ταινίες κινουμένων σχεδίων ανα έτος</string>
     <string name="all_tvshows_format">Όλες οι τηλεοπτικές σειρές -  %d</string>
     <string name="not_watched_tvshows_format">Δεν παρακολουθήθηκε -  %d</string>
     <string name="all_animeshows_format">Τηλεοπτικές σειρές κινούμενων σχεδίων -  %d</string>
     <string name="not_watched_animeshows_format">Δεν παρακολουθήθηκε -  %d</string>
     <string name="all_seasons">Όλοι οι κύκλοι</string>
     <string name="tvshows_by_alpha">Τηλεοπτικές σειρές αλφαβητικά</string>
-    <string name="tvshows_by_genre">Τηλεοπτικές σειρές ανά είδος</string>
-    <string name="tvshows_by_rating">Τηλεοπτικές σειρές ανα αξιολόγηση</string>
     <string name="animation_shows_by_alpha">Τηλεοπτικές σειρές κινούμενων σχεδίων αλφαβητικά</string>
-    <string name="episodes_by_date">Επεισόδια ανά ημερομηνία</string>
     <string name="date_view_week">Εβδομάδα</string>
     <string name="date_view_month">Μήνας</string>
     <string name="date_view_year">Χρονιά</string>
     <string name="all_movies_and_tv_shows">Ταινίες και τηλεοπτικές σειρές</string>
-    <string name="non_scraped_videos">Βίντεο απο τα οποία δεν έχουν ανακτηθεί πληροφορίες</string>
     <string name="cannot_open_video">Αδυναμία ανοίγματος αυτού του βίντεο</string>
     <string name="confirm_delete">Θέλετε πραγματικά να το διαγράψετε;</string>
     <string name="deleting">Παρακαλώ περιμένετε κατά τη διαγραφή…</string>
@@ -215,7 +197,6 @@
     <string name="you_have_no_recently_played_video">Δεν προστέθηκε πρόσφατα βίντεο</string>
     <string name="you_have_no_video">Δεν υπάρχουν βίντεο</string>
     <string name="you_have_no_video_yet">Αναζήτηση για βίντεο&#8230;</string>
-    <string name="you_have_no_movies">Δεν υπάρχουν ταινίες</string>
     <string name="you_have_no_animes">Δεν υπάρχουν ταινίες κινουμένων σχεδίων</string>
     <string name="you_have_no_movie_collections">Καμία συλλογή</string>
     <string name="you_have_no_anime_collections">Δεν υπάρχουν συλλογές anime</string>
@@ -225,8 +206,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">Κέντρο Πολυμέσων</string>
     <string name="view_mode">Λειτουργία προβολής</string>
-    <string name="switch_to_list">Λίστα</string>
-    <string name="switch_to_grid">Πλέγμα</string>
     <!-- VideoPlayer -->
     <string name="player_loading_video">Φόρτωση βίντεο\u2026</string>
     <string name="player_audio_track_toast">Κομμάτι ήχου:</string>
@@ -325,18 +304,11 @@
     <string name="subtitles_wizard_cache">Κρυφή μνήμη</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">Λήψη υποτίτλων από το διαδίκτυο</string>
-    <string name="toast_subloader_service_unreachable">διακοπή της υπηρεσίας web υπότιτλων</string>
     <string name="dialog_subloader_copying">Αντιγραφή υποτίτλων…</string>
-    <string name="dialog_subloader_fails">Δεν βρέθηκαν υπότιτλοι για:</string>
-    <string name="dialog_subloader_nonetwork_title">Δεν υπάρχει σύνδεση στο διαδίκτυο</string>
-    <string name="dialog_subloader_nonetwork_message">Απαιτείται σύνδεση στο διαδίκτυο για τη λήψη υποτίτλων</string>
-    <string name="dialog_subloader_connecting">Σύνδεση στο www.opensubtitles.com…</string>
     <string name="opensubtitles_quota_download_remaining">Όριο λήψης OpenSubtitles: %1$d/%2$d απομένει</string>
     <string name="dialog_subloader_credentials">Πιστοποιητικά Opensubtitles</string>
     <string name="dialog_subloader_credentials_empty">Πρέπει να εισαγάγετε έγκυρο όνομα χρήστη και κωδικό πρόσβασης!</string>
-    <string name="toast_subloader_credentials_empty">Παρέχετε τα διαπιστευτήρια opensubtitles σας στις ρυθμίσεις για να μπορείτε να κατεβάσετε υπότιτλους</string>
     <string name="toast_subloader_login_failed">Εσφαλμένα διαπιστευτήρια opensubtitles ή μη διαθέσιμη υπηρεσία</string>
-    <string name="toast_subloader_quota_exceeded">Υπέρβαση του ορίου λήψης OpenSubtitles</string>
     <string name="opensubtitles_quota_reset_time_remaining">Θα γίνει επαναφορά ορίου σε %s</string>
     <!-- Subtitle Settings Dialog -->
     <string name="subtitle_sample_text">\"δείγμα\"</string>
@@ -377,16 +349,12 @@
     <string name="ftp_shortcut_list_empty">Για να δημιουργήσετε συντομεύσεις στους αγαπημένους σας απομακρυσμένους φακέλους, επιλέξτε \"%s\" στην επάνω γραμμή ενεργειών κατά την περιήγηση σε έναν διακομιστή.</string>
     <string name="indexed_folders">Ευρετήριο φακέλων</string>
     <string name="ftp_shortcuts">Συντομεύσεις FTP</string>
-    <string name="add_to_indexed_folders">Φάκελος ευρετηρίου</string>
     <string name="add_to_library">Προσθήκη στη βιβλιοθήκη</string>
     <string name="add_all_items_to_library">Προσθήκη όλων των βίντεο στη βιβλιοθήκη αμέσως;</string>
     <string name="invalid_host">Μη έγκυρη μορφή διεύθυνσης κεντρικού υπολογιστή</string>
     <string name="invalid_port">Μη έγκυρη μορφή θύρας</string>
     <string name="invalid_path">Μη έγκυρη μορφή διαδρομής</string>
     <string name="shortcut_folder_added">Ο φάκελος %s προστέθηκε ως συντόμευση</string>
-    <string name="indexed_folder_added">Ο φάκελος %s προστέθηκε στη βιβλιοθήκη</string>
-    <string name="remove_from_indexed_folders">Αφαίρεση από τη βιβλιοθήκη</string>
-    <string name="indexed_folder_removed">Ο φάκελος %s αφαιρέθηκε από τη βιβλιοθήκη</string>
     <string name="indexed_folders_list_empty">Δεν υπάρχουν φάκελοι δικτύου προς το παρόν στο ευρετήριο.\n\nΜπορείτε να προσθέσετε το περιεχόμενο ενός φακέλου δικτύου στη βιβλιοθήκη περιηγούμενοι σε αυτόν το φάκελο και επιλέγοντας το \"%s\" στην επάνω γραμμή ενεργειών.</string>
     <string name="indexed_folders_list_empty_ftp">Δεν υπάρχουν φάκελοι ftp προς το παρόν ευρετηριασμένοι.</string>
     <string name="indexed_folders_list_empty_network">Δεν υπάρχουν φάκελοι δικτύου προς το παρόν ευρετηριασμένοι.</string>
@@ -505,13 +473,9 @@
     <string name="network_nfo_parse_summary">Διαβάστε τα αρχεία του Kodi \'.nfo\' κατά τη διάρκεια (επαν)σάρωσης για να συγκεντρώσετε πληροφορίες και αφίσες πολυμέσων.</string>
     <string name="no_email_installed">Δεν βρέθηκε εφαρμογή email</string>
     <string name="zipped_library_mail_text">Παρακαλούμε περιγράψτε το πρόβλημα που αντιμετωπίζετε\n\n</string>
-    <string name="sort_mode">Λειτουργία ταξινόμησης</string>
     <string name="sort_by_name_asc">Ταξινόμηση κατά όνομα (α - ω)</string>
-    <string name="sort_by_name_desc">Ταξινόμηση κατά όνομα (ω - α)</string>
     <string name="sort_by_year_asc">Ταξινόμηση ανά έτος (πρώτα το παλαιότερο)</string>
     <string name="sort_by_year_desc">Ταξινόμηση ανά έτος (πρώτα τα νεότερα)</string>
-    <string name="sort_by_date_asc">Ταξινόμηση κατά ημερομηνία (πρώτα τα παλαιότερα)</string>
-    <string name="sort_by_date_desc">Ταξινόμηση κατά ημερομηνία (πρώτα το νεότερο)</string>
     <string name="sort_by_duration_asc">Ταξινόμηση κατά διάρκεια (πρώτα η μικρότερη)</string>
     <string name="sort_by_duration_desc">Ταξινόμηση κατά διάρκεια (πρώτα η μεγαλύτερη)</string>
     <string name="sort_by_genre_asc">Ταξινόμηση ανά είδος (α &gt; ω)</string>
@@ -600,14 +564,8 @@
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="show_all">Όλα τα βίντεο</string>
     <string name="hide_seen">Δεν έχει προβληθεί</string>
-    <string name="search_results">Αποτελέσματα αναζήτησης</string>
-    <string name="no_results_found">Δεν βρέθηκαν αποτελέσματα.</string>
-    <string name="no_results_found_show_helper">Για τηλεοπτική εκπομπή, καθορίστε σεζόν και επεισόδιο, όπως \"S01E01\"</string>
-    <string name="leanback_video_info_custom_search_file_hint">"Τίτλος ταινίας ή σειράς S01E01"</string>
     <string name="activate_private_mode">Ενεργοποίηση ιδιωτικής λειτουργίας</string>
     <string name="deactivate_private_mode">Απενεργοποίηση ιδιωτικής λειτουργίας</string>
-    <string name="private_mode_is_on">Η ιδιωτική λειτουργία είναι ενεργή</string>
-    <string name="private_mode_is_off">Η ιδιωτική λειτουργία είναι ανενεργή</string>
     <string name="private_mode">Ιδιωτική λειτουργία</string>
     <string name="private_mode_description">Όταν βρίσκεστε σε ιδιωτική λειτουργία, τα ακόλουθα χαρακτηριστικά είναι απενεργοποιημένα:\n
         - Αυτόματο ευρετηρίο και αυτόματη απόσυρση των βίντεο που παίχτηκαν\n
@@ -615,7 +573,6 @@
         - Συνέχιση σημείου\n
         - Συγχρονισμός Trakt</string>
     <string name="dont_show_again">Να μην εμφανιστεί ξανά</string>
-    <string name="leanback_browsing" comment="header for network, internal, usb, sdcard">Δίκτυο &amp; Αρχεία</string>
     <string name="leanback_subtitles_integrated">Ενσωματωμένοι</string>
     <string name="leanback_subtitles_external">Εξωτερικοί</string>
     <string name="leanback_posters_header">Αφίσες</string>
@@ -627,19 +584,15 @@
     <string name="leanback_weblinks_header">Σύνδεσμοι</string>
     <string name="leanback_action_more_details">Περισσότερες λεπτομέρειες</string>
     <string name="leanback_scrap">Λήψη πληροφοριών</string>
-    <string name="leanback_scrap_choose_the_description">Επιλογή πληροφοριών</string>
-    <string name="leanback_scrap_choose_the_description_for">"Επιλέξτε πληροφορίες για το \"%s\""</string>
     <string name="leanback_scrap_searching_tvshow_hint">Όνομα της τηλεοπτικής εκπομπής</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_legacy_ui">Παλαιού τύπου διεπαφή</string>
-    <string name="leanback_hint_long_press_on_back">HINT: παρατεταμένο πάτημα στο πλήκτρο BACK κλείνει το πρόγραμμα περιήγησης αρχείων</string>
     <string name="leanback_archos_video_webview">Nova Video WebView</string>
     <string name="file_access_error">Δεν ήταν δυνατή η πρόσβαση στο αρχείο</string>
     <string name="interface_size_very_small">Πολύ μικρό (mdpi)</string>
     <string name="interface_size_small">Μικρό (hdpi)</string>
     <string name="interface_size_standard">Κανονικό (xhdpi)</string>
     <string name="interface_size_large">Μεγάλο (xxhdpi)</string>
-    <string name="rescan">Επανασάρωση</string>
     <string name="rescan_description">Επανασάρωση φακέλων ευρετηρίου για προσθήκη νέου περιεχομένου στη βιβλιοθήκη</string>
     <string name="rescan_now">Επανασάρωση τώρα</string>
     <string name="rescan_now_description">Χειροκίνητη επανασάρωση</string>
@@ -680,26 +633,22 @@
     <string name="db_export_in_progress">Εξαγωγή της βάσης δεδομένων σε εξέλιξη</string>
     <string name="system">Σύστημα</string>
     <string name="keep_setting">Καθολική διατηρήση αυτής της ρύθμισης</string>
-    <string name="select_sub_file"><![CDATA[Ακριβείς υπότιτλοι δε βρέθηκαν για το αρχείο <font color=#29b6f6><i>%s</i></font><br />Παρακαλώ δοκιμάστε μεταξύ αυτών:]]></string>
     <string name="sleep_timer_title">Xρονοδιακόπτης ύπνου</string>
     <string name="sleep_timer_description">Διακοπή βίντεο μετά: </string>
     <string name="picture_in_picture">Εικόνα σε Εικόνα</string>
     <string name="cast">Μετάδοση</string>
     <string name="cast_audio_background">Ο ήχος δεν θα λειτουργεί όσο το Nova Video Player βρίσκεται στο παρασκήνιο</string>
-    <string name="help_faq">Βοήθεια / Συχνές Ερωτήσεις</string>
     <string name="provider_folders">Cloud</string>
     <string name="rate_us">Αν σας αρέσει αυτή η εφαρμογή, παρακαλούμε να μας υποστηρίξετε αξιολογώντας μας 5 αστέρια</string>
     <string name="rate_us_title">☆ Υποστηρίξτε μας</string>
     <string name="create_new_list">Δημιουργία νέας λίστας</string>
     <string name="add_to_list">Προσθήκη σε λίστα</string>
     <string name="no_resume_available">Επι του παρόντος δεν υπάρχει δυνατότητα συνέχισης</string>
-    <string name="no_list_detected">Δεν εντοπίστηκε καμία λίστα. Η λίστα μπορεί να δημιουργηθεί με την προσθήκη νέων στοιχείων απευθείας από πληροφορίες βίντεο, ή μπορεί να συγχρονιστεί με το λογαριασμό σας στο Trakt.</string>
     <string name="remove_from_list">Αφαίρεση από τη λίστα</string>
     <string name="warning_swdec">Προειδοποίηση: η αποκωδικοποίηση υλικού απενεργοποιήθηκε!</string>
     <string name="list_title">Τίτλος λίστας</string>
     <string name="loading">Φόρτωση…</string>
     <string name="refreshrate_failed">Αποτυχία ορισμού επιθυμητού ρυθμού ανανέωσης</string>
-    <string name="sponsor">Χορηγία Nova</string>
     <string name="enable_sponsor_title">Ενεργοποίηση συνδέσμου χορηγίας Nova</string>
     <string name="enable_sponsor_summary">Ενεργοποίηση συνδέσμου χορηγίας για δωρεές: κάθε συνεισφορά βοηθά.</string>
     <string name="upgrade_info">Πληροφορίες αναβάθμισης</string>

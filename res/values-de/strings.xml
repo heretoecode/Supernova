@@ -56,11 +56,8 @@
     <string name="recently_added_videos">Kürzlich hinzugefügt</string>
     <string name="recently_played">Kürzlich abgespielt</string>
     <string name="recently_played_videos">Kürzlich abgespielt</string>
-    <string name="new_and_unwatched">Neu zum Ansehen</string>
     <string name="new_and_unwatched_videos">Neu zum Ansehen</string>
-    <string name="keep_watching">Weiter ansehen</string>
     <string name="keep_watching_videos">Weiter ansehen</string>
-    <string name="video_lists">Wiedergabelisten</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">Extern</string>
     <string name="internal_storage">Intern</string>
@@ -76,12 +73,9 @@
     <string name="network_cling">UPnP (experimentell)</string>
     <string name="root_storage">Interner Speicher</string>
     <!-- VIDEO -->
-    <string name="videos">Videos</string>
     <string name="all_videos">Alle Videos</string>
     <string name="not_played_yet_videos">Noch nicht angesehen</string>
     <string name="video_folder">Ordner</string>
-    <string name="movies">Filme</string>
-    <string name="animes">Animationen</string>
     <string name="all_movies">Alle Filme</string>
     <string name="all_movies_format">Alle Filme  -  %d</string>
     <string name="all_animes_format">Animationsfilme -  %d</string>
@@ -90,35 +84,21 @@
     <string name="not_watched_movies_format">Nicht angesehen -  %d</string>
     <string name="not_watched_animes_format">Nicht angesehen -  %d</string>
     <string name="movies_by_alpha">Filme alphabetisch</string>
-    <string name="movies_by_genre">Filme nach Genre</string>
-    <string name="movies_by_rating">Filme nach Bewertung</string>
-    <string name="movie_collections">Sammlungen</string>
-    <string name="anime_collections">Animationssammlungen</string>
-    <string name="movies_by_year">Filme nach Jahr</string>
-    <string name="all_tv_shows">TV-Serien</string>
     <string name="all_tvshows">Alle TV-Serien</string>
     <string name="all_animes">Alle Animationsfilme</string>
-    <string name="all_animes_row">Alle Animationen</string>
-    <string name="all_animeshows">Alle Animationsserien</string>
     <string name="animes_by_alpha">Animationsfilme alphabetisch</string>
-    <string name="animes_by_genre">Animationsfilme nach Genre</string>
     <string name="animes_by_rating">Animationsfilme nach Bewertung</string>
-    <string name="animes_by_year">Animationsfilme nach Jahr</string>
     <string name="all_tvshows_format">Alle TV-Serien -  %d</string>
     <string name="not_watched_tvshows_format">Nicht angesehen -  %d</string>
     <string name="all_animeshows_format">Animationsserien  -  %d</string>
     <string name="not_watched_animeshows_format">Nicht angesehen -  %d</string>
     <string name="all_seasons">Alle Staffeln</string>
     <string name="tvshows_by_alpha">TV-Serien alphabetisch</string>
-    <string name="tvshows_by_genre">TV-Serien nach Genre</string>
-    <string name="tvshows_by_rating">TV-Serien nach Bewertung</string>
     <string name="animation_shows_by_alpha">Animationsserien alphabetisch</string>
-    <string name="episodes_by_date">Episoden nach Datum</string>
     <string name="date_view_week">Woche</string>
     <string name="date_view_month">Monat</string>
     <string name="date_view_year">Jahr</string>
     <string name="all_movies_and_tv_shows">Filme und TV-Serien</string>
-    <string name="non_scraped_videos">Nicht gescrapte Videos</string>
     <string name="non_scraped_videos_format">Nicht gescrapte Videos - %d</string>
     <string name="cannot_open_video">Dieses Video kann nicht geöffnet werden</string>
     <string name="confirm_delete">Möchten Sie dies wirklich löschen?</string>
@@ -224,7 +204,6 @@
     <string name="you_have_no_recently_played_video">Kein kürzlich gespieltes Video</string>
     <string name="you_have_no_video">Keine Videos</string>
     <string name="you_have_no_video_yet">Suche nach Videos&#8230;</string>
-    <string name="you_have_no_movies">Keine Filme</string>
     <string name="you_have_no_animes">Keine Animationsfilme</string>
     <string name="you_have_no_movie_collections">Keine Sammlungen</string>
     <string name="you_have_no_anime_collections">Keine Animationssammlungen</string>
@@ -248,8 +227,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">Media-Center</string>
     <string name="view_mode">Anzeigemodus</string>
-    <string name="switch_to_list">Liste</string>
-    <string name="switch_to_grid">Raster</string>
     <!-- VideoPlayer -->
     <string name="player_track">Track</string>
     <string name="player_loading_video">Laden des Videos\u2026</string>
@@ -365,18 +342,11 @@
     <string name="subtitles_wizard_cache">Cache</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">Untertitel online erhalten</string>
-    <string name="toast_subloader_service_unreachable">Ausfall des Untertitel-Webdienstes</string>
     <string name="dialog_subloader_copying">Kopieren von Untertiteln …</string>
-    <string name="dialog_subloader_fails">Untertitel nicht gefunden für:</string>
-    <string name="dialog_subloader_nonetwork_title">Keine Internetverbindung</string>
-    <string name="dialog_subloader_nonetwork_message">Für das Herunterladen von Untertiteln ist eine Internetverbindung erforderlich</string>
-    <string name="dialog_subloader_connecting">Verbindung zum opensubtitles-Dienst herstellen …</string>
     <string name="opensubtitles_quota_download_remaining">OpenSubtitles-Download-Quote: %1$d/%2$d verbleibend</string>
     <string name="dialog_subloader_credentials">Opensubtitles-Anmeldedaten</string>
     <string name="dialog_subloader_credentials_empty">Sie müssen einen gültigen Benutzernamen und Passwort angeben!</string>
-    <string name="toast_subloader_credentials_empty">Geben Sie Ihre opensubtitles-Anmeldedaten in den Einstellungen an, um weitere Untertitel herunterladen zu können</string>
     <string name="toast_subloader_login_failed">Falsche opensubtitles-Anmeldedaten oder Dienst nicht verfügbar</string>
-    <string name="toast_subloader_quota_exceeded">OpenSubtitles-Download-Quote überschritten</string>
     <string name="opensubtitles_quota_reset_time_remaining">Quote zurückgesetzt in %s</string>
     <string name="opensubtitles_summary_anonymous">Anonym</string>
     <string name="opensubtitles_summary_user_account">Benutzerkonto</string>
@@ -428,16 +398,12 @@
     <string name="ftp_shortcut_list_empty">Um Shortcuts zu Ihren bevorzugten Remote-Ordnern zu erstellen, wählen Sie „%s“ in der oberen Aktionsleiste aus, wenn Sie einen Server durchsuchen.</string>
     <string name="indexed_folders">Indexierte Ordner</string>
     <string name="ftp_shortcuts">FTP-Shortcuts</string>
-    <string name="add_to_indexed_folders">Ordner indexieren</string>
     <string name="add_to_library">Zu Bibliothek hinzufügen</string>
     <string name="add_all_items_to_library">Alle Videos sofort zur Bibliothek hinzufügen?</string>
     <string name="invalid_host">Kein gültiges Host-Adressformat</string>
     <string name="invalid_port">Kein gültiges Port-Format</string>
     <string name="invalid_path">Kein gültiges Pfad-Format</string>
     <string name="shortcut_folder_added">Ordner %s als Shortcut hinzugefügt</string>
-    <string name="indexed_folder_added">%s wurde zur Bibliothek hinzugefügt</string>
-    <string name="remove_from_indexed_folders">Ordner aus Bibliothek entfernen</string>
-    <string name="indexed_folder_removed">Ordner %s aus Bibliothek entfernt</string>
     <string name="indexed_folders_list_empty">Es sind derzeit keine Netzwerkordner indexiert.\n\nSie können den Inhalt eines Netzwerkordners zur Bibliothek hinzufügen, indem Sie zu diesem Ordner navigieren und „%s“ in der oberen Aktionsleiste auswählen.</string>
     <string name="indexed_folders_list_empty_ftp">Derzeit sind keine FTP-Ordner indexiert.</string>
     <string name="indexed_folders_list_empty_network">Derzeit sind keine Netzwerkordner indexiert.</string>
@@ -600,7 +566,6 @@
     <string name="share_folders_smb_disable_udp_discovery_summary">UDP-Erkennung deaktivieren, wenn instabiles Wi-Fi auf einigen Geräten (z.B. Fire 10 HD) besteht.</string>
     <string name="share_folders_smb_disable_mdns_discovery">SMB mDNS-Erkennung deaktivieren</string>
     <string name="share_folders_smb_disable_mdns_discovery_summary">mDNS-Erkennung deaktivieren, wenn instabiles Wi-Fi auf einigen Geräten besteht.</string>
-    <string name="connection_abnormally_long">Die Verbindung dauert ungewöhnlich lange. Möchtest Du sie zurücksetzen?</string>
     <string name="connection_reset">Zurücksetzen</string>
     <!-- Info dialog, not indexed file -->
     <string name="video_browser_index_file">Zu Bibliothek hinzufügen</string>
@@ -614,14 +579,10 @@
     <string name="zipping_library_before_mailing">Zippen einer Kopie der Bibliothek vor dem Versenden &#8230;</string>
     <string name="zipped_library_mail_subject">Nova Video Database-Dump</string>
     <string name="zipped_library_mail_text">Bitte beschreiben Sie das Problem, das bei Ihnen auftritt\n\n</string>
-    <string name="sort_mode">Sortiermodus</string>
     <string name="sort_by_name_asc">Sortieren nach Name (a - z)</string>
-    <string name="sort_by_name_desc">Sortieren nach Name (z - a)</string>
     <string name="sort_by_release_date_desc">Nach Erscheinungsdatum sortieren (neueste zuerst)</string>
     <string name="sort_by_year_asc">Sortieren nach Jahr (älteste zuerst)</string>
     <string name="sort_by_year_desc">Sortieren nach Jahr (neueste zuerst)</string>
-    <string name="sort_by_date_asc">Sortieren nach Datum (älteste zuerst)</string>
-    <string name="sort_by_date_desc">Sortieren nach Datum (neueste zuerst)</string>
     <string name="sort_by_duration_asc">Sortieren nach Dauer (kürzeste zuerst)</string>
     <string name="sort_by_duration_desc">Sortieren nach Dauer (längeste zuerst)</string>
     <string name="sort_by_genre_asc">Sortieren nach Genre (a &gt; z)</string>
@@ -634,8 +595,6 @@
     <string name="sort_by_date_premiered_asc">Sortieren nach Datum der Erstausstrahlung (älteste zuerst)</string>
     <string name="sort_by_date_aired_desc">Sortieren nach Datum der Ausstrahlung (neueste zuerst)</string>
     <string name="sort_by_recently_added_episode_desc">Kürzlich hinzugefügte Episoden zuerst</string>
-    <string name="sort_by_size_asc">Sortieren nach Datum (älteste zuerst)</string>
-    <string name="sort_by_size_desc">Sortieren nach Größe (größte zuerst)</string>
     <string name="dec_choice_title">Decoder wählen</string>
     <string name="dec_choice_summary">Erweiterte Einstellungen, kann Video-Decodierung unterbrechen.</string>
     <string name="dec_hw_omx">Hardware-Decodierung (IOMX w/ swbuf)</string>
@@ -785,14 +744,8 @@
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="show_all">Alle Videos</string>
     <string name="hide_seen">Nicht angeschaut</string>
-    <string name="search_results">Suchergebnisse</string>
-    <string name="no_results_found">Keine Ergebnisse gefunden.</string>
-    <string name="no_results_found_show_helper">Für TV-Serien geben Sie Staffel und Episode an, z. B. „S01E01“</string>
-    <string name="leanback_video_info_custom_search_file_hint">"Filmname oder Serienname S01E01"</string>
     <string name="activate_private_mode">Privaten Modus aktivieren</string>
     <string name="deactivate_private_mode">Privaten Modus deaktivieren</string>
-    <string name="private_mode_is_on">Privater Modus ist EIN</string>
-    <string name="private_mode_is_off">Privater Modus ist AUS</string>
     <string name="private_mode">Privater Modus</string>
     <string name="private_mode_description">Im privaten Modus sind die folgenden Features deaktiviert:\n-
         - Auto-Indexierung und Auto-Scrapping der abgespielten Videos\n
@@ -800,7 +753,6 @@
         - Wiederaufnahmepunkt\n
         - Trakt-Synchronisation</string>
     <string name="dont_show_again">Nicht erneut anzeigen</string>
-    <string name="leanback_browsing" comment="header for network, internal, usb, sdcard">Netzwerk &amp; Dateien</string>
     <string name="leanback_subtitles_integrated">Integriert</string>
     <string name="leanback_subtitles_external">Extern</string>
     <string name="leanback_posters_header">Poster</string>
@@ -812,12 +764,9 @@
     <string name="leanback_weblinks_header">Links</string>
     <string name="leanback_action_more_details">Mehr Details</string>
     <string name="leanback_scrap">Info erhalten</string>
-    <string name="leanback_scrap_choose_the_description">Info wählen</string>
-    <string name="leanback_scrap_choose_the_description_for">"Info für \"%s\" wählen"</string>
     <string name="leanback_scrap_searching_tvshow_hint">Name der TV-Serie</string>
     <string name="leanback_unscrap">Beschreibung löschen</string>
     <string name="leanback_legacy_ui">Legacy-Interface</string>
-    <string name="leanback_hint_long_press_on_back">TIPP: Langes Drücken der Zurück-Taste schließt den Dateibrowser</string>
     <string name="leanback_archos_video_webview">Nova Video WebView</string>
     <string name="file_access_error">Es ist nicht gelungen, auf die Datei zuzugreifen</string>
     <string name="always_leanback_on_tv">Immer in der TV-Benutzeroberfläche starten</string>
@@ -828,7 +777,6 @@
     <string name="interface_size_small">Klein (Hdpi)</string>
     <string name="interface_size_standard">Standard (Xhdpi)</string>
     <string name="interface_size_large">Groß (Xxhdpi)</string>
-    <string name="rescan">Erneut scannen</string>
     <string name="rescan_description">Indexierte Ordner erneut scannen, um der Bibliothek neue Inhalte hinzuzufügen</string>
     <string name="rescan_now">Jetzt erneut scannen</string>
     <string name="rescan_now_description">Manueller Rescan</string>
@@ -891,27 +839,22 @@
     <string name="media_library_import_button_confirm">JA, LÖSCHEN UND ERSETZEN</string>
     <string name="system">System</string>
     <string name="keep_setting">Diese Einstellung global beibehalten</string>
-    <string name="select_sub_file"><![CDATA[Exakte Untertitel für Datei <font color=#29b6f6><i>%s</i></font><br /> nicht gefunden. Bitte versuchen Sie es unter dieser Liste:]]></string>
     <string name="sleep_timer_title">Sleep-Timer</string>
     <string name="sleep_timer_description">Video stoppen nach: </string>
     <string name="picture_in_picture">Bild-in-Bild</string>
     <string name="cast">Cast</string>
     <string name="cast_audio_background">Sound funktioniert nicht, wenn Nova Video Player im Hintergrund ist</string>
-    <string name="help_faq">Hilfe / FAQ</string>
     <string name="provider_folders">Cloud</string>
     <string name="rate_us">Wenn Sie diese App mögen, unterstützen Sie uns bitte, indem Sie uns mit 5 Sternen bewerten</string>
     <string name="rate_us_title">☆ Uns unterstützen</string>
     <string name="create_new_list">Neue Liste erstellen</string>
     <string name="add_to_list">Zu Liste hinzufügen</string>
     <string name="no_resume_available">Derzeit kein Fortsetzen verfügbar</string>
-    <string name="no_list_detected">Derzeit wird keine Liste erkannt. Die Liste kann durch Hinzufügen neuer Elemente direkt aus den Videoinformationen erstellt oder mit Ihrem Trakt-Konto synchronisiert werden.</string>
-    <string name="not_available_during_media_scanning">Nicht verfügbar während des Medien-Scans.</string>
     <string name="remove_from_list">Aus Liste entfernen</string>
     <string name="warning_swdec">Warnung: Hardware-Decodierung deaktiviert!</string>
     <string name="list_title">Listenname</string>
     <string name="loading">Laden …</string>
     <string name="refreshrate_failed">Gewünschte Aktualisierungsrate konnte nicht festgelegt werden</string>
-    <string name="sponsor">Sponsor Nova</string>
     <string name="enable_sponsor_title">Nova Sponsor-Link aktivieren</string>
     <string name="enable_sponsor_summary">Sponsor-Link für Spenden aktivieren: Jeder Beitrag hilft.</string>
     <string name="hdr_capability">HDR-Bildschirmfunktionen:</string>
