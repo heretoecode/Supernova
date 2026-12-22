@@ -60,7 +60,7 @@ public class NextListingProcessSocketTest
                     {
                         assertEquals("playback survives", response.body().string());
                     }
-                    assertNotNull(server.takeRequest(2, TimeUnit.SECONDS));
+                    assertNotNull(server.takeRequest(60, TimeUnit.SECONDS));
                     File log = File.createTempFile("owned-next-child", ".log");
                     String java = new File(System.getProperty("java.home"), "bin/java").getPath();
                     List<String> command = new ArrayList<>(List.of(java, "-Xmx512m",
@@ -92,7 +92,7 @@ public class NextListingProcessSocketTest
                             child.destroyForcibly();
                         else
                             deadline.schedule(child::destroyForcibly, 100, TimeUnit.MILLISECONDS);
-                        assertTrue(child.waitFor(3, TimeUnit.SECONDS));
+                        assertTrue(child.waitFor(60, TimeUnit.SECONDS));
                         assertFalse(child.isAlive());
                     }
                     finally

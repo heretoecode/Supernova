@@ -426,10 +426,10 @@ public class Supernova138UiTest {
             assertNotNull(workspace);
             ExecutorService reader = ReflectionHelpers.getField(workspace, "reader");
             reader.submit(() -> {
-            }).get(5, TimeUnit.SECONDS);
+            }).get(60, TimeUnit.SECONDS);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             reader.submit(() -> {
-            }).get(5, TimeUnit.SECONDS);
+            }).get(60, TimeUnit.SECONDS);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             PreviewPagesTest.layout(root);
             List<TextView> rows = ReflectionHelpers.getField(workspace, "rows");

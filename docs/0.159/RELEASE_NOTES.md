@@ -1,6 +1,9 @@
 # Supernova 0.159 release notes
 
-## 0.159.6 (code 1612) — SIGNED_LINE_6
+## 0.159.6 (code 1612) — signed 22 Dec 2026: the engine build
+
+Signed by run 51010885580 from conformance run 51002121066 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 Step 2 of `BRIEF_FESTIVE_RUN.md`: the engine build. The playback engine is NOVA's of 18 Dec with Supernova's own
 changes, rebuilt from source. Proof in `DONE_CHECKLIST.md` › 0.159.6; judgement calls in `JUDGEMENT_CALLS_0159_6.md`.

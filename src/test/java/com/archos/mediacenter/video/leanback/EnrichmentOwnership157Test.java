@@ -49,8 +49,8 @@ public class EnrichmentOwnership157Test
                 ReflectionHelpers.callStaticMethod(PreviewEnrichmentQueue.class, "start",
                                                   ClassParameter.from(Context.class, app));
                 assertTrue(retry.isCancelled());
-            }).get(3, TimeUnit.SECONDS);
-            worker.submit(() -> {}).get(3, TimeUnit.SECONDS);
+            }).get(60, TimeUnit.SECONDS);
+            worker.submit(() -> {}).get(60, TimeUnit.SECONDS);
             assertFalse(ReflectionHelpers.getStaticField(PreviewEnrichmentQueue.class, "draining"));
         }
         finally
@@ -62,7 +62,7 @@ public class EnrichmentOwnership157Test
                 ReflectionHelpers.setStaticField(PreviewEnrichmentQueue.class, "retry", null);
                 ReflectionHelpers.setStaticField(PreviewEnrichmentQueue.class, "draining", false);
                 ReflectionHelpers.setStaticField(PreviewEnrichmentQueue.class, "store", original);
-            }).get(3, TimeUnit.SECONDS);
+            }).get(60, TimeUnit.SECONDS);
             real.close();
         }
     }

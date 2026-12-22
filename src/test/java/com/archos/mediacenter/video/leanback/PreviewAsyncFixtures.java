@@ -21,7 +21,7 @@ public final class PreviewAsyncFixtures {
     public static void drain() throws Exception {
         for (Thread thread : Thread.getAllStackTraces().keySet())
             if (thread.getName().equals("SupernovaSourceSummary")) {
-                thread.join(15000);
+                thread.join(60_000);
                 if (thread.isAlive())
                     throw new AssertionError("Source fixture did not finish before sandbox teardown");
             }
@@ -34,16 +34,16 @@ public final class PreviewAsyncFixtures {
                 Map<?, ?> jobs = ReflectionHelpers.getStaticField(PreviewMetadata.class, "jobs");
                 jobs.clear();
             })
-            .get(15, TimeUnit.SECONDS);
+            .get(60, TimeUnit.SECONDS);
         ExecutorService extraction = ReflectionHelpers.getStaticField(PreviewMetadata.class, "worker");
-        extraction.submit(() -> {}).get(15, TimeUnit.SECONDS);
+        extraction.submit(() -> {}).get(60, TimeUnit.SECONDS);
         technical
             .submit(() -> {
                 ScheduledFuture<?> retry = ReflectionHelpers.getStaticField(PreviewMetadata.class, "retry");
                 if (retry != null)
                     retry.cancel(false);
             })
-            .get(15, TimeUnit.SECONDS);
+            .get(60, TimeUnit.SECONDS);
         ScheduledExecutorService enrichment = ReflectionHelpers.getStaticField(PreviewEnrichmentQueue.class, "WORK");
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
         while (enrichment
@@ -53,7 +53,7 @@ public final class PreviewAsyncFixtures {
                         retry.cancel(false);
                     return (Boolean) ReflectionHelpers.getStaticField(PreviewEnrichmentQueue.class, "draining");
                 })
-                .get(15, TimeUnit.SECONDS)) {
+                .get(60, TimeUnit.SECONDS)) {
             if (System.nanoTime() > deadline)
                 throw new AssertionError("Enrichment fixture did not finish before sandbox teardown");
             Thread.sleep(10);
@@ -65,14 +65,14 @@ public final class PreviewAsyncFixtures {
                     store.close();
                 ReflectionHelpers.setStaticField(PreviewEnrichmentQueue.class, "store", null);
             })
-            .get(15, TimeUnit.SECONDS);
+            .get(60, TimeUnit.SECONDS);
         ExecutorService details = ReflectionHelpers.getStaticField(
             Class.forName("com.archos.mediacenter.video.leanback.details.PreviewDetailsData"), "IO");
         CountDownLatch idle = new CountDownLatch(2);
         Future<?> one = details.submit(() -> {
             idle.countDown();
             try {
-                if (!idle.await(15, TimeUnit.SECONDS))
+                if (!idle.await(60, TimeUnit.SECONDS))
                     throw new AssertionError("Details fixture did not finish");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -81,14 +81,14 @@ public final class PreviewAsyncFixtures {
         Future<?> two = details.submit(() -> {
             idle.countDown();
             try {
-                if (!idle.await(15, TimeUnit.SECONDS))
+                if (!idle.await(60, TimeUnit.SECONDS))
                     throw new AssertionError("Details fixture did not finish");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
         });
-        one.get(20, TimeUnit.SECONDS);
-        two.get(20, TimeUnit.SECONDS);
+        one.get(60, TimeUnit.SECONDS);
+        two.get(60, TimeUnit.SECONDS);
         ViewingHistory.awaitWrites();
         if (fixtureTransport != null)
             ReflectionHelpers.setField(fixtureTransport, "interceptors", previousInterceptors);

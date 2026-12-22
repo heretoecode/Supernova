@@ -368,6 +368,7 @@ public class PlayerActivity extends AppCompatActivity
     private Uri mUri;
     /** Subtitles › Also translate other languages (Experimental): the foreign-parts file shown with the chosen one. */
     private ForeignPartsOverlay mForeignParts;
+    private int mForeignPartsAsked;
     private Uri mStreamingUri;
     private String mTitle;
     Map<String, String> mExtraMap = null;
@@ -4501,12 +4502,15 @@ public class PlayerActivity extends AppCompatActivity
         {
             chosen = null;
         }
-        mForeignParts = ForeignPartsOverlay.start((ViewGroup)mRootView, mUri, chosen,
-                                                  () -> mPlayer == null ? 0 : mPlayer.getCurrentPosition());
+        int asked = mForeignPartsAsked;
+        ForeignPartsOverlay.start((ViewGroup)mRootView, mUri, chosen,
+                                  () -> mPlayer == null ? 0 : mPlayer.getCurrentPosition(),
+                                  () -> asked == mForeignPartsAsked, overlay -> mForeignParts = overlay);
     }
 
     private void stopForeignParts()
     {
+        mForeignPartsAsked++;
         if (mForeignParts != null)
         {
             mForeignParts.stop();

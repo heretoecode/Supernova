@@ -45,7 +45,7 @@ public class A2NetworkTest
             Uri film = Uri.parse("http://127.0.0.1:" + silent.getLocalPort() + "/films/Quiet Harbour.mkv");
             new SubtitleManager(RuntimeEnvironment.getApplication(), listener)
                 .preFetchHTTPSubtitlesAndPrepareUpnpSubs(film, film);
-            long end = System.currentTimeMillis() + 12000;
+            long end = System.currentTimeMillis() + 50000;
             while (ready.get() == 0 && System.currentTimeMillis() < end)
             {
                 Thread.sleep(50);

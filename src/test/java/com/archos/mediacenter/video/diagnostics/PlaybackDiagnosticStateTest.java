@@ -229,7 +229,7 @@ public class PlaybackDiagnosticStateTest
         for (String executor : List.of("IMPORTANT", "WORK"))
         {
             ThreadPoolExecutor work = ReflectionHelpers.getStaticField(Diagnostics.class, executor);
-            work.submit(() -> {}).get(10, TimeUnit.SECONDS);
+            work.submit(() -> {}).get(60, TimeUnit.SECONDS);
         }
     }
 

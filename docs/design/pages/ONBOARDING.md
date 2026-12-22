@@ -1,5 +1,8 @@
 # Page sheet: Onboarding
 
+**Approved for building (owner, 22 Dec 2026)** ahead of the owner's look at the redrawn mock-ups; small
+adjustments may follow and are made on `claude/features-0161`.
+
 The one place to build onboarding from (CLAUDE.md "Definition of done"). Approved 14 Nov (`onboarding/03` v3);
 redrawn on today's rules 30 Nov (`onboarding-v4/tv/01`–`10`, Drive "2026-11-30 Onboarding v4"; `01` and `05` v2).
 **Redrawn 21 Dec** on today's rules: `onboarding-v5/tv/01`–`10`, `06b` (Drive "2026-12-21 Onboarding v5"),

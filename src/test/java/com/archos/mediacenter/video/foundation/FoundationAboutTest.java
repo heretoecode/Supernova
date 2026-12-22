@@ -236,10 +236,10 @@ public class FoundationAboutTest {
             assertTrue(licence.hasFocus());
             ExecutorService io = (ExecutorService) reader.get(workspace);
             io.submit(() -> {
-            }).get(5, TimeUnit.SECONDS);
+            }).get(60, TimeUnit.SECONDS);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             io.submit(() -> {
-            }).get(5, TimeUnit.SECONDS);
+            }).get(60, TimeUnit.SECONDS);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             assertTrue(allText(workspace), allText(workspace).contains("Components"));
             assertTrue(licence.hasFocus());

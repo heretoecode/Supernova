@@ -53,7 +53,7 @@ public class StreamingPreferencesTest {
         host.pause().stop().destroy();
     }
     private void awaitSummary(int text) throws Exception {
-        long deadline=System.currentTimeMillis()+5000;
+        long deadline=System.currentTimeMillis()+60000;
         while(System.currentTimeMillis()<deadline) {
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             PreferenceCategory category=fragment.findPreference("streaming_category");

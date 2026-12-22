@@ -78,6 +78,7 @@ def run(seed, presses, between_ms, out):
                   "-v -f /data/local/tmp/keys.txt 1", timeout=presses * between_ms // 250 + 600)
     stop.set()
     watcher.join()
+    remote.still_there()
     log = adb("logcat", "-d", "-v", "threadtime", timeout=120)
     (out / f"monkey-{seed}.txt").write_text(words)
     (out / f"logcat-{seed}.txt").write_text(log)

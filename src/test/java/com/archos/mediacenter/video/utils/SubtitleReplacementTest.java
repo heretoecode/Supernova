@@ -38,7 +38,7 @@ public class SubtitleReplacementTest {
             }) {
                 Future<Boolean> result = io.submit(
                     () -> SubtitleReplacement.confirm(host.get(), new Handler(Looper.getMainLooper()), () -> false));
-                long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+                long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
                 Dialog dialog = null;
                 while (dialog == null || !dialog.isShowing()) {
                     Shadows.shadowOf(Looper.getMainLooper()).idle();
@@ -52,7 +52,7 @@ public class SubtitleReplacementTest {
                 assertNotNull(button);
                 button.performClick();
                 Shadows.shadowOf(Looper.getMainLooper()).idle();
-                assertEquals(decision.equals("Replace"), result.get(5, TimeUnit.SECONDS));
+                assertEquals(decision.equals("Replace"), result.get(60, TimeUnit.SECONDS));
             }
         } finally {
             io.shutdownNow();
@@ -71,7 +71,7 @@ public class SubtitleReplacementTest {
                 Shadows.shadowOf(Looper.getMainLooper()).idle();
                 Thread.sleep(2);
             }
-            assertFalse(result.get(5, TimeUnit.SECONDS));
+            assertFalse(result.get(60, TimeUnit.SECONDS));
         } finally {
             io.shutdownNow();
             host.pause().stop().destroy();

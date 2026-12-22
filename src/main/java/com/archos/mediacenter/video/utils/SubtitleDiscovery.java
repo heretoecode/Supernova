@@ -358,13 +358,13 @@ public final class SubtitleDiscovery {
         }
     }
 
+    /**
+     * A video by its place, size and length. It used to ask the drive when a local file was last changed, on the
+     * screen's own thread each time Home's hero turned: a sleeping USB drive could hold the page up.
+     */
     public static String fileKey(Video video) {
-        OpenSubtitlesQueryParams query =
-            new OpenSubtitlesQueryParams(video.getFilePath() + ":" + video.getSize() + ":" + video.getDurationMs() + ":"
-                    + (video.getFileUri() != null && "file".equals(video.getFileUri().getScheme())
-                            ? new File(video.getFileUri().getPath()).lastModified()
-                            : 0),
-                null);
+        OpenSubtitlesQueryParams query = new OpenSubtitlesQueryParams(
+            video.getFilePath() + ":" + video.getSize() + ":" + video.getDurationMs() + ":0", null);
         return key(query, "");
     }
 

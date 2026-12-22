@@ -108,6 +108,12 @@ def alive():
     return shell("pidof " + APP).split()
 
 
+def still_there():
+    """Stops the run when the emulator itself has gone: every page after that would be blamed on the app."""
+    if adb("get-state") != "device":
+        raise SystemExit("The emulator itself has stopped (its own log is below); nothing after this was measured")
+
+
 def screenshot(path):
     path.write_bytes(adb("exec-out", "screencap -p", raw=True))
 
