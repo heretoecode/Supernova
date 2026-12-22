@@ -1560,7 +1560,7 @@
       "source": ".github/build/engine-supernova159.lock.json",
       "commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
       "text_asset": "foundation/legal/ffmpeg.txt",
-      "text_sha256": "879097ac696f787003183d3e1e16597fc64ea713b1605d2eb8de1def146e2e27"
+      "text_sha256": "c58a8abe0074f1db28e62248808f51a8d28b243b206317e5bdbcd47726828db8"
     },
     {
       "id": "native:openssl",
@@ -1572,7 +1572,7 @@
       "source": ".github/build/engine-supernova159.lock.json",
       "commit": "e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39",
       "text_asset": "foundation/legal/openssl.txt",
-      "text_sha256": "0568a48ed0576300ad30e80e456fdf12af85b49313a2d8a7e6c78ab43f54718c"
+      "text_sha256": "c361bafd33377f626a1722c01fbb41b5c133fddf364184933599de00bff2bada"
     },
     {
       "id": "native:libass",
@@ -1596,7 +1596,7 @@
       "source": ".github/build/engine-supernova159.lock.json",
       "commit": "99623ef7097352da7993ba614161fd6a311e046e",
       "text_asset": "foundation/legal/zlib.txt",
-      "text_sha256": "2ab78b00156114ddf461827dd5c57bbcab78a719a214bd97f43f74f04e16fd88"
+      "text_sha256": "9e4369a30842c31249192115e72ad2baa70cd7077fd2309cca35f25a445a6e68"
     },
     {
       "id": "native:libpng",
@@ -1632,7 +1632,7 @@
       "source": ".github/build/engine-supernova159.lock.json",
       "commit": "37515cf56ba3349656049edbed89ffc6f6466f2d",
       "text_asset": "foundation/legal/freetype.txt",
-      "text_sha256": "8487e9eb0f87ad4116174b4a8fa52e63a62d851725a6ba2b306937fc9f2abb6c"
+      "text_sha256": "3797d3e61560f6c83f3d7732483668094f1432944bc5678edde2e9e8d14fcccf"
     },
     {
       "id": "native:fribidi",
@@ -1644,7 +1644,7 @@
       "source": ".github/build/engine-supernova159.lock.json",
       "commit": "15393e4937aa95bcf865d92143735746aeb654fa",
       "text_asset": "foundation/legal/fribidi.txt",
-      "text_sha256": "07af65762d47d82a8c69dcca54f668ddc126cd455a1a46debff4d990285c0a9e"
+      "text_sha256": "8cdb5613157ccdf2037e380cd5b5e446021e8d2262b768528bbda53fa81f59e0"
     },
     {
       "id": "native:harfbuzz",
@@ -1656,7 +1656,7 @@
       "source": ".github/build/engine-supernova159.lock.json",
       "commit": "ed51d202cfd0c29372d3ee056eb0dc715688a410",
       "text_asset": "foundation/legal/harfbuzz.txt",
-      "text_sha256": "d4df3710813bd20be0a33375da3b16f080b25e1c7e29cb03ce3e1e398f859d2f"
+      "text_sha256": "d438eedf5dbd71b7fd22e5d266e1d59f5b1152b51a92f9efbd3831f48b6c1c13"
     },
     {
       "id": "native:libunibreak",
@@ -1668,7 +1668,7 @@
       "source": ".github/build/engine-supernova159.lock.json",
       "commit": "ff24f284a567a006c183b3507b6c650d6ec68b94",
       "text_asset": "foundation/legal/libunibreak.txt",
-      "text_sha256": "dc17706e4db4aa46c4f85afda7ea86a95e13954a855127fbdc3a98b4e167d86e"
+      "text_sha256": "3317678a948f3e76998f68749e57ab41f2e0ac9829ecbc2f836cbcd3529f36c8"
     },
     {
       "id": "native:fontconfig",
@@ -1704,7 +1704,7 @@
       "source": ".github/build/engine-supernova159.lock.json",
       "commit": "6c7bee685677fd997a431302be4fea8ea4017606",
       "text_asset": "foundation/legal/dav1d.txt",
-      "text_sha256": "39b6897d716019942d0658c5d15e6a9d83bfc06765096f81df75ebdf828388ba"
+      "text_sha256": "b30583c5a606ec48513bf222def7d67c6885aa622ae4bef85d69b98822b612ca"
     },
     {
       "id": "native:libmysofa",
