@@ -48,7 +48,10 @@ Step 3 of `BRIEF_FESTIVE_RUN.md`: the speed build, led by the 19 Dec diagnostics
 - Keeping the diagnostics report costs the screen less, and it now says how long Play takes to the first picture
 - A rare freeze at start-up can no longer happen
 
-## 0.159.4 (code 1610) — SIGNED_LINE
+## 0.159.4 (code 1610) — signed 22 Dec 2026: the refinement build
+
+Signed by run 50973660324 from conformance run 50964519274 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 Step 1 of `BRIEF_FESTIVE_RUN.md`: the 0.159.2 walkthrough's findings (R213–R268), the 19 Dec diagnostics report's faults
 (R269–R276) and what 0.159.1 left over. Proof, item by item, in `DONE_CHECKLIST.md` › 0.159.4; judgement calls in
