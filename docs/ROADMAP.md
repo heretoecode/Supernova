@@ -245,6 +245,11 @@ gets its page sheet before coding (CLAUDE.md, Definition of done).
 
 ## 0.159 — Demolition and plumbing: NOVA clean-out, then the performance pass (owner, 3 Dec)
 
+**Built and signed, 22 Dec (the festive run, `docs/0.159/BRIEF_FESTIVE_RUN.md`):** 0.159.4 refinement (R213–R276), 0.159.5
+speed, 0.159.6 engine (FFmpeg 9.1, Dolby Vision, picture subtitles, libraries on branches of their own). What is left:
+**the owner's walkthrough**, the ten-minute playback check (`docs/0.159/PLAYBACK_CHECK_0159_6.md`) and a fresh diagnostics
+report, which gives the speed build's real numbers. The plans below are kept as history.
+
 **New order (owner, 17 Dec):** 0.159.1 is coded straight after 0.158.26, in the same week, brief
 `docs/0.159/BRIEF_0159_1.md`; the owner walks through both together on 0.159.1; the refinement build that was
 0.158.27 becomes the next coding run's first job (with R196–R198 and the stray years); then the engine build and the
@@ -335,6 +340,11 @@ Shield; the bugs found are fixed along the way, in the next build, ahead of new 
 4. The owner's walkthrough of 0.159; its bugs fixed in 0.160's first build.
 
 ## 0.160 — Fittings, snagging and the final clean (owner, 3 Dec)
+
+**Built and signed, 22 Dec:** 0.160.1, items 4 and 5 (16 faults fixed, `docs/0.160/AUDIT.md`), and 0.160.2: item 3, studio
+and network logos, subtitles for the hard of hearing and Hide spoilers. **Next:** the owner's walkthrough (item 6) and its
+fixes with item 1's; then the polish build (`docs/POLISH_AFTER_0160.md`, empty now), onboarding, and the owner's fresh
+install and restore test.
 
 1. Fixes from the owner's 0.159 walkthrough, first.
 2. [**Moved to Brief H, 0.158.26 (owner, 12 Dec):** every relevant NOVA change except the engine, Trakt and the watch-history store included; the engine changes (lip sync, AC3, UTF-16 subtitles, crash fixes, library bundle) are their own build straight after, i.e. 0.159's plumbing. Only changes NOVA makes after 12 Dec are left for here.] [The five most relevant, with NOVA's changes since 6.6.9, moved to the next run, 0.158.21–0.158.23 (owner, 6 Dec); the rest stays here: `docs/0.158/NOVA_SINCE_669.md`] **NOVA 6.6.6–6.6.9 catch-up** (BRIEF_0158_C item 17), all but N3: TMDB reliability, plot and artwork on rescrape,
