@@ -6,12 +6,19 @@
     "0.135 is backed by exact-source CI signing proof. Its artifact archive download was denied; no signed APK digest has been independently retrieved."
   ],
   "current": {
-    "version": "0.160.5",
-    "version_code": 1617,
+    "version": "0.160.6",
+    "version_code": 1618,
     "date": "2026-12-22",
     "kind": "In development; not a signed or accepted release",
     "documentation": "docs/0.160/",
     "notes": [
+      "## 0.160.6 (22 Dec 2026): diagnostics, round two",
+      "### Diagnostics",
+      "The report opens with the three things most worth fixing, in plain words, each with its evidence",
+      "After a crash, a freeze or a video that won't play, a report saves itself once things are quiet",
+      "It says how quickly TMDB, Trakt, OMDb, IntroDB and JustWatch answered, and how often they failed or were too busy",
+      "It times how long the screen takes to follow the remote, page by page",
+      "It says how warm the Shield got while playing and scanning, and whether it slowed itself down, where Android tells",
       "## 0.160.5 (22 Dec 2026): guard rails",
       "### Under the bonnet",
       "Every page is compared with its approved picture before a build can be signed",

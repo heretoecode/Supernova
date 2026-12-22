@@ -1,5 +1,26 @@
 # Supernova 0.160 release notes
 
+## 0.160.6 (code 1618) — not signed yet: diagnostics, round two
+
+Diagnostics, round two (`docs/0.159/BRIEF_FESTIVE_RUN.md`). Nothing on screen changes: everything here is in the
+report. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_6.md`.
+
+**The report now**
+- Opens with the three things most worth fixing, in plain words, each with the line that proves it
+- Has a line for each online service (TMDB, Trakt, OMDb, IntroDB, JustWatch): how long it took to answer, how often it
+  failed, and how often it refused because it was asked too much. No internet is not counted against a service
+- Times the remote: from a press reaching the TV to the screen changing, for each page, with a limit like the others
+  (no more than 5 % of presses over a tenth of a second)
+- Says how warm the Shield got while playing and scanning, whether it slowed itself down for the heat, and how much room
+  was left before it would. What Android keeps to itself says "not available"
+
+**A report that saves itself**
+- After a crash, a freeze or a video that won't play, a report is saved by itself in Download › Supernova ›
+  Diagnostics, named for what happened ("… saved by itself after a freeze"). It waits until nothing plays and the
+  remote has been still for half a minute, so you don't feel it; at most one an hour
+- The ones older than "Keep diagnostics for" are removed, and never more than 20 are kept. Your own saved reports are
+  never touched, and your next one still covers everything since your last
+
 ## 0.160.5 (code 1617) — signed 22 Dec 2026: guard rails
 
 Signed by run 51181084315 from conformance run 51132508397 (every test passed, lint and ratchets within their
