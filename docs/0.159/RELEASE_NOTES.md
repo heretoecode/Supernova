@@ -1,6 +1,9 @@
 # Supernova 0.159 release notes
 
-## 0.159.5 (code 1611) — SIGNED_LINE_5
+## 0.159.5 (code 1611) — signed 22 Dec 2026: the speed build
+
+Signed by run 50991264223 from conformance run 50983540621 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 Step 3 of `BRIEF_FESTIVE_RUN.md`: the speed build, led by the 19 Dec diagnostics report. Proof and numbers in
 `DONE_CHECKLIST.md` › 0.159.5; judgement calls and what was looked at and not built in `JUDGEMENT_CALLS_0159_5.md`.

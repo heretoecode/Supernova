@@ -1,5 +1,11 @@
 # Supernova — project status
 
+**22 December 2026: 0.159.5 (code 1611) SIGNED** by run 50991264223 from conformance run 50983540621 (every test
+passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). `BRIEF_FESTIVE_RUN.md` step 3, the
+speed build, led by the 19 Dec diagnostics report; each speed-up's before and after number is in `DONE_CHECKLIST.md` ›
+0.159.5, judgement calls in `JUDGEMENT_CALLS_0159_5.md`. The next report from the Shield shows what it is worth there.
+**Next, in the same run, no stops:** 0.159.6 engine → 0.160.1 → 0.160.2.
+
 **22 December 2026: 0.159.4 (code 1610) SIGNED** by run 50973660324 from conformance run 50964519274 (every test
 passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). `BRIEF_FESTIVE_RUN.md` step 1, the
 refinement build: the 0.159.2 walkthrough's findings (R213–R268), the diagnostics report's faults (R269–R276),
