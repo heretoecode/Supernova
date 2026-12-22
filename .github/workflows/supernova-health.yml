@@ -20,6 +20,7 @@ jobs:
     outputs:
       run: ${{ steps.which.outputs.run }}
       checks: ${{ steps.which.outputs.checks }}
+      gpus: ${{ steps.which.outputs.gpus }}
     steps:
       - name: Checkout the source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -38,6 +39,7 @@ jobs:
           print('build=' + ('no' if asked else 'yes'))
           print('run=' + str(asked or os.environ['GITHUB_RUN_ID']))
           print('checks=' + json.dumps(request.get('checks', ['walk', 'monkey'])))
+          print('gpus=' + json.dumps(request.get('gpus', ['swiftshader_indirect'])))
           PYRUN
       - name: Java21
         if: steps.which.outputs.build == 'yes'
@@ -117,6 +119,7 @@ jobs:
       fail-fast: false
       matrix:
         check: ${{ fromJson(needs.apk.outputs.checks) }}
+        gpu: ${{ fromJson(needs.apk.outputs.gpus) }}
     steps:
       - name: Checkout the tools
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -141,6 +144,8 @@ jobs:
           /usr/bin/python3 tools/health/library.py --to "$RUNNER_TEMP/library"
           du -sh "$RUNNER_TEMP/library"
       - name: Start the emulator
+        env:
+          GPU: ${{ matrix.gpu }}
         run: |
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           tools/health/emulator.sh "$IMAGE" apk/supernova-debug.apk "$RUNNER_TEMP/library"
@@ -162,6 +167,12 @@ jobs:
         run: |
           mkdir -p health
           timeout 60 adb logcat -d -v threadtime > health/logcat.txt || true
+          if [ "$(adb get-state 2> /dev/null)" != device ]; then
+            echo "The emulator has gone. Its last words, and the machine's:"
+            tail -80 emulator.log | cut -c1-300
+            sudo dmesg | tail -15 | cut -c1-300
+            free -m
+          fi
           python3 tools/health/report.py health | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The pictures, small, in the log
         if: always() && matrix.check == 'walk'
@@ -171,7 +182,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: supernova-health-${{ matrix.check }}
+          name: supernova-health-${{ matrix.check }}-${{ matrix.gpu }}
           path: |
             health/**
             emulator.log

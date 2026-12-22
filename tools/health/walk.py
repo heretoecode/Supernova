@@ -42,6 +42,7 @@ class Walk:
         """The app is still the one the walk began with; if not, it crashed or was killed on this page."""
         now = remote.alive()
         if now != self.started:
+            remote.still_there()
             self.problem(where, f"the app went away (process {self.started} became {now or 'none'})")
             shell("am start -W -n " + remote.MAIN, timeout=120)
             time.sleep(5)

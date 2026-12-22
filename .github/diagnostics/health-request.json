@@ -1,8 +1,12 @@
 {
-  "request": 14,
+  "request": 15,
   "note": "Each change on claude/peaceful-gauss-hnrazz starts one emulator health check (supernova-health.yml).",
   "checks": [
-    "monkey"
+    "walk"
   ],
-  "apk_run": 51017105289
+  "apk_run": 51017105289,
+  "gpus": [
+    "swiftshader_indirect",
+    "swangle_indirect"
+  ]
 }
