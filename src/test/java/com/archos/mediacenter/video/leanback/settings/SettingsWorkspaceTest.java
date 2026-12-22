@@ -343,7 +343,8 @@ public class SettingsWorkspaceTest {
      */
     @Test
     public void backupIsFourRowsAndRestoreListsTheFolder() throws Exception {
-        java.io.File folder = new java.io.File(host.get().getFilesDir(), "Backups");
+        // The usual folder, so the list names Download › Supernova › Backups and not this test's own random one.
+        java.io.File folder = BackupFolder.folder(host.get());
         assertTrue(folder.mkdirs() || folder.isDirectory());
         java.io.File older = new java.io.File(folder, "Supernova backup 2026-12-01 0900.zip");
         java.io.File newer = new java.io.File(folder, "copied from another device.zip");
@@ -351,7 +352,6 @@ public class SettingsWorkspaceTest {
         java.nio.file.Files.write(newer.toPath(), new byte[4096]);
         assertTrue(older.setLastModified(1_000_000_000_000L));
         assertTrue(newer.setLastModified(2_000_000_000_000L));
-        BackupFolder.use(host.get(), folder);
         workspace.open(5, null);
         layout();
         for (String key : new String[] {"supernova_backup_what", "supernova_backups_folder", "supernova_backup_now",
