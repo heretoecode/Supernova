@@ -106,7 +106,12 @@ public class SettingsInBackupsTest
         }
         else if (value instanceof Set)
         {
-            edit.putStringSet(key, new HashSet<>((Set<String>) value));
+            Set<String> texts = new HashSet<>();
+            for (Object one : (Set<?>) value)
+            {
+                texts.add((String) one);
+            }
+            edit.putStringSet(key, texts);
         }
         else
         {
