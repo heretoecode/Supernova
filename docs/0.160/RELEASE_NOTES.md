@@ -1,5 +1,18 @@
 # Supernova 0.160 release notes
 
+## 0.160.4 (code 1616) — SIGNED_LINE_0160_4
+
+Diagnostics that see more (`docs/0.159/BRIEF_FESTIVE_RUN.md`). Nothing on screen changes; everything here is in the
+report. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_4.md`.
+
+**The report now says**
+- What changed since your last report: better, worse and new
+- Why the app was closed each time, from Android's own records, even when the app never saw it
+- One line for each play: the decoder, whether the TV switched to the film's frame rate, whether surround sound passed
+  straight through, sound and picture apart, rebuffering, and subtitles that wouldn't load
+- Each connection on its own: speed, response time, reconnects and errors, by number and never by name or address
+- Each USB drive on its own: speed and read errors, from normal reading only
+
 ## 0.160.3 (code 1615) — SIGNED_LINE_0160_3
 
 The health check: tools did the looking this time (`docs/0.159/BRIEF_FESTIVE_RUN.md`). Nothing on screen changes, except

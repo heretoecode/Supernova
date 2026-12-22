@@ -58,3 +58,16 @@ Nothing on screen changes, so there is nothing to render.
 | 6 — The picture cache is a share of the app's memory; heroes left behind leave it | `ArtworkMemoryTest.theCapIsAShareOfTheAppsMemory`, `ArtworkMemoryTest.homeKeepsFiveHeroesHoweverManyWereSeen` | — | not proven (the test passes; that Home's 396 MB peak drops shows only on the Shield, in the next report) |
 | 7 — Libraries checked for known security faults | `tools/test_health_scan.py` | — | not proven (a behaviour, no picture; the only four are in Jetty, already mended in our own copy) |
 | 7 — Code, layouts and pictures nothing reaches removed | `tools/test_unused_resources.py` | — | not proven (a removal; the build, every remaining test and lint pass) |
+
+# 0.160.4 done checklist (BRIEF_FESTIVE_RUN, diagnostics that see more)
+
+Nothing on screen changes, so there is nothing to render.
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| 1 — Why the app was closed: each close with its time, page and memory, deaths the app never saw included | `Report0160_4Test.everyCloseIsListedWithItsPageAndMemory` | — | not proven (report text, no picture; new, tested with made-up data) |
+| 2 — Since last time: what got better, worse or is new | `Report0160_4Test.theNextReportOpensWithWhatChanged` | — | not proven (report text, no picture; new, tested with made-up data) |
+| 3 — Playback per film, one line per play | `Report0160_4Test.aSmoothPlayIsOneLineWithNothingToMend`, `Report0160_4Test.aPlayThatStrugglesSaysWhy` | — | not proven (report text, no picture; new, tested with made-up data) |
+| 4 — Network per connection: speed, answers, reconnects, errors; never its address | `Report0160_4Test.eachConnectionHasItsOwnSpeedAndErrors`, `Report0160_4Test.theStreamCarriesItsPlace`, `Report0160_4Test.aPlaceKeepsItsNumberAndNeverShowsItsAddress` | — | not proven (report text, no picture; new, tested with made-up data) |
+| 5 — USB drives: speed and read errors, only listened to | `Report0160_4Test.aFailingDriveIsAFinding`, `Report0160_4Test.readsFromADriveAreAddedUpAndOnlyListenedTo`, `Report0160_4Test.aFileThatIsNotThereIsNoFault` | — | not proven (report text, no picture; new, tested with made-up data) |
+| 6 — The report's limits checked on the emulator | `tools/test_health_limits.py` | — | LIMITS_ROW |
