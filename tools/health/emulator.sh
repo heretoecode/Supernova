@@ -4,6 +4,7 @@
 set -euo pipefail
 image=$1 apk=$2 library=$3
 tools=$ANDROID_HOME/cmdline-tools/latest/bin
+export PATH=$ANDROID_HOME/platform-tools:$PATH
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
 sudo udevadm control --reload-rules
 sudo udevadm trigger --name-match=kvm
