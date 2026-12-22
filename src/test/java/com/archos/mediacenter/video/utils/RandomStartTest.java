@@ -38,7 +38,7 @@ public class RandomStartTest
 
     private static boolean bothFinish(boolean prepared, long waitMs) throws Exception
     {
-        ClassLoader fresh = new URLClassLoader(classPath(), ClassLoader.getPlatformClassLoader());
+        ClassLoader fresh = new URLClassLoader(classPath(), ClassLoader.getSystemClassLoader().getParent());
         Provider bouncyCastle = (Provider) fresh.loadClass(PROVIDER).getConstructor().newInstance();
         if (prepared)
             fresh.loadClass(RandomStart.class.getName()).getMethod("prepare").invoke(null);
@@ -82,7 +82,7 @@ public class RandomStartTest
 
         EachAsksForTheOther(Provider bouncyCastle, CountDownLatch bothStarting)
         {
-            super(NAME, "1", "test");
+            super(NAME, 1.0, "test");
             putService(new Service(this, "SecureRandom", "Other", "unused", List.of(), null)
             {
                 @Override
