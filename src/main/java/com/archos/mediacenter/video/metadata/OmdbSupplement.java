@@ -344,6 +344,7 @@ public final class OmdbSupplement
     private static final class HttpsTransport implements Transport
     {
         private final OkHttpClient http = new OkHttpClient.Builder()
+                                              .addInterceptor(com.archos.medialib.ServiceCalls.watch())
                                               .connectTimeout(5, TimeUnit.SECONDS)
                                               .readTimeout(8, TimeUnit.SECONDS)
                                               .callTimeout(10, TimeUnit.SECONDS)

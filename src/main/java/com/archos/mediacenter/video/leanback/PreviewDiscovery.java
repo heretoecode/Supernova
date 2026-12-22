@@ -54,6 +54,7 @@ public final class PreviewDiscovery {
                 if (key.trim().isEmpty())
                     return out;
                 OkHttpClient client = new OkHttpClient.Builder()
+                                          .addInterceptor(com.archos.medialib.ServiceCalls.watch())
                                           .connectTimeout(5, TimeUnit.SECONDS)
                                           .readTimeout(8, TimeUnit.SECONDS)
                                           .callTimeout(12, TimeUnit.SECONDS)

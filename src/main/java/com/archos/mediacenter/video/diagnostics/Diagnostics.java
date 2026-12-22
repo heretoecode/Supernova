@@ -988,6 +988,8 @@ public final class Diagnostics
             else
                 Diagnostics.error(event, failure, fields);
         } : null);
+        // 0.160.6: how each online service answered, counted into one line a minute.
+        com.archos.medialib.ServiceCalls.listen(enabled ? RequestMinutes::record : null);
         TransportReadObserver.install(enabled ? protocol -> {
             if (!enabled || com.archos.filecorelibrary.TransportOperationTrace.inOperation())
                 return null;
@@ -1148,6 +1150,7 @@ public final class Diagnostics
             String line = record(event, fields), session = playback;
             if (line.isEmpty())
                 return;
+            DiagnosticSelfReport.heard(event, fields, now);
             if ("INFO".equals(severity(event)))
                 lastWorked = safe(event);
             FLIGHT.add(now, line);
@@ -1512,10 +1515,13 @@ public final class Diagnostics
         window.setCallback((android.view.Window.Callback) java.lang.reflect.Proxy.newProxyInstance(
             android.view.Window.Callback.class.getClassLoader(), new Class<?>[] {android.view.Window.Callback.class},
             (proxy, method, arguments) -> {
+                android.view.KeyEvent pressed = null;
+                String page = pageOn(activity);
                 if (method.getName().equals("dispatchKeyEvent") && arguments != null
                     && arguments[0] instanceof android.view.KeyEvent)
                 {
                     android.view.KeyEvent key = (android.view.KeyEvent) arguments[0];
+                    pressed = key;
                     if (key.getAction() == android.view.KeyEvent.ACTION_DOWN)
                     {
                         lastKeyAt = SystemClock.uptimeMillis();
@@ -1525,7 +1531,11 @@ public final class Diagnostics
                 }
                 try
                 {
-                    return method.invoke(original, arguments);
+                    Object result = method.invoke(original, arguments);
+                    // 0.160.6: the press has been handled; the next picture drawn is the screen answering it.
+                    if (enabled && pressed != null)
+                        RemoteDelay.handled(window.getDecorView(), pressed, page);
+                    return result;
                 }
                 catch (java.lang.reflect.InvocationTargetException thrown)
                 {
@@ -1607,6 +1617,15 @@ public final class Diagnostics
         SharedPreferences state = sessionState;
         if (state != null)
             state.edit().putString("last_actions", DiagnosticActions.joined()).putString("last_page", where()).apply();
+    }
+
+    /** 0.160.6: the page a press is made on: Home, Movies … on the main screen, else the screen's own name. */
+    private static String pageOn(Activity activity)
+    {
+        String screen = activity.getClass().getSimpleName();
+        if (!screen.equals("MainActivityLeanback"))
+            return screen;
+        return openPage.isEmpty() ? "home" : openPage;
     }
 
     /** 0.160.4 item 1: the page on the screen, for a close the app itself never sees. */
@@ -1749,6 +1768,7 @@ public final class Diagnostics
                       uiFocus, "trace", stack(main.getStackTrace()), "evidence", "watchdog_heuristic");
             }
             new Handler(Looper.getMainLooper()).post(() -> mainAck = SystemClock.elapsedRealtime());
+            selfReport(now);
             Runtime runtime = Runtime.getRuntime();
             long heap = runtime.totalMemory() - runtime.freeMemory(), nativeHeap = Debug.getNativeHeapAllocatedSize(),
                  cpu = Process.getElapsedCpuTime();
@@ -1774,6 +1794,8 @@ public final class Diagnostics
             if (trendSamples >= 6)
             {
                 DRIVES.write(now);
+                RemoteDelay.write();
+                heatReading();
                 Debug.MemoryInfo memory = new Debug.MemoryInfo();
                 Debug.getMemoryInfo(memory);
                 if (sessionState != null)
@@ -1800,6 +1822,31 @@ public final class Diagnostics
         {
             WRITE_ERRORS.incrementAndGet();
         }
+    }
+
+    /** 0.160.6 item 3: once a minute while something plays or a scan runs. */
+    private static void heatReading()
+    {
+        boolean playing = !playback.isEmpty();
+        boolean scanning = com.archos.mediacenter.video.utils.ActiveOperationMonitor.isOperationActive();
+        if (!playing && !scanning)
+            return;
+        String during = playing && scanning ? "playing and a scan" : playing ? "playing" : "a scan";
+        event("heat_reading", DiagnosticHeat.reading(context, during));
+    }
+
+    /** 0.160.6 item 4: a report by itself after a crash, a freeze or a playback failure, at a quiet moment. */
+    private static void selfReport(long now)
+    {
+        SharedPreferences state = sessionState;
+        if (state == null || !mainProcess(context))
+            return;
+        boolean still = foreground == 0 || SystemClock.uptimeMillis() - lastKeyAt > DiagnosticSelfReport.STILL_MS;
+        String trouble = DiagnosticSelfReport.due(now, System.currentTimeMillis(),
+                                                  state.getLong(DiagnosticSelfReport.LAST, 0), !playback.isEmpty(),
+                                                  still);
+        if (!trouble.isEmpty())
+            DiagnosticSelfReport.save(context, state, trouble, keepMs);
     }
 
     private static String stack(StackTraceElement[] frames)
@@ -2490,6 +2537,9 @@ public final class Diagnostics
     {
         context = c.getApplicationContext();
         int entries = 0;
+        // 0.160.6: the running minute's requests and presses belong in this report.
+        RequestMinutes.flush();
+        RemoteDelay.write();
         synchronized (EXPORT_LOCK)
         {
             File snapshot = exportSnapshot(c);
@@ -2676,10 +2726,12 @@ public final class Diagnostics
             sessionState.edit().putString(NEXT_DIGEST, digest.toString()).apply();
         String top = DiagnosticReportWindow.header(BuildConfig.VERSION_NAME, start, last,
                                                    first == Long.MAX_VALUE ? 0 : first, keepMs / WEEK_MS)
+            + DiagnosticTopThree.build(window)
             + DiagnosticSinceLast.compare(lastDigest(), digest)
             + DiagnosticReportWindow.crashes(window) + DiagnosticCloses.all(window) + DiagnosticReportWindow.frustration(window)
             + DiagnosticFindings.all(window) + DiagnosticPlays.all(window) + DiagnosticPlaces.connections(window)
-            + DiagnosticPlaces.drives(window, driveStates());
+            + DiagnosticPlaces.drives(window, driveStates()) + OnlineServices.report(window)
+            + DiagnosticHeat.report(window);
         return top + DiagnosticHealthSummary.build(window)
             + "\nHistory: everything kept, older versions included\n" + linked +
             "Supernova diagnostic summary\nCompleteness: PARTIAL (native/direct transport coverage is incomplete)\n" +

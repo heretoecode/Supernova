@@ -36,7 +36,7 @@ public final class DiagnosticReportSaver {
         new Thread(() -> {
             boolean saved = false;
             try {
-                saved = write(app);
+                saved = write(app, "", true);
             } catch (Exception failure) {
                 Diagnostics.error("diagnostic_export_failed", failure);
             }
@@ -46,11 +46,15 @@ public final class DiagnosticReportSaver {
         }, "DiagnosticReportSaver").start();
     }
 
-    private static boolean write(Context app) throws Exception {
+    /**
+     * Writes one report; {@code after} goes on the end of its name. Only the owner's own save starts the next report's
+     * window: one that saves itself (0.160.6) leaves the owner's next report covering everything.
+     */
+    static boolean write(Context app, String after, boolean owners) throws Exception {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)
             return false;
         String name = "Supernova Diagnostics - "
-            + new SimpleDateFormat("yyyy-MM-dd HH-mm-ss", Locale.ROOT).format(new Date()) + ".zip";
+            + new SimpleDateFormat("yyyy-MM-dd HH-mm-ss", Locale.ROOT).format(new Date()) + after + ".zip";
         ContentValues values = values(name);
         ContentResolver resolver = app.getContentResolver();
         Uri target = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
@@ -69,10 +73,11 @@ public final class DiagnosticReportSaver {
         values.clear();
         values.put(MediaStore.MediaColumns.IS_PENDING, 0);
         resolver.update(target, values, null, null);
-        Diagnostics.reportSaved();
+        if (owners)
+            Diagnostics.reportSaved();
         // R171: one event per save with its time taken, size and file count (was only the status line's text).
         Diagnostics.event("report_saved", "took_ms", android.os.SystemClock.elapsedRealtime() - started,
-                          "bytes", bytes, "files", files);
+                          "bytes", bytes, "files", files, "by", owners ? "owner" : "itself");
         return true;
     }
 

@@ -35,8 +35,42 @@ final class DiagnosticHealthSummary
         long samples;
     }
 
+    /** What the records say: the lines over their limit (with their plain words), those within, and why things failed. */
+    private static final class Lines
+    {
+        final List<String> over = new ArrayList<>();
+        final List<String> within = new ArrayList<>();
+        final List<DiagnosticTopThree.Worth> worth = new ArrayList<>();
+        final Map<String, Integer> reasons = new java.util.HashMap<>();
+        JSONObject lastExit;
+
+        /** A line against its limit; {@code times} is how many times over, {@code plain} what it means. */
+        void add(double times, String plain, String text)
+        {
+            if (times <= 1)
+            {
+                within.add(text);
+                return;
+            }
+            over.add(text);
+            worth.add(new DiagnosticTopThree.Worth(DiagnosticTopThree.over(times), plain, text));
+        }
+    }
+
+    /** 0.160.6: the lines over their limit, for "Most worth fixing" (freezes have their own there, with the cause). */
+    static List<DiagnosticTopThree.Worth> over(List<JSONObject> records)
+    {
+        return read(records).worth;
+    }
+
     static String build(List<JSONObject> records)
     {
+        return text(read(records));
+    }
+
+    private static Lines read(List<JSONObject> records)
+    {
+        Lines lines = new Lines();
         Map<String, Page> pages = new TreeMap<>();
         Map<String, long[]> frames = new TreeMap<>();
         long coldMax = -1;
@@ -47,17 +81,16 @@ final class DiagnosticHealthSummary
         long freezeWorst = 0;
         long focusSlips = 0;
         TreeSet<String> legacy = new TreeSet<>();
-        Map<String, Integer> reasons = new java.util.HashMap<>();
         Map<String, long[]> firstPictures = new TreeMap<>();
         Map<String, long[]> filesTabs = new TreeMap<>();
         Map<String, String> filesTabWhile = new TreeMap<>();
-        JSONObject lastExit = null;
+        Map<String, RemoteDelay.Page> remote = new TreeMap<>();
         for (JSONObject r : records)
         {
             String event = r.optString("event");
             String severity = r.optString("severity");
             if ("ERROR".equals(severity) || "FATAL".equals(severity))
-                reasons.merge(reasonLine(r), 1, Integer::sum);
+                lines.reasons.merge(reasonLine(r), 1, Integer::sum);
             switch (event)
             {
                 case "performance_trend":
@@ -123,8 +156,12 @@ final class DiagnosticHealthSummary
                 case "android_process_exit":
                 case "android_process_exit_low_memory":
                 case "android_process_exit_user_stop":
-                    if (lastExit == null || r.optLong("exit_utc_ms") > lastExit.optLong("exit_utc_ms"))
-                        lastExit = r;
+                    if (lines.lastExit == null
+                        || r.optLong("exit_utc_ms") > lines.lastExit.optLong("exit_utc_ms"))
+                        lines.lastExit = r;
+                    break;
+                case "remote_to_screen":
+                    remote.computeIfAbsent(r.optString("page", "unknown"), k -> new RemoteDelay.Page()).add(r);
                     break;
                 case "legacy_component_started":
                     legacy.add(r.optString("component") + " (" + r.optString("page") + ")");
@@ -133,55 +170,69 @@ final class DiagnosticHealthSummary
                     break;
             }
         }
-        List<String> over = new ArrayList<>();
-        List<String> within = new ArrayList<>();
         for (Map.Entry<String, Page> page : pages.entrySet())
         {
             Page p = page.getValue();
             long peak = p.peakKb / 1024;
-            line(peak > PAGE_MEMORY_LIMIT_MB, over, within, String.format(Locale.ROOT,
-                "Memory on %s: peak %d MB, average %d MB (limit %d MB)", page.getKey(), peak,
-                p.totalKb / Math.max(1, p.samples) / 1024, PAGE_MEMORY_LIMIT_MB));
+            lines.add((double) peak / PAGE_MEMORY_LIMIT_MB, "Memory climbs too high on " + page.getKey(),
+                      String.format(Locale.ROOT, "Memory on %s: peak %d MB, average %d MB (limit %d MB)", page.getKey(),
+                                    peak, p.totalKb / Math.max(1, p.samples) / 1024, PAGE_MEMORY_LIMIT_MB));
         }
         if (coldMax >= 0)
-            line(coldMax > COLD_START_LIMIT_MS, over, within, String.format(Locale.ROOT,
-                "Cold start to Home: slowest %d ms (limit %d ms)", coldMax, COLD_START_LIMIT_MS));
+            lines.add((double) coldMax / COLD_START_LIMIT_MS, "Supernova is slow to start",
+                      String.format(Locale.ROOT, "Cold start to Home: slowest %d ms (limit %d ms)", coldMax,
+                                    COLD_START_LIMIT_MS));
         if (warmMax >= 0)
-            line(warmMax > WARM_START_LIMIT_MS, over, within, String.format(Locale.ROOT,
-                "Warm start to Home: slowest %d ms (limit %d ms)", warmMax, WARM_START_LIMIT_MS));
+            lines.add((double) warmMax / WARM_START_LIMIT_MS, "Supernova is slow to come back",
+                      String.format(Locale.ROOT, "Warm start to Home: slowest %d ms (limit %d ms)", warmMax,
+                                    WARM_START_LIMIT_MS));
         if (switchMax >= 0)
-            line(switchMax > PAGE_SWITCH_LIMIT_MS, over, within, String.format(Locale.ROOT,
-                "Slowest page switch: %s, %d ms (limit %d ms)", switchWorst, switchMax, PAGE_SWITCH_LIMIT_MS));
+            lines.add((double) switchMax / PAGE_SWITCH_LIMIT_MS, "Changing page is slow",
+                      String.format(Locale.ROOT, "Slowest page switch: %s, %d ms (limit %d ms)", switchWorst, switchMax,
+                                    PAGE_SWITCH_LIMIT_MS));
         for (Map.Entry<String, long[]> play : firstPictures.entrySet())
         {
             long[] seen = play.getValue();
-            line(seen[2] > FIRST_PICTURE_LIMIT_MS, over, within, String.format(Locale.ROOT,
-                "Play to first picture, %s: slowest %d ms, average %d ms over %d starts (limit %d ms)", play.getKey(),
-                seen[2], seen[1] / seen[0], seen[0], FIRST_PICTURE_LIMIT_MS));
+            lines.add((double) seen[2] / FIRST_PICTURE_LIMIT_MS, "A video is slow to start",
+                      String.format(Locale.ROOT, "Play to first picture, %s: slowest %d ms, average %d ms over %d "
+                                    + "starts (limit %d ms)", play.getKey(), seen[2], seen[1] / seen[0], seen[0],
+                                    FIRST_PICTURE_LIMIT_MS));
         }
         // G6: each Files tab's slowest switch, key press to drawn, with what was running then.
         for (Map.Entry<String, long[]> tab : filesTabs.entrySet())
-            line(tab.getValue()[0] > DiagnosticTimings.FILES_TAB_LIMIT_MS, over, within, String.format(Locale.ROOT,
-                "Files tab %s: slowest %d ms (%s; limit %d ms)", tab.getKey(), tab.getValue()[0],
-                filesTabWhile.get(tab.getKey()), DiagnosticTimings.FILES_TAB_LIMIT_MS));
+            lines.add((double) tab.getValue()[0] / DiagnosticTimings.FILES_TAB_LIMIT_MS, "A tab in Files is slow to open",
+                      String.format(Locale.ROOT, "Files tab %s: slowest %d ms (%s; limit %d ms)", tab.getKey(),
+                                    tab.getValue()[0], filesTabWhile.get(tab.getKey()),
+                                    DiagnosticTimings.FILES_TAB_LIMIT_MS));
+        for (Map.Entry<String, RemoteDelay.Page> page : remote.entrySet())
+            lines.add(page.getValue().timesOver(), "The screen lags behind the remote on " + page.getKey(),
+                      page.getValue().line(page.getKey()));
         for (Map.Entry<String, long[]> f : frames.entrySet())
         {
             if (f.getValue()[0] <= 0)
                 continue;
             double percent = 100.0 * f.getValue()[1] / f.getValue()[0];
-            line(percent > SLOW_FRAME_LIMIT_PERCENT, over, within, String.format(Locale.ROOT,
-                "Slow frames on %s: %.1f %% (limit %.1f %%)", f.getKey(), percent, SLOW_FRAME_LIMIT_PERCENT));
+            lines.add(percent / SLOW_FRAME_LIMIT_PERCENT, "Movement is not smooth on " + f.getKey(),
+                      String.format(Locale.ROOT, "Slow frames on %s: %.1f %% (limit %.1f %%)", f.getKey(), percent,
+                                    SLOW_FRAME_LIMIT_PERCENT));
         }
-        line(freezes > 0, over, within, String.format(Locale.ROOT,
-            "Freezes of a second or more: %d, longest seen %d ms (limit 0)", freezes, freezeWorst));
-        line(focusSlips > FOCUS_SLIP_LIMIT, over, within, String.format(Locale.ROOT,
-            "Focus slips: %d (limit %d)", focusSlips, FOCUS_SLIP_LIMIT));
-        line(!legacy.isEmpty(), over, within, "NOVA pieces that ran: " +
-            (legacy.isEmpty() ? "none" : legacy.size() + ": " + android.text.TextUtils.join(", ", legacy)) + " (limit none)");
+        String frozen = String.format(Locale.ROOT, "Freezes of a second or more: %d, longest seen %d ms (limit 0)",
+                                      freezes, freezeWorst);
+        (freezes > 0 ? lines.over : lines.within).add(frozen);
+        lines.add((double) focusSlips / FOCUS_SLIP_LIMIT, "The highlight jumps by itself",
+                  String.format(Locale.ROOT, "Focus slips: %d (limit %d)", focusSlips, FOCUS_SLIP_LIMIT));
+        lines.add(1 + legacy.size(), "Old NOVA screens still open", "NOVA pieces that ran: "
+            + (legacy.isEmpty() ? "none" : legacy.size() + ": " + android.text.TextUtils.join(", ", legacy))
+            + " (limit none)");
+        return lines;
+    }
+
+    private static String text(Lines lines)
+    {
         StringBuilder text = new StringBuilder("Health summary (over the limit first)\n");
-        if (lastExit != null)
-            text.append(lastRunEnded(lastExit)).append('\n');
-        List<Map.Entry<String, Integer>> top = new ArrayList<>(reasons.entrySet());
+        if (lines.lastExit != null)
+            text.append(lastRunEnded(lines.lastExit)).append('\n');
+        List<Map.Entry<String, Integer>> top = new ArrayList<>(lines.reasons.entrySet());
         top.sort((a, b) -> b.getValue() - a.getValue() != 0 ? b.getValue() - a.getValue()
                                                              : a.getKey().compareTo(b.getKey()));
         if (!top.isEmpty())
@@ -191,9 +242,9 @@ final class DiagnosticHealthSummary
                 text.append("  ").append(top.get(i).getKey().replace(" ×", " ×" + top.get(i).getValue()))
                     .append('\n');
         }
-        for (String l : over)
+        for (String l : lines.over)
             text.append("OVER  ").append(l).append('\n');
-        for (String l : within)
+        for (String l : lines.within)
             text.append("ok    ").append(l).append('\n');
         return text.append('\n').toString();
     }
@@ -285,10 +336,5 @@ final class DiagnosticHealthSummary
         if (status <= 0)
             status = r.optLong("status", -1);
         return words + " ×: " + reason + (status > 0 ? " (" + status + ")" : "");
-    }
-
-    private static void line(boolean isOver, List<String> over, List<String> within, String text)
-    {
-        (isOver ? over : within).add(text);
     }
 }

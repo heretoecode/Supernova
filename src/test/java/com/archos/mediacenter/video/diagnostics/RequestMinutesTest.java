@@ -4,6 +4,7 @@ import android.app.Application;
 import android.os.SystemClock;
 
 import com.archos.mediacenter.video.streaming.StreamingRepositoryAccess;
+import com.archos.medialib.ServiceCalls.Outcome;
 
 import org.json.JSONObject;
 import org.junit.After;
@@ -98,10 +99,10 @@ public class RequestMinutesTest
     @Test
     public void aMinuteIsWrittenWhenTheNextOneStarts()
     {
-        assertNull(RequestMinutes.add(1_000, "tmdb", 120, false, false));
-        assertNull(RequestMinutes.add(2_000, "tmdb", 900, true, false));
-        assertNull(RequestMinutes.add(3_000, "youtube", 50, false, true));
-        RequestMinutes.Minute first = RequestMinutes.add(61_000, "tmdb", 10, false, false);
+        assertNull(RequestMinutes.add(1_000, "tmdb", 200, 120, Outcome.ANSWERED));
+        assertNull(RequestMinutes.add(2_000, "tmdb", 500, 900, Outcome.ANSWERED));
+        assertNull(RequestMinutes.add(3_000, "youtube", 404, 50, Outcome.ANSWERED));
+        RequestMinutes.Minute first = RequestMinutes.add(61_000, "tmdb", 200, 10, Outcome.ANSWERED);
         assertNotNull(first);
         assertEquals(3, first.requests);
         assertEquals(1, first.failures);

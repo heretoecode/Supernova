@@ -10,6 +10,7 @@ import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewMetadataCache;
 import com.archos.medialib.R;
+import com.archos.medialib.ServiceCalls;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import org.json.JSONArray;
@@ -291,8 +292,8 @@ public final class StreamingRepository
             .header("trakt-api-version", "2")
             .header("trakt-api-key", context.getString(R.string.trakt_api_key)).build();
         // A redirect must never carry the application credential to another origin.
-        try (Response response = client.newBuilder().followRedirects(false).followSslRedirects(false).build()
-                 .newCall(request).execute())
+        try (Response response = client.newBuilder().addInterceptor(ServiceCalls.watch()).followRedirects(false)
+                 .followSslRedirects(false).build().newCall(request).execute())
         {
             if (!response.isSuccessful() || response.body() == null)
                 throw new IOException("Related-title service unavailable");
@@ -477,6 +478,28 @@ public final class StreamingRepository
         return clean.matches("[A-Za-z_/-]{1,160}") ? clean : "other";
     }
 
+    /** 0.160.6: whose answer it is; where to watch is JustWatch's list, asked through TMDB. */
+    private static String service(String url)
+    {
+        okhttp3.HttpUrl address = okhttp3.HttpUrl.parse(url);
+        return address == null ? "other" : ServiceCalls.service(address);
+    }
+
+    private static ServiceCalls.Outcome outcome(String how)
+    {
+        switch (how)
+        {
+            case "transport_complete":
+                return ServiceCalls.Outcome.ANSWERED;
+            case "offline":
+                return ServiceCalls.Outcome.OFFLINE;
+            case "cancelled":
+                return ServiceCalls.Outcome.CANCELLED;
+            default:
+                return ServiceCalls.Outcome.FAILED;
+        }
+    }
+
     private static String get(String url, int limit, String parentOperation, OkHttpClient client, long[] facts)
         throws IOException
     {
@@ -484,10 +507,7 @@ public final class StreamingRepository
             throw new IOException("Cancelled");
         long started = SystemClock.elapsedRealtime();
         String operation = parentOperation == null || parentOperation.isEmpty() ? "metadata_network" : parentOperation;
-        String host = Uri.parse(url).getHost();
-        String service = "api.themoviedb.org".equals(host) || "www.themoviedb.org".equals(host) ? "tmdb"
-                         : "www.youtube.com".equals(host)                                         ? "youtube"
-                                                                                                    : "other";
+        String service = "www.youtube.com".equals(Uri.parse(url).getHost()) ? "youtube" : service(url);
         int status = 0;
         String outcome = "transport_failure";
         try (Response response =
@@ -555,8 +575,7 @@ public final class StreamingRepository
         finally
         {
             com.archos.mediacenter.video.diagnostics.RequestMinutes.record(
-                service, SystemClock.elapsedRealtime() - started, !"transport_complete".equals(outcome) && status != 404,
-                status == 404);
+                service, status, SystemClock.elapsedRealtime() - started, outcome(outcome));
         }
     }
 
@@ -1083,7 +1102,8 @@ public final class StreamingRepository
         if (host == null ||
             !(host.endsWith(".bn5x.net") || host.endsWith(".pxf.io") || host.equals("click.justwatch.com")))
             return url;
-        OkHttpClient redirects = client.newBuilder().followRedirects(false).followSslRedirects(false).build();
+        OkHttpClient redirects = client.newBuilder().addInterceptor(ServiceCalls.watch()).followRedirects(false)
+                                     .followSslRedirects(false).build();
         String operation = Diagnostics.operation("provider_redirect");
         long started = SystemClock.elapsedRealtime();
         String current = url;

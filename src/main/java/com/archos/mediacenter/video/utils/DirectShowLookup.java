@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.Uri;
 import android.os.Bundle;
 import com.archos.medialib.R;
+import com.archos.medialib.ServiceCalls;
 import com.archos.mediascraper.*;
 import com.archos.mediascraper.ShowUtils;
 import com.archos.mediascraper.xml.ShowScraper4;
@@ -21,7 +22,8 @@ import okhttp3.*;
 /** Resolves TV show identifiers through metadata searches for manual show matching. */
 public final class DirectShowLookup {
     private static final OkHttpClient HTTP =
-        new OkHttpClient.Builder().connectTimeout(8, TimeUnit.SECONDS).callTimeout(20, TimeUnit.SECONDS).build();
+        new OkHttpClient.Builder().addInterceptor(ServiceCalls.watch()).connectTimeout(8, TimeUnit.SECONDS)
+            .callTimeout(20, TimeUnit.SECONDS).build();
 
     /** null means an ordinary title query, not an identifier. */
     public static ScrapeSearchResult find(Context c, String input) throws Exception {
