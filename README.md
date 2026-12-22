@@ -12,7 +12,7 @@ redesigned player.
 
 ## Current version
 
-**0.159.4** (code 1610), signed 22 December 2026: the refinement build. What each APK
+**0.159.5** (code 1611), signed 22 December 2026: the speed build. What each APK
 brought: [`docs/0.159/RELEASE_NOTES.md`](docs/0.159/RELEASE_NOTES.md) and
 [`docs/0.158/RELEASE_NOTES.md`](docs/0.158/RELEASE_NOTES.md) (one section per version).
 
