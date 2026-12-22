@@ -77,3 +77,25 @@ Nothing on screen changes, so there is nothing to render.
 | 4 — Network per connection: speed, answers, reconnects, errors; never its address | `Report0160_4Test.eachConnectionHasItsOwnSpeedAndErrors`, `Report0160_4Test.theStreamCarriesItsPlace`, `Report0160_4Test.aPlaceKeepsItsNumberAndNeverShowsItsAddress` | — | not proven (report text, no picture; new, tested with made-up data) |
 | 5 — USB drives: speed and read errors, only listened to | `Report0160_4Test.aFailingDriveIsAFinding`, `Report0160_4Test.readsFromADriveAreAddedUpAndOnlyListenedTo`, `Report0160_4Test.aFileThatIsNotThereIsNoFault` | — | not proven (report text, no picture; new, tested with made-up data) |
 | 6 — The report's limits checked on the emulator | `tools/test_health_limits.py` | — | LIMITS_ROW |
+
+# 0.160.5 done checklist (BRIEF_FESTIVE_RUN, guard rails)
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| 1 — Every page's main states compared with an approved picture; a change nobody meant fails the build | `tools/test_page_pictures.py` | `src/test/pictures/pictures.json` | PICTURES_ROW |
+| 2 — Start-up profiles made on the emulator and shipped; cold starts before and after | `tools/test_health_startup.py` | — | STARTUP_ROW |
+| 3 — The reformat queue | `tools/test_code_layout.py` | — | not proven (nothing to do: it has been empty since 0.160.1) |
+| 4 — How much of the code the tests run, measured in every build; the figure may only go up | `tools/test_coverage_figures.py` | `docs/0.160/COVERAGE.json` | COVERAGE_ROW |
+| 4 — No test can reach the internet | `NoOutsideWorldTest` | — | not proven (a guard, no picture) |
+| 4 — Network shares of every kind keep the same promises: this device, FTP (old and new servers), SFTP by both libraries, WebDAV | `ShareContract` (file library) | — | not proven (a behaviour, no picture; the FTP ones failed before R288 and R289 were mended) |
+| 4 — Where a film resumes, and what another player hands back | `PlaybackResumePolicyTest`, `ExternalResumeIntentTest` | — | not proven (guards what already worked) |
+| R280 (#112) — Fix match: both buttons on one line in the colour of their words | `R104R112FixMatchTest` | `r104-fix-match-movie` | done |
+| R281 (#113) — A focused tab's icon stays black under another window | `P15DetailsTabsTest` | — | not proven (its test failed before the fix and passes now) |
+| R282 (#114) — Fix match: posters cut to their rounded edge | `R104R112FixMatchTest` | `r104-fix-match-movie` | done |
+| R283 (#115) — New connection: "Remember password" shown whole | `Review01572FilesTest` | — | not proven (its test failed before the fix and passes now) |
+| R284 (#116) — One warning before anything but a file is lost for good | `LossWarningTest`, `ViewingHistoryTest` | `clear-history`, `clear-history-confirm`, `clear-diagnostics` | done |
+| R288 (#120) — FTP: a folder that has gone says so | `ShareContract` (file library) | — | not proven (a behaviour, no picture; its test failed before the fix and passes now) |
+| R289 (#122) — FTP: folders found on every kind of server | `ShareContract`, `OldFtpShareTest` (file library) | — | not proven (a behaviour, no picture; its test failed before the fix and passes now) |
+| R290 (#123) — A film's length the same everywhere | `R290OneLengthTest.aFilmsLengthIsTheSameOnItsPageAndInThePlayer`, `R290OneLengthTest.noPageWorksLengthsOutForItself` | — | not proven (words, checked by its test, which failed before the fix) |
+| R291 (#124) — A subtitle file that can't be read keeps nothing else away | `SubtitlesBesideTheFilmTest.onesThatCannotBeCopiedDoNotKeepTheOthersAway` | — | not proven (a behaviour, no picture; its test failed before the fix and passes now) |
+| R292 (#125) — The last small reads off the screen's own thread: settings, backdrop, backups, chapters, web clients | `OffTheScreensThreadTest.thePlayerTakesItsSettingsFromTheApp`, `OffTheScreensThreadTest.openingThePlayerDoesNotLookForItsChapters`, `IntroDbFirstRequestTest` (media library) | — | not proven (a behaviour, no picture; its tests failed before the fix and pass now) |

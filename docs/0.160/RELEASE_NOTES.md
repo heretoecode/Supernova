@@ -1,5 +1,36 @@
 # Supernova 0.160 release notes
 
+## 0.160.5 (code 1617) — SIGNED_LINE_0160_5
+
+Guard rails (`docs/0.159/BRIEF_FESTIVE_RUN.md`): checks that stop old faults from coming back. Nothing on screen
+changes, except as fixes. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_5.md`.
+
+**Guard rails**
+- Every page's main states are drawn and compared with an approved picture before a build can be signed
+- Android is told which code Supernova starts and scrolls with, so it has it ready: STARTUP_LINE
+- How much of the code the tests run is measured in every build, and may only go up: COVERAGE_LINE
+- No test can reach the internet any more, so none depends on what a website says that day
+
+**Settings**
+- Clear viewing history, Clear diagnostics and Remove Supernova's data from Trakt each ask once, as approved, and say
+  what goes. Clear viewing history also forgets where you stopped; it clears Trakt's history too only if you switch
+  that on in the question (R284, #116; the Trakt row itself is a question for you: R287, #119)
+
+**Network folders**
+- FTP: folders are found on every kind of server, so they can be scanned; a folder that has gone says so instead of
+  showing as empty (R288, #120; R289, #122)
+- New connection: "Remember password" is shown whole (R283, #115)
+
+**Player**
+- One subtitle file that can't be read no longer keeps the others away, or playback waiting (R291, #124)
+- Opening the player, a title's Details and Settings no longer waits for small files, such as your settings (R292, #125)
+
+**Every page**
+- A film's length is the same on its page and in the player, to the nearest minute; two hours is "2 h" (R290, #123)
+- Fix match: both buttons on one line in the colour of their words, posters cut to their rounded edge (R280, #112;
+  R282, #114)
+- Details: the open tab's icon stays black on white while a panel sits over the page (R281, #113)
+
 ## 0.160.4 (code 1616) — SIGNED_LINE_0160_4
 
 Diagnostics that see more (`docs/0.159/BRIEF_FESTIVE_RUN.md`). Nothing on screen changes; everything here is in the
