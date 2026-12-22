@@ -43,6 +43,18 @@ def answered(reply):
     return json.loads(found.group(1)) if found else {}
 
 
+def app_file(name):
+    """A file the probe left in the app's own folder; only a debug build can be read like this."""
+    return adb("exec-out", f"run-as {APP} cat files/{name}", raw=True)
+
+
+def from_app(question, name):
+    """For answers too long for a broadcast: the probe writes them to a file."""
+    if not ask(question):
+        return {}
+    return json.loads(app_file(name).decode() or "{}")
+
+
 def state():
     return ask("state")
 

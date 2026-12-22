@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("engine_install", ROOT / ".github/build/install-supernova159-engine.py")
 engine = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(engine)
+ABI = "arm64-v8a"
 
 
 class EngineInstallTests(unittest.TestCase):
@@ -21,7 +22,7 @@ class EngineInstallTests(unittest.TestCase):
         payload = self.folder / "payload"
         libraries = []
         for module, name in (("MediaLib", "libavos.so"), ("FileCoreLibrary", "libhelper.so")):
-            path = payload / "libraries" / module / "libs" / engine.ABI / name
+            path = payload / "libraries" / module / "libs" / ABI / name
             path.parent.mkdir(parents=True)
             path.write_text(name)
             libraries.append({"path": str(path.relative_to(payload / "libraries")), "sha256": engine.sha256(path)})
@@ -41,7 +42,7 @@ class EngineInstallTests(unittest.TestCase):
 
     def test_the_pinned_engine_goes_in_with_its_receipt(self):
         self.install()
-        installed = self.folder / "root/MediaLib/libs" / engine.ABI / "libavos.so"
+        installed = self.folder / "root/MediaLib/libs" / ABI / "libavos.so"
         self.assertEqual("libavos.so", installed.read_text())
         self.assertEqual("abc", json.loads((self.folder / "evidence.json").read_text())["engine"]["source_commit"])
 
@@ -55,11 +56,27 @@ class EngineInstallTests(unittest.TestCase):
             self.install()
 
     def test_an_old_engine_left_behind_is_refused(self):
-        old = self.folder / "root/MediaLib/libs" / engine.ABI / "libold.so"
+        old = self.folder / "root/MediaLib/libs" / ABI / "libold.so"
         old.parent.mkdir(parents=True)
         old.write_text("old")
         with self.assertRaises(ValueError):
             self.install()
+
+    def test_the_emulators_engine_goes_into_its_own_folder(self):
+        media = self.folder / "payload/libraries/MediaLib/libs"
+        files = self.folder / "payload/libraries/FileCoreLibrary/libs"
+        for folder in (media, files):
+            (folder / ABI).rename(folder / "x86_64")
+        receipt = json.loads((self.folder / "payload/engine.json").read_text())
+        for item in receipt["libraries"]:
+            item["path"] = item["path"].replace(ABI, "x86_64")
+        (self.folder / "payload/engine.json").write_text(json.dumps(receipt))
+        with tarfile.open(self.archive, "w:gz") as packed:
+            packed.add(self.folder / "payload", arcname=".")
+        engine.install(self.archive, self.folder / "root", self.folder / "evidence.json",
+                       dict(self.release, archive_sha256=engine.sha256(self.archive)), self.lock, "x86_64")
+        self.assertTrue((self.folder / "root/MediaLib/libs/x86_64/libavos.so").is_file())
+        self.assertFalse((self.folder / "root/MediaLib/libs" / ABI).exists())
 
 
 if __name__ == "__main__":

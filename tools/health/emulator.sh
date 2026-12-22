@@ -1,0 +1,35 @@
+#!/bin/bash
+# emulator.sh <image> <apk> <library folder>: an Android TV emulator with the Shield's 3 GB of memory and a 1080p
+# screen, the app installed and allowed what the owner allows it, and the made-up library in Movies/Supernova.
+set -euo pipefail
+image=$1 apk=$2 library=$3
+tools=$ANDROID_HOME/cmdline-tools/latest/bin
+echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+sudo udevadm control --reload-rules
+sudo udevadm trigger --name-match=kvm
+yes | "$tools/sdkmanager" --licenses > /dev/null || true
+"$tools/sdkmanager" emulator platform-tools "$image" > /dev/null
+echo no | "$tools/avdmanager" create avd -n shield -k "$image" -d tv_1080p --force
+cat >> "$HOME/.android/avd/shield.avd/config.ini" <<'INI'
+hw.ramSize=3072
+hw.keyboard=yes
+hw.lcd.width=1920
+hw.lcd.height=1080
+hw.lcd.density=320
+disk.dataPartition.size=8G
+vm.heapSize=512
+INI
+nohup "$ANDROID_HOME/emulator/emulator" -avd shield -no-window -no-audio -no-boot-anim -no-snapshot \
+  -gpu swiftshader_indirect -accel on > emulator.log 2>&1 &
+timeout 300 adb wait-for-device
+for _ in $(seq 120); do
+  [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
+  sleep 3
+done
+adb shell getprop ro.product.cpu.abilist
+adb shell settings put global window_animation_scale 1
+adb install -g "$apk"
+adb shell appops set app.supernova.player MANAGE_EXTERNAL_STORAGE allow
+adb shell mkdir -p /sdcard/Movies/Supernova
+adb push -q "$library/." /sdcard/Movies/Supernova/ > /dev/null
+adb shell 'find /sdcard/Movies/Supernova -name "*.mkv" | wc -l'

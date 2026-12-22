@@ -1,0 +1,92 @@
+"""0.160.3: the emulator check's own reading and reckoning, without an emulator."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "health"))
+import monkey  # noqa: E402
+import remote  # noqa: E402
+import report  # noqa: E402
+
+MEMINFO = """
+ App Summary
+                       Pss(KB)                        Rss(KB)
+           Java Heap:    20480                          30000
+         Native Heap:    51200                          60000
+            Graphics:    10240                          10240
+           TOTAL PSS:   204800            TOTAL RSS:   300000
+ Objects
+               Views:      321         ViewRootImpl:        1
+         AppContexts:        6           Activities:        2
+"""
+CRASH = """12-22 10:00:01.000  100  100 E AndroidRuntime: FATAL EXCEPTION: main
+12-22 10:00:01.000  100  100 E AndroidRuntime: Process: app.supernova.player, PID: 100
+12-22 10:00:01.000  100  100 E AndroidRuntime: java.lang.IllegalStateException: made up
+12-22 10:00:01.000  100  100 E AndroidRuntime: \tat android.view.View.performClick(View.java:1)
+12-22 10:00:01.000  100  100 E AndroidRuntime: \tat com.archos.mediacenter.video.Example.press(Example.java:7)
+12-22 10:00:09.000  100  100 E AndroidRuntime: FATAL EXCEPTION: main
+12-22 10:00:09.000  100  100 E AndroidRuntime: Process: com.example.other, PID: 200
+"""
+LEAK = """====================================
+2 APPLICATION LEAKS
+
+References underlined with "~~~" are likely causes.
+
+1234 bytes retained by leaking objects
+Signature: 0123456789abcdef
+┬───
+│ GC Root: Global variable in native code
+│
+├─ com.archos.Example instance
+│    ↓ Example.listener
+│              ~~~~~~~~
+╰→ com.archos.mediacenter.video.PageActivity instance
+     Leaking: YES
+====================================
+0 LIBRARY LEAKS
+"""
+
+
+class HealthCheckTests(unittest.TestCase):
+    def test_the_probes_answer_is_read_from_androids_words(self):
+        reply = 'Broadcasting: Intent { }\nBroadcast completed: result=0, data="{"page":"home","focus":{"words":"A"}}"'
+        self.assertEqual({"page": "home", "focus": {"words": "A"}}, remote.answered(reply))
+        self.assertEqual({}, remote.answered("Broadcast completed: result=1, data=\"failed\""))
+
+    def test_memory_is_read_in_megabytes(self):
+        self.assertEqual({"java": 20.0, "native": 50.0, "graphics": 10.0, "total": 200.0, "views": 321,
+                          "activities": 2}, remote.parsed_memory(MEMINFO))
+
+    def test_the_same_seed_presses_the_same_buttons(self):
+        self.assertEqual(monkey.script(5, 200, 120), monkey.script(5, 200, 120))
+        self.assertNotEqual(monkey.script(5, 200, 120), monkey.script(6, 200, 120))
+        keys = {line for line in monkey.script(5, 3000, 120).splitlines() if line.startswith("DispatchPress")}
+        self.assertEqual({f"DispatchPress(KEYCODE_{key})" for key in remote.KEYS.values()}, keys)
+
+    def test_only_supernovas_own_crashes_count(self):
+        found = monkey.faults(CRASH)
+        self.assertEqual(1, len(found))
+        self.assertIn("made up", found[0]["what"])
+        self.assertIn("Example.press", found[0]["frame"])
+
+    def test_a_kept_page_is_named_with_what_holds_it(self):
+        found = report.leaks(LEAK)
+        self.assertEqual("com.archos.mediacenter.video.PageActivity", found[0]["held"])
+        self.assertEqual(["Example.listener"], found[0]["by"])
+
+    def test_the_report_names_every_problem(self):
+        with tempfile.TemporaryDirectory() as folder:
+            walk = {"stops": [{"where": "Home", "settled_s": 1, "memory": {"total": 200}}],
+                    "problems": [{"where": "Files", "what": "nothing has focus after down"}],
+                    "findings": {"findings": [{"times": 3, "kind": "database", "site": "Example.read:9", "page": "home",
+                                               "screen": ""}]}}
+            (Path(folder) / "walk.json").write_text(json.dumps(walk))
+            words = report.report(Path(folder))
+        self.assertIn("nothing has focus after down", words)
+        self.assertIn("Example.read:9", words)
+
+
+if __name__ == "__main__":
+    unittest.main()

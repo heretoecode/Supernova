@@ -28,6 +28,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -134,9 +137,11 @@ public final class HealthProbe extends BroadcastReceiver
             else if ("library".equals(ask))
                 later(context, HealthProbe::library);
             else if ("findings".equals(ask))
-                answer(findings());
+                later(context, HealthProbe::findings);
+            else if ("report".equals(ask))
+                later(context, HealthProbe::report);
             else
-                answer(new JSONObject().put("error", "ask: state, setup, library or findings"));
+                answer(new JSONObject().put("error", "ask: state, setup, library, findings or report"));
         }
         catch (JSONException | RuntimeException failed)
         {
@@ -146,7 +151,7 @@ public final class HealthProbe extends BroadcastReceiver
 
     private interface Reading
     {
-        JSONObject read(Context context) throws JSONException;
+        JSONObject read(Context context) throws JSONException, IOException;
     }
 
     private void later(Context context, Reading reading)
@@ -157,7 +162,7 @@ public final class HealthProbe extends BroadcastReceiver
             {
                 result.setResult(0, reading.read(context).toString(), null);
             }
-            catch (JSONException | RuntimeException failed)
+            catch (JSONException | IOException | RuntimeException failed)
             {
                 result.setResult(1, String.valueOf(failed), null);
             }
@@ -266,14 +271,29 @@ public final class HealthProbe extends BroadcastReceiver
         }
     }
 
-    private static JSONObject findings() throws JSONException
+    private static JSONObject findings(Context context) throws JSONException, IOException
     {
+        JSONArray all = new JSONArray();
         synchronized (FINDINGS)
         {
-            JSONArray all = new JSONArray();
             for (JSONObject finding : FINDINGS.values())
                 all.put(finding);
-            return new JSONObject().put("findings", all);
         }
+        byte[] words = new JSONObject().put("findings", all).toString().getBytes(StandardCharsets.UTF_8);
+        try (FileOutputStream file = context.openFileOutput("health-findings.json", Context.MODE_PRIVATE))
+        {
+            file.write(words);
+        }
+        return new JSONObject().put("count", all.length());
+    }
+
+    /** The owner's own diagnostics report, as Settings would save it. */
+    private static JSONObject report(Context context) throws JSONException, IOException
+    {
+        try (FileOutputStream file = context.openFileOutput("health-report.zip", Context.MODE_PRIVATE))
+        {
+            Diagnostics.export(context, file);
+        }
+        return new JSONObject().put("saved", true);
     }
 }

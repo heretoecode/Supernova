@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""The random-button stress test (0.160.3 item 2): Android's monkey with the remote's keys only.
+
+Each run is a script made from a seed, so the presses that led to a crash or freeze can be replayed exactly:
+monkey.py --seeds 7 --presses 3000. Crashes and freezes are read from the monkey's own words and from logcat.
+"""
+import argparse
+import json
+import random
+import re
+import tempfile
+import time
+from pathlib import Path
+
+import remote
+from remote import adb, memory, shell
+
+# How often each key is pressed: mostly moving about, often OK and Back, now and then Menu and Play.
+WEIGHTS = {"down": 24, "right": 24, "left": 14, "up": 12, "ok": 14, "back": 8, "menu": 1, "play": 3}
+
+
+def script(seed, presses, between_ms):
+    """The monkey's own script format, one key press a line with a pause after it."""
+    chance = random.Random(seed)
+    names = list(WEIGHTS)
+    lines = ["type= raw events", f"count= {presses * 2}", "speed= 1.0", "start data >>",
+             f"LaunchActivity({remote.APP},{remote.MAIN.split('/')[1]})", "UserWait(8000)"]
+    for name in chance.choices(names, [WEIGHTS[name] for name in names], k=presses):
+        lines += [f"DispatchPress(KEYCODE_{remote.KEYS[name]})",
+                  f"UserWait({chance.choice([between_ms // 3, between_ms, between_ms * 3])})"]
+    return "\n".join(lines) + "\n"
+
+
+def faults(log):
+    """Each crash or freeze in logcat: what, and the app's first frame. Pure, for its test."""
+    found = []
+    for block in re.split(r"(?=FATAL EXCEPTION|ANR in )", log)[1:]:
+        lines = [re.sub(r"^.*?AndroidRuntime: |^.*?ActivityManager: ", "", line) for line in block.splitlines()[:60]]
+        freeze = lines[0].startswith("ANR in")
+        if remote.APP not in " ".join(lines[:4]):
+            continue
+        what = lines[0] if freeze else next((line for line in lines[1:] if "Exception" in line or "Error" in line),
+                                            lines[0])
+        reason = next((line for line in lines if line.startswith("Reason:")), "") if freeze else ""
+        frame = next((line.strip() for line in lines if re.search(r"at (com\.archos|app\.supernova)", line)), "")
+        found.append({"kind": "freeze" if freeze else "crash", "what": (what + " " + reason).strip(), "frame": frame,
+                      "log": "\n".join(lines[:40])})
+    return found
+
+
+def run(seed, presses, between_ms, out):
+    with tempfile.NamedTemporaryFile("w", suffix=".txt") as keys:
+        keys.write(script(seed, presses, between_ms))
+        keys.flush()
+        adb("push", keys.name, "/data/local/tmp/keys.txt")
+    shell("am force-stop " + remote.APP)
+    adb("logcat", "-c")
+    before = time.time()
+    words = shell("monkey -p " + remote.APP + " --ignore-crashes --ignore-timeouts --ignore-security-exceptions "
+                  "-v -f /data/local/tmp/keys.txt 1", timeout=presses * between_ms // 250 + 600)
+    log = adb("logcat", "-d", "-v", "threadtime", timeout=120)
+    (out / f"monkey-{seed}.txt").write_text(words)
+    (out / f"logcat-{seed}.txt").write_text(log)
+    result = {"seed": seed, "presses": presses, "seconds": round(time.time() - before), "faults": faults(log),
+              "memory": memory(), "alive": bool(remote.alive())}
+    print(json.dumps({**result, "faults": [fault["what"] for fault in result["faults"]]}), flush=True)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
+    parser.add_argument("--presses", type=int, default=2000)
+    parser.add_argument("--between", type=int, default=120, help="The usual pause between presses, in ms")
+    arguments = parser.parse_args()
+    arguments.out.mkdir(parents=True, exist_ok=True)
+    runs = [run(seed, arguments.presses, arguments.between, arguments.out) for seed in arguments.seeds]
+    (arguments.out / "monkey.json").write_text(json.dumps(runs, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    main()

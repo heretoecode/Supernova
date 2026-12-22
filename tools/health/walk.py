@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""The health check's walk (0.160.3 items 1 and 3): every page with the remote's keys, in the app's order.
+
+On each page it moves about, notes where the focus went and what the page cost in memory, takes a picture, presses Back
+and measures again. Afterwards the heap is searched for pages that were kept, and the probe lists every disk, database
+or network use on the screen's own thread. It reports; it never decides (tools/health/limits.py does).
+"""
+import argparse
+import json
+import time
+from pathlib import Path
+
+import remote
+from remote import ask, focus, memory, press, settled, shell, state
+
+BAR = "semantic:topnav."
+TABS = "semantic:tabs."
+PLACES = ["home", "movies", "tv", "custom", "network", "search", "settings"]
+NAMES = {"home": "Home", "movies": "Movies", "tv": "TV Shows", "custom": "Your own page", "network": "Files",
+         "search": "Search", "settings": "Settings"}
+WANDER = ["down", "right", "right", "down", "right", "left", "down", "down", "up"]
+
+
+class Walk:
+    def __init__(self, out, heaps):
+        self.out = out
+        self.heaps = heaps
+        self.stops = []
+        self.problems = []
+        self.dumps = []
+        self.started = remote.alive()
+        (out / "pictures").mkdir(parents=True, exist_ok=True)
+
+    def problem(self, where, what):
+        print("PROBLEM", where, "-", what, flush=True)
+        self.problems.append({"where": where, "what": what})
+
+    def living(self, where):
+        """The app is still the one the walk began with; if not, it crashed or was killed on this page."""
+        now = remote.alive()
+        if now != self.started:
+            self.problem(where, f"the app went away (process {self.started} became {now or 'none'})")
+            shell("am start -W -n " + remote.MAIN, timeout=120)
+            time.sleep(5)
+            self.started = remote.alive()
+
+    def to_bar(self, where):
+        """Back goes to the top bar from anywhere on a page; from deeper pages it takes a few."""
+        for _ in range(8):
+            if focus().startswith(BAR):
+                return True
+            press("back", pause=1.0)
+            if not remote.alive() or not state():
+                self.living(where)
+        self.problem(where, "eight presses of Back did not reach the top bar; focus is on " + focus())
+        return False
+
+    def place(self, name):
+        """Along the top bar to a place, and wait for its page."""
+        self.to_bar(name)
+        for _ in range(len(PLACES)):
+            if focus() == BAR + "home":
+                break
+            press("left")
+        for _ in range(len(PLACES)):
+            if focus() == BAR + name:
+                break
+            press("right")
+        if focus() != BAR + name:
+            self.problem(NAMES[name], "the top bar never reached it; focus is on " + focus())
+            return False
+        if name in ("custom", "settings", "network", "search"):
+            press("ok")
+        return True
+
+    def wander(self, where, keys):
+        """Presses the keys one by one; each must leave the focus somewhere, and never in the top bar unasked."""
+        path = []
+        for key in keys:
+            press(key)
+            now = state()
+            at = focus(now)
+            path.append(f"{key} → {at}"[:110])
+            if now and not now.get("focus"):
+                self.problem(where, f"nothing has focus after {key}")
+            if at.startswith(BAR) and key != "up":
+                self.problem(where, f"{key} jumped to the top bar")
+                press("down")
+        return path
+
+    def stop(self, where, keys=WANDER, picture=True):
+        """What a page costs while open: how long it took to settle, its memory, a picture and the focus path."""
+        now, took = settled()
+        record = {"where": where, "settled_s": took, "texts": now.get("texts", 0), "page": now.get("page", "")}
+        if picture:
+            name = f"{len(self.stops):02d}-{where.lower().replace(' › ', '-').replace(' ', '-')}.png"
+            remote.screenshot(self.out / "pictures" / name)
+            record["picture"] = name
+        if now.get("texts", 0) == 0:
+            self.problem(where, "the page has no words on it")
+        record["path"] = self.wander(where, keys)
+        record["memory"] = memory()
+        self.living(where)
+        self.stops.append(record)
+        print(where, took, record["memory"], flush=True)
+        return record
+
+    def left(self, where):
+        """Back on Home: what is still held once the page is gone."""
+        self.place("home")
+        settled()
+        time.sleep(3)
+        after = memory()
+        for record in self.stops:
+            if record["where"].split(" › ")[0] == where and "after" not in record:
+                record["after"] = after
+        if self.heaps:
+            target = f"/data/local/tmp/after-{len(self.dumps):02d}.hprof"
+            shell(f"am dumpheap -g {remote.APP} {target}", timeout=180)
+            time.sleep(4)
+            self.dumps.append({"after": where, "file": target})
+
+    def tabbed(self, name):
+        """A page with tabs: each tab opened from the row, and its rows walked."""
+        where = NAMES[name]
+        if not self.place(name):
+            return
+        settled()
+        if not focus().startswith(TABS):
+            press("down")
+        for _ in range(8):
+            now = state()
+            at = focus(now)
+            if not at.startswith(TABS):
+                self.problem(where, "the tab row does not have focus; it is on " + at)
+                break
+            name = now["focus"].get("words") or at.removeprefix(TABS)
+            self.stop(f"{where} › {name}", ["down", "down", "down", "down", "up"])
+            for _ in range(12):
+                if focus().startswith(TABS):
+                    break
+                press("up")
+            press("right")
+            if focus() == at:
+                break
+        self.left(where)
+
+    def film(self):
+        """The first film's Details, its tabs, then the player and back."""
+        self.place("movies")
+        settled()
+        press("down", pause=0.8)
+        for _ in range(4):
+            if "Lighthouse" in focus() or "vid" in focus():
+                break
+            press("down", pause=0.8)
+        press("ok", pause=2.0)
+        self.stop("Film Details", ["right", "right", "left", "down", "right", "right", "down", "down", "up"])
+        self.player("Film player")
+        self.left("Film Details")
+
+    def show(self):
+        self.place("tv")
+        settled()
+        press("down", "down", pause=0.8)
+        press("ok", pause=2.0)
+        self.stop("Show Details", ["down", "right", "right", "down", "down", "right", "up"])
+        press("ok", pause=2.0)
+        self.stop("Episode Details", ["down", "right", "left", "up"])
+        self.left("Show Details")
+
+    def player(self, where):
+        """Plays the test clip: starts, pauses, seeks, opens the settings panel and leaves."""
+        for _ in range(12):
+            if any(word in focus() for word in ("Play", "Resume")):
+                break
+            press("up", "left")
+        press("ok", pause=1.0)
+        started = time.time()
+        for _ in range(40):
+            if "PlayerActivity" in shell("dumpsys activity activities | grep -m1 topResumedActivity"):
+                break
+            time.sleep(0.5)
+        else:
+            self.problem(where, "the player never opened; focus is on " + focus())
+            return
+        time.sleep(12)
+        record = {"where": where, "opened_s": round(time.time() - started - 12, 1), "memory": memory()}
+        remote.screenshot(self.out / "pictures" / f"{len(self.stops):02d}-player.png")
+        press("ok", pause=1.5)
+        remote.screenshot(self.out / "pictures" / f"{len(self.stops):02d}-player-controls.png")
+        record["path"] = self.wander(where, ["right", "right", "left", "up", "down", "down"])
+        press("play", "play", pause=1.5)
+        record["playback"] = shell("dumpsys media_session | grep -m3 'state=PlaybackState'")
+        self.stops.append(record)
+        self.living(where)
+        for _ in range(6):
+            if "PlayerActivity" not in shell("dumpsys activity activities | grep -m1 topResumedActivity"):
+                break
+            press("back", pause=1.5)
+        else:
+            self.problem(where, "Back never left the player")
+
+    def go(self):
+        self.stop("Home")
+        self.left("Home")
+        for name in ("movies", "tv", "custom"):
+            if self.place(name):
+                self.stop(NAMES[name])
+            self.left(NAMES[name])
+        self.film()
+        self.show()
+        self.tabbed("network")
+        if self.place("search"):
+            self.stop("Search", ["ok", "left", "ok", "down", "ok", "right", "right", "right", "right", "right", "right"])
+            self.left("Search")
+        self.tabbed("settings")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--roots", help="The library's folders, comma-separated, set before the walk")
+    parser.add_argument("--videos", type=int, default=0, help="How many videos the scan should find")
+    parser.add_argument("--no-heaps", action="store_true")
+    parser.add_argument("--only-library", action="store_true", help="Set the library up and stop")
+    arguments = parser.parse_args()
+    arguments.out.mkdir(parents=True, exist_ok=True)
+    report = {"first_start_ms": remote.open_app()}
+    time.sleep(8)
+    if arguments.roots:
+        print(ask("setup", roots=arguments.roots), flush=True)
+        report["library"] = wait_for_library(arguments.videos)
+    if arguments.only_library:
+        return
+    report["cold_start_ms"] = [remote.open_app() for _ in range(3)]
+    time.sleep(6)
+    walk = Walk(arguments.out, not arguments.no_heaps)
+    try:
+        walk.go()
+    finally:
+        report.update(stops=walk.stops, problems=walk.problems, dumps=walk.dumps, findings=remote.from_app("findings", "health-findings.json"))
+        ask("report")
+        (arguments.out / "report.zip").write_bytes(remote.app_file("health-report.zip"))
+        (arguments.out / "walk.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+
+
+def wait_for_library(videos, limit=600):
+    """Until every made-up video is in and matched, or nothing has changed for a minute."""
+    started = changed = time.time()
+    last = {}
+    while time.time() - started < limit:
+        time.sleep(5)
+        now = ask("library")
+        if now != last:
+            changed = time.time()
+            last = now
+            print("library", now, flush=True)
+        if videos and now.get("matched", 0) >= videos - 1 or time.time() - changed > 60:
+            break
+    return dict(last, seconds=round(time.time() - started))
+
+
+if __name__ == "__main__":
+    main()
