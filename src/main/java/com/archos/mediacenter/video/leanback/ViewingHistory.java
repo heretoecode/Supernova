@@ -604,7 +604,8 @@ public final class ViewingHistory
             }
             else if (cleared)
             {
-                // Clear also applies to legacy/offline identities not yet migrated. Positive resume is independent.
+                // Clear also applies to legacy/offline identities not yet migrated. A restored backup's history
+                // sets the same mark and leaves the positions to their own.
                 int position = positionsReplaced ? 0 : Math.max(0, v.getResumeMs());
                 v.applyIdentityHistory(false, 0, resumeEnabled(c) ? position : 0);
                 e.playedAt = 0;
@@ -618,32 +619,32 @@ public final class ViewingHistory
         return read(c);
     }
 
+    /** Where you stopped and what you have watched are forgotten, here only (SETTINGS.md, round 3). */
     public static void clear(Context c, Runnable done)
     {
         Context app = c.getApplicationContext();
         WRITER.execute(() -> {
             try
             {
-                // Update the existing local watched view too, without clearing positive resume or syncing remote accounts.
+                // Update the existing local watched view too, without syncing remote accounts.
                 Uri media = VideoStore.Video.Media.EXTERNAL_CONTENT_URI;
                 ContentValues state = new ContentValues();
                 state.put(VideoStore.Video.VideoColumns.ARCHOS_TRAKT_SEEN, 0);
                 state.put(VideoStore.Video.VideoColumns.ARCHOS_LAST_TIME_PLAYED, 0);
+                state.put(VideoStore.Video.VideoColumns.BOOKMARK, 0);
+                state.put(VideoStore.Video.VideoColumns.ARCHOS_TRAKT_RESUME, 0);
                 app.getContentResolver().update(media, state, null, null);
-                ContentValues ended = new ContentValues();
-                ended.put(VideoStore.Video.VideoColumns.BOOKMARK, 0);
-                app.getContentResolver().update(media, ended, VideoStore.Video.VideoColumns.BOOKMARK + "<0", null);
                 synchronized (LOCK)
                 {
                     try (Store helper = new Store(app))
                     {
                         helper.getWritableDatabase().execSQL(
-                            "UPDATE history SET completed=0, started=0, played=0, completed_at=0, position=CASE WHEN "
-                            + "position<0 THEN 0 ELSE position END");
+                            "UPDATE history SET completed=0, started=0, played=0, completed_at=0, position=0");
                         SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(app);
                         SharedPreferences.Editor edit = p.edit()
                                                             .putBoolean("supernova_history_migrated", true)
-                                                            .putBoolean("supernova_history_cleared", true);
+                                                            .putBoolean("supernova_history_cleared", true)
+                                                            .putBoolean("supernova_positions_replaced_v2", true);
                         for (String key : p.getAll().keySet())
                             if (key.startsWith("preview_journey41:"))
                                 edit.remove(key);

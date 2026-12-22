@@ -1341,23 +1341,6 @@ public final class PreviewDialog {
         return dialog;
     }
 
-    public static Dialog confirmDelete(Context c, String title, String message, Runnable action) {
-        AlertDialog dialog = new AlertDialog.Builder(c)
-                                             .setTitle(title)
-                                             .setMessage(message)
-                                             .setIcon(android.R.drawable.ic_dialog_alert)
-                                             .setNegativeButton("Cancel", null)
-                                             .setPositiveButton("Delete", (d, w) -> action.run())
-                                             .create();
-        dialog.setOnShowListener(d -> {
-            styleNative(dialog);
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(SupernovaStyle.destructiveContent());
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();
-        });
-        dialog.show();
-        return dialog;
-    }
-
     /** Content-driven, centred information/welcome/confirmation variant. Choices retain their menu. */
     public static Dialog message(Context c, String title, String body, boolean welcome, String[] labels, int initial,
                                  IntConsumer action) {

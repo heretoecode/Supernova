@@ -15,6 +15,9 @@
 package com.archos.mediacenter.video.utils;
 
 import com.archos.mediacenter.utils.trakt.Trakt;
+import com.archos.mediacenter.utils.trakt.TraktService;
+import com.archos.mediacenter.video.leanback.LossWarning;
+import java.util.List;
 
 import android.content.Context;
 
@@ -31,9 +34,19 @@ public class TraktWipeDialogPreference extends Preference {
             int defStyle) {
         super(context, attrs, defStyle);
     }
+    /**
+     * R284: the row says it asks first, and now does. It forgets the sign-in and what Trakt told Supernova; what is on
+     * Trakt is only ever removed from Clear viewing history.
+     */
     protected void onClick() {
-        Trakt.wipePreferences(PreferenceManager.getDefaultSharedPreferences(getContext()), false);
-        notifyChanged();
+        LossWarning.show(getContext(), "Remove Supernova's data from Trakt?",
+                         "Supernova signs out and forgets what Trakt told it. Your watched history on Trakt stays: "
+                             + "Clear viewing history can remove that.",
+                         List.of(), "Remove", none -> {
+                             Trakt.wipePreferences(PreferenceManager.getDefaultSharedPreferences(getContext()), false);
+                             new TraktService.Client(getContext(), null, false).wipe();
+                             notifyChanged();
+                         });
     }
 
 }

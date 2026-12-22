@@ -40,6 +40,7 @@ import java.lang.ref.WeakReference;
 import java.util.*;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
+import com.archos.mediacenter.video.leanback.LossWarning;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewHomeRows;
 import com.archos.mediacenter.video.leanback.PreviewAccent;
@@ -72,11 +73,8 @@ public final class PreviewSettings {
 
     private static void confirmClearDiagnostics(PreferenceFragmentCompat fragment) {
         android.content.Context context = fragment.requireContext();
-        PreviewDialog.choose(context, "Clear diagnostic data?", new String[] {
-            "Clear diagnostic data", "Keep it"
-        }, 1, choice -> {
-            if (choice != 0)
-                return;
+        LossWarning.show(context, "Clear diagnostics?", "Every saved log and report on this device is deleted.",
+                         List.of(), "Clear", none -> {
             android.content.Context app = context.getApplicationContext();
             new Thread(() -> {
                 try {
@@ -512,14 +510,7 @@ public final class PreviewSettings {
         clearHistory.setTitle("Clear Viewing History");
         clearHistory.setKey("supernova_clear_history");
         clearHistory.setOnPreferenceClickListener(p -> {
-            PreviewDialog.confirmDelete(fragment.requireContext(), "Clear Viewing History?",
-                "Saved watch history will be removed. Unfinished playback positions, media files and sources are kept.",
-                () -> ViewingHistory.clear(fragment.requireContext(),
-                        () -> Toast
-                                .makeText(fragment.requireContext(),
-                                    "Watch history cleared. Unfinished playback positions kept.",
-                                    Toast.LENGTH_LONG)
-                                .show()));
+            HistoryClearing.ask(fragment.requireContext());
             return true;
         });
         categories.get("Library").addPreference(clearHistory);

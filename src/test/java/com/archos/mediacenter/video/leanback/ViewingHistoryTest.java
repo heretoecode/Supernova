@@ -137,7 +137,7 @@ public class ViewingHistoryTest {
     }
 
     @Test
-    public void clearBeforeMigrationRemovesLegacyCompletionButKeepsUnfinishedResume() throws Exception {
+    public void clearForgetsWhatWasWatchedAndWhereYouStoppedEvenBeforeMigration() throws Exception {
         ViewingHistory.clear(context, () -> {
         });
         ViewingHistory.awaitWrites();
@@ -150,8 +150,8 @@ public class ViewingHistoryTest {
         assertFalse(
             PreviewSeriesJourney.completed((Video) watched.media));
         assertEquals(0, watched.playedAt);
-        assertEquals(
-            5000, ((Video) unfinished.media).getResumeMs());
+        // R284 (0.160.5): the warning's words, "where you stopped", are now true.
+        assertEquals(0, ((Video) unfinished.media).getResumeMs());
         assertTrue(ViewingHistory.read(context).isEmpty());
     }
 

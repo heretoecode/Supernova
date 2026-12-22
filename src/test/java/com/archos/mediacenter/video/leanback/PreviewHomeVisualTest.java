@@ -80,33 +80,6 @@ public class PreviewHomeVisualTest {
         return null;
     }
 
-    @Test
-    public void deleteConfirmationKeepsBothButtonsInsideWindow() throws Exception {
-        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
-        try {
-            boolean[] deleted = {false};
-            AlertDialog dialog = (AlertDialog)PreviewDialog.confirmDelete(
-                host.get(), "Delete row?", "Titles remain in your library. Only this Home row is removed.",
-                () -> deleted[0] = true);
-            View root = measure(dialog);
-            View cancel = dialog.getButton(AlertDialog.BUTTON_NEGATIVE),
-                 confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            PreviewPagesTest.capture(root, "home-delete-initial");
-            assertTrue("Cancel should initially own remote focus", cancel.hasFocus());
-            bounds(root, cancel);
-            bounds(root, confirm);
-            confirm.requestFocus();
-            assertTrue(confirm.hasFocus());
-            PreviewPagesTest.capture(root, "home-delete-focused");
-            cancel.performClick();
-            Shadows.shadowOf(Looper.getMainLooper()).idle();
-            assertFalse(deleted[0]);
-            assertFalse(dialog.isShowing());
-        } finally {
-            host.pause().stop().destroy();
-        }
-    }
-
     static View measure(Dialog dialog) {
         // Match real attachment/onShow/layout turns; a single manual measure precedes window setup.
         View root = dialog.getWindow().getDecorView();

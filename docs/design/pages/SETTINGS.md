@@ -32,6 +32,9 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   diagnostics, Restore this backup) shows "This can't be undone." beside the focused Clear / Remove / Restore button,
   as the delete warning does (RULES §7b). Keep it is focused first.
 - **"On Trakt too"** appears in Clear viewing history only when signed in to Trakt.
+  Built in 0.160.5 as one shared warning (R284; `LossWarning`), used by Clear viewing history, Clear diagnostics and
+  Remove Supernova's data from Trakt. The last one signs out and forgets what Trakt told Supernova; the history on
+  Trakt stays, because Trakt doesn't say which app sent what (R287, the owner decides: #119).
 - **Your services** uses each service's real logo (the mock-up's lettered tiles are stand-ins).
 - **Trakt switches off by default (owner, 30 Nov; RULES §18b):** signing in never turns on Scrobble, Sync resume points
   or Sync your library; the user turns each on here.

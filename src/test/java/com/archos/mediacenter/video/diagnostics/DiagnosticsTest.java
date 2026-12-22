@@ -280,8 +280,14 @@ public class DiagnosticsTest {
         }, dismissed = {
             0
         };
-        Dialog dialog = PreviewDialog.confirmDelete(
-            activity, "Fixture", "Private fixture text", () -> deleted[0]++);
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                                 .setTitle("Fixture")
+                                 .setMessage("Private fixture text")
+                                 .setNegativeButton("Cancel", null)
+                                 .setPositiveButton("Delete", (d, w) -> deleted[0]++)
+                                 .create();
+        dialog.setOnShowListener(shown -> PreviewDialog.styleNative(dialog));
+        dialog.show();
         try {
             dialog.setOnDismissListener(d -> dismissed[0]++);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
