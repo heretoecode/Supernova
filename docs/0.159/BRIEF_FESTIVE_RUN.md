@@ -268,6 +268,22 @@ thinking and say continue"); book no `send_later`, end the turn. On "continue":
 4. **Speed and optimisation:** new code on the main thread (strict mode), database reads without an index, work
    repeated per frame or per row, pictures decoded too big; before and after numbers.
 5. **Simplify:** duplicated code between features joined up; dead code removed; the ratchets only go down.
+6. **Security and privacy:** the home-screen rows' way in from outside (only titles in the library open, nothing
+   else reachable); no password, token or private path in logs or reports (the new network and drive figures
+   included); Put.io and Trakt logins stay in the Keystore; every exported component deliberate.
+7. **Soak test:** hours on the emulator playing, scanning, copying and switching pages; memory, open files and
+   threads end where they started.
+8. **Big library:** a made-up library of 10,000 titles and 50,000 episodes through every page; times and memory
+   within the report's limits.
+9. **Upgrade:** 0.161 installed over 0.160 starts cleanly with the new database (old data may go, but no crash).
+10. **Clock and calendar:** full speed hours across midnight, the clocks changing, a wrong clock at start-up, the
+    turn of the year.
+11. **Disk use over time:** caches, artwork, diagnostics logs and half-finished copies trimmed; Supernova never
+    slowly fills the storage.
+12. **No network at all:** every page opens with "Unknown" or a plain message; no spinner that never ends.
+13. **Odd names:** emoji, accents, very long names, brackets and duplicate names through every new page and the
+    transfer copier.
+14. **Second opinion:** the code-review and security-review tools over the whole change, after the checks above.
 
 Each finding becomes an issue (CLAUDE.md › GitHub Issues), fixed with a test that failed before. Fixes on the working
 branch are signed as **0.160.6**; fixes on the features branch stay there (not signed). The audit's report goes in
