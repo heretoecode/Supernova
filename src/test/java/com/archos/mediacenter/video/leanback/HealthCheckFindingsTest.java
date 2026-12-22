@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -9,12 +10,15 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import androidx.leanback.widget.HorizontalGridView;
 import androidx.leanback.widget.ListRowPresenter;
@@ -25,11 +29,14 @@ import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.FileEditorFactory;
 import com.archos.mediacenter.video.leanback.details.SelectableListRowPresenter;
 import com.archos.mediacenter.video.utils.OnlineSubtitles;
+import com.archos.mediaprovider.ArchosMediaIntent;
+import com.archos.mediaprovider.video.VideoStoreImportService;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -92,6 +99,26 @@ public class HealthCheckFindingsTest
         {
             super.attachBaseContext(base);
         }
+    }
+
+    /** A folder Android already knew is read all the same, once Android has looked through every folder. */
+    @Test
+    public void aFolderAndroidAlreadyKnewIsRead()
+    {
+        Application app = RuntimeEnvironment.getApplication();
+        List<MediaScannerConnection.OnScanCompletedListener> asked = new ArrayList<>();
+        try (MockedStatic<MediaScannerConnection> android = mockStatic(MediaScannerConnection.class))
+        {
+            android.when(() -> MediaScannerConnection.scanFile(any(), any(), any(), any()))
+                .thenAnswer(call -> asked.add(call.getArgument(3)) ? null : null);
+            PreviewLibraryScan.readFolders(app, Set.of("/storage/emulated/0/Films", "/storage/emulated/0/Series"));
+        }
+        asked.get(0).onScanCompleted("/storage/emulated/0/Films", null);
+        assertNull(shadowOf(app).getNextStartedService());
+        asked.get(0).onScanCompleted("/storage/emulated/0/Series", null);
+        Intent started = shadowOf(app).getNextStartedService();
+        assertEquals(VideoStoreImportService.class.getName(), started.getComponent().getClassName());
+        assertEquals(ArchosMediaIntent.ACTION_VIDEO_SCANNER_STORAGE_PERMISSION_GRANTED, started.getAction());
     }
 
     /** A row asked to choose a card before its cards arrive waits for them. */
