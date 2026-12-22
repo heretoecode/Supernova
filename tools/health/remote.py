@@ -33,8 +33,12 @@ def ask(question, **extras):
     try:
         reply = shell(f"am broadcast --receiver-foreground -n {PROBE} --es ask {question}{words}", timeout=30)
     except subprocess.TimeoutExpired:
+        print(f"  {question}: no answer in 30 s; the app is {'running' if alive() else 'gone'}", flush=True)
         return {}
-    return answered(reply)
+    answer = answered(reply)
+    if not answer:
+        print(f"  {question}: {reply.strip()[-600:]}", flush=True)
+    return answer
 
 
 def answered(reply):
