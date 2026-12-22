@@ -21,7 +21,6 @@
 
     <!-- ============ MUSIC & VIDEO BROWSER ============ -->
 <dimen name="content_list_vertical_spacing_between_items">1dip</dimen>
-<dimen name="content_list_space_between_thumbnail_and_name">9dip</dimen>
 
     <!-- ============ GLOBAL RESUME ============ -->
 
@@ -29,23 +28,13 @@
     <!-- LIST -->
     <!-- GRID -->
 
-<dimen name="list_expanded_padding">33dip</dimen>
 
     <!-- ============ MUSIC PLAYER ============ -->
 
     <!-- ============ VIDEO BROWSER ============ -->
 
-<dimen name="video_list_item_height">57dip</dimen>
-<dimen name="video_list_thumbnail_height">54dip</dimen>
-<dimen name="video_list_thumbnail_width">81dip</dimen>
-<dimen name="video_list_thumbnail_margin_top">1dip</dimen>
-<dimen name="video_list_thumbnail_margin_bottom">1dip</dimen>
-<dimen name="video_list_thumbnail_margin_left">1dip</dimen>
 
-<dimen name="item_horizontal_offset">0dp</dimen>
-<dimen name="video_resume_slider_length_list">75dp</dimen>
     
-<dimen name="radio_button_width">30dp</dimen>
 
     <!-- ============ QUICK ACTION ============ -->
 
