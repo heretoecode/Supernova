@@ -26,6 +26,10 @@ hw.lcd.density=320
 disk.dataPartition.size=8G
 vm.heapSize=512
 INI
+# The emulator takes the key it will trust as it starts: without one there yet, it may never let adb in
+mkdir -p "$HOME/.android"
+[ -f "$HOME/.android/adbkey" ] || adb keygen "$HOME/.android/adbkey"
+adb start-server
 nohup "$ANDROID_HOME/emulator/emulator" -avd shield -no-window -no-audio -no-boot-anim -no-snapshot \
   -gpu swiftshader_indirect -accel on -verbose > emulator.log 2>&1 &
 emulator=$!
