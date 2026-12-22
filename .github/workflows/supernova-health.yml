@@ -18,6 +18,8 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      run: ${{ steps.which.outputs.run }}
     steps:
       - name: Checkout the source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -25,12 +27,24 @@ jobs:
           path: nova/Video
           fetch-depth: 0
           persist-credentials: false
+      - name: Build the app, or use the one an earlier run built (health-request.json's "apk_run")
+        id: which
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PYRUN'
+          import json
+          import os
+          asked = json.load(open('nova/Video/.github/diagnostics/health-request.json')).get('apk_run', '')
+          print('build=' + ('no' if asked else 'yes'))
+          print('run=' + str(asked or os.environ['GITHUB_RUN_ID']))
+          PYRUN
       - name: Java21
+        if: steps.which.outputs.build == 'yes'
         uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
         with:
           distribution: temurin
           java-version: '21'
       - name: Read the emulator's pinned engine
+        if: steps.which.outputs.build == 'yes'
         id: engine
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'PYENGINE'
@@ -40,6 +54,7 @@ jobs:
           print('artifact=' + pin['artifact'])
           PYENGINE
       - name: Download it
+        if: steps.which.outputs.build == 'yes'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: ${{ steps.engine.outputs.artifact }}
@@ -47,6 +62,7 @@ jobs:
           run-id: ${{ steps.engine.outputs.run }}
           github-token: ${{ github.token }}
       - name: Prepare the libraries and the engine
+        if: steps.which.outputs.build == 'yes'
         run: |
           set -euo pipefail
           python3 nova/Video/.github/build/prepare-supernova159-workspace.py --root nova
@@ -54,6 +70,7 @@ jobs:
             --evidence "$RUNNER_TEMP/engine-evidence.json"
           python3 nova/Video/.github/build/build-supernova146-jetty.py --workspace nova/Video/build/supernova146-jetty
       - name: Build the debug APK
+        if: steps.which.outputs.build == 'yes'
         run: |
           set -euo pipefail
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' > /dev/null
@@ -66,6 +83,7 @@ jobs:
           cp build/outputs/apk/noamazon/debug/*.apk "$GITHUB_WORKSPACE/delivery/supernova-debug.apk"
           unzip -l "$GITHUB_WORKSPACE/delivery/supernova-debug.apk" | grep 'lib/'
       - name: Libraries with known security faults, and newer versions (item 7; report-only)
+        if: steps.which.outputs.build == 'yes'
         continue-on-error: true
         run: |
           set -euo pipefail
@@ -75,7 +93,7 @@ jobs:
           python3 tools/health/advisories.py --inventory build/foundation/runtime-artifacts.json \
             --out "$GITHUB_WORKSPACE/delivery/libraries.json" | tee "$GITHUB_WORKSPACE/delivery/libraries.txt"
       - name: Keep the libraries' report
-        if: always()
+        if: always() && steps.which.outputs.build == 'yes'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: supernova-health-libraries
@@ -83,6 +101,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - name: Keep it for the emulators
+        if: steps.which.outputs.build == 'yes'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: supernova-debug-x86_64
@@ -111,6 +130,8 @@ jobs:
         with:
           name: supernova-debug-x86_64
           path: apk
+          run-id: ${{ needs.apk.outputs.run }}
+          github-token: ${{ github.token }}
       - name: Make the library
         run: |
           set -euo pipefail
@@ -118,7 +139,9 @@ jobs:
           /usr/bin/python3 tools/health/library.py --to "$RUNNER_TEMP/library"
           du -sh "$RUNNER_TEMP/library"
       - name: Start the emulator
-        run: tools/health/emulator.sh "$IMAGE" apk/supernova-debug.apk "$RUNNER_TEMP/library"
+        run: |
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          tools/health/emulator.sh "$IMAGE" apk/supernova-debug.apk "$RUNNER_TEMP/library"
       - name: Walk every page
         if: matrix.check == 'walk'
         run: |
@@ -135,6 +158,7 @@ jobs:
       - name: The report
         if: always()
         run: |
+          mkdir -p health
           adb logcat -d -v threadtime > health/logcat.txt || true
           python3 tools/health/report.py health | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The pictures, small, in the log
