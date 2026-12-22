@@ -79,7 +79,7 @@ final class HomeCustomisePanel
             {
                 continue;
             }
-            String[] buttons = row.custom() ? new String[] {"Move", "Hide", "Edit"} : new String[] {"Move", "Hide"};
+            String[] buttons = yours(row) ? new String[] {"Move", "Hide", "Edit"} : new String[] {"Move", "Hide"};
             View[] line = {null};
             line[0] = panel.buttons(tag(row), icon(row), name(row), second(row), buttons, n -> {
                 if (n == 0)
@@ -91,6 +91,10 @@ final class HomeCustomisePanel
                     row.visible = false;
                     save();
                     rebuild(neighbour(row));
+                }
+                else if (row.trakt())
+                {
+                    traktWindow(row, true);
                 }
                 else
                 {
@@ -120,7 +124,12 @@ final class HomeCustomisePanel
             });
         }
         panel.line();
-        panel.action("home.customise.add", "plus", "Add a row", this::addRow);
+        panel.door("home.customise.add", "plus", "Add a row", "From your library", this::addRow);
+        panel.door("home.customise.trakt", "trakt", "Add a Trakt list", "What you can stream from a list", () -> {
+            Row row = new Row("trakt:" + UUID.randomUUID(), "");
+            row.dynamic = true;
+            traktWindow(row, false);
+        });
         android.content.SharedPreferences prefs =
             androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
         String remembered = focusTag != null ? focusTag : prefs.getString(LAST_ROW, null);
@@ -154,30 +163,142 @@ final class HomeCustomisePanel
     /** Built-in rows Supernova knows, and every row of your own. */
     private static boolean known(Row row)
     {
-        return row.custom() || builtIn(row.id) != null;
+        return yours(row) || builtIn(row.id) != null;
+    }
+
+    /** A row you made: from your library, or from a Trakt list. */
+    private static boolean yours(Row row)
+    {
+        return row.custom() || row.trakt();
+    }
+
+    /**
+     * The window for a Trakt list row, in place of this panel (TRAKT_ROW.md: never one on the other). Added, it closes
+     * onto Home with the new row there; Back, or a row edited, comes back here.
+     */
+    private void traktWindow(Row row, boolean editing)
+    {
+        panel.onClosed(() -> {
+        });
+        panel.dismiss();
+        Set<String> kept = new LinkedHashSet<>();
+        for (Row each : model.rows)
+        {
+            kept.add(each.id);
+        }
+        com.archos.mediacenter.video.leanback.trakt.TraktRows.forgetAllBut(context, kept);
+        TraktListWindow.show(context, row, editing, snapshot, new TraktListWindow.Done()
+        {
+            @Override
+            public void added(Row made)
+            {
+                model.rows.add(made);
+                save();
+            }
+
+            @Override
+            public void changed(Row same)
+            {
+                save();
+            }
+
+            @Override
+            public void deleted(Row gone)
+            {
+                deleteTrakt(gone, () -> build("home.customise.trakt"), () -> rebuild(tag(gone)));
+            }
+
+            @Override
+            public void found()
+            {
+                changed.run();
+            }
+
+            @Override
+            public void closed()
+            {
+                build(editing ? tag(row) : "home.customise.trakt");
+            }
+        });
+    }
+
+    /** Long press on a Trakt row's card on Home: the row's window over Home, and Back goes to Home. */
+    static void editTrakt(Context context, PreviewHomeRows model, String id, Runnable changed)
+    {
+        HomeCustomisePanel home = new HomeCustomisePanel(context, model, changed, null);
+        Row row = home.find(id);
+        if (row == null)
+        {
+            return;
+        }
+        Runnable nothing = () -> {
+        };
+        TraktListWindow.show(context, row, true, home.snapshot, new TraktListWindow.Done()
+        {
+            @Override
+            public void added(Row made)
+            {
+            }
+
+            @Override
+            public void changed(Row same)
+            {
+                home.save();
+            }
+
+            @Override
+            public void deleted(Row gone)
+            {
+                home.deleteTrakt(gone, nothing, nothing);
+            }
+
+            @Override
+            public void found()
+            {
+                changed.run();
+            }
+
+            @Override
+            public void closed()
+            {
+            }
+        });
+    }
+
+    private void deleteTrakt(Row row, Runnable then, Runnable restored)
+    {
+        int at = model.rows.indexOf(row);
+        model.rows.remove(row);
+        save();
+        then.run();
+        UndoNotice.show(context, row.name + " deleted", () -> {
+            model.rows.add(Math.min(at, model.rows.size()), row);
+            save();
+            restored.run();
+        });
     }
 
     static String tag(Row row)
     {
-        return row.custom() ? "home.customise.row:" + row.id : "home.customise.builtin:" + row.id;
+        return yours(row) ? "home.customise.row:" + row.id : "home.customise.builtin:" + row.id;
     }
 
     private static String name(Row row)
     {
         String[] builtIn = builtIn(row.id);
-        return builtIn != null && !row.custom() ? builtIn[1] : row.name;
+        return builtIn != null && !yours(row) ? builtIn[1] : row.name;
     }
 
     private static String icon(Row row)
     {
         String[] builtIn = builtIn(row.id);
-        return builtIn != null && !row.custom() ? builtIn[3] : PreviewHomeRows.iconName(row);
+        return builtIn != null && !yours(row) ? builtIn[3] : PreviewHomeRows.iconName(row);
     }
 
     private static String second(Row row)
     {
         String[] builtIn = builtIn(row.id);
-        return builtIn != null && !row.custom() ? builtIn[2] : summary(row);
+        return builtIn != null && !yours(row) ? builtIn[2] : row.trakt() ? "Your Trakt list" : summary(row);
     }
 
     /** After hiding a row, focus goes to the next shown row (or the one before, or Add a row). */

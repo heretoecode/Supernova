@@ -58,7 +58,7 @@ public class TraktTokensTest
         assertFalse("no comparing tokens as if they were users", settings.contains("mLastTraktUser"));
         assertTrue(settings.contains(
                 "if (mTraktSignedIn == Trakt.isTraktV2Enabled(getActivity(), sharedPreferences))"));
-        String signIn = new String(Files.readAllBytes(Paths.get(DIR + "leanback/settings/TraktSignIn.java")),
+        String signIn = new String(Files.readAllBytes(Paths.get(DIR + "leanback/settings/TraktCode.java")),
                                    StandardCharsets.UTF_8);
         assertTrue(signIn.contains("Trakt.completeSignIn(context, token);"));
     }

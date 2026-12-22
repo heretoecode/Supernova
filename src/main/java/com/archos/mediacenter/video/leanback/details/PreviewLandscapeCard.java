@@ -13,14 +13,16 @@ import com.squareup.picasso.Picasso;
 import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
 
 /** Shared landscape discovery/episode card with clean artwork and boundary focus. */
-final class PreviewLandscapeCard extends LinearLayout {
+public final class PreviewLandscapeCard extends LinearLayout {
     private final Drawable playGlyph;
-    final ImageView image, availability;
+    final ImageView image;
+    /** The mark in the middle of the picture: a service's logo, or the red play mark. */
+    public final ImageView availability;
     final TextView title, metadata;
     final ProgressBar progress;
     private final PreviewCardPresenter.Card visual;
 
-    PreviewLandscapeCard(Context c) {
+    public PreviewLandscapeCard(Context c) {
         super(c);
         setOrientation(VERTICAL);
         setFocusable(true);
@@ -63,7 +65,8 @@ final class PreviewLandscapeCard extends LinearLayout {
         bind(name, detail, art, localIndicator, 0, "details", "landscape");
     }
 
-    void bind(String name, String detail, Uri art, boolean localIndicator, long media, String surface, String type) {
+    public void bind(String name, String detail, Uri art, boolean localIndicator, long media, String surface,
+                     String type) {
         bind(name, detail, art, localIndicator, media, surface, type, false);
     }
 
@@ -98,7 +101,7 @@ final class PreviewLandscapeCard extends LinearLayout {
     }
 
     /** R121: a streaming title's service logo, whole and centred, shown at rest and focused. */
-    void showServiceLogo() {
+    public void showServiceLogo() {
         android.graphics.drawable.Drawable logo = availability.getDrawable();
         int height = dp(30);
         int width = height;
@@ -160,7 +163,7 @@ final class PreviewLandscapeCard extends LinearLayout {
         setContentDescription(name + " · " + line + " · Open season");
     }
 
-    void release() {
+    public void release() {
         ArtworkRequest.cancel(image);
         ArtworkRequest.cancel(availability);
         image.setImageDrawable(null);

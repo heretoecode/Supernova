@@ -287,6 +287,30 @@ public final class StreamingRepository
         if (!path.matches("(?:search/(?:trakt|tmdb)/[1-9][0-9]{0,9}|" +
                           "(?:movies|shows)/[a-z0-9]+(?:-[a-z0-9]+)*(?:/related)?)"))
             throw new IOException("Invalid related-title request");
+        String body = traktText(context, path, client).trim();
+        if (body.startsWith("["))
+            return new JSONArray(body);
+        return new JSONArray().put(new JSONObject().put(path.startsWith("movies/") ? "movie" : "show",
+                                                        new JSONObject(body)));
+    }
+
+    /**
+     * Trakt's public lists (TRAKT_ROW.md): the trending and popular ones, a search among them, one list and its films
+     * and shows. No account token and nothing about the library goes with it. Worker-only.
+     */
+    public static String traktText(Context context, String path) throws Exception
+    {
+        if (!path.matches("lists/(?:trending|popular)\\?page=1&limit=[0-9]{1,3}"
+                          + "|search/list\\?query=[A-Za-z0-9%+*._-]{1,900}&page=1&limit=[0-9]{1,3}"
+                          + "|lists/[A-Za-z0-9_-]{1,120}"
+                          + "|users/[A-Za-z0-9_.-]{1,60}/lists/[A-Za-z0-9_-]{1,120}"
+                          + "|lists/[1-9][0-9]{0,11}/items/movie,show\\?page=[0-9]{1,2}&limit=[0-9]{1,3}"))
+            throw new IOException("Invalid list request");
+        return traktText(context, path, readOnlyNetworkClient());
+    }
+
+    private static String traktText(Context context, String path, OkHttpClient client) throws Exception
+    {
         Request request = new Request.Builder().url("https://api.trakt.tv/" + path)
             .header("trakt-api-version", "2")
             .header("trakt-api-key", context.getString(R.string.trakt_api_key)).build();
@@ -295,7 +319,7 @@ public final class StreamingRepository
                  .newCall(request).execute())
         {
             if (!response.isSuccessful() || response.body() == null)
-                throw new IOException("Related-title service unavailable");
+                throw new IOException("Trakt answered " + response.code());
             ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             try (InputStream input = response.body().byteStream())
             {
@@ -304,15 +328,11 @@ public final class StreamingRepository
                 while ((count = input.read(chunk)) != -1)
                 {
                     if (Thread.currentThread().isInterrupted() || buffer.size() + count > 2 * 1024 * 1024)
-                        throw new IOException("Related-title read stopped");
+                        throw new IOException("Trakt's answer was stopped");
                     buffer.write(chunk, 0, count);
                 }
             }
-            String body = buffer.toString(StandardCharsets.UTF_8.name()).trim();
-            if (body.startsWith("["))
-                return new JSONArray(body);
-            return new JSONArray().put(new JSONObject().put(path.startsWith("movies/") ? "movie" : "show",
-                                                            new JSONObject(body)));
+            return buffer.toString(StandardCharsets.UTF_8.name());
         }
     }
 

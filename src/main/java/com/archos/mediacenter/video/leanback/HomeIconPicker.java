@@ -44,6 +44,12 @@ final class HomeIconPicker
 
     static Dialog show(Context context, String current, Consumer<String> chosen)
     {
+        return show(context, current, PreviewDialog.panelBehind(context), chosen);
+    }
+
+    /** {@code panel}: the panel, or the column of one, that the picker lies on top of. */
+    static Dialog show(Context context, String current, android.graphics.Rect panel, Consumer<String> chosen)
+    {
         Dialog dialog = PreviewDialog.create(context, "picker");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout grid = new LinearLayout(context);
@@ -89,7 +95,6 @@ final class HomeIconPicker
             }
         }
         // R257: opened from a row's settings, the picker lies on top of that panel, over the same spot.
-        android.graphics.Rect panel = PreviewDialog.panelBehind(context);
         dialog.setContentView(scroll);
         dialog.show();
         Window window = dialog.getWindow();

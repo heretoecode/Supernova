@@ -32,11 +32,20 @@ public final class PreviewHomeRows {
         public double rating;
         public boolean descending = true;
         public final Set<String> members = new LinkedHashSet<>(), calculated = new LinkedHashSet<>();
+        /** A Trakt list row (TRAKT_ROW.md): the list's number on Trakt, its line under the name, one of your own. */
+        public long list;
+        public String listLine = "", listName = "";
+        public boolean yours;
 
         Row(String id, String name) {
             this.id = id;
             this.name = name;
-            maximum = id.startsWith("custom:") ? 15 : 0;
+            maximum = id.startsWith("custom:") ? 15 : trakt() ? 20 : 0;
+        }
+
+        /** What you can stream from a Trakt list. */
+        public boolean trakt() {
+            return id.startsWith("trakt:");
         }
 
         public boolean custom() {
@@ -70,6 +79,10 @@ public final class PreviewHomeRows {
                 r.yearTo = o.optInt("yearTo", 0);
                 r.rating = o.optDouble("rating", 0);
                 r.descending = o.optBoolean("descending", !r.sort.equals("title"));
+                r.list = o.optLong("list");
+                r.listName = o.optString("listName");
+                r.listLine = o.optString("listLine");
+                r.yours = o.optBoolean("yours");
                 JSONArray calculated = o.optJSONArray("calculated");
                 if (calculated != null)
                     for (int j = 0; j < calculated.length(); j++)
@@ -96,8 +109,8 @@ public final class PreviewHomeRows {
 
     String encode() throws JSONException {
         JSONArray data = new JSONArray();
-        for (Row r : rows)
-            data.put(new JSONObject()
+        for (Row r : rows) {
+            JSONObject row = new JSONObject()
                     .put("id", r.id)
                     .put("name", r.name)
                     .put("visible", r.visible)
@@ -114,7 +127,11 @@ public final class PreviewHomeRows {
                     .put("rating", r.rating)
                     .put("descending", r.descending)
                     .put("calculated", new JSONArray(r.calculated))
-                    .put("maximum", r.maximum));
+                    .put("maximum", r.maximum);
+            if (r.trakt())
+                row.put("list", r.list).put("listName", r.listName).put("listLine", r.listLine).put("yours", r.yours);
+            data.put(row);
+        }
         return data.toString();
     }
 
@@ -334,6 +351,8 @@ public final class PreviewHomeRows {
     }
 
     public static String iconName(Row row) {
+        if (row.trakt())
+            return PreviewGenres.known(row.icon) ? row.icon : "list";
         if (row.custom()) {
             if (PreviewGenres.known(row.icon))
                 return row.icon;

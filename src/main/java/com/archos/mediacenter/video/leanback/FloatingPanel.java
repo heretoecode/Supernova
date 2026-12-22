@@ -74,6 +74,14 @@ public final class FloatingPanel
         dialog.setOnKeyListener((d, key, event) -> moving != null && carry(key, event));
     }
 
+    /** The rows alone, scrolling, for a window that sets two columns of them side by side (Add a Trakt list). */
+    ScrollView embedded()
+    {
+        ((android.view.ViewGroup) scroll.getParent()).removeView(scroll);
+        scroll.setBackground(null);
+        return scroll;
+    }
+
     void onClosed(Runnable action)
     {
         closed = action;
@@ -684,6 +692,68 @@ public final class FloatingPanel
         row.setOnClickListener(v -> run.run());
         paint(row, false, -1);
         return row;
+    }
+
+    /** A row that opens something (›), with a soft line saying what it is for: "Add a row", "From your library". */
+    View door(String tag, String icon, String label, String second, Runnable run)
+    {
+        LinearLayout row = row(tag, icon, label, second);
+        TextView chevron = new TextView(context);
+        chevron.setTag("chevron");
+        chevron.setText("›");
+        chevron.setTextSize(16);
+        chevron.setIncludeFontPadding(false);
+        row.addView(chevron, new LinearLayout.LayoutParams(-2, -2));
+        row.setOnFocusChangeListener((v, has) -> paint(row, has, -1));
+        row.setOnClickListener(v -> run.run());
+        paint(row, false, -1);
+        return row;
+    }
+
+    /** One of a list of choices: a tick on the right marks the chosen one (RULES §10); {@link #tick} moves it. */
+    View choice(String tag, String icon, String label, String second, boolean chosen, Runnable run)
+    {
+        LinearLayout row = row(tag, icon, label, second);
+        ImageView tick = new ImageView(context);
+        tick.setTag("tick");
+        tick.setImageDrawable(new PreviewIcon("check"));
+        row.addView(tick, new LinearLayout.LayoutParams(dp(14), dp(14)));
+        row.setOnFocusChangeListener((v, has) -> paint(row, has, -1));
+        row.setOnClickListener(v -> run.run());
+        paint(row, false, -1);
+        tick(row, chosen);
+        return row;
+    }
+
+    static void tick(View row, boolean chosen)
+    {
+        row.findViewWithTag("tick").setVisibility(chosen ? View.VISIBLE : View.INVISIBLE);
+        row.setSelected(chosen);
+    }
+
+    /** A line of information among the rows: never focused. Returns the value, at the right. */
+    TextView fact(String tag, String icon, String label, String second, String value)
+    {
+        LinearLayout row = row(tag, icon, label, second);
+        TextView shown = new TextView(context);
+        shown.setTag("fact");
+        shown.setText(value);
+        shown.setTextSize(13);
+        shown.setSingleLine(true);
+        shown.setIncludeFontPadding(false);
+        row.addView(shown, new LinearLayout.LayoutParams(-2, -2));
+        still(row);
+        paint(row, false, -1);
+        row.setContentDescription(label + ", " + value);
+        return shown;
+    }
+
+    /** A row the remote passes by. */
+    static void still(View row)
+    {
+        row.setFocusable(false);
+        row.setFocusableInTouchMode(false);
+        row.setClickable(false);
     }
 
     /**

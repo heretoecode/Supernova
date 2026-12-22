@@ -141,7 +141,7 @@ public final class PreviewProviderIcons {
         int resource = provider == null ? 0 : resource(provider.name);
         // R121 (owner, 114337): More Like This shows the service's whole official logo (RULES §13), not the symbol
         // alone (Disney+ showed only its blue arc).
-        if (surface != null && surface.startsWith("details.related"))
+        if (surface != null && (surface.startsWith("details.related") || surface.equals("home.trakt")))
             resource = whole(resource);
         // Approved 2 Nov 2026: official single-colour symbol in a uniform tile; a monogram tile is the last resort.
         if (resource != 0) {
