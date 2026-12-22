@@ -1,0 +1,9 @@
+{
+  "note": "0.160.3 item 4: what the deeper scanners still list (tools/health/scan.py). The counts may only go down; most of what is left was read and judged a false alarm, see HEALTH_CHECK_0160_3.md.",
+  "counts": {
+    "possible crash on something missing": 158,
+    "left open": 188,
+    "waits and locks": 36,
+    "screen touched from the wrong thread": 0
+  }
+}
