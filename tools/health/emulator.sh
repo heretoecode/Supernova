@@ -9,8 +9,11 @@ sudo udevadm control --reload-rules
 sudo udevadm trigger --name-match=kvm
 yes | "$tools/sdkmanager" --licenses > /dev/null || true
 "$tools/sdkmanager" emulator platform-tools "$image" > /dev/null
+# Said out loud: newer tools keep it under ~/.config, and the settings below have to land in the same place
+export ANDROID_AVD_HOME=$PWD/avd
+mkdir -p "$ANDROID_AVD_HOME"
 echo no | "$tools/avdmanager" create avd -n shield -k "$image" -d tv_1080p --force
-cat >> "$HOME/.android/avd/shield.avd/config.ini" <<'INI'
+cat >> "$ANDROID_AVD_HOME/shield.avd/config.ini" <<'INI'
 hw.ramSize=3072
 hw.keyboard=yes
 hw.lcd.width=1920
@@ -21,7 +24,7 @@ vm.heapSize=512
 INI
 nohup "$ANDROID_HOME/emulator/emulator" -avd shield -no-window -no-audio -no-boot-anim -no-snapshot \
   -gpu swiftshader_indirect -accel on > emulator.log 2>&1 &
-timeout 300 adb wait-for-device
+timeout 300 adb wait-for-device || { tail -40 emulator.log; exit 1; }
 for _ in $(seq 120); do
   [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
   sleep 3
