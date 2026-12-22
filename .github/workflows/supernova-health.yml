@@ -135,7 +135,7 @@ jobs:
       - name: Make the library
         run: |
           set -euo pipefail
-          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg python3-pil > /dev/null
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg python3-pil libpulse0 > /dev/null
           /usr/bin/python3 tools/health/library.py --to "$RUNNER_TEMP/library"
           du -sh "$RUNNER_TEMP/library"
       - name: Start the emulator
@@ -159,7 +159,7 @@ jobs:
         if: always()
         run: |
           mkdir -p health
-          adb logcat -d -v threadtime > health/logcat.txt || true
+          timeout 60 adb logcat -d -v threadtime > health/logcat.txt || true
           python3 tools/health/report.py health | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The pictures, small, in the log
         if: always() && matrix.check == 'walk'
