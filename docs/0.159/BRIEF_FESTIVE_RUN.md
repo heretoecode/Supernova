@@ -246,6 +246,12 @@ before the next starts):
 7. **Supernova on the Shield's home screen** — `docs/design/pages/HOME_SCREEN_ROWS.md` (`home-screen-rows-v1/tv/01`–`04`):
    new code with `TvContractCompat` (NOVA's `ChannelManager` stays off). Issue #78. Last: it follows users and tags.
 
+**Every feature reports on itself (owner, 22 Dec 2026):** each feature's work includes its diagnostics events,
+tested like the rest: Transfers (copy started, speed, check passed or failed, paused, resumed, failure with reason),
+home-screen rows (row updated, refused by Android, title opened from the home screen), onboarding (path taken, step
+where it was left), users and tags (user switched, folder rule applied), network statistics (uses 0.160.4's figures).
+The report gets a section per feature.
+
 Commits say "Part of #n"; the issues close when the features join a signed build (0.161).
 
 The owner may still change the drawings when they check them; note anything the sheet leaves open as a judgement
@@ -287,7 +293,24 @@ thinking and say continue"); book no `send_later`, end the turn. On "continue":
 
 Each finding becomes an issue (CLAUDE.md › GitHub Issues), fixed with a test that failed before. Fixes on the working
 branch are signed as **0.160.6**; fixes on the features branch stay there (not signed). The audit's report goes in
-`docs/0.160/DEEP_AUDIT.md`. Then the final report.
+`docs/0.160/DEEP_AUDIT.md`. Then 0.160.7.
+
+## 0.160.7, diagnostics round two (owner approved, 22 Dec 2026)
+
+After the deep audit (and 0.160.6), same rules: sign when green, paperwork. Nothing on screen changes.
+
+1. **Online services:** for TMDB, Trakt, OMDb, IntroDB and JustWatch: answer time, failures, and refusals for being
+   too busy (rate limits), per service, in the report.
+2. **Remote-to-screen delay:** time from a key press to the screen changing, per page; a limit in the report like the
+   other speed limits.
+3. **Temperature and slowdown:** the Shield's temperature and any slowing down for heat during playback and scans,
+   where Android lets the app read it (mark "not available" otherwise).
+4. **A report that saves itself:** after a crash, a freeze or a playback failure, a report is saved by itself to the
+   diagnostics folder (at most one an hour; the oldest trimmed with "Keep diagnostics for").
+5. **Top 3 at the top:** the report opens with the three things most worth fixing, in plain words, each with its
+   evidence line, before the health summary.
+
+Then the final report.
 
 ## At the very end
 
