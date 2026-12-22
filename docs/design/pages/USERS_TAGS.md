@@ -3,7 +3,7 @@
 The one place to build users and tags from. Discussed 15–18 Nov (`docs/REVISIT_LATER.md` › Profiles, Tags and views,
 rounds 1–8), settled 30 Nov; redrawn on today's rules 30 Nov – 2 Dec and **approved by the owner 2 Dec**: mock-ups
 `users-tags-v7/tv/01`–`17` plus `16b`, `16c` (Drive "2026-11-30 Users and tags v7"; for 01, 04, 05, 06, 10, 12, 13 the "v2" files are the
-latest). **Redrawn 21 Dec** on today's rules: `users-tags-v8/tv/01`–`18`, `03g`,
+latest). **Redrawn 21 Dec** on today's rules: `users-tags-v8/tv/01`–`22`, `03g`,
 `16b`, `16c` (Drive "2026-12-21 Users and tags v8"), awaiting the owner's check; see the last section. This sheet wins over the diary notes. RULES §2 (top bar), §3 (focus), §7b (warnings and options), §8
 (steppers), §10–11 (menus, panels), §14c–d (rows, cards), §15 (one keyboard), §18b (Trakt never tracks on sign-in).
 
@@ -105,9 +105,19 @@ Two people, Guest Guest; a tag with no icon chosen shows a plain tag icon. The I
 - `04`: **Keep Alex is focused first** (RULES §7b), although the drawing focuses Delete.
 - `15`: the Icon value reads **"Christmas tree"**, the picker's name, not "Tree".
 
-## Still to draw before building
-- Where folder rules are set (`16` mentions them): a "Folder rule" row on Edit a user or Edit a tag. Not drawn yet;
-  draw before building that part.
+## Folder rules (drawn 21 Dec, owner approved the proposal; awaiting the owner's check)
+Mock-ups `users-tags-v8/tv/19`–`22` (Drive "2026-12-21 Users and tags v8 – folder rules").
+
+| Frame | Screen | Actions |
+| --- | --- | --- |
+| `19` | **Edit a user** gains an **Automatic Tagging** group: one row, **Folders** ("New videos in these folders become Alex's"), value None or "n folders". Edit a tag gets the same group ("… get the Christmas tag") | OK → `20` |
+| `20` | **Alex's folders**, a list on top of the panel over the Folders row (R257): a one-line explanation, the folders (none yet), Add a folder | Add a folder → `21` · Back → `19` |
+| `21` | The **one folder picker** (RULES §7b), heading "Choose a folder for Alex", breadcrumb, Use this folder · Open on the focused folder, New folder at the foot | Use this folder → `22` · Open → into the folder · Back → `20` |
+| `22` | Back on the list: the folder added (its place and video count); the focused folder offers **Remove**. Titles **already** in the folder become Alex's at once, with the Undo notice "Garden Wars added · 18 videos now Alex's" | Understood · Undo (puts the titles back as they were and removes the folder) · Remove → folder off the list; titles keep their user or tag |
+
+- A rule applies to the folder and everything under it, on every scan, silently (no suggestion, no press).
+- A title in two ruled folders gets both; a user rule and a tag rule can both apply.
+- Removing a rule never untags anything: it only stops new videos being tagged.
 
 ## Never
 Profiles, sign-ins or PINs; a title locked away from anyone; a "New user" anywhere but Edit users and tags; a Switch
@@ -129,6 +139,4 @@ Redrawn by the discussion session on RULES.md as of 21 Dec (pure black speckle, 
   nothing made); the Tags list keeps its Users and Tags groups; Delete a user opens with **Keep Alex** focused (the
   safe choice); Edit a tag's dates are From · Until rows with chevrons; the Guest notice times out with focus staying
   where it was.
-- **Still not drawn:** the folder rules row (above). Proposal in words for the owner: an "Automatic tagging" group on
-  Edit a user and Edit a tag with one row, "Folders", value "None" or "2 folders", opening the one folder picker
-  (RULES §7b) with ticks; new videos in a ticked folder get that user or tag. To discuss before drawing.
+- **Folder rules** drawn as `19`–`22` (section above), on the owner's go-ahead.

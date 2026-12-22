@@ -56,7 +56,6 @@
     <string name="recently_added_videos">تمت اضافتة حديثا</string>
     <string name="recently_played">تم تشغيله حديثا</string>
     <string name="recently_played_videos">تم تشغيله حديثا</string>
-    <string name="video_lists">قائمة التشغيل</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">خارجي</string>
     <string name="internal_storage">داخلي</string>
@@ -72,12 +71,9 @@
     <string name="network_cling">بروتوكول نقل الملفات UPNP (تجريبي)</string>
     <string name="root_storage">وحدة تخزين داخلية</string>
     <!-- VIDEO -->
-    <string name="videos">الفيديوهات</string>
     <string name="all_videos">كل الفيديوهات</string>
     <string name="not_played_yet_videos">لم يتم التشغيل حتى الان</string>
     <string name="video_folder">المجلدات</string>
-    <string name="movies">أفلام</string>
-    <string name="animes">رسوم متحركة</string>
     <string name="all_movies">كل الأفلام</string>
     <string name="all_movies_format">جميع الأفلام -  %d</string>
     <string name="all_animes_format">أفلام الرسوم المتحركة  -  %d</string>
@@ -85,23 +81,15 @@
     <string name="all_collections_format">كافة المجموعات  -  %d</string>
     <string name="not_watched_movies_format">الأفلام التي لم يتم مشاهدتها  -  %d</string>
     <string name="movies_by_alpha">الأفلام بالترتيب الأبجدي</string>
-    <string name="movies_by_genre">الأفلام بالنوع</string>
-    <string name="movies_by_rating">الأفلام بالتقييم</string>
-    <string name="movies_by_year">الأفلام بالسنة</string>
-    <string name="all_tv_shows">برامج تلفزيونية</string>
     <string name="all_tvshows">كل المسلسلات</string>
     <string name="all_tvshows_format">كل المسلسلات بالنوع  -  %d</string>
     <string name="not_watched_tvshows_format">الأفلام التي لم يتم مشاهدتها  -  %d</string>
     <string name="all_seasons">جميع المواسم</string>
     <string name="tvshows_by_alpha">المسلسلات بالترتيب الأبجدي</string>
-    <string name="tvshows_by_genre">المسلسلات بالنوع</string>
-    <string name="tvshows_by_rating">المسلسلات بالتقييم</string>
-    <string name="episodes_by_date">المسلسلات بالتاريخ</string>
     <string name="date_view_week">أسبوع</string>
     <string name="date_view_month">الشهر</string>
     <string name="date_view_year">السنة</string>
     <string name="all_movies_and_tv_shows">افلام و برامج تلفزيونية</string>
-    <string name="non_scraped_videos">فيديوهات لم يتم تجميع معلوماتها</string>
     <string name="cannot_open_video">لا استطيع فتح الفيديو</string>
     <string name="confirm_delete">هل تريد الحذف ?</string>
     <string name="deleting">برجاء الانتظار حتى يتم الحذف…</string>
@@ -167,13 +155,10 @@
     <string name="you_have_no_recently_added_video">لا يوجد فيديو تمت اضافتة موخراً</string>
     <string name="you_have_no_recently_played_video">لا يوجد فيديو تم تشيغيلة موخراً</string>
     <string name="you_have_no_video">لا يوجد فيديو</string>
-    <string name="you_have_no_movies">لا توجد أفلام</string>
     <string name="you_have_no_tv_shows">لا توجد برامج تلفزيونية</string>
     <!-- Media Center -->
     <string name="mediacenterlabel">مركز الوسائط</string>
     <string name="view_mode">وضع العرض</string>
-    <string name="switch_to_list">قائمة</string>
-    <string name="switch_to_grid">شبكة</string>
     <!-- VideoPlayer -->
     <string name="player_loading_video">تحميل الفيديو\u2026</string>
     <string name="player_audio_track_toast">مسارات الصوت:</string>
@@ -260,12 +245,7 @@
     <string name="subtitles_wizard_cache">ذاكرة التخزين المؤقت</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">الحصول على الترجمة من على الإنترنت</string>
-    <string name="toast_subloader_service_unreachable">انقطاع خدمة الترجمة</string>
     <string name="dialog_subloader_copying">نسخ الترجمة</string>
-    <string name="dialog_subloader_fails">:الترجمة غير موجوده ل</string>
-    <string name="dialog_subloader_nonetwork_title">لا يوجد اتصال بالإنترنت</string>
-    <string name="dialog_subloader_nonetwork_message">مطلوب اتصال بالإنترنت لتحميل الترجمة</string>
-    <string name="dialog_subloader_connecting">الاتصال بموقع.opensubtitles…</string>
     <!-- Subtitle Settings Dialog -->
     <string name="subtitle_sample_text">\"نموذج\"</string>
     <string name="subtitle_size_text">حجم:</string>
@@ -297,9 +277,6 @@
     <string name="server_not_available">الخادم غير متاح الآن</string>
     <string name="network_shortcuts">إختصارات الشبكة</string>
     <string name="shortcut_list_empty">لا يمكن إنشاء إختصار للشبكة.\n\nلإنشاء إختصار للمجلدات المفضلة، إضغط لفترة على المجلدات ثم اختر \"%s\" في أعلى قائمة المهام</string>
-    <string name="indexed_folder_added">Folder %s added to indexed folders</string>
-    <string name="remove_from_indexed_folders">Remove from indexed folders</string>
-    <string name="indexed_folder_removed">Folder %s removed from indexed folders</string>
     <!-- Preferences -->
     <string name="preferences">تفضيلات</string>
     <string name="category_languages">الترجمات</string>

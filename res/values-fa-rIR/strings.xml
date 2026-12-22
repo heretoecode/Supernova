@@ -56,8 +56,6 @@
     <string name="recently_added_videos">اخیراً افزوده شده</string>
     <string name="recently_played">اخیراً پخش شده</string>
     <string name="recently_played_videos">اخیراً پخش شده</string>
-    <string name="new_and_unwatched"></string>
-    <string name="video_lists">لیست های پخش</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">کارت SD خارجی</string>
     <string name="internal_storage">حافظه داخلی</string>
@@ -73,12 +71,9 @@
     <string name="network_cling">UPNP (آزمایشی)</string>
     <string name="root_storage">حافظه داخلی</string>
     <!-- VIDEO -->
-    <string name="videos">ویدیوها</string>
     <string name="all_videos">همه ویدیوها</string>
     <string name="not_played_yet_videos">هنوز پخش نشده</string>
     <string name="video_folder">پوشه‌ها</string>
-    <string name="movies">فیلم‌ها</string>
-    <string name="animes">انیمیشن ها</string>
     <string name="all_movies">همه فیلم ها</string>
     <string name="all_movies_format">همه فیلم ها - %d</string>
     <string name="all_animes_format">همه انیمیشن ها - %d</string>
@@ -87,35 +82,21 @@
     <string name="not_watched_movies_format">تماشا نشده - %d</string>
     <string name="not_watched_animes_format">تماشا نشده - %d</string>
     <string name="movies_by_alpha">فیلم ها بر اساس حروف الفبا</string>
-    <string name="movies_by_genre">فیلم ها بر اساس ژانر</string>
-    <string name="movies_by_rating">فیلم ها بر اساس رتبه بندی</string>
-    <string name="movie_collections">مجموعه‌ها</string>
-    <string name="anime_collections">مجموعه های انیمیشن</string>
-    <string name="movies_by_year">فیلم ها بر اساس سال</string>
-    <string name="all_tv_shows">سریال ها</string>
     <string name="all_tvshows">همه سریال ها</string>
     <string name="all_animes">تمامی فیلم های انیمیشن</string>
-    <string name="all_animes_row">همه انیمیشن ها</string>
-    <string name="all_animeshows">همه سریال های انیمیشنی</string>
     <string name="animes_by_alpha">فیلم های انیمیشن بر اساس حروف الفبا</string>
-    <string name="animes_by_genre">فیلم های انیمیشن بر اساس ژانر</string>
     <string name="animes_by_rating">فیلم های انیمیشن بر اساس نمره بندی</string>
-    <string name="animes_by_year">فیلم های انیمیشن بر اساس سال</string>
     <string name="all_tvshows_format">تمام سریال ها - %d</string>
     <string name="not_watched_tvshows_format">تماشا نشده - %d</string>
     <string name="all_animeshows_format">همه سریال های انیمیشنی - %d</string>
     <string name="not_watched_animeshows_format">تماشا نشده - %d</string>
     <string name="all_seasons">همه‌ی فصل‌ها</string>
     <string name="tvshows_by_alpha">سریال ها بر اساس حروف الفبا</string>
-    <string name="tvshows_by_genre">سریال ها بر اساس ژانر</string>
-    <string name="tvshows_by_rating">سریال ها بر اساس رتبه بندی</string>
     <string name="animation_shows_by_alpha">نمایش بصورت الفبا</string>
-    <string name="episodes_by_date">قسمت ها بر اساس تاریخ</string>
     <string name="date_view_week">هفته</string>
     <string name="date_view_month">ماه</string>
     <string name="date_view_year">سال</string>
     <string name="all_movies_and_tv_shows">فیلم ها و سریال ها</string>
-    <string name="non_scraped_videos">ویدیوهای scrap نشده</string>
     <string name="cannot_open_video">نمی‌توان این فایل را باز کرد</string>
     <string name="confirm_delete">آیا از حذف این مورد اطمینان دارید؟</string>
     <string name="deleting">درحال پاک کردن…</string>
@@ -220,7 +201,6 @@
     <string name="you_have_no_recently_played_video">ویدیویی اخیراً پخش نشده است</string>
     <string name="you_have_no_video">ویدئویی وجود ندارد</string>
     <string name="you_have_no_video_yet">درحال جستجوی ویدیوها&#8230;</string>
-    <string name="you_have_no_movies">هیچ فیلمی وجود ندارد</string>
     <string name="you_have_no_animes">هیچ انیمیشنی وجود ندارد</string>
     <string name="you_have_no_movie_collections">مجموعه ای وجود ندارد</string>
     <string name="you_have_no_anime_collections">هیچ انیمه ای وجود ندارد</string>
@@ -244,8 +224,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">مرکز رسانه</string>
     <string name="view_mode">حالت نمایش</string>
-    <string name="switch_to_list">فهرست</string>
-    <string name="switch_to_grid">جدول</string>
     <!-- VideoPlayer -->
     <string name="player_track">آهنگ</string>
     <string name="player_loading_video">در حال بارگیری ویدیو \u2026</string>
@@ -353,18 +331,11 @@
     <string name="subtitles_wizard_cache">کش</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">دریافت زیرنویس آنلاین</string>
-    <string name="toast_subloader_service_unreachable">اختلال در سرویس زیرنویس آنلاین</string>
     <string name="dialog_subloader_copying">در حال کپی زیرنویس…</string>
-    <string name="dialog_subloader_fails">زیرنویسی پیدا نشد برای:</string>
-    <string name="dialog_subloader_nonetwork_title">بدون اتصال اینترنت</string>
-    <string name="dialog_subloader_nonetwork_message">برای دانلود زیرنویس ها نیاز به اتصال به اینترنت است</string>
-    <string name="dialog_subloader_connecting">اتصال به سرویس opensubtitle&#8230;</string>
     <string name="opensubtitles_quota_download_remaining">صف دانلود OpenSubtitles: %1$d/%2$d باقی مانده</string>
     <string name="dialog_subloader_credentials">اعتبارنامه OpenSubtitles</string>
     <string name="dialog_subloader_credentials_empty">شما باید یک نام کاربری و رمز عبور معتبر مشخص کنید!</string>
-    <string name="toast_subloader_credentials_empty">اعتبارنامه OpenSubtitles خود را در تنظیمات ارائه دهید تا بتوانید زیرنویس های بیشتری دانلود کنید</string>
     <string name="toast_subloader_login_failed">اعتبار نامه OpenSubtitles نادرست است و یا سرویس در دسترس نیست</string>
-    <string name="toast_subloader_quota_exceeded">صف دانلود OpenSubtitles از حد گذشت</string>
     <string name="opensubtitles_quota_reset_time_remaining">صف بازنشانی می‌شود در %s</string>
     <!-- Subtitle Settings Dialog -->
     <string name="subtitle_sample_text">\"نمونه\"</string>
@@ -406,16 +377,12 @@
     <string name="ftp_shortcut_list_empty">برای ایجاد میانبر برای پوشه های راه دور دلخواه خود، هنگام مرور سرور، \"%s\" را در نوار اقدام بالا انتخاب کنید.</string>
     <string name="indexed_folders">پوشه‌های فهرست شده</string>
     <string name="ftp_shortcuts">میانبرهای FTP</string>
-    <string name="add_to_indexed_folders">فهرست کردن پوشه</string>
     <string name="add_to_library">افزودن به کتابخانه</string>
     <string name="add_all_items_to_library">فوراً همه ویدیوها را به کتابخانه اضافه می‌کنید؟</string>
     <string name="invalid_host">قالب آدرس میزبان معتبر نیست</string>
     <string name="invalid_port">فرمت پورت معتبر نیست</string>
     <string name="invalid_path">فرمت مسیر معتبر نیست</string>
     <string name="shortcut_folder_added">پوشه %s بعنوان میانبر اضافه شد</string>
-    <string name="indexed_folder_added">پوشه %s به کتابخانه اضافه شد</string>
-    <string name="remove_from_indexed_folders">حذف از کتابخانه</string>
-    <string name="indexed_folder_removed">پوشه %s از کتابخانه حذف شد</string>
     <string name="indexed_folders_list_empty">هیچ پوشه شبکه‌ای در حال حاضر فهرست‌بندی نشده است. \n\nشما می‌توانید محتوای یک پوشه شبکه را به کتابخانه اضافه کنید. برای این کار، به این پوشه مراجعه کنید و گزینه \"%s\" را از نوار اقدامات بالای صفحه انتخاب کنید.</string>
     <string name="indexed_folders_list_empty_ftp">در حال حاضر هیچ پوشه ftp ایندکس نشده.</string>
     <string name="indexed_folders_list_empty_network">در حال حاضر هیچ پوشه‌ای از شبکه ایندکس نشده.</string>
@@ -532,7 +499,6 @@
     <!-- Info dialog, not indexed file -->
     <!-- Brightness -->
     <!--  Nfo File parsing -->
-    <string name="sort_by_date_desc">مرتب‌سازی بر اساس تاریخ (جدیدترین اول)</string>
     <string name="sort_by_duration_asc">مرتب سازی بر اساس مدت زمان (کوتاه ترین اول)</string>
     <string name="sort_by_duration_desc">مرتب‌سازی بر اساس مدت زمان (ابتدا طولانی ترین)</string>
     <string name="sort_by_genre_asc">مرتب‌سازی بر اساس ژانر (a &gt; z)</string>
@@ -545,8 +511,6 @@
     <string name="sort_by_date_premiered_asc">مرتب‌سازی بر اساس تاریخ انتشار (قدیمی ترین اول)</string>
     <string name="sort_by_date_aired_desc">مرتب‌سازی بر اساس تاریخ پخش (جدیدترین اول)</string>
     <string name="sort_by_recently_added_episode_desc">قسمت‌های اضافه شده به تازگی در ابتدا</string>
-    <string name="sort_by_size_asc">مرتب‌سازی بر اساس اندازه (ابتدا کوچکتر)</string>
-    <string name="sort_by_size_desc">مرتب‌سازی بر اساس اندازه (اول بزرگترین)</string>
     <string name="dec_choice_title">انتخاب رمزگشا</string>
     <string name="dec_choice_summary">تنظیمات پیشرفته، ممکن است باعث اختلال در رمزگشایی ویدیو شود.</string>
     <string name="dec_hw_omx">رمزگشایی سخت‌افزاری (IOMX با swbuf)</string>
@@ -598,7 +562,6 @@
     <string name="trakt_live_scrobbling_summary">ویدیوهای در حال تماشا را در Trakt به اشتراک بگذارید</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="show_all">همه ویدیوها</string>
-    <string name="search_results">دستاورد جستجو</string>
     <string name="leanback_weblinks_header">پیوندها</string>
     <string name="system">سامانه</string>
     <string name="add_to_list">افزودن به فهرست</string>

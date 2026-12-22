@@ -57,7 +57,6 @@ Copertina (rotolo di copertina)</string>
     <string name="recently_added_videos">Aggiunti di recente</string>
     <string name="recently_played">Visti di recente</string>
     <string name="recently_played_videos">Visti di recente</string>
-    <string name="video_lists">Playlist</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">Memoria esterna</string>
     <string name="internal_storage">Memoria interna</string>
@@ -73,11 +72,9 @@ Copertina (rotolo di copertina)</string>
     <string name="network_cling">UPnP (Sperimentale)</string>
     <string name="root_storage">Archiviazione interna</string>
     <!-- VIDEO -->
-    <string name="videos">Video</string>
     <string name="all_videos">Tutti i video</string>
     <string name="not_played_yet_videos">Non ancora visti</string>
     <string name="video_folder">Cartelle</string>
-    <string name="movies">Film</string>
     <string name="all_movies">Tutti i film</string>
     <string name="all_movies_format">Tutti i film -  %d</string>
     <string name="all_collections">Tutte le raccolte</string>
@@ -85,25 +82,16 @@ Copertina (rotolo di copertina)</string>
     <string name="not_watched_movies_format">Non visto -  %d</string>
     <string name="not_watched_animes_format">Non visto -  %d</string>
     <string name="movies_by_alpha">Film in ordine alfabetico</string>
-    <string name="movies_by_genre">Film per genere</string>
-    <string name="movies_by_rating">Film per valutazione</string>
-    <string name="movie_collections">Raccolte</string>
-    <string name="movies_by_year">Film per anno</string>
-    <string name="all_tv_shows">Serie TV</string>
     <string name="all_tvshows">Tutte le serie TV</string>
     <string name="all_tvshows_format">Tutte le serie TV - %d</string>
     <string name="not_watched_tvshows_format">Non visto -  %d</string>
     <string name="not_watched_animeshows_format">Non visto -  %d</string>
     <string name="all_seasons">Tutte le stagioni</string>
     <string name="tvshows_by_alpha">Serie TV in ordine alfabetico</string>
-    <string name="tvshows_by_genre">Serie TV per genere</string>
-    <string name="tvshows_by_rating">Serie TV per valutazione</string>
-    <string name="episodes_by_date">Episodi per data</string>
     <string name="date_view_week">Settimana</string>
     <string name="date_view_month">Mese</string>
     <string name="date_view_year">Anno</string>
     <string name="all_movies_and_tv_shows">Film e serie TV</string>
-    <string name="non_scraped_videos">Video non analizzati</string>
     <string name="cannot_open_video">Impossibile aprire questo video</string>
     <string name="confirm_delete">Vuoi davvero cancellarlo?</string>
     <string name="deleting">Attendere&#8230;</string>
@@ -208,7 +196,6 @@ Copertina (rotolo di copertina)</string>
     <string name="you_have_no_recently_played_video">Nessun video riprodotto recentemente</string>
     <string name="you_have_no_video">Nessun video</string>
     <string name="you_have_no_video_yet">Ricerca dei video&#8230;</string>
-    <string name="you_have_no_movies">Nessun film</string>
     <string name="you_have_no_movie_collections">Ancora nessuna raccolta</string>
     <string name="you_have_no_tv_shows">Nessuna serie TV</string>
     <string name="you_have_no_non_scraped_videos">Tutti i video sono stati analizzati</string>
@@ -229,8 +216,6 @@ Copertina (rotolo di copertina)</string>
     <!-- Media Center -->
     <string name="mediacenterlabel">Centro multimediale</string>
     <string name="view_mode">Modalità Schermo</string>
-    <string name="switch_to_list">Lista</string>
-    <string name="switch_to_grid">Griglia</string>
     <!-- VideoPlayer -->
     <string name="player_loading_video">Caricamento dei video\u2026</string>
     <string name="player_audio_track_toast">Traccia audio:</string>
@@ -328,15 +313,9 @@ Copertina (rotolo di copertina)</string>
     <string name="subtitles_wizard_cache">Cache</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">Scarica i sottotitoli online</string>
-    <string name="toast_subloader_service_unreachable">Interruzione del servizio web per i sottotitoli</string>
     <string name="dialog_subloader_copying">Copia dei sottotitoli in corso&#8230;</string>
-    <string name="dialog_subloader_fails">Sottotitoli non trovati per:</string>
-    <string name="dialog_subloader_nonetwork_title">Nessuna connessione a internet</string>
-    <string name="dialog_subloader_nonetwork_message">È necessaria una connessione a internet per scaricare i sottotitoli</string>
-    <string name="dialog_subloader_connecting">Connessione a www.opensubtitles.com…</string>
     <string name="dialog_subloader_credentials">Credenziali dei sottotitoli</string>
     <string name="dialog_subloader_credentials_empty">Devi specificare un nome utente e una password validi!</string>
-    <string name="toast_subloader_credentials_empty">Fornisci le tue credenziali opensubtitles nelle impostazioni per poter scaricare i sottotitoli</string>
     <string name="toast_subloader_login_failed">Credenziali opensubtitles errate o servizio non disponibile</string>
     <!-- Subtitle Settings Dialog -->
     <string name="subtitle_sample_text">\"sample\"</string>
@@ -374,12 +353,8 @@ Copertina (rotolo di copertina)</string>
     <string name="ftp_shortcut_list_empty">Per creare collegamenti per le tue cartelle remote preferite, seleziona \"%s\" nella action bar superiore quando navighi in un server</string>
     <string name="indexed_folders">Cartelle indicizzate</string>
     <string name="ftp_shortcuts">Collegamenti FTP</string>
-    <string name="add_to_indexed_folders">Cartella indice</string>
     <string name="add_to_library">Aggiungi alla libreria</string>
     <string name="add_all_items_to_library">Vuoi aggiungere tutti i video alla libreria?</string>
-    <string name="indexed_folder_added">Cartella %s aggiunta alla libreria</string>
-    <string name="remove_from_indexed_folders">Rimuovi dalla libreria</string>
-    <string name="indexed_folder_removed">Cartella %s rimossa dalla libreria</string>
     <string name="indexed_folders_list_empty">Nessuna cartella di rete attualmente indicizzata.\n\nPuoi aggiungere il contenuto di una cartella di rete alla libreria navigando in questa cartella e selezionando \"%s\" nella action bar superiore</string>
     <string name="indexed_folders_list_empty_ftp">Nessuna cartella FTP attualmente indicizzata</string>
     <string name="open_indexed_folder">"Apri"</string>
@@ -497,7 +472,6 @@ Copertina (rotolo di copertina)</string>
     <string name="share_folders_sshj_summary">Abilita la nuova implementazione SFTP per i link SFTP</string>
     <string name="share_folders_smbv2">Abilita il supporto SMBv2</string>
     <string name="share_folders_smb_resolv">Ordine risolutore SMB</string>
-    <string name="connection_abnormally_long">La connessione sta richiedendo più tempo del previsto. Vuoi resettarla?</string>
     <string name="connection_reset">Resetta</string>
     <!-- Info dialog, not indexed file -->
     <string name="video_browser_index_file">Aggiungi alla libreria</string>
@@ -511,13 +485,9 @@ Copertina (rotolo di copertina)</string>
     <string name="zipping_library_before_mailing">Compressione di una copia della libreria prima dell\'invio&#8230;</string>
     <string name="zipped_library_mail_subject">Nova Video Database Dump</string>
     <string name="zipped_library_mail_text">Descrivi il problema che si è verificato\n\n</string>
-    <string name="sort_mode">Ordina per</string>
     <string name="sort_by_name_asc">Ordina per nome (a &gt; z)</string>
-    <string name="sort_by_name_desc">Ordina per nome (z &gt; a)</string>
     <string name="sort_by_year_asc">Ordina per anno (prima i più vecchi)</string>
     <string name="sort_by_year_desc">Ordina per anno (prima i più nuovi)</string>
-    <string name="sort_by_date_asc">Ordina per data (prima i più vecchi)</string>
-    <string name="sort_by_date_desc">Ordina per data (prima i più nuovi)</string>
     <string name="sort_by_duration_asc">Ordina per durata (prima i più brevi)</string>
     <string name="sort_by_duration_desc">Ordina per durata (prima i più lunghi)</string>
     <string name="sort_by_genre_asc">Ordina per genere (a &gt; z)</string>
@@ -636,14 +606,8 @@ Copertina (rotolo di copertina)</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="show_all">Tutti i video</string>
     <string name="hide_seen">Non visti</string>
-    <string name="search_results">Risultati della ricerca</string>
-    <string name="no_results_found">Nessun risultato trovato</string>
-    <string name="no_results_found_show_helper">Per le serie TV, specifica stagione ed episodio, tipo \"S01E01\"</string>
-    <string name="leanback_video_info_custom_search_file_hint">"Nomefilm o nomeserie S01E01"</string>
     <string name="activate_private_mode">Attiva Modalità Privata</string>
     <string name="deactivate_private_mode">Disattiva Modalità Privata</string>
-    <string name="private_mode_is_on">La Modalità Privata è attiva</string>
-    <string name="private_mode_is_off">La Modalità Privata è disattiva</string>
     <string name="private_mode">Modalità Privata</string>
     <string name="private_mode_description">Durante l\'uso della Modalità Privata, le seguenti funzioni sono disabilitate:\n
         - Indicizzazione e analisi automatiche dei video riprodotti\n
@@ -651,7 +615,6 @@ Copertina (rotolo di copertina)</string>
         - Punti di ripristino\n
         - Sincronizzazione con Trakt</string>
     <string name="dont_show_again">Non mostrare più</string>
-    <string name="leanback_browsing" comment="header for network, internal, usb, sdcard">Rete &amp; File</string>
     <string name="leanback_subtitles_integrated">Sottotitoli integrati</string>
     <string name="leanback_subtitles_external">Sottotitoli esterni</string>
     <string name="leanback_posters_header">Poster</string>
@@ -663,12 +626,9 @@ Copertina (rotolo di copertina)</string>
     <string name="leanback_weblinks_header">Collegamenti</string>
     <string name="leanback_action_more_details">Più dettagli</string>
     <string name="leanback_scrap">Ottieni una descrizione</string>
-    <string name="leanback_scrap_choose_the_description">Scegli una descrizione</string>
-    <string name="leanback_scrap_choose_the_description_for">"Scegli la descrizione per \"%s\""</string>
     <string name="leanback_scrap_searching_tvshow_hint">Nome della serie TV</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_legacy_ui">Interfaccia Legacy</string>
-    <string name="leanback_hint_long_press_on_back">Suggerimento: la pressione prolungata sul tasto INDIETRO chiude il gestore file</string>
     <string name="leanback_archos_video_webview">Nova Video Basic WebView</string>
     <string name="file_access_error">Non sono riuscito ad aprire il file</string>
     <string name="always_leanback_on_tv">Avvia sempre con l\'interfaccia utente TV</string>
@@ -679,7 +639,6 @@ Copertina (rotolo di copertina)</string>
     <string name="interface_size_small">Piccolo (hdpi)</string>
     <string name="interface_size_standard">Normale (xhdpi)</string>
     <string name="interface_size_large">Grande (xxhdpi)</string>
-    <string name="rescan">Analizza</string>
     <string name="rescan_description">Scansiona le cartelle indicizzate per aggiungere nuovi contenuti alla libreria</string>
     <string name="rescan_now">Analizza adesso</string>
     <string name="rescan_now_description">Scansiona manualmente</string>
@@ -721,26 +680,22 @@ Copertina (rotolo di copertina)</string>
     <string name="media_library_export_dir_not_found">Directory di esportazione non trovata</string>
     <string name="system">Sistema</string>
     <string name="keep_setting">Mantieni questa impostazione</string>
-    <string name="select_sub_file"><![CDATA[Sottotitoli non trovati per il file <font color=#29b6f6><i>%s</i></font><br />Prova uno di questa lista:]]></string>
     <string name="sleep_timer_title">Timer per lo spegnimento</string>
     <string name="sleep_timer_description">Interrompi il video dopo: </string>
     <string name="picture_in_picture">Picture in picture</string>
     <string name="cast">Cast</string>
     <string name="cast_audio_background">Il suono non funzionerà mettendo Nova Video Player in background</string>
-    <string name="help_faq">Aiuto/FAQ</string>
     <string name="provider_folders">Cloud</string>
     <string name="rate_us">Se ti piace questa app, supportaci mettendo cinque stelle</string>
     <string name="rate_us_title">☆ Supportaci</string>
     <string name="create_new_list">Crea una nuova lista</string>
     <string name="add_to_list">Aggiungi alla lista</string>
     <string name="no_resume_available">Nessuna funzione di ripresa disponibile al momento</string>
-    <string name="no_list_detected">Nesuna lista trovata. Le liste possono essere create aggiungendo nuovi elementi direttamente dalle informazioni video o possono essere sincronizzate con il tuo account Trakt (solo premium)</string>
     <string name="remove_from_list">Rimuovi dalla lista</string>
     <string name="warning_swdec">Attenzione: decodifica hardware disabilitata! </string>
     <string name="list_title">Titolo della lista</string>
     <string name="loading">Caricamento…</string>
     <string name="refreshrate_failed">Impossibile impostare la frequenza di aggiornamento desiderata</string>
-    <string name="sponsor">Supporta Nova</string>
     <string name="enable_sponsor_title">Abilita il sponsor link di Nova</string>
     <string name="enable_sponsor_summary">Abilita il sponsor link per le donazioni: ogni contributo aiuta.</string>
 </resources>

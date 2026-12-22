@@ -26,7 +26,7 @@ of 21 Dec; the owner checks them when free (Drive folders "2026-12-21 …"). Onc
 - **Trakt list row on Home** — `docs/design/pages/TRAKT_ROW.md`, mock-ups `trakt-list-row/tv-v3/01`–`05` (approved
   30 Nov); redrawn `trakt-list-row/tv-v4/01`–`05`, `03b` (21 Dec, to check).
 - **Users and tags** — `docs/design/pages/USERS_TAGS.md`, mock-ups `users-tags-v7/tv/01`–`17`, `16b`, `16c` (approved 2 Dec;
-  with the "Who's watching?" onboarding step); redrawn `users-tags-v8/tv/01`–`18`, `03g`, `16b`, `16c` (21 Dec, to check).
+  with the "Who's watching?" onboarding step); redrawn `users-tags-v8/tv/01`–`22` (19–22 the folder rules, new), `03g`, `16b`, `16c` (21 Dec, to check).
 
 ### Designed, needs a refresh before deployment
 

@@ -56,11 +56,8 @@
     <string name="recently_added_videos">Nedávno pridané</string>
     <string name="recently_played">Nedávno prehrávané</string>
     <string name="recently_played_videos">Nedávno prehrávané</string>
-    <string name="new_and_unwatched">Nové k sledovaniu</string>
     <string name="new_and_unwatched_videos">Nové k sledovaniu</string>
-    <string name="keep_watching">Pokračovať v sledovaní</string>
     <string name="keep_watching_videos">Pokračovať v sledovaní</string>
-    <string name="video_lists">Zoznamy prehrávania</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">Externé úložisko</string>
     <string name="internal_storage">Vnútorné úložisko</string>
@@ -76,12 +73,9 @@
     <string name="network_cling">UPnP (Experimentálne)</string>
     <string name="root_storage">Root úložisko</string>
     <!-- VIDEO -->
-    <string name="videos">Videá</string>
     <string name="all_videos">Všetky videá</string>
     <string name="not_played_yet_videos">Zatiaľ neprehrané videá</string>
     <string name="video_folder">Priečinky</string>
-    <string name="movies">Filmy</string>
-    <string name="animes">Animované</string>
     <string name="all_movies">Všetky filmy</string>
     <string name="all_movies_format">Všetky filmy - %d</string>
     <string name="all_animes_format">Animované filmy - %d</string>
@@ -90,35 +84,21 @@
     <string name="not_watched_movies_format">Nevidené - %d</string>
     <string name="not_watched_animes_format">Nepozerané  -  %d</string>
     <string name="movies_by_alpha">Filmy podľa abecedy</string>
-    <string name="movies_by_genre">Filmy podľa žánru </string>
-    <string name="movies_by_rating">Filmy podľa hodnotenia</string>
-    <string name="movie_collections">Zbierky</string>
-    <string name="anime_collections">Anime zbierky</string>
-    <string name="movies_by_year">Filmy podľa roka</string>
-    <string name="all_tv_shows">Seriály</string>
     <string name="all_tvshows">Všetky seriály</string>
     <string name="all_animes">Všetky animované filmy</string>
-    <string name="all_animes_row">Všetky animácie</string>
-    <string name="all_animeshows">Všetky animované seriály</string>
     <string name="animes_by_alpha">Animované filmy podľa abecedy</string>
-    <string name="animes_by_genre">Animované filmy podľa žánru</string>
     <string name="animes_by_rating">Animované filmy podľa hodnotenia</string>
-    <string name="animes_by_year">Animované filmy podľa roku</string>
     <string name="all_tvshows_format">Všetky seriály - %d</string>
     <string name="not_watched_tvshows_format">Nepozreté  - %d</string>
     <string name="all_animeshows_format">Animované seriály - %d</string>
     <string name="not_watched_animeshows_format">Nepozreté - %d</string>
     <string name="all_seasons">Všetky série</string>
     <string name="tvshows_by_alpha">Seriály podľa abecedy</string>
-    <string name="tvshows_by_genre">Seriály podľa žánru</string>
-    <string name="tvshows_by_rating">Seriály podľa hodnotenia</string>
     <string name="animation_shows_by_alpha">Animované zobrazovať v abecednom poradí</string>
-    <string name="episodes_by_date">Epizódy podľa dátumu</string>
     <string name="date_view_week">Týždeň</string>
     <string name="date_view_month">Mesiac</string>
     <string name="date_view_year">Rok</string>
     <string name="all_movies_and_tv_shows">Filmy a seriály</string>
-    <string name="non_scraped_videos">Videá bez získaných informácií</string>
     <string name="non_scraped_videos_format">Videá bez získaných informácií  -  %d</string>
     <string name="cannot_open_video">Nie je možné otvoriť video</string>
     <string name="confirm_delete">Naozaj ho chcete odstrániť?</string>
@@ -226,7 +206,6 @@
     <string name="you_have_no_recently_played_video">Žiadne nedávno prehrávané video</string>
     <string name="you_have_no_video">Žiadne videá</string>
     <string name="you_have_no_video_yet">Vyhľadávanie videí&#8230;</string>
-    <string name="you_have_no_movies">Žiadne filmy</string>
     <string name="you_have_no_animes">Žiadne animované filmy</string>
     <string name="you_have_no_movie_collections">Žiadne zbierky</string>
     <string name="you_have_no_anime_collections">Žiadna zbierka anime</string>
@@ -256,8 +235,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">Mediálne centrum</string>
     <string name="view_mode">Režim zobrazenia</string>
-    <string name="switch_to_list">Zoznam</string>
-    <string name="switch_to_grid">Mriežka</string>
     <!-- VideoPlayer -->
     <string name="player_track">Stopa</string>
     <string name="player_loading_video">Načítava sa video\u2026</string>
@@ -373,18 +350,11 @@
     <string name="subtitles_wizard_cache">Vyrovnávacia pamäť</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">Získať titulky online</string>
-    <string name="toast_subloader_service_unreachable">Výpadok webovej služby pre titulky</string>
     <string name="dialog_subloader_copying">Kopírovanie titulkov&#8230;</string>
-    <string name="dialog_subloader_fails">Titulky neboli nájdené pre:</string>
-    <string name="dialog_subloader_nonetwork_title">Žiadne internetové pripojenie</string>
-    <string name="dialog_subloader_nonetwork_message">Na stiahnutie titulkov je potrebné internetové pripojenie</string>
-    <string name="dialog_subloader_connecting">Pripojenie na www.opensubtitles.com&#8230;</string>
     <string name="opensubtitles_quota_download_remaining">Kvóta na stiahnutie z OpenSubtitles: Zostávajúce %1$d/%2$d</string>
     <string name="dialog_subloader_credentials">Prihlasovacie údaje k titulkom Opensubtitles</string>
     <string name="dialog_subloader_credentials_empty">Musíte zadať platné meno používateľa a heslo!</string>
-    <string name="toast_subloader_credentials_empty">Zadajte svoje poverenia Opensubtitles v nastaveniach, aby ste mohli sťahovať titulky</string>
     <string name="toast_subloader_login_failed">Nesprávne poverenia Opensubtitles alebo služba nie je k dispozícii</string>
-    <string name="toast_subloader_quota_exceeded">Kvóta na sťahovanie z OpenSubtitles bola prekročená</string>
     <string name="opensubtitles_quota_reset_time_remaining">Kvóta sa obnoví v %s</string>
     <string name="opensubtitles_summary_anonymous">Anonymný</string>
     <string name="opensubtitles_summary_user_account">Používateľský účet</string>
@@ -436,16 +406,12 @@
     <string name="ftp_shortcut_list_empty">Ak chcete vytvoriť odkazy k obľúbeným vzdialeným priečinkom, pri prehľadávaní servera vyberte na hornom paneli akcií položku \"%s\".</string>
     <string name="indexed_folders">Indexované priečinky</string>
     <string name="ftp_shortcuts">FTP odkazy</string>
-    <string name="add_to_indexed_folders">Indexovať priečinok</string>
     <string name="add_to_library">Pridať do knižnice</string>
     <string name="add_all_items_to_library">Pridať všetky videá do knižnice hneď?</string>
     <string name="invalid_host">Neplatný formát adresy hostiteľa</string>
     <string name="invalid_port">Neplatný formát portu</string>
     <string name="invalid_path">Neplatný formát cesty</string>
     <string name="shortcut_folder_added">Priečinok %s pridaný ako odkaz</string>
-    <string name="indexed_folder_added">Priečinok %s bol pridaný do knižnice</string>
-    <string name="remove_from_indexed_folders">Odstrániť z knižnice</string>
-    <string name="indexed_folder_removed">Priečinok %s bol odstránený z knižnice</string>
     <string name="indexed_folders_list_empty">V súčasnosti nie sú indexované žiadne sieťové priečinky.\n\nObsah sieťového priečinka môžete pridať do knižnice tak, že prejdete do tohto priečinka a v hornom paneli akcií vyberiete položku „%s“.</string>
     <string name="indexed_folders_list_empty_ftp">V súčasnosti nie sú indexované žiadne priečinky ftp.</string>
     <string name="indexed_folders_list_empty_network">V súčasnosti nie sú indexované žiadne sieťové priečinky.</string>
@@ -610,7 +576,6 @@
     <string name="share_folders_smb_disable_udp_discovery_summary">Vypnúť vyhľadávanie cez UDP, ak sa u niektorých zariadení (napr. Fire 10 HD) vyskytujú problémy s nestabilným pripojením k Wi-Fi.</string>
     <string name="share_folders_smb_disable_mdns_discovery">Zakázať vyhľadávanie SMB prostredníctvom mDNS</string>
     <string name="share_folders_smb_disable_mdns_discovery_summary">Vypnúť vyhľadávanie mDNS, ak sa u niektorých zariadení vyskytujú problémy s nestabilným pripojením k Wi-Fi.</string>
-    <string name="connection_abnormally_long">Pripojenie sa zdá byť neobvykle dlhé. Chcete ho obnoviť?</string>
     <string name="connection_reset">Obnoviť</string>
     <!-- Info dialog, not indexed file -->
     <string name="video_browser_index_file">Pridať do knižnice</string>
@@ -624,14 +589,10 @@
     <string name="zipping_library_before_mailing">Zkomprimovanie kópie knižnice pred odoslaním…</string>
     <string name="zipped_library_mail_subject">Výpis databázy Nova Video</string>
     <string name="zipped_library_mail_text">Popíšte, prosím, problém, s ktorým sa stretávate\n\n</string>
-    <string name="sort_mode">Režim triedenia</string>
     <string name="sort_by_name_asc">Zoradiť podľa mena (a – z)</string>
-    <string name="sort_by_name_desc">Zoradiť podľa mena (z – a)</string>
     <string name="sort_by_release_date_desc">Zoradiť podľa dátumu vydania (najnovšie ako prvé)</string>
     <string name="sort_by_year_asc">Zoradiť podľa roka (najstaršie ako prvé)</string>
     <string name="sort_by_year_desc">Zoradiť podľa roku (najnovšie ako prvé)</string>
-    <string name="sort_by_date_asc">Zoradiť podľa dátumu (najstaršie ako prvé)</string>
-    <string name="sort_by_date_desc">Zoradiť podľa dátumu (najnovšie ako prvé)</string>
     <string name="sort_by_duration_asc">Zoradiť podľa dĺžky trvania (najkratšie ako prvé)</string>
     <string name="sort_by_duration_desc">Zoradiť podľa trvania (najdlhšie ako prvé)</string>
     <string name="sort_by_genre_asc">Zoradiť podľa žánru (a &gt; z)</string>
@@ -644,8 +605,6 @@
     <string name="sort_by_date_premiered_asc">Zoradiť podľa dátumu premiéry (najstaršie ako prvé)</string>
     <string name="sort_by_date_aired_desc">Zoradiť podľa dátumu vysielania (najnovšie ako prvé)</string>
     <string name="sort_by_recently_added_episode_desc">Nedávno pridané epizódy ako prvé</string>
-    <string name="sort_by_size_asc">Zoradiť podľa veľkosti (najmenšie ako prvé)</string>
-    <string name="sort_by_size_desc">Zoradiť podľa veľkosti (najväčšie ako prvé)</string>
     <string name="dec_choice_title">Výber dekodéra</string>
     <string name="dec_choice_summary">Pokročilé nastavenie, môže spôsobiť poruchu dekódovania videa.</string>
     <string name="dec_hw_omx">Hardvérové dekódovanie (IOMX w/ swbuf)</string>
@@ -796,14 +755,8 @@
     <string name="trakt_signin_summary_logged_sync">Prihlásený · %1$s</string>
     <string name="show_all">Všetky videá</string>
     <string name="hide_seen">Nevidené</string>
-    <string name="search_results">Výsledky vyhľadávania</string>
-    <string name="no_results_found">Nenašli sa žiadne výsledky.</string>
-    <string name="no_results_found_show_helper">V prípade seriálu uveďte sériu a epizódu, napríklad \"S01E01\".</string>
-    <string name="leanback_video_info_custom_search_file_hint">"Názov filmu alebo Názov seriálu S01E01"</string>
     <string name="activate_private_mode">Aktivácia súkromného režimu</string>
     <string name="deactivate_private_mode">Deaktivácia súkromného režimu</string>
-    <string name="private_mode_is_on">Súkromný režim je zapnutý</string>
-    <string name="private_mode_is_off">Súkromný režim je vypnutý</string>
     <string name="private_mode">Súkromný režim</string>
     <string name="private_mode_description">V súkromnom režime sú vypnuté nasledujúce funkcie:\n
         - Automatické indexovanie a získavanie informácií prehrávaných videí\n
@@ -811,7 +764,6 @@
         - Bod obnovenia\n
         - Synchronizácia služby Trakt</string>
     <string name="dont_show_again">Nezobrazovať znova</string>
-    <string name="leanback_browsing" comment="header for network, internal, usb, sdcard">Sieť a súbory</string>
     <string name="leanback_subtitles_integrated">Integrované titulky</string>
     <string name="leanback_subtitles_external">Externé titulky</string>
     <string name="leanback_posters_header">Plagáty</string>
@@ -823,12 +775,9 @@
     <string name="leanback_weblinks_header">Odkazy</string>
     <string name="leanback_action_more_details">Viac informácií</string>
     <string name="leanback_scrap">Získať popis</string>
-    <string name="leanback_scrap_choose_the_description">Vybrať popis</string>
-    <string name="leanback_scrap_choose_the_description_for">"Vybrať popis pre \"%s\""</string>
     <string name="leanback_scrap_searching_tvshow_hint">Názov seriálu</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_legacy_ui">Staršie rozhranie</string>
-    <string name="leanback_hint_long_press_on_back">TIP: dlhým stlačením tlačidla „SPÄŤ“ sa zatvorí prehliadač súborov</string>
     <string name="leanback_archos_video_webview">Nova Video WebView</string>
     <string name="file_access_error">Nepodarilo sa otvoriť súbor</string>
     <string name="always_leanback_on_tv">Vždy začať v používateľskom rozhraní televízora</string>
@@ -839,7 +788,6 @@
     <string name="interface_size_small">Malé (hdpi)</string>
     <string name="interface_size_standard">Štandardné (xhdpi)</string>
     <string name="interface_size_large">Veľké (xxhdpi)</string>
-    <string name="rescan">Znova naskenovať</string>
     <string name="rescan_description">Opätovné skenovanie indexovaných priečinkov s cieľom pridať nový obsah do knižnice</string>
     <string name="rescan_now">Ihneď znova naskenovať</string>
     <string name="rescan_now_description">Manuálne znova naskenovať</string>
@@ -902,27 +850,22 @@
     <string name="media_library_import_button_confirm">ÁNO, VYMAZAŤ A NAHRADIŤ</string>
     <string name="system">Systém</string>
     <string name="keep_setting">Ponechať toto nastavenie globálne</string>
-    <string name="select_sub_file"><![CDATA[Pre súbor <font color=#29b6f6><i>%s</i></font><br />sa nenašli presné titulky. Skúste niečo z tohto zoznamu:]]></string>
     <string name="sleep_timer_title">Časovač vypnutia</string>
     <string name="sleep_timer_description">Zastaviť video po: </string>
     <string name="picture_in_picture">Obraz v obraze</string>
     <string name="cast">Vysielanie (Cast)</string>
     <string name="cast_audio_background">Zvuk nebude fungovať, pokiaľ je prehrávač Nova Video Player spustený na pozadí</string>
-    <string name="help_faq">Pomoc / FAQ</string>
     <string name="provider_folders">Vzdialené úložiská</string>
     <string name="rate_us">Ak sa vám táto aplikácia páči, podporte nás, prosím, tým, že nám udelíte 5 hviezdičiek</string>
     <string name="rate_us_title">☆ Podporte nás</string>
     <string name="create_new_list">Vytvoriť nový zoznam</string>
     <string name="add_to_list">Pridať do zoznamu</string>
     <string name="no_resume_available">V súčasnosti nie je k dispozícii žiadna pozícia pre obnovu</string>
-    <string name="no_list_detected">V súčasnosti nebol zistený žiadny zoznam. Zoznam je možné vytvoriť pridaním nových položiek priamo z informácií o videu alebo ho synchronizovať s vaším účtom na Trakt.</string>
-    <string name="not_available_during_media_scanning">Túto funkciu nie je možné používať počas skenovania médií.</string>
     <string name="remove_from_list">Odstrániť zo zoznamu</string>
     <string name="warning_swdec">Varovanie: hardvérové dekódovanie je vypnuté!</string>
     <string name="list_title">Názov zoznamu</string>
     <string name="loading">Načítava sa…</string>
     <string name="refreshrate_failed">Nepodarilo sa nastaviť požadovanú obnovovaciu frekvenciu</string>
-    <string name="sponsor">Podporiť aplikáciu Nova</string>
     <string name="enable_sponsor_title">Zapnúť sponzorský odkaz Nova</string>
     <string name="enable_sponsor_summary">Zapnúť sponzorský odkaz na darovanie: každý príspevok pomáha.</string>
     <string name="hdr_capability">Funkcie obrazovky HDR:</string>

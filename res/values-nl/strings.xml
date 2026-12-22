@@ -56,7 +56,6 @@
     <string name="recently_added_videos">Onlangs toegevoegd</string>
     <string name="recently_played">Onlangs gespeeld</string>
     <string name="recently_played_videos">Onlangs afgespeeld</string>
-    <string name="video_lists">Afspeellijsten</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">Extern</string>
     <string name="internal_storage">Intern</string>
@@ -72,12 +71,9 @@
     <string name="network_cling">UPNP (experimenteel)</string>
     <string name="root_storage">Interne opslag</string>
     <!-- VIDEO -->
-    <string name="videos">Video\'s</string>
     <string name="all_videos">Alle video\'s</string>
     <string name="not_played_yet_videos">Nog niet afgespeeld</string>
     <string name="video_folder">Mappen</string>
-    <string name="movies">Films</string>
-    <string name="animes">Animaties</string>
     <string name="all_movies">Alle films</string>
     <string name="all_movies_format">Alle films -  %d</string>
     <string name="all_animes_format">Animatie films -  %d</string>
@@ -86,26 +82,16 @@
     <string name="not_watched_movies_format">Niet bekeken -  %d</string>
     <string name="not_watched_animes_format">Niet bekeken -  %d</string>
     <string name="movies_by_alpha">Films alfabetisch</string>
-    <string name="movies_by_genre">Films op genre</string>
-    <string name="movies_by_rating">Films per rating</string>
-    <string name="movie_collections">Collecties</string>
-    <string name="anime_collections">Anime collecties</string>
-    <string name="movies_by_year">Films per jaar</string>
-    <string name="all_tv_shows">Tv-series</string>
     <string name="all_tvshows">Alle TV-series</string>
     <string name="all_animes">Alle animatiefilms</string>
     <string name="all_tvshows_format">Alle TV-series  -  %d</string>
     <string name="not_watched_tvshows_format">Niet bekeken -  %d</string>
     <string name="all_seasons">Alle seizoenen</string>
     <string name="tvshows_by_alpha">TV series alfabetisch</string>
-    <string name="tvshows_by_genre">TV-series op genre</string>
-    <string name="tvshows_by_rating">TV-series op rating</string>
-    <string name="episodes_by_date">Afleveringen op datum</string>
     <string name="date_view_week">Week</string>
     <string name="date_view_month">Maand</string>
     <string name="date_view_year">Jaar</string>
     <string name="all_movies_and_tv_shows">Films en tv-series</string>
-    <string name="non_scraped_videos">Videos zonder opgehaalde informatie</string>
     <string name="cannot_open_video">Kan deze video niet openen</string>
     <string name="confirm_delete">Wilt u dit echt verwijderen?</string>
     <string name="deleting">Bezig met verwijderen, een ogenblik…</string>
@@ -208,7 +194,6 @@
     <string name="you_have_no_recently_played_video">Geen onlangs afgespeelde video</string>
     <string name="you_have_no_video">Geen video\'s</string>
     <string name="you_have_no_video_yet">Zoeken naar video\'s&#8230;</string>
-    <string name="you_have_no_movies">Geen films</string>
     <string name="you_have_no_anime_collections">Geen anime collecties</string>
     <string name="you_have_no_tv_shows">Geen tv-series</string>
     <string name="you_have_no_non_scraped_videos">Geen video\'s zonder opgehaalde informatie</string>
@@ -229,8 +214,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">Mediacenter</string>
     <string name="view_mode">Weergavemodus</string>
-    <string name="switch_to_list">Lijst</string>
-    <string name="switch_to_grid">Raster</string>
     <!-- VideoPlayer -->
     <string name="player_loading_video">Video laden\u2026</string>
     <string name="player_audio_track_toast">Audiospoor:</string>
@@ -317,12 +300,7 @@
     <string name="subtitles_wizard_cache">Cache</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">Ondertitels online ophalen</string>
-    <string name="toast_subloader_service_unreachable">uitval webservice ondertitelingen</string>
     <string name="dialog_subloader_copying">Ondertitels kopiëren…</string>
-    <string name="dialog_subloader_fails">Geen ondertiteling gevonden voor:</string>
-    <string name="dialog_subloader_nonetwork_title">Geen internetverbinding</string>
-    <string name="dialog_subloader_nonetwork_message">Een internetverbinding is vereist om ondertitels te downloaden</string>
-    <string name="dialog_subloader_connecting">Verbinding maken met www.openondertitels.org…</string>
     <!-- Subtitle Settings Dialog -->
     <string name="subtitle_sample_text">\"voorbeeld\"</string>
     <string name="subtitle_size_text">Grootte:</string>
@@ -357,12 +335,8 @@
     <string name="ftp_shortcut_list_empty">Om snelkoppelingen aan te maken naar uw favoriete externe mappen, selecteer \"%s\" in de top actiebalk bij het bladeren door een server.</string>
     <string name="indexed_folders">Geïndexeerde mappen</string>
     <string name="ftp_shortcuts">FTP snelkoppelingen</string>
-    <string name="add_to_indexed_folders">Indexeer map</string>
     <string name="add_to_library">Toevoegen aan bibliotheek</string>
     <string name="add_all_items_to_library">Alle video\'s onmiddellijk toevoegen aan bibliotheek?</string>
-    <string name="indexed_folder_added">Map %s toegevoegd aan bibliotheek</string>
-    <string name="remove_from_indexed_folders">Verwijder uit bibliotheek</string>
-    <string name="indexed_folder_removed">Map %s verwijderd uit bibliotheek</string>
     <string name="indexed_folders_list_empty">Er zijn momenteel geen netwerkmappen geïndexeerd.\n\nU kunt de inhoud van een netwerkmap toevoegen aan de bibliotheek door naar de map te bladeren en \"%s\" te selecteren in de bovenste actiebalk.</string>
     <string name="indexed_folders_list_empty_ftp">Er zijn momenteel geen ftp mappen geïndexeerd.</string>
     <string name="open_indexed_folder">"Open"</string>
@@ -486,14 +460,8 @@
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="show_all">Alle video\'s</string>
     <string name="hide_seen">Niet bekeken</string>
-    <string name="search_results">Zoek resultaten</string>
-    <string name="no_results_found">Geen resultaten gevonden.</string>
-    <string name="no_results_found_show_helper">Voor TV-serie, geef seizoen en aflevering op, zoals \"S01E01\"</string>
-    <string name="leanback_video_info_custom_search_file_hint">"Film naam of Tv-serie naam S01E01"</string>
     <string name="activate_private_mode">Activeer privé modus</string>
     <string name="deactivate_private_mode">Deactiveer privé modus</string>
-    <string name="private_mode_is_on">Privé modus is AAN</string>
-    <string name="private_mode_is_off">Privé modus is UIT</string>
     <string name="private_mode">Privé modus</string>
     <string name="private_mode_description">In prive modus zijn de volgende functies uitgeschakeld:\n
         - Auto-indexering en auto-scrapping van gespeelde video\'s\n
@@ -501,7 +469,6 @@
         - Hervat punt\n
         - Trakt synchronisatie</string>
     <string name="dont_show_again">Niet meer weergeven</string>
-    <string name="leanback_browsing" comment="header for network, internal, usb, sdcard">Netwerk &amp; bestanden</string>
     <string name="leanback_subtitles_integrated">Geïntegreerd</string>
     <string name="leanback_subtitles_external">Extern</string>
     <string name="leanback_posters_header">Posters</string>
@@ -513,12 +480,9 @@
     <string name="leanback_weblinks_header">Koppelingen</string>
     <string name="leanback_action_more_details">Meer details</string>
     <string name="leanback_scrap">Krijg info</string>
-    <string name="leanback_scrap_choose_the_description">Kies info</string>
-    <string name="leanback_scrap_choose_the_description_for">"Kies info voor \"%s\""</string>
     <string name="leanback_scrap_searching_tvshow_hint">Naam van de TV-serie</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_legacy_ui">Orginele interface</string>
-    <string name="leanback_hint_long_press_on_back">HINT: lang drukken op BACK-toets sluit de bestandsbrowser</string>
     <string name="leanback_archos_video_webview">Nova Video WebView</string>
     <string name="file_access_error">Kon het bestand niet openen</string>
 </resources>

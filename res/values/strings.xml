@@ -67,11 +67,8 @@
     <string name="recently_added_videos">Recently added</string>
     <string name="recently_played">Recently played</string>
     <string name="recently_played_videos">Recently played</string>
-    <string name="new_and_unwatched">New to watch</string>
     <string name="new_and_unwatched_videos">New to watch</string>
-    <string name="keep_watching">Keep watching</string>
     <string name="keep_watching_videos">Keep watching</string>
-    <string name="video_lists">Playlists</string>
     
     <!-- The string used in main storage list -->
     <string name="external_storage">External</string>
@@ -90,12 +87,9 @@
 
 
     <!-- VIDEO -->
-    <string name="videos">Videos</string>
     <string name="all_videos">All videos</string>
     <string name="not_played_yet_videos">Not played yet</string>
     <string name="video_folder">Folders</string>
-    <string name="movies">Movies</string>
-    <string name="animes">Animations</string>
     <string name="all_movies">All movies</string>
     <string name="all_movies_format">All movies  -  %d</string>
     <string name="all_animes_format">Animation movies  -  %d</string>
@@ -106,37 +100,23 @@
 
 
     <string name="movies_by_alpha">Movies alphabetical</string>
-    <string name="movies_by_genre">Movies by genre</string>
-    <string name="movies_by_rating">Movies by rating</string>
-    <string name="movie_collections">Collections</string>
-    <string name="anime_collections">Anime collections</string>
-    <string name="movies_by_year">Movies by year</string>
-    <string name="all_tv_shows">TV shows</string>
     <string name="all_tvshows">All TV shows</string>
     <string name="documentaries">Documentaries</string>
     <string name="documentaries_format">Documentaries (%1$d)</string>
     <string name="all_animes">All animation movies</string>
-    <string name="all_animes_row">All animations</string>
-    <string name="all_animeshows">All animation TV shows</string>
     <string name="animes_by_alpha">Animation movies alphabetical</string>
-    <string name="animes_by_genre">Animation movies by genre</string>
     <string name="animes_by_rating">Animation movies by rating</string>
-    <string name="animes_by_year">Animation movies by year</string>
     <string name="all_tvshows_format">All TV shows  -  %d</string>
     <string name="not_watched_tvshows_format">Not watched  -  %d</string>
     <string name="all_animeshows_format">Animation TV shows  -  %d</string>
     <string name="not_watched_animeshows_format">Not watched  -  %d</string>
     <string name="all_seasons">All seasons</string>
     <string name="tvshows_by_alpha">TV shows alphabetical</string>
-    <string name="tvshows_by_genre">TV shows by genre</string>
-    <string name="tvshows_by_rating">TV shows by rating</string>
     <string name="animation_shows_by_alpha">Animation shows alphabetical</string>
-    <string name="episodes_by_date">Episodes by date</string>
     <string name="date_view_week">Week</string>
     <string name="date_view_month">Month</string>
     <string name="date_view_year">Year</string>
     <string name="all_movies_and_tv_shows">Movies and TV shows</string>
-    <string name="non_scraped_videos">Non scraped videos</string>
     <string name="non_scraped_videos_format">Non scraped videos  -  %d</string>
 
     <string name="cannot_open_video">Cannot open this video</string>
@@ -250,7 +230,6 @@
     <string name="you_have_no_recently_played_video">No recently played video</string>
     <string name="you_have_no_video">No videos</string>
     <string name="you_have_no_video_yet">Searching for videos&#8230;</string>
-    <string name="you_have_no_movies">No movies</string>
     <string name="you_have_no_animes">No animation movies</string>
     <string name="you_have_no_movie_collections">No collections</string>
     <string name="you_have_no_anime_collections">No anime collections</string>
@@ -279,8 +258,6 @@
     <string name="mediacenterlabel">Media Center</string>
 
     <string name="view_mode">Display mode</string>
-    <string name="switch_to_list">List</string>
-    <string name="switch_to_grid">Grid</string>
 
     <!-- VideoPlayer -->
 
@@ -411,18 +388,11 @@
 
     <!-- Subloader -->
     <string name="get_subtitles_online">Get subtitles online</string>
-    <string name="toast_subloader_service_unreachable">Subtitles web service outage</string>
     <string name="dialog_subloader_copying">Copying subtitles…</string>
-    <string name="dialog_subloader_fails">Subtitles not found for:</string>
-    <string name="dialog_subloader_nonetwork_title">No Internet connection</string>
-    <string name="dialog_subloader_nonetwork_message">An internet connection is required to download subtitles</string>
-    <string name="dialog_subloader_connecting">Connecting to opensubtitles service…</string>
     <string name="opensubtitles_quota_download_remaining">OpenSubtitles download quota: %1$d/%2$d remaining</string>
     <string name="dialog_subloader_credentials">Opensubtitles credentials</string>
     <string name="dialog_subloader_credentials_empty">You must specify a valid username and password!</string>
-    <string name="toast_subloader_credentials_empty">Provide your opensubtitles credentials in settings to be able to download more subtitles</string>
     <string name="toast_subloader_login_failed">Incorrect opensubtitles credentials or service not available</string>
-    <string name="toast_subloader_quota_exceeded">OpenSubtitles download quota exceeded</string>
     <string name="opensubtitles_quota_reset_time_remaining">Quota resets in %s</string>
     <string name="opensubtitles_summary_anonymous">Anonymous</string>
     <string name="opensubtitles_summary_user_account">User account</string>
@@ -478,7 +448,6 @@
     <string name="ftp_shortcut_list_empty">To create shortcuts to your favorite remote folders, select \"%s\" in the top action bar when browsing a server.</string>
     <string name="indexed_folders">Indexed folders</string>
     <string name="ftp_shortcuts">FTP shortcuts</string>
-    <string name="add_to_indexed_folders">Index folder</string>
     <string name="add_to_library">Add to library</string>
     <string name="add_all_items_to_library">Add all videos to library immediately ?</string>
 
@@ -487,9 +456,6 @@
     <string name="invalid_path">Not a valid path format</string>
 
     <string name="shortcut_folder_added">Folder %s added as shortcut</string>
-    <string name="indexed_folder_added">Folder %s added to library</string>
-    <string name="remove_from_indexed_folders">Remove from library</string>
-    <string name="indexed_folder_removed">Folder %s removed from library</string>
     <string name="indexed_folders_list_empty">No network folders are currently indexed.\n\nYou can add the content of a network folder to the library by browsing to this folder and selecting \"%s\" in the top action bar.</string>
     <string name="indexed_folders_list_empty_ftp">No ftp folders are currently indexed.</string>
     <string name="indexed_folders_list_empty_network">No network folders are currently indexed.</string>
@@ -674,7 +640,6 @@
     <string name="share_folders_smb_disable_udp_discovery_summary">Disable UDP discovery if you experience unstable Wi-Fi on some devices (e.g Fire 10 HD).</string>
     <string name="share_folders_smb_disable_mdns_discovery">Disable SMB mDNS discovery</string>
     <string name="share_folders_smb_disable_mdns_discovery_summary">Disable mDNS discovery if you experience unstable Wi-Fi on some devices.</string>
-    <string name="connection_abnormally_long">Connection seems abnormally long. Would you like to reset it?</string>
     <string name="connection_reset">Reset</string>
 
     <!-- Info dialog, not indexed file -->
@@ -692,14 +657,10 @@
     <string name="zipped_library_mail_subject">Nova Video Database Dump</string>
     <string name="zipped_library_mail_text">Please describe the problem you\'re experiencing\n\n</string>
 
-    <string name="sort_mode">Sort mode</string>
     <string name="sort_by_name_asc">Sort by name (a - z)</string>
-    <string name="sort_by_name_desc">Sort by name (z - a)</string>
     <string name="sort_by_release_date_desc">Sort by release date (newest first)</string>
     <string name="sort_by_year_asc">Sort by year (oldest first)</string>
     <string name="sort_by_year_desc">Sort by year (newest first)</string>
-    <string name="sort_by_date_asc">Sort by date (oldest first)</string>
-    <string name="sort_by_date_desc">Sort by date (newest first)</string>
     <string name="sort_by_duration_asc">Sort by duration (shortest first)</string>
     <string name="sort_by_duration_desc">Sort by duration (longest first)</string>
     <string name="sort_by_genre_asc">Sort by genre (a > z)</string>
@@ -712,8 +673,6 @@
     <string name="sort_by_date_premiered_asc">Sort by date premiered (oldest first)</string>
     <string name="sort_by_date_aired_desc">Sort by date aired (newest first)</string>
     <string name="sort_by_recently_added_episode_desc">Recently added episodes first</string>
-    <string name="sort_by_size_asc">Sort by size (smallest first)</string>
-    <string name="sort_by_size_desc">Sort by size (largest first)</string>
 
     <string name="dec_choice_title">Choose decoder</string>
     <string name="dec_choice_summary">Advanced preference, may break video decoding.</string>
@@ -874,15 +833,9 @@
 
     <string name="show_all">All videos</string>
     <string name="hide_seen">Not watched</string>
-    <string name="search_results">Search results</string>
 
-    <string name="no_results_found">No results found.</string>
-    <string name="no_results_found_show_helper">For TV show, specify season and episode, like \"S01E01\"</string>
-    <string name="leanback_video_info_custom_search_file_hint">"Moviename or Showname S01E01"</string>
     <string name="activate_private_mode">Activate private mode</string>
     <string name="deactivate_private_mode">Deactivate private mode</string>
-    <string name="private_mode_is_on">Private mode is ON</string>
-    <string name="private_mode_is_off">Private mode is OFF</string>
     <string name="private_mode">Private mode</string>
     <string name="private_mode_description">While in private mode, the following features are disabled:\n
         - Auto-indexing and auto-scrapping of played videos\n
@@ -891,7 +844,6 @@
         - Trakt synchronisation</string>
     <string name="dont_show_again">Don\'t show again</string>
 
-    <string name="leanback_browsing" comment="header for network, internal, usb, sdcard">Files</string>
 
     <string name="leanback_subtitles_integrated">Integrated</string>
     <string name="leanback_subtitles_external">External</string>
@@ -904,12 +856,9 @@
     <string name="leanback_weblinks_header">Links</string>
     <string name="leanback_action_more_details">More details</string>
     <string name="leanback_scrap">Get info</string>
-    <string name="leanback_scrap_choose_the_description">Choose info</string>
-    <string name="leanback_scrap_choose_the_description_for">"Choose info for \"%s\""</string>
     <string name="leanback_scrap_searching_tvshow_hint">Name of the TV show</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_legacy_ui">Legacy interface</string>
-    <string name="leanback_hint_long_press_on_back">HINT: long press on BACK key closes the file browser</string>
     <string name="leanback_archos_video_webview">Nova Video WebView</string>
     <string name="file_access_error">Did not manage to access the file</string>
     <string name="always_leanback_on_tv">Always start in TV user inferface</string>
@@ -922,7 +871,6 @@
     <string name="interface_size_standard">Standard (xhdpi)</string>
     <string name="interface_size_large">Large (xxhdpi)</string>
 
-    <string name="rescan">Re-scan</string>
     <string name="rescan_description">Re-scan indexed folders to add new content to the library</string>
     <string name="rescan_now">Re-scan now</string>
     <string name="rescan_now_description">Manual re-scan</string>
@@ -988,22 +936,18 @@
     <string name="media_library_import_button_confirm">YES, DELETE AND REPLACE</string>
     <string name="system">System</string>
     <string name="keep_setting">Keep this setting globally</string>
-    <string name="select_sub_file"><![CDATA[Exact subtitles not found for file <font color=#29b6f6><i>%s</i></font><br />Please try among this list:]]></string>
 
     <string name="sleep_timer_title">Sleep timer</string>
     <string name="sleep_timer_description">Stop video after: </string>
     <string name="picture_in_picture">Picture in picture</string>
     <string name="cast">Cast</string>
     <string name="cast_audio_background">Sound won\'t work while SUPERNOVA Video Player is in background</string>
-    <string name="help_faq">Help / FAQ</string>
     <string name="provider_folders">Cloud</string>
     <string name="rate_us">If you like this app, please support us by rating us 5 stars</string>
     <string name="rate_us_title">☆ Support us</string>
     <string name="create_new_list">Create new list</string>
     <string name="add_to_list">Add to list</string>
     <string name="no_resume_available">No resume currently available</string>
-    <string name="no_list_detected">No list currently detected. List can be created by adding new items directly from video info, or can be synced with your trakt account.</string>
-    <string name="not_available_during_media_scanning">Not available during media scanning.</string>
     <string name="remove_from_list">Remove from list</string>
     <string name="warning_swdec">Warning: hardware decoding disabled!</string>
 
@@ -1012,7 +956,6 @@
     <string name="loading">Loading…</string>
 
     <string name="refreshrate_failed">Failed to set desired refresh rate</string>
-    <string name="sponsor">Sponsor Nova</string>
     <string name="enable_sponsor_title">Enable Nova sponsor link</string>
     <string name="enable_sponsor_summary">Enable sponsor link for donations: every contribution helps.</string>
 
