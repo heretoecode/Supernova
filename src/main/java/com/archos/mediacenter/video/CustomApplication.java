@@ -72,6 +72,7 @@ import com.archos.mediacenter.video.foundation.FoundationVersion;
 import com.archos.mediacenter.video.leanback.PreviewAutoScanPolicy;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewLibraryScan;
+import com.archos.mediacenter.video.leanback.presenter.CardPosterRequestHandler;
 import com.archos.mediacenter.video.picasso.SmbRequestHandler;
 import com.archos.mediacenter.video.picasso.ThumbnailRequestHandler;
 import com.archos.mediacenter.video.player.Player;
@@ -80,6 +81,7 @@ import com.archos.mediacenter.video.utils.CodecDiscovery;
 import com.archos.mediacenter.video.utils.LocaleConfigParser;
 import com.archos.mediacenter.video.utils.MigrationBackup;
 import com.archos.mediacenter.video.utils.OpenSubtitlesApiHelper;
+import com.archos.mediacenter.video.utils.RandomStart;
 import com.archos.mediacenter.video.utils.RestoreJournal;
 import com.archos.mediacenter.video.utils.TrustingOkHttp3Downloader;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
@@ -668,6 +670,14 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         SftpHostTrust.initialise(base);
     }
 
+    private static void prepareRandom() {
+        try {
+            RandomStart.prepare();
+        } catch (java.security.GeneralSecurityException missing) {
+            LoggerFactory.getLogger(CustomApplication.class).warn("Random generators not prepared", missing);
+        }
+    }
+
     public static String BASEDIR;
     private boolean mAutoScraperActive;
     private HttpImageManager mHttpImageManager;
@@ -883,6 +893,9 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         super.onCreate();
         if (com.archos.mediacenter.video.player.NextListingWorkerBootstrap.install(this))
             return;
+        // Nothing to do on a device here: Android's own provider is first until the network is set up below.
+        if (RandomStart.first())
+            prepareRandom();
         com.archos.filecorelibrary.FileUtils.installDatabaseLocator((context, name) ->
             "media.db".equals(name) ? com.archos.mediaprovider.video.VideoOpenHelper.getDatabaseFile(context)
                                    : context.getDatabasePath(name));
@@ -958,7 +971,11 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         // must be done after context is available
         log = LoggerFactory.getLogger(CustomApplication.class);
         configureFullLoggingAsync();
-        NetworkInitialization.start(mContext);
+        // The network's set-up makes BouncyCastle the first provider, so its generators are ready before that.
+        new Thread(() -> {
+            prepareRandom();
+            NetworkInitialization.start(mContext);
+        }, "SupernovaRandom").start();
 
         systemLocale = Locale.getDefault();
         getDefaultLocale();
@@ -977,6 +994,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         new Thread(() -> {
             // Let network-initialization finish setting up the crypto provider first: two threads initialising
             // BouncyCastle's random generator at once can wait on each other for ever (seen in conformance, 3 Dec).
+            prepareRandom();
             try {
                 NetworkInitialization.awaitReady(mContext);
             } catch (Exception notReady) {
@@ -1013,13 +1031,14 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         // itself up to 4 threads on WiFi/Ethernet (see PicassoExecutorService.adjustThreadCount),
         // so a cores-based cap gives no real headroom on hexa/octa-core boxes. Cap at 2 regardless
         // of core count to guarantee slack for the UI thread during that launch burst.
-        ExecutorService picassoExecutor = Executors.newFixedThreadPool(2);
+        ExecutorService picassoExecutor = new com.squareup.picasso.ArtworkExecutor();
         try {
             if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.N_MR1) {
                 // for Android versions below 7.1.1 we need to trust letsencrypt certificates
                 Picasso.setSingletonInstance(new Picasso.Builder(mContext)
                         .addRequestHandler(new ThumbnailRequestHandler(mContext))
                         .addRequestHandler(new SmbRequestHandler(mContext))
+                        .addRequestHandler(new CardPosterRequestHandler(mContext))
                         .downloader(new TrustingOkHttp3Downloader(mContext))
                         .executor(picassoExecutor)
                         .memoryCache(ARTWORK_CACHE)
@@ -1028,6 +1047,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                 Picasso.setSingletonInstance(new Picasso.Builder(mContext)
                         .addRequestHandler(new ThumbnailRequestHandler(mContext))
                         .addRequestHandler(new SmbRequestHandler(mContext))
+                        .addRequestHandler(new CardPosterRequestHandler(mContext))
                         .executor(picassoExecutor)
                         .memoryCache(ARTWORK_CACHE)
                         .build());

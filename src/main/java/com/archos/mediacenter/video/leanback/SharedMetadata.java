@@ -186,18 +186,63 @@ public final class SharedMetadata {
         primary.setShadowLayer(dp(primary.getContext(), 3), 0, dp(primary.getContext(), 1), 0xF0000000);
     }
 
-    public static Facts entry(Context c, Entry entry, boolean home) {
+    private static String kind(Entry entry) {
+        return entry.media instanceof Movie ? "movie" : "tv";
+    }
+
+    private static String section(Entry entry) {
+        return entry.media instanceof Episode ? "season/" + ((Episode) entry.media).getSeasonNumber() : "";
+    }
+
+    /** R270: true when {@link #entry} answers from memory, so the screen's own thread may ask. */
+    public static boolean ready(Context c, Entry entry) {
+        if (entry == null || entry.onlineId <= 0)
+            return true;
+        String kind = kind(entry);
+        return PreviewMetadataCache.ready(c, kind, entry.onlineId, section(entry))
+            && (entry.media instanceof Episode || ratingReady(c, kind, entry.onlineId));
+    }
+
+    /** R270: true when {@link #countryRating} answers from memory. */
+    public static boolean ratingReady(Context c, String kind, long onlineId) {
+        return c == null || onlineId <= 0
+            || PreviewMetadataCache.ready(c, kind, onlineId, ratingSection(kind))
+            && com.archos.mediacenter.video.metadata.OmdbSupplement.ready(c, kind, onlineId);
+    }
+
+    private static String ratingSection(String kind) {
+        return "tv".equals(kind) ? "content_ratings" : "release_dates";
+    }
+
+    /** What the library itself knows of a title: no file is read. {@link #entry} adds the kept TMDB details. */
+    public static Facts known(Context c, Entry entry) {
         Facts facts = new Facts();
         if (entry == null)
             return facts;
         facts.year = entry.year() > 0 ? String.valueOf(entry.year()) : "";
         facts.genres = entry.genres.replace('|', ',');
+        // The legacy index loses territory; only the country-scoped cache can supply an age badge.
+        facts.certificate = "";
+        // Indexed/NFO scores do not retain a verified provider.
+        facts.rating = 0;
+        // R235 (owner, 18 Dec): Home's hero shows the length too, as Details does (one hero, RULES §14d).
+        if (entry.media instanceof Tvshow)
+            facts.context = join(count(entry.seasons, "Season"), count(entry.episodes, "Episode"));
+        else if (entry.media instanceof Video)
+            facts.context = runtime(com.archos.mediacenter.video.player.TitleBlockLine.minutes(
+                ((Video) entry.media).getDurationMs()));
+        if (entry.media instanceof Video)
+            facts.technical.addAll(technical(c, (Video) entry.media));
+        return facts;
+    }
+
+    public static Facts entry(Context c, Entry entry, boolean home) {
+        Facts facts = known(c, entry);
+        if (entry == null)
+            return facts;
         boolean episode = entry.media instanceof Episode;
-        facts.certificate =
-            ""; // The legacy index loses territory; only the country-scoped cache can supply an age badge.
-        facts.rating = 0; // Indexed/NFO scores do not retain a verified provider.
-        String kind = entry.media instanceof Movie ? "movie" : "tv";
-        String section = episode ? "season/" + ((Episode) entry.media).getSeasonNumber() : "";
+        String kind = kind(entry);
+        String section = section(entry);
         JSONObject cached = entry.onlineId > 0 ? PreviewMetadataCache.read(c, kind, entry.onlineId, section) : null,
                    data = cached == null ? null : cached.optJSONObject("data");
         if (episode && data != null) {
@@ -223,14 +268,6 @@ public final class SharedMetadata {
             if (!local.isEmpty())
                 facts.certificate = local;
         }
-        // R235 (owner, 18 Dec): Home's hero shows the length too, as Details does (one hero, RULES §14d).
-        if (entry.media instanceof Tvshow)
-            facts.context = join(count(entry.seasons, "Season"), count(entry.episodes, "Episode"));
-        else if (entry.media instanceof Video)
-            facts.context = runtime(com.archos.mediacenter.video.player.TitleBlockLine.minutes(
-                ((Video) entry.media).getDurationMs()));
-        if (entry.media instanceof Video)
-            facts.technical.addAll(technical(c, (Video) entry.media));
         return facts;
     }
 
@@ -308,8 +345,7 @@ public final class SharedMetadata {
     public static AgeRatingFallback.Rating countryRating(Context c, String kind, long onlineId) {
         if (c == null || onlineId <= 0)
             return null;
-        JSONObject ratings = PreviewMetadataCache.read(
-            c, kind, onlineId, "tv".equals(kind) ? "content_ratings" : "release_dates");
+        JSONObject ratings = PreviewMetadataCache.read(c, kind, onlineId, ratingSection(kind));
         JSONObject data = ratings == null ? null : ratings.optJSONObject("data");
         String country = StreamingRepository.country(c);
         String found = certificate(data, country);

@@ -101,7 +101,7 @@ final class PreviewDetailsData {
         if (incoming == null)
             return known;
         try {
-            JSONObject result = new JSONObject(known.toString());
+            JSONObject result = known;
             Iterator<String> keys = incoming.keys();
             while (keys.hasNext()) {
                 String key = keys.next();
@@ -109,14 +109,61 @@ final class PreviewDetailsData {
                 if (value == null || value == JSONObject.NULL
                     || value instanceof String && ((String) value).trim().isEmpty()
                     || value instanceof JSONArray && ((JSONArray) value).length() == 0
-                    || value instanceof Number && ((Number) value).doubleValue() == 0 && known.optDouble(key, 0) > 0)
+                    || value instanceof Number && ((Number) value).doubleValue() == 0 && known.optDouble(key, 0) > 0
+                    || same(known.opt(key), value))
                     continue;
+                if (result == known)
+                    result = shallowCopy(known);
                 result.put(key, value);
             }
             return result;
         } catch (JSONException invalid) {
             return known;
         }
+    }
+
+    private static JSONObject shallowCopy(JSONObject source) throws JSONException {
+        JSONObject copy = new JSONObject();
+        Iterator<String> keys = source.keys();
+        while (keys.hasNext()) {
+            String key = keys.next();
+            copy.put(key, source.opt(key));
+        }
+        return copy;
+    }
+
+    /** R270: the same kept package is one object in memory, so its text is only compared when it isn't. */
+    static boolean same(Object one, Object other) {
+        return one == other || one != null && other != null && String.valueOf(one).equals(String.valueOf(other));
+    }
+
+    /** True when the Details tab's facts can't have changed. */
+    static boolean sameInformation(Result old, Result now, boolean episode) {
+        if (old == null || now == null)
+            return old == now;
+        if (!same(old.details, now.details) || !same(old.classification, now.classification)
+            || !same(old.alternatives, now.alternatives)
+            || !old.supplementary.countsSignature().equals(now.supplementary.countsSignature()))
+            return false;
+        for (int slot = 0; slot < 4; slot++)
+            if (!old.supplementary.value(slot).equals(now.supplementary.value(slot)))
+                return false;
+        return !episode || sameLists(old, now);
+    }
+
+    /** True when Seasons & Episodes can't have changed. */
+    static boolean sameEpisodes(Result old, Result now) {
+        return old != null && sameLists(old, now)
+            && old.seasonAvailability.toString().equals(now.seasonAvailability.toString());
+    }
+
+    private static boolean sameLists(Result old, Result now) {
+        if (!old.episodes.keySet().equals(now.episodes.keySet()))
+            return false;
+        for (Integer season : now.episodes.keySet())
+            if (!same(old.episodes.get(season), now.episodes.get(season)))
+                return false;
+        return true;
     }
 
     private static void publish(Result result, Consumer<Result> progress) {

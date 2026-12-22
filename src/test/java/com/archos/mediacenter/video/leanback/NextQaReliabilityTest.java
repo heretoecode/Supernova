@@ -271,6 +271,9 @@ public class NextQaReliabilityTest {
                     });
                 return rows;
             });
+        Mockito
+            .when(resolver.applyBatch(ArgumentMatchers.anyString(), ArgumentMatchers.any()))
+            .thenReturn(new android.content.ContentProviderResult[] {new android.content.ContentProviderResult(1)});
         VideoStoreImportImpl importer = Mockito.mock(
             VideoStoreImportImpl.class, Mockito.CALLS_REAL_METHODS);
         Method scan = VideoStoreImportImpl.class.getDeclaredMethod(
@@ -280,10 +283,10 @@ public class NextQaReliabilityTest {
         scan.invoke(importer, resolver, c, Mockito.mock(Blacklist.class));
         ArgumentCaptor<ArrayList<ContentProviderOperation>> batches =
             ArgumentCaptor.forClass(ArrayList.class);
-        Mockito.verify(resolver, Mockito.times(2))
+        // The page of excluded rows has nothing to save (0.159.5); the next page still gets its turn.
+        Mockito.verify(resolver, Mockito.times(1))
             .applyBatch(ArgumentMatchers.anyString(), batches.capture());
-        assertEquals(0, batches.getAllValues().get(0).size());
-        assertEquals(2, batches.getAllValues().get(1).size());
+        assertEquals(2, batches.getValue().size());
         assertEquals(List.of(-1L, 2500L), pages);
         Mockito.verify(resolver, Mockito.never())
             .delete(ArgumentMatchers.any(Uri.class), ArgumentMatchers.any(),

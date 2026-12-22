@@ -433,7 +433,7 @@ public final class PreviewCardPresenter extends Presenter {
         final Uri original = uri;
         final boolean sizedCopy = style == Style.POSTER || style == Style.ROW || style == Style.CONTINUE;
         if (sizedCopy)
-            uri = CardPosters.prefer(c.getContext(), uri, c.width, c.height);
+            uri = CardPosters.request(uri, c.width, c.height);
         c.hasArtwork |= uri != null;
         c.updateFocus();
         boolean letterbox = style == Style.POSTER || (style == Style.CONTINUE || style == Style.ROW || style == Style.LIST) && !landscape;
@@ -462,7 +462,7 @@ public final class PreviewCardPresenter extends Presenter {
             final ArtworkTrace trace =
                 new ArtworkTrace(mediaId, surface,
                     style == Style.POSTER ? "poster" : "landscape",
-                    Diagnostics.sourceType(uri));
+                    Diagnostics.sourceType(original));
             c.artworkTrace = trace;
             RequestCreator request;
             if (style == Style.POSTER) {
@@ -479,7 +479,6 @@ public final class PreviewCardPresenter extends Presenter {
                     request.centerCrop();
             }
             final long asked = android.os.SystemClock.uptimeMillis();
-            final Uri requested = uri;
             final com.archos.mediacenter.video.browser.adapters.object.Base recoverable =
                 item instanceof com.archos.mediacenter.video.browser.adapters.object.Base
                     ? (com.archos.mediacenter.video.browser.adapters.object.Base) item
@@ -499,8 +498,6 @@ public final class PreviewCardPresenter extends Presenter {
                             c.image.setAlpha(0f);
                             c.image.animate().alpha(1f).setDuration(LATE_FADE_MS).start();
                         }
-                        if (sizedCopy && requested.equals(original))
-                            CardPosters.make(c.getContext(), original, c.width, c.height);
                     }
                 }
                 @Override
@@ -513,7 +510,7 @@ public final class PreviewCardPresenter extends Presenter {
                     c.updateFocus();
                     trace.failed(error == null ? "unknown" : error.getClass().getSimpleName(), c.hasArtwork);
                     // D8: the kept file is gone; fetch it again from its source instead of leaving it blank.
-                    ArtworkRecovery.recover(c.getContext(), recoverable, requested, found -> {
+                    ArtworkRecovery.recover(c.getContext(), recoverable, original, found -> {
                         if (generation != c.artworkGeneration || !c.isAttachedToWindow())
                             return;
                         c.requestedArtwork = found;
@@ -601,13 +598,11 @@ public final class PreviewCardPresenter extends Presenter {
             return;
         boolean[] landscape = new boolean[1];
         Uri uri = rowArtwork(entry, landscape);
-        if (uri == null || ArtworkRecovery.missingLocal(uri))
+        if (uri == null)
             return;
         int width = PreviewDialog.dp(context, Card.ROW_WIDTH_DP);
         int height = PreviewDialog.dp(context, Card.ROW_PICTURE_DP);
-        Uri card = CardPosters.prefer(context, uri, width, height);
-        if (card.equals(uri))
-            CardPosters.make(context, uri, width, height);
+        Uri card = CardPosters.request(uri, width, height);
         rowRequest(card, width, height, !landscape[0]).priority(Picasso.Priority.LOW).fetch();
     }
 
@@ -619,13 +614,11 @@ public final class PreviewCardPresenter extends Presenter {
         if (context == null || entry == null || !(entry.media instanceof Base))
             return;
         Uri uri = ArtworkRecovery.resolve(((Base) entry.media).getPosterUri());
-        if (uri == null || ArtworkRecovery.missingLocal(uri))
+        if (uri == null)
             return;
         int width = PreviewDialog.dp(context, POSTER_WIDTH_DP);
         int height = PreviewDialog.dp(context, POSTER_HEIGHT_DP);
-        Uri card = CardPosters.prefer(context, uri, width, height);
-        if (card.equals(uri))
-            CardPosters.make(context, uri, width, height);
+        Uri card = CardPosters.request(uri, width, height);
         posterRequest(card, width, height).priority(Picasso.Priority.LOW).fetch();
     }
 

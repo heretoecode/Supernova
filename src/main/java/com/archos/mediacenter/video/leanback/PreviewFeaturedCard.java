@@ -11,6 +11,7 @@ import android.text.TextUtils;
 import android.view.*;
 import android.widget.*;
 import androidx.appcompat.widget.AppCompatImageView;
+import com.archos.mediacenter.video.data.BackgroundWork;
 import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.browser.adapters.object.*;
@@ -56,6 +57,7 @@ final class PreviewFeaturedCard extends FrameLayout {
         rounded(card, c);
         card.setElevation(dp(8));
         addView(card, new LayoutParams(-1, -1, Gravity.CENTER));
+        readAhead(c, entries, current);
         activeArt = art(c, entry);
         activeBackdrop = entry != null && entry.backdrop != null;
         card.addView(activeArt, new LayoutParams(-1, -1));
@@ -86,9 +88,7 @@ final class PreviewFeaturedCard extends FrameLayout {
         block.facts(metadata, false);
         LinearLayout badges = new LinearLayout(c);
         block.withFacts(badges);
-        SharedMetadata.bindCard(metadata, badges,
-            entry != null && entry.homeMetadata != null ? entry.homeMetadata : SharedMetadata.entry(c, entry, true),
-            true);
+        bindFacts(c, entry, metadata, badges);
         String plot = entry == null ? ""
             : entry.media instanceof Tvshow ? ((Tvshow) entry.media).getPlot()
             : entry.media instanceof Video ? ((Video) entry.media).getDescriptionBody()
@@ -115,6 +115,37 @@ final class PreviewFeaturedCard extends FrameLayout {
         // The tag shared since 0.157 (Down-then-Up and the Details glide).
         holder[0].setTag("hero:info");
         actions.addView(holder[0], new LinearLayout.LayoutParams(-2, -1));
+    }
+
+    /**
+     * R270 (0.159.5): the facts line at once when it is in memory; else what the library knows now and the age rating
+     * as soon as its kept file has been read in the background. The titles on either side are read ahead.
+     */
+    private static void bindFacts(Context c, Entry entry, TextView metadata, LinearLayout badges) {
+        if (entry != null && entry.homeMetadata != null) {
+            SharedMetadata.bindCard(metadata, badges, entry.homeMetadata, true);
+            return;
+        }
+        if (SharedMetadata.ready(c, entry)) {
+            SharedMetadata.bindCard(metadata, badges, SharedMetadata.entry(c, entry, true), true);
+            return;
+        }
+        SharedMetadata.bindCard(metadata, badges, SharedMetadata.known(c, entry), true);
+        Context app = c.getApplicationContext();
+        BackgroundWork.read(() -> SharedMetadata.entry(app, entry, true),
+                            facts -> SharedMetadata.bindCard(metadata, badges, facts, true));
+    }
+
+    /** Reads the kept facts of the titles next to this one, so moving to either shows its whole line at once. */
+    private static void readAhead(Context c, List<Entry> entries, int index) {
+        if (entries.size() < 2)
+            return;
+        Context app = c.getApplicationContext();
+        for (int step : new int[] {1, -1}) {
+            Entry next = entries.get(Math.floorMod(index + step, entries.size()));
+            if (next.homeMetadata == null && !SharedMetadata.ready(app, next))
+                BackgroundWork.run(() -> SharedMetadata.entry(app, next, true));
+        }
     }
 
     @Override

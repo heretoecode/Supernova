@@ -1170,6 +1170,7 @@ public final class PreviewMoviePage extends ScrollView {
         seasonNumber = -1;
         freshTitle("video:" + value.getId() + ":" + (value instanceof Movie ? ((Movie)value).getOnlineId() : 0));
         movie = value;
+        com.archos.mediacenter.video.data.ConnectionAhead.forFile(value == null ? null : value.getFileUri());
         SubtitleDiscovery.details(
             getContext(), value, snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache());
         title.setText(movie instanceof Episode
@@ -1397,9 +1398,9 @@ public final class PreviewMoviePage extends ScrollView {
                 : "";
         // P103: the country's rating Home shows, from the same kept ratings, before anything stored.
         if (safe(certificate).isEmpty() && selectedEpisode == null && seasonNumber < 0)
-            certificate = badge(SharedMetadata.countryRating(getContext(), ratingKind(), metadataIdentity()));
+            certificate = badge(keptRating.of(getContext(), ratingKind(), metadataIdentity()));
         // The show's rating, else its first episode's (D11, notes §29); a movie's own stored rating last.
-        if (safe(certificate).isEmpty() && selectedEpisode == null && seasonNumber < 0)
+        if (safe(certificate).isEmpty() && selectedEpisode == null && seasonNumber < 0 && keptRating.known())
             certificate = storedRating();
 
         fact(key, "Age rating", certificate);
@@ -2893,12 +2894,7 @@ public final class PreviewMoviePage extends ScrollView {
     private void applyEnrichment(PreviewDetailsData.Result result, int generation) {
         if (generation != enrichmentGeneration)
             return;
-        String oldInformation = informationFingerprint(enrichment);
-        String oldCredits = enrichment == null ? "" : String.valueOf(enrichment.credits);
-        String oldEpisodes =
-            enrichment == null ? "" : enrichment.episodes.toString() + enrichment.seasonAvailability.toString();
-        String oldRelated = enrichment == null ? "" : relatedFingerprint(enrichment);
-        String oldExtras = enrichment == null ? "" : extrasFingerprint(enrichment);
+        PreviewDetailsData.Result old = enrichment;
         if (enrichment == null && remoteDetails != null) {
             enrichment = new PreviewDetailsData.Result();
             enrichment.details = remoteDetails;
@@ -2912,13 +2908,13 @@ public final class PreviewMoviePage extends ScrollView {
             if (path.matches("/[A-Za-z0-9._-]+"))
                 cardArtwork(Uri.parse("https://image.tmdb.org/t/p/w1280" + path));
         }
-        if (!oldCredits.equals(String.valueOf(enrichment.credits)))
+        if (old == null || !PreviewDetailsData.same(old.credits, enrichment.credits))
             renderEnrichedPeople();
-        if (!oldInformation.equals(informationFingerprint(enrichment)))
+        if (!PreviewDetailsData.sameInformation(old, enrichment, movie instanceof Episode))
             renderDetails();
-        if (!oldRelated.equals(relatedFingerprint(enrichment)))
+        if (!relatedFingerprint(old).equals(relatedFingerprint(enrichment)))
             renderRelated();
-        if (!oldExtras.equals(extrasFingerprint(enrichment))) {
+        if (!extrasFingerprint(old).equals(extrasFingerprint(enrichment))) {
             List<ScraperTrailer> extras = new ArrayList<>();
             for (PreviewDetailsData.Extra e : enrichment.extras)
                 extras.add(new ScraperTrailer(ScraperTrailer.Type.SHOW_TRAILER, e.name, e.key, "YouTube", ""));
@@ -2927,7 +2923,7 @@ public final class PreviewMoviePage extends ScrollView {
             renderExtras();
             rebuildTabs();
         }
-        if (!oldEpisodes.equals(enrichment.episodes.toString() + enrichment.seasonAvailability.toString()))
+        if (!PreviewDetailsData.sameEpisodes(old, enrichment))
             renderSeasons();
     }
 
@@ -2947,16 +2943,6 @@ public final class PreviewMoviePage extends ScrollView {
         for (PreviewDetailsData.Remote e : result.related)
             text.append(e.title).append(e.provider == null ? 0 : e.provider.id);
         return text.toString();
-    }
-
-    private String informationFingerprint(PreviewDetailsData.Result result) {
-        if (result == null)
-            return "";
-        String text = String.valueOf(result.details) + result.classification + result.alternatives +
-                      result.supplementary.countsSignature();
-        for (int slot = 0; slot < 4; slot++)
-            text += "|" + result.supplementary.value(slot);
-        return text + (movie instanceof Episode ? result.episodes.toString() : "");
     }
 
     private void rowKeys(View card, LinearLayout row) {
@@ -3381,6 +3367,8 @@ public final class PreviewMoviePage extends ScrollView {
             return "";
         return rating.rating;
     }
+
+    private final KeptRating keptRating = new KeptRating(this::renderDetails);
 
     private String storedRating() {
         if (movie instanceof Movie)

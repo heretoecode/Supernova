@@ -31,6 +31,19 @@ public class DiagnosticHealthSummaryTest
         assertTrue(text.contains("ok    Slowest page switch: home → tv, 180 ms"));
     }
 
+    /** P48 (0.159.5): how long Play takes to the first picture, for each kind of source. */
+    @Test public void playToFirstPictureIsShownForEachSource() throws Exception
+    {
+        String text = DiagnosticHealthSummary.build(Arrays.asList(
+            new JSONObject().put("event", "first_frame").put("source", "sftp").put("ms", 1800),
+            new JSONObject().put("event", "first_frame").put("source", "sftp").put("ms", 3400),
+            new JSONObject().put("event", "first_frame").put("source", "local").put("ms", 700)));
+        assertTrue(text, text.contains(
+            "OVER  Play to first picture, sftp: slowest 3400 ms, average 2600 ms over 2 starts (limit 3000 ms)"));
+        assertTrue(text, text.contains(
+            "ok    Play to first picture, local: slowest 700 ms, average 700 ms over 1 starts (limit 3000 ms)"));
+    }
+
     @Test public void onlyNovaClassesCountAsLeftovers()
     {
         assertTrue(DiagnosticTimings.legacy(

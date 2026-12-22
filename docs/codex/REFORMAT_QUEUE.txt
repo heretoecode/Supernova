@@ -53,7 +53,6 @@
   4 crammed lines · longest 228 · src/main/java/com/archos/mediacenter/video/utils/SubtitleReplacement.java
   4 crammed lines · longest 226 · src/main/java/com/archos/mediacenter/video/leanback/PreviewFrost.java
   4 crammed lines · longest 222 · src/test/java/com/archos/mediacenter/video/streaming/putio/PutioSyncSchedulerTest.java
-  4 crammed lines · longest 211 · src/main/java/com/archos/mediacenter/video/leanback/PreviewMetadataCache.java
   4 crammed lines · longest 178 · src/main/java/com/archos/mediacenter/video/streaming/putio/PutioReconciliation.java
   3 crammed lines · longest 262 · src/main/java/com/archos/mediacenter/video/leanback/search/VideoSearchActivity.java
   3 crammed lines · longest 254 · src/test/java/com/archos/mediacenter/video/leanback/Preview414Test.java

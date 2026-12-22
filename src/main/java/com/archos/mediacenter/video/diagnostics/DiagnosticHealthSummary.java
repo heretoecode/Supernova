@@ -19,6 +19,8 @@ final class DiagnosticHealthSummary
     static final long COLD_START_LIMIT_MS = 4000;
     static final long WARM_START_LIMIT_MS = 1500;
     static final long PAGE_SWITCH_LIMIT_MS = 400;
+    /** P48: Play to the first picture. */
+    static final long FIRST_PICTURE_LIMIT_MS = 3000;
     static final double SLOW_FRAME_LIMIT_PERCENT = 2.0;
     static final long FOCUS_SLIP_LIMIT = 20;
 
@@ -46,6 +48,7 @@ final class DiagnosticHealthSummary
         long focusSlips = 0;
         TreeSet<String> legacy = new TreeSet<>();
         Map<String, Integer> reasons = new java.util.HashMap<>();
+        Map<String, long[]> firstPictures = new TreeMap<>();
         Map<String, long[]> filesTabs = new TreeMap<>();
         Map<String, String> filesTabWhile = new TreeMap<>();
         JSONObject lastExit = null;
@@ -75,6 +78,14 @@ final class DiagnosticHealthSummary
                     else
                         warmMax = Math.max(warmMax, r.optLong("first_frame_ms"));
                     break;
+                case "first_frame":
+                {
+                    long[] seen = firstPictures.computeIfAbsent(r.optString("source", "unknown"), k -> new long[3]);
+                    seen[0]++;
+                    seen[1] += r.optLong("ms");
+                    seen[2] = Math.max(seen[2], r.optLong("ms"));
+                    break;
+                }
                 case "page_switch":
                     if (r.optLong("drawn_ms") > switchMax)
                     {
@@ -141,6 +152,13 @@ final class DiagnosticHealthSummary
         if (switchMax >= 0)
             line(switchMax > PAGE_SWITCH_LIMIT_MS, over, within, String.format(Locale.ROOT,
                 "Slowest page switch: %s, %d ms (limit %d ms)", switchWorst, switchMax, PAGE_SWITCH_LIMIT_MS));
+        for (Map.Entry<String, long[]> play : firstPictures.entrySet())
+        {
+            long[] seen = play.getValue();
+            line(seen[2] > FIRST_PICTURE_LIMIT_MS, over, within, String.format(Locale.ROOT,
+                "Play to first picture, %s: slowest %d ms, average %d ms over %d starts (limit %d ms)", play.getKey(),
+                seen[2], seen[1] / seen[0], seen[0], FIRST_PICTURE_LIMIT_MS));
+        }
         // G6: each Files tab's slowest switch, key press to drawn, with what was running then.
         for (Map.Entry<String, long[]> tab : filesTabs.entrySet())
             line(tab.getValue()[0] > DiagnosticTimings.FILES_TAB_LIMIT_MS, over, within, String.format(Locale.ROOT,
