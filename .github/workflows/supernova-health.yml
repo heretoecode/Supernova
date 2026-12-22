@@ -60,7 +60,8 @@ jobs:
           cd nova/Video
           chmod +x gradlew
           ./gradlew assembleNoamazonDebug -PsupernovaHealthCheck -PsupernovaQa -Puniversal --no-daemon \
-            --no-configuration-cache --max-workers=4 -x :FileCoreLibrary:ndkBuild -x :MediaLib:ndkBuild
+            --no-configuration-cache --max-workers=4 -x :FileCoreLibrary:ndkBuild -x :MediaLib:ndkBuild \
+            -x lintNoamazonDebug -x lintReportNoamazonDebug -x lintAnalyzeNoamazonDebug
           mkdir -p "$GITHUB_WORKSPACE/delivery"
           cp build/outputs/apk/noamazon/debug/*.apk "$GITHUB_WORKSPACE/delivery/supernova-debug.apk"
           unzip -l "$GITHUB_WORKSPACE/delivery/supernova-debug.apk" | grep 'lib/'

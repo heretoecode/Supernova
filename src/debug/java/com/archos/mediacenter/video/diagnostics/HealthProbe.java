@@ -18,6 +18,7 @@ import android.view.ViewGroup;
 import android.view.inspector.WindowInspector;
 import android.widget.TextView;
 
+import androidx.annotation.RequiresApi;
 import androidx.preference.PreferenceManager;
 
 import com.archos.mediacenter.video.R;
@@ -43,6 +44,7 @@ import java.util.Set;
  * walk where the remote is, sets up the made-up library, and lists every disk, database or network use on the
  * screen's own thread. Its receiver answers adb alone (android.permission.DUMP).
  */
+@RequiresApi(29)
 public final class HealthProbe extends BroadcastReceiver
 {
     private static final int FRAMES = 14;
