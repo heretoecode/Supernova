@@ -92,6 +92,37 @@ public class HomeIntentCodecTest {
         assertTrue(refs.toString().contains("tmdb:movie:123"));
     }
 
+    /** R295: a restored row picked from every year and every rating, whatever it had been set to. */
+    @Test
+    public void aRowsYearsAndMinimumRatingAreInTheBackup() throws Exception {
+        Context source = scope("source"), destination = scope("destination");
+        PreviewHomeRows home = new PreviewHomeRows(source);
+        PreviewHomeRows.Row row = new PreviewHomeRows.Row("custom:nineties", "Good Nineties");
+        row.dynamic = true;
+        row.yearFrom = 1990;
+        row.yearTo = 1999;
+        row.rating = 7;
+        home.rows.add(0, row);
+        home.save();
+        JSONObject payload = HomeIntentCodec.export(source, null);
+        PreferenceManager.getDefaultSharedPreferences(destination)
+            .edit()
+            .putString("preview_home_rows41", HomeIntentCodec.prepare(destination, payload, null).rows)
+            .commit();
+        PreviewHomeRows.Row restored = new PreviewHomeRows(destination).rows.get(0);
+        assertEquals(1990, restored.yearFrom);
+        assertEquals(1999, restored.yearTo);
+        assertEquals(7, restored.rating, 0);
+
+        JSONObject definition = payload.getJSONArray("rows").getJSONObject(0);
+        definition.put("yearTo", 20000);
+        assertThrows(JSONException.class, () -> HomeIntentCodec.validate(payload));
+        definition.remove("yearFrom");
+        definition.remove("yearTo");
+        definition.remove("rating");
+        HomeIntentCodec.validate(payload); // a backup made before 0.160.5
+    }
+
     @Test
     public void homeArchiveNeverOwnsWatchNextMembershipAndPresentEmptyDoesNotClearIt() throws Exception {
         Context source = scope("source"), destination = scope("destination");

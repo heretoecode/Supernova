@@ -45,6 +45,9 @@ public final class HomeIntentCodec {
                                   .put("sort", row.sort)
                                   .put("icon", row.icon)
                                   .put("matchAll", row.matchAll)
+                                  .put("yearFrom", row.yearFrom)
+                                  .put("yearTo", row.yearTo)
+                                  .put("rating", row.rating)
                                   .put("descending", row.descending)
                                   .put("maximum", row.maximum);
             item.put("members", row.id.equals("watchnext") ? new JSONArray() : refs(row.members, ids));
@@ -109,6 +112,28 @@ public final class HomeIntentCodec {
         }
     }
 
+    /** R295: a row's Years and Minimum rating, which backups made before 0.160.5 don't have. How many are here. */
+    private static int filters(JSONObject row) throws JSONException {
+        int here = 0;
+        for (String key : new String[] {
+            "yearFrom", "yearTo"
+        })
+            if (row.has(key)) {
+                here++;
+                Object year = row.get(key);
+                if (!(year instanceof Integer || year instanceof Long) || ((Number) year).longValue() < 0
+                    || ((Number) year).longValue() > 9999)
+                    throw new JSONException("Invalid Home row years");
+            }
+        if (row.has("rating")) {
+            here++;
+            if (!(row.get("rating") instanceof Number) || !(row.getDouble("rating") >= 0)
+                || !(row.getDouble("rating") <= 10))
+                throw new JSONException("Invalid Home row rating");
+        }
+        return here;
+    }
+
     public static void validate(JSONObject payload) throws JSONException {
         if (payload.length() != 2
             || !(payload.get("schema") instanceof Integer || payload.get("schema") instanceof Long)
@@ -121,7 +146,7 @@ public final class HomeIntentCodec {
         for (int i = 0; i < rows.length(); i++) {
             JSONObject row = rows.getJSONObject(i);
             String id = row.getString("id");
-            if (row.length() != 14 || !ids.add(id)
+            if (row.length() != 14 + filters(row) || !ids.add(id)
                 || !(Arrays.asList(PreviewHomeRows.SYSTEM).contains(id) || id.matches("custom:[a-zA-Z0-9-]{1,80}")))
                 throw new JSONException("Invalid Home row identity");
             label(row.getString("name"), id.startsWith("custom:") ? 40 : 100);
