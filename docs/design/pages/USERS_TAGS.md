@@ -33,7 +33,7 @@ each. Nothing is ever locked away: Search always finds everything.
   without deleting the user.
 - **"Watch without Alex?"** (`14`): opening a Together title alone, on an episode the other person hasn't seen.
 - **Users and tags are part of Backup**; Restore brings them back. Supernova records who made each tag.
-- **Onboarding** gains an optional, skippable "Who's watching?" step before Languages (ONBOARDING.md, when built).
+- **Onboarding** gains an optional, skippable "Who's watching?" step before Languages (built: `onboarding-18`, ONBOARDING.md).
 - **Automatic tagging:** folder rules a user sets are applied silently; likely matches (a sequel of an Alex title,
   "christmas" in the keywords) are suggested in Library Care (`16`).
 
