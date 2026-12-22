@@ -96,6 +96,8 @@ def pressed(runs):
         for stood in run.get("standing", []):
             parts.append("The app's main thread in the freeze (" + stood["load"] + "):\n```\n" + "\n".join(stood["main"])
                          + "\n```")
+            parts.append("The thread that draws, at the same moment:\n```\n" + "\n".join(stood.get("drawing", []))
+                         + "\n```")
         if run.get("before"):
             parts.append("The seconds before it:\n```\n" + "\n".join(line[:230] for line in run["before"]) + "\n```")
     return parts

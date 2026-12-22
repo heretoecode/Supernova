@@ -53,18 +53,24 @@ def faults(log):
 
 def standing(record):
     """
-    Where the app stood in each freeze: how busy the machine was, and the main thread's stack, from Android's own record
-    of it (dropbox). Pure, for its test.
+    Where the app stood in each freeze: how busy the machine was, and the stacks of the main thread and of the thread
+    that draws (the main one often waits for it), from Android's own record of it (dropbox). Pure, for its test.
     """
     found = []
     for block in re.split(r"(?m)^={10,}$", record):
         if "Cmd line: " + remote.APP not in block and "Process: " + remote.APP not in block:
             continue
         load = re.search(r"Load: [^\n]*", block)
-        main_thread = re.search(r'"main" prio=.*?(?=\n\n|\Z)', block, re.S)
-        lines = main_thread.group(0).splitlines() if main_thread else ["The main thread is not in the record"]
-        found.append({"load": load.group(0) if load else "", "main": [line.strip() for line in lines[:45]]})
+        found.append({"load": load.group(0) if load else "", "main": stack(block, "main"),
+                      "drawing": stack(block, "RenderThread")})
     return found
+
+
+def stack(block, thread):
+    """One thread's lines in Android's record, the first 45."""
+    held = re.search(r'"' + thread + r'" (?:prio=|daemon prio=|sysTid=).*?(?=\n\n|\Z)', block, re.S)
+    lines = held.group(0).splitlines() if held else [f"The {thread} thread is not in the record"]
+    return [line.strip() for line in lines[:45]]
 
 
 def before_it(log, seconds=12):
