@@ -24,7 +24,10 @@ changes, rebuilt from source. Proof in `DONE_CHECKLIST.md` › 0.159.6; judgemen
 **From NOVA:** taken: aos-avos up to `1d30a44` (18 Dec), aos-MediaLib `a97ec07` and `46496b1`, aos-Video `13545901`,
 `820bef1`, `7f583da`, `5a13770`, `21b9201`, `6f5ee30`, `4b0c390`, `dadb717`. Left: 50 Hz film mode (parked).
 
-## 0.159.5 (code 1611) — SIGNED_LINE_5
+## 0.159.5 (code 1611) — signed 22 Dec 2026: the speed build
+
+Signed by run 50991264223 from conformance run 50983540621 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 Step 3 of `BRIEF_FESTIVE_RUN.md`: the speed build, led by the 19 Dec diagnostics report. Proof and numbers in
 `DONE_CHECKLIST.md` › 0.159.5; judgement calls and what was looked at and not built in `JUDGEMENT_CALLS_0159_5.md`.
