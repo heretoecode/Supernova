@@ -34,7 +34,7 @@ import org.json.JSONObject;
  * so only the small picture itself is fetched. The TV or building icon stays where TMDB has no logo, or one that is
  * a filled shape and would turn into a white block.
  */
-final class StudioLogos
+public final class StudioLogos
 {
     /** The logo's place in a row, wide enough for a name written out (the drawing: 108 × 36 px at 1080p). */
     static final int WIDTH_DP = 54;
@@ -302,6 +302,12 @@ final class StudioLogos
         Bitmap white = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         white.setPixels(pixels, 0, width, 0, 0, width, height);
         return Bitmap.createBitmap(white, shape.left, shape.top, shape.width(), shape.height());
+    }
+
+    /** 0.160.3: the logos held in memory go back when the app leaves the screen; they are read again when needed. */
+    public static void release()
+    {
+        WHITE.evictAll();
     }
 
     /** For tests: forgets what was found. */

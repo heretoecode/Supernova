@@ -29,6 +29,7 @@ import androidx.recyclerview.widget.AdapterListUpdateCallback;
 import androidx.recyclerview.widget.ListUpdateCallback;
 import com.archos.mediacenter.utils.ShortcutDbAdapter;
 import com.archos.mediacenter.video.browser.ShortcutDb;
+import com.archos.mediacenter.video.data.ArtworkMemory;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import com.archos.mediacenter.video.leanback.adapter.GenericNetworkShortcutMapper;
@@ -45,7 +46,9 @@ import com.archos.mediacenter.video.utils.SortUtils;
 import com.archos.mediacenter.video.utils.SubtitleDiscovery;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
+import com.squareup.picasso.MemoryPolicy;
 import com.squareup.picasso.Picasso;
+import com.squareup.picasso.RequestCreator;
 import java.util.*;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import java.util.Iterator;
@@ -596,7 +599,8 @@ public final class PreviewPages extends FrameLayout {
         Entry next = candidates.get(Math.floorMod(featuredIndex + 1, candidates.size()));
         if (next.backdrop != null)
             try {
-                Picasso.get().load(next.backdrop).fetch();
+                // The card's own request, so the card finds it: the whole file used to be decoded (33 MB in 4K).
+                PreviewFeaturedCard.heroArtwork(getContext(), next.backdrop, true).fetch();
             } catch (RuntimeException unavailable) {
                 // Prefetching is best effort; the change still loads the picture as before.
             }
@@ -3275,9 +3279,14 @@ public final class PreviewPages extends FrameLayout {
             Entry candidate = catalogue.get(Math.floorMod(featuredIndex + i, catalogue.size()));
             OfficialTitleArtwork.prefetch(getContext(), candidate.media);
             Uri uri = candidate.backdrop != null ? candidate.backdrop : candidate.media.getPosterUri();
-            if (uri != null) {
-                PreviewFeaturedCard.heroArtwork(getContext(), uri, candidate.backdrop != null).fetch();
-            }
+            if (uri == null)
+                continue;
+            RequestCreator picture =
+                PreviewFeaturedCard.heroArtwork(getContext(), uri, candidate.backdrop != null);
+            if (ArtworkMemory.keepsHero(i, catalogue.size()))
+                picture.fetch();
+            else if (uri.getScheme() != null && uri.getScheme().startsWith("http"))
+                picture.memoryPolicy(MemoryPolicy.NO_STORE).fetch(); // downloaded ahead, not kept decoded
         }
     };
     private final LinkedHashMap<String, PreviewFeaturedCard> heroWindow = new LinkedHashMap<>();

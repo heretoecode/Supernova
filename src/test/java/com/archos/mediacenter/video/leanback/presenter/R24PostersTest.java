@@ -12,6 +12,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.net.Uri;
+import com.archos.mediacenter.video.data.ArtworkMemory;
 import com.archos.mediacenter.video.leanback.LibraryLoadAhead;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -126,9 +127,8 @@ public class R24PostersTest
     @Test
     public void theCacheHoldsALibraryPage() throws IOException
     {
-        String source = new String(Files.readAllBytes(new File(
-            "src/main/java/com/archos/mediacenter/video/CustomApplication.java").toPath()));
-        assertTrue(source.contains("ARTWORK_CACHE_BYTES = 64 * 1024 * 1024"));
+        // The Shield allows the app 512 MB; 0.160.3 made the cap a share of that (ArtworkMemoryTest).
+        assertEquals(64 * 1024 * 1024, ArtworkMemory.cacheBytes(512L * 1024 * 1024));
         String presenter = new String(Files.readAllBytes(new File(
             "src/main/java/com/archos/mediacenter/video/leanback/presenter/PreviewCardPresenter.java").toPath()));
         assertTrue("posters in the lighter colour format", presenter.contains("config(Bitmap.Config.RGB_565)"));

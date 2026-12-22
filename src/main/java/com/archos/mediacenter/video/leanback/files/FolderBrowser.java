@@ -1554,8 +1554,34 @@ public final class FolderBrowser extends LinearLayout
     }
 
     private static final ExecutorService STILLS = Executors.newSingleThreadExecutor();
+    /** 0.160.3: held by size, like the other pictures: 48 stills took up to 25 MB that nothing ever gave back. */
+    private static final int STILL_CACHE_BYTES = 8 * 1024 * 1024;
     private static final android.util.LruCache<String, android.graphics.Bitmap> STILL_CACHE =
-        new android.util.LruCache<>(48);
+        new android.util.LruCache<>(STILL_CACHE_BYTES)
+        {
+            @Override
+            protected int sizeOf(String path, android.graphics.Bitmap still)
+            {
+                return still.getAllocationByteCount();
+            }
+        };
+
+    /** The stills held in memory go back when the app leaves the screen; they are made again when needed. */
+    public static void releaseStills()
+    {
+        STILL_CACHE.evictAll();
+    }
+
+    /** One frame, decoded at the card's size: a 4K film's whole frame is 33 MB for a picture 480 px wide. */
+    private static android.graphics.Bitmap stillAt(android.media.MediaMetadataRetriever retriever, long at)
+    {
+        int nearest = android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1)
+        {
+            return retriever.getScaledFrameAtTime(at, nearest, 480, 270);
+        }
+        return retriever.getFrameAtTime(at, nearest);
+    }
 
     /** A frame from a tenth of the way in, 480 px wide, made off the main thread and kept for the session. */
     private void requestStill(String path, ImageView frame)
@@ -1575,9 +1601,12 @@ public final class FolderBrowser extends LinearLayout
                 retriever.setDataSource(path);
                 String length = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION);
                 long at = length == null ? 60_000_000L : Long.parseLong(length) * 100L;
-                android.graphics.Bitmap whole = retriever.getFrameAtTime(
-                    at, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
-                if (whole != null && whole.getWidth() > 0)
+                android.graphics.Bitmap whole = stillAt(retriever, at);
+                if (whole != null && whole.getWidth() > 0 && whole.getWidth() <= 480)
+                {
+                    made = whole;
+                }
+                else if (whole != null && whole.getWidth() > 0)
                 {
                     int height = Math.max(1, Math.round(480f * whole.getHeight() / whole.getWidth()));
                     made = android.graphics.Bitmap.createScaledBitmap(whole, 480, height, true);

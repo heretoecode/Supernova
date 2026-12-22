@@ -832,11 +832,12 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
     }
 
     /**
-     * D13 (0.158.8): artwork kept in memory is capped at 48 MB (Picasso's default is 15 % of the large heap, about
-     * 77 MB on the Shield), and emptied when Android asks for memory back (26 trim requests in a week).
+     * D13 (0.158.8): artwork kept in memory is capped (Picasso's default is 15 % of the large heap, about 77 MB on the
+     * Shield), and emptied when Android asks for memory back. 0.160.3: the cap is a share of the app's memory, at most
+     * the 64 MB a library page's posters need (R24).
      */
-    /** R24 (0.158.22): 64 MB, enough for a library page's posters (held in the lighter colour format). */
-    static final int ARTWORK_CACHE_BYTES = 64 * 1024 * 1024;
+    static final int ARTWORK_CACHE_BYTES =
+        com.archos.mediacenter.video.data.ArtworkMemory.cacheBytes(Runtime.getRuntime().maxMemory());
     static final com.squareup.picasso.LruCache ARTWORK_CACHE = new com.squareup.picasso.LruCache(ARTWORK_CACHE_BYTES);
 
     @Override
@@ -863,6 +864,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             // the other artwork held in memory goes too, so the app is lighter and less likely to be closed.
             com.archos.mediacenter.video.data.FilesArtwork.release();
             com.archos.mediacenter.video.leanback.OfficialTitleArtwork.release();
+            com.archos.mediacenter.video.leanback.StudioLogos.release();
+            com.archos.mediacenter.video.leanback.files.FolderBrowser.releaseStills();
             Diagnostics.event("memory_trimmed", "level", level);
         }
     }
