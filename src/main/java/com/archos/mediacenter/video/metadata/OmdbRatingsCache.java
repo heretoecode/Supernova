@@ -6,6 +6,7 @@ import android.util.LruCache;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.Callable;
 import org.json.JSONException;
@@ -21,7 +22,7 @@ final class OmdbRatingsCache
     private static final Object FILE_LOCK = new Object();
     /** R270 (0.159.5): what each title's file holds, by its path, once read. Shared: never changed. */
     private static final LruCache<String, JSONObject> KEPT = new LruCache<>(400);
-    private static volatile Context directoryOf;
+    private static volatile WeakReference<Context> directoryOf = new WeakReference<>(null);
     private static volatile File directory;
     private final AtomicFile file;
 
@@ -39,14 +40,14 @@ final class OmdbRatingsCache
     {
         Context app = context.getApplicationContext() == null ? context : context.getApplicationContext();
         File known = directory;
-        if (known != null && directoryOf == app)
+        if (known != null && directoryOf.get() == app)
         {
             return known;
         }
         File found = new File(app.getFilesDir(), "preview-metadata");
-        directoryOf = null;
+        directoryOf = new WeakReference<>(null);
         directory = found;
-        directoryOf = app;
+        directoryOf = new WeakReference<>(app);
         return found;
     }
 
