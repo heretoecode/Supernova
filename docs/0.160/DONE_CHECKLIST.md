@@ -83,11 +83,13 @@ Nothing on screen changes, so there is nothing to render.
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
 | 1 — Every page's main states compared with an approved picture; a change nobody meant fails the build | `tools/test_page_pictures.py` | `src/test/pictures/pictures.json` | PICTURES_ROW |
-| 2 — Start-up profiles made on the emulator and shipped; cold starts before and after | `tools/test_health_startup.py` | — | STARTUP_ROW |
+| 2 — Start-up profiles made on the emulator and shipped; cold starts before and after | `tools/test_health_startup.py` | — | not proven (made, shipped and used by Android, but no gain measured: median of ten cold starts 832 ms before, 830 ms after, on an emulator with an empty library (run 51053369640); under the 4000 ms limit. The Shield's last report said 3944 ms, so its next one is the real test) |
 | 3 — The reformat queue | `tools/test_code_layout.py` | — | not proven (nothing to do: it has been empty since 0.160.1) |
 | 4 — How much of the code the tests run, measured in every build; the figure may only go up | `tools/test_coverage_figures.py` | `docs/0.160/COVERAGE.json` | COVERAGE_ROW |
-| 4 — No test can reach the internet | `NoOutsideWorldTest` | — | not proven (a guard, no picture) |
+| 4 — None of the app's own tests can reach the internet (one library test asks TMDb on purpose) | `NoOutsideWorldTest` | — | not proven (a guard, no picture) |
 | 4 — Network shares of every kind keep the same promises: this device, FTP (old and new servers), SFTP by both libraries, WebDAV | `ShareContract` (file library) | — | not proven (a behaviour, no picture; the FTP ones failed before R288 and R289 were mended) |
+| 4 — A whole scan, from a share to the library: every film once; nothing lost when the share is off, half read or empty | `ScanOfAShareTest.everyFilmOnTheShareIsInTheLibraryOnce`, `ScanOfAShareTest.aFolderThatCannotBeReadKeepsItsFilms`, `ScanOfAShareTest.aShareThatComesBackEmptyLosesNothing`, `ScanOfAShareTest.aShareThatIsOffLosesNothing` | — | not proven (guards what already worked) |
+| 4 — The Up Next countdown and the Skip intro button, key by key | `UpNextCountdownTest` | — | not proven (guards what already worked) |
 | 4 — Where a film resumes, and what another player hands back | `PlaybackResumePolicyTest`, `ExternalResumeIntentTest` | — | not proven (guards what already worked) |
 | R280 (#112) — Fix match: both buttons on one line in the colour of their words | `R104R112FixMatchTest` | `r104-fix-match-movie` | done |
 | R281 (#113) — A focused tab's icon stays black under another window | `P15DetailsTabsTest` | — | not proven (its test failed before the fix and passes now) |
@@ -99,3 +101,5 @@ Nothing on screen changes, so there is nothing to render.
 | R290 (#123) — A film's length the same everywhere | `R290OneLengthTest.aFilmsLengthIsTheSameOnItsPageAndInThePlayer`, `R290OneLengthTest.noPageWorksLengthsOutForItself` | — | not proven (words, checked by its test, which failed before the fix) |
 | R291 (#124) — A subtitle file that can't be read keeps nothing else away | `SubtitlesBesideTheFilmTest.onesThatCannotBeCopiedDoNotKeepTheOthersAway` | — | not proven (a behaviour, no picture; its test failed before the fix and passes now) |
 | R292 (#125) — The last small reads off the screen's own thread: settings, backdrop, backups, chapters, web clients | `OffTheScreensThreadTest.thePlayerTakesItsSettingsFromTheApp`, `OffTheScreensThreadTest.openingThePlayerDoesNotLookForItsChapters`, `IntroDbFirstRequestTest` (media library) | — | not proven (a behaviour, no picture; its tests failed before the fix and pass now) |
+| R294 (#127) — Newer connection methods keep their plain names, and count as network | `R294NewerMethodsTest.theNewerMethodsKeepTheirPlainNames`, `R294NewerMethodsTest.networkOptionsShowsTheMethodsInUse`, `R294NewerMethodsTest.theirVideosAreNotCountedAsOnThisDevice` | — | not proven (words and a count, checked by its tests, which failed before the fix and pass now) |
+| R295 (#128) — A Home row's years and minimum rating are in the backup | `HomeIntentCodecTest.aRowsYearsAndMinimumRatingAreInTheBackup` | — | not proven (a behaviour, no picture; its test failed before the fix and passes now) |

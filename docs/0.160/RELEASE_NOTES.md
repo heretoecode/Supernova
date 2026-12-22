@@ -7,19 +7,25 @@ changes, except as fixes. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDG
 
 **Guard rails**
 - Every page's main states are drawn and compared with an approved picture before a build can be signed
-- Android is told which code Supernova starts and scrolls with, so it has it ready: STARTUP_LINE
+- Android is told which code Supernova starts and scrolls with, so it has it ready. On the test
+  emulator it made no measurable difference (a cold start took 832 ms without it, 830 ms with it); your next report
+  shows whether the Shield does better
 - How much of the code the tests run is measured in every build, and may only go up: COVERAGE_LINE
-- No test can reach the internet any more, so none depends on what a website says that day
+- None of the app's own tests can reach the internet any more, so none depends on what a website says that day. (One
+  test of the media library still asks TMDb on purpose, to notice when its answers change.)
 
 **Settings**
 - Clear viewing history, Clear diagnostics and Remove Supernova's data from Trakt each ask once, as approved, and say
   what goes. Clear viewing history also forgets where you stopped; it clears Trakt's history too only if you switch
   that on in the question (R284, #116; the Trakt row itself is a question for you: R287, #119)
+- Backups keep the Years and Minimum rating of your own Home rows; a restored row picked from everything (R295, #128)
 
 **Network folders**
 - FTP: folders are found on every kind of server, so they can be scanned; a folder that has gone says so instead of
   showing as empty (R288, #120; R289, #122)
 - New connection: "Remember password" is shown whole (R283, #115)
+- Connections made with the newer Windows share or SFTP method are called what they are everywhere, and their videos
+  are no longer counted as being on this device (R294, #127)
 
 **Player**
 - One subtitle file that can't be read no longer keeps the others away, or playback waiting (R291, #124)
