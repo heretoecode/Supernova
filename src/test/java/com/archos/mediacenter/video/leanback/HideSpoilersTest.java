@@ -119,7 +119,7 @@ public class HideSpoilersTest
     }
 
     @Test
-    public void thePictureKeepsItsColoursButNoDetail()
+    public void thePictureKeepsItsColoursButNoDetail() throws Exception
     {
         Bitmap still = Bitmap.createBitmap(400, 225, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(still);

@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Matrix;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.util.LruCache;
@@ -88,10 +89,21 @@ final class StudioLogos
             if (logo != null && list.isShowing())
             {
                 icon.setPadding(0, 0, 0, 0);
-                icon.setScaleType(ImageView.ScaleType.FIT_START);
+                icon.setScaleType(ImageView.ScaleType.MATRIX);
+                icon.setImageMatrix(fit(logo, icon.getLayoutParams().width, icon.getLayoutParams().height));
                 icon.setImageBitmap(logo);
             }
         });
+    }
+
+    /** As large as its place allows, at the left and level with the name (no ready-made scale type does both). */
+    static Matrix fit(Bitmap logo, int width, int height)
+    {
+        float scale = Math.min((float) width / logo.getWidth(), (float) height / logo.getHeight());
+        Matrix matrix = new Matrix();
+        matrix.setScale(scale, scale);
+        matrix.postTranslate(0, (height - logo.getHeight() * scale) / 2f);
+        return matrix;
     }
 
     /** Widens each row's icon place, the icon in its middle; the list grows only if its longest name needs it. */

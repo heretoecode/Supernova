@@ -4,6 +4,7 @@ import android.content.*;
 import android.net.Uri;
 import android.text.TextUtils;
 import androidx.preference.PreferenceManager;
+import com.archos.mediacenter.utils.ISO639codes;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
@@ -505,15 +506,11 @@ public final class SubtitleDiscovery {
         return language.matches("[A-Za-z]{2,3}") ? language : "";
     }
 
+    /** "fr" for "fr", "fre" and "fra" alike: files use both three-letter forms. */
     private static String normalise(String language) {
         String value = language.toLowerCase(Locale.ROOT);
-        for (String iso : Locale.getISOLanguages())
-            try {
-                if (new Locale(iso).getISO3Language().equals(value))
-                    return iso;
-            } catch (Exception unknown) {
-            }
-        return value;
+        String two = ISO639codes.getISO6391ForLetterCode(value);
+        return two.isEmpty() ? value : two;
     }
 
     public static boolean localMatches(Context c, Video video, String requested) {

@@ -87,7 +87,7 @@ public class SubtitleTrackSelectionPolicyTest {
 
     @Test
     public void hardOfHearingPreferAvoidEitherPicksTheTrack() throws Exception {
-        SubFixture plain = new SubFixture("English", "eng", "", 1, false, 0);
+        SubFixture plain = new SubFixture("English", "eng", "", 0, false, 0);
         SubFixture marked = new SubFixture("English", "eng", "", 128, false, 0);
         SubFixture named = new SubFixture("English (SDH)", "eng", "", 0, false, 0);
         SubFixture french = new SubFixture("French (SDH)", "fre", "", 128, false, 0);

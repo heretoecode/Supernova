@@ -85,6 +85,7 @@ public final class PreviewCardPresenter extends Presenter {
         final Style style;
         boolean hasArtwork;
         Uri requestedArtwork, preferredArtwork;
+        boolean blurredArtwork;
         Object boundItem;
         long diagnosticMediaId;
         int artworkGeneration;
