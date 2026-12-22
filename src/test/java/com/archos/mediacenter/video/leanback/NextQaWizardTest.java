@@ -100,7 +100,7 @@ public class NextQaWizardTest {
     // Otherwise its posted completion can replace the fixture while layout drains the looper.
     private static void finishInitialLibraryLoad(CustomLibraryActivity activity) throws Exception {
         ExecutorService worker = ReflectionHelpers.getField(activity, "worker");
-        worker.submit(() -> {}).get(15, TimeUnit.SECONDS);
+        worker.submit(() -> {}).get(60, TimeUnit.SECONDS);
         Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
 }

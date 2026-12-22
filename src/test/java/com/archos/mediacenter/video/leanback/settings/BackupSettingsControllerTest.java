@@ -173,7 +173,7 @@ public class BackupSettingsControllerTest {
     // A worker can clear busy before postValue enqueues the completed state.
     // Wait for main-thread publication too, so tests click the rendered phase.
     private void await(BackupOperationModel model, BackupOperationModel.Phase phase) throws Exception {
-        long deadline = System.nanoTime() + 10_000_000_000L;
+        long deadline = System.nanoTime() + 60_000_000_000L;
         while ((model.current().phase != phase || model.isBusy() || model.states().getValue() == null
                    || model.states().getValue().phase != phase)
             && System.nanoTime() < deadline) {

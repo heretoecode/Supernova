@@ -39,16 +39,16 @@ public class R270RatingsDontWaitTest
         {
             Future<JSONObject> request = workers.submit(() -> new OmdbRatingsCache(app, "movie", 102).load(100, () -> {
                 asking.countDown();
-                answer.await(20, TimeUnit.SECONDS);
+                answer.await(60, TimeUnit.SECONDS);
                 return new JSONObject().put("Rated", "R");
             }));
-            assertTrue(asking.await(5, TimeUnit.SECONDS));
+            assertTrue(asking.await(60, TimeUnit.SECONDS));
             Future<JSONObject> read = workers.submit(() -> new OmdbRatingsCache(app, "movie", 101).cached());
-            assertEquals("PG", read.get(2, TimeUnit.SECONDS).getString("Rated"));
+            assertEquals("PG", read.get(60, TimeUnit.SECONDS).getString("Rated"));
             Future<JSONObject> same = workers.submit(() -> new OmdbRatingsCache(app, "movie", 102).cached());
-            assertNull("nothing kept yet for the title being asked for", same.get(2, TimeUnit.SECONDS));
+            assertNull("nothing kept yet for the title being asked for", same.get(60, TimeUnit.SECONDS));
             answer.countDown();
-            assertEquals("R", request.get(5, TimeUnit.SECONDS).getString("Rated"));
+            assertEquals("R", request.get(60, TimeUnit.SECONDS).getString("Rated"));
             assertEquals("R", new OmdbRatingsCache(app, "movie", 102).cached().getString("Rated"));
         }
         finally

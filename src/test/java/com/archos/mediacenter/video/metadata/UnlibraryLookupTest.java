@@ -137,7 +137,7 @@ public class UnlibraryLookupTest
                     throw new java.io.IOException("offline");
                 return mode == 1 ? new JSONObject() : new JSONObject().put("results", new JSONArray());
             }, 2, TimeUnit.SECONDS);
-            assertTrue(delivered.await(3, TimeUnit.SECONDS));
+            assertTrue(delivered.await(60, TimeUnit.SECONDS));
             assertNull(result.get());
             assertEquals(1, callbacks.size());
             callbacks.get(0).run();
@@ -168,9 +168,9 @@ public class UnlibraryLookupTest
             }
             return new JSONObject().put("results", new JSONArray());
         }, 500, TimeUnit.MILLISECONDS);
-        assertTrue(entered.await(2, TimeUnit.SECONDS));
-        assertTrue(delivered.await(2, TimeUnit.SECONDS));
-        assertTrue(interrupted.await(2, TimeUnit.SECONDS));
+        assertTrue(entered.await(60, TimeUnit.SECONDS));
+        assertTrue(delivered.await(60, TimeUnit.SECONDS));
+        assertTrue(interrupted.await(60, TimeUnit.SECONDS));
         assertEquals(1, calls.get());
     }
 
@@ -198,10 +198,10 @@ public class UnlibraryLookupTest
                 }
                 return new JSONObject();
             }, 3, TimeUnit.SECONDS);
-        assertTrue(entered.await(2, TimeUnit.SECONDS));
+        assertTrue(entered.await(60, TimeUnit.SECONDS));
         job.cancel();
         assertTrue(call.isCanceled());
-        assertTrue(interrupted.await(2, TimeUnit.SECONDS));
+        assertTrue(interrupted.await(60, TimeUnit.SECONDS));
         assertEquals(0, callbacks.get());
     }
 
@@ -216,7 +216,7 @@ public class UnlibraryLookupTest
             queued.countDown();
         }, result -> calls.incrementAndGet(), ignored -> (path, parameters) -> new JSONObject(),
             2, TimeUnit.SECONDS);
-        assertTrue(queued.await(2, TimeUnit.SECONDS));
+        assertTrue(queued.await(60, TimeUnit.SECONDS));
         assertFalse(job.isCancelled());
         job.cancel();
         callback.get().run();

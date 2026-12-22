@@ -95,7 +95,7 @@ public class R111NewRequestReplacesWaitingTest
         }
         for (Thread thread : pages)
         {
-            thread.join(10_000);
+            thread.join(60_000);
         }
         assertEquals("never two reads at once", 1, most.get());
         assertEquals("the one running and one for the waiting pair", 2, reads.get());

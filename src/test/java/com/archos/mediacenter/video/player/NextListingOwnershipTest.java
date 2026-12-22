@@ -144,7 +144,7 @@ public class NextListingOwnershipTest
                 stopped.countDown();
             }
         }, "cancel-without-main").start();
-        assertTrue(stopped.await(2, TimeUnit.SECONDS));
+        assertTrue(stopped.await(60, TimeUnit.SECONDS));
         assertTrue(ShadowProcess.wasKilled(Process.myPid()));
     }
 

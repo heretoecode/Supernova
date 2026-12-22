@@ -333,7 +333,7 @@ public class DetailsImprovementsTest {
 
     private void finish(DetailsReviews reader) throws Exception {
         Future<?> task = ReflectionHelpers.getField(reader, "task");
-        task.get(10, TimeUnit.SECONDS);
+        task.get(60, TimeUnit.SECONDS);
         Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
 

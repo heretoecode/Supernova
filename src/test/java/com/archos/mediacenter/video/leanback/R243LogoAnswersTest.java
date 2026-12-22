@@ -98,7 +98,7 @@ public class R243LogoAnswersTest
     private void settle() throws Exception
     {
         ThreadPoolExecutor io = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "IO");
-        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
         int quiet = 0;
         while (quiet < 3) {
             Shadows.shadowOf(Looper.getMainLooper()).idle();

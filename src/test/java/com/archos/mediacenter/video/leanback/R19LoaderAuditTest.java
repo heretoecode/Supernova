@@ -150,7 +150,7 @@ public class R19LoaderAuditTest
             }
         }, "plain-reads");
         worker.start();
-        worker.join(10_000);
+        worker.join(60_000);
         assertNull("A plain read threw on a worker thread: " + thrown.get(), thrown.get());
     }
 

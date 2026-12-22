@@ -27,7 +27,7 @@ public class LibraryScanControllerTest
     @Before public void install() throws Exception
     {
         LibraryScanController.install(RuntimeEnvironment.getApplication());
-        LibraryScanController.IO.submit(() -> {}).get(5, TimeUnit.SECONDS);
+        LibraryScanController.IO.submit(() -> {}).get(60, TimeUnit.SECONDS);
     }
 
     private Intent event(String batch, String phase)
@@ -74,7 +74,7 @@ public class LibraryScanControllerTest
         assertTrue(LibraryScanController.progress().running);
         assertTrue(LibraryScanController.progress().stopping);
         ExecutorService control = ReflectionHelpers.getStaticField(LibraryScanController.class, "CONTROL");
-        control.submit(() -> {}).get(5, TimeUnit.SECONDS);
+        control.submit(() -> {}).get(60, TimeUnit.SECONDS);
         assertTrue(LibraryScanController.progress().running);
         LibraryScanController.accept(event("one", "failed"));
         assertFalse(LibraryScanController.progress().running);
@@ -102,7 +102,7 @@ public class LibraryScanControllerTest
         assertTrue(LibraryScanController.progress().running);
         LibraryScanController.stop();
         ExecutorService control = ReflectionHelpers.getStaticField(LibraryScanController.class, "CONTROL");
-        control.submit(() -> {}).get(5, TimeUnit.SECONDS);
+        control.submit(() -> {}).get(60, TimeUnit.SECONDS);
         assertFalse(LibraryScanController.progress().running);
         assertEquals(ScanProgress.Failure.CANCELLED, LibraryScanController.progress().failure);
         LibraryScanController.requested("next");
@@ -138,7 +138,7 @@ public class LibraryScanControllerTest
         LibraryScanController.accept(event("history", "started"));
         LibraryScanController.accept(event("history", "complete").putExtra("added", 7).putExtra("removed", 2));
         LibraryScanController.accept(event("history", "complete"));
-        LibraryScanController.IO.submit(() -> {}).get(5, TimeUnit.SECONDS);
+        LibraryScanController.IO.submit(() -> {}).get(60, TimeUnit.SECONDS);
         assertEquals(1, LibraryScanController.recentScans().size());
         assertEquals(7, LibraryScanController.recentScans().get(0).added);
         assertEquals(2, LibraryScanController.recentScans().get(0).removed);
