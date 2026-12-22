@@ -68,7 +68,6 @@ public final class ArchosUtils {
             return null;
         int dotPos = filename.lastIndexOf('.');
         if (dotPos >= 0) {
-            filename.length();
             return filename.substring(dotPos + 1).toLowerCase();
         }
         return null;

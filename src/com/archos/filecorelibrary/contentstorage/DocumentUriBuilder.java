@@ -171,15 +171,13 @@ public class DocumentUriBuilder {
     }
 
     public static String getNameFromContentProvider(Uri uri){
-        Cursor c= ArchosUtils.getGlobalContext().getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME},null,null, null);
-        if(c!=null&&c.getCount()>0){
+        try (Cursor c = ArchosUtils.getGlobalContext().getContentResolver()
+                .query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c == null || !c.moveToFirst())
+                return null;
             int columnIndex = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-            if (columnIndex>=0) {
-                c.moveToFirst();
-                return c.getString(columnIndex);
-            }
+            return columnIndex >= 0 ? c.getString(columnIndex) : null;
         }
-        return null;
     }
 
     public static String getTypeFromContentProvider(Uri uri){

@@ -241,36 +241,6 @@ public class FileUtilsQ {
     }
 
     /**
-     * Duplicate file.
-     *
-     * @param uri - filepath.
-     */
-    public Uri duplicate(Uri uri) {
-
-        ContentResolver contentResolver = mContext.getContentResolver();
-
-        Uri output = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, new ContentValues());
-
-        String input = getPathFromUri(uri);
-
-        try (InputStream inputStream = new FileInputStream(input)) { //input stream
-
-            OutputStream out = contentResolver.openOutputStream(output); //output stream
-
-            byte[] buf = new byte[1024];
-            int len;
-            while ((len = inputStream.read(buf)) > 0) {
-                out.write(buf, 0, len); //write input file data to output file
-            }
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        return output;
-    }
-
-    /**
      * Get file path from uri.
      */
     private String getPathFromUri(Uri uri) {

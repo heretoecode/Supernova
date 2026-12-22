@@ -301,15 +301,17 @@ public class CopyCutEngine {
             }
             else {
                 FileEditor sourceEditor = FileEditorFactory.getFileEditorForUrl(source.getUri(),mContext);
-                OutputStream out = targetEditor.getOutputStream();
-                InputStream in = sourceEditor.getInputStream();
-                if (in != null && out != null) {
+                boolean opened;
+                // Both ends are closed however the copy finishes: a failed read used to leave the connection open
+                try (OutputStream out = targetEditor.getOutputStream();
+                     InputStream in = sourceEditor.getInputStream()) {
+                    opened = in != null && out != null;
                     long position = 0;
                     long startTime = System.currentTimeMillis();
                     boolean isNetworkFileCopy = !FileUtils.isLocal(target) || !FileUtils.isLocal(source.getUri());
                     byte buf[] = new byte[MAX_COUNT];
                     int len;
-                    while ((len = in.read(buf)) != -1) {
+                    while (opened && (len = in.read(buf)) != -1) {
                         if(mHasToStop)
                             break;
                         out.write(buf, 0, len);
@@ -330,8 +332,8 @@ public class CopyCutEngine {
                         });
 
                     }
-                    out.close();
-                    in.close();
+                }
+                if (opened) {
                     if(mHasToStop){
                         targetEditor.delete();
                     }else{

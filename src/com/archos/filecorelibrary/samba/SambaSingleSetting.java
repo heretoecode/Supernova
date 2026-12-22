@@ -95,7 +95,7 @@ public class SambaSingleSetting{
 		        dom = dom.concat(SLASH);
 		}
 
-		this.username=dom.concat(login);
+		this.username = dom != null ? dom.concat(login) : login;
 	}
 
 	public void setUsername(String username){

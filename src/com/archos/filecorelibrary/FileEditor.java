@@ -71,21 +71,18 @@ public abstract class FileEditor {
      */
     public boolean copyFileTo(Uri target, Context ct) throws Exception {
         FileEditor targetEditor = FileEditorFactory.getFileEditorForUrl(target, ct);
-        OutputStream out = targetEditor.getOutputStream();
         if (log.isDebugEnabled()) log.debug("copyFileTo: {}->{}", mUri, target);
-        InputStream in = getInputStream();
-        if(in!=null&&out!=null) {
-            long position = 0;
-            byte buf[] = new byte[MAX_COUNT];
+        // Both ends are closed however the copy finishes: a failed read used to leave the connection open
+        try (OutputStream out = targetEditor.getOutputStream();
+             InputStream in = getInputStream()) {
+            if (in == null || out == null)
+                return false;
+            byte[] buf = new byte[MAX_COUNT];
             int len;
             while ((len = in.read(buf)) != -1) {
                 out.write(buf, 0, len);
-                position += (long) len;
             }
-            out.close();
-            in.close();
             return true;
         }
-        return false;
     }
 }

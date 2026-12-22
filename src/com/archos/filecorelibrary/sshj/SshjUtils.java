@@ -158,7 +158,8 @@ public class SshjUtils {
             caughtException(e, "SshjUtils:disconnectSshClient", "IOException " + uri);
         } finally {
             if (log.isTraceEnabled()) log.trace("closeSFTPClient: remove sshClient from known sshClients for {}", uri);
-            sshClients.remove(cred);
+            if (cred != null)
+                sshClients.remove(cred);
         }
     }
 
@@ -208,7 +209,8 @@ public class SshjUtils {
             caughtException(e, "SshjUtils:closeSFTPClient", "IOException " + uri);
         } finally {
             if (log.isTraceEnabled()) log.trace("closeSFTPClient: remove sftpClient from known sftpClients for {}", uri);
-            sftpClients.remove(cred);
+            if (cred != null)
+                sftpClients.remove(cred);
         }
     }
 

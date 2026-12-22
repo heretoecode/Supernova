@@ -59,10 +59,11 @@ public class SshjFile2 extends MetaFile2 {
         mUriString = uri.toString();
         mName = FileUtils.getName(uri);
         if (fileAttributes == null) log.error("SshjFile2: fileAttributes is null for {}", uri);
-        final FileMode.Type type = fileAttributes.getType();
+        // A server that sends no details for one entry: it is listed as a plain file of unknown size and date
+        final FileMode.Type type = fileAttributes != null ? fileAttributes.getType() : FileMode.Type.REGULAR;
         mIsDirectory = (type == FileMode.Type.DIRECTORY);
         mIsFile = (type == FileMode.Type.REGULAR || type == FileMode.Type.SYMLINK);
-        mLastModified = fileAttributes.getMtime();
+        mLastModified = fileAttributes != null ? fileAttributes.getMtime() : 0;
         // TODO proper implementation of mCanRead/mCanWrite (would involve ssh session)
         /*
         // instead of saying true, assume if U/G/O is set to W that it is writeable
@@ -76,7 +77,7 @@ public class SshjFile2 extends MetaFile2 {
          */
         mCanRead = true;
         mCanWrite = true;
-        mLength = fileAttributes.getSize();
+        mLength = fileAttributes != null ? fileAttributes.getSize() : 0;
         if (log.isTraceEnabled()) log.trace("SshjFile2: uri={}, mName={}, isDirectory={}, lastModified={}, canWrite={}, length={}", mUriString, mName, isDirectory(), mLastModified, canWrite(), mLength);
     }
 
@@ -85,10 +86,11 @@ public class SshjFile2 extends MetaFile2 {
         if (log.isTraceEnabled()) log.trace("SshjFile2: {}", uri);
         mUriString = uri.toString();
         mName = FileUtils.getName(uri);
-        final FileMode.Type type = fileAttributes.getType();
+        // A server that sends no details for one entry: it is listed as a plain file of unknown size and date
+        final FileMode.Type type = fileAttributes != null ? fileAttributes.getType() : FileMode.Type.REGULAR;
         mIsDirectory = (type == FileMode.Type.DIRECTORY);
         mIsFile = (type == FileMode.Type.REGULAR || type == FileMode.Type.SYMLINK);
-        mLastModified = fileAttributes.getMtime();
+        mLastModified = fileAttributes != null ? fileAttributes.getMtime() : 0;
         // TODO proper implementation of mCanRead/mCanWrite (would involve ssh session)
         /*
         mCanRead = fileAttributes.getPermissions().contains(FilePermission.USR_R) ||
@@ -100,7 +102,7 @@ public class SshjFile2 extends MetaFile2 {
          */
         mCanRead = true;
         mCanWrite = true;
-        mLength = fileAttributes.getSize();
+        mLength = fileAttributes != null ? fileAttributes.getSize() : 0;
         if (log.isTraceEnabled()) log.trace("SshjFile2: uriString={}, mName={}, isDirectory={}, lastModified={}, canWrite={}, length={}", mUriString, mName, isDirectory(), mLastModified, canWrite(), mLength);
     }
 
