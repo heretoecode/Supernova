@@ -26,11 +26,9 @@ import android.os.Looper;
 import android.os.NetworkOnMainThreadException;
 
 import com.archos.filecorelibrary.AuthenticationException;
-import com.archos.filecorelibrary.CopyCutEngine;
 import com.archos.filecorelibrary.FileEditorFactory;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.MimeUtils;
-import com.archos.filecorelibrary.OperationEngineListener;
 import com.archos.mediacenter.filecoreextension.UriUtils;
 import com.archos.mediacenter.filecoreextension.upnp2.RawListerFactoryWithUpnp;
 import com.archos.mediacenter.utils.ISO639codes;
@@ -60,7 +58,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -75,12 +73,12 @@ public class SubtitleManager {
     private static final int MAX_SUB_SIZE = 61644800; //not more than 50mo (subs can be really large)
     /** How long a film on a web address waits for its server to say whether it has subtitles. */
     private static final int HTTP_LOOK_MS = 3000;
-    private CopyCutEngine engine;
+    /** The film was closed: no more subtitles are copied for it. */
+    private volatile boolean aborted;
 
     public void abort() {
 
-        if(engine!=null)
-            engine.stop();
+        aborted = true;
         if(mListener!=null) {
             if (log.isDebugEnabled()) log.debug("abort: calling onAbort");
             mListener.onAbort();
@@ -271,7 +269,8 @@ public class SubtitleManager {
         Thread mainThread = new Thread() {
             @Override
             public void run() {
-                prefetchedListOfSubs = new ArrayList<>();
+                // Read by the player while the rest are still arriving, when they take longer than five seconds
+                prefetchedListOfSubs = new CopyOnWriteArrayList<>();
                 // Track pending enumeration operations to ensure completion before calling onSuccess
                 AtomicInteger pendingOps = new AtomicInteger(0);
                 // Guard to ensure onSuccess is only called once, even if completion and timeout race
@@ -511,53 +510,10 @@ public class SubtitleManager {
                 subs = getSubtitleList(videoUri);
             }
             if (!subs.isEmpty() && subsDir != null){
-                Uri target = Uri.fromFile(subsDir);
-                final CountDownLatch latch = new CountDownLatch(subs.size()); // Initialize the CountDownLatch with a count of 1
-                engine = new CopyCutEngine(mContext);
-                engine.setListener(new OperationEngineListener() {
-                    @Override
-                    public void onStart() {}
-                    @Override
-                    public void onProgress(int currentFile, long currentFileProgress,int currentRootFile, long currentRootFileProgress, long totalProgress, double currentSpeed) {}
-                    @Override
-                    public void onSuccess(Uri target) {
-                        if (log.isTraceEnabled()) log.trace("privatePrefetchSub: onSuccess copy {} -> {}", baseName, target);
-                        prefetchedListOfSubs.add(target.getPath());
-                        if(FileUtils.isLocal(target)){
-                            try {
-                                Intent intent = new Intent(ArchosMediaIntent.ACTION_VIDEO_SCANNER_METADATA_UPDATE, target);
-                                intent.setPackage(mContext.getPackageName());
-                                mContext.sendBroadcast(intent);
-                            } catch (Exception e) {}//catching all exceptions for now for quick release
-                        }
-                        latch.countDown(); // Decrement the count of the latch when the operation is successful
-                    }
-                    @Override
-                    public void onFilesListUpdate(List<MetaFile2> copyingMetaFiles,List<MetaFile2> rootFiles) {  }
-                    @Override
-                    public void onEnd() {
-                        if (log.isDebugEnabled()) log.debug("privatePrefetchSub: onEnd");
-                        latch.countDown(); // Decrement the count of the latch when the operation ends
-                    }
-                    @Override
-                    public void onFatalError(Exception e) {
-                        if (log.isDebugEnabled()) log.debug("privatePrefetchSub: onFatalError calling onError");
-                        mListener.onError(videoUri, e);
-                        latch.countDown(); // Decrement the count of the latch when there is an error
-                    }
-                    @Override
-                    public void onCanceled() {
-                        latch.countDown(); // Decrement the count of the latch when the operation is canceled
-                    }
-                });
-                //force prefixing with video name before copy if this is not the case i.e. Subs/en.srt -> videoName.en.srt,
+                // force prefixing with video name before copy if this is not the case i.e. Subs/en.srt -> videoName.en.srt,
                 // /!\ it will cause subs duplicates because detection is based on fileName
                 // Use the raw prefix so we don't double-prefix when files already carry encoded names (spaces -> '+')
-                if (log.isDebugEnabled()) log.debug("privatePrefetchSub: setAllTargetFilesShouldStartWithString {}", prefix);
-                engine.setAllTargetFilesShouldStartWithString(prefix);
-                engine.copy(subs, target, true);
-
-                latch.await(); // Wait for the latch to reach zero
+                copyHere(subs, subsDir, prefix);
             } else {
                 mHandler.post(new Runnable() {
                     @Override
@@ -578,6 +534,34 @@ public class SubtitleManager {
                         mListener.onError(videoUri, e);
                     }
                 });
+        }
+    }
+
+    /**
+     * R291: the files are copied one by one, and one that can't be read or written is left out. The copying engine this
+     * used stopped at the first failure, and the wait for the remaining files never ended.
+     */
+    private void copyHere(List<MetaFile2> subs, File subsDir, String prefix) {
+        for (MetaFile2 sub : subs) {
+            if (aborted) return;
+            String name = sub.getName().startsWith(prefix) ? sub.getName() : prefix + sub.getName();
+            Uri target = FileUtils.buildChildUri(Uri.fromFile(subsDir), name);
+            try {
+                if (!sub.getFileEditorInstance(mContext).copyFileTo(target, mContext)) {
+                    throw new IOException("nothing to read or nowhere to write");
+                }
+            } catch (Exception failure) {
+                log.warn("copyHere: subtitle left out, {}", failure.getClass().getSimpleName());
+                File partial = new File(target.getPath());
+                if (partial.isFile() && !partial.delete()) {
+                    log.warn("copyHere: half a subtitle could not be removed");
+                }
+                continue;
+            }
+            prefetchedListOfSubs.add(target.getPath());
+            Intent added = new Intent(ArchosMediaIntent.ACTION_VIDEO_SCANNER_METADATA_UPDATE, target);
+            added.setPackage(mContext.getPackageName());
+            mContext.sendBroadcast(added);
         }
     }
 

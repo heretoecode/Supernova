@@ -85,7 +85,7 @@ public class P73P74DetailsTabsTest
             page.setSeason(1, episodes());
             List<ScraperTrailer> extras = new ArrayList<>();
             extras.add(new ScraperTrailer(ScraperTrailer.Type.SHOW_TRAILER, "Trailer", "abcdefghijk", "YouTube", ""));
-            page.setTags(null, extras, Collections.emptyList());
+            page.setTags(null, extras, null);
             StreamingRepository.Provider service = new StreamingRepository.Provider(337, "Made Up Plus");
             Class<?> cardClass = Class.forName(CARD);
             for (int i = 0; i < 3; i++)

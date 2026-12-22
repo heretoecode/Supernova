@@ -71,7 +71,7 @@ public class P44FocusWalkerTest {
             page.setTags(null, Collections.singletonList(new ScraperTrailer(ScraperTrailer.Type.SHOW_TRAILER,
                                                                             "Trailer", "abcdefghijk", "YouTube",
                                                                             "")),
-                         Collections.emptyList());
+                         null);
             walk(shell, "details");
         } finally {
             host.pause().stop().destroy();

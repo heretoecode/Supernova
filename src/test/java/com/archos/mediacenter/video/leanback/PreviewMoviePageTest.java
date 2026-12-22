@@ -260,7 +260,7 @@ public class PreviewMoviePageTest {
                                                                "Official Trailer", "abcdefghijk", "YouTube", ""),
                     new ScraperTrailer(ScraperTrailer.Type.SHOW_TRAILER,
                                                                "Official Teaser", "lmnopqrstuv", "YouTube", "")),
-                Collections.emptyList());
+                null);
             assertNotNull(PreviewPagesTest.findText(page, "Trailers"));
             assertNotNull(PreviewPagesTest.findText(page, "Teasers"));
             assertNull(PreviewPagesTest.findText(page, "Interviews"));
@@ -299,13 +299,13 @@ public class PreviewMoviePageTest {
             EpisodeTags tags = new EpisodeTags(series, 1, 1);
             tags.setRuntime(45, TimeUnit.MINUTES);
             page.bind(episode);
-            page.setTags(tags, Collections.emptyList(), Collections.emptyList());
+            page.setTags(tags, Collections.emptyList(), null);
             assertNotNull(PreviewPagesTest.findText(page, "Season 1 · Episode 1 · Pilot"));
             assertNotNull(PreviewPagesTest.findText(page, "45 min"));
             assertNotNull(PreviewPagesTest.findText(page, "Drama"));
             assertNull(PreviewPagesTest.findText(page, "9.8"));
             tags.setRating(7.4f);
-            page.setTags(tags, Collections.emptyList(), Collections.emptyList());
+            page.setTags(tags, Collections.emptyList(), null);
             // R119: the indexed rating fills the TMDB row.
             assertNotNull(PreviewPagesTest.findText(page, "7.4/10"));
             assertNull(PreviewPagesTest.findText(page, "9.8"));
@@ -366,7 +366,7 @@ public class PreviewMoviePageTest {
             ShowTags cast = new ShowTags();
             for (int person = 1; person <= 10; person++)
                 cast.addActorIfAbsent("Fixture Person " + person, "Role " + person);
-            page.setTags(cast, Collections.emptyList(), Collections.emptyList());
+            page.setTags(cast, Collections.emptyList(), null);
             ViewGroup body = (ViewGroup)page.getChildAt(0);
             ViewGroup hero = (ViewGroup)body.getChildAt(0);
             assertNotNull("Card and connected section frame are retained",
@@ -422,7 +422,7 @@ public class PreviewMoviePageTest {
             View tab = page.findViewWithTag("section:Details");
             assertNotNull(tab);
             tab.requestFocus();
-            page.setTags(cast, Collections.emptyList(), Collections.emptyList());
+            page.setTags(cast, Collections.emptyList(), null);
             View restored = page.findViewWithTag("section:Details");
             assertTrue(restored.isSelected());
             assertTrue(restored.hasFocus());

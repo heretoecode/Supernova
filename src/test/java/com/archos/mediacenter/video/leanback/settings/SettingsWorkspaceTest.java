@@ -95,6 +95,18 @@ public class SettingsWorkspaceTest {
         Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
 
+    /** Words that arrive from a worker. */
+    private void waitFor(String words) throws Exception {
+        long until = System.nanoTime() + 60_000_000_000L;
+        java.util.ArrayList<View> found = new java.util.ArrayList<>();
+        while (found.isEmpty() && System.nanoTime() < until) {
+            Thread.sleep(5);
+            layout();
+            root.findViewsWithText(found, words, View.FIND_VIEWS_WITH_TEXT);
+        }
+        assertFalse(words, found.isEmpty());
+    }
+
     private View tagged(String tag) {
         View v = root.findViewWithTag(tag);
         assertNotNull(tag, v);
@@ -350,6 +362,8 @@ public class SettingsWorkspaceTest {
         java.util.List<java.io.File> found = BackupFolder.backups(folder);
         assertEquals(newer, found.get(0));
         assertEquals("2 backups", BackupFolder.count(found.size()));
+        // R292: the folder is counted on a worker, so a drive that has to wake up doesn't hold the page
+        waitFor("2 backups");
         save("s5-backup");
         tagged("settings.preference.supernova_restore").performClick();
         Dialog list = ShadowDialog.getLatestDialog();

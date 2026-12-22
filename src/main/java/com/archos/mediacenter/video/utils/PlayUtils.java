@@ -288,25 +288,21 @@ public class PlayUtils implements IndexHelper.Listener {
                     mContext, new SubtitleManager.Listener() {
                         @Override
                         public void onAbort() {
-                            mIsPreparingSubs = false;
-                            requestVideoDb();
+                            subsPrepared();
                         }
                         @Override
                         public void onError(Uri uri, Exception e) {
-                            mIsPreparingSubs = false;
-                            requestVideoDb();
+                            subsPrepared();
                         }
                         @Override
                         public void onSuccess(Uri uri) {
                             if (log.isDebugEnabled())
                                 log.debug("prepareSubs.onSuccess {}", uri);
-                            mIsPreparingSubs = false;
-                            requestVideoDb();
+                            subsPrepared();
                         }
                         @Override
                         public void onNoSubtitlesFound(Uri uri) {
-                            mIsPreparingSubs = false;
-                            requestVideoDb();
+                            subsPrepared();
                         }
                     });
             if (log.isDebugEnabled())
@@ -315,6 +311,14 @@ public class PlayUtils implements IndexHelper.Listener {
             // this copies subs locally to /storage/emulated/0/Android/data/org.courville.nova/cache/subtitles/
             subtitleManager.preFetchHTTPSubtitlesAndPrepareUpnpSubs(mVideo.getFileUri(), mVideo.getFileUri());
         }
+    }
+
+    /** R291: the subtitles' answer can come in two parts ("none found", then "done"); the film is asked for once. */
+    private void subsPrepared() {
+        if (!mIsPreparingSubs)
+            return;
+        mIsPreparingSubs = false;
+        requestVideoDb();
     }
 
     @Override

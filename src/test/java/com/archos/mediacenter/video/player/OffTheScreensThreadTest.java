@@ -3,6 +3,7 @@ package com.archos.mediacenter.video.player;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -10,6 +11,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.app.Application;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
@@ -27,6 +31,7 @@ import java.nio.file.Files;
 import java.util.concurrent.Executor;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.Rule;
 import org.junit.Test;
@@ -46,6 +51,39 @@ import org.robolectric.util.ReflectionHelpers;
 public class OffTheScreensThreadTest
 {
     @Rule public TemporaryFolder folder = new TemporaryFolder();
+
+    /** R292: the player asks the app for its settings; asked for through itself, Android looked on the disk again. */
+    @Test public void thePlayerTakesItsSettingsFromTheApp()
+    {
+        Application app = RuntimeEnvironment.getApplication();
+        AtomicInteger looked = new AtomicInteger();
+        Context own = new ContextWrapper(app) {
+            @Override public SharedPreferences getSharedPreferences(String name, int mode)
+            {
+                looked.incrementAndGet();
+                return super.getSharedPreferences(name, mode);
+            }
+        };
+        PlayerService service = new PlayerService();
+        ReflectionHelpers.callInstanceMethod(ContextWrapper.class, service, "attachBaseContext",
+                                             ReflectionHelpers.ClassParameter.from(Context.class, own));
+        assertSame(app.getSharedPreferences("player", 0), service.getSharedPreferences("player", 0));
+        assertEquals(0, looked.get());
+    }
+
+    /** R292: where the chapters are kept is looked up when they are read, not as the player opens. */
+    @Test public void openingThePlayerDoesNotLookForItsChapters()
+    {
+        AtomicInteger looked = new AtomicInteger();
+        new ChaptersDbClient.HttpSource(new ContextWrapper(RuntimeEnvironment.getApplication()) {
+            @Override public File getCacheDir()
+            {
+                looked.incrementAndGet();
+                return super.getCacheDir();
+            }
+        }, new okhttp3.OkHttpClient());
+        assertEquals(0, looked.get());
+    }
 
     /** Home's hero asked the drive about the file each time it turned: a sleeping USB drive held the page up. */
     @Test public void aVideosSubtitleFactsAreFoundWithoutAskingItsDrive() throws Exception

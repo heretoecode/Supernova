@@ -98,7 +98,7 @@ public class Supernova138UiTest {
                 tags.addDirectorIfAbsent("Director " + n);
             }
             tags.addGenreIfAbsent("Drama");
-            page.setTags(tags, Collections.emptyList(), Collections.emptyList());
+            page.setTags(tags, Collections.emptyList(), null);
             PreviewPagesTest.layout(nav);
             View tab = page.findViewWithTag("section:Details");
             assertTrue(tab.requestFocus());
@@ -295,7 +295,7 @@ public class Supernova138UiTest {
                 tags.addActorIfAbsent("Actor " + n, "Role " + n);
                 tags.addDirectorIfAbsent("Director " + n);
             }
-            page.setTags(tags, Collections.emptyList(), Collections.emptyList());
+            page.setTags(tags, Collections.emptyList(), null);
             PreviewPagesTest.layout(nav);
             View tab = page.findViewWithTag("section:Details");
             tab.requestFocus();

@@ -58,7 +58,7 @@ public class P15DetailsTabsTest {
             page.setTags(null, Collections.singletonList(new ScraperTrailer(ScraperTrailer.Type.SHOW_TRAILER,
                                                                             "Trailer", "abcdefghijk", "YouTube",
                                                                             "")),
-                         Collections.emptyList());
+                         null);
             PreviewPagesTest.layout(shell);
             float density = shell.getResources().getDisplayMetrics().density;
             int box = Math.round(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP) * density);

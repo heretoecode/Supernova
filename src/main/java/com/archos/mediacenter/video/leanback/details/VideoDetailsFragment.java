@@ -2240,6 +2240,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 final BaseTags finalTags = result;
                 final List<ScraperImage> finalPosters = mPosters;
                 final List<ScraperImage> finalBackdrops = mBackdrops;
+                final Uri picture = PreviewMoviePage.backdrop(result, mBackdrops);
                 final List<ScraperTrailer> finalTrailers = mTrailers;
                 handler.post(() -> {
                     if (isCancelled)
@@ -2252,7 +2253,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     mPreviewPosterSelection = finalTags == null ? null : finalTags.getDefaultPoster();
                     mPreviewBackdropSelection = finalTags == null ? null : finalTags.getDefaultBackdrop();
                     if (mPreviewMovie != null)
-                        mPreviewMovie.setTags(finalTags, finalTrailers, finalBackdrops);
+                        mPreviewMovie.setTags(finalTags, finalTrailers, picture);
                     // Update the action adapter if there is a next episode
                     ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
                         .setNextEpisodeStatus(mNextEpisode != null);

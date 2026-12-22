@@ -184,6 +184,12 @@ public class PlayerActivity extends AppCompatActivity
 
     private static final Logger log = LoggerFactory.getLogger(PlayerActivity.class);
 
+    /** R292: settings come from the app's one copy in memory; asked for through the page, Android goes to the disk. */
+    @Override public SharedPreferences getSharedPreferences(String name, int mode)
+    {
+        return getApplicationContext().getSharedPreferences(name, mode);
+    }
+
     public static final int RESUME_NO = 0;
     public static final int RESUME_FROM_LAST_POS = 1;
     public static final int RESUME_FROM_BOOKMARK = 2;

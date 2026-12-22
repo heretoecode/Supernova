@@ -64,7 +64,7 @@ public class P18TabHeadingsTest {
             List<ScraperTrailer> extras = new ArrayList<>();
             extras.add(new ScraperTrailer(ScraperTrailer.Type.SHOW_TRAILER, "Trailer", "abcdefghijk", "YouTube", ""));
             extras.add(new ScraperTrailer(ScraperTrailer.Type.SHOW_TRAILER, "Teaser", "lmnopqrstuv", "YouTube", ""));
-            page.setTags(null, extras, Collections.emptyList());
+            page.setTags(null, extras, null);
             PreviewPagesTest.layout(shell);
             int below = Math.round(26f * shell.getResources().getDisplayMetrics().widthPixels / 1920f);
             List<Integer> firstGaps = new ArrayList<>();

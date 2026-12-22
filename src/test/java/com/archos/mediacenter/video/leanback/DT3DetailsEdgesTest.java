@@ -92,7 +92,7 @@ public class DT3DetailsEdgesTest {
             }, page::atTop);
             host.get().setContentView(shell);
             binder.bind(page);
-            page.setTags(null, extras(), Collections.emptyList());
+            page.setTags(null, extras(), null);
             addRelated(page);
             PreviewPagesTest.layout(shell);
             View hero = page.findViewWithTag("semantic:details.card");

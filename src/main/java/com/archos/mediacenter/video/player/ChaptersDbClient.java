@@ -217,7 +217,7 @@ public final class ChaptersDbClient
         private static final int MAX_BYTES = 1024 * 1024;
         private static final long DAY = 24L * 60 * 60 * 1000;
         private static long nextRequestAt, backoffUntil;
-        private final File directory;
+        private final Context context;
         private final OkHttpClient http;
 
         HttpSource(Context context)
@@ -234,8 +234,14 @@ public final class ChaptersDbClient
 
         HttpSource(Context context, OkHttpClient http)
         {
-            directory = new File(context.getCacheDir(), "chaptersdb-v1");
+            this.context = context;
             this.http = http;
+        }
+
+        /** R292: looked up when chapters are read, on their worker, not as the player opens. */
+        private File directory()
+        {
+            return new File(context.getCacheDir(), "chaptersdb-v1");
         }
 
         private File file(String route) throws Exception
@@ -244,7 +250,7 @@ public final class ChaptersDbClient
             StringBuilder name = new StringBuilder();
             for (byte value : hash)
                 name.append(String.format(Locale.ROOT, "%02x", value & 255));
-            return new File(directory, name + ".json");
+            return new File(directory(), name + ".json");
         }
 
         private JSONObject cached(File file)
@@ -388,7 +394,7 @@ public final class ChaptersDbClient
         {
             try
             {
-                directory.mkdirs();
+                directory().mkdirs();
                 AtomicFile atomic = new AtomicFile(target);
                 FileOutputStream out = null;
                 try
@@ -405,7 +411,7 @@ public final class ChaptersDbClient
                     if (out != null)
                         atomic.failWrite(out);
                 }
-                File[] files = directory.listFiles((dir, name) -> name.endsWith(".json"));
+                File[] files = directory().listFiles((dir, name) -> name.endsWith(".json"));
                 if (files != null)
                 {
                     Arrays.sort(files, Comparator.comparingLong(File::lastModified));

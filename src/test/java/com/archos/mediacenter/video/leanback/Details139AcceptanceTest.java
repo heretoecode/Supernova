@@ -141,7 +141,7 @@ public class Details139AcceptanceTest {
             tags.addGenreIfAbsent("Drama");
             page.setTags(tags,
                 List.of(new ScraperTrailer(ScraperTrailer.Type.SHOW_TRAILER, "Trailer", "abcdefghijk", "YouTube", "")),
-                List.of());
+                null);
             var snapshot = new PreviewLibraryLoader.Snapshot();
             snapshot.shows.add(new PreviewLibraryLoader.Entry(
                 new Tvshow(9, "Related", null, 1, 1, 0, "/other"),
@@ -215,7 +215,7 @@ public class Details139AcceptanceTest {
             page.setTags(null,
                 List.of(new ScraperTrailer(
                     ScraperTrailer.Type.SHOW_TRAILER, "Fixture trailer", "abcdefghijk", "YouTube", "")),
-                List.of());
+                null);
             layout(root);
             View tab = page.findViewWithTag("section:Details");
             tab.requestFocus();

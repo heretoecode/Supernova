@@ -149,6 +149,12 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
 
     private static final Logger log = LoggerFactory.getLogger(PlayerService.class);
 
+    /** R292: settings come from the app's one copy in memory; asked for through the player, Android goes to the disk. */
+    @Override public SharedPreferences getSharedPreferences(String name, int mode)
+    {
+        return getApplicationContext().getSharedPreferences(name, mode);
+    }
+
     public static final String PLAYER_SERVICE_STARTED = "PLAYER_SERVICE_STARTED";
 
     public static final boolean AUDIO_SPEED_ON_THE_FLY = true;

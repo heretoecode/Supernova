@@ -40,7 +40,7 @@ public class P38ExtrasMarkTest {
             page.setTags(null, Arrays.asList(
                 new ScraperTrailer(ScraperTrailer.Type.SHOW_TRAILER, "Official Trailer", "abcdefghijk", "YouTube", ""),
                 new ScraperTrailer(ScraperTrailer.Type.SHOW_TRAILER, "Teaser", "lmnopqrstuv", "YouTube", "")),
-                         Collections.emptyList());
+                         null);
             for (String key : new String[] {"abcdefghijk", "lmnopqrstuv"}) {
                 PreviewLandscapeCard card = page.findViewWithTag("extra:" + key);
                 assertNotNull(key, card);

@@ -32,6 +32,7 @@ import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
 import com.archos.mediacenter.video.leanback.tvshow.TvshowActionAdapter;
 import com.archos.mediacenter.video.metadata.OmdbSupplement;
 import com.archos.mediacenter.video.player.PlayerActivity;
+import com.archos.mediacenter.video.player.TitleBlockLine;
 import com.archos.mediacenter.video.streaming.StreamingActionPresenter;
 import com.archos.mediacenter.video.streaming.StreamingActions;
 import com.archos.mediacenter.video.streaming.StreamingRepository;
@@ -1198,7 +1199,21 @@ public final class PreviewMoviePage extends ScrollView {
         requestEnrichment();
     }
 
-    public void setTags(BaseTags value, List<ScraperTrailer> videos, List<ScraperImage> backdrops) {
+    /** R292: the picture behind the title, asked for on a worker: the file here, or its address when not here yet. */
+    static Uri backdrop(BaseTags tags, List<ScraperImage> backdrops) {
+        ScraperImage chosen = tags == null ? null : tags.getDefaultBackdrop();
+        if (chosen == null && backdrops != null && !backdrops.isEmpty())
+            chosen = backdrops.get(0);
+        if (chosen == null)
+            return null;
+        File file = chosen.getLargeFileF();
+        if (file != null && file.exists())
+            return Uri.fromFile(file);
+        return chosen.getLargeUrl() == null ? null : Uri.parse(chosen.getLargeUrl());
+    }
+
+    /** What was found on a worker, the picture ({@link #backdrop}) included. */
+    public void setTags(BaseTags value, List<ScraperTrailer> videos, Uri picture) {
         View oldCast = cast.findFocus(), oldCrew = crew.findFocus();
         Object castKey = oldCast == null ? null : oldCast.getTag(), crewKey = oldCrew == null ? null : oldCrew.getTag();
         int oldY = getScrollY();
@@ -1206,19 +1221,10 @@ public final class PreviewMoviePage extends ScrollView {
             tags = value;
         if (videos != null && !videos.isEmpty())
             trailerList = videos;
-        ScraperImage selectedBackdrop = tags == null ? null : tags.getDefaultBackdrop();
-        if (selectedBackdrop == null && backdrops != null && !backdrops.isEmpty())
-            selectedBackdrop = backdrops.get(0);
-        if (selectedBackdrop != null) {
-            File file = selectedBackdrop.getLargeFileF();
-            Uri uri = file != null && file.exists()            ? Uri.fromFile(file)
-                      : selectedBackdrop.getLargeUrl() == null ? null
-                                                               : Uri.parse(selectedBackdrop.getLargeUrl());
-            if (uri != null) {
-                cardArtwork(uri);
-                if (movie != null)
-                    movie.setPreviewBackdrop(uri.toString());
-            }
+        if (picture != null) {
+            cardArtwork(picture);
+            if (movie != null)
+                movie.setPreviewBackdrop(picture.toString());
         }
         if (enrichment == null || enrichment.credits == null) {
             portraits.clear();
@@ -1371,7 +1377,7 @@ public final class PreviewMoviePage extends ScrollView {
             year = PreviewDetailsFacts.year(enriched);
         if (year > 0)
             fact(key, "Year", String.valueOf(year));
-        long runtime = movie == null ? 0 : movie.getDurationMs() / 60000;
+        long runtime = movie == null ? 0 : TitleBlockLine.minutes(movie.getDurationMs());
         if (runtime <= 0 && selectedEpisode != null && tags instanceof EpisodeTags)
             runtime = tags.getRuntime(TimeUnit.MINUTES);
         if (runtime <= 0) {

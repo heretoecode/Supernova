@@ -20,6 +20,9 @@ import java.util.*;
 
 /** New grid/category presentation. The preference hierarchy is a retained model, never the visible UI. */
 final class SettingsWorkspace extends LinearLayout implements TopNavigation.ContentFocus {
+    private static final java.util.concurrent.Executor COUNTING =
+        java.util.concurrent.Executors.newSingleThreadExecutor();
+    private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
     private final VideoSettingsFragment.PrefsFragment fragment;
     private final BackupSettingsController backup;
     private final SettingsRegistry registry;
@@ -38,6 +41,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     private final java.util.Map<String, Integer> aboutSelections = new java.util.HashMap<>();
     private RecyclerView.Adapter<?> observed;
     private int category = -1, gridSelection;
+    /** How many backups the folder holds, from its last count; -1 until the first one. */
+    private int backups = -1;
+    private boolean counting;
     private String section = "";
     private boolean queued, disposed, subtitleEnabled, rebuilding;
     private View rowAnchor;
@@ -742,6 +748,26 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         }
     }
 
+    /** R292: the backups folder can be on a drive that has to wake up, so it is counted on a worker. */
+    private void countBackups() {
+        if (counting)
+            return;
+        counting = true;
+        android.content.Context app = getContext().getApplicationContext();
+        COUNTING.execute(() -> {
+            int found = BackupFolder.backups(BackupFolder.folder(app)).size();
+            MAIN.post(() -> {
+                counting = false;
+                if (disposed || found == backups)
+                    return;
+                backups = found;
+                for (Row row : bindings.values())
+                    if (BackupFolder.RESTORE.equals(row.entry.key))
+                        row.refresh();
+            });
+        });
+    }
+
     /**
      * B1 (0.158.8): every row of the open tab in the order it is drawn, preference rows, the Backup and OpenSubtitles
      * rows and the subtitle style block alike. Before 0.158.8 Up / Down walked the preference rows only, so the
@@ -1169,9 +1195,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 value.setText(spoken + "   ›");
             } else if (BackupFolder.RESTORE.equals(entry.key)) {
                 // SETTINGS.md: Restore › "3 backups", counted in the backups folder.
-                int found = BackupFolder.backups(BackupFolder.folder(getContext())).size();
-                value.setText(BackupFolder.count(found) + "   ›");
-                spoken = BackupFolder.count(found);
+                spoken = backups < 0 ? "" : BackupFolder.count(backups);
+                value.setText(backups < 0 ? "›" : spoken + "   ›");
+                countBackups();
             } else {
                 String verb = SettingsLayout.verb(entry.key);
                 value.setText(verb != null ? verb : "›");

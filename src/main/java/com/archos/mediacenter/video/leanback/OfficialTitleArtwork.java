@@ -45,11 +45,16 @@ public final class OfficialTitleArtwork {
     private static Handler main;
     /** R243: each view's last answer for the report and tests: logo, none, failed or cancelled. */
     private static final Map<TextView, String> ANSWERS = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final OkHttpClient HTTP = new OkHttpClient.Builder()
-                                                 .connectTimeout(5, TimeUnit.SECONDS)
-                                                 .readTimeout(7, TimeUnit.SECONDS)
-                                                 .callTimeout(10, TimeUnit.SECONDS)
-                                                 .build();
+
+    /** R292: made by the first download, on its worker; making it takes time that Home's first picture was paying. */
+    private static final class Web {
+        static final OkHttpClient HTTP = new OkHttpClient.Builder()
+                                             .connectTimeout(5, TimeUnit.SECONDS)
+                                             .readTimeout(7, TimeUnit.SECONDS)
+                                             .callTimeout(10, TimeUnit.SECONDS)
+                                             .build();
+    }
+
     private static final Map<TextView, String> BOUND = new WeakHashMap<>();
     private static final Map<TextView, Boolean> READY = new WeakHashMap<>();
     private static final Map<TextView, ArtworkTrace> TRACES =
@@ -589,7 +594,7 @@ public final class OfficialTitleArtwork {
     }
 
     private static byte[] download(String url, int limit, String parent, String kind) throws IOException {
-        return download(HTTP, url, limit, parent, kind);
+        return download(Web.HTTP, url, limit, parent, kind);
     }
 
     static byte[] download(OkHttpClient client, String url, int limit, String parent, String kind) throws IOException {

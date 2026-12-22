@@ -208,7 +208,7 @@ public final class PreviewShowActivity extends LeanbackActivity
             }
             ShowTags foundTags = tags;
             List<ScraperTrailer> foundTrailers = trailers;
-            List<ScraperImage> foundBackdrops = backdrops;
+            Uri picture = PreviewMoviePage.backdrop(tags, backdrops);
             runOnUiThread(() -> {
                 if (closed)
                 {
@@ -223,7 +223,7 @@ public final class PreviewShowActivity extends LeanbackActivity
                 bindShow(found);
                 if (foundTags != null)
                 {
-                    page.setTags(foundTags, foundTrailers, foundBackdrops);
+                    page.setTags(foundTags, foundTrailers, picture);
                 }
                 bindEpisodes(read);
             });
