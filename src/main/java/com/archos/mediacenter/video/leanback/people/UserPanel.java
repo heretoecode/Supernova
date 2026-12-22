@@ -51,7 +51,7 @@ final class UserPanel
     {
         fresh = true;
         TextView value = build(null);
-        sheet.type(value, this::typed, this::named);
+        sheet.then(() -> sheet.type(value, this::typed, this::named));
     }
 
     void edit(long user)
@@ -166,7 +166,7 @@ final class UserPanel
         build("people.folders");
         if (again)
         {
-            sheet.panel.body.findViewWithTag("people.folders").performClick();
+            sheet.then(() -> sheet.panel.body.findViewWithTag("people.folders").performClick());
         }
     }
 

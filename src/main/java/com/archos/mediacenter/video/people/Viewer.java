@@ -10,6 +10,7 @@ public final class Viewer
 {
     static final String NOW = "supernova_viewer";
     static final String DEFAULT = "supernova_default_viewer";
+    private static final String NETWORK_PLACES = "network_bookmarks";
     private static final String NUMBERS = "supernova_viewer_numbers";
 
     private Viewer()
@@ -59,6 +60,31 @@ public final class Viewer
     public static boolean guest(Context context)
     {
         return now(context).guest();
+    }
+
+    /** After a backup is put back: no number is used twice, and a default user who isn't in it is the first one. */
+    static void restored(Context context, People people)
+    {
+        long most = prefs(context).getLong(NUMBERS, 2);
+        for (Person user : people.users())
+        {
+            most = Math.max(most, user.id);
+        }
+        SharedPreferences.Editor edit = prefs(context).edit().putLong(NUMBERS, most);
+        if (people.user(firstId(context)) == null)
+        {
+            edit.remove(DEFAULT);
+        }
+        edit.apply();
+    }
+
+    /**
+     * The place kept beside a network file, for other devices, is this device's default user's alone: anybody else
+     * would find someone else's place there, or leave theirs.
+     */
+    public static boolean keepsNetworkPlaces(Context context)
+    {
+        return prefs(context).getBoolean(NETWORK_PLACES, true) && id(context) == firstId(context);
     }
 
     static long nextUser(Context context)

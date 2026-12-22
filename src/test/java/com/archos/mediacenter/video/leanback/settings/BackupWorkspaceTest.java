@@ -109,7 +109,7 @@ public class BackupWorkspaceTest {
     }
 
     @Test
-    public void allTwentySixCategoriesFitWithoutScrollingAndFinalDividerHasIndependentBottomPadding() throws Exception {
+    public void allTwentySevenCategoriesFitWithoutScrollingAndFinalDividerHasIndependentBottomPadding() throws Exception {
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             BackupWorkspace workspace = workspace(host.get());
@@ -118,7 +118,7 @@ public class BackupWorkspaceTest {
             host.windowFocusChanged(true);
             assertEquals(628, workspace.getWidth());
             assertEquals(468, workspace.getHeight());
-            assertEquals(26, BackupCategory.values().length);
+            assertEquals(27, BackupCategory.values().length);
             assertEquals(0, count(workspace, ScrollView.class));
             int previousRisk = -1;
             String previousLabel = "";

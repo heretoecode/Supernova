@@ -43,7 +43,7 @@ final class TagPanel
     void add()
     {
         TextView value = build(null);
-        sheet.type(value, text -> head.name.setText(text), this::named);
+        sheet.then(() -> sheet.type(value, text -> head.name.setText(text), this::named));
     }
 
     void edit(long id)
@@ -188,7 +188,7 @@ final class TagPanel
         build("people.folders");
         if (again)
         {
-            sheet.panel.body.findViewWithTag("people.folders").performClick();
+            sheet.then(() -> sheet.panel.body.findViewWithTag("people.folders").performClick());
         }
     }
 

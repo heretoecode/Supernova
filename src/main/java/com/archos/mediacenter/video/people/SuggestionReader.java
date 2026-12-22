@@ -71,16 +71,33 @@ public final class SuggestionReader
         Context app = context.getApplicationContext();
         Handler screen = new Handler(Looper.getMainLooper());
         WORK.execute(() -> {
-            try
-            {
-                Suggestions found = now(app, whole(library));
-                screen.post(() -> then.accept(found));
-            }
-            catch (RuntimeException failure)
-            {
-                Diagnostics.error("tag_suggestions_failed", failure);
-            }
+            Suggestions found = orNone(app, whole(library));
+            screen.post(() -> then.accept(found));
         });
+    }
+
+    /** Whatever goes wrong, whoever asked gets an answer: nothing to suggest until the library or a tag changes. */
+    private static Suggestions orNone(Context context, Snapshot library)
+    {
+        int version = People.of(context).version();
+        try
+        {
+            return now(context, library);
+        }
+        catch (RuntimeException failure)
+        {
+            Diagnostics.error("tag_suggestions_failed", failure);
+            Suggestions none = Suggestions.of(People.of(context), Collections.emptyList(), Collections.emptyMap(), 0);
+            keep(none, library, version);
+            return none;
+        }
+    }
+
+    private static synchronized void keep(Suggestions found, Snapshot library, int version)
+    {
+        last = found;
+        forLibrary = library;
+        forVersion = version;
     }
 
     private static Snapshot whole(Snapshot library)
@@ -95,12 +112,7 @@ public final class SuggestionReader
         int version = people.version();
         List<TitleFacts> facts = facts(context, library);
         Suggestions found = Suggestions.of(people, facts, people.whoWatched(), Viewer.firstId(context));
-        synchronized (SuggestionReader.class)
-        {
-            last = found;
-            forLibrary = library;
-            forVersion = version;
-        }
+        keep(found, library, version);
         Diagnostics.event("tag_suggestions", "titles", facts.size(), "suggested", found.byTitle.size(), "new_tags",
                           found.newTags.size(), "elapsed_ms", android.os.SystemClock.elapsedRealtime() - started);
         return found;

@@ -13,7 +13,8 @@ final class DiagnosticFeatures
 
     static String all(List<JSONObject> window)
     {
-        return settingUp(window) + traktRows(window) + screensaver(window) + copies(window);
+        return settingUp(window) + traktRows(window) + screensaver(window) + copies(window)
+            + people(window);
     }
 
     /** Setting Supernova up on Home: the way taken, and how it ended or where it was left. */
@@ -168,6 +169,66 @@ final class DiagnosticFeatures
         if (missed > 0)
             text.append("  Pictures that couldn't be read: ").append(missed)
                 .append(missed > pictures ? " · FINDING\n" : "\n");
+        return text.append('\n').toString();
+    }
+
+    /** A switch between users that takes longer than this is written up as slow. */
+    private static final long SWITCH_LIMIT_MS = 2000;
+
+    /** Users and tags: switches and how long they took, what was tagged by itself or on a suggestion. Never a name. */
+    static String people(List<JSONObject> window)
+    {
+        int switches = 0;
+        int guest = 0;
+        long slowest = 0;
+        int users = 0;
+        int folderTitles = 0;
+        int tagsMade = 0;
+        int added = 0;
+        int skipped = 0;
+        int notices = 0;
+        int problems = 0;
+        for (JSONObject record : window)
+        {
+            switch (record.optString("event"))
+            {
+                case "user_switched" ->
+                {
+                    switches++;
+                    guest += record.optString("kind").equals("guest") ? 1 : 0;
+                    slowest = Math.max(slowest, record.optLong("elapsed_ms"));
+                    users = record.optInt("users");
+                }
+                case "folder_rule_applied" -> folderTitles += record.optInt("titles");
+                case "tag_made" -> tagsMade++;
+                case "suggestion_added" -> added++;
+                case "suggested_tags_added" ->
+                {
+                    added += record.optInt("tags");
+                    tagsMade += record.optInt("new_tags");
+                }
+                case "suggestion_skipped" -> skipped++;
+                case "guest_notice_shown" -> notices++;
+                case "user_switch_waited", "tag_suggestions_failed", "play_not_recorded", "watch_without_failed" ->
+                    problems++;
+                default ->
+                {
+                }
+            }
+        }
+        if (switches + folderTitles + tagsMade + added + skipped + notices + problems == 0)
+            return "Users and tags: not used since the last report\n\n";
+        StringBuilder text = new StringBuilder("Users and tags\n  Switches: ").append(switches);
+        if (switches > 0)
+            text.append(" (").append(guest).append(" to Guest), between ").append(users).append(" users; the slowest took ")
+                .append(slowest).append(" ms").append(slowest > SWITCH_LIMIT_MS ? " · FINDING" : "");
+        text.append("\n  Titles given by folder rules: ").append(folderTitles)
+            .append("\n  Tags made: ").append(tagsMade).append(", added from suggestions: ").append(added)
+            .append(", suggestions skipped: ").append(skipped).append('\n');
+        if (notices > 0)
+            text.append("  Times Guest was told no: ").append(notices).append('\n');
+        if (problems > 0)
+            text.append("  Problems: ").append(problems).append(" · FINDING\n");
         return text.append('\n').toString();
     }
 }

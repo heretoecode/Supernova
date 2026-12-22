@@ -206,6 +206,8 @@ public final class ViewingHistory
         synchronized (LOCK)
         {
             Map<String, Record> records = new HashMap<>();
+            if (viewer != Viewer.id(c) && !c.getDatabasePath(database(viewer)).exists())
+                return records;
             try (Store helper = new Store(c, viewer);
                  Cursor rows = helper.getReadableDatabase().query("history", null, null, null, null, null, null))
             {
@@ -265,6 +267,13 @@ public final class ViewingHistory
     static void replacePortable(Context context, JSONObject history, JSONObject positions, BooleanSupplier cancel)
         throws IOException, JSONException
     {
+        replacePortable(context, Viewer.id(context), history, positions, cancel);
+    }
+
+    /** The same for any user, whoever is watching: a backup brings back what each of them had seen. */
+    public static void replacePortable(Context context, long viewer, JSONObject history, JSONObject positions,
+                                       BooleanSupplier cancel) throws IOException, JSONException
+    {
         if (history == null && positions == null)
             throw new JSONException("No viewing category selected");
         if (history != null)
@@ -277,7 +286,7 @@ public final class ViewingHistory
         restoreCancelled(cancel);
         synchronized (LOCK)
         {
-            try (Store helper = new Store(context, Viewer.id(context)))
+            try (Store helper = new Store(context, viewer))
             {
                 SQLiteDatabase database = helper.getWritableDatabase();
                 Map<String, Record> existing = new LinkedHashMap<>();
@@ -329,13 +338,18 @@ public final class ViewingHistory
     /** Strict app-private image capture. Absent stores are read as empty without creating a database. */
     public static JSONObject captureRecovery(Context context) throws IOException, JSONException
     {
+        return captureRecovery(context, Viewer.id(context));
+    }
+
+    private static JSONObject captureRecovery(Context context, long viewer) throws IOException, JSONException
+    {
         synchronized (LOCK)
         {
             Map<String, Record> records = new LinkedHashMap<>();
-            if (context.getDatabasePath(database(Viewer.id(context))).exists())
+            if (context.getDatabasePath(database(viewer)).exists())
             {
-                validate(context.getDatabasePath(database(Viewer.id(context))));
-                try (Store helper = new Store(context, Viewer.id(context));
+                validate(context.getDatabasePath(database(viewer)));
+                try (Store helper = new Store(context, viewer);
                      Cursor rows = helper.getReadableDatabase().query("history",
                                                                       new String[] {"identity", "completed", "started",
                                                                                     "position", "duration", "played",
@@ -373,6 +387,22 @@ public final class ViewingHistory
     public static void replaceRecovery(Context context, JSONObject snapshot, BooleanSupplier cancel)
         throws IOException, JSONException
     {
+        replaceRecovery(context, Viewer.id(context), snapshot, cancel);
+    }
+
+    /** What one user has watched becomes another's (a backup made while somebody else was watching). */
+    public static void handOver(Context context, long from, long to) throws IOException, JSONException
+    {
+        if (from != to)
+        {
+            replaceRecovery(context, to, captureRecovery(context, from), () -> false);
+            context.deleteDatabase(database(from));
+        }
+    }
+
+    private static void replaceRecovery(Context context, long viewer, JSONObject snapshot, BooleanSupplier cancel)
+        throws IOException, JSONException
+    {
         Map<String, Record> prepared = PortableViewingState.validateRecoverySnapshot(snapshot);
         restoreCancelled(cancel);
         if (!Thread.holdsLock(LOCK))
@@ -380,10 +410,10 @@ public final class ViewingHistory
         restoreCancelled(cancel);
         synchronized (LOCK)
         {
-            try (Store helper = new Store(context, Viewer.id(context)))
+            try (Store helper = new Store(context, viewer))
             {
-                if (context.getDatabasePath(database(Viewer.id(context))).exists())
-                    validate(context.getDatabasePath(database(Viewer.id(context))));
+                if (context.getDatabasePath(database(viewer)).exists())
+                    validate(context.getDatabasePath(database(viewer)));
                 SQLiteDatabase database = helper.getWritableDatabase();
                 database.beginTransaction();
                 try (SQLiteStatement insert = database.compileStatement(

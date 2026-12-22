@@ -48,7 +48,7 @@ public final class BackupFolder
                                          "Fixed matches and hidden titles", "Connections"};
     static final String[] GROUP_LINES = {"Every choice on these tabs.",
                                          "Your Home rows, own library pages, pinned titles and playlists.",
-                                         "What you watched, where you stopped and your bookmarks.",
+                                         "What you watched, where you stopped, bookmarks, users and tags.",
                                          "Titles you matched by hand, hidden titles and preferred versions.",
                                          "Your connections, without usernames or passwords."};
 
@@ -311,6 +311,7 @@ public final class BackupFolder
             case TITLE_PLAYBACK:
             case HISTORY:
             case BOOKMARKS:
+            case PEOPLE:
                 return 2;
             case SOURCES:
             case LOCATIONS:

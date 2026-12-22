@@ -169,7 +169,8 @@ public final class UndoNotice
         int room = Math.round(context.getResources().getDisplayMetrics().widthPixels * MAX_SHARE) - taken;
         name.setMaxWidth(room);
         more.setMaxWidth(room);
-        box.addView(line);
+        // As wide as its words and buttons: the line that runs down must not stretch it across the screen.
+        box.addView(line, new LinearLayout.LayoutParams(-2, -2));
         View left = new View(context);
         left.setTag("undo.notice.time");
         left.setBackgroundColor(Color.WHITE);

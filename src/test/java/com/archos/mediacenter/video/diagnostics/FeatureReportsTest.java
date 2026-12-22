@@ -157,4 +157,26 @@ public class FeatureReportsTest
         assertTrue(text, text.contains("Android stopped the job that keeps copies going: 1 · FINDING"));
         assertTrue(text, text.contains("couldn't be read or kept: 1 · FINDING"));
     }
+
+    @Test
+    public void usersAndTagsSayWhatHappenedAndNeverAName()
+    {
+        String text = DiagnosticFeatures.people(Arrays.asList(
+            record("user_switched", "kind", "person", "users", 4, "elapsed_ms", 210),
+            record("user_switched", "kind", "guest", "users", 4, "elapsed_ms", 180),
+            record("folder_rule_applied", "for", "user", "titles", 18), record("tag_made", "titles", 9),
+            record("suggested_tags_added", "tags", 19, "titles", 12, "new_tags", 2), record("suggestion_added"),
+            record("suggestion_skipped"), record("guest_notice_shown")));
+        assertTrue(text, text.contains("Switches: 2 (1 to Guest), between 4 users; the slowest took 210 ms\n"));
+        assertTrue(text, text.contains("Titles given by folder rules: 18"));
+        assertTrue(text, text.contains("Tags made: 3, added from suggestions: 20, suggestions skipped: 1"));
+        assertTrue(text, text.contains("Times Guest was told no: 1"));
+        assertFalse(text, text.contains("FINDING"));
+        String slow = DiagnosticFeatures.people(Arrays.asList(
+            record("user_switched", "kind", "person", "users", 4, "elapsed_ms", 2600), record("play_not_recorded")));
+        assertTrue(slow, slow.contains("2600 ms · FINDING"));
+        assertTrue(slow, slow.contains("Problems: 1 · FINDING"));
+        assertEquals("Users and tags: not used since the last report\n\n",
+                     DiagnosticFeatures.people(Collections.singletonList(record("playback_begin"))));
+    }
 }

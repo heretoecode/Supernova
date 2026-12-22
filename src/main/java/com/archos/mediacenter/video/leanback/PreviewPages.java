@@ -2738,13 +2738,9 @@ public final class PreviewPages extends FrameLayout {
     }
 
     /**
-     * The shared toolbar restyles what it holds (a box at rest, an icon guessed from the words); library buttons keep
-     * their own icon and are plain until focused (RULES §12).
+     * The shared toolbar gives what it holds a box at rest; library buttons are plain until focused (RULES §12).
      */
     private void keepOwnLook(TextView button) {
-        Object icon = button.getTag(com.archos.mediacenter.video.R.id.supernova_toolbar_icon);
-        if (icon instanceof String)
-            PreviewIcon.apply(button, (String)icon, Math.round(18 * TvLayout.scale(getContext())));
         SupernovaStyle.applyPlainButton(button);
     }
 

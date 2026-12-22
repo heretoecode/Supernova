@@ -72,6 +72,7 @@ import com.archos.mediacenter.video.leanback.PreviewSeriesJourney;
 import com.archos.mediacenter.video.leanback.PreviewVariants;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
 import com.archos.mediacenter.video.leanback.channels.ChannelManager;
+import com.archos.mediacenter.video.people.Viewer;
 import com.archos.mediacenter.video.utils.MiscUtils;
 import com.archos.mediacenter.video.utils.SubtitleDiscovery;
 import com.archos.mediacenter.video.utils.VideoMetadata;
@@ -474,7 +475,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
 
     private static final String KEY_HIDE_SUBTITLES = "subtitles_hide_default";
     private static final String KEY_SHOW_FULL_SUBTITLES_FOR_LOCAL_AUDIO = "subtitles_show_full_for_local_audio";
-    private static final String KEY_NETWORK_BOOKMARKS = "network_bookmarks";
     private static final String KEY_SUBTITLES_FAVORITE_LANGUAGE = "favSubLang";
     private static final String KEY_AUDIO_TRACK_FAVORITE_LANGUAGE = "favAudioLang";
     private static final String VIDEO_PLAYER_DEMO_MODE_EXTRA = "demo_mode";
@@ -805,7 +805,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         mCallOnDataUriOKWhenVideoInfoIsSet = true;
         mIntent = intent;
         boolean isDemoMode = (intent.getIntExtra(VIDEO_PLAYER_DEMO_MODE_EXTRA, 0) == 1);
-        mNetworkBookmarksEnabled = mPreferences.getBoolean(KEY_NETWORK_BOOKMARKS, true);
+        mNetworkBookmarksEnabled = Viewer.keepsNetworkPlaces(this);
         mSubsFavoriteLanguage =
             mPreferences.getString(KEY_SUBTITLES_FAVORITE_LANGUAGE, Locale.getDefault().getISO3Language());
         mAudioTrackFavoriteLanguage =

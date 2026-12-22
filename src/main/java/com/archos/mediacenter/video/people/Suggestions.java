@@ -87,6 +87,12 @@ public final class Suggestions
             this.titles = titles;
             this.strength = strength;
         }
+
+        /** "9 films". */
+        public String count()
+        {
+            return Suggestions.count(titles);
+        }
     }
 
     /** Every suggestion a title has, the strongest first; titles with the strongest first. */

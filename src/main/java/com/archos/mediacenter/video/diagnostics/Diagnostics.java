@@ -36,6 +36,7 @@ import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewPages;
+import com.archos.mediacenter.video.people.UserSwitch;
 import com.google.zxing.WriterException;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -416,7 +417,7 @@ public final class Diagnostics
         }
         PreferenceManager.getDefaultSharedPreferences(app).registerOnSharedPreferenceChangeListener(CONFIG);
         for (Map.Entry<String, ?> setting : PreferenceManager.getDefaultSharedPreferences(app).getAll().entrySet())
-            if (setting.getValue() != null)
+            if (setting.getValue() != null && !UserSwitch.swapped(setting.getKey()))
                 SETTINGS_SEEN.put(setting.getKey(), setting.getValue());
         sessionState = processSessionState(app, currentProcessName(app));
         previousPage = sessionState.getString("last_page", "");
@@ -1315,7 +1316,8 @@ public final class Diagnostics
             prefs.getString(LEVEL, "qa");
         if (KEEP_WEEKS.equals(key))
             keepMs = keepWeeks(prefs.getAll().get(KEEP_WEEKS)) * WEEK_MS;
-        if (key != null && !key.startsWith("supernova_diagnostic_session"))
+        // Another user taking over changes all their settings at once: that is one event (user_switched), not a hundred.
+        if (key != null && !key.startsWith("supernova_diagnostic_session") && !UserSwitch.swapped(key))
         {
             event("configuration_changed", "setting", key, "value",
                   DiagnosticRedactor.settingValue(key, prefs.getAll().get(key)));

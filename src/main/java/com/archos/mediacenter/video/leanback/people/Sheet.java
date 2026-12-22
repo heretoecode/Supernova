@@ -71,6 +71,17 @@ final class Sheet
         next.run();
     }
 
+    /** Once the panel is on the screen and its rows have their places: what opens by itself opens beside its row. */
+    void then(Runnable next)
+    {
+        panel.body.post(() -> {
+            if (panel.body.isAttachedToWindow())
+            {
+                next.run();
+            }
+        });
+    }
+
     /** Opens with the remote on the row with this tag, or on the first. */
     void show(String focus)
     {

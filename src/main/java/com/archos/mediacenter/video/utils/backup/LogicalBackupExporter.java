@@ -9,6 +9,7 @@ import com.archos.mediacenter.video.leanback.PortableReviewNotes;
 import com.archos.mediacenter.video.leanback.PortableViewingChoices;
 import com.archos.mediacenter.video.leanback.PortableViewingState;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
+import com.archos.mediacenter.video.people.PeopleBackup;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import java.io.File;
 import java.io.IOException;
@@ -239,6 +240,9 @@ public final class LogicalBackupExporter
                         break;
                     case LOCATIONS:
                         payload = PortableLocations.export(locations);
+                        break;
+                    case PEOPLE:
+                        payload = PeopleBackup.export(context, categories);
                         break;
                     default:
                         throw new IOException("Selected category has no source exporter");

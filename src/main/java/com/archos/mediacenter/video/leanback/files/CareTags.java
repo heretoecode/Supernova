@@ -72,7 +72,6 @@ final class CareTags
     private final FileRows rows;
     private final Host host;
     /** The suggestions the open page began with, less those answered since. */
-    private Suggestions suggestions;
     private List<Suggestions.Suggestion> titles;
     private List<Suggestions.NewTag> newTags;
     private int most = SuggestedTags.USUAL;
@@ -183,7 +182,6 @@ final class CareTags
     /** A page is opened from its row: the suggestions are looked at afresh. */
     void opened()
     {
-        suggestions = null;
         titles = null;
         newTags = null;
         most = SuggestedTags.USUAL;
@@ -279,7 +277,6 @@ final class CareTags
                 look(null);
                 return;
             }
-            suggestions = ready;
             titles = ready.strongest();
             newTags = new ArrayList<>(ready.newTags);
         }
@@ -327,7 +324,7 @@ final class CareTags
             opened();
             host.redraw();
         }));
-        all.setLayoutParams(new LinearLayout.LayoutParams(-1, SupernovaStyle.dp(context, TransferRow.HEIGHT_DP)));
+        all.asFileRow();
         return all;
     }
 
@@ -359,12 +356,13 @@ final class CareTags
         people.tag(members, made.id, true);
         Diagnostics.event("tag_made", "titles", members.size(), "suggested", true);
         host.redraw();
-        UndoNotice.show(context, wanted.name + " made · " + wanted.titles.size() + " titles tagged; rename or change its "
-                                     + "icon in Edit users and tags.", () -> {
-                                         people.deleteTag(made.id);
-                                         newTags.add(0, wanted);
-                                         host.redraw();
-                                     });
+        UndoNotice.started(context, PickerIcons.mark(wanted.icon),
+                           wanted.name + " made · " + wanted.count() + " tagged",
+                           "Rename it or change its icon in Edit users and tags.", () -> {
+                               people.deleteTag(made.id);
+                               newTags.add(0, wanted);
+                               host.redraw();
+                           });
     }
 
     private void title(LinearLayout column, Suggestions.Suggestion one)

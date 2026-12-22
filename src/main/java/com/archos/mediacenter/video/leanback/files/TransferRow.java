@@ -36,6 +36,7 @@ final class TransferRow extends LinearLayout
     /** 128 px at 1080p (frame 03). */
     static final int HEIGHT_DP = 64;
     private static final int PAD_DP = 14;
+    private static final int ICON_DP = 30;
     private static final int PICTURE_WIDTH_DP = 64;
     private static final int PICTURE_HEIGHT_DP = 36;
     /** Name and second line: the pill starts at 1006 px; at 686 px while a row with a pill shows its buttons. */
@@ -90,7 +91,7 @@ final class TransferRow extends LinearLayout
         PreviewIcon.apply(icon, iconName, 16);
         if (picture == null)
         {
-            addView(icon, new LayoutParams(dp(30), -2));
+            addView(icon, new LayoutParams(dp(ICON_DP), -2));
         }
         else
         {
@@ -206,6 +207,14 @@ final class TransferRow extends LinearLayout
             right.addView(button, size);
             buttons.add(button);
         }
+    }
+
+    /** On a page of Files' ordinary rows: their height, their side and their column of names. */
+    void asFileRow()
+    {
+        setPadding(dp(FileRows.SIDE_DP), 0, dp(PAD_DP), 0);
+        icon.setLayoutParams(new LayoutParams(dp(FileRows.ICON_DP), -2));
+        setLayoutParams(new LayoutParams(-1, dp(FileRows.ROW_HEIGHT_DP)));
     }
 
     /** ‹ value › stepped with Left and Right; OK goes to the next one (RULES §8). */

@@ -52,13 +52,11 @@ public class DbUtils {
     private static final String TAG = "DbUtils";
     private static final Boolean DBG = false;
 
-    private static final String KEY_NETWORK_BOOKMARKS = "network_bookmarks";
 
     static public void markAsRead(final Context context, final Video video) {
         final ContentResolver cr = context.getContentResolver();
         if (DBG) Log.d(TAG, "markAsRead: " + video.getFilePath());
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        boolean networkBookmarksEnabled = prefs.getBoolean(KEY_NETWORK_BOOKMARKS, true);  //TODO networkBookmarks
 
         if (!video.isIndexed()) {
             return;
@@ -90,7 +88,6 @@ public class DbUtils {
         final ContentResolver cr = context.getContentResolver();
         if (DBG) Log.d(TAG, "markAsNotRead: " + video.getFilePath());
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        boolean networkBookmarksEnabled = prefs.getBoolean(KEY_NETWORK_BOOKMARKS, true);  //TODO networkBookmarks
 
         if (!video.isIndexed()) {
             return;

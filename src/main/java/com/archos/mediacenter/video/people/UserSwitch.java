@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import androidx.preference.PreferenceManager;
 
@@ -20,6 +21,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -74,10 +76,21 @@ public final class UserSwitch
         return false;
     }
 
+    /** Listeners hear of the settings that changed hands a moment after the commit, on the screen's thread. */
+    private static final long HEARD_MS = 5000;
+    private static volatile long swappedAt = -HEARD_MS;
+
+    /** True for a setting that is changing only because somebody else is watching now, or is kept for who isn't. */
+    public static boolean swapped(String key)
+    {
+        return key.startsWith(KEPT) || personal(key) && SystemClock.elapsedRealtime() - swappedAt < HEARD_MS;
+    }
+
     /** From a page: switches on a worker, then says so on the screen's thread. */
     public static void to(Context context, long user, Runnable done)
     {
         Context app = context.getApplicationContext();
+        long asked = SystemClock.elapsedRealtime();
         WORKER.execute(() -> {
             boolean changed = now(app, user);
             if (done != null)
@@ -87,7 +100,8 @@ public final class UserSwitch
             if (changed)
             {
                 Person person = Viewer.now(app);
-                Diagnostics.event("user_switched", "kind", person.kind, "users", People.of(app).users().size());
+                Diagnostics.event("user_switched", "kind", person.kind, "users", People.of(app).users().size(),
+                                  "elapsed_ms", SystemClock.elapsedRealtime() - asked);
             }
         });
     }
@@ -147,6 +161,7 @@ public final class UserSwitch
         edit.putString(KEPT + before, old.toString());
         edit.remove(KEPT + user);
         edit.putLong(Viewer.NOW, user);
+        swappedAt = SystemClock.elapsedRealtime();
         if (!edit.commit())
         {
             throw new IllegalStateException("The new user could not be kept");
@@ -219,6 +234,12 @@ public final class UserSwitch
         }
     }
 
+    /** For tests: the app was closed and started again, whatever it was in the middle of. */
+    static void startedAgain()
+    {
+        settled = false;
+    }
+
     private static Bundle library(Context app, Bundle what)
     {
         try
@@ -257,6 +278,41 @@ public final class UserSwitch
         if (awayMs >= AWAY_MS && !playing && Viewer.id(context) != Viewer.firstId(context))
         {
             to(context, Viewer.first(context).id, null);
+        }
+    }
+
+    /**
+     * A backup has been put back: the library, its history and the settings here are {@code user}'s from now on, and
+     * the others start from what the backup holds of them.
+     */
+    static void became(Context context, long user, Map<Long, JSONObject> others) throws IOException, JSONException
+    {
+        Context app = context.getApplicationContext();
+        synchronized (LOCK)
+        {
+            Bundle who = new Bundle();
+            who.putLong(ViewerProgress.ONLY, user);
+            library(app, who);
+            ViewingHistory.handOver(app, Viewer.id(app), user);
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
+            SharedPreferences.Editor edit = prefs.edit();
+            for (String key : prefs.getAll().keySet())
+            {
+                if (key.startsWith(KEPT))
+                {
+                    edit.remove(key);
+                }
+            }
+            for (Map.Entry<Long, JSONObject> other : others.entrySet())
+            {
+                edit.putString(KEPT + other.getKey(), other.getValue().toString());
+            }
+            edit.putLong(Viewer.NOW, user);
+            if (!edit.commit())
+            {
+                throw new IOException("The restored user could not be kept");
+            }
+            settled = true;
         }
     }
 
@@ -349,6 +405,14 @@ public final class UserSwitch
         fresh.put("supernova_history_migrated", kept((Object) true));
         put(fresh, Trakt.switchesOff());
         return fresh;
+    }
+
+    /** Somebody a backup brought back: their places come from it, not from the library. */
+    static JSONObject restored() throws JSONException
+    {
+        JSONObject back = fresh();
+        back.put("supernova_positions_replaced_v2", kept((Object) true));
+        return back;
     }
 
     static void put(JSONObject kept, Map<String, Object> settings) throws JSONException

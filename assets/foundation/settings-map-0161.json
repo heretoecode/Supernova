@@ -34,6 +34,13 @@
    "destination": "System & Maintenance",
    "subsection": "Diagnostics",
    "disposition": "Owner, approved 12 Dec 2026 (R154): Test streaming links in System › Diagnostics; written in 0.158.26 but never listed here, so it never showed (R297)"
+  },
+  {
+   "id": "N16106",
+   "key": "supernova_backup_include_people",
+   "destination": "System & Maintenance",
+   "subsection": "Backup export categories",
+   "disposition": "Owner, approved 22 Dec 2026 (USERS_TAGS.md): Users and tags are part of Backup; with What's included › Viewing history"
   }
  ]
 }

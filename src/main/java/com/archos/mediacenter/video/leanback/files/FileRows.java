@@ -21,6 +21,8 @@ final class FileRows
 {
     /** Names take a fixed width, so every pill sits in one column, focused or not (F29, F43; RULES §7). */
     static final int WORDS_DP = 330;
+    static final int SIDE_DP = 20;
+    static final int ICON_DP = 36;
     static final int PILL_DP = 140;
     static final String ROW = "files.row";
     /** Row height (mock-up network-files-tabs/39: 96px at 1080p). */
@@ -55,12 +57,12 @@ final class FileRows
         row.setFocusable(true);
         row.setFocusableInTouchMode(true);
         row.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-        int pad = SupernovaStyle.dp(context, 20);
+        int pad = SupernovaStyle.dp(context, SIDE_DP);
         row.setPadding(pad, 0, SupernovaStyle.dp(context, 10), 0);
         row.setContentDescription(pill == null ? name : name + ", " + pill);
         TextView mark = new TextView(context);
         PreviewIcon.apply(mark, icon, 16);
-        row.addView(mark, new LayoutParams(SupernovaStyle.dp(context, 36), -2));
+        row.addView(mark, new LayoutParams(SupernovaStyle.dp(context, ICON_DP), -2));
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
         TextView title = text(name, 18, Color.WHITE);
@@ -115,12 +117,12 @@ final class FileRows
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setFocusable(true);
         row.setFocusableInTouchMode(true);
-        int pad = SupernovaStyle.dp(context, 20);
+        int pad = SupernovaStyle.dp(context, SIDE_DP);
         row.setPadding(pad, 0, SupernovaStyle.dp(context, 10), 0);
         row.setContentDescription(pill == null ? name : name + ", " + pill);
         TextView mark = new TextView(context);
         PreviewIcon.apply(mark, icon, 16);
-        row.addView(mark, new LayoutParams(SupernovaStyle.dp(context, 36), -2));
+        row.addView(mark, new LayoutParams(SupernovaStyle.dp(context, ICON_DP), -2));
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
         TextView title = text(name, 18, Color.WHITE);
@@ -243,12 +245,12 @@ final class FileRows
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setFocusable(false);
         row.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-        int pad = SupernovaStyle.dp(context, 20);
+        int pad = SupernovaStyle.dp(context, SIDE_DP);
         row.setPadding(pad, 0, pad, 0);
         row.setContentDescription(under.isEmpty() ? name + ", " + value : name + ", " + value + ", " + under);
         TextView mark = new TextView(context);
         PreviewIcon.apply(mark, icon, 16);
-        row.addView(mark, new LayoutParams(SupernovaStyle.dp(context, 36), -2));
+        row.addView(mark, new LayoutParams(SupernovaStyle.dp(context, ICON_DP), -2));
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
         words.addView(text(name, 18, Color.WHITE));

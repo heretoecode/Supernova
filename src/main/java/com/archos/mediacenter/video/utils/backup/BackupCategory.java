@@ -60,6 +60,8 @@ public enum BackupCategory {
     HISTORY("Watch history", "history", 3, true,
         "What you watched and when. Excluding it loses restored watched state.",
         "ViewingHistory flags/times / legacy watched markers"),
+    PEOPLE("Users and tags", "users", 3, true, "Users, groups, tags and what each user has watched; no sign-ins.",
+        "PeopleBackup"),
     BOOKMARKS("File bookmarks", "bookmark", 4, false,
         "Saved browser favourites. Recreating locations needs explicit opt-in.",
         "shortcuts2_db browser favourites; indexed roots and FTP credentials excluded"),

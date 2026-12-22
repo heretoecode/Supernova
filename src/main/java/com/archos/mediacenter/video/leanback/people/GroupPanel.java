@@ -50,13 +50,13 @@ final class GroupPanel
             members.add(with);
         }
         TextView value = build(null);
-        sheet.type(value, text -> head.name.setText(text), () -> {
+        sheet.then(() -> sheet.type(value, text -> head.name.setText(text), () -> {
             named();
             if (id == 0 && !name.isEmpty())
             {
-                choose();
+                sheet.then(this::choose);
             }
-        });
+        }));
     }
 
     void edit(long group)

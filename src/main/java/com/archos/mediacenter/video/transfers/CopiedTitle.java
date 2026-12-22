@@ -9,6 +9,7 @@ import android.os.SystemClock;
 import com.archos.mediaprovider.ArchosMediaIntent;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.files.MatchRepair;
+import com.archos.mediacenter.video.people.UserSwitch;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediaprovider.video.VideoStoreImportService;
 import com.archos.mediascraper.BaseTags;
@@ -136,6 +137,7 @@ final class CopiedTitle
             context.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, values,
                 VideoStore.Video.VideoColumns._ID + "=?", new String[] {String.valueOf(copy)});
         }
+        UserSwitch.copied(context, transfer.source, transfer.file);
         boolean matched = match > 0 && (type == BaseTags.TV_SHOW || type == BaseTags.MOVIE);
         return matched && match(context, transfer, match, type, copy);
     }

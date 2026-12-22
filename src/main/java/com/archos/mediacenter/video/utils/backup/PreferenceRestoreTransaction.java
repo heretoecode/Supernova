@@ -16,6 +16,7 @@ import com.archos.mediacenter.video.leanback.PortablePreferredVersions;
 import com.archos.mediacenter.video.leanback.PortableViewingState;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
+import com.archos.mediacenter.video.people.PeopleBackup;
 import com.archos.mediaprovider.video.ScraperStore;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
@@ -140,6 +141,8 @@ public final class PreferenceRestoreTransaction
         private final String titleBefore;
         private List<OwnedCanonicalBatch> canonicalBatches = Collections.emptyList();
         private Collection<Long> canonicalFiles = Collections.emptyList();
+        /** Users and tags, put back once everything else is safely in place; null when they weren't chosen. */
+        private JSONObject people;
         private final boolean viewingExisted, historySelected, positionsSelected;
 
         private Plan(SharedPreferences owner, Map<String, Object> before, Map<String, Object> after, Set<String> keys,
@@ -858,6 +861,10 @@ public final class PreferenceRestoreTransaction
                 // This privacy modifier supplies locators to selected owners; it never grants storage access.
                 PortableLocations.validate(item.getValue());
             }
+            else if (category == BackupCategory.PEOPLE)
+            {
+                PeopleBackup.validate(item.getValue());
+            }
             else
                 throw new JSONException("Category restore codec not registered: " + category.name());
         }
@@ -933,6 +940,7 @@ public final class PreferenceRestoreTransaction
                      bookmarksAfter == null ? null : bookmarksAfter.toString(),
                      sourcesBefore == null ? null : sourcesBefore.toString(),
                      sourcesAfter == null ? null : sourcesAfter.toString(), titleBefore);
+        plan.people = selected.get(BackupCategory.PEOPLE);
         plan.viewingIntroduced = introducedImage;
         plan.nativeViewingBefore = nativeImage;
         plan.matchesBefore = matchesBefore;
@@ -955,6 +963,10 @@ public final class PreferenceRestoreTransaction
     {
         BackupDiagnostics.run("restore", "verify", () -> {
             applyObserved(plan, cancel, observer);
+            if (plan.people != null)
+            {
+                PeopleBackup.restore(destination, plan.people, plan.historySelected);
+            }
             return null;
         });
     }

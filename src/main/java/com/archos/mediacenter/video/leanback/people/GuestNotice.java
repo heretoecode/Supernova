@@ -12,6 +12,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PickerIcons;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
@@ -77,6 +78,7 @@ public final class GuestNotice
         {
             return false;
         }
+        Diagnostics.event("guest_notice_shown");
         Activity page = page(context);
         if (page != null)
         {

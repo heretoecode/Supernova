@@ -123,6 +123,7 @@ import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.PermissionChecker;
 import com.archos.mediacenter.video.info.VideoInfoCommonClass;
 import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
+import com.archos.mediacenter.video.people.Viewer;
 import com.archos.mediacenter.video.player.TrackInfoController.TrackInfoListener;
 import com.archos.mediacenter.video.player.tvmenu.AudioDelayTVPicker;
 import com.archos.mediacenter.video.player.tvmenu.AudioSpeedTVPicker;
@@ -251,7 +252,6 @@ public class PlayerActivity extends AppCompatActivity
     private static final String KEY_AUDIO_FILT_NIGHT = "pref_audio_filt_night_int_key";
     private static final String KEY_SPATIALIZATION_ENABLED = "player_spatialization_enabled";
     private static final String KEY_NOTIFICATIONS_MODE = "notifications_mode";
-    private static final String KEY_NETWORK_BOOKMARKS = "network_bookmarks";
     private static final String KEY_LOCK_ROTATION = "pref_lock_rotation";
     public static final String KEY_ADVANCED_VIDEO_ENABLED = "preferences_advanced_video_enabled";
 
@@ -1121,7 +1121,7 @@ public class PlayerActivity extends AppCompatActivity
         ContextCompat.registerReceiver(this, mReceiver, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED);
         isTVMode = TVUtils.isTV(mContext);
         mLockRotation = mPreferences.getBoolean(KEY_LOCK_ROTATION, false);
-        mNetworkBookmarksEnabled = mPreferences.getBoolean(KEY_NETWORK_BOOKMARKS, true);
+        mNetworkBookmarksEnabled = Viewer.keepsNetworkPlaces(this);
         mForceSWDecoding = mPreferences.getBoolean(KEY_FORCE_SW, false);
         if (log.isDebugEnabled())
             log.debug("onStart: setLockRotation {}", mLockRotation);
