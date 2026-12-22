@@ -149,7 +149,7 @@ the owner's next Shield report gives the after number.
 
 The engine runs on the Shield only; there is no Android device here. Its own host tests (NOVA's replay suite with
 Supernova's additions, on the `library/avos` branch) pass, but what it shows and plays is **not proven** until the
-owner's ten-minute playback check.
+owner's ten-minute playback check (`PLAYBACK_CHECK_0159_6.md`).
 
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
