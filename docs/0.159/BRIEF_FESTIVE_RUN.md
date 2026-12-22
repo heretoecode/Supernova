@@ -241,6 +241,11 @@ before the next starts):
 5. **Users and tags** — `docs/design/pages/USERS_TAGS.md` (v8, folder rules 19–22). Last: it changes the database
    most. Plan the schema first (users, tags, title-tag links, folder rules) with a test per rule. Issue #105.
 
+6. **Network statistics** — FILES.md › Your Library › How Your Connections Did (`network-stats-v1/tv/01`), from
+   0.160.4's network-per-connection figures. Issue #121.
+7. **Supernova on the Shield's home screen** — `docs/design/pages/HOME_SCREEN_ROWS.md` (`home-screen-rows-v1/tv/01`–`04`):
+   new code with `TvContractCompat` (NOVA's `ChannelManager` stays off). Issue #78. Last: it follows users and tags.
+
 Commits say "Part of #n"; the issues close when the features join a signed build (0.161).
 
 The owner may still change the drawings when they check them; note anything the sheet leaves open as a judgement

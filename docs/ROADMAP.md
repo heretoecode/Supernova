@@ -18,10 +18,11 @@ watch-history store. When their turn comes (after the polish build that follows 
 against RULES.md as it then stands and lists every difference; redraws only the screens that changed; the owner checks
 those; then they are built. Not done earlier, so nothing is approved twice.
 
-**Approved for building (owner, 22 Dec 2026):** all five below, redrawn on today's rules 21–22 Dec (Drive folders
-"2026-12-21 …" and "2026-12-22 …"), approved ahead of the owner's look at the mock-ups; small adjustments may follow.
+**Approved for building (owner, 22 Dec 2026):** all seven below (five redrawn on today's rules 21–22 Dec (Drive folders
+"2026-12-21 …" and "2026-12-22 …"), network statistics and the home-screen rows drawn 22 Dec), approved ahead of the owner's look at the mock-ups;
+small adjustments may follow.
 Being built by the festive run on `claude/features-0161` in this order: onboarding, Trakt list row, screensaver,
-Media Transfers, users and tags. They join the app as **0.161** once the owner's walkthrough of 0.160.x says the base
+Media Transfers, users and tags, network statistics, the Shield home-screen rows. They join the app as **0.161** once the owner's walkthrough of 0.160.x says the base
 is solid. Issues #103–#107, milestone 0.161.
 
 - **Onboarding** — `docs/design/pages/ONBOARDING.md`, mock-ups `onboarding-v4/tv/01`–`10` (approved 30 Nov);
@@ -33,6 +34,10 @@ is solid. Issues #103–#107, milestone 0.161.
 - **Supernova screensaver** — SETTINGS.md › System › Screensaver, redrawn `screensaver-v2/tv/01`–`02` (22 Dec).
 - **Media Transfers** — `docs/design/pages/TRANSFERS.md`, redrawn `transfers-v6/tv/01`–`07` (22 Dec); reasoning in
   `docs/0.158/MEDIA_TRANSFERS.md`.
+- **Network statistics** (drawn 22 Dec, approved for building) — FILES.md › Your Library › How Your Connections Did,
+  `network-stats-v1/tv/01`. Issue #121.
+- **Supernova on the Shield's home screen** (drawn 22 Dec, approved for building) — `docs/design/pages/HOME_SCREEN_ROWS.md`,
+  `home-screen-rows-v1/tv/01`–`04`. Issue #78. Built after users and tags.
 
 ### Designed, needs a refresh before deployment
 
@@ -42,17 +47,13 @@ Nothing at the moment (Media Transfers and the screensaver were redrawn 22 Dec a
 
 - **Mark a moment (22 Dec):** a quick remote press that stamps the diagnostics report when something looks wrong, so
   the exact second can be found. To design: which press (a held key, or a row in Settings › System › Diagnostics).
-- **Supernova on the Shield's home screen (owner, 12 Dec; joins FD-004 and NOVA 6.6.9's Continue Watching, #2042):**
-  Supernova's own rows on the Shield home screen and its titles in the Shield's Continue Watching row, so pressing a
-  title launches Supernova straight to it. **Designed and built with users and tags** (rows follow who's watching).
-  To design: which rows; what a press does (Details or play at once); on/off switches in Settings; several users.
-  Meanwhile NOVA's old channel code still runs (`ChannelManager`) and may open old screens: decided in 0.159.1.
+- [Drawn and approved for building 22 Dec: now under Ready] Supernova on the Shield's home screen.
 
 - [Given a version, 20 Nov: 0.159] NOVA clean-out.
 
 - [Moved to 0.158 part B, 19 Nov] Episodes (answered 18 Nov): OK on an episode card plays it; long-press opens the same menu as More;
   deleting one offers the earlier episodes of the season: only this one · all · choose (with Select all)
-- Network statistics: split by source and protocol (WebDAV, SMB, SFTP), real library sizes; with Files › Your Library
+- [Drawn and approved for building 22 Dec: now under Ready] Network statistics.
 - Feature blueprint (research): pick ideas to take forward (`docs/research/FEATURE_BLUEPRINT.md`)
 - [Partly in the next build, 20 Nov: start-up and page-switch times, leftovers that run, the health summary] Diagnostics that catch problems before you notice them: a health snapshot (memory, threads, caches, database,
   free space, temperature), smoothness (dropped frames, slow remote response), speed (start-up, page and artwork times),
