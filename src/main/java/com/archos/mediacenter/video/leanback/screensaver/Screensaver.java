@@ -14,6 +14,7 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.leanback.PreviewOperationDialog;
+import com.archos.mediacenter.video.people.UserViews;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -98,7 +99,7 @@ public final class Screensaver
     /** The library as it was last read, so nothing waits for a new read. Off the screen's own thread. */
     static List<Title> titles(Context context, String shows)
     {
-        return titles(PreviewLibraryLoader.readCache(context), shows);
+        return titles(UserViews.of(context, PreviewLibraryLoader.readCache(context)), shows);
     }
 
     /** The titles with a backdrop of their own; a poster would be cut to a strip across the TV. */

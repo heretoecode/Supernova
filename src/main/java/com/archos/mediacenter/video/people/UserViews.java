@@ -1,0 +1,222 @@
+package com.archos.mediacenter.video.people;
+
+import android.content.Context;
+
+import com.archos.mediacenter.video.browser.adapters.object.Episode;
+import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
+import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
+import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
+import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Set;
+
+/**
+ * The library as the present user sees it: their own titles plus untagged ones. The library itself is always read and
+ * kept whole (Search, Files, health, storage and backups work on everything); a page asks for its view as it shows.
+ */
+public final class UserViews
+{
+    private static Snapshot lastWhole;
+    private static Snapshot lastView;
+    private static long lastUser = -1;
+    private static int lastVersion = -1;
+
+    private UserViews()
+    {
+    }
+
+    /** The same library again when there is nothing to hide, so one user alone never notices any of this. */
+    public static synchronized Snapshot of(Context context, Snapshot library)
+    {
+        if (library == null)
+        {
+            return null;
+        }
+        Snapshot whole = library.whole == null ? library : library.whole;
+        Person viewer = Viewer.now(context);
+        People people = People.of(context);
+        if (viewer.guest() || !people.anyOwned())
+        {
+            return whole;
+        }
+        int version = people.version();
+        if (whole == lastWhole && viewer.id == lastUser && version == lastVersion)
+        {
+            return lastView;
+        }
+        lastView = view(whole, people, viewer);
+        lastWhole = whole;
+        lastUser = viewer.id;
+        lastVersion = version;
+        return lastView;
+    }
+
+    static Snapshot view(Snapshot whole, People people, Person viewer)
+    {
+        Snapshot view = new Snapshot();
+        view.whole = whole;
+        // Every file, whoever's: Library Care, storage and the lookups behind a page's details need them all.
+        view.technical.addAll(whole.technical);
+        view.episodes.addAll(whole.episodes);
+        view.unmatched.addAll(whole.unmatched);
+        Map<Entry, Boolean> known = new HashMap<>();
+        keep(whole.movies, view.movies, view.hidden, people, viewer, known);
+        keep(whole.shows, view.shows, view.hidden, people, viewer, known);
+        keep(whole.featured, view.featured, null, people, viewer, known);
+        keep(whole.recent, view.recent, null, people, viewer, known);
+        keep(whole.played, view.played, null, people, viewer, known);
+        keep(whole.watched, view.watched, null, people, viewer, known);
+        keep(whole.continuingMovies, view.continuingMovies, null, people, viewer, known);
+        keep(whole.continuingShows, view.continuingShows, null, people, viewer, known);
+        return view;
+    }
+
+    private static void keep(List<Entry> from, List<Entry> to, List<Entry> hidden, People people, Person viewer,
+                             Map<Entry, Boolean> known)
+    {
+        for (Entry entry : from)
+        {
+            if (known.computeIfAbsent(entry, one -> people.sees(viewer, Titles.of(one))))
+            {
+                to.add(entry);
+            }
+            else if (hidden != null)
+            {
+                hidden.add(entry);
+            }
+        }
+    }
+
+    /**
+     * After each full read of the library, on its worker: a file that has since been matched keeps the users and tags
+     * it was given without a match, then the folder rules give their new videos away. Quick when there is neither.
+     */
+    public static void afterRead(Context context, Snapshot whole)
+    {
+        People people = People.of(context);
+        if (people.anyUnmatched())
+        {
+            follow(people, whole);
+        }
+        for (FolderRule rule : people.rules())
+        {
+            Set<String> changed = people.applyRule(rule, titlesIn(whole, rule.folder));
+            if (!changed.isEmpty())
+            {
+                Diagnostics.event("folder_rule_applied", "for", rule.user > 0 ? "user" : "tag", "titles",
+                                  changed.size());
+            }
+        }
+    }
+
+    private static void follow(People people, Snapshot whole)
+    {
+        Set<String> seen = new HashSet<>();
+        for (Entry entry : whole.technical)
+        {
+            String title = Titles.of(entry);
+            if (entry.onlineId <= 0 || title == null)
+            {
+                continue;
+            }
+            String before = entry.media instanceof Episode ? Titles.show(0, ((Episode) entry.media).getShowName())
+                                                           : Titles.movie(0, entry.path);
+            if (seen.add(before) && !before.equals(title) && people.has(before))
+            {
+                people.moved(before, title);
+            }
+        }
+    }
+
+    /** The titles with a file in this folder or anywhere under it. */
+    public static Set<String> titlesIn(Snapshot whole, String folder)
+    {
+        Set<String> found = new LinkedHashSet<>();
+        for (Entry entry : whole.technical)
+        {
+            String title = entry.path != null && entry.path.startsWith(folder) ? Titles.of(entry) : null;
+            if (title != null)
+            {
+                found.add(title);
+            }
+        }
+        return found;
+    }
+
+    private static Snapshot lastCounted;
+    private static Set<String> lastTitles = Collections.emptySet();
+
+    /** How many of these are still in the library: a title that was removed keeps its user, but isn't counted. */
+    public static synchronized int here(Collection<String> titles)
+    {
+        Snapshot library = PreviewLibraryLoader.memoryCache();
+        Snapshot whole = library == null || library.whole == null ? library : library.whole;
+        if (whole == null)
+        {
+            return titles.size();
+        }
+        if (whole != lastCounted)
+        {
+            Set<String> found = new HashSet<>();
+            for (Entry entry : whole.technical)
+            {
+                found.add(Titles.of(entry));
+            }
+            lastTitles = found;
+            lastCounted = whole;
+        }
+        int count = 0;
+        for (String title : titles)
+        {
+            count += lastTitles.contains(title) ? 1 : 0;
+        }
+        return count;
+    }
+
+    /** Films and shows, each once, whoever's they are. */
+    public static List<Entry> everything(Snapshot library)
+    {
+        Snapshot whole = library.whole == null ? library : library.whole;
+        List<Entry> all = new ArrayList<>(whole.movies);
+        all.addAll(whole.shows);
+        return all;
+    }
+
+    /** The online numbers of films (or shows) that are here but outside this user's view. */
+    public static Set<Long> othersOnline(Context context, Snapshot library, boolean shows)
+    {
+        Set<Long> found = new HashSet<>();
+        Snapshot view = of(context, library);
+        for (Entry entry : view == null ? new ArrayList<Entry>() : view.hidden)
+        {
+            if (entry.media instanceof Tvshow == shows && entry.onlineId > 0)
+            {
+                found.add(entry.onlineId);
+            }
+        }
+        return found;
+    }
+
+    /** "12 hidden by Me" on Movies or TV Shows. */
+    public static int hidden(Snapshot view, boolean shows)
+    {
+        int count = 0;
+        for (Entry entry : view.hidden)
+        {
+            if (entry.media instanceof Tvshow == shows)
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+}

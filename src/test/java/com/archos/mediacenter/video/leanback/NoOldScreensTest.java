@@ -46,9 +46,9 @@ public class NoOldScreensTest
 
     /** Never opens from 0.161's new pages (ONBOARDING.md, TRAKT_ROW.md, the screensaver). */
     static final String[] NEVER_FROM_THE_NEW_PAGES = {
-        "PermissionChecker", "ACTION_OPEN_DOCUMENT", "InputMethodManager", "showSoftInput", "SharedThreePanel",
-        "createChooser", "UniversalFileBrowser", "PreviewNetworkWorkspace", "CreateShareDialog", "GuidedStep",
-        "AlertDialog",
+        "new PermissionChecker", "checkAndRequestPermission", "ACTION_OPEN_DOCUMENT", "InputMethodManager",
+        "showSoftInput", "SharedThreePanel", "createChooser", "UniversalFileBrowser", "PreviewNetworkWorkspace",
+        "CreateShareDialog", "GuidedStep", "AlertDialog",
     };
 
     @Test

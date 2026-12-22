@@ -352,10 +352,10 @@ public final class PreviewHomeRows {
 
     public static String iconName(Row row) {
         if (row.trakt())
-            return PreviewGenres.known(row.icon) ? row.icon : "list";
+            return PickerIcons.known(row.icon) ? PickerIcons.mark(row.icon) : "list";
         if (row.custom()) {
-            if (PreviewGenres.known(row.icon))
-                return row.icon;
+            if (PickerIcons.known(row.icon))
+                return PickerIcons.mark(row.icon);
             Set<String> genres = PreviewGenres.parse(row.genreRule);
             return genres.isEmpty() ? "custom row" : genres.iterator().next();
         }

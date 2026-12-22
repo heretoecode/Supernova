@@ -209,7 +209,7 @@ final class TraktRowColumn
         nameValue = rows.opener("trakt.row.name", "letter-t", "Row name", chosen ? row.name : "", this::typeName);
         TextView[] icon = {null};
         icon[0] = rows.opener("trakt.row.icon", "shapes", "Icon", chosen ? iconWord() : "", () ->
-            HomeIconPicker.show(context, PreviewGenres.known(row.icon) ? row.icon : "", onScreen(place), picked -> {
+            IconPicker.forRow(context, row.icon, (View) icon[0].getParent(), onScreen(place), picked -> {
                 row.icon = picked;
                 icon[0].setText(iconWord());
                 changed();
@@ -323,7 +323,7 @@ final class TraktRowColumn
 
     private String iconWord()
     {
-        return PreviewGenres.known(row.icon) ? row.icon : HomeIconPicker.AUTOMATIC;
+        return PickerIcons.known(row.icon) ? row.icon : IconPicker.AUTOMATIC;
     }
 
     static Rect onScreen(View view)

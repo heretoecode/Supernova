@@ -9,6 +9,8 @@ import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.utils.trakt.TraktService;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.people.TraktAccounts;
+import com.archos.mediacenter.video.people.Viewer;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -58,6 +60,8 @@ public final class TraktCode
     };
 
     private final Context context;
+    /** Whose account it will be (USERS_TAGS.md): usually whoever is watching. */
+    private final long user;
     private final SharedPreferences prefs;
     private final Face face;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -70,6 +74,12 @@ public final class TraktCode
 
     public TraktCode(Context context, Face face)
     {
+        this(context, Viewer.id(context), face);
+    }
+
+    public TraktCode(Context context, long user, Face face)
+    {
+        this.user = user;
         this.context = context;
         this.face = face;
         prefs = PreferenceManager.getDefaultSharedPreferences(context);
@@ -174,6 +184,13 @@ public final class TraktCode
     private void finish(Trakt.accessToken token)
     {
         stop();
+        if (user != Viewer.id(context))
+        {
+            TraktAccounts.keep(context, user, token);
+            Diagnostics.event("trakt_signed_in");
+            face.signedIn(null);
+            return;
+        }
         // Step 5 (NOVA 8576e38): tokens, a fresh playback account and collection sync off, in one call. A new
         // account replacing an old one starts its own fresh sync; otherwise sync once here.
         boolean replacing = Trakt.getAccessTokenFromPreferences(prefs) != null;

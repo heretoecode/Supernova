@@ -18,6 +18,11 @@ public final class PreviewIcon extends Drawable {
         p.setStrokeJoin(Paint.Join.ROUND);
     }
 
+    /** An icon by name wherever one may be a genre's, a person's or an occasion's as well as one of these. */
+    public static Drawable of(String name) {
+        return PreviewGenres.known(name) ? new PreviewGenres.Icon(name) : new PreviewIcon(name);
+    }
+
     public void focus(boolean focused, int accent) {
         p.setColor(0xffe1e9ef);
         p.clearShadowLayer();
@@ -37,7 +42,11 @@ public final class PreviewIcon extends Drawable {
         c.save();
         c.translate(getBounds().left, getBounds().top);
         c.scale(getBounds().width() / 24f, getBounds().height() / 24f);
-        if (kind.startsWith("read ")) {
+        Path picked = kind.startsWith(PickerIcons.MARK) ? PickerIcons.path(kind.substring(PickerIcons.MARK.length()))
+                                                        : null;
+        if (picked != null) {
+            c.drawPath(picked, p);
+        } else if (kind.startsWith("read ")) {
             // P83: "Read the licence" is a page of text, not the minus-in-a-circle fallback.
             line(c, 6, 2, 15, 2, 19, 6, 19, 22, 6, 22, 6, 2);
             line(c, 9, 10, 16, 10);

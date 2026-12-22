@@ -19,6 +19,12 @@ import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.people.People;
+import com.archos.mediacenter.video.people.Person;
+import com.archos.mediacenter.video.people.Titles;
+import com.archos.mediacenter.video.people.UserSwitch;
+import com.archos.mediacenter.video.people.ViewRules;
+import com.archos.mediacenter.video.people.Viewer;
 import com.archos.mediacenter.video.player.PrivateMode;
 import com.archos.mediacenter.video.utils.BackupPrivacy;
 import com.archos.mediacenter.video.utils.backup.PortablePhysicalReferences;
@@ -85,11 +91,17 @@ public final class ViewingHistory
         return PreferenceManager.getDefaultSharedPreferences(c).getBoolean(RESUME, true);
     }
 
+    /** Users and tags: each user's history is a store of its own; the first user's keeps the name it always had. */
+    public static String database(long viewer)
+    {
+        return viewer == Person.FIRST ? DATABASE : DATABASE.replace(".db", "-u" + viewer + ".db");
+    }
+
     private static final class Store extends SQLiteOpenHelper
     {
-        Store(Context c)
+        Store(Context c, long viewer)
         {
-            super(c, DATABASE, null, 1);
+            super(c, database(viewer), null, 1);
         }
 
         @Override public void onCreate(SQLiteDatabase db)
@@ -185,10 +197,16 @@ public final class ViewingHistory
 
     public static Map<String, Record> read(Context c)
     {
+        return read(c, Viewer.id(c));
+    }
+
+    /** What this user has watched, whoever is watching now ("Watch without Alex?"). */
+    public static Map<String, Record> read(Context c, long viewer)
+    {
         synchronized (LOCK)
         {
             Map<String, Record> records = new HashMap<>();
-            try (Store helper = new Store(c);
+            try (Store helper = new Store(c, viewer);
                  Cursor rows = helper.getReadableDatabase().query("history", null, null, null, null, null, null))
             {
                 while (rows.moveToNext())
@@ -213,7 +231,7 @@ public final class ViewingHistory
         if (key == null || key.startsWith("file:") && PortablePhysicalReferences.fingerprint(
                                                           info.uri == null ? null : info.uri.toString()) == null)
             return true;
-        File file = context.getDatabasePath(DATABASE);
+        File file = context.getDatabasePath(database(Viewer.id(context)));
         if (!file.exists())
             return true;
         try (SQLiteDatabase database = SQLiteDatabase.openDatabase(file.getPath(), null, SQLiteDatabase.OPEN_READONLY);
@@ -259,7 +277,7 @@ public final class ViewingHistory
         restoreCancelled(cancel);
         synchronized (LOCK)
         {
-            try (Store helper = new Store(context))
+            try (Store helper = new Store(context, Viewer.id(context)))
             {
                 SQLiteDatabase database = helper.getWritableDatabase();
                 Map<String, Record> existing = new LinkedHashMap<>();
@@ -314,10 +332,10 @@ public final class ViewingHistory
         synchronized (LOCK)
         {
             Map<String, Record> records = new LinkedHashMap<>();
-            if (context.getDatabasePath(DATABASE).exists())
+            if (context.getDatabasePath(database(Viewer.id(context))).exists())
             {
-                validate(context.getDatabasePath(DATABASE));
-                try (Store helper = new Store(context);
+                validate(context.getDatabasePath(database(Viewer.id(context))));
+                try (Store helper = new Store(context, Viewer.id(context));
                      Cursor rows = helper.getReadableDatabase().query("history",
                                                                       new String[] {"identity", "completed", "started",
                                                                                     "position", "duration", "played",
@@ -362,10 +380,10 @@ public final class ViewingHistory
         restoreCancelled(cancel);
         synchronized (LOCK)
         {
-            try (Store helper = new Store(context))
+            try (Store helper = new Store(context, Viewer.id(context)))
             {
-                if (context.getDatabasePath(DATABASE).exists())
-                    validate(context.getDatabasePath(DATABASE));
+                if (context.getDatabasePath(database(Viewer.id(context))).exists())
+                    validate(context.getDatabasePath(database(Viewer.id(context))));
                 SQLiteDatabase database = helper.getWritableDatabase();
                 database.beginTransaction();
                 try (SQLiteStatement insert = database.compileStatement(
@@ -402,14 +420,14 @@ public final class ViewingHistory
         }
     }
 
-    private static void write(Context c, String key, boolean complete, boolean started, int position, int duration,
-                              long played, boolean track, boolean resume)
+    private static void write(Context c, long viewer, String key, boolean complete, boolean started, int position,
+                              int duration, long played, boolean track, boolean resume)
     {
         if (key == null || (!track && !resume))
             return;
         synchronized (LOCK)
         {
-            try (Store helper = new Store(c))
+            try (Store helper = new Store(c, viewer))
             {
                 SQLiteDatabase db = helper.getWritableDatabase();
                 ContentValues values = new ContentValues();
@@ -447,6 +465,8 @@ public final class ViewingHistory
         boolean track = tracking(c), resume = resumeEnabled(c);
         long revision = info.watchRevision;
         long id = info.id;
+        Person viewer = Viewer.now(app);
+        String title = Titles.of(info);
         WRITER.execute(() -> {
             try
             {
@@ -455,7 +475,11 @@ public final class ViewingHistory
                     Diagnostics.event("viewing_superseded", "video_id", id);
                     return;
                 }
-                write(app, key, complete, true, position, duration, played, track, resume);
+                write(app, viewer.id, key, complete, true, position, duration, played, track, resume);
+                if (complete && track)
+                    countForMembers(app, viewer, key, duration, played, Set.of(id));
+                if (track)
+                    People.of(app).played(viewer.id, title, played, complete);
                 notifyChanged(app);
             }
             catch (RuntimeException failure)
@@ -485,6 +509,25 @@ public final class ViewingHistory
         }
     }
 
+    /** Users and tags: what a group finishes counts for every one of its members; where they stopped stays theirs. */
+    private static void countForMembers(Context app, Person viewer, String key, int duration, long played,
+                                        Set<Long> files)
+    {
+        for (Long member : ViewRules.countsFor(viewer))
+            write(app, member, key, true, true, -2, duration, played, true, true);
+        if (viewer.group())
+            UserSwitch.watchedBy(app, viewer.members, files);
+    }
+
+    /** A deleted user's history, or Guest's when cleared. */
+    public static void forget(Context app, long viewer)
+    {
+        synchronized (LOCK)
+        {
+            app.deleteDatabase(database(viewer));
+        }
+    }
+
     /** Publish only after the durable writer commits, closing the player-return race. */
     private static void notifyChanged(Context app)
     {
@@ -499,8 +542,10 @@ public final class ViewingHistory
         if (privateMode && !complete)
             return;
         Context app = c.getApplicationContext();
+        Person viewer = Viewer.now(app);
         WRITER.execute(() -> {
             Set<Uri> watchedUris = new HashSet<>();
+            Set<Long> files = new HashSet<>();
             try (Cursor rows =
                      app.getContentResolver().query(VideoDbInfo.URI, VideoDbInfo.COLUMNS, where, arguments, null))
             {
@@ -530,7 +575,7 @@ public final class ViewingHistory
                         continue;
                     synchronized (LOCK)
                     {
-                        try (Store helper = new Store(app))
+                        try (Store helper = new Store(app, viewer.id))
                         {
                             ContentValues record = new ContentValues();
                             record.put("identity", key);
@@ -544,7 +589,16 @@ public final class ViewingHistory
                                                                               SQLiteDatabase.CONFLICT_REPLACE);
                         }
                     }
+                    if (complete)
+                    {
+                        files.add(info.id);
+                        for (Long member : ViewRules.countsFor(viewer))
+                            write(app, member, key, true, true, -2, Math.max(0, info.duration),
+                                  System.currentTimeMillis() / 1000L, true, true);
+                    }
                 }
+                if (viewer.group() && !files.isEmpty())
+                    UserSwitch.watchedBy(app, viewer.members, files);
                 if (!privateMode)
                     notifyChanged(app);
             }
@@ -567,14 +621,14 @@ public final class ViewingHistory
             return;
         synchronized (LOCK)
         {
-            try (Store helper = new Store(context);
+            try (Store helper = new Store(context, Viewer.id(context));
                  Cursor row = helper.getReadableDatabase().query("history", new String[] {"identity"}, "identity=?",
                                                                  new String[] {key}, null, null, null))
             {
                 if (row.moveToFirst())
                     return;
             }
-            write(context, key, complete, true, position, duration, played, true, true);
+            write(context, Viewer.id(context), key, complete, true, position, duration, played, true, true);
         }
     }
 
@@ -636,7 +690,7 @@ public final class ViewingHistory
                 app.getContentResolver().update(media, state, null, null);
                 synchronized (LOCK)
                 {
-                    try (Store helper = new Store(app))
+                    try (Store helper = new Store(app, Viewer.id(app)))
                     {
                         helper.getWritableDatabase().execSQL(
                             "UPDATE history SET completed=0, started=0, played=0, completed_at=0, position=0");
@@ -673,7 +727,7 @@ public final class ViewingHistory
         awaitWrites();
         synchronized (LOCK)
         {
-            try (Store helper = new Store(c))
+            try (Store helper = new Store(c, Viewer.id(c)))
             {
                 SQLiteDatabase db = helper.getWritableDatabase();
                 try (Cursor checkpoint = db.rawQuery("PRAGMA wal_checkpoint(FULL)", null))
@@ -681,7 +735,7 @@ public final class ViewingHistory
                     if (!checkpoint.moveToFirst() || checkpoint.getInt(0) != 0)
                         throw new IOException("Viewing history is busy");
                 }
-                try (InputStream in = new FileInputStream(c.getDatabasePath(DATABASE));
+                try (InputStream in = new FileInputStream(c.getDatabasePath(database(Viewer.id(c))));
                      OutputStream out = new FileOutputStream(destination))
                 {
                     byte[] bytes = new byte[65536];

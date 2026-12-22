@@ -33,6 +33,8 @@ import com.archos.mediacenter.video.leanback.adapter.object.Box;
 import com.archos.mediacenter.video.leanback.adapter.object.Shortcut;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
 import com.archos.mediacenter.video.leanback.trakt.TraktRows;
+import com.archos.mediacenter.video.people.People;
+import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.player.PlayerService;
 import com.archos.mediacenter.video.streaming.PreviewProviderIcons;
@@ -1101,6 +1103,7 @@ public final class PreviewPages extends FrameLayout {
         com.archos.mediacenter.video.streaming.StreamingAnswers.listen(providerAnswers);
         requestDiscovery();
         startHeroClock();
+        People.listen(peopleChanged);
         post(importRefresh);
     }
 
@@ -1125,6 +1128,7 @@ public final class PreviewPages extends FrameLayout {
 
     @Override
     protected void onDetachedFromWindow() {
+        People.unlisten(peopleChanged);
         if (networkSearch != null) {
             networkSearch.close();
             networkSearch = null;
@@ -1552,7 +1556,15 @@ public final class PreviewPages extends FrameLayout {
         }
     }
 
-    public void setSnapshot(Snapshot s) {
+    /** Users and tags: a title given to someone, or someone else watching, shows at once from what is already read. */
+    private final Runnable peopleChanged = () -> {
+        if (loaded)
+            setSnapshot(snapshot);
+    };
+
+    /** The library as read; the page shows the present user's view of it. */
+    public void setSnapshot(Snapshot library) {
+        Snapshot s = UserViews.of(getContext(), library);
         if (s == null)
             return;
         String nextSignature = snapshotSignature(s);

@@ -1,0 +1,82 @@
+package com.archos.mediacenter.video.people;
+
+import com.archos.mediacenter.utils.videodb.VideoDbInfo;
+import com.archos.mediacenter.video.browser.adapters.object.Episode;
+import com.archos.mediacenter.video.browser.adapters.object.Movie;
+import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
+import com.archos.mediacenter.video.browser.adapters.object.Video;
+import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
+import com.archos.mediacenter.video.leanback.ViewingHistory;
+
+import java.util.Locale;
+
+/** What a title is called where users and tags are kept: tags belong to the film or the whole show. */
+public final class Titles
+{
+    private Titles()
+    {
+    }
+
+    /** Null when nothing about it can be told apart (never seen on a scanned file). */
+    public static String of(PreviewLibraryLoader.Entry entry)
+    {
+        if (entry == null)
+        {
+            return null;
+        }
+        if (entry.media instanceof Tvshow)
+        {
+            return show(entry.onlineId, ((Tvshow) entry.media).getName());
+        }
+        if (entry.media instanceof Episode)
+        {
+            return show(entry.onlineId, ((Episode) entry.media).getShowName());
+        }
+        if (entry.media instanceof Movie)
+        {
+            return movie(entry.onlineId, ((Video) entry.media).getFilePath());
+        }
+        return entry.media instanceof Video ? movie(0, ((Video) entry.media).getFilePath()) : null;
+    }
+
+    public static String of(VideoDbInfo info)
+    {
+        if (info.isShow)
+        {
+            return show(number(info.scraperShowId), info.scraperTitle);
+        }
+        return movie(number(info.scraperMovieId), info.uri == null ? null : info.uri.toString());
+    }
+
+    public static String show(long online, String name)
+    {
+        if (online > 0)
+        {
+            return "tmdb:tv:" + online;
+        }
+        return name == null || name.trim().isEmpty() ? null : "show:" + name.trim().toLowerCase(Locale.ROOT);
+    }
+
+    public static String movie(long online, String path)
+    {
+        return online > 0 ? "tmdb:movie:" + online : ViewingHistory.identity(false, null, -1, -1, path);
+    }
+
+    /** True for a whole show. */
+    public static boolean show(String title)
+    {
+        return title != null && (title.startsWith("tmdb:tv:") || title.startsWith("show:"));
+    }
+
+    private static long number(String text)
+    {
+        try
+        {
+            return text == null ? 0 : Long.parseLong(text);
+        }
+        catch (NumberFormatException unreadable)
+        {
+            return 0;
+        }
+    }
+}

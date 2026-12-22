@@ -422,8 +422,8 @@ final class HomeCustomisePanel
             }).setOnDismissListener(closed -> name[0].setText(row.name)));
         TextView[] icon = {null};
         icon[0] = settings.opener("home.row.icon", "shapes", "Icon",
-                                  PreviewGenres.known(row.icon) ? row.icon : "Automatic", () -> chooseIcon(row, () -> {
-                                      icon[0].setText(PreviewGenres.known(row.icon) ? row.icon : "Automatic");
+                                  iconWord(row), () -> chooseIcon(row, icon[0], () -> {
+                                      icon[0].setText(iconWord(row));
                                       apply.run();
                                   }));
         int includes = row.movies && row.tv ? 2 : row.tv ? 1 : 0;
@@ -550,13 +550,18 @@ final class HomeCustomisePanel
         return LibraryLists.yearSummary(row.yearFrom, row.yearTo);
     }
 
+    private static String iconWord(Row row)
+    {
+        return PickerIcons.known(row.icon) ? row.icon : IconPicker.AUTOMATIC;
+    }
+
     /**
-     * The icon picker (`07`): every genre icon with its name, a tick on the current one. Automatic: the first genre
+     * The one icon picker: every icon with its name, a tick on the current one. Automatic: the first genre
      * chosen gives its icon; no genre, a plain list icon.
      */
-    private void chooseIcon(Row row, Runnable done)
+    private void chooseIcon(Row row, View value, Runnable done)
     {
-        HomeIconPicker.show(context, PreviewGenres.known(row.icon) ? row.icon : "", icon -> {
+        IconPicker.forRow(context, row.icon, (View) value.getParent(), null, icon -> {
             row.icon = icon;
             done.run();
         });

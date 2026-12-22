@@ -17,6 +17,8 @@ import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.details.PreviewMediaInfo;
+import com.archos.mediacenter.video.people.UserSwitch;
+import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.player.PrivateMode;
 import com.archos.mediacenter.video.utils.backup.MediaMatchReconciler;
 import com.archos.mediacenter.video.utils.backup.PreferenceRestoreTransaction;
@@ -175,6 +177,9 @@ public final class PreviewLibraryLoader extends CursorLoader {
         public final List<Entry> movies = new ArrayList<>(), shows = new ArrayList<>(), recent = new ArrayList<>(),
                                  played = new ArrayList<>(), continuingMovies = new ArrayList<>(),
                                  continuingShows = new ArrayList<>();
+        /** Users and tags: a user's view knows the whole library it is a view of, and the titles it leaves out. */
+        public transient Snapshot whole;
+        public transient List<Entry> hidden = new ArrayList<>();
     }
 
     public static boolean watched(Video v) {
@@ -425,6 +430,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
         try (ObjectInputStream in = new ObjectInputStream(new BufferedInputStream(
                  new FileInputStream(new File(c.getCacheDir(), "preview-library-v42"))))) {
             Snapshot s = (Snapshot) in.readObject();
+            s.hidden = new ArrayList<>();
             for (List<Entry> list : Arrays.asList(s.movies, s.shows, s.recent, s.played, s.watched,
                      s.continuingMovies, s.continuingShows, s.episodes))
                 for (Entry e : list)
@@ -615,6 +621,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
         } catch (Exception unavailable) {
             throw new IllegalStateException("Personal-file policy could not be loaded", unavailable);
         }
+        UserSwitch.settle(getContext());
         String operation = Diagnostics.operation("indexed_library_load");
         long started = SystemClock.elapsedRealtime();
         Cursor c = null;
@@ -815,6 +822,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
             Diagnostics.event("indexed_library_counts", "operation_id",
                 operation, "visited", visited, "rejected", rejected, "movies", result.movies.size(), "shows",
                 result.shows.size(), "episodes", result.episodes.size());
+            UserViews.afterRead(getContext(), result);
             job.step("finish");
             // R269: the page has gone, but its read is kept above: the next page shows it instead of reading again.
             if (isLoadInBackgroundCanceled())

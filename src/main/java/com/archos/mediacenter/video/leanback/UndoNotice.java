@@ -109,6 +109,14 @@ public final class UndoNotice
      */
     public static Dialog started(Context context, String icon, String title, String second, Runnable undo)
     {
+        return started(context, icon, title, second, undo, null);
+    }
+
+    /** {@code stays}: run once the notice has gone and Undo wasn't pressed; null when there is nothing left to do. */
+    public static Dialog started(Context context, String icon, String title, String second, Runnable undo,
+                                 Runnable stays)
+    {
+        boolean[] undone = {false};
         Dialog dialog = PreviewDialog.create(context, "notice");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = new LinearLayout(context);
@@ -120,7 +128,7 @@ public final class UndoNotice
         LinearLayout line = new LinearLayout(context);
         line.setGravity(Gravity.CENTER_VERTICAL);
         ImageView mark = new ImageView(context);
-        mark.setImageDrawable(new PreviewIcon(icon));
+        mark.setImageDrawable(PreviewIcon.of(icon));
         int size = SupernovaStyle.dp(context, 16);
         line.addView(mark, new LinearLayout.LayoutParams(size, size));
         LinearLayout words = new LinearLayout(context);
@@ -139,10 +147,17 @@ public final class UndoNotice
         TextView understood = action(context, "Understood", null, dialog::dismiss);
         understood.setTag("undo.notice.understood");
         TextView back = action(context, "Undo", "restart", () -> {
+            undone[0] = true;
             dialog.dismiss();
             undo.run();
         });
         back.setTag("undo.notice.undo");
+        dialog.setOnDismissListener(gone -> {
+            if (!undone[0] && stays != null)
+            {
+                stays.run();
+            }
+        });
         line.addView(understood);
         LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(-2, -2);
         beside.leftMargin = SupernovaStyle.dp(context, 10);

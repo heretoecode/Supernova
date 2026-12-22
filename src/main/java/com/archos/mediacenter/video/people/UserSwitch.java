@@ -1,0 +1,340 @@
+package com.archos.mediacenter.video.people;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+
+import androidx.preference.PreferenceManager;
+
+import com.archos.mediacenter.utils.trakt.Trakt;
+import com.archos.mediacenter.utils.videodb.IndexHelper;
+import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
+import com.archos.mediacenter.video.leanback.ViewingHistory;
+import com.archos.mediaprovider.video.VideoStore;
+import com.archos.mediaprovider.video.ViewerProgress;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Another user takes over (docs/0.161/USERS_TAGS_PLAN.md). Everything Supernova reads (a file's progress, Continue
+ * Watching's choices, the Trakt account) holds one user at a time. The settings change hands in one commit, which also
+ * names the new user; the library follows in one transaction. Switched off in between, the library catches up before
+ * its next read ({@link #settle}), so one user's progress is never shown or written as another's.
+ */
+public final class UserSwitch
+{
+    static final String KEPT = "supernova_viewer_kept:";
+    private static final List<String> PERSONAL = Arrays.asList(
+        "supernova_history_cleared", "supernova_history_migrated", "supernova_positions_replaced_v2",
+        "PREFERENCE_LAST_TIME_VIDEO_PLAYED_UTC");
+    private static final List<String> PERSONAL_STARTS = Arrays.asList(
+        "preview_journey41:", "preview_cw_dismiss:", "supernova_viewed_", "trakt_");
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
+        Thread worker = new Thread(r, "SupernovaUsers");
+        worker.setDaemon(true);
+        return worker;
+    });
+    private static final Object LOCK = new Object();
+    /** Away longer than this (and nothing playing), Supernova opens as the default user again. */
+    static final long AWAY_MS = 4L * 60 * 60 * 1000;
+    private static volatile boolean settled;
+
+    private UserSwitch()
+    {
+    }
+
+    /** A setting that belongs to whoever is watching, not to the device. */
+    static boolean personal(String key)
+    {
+        if (PERSONAL.contains(key))
+        {
+            return true;
+        }
+        for (String start : PERSONAL_STARTS)
+        {
+            if (key.startsWith(start))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** From a page: switches on a worker, then says so on the screen's thread. */
+    public static void to(Context context, long user, Runnable done)
+    {
+        Context app = context.getApplicationContext();
+        WORKER.execute(() -> {
+            boolean changed = now(app, user);
+            if (done != null)
+            {
+                new Handler(Looper.getMainLooper()).post(done);
+            }
+            if (changed)
+            {
+                Person person = Viewer.now(app);
+                Diagnostics.event("user_switched", "kind", person.kind, "users", People.of(app).users().size());
+            }
+        });
+    }
+
+    /** Worker only. */
+    static boolean now(Context app, long user)
+    {
+        if (Viewer.id(app) == user)
+        {
+            return false;
+        }
+        try
+        {
+            // What the player has just written belongs to whoever was watching.
+            IndexHelper.awaitWrites();
+            ViewingHistory.awaitWrites();
+        }
+        catch (Exception busy)
+        {
+            Diagnostics.error("user_switch_waited", busy);
+        }
+        synchronized (LOCK)
+        {
+            settings(app, user);
+            settled = false;
+            settle(app);
+        }
+        PreviewLibraryLoader.invalidateHistoryCache(app);
+        return true;
+    }
+
+    /** One commit: the old user's things put away, the new one's brought out, and who it is now. */
+    private static void settings(Context app, long user)
+    {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
+        long before = Viewer.id(app);
+        SharedPreferences.Editor edit = prefs.edit();
+        JSONObject old = new JSONObject();
+        try
+        {
+            for (Map.Entry<String, ?> one : prefs.getAll().entrySet())
+            {
+                if (personal(one.getKey()))
+                {
+                    old.put(one.getKey(), kept(one.getValue()));
+                    edit.remove(one.getKey());
+                }
+            }
+            String next = prefs.getString(KEPT + user, null);
+            putBack(edit, next == null ? fresh() : new JSONObject(next));
+        }
+        catch (JSONException impossible)
+        {
+            throw new IllegalStateException(impossible);
+        }
+        edit.putString(KEPT + before, old.toString());
+        edit.remove(KEPT + user);
+        edit.putLong(Viewer.NOW, user);
+        if (!edit.commit())
+        {
+            throw new IllegalStateException("The new user could not be kept");
+        }
+        Trakt.accountChanged();
+    }
+
+    static JSONArray kept(Object value)
+    {
+        JSONArray kept = new JSONArray();
+        kept.put(value instanceof Boolean ? "b" : value instanceof Integer ? "i" : value instanceof Long ? "l"
+                 : value instanceof Float ? "f" : value instanceof Set ? "s" : "t");
+        kept.put(value instanceof Set ? new JSONArray((Set<?>) value) : value instanceof Float
+                 ? (Object) String.valueOf(value) : value);
+        return kept;
+    }
+
+    private static void putBack(SharedPreferences.Editor edit, JSONObject from) throws JSONException
+    {
+        for (Iterator<String> keys = from.keys(); keys.hasNext();)
+        {
+            String key = keys.next();
+            JSONArray value = from.getJSONArray(key);
+            switch (value.getString(0))
+            {
+                case "b":
+                    edit.putBoolean(key, value.getBoolean(1));
+                    break;
+                case "i":
+                    edit.putInt(key, value.getInt(1));
+                    break;
+                case "l":
+                    edit.putLong(key, value.getLong(1));
+                    break;
+                case "f":
+                    edit.putFloat(key, Float.parseFloat(value.getString(1)));
+                    break;
+                case "s":
+                    Set<String> all = new LinkedHashSet<>();
+                    for (int at = 0; at < value.getJSONArray(1).length(); at++)
+                    {
+                        all.add(value.getJSONArray(1).getString(at));
+                    }
+                    edit.putStringSet(key, all);
+                    break;
+                default:
+                    edit.putString(key, value.getString(1));
+            }
+        }
+    }
+
+    /** Before the library is read: its progress is the present user's. Worker only; quick when nothing is owed. */
+    public static void settle(Context context)
+    {
+        if (settled)
+        {
+            return;
+        }
+        Context app = context.getApplicationContext();
+        synchronized (LOCK)
+        {
+            Bundle who = new Bundle();
+            who.putLong(ViewerProgress.VIEWER, Viewer.id(app));
+            library(app, who);
+            settled = true;
+        }
+    }
+
+    private static Bundle library(Context app, Bundle what)
+    {
+        try
+        {
+            return app.getContentResolver().call(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, ViewerProgress.CALL,
+                                                 null, what);
+        }
+        catch (IllegalArgumentException noLibrary)
+        {
+            return null;
+        }
+    }
+
+    /** As the app starts: this device's default user, before anything of anybody's is read. */
+    public static void open(Context context)
+    {
+        Context app = context.getApplicationContext();
+        long first = Viewer.first(app).id;
+        if (Viewer.id(app) == first)
+        {
+            return;
+        }
+        synchronized (LOCK)
+        {
+            settings(app, first);
+            settled = false;
+        }
+        WORKER.execute(() -> settle(app));
+    }
+
+    /** Back in front after a long while: the default user again, unless something is still playing. */
+    public static void back(Context context, long awayMs, boolean playing)
+    {
+        if (awayMs >= AWAY_MS && !playing)
+        {
+            to(context, Viewer.first(context).id, null);
+        }
+    }
+
+    /** Deletes what a user watched: their history, their place in every file and their settings. No file goes. */
+    public static void forget(Context context, long user)
+    {
+        Context app = context.getApplicationContext();
+        Bundle who = new Bundle();
+        who.putLong(ViewerProgress.FORGET, user);
+        library(app, who);
+        ViewingHistory.forget(app, user);
+        PreferenceManager.getDefaultSharedPreferences(app).edit().remove(KEPT + user).commit();
+    }
+
+    /** Guest starts again: nothing watched, nothing kept. On the worker. */
+    public static void clear(Context context, long user)
+    {
+        gone(context, user, Viewer.first(context).id);
+    }
+
+    /** A user has been deleted (or cleared): if it was them watching, {@code next} is from now on. On the worker. */
+    public static void gone(Context context, long user, long next)
+    {
+        Context app = context.getApplicationContext();
+        WORKER.execute(() -> {
+            if (Viewer.id(app) == user && next != user)
+            {
+                now(app, next);
+            }
+            forget(app, user);
+        });
+    }
+
+    /** Someone else's settings, put away until they watch again; empty when there are none yet. */
+    static JSONObject kept(Context context, long user)
+    {
+        String kept = PreferenceManager.getDefaultSharedPreferences(context).getString(KEPT + user, null);
+        try
+        {
+            return kept == null ? new JSONObject() : new JSONObject(kept);
+        }
+        catch (JSONException spoilt)
+        {
+            return new JSONObject();
+        }
+    }
+
+    static void keep(Context context, long user, JSONObject settings)
+    {
+        PreferenceManager.getDefaultSharedPreferences(context).edit().putString(KEPT + user, settings.toString())
+            .commit();
+    }
+
+    /** What a new user starts with: nothing older to bring over, and nothing sent to Trakt until they say so. */
+    static JSONObject fresh() throws JSONException
+    {
+        JSONObject fresh = new JSONObject();
+        fresh.put("supernova_history_migrated", kept((Object) true));
+        put(fresh, Trakt.switchesOff());
+        return fresh;
+    }
+
+    static void put(JSONObject kept, Map<String, Object> settings) throws JSONException
+    {
+        for (Map.Entry<String, Object> one : settings.entrySet())
+        {
+            kept.put(one.getKey(), kept(one.getValue()));
+        }
+    }
+
+    /** A group finished these files: they are watched for each of its members too. */
+    public static void watchedBy(Context context, Set<Long> members, Set<Long> files)
+    {
+        Bundle what = new Bundle();
+        what.putLongArray(ViewerProgress.WATCHED_BY, members.stream().mapToLong(Long::longValue).toArray());
+        what.putLongArray(ViewerProgress.FILES, files.stream().mapToLong(Long::longValue).toArray());
+        library(context.getApplicationContext(), what);
+    }
+
+    /** A file copied to this device brings along what the others had watched of it. */
+    public static void copied(Context context, String from, String to)
+    {
+        Bundle what = new Bundle();
+        what.putString(ViewerProgress.COPY_FROM, from);
+        what.putString(ViewerProgress.COPY_TO, to);
+        library(context.getApplicationContext(), what);
+    }
+}

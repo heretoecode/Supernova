@@ -224,13 +224,13 @@ public class PreviewNetworkSemanticsTest {
             snapshot.technical.add(entry);
             pages.setSnapshot(snapshot);
             PreviewPagesTest.layout(pages);
-            assertNotNull(pages.findViewWithTag("semantic:featured.active"));
-            assertNotNull(pages.findViewWithTag("hero:info"));
+            // ONBOARDING.md: until its first set-up is done, Home is the set-up and nothing else.
+            assertNotNull(pages.findViewWithTag("onboarding"));
+            assertNull(pages.findViewWithTag("hero:info"));
             assertNull(pages.findViewWithTag("semantic:network.category.network_shares"));
             assertNull(
                 "No network scan action during first setup", PreviewPagesTest.findText(pages, "Network Scanning"));
             java.util.List<PreviewPages.Cell> cells = ReflectionHelpers.getField(pages, "cells");
-            assertTrue(cells.stream().anyMatch(cell -> cell.value == HomePlaceholder.Kind.HERO));
             assertFalse(cells.stream().anyMatch(cell -> cell.value instanceof PreviewLibraryLoader.Entry));
 
         } finally {

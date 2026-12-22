@@ -31,6 +31,7 @@ import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
 import com.archos.mediacenter.video.leanback.tvshow.TvshowActionAdapter;
 import com.archos.mediacenter.video.metadata.OmdbSupplement;
+import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.player.TitleBlockLine;
 import com.archos.mediacenter.video.streaming.StreamingActionPresenter;
@@ -2327,12 +2328,16 @@ public final class PreviewMoviePage extends ScrollView {
             for (Entry entry : television ? snapshot.shows : snapshot.movies)
                 if (entry.onlineId > 0)
                     local.putIfAbsent(entry.onlineId, entry);
+        // Users and tags: what is somebody else's isn't recommended here; Search still finds it.
+        Set<Long> others = UserViews.othersOnline(getContext(), snapshot, television);
         Set<String> shown = new HashSet<>();
         if (enrichment != null)
             for (PreviewDetailsData.Remote recommendation : enrichment.related) {
                 if (landscapeCards.size() >= 12)
                     break;
                 long id = recommendation.title.optLong("id");
+                if (others.contains(id))
+                    continue;
                 Entry entry = local.get(id);
                 if (entry != null) {
                     addLocalRecommendation(entry);
@@ -2370,7 +2375,7 @@ public final class PreviewMoviePage extends ScrollView {
                 }
             }
         if (snapshot != null)
-            for (Entry entry : PreviewDiscovery.similar(selected, snapshot)) {
+            for (Entry entry : PreviewDiscovery.similar(selected, UserViews.of(getContext(), snapshot))) {
                 if (landscapeCards.size() >= 12)
                     break;
                 if (television ? !(entry.media instanceof Tvshow) : !(entry.media instanceof Movie))

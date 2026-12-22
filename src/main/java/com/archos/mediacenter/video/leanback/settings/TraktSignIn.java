@@ -15,13 +15,14 @@ import com.archos.mediacenter.video.leanback.BlurBehind;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewNotice;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
+import com.archos.mediacenter.video.people.Viewer;
 
 /**
  * R133 (owner, 12 Dec; `settings-0158-25/tv/01`): Trakt's sign-in as a pop-up over the blurred page, not a whole
  * page: a heading, one line, the code, a QR code, a status line and **New code** (focused, and it works). A code that
  * runs out says so and dims. On sign-in it closes by itself with "Signed in to Trakt as …"; Back closes it.
  */
-final class TraktSignIn
+public final class TraktSignIn
 {
     static final String HEADING = "Sign in to Trakt";
     static final String LINE = "Go to trakt.tv/activate and enter this code";
@@ -37,7 +38,7 @@ final class TraktSignIn
     private final TextView again;
     private final TraktCode asked;
 
-    private TraktSignIn(Context context, Runnable signedIn)
+    private TraktSignIn(Context context, long user, Runnable signedIn)
     {
         this.context = context;
         this.signedIn = signedIn;
@@ -78,14 +79,20 @@ final class TraktSignIn
         again.setOnClickListener(view -> newCode());
         panel.addView(again, below(16));
         dialog.setContentView(panel);
-        asked = new TraktCode(context, new Shown());
+        asked = new TraktCode(context, user, new Shown());
         dialog.setOnDismissListener(gone -> asked.stop());
     }
 
     /** Opens the pop-up; {@code signedIn} runs on the main thread once Trakt says yes. */
     static TraktSignIn show(Context context, Runnable signedIn)
     {
-        TraktSignIn popUp = new TraktSignIn(context, signedIn);
+        return show(context, Viewer.id(context), signedIn);
+    }
+
+    /** For a user of Supernova other than whoever is watching: their account, put away until they watch. */
+    public static TraktSignIn show(Context context, long user, Runnable signedIn)
+    {
+        TraktSignIn popUp = new TraktSignIn(context, user, signedIn);
         popUp.dialog.show();
         Window window = popUp.dialog.getWindow();
         if (window != null)
