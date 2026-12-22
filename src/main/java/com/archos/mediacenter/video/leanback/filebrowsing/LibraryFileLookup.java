@@ -37,13 +37,14 @@ public final class LibraryFileLookup
     private static String lookupSelection()
     {
         String data = VideoStore.MediaColumns.DATA;
-        return data + " NOT LIKE ? ESCAPE '\\' AND " + data + " LIKE ? ESCAPE '\\'";
+        return data + " NOT LIKE ? ESCAPE '\\' AND " + data + " LIKE ? ESCAPE '\\'"
+            + LibraryRows.UNDER;
     }
 
     private static String[] lookupArgs(String folder)
     {
         // Preserve literal '%' and '_' in real folder names.
         String escaped = folder.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-        return new String[] {escaped + "%/%", escaped + "%"};
+        return new String[] {escaped + "%/%", escaped + "%", folder, folder + LibraryRows.LAST};
     }
 }

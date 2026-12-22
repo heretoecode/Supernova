@@ -3141,18 +3141,6 @@ public class PlayerActivity extends AppCompatActivity
 
             tcv.addOtherView(tvmPlayMode);
             //[/playmode]
-            /*
-            //[sleep timer]
-            TVCardView timerTVCardView = tma.createAndAddView(null, ResourcesCompat.getDrawable(getResources(), R.drawable.ic_menu_delay, null),
-                    getResources().getString(R.string.sleep_timer_title));
-            timerTVCardView.setOnSwitchClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    createTVTimerDialog();
-                }
-            });
-            //[/sleep timer]
-            */
 
             // Do not display notification menu on Android TV devices because they have no actual "notifications"
             if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK))

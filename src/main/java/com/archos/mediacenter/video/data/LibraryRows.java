@@ -165,8 +165,18 @@ public final class LibraryRows
     /** One show with its counts. */
     public static LibraryRead show(long show)
     {
-        return new LibraryRead(showColumns(), visible(false) + " AND " + VideoColumns.SCRAPER_SHOW_ID + " = ?",
+        return new LibraryRead(showColumns(), visible(false) + ofShow(show),
                                new String[] {Long.toString(show)}, null);
+    }
+
+    /**
+     * " AND this show's": found from its episodes. s_id alone made the database read every file in the library (0.160.3
+     * item 5).
+     */
+    private static String ofShow(long show)
+    {
+        return " AND " + VideoColumns.SCRAPER_SHOW_ID + "=? AND " + VideoColumns._ID
+            + " IN (SELECT video_id FROM episode WHERE show_episode=" + show + ")";
     }
 
     private static String[] showColumns()
@@ -227,7 +237,7 @@ public final class LibraryRows
             "COUNT(DISTINCT " + VideoColumns.SCRAPER_E_EPISODE + ") AS " + COLUMN_EPISODE_TOTAL_COUNT,
             watchedCount(false),
         };
-        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_SHOW_ID + "=?) GROUP BY ("
+        String selection = visible(false) + ofShow(show) + ") GROUP BY ("
             + VideoColumns.SCRAPER_E_SEASON;
         return new LibraryRead(columns, selection, new String[] {Long.toString(show)}, VideoColumns.SCRAPER_E_SEASON);
     }
@@ -235,7 +245,7 @@ public final class LibraryRows
     /** The files of a show's episodes, one season or all of them (-1). */
     public static LibraryRead episodes(long show, int season)
     {
-        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_SHOW_ID + "=?";
+        String selection = visible(false) + ofShow(show);
         if (season == -1)
             return new LibraryRead(VIDEO, selection, new String[] {Long.toString(show)}, EPISODE_SORT);
         return new LibraryRead(VIDEO, selection + " AND " + VideoColumns.SCRAPER_E_SEASON + "=?",
@@ -269,7 +279,7 @@ public final class LibraryRows
     /** The next episode the library holds: later in the same season, or the first of the next season there is. */
     public static LibraryRead nextEpisode(EpisodeTags episode)
     {
-        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_SHOW_ID + "=? AND (("
+        String selection = visible(false) + ofShow(episode.getShowId()) + " AND (("
             + VideoColumns.SCRAPER_E_SEASON + "=? AND " + VideoColumns.SCRAPER_E_EPISODE + ">?) OR "
             + VideoColumns.SCRAPER_E_SEASON + ">?)";
         String[] args = {
@@ -287,7 +297,7 @@ public final class LibraryRows
      */
     public static LibraryRead everyFile(long show, int season)
     {
-        String selection = VideoColumns.SCRAPER_SHOW_ID + "=?";
+        String selection = "1" + ofShow(show);
         if (season == -1)
             return new LibraryRead(VIDEO, selection, new String[] {Long.toString(show)}, EPISODE_SORT);
         return new LibraryRead(VIDEO, selection + " AND " + VideoColumns.SCRAPER_E_SEASON + "=?",
@@ -299,9 +309,16 @@ public final class LibraryRows
     {
         String folder = folderPath(path);
         String selection = visible(false) + " AND " + VideoColumns.DATA + " NOT LIKE ? AND " + VideoColumns.DATA
-            + " LIKE ?";
-        return new LibraryRead(VIDEO, selection, new String[] {folder + "%/%", folder + "%.%"}, null);
+            + " LIKE ?" + UNDER;
+        return new LibraryRead(VIDEO, selection,
+                               new String[] {folder + "%/%", folder + "%.%", folder, folder + LAST}, null);
     }
+
+    /** " AND under this folder" as the index of addresses reads it, for {folder, folder + LAST}. */
+    public static final String UNDER = " AND " + VideoColumns.DATA + " COLLATE NOCASE >= ? AND " + VideoColumns.DATA
+        + " COLLATE NOCASE < ?";
+    /** Sorts after every character a file name can start with. */
+    public static final String LAST = "\uDBFF\uDFFF";
 
     /** The folder as the database stores it: a trailing slash, except for content addresses. */
     public static String folderPath(String path)
@@ -342,7 +359,27 @@ public final class LibraryRows
             + " AND (" + sameKind(VideoColumns.SCRAPER_MOVIE_ID, key)
             + " OR " + sameKind(VideoColumns.SCRAPER_EPISODE_ID, key) + "))"
             + " OR " + key + " = ? " + hidden;
-        return new LibraryRead(with(VIDEO, FILE_FACTS), selection, new String[] {value, value, value, value}, null);
+        // The same answer, looked for only among the files that share the number instead of in the whole library.
+        String file = "SELECT _id FROM files WHERE " + key + "=?";
+        String among = VideoColumns._ID + " IN (" + file + sameNumber("movie", "m_online_id", file)
+            + sameNumber("episode", "e_online_id", file) + ")";
+        return new LibraryRead(with(VIDEO, FILE_FACTS), "(" + selection + ") AND " + among,
+                               new String[] {value, value, value, value, value, value, value}, null);
+    }
+
+    private static String sameNumber(String table, String number, String file)
+    {
+        return " UNION ALL SELECT video_id FROM " + table + " WHERE " + number + ">0 AND " + number + " IN (SELECT "
+            + number + " FROM " + table + " WHERE video_id IN (" + file + "))";
+    }
+
+    /** Every file of a show by its number at TMDb, for the player's episode list. */
+    public static LibraryRead episodesOnline(String show)
+    {
+        String selection = VideoColumns.SCRAPER_S_ONLINE_ID + "=? AND " + PersonalVideoActions.VISIBLE + " AND "
+            + VideoColumns._ID + " IN (SELECT video_id FROM episode WHERE show_episode IN (SELECT _id FROM show WHERE "
+            + "s_online_id=?))";
+        return new LibraryRead(VIDEO, selection, new String[] {show, show}, null);
     }
 
     private static String sameKind(String kind, String key)

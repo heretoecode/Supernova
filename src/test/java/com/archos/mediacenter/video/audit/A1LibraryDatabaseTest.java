@@ -48,6 +48,8 @@ public class A1LibraryDatabaseTest
         library.execSQL("CREATE TABLE video(_id INTEGER PRIMARY KEY, _data TEXT, s_id INTEGER, e_season INTEGER,"
                         + " e_episode INTEGER, bookmark INTEGER DEFAULT 0, Archos_traktSeen INTEGER DEFAULT 0,"
                         + " Archos_hiddenByUser INTEGER DEFAULT 0, Supernova_personalVideo INTEGER)");
+        // The real tables beside the view, as far as a show's pages look things up in them
+        library.execSQL("CREATE VIEW episode AS SELECT _id AS video_id, s_id AS show_episode FROM video");
     }
 
     @After

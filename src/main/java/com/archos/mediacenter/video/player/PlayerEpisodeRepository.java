@@ -3,6 +3,7 @@ package com.archos.mediacenter.video.player;
 import android.content.Context;
 import android.database.Cursor;
 import android.os.CancellationSignal;
+import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.leanback.PreviewVariants;
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
@@ -24,14 +25,14 @@ public final class PlayerEpisodeRepository
         PreviewVariants.initialize(context);
         context.getSharedPreferences(SupernovaLibraryPolicy.HEALTH, Context.MODE_PRIVATE).getAll();
         List<Entry> result = new ArrayList<>();
-        String where = VideoStore.Video.VideoColumns.SCRAPER_S_ONLINE_ID + "=? AND " + PersonalVideoActions.VISIBLE;
-        try (Cursor rows = context.getContentResolver().query(VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
-                LibraryRows.videoColumns(), where, new String[] {tmdbSeries}, null, cancelled)) {
+        LibraryRead show = LibraryRows.episodesOnline(tmdbSeries);
+        try (Cursor rows = context.getContentResolver().query(show.uri, show.projection, show.selection,
+                                                              show.selectionArgs, null, cancelled)) {
             if (rows == null)
                 throw new IllegalStateException("Episode inventory unavailable");
             VideoCursorMapper mapper = new VideoCursorMapper();
             mapper.bindColumns(rows);
-            int show = rows.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID);
+            int showId = rows.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID);
             int visited = 0;
             while (rows.moveToNext()) {
                 cancelled.throwIfCanceled();
@@ -39,7 +40,7 @@ public final class PlayerEpisodeRepository
                     throw new IllegalStateException("Episode inventory incomplete");
                 Video video = (Video)mapper.bind(rows);
                 if (!SupernovaLibraryPolicy.excluded(context, video.getFileUri()))
-                    result.add(new Entry(video, 0, rows.getLong(show), ""));
+                    result.add(new Entry(video, 0, rows.getLong(showId), ""));
             }
         }
         return List.copyOf(result);
