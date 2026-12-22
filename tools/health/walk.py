@@ -14,7 +14,8 @@ import remote
 from remote import ask, focus, memory, press, settled, shell, state
 
 BAR = "semantic:topnav."
-TABS = ("semantic:tabs.", "semantic:settings:category:")
+TABS = "semantic:tabs."
+GROUPS = "semantic:settings:category:"
 PLACES = ["home", "movies", "tv", "custom", "network", "search", "settings"]
 NAMES = {"home": "Home", "movies": "Movies", "tv": "TV Shows", "custom": "Your own page", "network": "Files",
          "search": "Search", "settings": "Settings"}
@@ -142,7 +143,7 @@ class Walk:
                     self.problem(where, "the tab row does not have focus; it is on " + at)
                 break
             opened = True
-            name = now["focus"].get("words") or at.rsplit(".", 1)[-1].rsplit(":", 1)[-1]
+            name = now["focus"].get("words") or at.removeprefix(TABS)
             self.stop(f"{where} › {name}", ["down", "down", "down", "down", "up"])
             for _ in range(12):
                 if focus().startswith(TABS):
@@ -152,6 +153,32 @@ class Walk:
             if focus() == at:
                 break
         self.left(where)
+
+    def settings(self):
+        """Settings has its groups down the left: each one opened, and its rows walked."""
+        if not self.place("settings"):
+            return
+        settled()
+        seen = set()
+        for _ in range(12):
+            for _ in range(4):
+                if focus().startswith(GROUPS):
+                    break
+                press("left")
+            at = focus()
+            if not at.startswith(GROUPS):
+                self.problem("Settings", "Left did not reach the groups; it is on " + at)
+                break
+            if at in seen:
+                break
+            seen.add(at)
+            self.stop("Settings › " + at.removeprefix(GROUPS), ["right", "down", "down", "down", "up"])
+            for _ in range(4):
+                if focus() == at:
+                    break
+                press("left")
+            press("down")
+        self.left("Settings")
 
     def film(self):
         """The first film's Details, its tabs, then the player and back."""
@@ -222,7 +249,7 @@ class Walk:
         if self.place("search"):
             self.stop("Search", ["ok", "left", "ok", "down", "ok", "right", "right", "right", "right", "right", "right"])
             self.left("Search")
-        self.tabbed("settings")
+        self.settings()
 
 
 def main():
