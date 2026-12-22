@@ -6,12 +6,20 @@
     "0.135 is backed by exact-source CI signing proof. Its artifact archive download was denied; no signed APK digest has been independently retrieved."
   ],
   "current": {
-    "version": "0.160.1",
-    "version_code": 1613,
+    "version": "0.160.2",
+    "version_code": 1614,
     "date": "2026-12-22",
     "kind": "In development; not a signed or accepted release",
     "documentation": "docs/0.160/",
     "notes": [
+      "## 0.160.2 (22 Dec 2026): logos, spoilers and subtitles",
+      "### Library pages",
+      "Studio / Network shows each one's own logo; the TV or building icon stays where there is none",
+      "### Settings",
+      "Library › Hide spoilers blurs the picture and hides the description of episodes you haven't started",
+      "Subtitles › Subtitles for the hard of hearing: Prefer, Avoid or Either",
+      "### Player",
+      "Subtitle files beside videos on network folders are found again, so they are not downloaded twice",
       "## 0.160.1 (22 Dec 2026): the bug hunt",
       "### Home",
       "Next episode goes on to the next one you have when an episode is missing",
