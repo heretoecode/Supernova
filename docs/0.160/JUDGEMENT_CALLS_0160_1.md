@@ -16,3 +16,6 @@ Made without stopping for questions. Each can be changed.
    210 before.
 6. **Kept although old:** the player's TV menu cards and the old preference list. The new panels read their values
    from them, so they go only with a rewrite.
+7. **The unused zip and delete code in NOVA's file library is out on its branch (`library/filecore` d8c0a65) but not
+   in this build.** The engine and the app must use one and the same version of that library, so it comes with the next
+   engine build. The app leaves unused code out anyway, so nothing is missing or larger.
