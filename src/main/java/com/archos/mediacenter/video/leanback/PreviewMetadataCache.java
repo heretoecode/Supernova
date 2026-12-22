@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.concurrent.Callable;
@@ -62,19 +63,19 @@ public final class PreviewMetadataCache {
         }
     };
 
-    private static volatile Context directoryOf;
+    private static volatile WeakReference<Context> directoryOf = new WeakReference<>(null);
     private static volatile File directory;
 
     /** Asking Android for the app's folder checks storage every time, so the answer is kept. */
     private static File directory(Context c) {
         Context app = c.getApplicationContext() == null ? c : c.getApplicationContext();
         File known = directory;
-        if (known != null && directoryOf == app)
+        if (known != null && directoryOf.get() == app)
             return known;
         File found = new File(app.getFilesDir(), "preview-metadata");
-        directoryOf = null;
+        directoryOf = new WeakReference<>(null);
         directory = found;
-        directoryOf = app;
+        directoryOf = new WeakReference<>(app);
         return found;
     }
 
