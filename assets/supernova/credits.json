@@ -1757,7 +1757,7 @@
     {
       "id": "module:MediaLib",
       "name": "MediaLib",
-      "version": "5e7d2cf03423ee4a70e1d89160dbd8e58f5c8c53",
+      "version": "6586e9bf5e1887df3ed3b958f89caa5c968bfc63",
       "licence": "Apache-2.0",
       "url": "https://github.com/heretoecode/aos-MediaLib/tree/library/medialib",
       "role": "Library, scraper and media database.",

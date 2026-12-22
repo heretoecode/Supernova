@@ -229,6 +229,17 @@ line up in one column.
 - **By Source:** note "The videos in your library on each source, not the space left on it."; one row per drive or
   connection (type, folders) with size and video count; last row **By connection type** (USB · SMB · WebDAV · SFTP ·
   this device).
+- **How Your Connections Did** (new 22 Dec 2026, `network-stats-v1/tv/01`, Drive "2026-12-22 Network statistics v1";
+  **approved for building 22 Dec** ahead of the owner's look): note "The last 7 days, measured while playing and
+  scanning. A 4K film needs about 10 MB/s."; one row per connection (USB drives together): type · a verdict ("Fine
+  for 4K", "Fine for everything", "Too slow for 4K at times: n pauses to fill up", "Not used this week") · plays and
+  scans; two stacked values on the right: average speed over "average speed", and reliability ("No drops",
+  "Dropped n×", "No errors"). The verdict line and the reliability label turn the soft red (RULES' red second line)
+  when playback paused to fill up or the connection dropped more than twice. Last row **By connection type** (average
+  speed per protocol). Figures from 0.160.4's network-per-connection diagnostics; nothing shown that the report
+  doesn't measure. Judgement calls: on Your Library (read-only, beside By Source) rather than a page of its own;
+  7 days fixed (no stepper); 10 MB/s as the 4K line (a typical 4K remux peak); speed is the average while reading,
+  not a speed test.
 - **Biggest Movies** (owner, 26 Nov): the three largest films, "2019 · 4K HDR ·
   2 h 51 min", size on the right.
 - **Most Space Per Episode:** the top three shows, "6 episodes · 14.4 GB", "2.4 GB per episode".

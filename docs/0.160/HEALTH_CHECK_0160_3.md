@@ -5,7 +5,45 @@ and what is left with a proposed fix. Each mended fault has a test (see `DONE_CH
 
 ## 1–3. The app on an emulator
 
-EMULATOR_RESULTS
+The app's debug build ran on an Android TV emulator on GitHub (`supernova-health.yml`, runs 51020242291 and
+51024842127), with a made-up library of 79 videos and the engine built for the emulator's processor. The emulator draws
+without a graphics chip, so its times and memory are for comparing builds, not for judging the Shield.
+
+**The walk (every page with the remote's keys, Back out of each):**
+
+| Page | Memory there | After leaving |
+| --- | --- | --- |
+| Home | 200 MB | 199 MB |
+| Films / Shows | 233 / 223 MB | 230 / 234 MB |
+| Your own library page | 253 MB | 260 MB |
+| Film / show Details | 253 / 272 MB | 261 / 264 MB |
+| Player: film / episode | 298 / 316 MB | |
+| Search | 313 MB | 264 MB |
+| Files (Folders, Connections, Library Care, Your Library) | 235 to 299 MB | 275 MB |
+| Settings (its tabs) / About | 245 to 290 / 271 MB | 292 MB |
+
+- First start 3.0 s, later cold starts 1.1 to 1.2 s; the 79 videos read and 78 matched in 10 s.
+- **Kept after closing:** the leak finder named one object, the finished matching service (R285, #117). Mended; the
+  walk after it found none.
+- **A folder Android already knew was never read** when added. Mended.
+- **The tidy-up had removed a piece the engine asks for by name.** The walk caught it before any build was signed; a
+  test now lists everything the engine asks for.
+
+**Random buttons:** 6,000 presses from three fixed seeds, 96 to 98 % of the time inside the app, no crash.
+**One freeze** (seed 2): Home was in front for five seconds without a window taking the remote's keys. The record did
+not say where the app stood; the seed is being played again with that written down, and what it shows is mended in
+0.160.5 under its own issue.
+
+**Work on the screen's own thread:** 37 places at first, 20 after this build's changes (R286, #118). 0.160.5 moves
+twelve of those (R292, #125). The eight that stay, each a few thousandths of a second on the emulator:
+
+| Where | Why it stays, or what would move it |
+| --- | --- |
+| The logging library's first look for its settings, as the app starts (10 small reads) | Part of the library. *Fix:* name the logger outright once its next version can be told to |
+| The subtitles folder, made sure of as the player is created (3 places) | The engine is given the folder as it starts. *Fix:* make sure of it when the app starts |
+| Turning a film handed over by another app into a file (2 places) | Only for films opened from another app, and the answer decides how it plays |
+| Details, when the player moved on to another episode | One look-up by its number (0.1 ms, section 5) |
+| Play on a show's page: is its picture here? | One question to this device's own storage |
 
 ## 4. The deeper code scanners
 

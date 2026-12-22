@@ -22,3 +22,8 @@ Made without stopping for questions. Each can be changed.
 11. **Adding a local folder or pressing Scan library now reads every local folder in full,** once Android has looked
     through them. It is the same read as at every start, so nothing new happens to your files; it takes a little longer
     than waiting for Android to report a change, but it can't miss a folder.
+12. **What Home remembers about a file's subtitles no longer uses the file's date,** as asking for it woke the drive.
+    The badges of files on this device are found out again the first time each is shown.
+13. **The now-playing card shows its words first and its picture a moment later,** as the picture is read on a worker.
+14. **One freeze is still open:** Home, once in 6,000 random presses on the emulator. It is played again with more
+    written down, rather than holding this build up for it.

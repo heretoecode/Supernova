@@ -143,7 +143,7 @@ public class OffTheScreensThreadTest
         MediaMetadata words = told.getValue();
         assertEquals("Fixture Film", words.getString(MediaMetadata.METADATA_KEY_TITLE));
         assertNull("the poster is not read on the screen's thread", words.getBitmap(MediaMetadata.METADATA_KEY_ART));
-        settle(PlayerService.class, "ASIDE");
+        settle(NowPlayingCard.class, "ASIDE");
         verify(session, times(2)).setMetadata(told.capture());
         assertNotNull(told.getValue().getBitmap(MediaMetadata.METADATA_KEY_ART));
     }

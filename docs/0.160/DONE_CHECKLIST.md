@@ -46,9 +46,9 @@ Nothing on screen changes, so there is nothing to render.
 
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
-| 1 — The app on an emulator: a walk through every page, memory on each, objects kept after a page closes | `tools/test_health_check.py` | — | EMULATOR_ROW_1 |
-| 2 — Random buttons from the remote, fixed seeds | `tools/test_health_check.py` | — | EMULATOR_ROW_2 |
-| 3 — Strict mode: reads on the main thread listed | `tools/test_health_check.py` | — | EMULATOR_ROW_3 |
+| 1 — The app on an emulator: a walk through every page, memory on each, objects kept after a page closes | `tools/test_health_check.py` | — | not proven (runs 51020242291 and 51024842127, results in `HEALTH_CHECK_0160_3.md`: every page opened, nothing kept after the last fix; the Shield's own memory needs its next report) |
+| 2 — Random buttons from the remote, fixed seeds | `tools/test_health_check.py` | — | not proven (6,000 presses, no crash; one freeze on Home, played again for its cause and mended in 0.160.5) |
+| 3 — Strict mode: reads on the main thread listed | `tools/test_health_check.py` | — | not proven (listed in `HEALTH_CHECK_0160_3.md`: 37 places down to 20, twelve more move in 0.160.5, eight stay with why) |
 | 1 — A folder Android already knew is read as soon as it is added (found by the walk) | `HealthCheckFindingsTest.aFolderAndroidAlreadyKnewIsRead` | — | not proven (a behaviour, no picture; the old code never asked for the read) |
 | 1 — What the engine's C code asks Java for by name is all there (the tidy-up had taken one piece; the walk caught it before any build was signed) | `EngineLinksTest.whatTheEngineAsksForAsItLoadsIsThere`, `EngineLinksTest.whatTheEngineAsksTheDeviceIsThere`, `EngineLinksTest.subtitlesAndFileCopiesAreAnswered` | — | not proven (a behaviour, no picture; the first fails without the piece and passes with it) |
 | 3 — Pages take their settings from the app's one copy, not from the disk each time | `HealthCheckFindingsTest.aPageTakesItsSettingsFromTheApp` | — | not proven (a behaviour, no picture; its test failed before the fix and passes now) |
