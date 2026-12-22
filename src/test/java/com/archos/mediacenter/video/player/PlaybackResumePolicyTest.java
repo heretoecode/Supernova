@@ -1,101 +1,81 @@
-// Copyright 2026 Courville Software
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//      http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-
 package com.archos.mediacenter.video.player;
 
-import org.junit.Test;
-
+import static com.archos.mediacenter.video.player.PlaybackResumePolicy.StartupSource.CHECKPOINT;
+import static com.archos.mediacenter.video.player.PlaybackResumePolicy.StartupSource.EXPLICIT;
+import static com.archos.mediacenter.video.player.PlaybackResumePolicy.StartupSource.NONE;
+import static com.archos.mediacenter.video.player.PlaybackResumePolicy.StartupSource.RETAINED_LIVE;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-/** Checks resume policy distinguishes fresh launches, lifecycle checkpoints and explicit restart requests. */
-public class PlaybackResumePolicyTest {
+import org.junit.Test;
 
-    @Test
-    public void backgroundCheckpointWinsOverOriginalExplicitPosition() {
-        assertEquals(PlaybackResumePolicy.StartupSource.CHECKPOINT,
-                PlaybackResumePolicy.chooseStartupSource(false, 25_000, 10_000, -1));
+/** Where a film starts when several places are known (0.160.5, coverage). */
+public class PlaybackResumePolicyTest
+{
+    @Test public void thePlacePlaybackWasInterruptedWins()
+    {
+        assertEquals(CHECKPOINT, PlaybackResumePolicy.chooseStartupSource(false, 0, 5000, 9000));
+        assertEquals(CHECKPOINT, PlaybackResumePolicy.chooseStartupSource(true, 7000, 5000, 9000));
     }
 
-    @Test
-    public void continuingSessionKeepsLivePositionInsteadOfOriginalExplicitPosition() {
-        assertEquals(PlaybackResumePolicy.StartupSource.RETAINED_LIVE,
-                PlaybackResumePolicy.chooseStartupSource(true, -1, 10_000, 25_000));
+    @Test public void aNewLaunchUsesThePlaceItWasGiven()
+    {
+        assertEquals(EXPLICIT, PlaybackResumePolicy.chooseStartupSource(false, -1, 5000, 9000));
+        assertEquals(NONE, PlaybackResumePolicy.chooseStartupSource(false, -1, 0, 9000));
+        assertEquals(NONE, PlaybackResumePolicy.chooseStartupSource(false, -1, -1, -1));
     }
 
-    @Test
-    public void freshLaunchStillUsesExplicitPosition() {
-        assertEquals(PlaybackResumePolicy.StartupSource.EXPLICIT,
-                PlaybackResumePolicy.chooseStartupSource(false, -1, 10_000, -1));
+    @Test public void comingBackToTheSameFilmCarriesOnWhereItIs()
+    {
+        assertEquals(RETAINED_LIVE, PlaybackResumePolicy.chooseStartupSource(true, -1, 5000, 9000));
+        assertEquals("the very start is a place too", RETAINED_LIVE,
+                     PlaybackResumePolicy.chooseStartupSource(true, -1, 5000, 0));
+        assertEquals(EXPLICIT, PlaybackResumePolicy.chooseStartupSource(true, -1, 5000, -1));
     }
 
-    @Test
-    public void retainedLiveSelectionSurvivesDefaultDatabaseMetadata() {
-        assertTrue(PlaybackResumePolicy.shouldPreserveLiveSelection(true, true));
-        assertFalse(PlaybackResumePolicy.shouldPreserveLiveSelection(false, true));
-    }
-
-    @Test
-    public void externalLaunchStartsANewSessionUnlessThisIsLifecycleReattachment() {
+    @Test public void aCheckpointBelongsToItsOwnLaunch()
+    {
+        assertTrue("after the service was restarted", PlaybackResumePolicy.mayRestoreCheckpoint(false, null, "b"));
+        assertTrue(PlaybackResumePolicy.mayRestoreCheckpoint(true, "a", "a"));
+        assertFalse(PlaybackResumePolicy.mayRestoreCheckpoint(true, "a", "b"));
+        assertTrue(PlaybackResumePolicy.isContinuingLaunch(true, "a", "a"));
+        assertFalse(PlaybackResumePolicy.isContinuingLaunch(true, "a", "b"));
+        assertFalse(PlaybackResumePolicy.isContinuingLaunch(false, "a", "a"));
         assertTrue(PlaybackResumePolicy.startsNewExternalSession(-1, true));
-        assertFalse(PlaybackResumePolicy.startsNewExternalSession(25_000, true));
+        assertFalse(PlaybackResumePolicy.startsNewExternalSession(4000, true));
         assertFalse(PlaybackResumePolicy.startsNewExternalSession(-1, false));
     }
 
-    @Test
-    public void launchGenerationDistinguishesSameUriCommandFromReattachment() {
-        assertTrue(PlaybackResumePolicy.isContinuingLaunch(true, "launch-a", "launch-a"));
-        assertFalse(PlaybackResumePolicy.isContinuingLaunch(true, "launch-a", "launch-b"));
-        assertFalse(PlaybackResumePolicy.isContinuingLaunch(false, "launch-a", "launch-a"));
-        assertTrue(PlaybackResumePolicy.isContinuingLaunch(true, null, null));
-
-        assertTrue(PlaybackResumePolicy.mayRestoreCheckpoint(false, null, "launch-a"));
-        assertTrue(PlaybackResumePolicy.mayRestoreCheckpoint(true, "launch-a", "launch-a"));
-        assertFalse(PlaybackResumePolicy.mayRestoreCheckpoint(true, "launch-b", "launch-a"));
+    @Test public void startOverIsNotTurnedIntoResume()
+    {
+        int remote = 2;
+        assertFalse("another app asked for the start",
+                    PlaybackResumePolicy.shouldPromoteSameUriToLastPosition(0, remote, true));
+        assertTrue(PlaybackResumePolicy.shouldPromoteSameUriToLastPosition(0, remote, false));
+        assertFalse(PlaybackResumePolicy.shouldPromoteSameUriToLastPosition(remote, remote, false));
+        assertFalse("never played", PlaybackResumePolicy.isDatabaseResumeEligible(0, 0, remote));
+        assertTrue(PlaybackResumePolicy.isDatabaseResumeEligible(1, 0, remote));
+        assertTrue(PlaybackResumePolicy.isDatabaseResumeEligible(0, remote, remote));
+        assertTrue(PlaybackResumePolicy.shouldPreserveLiveSelection(true, true));
+        assertFalse(PlaybackResumePolicy.shouldPreserveLiveSelection(true, false));
+        assertFalse(PlaybackResumePolicy.shouldPreserveLiveSelection(false, true));
     }
 
-    @Test
-    public void externalStartOverIsNotReplacedBySameUriDatabaseResume() {
-        assertFalse(PlaybackResumePolicy.shouldPromoteSameUriToLastPosition(0, 3, true));
-        assertTrue(PlaybackResumePolicy.shouldPromoteSameUriToLastPosition(0, 3, false));
-        assertFalse(PlaybackResumePolicy.shouldPromoteSameUriToLastPosition(3, 3, false));
-    }
-
-    @Test
-    public void externalResultFallsBackFromLiveStateToLifecycleCheckpoint() {
-        assertEquals(30_000, PlaybackResumePolicy.chooseExternalResultPosition(
-                30_000, 20_000, 10_000));
-        assertEquals(20_000, PlaybackResumePolicy.chooseExternalResultPosition(
-                -1, 20_000, 10_000));
-        assertEquals(10_000, PlaybackResumePolicy.chooseExternalResultPosition(
-                -1, -1, 10_000));
+    @Test public void anotherAppIsToldTheNewestPlaceEvenWhenItIsTheStart()
+    {
+        assertEquals(0, PlaybackResumePolicy.chooseExternalResultPosition(0, 5000, 9000));
+        assertEquals(5000, PlaybackResumePolicy.chooseExternalResultPosition(-1, 5000, 9000));
+        assertEquals(9000, PlaybackResumePolicy.chooseExternalResultPosition(-1, -1, 9000));
         assertEquals(0, PlaybackResumePolicy.chooseExternalResultPosition(-1, -1, -1));
-        assertEquals(0, PlaybackResumePolicy.chooseExternalResultPosition(0, -1, 10_000));
     }
 
-    @Test
-    public void databaseResumeRequiresPriorPlayUnlessRemoteWasExplicitlyRequested() {
-        assertFalse(PlaybackResumePolicy.isDatabaseResumeEligible(0, 1, 3));
-        assertTrue(PlaybackResumePolicy.isDatabaseResumeEligible(1, 1, 3));
-        assertTrue(PlaybackResumePolicy.isDatabaseResumeEligible(0, 3, 3));
-    }
-
-    @Test
-    public void pauseIsRestoredOnlyForARecreatedCheckpointOfTheSameUri() {
-        assertTrue(PlaybackResumePolicy.isPausedSession(true, 25_000, "file", "file"));
-        assertFalse(PlaybackResumePolicy.isPausedSession(true, -1, "file", "file"));
-        assertFalse(PlaybackResumePolicy.isPausedSession(true, 25_000, "old", "new"));
+    @Test public void onlyThePausedFilmIsPaused()
+    {
+        assertTrue(PlaybackResumePolicy.isPausedSession(true, 0, "smb://nas/a.mkv", "smb://nas/a.mkv"));
+        assertFalse(PlaybackResumePolicy.isPausedSession(true, 0, "smb://nas/a.mkv", "smb://nas/b.mkv"));
+        assertFalse(PlaybackResumePolicy.isPausedSession(true, -1, "smb://nas/a.mkv", "smb://nas/a.mkv"));
+        assertFalse(PlaybackResumePolicy.isPausedSession(false, 0, "smb://nas/a.mkv", "smb://nas/a.mkv"));
+        assertFalse(PlaybackResumePolicy.isPausedSession(true, 0, null, null));
     }
 }

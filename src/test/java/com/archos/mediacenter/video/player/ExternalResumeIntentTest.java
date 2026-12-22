@@ -1,113 +1,82 @@
-// Copyright 2026 Courville Software
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//      http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-
 package com.archos.mediacenter.video.player;
-
-import android.content.Intent;
-import android.os.Bundle;
-
-import org.junit.Test;
-
-import java.util.HashMap;
-import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-/** Checks external resume intents accept valid positions, preserve priority and redact other values. */
-public class ExternalResumeIntentTest {
+import android.app.Application;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
-    @Test
-    public void acceptsIntegerAndLongPositions() {
-        assertEquals(12_000, ExternalResumeIntent.readLaunchPosition(
-                intentWith(ExternalResumeIntent.POSITION, 12_000)));
-        assertEquals(13_000, ExternalResumeIntent.readLaunchPosition(
-                intentWith(ExternalResumeIntent.START_FROM, 13_000L)));
-    }
-
-    @Test
-    public void preservesPositionPriority() {
-        Map<String, Object> values = new HashMap<>();
-        values.put(ExternalResumeIntent.RESUME_POSITION, 10_000);
-        values.put(ExternalResumeIntent.POSITION, 20_000);
-        values.put(ExternalResumeIntent.START_FROM, 30_000);
-        Intent intent = intentWith(values);
-        assertEquals(30_000, ExternalResumeIntent.readLaunchPosition(intent));
-    }
-
-    @Test
-    public void zeroAndInvalidValuesDoNotSelectRemoteResume() {
-        Intent zero = intentWith(ExternalResumeIntent.POSITION, 0);
-        assertTrue(ExternalResumeIntent.hasPositionExtra(zero));
-        assertFalse(ExternalResumeIntent.hasValidLaunchPosition(zero));
-        assertFalse(ExternalResumeIntent.hasValidLaunchPosition(
-                intentWith(ExternalResumeIntent.POSITION, "12000")));
-        assertFalse(ExternalResumeIntent.hasValidLaunchPosition(
-                intentWith(ExternalResumeIntent.POSITION, (long) Integer.MAX_VALUE + 1)));
-    }
-
-    @Test
-    public void traceDescriptionRedactsNonResumeValues() {
-        Bundle headers = mock(Bundle.class);
-        when(headers.toString()).thenReturn("Authorization=secret");
-        Map<String, Object> values = new HashMap<>();
-        values.put("headers", headers);
-        values.put(ExternalResumeIntent.POSITION, 12_000);
-        String description = ExternalResumeIntent.describeForTrace(intentWith(values));
-        assertTrue(description.contains("position(Integer)=12000"));
-        assertTrue(description.contains("headers(Bundle)"));
-        assertFalse(description.contains("secret"));
-    }
-
-    @Test
-    public void traceDescriptionOnlyExpandsIntegerAndLongResumeValues() {
-        Bundle bundle = mock(Bundle.class);
-        when(bundle.toString()).thenReturn("Authorization=private-bundle-token");
-        for (Object invalid : new Object[] {"https://private/token", bundle, null, 12.5f}) {
-            String description = ExternalResumeIntent.describeForTrace(
-                    intentWith(ExternalResumeIntent.POSITION, invalid));
-            assertTrue(description, description.contains("=<invalid>"));
-            assertFalse(description, description.contains("private"));
-        }
-        for (Object valid : new Object[] {12_000, 13_000L}) {
-            String description = ExternalResumeIntent.describeForTrace(
-                    intentWith(ExternalResumeIntent.POSITION, valid));
-            assertTrue(description, description.contains("=" + valid));
-            assertFalse(description, description.contains("<invalid>"));
+/** Another app asks Supernova to play from a place, in whichever way it says so (0.160.5, coverage). */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28, application = Application.class)
+public class ExternalResumeIntentTest
+{
+    @Test public void everyWayOfSayingThePlaceIsUnderstood()
+    {
+        for (String name : new String[] {"startfrom", "position", "resume_position", "floating_player_position"})
+        {
+            assertEquals(name, 61_000, ExternalResumeIntent.readLaunchPosition(new Intent().putExtra(name, 61_000)));
+            assertEquals(name, 61_000, ExternalResumeIntent.readLaunchPosition(new Intent().putExtra(name, 61_000L)));
+            assertTrue(ExternalResumeIntent.hasValidLaunchPosition(new Intent().putExtra(name, 61_000)));
         }
     }
 
-    private static Intent intentWith(String key, Object value) {
-        Map<String, Object> values = new HashMap<>();
-        values.put(key, value);
-        return intentWith(values);
+    @Test public void theFloatingPlayersPlaceComesFirstThenTheUsualOrder()
+    {
+        Intent all = new Intent()
+            .putExtra("resume_position", 4000)
+            .putExtra("position", 3000)
+            .putExtra("startfrom", 2000)
+            .putExtra("floating_player_position", 1000);
+        assertEquals(1000, ExternalResumeIntent.readLaunchPosition(all));
+        all.removeExtra("floating_player_position");
+        assertEquals(2000, ExternalResumeIntent.readLaunchPosition(all));
+        all.putExtra("startfrom", 0);
+        assertEquals(3000, ExternalResumeIntent.readLaunchPosition(all));
+        all.putExtra("position", -1);
+        assertEquals(4000, ExternalResumeIntent.readLaunchPosition(all));
     }
 
-    @SuppressWarnings("deprecation")
-    private static Intent intentWith(Map<String, Object> values) {
-        Intent intent = mock(Intent.class);
-        Bundle extras = mock(Bundle.class);
-        when(intent.getExtras()).thenReturn(extras);
-        when(intent.hasExtra(anyString())).thenAnswer(
-                invocation -> values.containsKey(invocation.getArgument(0)));
-        when(extras.get(anyString())).thenAnswer(
-                invocation -> values.get(invocation.getArgument(0)));
-        when(extras.keySet()).thenReturn(values.keySet());
-        return intent;
+    @Test public void nonsenseIsNoPlace()
+    {
+        assertEquals(-1, ExternalResumeIntent.readLaunchPosition(null));
+        assertEquals(-1, ExternalResumeIntent.readLaunchPosition(new Intent()));
+        assertEquals(-1, ExternalResumeIntent.readLaunchPosition(new Intent().putExtra("position", "61000")));
+        assertEquals("longer than any film", -1,
+                     ExternalResumeIntent.readLaunchPosition(new Intent().putExtra("position", 1L << 40)));
+        assertFalse(ExternalResumeIntent.hasValidLaunchPosition(new Intent().putExtra("position", 0)));
+    }
+
+    /** "From the start" is an order too: it must not be taken for a launch that says nothing. */
+    @Test public void theStartIsStillAPlace()
+    {
+        assertTrue(ExternalResumeIntent.hasPositionExtra(new Intent().putExtra("position", 0)));
+        assertFalse(ExternalResumeIntent.hasPositionExtra(new Intent()));
+        assertFalse(ExternalResumeIntent.hasPositionExtra(null));
+    }
+
+    @Test public void theLogNeverHoldsLoginsOrAddresses()
+    {
+        Bundle headers = new Bundle();
+        headers.putString("Authorization", "Bearer harbour");
+        Intent launch = new Intent(Intent.ACTION_VIEW, Uri.parse("https://anna:harbour@films.test/a.mkv?token=harbour"))
+            .putExtra("headers", headers)
+            .putExtra("token", "harbour")
+            .putExtra("position", 61_000)
+            .putExtra("startfrom", "harbour");
+        String line = ExternalResumeIntent.describeForTrace(launch);
+        assertFalse(line, line.contains("harbour"));
+        assertFalse(line, line.contains("films.test"));
+        assertEquals("action=android.intent.action.VIEW dataScheme=https extras=[headers(Bundle), "
+                         + "position(Integer)=61000, startfrom(String)=<invalid>, token(String)]",
+                     line);
+        assertEquals("intent=null", ExternalResumeIntent.describeForTrace(null));
     }
 }
