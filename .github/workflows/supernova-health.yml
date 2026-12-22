@@ -94,8 +94,7 @@ jobs:
           set -euo pipefail
           cd nova/Video
           ./gradlew assembleNoamazonRelease -PfoundationVerify -PsupernovaQa -Puniversal --no-daemon \
-            --no-configuration-cache --max-workers=4 -x :FileCoreLibrary:ndkBuild -x :MediaLib:ndkBuild \
-            -x lintVitalNoamazonRelease -x lintVitalReportNoamazonRelease -x lintVitalAnalyzeNoamazonRelease
+            --no-configuration-cache --max-workers=4 -x :FileCoreLibrary:ndkBuild -x :MediaLib:ndkBuild
           # A key made here and thrown away with this machine: only its own emulator ever takes this APK
           keytool -genkeypair -keystore "$RUNNER_TEMP/throwaway.jks" -storepass throwaway -alias emulator -keyalg RSA \
             -dname "CN=Emulator only" -validity 2

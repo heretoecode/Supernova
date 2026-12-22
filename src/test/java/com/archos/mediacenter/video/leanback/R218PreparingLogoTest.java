@@ -164,7 +164,7 @@ public class R218PreparingLogoTest
 
     private static OkHttpClient client()
     {
-        return ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "HTTP");
+        return OfficialTitleArtwork.Web.HTTP;
     }
 
     private static void drain(String name) throws Exception

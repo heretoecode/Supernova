@@ -41,7 +41,7 @@ public class OfficialTitleBindingTest {
     @Before
     public void setup() throws Exception {
         // R218 fetches a missing logo for next time: without this a build machine asked the real TMDB for it.
-        okhttp3.OkHttpClient client = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "HTTP");
+        okhttp3.OkHttpClient client = OfficialTitleArtwork.Web.HTTP;
         realInterceptors = client.interceptors();
         ReflectionHelpers.setField(client, "interceptors", List.<okhttp3.Interceptor>of(chain -> {
             throw new IOException("No network in this test");
@@ -69,7 +69,7 @@ public class OfficialTitleBindingTest {
     @After
     public void teardown() throws Exception {
         settle();
-        okhttp3.OkHttpClient client = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "HTTP");
+        okhttp3.OkHttpClient client = OfficialTitleArtwork.Web.HTTP;
         ReflectionHelpers.setField(client, "interceptors", realInterceptors);
         host.pause().stop().destroy();
         Locale.setDefault(previous);
@@ -223,7 +223,7 @@ public class OfficialTitleBindingTest {
 
     @Test
     public void failedImageDownloadDoesNotNegativeCacheTheProviderAndSameViewCanRetry() throws Exception {
-        okhttp3.OkHttpClient client = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "HTTP");
+        okhttp3.OkHttpClient client = OfficialTitleArtwork.Web.HTTP;
         var old = client.interceptors();
         AtomicInteger images = new AtomicInteger();
         Bitmap bitmap = Bitmap.createBitmap(24, 8, Bitmap.Config.ARGB_8888);
@@ -270,7 +270,7 @@ public class OfficialTitleBindingTest {
 
     @Test
     public void verifiedAbsentLogoUsesNegativeCacheUntilExpiryAndPlaybackNeverRequestsNetwork() throws Exception {
-        okhttp3.OkHttpClient client = ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "HTTP");
+        okhttp3.OkHttpClient client = OfficialTitleArtwork.Web.HTTP;
         var old = client.interceptors();
         AtomicInteger requests = new AtomicInteger();
         ReflectionHelpers.setField(client, "interceptors", List.<okhttp3.Interceptor>of(chain -> {

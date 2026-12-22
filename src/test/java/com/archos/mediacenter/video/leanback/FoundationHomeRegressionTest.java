@@ -464,7 +464,7 @@ public class FoundationHomeRegressionTest {
         init();
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         okhttp3.OkHttpClient http =
-            ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "HTTP");
+            OfficialTitleArtwork.Web.HTTP;
         var old = http.interceptors();
         ReflectionHelpers.setField(http, "interceptors",
             List.<okhttp3.Interceptor>of(
@@ -527,7 +527,7 @@ public class FoundationHomeRegressionTest {
         init();
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         okhttp3.OkHttpClient http =
-            ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "HTTP");
+            OfficialTitleArtwork.Web.HTTP;
         var old = http.interceptors();
         ReflectionHelpers.setField(http, "interceptors",
             List.<okhttp3.Interceptor>of(

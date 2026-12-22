@@ -47,7 +47,7 @@ public final class OfficialTitleArtwork {
     private static final Map<TextView, String> ANSWERS = Collections.synchronizedMap(new WeakHashMap<>());
 
     /** R292: made by the first download, on its worker; making it takes time that Home's first picture was paying. */
-    private static final class Web {
+    static final class Web {
         static final OkHttpClient HTTP = new OkHttpClient.Builder()
                                              .connectTimeout(5, TimeUnit.SECONDS)
                                              .readTimeout(7, TimeUnit.SECONDS)

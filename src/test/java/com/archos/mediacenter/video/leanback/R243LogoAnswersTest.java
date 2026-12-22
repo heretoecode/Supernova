@@ -92,7 +92,7 @@ public class R243LogoAnswersTest
     /** The app's one network client: its interceptors are swapped, as OfficialTitleBindingTest does. */
     private static OkHttpClient client()
     {
-        return ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "HTTP");
+        return OfficialTitleArtwork.Web.HTTP;
     }
 
     private void settle() throws Exception

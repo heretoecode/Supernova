@@ -1,6 +1,6 @@
 name: Supernova 0.157 unsigned conformance
 # The app of this branch, its libraries at the commits in libraries.json and the engine pinned in
-# engine-supernova159.release.json. Checks the APK is 0.160.4 (1616).
+# engine-supernova159.release.json. Checks the APK is 0.160.5 (1617).
 on:
   push:
     branches: [claude/supernova-github-access-yfhe89]
@@ -67,6 +67,7 @@ jobs:
               "$JAVA_HOME/bin/jstack" "$pid" || true
             done ) 2>&1 | tee "$GITHUB_WORKSPACE/test-thread-dumps.txt" &
           ./gradlew foundationDependencyInventory testNoamazonReleaseUnitTest :MediaLib:testReleaseUnitTest :FileCoreLibrary:testReleaseUnitTest lintNoamazonRelease assembleNoamazonRelease --continue \
+            supernovaCoverage -I .github/build/coverage.gradle \
             -PfoundationVerify -PsupernovaQa -Puniversal -Parm64only --no-daemon --no-build-cache --no-configuration-cache --max-workers=4 -x :FileCoreLibrary:ndkBuild -x :MediaLib:ndkBuild 2>&1 | tee build/supernova155-conformance.log
           # The P45 design comparison's test needs Pillow; the runner's Python no longer ships it (3 Dec).
           python3 -m pip install --quiet pillow 2>/dev/null || python3 -m pip install --quiet --break-system-packages pillow
@@ -81,20 +82,22 @@ jobs:
           # 0.159.1 item 11: build and lint warnings may only go down (docs/0.159/RATCHETS.json).
           python3 tools/ratchets.py --build-log build/supernova155-conformance.log \
             --lint 'build/reports/lint-results*.xml' | tee build/ratchets.txt
+          # 0.160.5 item 4: the share of the code the tests run may only go up (docs/0.160/COVERAGE.json).
+          python3 tools/coverage_figures.py --least 40 | tee build/coverage.txt
           mapfile -t apks < <(find build/outputs/apk/noamazon/release -maxdepth 1 -name '*.apk')
           test "${#apks[@]}" = 1
           analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
           test "$("$analyzer" manifest application-id "${apks[0]}")" = app.supernova.player
-          test "$("$analyzer" manifest version-name "${apks[0]}")" = 0.160.4
-          test "$("$analyzer" manifest version-code "${apks[0]}")" = 1616
+          test "$("$analyzer" manifest version-name "${apks[0]}")" = 0.160.5
+          test "$("$analyzer" manifest version-code "${apks[0]}")" = 1617
           python3 .github/build/verify-supernova155-native-apk.py --apk "${apks[0]}" --evidence "$RUNNER_TEMP/engine-evidence/packaging-inputs.json" | tee build/native155-apk.txt
           mkdir -p "$GITHUB_WORKSPACE/delivery"
-          cp "${apks[0]}" "$GITHUB_WORKSPACE/delivery/Supernova_0.160.4_unsigned.apk"
+          cp "${apks[0]}" "$GITHUB_WORKSPACE/delivery/Supernova_0.160.5_unsigned.apk"
           python3 - "$GITHUB_WORKSPACE/delivery" <<'PYREC'
           import glob,hashlib,json,subprocess,sys
           import xml.etree.ElementTree as ET
           from pathlib import Path
-          d=Path(sys.argv[1]);apk=d/'Supernova_0.160.4_unsigned.apk'
+          d=Path(sys.argv[1]);apk=d/'Supernova_0.160.5_unsigned.apk'
           def suite(pattern):
               t=f=e=s=0;classes=set()
               for x in glob.glob(pattern,recursive=True):
@@ -107,7 +110,7 @@ jobs:
           lint_errors=0
           for x in glob.glob('build/reports/lint-results*.xml'):
               lint_errors+=sum(1 for i in ET.parse(x).getroot().iter('issue') if i.get('severity') in ('Error','Fatal'))
-          rec={'schema':1,'version_name':'0.160.4','version_code':1616,'application_id':'app.supernova.player',
+          rec={'schema':1,'version_name':'0.160.5','version_code':1617,'application_id':'app.supernova.player',
                'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                'signed':False,'apk_sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),'apk_bytes':apk.stat().st_size,
                'unit':{k:app[k] for k in ('tests','failures','errors','skipped')},'unit_classes':app['classes'],
@@ -118,6 +121,13 @@ jobs:
                'engine_apk_check':Path('build/native155-apk.txt').read_text()}
           (d/'unsigned-conformance.json').write_text(json.dumps(rec,indent=2)+'\n');print(json.dumps({k:v for k,v in rec.items() if k!='unit_classes'},indent=2))
           PYREC
+      - name: Every page looks as approved (0.160.5 item 1)
+        if: always()
+        run: |
+          set -euo pipefail
+          cd nova/Video
+          test -d build/reports/preview-ui || { echo "The tests drew nothing; see the step above"; exit 1; }
+          python3 tools/page_pictures.py | tee build/page-pictures.txt
       - name: Deeper code scanners (0.160.3 item 4; report-only, the counts may only go down)
         if: always()
         continue-on-error: true
@@ -165,6 +175,11 @@ jobs:
             nova/Video/build/test-results/**
             nova/Video/build/reports/lint-results*.*
             nova/Video/build/reports/preview-ui/**
+            nova/Video/build/reports/settings-0143/**
+            nova/Video/build/page-pictures/**
+            nova/Video/build/page-pictures.txt
+            nova/Video/build/coverage.txt
+            nova/Video/build/reports/coverage/**
             nova/MediaLib/build/test-results/**
             nova/FileCoreLibrary/build/test-results/**
             nova/libraries-receipt.json
