@@ -188,10 +188,10 @@ public class Supernova141UiTest {
                     list.scrollToPosition(position);
                     settle(pages);
                     View item = manager.findViewByPosition(position);
-                    assertNotNull(item);
-                    // The card can be re-bound while its poster arrives (failed three runs in four on 9-10 Dec):
-                    // find it again and ask once more, so the test measures the settling, not that race.
-                    boolean focused = item.requestFocus();
+                    // The card can be re-bound while its poster arrives (failed three runs in four on 9-10 Dec), or not
+                    // be laid out yet on a busy machine (22 Dec): find it again and ask once more, so the test
+                    // measures the settling, not that race.
+                    boolean focused = item != null && item.requestFocus();
                     for (int retry = 0; retry < 5 && !focused; retry++) {
                         settle(pages);
                         item = manager.findViewByPosition(position);
