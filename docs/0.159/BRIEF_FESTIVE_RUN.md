@@ -251,6 +251,28 @@ Commits say "Part of #n"; the issues close when the features join a signed build
 The owner may still change the drawings when they check them; note anything the sheet leaves open as a judgement
 call so it is easy to change.
 
+## The deep audit, at the highest thinking level (owner, 22 Dec 2026)
+
+Last of all, once 0.160.1–0.160.5 are signed and all seven features are green on `claude/features-0161`.
+**First stop once:** one short message to the owner ("Ready for the deep audit: switch this session to max
+thinking and say continue"); book no `send_later`, end the turn. On "continue":
+
+1. **Scope:** everything written in this run: the working branch since 0.159.4 and the whole of
+   `claude/features-0161`; older code only where new code calls into it.
+2. **Bug hunt:** the 0.160.1 checklist (`docs/0.160/AUDIT.md`) again, plus for the features: database changes and
+   their tests (users and tags, folder rules), the transfer engine (power cut, full disk, a connection dropping
+   mid-copy, two copies of one file, standby), Android's home-screen rows (permission refused, titles gone, user
+   switched), onboarding's every path (Back on every step, nothing set up, restore instead).
+3. **Memory and leaks:** the emulator walk and leak finder from 0.160.3 over the new pages; anything kept after its
+   page closes is fixed; memory per page before and after in the done checklist.
+4. **Speed and optimisation:** new code on the main thread (strict mode), database reads without an index, work
+   repeated per frame or per row, pictures decoded too big; before and after numbers.
+5. **Simplify:** duplicated code between features joined up; dead code removed; the ratchets only go down.
+
+Each finding becomes an issue (CLAUDE.md › GitHub Issues), fixed with a test that failed before. Fixes on the working
+branch are signed as **0.160.6**; fixes on the features branch stay there (not signed). The audit's report goes in
+`docs/0.160/DEEP_AUDIT.md`. Then the final report.
+
 ## At the very end
 
 After step 4's stop message and the owner's word: the final report (what was built in all four, what is not proven,
