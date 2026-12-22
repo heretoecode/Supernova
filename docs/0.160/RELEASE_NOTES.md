@@ -25,7 +25,7 @@ Step 4 of `docs/0.159/BRIEF_FESTIVE_RUN.md`: the bug hunt and spring clean. Ever
 - The player stops listening to the library when it closes, and closes files properly when a share drops
 
 **Under the bonnet**
-- About BUILD_LINES lines of old code, texts, pictures and scripts removed; warnings down from 1,369 to LINT_COUNT
+- About 24,000 lines of old code, texts, pictures and scripts removed; warnings down from 1,369 to about 720
 - Every source file now has one statement per line
 
-**From NOVA:** NOVA_LINE
+**From NOVA:** nothing new since 0.159.6 (checked 22 Dec)
