@@ -290,6 +290,18 @@ audit runs over this one code base.
 
 ## The deep audit, at the highest thinking level (owner, 22 Dec 2026)
 
+**Change (owner, 22 Dec, late):** the owner switches the session to max **before** 0.161's tests finish, so there is
+no stop and no "continue": finish 0.161 (green conformance, sign, release notes, What's New, walkthrough, `main`
+forward), then go straight into the audit below. Leave the hourly nudge on. If the usage limit stops the run, book a
+`send_later` for just after the reset time it names (CLAUDE.md › Usage limit) with "Carry on with the deep audit".
+
+**The audit ledger (owner, 22 Dec):** `docs/0.160/DEEP_AUDIT.md` starts with an **Audited** table: the commit audited
+(the signed 0.161 source), the date, and per area (Home, Details, Search, Player, Files, Settings, users and tags,
+Transfers, screensaver, onboarding, Trakt row, network statistics, home-screen rows, diagnostics, engine glue) the
+checks done. **Later features get a delta audit, not a whole one:** before each later feature build is signed, audit
+`git diff <last audited commit>..HEAD` with the same 21 checks, plus anything the diff touches, then add a row. A
+whole audit is redone only when the owner asks.
+
 Last of all, once 0.161 (everything merged) is signed. The audit
 also covers 0.160.6's diagnostics code, and reads the reports its own emulator runs produce.
 **The whole audit runs at max thinking (owner, 22 Dec 2026).** Stop only when everything else is finished and every
@@ -325,6 +337,21 @@ the hourly nudge must not restart the audit at the old level, so pause that sche
 13. **Odd names:** emoji, accents, very long names, brackets and duplicate names through every new page and the
     transfer copier.
 14. **Second opinion:** the code-review and security-review tools over the whole change, after the checks above.
+15. **Pulled out from under it (owner, 22 Dec):** Android closing Supernova in the background ("Don't keep
+    activities" and a killed process) on every page and in the player; it comes back where it was. Power cut halfway
+    through a scan, a backup, a copy and a database write: nothing half-written breaks the next start.
+16. **A poor connection, not just none:** slow (1 Mb/s), dropping out, the server going away mid-film and coming
+    back; SFTP and SMB reconnect by themselves, and every wait says what it is waiting for.
+17. **The TV and amplifier:** the TV switched off and on during play, the amplifier off mid-film, the refresh rate
+    changing, HDMI unplugged; the player pauses or recovers, never hangs (code review where the emulator can't).
+18. **Remote walk:** every page reached with the remote alone; no focus trap, Back always leads somewhere sensible,
+    focus never lost or landing in the top bar unasked (RULES), on the new pages above all.
+19. **Sitting idle:** an hour on Home and an hour paused: CPU, network and memory should be near flat (no loops,
+    polling or wake locks left running), as the Shield is always on.
+20. **Sheets against the code:** each page sheet's action list checked against what the code does; any drift fixed
+    in the code, or listed for the owner where the sheet may be wrong.
+21. **Libraries and tests:** outdated or vulnerable libraries, unused code and resources (APK size), and tests that
+    can't fail (no real check) or fail now and then (flaky): fixed or listed.
 
 Each finding becomes an issue (CLAUDE.md › GitHub Issues), fixed with a test that failed before. Fixes on the working
 fixes are signed as **0.161.1**. The audit's report goes in
