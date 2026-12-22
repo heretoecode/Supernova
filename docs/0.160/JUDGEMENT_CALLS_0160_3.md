@@ -19,3 +19,6 @@ Made without stopping for questions. Each can be changed.
     commit of NOVA's file library. Only that library's C code (`jni`) is in the engine, and it hasn't changed, so the
     build now checks exactly that and stops if it ever differs. The engine you play films with stays the one from
     0.159.6, and your playback check of it holds for this build too.
+11. **Adding a local folder or pressing Scan library now reads every local folder in full,** once Android has looked
+    through them. It is the same read as at every start, so nothing new happens to your files; it takes a little longer
+    than waiting for Android to report a change, but it can't miss a folder.

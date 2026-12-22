@@ -10,8 +10,11 @@ in `JUDGEMENT_CALLS_0160_3.md`.
 - A show, its seasons and episodes, a folder and a title's other copies are looked up instead of searched for among
   every file: 10 to 75 times quicker in a library of 10,000 videos
 - Home keeps only the pictures near you in memory; heroes you have passed leave it
+- Pages no longer go to the disk for your settings each time one opens; saving your own library page doesn't wait for it
 
 **Fixes**
+- A local folder whose films Android already knew about is read as soon as you add it, or when you press Scan library;
+  before, it could stay empty until something in it changed
 - A folder on a media server no longer waits for ever, or closes the page, when the server answers oddly or has gone
 - Folders on Windows shares and SFTP list even when an entry comes without all its details
 - A copy that breaks half-way, and a drive that refuses a subtitle, leave nothing open
