@@ -19,7 +19,9 @@ who's watching). NOVA's old `ChannelManager` stays switched off (0.159.1); this 
   30 min otherwise (Android's background job), never on the drawing thread.
 - Play Next: a title is added when started (over 2 min, under 90%), updated on stop, removed when finished, when
   hidden, or when its file leaves the library; a series shows its next episode.
-- Artwork: the 16:9 backdrop with the artwork edge baked in; title and "S1 E6 · 38 min left" / "Film" / "TV show".
+- Artwork (owner, 22 Dec): the 16:9 backdrop with a **dark fade baked into its lower part** (as Home's cards do),
+  so white words stay readable on light artwork, and more room under the title (`04` re-rendered). Android's
+  launcher draws the words itself, so the fade lives in the picture Supernova sends; title and "S1 E6 · 38 min left" / "Film" / "TV show".
 - Users: "Rows for" follows who watched last by default; switching user refreshes rows and Play Next.
 - A title opened from the home screen that no longer exists opens Home with the notice "That title isn't in your
   library any more".

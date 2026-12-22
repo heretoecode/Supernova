@@ -61,7 +61,8 @@ function transfers(o) {
     return s;
   };
   h += sec('warn', 'Needs your OK') + row({ thumb: A[1], t: 'Dune: Part Two · 62 GB',
-    s: 'Paused: would leave 31 GB, under the 10% you keep free', pill: 'Needs your OK', f: o.focus === 'ok',
+    s: o.focus === 'ok' ? 'Paused: would leave 31 GB free' : 'Paused: would leave 31 GB, under the 10% you keep free',
+    pill: 'Needs your OK', f: o.focus === 'ok', tw: o.focus === 'ok' ? 420 : 740,
     btns: [['check', 'Copy anyway'], ['folder', 'Choose another folder'], ['x', 'Cancel']] });
   y += 64;
   const boosted = o.focus === 'boosted';

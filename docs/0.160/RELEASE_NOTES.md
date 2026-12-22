@@ -39,8 +39,8 @@ changes, except as fixes. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDG
 
 ## 0.160.4 (code 1616) — SIGNED_LINE_0160_4
 
-Diagnostics that see more (`docs/0.159/BRIEF_FESTIVE_RUN.md`). Nothing on screen changes; everything here is in the
-report. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_4.md`.
+Diagnostics that see more (`docs/0.159/BRIEF_FESTIVE_RUN.md`). Nothing on screen changes: everything here is in the
+report, apart from one fix. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_4.md`.
 
 **The report now says**
 - What changed since your last report: better, worse and new
@@ -50,7 +50,14 @@ report. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_4
 - Each connection on its own: speed, response time, reconnects and errors, by number and never by name or address
 - Each USB drive on its own: speed and read errors, from normal reading only
 
-## 0.160.3 (code 1615) — SIGNED_LINE_0160_3
+**Fix**
+- On a brand-new install, the folders and servers you add in Files are looked in straight away; before, they were kept
+  but never scanned. Folders put back by a restore are looked in from the next start (R293)
+
+## 0.160.3 (code 1615) — signed 22 Dec 2026: the health check
+
+Signed by run 51063930072 from conformance run 51054105104 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 The health check: tools did the looking this time (`docs/0.159/BRIEF_FESTIVE_RUN.md`). Nothing on screen changes, except
 as fixes. What was found and what is left is in `HEALTH_CHECK_0160_3.md`; proof in `DONE_CHECKLIST.md`; judgement calls
@@ -71,7 +78,7 @@ in `JUDGEMENT_CALLS_0160_3.md`.
 - Several rare crashes when an answer was missing (Trakt with no history, an unknown language, a new collection)
 
 **Tidy-up**
-- Code, layouts and pictures nothing used are gone: APK_LINE
+- Code, layouts and pictures nothing used are gone: the APK is 0.3 MB smaller (29.0 to 28.8 MB)
 - All 127 libraries checked for known security faults: none that isn't already mended
 
 ## 0.160.2 (code 1614) — signed 22 Dec 2026: logos, spoilers and subtitles

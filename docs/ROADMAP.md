@@ -22,8 +22,8 @@ those; then they are built. Not done earlier, so nothing is approved twice.
 "2026-12-21 …" and "2026-12-22 …"), network statistics and the home-screen rows drawn 22 Dec), approved ahead of the owner's look at the mock-ups;
 small adjustments may follow.
 Being built by the festive run on `claude/features-0161` in this order: onboarding, Trakt list row, screensaver,
-Media Transfers, users and tags, network statistics, the Shield home-screen rows. They join the app as **0.161** once the owner's walkthrough of 0.160.x says the base
-is solid. Issues #103–#107, milestone 0.161.
+Media Transfers, users and tags, network statistics, the Shield home-screen rows. **Merged into one code base and signed as 0.161 (owner, 22 Dec)**, then the deep
+audit runs over everything. Issues #103–#107, milestone 0.161.
 
 - **Onboarding** — `docs/design/pages/ONBOARDING.md`, mock-ups `onboarding-v4/tv/01`–`10` (approved 30 Nov);
   redrawn `onboarding-v5/tv/01`–`10`, `06b` (21 Dec, to check).

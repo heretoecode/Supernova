@@ -29,6 +29,8 @@
       "The report opens with what got better, worse or is new since your last one",
       "It says why the app was closed each time, even when the app never saw it",
       "Each play, each connection and each USB drive has its own line, by number and never by name",
+   "### Files",
+   "On a new install, the folders you add are looked in straight away",
       "## 0.160.3 (22 Dec 2026): the health check",
       "### Library pages",
       "Shows, seasons, episodes and folders are looked up much quicker in a large library",
