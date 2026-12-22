@@ -8,7 +8,7 @@ in `JUDGEMENT_CALLS_0160_3.md`.
 
 **Speed**
 - A show, its seasons and episodes, a folder and a title's other copies are looked up instead of searched for among
-  every file: 10 to 70 times quicker in a library of 10,000 videos
+  every file: 10 to 75 times quicker in a library of 10,000 videos
 - Home keeps only the pictures near you in memory; heroes you have passed leave it
 
 **Fixes**
