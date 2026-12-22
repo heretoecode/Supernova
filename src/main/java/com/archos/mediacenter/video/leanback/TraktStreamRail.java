@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback;
 
 import android.app.Activity;
+import android.content.Context;
 import android.net.Uri;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
@@ -8,6 +9,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 import com.archos.mediacenter.video.leanback.details.PreviewLandscapeCard;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
+import com.archos.mediacenter.video.leanback.trakt.TraktRows;
 import com.archos.mediacenter.video.leanback.trakt.TraktRows.Stream;
 import com.archos.mediacenter.video.streaming.PreviewProviderIcons;
 import com.archos.mediacenter.video.streaming.StreamingActions;
@@ -15,6 +17,7 @@ import com.archos.mediacenter.video.streaming.StreamingRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * The cards of a Trakt list row on Home (TRAKT_ROW.md {@code tv-v4/05}): the one row card with the title's picture and
@@ -46,6 +49,41 @@ final class TraktStreamRail extends RecyclerView.Adapter<TraktStreamRail.Holder>
     List<Stream> streams()
     {
         return streams;
+    }
+
+    /**
+     * The titles {@code row} shows: those of its list you can stream and don't have, from its last check. None while
+     * Where to watch is off. {@code checked} runs when the day's new check is done.
+     */
+    static List<Stream> titles(Context context, PreviewHomeRows.Row row, PreviewLibraryLoader.Snapshot library,
+                               boolean loaded, Runnable checked)
+    {
+        List<Stream> shown = new ArrayList<>();
+        if (!StreamingRepository.enabled(context))
+        {
+            return shown;
+        }
+        Set<String> owned = TraktListWindow.owned(library);
+        if (loaded)
+        {
+            TraktRows.check(context, row.id, row.list, row.yours, row.maximum, owned, checked);
+        }
+        TraktRows.Found kept = TraktRows.kept(context, row.id);
+        for (Stream stream : kept == null ? List.<Stream>of() : kept.streams())
+        {
+            if (!owned.contains(stream.kind() + ":" + stream.tmdb()) && shown.size() < row.maximum)
+            {
+                shown.add(stream);
+            }
+        }
+        return shown;
+    }
+
+    /** Where to watch, your country or your services changed: Home's Trakt rows show other titles, or hide. */
+    static boolean dependsOn(String key)
+    {
+        return key.equals(StreamingRepository.ENABLED) || key.equals("streaming_country")
+            || key.startsWith("streaming_providers_");
     }
 
     /** New titles in place, so the card the remote is on stays where it is. */

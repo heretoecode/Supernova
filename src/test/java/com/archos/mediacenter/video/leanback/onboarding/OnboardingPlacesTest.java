@@ -7,6 +7,7 @@ import android.app.Application;
 import android.content.Context;
 import android.net.Uri;
 
+import com.archos.environment.ArchosUtils;
 import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase;
 import com.archos.mediacenter.video.leanback.files.FilesPage;
 
@@ -33,6 +34,7 @@ public class OnboardingPlacesTest
     public void app()
     {
         context = RuntimeEnvironment.getApplication();
+        ArchosUtils.setGlobalContext(context);
         Onboarding.restartForTest();
     }
 

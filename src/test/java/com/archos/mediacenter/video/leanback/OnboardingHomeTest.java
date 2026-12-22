@@ -16,6 +16,7 @@ import android.widget.TextView;
 
 import androidx.preference.PreferenceManager;
 
+import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.leanback.adapter.object.Box;
 import com.archos.mediacenter.video.leanback.onboarding.Onboarding;
 import com.archos.mediacenter.video.leanback.onboarding.OnboardingTestAccess;
@@ -65,6 +66,7 @@ public class OnboardingHomeTest
     public void freshInstall()
     {
         app = RuntimeEnvironment.getApplication();
+        ArchosUtils.setGlobalContext(app);
         preferences = PreferenceManager.getDefaultSharedPreferences(app);
         preferences.edit().clear().commit();
         PreviewAsyncFixtures.offlineTransport();
@@ -297,7 +299,12 @@ public class OnboardingHomeTest
         press("favSubLang");
         Dialog list = ShadowDialog.getLatestDialog();
         assertNotNull("The shared choice list opens", list);
-        PreviewPagesTest.findText(list.getWindow().getDecorView(), "French").performClick();
+        View french = PreviewPagesTest.findText(list.getWindow().getDecorView(), "French");
+        while (!french.isClickable())
+        {
+            french = (View) french.getParent();
+        }
+        french.performClick();
         settle();
         assertEquals("fr", preferences.getString("favSubLang", "").substring(0, 2));
         assertEquals("favSubLang", focused());

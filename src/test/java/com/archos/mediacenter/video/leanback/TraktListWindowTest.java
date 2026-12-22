@@ -148,7 +148,16 @@ public class TraktListWindowTest
 
     private void key(int key)
     {
-        window().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
+        boolean taken = window().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
+        int way = key == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT
+            : key == KeyEvent.KEYCODE_DPAD_RIGHT ? View.FOCUS_RIGHT : 0;
+        // An arrow nothing takes moves the remote; on the TV the window does that, which this test has none of.
+        if (!taken && way != 0)
+        {
+            View next = window().getCurrentFocus().focusSearch(way);
+            assertNotNull(next);
+            next.requestFocus();
+        }
         window().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
         settle();
     }

@@ -1108,6 +1108,12 @@
             </intent-filter>
         </service>
 
+        <!-- Media Transfers: copies to this device go on while the TV is asleep. -->
+        <service
+            android:name=".transfers.TransferService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <service android:name="com.archos.mediascraper.AutoScrapeService"/>
             <!-- android:foregroundServiceType="dataSync"/>-->
         <service android:name="com.archos.mediascraper.AllCollectionScrapeService"/>

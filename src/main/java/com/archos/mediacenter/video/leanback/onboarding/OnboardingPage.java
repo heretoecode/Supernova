@@ -5,6 +5,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.view.FocusFinder;
 import android.view.View;
 import android.widget.FrameLayout;
 
@@ -209,8 +210,9 @@ public final class OnboardingPage extends FrameLayout
         {
             return true;
         }
-        View above = focus.focusSearch(View.FOCUS_UP);
-        return above == null || above == focus || !inside(above);
+        // Looked for on this page alone: the pages' own search asks this method where Up leads, and would go round.
+        View above = FocusFinder.getInstance().findNextFocus(this, focus, View.FOCUS_UP);
+        return above == null || above == focus;
     }
 
     private boolean inside(View view)

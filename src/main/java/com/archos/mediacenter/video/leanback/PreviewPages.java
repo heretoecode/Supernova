@@ -9,11 +9,7 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.ColorFilter;
-import android.graphics.Paint;
-import android.graphics.PixelFormat;
 import android.graphics.Rect;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Parcelable;
@@ -35,8 +31,6 @@ import com.archos.mediacenter.video.leanback.adapter.GenericNetworkShortcutMappe
 import com.archos.mediacenter.video.leanback.adapter.NetworkShortcutMapper;
 import com.archos.mediacenter.video.leanback.adapter.object.Box;
 import com.archos.mediacenter.video.leanback.adapter.object.Shortcut;
-import com.archos.mediacenter.video.leanback.onboarding.Onboarding;
-import com.archos.mediacenter.video.leanback.onboarding.OnboardingPage;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
 import com.archos.mediacenter.video.leanback.trakt.TraktRows;
 import com.archos.mediacenter.video.player.PlayerActivity;
@@ -137,7 +131,26 @@ public final class PreviewPages extends FrameLayout {
     private int tab;
     private PreviewNetworkWorkspace sharedBrowser, networkBrowser, homeSetupBrowser;
     /** Setting up, on Home in place of the hero and rows (ONBOARDING.md); made once and kept while Home is. */
-    private OnboardingPage onboarding;
+    private final HomeSetUp setUp = new HomeSetUp(new HomeSetUp.Host() {
+        @Override
+        public void openFiles() {
+            PreviewPages.this.openFiles();
+        }
+
+        @Override
+        public void focusTopBar() {
+            TopNavigation bar = topNavigation();
+            if (bar != null)
+                bar.focusSelectedTab();
+        }
+
+        @Override
+        public void finished() {
+            render("set_up_finished");
+            removeCallbacks(importRefresh);
+            post(importRefresh);
+        }
+    });
     private final FocusAnchor[] anchors = new FocusAnchor[4];
     private final Parcelable[] scrollStates = new Parcelable[4];
     /** Each tab's hero position, so coming back shows the same title (focus audit F3). */
@@ -399,8 +412,8 @@ public final class PreviewPages extends FrameLayout {
             return sharedBrowser.browser().focusOverview();
         if (restoringFocus)
             return false;
-        if (settingUp())
-            return onboarding.focusFirst();
+        if (tab == 0 && setUp.on())
+            return setUp.focusFirst();
         if (anchors[tab] != null) {
             holdFocus();
             restoreFocus();
@@ -1051,34 +1064,12 @@ public final class PreviewPages extends FrameLayout {
         return snapshot.movies.isEmpty() && snapshot.shows.isEmpty() && snapshot.recent.isEmpty();
     }
 
-    /** What Home shows in place of its hero and rows until the first titles are in. */
-    enum SetUpHome {
-        STEPS,
-        FINDING,
-        NOTHING_FOUND,
-        OVER
-    }
-
-    /** A scan just asked for takes a moment to say it is running; Home doesn't flicker between the two. */
-    static final long SCAN_BEGINS_MS = 20_000;
-
-    private SetUpHome setUpHome() {
-        if (Onboarding.neededOnHome(getContext()))
-            return SetUpHome.STEPS;
-        if (!loaded || !emptyHome())
-            return SetUpHome.OVER;
-        long since = Onboarding.sinceFinished();
-        if (PreviewLibraryScan.building() || since >= 0 && since < SCAN_BEGINS_MS)
-            return SetUpHome.FINDING;
-        return since >= 0 ? SetUpHome.NOTHING_FOUND : SetUpHome.OVER;
-    }
-
     private final Runnable importRefresh = new Runnable() {
         @Override
         public void run() {
             if (!isAttachedToWindow() || !loaded || !emptyHome())
                 return;
-            if (tab == 0 && (setUpHome() == SetUpHome.FINDING) != homeBuilding)
+            if (tab == 0 && (HomeSetUp.shows(getContext(), true) == HomeSetUp.Shows.FINDING) != homeBuilding)
                 render("first_import_state_changed");
             else
                 postDelayed(this, 1000);
@@ -1087,7 +1078,8 @@ public final class PreviewPages extends FrameLayout {
     private final SharedPreferences.OnSharedPreferenceChangeListener homeSettings = (prefs, key) -> {
         if (key != null && (key.startsWith("preview_featured_") || key.equals("preview_home_rows41") ||
                             key.equals("preview_accent41") || key.equals("hide_watched") ||
-                            key.equals("sort_ignore_articles") || key.equals("supernova_onboarding_complete")))
+                            key.equals("sort_ignore_articles") || key.equals("supernova_onboarding_complete") ||
+                            tab == 0 && TraktStreamRail.dependsOn(key)))
             post(() -> {
                 if (isAttachedToWindow()) {
                     if (key.equals("hide_watched") || key.equals("sort_ignore_articles"))
@@ -1444,7 +1436,7 @@ public final class PreviewPages extends FrameLayout {
             return false;
         Cell cell = cells.get(p);
         if (cell.type == SET_UP)
-            return onboarding.atTop();
+            return setUp.atTop();
         if (tab == 0)
             return cell.type == HERO && item.getTop() >= list.getPaddingTop() ||
                 cell.type == CUSTOMISE && cells.stream().noneMatch(c -> c.type == HERO) &&
@@ -1479,19 +1471,14 @@ public final class PreviewPages extends FrameLayout {
             !list.canScrollVertically(-1);
     }
 
-    /** Home is setting Supernova up (ONBOARDING.md): the page in place of the hero and rows. */
-    private boolean settingUp() {
-        return tab == 0 && onboarding != null && onboarding.isAttachedToWindow();
-    }
-
     /** First launch: the remote starts on Start fresh; false when Home isn't setting up. */
     public boolean focusSetUp() {
-        return settingUp() && onboarding.focusFirst();
+        return tab == 0 && setUp.focusFirst();
     }
 
     public boolean browserBack(Runnable leave) {
         // Back while setting up goes a step back; from Welcome it leaves as Home always does.
-        if (settingUp() && onboarding.back())
+        if (tab == 0 && setUp.back())
             return true;
         // Back from the top bar while Files is inside a folder goes up a level there, never out of the app (F10).
         if (tab == 3 && filesPage != null && filesPage.isShown() && filesPage.back())
@@ -1618,7 +1605,7 @@ public final class PreviewPages extends FrameLayout {
         if (same)
             return;
         files = f;
-        setUpDrives();
+        setUp.drives(files);
         if (sharedBrowser != null)
             sharedBrowser.browser().locations(files, librarySources, savedLocations, section -> {
             });
@@ -1632,31 +1619,6 @@ public final class PreviewPages extends FrameLayout {
 
     static final long STORAGE_SETTLE_MS = 400;
     private final Runnable storageRender = () -> render("storage_changed");
-
-    /**
-     * Approved empty page (0.156 #43, mock-up suggestions/07): one calm line, why the page is empty and one useful
-     * button. Rows and pages are never silently blank.
-     */
-    static final class EmptyPage {
-        final String reason;
-        final String button;
-        final String icon;
-        final Runnable action;
-        /** A quiet line under the button ("More options for your library are in Files and Settings."). */
-        String note = "";
-
-        EmptyPage(String reason, String button, String icon, Runnable action) {
-            this.reason = reason;
-            this.button = button;
-            this.icon = icon;
-            this.action = action;
-        }
-
-        @Override
-        public String toString() {
-            return reason + "|" + button + "|" + note;
-        }
-    }
 
     /** "Make this page your own" (sheet; RULES §23): the same Customise page button the page keeps once set up. */
     private EmptyPage unsetPage() {
@@ -1707,51 +1669,6 @@ public final class PreviewPages extends FrameLayout {
                              "Add your videos", "plus", this::openFiles);
     }
 
-    private void bindEmptyPage(LinearLayout v, String title, EmptyPage page) {
-        v.setOrientation(LinearLayout.VERTICAL);
-        v.setGravity(Gravity.CENTER_HORIZONTAL);
-        v.setPadding(0, dp(48), 0, dp(48));
-        v.setTag("library.empty");
-        ImageView icon = new ImageView(getContext());
-        if ("ring".equals(page.icon)) {
-            // The loading ring (RULES §21): the first scan is running and nothing is found yet.
-            com.archos.mediacenter.video.foundation.DoubleRingDrawable ring =
-                new com.archos.mediacenter.video.foundation.DoubleRingDrawable();
-            icon.setImageDrawable(ring);
-            ring.start();
-        } else {
-            icon.setImageDrawable(new PreviewIcon(page.button == null ? "empty" : page.icon));
-        }
-        v.addView(icon, new LinearLayout.LayoutParams(dp(26), dp(26)));
-        TextView heading = text(title, 21);
-        heading.setTextColor(SupernovaStyle.TEXT);
-        heading.setGravity(Gravity.CENTER);
-        heading.setPadding(0, dp(12), 0, dp(6));
-        v.addView(heading);
-        if (!page.reason.isEmpty()) {
-            TextView reason = text(page.reason, 13);
-            reason.setTextColor(SupernovaStyle.TEXT_SECONDARY);
-            reason.setGravity(Gravity.CENTER);
-            reason.setPadding(0, 0, 0, dp(14));
-            v.addView(reason);
-        } else {
-            v.addView(new View(getContext()), new LinearLayout.LayoutParams(1, dp(8)));
-        }
-        if (page.button == null)
-            return;
-        TextView button = TvButton.create(getContext(), page.button, page.action, false);
-        PreviewIcon.apply(button, page.icon, 14);
-        button.setTag("library.empty.action");
-        v.addView(button, new LinearLayout.LayoutParams(-2, -2));
-        if (!page.note.isEmpty()) {
-            TextView note = text(page.note, 12);
-            note.setTextColor(SupernovaStyle.TEXT_SECONDARY);
-            note.setGravity(Gravity.CENTER);
-            note.setPadding(0, dp(14), 0, 0);
-            v.addView(note);
-        }
-    }
-
     private void header(String title, boolean controls) {
         cells.add(new Cell(HEADER, title, controls));
     }
@@ -1766,26 +1683,12 @@ public final class PreviewPages extends FrameLayout {
         return (List<TraktRows.Stream>)cell.value;
     }
 
-    /**
-     * A Trakt list row (TRAKT_ROW.md): the titles of the list you can stream and don't have, from its last check. The
-     * row hides while there are none, and while Where to watch is off. Checked again once a day.
-     */
+    /** A Trakt list row (TRAKT_ROW.md); hidden while it has no titles, and while Where to watch is off. */
     private void traktRow(PreviewHomeRows.Row row) {
-        if (!com.archos.mediacenter.video.streaming.StreamingRepository.enabled(getContext()))
-            return;
-        Set<String> owned = TraktListWindow.owned(snapshot);
-        if (loaded)
-            TraktRows.check(getContext(), row.id, row.list, row.yours, row.maximum, owned, () -> {
-                if (isAttachedToWindow())
-                    render("trakt_row_checked");
-            });
-        TraktRows.Found kept = TraktRows.kept(getContext(), row.id);
-        if (kept == null)
-            return;
-        List<TraktRows.Stream> shown = new ArrayList<>();
-        for (TraktRows.Stream stream : kept.streams())
-            if (!owned.contains(stream.kind() + ":" + stream.tmdb()) && shown.size() < row.maximum)
-                shown.add(stream);
+        List<TraktRows.Stream> shown = TraktStreamRail.titles(getContext(), row, snapshot, loaded, () -> {
+            if (isAttachedToWindow())
+                render("trakt_row_checked");
+        });
         if (shown.isEmpty())
             return;
         header(row.name, false);
@@ -2171,10 +2074,11 @@ public final class PreviewPages extends FrameLayout {
         int focusedPosition = focusedItem == null ? -1 : list.getChildAdapterPosition(focusedItem);
         Object state = layout.onSaveInstanceState();
         cells.clear();
-        SetUpHome setUp = tab == 0 ? setUpHome() : SetUpHome.OVER;
-        homeBuilding = setUp == SetUpHome.FINDING;
-        if (setUp != SetUpHome.OVER) {
-            cells.add(new Cell(SET_UP, "Set up", setUp));
+        HomeSetUp.Shows setting =
+            tab == 0 ? HomeSetUp.shows(getContext(), loaded && emptyHome()) : HomeSetUp.Shows.OVER;
+        homeBuilding = setting == HomeSetUp.Shows.FINDING;
+        if (setting != HomeSetUp.Shows.OVER) {
+            cells.add(new Cell(SET_UP, "Set up", setting));
         } else if (tab == 0) {
             refreshNextEpisodes();
             if (featured() == null)
@@ -2400,7 +2304,7 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private static String entrySignature(Entry e) {
-        return e.key() + "|" + displayName(e) + "|" + e.backdrop + "|" + e.media.getPosterUri() + "|" + e.secondary +
+        return e.key() + "|" + e.onlineId + "|" + displayName(e) + "|" + e.backdrop + "|" + e.media.getPosterUri() + "|" + e.secondary +
             "|" + e.active + "|" + e.bytes + "|" + e.runtime + "|" + e.year() + "|" + e.resolution + "|" + e.audio +
             "|" + e.codec + "|" + e.hdr + "|" + e.tagline + "|" +
             (e.homeMetadata == null ? ""
@@ -3461,13 +3365,6 @@ public final class PreviewPages extends FrameLayout {
         return null;
     }
 
-    /** A drive was plugged in or taken out, or its size read, while Home is setting up. */
-    private void setUpDrives() {
-        if (tab == 0 && onboarding != null)
-            onboarding.setDrives(com.archos.mediacenter.video.leanback.files.FilesPageData.devicesNow(
-                files, Collections.emptyList(), onboarding::setDrives));
-    }
-
     private void openNetwork() {
         TopNavigation bar = topNavigation();
         if (bar != null)
@@ -3789,7 +3686,8 @@ public final class PreviewPages extends FrameLayout {
                 // R74: centred between the last row's cards and the screen's foot (once scrolled to the end).
                 custom.addOnLayoutChangeListener((b, l, t, r, bottom, ol, ot, or, ob) -> centreCustomise(v, custom));
             } else if (c.type == SET_UP) {
-                setUpLayout(v, (SetUpHome)c.value);
+                wholePage(v);
+                setUp.draw(v, (HomeSetUp.Shows)c.value, list.getPaddingTop(), files);
             } else if (c.type == NETWORK) {
                 networkLayout(v);
             } else if (c.type == SCAN) {
@@ -3819,7 +3717,7 @@ public final class PreviewPages extends FrameLayout {
                     }
                 });
             } else if (c.type == NOTICE && c.value instanceof EmptyPage) {
-                bindEmptyPage(v, c.title, (EmptyPage)c.value);
+                ((EmptyPage)c.value).draw(v, c.title);
             } else if (c.type == NOTICE) {
                 v.setOrientation(LinearLayout.VERTICAL);
                 TextView title = text(c.title, 18);
@@ -3970,53 +3868,8 @@ public final class PreviewPages extends FrameLayout {
                 container.post(PreviewPages.this::requestNetworkEntryFocus);
         }
 
-        /** The whole page under the top bar: the steps, "Finding your videos", or nothing found (ONBOARDING.md). */
-        private void setUpLayout(LinearLayout container, SetUpHome shows) {
-            container.setPadding(0, 0, 0, 0);
-            container.setClipChildren(false);
-            container.setClipToPadding(false);
-            RecyclerView.LayoutParams whole = new RecyclerView.LayoutParams(
-                -1, Math.max(dp(360), getHeight() - list.getPaddingTop() - list.getPaddingBottom()));
-            whole.leftMargin = -list.getPaddingLeft();
-            whole.rightMargin = -list.getPaddingRight();
-            container.setLayoutParams(whole);
-            if (shows == SetUpHome.NOTHING_FOUND) {
-                bindEmptyPage(container, "No videos yet",
-                              new EmptyPage("Nothing was found in the folders you chose.", "Add your videos", "plus",
-                                            PreviewPages.this::openFiles));
-                return;
-            }
-            if (shows == SetUpHome.FINDING) {
-                container.addView(OnboardingPage.finding(getContext(), list.getPaddingTop()),
-                                  new LinearLayout.LayoutParams(-1, -1));
-                return;
-            }
-            if (onboarding == null)
-                onboarding = new OnboardingPage(getContext(), list.getPaddingTop(), new OnboardingPage.Host() {
-                    @Override
-                    public void focusTopBar() {
-                        TopNavigation bar = topNavigation();
-                        if (bar != null)
-                            bar.focusSelectedTab();
-                    }
-
-                    @Override
-                    public void finished() {
-                        render("set_up_finished");
-                        removeCallbacks(importRefresh);
-                        post(importRefresh);
-                    }
-                });
-            if (onboarding.getParent() instanceof ViewGroup)
-                ((ViewGroup)onboarding.getParent()).removeView(onboarding);
-            setUpDrives();
-            container.addView(onboarding, new LinearLayout.LayoutParams(-1, -1));
-        }
-
-        /** The redesigned Files page (step 8 of 0.157); the old screens still open from it. */
-        private void filesLayout(LinearLayout container) {
-            // Files fills the page itself, not a cell inside the old page's padding (F3): the old list's 28 dp each
-            // side is cancelled here and Files keeps the same visible margin on its own, without clipping.
+        /** A page of its own in the list's one cell: no padding, and the list's own margins cancelled. */
+        private void wholePage(LinearLayout container) {
             // R27: no row cushion either (6 dp above and below every row), or the tab row sits 12 px lower than
             // Settings'.
             container.setPadding(0, 0, 0, 0);
@@ -4027,6 +3880,11 @@ public final class PreviewPages extends FrameLayout {
             container.setLayoutParams(whole);
             container.setClipChildren(false);
             container.setClipToPadding(false);
+        }
+
+        /** The redesigned Files page (step 8 of 0.157); it keeps the same visible margin on its own (F3). */
+        private void filesLayout(LinearLayout container) {
+            wholePage(container);
             if (filesPage == null)
                 filesPage = new com.archos.mediacenter.video.leanback.files.FilesPage(getContext());
             if (filesPage.getParent() instanceof ViewGroup)
@@ -4346,56 +4204,5 @@ public final class PreviewPages extends FrameLayout {
                     getContext(), (Video)entry.media, PlayerService.RESUME_NO,
                     false, -1, null, -1);
         });
-    }
-
-    static final class StorageIcon extends Drawable {
-        final Box.ID id;
-        final Paint paint = new Paint(3);
-
-        StorageIcon(Box.ID id) {
-            this.id = id;
-            paint.setColor(0xffb7d7f5);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(1.7f);
-            paint.setStrokeCap(Paint.Cap.ROUND);
-        }
-
-        @Override
-        public void draw(Canvas c) {
-            c.save();
-            c.translate(getBounds().left, getBounds().top);
-            c.scale(getBounds().width() / 32f, getBounds().height() / 32f);
-            if (id == Box.ID.VIDEOS_BY_LISTS) {
-                for (int y = 7; y < 29; y += 8) {
-                    c.drawCircle(4, y, 1, paint);
-                    c.drawLine(10, y, 29, y, paint);
-                }
-            } else if (id == Box.ID.NETWORK) {
-                for (int y = 3; y < 25; y += 14) {
-                    c.drawRoundRect(2, y, 30, y + 10, 2, 2, paint);
-                    c.drawCircle(7, y + 5, 1, paint);
-                }
-            } else {
-                c.drawRoundRect(4, 5, 28, 27, 3, 3, paint);
-                c.drawLine(4, 20, 28, 20, paint);
-                c.drawCircle(23, 24, 1, paint);
-            }
-            c.restore();
-        }
-
-        @Override
-        public void setAlpha(int a) {
-            paint.setAlpha(a);
-        }
-
-        @Override
-        public void setColorFilter(ColorFilter f) {
-            paint.setColorFilter(f);
-        }
-
-        @Override
-        public int getOpacity() {
-            return PixelFormat.TRANSLUCENT;
-        }
     }
 }
