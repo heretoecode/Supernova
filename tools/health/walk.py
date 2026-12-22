@@ -309,15 +309,38 @@ def why_empty():
                   "--where \"_data LIKE '%/Movies/Supernova/%.mkv'\" | wc -l", timeout=60)
     print("Android's own index has", known.strip(), "of the videos", flush=True)
     print(shell(f"appops get {remote.APP} MANAGE_EXTERNAL_STORAGE").strip(), flush=True)
-    ask("report")
+    log = remote.adb("logcat", "-d", "-v", "time", timeout=120).splitlines()
+    words = ("VideoStoreImport", "LocalImport", "local import", "full import", "part import", "copyData", "FATAL",
+             "AndroidRuntime", "ANR in", "am_crash", "tombstoned", "has died", "Killing", "libc    ", "DEBUG   ")
+    told = [line for line in log if any(word in line for word in words) and "libart.so" not in line]
+    for line in told[-120:]:
+        print("  ", line[:300], flush=True)
+    frozen(log)
+    if not ask("report"):
+        return
     with zipfile.ZipFile(io.BytesIO(remote.app_file("health-report.zip"))) as report:
         lines = report.read("events.jsonl").decode(errors="replace").splitlines()
     for line in [line for line in lines if "local_import" in line or '"scan_' in line][-40:]:
         print("  ", line[:900], flush=True)
-    log = remote.adb("logcat", "-d", "-v", "time", timeout=120).splitlines()
-    words = ("VideoStoreImport", "LocalImport", "local import", "full import", "part import", "copyData", "FATAL")
-    for line in [line for line in log if any(word in line for word in words)][-60:]:
-        print("  ", line[:260], flush=True)
+
+
+def frozen(log):
+    """An app that is there but doesn't answer is asked for its threads (Android writes them to its own folder)."""
+    running = shell("pidof " + remote.APP).strip()
+    print("the app's process:", running or "gone", flush=True)
+    own = [line[:200] for line in log if running and f"({running:>5})" in line and " GC " not in line]
+    print("   " + "\n   ".join(own)[-6000:], flush=True)
+    if not running:
+        return
+    remote.adb("root", timeout=60)
+    remote.adb("wait-for-device", timeout=60)
+    time.sleep(3)
+    shell(f"kill -3 {running}")
+    time.sleep(6)
+    threads = shell("cat $(ls -t /data/anr/* | head -1)", timeout=60)
+    for block in threads.split("\n\n"):
+        if '"main"' in block or "com.archos" in block:
+            print("\n".join(block.splitlines()[:32])[:3000], flush=True)
 
 
 if __name__ == "__main__":
