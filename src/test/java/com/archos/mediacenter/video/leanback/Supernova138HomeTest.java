@@ -36,7 +36,6 @@ public class Supernova138HomeTest {
             .clear()
             .putBoolean("supernova_history_migrated", true)
             .putBoolean("supernova_onboarding_complete", true)
-            .putBoolean("supernova_welcome_dismissed", true)
             .commit();
         PreviewAsyncFixtures.offlineTransport();
     }

@@ -1,0 +1,302 @@
+package com.archos.mediacenter.video.leanback;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import android.Manifest;
+import android.app.Application;
+import android.app.Dialog;
+import android.content.SharedPreferences;
+import android.os.Looper;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.preference.PreferenceManager;
+
+import com.archos.mediacenter.video.leanback.adapter.object.Box;
+import com.archos.mediacenter.video.leanback.onboarding.Onboarding;
+import com.archos.mediacenter.video.leanback.onboarding.OnboardingTestAccess;
+import com.archos.mediacenter.video.leanback.settings.BackupFolder;
+import com.archos.mediacenter.video.utils.backup.BackupCategory;
+import com.archos.mediacenter.video.utils.backup.LogicalBackupExporter;
+import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
+import com.squareup.picasso.Picasso;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowDialog;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+
+/** Every onboarding screen and where each press leads (ONBOARDING.md), on the real Home in the real app frame. */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = Application.class, sdk = 28, qualifiers = "w960dp-h540dp-land-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class OnboardingHomeTest
+{
+    @Rule
+    public final TemporaryFolder temporary = new TemporaryFolder();
+
+    private Application app;
+    private SharedPreferences preferences;
+    private ActivityController<TopNavigationTest.Host> host;
+    private PreviewPages pages;
+    private TopNavigation navigation;
+
+    @Before
+    public void freshInstall()
+    {
+        app = RuntimeEnvironment.getApplication();
+        preferences = PreferenceManager.getDefaultSharedPreferences(app);
+        preferences.edit().clear().commit();
+        PreviewAsyncFixtures.offlineTransport();
+        OnboardingTestAccess.appStarted();
+        try
+        {
+            Picasso.get();
+        }
+        catch (IllegalStateException none)
+        {
+            Picasso.setSingletonInstance(new Picasso.Builder(app).build());
+        }
+    }
+
+    @After
+    public void close() throws Exception
+    {
+        if (host != null)
+        {
+            host.pause().stop().destroy();
+        }
+        PreviewAsyncFixtures.drain();
+        OnboardingTestAccess.appStarted();
+    }
+
+    private void open()
+    {
+        host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        pages = new PreviewPages(host.get(), (holder, item) -> {
+        });
+        navigation = new TopNavigation(host.get(), pages, pages::setTab, pages::atTop);
+        host.get().setContentView(navigation);
+        pages.setArtworkListener(navigation::setArtwork);
+        pages.setDiscovery(new PreviewDiscovery());
+        pages.setSnapshot(new PreviewLibraryLoader.Snapshot());
+        pages.setFiles(List.of(new Box(Box.ID.FOLDERS, "Internal storage", 0),
+                               new Box(Box.ID.NETWORK, "Network", 0)));
+        settle();
+        assertTrue("First launch starts on the page", pages.focusSetUp());
+        settle();
+    }
+
+    private void allowAccess()
+    {
+        Shadows.shadowOf(app).grantPermissions(Manifest.permission.READ_EXTERNAL_STORAGE,
+                                               Manifest.permission.WRITE_EXTERNAL_STORAGE);
+    }
+
+    private void settle()
+    {
+        Review0157RenderTest.settle(navigation);
+    }
+
+    private void press(String tag)
+    {
+        View view = pages.findViewWithTag(tag);
+        assertNotNull(tag + " is on the page", view);
+        assertTrue(tag + " takes the remote", view.requestFocus());
+        assertTrue(view.performClick());
+        settle();
+    }
+
+    private void waitFor(String heading) throws Exception
+    {
+        long until = System.currentTimeMillis() + 20_000;
+        while (!heading.equals(heading()) && System.currentTimeMillis() < until)
+        {
+            Thread.sleep(20);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            settle();
+        }
+        assertEquals(heading, heading());
+    }
+
+    private String heading()
+    {
+        return words("onboarding.heading");
+    }
+
+    private String words(String tag)
+    {
+        TextView view = pages.findViewWithTag(tag);
+        return view == null ? null : view.getText().toString();
+    }
+
+    private String focused()
+    {
+        View focus = pages.findFocus();
+        return focus == null ? null : (String) focus.getTag();
+    }
+
+    private void picture(String name) throws Exception
+    {
+        Review0157RenderTest.save(navigation, "onboarding-" + name);
+    }
+
+    @Test
+    public void welcomeStandsInPlaceOfTheHeroAndRowsAndNothingPopsUp() throws Exception
+    {
+        open();
+        assertNotNull(PreviewPagesTest.findText(pages, "Welcome to Supernova"));
+        assertNull("No hero", pages.findViewWithTag("hero:info"));
+        assertNull("No old welcome pop-up", ShadowDialog.getLatestDialog());
+        assertEquals("start", focused());
+        assertTrue("Up reaches the top bar", pages.atTop());
+        picture("01-welcome");
+    }
+
+    @Test
+    public void withoutAccessEveryStepStillCarriesOn() throws Exception
+    {
+        open();
+        press("start");
+        assertEquals("Access to your files", heading());
+        assertEquals("Step 1 of 3", words("onboarding.step"));
+        assertEquals("allow", focused());
+        picture("02-access");
+        press("not_now");
+        assertEquals("Add your videos", heading());
+        assertNotNull(PreviewPagesTest.findText(pages, "Needs access to your files first"));
+        picture("10-add-videos-no-access");
+        press("continue");
+        assertEquals("Languages", heading());
+        press("finish");
+        assertNotNull("Nothing chosen: back to the welcome",
+                      PreviewPagesTest.findText(pages, "Welcome to Supernova"));
+        assertFalse(SupernovaLibraryPolicy.configured(app));
+    }
+
+    @Test
+    public void aFolderChosenIsTickedAndFinishStartsTheScanning() throws Exception
+    {
+        allowAccess();
+        open();
+        press("start");
+        assertEquals("With access there already, Step 1 is skipped", "Add your videos", heading());
+        assertTrue(OnboardingTestAccess.addFolder(app, temporary.newFolder("Movies")));
+        assertTrue("Nothing is scanned yet", Onboarding.holdsScanning());
+        assertFalse(SupernovaLibraryPolicy.configured(app));
+        press("continue");
+        picture("04-languages");
+        assertTrue(pages.browserBack(() -> {
+        }));
+        settle();
+        assertEquals("Back is the step before", "Add your videos", heading());
+        assertNotNull(pages.findViewWithTag("onboarding.tick"));
+        picture("03-add-videos");
+        press("continue");
+        press("finish");
+        assertTrue(SupernovaLibraryPolicy.configured(app));
+        assertFalse(Onboarding.holdsScanning());
+        assertNotNull(pages.findViewWithTag("onboarding.finding"));
+        assertNull("The remote is in the top bar", pages.findFocus());
+        picture("05-finding");
+    }
+
+    @Test
+    public void backOnWelcomeLeavesItToHome()
+    {
+        open();
+        assertFalse(pages.browserBack(() -> {
+        }));
+        press("start");
+        assertTrue(pages.browserBack(() -> {
+        }));
+        settle();
+        assertNotNull(PreviewPagesTest.findText(pages, "Welcome to Supernova"));
+    }
+
+    @Test
+    public void aLanguageChosenHereIsTicked() throws Exception
+    {
+        allowAccess();
+        open();
+        press("start");
+        press("continue");
+        press("favSubLang");
+        Dialog list = ShadowDialog.getLatestDialog();
+        assertNotNull("The shared choice list opens", list);
+        PreviewPagesTest.findText(list.getWindow().getDecorView(), "French").performClick();
+        settle();
+        assertEquals("fr", preferences.getString("favSubLang", "").substring(0, 2));
+        assertEquals("favSubLang", focused());
+        View row = pages.findViewWithTag("favSubLang");
+        assertNotNull(row.findViewWithTag("onboarding.tick"));
+        assertNull("It was not set in Settings", PreviewPagesTest.findText(row, "Set in Settings"));
+        View audio = pages.findViewWithTag("favAudioLang");
+        assertNull("Left as it is: no tick", audio.findViewWithTag("onboarding.tick"));
+    }
+
+    @Test
+    public void aBackupCopiedInAppearsByItselfAndIsRestored() throws Exception
+    {
+        allowAccess();
+        File folder = temporary.newFolder("Backups");
+        BackupFolder.use(app, folder);
+        open();
+        press("restore");
+        waitFor("No backups found yet");
+        picture("06b-no-backups");
+        preferences.edit().putString("favAudioLang", "fra").commit();
+        File made = LogicalBackupExporter.preparePrivate(app, EnumSet.allOf(BackupCategory.class), () -> false);
+        Files.copy(made.toPath(), new File(folder, "Supernova backup 2026-12-21 2110.zip").toPath());
+        preferences.edit().remove("favAudioLang").commit();
+        waitFor("Choose a backup");
+        picture("06-choose-backup");
+        press("backup:Supernova backup 2026-12-21 2110.zip");
+        long until = System.currentTimeMillis() + 20_000;
+        while (pages.findViewWithTag("restore_this") == null && System.currentTimeMillis() < until)
+        {
+            Thread.sleep(20);
+            settle();
+        }
+        assertNotNull("In this backup", pages.findViewWithTag("restore_this"));
+        assertNotNull(PreviewPagesTest.findText(pages, "Fixed matches and hidden titles"));
+        picture("07-in-this-backup");
+        press("restore_this");
+        waitFor("Restored");
+        picture("09-restored");
+        assertEquals("fra", preferences.getString("favAudioLang", ""));
+        press("later".equals(focused()) ? "later" : "restart");
+        assertTrue(SupernovaLibraryPolicy.configured(app));
+    }
+
+    @Test
+    public void theOldWelcomeAndFolderQuestionAreGone()
+    {
+        open();
+        for (Dialog dialog : ShadowDialog.getShownDialogs())
+        {
+            assertFalse(dialog.isShowing());
+        }
+        assertEquals(Collections.emptySet(), preferences.getStringSet("supernova_library_roots", Collections.emptySet()));
+    }
+}

@@ -29,7 +29,7 @@ import static org.junit.Assert.*;
 import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.util.ReflectionHelpers;
 
-/** Checks welcome dialogs, keyboard cancellation and cached hero artwork recovery. */
+/** Checks an empty Home, keyboard cancellation and cached hero artwork recovery. */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, sdk = 30, qualifiers = "w960dp-h540dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -45,11 +45,12 @@ public class NextQaUiTest {
     }
 
     @Test
-    public void welcomeDismissalPersistsAndPlaceholderRestoresOpenerWithoutMediaAction() throws Exception {
+    public void anEmptyHomesPlaceholderRestoresOpenerWithoutMediaAction() throws Exception {
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             var prefs = PreferenceManager.getDefaultSharedPreferences(host.get());
-            prefs.edit().clear().commit();
+            // Set up, with nothing found yet: before that Home shows onboarding instead (OnboardingHomeTest).
+            prefs.edit().clear().putBoolean("supernova_onboarding_complete", true).commit();
             final int[] opened = {
                 0
             };
@@ -58,11 +59,7 @@ public class NextQaUiTest {
             pages.setSnapshot(new PreviewLibraryLoader.Snapshot());
             PreviewPagesTest.layout(pages);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
-            Dialog welcome = ShadowDialog.getLatestDialog();
-            assertNotNull("First-run welcome exists", welcome);
-            assertTrue("Welcome is visible", welcome.isShowing());
-            PreviewPagesTest.findText(welcome.getWindow().getDecorView(), "Explore Supernova").performClick();
-            assertTrue("Explicit dismissal is persisted", prefs.getBoolean("supernova_welcome_dismissed", false));
+            assertNull("Nothing pops up by itself", ShadowDialog.getLatestDialog());
             View info = pages.findViewWithTag("hero:info");
             assertNotNull(info);
             assertTrue(info.requestFocus());
@@ -73,7 +70,6 @@ public class NextQaUiTest {
             explanation.dismiss();
             assertSame(info, pages.findFocus());
             assertEquals(0, opened[0]);
-            assertFalse(prefs.getBoolean("supernova_onboarding_complete", false));
             assertNull(pages.findViewWithTag("browser.view"));
             PreviewPagesTest.capture(pages, "next-qa-first-run-home");
             PreviewHomeRows rows = new PreviewHomeRows(host.get());

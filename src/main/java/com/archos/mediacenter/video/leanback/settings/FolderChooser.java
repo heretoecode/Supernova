@@ -24,13 +24,30 @@ public final class FolderChooser
     private final String title;
     private final File current;
     private final Consumer<File> chosen;
+    /** Nothing above this folder is offered; its name in words, or null for this device's own storage. */
+    private final File root;
+    private final String rootName;
 
     private FolderChooser(Context context, String title, File current, Consumer<File> chosen)
+    {
+        this(context, title, current, chosen, android.os.Environment.getExternalStorageDirectory(), null);
+    }
+
+    private FolderChooser(Context context, String title, File current, Consumer<File> chosen, File root,
+                          String rootName)
     {
         this.context = context;
         this.title = title;
         this.current = current;
         this.chosen = chosen;
+        this.root = root;
+        this.rootName = rootName;
+    }
+
+    /** Onboarding: the folders of one drive ("Media Drive › Films"), never above its top. */
+    public static void showDrive(Context context, String title, File drive, String name, Consumer<File> chosen)
+    {
+        new FolderChooser(context, title, drive, chosen, drive, name).open(drive);
     }
 
     /** {@code current} is the folder in use, or null when none is. */
@@ -65,8 +82,13 @@ public final class FolderChooser
     /** The rows for one folder: the location, Up, each folder inside (Current marked), then New folder. Pure. */
     static List<String> rows(File at, List<File> folders, File current, boolean canGoUp)
     {
+        return rows(BackupFolder.label(at), folders, current, canGoUp);
+    }
+
+    private static List<String> rows(String place, List<File> folders, File current, boolean canGoUp)
+    {
         List<String> rows = new ArrayList<>();
-        rows.add("— " + BackupFolder.label(at));
+        rows.add("— " + place);
         rows.add("Use this folder");
         if (canGoUp)
         {
@@ -80,6 +102,16 @@ public final class FolderChooser
         rows.add("— ");
         rows.add("New folder");
         return rows;
+    }
+
+    private String place(File at)
+    {
+        if (rootName == null)
+        {
+            return BackupFolder.label(at);
+        }
+        String below = at.getPath().substring(root.getPath().length());
+        return rootName + below.replace("/", " › ");
     }
 
     static List<File> folders(File at)
@@ -97,10 +129,9 @@ public final class FolderChooser
 
     private void open(File at)
     {
-        File root = android.os.Environment.getExternalStorageDirectory();
         boolean canGoUp = !at.getPath().equals(root.getPath()) && at.getParentFile() != null;
         List<File> folders = folders(at);
-        List<String> rows = rows(at, folders, current, canGoUp);
+        List<String> rows = rows(place(at), folders, current, canGoUp);
         int first = canGoUp ? 3 : 2;
         PreviewDialog.choose(context, title, rows.toArray(new String[0]), 1, Collections.emptySet(), index -> {
             String row = rows.get(index);

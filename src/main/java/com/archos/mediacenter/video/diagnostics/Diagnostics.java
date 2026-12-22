@@ -2679,7 +2679,7 @@ public final class Diagnostics
             + DiagnosticSinceLast.compare(lastDigest(), digest)
             + DiagnosticReportWindow.crashes(window) + DiagnosticCloses.all(window) + DiagnosticReportWindow.frustration(window)
             + DiagnosticFindings.all(window) + DiagnosticPlays.all(window) + DiagnosticPlaces.connections(window)
-            + DiagnosticPlaces.drives(window, driveStates());
+            + DiagnosticPlaces.drives(window, driveStates()) + DiagnosticFeatures.all(window);
         return top + DiagnosticHealthSummary.build(window)
             + "\nHistory: everything kept, older versions included\n" + linked +
             "Supernova diagnostic summary\nCompleteness: PARTIAL (native/direct transport coverage is incomplete)\n" +

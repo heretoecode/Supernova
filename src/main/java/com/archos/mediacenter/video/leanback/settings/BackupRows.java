@@ -29,7 +29,7 @@ import java.util.Set;
  * the folder → In This Backup → Restore this backup, asks first → progress in the row → Restart now). Runs on the same
  * verified backup engine as before; no Android file picker opens.
  */
-final class BackupRows
+public final class BackupRows
 {
     private final PreferenceFragmentCompat fragment;
     private final SharedPreferences prefs;
@@ -251,7 +251,7 @@ final class BackupRows
      * R190 (owner, 14 Dec): which backup is which at a glance: one made automatically has the clock with its arrow,
      * one you made the save icon (they all had the same clock).
      */
-    static String restoreIcon(String fileName)
+    public static String restoreIcon(String fileName)
     {
         return fileName != null && fileName.startsWith(AutoBackup.PREFIX) ? "history" : "save";
     }
@@ -372,7 +372,7 @@ final class BackupRows
         }
     }
 
-    static void restart(Context c)
+    public static void restart(Context c)
     {
         Intent start = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         if (start == null)

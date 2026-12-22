@@ -50,7 +50,6 @@ public class Supernova138UiTest {
             .edit()
             .clear()
             .putBoolean("supernova_onboarding_complete", true)
-            .putBoolean("supernova_welcome_dismissed", true)
             .commit();
         try {
             Picasso.get();

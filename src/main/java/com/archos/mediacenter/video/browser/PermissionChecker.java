@@ -68,6 +68,12 @@ public class PermissionChecker {
             .apply();
     }
 
+    /** Onboarding's Access to your files asked: the app doesn't ask again by itself. */
+    public static void askedElsewhere(Activity activity)
+    {
+        markAllFilesAsked(activity);
+    }
+
     private static final int PERM_REQ_RW = 1;
     private static final int PERM_REQ_MANAGE = 2;
 

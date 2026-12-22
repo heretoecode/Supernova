@@ -1,0 +1,73 @@
+package com.archos.mediacenter.video.diagnostics;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Application;
+import java.util.Arrays;
+import java.util.Collections;
+import org.json.JSONException;
+import org.json.JSONObject;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+/** 0.161: each new feature's own part of the report, with made-up events. */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = Application.class, sdk = 30)
+public class FeatureReportsTest
+{
+    private static final long NOON = 1_766_404_800_000L;
+
+    private static JSONObject record(String event, Object... fields)
+    {
+        try
+        {
+            JSONObject record = new JSONObject().put("event", event).put("utc_ms", NOON);
+            for (int i = 0; i < fields.length; i += 2)
+                record.put((String) fields[i], fields[i + 1]);
+            return record;
+        }
+        catch (JSONException impossible)
+        {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    @Test
+    public void settingUpSaysTheWayTakenAndThatItWasFinished()
+    {
+        String text = DiagnosticFeatures.settingUp(Arrays.asList(
+            record("onboarding_step", "path", "fresh", "step", "access", "from", "welcome"),
+            record("onboarding_access", "allowed", true),
+            record("onboarding_step", "path", "fresh", "step", "add_videos", "from", "access"),
+            record("onboarding_step", "path", "fresh", "step", "languages", "from", "add_videos"),
+            record("onboarding_finished", "path", "fresh", "step", "languages", "anything_chosen", true)));
+        assertTrue(text, text.contains("Way taken: start fresh"));
+        assertTrue(text, text.contains("Steps: access → add videos → languages"));
+        assertTrue(text, text.contains("Access to files: allowed"));
+        assertTrue(text, text.contains("  Finished "));
+        assertFalse(text, text.contains("Left at"));
+        assertFalse(text, text.contains("FINDING"));
+    }
+
+    @Test
+    public void settingUpLeftHalfWaySaysWhere()
+    {
+        String text = DiagnosticFeatures.settingUp(Arrays.asList(
+            record("onboarding_step", "path", "restore", "step", "choose_backup", "from", "welcome"),
+            record("onboarding_backup_unreadable")));
+        assertTrue(text, text.contains("Way taken: restore from a backup"));
+        assertTrue(text, text.contains("Left at: choose backup"));
+        assertTrue(text, text.contains("Problems: 1 · FINDING"));
+    }
+
+    @Test
+    public void settingUpNotUsedIsOneLine()
+    {
+        assertEquals("Setting Supernova up: not used since the last report\n\n",
+                     DiagnosticFeatures.settingUp(Collections.singletonList(record("playback_begin"))));
+    }
+}

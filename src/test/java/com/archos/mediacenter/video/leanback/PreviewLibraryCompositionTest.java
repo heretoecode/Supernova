@@ -50,7 +50,6 @@ public class PreviewLibraryCompositionTest {
                 ImportState.State.INITIAL_IMPORT);
             PreferenceManager.getDefaultSharedPreferences(host.get())
                 .edit()
-                .putBoolean("supernova_welcome_dismissed", true)
                 .commit();
             Snapshot source = new Snapshot();
             pages.setSnapshot(source);

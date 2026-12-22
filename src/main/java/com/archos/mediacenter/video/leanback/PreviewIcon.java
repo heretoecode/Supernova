@@ -43,6 +43,21 @@ public final class PreviewIcon extends Drawable {
             line(c, 9, 10, 16, 10);
             line(c, 9, 14, 16, 14);
             line(c, 9, 18, 13, 18);
+        } else if (kind.equals("sparkle")) {
+            // Onboarding's Start fresh: a four-pointed star and a small one.
+            line(c, 12, 3, 13.8f, 8.2f, 19, 10, 13.8f, 11.8f, 12, 17, 10.2f, 11.8f, 5, 10, 10.2f, 8.2f, 12, 3);
+            line(c, 19, 16, 19.8f, 18.2f, 22, 19, 19.8f, 19.8f, 19, 22, 18.2f, 19.8f, 16, 19, 18.2f, 18.2f, 19, 16);
+        } else if (kind.equals("shield")) {
+            line(c, 12, 3, 20, 6, 20, 12, 17.5f, 17.5f, 12, 21, 6.5f, 17.5f, 4, 12, 4, 6, 12, 3);
+        } else if (kind.equals("skip")) {
+            line(c, 5, 5, 14, 12, 5, 19, 5, 5);
+            line(c, 18, 5, 18, 19);
+        } else if (kind.equals("restart")) {
+            c.drawArc(4, 4, 20, 20, -135, 315, false, p);
+            line(c, 4, 4, 4, 9, 9, 9);
+        } else if (kind.equals("refresh")) {
+            c.drawArc(4, 4, 20, 20, 0, 315, false, p);
+            line(c, 20, 4, 20, 9, 15, 9);
         } else if (kind.equals("letter-t")) {
             // R83: Add a row › Row name, a text "T".
             line(c, 5, 5, 19, 5);

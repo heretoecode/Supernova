@@ -43,6 +43,8 @@ import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.UiModePolicy;
 import com.archos.mediacenter.video.browser.BootupRecommandationService;
 import com.archos.mediacenter.video.browser.PermissionChecker;
+import com.archos.mediacenter.video.leanback.onboarding.FileAccess;
+import com.archos.mediacenter.video.leanback.onboarding.Onboarding;
 import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import com.archos.mediacenter.video.leanback.channels.ChannelManager;
@@ -86,6 +88,9 @@ public class MainActivityLeanback extends LeanbackActivity {
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
                                            @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        // Onboarding asks in its own words and carries on whatever the answer: never the old Exit question.
+        if (requestCode == FileAccess.REQUEST)
+            return;
         mPermissionChecker.onRequestPermissionsResult(requestCode, permissions, grantResults, this);
     }
     @Override
@@ -96,7 +101,9 @@ public class MainActivityLeanback extends LeanbackActivity {
 
         new DensityTweak(this)
                 .applyUserDensity();
-        mPermissionChecker.checkAndRequestPermission(this);
+        // Until Supernova is set up, access to the files is onboarding's Step 1 (ONBOARDING.md `02`).
+        if (!Onboarding.neededOnHome(this))
+            mPermissionChecker.checkAndRequestPermission(this);
     }
 
     @Override
