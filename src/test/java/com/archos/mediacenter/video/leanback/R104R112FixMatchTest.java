@@ -10,6 +10,7 @@ import android.app.Application;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
+import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -150,6 +151,11 @@ public class R104R112FixMatchTest
         Review0158Fixture.settle(root);
         assertTrue(Review0158Fixture.anyText(first, "Refresh and return") != null);
         PreviewPagesTest.capture(root, "r104-fix-match-movie");
+        // R282: the poster is cut to the round corners of its edge.
+        View poster = ((ViewGroup) first).getChildAt(0);
+        assertTrue("Cut to its corners", poster.getClipToOutline());
+        GradientDrawable card = (GradientDrawable) poster.getBackground();
+        assertEquals(4 * poster.getResources().getDisplayMetrics().density, card.getCornerRadius(), 0.5f);
         // R280: both buttons on one line, whole, inside the row, each icon in its words' colour.
         for (String tag : new String[] {"semantic:match.return", "semantic:match.stay"})
         {

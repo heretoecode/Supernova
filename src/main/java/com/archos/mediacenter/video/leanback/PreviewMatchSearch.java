@@ -247,12 +247,23 @@ public final class PreviewMatchSearch extends LinearLayout {
         currentOnlineId = onlineId;
     }
 
+    /**
+     * Every piece of artwork has its edge (RULES §14). R282: the picture is cut to the edge's round corners, as on
+     * Search; its square ones showed past the edge on the focused white row.
+     */
+    private void roundedArtwork(ImageView image) {
+        android.graphics.drawable.GradientDrawable card = new android.graphics.drawable.GradientDrawable();
+        card.setColor(NO_ARTWORK);
+        card.setCornerRadius(dp(4));
+        image.setBackground(card);
+        image.setClipToOutline(true);
+        image.setForeground(new ArtworkEdge(getContext(), 4, false));
+    }
+
     private View poster(BaseTags tags) {
         ImageView image = new ImageView(getContext());
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        image.setBackgroundColor(NO_ARTWORK);
-        // Every piece of artwork has its edge (RULES §14).
-        image.setForeground(new ArtworkEdge(getContext(), 4, false));
+        roundedArtwork(image);
         com.archos.mediascraper.ScraperImage art = tags.getDefaultPoster();
         String url = art == null ? null : art.getThumbUrl();
         if (url == null || url.isEmpty()) {
@@ -342,8 +353,7 @@ public final class PreviewMatchSearch extends LinearLayout {
         ImageView art = new ImageView(getContext());
         art.setTag("semantic:match.this-art");
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        art.setBackgroundColor(NO_ARTWORK);
-        art.setForeground(new ArtworkEdge(getContext(), 4, false));
+        roundedArtwork(art);
         loadInto(art, artUrl, episode ? 88 : 48, episode ? 50 : 70);
         if (artUrl == null || artUrl.isEmpty()) {
             art.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
