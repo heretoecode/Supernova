@@ -3,7 +3,7 @@
 The owner asked for Supernova's settings to be as finely tunable as Plozz's (used only as an example of the level of
 detail wanted). Compared: Supernova's Settings page (`pages/SETTINGS.md`) and the player's Playback Settings panel
 (`pages/PLAYER.md`) against Plozz (docs.plozz.app, read 22 Dec), Infuse, Kodi and Just Player. Only settings
-Supernova doesn't have are listed. **Waiting for the owner's choice; words first, mock-ups after.**
+Supernova doesn't have are listed. **All 25 drawn (owner asked, 22 Dec): `proposals/finer-settings-v1/tv/01`–`12`, Drive "2026-12-22 Finer settings v1" (one folder per tab). Waiting for the owner's look; not yet approved for building.**
 ★ = Claude recommends. Each goes on the tab named.
 
 ## Playback
