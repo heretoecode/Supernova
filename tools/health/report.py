@@ -77,6 +77,11 @@ def pressed(runs):
     for run in runs:
         parts.append(f"- Seed {run['seed']}: {run['presses']} presses in {run['seconds']} s, "
                      f"{len(run['faults'])} faults, {run['memory'].get('total')} MB at the end")
+        pages = run.get("pages", {})
+        if pages:
+            inside = sum(times for page, times in pages.items() if page != "outside")
+            parts.append(f"  - In the app {100 * inside // sum(pages.values())} % of the time: "
+                         + ", ".join(sorted(page for page in pages if page != "outside")))
         parts += [f"  - **{fault['kind']}**: {fault['what']} {fault['frame']}" for fault in run["faults"]]
     return parts
 
