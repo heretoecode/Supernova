@@ -15,3 +15,7 @@ Made while the owner was away; each can be changed later.
 6. **Dolby Vision's notice** in our words: "This Dolby Vision video's colours may look wrong on this TV."
 7. **Projector mode** reports the picture at the top to the engine, as the picture itself has always been drawn.
 8. **50 Hz film mode** came with NOVA's engine but stays switched off (parked).
+9. **The first conformance run was red with every test passed** (run 50991526754, 22 Dec): one test process ended while a
+   start-up thread was still loading the test database engine, whose temporary folder was being deleted, and crashed.
+   A fault of the test bench, not of the app. Mended rather than simply run again: the deleting now waits for the
+   loading (`PatientNativeRuntimeLoader`, with a test that provokes it). The tests also run three at a time, not two.
