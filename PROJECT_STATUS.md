@@ -1,5 +1,11 @@
 # Supernova — project status
 
+**22 December 2026: 0.160.1 (code 1613) SIGNED** by run 51033498876 from conformance run 51023555877 (every test
+passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). `BRIEF_FESTIVE_RUN.md` step 4, the
+bug hunt and spring clean: 16 faults found and fixed (`docs/0.160/AUDIT.md`), the reformat queue empty, unused code and
+resources out. Proof `docs/0.160/DONE_CHECKLIST.md`, judgement calls `docs/0.160/JUDGEMENT_CALLS_0160_1.md`.
+**Next, in the same run, no stops:** 0.160.2 → 0.160.3 (the tool-led health check) → 0.160.4 (diagnostics that see more).
+
 **22 December 2026: 0.159.6 (code 1612) SIGNED** by run 51010885580 from conformance run 51002121066 (every test
 passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). `BRIEF_FESTIVE_RUN.md` step 2, the
 engine build: NOVA's engine of 18 Dec with FFmpeg 9.1 and the library bundle, built by run 50920975219; Supernova's

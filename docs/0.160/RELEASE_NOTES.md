@@ -18,7 +18,10 @@ remains"). Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_016
 - Subtitle files beside videos on network folders are found again, so they are no longer downloaded a second time. A
   folder is looked at once for all its videos, and never while a video plays
 
-## 0.160.1 (code 1613) — SIGNED_LINE_0160_1
+## 0.160.1 (code 1613) — signed 22 Dec 2026: the bug hunt and spring clean
+
+Signed by run 51033498876 from conformance run 51023555877 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 Step 4 of `docs/0.159/BRIEF_FESTIVE_RUN.md`: the bug hunt and spring clean. Every fault found, with its test, is in
 `AUDIT.md`; proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_1.md`.

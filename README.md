@@ -12,7 +12,7 @@ redesigned player.
 
 ## Current version
 
-**0.159.6** (code 1612), signed 22 December 2026: the engine build. What each APK
+**0.160.1** (code 1613), signed 22 December 2026: the bug hunt and spring clean. What each APK
 brought: [`docs/0.159/RELEASE_NOTES.md`](docs/0.159/RELEASE_NOTES.md) and
 [`docs/0.158/RELEASE_NOTES.md`](docs/0.158/RELEASE_NOTES.md) (one section per version).
 

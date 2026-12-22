@@ -2,6 +2,9 @@
 
 ## 21 Dec — discussion 13 continued (START HERE next time)
 
+- **22 Dec: Shield home-screen rows and network statistics drawn and approved for building** (owner asked):
+  `home-screen-rows-v1/tv/01`–`04` (sheet `HOME_SCREEN_ROWS.md`, issue #78) and `network-stats-v1/tv/01` (FILES.md ›
+  Your Library, issue #121); features 6 and 7 in the festive brief. The owner checks all mock-ups later.
 - **22 Dec: GitHub tidy (owner approved).** Issues is now the list of findings (CLAUDE.md › GitHub Issues). 0.156's 47
   issues closed as shipped; #79, #91, #99 closed; milestones 0.160 and 0.161; features #103–#107 (milestone 0.161),
   Mark a moment #108, the festive run's not-proven tracker #109. **Branches: the proxy refuses deletes from sessions;
