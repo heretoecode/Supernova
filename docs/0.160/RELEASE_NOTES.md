@@ -1,0 +1,31 @@
+# Supernova 0.160 release notes
+
+## 0.160.1 (code 1613) — SIGNED_LINE_0160_1
+
+Step 4 of `docs/0.159/BRIEF_FESTIVE_RUN.md`: the bug hunt and spring clean. Every fault found, with its test, is in
+`AUDIT.md`; proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_1.md`.
+
+**Library**
+- A network source that answers but comes back empty (its drive not connected) no longer loses its titles: they are
+  marked missing and come back with the drive
+- One folder that can't be read no longer ends the whole scan
+- Removing or skipping a folder with `_` or `%` in its name leaves similarly named folders alone
+- A title TMDB knows only half of (no score, artwork or genres; an episode with gaps) is still matched
+
+**Home and Details**
+- "Next episode" goes on to the next one you have when an episode is missing
+- Reset watch status on an episode puts that episode up next again
+- Deleting one episode leaves the season's and show's shared artwork in place while any episode is left
+
+**Fix match**
+- Leaving the page while a whole show is saving no longer stops the save or leaves the page stuck
+
+**Player**
+- A web address whose server never answers holds a film up for 3 seconds at most
+- The player stops listening to the library when it closes, and closes files properly when a share drops
+
+**Under the bonnet**
+- About BUILD_LINES lines of old code, texts, pictures and scripts removed; warnings down from 1,369 to LINT_COUNT
+- Every source file now has one statement per line
+
+**From NOVA:** NOVA_LINE
