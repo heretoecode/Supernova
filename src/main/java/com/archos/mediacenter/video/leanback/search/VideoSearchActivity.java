@@ -20,6 +20,7 @@ import android.view.WindowManager;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import androidx.fragment.app.FragmentActivity;
 
@@ -53,6 +54,12 @@ public class VideoSearchActivity extends FragmentActivity {
     public static final int SEARCH_MODE_MOVIE = 1;
     public static final int SEARCH_MODE_EPISODE = 3;
     public static final int SEARCH_MODE_NON_SCRAPED = 2;
+
+    /** 0.160.3: the app's one copy of each settings file, as every other page (LeanbackActivity). */
+    @Override
+    public SharedPreferences getSharedPreferences(String name, int mode) {
+        return getApplicationContext().getSharedPreferences(name, mode);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

@@ -31,7 +31,7 @@ import java.util.function.Consumer;
  */
 public final class SelfRepair
 {
-    static final String CARE = "files_library_care";
+    public static final String CARE = "files_library_care";
     static final String CARE_LINE = "self_repair_line";
     private static final String LAST_RUN = "self_repair_last_run";
     private static final long EVERY_MS = 10L * 60 * 1000;
@@ -107,11 +107,11 @@ public final class SelfRepair
         if (context == null || "robolectric".equals(android.os.Build.FINGERPRINT))
             return;
         Context app = context.getApplicationContext();
-        SharedPreferences care = app.getSharedPreferences(CARE, Context.MODE_PRIVATE);
-        if (System.currentTimeMillis() - care.getLong(LAST_RUN, 0) < EVERY_MS)
-            return;
-        care.edit().putLong(LAST_RUN, System.currentTimeMillis()).apply();
         WORKER.execute(() -> {
+            SharedPreferences care = app.getSharedPreferences(CARE, Context.MODE_PRIVATE);
+            if (System.currentTimeMillis() - care.getLong(LAST_RUN, 0) < EVERY_MS)
+                return;
+            care.edit().putLong(LAST_RUN, System.currentTimeMillis()).apply();
             if (!yieldToFiles())
                 return;
             // R36: records of connections the owner no longer has go first, so nothing below works on them.

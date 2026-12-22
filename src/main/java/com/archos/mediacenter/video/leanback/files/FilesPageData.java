@@ -105,7 +105,7 @@ public final class FilesPageData
         // M6 (owner, 26 Nov): the name belongs to the server, whatever folder the form saved, so every place that
         // names the connection (Connections, Library Care, scans, Missing files) finds the new name at once.
         context.getSharedPreferences(NAMES, android.content.Context.MODE_PRIVATE).edit()
-            .putString(serverNameKey(root), name).putString(nameKey(root), name).commit();
+            .putString(serverNameKey(root), name).putString(nameKey(root), name).apply();
     }
 
     /** The name given to the server a file or folder lives on, or null when none was given. */

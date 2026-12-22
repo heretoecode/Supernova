@@ -18,7 +18,7 @@ import android.os.SystemClock;
  */
 public final class CrashSafetyNet
 {
-    static final String STORE = "supernova_crash_safety_net";
+    public static final String STORE = "supernova_crash_safety_net";
     static final String PENDING = "notice_pending";
     static final String LAST_RETURN = "last_return_wall_ms";
     /** A crash within this long of the last return to Home is not caught again. */

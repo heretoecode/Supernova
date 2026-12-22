@@ -9,6 +9,7 @@ import json
 import random
 import re
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -48,6 +49,20 @@ def faults(log):
     return found
 
 
+def watch(stop, seen):
+    """
+    What is in front, every second or two: proof that the presses reached the app, and which pages they opened. Back on
+    Home leaves the app, as it should: it is opened again, or the rest would only press buttons at the launcher.
+    """
+    while not stop.wait(1):
+        front = shell("dumpsys activity activities | grep -m1 topResumedActivity")
+        found = re.search(r" (\S+)/\S*?\.(\w+) ", front)
+        page = found.group(2) if found and found.group(1) == remote.APP else "outside"
+        seen[page] = seen.get(page, 0) + 1
+        if page == "outside":
+            shell("am start -n " + remote.MAIN)
+
+
 def run(seed, presses, between_ms, out):
     with tempfile.NamedTemporaryFile("w", suffix=".txt") as keys:
         keys.write(script(seed, presses, between_ms))
@@ -56,13 +71,18 @@ def run(seed, presses, between_ms, out):
     shell("am force-stop " + remote.APP)
     adb("logcat", "-c")
     before = time.time()
+    stop, seen = threading.Event(), {}
+    watcher = threading.Thread(target=watch, args=(stop, seen))
+    watcher.start()
     words = shell("monkey -p " + remote.APP + " --ignore-crashes --ignore-timeouts --ignore-security-exceptions "
                   "-v -f /data/local/tmp/keys.txt 1", timeout=presses * between_ms // 250 + 600)
+    stop.set()
+    watcher.join()
     log = adb("logcat", "-d", "-v", "threadtime", timeout=120)
     (out / f"monkey-{seed}.txt").write_text(words)
     (out / f"logcat-{seed}.txt").write_text(log)
     result = {"seed": seed, "presses": presses, "seconds": round(time.time() - before), "faults": faults(log),
-              "memory": memory(), "alive": bool(remote.alive())}
+              "pages": seen, "memory": memory(), "alive": bool(remote.alive())}
     print(json.dumps({**result, "faults": [fault["what"] for fault in result["faults"]]}), flush=True)
     return result
 

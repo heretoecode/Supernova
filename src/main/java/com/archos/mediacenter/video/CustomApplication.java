@@ -937,7 +937,10 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         com.archos.mediacenter.video.data.BackgroundWork.loadSettingsAhead(mContext,
             com.archos.mediaprovider.video.SupernovaLibraryPolicy.HEALTH,
             com.archos.mediacenter.video.leanback.HeroExclusions.PREFS, "supernova_scan_rule",
-            com.archos.mediacenter.video.leanback.files.FilesPageData.NAMES);
+            com.archos.mediacenter.video.leanback.files.FilesPageData.NAMES,
+            com.archos.mediacenter.video.leanback.CrashSafetyNet.STORE,
+            com.archos.mediacenter.video.leanback.files.SelfRepair.CARE,
+            com.archos.mediacenter.video.utils.OpenSubtitlesApiHelper.OS_PREFS_NAME);
         com.archos.mediacenter.video.leanback.PreviewUtilityBackground.prepare(mContext);
         // must be done after context is available
         log = LoggerFactory.getLogger(CustomApplication.class);

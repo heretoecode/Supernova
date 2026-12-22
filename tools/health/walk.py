@@ -6,8 +6,10 @@ and measures again. Afterwards the heap is searched for pages that were kept, an
 or network use on the screen's own thread. It reports; it never decides (tools/health/limits.py does).
 """
 import argparse
+import io
 import json
 import time
+import zipfile
 from pathlib import Path
 
 import remote
@@ -270,6 +272,9 @@ def main():
         return
     report["cold_start_ms"] = [remote.open_app() for _ in range(3)]
     time.sleep(6)
+    if report.get("library", {}).get("videos", 0) < arguments.videos:
+        print("Started again:", ask("library"), flush=True)
+        why_empty()
     walk = Walk(arguments.out, not arguments.no_heaps)
     try:
         walk.go()
@@ -303,12 +308,15 @@ def why_empty():
     known = shell("content query --uri content://media/external/file --projection _data "
                   "--where \"_data LIKE '%/Movies/Supernova/%.mkv'\" | wc -l", timeout=60)
     print("Android's own index has", known.strip(), "of the videos", flush=True)
-    for permission in ("MANAGE_EXTERNAL_STORAGE", "READ_MEDIA_VIDEO"):
-        print(shell(f"appops get {remote.APP} {permission}").strip(), flush=True)
+    print(shell(f"appops get {remote.APP} MANAGE_EXTERNAL_STORAGE").strip(), flush=True)
+    ask("report")
+    with zipfile.ZipFile(io.BytesIO(remote.app_file("health-report.zip"))) as report:
+        lines = report.read("events.jsonl").decode(errors="replace").splitlines()
+    for line in [line for line in lines if "local_import" in line or '"scan_' in line][-40:]:
+        print("  ", line[:900], flush=True)
     log = remote.adb("logcat", "-d", "-v", "time", timeout=120).splitlines()
-    words = ("VideoStoreImport", "LocalImport", "local import", "LocalSourceScan", "SCAN_", "scan_", "MediaProvider",
-             "ModernMediaScanner", "ForegroundService", "FATAL")
-    for line in [line for line in log if any(word in line for word in words)][-150:]:
+    words = ("VideoStoreImport", "LocalImport", "local import", "full import", "part import", "copyData", "FATAL")
+    for line in [line for line in log if any(word in line for word in words)][-60:]:
         print("  ", line[:260], flush=True)
 
 

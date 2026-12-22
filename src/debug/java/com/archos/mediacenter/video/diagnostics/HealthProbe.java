@@ -47,7 +47,7 @@ import java.util.Set;
 @RequiresApi(29)
 public final class HealthProbe extends BroadcastReceiver
 {
-    private static final int FRAMES = 14;
+    private static final int FRAMES = 60;
     private static final Map<String, JSONObject> FINDINGS = new LinkedHashMap<>();
 
     /** Starts before the app does, so the first findings of a cold start are listed too. */

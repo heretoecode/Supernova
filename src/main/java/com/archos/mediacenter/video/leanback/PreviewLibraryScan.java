@@ -19,6 +19,8 @@ import com.archos.mediaprovider.video.NetworkAutoRefresh;
 import com.archos.mediaprovider.video.NetworkScannerReceiver;
 import com.archos.mediaprovider.video.NetworkScannerServiceVideo;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
+import com.archos.mediaprovider.video.VideoStoreImportService;
+import com.archos.mediaprovider.ArchosMediaIntent;
 import com.archos.mediaprovider.ImportState;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediascraper.AutoScrapeService;
@@ -29,6 +31,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** One manual/foreground scheduler entry, with lifecycle independent of any particular page. */
 public final class PreviewLibraryScan
@@ -171,8 +175,34 @@ public final class PreviewLibraryScan
             if ("file".equals(uri.getScheme()) && uri.getPath() != null)
                 roots.add(uri.getPath());
         }
-        MediaScannerConnection.scanFile(app, roots.toArray(new String[0]), null, null);
+        if (!roots.isEmpty())
+            readFolders(app, roots);
         requestNetwork(app);
+    }
+
+    /**
+     * 0.160.3: Android looks through the folders again, then the importer goes through them. Android says nothing
+     * when it already knew every file (a folder that was there long before it was added), and the importer, which
+     * only listened for Android's changes, left such a folder empty until the next start.
+     */
+    static void readFolders(Context app, Set<String> folders)
+    {
+        AtomicInteger left = new AtomicInteger(folders.size());
+        MediaScannerConnection.scanFile(app, folders.toArray(new String[0]), null, (path, uri) -> {
+            if (left.decrementAndGet() > 0)
+                return;
+            Intent read = new Intent(app, VideoStoreImportService.class);
+            read.setAction(ArchosMediaIntent.ACTION_VIDEO_SCANNER_STORAGE_PERMISSION_GRANTED);
+            try
+            {
+                app.startService(read);
+            }
+            catch (IllegalStateException closed)
+            {
+                // The app left the screen meanwhile; the next start goes through every folder anyway.
+                Diagnostics.event("local_import_waits", "reason", "the app left the screen");
+            }
+        });
     }
 
     public static synchronized void requestNetwork(Context context)

@@ -51,6 +51,8 @@ for _ in $(seq 120); do
 done
 adb shell getprop ro.product.cpu.abilist
 adb shell settings put global window_animation_scale 1
+# Room for a whole run of random buttons, so an early crash is still there at the end
+adb logcat -G 16M
 adb install -g "$apk"
 adb shell appops set app.supernova.player MANAGE_EXTERNAL_STORAGE allow
 adb shell mkdir -p /sdcard/Movies/Supernova
