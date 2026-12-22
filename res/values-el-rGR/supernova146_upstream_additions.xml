@@ -128,7 +128,6 @@
   <string name="preferences_show_all_tv_shows_row">Εμφάνιση σειράς όλων των τηλεοπτικών εκπομπών</string>
   <string name="preferences_tv_show_sort_order_summary">Επιλέξτε τη σειρά ταξινόμησης της σειράς όλων των τηλεοπτικών εκπομπών</string>
   <string name="preferences_tv_show_sort_order_title">Σειρά ταξινόμησης της γραμμής όλων των τηλεοπτικών εκπομπών</string>
-  <string name="trakt_signin_summary_logged" ns1:ignore="UnusedResources">Συνδεθήκατε</string>
   <string name="trakt_live_scrobbling_summary">Μοιραστείτε βίντεο που παρακολουθούνται στο Trakt</string>
   <string name="trakt_getfull_summary">Το Trakt scrobbler είναι διαθέσιμο μόνο με πληρωμένη έκδοση</string>
   <string name="trakt_force_push_title">Εξαναγκασμός επαναφόρτωσης στο Trakt</string>

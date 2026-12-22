@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Info fichier</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">En cours/suivants</string>
     <string name="recently_added">Ajouts récents</string>
     <string name="recently_played">Joué récemment</string>
     <!-- The string used in main storage list -->
@@ -495,7 +494,6 @@
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
     <string name="trakt_signin">Connexion</string>
-    <string name="trakt_signin_summary_logged">Connecté</string>
     <string name="trakt_signin_summary_logged_error">Erreur d\'authentification</string>
     <string name="trakt_signin_summary">Non connecté</string>
     <string name="trakt_relog_description">Un problème a été détecté avec Trakt qui nécessite une reconnexion.</string>

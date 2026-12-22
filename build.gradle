@@ -402,7 +402,9 @@ androidComponents {
         if (foundationIdentity) {
             // Even an aggregate task must never create a debug signing key or
             // another Foundation distribution variant accidentally.
-            variant.enable = variant.buildType == "release" && variant.productFlavors.any { it.second == "noamazon" }
+            // The emulator's health check is the one exception: its debug build and nothing else (0.160.3).
+            variant.enable = variant.buildType == (healthCheck ? "debug" : "release") &&
+                variant.productFlavors.any { it.second == "noamazon" }
             if (variant.enable && foundationVerify) variant.enableUnitTest = true
         }
     }

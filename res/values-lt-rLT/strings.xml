@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Failo duomenys</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Žiūrima/Kita</string>
     <string name="recently_added">Nauji</string>
     <string name="recently_played">Žiūrėti</string>
     <!-- The string used in main storage list -->
@@ -366,7 +365,6 @@
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
     <string name="trakt_signin">Prisijungti</string>
-    <string name="trakt_signin_summary_logged">Prisijungta</string>
     <string name="trakt_signin_summary_logged_error">Autentifikavimo klaida</string>
     <string name="trakt_signin_summary">Neprisijungta</string>
     <string name="trakt_relog_description">Klaida jungiantis prie Trakt. Prisijunkite dar kartą.</string>

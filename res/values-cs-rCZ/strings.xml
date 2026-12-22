@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Informace o souboru</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Sledované/následující</string>
     <string name="recently_added">Nedávno přidané</string>
     <string name="recently_played">Nedávno přehrávané</string>
     <!-- The string used in main storage list -->
@@ -408,7 +407,6 @@
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
     <string name="trakt_signin">Přihlášení</string>
-    <string name="trakt_signin_summary_logged">Přihlášen/a</string>
     <string name="trakt_signin_summary_logged_error">Chyba ověření</string>
     <string name="trakt_signin_summary">Nepřihlášeno</string>
     <string name="trakt_relog_description">Byl detekován problém s Trakt a je nutné zresetovat přihlašovací údaje; prosím přihlaste se znovu.</string>

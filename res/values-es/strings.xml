@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Información del archivo</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Viendo/Siguiente</string>
     <string name="recently_added">Recién añadido</string>
     <string name="recently_played">Recién visto</string>
     <!-- The string used in main storage list -->
@@ -496,7 +495,6 @@ Experimental: puede no funcionar en todas las configuraciones.</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
     <string name="trakt_signin">Iniciar sesión</string>
-    <string name="trakt_signin_summary_logged">Sesión iniciada</string>
     <string name="trakt_signin_summary_logged_error">Error de autenticación</string>
     <string name="trakt_signin_summary">No has iniciado sesión</string>
     <string name="trakt_relog_description">Se ha detectado un problema con Trakt y se deben restablecer las credenciales. Por favor, inicie sesión de nuevo.</string>

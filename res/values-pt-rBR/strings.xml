@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Informações do arquivo</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Assistindo/A seguir</string>
     <string name="recently_added">Adicionados recentemente</string>
     <string name="recently_played">Reproduzidos recentemente</string>
     <!-- The string used in main storage list -->
@@ -495,7 +494,6 @@
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
     <string name="trakt_signin">Entrar</string>
-    <string name="trakt_signin_summary_logged">Conectado</string>
     <string name="trakt_signin_summary_logged_error">Erro de autenticação</string>
     <string name="trakt_signin_summary">Não conectado</string>
     <string name="trakt_relog_description">Um problema com o Trakt foi detectado e as credenciais devem ser redefinidas. Por favor, faça login novamente.</string>

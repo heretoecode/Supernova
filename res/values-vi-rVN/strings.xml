@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Thông tin tệp</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Đang xem/Tiếp theo</string>
     <string name="recently_added">Đã thêm gần đây</string>
     <string name="recently_played">Đã phát gần đây</string>
     <!-- The string used in main storage list -->
@@ -426,7 +425,6 @@
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
     <string name="trakt_signin">Đăng nhập</string>
-    <string name="trakt_signin_summary_logged">Đã đăng nhập</string>
     <string name="trakt_signin_summary_logged_error">Lỗi xác thực</string>
     <string name="trakt_signin_summary">Chưa đăng nhập</string>
     <string name="trakt_relog_description">Phát hiện một sự cố với Trakt và thông tin xác thực phải được đặt lại, vui lòng đăng nhập lại.</string>

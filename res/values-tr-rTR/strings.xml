@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Dosya bilgisi</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">İzleniyor/Sıradaki</string>
     <string name="recently_added">Son eklenenler</string>
     <string name="recently_played">Son oynatılanlar</string>
     <!-- The string used in main storage list -->
@@ -473,7 +472,6 @@
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
     <string name="trakt_signin">Oturum aç</string>
-    <string name="trakt_signin_summary_logged">Giriş yapıldı</string>
     <string name="trakt_signin_summary_logged_error">Doğrulama hatası</string>
     <string name="trakt_signin_summary">Oturum açılmadı</string>
     <string name="trakt_relog_description">Trakt ile ilgili bir sorun algılandı ve kimlik bilgilerinin sıfırlanması gerekiyor, lütfen tekrar giriş yapın.</string>

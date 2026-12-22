@@ -52,11 +52,9 @@ import com.archos.mediacenter.video.browser.loader.AnimesNShowsLoader;
 import com.archos.mediacenter.video.browser.loader.LastAddedLoader;
 import com.archos.mediacenter.video.browser.loader.LastPlayedLoader;
 import com.archos.mediacenter.video.browser.loader.MoviesLoader;
-import com.archos.mediacenter.video.browser.loader.WatchingUpNextLoader;
 import com.archos.mediacenter.video.browser.loader.VideoLoader;
 import com.archos.mediacenter.video.browser.loader.VideosByListLoader;
 import com.archos.mediacenter.video.browser.loader.VideosSelectionLoader;
-import com.archos.mediacenter.video.leanback.MainFragment;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsActivity;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsFragment;
 import com.archos.mediacenter.video.leanback.details.PreviewShowActivity;
@@ -89,7 +87,6 @@ public class ChannelManager {
     private static ChannelManager mInstance;
     
     private final Context mContext;
-    private final String mWatchingUpNext;
     private final String mRecentlyAdded;
     private final String mRecentlyPlayed;
     private final String mAllMovies;
@@ -160,7 +157,6 @@ public class ChannelManager {
 
     public ChannelManager(Context context) {
         mContext = context.getApplicationContext();
-        mWatchingUpNext = mContext.getString(R.string.watching_up_next);
         mRecentlyAdded = mContext.getString(R.string.recently_added);
         mRecentlyPlayed = mContext.getString(R.string.recently_played);
         mAllMovies = mContext.getString(R.string.all_movies);
@@ -341,7 +337,6 @@ public class ChannelManager {
 
         private void addInternalChannels() {
             LinkedHashMap<String, ChannelData> newChannels = new LinkedHashMap<>();
-            if (MainFragment.FEATURE_WATCH_UP_NEXT) addInternalChannel(newChannels, mWatchingUpNext);
             addInternalChannel(newChannels, mRecentlyAdded);
             addInternalChannel(newChannels, mRecentlyPlayed);
             addInternalChannel(newChannels, mAllMovies);
@@ -419,8 +414,6 @@ public class ChannelManager {
             String allTvShowsSortOrder = prefs.getString(VideoPreferencesCommon.KEY_TV_SHOW_SORT_ORDER, TvshowSortOrderEntries.DEFAULT_SORT);
             String allAnimesSortOrder = prefs.getString(VideoPreferencesCommon.KEY_ANIMES_SORT_ORDER, AnimesLoader.DEFAULT_SORT);
 
-            if (MainFragment.FEATURE_WATCH_UP_NEXT && mChannels.get(mWatchingUpNext) != null) 
-                mChannels.get(mWatchingUpNext).setLoader(new WatchingUpNextLoader(mContext));
             if (mChannels.get(mRecentlyAdded) != null)
                 mChannels.get(mRecentlyAdded).setLoader(new LastAddedLoader(mContext));
             if (mChannels.get(mRecentlyPlayed) != null)

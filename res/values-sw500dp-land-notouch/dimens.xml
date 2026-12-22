@@ -18,7 +18,6 @@
 <dimen name="player2014_bar_width">40dip</dimen>
     
     <!-- ============ COVER ROLL ============ -->
-<dimen name="ContentLabel_fontsize">13dip</dimen>
 
     <!-- ============ MUSIC & VIDEO BROWSER ============ -->
 <dimen name="content_list_vertical_spacing_between_items">1dip</dimen>

@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">ᱨᱮᱫ ᱵᱤᱵᱨᱚᱬ</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">ᱧᱮᱞ/ᱛᱟᱭᱚᱢ ᱪᱮᱛᱟᱱ</string>
     <string name="recently_added">ᱱᱤᱛᱚᱜ ᱜᱮ ᱥᱮᱞᱮᱫ ᱟᱠᱟᱱᱟ</string>
     <string name="recently_played">ᱱᱤᱛᱚᱜ ᱜᱮ ᱪᱟᱞᱩ ᱞᱮᱱᱟ</string>
     <!-- The string used in main storage list -->

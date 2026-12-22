@@ -43,7 +43,6 @@ import java.util.concurrent.Executors;
 public class MainFragment extends Fragment implements LoaderManager.LoaderCallbacks<Cursor>
 {
     /** NOVA's "watching up next" row, off; only the parked channel code still asks. */
-    public static final boolean FEATURE_WATCH_UP_NEXT = false;
 
     private String currentLocale;
     private Overlay mOverlay;

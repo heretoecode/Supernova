@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Fájlinfó</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Most nézett/Következő</string>
     <string name="recently_added">Mostanában hozzáadva</string>
     <string name="recently_played">Mostanában lejátszott</string>
     <!-- The string used in main storage list -->
@@ -467,7 +466,6 @@
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
     <string name="trakt_signin">Bejelentkezés</string>
-    <string name="trakt_signin_summary_logged">Bejelentkezve</string>
     <string name="trakt_signin_summary_logged_error">Azonosítási hiba</string>
     <string name="trakt_signin_summary">Nincs bejelentkezve</string>
     <string name="trakt_relog_description">Trakt hiba észlelve, a bejelentkezési adatok törlése szükséges. Kérjük, jelentkezzen be újra.</string>

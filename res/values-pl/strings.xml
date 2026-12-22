@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Informacje o pliku</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Oglądane/Następne</string>
     <string name="recently_added">Ostatnio dodane</string>
     <string name="recently_played">Ostatnio odtwarzane</string>
     <!-- The string used in main storage list -->
@@ -501,7 +500,6 @@
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt.tv</string>
     <string name="trakt_signin">Zaloguj się</string>
-    <string name="trakt_signin_summary_logged">Zalogowano</string>
     <string name="trakt_signin_summary_logged_error">Błąd uwierzytelniania</string>
     <string name="trakt_signin_summary">Nie zalogowano</string>
     <string name="trakt_relog_description">Wykryto problem z Trakt i dane logowania muszą zostać zresetowane. Zaloguj się ponownie.</string>

@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">கோப்பு விவரம்</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">அடுத்து/பார்க்கிறேன்</string>
     <string name="recently_added">சமீபத்தில் சேர்க்கப்பட்டது</string>
     <string name="recently_played">சமீபத்தில் விளையாடியது</string>
     <!-- The string used in main storage list -->

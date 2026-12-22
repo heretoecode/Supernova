@@ -67,7 +67,6 @@ import com.archos.mediacenter.video.browser.subtitlesmanager.ISO639codes;
 import com.archos.mediacenter.video.data.BackgroundWork;
 import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.foundation.FoundationAboutEntry;
-import com.archos.mediacenter.video.leanback.MainFragment;
 import com.archos.mediacenter.video.leanback.animes.AnimesSortOrderEntry;
 import com.archos.mediacenter.video.leanback.movies.MoviesSortOrderEntry;
 import com.archos.mediacenter.video.leanback.settings.FolderChooser;
@@ -1577,9 +1576,8 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
                     return true;
                 });
 
-                // FIXME: for now feature watch up next is disabled because makes the interface crash
-                if (!MainFragment.FEATURE_WATCH_UP_NEXT)
-                    leanbackUserInterfaceCategory.removePreference(mWatchingUpNext);
+                // The home row itself is Supernova's own; NOVA's loader for it is gone (0.160.3).
+                leanbackUserInterfaceCategory.removePreference(mWatchingUpNext);
 
                 ListPreference movieSortOrderPref = (ListPreference)findPreference(KEY_MOVIE_SORT_ORDER);
 

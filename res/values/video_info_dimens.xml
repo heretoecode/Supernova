@@ -16,11 +16,8 @@
 
 <resources>
     <!-- The following 4 values are to be used here and there in the video info layout, for consistancy -->
-    <dimen name="video_info_margin_simple">16dip</dimen>
 
-    <dimen name="video_info_cardview_top_margin">20dip</dimen>
     <dimen name="video_info_small_text">14sp</dimen>
-    <dimen name="video_info_medium_text">18sp</dimen>
 
     <!-- This is for A80 and A101 portrait -->
     <!-- item = image + (2 x margin) -->

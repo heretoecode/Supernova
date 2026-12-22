@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">معلومات الملف</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">مشاهدة التالي</string>
     <string name="recently_added">تمت اضافتة حديثا</string>
     <string name="recently_played">تم تشغيله حديثا</string>
     <!-- The string used in main storage list -->

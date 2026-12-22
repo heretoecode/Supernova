@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">文件信息</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">正在观看/随后观看</string>
     <string name="recently_added">最近添加</string>
     <string name="recently_played">最近播放</string>
     <!-- The string used in main storage list -->
@@ -492,7 +491,6 @@
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
     <string name="trakt_signin">登录</string>
-    <string name="trakt_signin_summary_logged">已登录</string>
     <string name="trakt_signin_summary_logged_error">验证错误</string>
     <string name="trakt_signin_summary">未登录</string>
     <string name="trakt_relog_description">Trakt 出现错误，必须重置凭据，请重新登录。</string>

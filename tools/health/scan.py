@@ -127,7 +127,7 @@ def run_spotbugs(home, root, out):
 def run_pmd(home, root, out):
     report = out / "pmd.txt"
     folders = [root / "Video/src/main/java", root / "MediaLib/src", root / "FileCoreLibrary/src"]
-    command = [str(home / "bin/pmd"), "check", "--no-cache", "--no-fail-on-violation", "--no-progress",
+    command = ["bash", str(home / "bin/pmd"), "check", "--no-cache", "--no-fail-on-violation", "--no-progress",
                "-R", str(HERE / "left-open.xml"), "-f", "text", "-r", str(report),
                "-d", ",".join(str(p) for p in folders if p.exists())]
     subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Bestandsinformatie</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Kijken/Op volgend</string>
     <string name="recently_added">Onlangs toegevoegd</string>
     <string name="recently_played">Onlangs gespeeld</string>
     <!-- The string used in main storage list -->

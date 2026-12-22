@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Informácie o súbore</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Sledovanie/Nasledujúce</string>
     <string name="recently_added">Nedávno pridané</string>
     <string name="recently_played">Nedávno prehrávané</string>
     <!-- The string used in main storage list -->
@@ -501,7 +500,6 @@
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
     <string name="trakt_signin">Prihlásiť sa</string>
-    <string name="trakt_signin_summary_logged">Prihlásený</string>
     <string name="trakt_signin_summary_logged_error">Chyba overenia</string>
     <string name="trakt_signin_summary">Nie ste prihlásený</string>
     <string name="trakt_relog_description">Zistila sa chyba v aplikácii Trakt a je potrebné obnoviť prihlasovacie údaje. Prosím, prihláste sa znovu.</string>

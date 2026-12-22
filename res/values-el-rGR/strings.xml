@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Πληροφορίες αρχείου</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Παρακολούθηση/Ακολουθεί</string>
     <string name="recently_added">Προστέθηκαν πρόσφατα</string>
     <string name="recently_played">Έπαιξαν πρόσφατα</string>
     <!-- The string used in main storage list -->

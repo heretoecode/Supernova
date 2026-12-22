@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Filinfo</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Tittar på/nästa</string>
     <string name="recently_added">Nyligen tillagda</string>
     <string name="recently_played">Nyligen spelade</string>
     <!-- The string used in main storage list -->

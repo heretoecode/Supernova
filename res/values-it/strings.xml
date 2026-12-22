@@ -41,8 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Informazioni file</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Guardare su prossimo
-Copertina (rotolo di copertina)</string>
     <string name="recently_added">Aggiunti di recente</string>
     <string name="recently_played">Visti di recente</string>
     <!-- The string used in main storage list -->
@@ -403,7 +401,6 @@ Copertina (rotolo di copertina)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
     <string name="trakt_signin">Accedi</string>
-    <string name="trakt_signin_summary_logged">Registrato</string>
     <string name="trakt_signin_summary_logged_error">Errore di autentificazione</string>
     <string name="trakt_signin_summary">Non registrato</string>
     <string name="trakt_relog_description">È stato rilevato un problema con Trakt e le credenziali devono essere ripristinate, effettua nuovamente l\'accesso</string>

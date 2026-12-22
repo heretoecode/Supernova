@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Відомості про файл</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Дивлюся/Наступне</string>
     <string name="recently_added">Недавно додані</string>
     <string name="recently_played">Недавно відтворені</string>
     <!-- The string used in main storage list -->
@@ -473,7 +472,6 @@
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
     <string name="trakt_signin">Увійти</string>
-    <string name="trakt_signin_summary_logged">Вхід виконано</string>
     <string name="trakt_signin_summary_logged_error">Помилка автентифікації</string>
     <string name="trakt_signin_summary">Вхід не виконано</string>
     <string name="trakt_relog_description">Виявлено проблему з Trakt і облікові дані потрібно скинути. Будь ласка, увійдіть знову.</string>

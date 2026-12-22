@@ -16,7 +16,6 @@
 
 <resources>
     <!-- ============ COVER ROLL ============ -->
-    <dimen name="ContentLabel_fontsize">18dip</dimen>
 <!-- no dip, because not used in framework but in texture bitmaps -->
 <!-- no dip, because not used in framework but in texture bitmaps -->
 

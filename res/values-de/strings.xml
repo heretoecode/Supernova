@@ -41,7 +41,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Datei-Info</string>
     <!-- COVER ROLL -->
-    <string name="watching_up_next">Läuft gerade/Nächstes</string>
     <string name="recently_added">Kürzlich hinzugefügt</string>
     <string name="recently_played">Kürzlich abgespielt</string>
     <!-- The string used in main storage list -->
@@ -493,7 +492,6 @@
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
     <string name="trakt_signin">Anmelden</string>
-    <string name="trakt_signin_summary_logged">Angemeldet bei</string>
     <string name="trakt_signin_summary_logged_error">Authentifizierungsfehler</string>
     <string name="trakt_signin_summary">Nicht angemeldet bei</string>
     <string name="trakt_relog_description">Ein Problem mit Trakt wurde erkannt und Anmeldedaten müssen zurückgesetzt werden. Bitte loggen Sie sich erneut ein.</string>

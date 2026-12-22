@@ -17,6 +17,5 @@
 <resources>
 
     <!-- The following 4 values are to be used here and there in the video info layout, for consistancy -->
-    <dimen name="video_info_margin_simple">32dip</dimen>
 
 </resources>

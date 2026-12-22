@@ -2,53 +2,18 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <style name="Animations" />
 
     <!-- PopDownMenu -->
-    <style name="Animations.PopDownMenu" />
 
-    <style name="Animations.PopDownMenu.Center">
-        <item name="android:windowEnterAnimation">@anim/grow_from_top</item>
-        <item name="android:windowExitAnimation">@anim/shrink_from_bottom</item>
-    </style>
 
-    <style name="Animations.PopDownMenu.Left">
-        <item name="android:windowEnterAnimation">@anim/grow_from_topleft_to_bottomright</item>
-        <item name="android:windowExitAnimation">@anim/shrink_from_bottomright_to_topleft</item>
-    </style>
 
-    <style name="Animations.PopDownMenu.Right">
-        <item name="android:windowEnterAnimation">@anim/grow_from_topright_to_bottomleft</item>
-        <item name="android:windowExitAnimation">@anim/shrink_from_bottomleft_to_topright</item>
-    </style>
 
-    <style name="Animations.PopDownMenu.Reflect">
-        <item name="android:windowEnterAnimation">@anim/pump_top</item>
-        <item name="android:windowExitAnimation">@anim/disappear</item>
-    </style>
 
     <!-- PopUpMenu -->
-    <style name="Animations.PopUpMenu" />
 
-    <style name="Animations.PopUpMenu.Center">
-        <item name="android:windowEnterAnimation">@anim/grow_from_bottom</item>
-        <item name="android:windowExitAnimation">@anim/shrink_from_top</item>
-    </style>
 
-    <style name="Animations.PopUpMenu.Left">
-        <item name="android:windowEnterAnimation">@anim/grow_from_bottomleft_to_topright</item>
-        <item name="android:windowExitAnimation">@anim/shrink_from_topright_to_bottomleft</item>
-    </style>
 
-    <style name="Animations.PopUpMenu.Right">
-        <item name="android:windowEnterAnimation">@anim/grow_from_bottomright_to_topleft</item>
-        <item name="android:windowExitAnimation">@anim/shrink_from_topleft_to_bottomright</item>
-    </style>
 
-    <style name="Animations.PopUpMenu.Reflect">
-        <item name="android:windowEnterAnimation">@anim/pump_bottom</item>
-        <item name="android:windowExitAnimation">@anim/disappear</item>
-    </style>
 
     <!-- Now playing -->
 
@@ -65,46 +30,14 @@
     <!-- Archos GridView theme for the browser -->
 
     <!-- Common styles for Music and Video Browsers -->
-    <style name="MainLine">
-        <item name="android:textAppearance">?android:attr/textAppearanceMedium</item>
-        <item name="android:typeface">sans</item>
-        <item name="android:textColor">@android:color/white</item>
-        <item name="android:textSize">15dip</item>
-    </style>
 
-    <style name="SecondaryLine">
-        <item name="android:textAppearance">?android:attr/textAppearanceMedium</item>
-        <item name="android:typeface">sans</item>
-        <item name="android:textColor">@android:color/white</item>
-        <item name="android:textSize">12dip</item>
-    </style>
 
-    <style name="BrowserText.Name" parent="MainLine">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:singleLine">true</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:scrollHorizontally">true</item>
-    </style>
 
-    <style name="BrowserText.Name.Video">
-        <item name="android:paddingTop">0dip</item>
-    </style>
 
     <!-- Cover text descriptions -->
 
     <!-- ArchosProgressSlider -->
 
-    <style name="BrowserResumeSlider">
-        <item name="android:progressDrawable">@drawable/browser_resume_slider</item>
-        <item name="android:orientation">horizontal</item>
-        <item name="android:minHeight">4dip</item>
-        <item name="android:maxHeight">4dip</item>
-        <item name="android:indeterminateOnly">false</item>
-        <item name="android:paddingTop">4dip</item>
-        <item name="android:paddingBottom">4dip</item>
-        <item name="android:thumb">@null</item>
-    </style>
 
     <style name="PlayerSliderHorizontal">
         <item name="android:progressDrawable">@drawable/player_slider_horizontal</item>

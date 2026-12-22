@@ -91,8 +91,6 @@ import com.archos.mediascraper.AutoScrapeService;
 import com.jakewharton.threetenabp.AndroidThreeTen;
 import com.squareup.picasso.Picasso;
 
-import httpimage.FileSystemPersistence;
-import httpimage.HttpImageManager;
 
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.joran.JoranConfigurator;
@@ -657,9 +655,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         }
     }
 
-    public static String BASEDIR;
     private boolean mAutoScraperActive;
-    private HttpImageManager mHttpImageManager;
 
     private static Locale defaultLocale;
     private static Locale systemLocale;
@@ -1038,8 +1034,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         //        getResources().getDimensionPixelSize(R.dimen.details_poster_width),
         //        getResources().getDimensionPixelSize(R.dimen.details_poster_height));
 
-        BASEDIR = new File(getCacheDir(), "legacy-images").getAbsolutePath();
-
         // handles NetworkState changes
         networkState = NetworkState.instance(mContext);
         if (propertyChangeListener == null)
@@ -1070,10 +1064,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         fixAmazonAudioTrackCallback();
 
         mAudioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-
-        // init HttpImageManager manager (requires main thread Looper for internal Handler)
-        mHttpImageManager =
-            new HttpImageManager(HttpImageManager.createDefaultMemoryCache(), new FileSystemPersistence(BASEDIR));
 
         // NetworkAutoRefresh.init requires main thread (LifecycleRegistry.addObserver)
         PreviewAutoScanPolicy.initialise(this);
@@ -1679,10 +1669,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             networkState.removePropertyChangeListener(propertyChangeListener);
             isNetworkStateListenerAdded = false;
         }
-    }
-
-    public HttpImageManager getHttpImageManager() {
-        return mHttpImageManager;
     }
 
     @SuppressWarnings("deprecation")
