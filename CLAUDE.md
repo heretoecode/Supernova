@@ -7,7 +7,7 @@ and how the owner works. **If you are new: read this file, then the "Start here"
 
 - An Android TV media player for the owner's **NVIDIA Shield** (52" TV), forked from **NOVA Video Player**
   (Archos). TV only: no phone or tablet layouts.
-- Package `app.supernova.player`. Current released version **0.159.6** (code 1612), signed 22 Dec 2026 (run 51010885580 from conformance 51002121066; brief `docs/0.159/BRIEF_FESTIVE_RUN.md`, the engine build). **Next, in the same run: 0.160.1, 0.160.2, 0.160.3, 0.160.4**; 0.158 was signed by
+- Package `app.supernova.player`. Current released version **0.160.2** (code 1614), signed 22 Dec 2026 (run 51052895593 from conformance 51033928017; brief `docs/0.159/BRIEF_FESTIVE_RUN.md`, logos, spoilers and subtitles). **Next, in the same run: 0.160.3, 0.160.4, 0.160.5, then the features on their own branch, 0.160.6 and the deep audit**; 0.158 was signed by
   run 44426716646 of `.github/workflows/supernova-0157-qa.yml` (artifact `supernova-0157-signed-qa`); see
   `PROJECT_STATUS.md`. Google Drive
   delivery is not configured.
@@ -309,7 +309,7 @@ points at `docs/0.135/` … `docs/0.156/`. **Do not move those folders.**
   account names, folders or storage figures.
 - Labels: `bug`, `design`, `feature`, `not-proven`, `player`, `home-details-search`, `network-files`, `settings`,
   `diagnostics`, `engine`, `docs`, `parked`, `decision-needed`, `codex`, `claude`. Milestones: `0.160` (the festive
-  run and its walkthrough), `0.161` (the first feature build: issues #103–#107). Parked ideas carry `parked` and no
+  run and its walkthrough), `0.161` (the first feature build: issues #103–#107, #78, #121). Parked ideas carry `parked` and no
   milestone; anything waiting for the owner carries `decision-needed`.
 - Tidied 22 Dec 2026: the 47 issues from 0.156 closed as shipped; Profiles (#79), Downloads (#91) and the Details
   redesign (#99) closed as replaced or built.

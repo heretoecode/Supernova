@@ -28,10 +28,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.database.ContentObserver;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.os.Bundle;
-import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.view.KeyEvent;
@@ -51,7 +48,6 @@ import com.archos.environment.ArchosFeatures;
 import com.archos.filecorelibrary.FileUtils;
 import com.archos.mediacenter.filecoreextension.UriUtils;
 import com.archos.mediacenter.filecoreextension.upnp2.StreamUriFinder;
-import com.archos.mediacenter.utils.BitmapUtils;
 import com.archos.mediacenter.utils.ISO639codes;
 import com.archos.mediacenter.utils.introdb.IntroDbManager;
 import android.os.SystemClock;
@@ -119,10 +115,6 @@ import org.slf4j.LoggerFactory;
  */
 public class PlayerService extends Service implements Player.Listener, IndexHelper.Listener
 {
-    /** Small files read and written beside playback, in the order asked, never on the screen's own thread. */
-    private static final java.util.concurrent.Executor ASIDE =
-        java.util.concurrent.Executors.newSingleThreadExecutor();
-
     /*
         some explanations
 
@@ -730,7 +722,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             log.debug("onCreate()");
         sPlayerService = this;
         // P96 (0.158.20): no automatic scan while a video plays (the scanner process reads this mark too).
-        markPlaying(true);
+        NowPlayingCard.markPlaying(this, true);
         mHandler = new Handler(Looper.getMainLooper());
         if (PERIODIC_BOOKMARK_SAVE)
         {
@@ -2513,7 +2505,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             log.debug("onDestroy: unregister headsetPluggedReceiver");
         unregisterReceiver(headsetPluggedReceiver);
         sPlayerService = null;
-        markPlaying(false);
+        NowPlayingCard.markPlaying(this, false);
         if (log.isDebugEnabled())
             log.debug("onDestroy");
     }
@@ -4396,54 +4388,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
      */
     private void updateNowPlayingMetadata()
     {
-        if (mSession == null || mVideoInfo == null)
-            return;
-        MediaMetadata.Builder metadataBuilder = new MediaMetadata.Builder();
-        String title = mVideoInfo.scraperTitle != null ? mVideoInfo.scraperTitle
-                       : mVideoInfo.title != null      ? mVideoInfo.title
-                                                       : FileUtils.getFileNameWithoutExtension(mUri);
-        metadataBuilder.putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, title);
-        metadataBuilder.putString(MediaMetadata.METADATA_KEY_TITLE, title);
-        metadataBuilder.putString(MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI, mVideoInfo.scraperCover);
-        // The words at once; the picture is read from the drive on a worker, and follows if this video still plays
-        mSession.setMetadata(metadataBuilder.build());
-        VideoDbInfo shown = mVideoInfo;
-        ASIDE.execute(() -> {
-            Bitmap bitmap = nowPlayingPicture(shown);
-            mHandler.post(() -> {
-                if (mSession == null || mVideoInfo != shown)
-                    return;
-                metadataBuilder.putBitmap(MediaMetadata.METADATA_KEY_ART, bitmap);
-                mSession.setMetadata(metadataBuilder.build());
-            });
-        });
-    }
-
-    /** The video's poster, or a picture from the video itself, or the plain one. */
-    private Bitmap nowPlayingPicture(VideoDbInfo video)
-    {
-        boolean poster = video.scraperCover != null && !video.scraperCover.isEmpty();
-        Bitmap bitmap = null;
-        if (poster)
-        {
-            bitmap = BitmapUtils.decodeSampledBitmapFromFile(video.scraperCover, 512, 512);
-        }
-        else if (video.id >= 0)
-        {
-            BitmapFactory.Options options = new BitmapFactory.Options();
-            options.inSampleSize = 2;
-            bitmap = VideoStore.Video.Thumbnails.getThumbnail(getContentResolver(), video.id,
-                                                              VideoStore.Video.Thumbnails.MINI_KIND, options);
-        }
-        return bitmap != null ? bitmap
-                              : BitmapFactory.decodeResource(getResources(), R.drawable.widget_default_video);
-    }
-
-    /** P96's mark, in the order asked, on a worker: it is a file. */
-    private void markPlaying(boolean playing)
-    {
-        Context app = getApplicationContext();
-        ASIDE.execute(() -> com.archos.mediaprovider.video.ScanRest.playing(app, playing));
+        NowPlayingCard.tell(this, mHandler, mSession, mUri, () -> mSession == null ? null : mVideoInfo);
     }
 
     public long getAvailableActions()
