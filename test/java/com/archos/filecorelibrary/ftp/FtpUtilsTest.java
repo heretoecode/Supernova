@@ -91,13 +91,23 @@ public class FtpUtilsTest {
         otherFile.setType(FTPFile.FILE_TYPE);
 
         FTPClient mockFtp = new FTPClient() {
+            private String at = "/";
+
+            @Override
+            public boolean changeWorkingDirectory(String pathname) throws IOException {
+                at = pathname;
+                return true;
+            }
+
+            // Should be asked for the folder above, "/download/serie/"
+            @Override
+            public FTPFile[] listFiles() throws IOException {
+                return "/download/serie/".equals(at) ? new FTPFile[]{otherFile, targetFile} : new FTPFile[0];
+            }
+
             @Override
             public FTPFile[] listFiles(String pathname) throws IOException {
-                // Should be called with parent path "/download/serie/"
-                if ("/download/serie/".equals(pathname)) {
-                    return new FTPFile[]{otherFile, targetFile};
-                }
-                return new FTPFile[0];
+                throw new AssertionError("brackets in " + pathname + " would be taken for a pattern");
             }
         };
 
@@ -159,12 +169,23 @@ public class FtpUtilsTest {
                 return null; // MLST fails
             }
 
+            private String at = "/";
+
+            @Override
+            public boolean changeWorkingDirectory(String pathname) throws IOException {
+                at = pathname;
+                return true;
+            }
+
+            // Should be asked for the folder above, "/download/serie/"
+            @Override
+            public FTPFile[] listFiles() throws IOException {
+                return "/download/serie/".equals(at) ? new FTPFile[]{targetFile} : new FTPFile[0];
+            }
+
             @Override
             public FTPFile[] listFiles(String pathname) throws IOException {
-                if ("/download/serie/".equals(pathname)) {
-                    return new FTPFile[]{targetFile};
-                }
-                return new FTPFile[0];
+                throw new AssertionError("brackets in " + pathname + " would be taken for a pattern");
             }
         };
 

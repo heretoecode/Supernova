@@ -132,8 +132,12 @@ public class FtpListingEngine extends ListingEngine {
                 if (ftp == null) {
                     throw new IOException("Failed to connect to " + mUri);
                 }
-                ftp.cwd(mUri.getPath());
-                listFiles = ftp.listFiles(null, mFileFilter);  // list files(path) doesn't work when white spaces in names
+                // No such folder: no list, never the list of the folder the server is still in (R288)
+                listFiles = null;
+                if (FtpUtils.enter(ftp, mUri)) {
+                    // list files(path) doesn't work when white spaces in names
+                    listFiles = ftp.listFiles(null, mFileFilter);
+                }
 
                 // Check if timeout or abort occurred
                 if (timeOutHasOccurred() || mAbort) {

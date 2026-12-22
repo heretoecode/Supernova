@@ -14,6 +14,7 @@
 
 package com.archos.filecorelibrary.ftp;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,7 +57,9 @@ public class FTPRawLister extends RawLister {
                 ftp = Session.getInstance().getNewFTPClient(mUri, FTP.BINARY_FILE_TYPE);
             }
             if (ftp != null) {
-                ftp.cwd(mUri.getPath());
+                if (!FtpUtils.enter(ftp, mUri)) {
+                    throw new FileNotFoundException("No such folder on the server: " + mUri);
+                }
                 listFiles = ftp.listFiles();
             }
         } finally {

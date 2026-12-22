@@ -60,32 +60,36 @@ public class FtpUtils {
     }
 
     /**
-     * Finds an FTPFile for the given path by listing.
-     * If the path contains wildcard/glob characters ('[', ']', '*', '?'), listing the path directly
-     * triggers server-side globbing where '[' and ']' are treated as character classes, which fails
-     * on Unix FTP daemons. In that case, we list the parent directory and match the entry by exact name.
+     * Goes to a folder before listing it (names with spaces can't be listed any other way). False when the server says
+     * it isn't there: listing then would give the folder the server is still in. The top of the share is always there.
+     */
+    static boolean enter(FTPClient ftp, Uri folder) throws IOException {
+        String path = folder.getPath();
+        boolean there = ftp.changeWorkingDirectory(path);
+        return there || path == null || path.isEmpty() || "/".equals(path);
+    }
+
+    /**
+     * Finds a file or folder by its name in the folder above it. Listing the path itself gives what is inside it when
+     * it is a folder (R289), and takes brackets, '*' and '?' in a name for a pattern, so it is only asked for a file
+     * that the folder above doesn't show, such as a hidden one.
      */
     public static FTPFile findFTPFileByListing(FTPClient ftp, String path) {
         if (ftp == null || path == null) return null;
+        String name = getBaseName(path);
+        if (name == null || "/".equals(name)) {
+            return topOfTheShare();
+        }
         try {
-            if (containsGlobChars(path)) {
-                String parent = getParentPath(path);
-                String name = getBaseName(path);
-                if (parent != null && name != null) {
-                    if (log.isDebugEnabled()) log.debug("findFTPFileByListing: glob chars detected, listing parent '{}' for target '{}'", parent, name);
-                    FTPFile[] files = ftp.listFiles(parent);
-                    if (files != null) {
-                        for (FTPFile f : files) {
-                            if (name.equals(f.getName())) {
-                                return f;
-                            }
-                        }
-                    }
-                }
-            } else {
-                FTPFile[] files = ftp.listFiles(path);
-                if (files != null && files.length == 1) {
-                    return files[0];
+            if (ftp.changeWorkingDirectory(getParentPath(path))) {
+                FTPFile found = named(name, ftp.listFiles());
+                if (found != null) return found;
+            }
+            if (!containsGlobChars(path)) {
+                FTPFile[] itself = ftp.listFiles(path);
+                if (itself != null && itself.length == 1 && itself[0].isFile() && path.equals(itself[0].getName())) {
+                    itself[0].setName(name);
+                    return itself[0];
                 }
             }
         } catch (Exception e) {
@@ -94,11 +98,27 @@ public class FtpUtils {
         return null;
     }
 
+    private static FTPFile named(String name, FTPFile[] files) {
+        if (files == null) return null;
+        for (FTPFile file : files) {
+            if (file != null && name.equals(file.getName())) return file;
+        }
+        return null;
+    }
+
+    private static FTPFile topOfTheShare() {
+        FTPFile top = new FTPFile();
+        top.setName("/");
+        top.setType(FTPFile.DIRECTORY_TYPE);
+        top.setPermission(FTPFile.USER_ACCESS, FTPFile.READ_PERMISSION, true);
+        return top;
+    }
+
     /**
      * Resolves an FTPFile for the specified URI by attempting:
      * 1. MLST (if supported by the server)
      * 2. SIZE command (RFC 3659) + MDTM timestamp (immune to globbing)
-     * 3. Directory listing fallback (parent listing if glob chars are present)
+     * 3. Its name in the listing of the folder above
      *
      * @param ftp an active FTPClient
      * @param uri URI of the file
@@ -201,7 +221,7 @@ public class FtpUtils {
             log.warn("getFileSize: mlistFile failed for {}", path, e);
         }
 
-        // 3. Try directory listing (handles glob characters via parent listing)
+        // 3. Its name in the listing of the folder above
         FTPFile file = findFTPFileByListing(ftp, path);
         if (file != null && file.getSize() >= 0) {
             if (log.isDebugEnabled()) log.debug("getFileSize: listing for {}: {}", path, file.getSize());

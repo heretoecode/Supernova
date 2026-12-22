@@ -152,7 +152,9 @@ public class SFTPFile2 extends MetaFile2 {
         Channel channel = null;
         try {
             channel = SFTPSession.getInstance().getSFTPChannel(uri);
-            SftpATTRS attrs = ((ChannelSftp)channel).stat(uri.getPath());
+            String path = uri.getPath();
+            // The top of the share may be written without its slash, as for listing it
+            SftpATTRS attrs = ((ChannelSftp)channel).stat(path == null || path.isEmpty() ? "/" : path);
             channel.disconnect();
             SFTPSession.getInstance().releaseSession(channel);
             return new SFTPFile2(attrs,FileUtils.getName(uri), uri);
