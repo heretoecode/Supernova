@@ -30,6 +30,13 @@ def leaks(text):
     return found
 
 
+def told(stack):
+    """The frames that say who asked: Java's and Android's own file handling is left out."""
+    plumbing = r"(libcore|java|sun|jdk)\.|android\.app\.ActivityThread\$AndroidOs"
+    ours = [line for line in stack if not re.match(plumbing, line)]
+    return (ours or stack)[:STACK_SHOWN]
+
+
 def table(heads, rows):
     lines = ["| " + " | ".join(heads) + " |", "|" + " --- |" * len(heads)]
     lines += ["| " + " | ".join(str(cell).replace("|", "/") for cell in row) + " |" for row in rows]
@@ -55,7 +62,7 @@ def walked(walk):
     parts.append(f"## Work on the screen's own thread: {len(findings)} places")
     parts.append(table(["Times", "Kind", "Where", "Page"], [
         [one["times"], one["kind"], one["site"], one["page"] or one["screen"]] for one in findings[:SLOW_SHOWN]]))
-    parts += ["**" + one["site"] + "**\n\n```\n" + "\n".join(one["stack"][:STACK_SHOWN]) + "\n```"
+    parts += ["**" + one["site"] + "**\n\n```\n" + "\n".join(told(one["stack"])) + "\n```"
               for one in findings[:SLOW_SHOWN] if one.get("stack")]
     return parts
 

@@ -81,8 +81,8 @@ def run(seed, presses, between_ms, out):
     log = adb("logcat", "-d", "-v", "threadtime", timeout=120)
     (out / f"monkey-{seed}.txt").write_text(words)
     (out / f"logcat-{seed}.txt").write_text(log)
-    result = {"seed": seed, "presses": presses, "seconds": round(time.time() - before), "faults": faults(log), "pages": seen,
-              "memory": memory(), "alive": bool(remote.alive())}
+    result = {"seed": seed, "presses": presses, "seconds": round(time.time() - before), "faults": faults(log),
+              "pages": seen, "memory": memory(), "alive": bool(remote.alive())}
     print(json.dumps({**result, "faults": [fault["what"] for fault in result["faults"]]}), flush=True)
     return result
 

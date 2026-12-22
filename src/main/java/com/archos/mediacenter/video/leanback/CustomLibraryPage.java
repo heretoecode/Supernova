@@ -113,11 +113,13 @@ public final class CustomLibraryPage {
         if (validation() != null)
             return false;
         name = name.trim();
-        return PreferenceManager.getDefaultSharedPreferences(c).edit().putString(KEY, encode()).commit();
+        PreferenceManager.getDefaultSharedPreferences(c).edit().putString(KEY, encode()).apply();
+        return true;
     }
 
     public static boolean delete(Context c) {
-        return PreferenceManager.getDefaultSharedPreferences(c).edit().remove(KEY).commit();
+        PreferenceManager.getDefaultSharedPreferences(c).edit().remove(KEY).apply();
+        return true;
     }
 
     /**
