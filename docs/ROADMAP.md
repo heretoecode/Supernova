@@ -386,7 +386,7 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
 ### To discuss
 
 - [Settled 19 Nov: every APK gets its own notes and What's New entry, CLAUDE.md] Release notes
-- Request titles not in the library through Seerr, from Search (owner, 25 Nov; joins Discovery in Search; 30 Nov: also TV gaps and film collections)
+- **[Drawn 22 Dec, waiting for the owner's look: `pages/DISCOVER_REQUEST.md`]** Discover and request: Seerr from Search, TV gaps, collections, Discover on Search, person pages, Coming to Your Library (Sonarr), Settings › Services › Requests
 - Coming to your library (Sonarr's calendar on Home), Arriving now (download progress), Space saver (remove watched,
   quota shown) (30 Nov; with Seerr)
 - Night mode / clearer dialogue; Rate it when it ends (Trakt) (30 Nov)
@@ -408,13 +408,13 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
 - Picture in picture could return
 - Documentation website
 - Built-in OMDb key (ratings without your own key)
-- Discovery / Coming Soon in Search
+- [In Discover and request, drawn 22 Dec] Discovery / Coming Soon in Search
 
 ### Old ideas (concept only)
 
 - [Approved for building 22 Dec: under Ready] Launcher channels on the home screen
 - [Replaced by users and tags, 2 Dec: now under Ready, `USERS_TAGS.md`] Profiles
-- Person pages
+- [In Discover and request, drawn 22 Dec] Person pages
 - More than one custom library page
 - Anime metadata
 - Subtitle presets
