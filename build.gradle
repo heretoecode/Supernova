@@ -140,6 +140,21 @@ configurations.matching { it.name.toLowerCase().contains("unittest") }.configure
     exclude group: 'com.github.tony19', module: 'logback-android'
 }
 
+// The server's jar also offers itself to Java as a file system for sftp:// addresses. Java then loads it in every test
+// there is, where Robolectric's own loader trips over it, so that offer is left out.
+configurations {
+    sshServer {
+        transitive = false
+    }
+}
+
+tasks.register('sshServerForTests', Jar) {
+    archiveBaseName = 'sshd-sftp-for-tests'
+    destinationDirectory = layout.buildDirectory.dir('ssh-server')
+    from { configurations.sshServer.collect { zipTree(it) } }
+    exclude 'META-INF/services/java.nio.file.spi.FileSystemProvider'
+}
+
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
     // Test external/jcifs-ng before publishing it: -PjcifsNgJar=/absolute/path/to/jcifs-ng.jar
@@ -191,7 +206,9 @@ dependencies {
     testImplementation 'com.squareup.okhttp3:mockwebserver:5.5.1'
     testImplementation 'com.squareup.okhttp3:okhttp-tls:5.5.1'
     // An SSH server for the tests' own SFTP share (0.160.5); never in the app.
-    testImplementation 'org.apache.sshd:sshd-sftp:2.16.0'
+    testImplementation 'org.apache.sshd:sshd-core:2.16.0'
+    sshServer 'org.apache.sshd:sshd-sftp:2.16.0'
+    testImplementation files(tasks.named('sshServerForTests'))
 
     // on-device instrumented counterparts of the opt-in diagnostic host tests (e.g.
     // SpeedTestTransferTest), so they can run against the real Conscrypt/ARM crypto stack
