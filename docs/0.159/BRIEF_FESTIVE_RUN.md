@@ -224,10 +224,9 @@ After 0.160.4, same rules; nothing the owner sees changes except as fixes.
 
 ## Features built ahead (owner approved, 22 Dec 2026)
 
-After 0.160.5. **On a branch of their own, `claude/features-0161`, cut from the last signed source; never merged
-into the working branch or signed until the owner says so** (stability first: they join the app as 0.161 once the
-owner's walkthrough of 0.160.x says the base is solid). Conformance green on that branch is the finish line for each;
-no signing, no What's New. Build from the page sheet, one feature at a time, each with its done-checklist lines:
+After 0.160.5. **Built on a branch of their own, `claude/features-0161`, cut from the last signed source;**
+conformance green on that branch is the finish line for each; no signing per feature. **Then merged (owner, 22 Dec
+2026):** see "One code base: 0.161" below. Build from the page sheet, one feature at a time, each with its done-checklist lines:
 
 **All five approved by the owner, 22 Dec 2026, in this order** (each finished, conformance green on the branch, pushed,
 before the next starts):
@@ -245,6 +244,13 @@ before the next starts):
    0.160.4's network-per-connection figures. Issue #121.
 7. **Supernova on the Shield's home screen** — `docs/design/pages/HOME_SCREEN_ROWS.md` (`home-screen-rows-v1/tv/01`–`04`):
    new code with `TvContractCompat` (NOVA's `ChannelManager` stays off). Issue #78. Last: it follows users and tags.
+
+**Owner's notes on the mock-ups (22 Dec 2026), build these as drawn:** onboarding `02` now has three numbered
+how-to lines and the note under the buttons (re-rendered); onboarding `03`'s rows act as ONBOARDING.md › "Add your
+videos: what each row does" says; Transfers `04` fixed (shorter second line while focused, so Choose another folder
+fits); home-screen cards get the baked dark fade and more room under the title (HOME_SCREEN_ROWS.md).
+Users and tags: groups of users and bulk auto-tagging are being decided with the owner; build users and tags as the
+sheet stands and leave room for them (a user may later have members).
 
 **Every feature reports on itself (owner, 22 Dec 2026):** each feature's work includes its diagnostics events,
 tested like the rest: Transfers (copy started, speed, check passed or failed, paused, resumed, failure with reason),
@@ -272,12 +278,18 @@ After the seven features, before the deep audit, on the working branch; same rul
 5. **Top 3 at the top:** the report opens with the three things most worth fixing, in plain words, each with its
    evidence line, before the health summary.
 
-Then merge these diagnostics into `claude/features-0161` too, so the audit's emulator runs (soak test, big library)
-produce the full report. Then the deep audit.
+Then "One code base: 0.161".
+
+## One code base: 0.161 (owner, 22 Dec 2026)
+
+Once 0.160.6 is signed and all seven features are green: merge `claude/features-0161` into the working branch (one
+code base; resolve clashes in favour of the page sheets), run conformance, fix what fails, and **sign it as 0.161**
+with its release notes, What's New and walkthrough (the features page by page, "not proven" first). Then the deep
+audit runs over this one code base.
 
 ## The deep audit, at the highest thinking level (owner, 22 Dec 2026)
 
-Last of all, once 0.160.1–0.160.6 are signed and all seven features are green on `claude/features-0161`. The audit
+Last of all, once 0.161 (everything merged) is signed. The audit
 also covers 0.160.6's diagnostics code, and reads the reports its own emulator runs produce.
 **The whole audit runs at max thinking (owner, 22 Dec 2026).** Stop only when everything else is finished and every
 conformance run is green (nothing left running or failing). Then one short message to the owner ("Ready for the deep
@@ -285,8 +297,8 @@ audit: everything else done and green. Switch this session to max thinking and s
 the hourly nudge must not restart the audit at the old level, so pause that scheduled task before ending the turn
 (it is deleted at the very end anyway). End the turn. On "continue": turn the nudge back on, then:
 
-1. **Scope:** everything written in this run: the working branch since 0.159.4 and the whole of
-   `claude/features-0161`; older code only where new code calls into it.
+1. **Scope:** everything written in this run, merged in 0.161: the working branch since 0.159.4, the seven
+   features and 0.160.6; older code only where new code calls into it.
 2. **Bug hunt:** the 0.160.1 checklist (`docs/0.160/AUDIT.md`) again, plus for the features: database changes and
    their tests (users and tags, folder rules), the transfer engine (power cut, full disk, a connection dropping
    mid-copy, two copies of one file, standby), Android's home-screen rows (permission refused, titles gone, user
@@ -314,7 +326,7 @@ the hourly nudge must not restart the audit at the old level, so pause that sche
 14. **Second opinion:** the code-review and security-review tools over the whole change, after the checks above.
 
 Each finding becomes an issue (CLAUDE.md › GitHub Issues), fixed with a test that failed before. Fixes on the working
-branch are signed as **0.160.7**; fixes on the features branch stay there (not signed). The audit's report goes in
+fixes are signed as **0.161.1**. The audit's report goes in
 `docs/0.160/DEEP_AUDIT.md`. Then the final report.
 
 ## At the very end
