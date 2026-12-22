@@ -88,5 +88,20 @@ class HealthCheckTests(unittest.TestCase):
         self.assertIn("Example.read:9", words)
 
 
+class PicturesTest(unittest.TestCase):
+    def test_a_picture_comes_back_from_the_log_as_it_went_in(self):
+        import base64
+        import pictures
+        words = base64.b64encode(bytes(range(256)) * 20).decode()
+        half = len(words) // 2
+        log = (f"2026-12-22T01:00:00Z PICTURE 03-home 1/2 {words[:half]}\n2026-12-22T01:00:00Z other\n"
+               f"2026-12-22T01:00:00Z PICTURE 03-home 2/2 {words[half:]}\n")
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "log.txt"
+            file.write_text(log)
+            self.assertEqual(["03-home"], pictures.read(file, Path(folder) / "out"))
+            self.assertEqual(bytes(range(256)) * 20, (Path(folder) / "out/03-home.jpg").read_bytes())
+
+
 if __name__ == "__main__":
     unittest.main()

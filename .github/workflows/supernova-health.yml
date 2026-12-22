@@ -64,6 +64,23 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/delivery"
           cp build/outputs/apk/noamazon/debug/*.apk "$GITHUB_WORKSPACE/delivery/supernova-debug.apk"
           unzip -l "$GITHUB_WORKSPACE/delivery/supernova-debug.apk" | grep 'lib/'
+      - name: Libraries with known security faults, and newer versions (item 7; report-only)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          cd nova/Video
+          ./gradlew foundationDependencyInventory -PfoundationVerify -PsupernovaQa -Puniversal -Parm64only --no-daemon \
+            --no-configuration-cache -q
+          python3 tools/health/advisories.py --inventory build/foundation/runtime-artifacts.json \
+            --out "$GITHUB_WORKSPACE/delivery/libraries.json" | tee "$GITHUB_WORKSPACE/delivery/libraries.txt"
+      - name: Keep the libraries' report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: supernova-health-libraries
+          path: delivery/libraries.*
+          if-no-files-found: warn
+          retention-days: 14
       - name: Keep it for the emulators
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -119,6 +136,10 @@ jobs:
         run: |
           adb logcat -d -v threadtime > health/logcat.txt || true
           python3 tools/health/report.py health | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The pictures, small, in the log
+        if: always() && matrix.check == 'walk'
+        continue-on-error: true
+        run: python3 tools/health/pictures.py health
       - name: Keep the findings
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

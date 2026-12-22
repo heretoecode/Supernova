@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<ruleset name="health" xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
+  <description>Files, streams and cursors left open</description>
+  <rule ref="category/java/errorprone.xml/CloseResource">
+    <properties>
+      <property name="types" value="java.lang.AutoCloseable,java.io.Closeable,android.database.Cursor,android.database.sqlite.SQLiteDatabase,android.os.ParcelFileDescriptor,android.content.res.AssetFileDescriptor,android.media.MediaMetadataRetriever,android.content.res.TypedArray"/>
+      <property name="closeTargets" value="close,closeQuietly,closeSilently,recycle,release"/>
+      <property name="allowedResourceTypes" value="java.io.ByteArrayOutputStream,java.io.ByteArrayInputStream,java.io.StringWriter,java.io.CharArrayWriter,java.util.stream.Stream,java.io.StringReader,java.util.stream.IntStream,java.util.stream.LongStream"/>
+    </properties>
+  </rule>
+</ruleset>

@@ -118,6 +118,14 @@ jobs:
                'engine_apk_check':Path('build/native155-apk.txt').read_text()}
           (d/'unsigned-conformance.json').write_text(json.dumps(rec,indent=2)+'\n');print(json.dumps({k:v for k,v in rec.items() if k!='unit_classes'},indent=2))
           PYREC
+      - name: Deeper code scanners (0.160.3 item 4; report-only, the counts may only go down)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python3 nova/Video/tools/health/scan.py --root nova --out nova/Video/build/scanners \
+            --tools "$RUNNER_TEMP/scanners" | tee nova/Video/build/scanner-counts.txt
       - name: Clean-out measurements (0.159.1 item 12; never fails the run)
         continue-on-error: true
         env:
@@ -149,6 +157,9 @@ jobs:
             nova/Video/build/supernova155-conformance.log
             nova/Video/build/tooling-results.json
             nova/Video/build/ratchets.txt
+            nova/Video/build/scanner-counts.txt
+            nova/Video/build/scanners/scanners.txt
+            nova/Video/build/scanners/scanners.json
             nova/Video/build/measurements.txt
             nova/Video/build/native155-apk.txt
             nova/Video/build/test-results/**
