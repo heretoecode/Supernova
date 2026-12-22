@@ -1,5 +1,26 @@
 # Supernova 0.160 release notes
 
+## 0.160.3 (code 1615) — SIGNED_LINE_0160_3
+
+The health check: tools did the looking this time (`docs/0.159/BRIEF_FESTIVE_RUN.md`). Nothing on screen changes, except
+as fixes. What was found and what is left is in `HEALTH_CHECK_0160_3.md`; proof in `DONE_CHECKLIST.md`; judgement calls
+in `JUDGEMENT_CALLS_0160_3.md`.
+
+**Speed**
+- A show, its seasons and episodes, a folder and a title's other copies are looked up instead of searched for among
+  every file: 10 to 75 times quicker in a library of 10,000 videos
+- Home keeps only the pictures near you in memory; heroes you have passed leave it
+
+**Fixes**
+- A folder on a media server no longer waits for ever, or closes the page, when the server answers oddly or has gone
+- Folders on Windows shares and SFTP list even when an entry comes without all its details
+- A copy that breaks half-way, and a drive that refuses a subtitle, leave nothing open
+- Several rare crashes when an answer was missing (Trakt with no history, an unknown language, a new collection)
+
+**Tidy-up**
+- Code, layouts and pictures nothing used are gone: APK_LINE
+- All 127 libraries checked for known security faults: none that isn't already mended
+
 ## 0.160.2 (code 1614) — SIGNED_LINE_0160_2
 
 Three things the owner approved earlier and left until after the bug hunt (`docs/0.159/BRIEF_FESTIVE_RUN.md`, "If usage

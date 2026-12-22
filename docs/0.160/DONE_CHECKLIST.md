@@ -39,3 +39,22 @@ render: the rows are "not proven" by a picture and proven by their tests.
 | P47 — Subtitle files beside network videos found again, one listing per folder, none while a video plays | `P47SidecarFirstTest.aFolderIsListedOnceForAllItsEpisodes`, `P47SidecarFirstTest.nothingIsListedWhileAVideoPlays`, `P47SidecarFirstTest.aServerThatDoesNotAnswerIsNotAskedForEveryEpisode` | — | not proven (tested with a pretend server; needs a play from a real network folder) |
 | Subtitles for the hard of hearing: Prefer · Avoid · Either | `SubtitleTrackSelectionPolicyTest.hardOfHearingPreferAvoidEitherPicksTheTrack`, `HearingSubtitlesTest.theKindYouWantIsFirstOnlineAndThisFilesOwnStaysOnTop` | `settings-pair-03-subtitles` | done |
 | Hide spoilers: pictures blurred, descriptions hidden | `HideSpoilersTest.onlyAnEpisodeYouHaveNotStartedIsHidden`, `HideSpoilersTest.theEpisodesPageHidesItsStory`, `HideSpoilersTest.thePictureKeepsItsColoursButNoDetail` | `settings-pair-07-library`, `hide-spoilers-episode-page`, `hide-spoilers-before-and-after` | done |
+
+# 0.160.3 done checklist (BRIEF_FESTIVE_RUN, the tool-led health check)
+
+Nothing on screen changes, so there is nothing to render.
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| 1 — The app on an emulator: a walk through every page, memory on each, objects kept after a page closes | `tools/test_health_check.py` | — | EMULATOR_ROW_1 |
+| 2 — Random buttons from the remote, fixed seeds | `tools/test_health_check.py` | — | EMULATOR_ROW_2 |
+| 3 — Strict mode: reads on the main thread listed | `tools/test_health_check.py` | — | EMULATOR_ROW_3 |
+| 4 — A media server that answers at once is not missed; one that has gone says so | `HealthCheckFindingsTest.anAnswerBeforeTheWaitIsNotMissed`, `HealthCheckFindingsTest.aMediaServerThatHasGoneSaysSo` (media library) | — | not proven (a behaviour, no picture; its test failed before the fix and passes now) |
+| 4 — Nothing left open: a broken copy, a document's name, the subtitle test file | `HealthCheckFindingsTest.aCopyThatBreaksHalfWayLeavesNothingOpen`, `HealthCheckFindingsTest.askingADocumentsNameClosesTheAnswer`, `HealthCheckFindingsTest.aDriveThatRefusesTheTestFileLeavesNothingOpen` | — | not proven (a behaviour, no picture; its test failed before the fix and passes now) |
+| 4 — Missing answers don't stop a listing or a page | `HealthCheckFindingsTest.anSftpEntryWithoutDetailsIsStillListed`, `HealthCheckFindingsTest.aWindowsShareUserNeedsNoDomain`, `HealthCheckFindingsTest.aLanguageCodeNobodyKnowsIsShownAsItIs`, `HealthCheckFindingsTest.aCollectionSeenForTheFirstTimeIsAdded`, `HealthCheckFindingsTest.aPictureNeverDownloadedDoesNotStopAnNfoExport`, `HealthCheckFindingsTest.indexingAFileWhenTheStoreDoesNotAnswer`, `HealthCheckFindingsTest.aTraktAccountWithNoHistoryIsRead`, `HealthCheckFindingsTest.aSettingWithoutANameDoesNotStopTheSearch`, `HealthCheckFindingsTest.aRowWithoutCardsYetIsLeftAlone` | — | not proven (a behaviour, no picture; its test failed before the fix and passes now) |
+| 4 — Deleting a video that went while the question was open; skipping switched as playback stops | — | — | not proven (one-line guards; no test of their own) |
+| 4 — The scanners run in conformance, their counts stored | `tools/test_health_scan.py` | — | not proven (a behaviour, no picture; counts in `SCANNERS.json`) |
+| 5 — A show's pages, a folder and a title's copies are looked up, not searched for | `LibrarySpeedTest.aShowsPagesReadOnlyItsEpisodes`, `LibrarySpeedTest.aFolderIsFoundByItsAddress`, `LibrarySpeedTest.aTitlesCopiesAreFoundByItsNumber` | — | not proven (a behaviour, no picture; its test failed before the fix and passes now; one show 7.5 → 0.17 ms, a folder 4.0 → 0.11 ms, copies 8.3 → 0.11 ms, the rest in `HEALTH_CHECK_0160_3.md`) |
+| 6 — The picture cache is a share of the app's memory; heroes left behind leave it | `ArtworkMemoryTest.theCapIsAShareOfTheAppsMemory`, `ArtworkMemoryTest.homeKeepsFiveHeroesHoweverManyWereSeen` | — | not proven (the test passes; that Home's 396 MB peak drops shows only on the Shield, in the next report) |
+| 7 — Libraries checked for known security faults | `tools/test_health_scan.py` | — | not proven (a behaviour, no picture; the only four are in Jetty, already mended in our own copy) |
+| 7 — Code, layouts and pictures nothing reaches removed | `tools/test_unused_resources.py` | — | not proven (a removal; the build, every remaining test and lint pass) |
