@@ -19,6 +19,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.KeyEvent;
 
@@ -42,6 +43,16 @@ public abstract class LeanbackActivity extends FragmentActivity {
     private final ActivityResultLauncher<Intent> traktRelogLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> { /* Trakt relog completed; token stored by TraktDeviceAuthActivity */ });
+
+    /**
+     * 0.160.3: every settings file is held once for the whole app. Asked for through the app, a page that opens
+     * takes that copy; asked for through the page, Android looked for the file on the disk again, on the screen's
+     * own thread.
+     */
+    @Override
+    public SharedPreferences getSharedPreferences(String name, int mode) {
+        return getApplicationContext().getSharedPreferences(name, mode);
+    }
 
     @Override
     protected void onCreate(Bundle saved){

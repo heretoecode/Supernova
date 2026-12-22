@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -33,6 +34,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 /** 0.160.3: faults the code scanners found in the app; each of these ended in a crash or an open file. */
 @RunWith(RobolectricTestRunner.class)
@@ -56,6 +58,22 @@ public class HealthCheckFindingsTest
                 find = method;
         find.setAccessible(true);
         assertSame(wanted, find.invoke(null, page, "Hide spoilers"));
+    }
+
+    /** A page takes its settings from the app's one copy; it never looks for the files on the disk itself. */
+    @Test
+    public void aPageTakesItsSettingsFromTheApp()
+    {
+        Activity page = Robolectric.buildActivity(SettingsPage.class).get();
+        assertSame(PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()),
+                   PreferenceManager.getDefaultSharedPreferences(page));
+        page.getSharedPreferences("files_library_care", Context.MODE_PRIVATE);
+        assertNull(ReflectionHelpers.getField(page.getBaseContext(), "mSharedPrefsPaths"));
+    }
+
+    /** Any of the app's own pages, before it draws anything. */
+    public static final class SettingsPage extends LeanbackActivity
+    {
     }
 
     /** A row asked to choose a card before its cards arrive waits for them. */
