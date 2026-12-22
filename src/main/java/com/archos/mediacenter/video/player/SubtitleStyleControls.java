@@ -49,6 +49,10 @@ public final class SubtitleStyleControls
                 return m.getColor();
             case "position":
                 return m.getVerticalPosition();
+            case "pictureposition":
+                return m.pictureControls().position();
+            case "picturesize":
+                return m.pictureControls().size();
             case "outline":
                 return m.getOutlineState() ? 1 : 0;
             case "background":
@@ -76,6 +80,12 @@ public final class SubtitleStyleControls
             case "position":
                 // The manager saves the percentage key itself; the old pixel key is left alone.
                 m.setVerticalPosition(value);
+                break;
+            case "pictureposition":
+                m.setPicturePosition(value);
+                break;
+            case "picturesize":
+                m.setPictureSize(value);
                 break;
             case "outline":
                 m.setOutlineState(value != 0);

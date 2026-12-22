@@ -122,6 +122,11 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         void download();
         boolean available();
 
+        /** 0.159.6: the chosen track is pictures (Blu-ray's PGS, DVD's VobSub), which have no letters to restyle. */
+        default boolean pictureSubtitles() {
+            return false;
+        }
+
         /**
          * R216 (0.159.4): whether subtitle files sit beside the video; null when the source can hold none (a stream).
          * The files themselves are rows of the Subtitle track list; with none, the list says so in a row.
@@ -1062,7 +1067,22 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             refresh();
         });
 
+        bindings.add(() -> dim(delay, backend.available() && backend.get("enabled") != 0));
+
         section("Subtitle Appearance", false);
+        builtForPictures = backend.pictureSubtitles();
+        if (builtForPictures)
+            pictureRows();
+        else
+            textRows();
+        // Owner decision (16 Nov 2026): For This Series is the save row at the bottom of Subtitles and Audio.
+        seriesChoicesRow();
+    }
+
+    /** The Subtitles tab was built for a picture track (0.159.6): its rows change when the track's kind does. */
+    private boolean builtForPictures;
+
+    private void textRows() {
         choices("size", "size", "Text size", new String[] {"Small", "Medium", "Large", "Extra large"},
                 new int[] {25, 50, 75, 100});
         swatches();
@@ -1084,14 +1104,41 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         LinearLayout opacity = body.findViewWithTag("subtitles.row.opacity");
 
         bindings.add(() -> {
-            boolean available = backend.available(), on = backend.get("enabled") != 0;
+            boolean available = backend.available();
             for (String key : new String[] {"size", "colour", "position", "outline", "background"})
                 dim(body.findViewWithTag("subtitles.row." + key), available);
             dim(opacity, available && backend.get("background") != 0);
-            dim(delay, available && on);
         });
-        // Owner decision (16 Nov 2026): For This Series is the save row at the bottom of Subtitles and Audio.
-        seriesChoicesRow();
+    }
+
+    /**
+     * 0.159.6 (Brief B item 10, NOVA 13545901 and 820bef1): a picture track shows Vertical position and Size in place
+     * of the text rows, which can't change it. The real subtitles stay on screen, since they are what moves.
+     */
+    private void pictureRows() {
+        LinearLayout position = row("subtitles.row.pictureposition", "position", "Vertical position");
+        TextView height = plusMinus(position, direction -> backend.set("pictureposition",
+            backend.get("pictureposition") + direction * PictureSubtitleControls.POSITION_STEP));
+        height.getLayoutParams().width = s(150);
+        choices("picturesize", "size", "Size", PictureSubtitleControls.SIZE_NAMES, PictureSubtitleControls.SIZES);
+        bindings.add(() -> {
+            String label = PictureSubtitleControls.positionName(backend.get("pictureposition"));
+            height.setText(label);
+            position.setContentDescription("Vertical position, " + label);
+        });
+    }
+
+    /** Text and picture tracks have different rows: choosing the other kind builds the tab again, focus kept. */
+    private boolean rebuiltForTrackKind() {
+        if (building || page != null || tab != TAB_SUBTITLES || backend.pictureSubtitles() == builtForPictures)
+            return false;
+        View focused = body.findFocus();
+        Object tag = focused == null ? null : focused.getTag();
+        showTab(TAB_SUBTITLES);
+        View row = tag == null ? null : body.findViewWithTag(tag);
+        if (tag != null && (row == null || !row.requestFocus()))
+            focusBody();
+        return true;
     }
 
     private void buildAudio() {
@@ -2071,7 +2118,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     }
 
     void refresh() {
-        if (closed)
+        if (closed || rebuiltForTrackKind())
             return;
         if (page != null) {
             List<Track> tracks = page.equals("audio") ? backend.audioTracks() : backend.tracks();

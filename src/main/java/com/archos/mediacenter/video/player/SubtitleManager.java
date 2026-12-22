@@ -1001,7 +1001,27 @@ public class SubtitleManager
     public void restoreVerticalPosition(SharedPreferences prefs)
     {
         mSubtitleVPos = SubtitleVerticalPosition.percent(prefs, KEY_VPOS);
+        mPictureControls.restore(prefs);
         applyVerticalPixels(SubtitleVerticalPosition.restoredPixels(prefs, KEY_VPOS, mScreenHeight));
+    }
+
+    private final PictureSubtitleControls mPictureControls = new PictureSubtitleControls();
+
+    PictureSubtitleControls pictureControls()
+    {
+        return mPictureControls;
+    }
+
+    void setPicturePosition(int percent)
+    {
+        mPictureControls.setPosition(PreferenceManager.getDefaultSharedPreferences(mContext), percent);
+        applyNativeVerticalOffset();
+    }
+
+    void setPictureSize(int percent)
+    {
+        mPictureControls.setSize(PreferenceManager.getDefaultSharedPreferences(mContext), percent);
+        applyNativeVerticalOffset();
     }
 
     private void applyVerticalPixels(int pixels)
@@ -1090,9 +1110,10 @@ public class SubtitleManager
     }
 
     /**
-     * Pixels above the canvas bottom that ordinary text subtitles must stay clear of: the
-     * playback controls (seek bar included) or the system bottom area, whichever reaches
-     * higher. 0 for bitmap subtitles (PGS/VobSub), which keep their own positioning.
+     * Pixels above the canvas bottom that subtitles must stay clear of: the playback controls
+     * (seek bar included) or the system bottom area, whichever reaches higher. Text subtitles
+     * are lifted by it through their margin; picture subtitles (PGS/VobSub) are kept above it
+     * by the engine (see applyNativeVerticalOffset(); NOVA 68e316f).
      *
      * The control bar is measured from its real on-screen position rather than from
      * PlayerController.getControlBarCurrentHeight(), which reports 0 unless the navigation bar
@@ -1101,7 +1122,7 @@ public class SubtitleManager
      */
     private int computeBottomObstruction()
     {
-        if (isGraphic() || mPlayerView == null)
+        if (mPlayerView == null)
             return 0;
         View canvas = getSubtitleCanvas();
         if (canvas == null || !canvas.isLaidOut() || canvas.getHeight() <= 0)
@@ -1128,10 +1149,16 @@ public class SubtitleManager
         if (Player.sPlayer == null || Player.sPlayer.getSubtitleEngine() == null)
             return;
         int obstruction = computeBottomObstruction();
-        int offset = Math.max(mSubtitleEvadedVPos, obstruction);
+        boolean graphic = isGraphic();
+        int offset = Math.max(mSubtitleEvadedVPos, graphic ? 0 : obstruction);
         if (log.isDebugEnabled())
             log.debug("applyNativeVerticalOffset: evaded={} obstruction={} -> {}", mSubtitleEvadedVPos, obstruction,
                       offset);
-        Player.sPlayer.getSubtitleEngine().setVerticalOffset(offset);
+        SubtitleEngine engine = Player.sPlayer.getSubtitleEngine();
+        engine.setVerticalOffset(offset);
+        engine.setBottomInset(graphic ? obstruction : 0);
+        // Sent whatever the track is, so a picture track opened later starts with them; text ignores them.
+        engine.setPicturePosition(mPictureControls.position());
+        engine.setPictureSize(mPictureControls.size());
     }
 }

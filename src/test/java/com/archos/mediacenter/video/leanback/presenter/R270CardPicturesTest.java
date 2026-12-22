@@ -102,7 +102,8 @@ public class R270CardPicturesTest
         CountDownLatch busy = new CountDownLatch(2);
         CountDownLatch go = new CountDownLatch(1);
         CountDownLatch all = new CountDownLatch(23);
-        Picasso loader = new Picasso.Builder(context).executor(new ArtworkExecutor())
+        ArtworkExecutor executor = new ArtworkExecutor();
+        Picasso loader = new Picasso.Builder(context).executor(executor)
             .addRequestHandler(new RequestHandler() {
                 @Override
                 public boolean canHandleRequest(Request request)
@@ -134,10 +135,14 @@ public class R270CardPicturesTest
             assertTrue(busy.await(20, TimeUnit.SECONDS));
             // As a card's into(image) asks; a plain fetch() would count as loaded ahead.
             loader.load(Uri.parse("test://card")).priority(Picasso.Priority.NORMAL).fetch();
-            Thread.sleep(300);
+            for (int wait = 0; wait < 200 && executor.getQueue().size() < 21; wait++)
+                Thread.sleep(50);
+            assertEquals("everything but the two being read is waiting", 21, executor.getQueue().size());
             go.countDown();
             assertTrue(all.await(20, TimeUnit.SECONDS));
-            assertEquals("third of 23: straight after the two already being read", 2, order.indexOf("card"));
+            // The two threads take the next two pictures at the same moment, so the card is noted third or fourth.
+            int place = order.indexOf("card");
+            assertTrue("straight after the two already being read: " + place, place == 2 || place == 3);
         }
         finally
         {

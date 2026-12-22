@@ -1,5 +1,29 @@
 # Supernova 0.159 release notes
 
+## 0.159.6 (code 1612) — SIGNED_LINE_6
+
+Step 2 of `BRIEF_FESTIVE_RUN.md`: the engine build. The playback engine is NOVA's of 18 Dec with Supernova's own
+changes, rebuilt from source. Proof in `DONE_CHECKLIST.md` › 0.159.6; judgement calls in `JUDGEMENT_CALLS_0159_6.md`.
+
+**Player**
+- Picture and sound stay together better: over long films, after pausing or jumping, and at other speeds
+- AC3 recoding keeps its timing and ends cleanly; Audio delay stops at what the receiver or TV can really take
+- Dolby Vision: Blu-ray copies (profile 7) play as profile 8.1; profile 5 without a Dolby Vision decoder keeps its
+  right colours, reshaped on the GPU; the HDR information reaches the TV; colours that can't be exact are said once
+- Picture subtitles (Blu-ray and DVD) have Vertical position and Size in Subtitle Appearance, sit where the disc puts
+  them, in the right shape, and move out of the way of the controls
+- UTF-16 subtitles and SAMI files with several languages open properly; the same subtitles are listed once
+- Video frames while seeking are drawn straight away
+
+**Under the bonnet**
+- FFmpeg 9.1, OpenSSL 4.1.1, dav1d 1.5.5, FreeType 2.15, HarfBuzz 15.2, FriBidi 1.0.18, zlib 1.4, libdovi 3.4.0 (new)
+- A file handed over by Android is opened without the crash the old engine could have
+- Slow playback steps are recorded with where they happened
+- Supernova's changes to NOVA's libraries live on branches of their own instead of 76 patch files
+
+**From NOVA:** taken: aos-avos up to `1d30a44` (18 Dec), aos-MediaLib `a97ec07` and `46496b1`, aos-Video `13545901`,
+`820bef1`, `7f583da`, `5a13770`, `21b9201`, `6f5ee30`, `4b0c390`, `dadb717`. Left: 50 Hz film mode (parked).
+
 ## 0.159.5 (code 1611) — signed 22 Dec 2026: the speed build
 
 Signed by run 50991264223 from conformance run 50983540621 (every test passed, lint and ratchets within their

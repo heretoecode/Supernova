@@ -591,6 +591,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
     private boolean mForceSoftwareDecoding;
     private boolean mHardwareVideoDecoderSeen;
     private boolean mSoftwareFallbackNotified;
+    private boolean mDolbyVisionColoursNotified;
     private int mLastExistState = -1;
     private boolean mIsReleased = false;
 
@@ -701,7 +702,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
             if ((mAudioFilter != 0) || (mNightModeOn != 0))
                 mMediaPlayer.setAudioFilter(mAudioFilter, mNightModeOn);
             if (mAvDelay != 0)
-                mMediaPlayer.setAvDelay(mAvDelay);
+                mMediaPlayer.setAvDelay(audioOutput().forEngine(mAvDelay, passthroughWanted()));
             if (mAvSpeed != 1.0f)
                 mMediaPlayer.setAvSpeed(mAvSpeed);
             if (log.isTraceEnabled())
@@ -1059,12 +1060,12 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         mHandler.removeCallbacks(mRefreshRateCheckerAsync);
         seekLoading().reset();
         mMediaPlayer = null; // callbacks from this instance are now obsolete
+        audioOutput().reset();
         mCurrentState = STATE_IDLE;
         mMetadataReady = false;
         mIsBusy = false;
         mUpdateMetadata = false;
         mHardwareVideoDecoderSeen = false;
-        mSoftwareFallbackNotified = false;
         if (mSurfaceController != null)
             mSurfaceController.setMediaPlayer(null);
         if (mEffectRenderer != null)
@@ -1120,6 +1121,8 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         }
         closeCurrentPlayer();
         mUri = null;
+        mSoftwareFallbackNotified = false;
+        mDolbyVisionColoursNotified = false;
         mTargetState = STATE_IDLE;
         mSessionPrepared = mRestoringSession = false;
         mResumeAfterFocusLoss = false;
@@ -2283,9 +2286,32 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         mResumeCtx.setAvDelay(delay);
         if (isInPlaybackState())
         {
-            mMediaPlayer.setAvDelay(delay);
+            mMediaPlayer.setAvDelay(audioOutput().forEngine(delay, passthroughWanted()));
         }
-    };
+    }
+
+    private AudioOutputState audioOutput = new AudioOutputState();
+
+    /** Tests build a Player without its constructor. */
+    private AudioOutputState audioOutput()
+    {
+        if (audioOutput == null)
+            audioOutput = new AudioOutputState();
+        return audioOutput;
+    }
+
+    private boolean passthroughWanted()
+    {
+        return CustomApplication.isPassthroughSupported() &&
+            Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(mContext)
+                                 .getString("force_audio_passthrough_multiple", "0")) > 0;
+    }
+
+    /** The longest the sound can be held back now, in ms. */
+    int longestAudioDelay()
+    {
+        return audioOutput().longestDelay(passthroughWanted());
+    }
 
     public void setAvSpeed(float speed)
     {
@@ -2655,6 +2681,10 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         case AvosMediaPlayer.MEDIA_INFO_SEEK_PICTURE_FAILED:
             seekLoading().result(mp, extra, SeekLoadingSignal.State.FAILED);
             return true;
+        case IMediaPlayer.MEDIA_INFO_AUDIO_OUTPUT_COMPRESSED:
+            if (audioOutput().reported(extra, passthroughWanted()) && mResumeCtx.mAvDelay < 0 && isInPlaybackState())
+                mp.setAvDelay(audioOutput().forEngine(mResumeCtx.mAvDelay, passthroughWanted()));
+            return true;
         case 3: // Android MEDIA_INFO_VIDEO_RENDERING_START, also forwarded by compatible backends.
             if (mp == mMediaPlayer)
                 playbackOutput();
@@ -2796,6 +2826,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
      */
     private void noteDecoder(MediaMetadata data)
     {
+        noteDolbyVisionColours(data);
         int decoderKey = IMediaPlayer.METADATA_KEY_VIDEO_TRACK + IMediaPlayer.METADATA_KEY_VIDEO_TRACK_DECODER;
         if (!data.has(decoderKey))
             return;
@@ -2813,6 +2844,20 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         if (decoder == LibAvos.MP_DECODER_HW_OMX || decoder == LibAvos.MP_DECODER_HW_OMXCODEC
             || decoder == LibAvos.MP_DECODER_HW_MEDIACODEC || decoder == LibAvos.MP_DECODER_HW_OMXPLUS)
             mHardwareVideoDecoderSeen = true;
+    }
+
+    /** Says once per video that this Dolby Vision's colours can't be shown exactly (NOVA 4b0c390). */
+    private void noteDolbyVisionColours(MediaMetadata data)
+    {
+        int key = IMediaPlayer.METADATA_KEY_VIDEO_TRACK +
+            IMediaPlayer.METADATA_KEY_VIDEO_TRACK_DOVI_COLOR_UNSUPPORTED;
+        if (mDolbyVisionColoursNotified || mPlaybackEnding || mCurrentState == STATE_ERROR || !data.has(key) ||
+            !data.getBoolean(key))
+            return;
+        mDolbyVisionColoursNotified = true;
+        Diagnostics.event("dolby_vision_colours", "supported", false);
+        Toast.makeText(mContext, "This Dolby Vision video's colours may look wrong on this TV.", Toast.LENGTH_LONG)
+            .show();
     }
 
     public interface Listener

@@ -347,7 +347,7 @@
     },
     {
       "name": "VideoLAN deinterlace / NEON routines",
-      "version": "native AVOS from NOVA 6.6.4 (5cf3ae9) with Supernova patches",
+      "version": "native AVOS from NOVA (18 Dec 2026, 1d30a44) with Supernova's changes",
       "licence": "LGPL-2.1-or-later AND MIT",
       "role": "Native deinterlacing and NEON pixel routines",
       "url": "https://github.com/nova-video-player/aos-avos",
@@ -355,7 +355,7 @@
     },
     {
       "name": "FFmpeg",
-      "version": "n9.0.2 with reviewed security backports",
+      "version": "n9.1",
       "licence": "LGPL-2.1-or-later",
       "role": "Shared media libraries; LGPL2.1 build, GPL/version3/nonfree disabled",
       "url": "https://ffmpeg.org/legal.html",
@@ -363,7 +363,7 @@
     },
     {
       "name": "OpenSSL",
-      "version": "openssl-4.1.0",
+      "version": "openssl-4.1.1",
       "licence": "Apache-2.0",
       "role": "Static native TLS/crypto with system and bundled trust roots; verification required",
       "url": "https://openssl.org/",
@@ -379,7 +379,7 @@
     },
     {
       "name": "zlib",
-      "version": "v1.3.2 with reviewed security backports",
+      "version": "v1.4",
       "licence": "Zlib",
       "role": "Static subtitle compression support",
       "url": "https://zlib.net/",
@@ -403,7 +403,7 @@
     },
     {
       "name": "FreeType",
-      "version": "VER-2-14-3 with reviewed security backports",
+      "version": "VER-2-15-0",
       "licence": "FTL",
       "role": "Static font parsing/rasterization; FreeType License selected",
       "url": "https://freetype.org/",
@@ -411,7 +411,7 @@
     },
     {
       "name": "FriBidi",
-      "version": "v1.0.17",
+      "version": "v1.0.18",
       "licence": "LGPL-2.1-or-later",
       "role": "Static bidirectional subtitle layout; corresponding source and rebuild recipes supplied",
       "url": "https://github.com/fribidi/fribidi",
@@ -419,7 +419,7 @@
     },
     {
       "name": "HarfBuzz",
-      "version": "15.0.0",
+      "version": "15.2.0",
       "licence": "MIT",
       "role": "Static subtitle text shaping",
       "url": "https://harfbuzz.github.io/",
@@ -427,7 +427,7 @@
     },
     {
       "name": "libunibreak",
-      "version": "libunibreak_8_0",
+      "version": "libunibreak_8_0_1",
       "licence": "Zlib",
       "role": "Static Unicode subtitle line breaking",
       "url": "https://github.com/adah1972/libunibreak",
@@ -451,7 +451,7 @@
     },
     {
       "name": "dav1d",
-      "version": "1.5.4",
+      "version": "1.5.5",
       "licence": "BSD-2-Clause",
       "role": "Shared AV1 decoder",
       "url": "https://code.videolan.org/videolan/dav1d",
@@ -466,8 +466,16 @@
       "text_asset": "foundation/legal/libmysofa.txt"
     },
     {
+      "name": "libdovi",
+      "version": "libdovi-3.4.0",
+      "licence": "MIT",
+      "role": "Static Dolby Vision data reading and profile conversion",
+      "url": "https://github.com/quietvoid/dovi_tool",
+      "text_asset": "foundation/legal/libdovi.txt"
+    },
+    {
       "name": "dlg",
-      "version": "395ccad2c1e0",
+      "version": "395ccad2c1e0daae535c4d20bb0a3f2424648e17",
       "licence": "MIT",
       "role": "Static FreeType diagnostic helper",
       "url": "https://github.com/nyorain/dlg",

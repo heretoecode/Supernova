@@ -1553,26 +1553,26 @@
     {
       "id": "native:ffmpeg",
       "name": "FFmpeg",
-      "version": "n9.0.2",
+      "version": "n9.1",
       "licence": "LGPL-2.1-or-later",
       "url": "https://ffmpeg.org/legal.html",
       "role": "Shared media libraries; LGPL2.1 build, GPL/version3/nonfree disabled",
-      "source": ".github/build/native-supernova156.lock.json",
-      "commit": "946fcce07b6dcd0331c8cc609192aeff5e1924f8",
+      "source": ".github/build/engine-supernova159.lock.json",
+      "commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
       "text_asset": "foundation/legal/ffmpeg.txt",
-      "text_sha256": "f973f3d999642255d5730ab1c64cb17650b51ad94b3669e77e31cac58c2135a0"
+      "text_sha256": "c58a8abe0074f1db28e62248808f51a8d28b243b206317e5bdbcd47726828db8"
     },
     {
       "id": "native:openssl",
       "name": "OpenSSL",
-      "version": "openssl-4.1.0",
+      "version": "openssl-4.1.1",
       "licence": "Apache-2.0",
       "url": "https://openssl.org/",
       "role": "Static native TLS/crypto with system and bundled trust roots; verification required",
-      "source": ".github/build/native-supernova156.lock.json",
-      "commit": "2f4e3a5fec05394068cfa7379890ab552483a8a6",
+      "source": ".github/build/engine-supernova159.lock.json",
+      "commit": "e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39",
       "text_asset": "foundation/legal/openssl.txt",
-      "text_sha256": "3006c1f3e6210dc7952db3f0d4c8ab5aade6b404823048b75a4d58cecd2967ef"
+      "text_sha256": "c361bafd33377f626a1722c01fbb41b5c133fddf364184933599de00bff2bada"
     },
     {
       "id": "native:libass",
@@ -1581,7 +1581,7 @@
       "licence": "ISC",
       "url": "https://github.com/libass/libass",
       "role": "Native ASS/SSA subtitle renderer",
-      "source": ".github/build/native-supernova156.lock.json",
+      "source": ".github/build/engine-supernova159.lock.json",
       "commit": "4a05d8127f525943ebf45fdc6497c9e665947f0d",
       "text_asset": "foundation/legal/libass.txt",
       "text_sha256": "8ffcfd3e814b3c9733b5c187ad93daa318949d8b60779fdc37f238f0c8ab7948"
@@ -1589,14 +1589,14 @@
     {
       "id": "native:zlib",
       "name": "zlib",
-      "version": "v1.3.2",
+      "version": "v1.4",
       "licence": "Zlib",
       "url": "https://zlib.net/",
       "role": "Static subtitle compression support",
-      "source": ".github/build/native-supernova156.lock.json",
-      "commit": "da607da739fa6047df13e66a2af6b8bec7c2a498",
+      "source": ".github/build/engine-supernova159.lock.json",
+      "commit": "99623ef7097352da7993ba614161fd6a311e046e",
       "text_asset": "foundation/legal/zlib.txt",
-      "text_sha256": "dd1b3082a1cb08877a2ecde46d17fe8ccc0d3d8eec84f3fddbfb07ec762bde13"
+      "text_sha256": "9e4369a30842c31249192115e72ad2baa70cd7077fd2309cca35f25a445a6e68"
     },
     {
       "id": "native:libpng",
@@ -1605,7 +1605,7 @@
       "licence": "Libpng AND BSD-3-Clause",
       "url": "https://libpng.org/pub/png/libpng.html",
       "role": "Static FreeType PNG support",
-      "source": ".github/build/native-supernova156.lock.json",
+      "source": ".github/build/engine-supernova159.lock.json",
       "commit": "cd952f49f95bb27154ae77dbb103032d95f6e580",
       "text_asset": "foundation/legal/libpng.txt",
       "text_sha256": "d6f25974fed38475ce2bb3de3e2c50b5db9c9365b6cf8e3a18d076545d5d6089"
@@ -1617,7 +1617,7 @@
       "licence": "MIT",
       "url": "https://gitlab.gnome.org/GNOME/libxml2",
       "role": "Static fontconfig XML support",
-      "source": ".github/build/native-supernova156.lock.json",
+      "source": ".github/build/engine-supernova159.lock.json",
       "commit": "96498992efa48d52b0e8b83058bd88dbdaf153c1",
       "text_asset": "foundation/legal/libxml2.txt",
       "text_sha256": "08ee4ef9770596b2debd7e396d98912013c1cb6fc0f22a85d08bc34991b1d9ab"
@@ -1625,50 +1625,50 @@
     {
       "id": "native:freetype",
       "name": "FreeType",
-      "version": "VER-2-14-3",
+      "version": "VER-2-15-0",
       "licence": "FTL",
       "url": "https://freetype.org/",
       "role": "Static font parsing/rasterization; FreeType License selected",
-      "source": ".github/build/native-supernova156.lock.json",
-      "commit": "0a0221a1347e2f1e07c395263540026e9a0aa7c7",
+      "source": ".github/build/engine-supernova159.lock.json",
+      "commit": "37515cf56ba3349656049edbed89ffc6f6466f2d",
       "text_asset": "foundation/legal/freetype.txt",
-      "text_sha256": "ed3a7c28c3a697f20cd574ebf7e1a846f462b282e42bf7d6e6544723b35f62ca"
+      "text_sha256": "3797d3e61560f6c83f3d7732483668094f1432944bc5678edde2e9e8d14fcccf"
     },
     {
       "id": "native:fribidi",
       "name": "FriBidi",
-      "version": "v1.0.17",
+      "version": "v1.0.18",
       "licence": "LGPL-2.1-or-later",
       "url": "https://github.com/fribidi/fribidi",
       "role": "Static bidirectional subtitle layout; corresponding source and rebuild recipes supplied",
-      "source": ".github/build/native-supernova156.lock.json",
-      "commit": "b93119f5fdc7ea47672cc304c1455ffa6dfe7536",
+      "source": ".github/build/engine-supernova159.lock.json",
+      "commit": "15393e4937aa95bcf865d92143735746aeb654fa",
       "text_asset": "foundation/legal/fribidi.txt",
-      "text_sha256": "1ce9c8e4481f1dd4e8d8d6a285cb8f0a7a5e71bf03a43a0bcac8e463083b0f24"
+      "text_sha256": "8cdb5613157ccdf2037e380cd5b5e446021e8d2262b768528bbda53fa81f59e0"
     },
     {
       "id": "native:harfbuzz",
       "name": "HarfBuzz",
-      "version": "15.0.0",
+      "version": "15.2.0",
       "licence": "MIT",
       "url": "https://harfbuzz.github.io/",
       "role": "Static subtitle text shaping",
-      "source": ".github/build/native-supernova156.lock.json",
-      "commit": "35f656a1a2bab548ea7f54a6dd3fba2b09680d14",
+      "source": ".github/build/engine-supernova159.lock.json",
+      "commit": "ed51d202cfd0c29372d3ee056eb0dc715688a410",
       "text_asset": "foundation/legal/harfbuzz.txt",
-      "text_sha256": "172aa3e2a7a30af3366afb87a7b7cf1c6c5b74a716241c6ef838d58a15807ed7"
+      "text_sha256": "d438eedf5dbd71b7fd22e5d266e1d59f5b1152b51a92f9efbd3831f48b6c1c13"
     },
     {
       "id": "native:libunibreak",
       "name": "libunibreak",
-      "version": "libunibreak_8_0",
+      "version": "libunibreak_8_0_1",
       "licence": "Zlib",
       "url": "https://github.com/adah1972/libunibreak",
       "role": "Static Unicode subtitle line breaking",
-      "source": ".github/build/native-supernova156.lock.json",
-      "commit": "28a2756b864c343f438cd22537d49d394d4666a5",
+      "source": ".github/build/engine-supernova159.lock.json",
+      "commit": "ff24f284a567a006c183b3507b6c650d6ec68b94",
       "text_asset": "foundation/legal/libunibreak.txt",
-      "text_sha256": "691b01a54ffbf71c8cfb1df0303d214efc1ecdd829e4ec59665c1b7617834288"
+      "text_sha256": "3317678a948f3e76998f68749e57ab41f2e0ac9829ecbc2f836cbcd3529f36c8"
     },
     {
       "id": "native:fontconfig",
@@ -1677,7 +1677,7 @@
       "licence": "MIT",
       "url": "https://www.freedesktop.org/wiki/Software/fontconfig/",
       "role": "Static native font discovery",
-      "source": ".github/build/native-supernova156.lock.json",
+      "source": ".github/build/engine-supernova159.lock.json",
       "commit": "0f236723a3c26bd9745e32ba2b3ee21e5f809295",
       "text_asset": "foundation/legal/fontconfig.txt",
       "text_sha256": "bd07887f0ca338db0fa39be03d87b5abf2f94612ef553c46779f1397ebe5d157"
@@ -1689,7 +1689,7 @@
       "licence": "BSD-3-Clause",
       "url": "https://opus-codec.org/",
       "role": "Shared Opus audio codec",
-      "source": ".github/build/native-supernova156.lock.json",
+      "source": ".github/build/engine-supernova159.lock.json",
       "commit": "084bb7327ce90171c4dcf2a58fe6ac58ae821dbf",
       "text_asset": "foundation/legal/opus.txt",
       "text_sha256": "ea3cfac38d7dea44d9aafd1d92abf91f49f042972321d9f1326aed115386b4cd"
@@ -1697,14 +1697,14 @@
     {
       "id": "native:dav1d",
       "name": "dav1d",
-      "version": "1.5.4",
+      "version": "1.5.5",
       "licence": "BSD-2-Clause",
       "url": "https://code.videolan.org/videolan/dav1d",
       "role": "Shared AV1 decoder",
-      "source": ".github/build/native-supernova156.lock.json",
-      "commit": "54706fc6bc0cdecab7e9593974a4039cc038fca7",
+      "source": ".github/build/engine-supernova159.lock.json",
+      "commit": "6c7bee685677fd997a431302be4fea8ea4017606",
       "text_asset": "foundation/legal/dav1d.txt",
-      "text_sha256": "9e0c18e8aa895bb109cfa6e971878b0824ad07676908cb787186e0627d5401ae"
+      "text_sha256": "b30583c5a606ec48513bf222def7d67c6885aa622ae4bef85d69b98822b612ca"
     },
     {
       "id": "native:libmysofa",
@@ -1713,10 +1713,22 @@
       "licence": "BSD-3-Clause",
       "url": "https://github.com/hoene/libmysofa",
       "role": "Shared spatial audio/SOFA processing",
-      "source": ".github/build/native-supernova156.lock.json",
+      "source": ".github/build/engine-supernova159.lock.json",
       "commit": "6cc5b15a73e9bd97810d03767082edda7f315881",
       "text_asset": "foundation/legal/libmysofa.txt",
       "text_sha256": "10e6a4dc8c58666846558c0d1a3d1b4f1b84ba6b4137bd059caf50a57d833239"
+    },
+    {
+      "id": "native:libdovi",
+      "name": "libdovi",
+      "version": "libdovi-3.4.0",
+      "licence": "MIT",
+      "url": "https://github.com/quietvoid/dovi_tool",
+      "role": "Static Dolby Vision data reading and profile conversion",
+      "source": ".github/build/engine-supernova159.lock.json",
+      "commit": "d1abe0e27ff2c7ab3339614d06db9f8a058af6b2",
+      "text_asset": "foundation/legal/libdovi.txt",
+      "text_sha256": "4858a39b06fe26348bba462c61a3dd9029ab45b5628a36095cd23ebcf6b3391e"
     },
     {
       "id": "native:dlg",
@@ -1725,7 +1737,7 @@
       "licence": "MIT",
       "url": "https://github.com/nyorain/dlg",
       "role": "Static FreeType diagnostic helper",
-      "source": ".github/build/native-supernova156.lock.json",
+      "source": ".github/build/engine-supernova159.lock.json",
       "commit": "395ccad2c1e0daae535c4d20bb0a3f2424648e17",
       "text_asset": "foundation/legal/dlg.txt",
       "text_sha256": "979f7ab681e00467fa834ed0ef12027b9577b125cfc08d4d5176f09718789176"
@@ -1745,11 +1757,11 @@
     {
       "id": "module:MediaLib",
       "name": "MediaLib",
-      "version": "5d982a254ac953e49d3c542ab9d948677850b64e",
+      "version": "bd9f39a1f3d43e506fe5c018ec76d1d39d9389c7",
       "licence": "Apache-2.0",
-      "url": "https://github.com/heretoecode/aos-MediaLib",
+      "url": "https://github.com/heretoecode/aos-MediaLib/tree/library/medialib",
       "role": "Library, scraper and media database.",
-      "source": ".github/build/nova-ci.xml",
+      "source": ".github/build/libraries.json",
       "text_asset": "foundation/legal/nova-archos-and-local-modules.txt",
       "text_sha256": "a30bcc79b65b3c1c15c9828dcca9ed194424411ecf25989fec567fb422225d2d",
       "licence_source": "https://github.com/heretoecode/aos-MediaLib/blob/5d982a254ac953e49d3c542ab9d948677850b64e/LICENSE.txt"
@@ -1757,11 +1769,11 @@
     {
       "id": "module:FileCoreLibrary",
       "name": "FileCoreLibrary",
-      "version": "c4b760c55102c72d45f68b0d16999fc1f4f013a7",
+      "version": "08d5f8e9133fc1a26dab2c682d7f90ab3e2fff08",
       "licence": "Apache-2.0",
-      "url": "https://github.com/nova-video-player/aos-FileCoreLibrary",
+      "url": "https://github.com/heretoecode/Supernova/tree/library/filecore",
       "role": "File access and network transports.",
-      "source": ".github/build/nova-ci.xml",
+      "source": ".github/build/libraries.json",
       "text_asset": "foundation/legal/nova-archos-and-local-modules.txt",
       "text_sha256": "a30bcc79b65b3c1c15c9828dcca9ed194424411ecf25989fec567fb422225d2d",
       "licence_source": "https://github.com/nova-video-player/aos-FileCoreLibrary/blob/c4b760c55102c72d45f68b0d16999fc1f4f013a7/LICENSE.txt"
@@ -1769,14 +1781,14 @@
     {
       "id": "module:avos",
       "name": "AVOS / NOVA native engine",
-      "version": "5cf3ae9c1f70189d4180a62722150fa76b405a0f",
+      "version": "306344a07f547be74c1e91fadf3d0aec2c90c396",
       "licence": "Apache-2.0",
-      "url": "https://github.com/nova-video-player/aos-avos",
+      "url": "https://github.com/heretoecode/Supernova/tree/library/avos",
       "role": "Native decoding, playback and subtitle integration.",
-      "source": ".github/build/native-supernova156.lock.json",
+      "source": ".github/build/engine-supernova159.lock.json",
       "text_asset": "foundation/legal/nova-archos-and-local-modules.txt",
       "text_sha256": "a30bcc79b65b3c1c15c9828dcca9ed194424411ecf25989fec567fb422225d2d",
-      "licence_source": "https://github.com/nova-video-player/aos-avos/blob/5cf3ae9c1f70189d4180a62722150fa76b405a0f/LICENSE.txt"
+      "licence_source": "https://github.com/nova-video-player/aos-avos/blob/1d30a4447a5710df4f41162b3157438e9a8df23f/LICENSE.txt"
     },
     {
       "id": "module:libnativehelper",
@@ -1785,7 +1797,7 @@
       "licence": "Apache-2.0",
       "url": "https://github.com/nova-video-player/aos-libnativehelper",
       "role": "Native Android runtime integration.",
-      "source": ".github/build/nova-ci.xml",
+      "source": ".github/build/engine-supernova159.lock.json",
       "text_asset": "foundation/legal/nova-archos-and-local-modules.txt",
       "text_sha256": "a30bcc79b65b3c1c15c9828dcca9ed194424411ecf25989fec567fb422225d2d",
       "licence_source": "https://github.com/nova-video-player/aos-libnativehelper/blob/ab46fb536b594b25f93611ad7ef0f27b8fc24edb/NOTICE"
@@ -1797,18 +1809,18 @@
       "licence": "LGPL-2.1-or-later",
       "url": "https://github.com/nova-video-player/aos-audiocompress",
       "role": "Native audio dynamics processing; exact pinned corresponding source is public",
-      "source": ".github/build/native-supernova156.lock.json",
+      "source": ".github/build/engine-supernova159.lock.json",
       "text_asset": "foundation/legal/audiocompress.txt",
       "text_sha256": "df8a438f7ba862f6392f14cdfd3a84a7e922f39e4ba04bb06c462a85b8d35287"
     },
     {
       "id": "native:VideoLAN deinterlace / NEON routines",
       "name": "VideoLAN deinterlace / NEON routines",
-      "version": "5cf3ae9c1f70189d4180a62722150fa76b405a0f",
+      "version": "306344a07f547be74c1e91fadf3d0aec2c90c396",
       "licence": "LGPL-2.1-or-later AND MIT",
       "url": "https://github.com/nova-video-player/aos-avos",
       "role": "Native deinterlacing and NEON pixel routines",
-      "source": ".github/build/native-supernova156.lock.json",
+      "source": ".github/build/engine-supernova159.lock.json",
       "text_asset": "foundation/legal/videolan-deinterlace-neon-routines.txt",
       "text_sha256": "a6acf153b730978dd894fd18b19e9d5e6c50800b3a9c81fa5690da67f4f6995a"
     },
@@ -1819,7 +1831,7 @@
       "licence": "Apache-2.0 WITH LLVM-exception AND additional notices",
       "url": "https://developer.android.com/ndk",
       "role": "Native toolchain runtime, compiler support and cpufeatures",
-      "source": ".github/build/native-supernova156.lock.json",
+      "source": ".github/build/engine-supernova159.lock.json",
       "text_asset": "foundation/legal/android-ndk-libc.txt",
       "text_sha256": "29dea8b0c215207e93fdf56b65bd1c211271f7cb333628df44119155dfbdb860"
     },

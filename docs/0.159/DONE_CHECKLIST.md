@@ -145,3 +145,20 @@ the owner's next Shield report gives the after number.
 | P50 an event never waits for a fault's files to be written | `P50CheapRecordingTest.anEventNeverWaitsForAnIncidentToBeWritten`, `P50CheapRecordingTest.aPlainWordSkipsTheSearchesAndNothingElseDoes` | — | not proven (measured here: one event 25 to 34 µs before, 8 to 13 µs after; the Shield: next report) |
 | Start-up freeze: BouncyCastle's two random generators are ready before the network's set-up needs them (it hung the first 0.159.4 conformance run) | `RandomStartTest.preparedGeneratorsNeverWaitOnEachOther`, `RandomStartTest.theAppPreparesThemBeforeTheNetwork` | — | not proven (the test forces the freeze and shows it gone; never seen on the Shield) |
 | NOVA 4c516d6: a scan stops when its reader has gone | `ScanStopsWithItsReaderTest` in the media library | — | not proven (library test, outside this checklist's check) |
+
+## 0.159.6 (BRIEF_FESTIVE_RUN step 2: the engine build)
+
+The engine runs on the Shield only; there is no Android device here. Its own host tests (NOVA's replay suite with
+Supernova's additions, on the `library/avos` branch) pass, but what it shows and plays is **not proven** until the
+owner's ten-minute playback check (`PLAYBACK_CHECK_0159_6.md`).
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| 1 patch files into branches: MediaLib, FileCoreLibrary and the engine each on a branch of its own | `tools/test_engine_install.py` | — | not proven (nothing to see; the branches' files were compared with the patched ones and are the same) |
+| 2 lip sync, AC3 recoding, seek frames at once, SAMI and UTF-16, identical subtitles once, redraw after a resize, overlay transparency | — | — | not proven (engine; the playback check) |
+| 2 picture subtitles: Vertical position and Size | `PlaybackSubtitlePanelTest.aPictureTrackShowsVerticalPositionAndSizeInPlaceOfTheTextRows` | `picture-subtitle-rows` | done (the rows; how the subtitles move is in the playback check) |
+| 2 picture subtitles in projector mode and on 4:3 films | `SurfaceControllerOverflowTest.projectorModeReportsThePictureAtTheTop`, `SurfaceControllerOverflowTest.projectorModeCropsAtTheBottomOnly`, `SurfaceControllerOverflowTest.onlyARealFourThreePictureSaysSo` | — | not proven (what the app tells the engine is tested; the picture is the playback check) |
+| 2 the active audio output and the audio delay's real limit | `AudioOutputStateTest` | — | not proven (needs a receiver) |
+| 3 Dolby Vision: 7 to 8.1, 5 on the GPU, HDR information, 8-bit SDR surface | `DolbyVisionColoursTest.unsupportedColoursAreSaidOnce`, `DolbyVisionColoursTest.theNumbersAreTheEngines` | — | not proven (needs the Shield and a Dolby Vision TV) |
+| 4 FFmpeg 9.1 and the library bundle; whole-number file descriptors (NOVA a97ec07 with 1d30a44) | `AboutCreditsTest` | — | not proven (every library is checked byte for byte in the APK; playing is the playback check) |
+| 5 slow playback steps traced (NOVA b0a50ab) | — | — | not proven (read in the next diagnostics report) |

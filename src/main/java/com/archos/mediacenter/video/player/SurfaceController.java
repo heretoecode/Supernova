@@ -141,6 +141,9 @@ public class SurfaceController {
     private int mMarginTop = 0;
     // Cached from updateSurface()'s last run -- see getVideoBoxTop() below.
     private int mVideoBoxTop = 0;
+    private boolean mProjectorMode;
+    private int mTopCropCanvasHeight;
+    private boolean mOriginalFourThree;
     private boolean mCutoutBugToasted = false;
     public boolean mFullScreenWithCutout = false;
     public boolean mCutBothSidesX = false;
@@ -154,7 +157,7 @@ public class SurfaceController {
      * Android's own TextureView lifecycle doesn't carry.
      */
     public interface VideoBoxListener {
-        void onVideoBoxChanged(int x, int y, int w, int h);
+        void onVideoBoxChanged(int x, int y, int w, int h, int topCropCanvasHeight, boolean originalFourThree);
     }
     private VideoBoxListener mVideoBoxListener;
     public void setVideoBoxListener(VideoBoxListener listener) {
@@ -169,7 +172,8 @@ public class SurfaceController {
         // onVideoBoxChanged() below, so it's a reliable "is there anything real to replay yet"
         // check.
         if (listener != null && mSurfaceWidth > 0) {
-            listener.onVideoBoxChanged(0, getVideoBoxTop(), mSurfaceWidth, mSurfaceHeight);
+            listener.onVideoBoxChanged(0, getVideoBoxTop(), mSurfaceWidth, mSurfaceHeight, mTopCropCanvasHeight,
+                                       mOriginalFourThree);
         }
     }
 
@@ -375,20 +379,23 @@ public class SurfaceController {
         updateSurface();
     }
     
-    public void setProjectorMode(boolean projectorMode){
-        //Get the layout paramters for the Views.
-        FrameLayout.LayoutParams paramsEffect = (FrameLayout.LayoutParams) mEffectView.getLayoutParams();
-        FrameLayout.LayoutParams paramsSurface = (FrameLayout.LayoutParams) mSurfaceView.getLayoutParams();
-
-        // Set gravity to top and center horizontally if we are in projector mode.
-        paramsEffect.gravity = projectorMode ? Gravity.TOP | Gravity.CENTER_HORIZONTAL : Gravity.CENTER;
-        paramsSurface.gravity = projectorMode ? Gravity.TOP | Gravity.CENTER_HORIZONTAL : Gravity.CENTER;
-
-        // Set the new layout parameters
-        mSurfaceView.setLayoutParams(paramsSurface);
-        mEffectView.setLayoutParams(paramsEffect);
+    /** Projector mode keeps the picture at the top; subtitles keep it company (NOVA 21b9201). */
+    public void setProjectorMode(boolean projectorMode) {
+        if (mProjectorMode == projectorMode) return;
+        mProjectorMode = projectorMode;
+        int gravity = projectorMode ? Gravity.TOP | Gravity.CENTER_HORIZONTAL : Gravity.CENTER;
+        setSurfaceGravity(mSurfaceView, gravity);
+        setSurfaceGravity(mEffectView, gravity);
+        if (mSubtitleView != null) setSurfaceGravity(mSubtitleView, gravity);
+        updateSurface();
     }
-    
+
+    private static void setSurfaceGravity(View view, int gravity) {
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) view.getLayoutParams();
+        params.gravity = gravity;
+        view.setLayoutParams(params);
+    }
+
     synchronized public void updateSurface() {
         if (log.isDebugEnabled()) log.debug("updateSurface");
         // get screen size
@@ -648,21 +655,12 @@ public class SurfaceController {
         // own coordinate space, cached for getVideoBoxTop() below.
         //
         // When extended, mSubtitleView is MATCH_PARENT with a 0 top margin, so its top
-        // edge sits at parent-relative y=0. mView, however, is only dcw x dch: the
-        // FrameLayout's own gravity="center" (see player.xml) centers it within the full
-        // dh-tall parent FIRST -- offset (dh - dch) / 2 -- and mMarginTop is then applied
-        // ON TOP of that centering, not instead of it. So mView's top edge actually sits
-        // at (dh - dch) / 2 + mMarginTop, and that whole amount -- not mMarginTop alone --
-        // is the video box's vertical offset within the (0-based) canvas. Using mMarginTop
-        // alone silently dropped the (dh - dch) / 2 term, which is exactly half the
-        // letterbox bar height being absorbed -- i.e. precisely the common case this
-        // mechanism exists for -- pushing GFX (PGS/VobSub) bitmaps up by that amount
-        // whenever margins are in use.
-        //
-        // When NOT extended, mSubtitleView is sized/margined identically to mView (same
-        // dcw x dch, same mMarginLeft/mMarginTop), so both get the exact same centering
-        // offset and the same margin -- the two cancel out exactly, offset 0.
-        mVideoBoxTop = extendVertically ? ((dh - dch) / 2 + mMarginTop) : 0;
+        // edge sits at parent-relative y=0. In normal playback the FrameLayout centres the
+        // smaller video within the dh-tall parent, then adds mMarginTop. Dropping the
+        // (dh - dch) / 2 term used to shift subtitles up by half the bar height.
+        // Projector mode anchors the video at the top, so only its top margin applies.
+        // When tethered, both surfaces use the same gravity and margins, which cancel.
+        mVideoBoxTop = extendVertically ? (mProjectorMode ? 0 : (dh - dch) / 2) + mMarginTop : 0;
 
         // Opposite case of the letterbox extension above: the video view is TALLER than the
         // screen (e.g. "Fit width" on a 3840x2160 file with baked-in black bars, shown on a
@@ -682,12 +680,15 @@ public class SurfaceController {
         //     aligned with the picture, and
         //   - ordinary bottom/top-aligned dialogue is laid out against the visible canvas, so it
         //     stays on screen.
-        // GFX (PGS/VobSub) bitmaps are placed relative to the same box, so they keep their exact
-        // position on the video (and therefore stay where the video puts them, even if that is in
-        // the cropped part). 3D (TB/SBS) modes have their own overlay path and are left untouched.
+        // GFX (PGS/VobSub) bitmaps are fitted to this visible canvas by the engine (one scale, clear of
+        // the controls), so zooming or cropping the picture can neither enlarge them nor push them off
+        // screen. 3D (TB/SBS) modes have their own overlay path and are left untouched.
         boolean clipVertically = !extendVertically && dch > dchMax && dchMax > 0
                 && (mEffectMode & (VideoEffect.TB_MODE | VideoEffect.SBS_MODE)) == 0;
-        if (clipVertically) mVideoBoxTop = (dchMax - dch) / 2;
+        // A top-aligned projector crops entirely at the bottom. Tell libass which canvas
+        // height this crop belongs to, since the box and surface resize arrive separately.
+        mTopCropCanvasHeight = clipVertically && mProjectorMode ? dchMax : 0;
+        if (clipVertically) mVideoBoxTop = mProjectorMode ? 0 : (dchMax - dch) / 2;
 
         if (subLp instanceof ViewGroup.MarginLayoutParams subMarginParams) {
             subMarginParams.width = dcw;
@@ -713,12 +714,19 @@ public class SurfaceController {
         mSurfaceHeight = dch;
 
         // Tell the subtitle engine where the video's own on-screen box sits within the
-        // canvas we just laid out above -- needed for GFX (PGS/VobSub) bitmap positioning,
-        // which is otherwise decoded in the video's own pixel space and has no way to know
-        // this on its own. x is always 0 and w/h always dcw/dch: mView and mSubtitleView
+        // canvas we just laid out above -- needed by libass to keep positioned ASS/SSA
+        // (\pos, \move) aligned with the picture. x is always 0 and w/h always dcw/dch: mView and mSubtitleView
         // share the same left margin and width in every branch above; only the y offset
         // depends on whether the canvas was extended to absorb letterbox bars.
-        if (mVideoBoxListener != null) mVideoBoxListener.onVideoBoxChanged(0, getVideoBoxTop(), dcw, dch);
+        // Some 4:3 encodes omit a few active-edge pixels. Use the source display aspect
+        // to identify them, and the final laid-out box for placement (NOVA 6f5ee30).
+        mOriginalFourThree = fmt == VideoFormat.ORIGINAL &&
+            (mEffectMode & (VideoEffect.TB_MODE | VideoEffect.SBS_MODE)) == 0 && !clipVertically &&
+            Math.abs(ar * 3 / 4 - 1) <= 0.01;
+        if (mVideoBoxListener != null) {
+            mVideoBoxListener.onVideoBoxChanged(0, getVideoBoxTop(), dcw, dch, mTopCropCanvasHeight,
+                                                mOriginalFourThree);
+        }
 
         if (log.isDebugEnabled()) log.debug("CONFIG updateSurface: ({},{})->({},{}) / formatCrop: ({},{}) / mEffectMode: {}", vw, vh, dcw, dch, cropW, cropH, mEffectMode);
     }
@@ -734,14 +742,8 @@ public class SurfaceController {
     public int getMarginTop() { return mMarginTop; }
 
     /**
-     * Vertical offset of the video's own on-screen box within the subtitle canvas' own
-     * coordinate space -- 0 when the canvas is tethered exactly to the video (both get the
-     * same centering offset and the same mMarginTop, which cancel out), or
-     * (dh - dch) / 2 + mMarginTop when the canvas has been extended to absorb letterbox
-     * bars (its own top moved to 0 while the video's top -- centered within the taller
-     * parent, then shifted by mMarginTop -- didn't). See the mSubtitleView sizing block
-     * above, where this is actually computed/cached. Horizontal offset is always 0 --
-     * mView and mSubtitleView always share the same left margin and width.
+     * Video top relative to the subtitle canvas after gravity, clipping and cutout margins. Both views share
+     * an origin when tethered, and always share the left margin and width. See updateSurface().
      */
     public int getVideoBoxTop() { return mVideoBoxTop; }
 }

@@ -258,6 +258,7 @@ is perfect** (owner, 26 Nov):
 | Codex's branch | `codex/0157-2026-11-06` (0.157); 0.156 work was on `codex/0155-code-2026-11-04` |
 | `main` | The GitHub front page. Same as the working branch since 5 Nov 2026; brought forward after each signed release. Old main kept as `archive/main-2026-11-05`. |
 | Native engine archive | `native-archive-0146` |
+| Supernova's changes to NOVA's libraries (0.159.6 on; no more patch files) | `library/medialib` in `heretoecode/aos-MediaLib`; `library/filecore` and `library/avos` (the engine) here. Commit there, push, then put the new commit in `.github/build/libraries.json` (and `engine-supernova159.lock.json` for the engine and FileCore) |
 | `heretoecode/aos-MediaLib` | Fork used by **every** build. Keep. |
 | `heretoecode/aos-AVP` | Not used. Archived by the owner on 5 Nov 2026 (read-only). |
 
@@ -267,15 +268,17 @@ Other `codex/*`, `automation/*` and `archive/*` branches are history; leave them
 
 There is no Android SDK in Claude's container: everything builds on GitHub Actions.
 
-1. **Conformance** — `.github/workflows/supernova-0157-conformance.yml` (0.157; the 0156 one checks for 0.156) (manual dispatch on the working branch,
+1. **Conformance** — `.github/workflows/supernova-0157-conformance.yml` (manual dispatch on the working branch,
    about 35 minutes). Builds the unsigned APK and runs every JUnit/Robolectric test, lint and the tooling checks.
    A new dispatch cancels one already running.
 2. **Failures** — `.github/workflows/report-test-failures.yml` with input `run_id` lists the failing tests.
-3. **Signing** (only when the owner says so) — `.github/workflows/supernova-0157-qa.yml` (0.157; the 0156 one signs 0.156) with input
+3. **Signing** (only when the owner says so) — `.github/workflows/supernova-0157-qa.yml` with input
    `conformance_run_id` (a green conformance run of the exact same source). It signs with the established
    certificate in the `supernova-foundation-signing` environment. The signed APK is the run's artifact.
 4. **Other tools:** `preview-renders.yml` renders real Android screens for mock-up checks; `lint-report.yml`;
-   `report-artifact-digests.yml`. The `0146`/`0156` native workflows build the native engine.
+   `report-artifact-digests.yml`. `supernova-0159-engine.yml` builds the
+   engine (about 25 minutes, by itself when its lock or recipe changes); its run, commit and SHA-256 go into
+   `.github/build/engine-supernova159.release.json`, which conformance, renders, lint and signing all read.
 5. Local checks Claude can run: `python3 tools/test_code_layout.py`.
 
 The version history the app shows (About › What's new) comes from `assets/foundation/release-history.json`, which

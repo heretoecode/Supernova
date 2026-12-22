@@ -1,5 +1,5 @@
-HarfBuzz 15.0.0
-Exact source: 35f656a1a2bab548ea7f54a6dd3fba2b09680d14
+HarfBuzz 15.2.0
+Exact source: ed51d202cfd0c29372d3ee056eb0dc715688a410
 
 
 COPYING

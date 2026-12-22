@@ -16,14 +16,13 @@ REQUIRED_TEST_CLASSES = {'PlayerHdrProducerContractTest', 'PlaybackHdrCapabiliti
                          'SubtitlePaddingPlumbingTest', 'SurfaceControllerOverflowTest', 'SubtitleManagerDefaultsTest',
                          'SupernovaStyleTest', 'LocalStorageViewTest', 'Supernova154UiTest',
                          'AboutCreditsTest', 'BackupPresetsTest', 'PutioRemovedTest', 'SubtitleStyleControlsTest'}
-ENGINE = {'run': 41848351713, 'source_commit': 'a8c82ae523533e8dc92cc30c203212f08a491148',
-          'archive_sha256': '42e1990bc5e584747242ecffc8d83d1244f55b9babf72ebeaa3a4be272d2e738'}
+ENGINE = json.loads((Path(__file__).resolve().parents[1] / 'build/engine-supernova159.release.json').read_text())
 
 
 def gate(evidence, apk, source):
     if not re.fullmatch(r'[0-9a-f]{40}', source or '') or evidence.get('source_commit') != source:
         raise key.SigningError('QA conformance source differs from the checked-out commit.')
-    if evidence.get('application_id') != 'app.supernova.player' or evidence.get('version_name') != '0.159.5' or evidence.get('version_code') != 1611:
+    if evidence.get('application_id') != 'app.supernova.player' or evidence.get('version_name') != '0.159.6' or evidence.get('version_code') != 1612:
         raise key.SigningError('QA application identity/version differs from the approved scope.')
     if evidence.get('signed') is not False:
         raise key.SigningError('QA signing requires the verified unsigned APK.')
