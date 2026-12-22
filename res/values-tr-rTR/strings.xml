@@ -56,11 +56,8 @@
     <string name="recently_added_videos">Son eklenenler</string>
     <string name="recently_played">Son oynatılanlar</string>
     <string name="recently_played_videos">Son oynatılanlar</string>
-    <string name="new_and_unwatched">Yeni izlenecekler</string>
     <string name="new_and_unwatched_videos">Yeni izlenecekler</string>
-    <string name="keep_watching">İzlemeye devam et</string>
     <string name="keep_watching_videos">İzlemeye devam et</string>
-    <string name="video_lists">Oynatma listeleri</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">Harici</string>
     <string name="internal_storage">Dahili</string>
@@ -76,12 +73,9 @@
     <string name="network_cling">UPNP (Deneysel)</string>
     <string name="root_storage">Dahili depolama</string>
     <!-- VIDEO -->
-    <string name="videos">Videolar</string>
     <string name="all_videos">Tüm videolar</string>
     <string name="not_played_yet_videos">Henüz oynatılmadı</string>
     <string name="video_folder">Klasörler</string>
-    <string name="movies">Filmler</string>
-    <string name="animes">Animasyonlar</string>
     <string name="all_movies">Tüm filmler</string>
     <string name="all_movies_format">Tüm filmler -  %d</string>
     <string name="all_animes_format">Animasyon filmleri - %d</string>
@@ -90,35 +84,21 @@
     <string name="not_watched_movies_format">İzlenmedi  -  %d</string>
     <string name="not_watched_animes_format">İzlenmedi - %d</string>
     <string name="movies_by_alpha">Filmler alfabetik sırayla</string>
-    <string name="movies_by_genre">Türlere göre filmler</string>
-    <string name="movies_by_rating">Derecelendirmeye göre filmler</string>
-    <string name="movie_collections">Koleksiyonlar</string>
-    <string name="anime_collections">Anime koleksiyonları</string>
-    <string name="movies_by_year">Yıllara göre filmler</string>
-    <string name="all_tv_shows">TV programları</string>
     <string name="all_tvshows">Tüm TV programları</string>
     <string name="all_animes">Tüm animasyon filmleri</string>
-    <string name="all_animes_row">Tüm animasyonlar</string>
-    <string name="all_animeshows">Tüm animasyon dizileri</string>
     <string name="animes_by_alpha">Animasyon filmleri alfabetik sırayla</string>
-    <string name="animes_by_genre">Türlere göre animasyon filmleri</string>
     <string name="animes_by_rating">Derecelendirmeye göre animasyon filmleri</string>
-    <string name="animes_by_year">Yıllara göre animasyon filmleri</string>
     <string name="all_tvshows_format">Tüm TV programları  -  %d</string>
     <string name="not_watched_tvshows_format">İzlenmedi - %d</string>
     <string name="all_animeshows_format">Animasyon dizileri  -  %d</string>
     <string name="not_watched_animeshows_format">İzlenmedi - %d</string>
     <string name="all_seasons">Tüm sezonlar</string>
     <string name="tvshows_by_alpha">Alfabetik sırayla diziler</string>
-    <string name="tvshows_by_genre">Türlerine göre TV dizileri</string>
-    <string name="tvshows_by_rating">Derecelendirmeye göre TV dizileri</string>
     <string name="animation_shows_by_alpha">Alfabetik sırayla animasyon dizileri</string>
-    <string name="episodes_by_date">Tarihe göre bölümler</string>
     <string name="date_view_week">Hafta</string>
     <string name="date_view_month">Ay</string>
     <string name="date_view_year">Yıl</string>
     <string name="all_movies_and_tv_shows">Filmler ve diziler</string>
-    <string name="non_scraped_videos">Tarama yapılamamış videolar</string>
     <string name="cannot_open_video">Bu video açılamıyor</string>
     <string name="confirm_delete">Gerçekten silmek istiyor musunuz?</string>
     <string name="deleting">Lütfen silerken bekleyin…</string>
@@ -223,7 +203,6 @@
     <string name="you_have_no_recently_played_video">Yakın zamanda oynatılan video yok</string>
     <string name="you_have_no_video">Video yok</string>
     <string name="you_have_no_video_yet">Video aranıyor&#8230;</string>
-    <string name="you_have_no_movies">Film yok</string>
     <string name="you_have_no_animes">Animasyon filmi yok</string>
     <string name="you_have_no_movie_collections">Koleksiyon yok</string>
     <string name="you_have_no_anime_collections">Anime koleksiyonu yok</string>
@@ -247,8 +226,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">Medya Merkezi</string>
     <string name="view_mode">Görüntüleme modu</string>
-    <string name="switch_to_list">Liste</string>
-    <string name="switch_to_grid">Izgara</string>
     <!-- VideoPlayer -->
     <string name="player_track">Trakt</string>
     <string name="player_loading_video">Video yükleniyor\u2026</string>
@@ -356,18 +333,11 @@
     <string name="subtitles_wizard_cache">Önbellek</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">Çevrimiçi altyazı indir</string>
-    <string name="toast_subloader_service_unreachable">Altyazı web hizmetinde kesinti</string>
     <string name="dialog_subloader_copying">Altyazılar kopyalanıyor…</string>
-    <string name="dialog_subloader_fails">Şunun için altyazılar bulunamadı:</string>
-    <string name="dialog_subloader_nonetwork_title">İnternet bağlantısı yok</string>
-    <string name="dialog_subloader_nonetwork_message">Altyazıları indirmek için internet bağlantısı gereklidir</string>
-    <string name="dialog_subloader_connecting">Opensubtitles hizmetine bağlanılıyor…</string>
     <string name="opensubtitles_quota_download_remaining">OpenSubtitles indirme kotası: %1$d/%2$d kaldı</string>
     <string name="dialog_subloader_credentials">Opensubtitles kullanıcı bilgileri</string>
     <string name="dialog_subloader_credentials_empty">Geçerli bir kullanıcı adı ve şifre girmelisiniz!</string>
-    <string name="toast_subloader_credentials_empty">Daha fazla altyazı indirebilmek için ayarlardan OpenSubtitles hesap bilgilerinizi girin</string>
     <string name="toast_subloader_login_failed">Opensubtitles kimlik bilgileri yanlış veya hizmet kullanılamıyor</string>
-    <string name="toast_subloader_quota_exceeded">OpenSubtitles indirme kotası aşıldı</string>
     <string name="opensubtitles_quota_reset_time_remaining">Kota %s içinde sıfırlanıyor</string>
     <!-- Subtitle Settings Dialog -->
     <string name="subtitle_sample_text">\"örnekleme\"</string>
@@ -411,16 +381,12 @@
     <string name="ftp_shortcut_list_empty">Favori uzak klasörlerinize kısayollar oluşturmak için, bir sunucuya göz atarken üstteki eylem çubuğunda “%s” seçeneğini seçin.</string>
     <string name="indexed_folders">Dizinlenmiş klasörler</string>
     <string name="ftp_shortcuts">FTP kısayolları</string>
-    <string name="add_to_indexed_folders">Dizin klasörü</string>
     <string name="add_to_library">Kütüphaneye ekle</string>
     <string name="add_all_items_to_library">Tüm videoları hemen kütüphaneye eklemek ister misiniz?</string>
     <string name="invalid_host">Geçerli bir ana bilgisayar adresi biçimi değil</string>
     <string name="invalid_port">Geçerli bir bağlantı noktası biçimi değil</string>
     <string name="invalid_path">Geçerli bir yol biçimi değil</string>
     <string name="shortcut_folder_added">%s klasörü kısayol olarak eklendi</string>
-    <string name="indexed_folder_added">%s klasör kütüphaneye eklendi</string>
-    <string name="remove_from_indexed_folders">Kütüphaneden kaldır</string>
-    <string name="indexed_folder_removed">%s klasörü kütüphaneden kaldırıldı</string>
     <string name="indexed_folders_list_empty">Şu anda indekslenmiş ağ klasörü bulunmamaktadır.\n\nBir ağ klasörünün içeriğini kütüphaneye eklemek için bu klasöre gidip üstteki eylem çubuğunda “%s” seçeneğini seçebilirsiniz.</string>
     <string name="indexed_folders_list_empty_ftp">Şu anda dizine eklenen ftp klasörü yok.</string>
     <string name="indexed_folders_list_empty_network">Şu anda dizine eklenmiş ağ klasörü yok.</string>
@@ -580,7 +546,6 @@
     <string name="share_folders_smb_disable_udp_discovery_summary">Bazı cihazlarda (ör. Fire 10 HD) Wi-Fi bağlantısı dengesizse UDP arama özelliğini devre dışı bırakın.</string>
     <string name="share_folders_smb_disable_mdns_discovery">SMB mDNS arama özelliğini devre dışı bırak</string>
     <string name="share_folders_smb_disable_mdns_discovery_summary">Bazı cihazlarda Wi-Fi bağlantısı dengesizse mDNS arama özelliğini devre dışı bırakın.</string>
-    <string name="connection_abnormally_long">Bağlantı anormal derecede uzun görünüyor. Sıfırlamak ister misiniz?</string>
     <string name="connection_reset">Sıfırla</string>
     <!-- Info dialog, not indexed file -->
     <string name="video_browser_index_file">Kütüphaneye ekle</string>
@@ -594,14 +559,10 @@
     <string name="zipping_library_before_mailing">Postalanmadan önce kütüphanenin bir kopyası sıkıştırılıyor…</string>
     <string name="zipped_library_mail_subject">Nova Video Veritabanı Dökümü</string>
     <string name="zipped_library_mail_text">Lütfen yaşadığınız sorunu tanımlayın\n\n</string>
-    <string name="sort_mode">Sıralama modu</string>
     <string name="sort_by_name_asc">Ada göre sırala (a - z)</string>
-    <string name="sort_by_name_desc">Ada göre sırala (z - a)</string>
     <string name="sort_by_release_date_desc">Çıkış tarihine göre sırala (en son çıkanlardan başlayarak)</string>
     <string name="sort_by_year_asc">Yıla göre sırala (önce en eskisi)</string>
     <string name="sort_by_year_desc">Yıla göre sırala (önce en yenisi)</string>
-    <string name="sort_by_date_asc">Tarihe göre sırala (önce en eskisi)</string>
-    <string name="sort_by_date_desc">Tarihe göre sırala (önce en yenisi)</string>
     <string name="sort_by_duration_asc">Süreye göre sırala (ilk önce en kısa)</string>
     <string name="sort_by_duration_desc">Süreye göre sırala (en uzun önce)</string>
     <string name="sort_by_genre_asc">Türe göre sırala (a &gt; z)</string>
@@ -614,8 +575,6 @@
     <string name="sort_by_date_premiered_asc">Prömiyer tarihine göre sırala (önce en eskisi)</string>
     <string name="sort_by_date_aired_desc">Yayınlanma tarihine göre sırala (önce en yenisi)</string>
     <string name="sort_by_recently_added_episode_desc">Önce En son eklenen bölümler</string>
-    <string name="sort_by_size_asc">Boyuta göre sırala (en küçüğünden başlayarak)</string>
-    <string name="sort_by_size_desc">Boyuta göre sırala (en büyüğünden başlayarak)</string>
     <string name="dec_choice_title">Kod çözücü seçin</string>
     <string name="dec_choice_summary">Gelişmiş tercih, video kod çözmeyi bozabilir.</string>
     <string name="dec_hw_omx">Donanım kod çözme (swomuf ile IOMX)</string>
@@ -752,14 +711,8 @@
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="show_all">Tüm videolar</string>
     <string name="hide_seen">İzlenmedi</string>
-    <string name="search_results">Arama sonuçları</string>
-    <string name="no_results_found">Sonuç bulunamadı.</string>
-    <string name="no_results_found_show_helper">TV dizisi için, “S01E01” gibi sezon ve bölüm numarasını belirtin</string>
-    <string name="leanback_video_info_custom_search_file_hint">"Moviename veya Showname S01E01"</string>
     <string name="activate_private_mode">Özel modu etkinleştir</string>
     <string name="deactivate_private_mode">Özel modu devre dışı bırak</string>
-    <string name="private_mode_is_on">Özel mod AÇIK</string>
-    <string name="private_mode_is_off">Özel mod KAPALI</string>
     <string name="private_mode">Özel mod</string>
     <string name="private_mode_description">Özel moddayken aşağıdaki özellikler devre dışı bırakılır:\n
         - Oynatılan videoların otomatik olarak dizine eklenmesi ve veri toplanması\n
@@ -767,7 +720,6 @@
         - Devam etme noktası\n
         - Trakt senkronizasyonu</string>
     <string name="dont_show_again">Tekrar gösterme</string>
-    <string name="leanback_browsing" comment="header for network, internal, usb, sdcard">Ağ ve Dosyalar</string>
     <string name="leanback_subtitles_integrated">Eklendi</string>
     <string name="leanback_subtitles_external">Harici</string>
     <string name="leanback_posters_header">Tablo</string>
@@ -779,12 +731,9 @@
     <string name="leanback_weblinks_header">Bağlantılar</string>
     <string name="leanback_action_more_details">Daha fazla bilgi</string>
     <string name="leanback_scrap">Bilgi Al</string>
-    <string name="leanback_scrap_choose_the_description">Bilgi seçin</string>
-    <string name="leanback_scrap_choose_the_description_for">"\"%s\" için bilgi seçin"</string>
     <string name="leanback_scrap_searching_tvshow_hint">TV şovunun adı</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_legacy_ui">Eski arayüz</string>
-    <string name="leanback_hint_long_press_on_back">İPUCU: GERİ tuşuna uzun basmak dosya tarayıcısını kapatır</string>
     <string name="leanback_archos_video_webview">Nova Video Web Görünümü</string>
     <string name="file_access_error">Dosyaya erişilmiyor</string>
     <string name="always_leanback_on_tv">Her zaman TV kullanıcı arayüzünden başla</string>
@@ -795,7 +744,6 @@
     <string name="interface_size_small">Küçük (hdpi)</string>
     <string name="interface_size_standard">Standart (xhdpi)</string>
     <string name="interface_size_large">Büyük (xxhdpi)</string>
-    <string name="rescan">Yeniden tara</string>
     <string name="rescan_description">Kütüphaneye yeni içerik eklemek için dizinlenmiş klasörleri yeniden tarayın</string>
     <string name="rescan_now">Şimdi yeniden tara</string>
     <string name="rescan_now_description">Manuel yeniden tarama</string>
@@ -854,27 +802,22 @@
     <string name="media_library_import_button_confirm">EVET, SİL VE DEĞİŞTİR</string>
     <string name="system">Sistem</string>
     <string name="keep_setting">Bu ayarı koru</string>
-    <string name="select_sub_file"><![CDATA[Dosya için kesin altyazılar bulunamadı <font color=#29b6f6><i>%s</i></font><br />Please try among this list:]]></string>
     <string name="sleep_timer_title">Uyku zamanlayıcısı</string>
     <string name="sleep_timer_description">Videoyu şu tarihten sonra durdur: </string>
     <string name="picture_in_picture">Fotoğraf içinde fotoğraf</string>
     <string name="cast">Yayın</string>
     <string name="cast_audio_background">Nova Video Player arka plandayken ses çalışmaz</string>
-    <string name="help_faq">Yardım / SSS</string>
     <string name="provider_folders">Bulut</string>
     <string name="rate_us">Bu uygulamayı beğendiyseniz, lütfen bize 5 yıldız vererek destek olun</string>
     <string name="rate_us_title">☆ Bize destek olun</string>
     <string name="create_new_list">Yeni liste oluştur</string>
     <string name="add_to_list">Listeye ekle</string>
     <string name="no_resume_available">Şu anda kullanılabilir devam etme yok</string>
-    <string name="no_list_detected">Şu anda herhangi bir liste tespit edilmedi. Liste, video bilgilerine doğrudan yeni öğeler ekleyerek oluşturulabilir veya Trakt hesabınızla senkronize edilebilir.</string>
-    <string name="not_available_during_media_scanning">Medya taraması sırasında kullanılamaz.</string>
     <string name="remove_from_list">Listeden kaldır</string>
     <string name="warning_swdec">Uyarı: Donanım kod çözme devre dışı!</string>
     <string name="list_title">Liste başlığı</string>
     <string name="loading">Yükleniyor…</string>
     <string name="refreshrate_failed">İstenen yenileme hızı ayarlanamadı</string>
-    <string name="sponsor">Nova\'ya Sponsor Ol</string>
     <string name="enable_sponsor_title">Nova sponsor bağlantısını etkinleştir</string>
     <string name="enable_sponsor_summary">Bağışlar için sponsor bağlantısını etkinleştirin: Her katkı önemlidir.</string>
     <string name="hdr_capability">HDR ekran özellikleri:</string>

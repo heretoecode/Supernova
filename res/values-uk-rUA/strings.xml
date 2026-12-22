@@ -56,11 +56,8 @@
     <string name="recently_added_videos">Недавно додані</string>
     <string name="recently_played">Недавно відтворені</string>
     <string name="recently_played_videos">Недавно відтворені</string>
-    <string name="new_and_unwatched">Нове й непереглянуте</string>
     <string name="new_and_unwatched_videos">Нові й непереглянуті відео</string>
-    <string name="keep_watching">Продовжити перегляд</string>
     <string name="keep_watching_videos">Продовжити перегляд відео</string>
-    <string name="video_lists">Добірки</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">Зовнішнє</string>
     <string name="internal_storage">Внутрішнє</string>
@@ -76,12 +73,9 @@
     <string name="network_cling">UPNP (експериментально)</string>
     <string name="root_storage">Внутрішнє сховище</string>
     <!-- VIDEO -->
-    <string name="videos">Відео</string>
     <string name="all_videos">Все відео</string>
     <string name="not_played_yet_videos">Ще не відтворювалося</string>
     <string name="video_folder">Теки</string>
-    <string name="movies">Фільми</string>
-    <string name="animes">Мультфільми</string>
     <string name="all_movies">Всі фільми</string>
     <string name="all_movies_format">Всі фільми -  %d</string>
     <string name="all_animes_format">Мультфільми - %d</string>
@@ -90,35 +84,21 @@
     <string name="not_watched_movies_format">Не переглянуто - %d</string>
     <string name="not_watched_animes_format">Не переглянуто - %d</string>
     <string name="movies_by_alpha">Фільми за алфавітом</string>
-    <string name="movies_by_genre">Фільми за жанром</string>
-    <string name="movies_by_rating">Фільми за оцінкою</string>
-    <string name="movie_collections">Колекції</string>
-    <string name="anime_collections">Колекції аніме</string>
-    <string name="movies_by_year">Фільми за роком</string>
-    <string name="all_tv_shows">Серіали</string>
     <string name="all_tvshows">Всі серіали</string>
     <string name="all_animes">Всі мультфільми</string>
-    <string name="all_animes_row">Всі мультфільми</string>
-    <string name="all_animeshows">Всі мультсеріали</string>
     <string name="animes_by_alpha">Анімаційні фільми за алфавітом</string>
-    <string name="animes_by_genre">Мультфільми за жанрами</string>
     <string name="animes_by_rating">Мультфільми за рейтингом</string>
-    <string name="animes_by_year">Мультфільми по роках</string>
     <string name="all_tvshows_format">Всі серіали - %d</string>
     <string name="not_watched_tvshows_format">Не переглянуто - %d</string>
     <string name="all_animeshows_format">Мультсеріали - %d</string>
     <string name="not_watched_animeshows_format">Не переглянуто - %d</string>
     <string name="all_seasons">Всі сезони</string>
     <string name="tvshows_by_alpha">Серіали за алфавітом</string>
-    <string name="tvshows_by_genre">Серіали за жанром</string>
-    <string name="tvshows_by_rating">Серіали за рейтингом</string>
     <string name="animation_shows_by_alpha">Мультсеріали за алфавітом</string>
-    <string name="episodes_by_date">Серії за датою</string>
     <string name="date_view_week">Тиждень</string>
     <string name="date_view_month">Місяць</string>
     <string name="date_view_year">Рік</string>
     <string name="all_movies_and_tv_shows">Фільми та серіали</string>
-    <string name="non_scraped_videos">Не додані до бібліотеки</string>
     <string name="cannot_open_video">Неможливо відкрити це відео</string>
     <string name="confirm_delete">Ви дійсно хочете видалити?</string>
     <string name="deleting">Будь ласка, зачекайте…</string>
@@ -225,7 +205,6 @@
     <string name="you_have_no_recently_played_video">Немає нещодавно відтворених відео</string>
     <string name="you_have_no_video">Немає відео</string>
     <string name="you_have_no_video_yet">Пошук відео&#8230;</string>
-    <string name="you_have_no_movies">Немає фільмів</string>
     <string name="you_have_no_animes">Немає мультфільмів</string>
     <string name="you_have_no_movie_collections">Немає колекцій</string>
     <string name="you_have_no_anime_collections">Немає колекцій аніме</string>
@@ -255,8 +234,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">Медіацентр</string>
     <string name="view_mode">Режим</string>
-    <string name="switch_to_list">Список</string>
-    <string name="switch_to_grid">Сітка</string>
     <!-- VideoPlayer -->
     <string name="player_track">Трек</string>
     <string name="player_loading_video">Завантаження відео\u2026</string>
@@ -364,18 +341,11 @@
     <string name="subtitles_wizard_cache">Кеш</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">Отримати субтитри онлайн</string>
-    <string name="toast_subloader_service_unreachable">Сервер з субтитрами недоступний</string>
     <string name="dialog_subloader_copying">Копіювання субтитрів…</string>
-    <string name="dialog_subloader_fails">Субтитри не знайдено для:</string>
-    <string name="dialog_subloader_nonetwork_title">Немає підключення до Інтернету</string>
-    <string name="dialog_subloader_nonetwork_message">Для завантаження субтитрів необхідне підключення до Інтернету</string>
-    <string name="dialog_subloader_connecting">Підключення до OpenSubtitles…</string>
     <string name="opensubtitles_quota_download_remaining">Обмеження на завантаження OpenSubtitles: %1$d/%2$d залишилося</string>
     <string name="dialog_subloader_credentials">Облікові дані OpenSubtitles</string>
     <string name="dialog_subloader_credentials_empty">Введіть дійсний логін і пароль!</string>
-    <string name="toast_subloader_credentials_empty">Надайте облікові дані OpenSubtitles у налаштуваннях, щоб мати можливість завантажувати субтитри</string>
     <string name="toast_subloader_login_failed">Неправильні облікові дані OpenSubtitles або послуга не доступна</string>
-    <string name="toast_subloader_quota_exceeded">Перевищено квоту на завантаження OpenSubtitles</string>
     <string name="opensubtitles_quota_reset_time_remaining">Квота буде скинута через %s</string>
     <!-- Subtitle Settings Dialog -->
     <string name="subtitle_sample_text">\"зразок\"</string>
@@ -417,16 +387,12 @@
     <string name="ftp_shortcut_list_empty">Щоб створити ярлик мережевої теки, виберіть \"%s\" у верхній панелі дій під час перегляду сервера.</string>
     <string name="indexed_folders">Індексовані теки</string>
     <string name="ftp_shortcuts">Ярлики FTP</string>
-    <string name="add_to_indexed_folders">Індексувати теку</string>
     <string name="add_to_library">Додати до бібліотеки</string>
     <string name="add_all_items_to_library">Відразу додавати всі відео до бібліотеки?</string>
     <string name="invalid_host">Неправильний формат адреси хоста</string>
     <string name="invalid_port">Неправильний формат порту</string>
     <string name="invalid_path">Неправильний формат шляху</string>
     <string name="shortcut_folder_added">Теку %s додано як ярлик</string>
-    <string name="indexed_folder_added">Теку %s додано до бібліотеки</string>
-    <string name="remove_from_indexed_folders">Вилучити з бібліотеки</string>
-    <string name="indexed_folder_removed">Теку %s вилучено з бібліотеки</string>
     <string name="indexed_folders_list_empty">Немає індексованих мережевих тек.\n\nВи можете додати вміст мережевої теки до бібліотеки, переглядаючи цю теку і вибравши \"%s\" у верхній панелі дій.</string>
     <string name="indexed_folders_list_empty_ftp">Немає індексованих тек FTP.</string>
     <string name="indexed_folders_list_empty_network">Немає індексованих мережевих тек.</string>
@@ -582,7 +548,6 @@
     <string name="share_folders_smb_disable_udp_discovery_summary">Вимкніть виявлення UDP у разі нестабільної роботи Wi-Fi на деяких пристроях.</string>
     <string name="share_folders_smb_disable_mdns_discovery">Вимкнути виявлення SMB mDNS</string>
     <string name="share_folders_smb_disable_mdns_discovery_summary">Вимкніть виявлення mDNS у разі нестабільної роботи Wi-Fi на деяких пристроях.</string>
-    <string name="connection_abnormally_long">З\'єднання занадто довге. Хочете перервати його?</string>
     <string name="connection_reset">Скинути</string>
     <!-- Info dialog, not indexed file -->
     <string name="video_browser_index_file">Додати до бібліотеки</string>
@@ -596,14 +561,10 @@
     <string name="zipping_library_before_mailing">Стиснення копії бібліотеки перед надсиланням…</string>
     <string name="zipped_library_mail_subject">Дамп бази даних Nova Video</string>
     <string name="zipped_library_mail_text">Будь ласка, опишіть проблему, з якою Ви зіткнулися\n\n</string>
-    <string name="sort_mode">Тип сортування</string>
     <string name="sort_by_name_asc">Сортувати за назвою (a - z)</string>
-    <string name="sort_by_name_desc">Сортувати за назвою (z - a)</string>
     <string name="sort_by_release_date_desc">Сортувати за датою виходу (спочатку новіші)</string>
     <string name="sort_by_year_asc">Сортувати за роком (спочатку старі)</string>
     <string name="sort_by_year_desc">Сортувати за роком (спочатку нові)</string>
-    <string name="sort_by_date_asc">Сортувати за датою (спочатку старі)</string>
-    <string name="sort_by_date_desc">Сортувати за датою (спочатку нові)</string>
     <string name="sort_by_duration_asc">Сортувати за тривалістю (спочатку короткі)</string>
     <string name="sort_by_duration_desc">Сортувати за тривалістю (спочатку довгі)</string>
     <string name="sort_by_genre_asc">Сортувати за жанром (a &gt; z)</string>
@@ -616,8 +577,6 @@
     <string name="sort_by_date_premiered_asc">Сортувати за датою прем\'єри (спочатку старі)</string>
     <string name="sort_by_date_aired_desc">Сортувати за датою показу (спочатку нові)</string>
     <string name="sort_by_recently_added_episode_desc">Спочатку нещодавно додані епізоди</string>
-    <string name="sort_by_size_asc">Сортувати за розміром (спочатку найменші)</string>
-    <string name="sort_by_size_desc">Сортувати за розміром (спочатку найбільші)</string>
     <string name="dec_choice_title">Вибір декодера</string>
     <string name="dec_choice_summary">Розширені налаштування можуть порушити декодування відео.</string>
     <string name="dec_hw_omx">Апаратне декодування (IOMX w/ swbuf)</string>
@@ -754,14 +713,8 @@
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="show_all">Все відео</string>
     <string name="hide_seen">Не переглянуто</string>
-    <string name="search_results">Результати пошуку</string>
-    <string name="no_results_found">Нічого не знайдено.</string>
-    <string name="no_results_found_show_helper">Для серіалів, вкажіть номер сезону та серії, наприклад \"S01E01\"</string>
-    <string name="leanback_video_info_custom_search_file_hint">"НазваФільму або НазваСеріалу S01E01"</string>
     <string name="activate_private_mode">Увімкнути приватний режим</string>
     <string name="deactivate_private_mode">Вимкнути приватний режим</string>
-    <string name="private_mode_is_on">Приватний режим УВІМКНЕНО</string>
-    <string name="private_mode_is_off">Приватний режим ВИМКНЕНО</string>
     <string name="private_mode">Приватний режим</string>
     <string name="private_mode_description">Під час приватного режиму, наступні функції вимкнено:
         - Автоіндексування та автопрокручування відтворюваних відео
@@ -769,7 +722,6 @@
         - Продовжити з точки
         - Синхронізація Trakt</string>
     <string name="dont_show_again">Більше не показувати</string>
-    <string name="leanback_browsing" comment="header for network, internal, usb, sdcard">Мережа та файли</string>
     <string name="leanback_subtitles_integrated">Вбудовані</string>
     <string name="leanback_subtitles_external">Зовнішні</string>
     <string name="leanback_posters_header">Постер</string>
@@ -781,12 +733,9 @@
     <string name="leanback_weblinks_header">Посилання</string>
     <string name="leanback_action_more_details">Детальніше</string>
     <string name="leanback_scrap">Отримати інформацію</string>
-    <string name="leanback_scrap_choose_the_description">Вибрати інформацію</string>
-    <string name="leanback_scrap_choose_the_description_for">"Виберіть інформацію для \"%s\""</string>
     <string name="leanback_scrap_searching_tvshow_hint">Назва серіалу</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_legacy_ui">Застарілий інтерфейс</string>
-    <string name="leanback_hint_long_press_on_back">ПІДКАЗКА: довге натискання на кнопку НАЗАД закриває файловий браузер</string>
     <string name="leanback_archos_video_webview">Nova Video WebView</string>
     <string name="file_access_error">Не вдалося отримати доступ до файлу</string>
     <string name="always_leanback_on_tv">Завжди запускати в інтерфейсі TV</string>
@@ -797,7 +746,6 @@
     <string name="interface_size_small">Малий (hdpi)</string>
     <string name="interface_size_standard">Стандартний (xhdpi)</string>
     <string name="interface_size_large">Великий (xxhdpi)</string>
-    <string name="rescan">Пересканувати</string>
     <string name="rescan_description">Пересканувати індексовані теки для додавання нового вмісту до бібліотеки</string>
     <string name="rescan_now">Пересканувати зараз</string>
     <string name="rescan_now_description">Сканування вручну</string>
@@ -856,27 +804,22 @@
     <string name="media_library_import_button_confirm">ТАК, ВИДАЛИТИ Й ЗАМІНИТИ</string>
     <string name="system">Система</string>
     <string name="keep_setting">Глобальне налаштування</string>
-    <string name="select_sub_file"><![CDATA[Для файлу <font color=#29b6f6><i>%s</i></font><br /> не знайдено точної відповідності субтитрів. Спробуйте наступні варіанти:]]></string>
     <string name="sleep_timer_title">Таймер сну</string>
     <string name="sleep_timer_description">Зупинити відео через: </string>
     <string name="picture_in_picture">Картинка в картинці</string>
     <string name="cast">Трансляція</string>
     <string name="cast_audio_background">Звук не працюватиме у фоновому режимі Nova Video Player</string>
-    <string name="help_faq">Довідка/FAQ</string>
     <string name="provider_folders">Хмара</string>
     <string name="rate_us">Якщо Вам подобається цей додаток, будь ласка, підтримайте нас, оцінивши на 5 зірок</string>
     <string name="rate_us_title">☆ Підтримайте нас</string>
     <string name="create_new_list">Створити новий список</string>
     <string name="add_to_list">Додати до списку</string>
     <string name="no_resume_available">Відновлення перегляду недоступне</string>
-    <string name="no_list_detected">Списків не виявлено. Список може бути створений шляхом додавання з інформації про відео або синхронізований з обліковим записом Trakt.</string>
-    <string name="not_available_during_media_scanning">Недоступно під час сканування медіатеки.</string>
     <string name="remove_from_list">Видалити зі списку</string>
     <string name="warning_swdec">Апаратне декодування вимкнено</string>
     <string name="list_title">Назва списку</string>
     <string name="loading">Завантаження…</string>
     <string name="refreshrate_failed">Не вдалося задати бажану частоту оновлення</string>
-    <string name="sponsor">Підтримати Nova</string>
     <string name="enable_sponsor_title">Посилання для підтримки Nova</string>
     <string name="enable_sponsor_summary">Перейти за посиланням для пожертвувань: важлива будь-яка допомога проєкту.</string>
     <string name="hdr_capability">Підтримувані HDR-формати екрана:</string>

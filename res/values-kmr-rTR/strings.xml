@@ -56,7 +56,6 @@
     <string name="recently_added_videos">Vê dawiyê lê zêde kir</string>
     <string name="recently_played">Di van demên dawî de lîstin</string>
     <string name="recently_played_videos">Di van demên dawî de lîstin</string>
-    <string name="video_lists">Lîsteya lêdanan</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">Derveyî</string>
     <string name="internal_storage">Hundirî</string>
@@ -72,12 +71,9 @@
     <string name="network_cling">UPNP (Ezmûnî)</string>
     <string name="root_storage">Depoya hundirî</string>
     <!-- VIDEO -->
-    <string name="videos">Vîdyoyên</string>
     <string name="all_videos">Hemû vîdyo</string>
     <string name="not_played_yet_videos">Hîn nehatiye lîstin</string>
     <string name="video_folder">Peldankan</string>
-    <string name="movies">Fîlman</string>
-    <string name="animes">Anîmasyonan</string>
     <string name="all_movies">Hemû fîlm</string>
     <string name="all_movies_format">Hemû fîlm - %d</string>
     <string name="all_animes_format">Fîlmên anîmasyonê - %d</string>
@@ -86,33 +82,20 @@
     <string name="not_watched_movies_format">Nehatiye temaşekirin - %d</string>
     <string name="not_watched_animes_format">Nehatiye temaşekirin - %d</string>
     <string name="movies_by_alpha">Fîlimên alfabetî</string>
-    <string name="movies_by_genre">Fîlimên li gorî celebê</string>
-    <string name="movies_by_rating">Fîlimên bi nirxandinê</string>
-    <string name="movie_collections">Berhevkirin</string>
-    <string name="movies_by_year">Fîlimên bi salê</string>
-    <string name="all_tv_shows">Pêşandanên TVyê</string>
     <string name="all_tvshows">Hemî pêşandanên TVyê</string>
     <string name="all_animes">Hemî fîlimên anîmasyonê</string>
-    <string name="all_animes_row">Hemî anîmasyon</string>
-    <string name="all_animeshows">Hemû pêşandanên TVyên anîmasyon</string>
     <string name="animes_by_alpha">Fîlimên anîmasyonê bi alfabetî</string>
-    <string name="animes_by_genre">Fîlimên anîmasyonê li gorî celebê</string>
     <string name="animes_by_rating">Fîlimên anîmasyonê bi rêjeyê</string>
-    <string name="animes_by_year">Fîlimên anîmasyonê bi salê</string>
     <string name="all_tvshows_format">Hemî pêşandanên TV  -  %d</string>
     <string name="not_watched_tvshows_format">Nehatiye temaşekirin  -  %d</string>
     <string name="all_animeshows_format">Pêşandanên TV-yên anîmasyon  -  %d</string>
     <string name="not_watched_animeshows_format">Nehatiye temaşekirin  -  %d</string>
     <string name="all_seasons">Hemû demsal</string>
     <string name="tvshows_by_alpha">TV bi alfabetî nîşan dide</string>
-    <string name="tvshows_by_genre">Televizyonan li gorî celebê nîşan dide</string>
-    <string name="tvshows_by_rating">TV bi rêjeyê pêşan dide</string>
-    <string name="episodes_by_date">Serpêhatî li gorî tarîxê</string>
     <string name="date_view_week">Hefte</string>
     <string name="date_view_month">Meh</string>
     <string name="date_view_year">Sal</string>
     <string name="all_movies_and_tv_shows">Fîlim û pêşandanên TVyê</string>
-    <string name="non_scraped_videos">Vîdyoyên nevekirî</string>
     <string name="cannot_open_video">Nikare vê vîdyoyê veke</string>
     <string name="confirm_delete">Ma hûn bi rastî dixwazin wiya jêbikin?</string>
     <string name="deleting">Ji kerema xwe dema jêbirinê bisekinin…</string>
@@ -166,7 +149,6 @@
     <string name="you_have_no_recently_played_video">Na vîdyoyê vê dawiyê ne lîstin</string>
     <string name="you_have_no_video">Vîdyoyên tune</string>
     <string name="you_have_no_video_yet">Li vîdyoyan digerin&#8230;</string>
-    <string name="you_have_no_movies">Fîlim tune</string>
     <string name="you_have_no_animes">Fîlimên anîmasyonê tune</string>
     <string name="you_have_no_movie_collections">Bê berhevkirin</string>
     <string name="you_have_no_tv_shows">Nîşan dide TVyê</string>
@@ -189,8 +171,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">Navenda Ragihandinê</string>
     <string name="view_mode">Modeya nîşandanê</string>
-    <string name="switch_to_list">Rêzok</string>
-    <string name="switch_to_grid">Qefes</string>
     <!-- VideoPlayer -->
     <string name="player_loading_video">Vîdeo tê barkirin\u2026</string>
     <string name="player_audio_track_toast">Strana Deng:</string>

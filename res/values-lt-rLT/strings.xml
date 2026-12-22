@@ -56,7 +56,6 @@
     <string name="recently_added_videos">Nauji</string>
     <string name="recently_played">Žiūrėti</string>
     <string name="recently_played_videos">Žiūrėti</string>
-    <string name="video_lists">Grojaraščiai</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">Išorinė</string>
     <string name="internal_storage">Vidinė</string>
@@ -72,12 +71,9 @@
     <string name="network_cling">UPNP (Eksperimentinis)</string>
     <string name="root_storage">Vidinė saugykla</string>
     <!-- VIDEO -->
-    <string name="videos">Vaizdo įrašai</string>
     <string name="all_videos">Visi vaizdo įrašai</string>
     <string name="not_played_yet_videos">Nežiūrėti</string>
     <string name="video_folder">Aplankai</string>
-    <string name="movies">Filmai</string>
-    <string name="animes">Animacija</string>
     <string name="all_movies">Visi filmai</string>
     <string name="all_movies_format">Visi filmai - %d</string>
     <string name="all_animes_format">Animaciniai filmai  -  %d</string>
@@ -86,32 +82,20 @@
     <string name="not_watched_movies_format">Nežiūrėta - %d</string>
     <string name="not_watched_animes_format">Nežiūrėta - %d</string>
     <string name="movies_by_alpha">Filmai pagal abėcėlę</string>
-    <string name="movies_by_genre">Filmai pagal žanrą</string>
-    <string name="movies_by_rating">Filmai pagal reitingą</string>
-    <string name="movie_collections">Kolekcijos</string>
-    <string name="movies_by_year">Filmai pagal metus</string>
-    <string name="all_tv_shows">Serialai</string>
     <string name="all_tvshows">Visi serialai</string>
     <string name="all_animes">Visi animaciniai filmai</string>
-    <string name="all_animeshows">Visi animaciniai serialai</string>
     <string name="animes_by_alpha">Animaciniai filmai pagal abėcėlę</string>
-    <string name="animes_by_genre">Animaciniai filmai pagal žanrą</string>
     <string name="animes_by_rating">Animaciniai filmai pagal reitingą</string>
-    <string name="animes_by_year">Animaciniai filmai pagal metus</string>
     <string name="all_tvshows_format">Visi serialai - %d</string>
     <string name="not_watched_tvshows_format">Nežiūrėta - %d</string>
     <string name="all_animeshows_format">Animaciniai serialai -  %d</string>
     <string name="not_watched_animeshows_format">Nežiūrėta - %d</string>
     <string name="all_seasons">Visi sezonai</string>
     <string name="tvshows_by_alpha">Serialai pagal abėcėlę</string>
-    <string name="tvshows_by_genre">Serialai pagal žanrą</string>
-    <string name="tvshows_by_rating">Serialai pagal reitingą</string>
-    <string name="episodes_by_date">Serialai pagal datą</string>
     <string name="date_view_week">Savaitė</string>
     <string name="date_view_month">Mėnuo</string>
     <string name="date_view_year">Metai</string>
     <string name="all_movies_and_tv_shows">Filmai ir serialai</string>
-    <string name="non_scraped_videos">Neatpažinti video</string>
     <string name="cannot_open_video">Šio video parodyti nepavyko</string>
     <string name="confirm_delete">Ar tikrai norite ištrinti?</string>
     <string name="deleting">Palaukite, trinama…</string>
@@ -216,7 +200,6 @@
     <string name="you_have_no_recently_played_video">Nėra žiūrėtų</string>
     <string name="you_have_no_video">Nėra video</string>
     <string name="you_have_no_video_yet">Ieškoma video&#8230;</string>
-    <string name="you_have_no_movies">Nėra filmų</string>
     <string name="you_have_no_animes">Nėra animacinių filmų</string>
     <string name="you_have_no_movie_collections">Nėra kolekcijų</string>
     <string name="you_have_no_tv_shows">Nėra serialų</string>
@@ -245,8 +228,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">Media Centras</string>
     <string name="view_mode">Režimas</string>
-    <string name="switch_to_list">Sąrašas</string>
-    <string name="switch_to_grid">Tinklelis</string>
     <!-- VideoPlayer -->
     <string name="player_loading_video">Įkeliamas video\u2026</string>
     <string name="player_audio_track_toast">Garso takelis:</string>
@@ -333,15 +314,9 @@
     <string name="subtitles_wizard_cache">Laikini failai</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">Ieškoti subtitrų internete</string>
-    <string name="toast_subloader_service_unreachable">subtitrų serveris nepasiekiamas</string>
     <string name="dialog_subloader_copying">Kopijuojami subtitrai…</string>
-    <string name="dialog_subloader_fails">Subtitrai nerasti:</string>
-    <string name="dialog_subloader_nonetwork_title">Nėra interneto</string>
-    <string name="dialog_subloader_nonetwork_message">Reikalingas interneto ryšys norint atsisiųsti subtitrus</string>
-    <string name="dialog_subloader_connecting">Prisijungiama prie www.opensubtitles.com…</string>
     <string name="dialog_subloader_credentials">Opensubtitles paskyra</string>
     <string name="dialog_subloader_credentials_empty">Turite nurodyti tinkamą naudotojo vardą ir slaptažodį!</string>
-    <string name="toast_subloader_credentials_empty">Norėdami atsiųsti titrus, nustatymuose įveskite savo opensubtitles paskyrą</string>
     <string name="toast_subloader_login_failed">Neteisingi opensubtitles prisijungimo duomenys arba paslauga nepasiekiama</string>
     <!-- Subtitle Settings Dialog -->
     <string name="subtitle_sample_text">\"pavyzdys\"</string>
@@ -377,12 +352,8 @@
     <string name="ftp_shortcut_list_empty">Norėdami sukurti nuorodas į mėgiamus tinklo aplankus, pasirinkite \"%s\" viršutinėje veiksmų juostoje kai naršote serverį.</string>
     <string name="indexed_folders">Indeksuoti aplankai</string>
     <string name="ftp_shortcuts">FTP nuorodos</string>
-    <string name="add_to_indexed_folders">Indeksuoti aplanką</string>
     <string name="add_to_library">Pridėti į mediateką</string>
     <string name="add_all_items_to_library">Tuoj pat pridėti visus video į mediateką ?</string>
-    <string name="indexed_folder_added">Aplankas %s pridėtas į mediateką</string>
-    <string name="remove_from_indexed_folders">Pašalinti iš mediatekos</string>
-    <string name="indexed_folder_removed">Aplankas %s pašalintas iš mediatekos</string>
     <string name="indexed_folders_list_empty">Tinklo aplankai nesuindeksuoti.\n\nGalite pridėti tinklo aplanko turinį į mediateką įėję į jį ir pasirinkę \"%s\" viršutinėje veiksmų juostoje.</string>
     <string name="indexed_folders_list_empty_ftp">Nėra suindeksuotų ftp aplankų.</string>
     <string name="open_indexed_folder">"Atidaryti"</string>
@@ -470,7 +441,6 @@
     <string name="network_bookmarks_summary">Kai įmanoma išsaugoti ir tikrinti tęsimo vietų žymes tinkle</string>
     <string name="share_folders_smbv2">Įjungti SMBv2 palaikymą</string>
     <string name="share_folders_smb_resolv">SMB naudojimo seka</string>
-    <string name="connection_abnormally_long">Susijungimas neįprastai ilgas. Nutraukti?</string>
     <string name="connection_reset">Nutraukti</string>
     <!-- Info dialog, not indexed file -->
     <string name="video_browser_index_file">Pridėti į mediateką</string>
@@ -484,13 +454,9 @@
     <string name="zipping_library_before_mailing">Archyvuojama visa mediatekos kopija prieš siunčiant…</string>
     <string name="zipped_library_mail_subject">Nova Video duomenų bazės kopija</string>
     <string name="zipped_library_mail_text">Aprašykite jūsų problemą\n\n</string>
-    <string name="sort_mode">Rūšiavimo režimas</string>
     <string name="sort_by_name_asc">Pagal pavadinimą (a - z)</string>
-    <string name="sort_by_name_desc">Pagal pavadinimą (z - a)</string>
     <string name="sort_by_year_asc">Pagal metus (pirma senesni)</string>
     <string name="sort_by_year_desc">Pagal metus (pirma naujesni)</string>
-    <string name="sort_by_date_asc">Pagal datą (pirma senesni)</string>
-    <string name="sort_by_date_desc">Pagal datą (pirma naujesni)</string>
     <string name="sort_by_duration_asc">Pagal trukmę (pirma trumpesni)</string>
     <string name="sort_by_duration_desc">Pagal trukmę (pirma ilgesni)</string>
     <string name="sort_by_genre_asc">Pagal žanrą (a &gt; z)</string>
@@ -605,14 +571,8 @@
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="show_all">Visi vaizdo įrašai</string>
     <string name="hide_seen">Nežiūrėta</string>
-    <string name="search_results">Paieškos rezultatai</string>
-    <string name="no_results_found">Rezultatų nėra.</string>
-    <string name="no_results_found_show_helper">Serialams nurodykite sezoną ir seriją, pvz. \"S01E01\"</string>
-    <string name="leanback_video_info_custom_search_file_hint">"Filmo pavadinimas arba Serialo pavadinimas S01E01"</string>
     <string name="activate_private_mode">Įjungti privatų režimą</string>
     <string name="deactivate_private_mode">Išjungti privatų režimą</string>
-    <string name="private_mode_is_on">Privatus režimas IJ.</string>
-    <string name="private_mode_is_off">Privatus režimas IŠJ.</string>
     <string name="private_mode">Privatus režimas</string>
     <string name="private_mode_description">Privačiame režime sekančios funkcijos bus išjungtos:\n
         - Auto-indeksavimas ir auto-nuskaitymas žiūrėtų video\n
@@ -620,7 +580,6 @@
         - Tęsti žiūrėjimą\n
         - Trakt sinchronizavimas</string>
     <string name="dont_show_again">Neberodyti</string>
-    <string name="leanback_browsing" comment="header for network, internal, usb, sdcard">Tinklas ir failai</string>
     <string name="leanback_subtitles_integrated">Vidinė</string>
     <string name="leanback_subtitles_external">Išorinė</string>
     <string name="leanback_posters_header">Viršeliai</string>
@@ -632,12 +591,9 @@
     <string name="leanback_weblinks_header">Nuorodos</string>
     <string name="leanback_action_more_details">Smulkiau</string>
     <string name="leanback_scrap">Ieškoti info</string>
-    <string name="leanback_scrap_choose_the_description">Pasirinkti info</string>
-    <string name="leanback_scrap_choose_the_description_for">"Pasirinkti info \"%s\""</string>
     <string name="leanback_scrap_searching_tvshow_hint">Serialo pavadinimas</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_legacy_ui">Klasikinė sąsaja</string>
-    <string name="leanback_hint_long_press_on_back">Užuomina: Ilgai spaudžiant ATGAL mygtuką uždaroma naršyklė</string>
     <string name="leanback_archos_video_webview">Nova Video WebView</string>
     <string name="file_access_error">Nepavyksta pasiekti failo</string>
     <string name="interface_size">Naudotojo sąsajos dydis</string>
@@ -646,7 +602,6 @@
     <string name="interface_size_small">Smulku (hdpi)</string>
     <string name="interface_size_standard">Standartas (xhdpi)</string>
     <string name="interface_size_large">Stambu (xxhdpi)</string>
-    <string name="rescan">Nuskaityti dar kartą</string>
     <string name="rescan_description">Pakartotinai nuskaityti indeksuotus aplankus ir naują turinį įtraukti į mediateką</string>
     <string name="rescan_now">Nuskaityti dar kartą dabar</string>
     <string name="rescan_now_description">Rankinis pakartotinis nuskaitymas</string>
@@ -686,26 +641,22 @@
     <string name="db_export_in_progress">Vykdomas duomenų bazės eksportas</string>
     <string name="system">Sistema</string>
     <string name="keep_setting">Globalus nustatymas</string>
-    <string name="select_sub_file"><![CDATA[Nerasti tiksliai sutampantys titrai failui <font color=#29b6f6><i>%s</i></font><br />Pabandykite rasti šiame sąraše:]]></string>
     <string name="sleep_timer_title">Miego laikmatis</string>
     <string name="sleep_timer_description">Stabdyti video po: </string>
     <string name="picture_in_picture">Vaizdas vaizde</string>
     <string name="cast">Transliavimas</string>
     <string name="cast_audio_background">Garso nebus kai Nova Video grotuvas bus fone</string>
-    <string name="help_faq">Pagalba / DUK</string>
     <string name="provider_folders">Debesis</string>
     <string name="rate_us">Jei patinka ši programa, įvertinkite 5 žvaigždutėmis</string>
     <string name="rate_us_title">☆ Palaikykite mus</string>
     <string name="create_new_list">Sukurti naują sąrašą</string>
     <string name="add_to_list">Pridėti į sąrašą</string>
     <string name="no_resume_available">Tęsti šiuo metu negalima</string>
-    <string name="no_list_detected">Sąrašas nerastas. Sąrašas gali būti sukurtas pridedant naujus elementus tiesiai iš video info, arba sinchronizuotas su Trakt paskyra.</string>
     <string name="remove_from_list">Pašalinti iš sąrašo</string>
     <string name="warning_swdec">Įspėjimas: aparatinis dekodavimas išjungtas!</string>
     <string name="list_title">Sąrašo pavadinimas</string>
     <string name="loading">Įkeliama…</string>
     <string name="refreshrate_failed">Nepavyko nustatyti reikiamo kadrų dažnio</string>
-    <string name="sponsor">Nova rėmėjas</string>
     <string name="enable_sponsor_title">Įjungti Nova rėmėjo nuorodą</string>
     <string name="enable_sponsor_summary">Įjungti rėmėjo nuorodą: kiekvienas įnašas padeda.</string>
 </resources>

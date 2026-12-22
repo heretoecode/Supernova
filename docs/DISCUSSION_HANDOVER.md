@@ -5,8 +5,8 @@
 - **The three Ready features were redrawn on today's rules** (owner asked): onboarding v5, Trakt list row v4, users
   and tags v8, each in its own Drive folder "2026-12-21 …" and under `docs/design/proposals/`. Shared renderer:
   `docs/design/proposals/redraw-0159/common.js`. Page sheets updated (last section of each: what changed, judgement
-  calls). **Waiting for the owner to go through them, one folder at a time.** The folder rules row is still a proposal
-  in words (USERS_TAGS.md).
+  calls). **Waiting for the owner to go through them, one folder at a time.** The folder rules are drawn too
+  (`users-tags-v8/tv/19`–`22`, Drive "2026-12-21 Users and tags v8 – folder rules").
 - The festive run's 0.160.2 item 4 (words-only rules check) is dropped as redundant.
 
 ## 20 Dec — end of discussion 13

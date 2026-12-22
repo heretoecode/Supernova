@@ -56,7 +56,6 @@
     <string name="recently_added_videos">最近新增</string>
     <string name="recently_played">最近播放</string>
     <string name="recently_played_videos">最近播放</string>
-    <string name="video_lists">播放清單</string>
     <!-- The string used in main storage list -->
     <string name="external_storage">外部儲存空間</string>
     <string name="internal_storage">內部儲存空間</string>
@@ -72,12 +71,9 @@
     <string name="network_cling">UPNP (實驗性)</string>
     <string name="root_storage">內部儲存空間</string>
     <!-- VIDEO -->
-    <string name="videos">影片</string>
     <string name="all_videos">所有影片</string>
     <string name="not_played_yet_videos">未播放</string>
     <string name="video_folder">資料夾</string>
-    <string name="movies">電影</string>
-    <string name="animes">動畫</string>
     <string name="all_movies">所有電影</string>
     <string name="all_movies_format">所有電影  -  %d</string>
     <string name="all_animes_format">電影動畫  -  %d</string>
@@ -86,35 +82,21 @@
     <string name="not_watched_movies_format">未觀看  -  %d</string>
     <string name="not_watched_animes_format">未觀看  -  %d</string>
     <string name="movies_by_alpha">電影：按名稱排列</string>
-    <string name="movies_by_genre">電影：按分類排列</string>
-    <string name="movies_by_rating">電影：按評分排列</string>
-    <string name="movie_collections">收藏</string>
-    <string name="anime_collections">動畫收藏</string>
-    <string name="movies_by_year">電影：按年份排列</string>
-    <string name="all_tv_shows">電視劇</string>
     <string name="all_tvshows">所有電視劇</string>
     <string name="all_animes">所有電影動畫</string>
-    <string name="all_animes_row">所有動畫</string>
-    <string name="all_animeshows">所有電視動畫</string>
     <string name="animes_by_alpha">動畫：按名稱排列</string>
-    <string name="animes_by_genre">動畫：按分類排列</string>
     <string name="animes_by_rating">動畫：按評分排列</string>
-    <string name="animes_by_year">動畫：按年份排列</string>
     <string name="all_tvshows_format">所有電視劇  -  %d</string>
     <string name="not_watched_tvshows_format">未觀看  -  %d</string>
     <string name="all_animeshows_format">所有電視動畫  -  %d</string>
     <string name="not_watched_animeshows_format">未觀看  -  %d</string>
     <string name="all_seasons">所有季數</string>
     <string name="tvshows_by_alpha">電視劇：按名稱排列</string>
-    <string name="tvshows_by_genre">電視劇：按分類排列</string>
-    <string name="tvshows_by_rating">電視劇：按評分排列</string>
     <string name="animation_shows_by_alpha">卡通：按名稱排列</string>
-    <string name="episodes_by_date">依日期排序劇集</string>
     <string name="date_view_week">週</string>
     <string name="date_view_month">月</string>
     <string name="date_view_year">年份</string>
     <string name="all_movies_and_tv_shows">電影和電視劇</string>
-    <string name="non_scraped_videos">未抓取資料的影片</string>
     <string name="cannot_open_video">無法打開此影片</string>
     <string name="confirm_delete">確定要刪除嗎？</string>
     <string name="deleting">正在進行刪除，請稍候…</string>
@@ -218,7 +200,6 @@
     <string name="you_have_no_recently_played_video">沒有最近播放的影片</string>
     <string name="you_have_no_video">沒有任何影片</string>
     <string name="you_have_no_video_yet">正在搜尋影片&#8230;</string>
-    <string name="you_have_no_movies">沒有任何電影</string>
     <string name="you_have_no_animes">沒有任何電影動畫</string>
     <string name="you_have_no_movie_collections">暫無收藏</string>
     <string name="you_have_no_anime_collections">沒有任何動畫收藏</string>
@@ -239,8 +220,6 @@
     <!-- Media Center -->
     <string name="mediacenterlabel">多媒體中心</string>
     <string name="view_mode">顯示模式</string>
-    <string name="switch_to_list">清單顯示</string>
-    <string name="switch_to_grid">格狀顯示</string>
     <!-- VideoPlayer -->
     <string name="player_track">軌</string>
     <string name="player_loading_video">正在載入影片\u2026</string>
@@ -348,18 +327,11 @@
     <string name="subtitles_wizard_cache">快取</string>
     <!-- Subloader -->
     <string name="get_subtitles_online">從網路上取得字幕</string>
-    <string name="toast_subloader_service_unreachable">與字幕網站連線發生問題</string>
     <string name="dialog_subloader_copying">正在複製字幕&#8230;</string>
-    <string name="dialog_subloader_fails">找不到字幕：</string>
-    <string name="dialog_subloader_nonetwork_title">沒有網際網路連線</string>
-    <string name="dialog_subloader_nonetwork_message">必須有網路連線才能下載字幕</string>
-    <string name="dialog_subloader_connecting">正在連結至 www.opensubtitles.com…</string>
     <string name="opensubtitles_quota_download_remaining">OpenSubtitles 下載剩餘額度: %1$d/%2$d</string>
     <string name="dialog_subloader_credentials">Opensubtitles 憑證</string>
     <string name="dialog_subloader_credentials_empty">您必須提供一組有效的使用者名稱及密碼！</string>
-    <string name="toast_subloader_credentials_empty">請在設定選項中提供您的 opensubtitles 憑證以下載字幕</string>
     <string name="toast_subloader_login_failed">不正確的 opensubtitles 憑證或伺服器無法連線</string>
-    <string name="toast_subloader_quota_exceeded">OpenSubtitles 下載額度已達上限</string>
     <string name="opensubtitles_quota_reset_time_remaining">額度重設&#8230; %s</string>
     <!-- Subtitle Settings Dialog -->
     <string name="subtitle_sample_text">「範例」</string>
@@ -401,16 +373,12 @@
     <string name="ftp_shortcut_list_empty">請在瀏覽伺服器時，在指令工具列上方選擇「%s」，新增您喜愛的網路資料夾的捷徑。</string>
     <string name="indexed_folders">已索引的資料夾</string>
     <string name="ftp_shortcuts">FTP 捷徑</string>
-    <string name="add_to_indexed_folders">索引資料夾</string>
     <string name="add_to_library">新增至媒體庫</string>
     <string name="add_all_items_to_library">立刻將所有影片新增至媒體庫嗎？</string>
     <string name="invalid_host">無效的主機位址格式</string>
     <string name="invalid_port">無效的通訊埠格式</string>
     <string name="invalid_path">無效的路徑格式</string>
     <string name="shortcut_folder_added">資料夾 %s 已新增為捷徑</string>
-    <string name="indexed_folder_added">資料夾 %s 已新增至媒體庫</string>
-    <string name="remove_from_indexed_folders">從媒體庫中移除</string>
-    <string name="indexed_folder_removed">資料夾 %s 已從媒體庫中移除</string>
     <string name="indexed_folders_list_empty">目前沒有網路資料夾已被索引。\n\n瀏覽網路資料夾並在指令工具列上方選擇「%s」，即可新增此資料夾內容至媒體庫。</string>
     <string name="indexed_folders_list_empty_ftp">目前沒有 ftp 資料夾已被索引。</string>
     <string name="indexed_folders_list_empty_network">目前沒有網路資料夾已被索引。</string>
@@ -544,7 +512,6 @@
     <string name="share_folders_smb_disable_udp_discovery_summary">如果您遭遇到 Wi-Fi 不穩定的情形 (例如 Fire 10 HD)，請關閉 UDP 探索</string>
     <string name="share_folders_smb_disable_mdns_discovery">關閉 SMB mDNS 探索</string>
     <string name="share_folders_smb_disable_mdns_discovery_summary">如果您遭遇到 Wi-Fi 不穩定的情形，請關閉 mDNS 探索</string>
-    <string name="connection_abnormally_long">連線似乎異常緩慢，要重啟嗎？</string>
     <string name="connection_reset">重啟</string>
     <!-- Info dialog, not indexed file -->
     <string name="video_browser_index_file">新增至媒體庫</string>
@@ -558,13 +525,9 @@
     <string name="zipping_library_before_mailing">正在複製和壓縮媒體資料庫並傳送中&#8230;</string>
     <string name="zipped_library_mail_subject">Nova 影片資料庫傾印</string>
     <string name="zipped_library_mail_text">請描述您遇到的問題\n\n</string>
-    <string name="sort_mode">排序方式</string>
     <string name="sort_by_name_asc">依名稱排序 (筆畫少在前)</string>
-    <string name="sort_by_name_desc">依名稱排序 (筆畫多在前)</string>
     <string name="sort_by_year_asc">依年份排序 (舊的在前)</string>
     <string name="sort_by_year_desc">依年份排序 (新的在前)</string>
-    <string name="sort_by_date_asc">依日期排序 (舊的在前)</string>
-    <string name="sort_by_date_desc">依日期排序 (新的在前)</string>
     <string name="sort_by_duration_asc">依片長排序 (短的在前)</string>
     <string name="sort_by_duration_desc">依片長排序 (長的在前)</string>
     <string name="sort_by_genre_asc">依分類排序 (筆畫少在前)</string>
@@ -577,8 +540,6 @@
     <string name="sort_by_date_premiered_asc">依首映日期排序 (舊的在前)</string>
     <string name="sort_by_date_aired_desc">依上映日期排序 (新的在前)</string>
     <string name="sort_by_recently_added_episode_desc">最近新增的劇集在前</string>
-    <string name="sort_by_size_asc">依大小排序 (小的在前)</string>
-    <string name="sort_by_size_desc">依大小排序 (大的在前)</string>
     <string name="dec_choice_title">選擇解碼器</string>
     <string name="dec_choice_summary">進階設定，可能會導致影片解碼中斷。</string>
     <string name="dec_hw_omx">硬體解碼 (IOMX w/ swbuf)</string>
@@ -683,14 +644,8 @@
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="show_all">所有影片</string>
     <string name="hide_seen">未觀看</string>
-    <string name="search_results">搜索結果</string>
-    <string name="no_results_found">找不到符合的項目.</string>
-    <string name="no_results_found_show_helper">請指定電視劇的季數和集數，如「S01E01」</string>
-    <string name="leanback_video_info_custom_search_file_hint">"電影名稱或影集名稱 S01E01"</string>
     <string name="activate_private_mode">啟用隱私模式</string>
     <string name="deactivate_private_mode">停用隱私模式</string>
-    <string name="private_mode_is_on">已開啟隱私模式</string>
-    <string name="private_mode_is_off">已關閉隱私模式</string>
     <string name="private_mode">隱私模式</string>
     <string name="private_mode_description">隱私模式時將停用下列功能：\n
         - 自動索引和自動抓取播放影片的資料\n
@@ -698,7 +653,6 @@
         - 續播進度\n
         - Trakt 同步</string>
     <string name="dont_show_again">不再提示</string>
-    <string name="leanback_browsing" comment="header for network, internal, usb, sdcard">網路和檔案</string>
     <string name="leanback_subtitles_integrated">內建</string>
     <string name="leanback_subtitles_external">外部</string>
     <string name="leanback_posters_header">海報</string>
@@ -710,12 +664,9 @@
     <string name="leanback_weblinks_header">連結</string>
     <string name="leanback_action_more_details">詳細資訊</string>
     <string name="leanback_scrap">取得影片資訊</string>
-    <string name="leanback_scrap_choose_the_description">選擇影片資訊</string>
-    <string name="leanback_scrap_choose_the_description_for">"選擇「%s」的影片資訊"</string>
     <string name="leanback_scrap_searching_tvshow_hint">電視劇名稱</string>
     <string name="leanback_unscrap">@string/scrap_remove</string>
     <string name="leanback_legacy_ui">傳統介面</string>
-    <string name="leanback_hint_long_press_on_back">提示：長按返回鍵關閉檔案瀏覽器</string>
     <string name="leanback_archos_video_webview">Nova Video WebView</string>
     <string name="file_access_error">無法存取該檔案</string>
     <string name="interface_size">介面尺度</string>
@@ -724,7 +675,6 @@
     <string name="interface_size_small">小 (hdpi)</string>
     <string name="interface_size_standard">標準 (xhdpi)</string>
     <string name="interface_size_large">大 (xxhdpi)</string>
-    <string name="rescan">重新掃描</string>
     <string name="rescan_description">重新掃描索引資料夾以新增內容至媒體庫</string>
     <string name="rescan_now">立刻重新掃描</string>
     <string name="rescan_now_description">手動重新掃描</string>
@@ -766,26 +716,22 @@
     <string name="db_export_in_progress">資料庫匯出中</string>
     <string name="system">系统</string>
     <string name="keep_setting">記住此全域變數設定</string>
-    <string name="select_sub_file"><![CDATA[找不到此 <font color=#29b6f6><i>%s</i></font> 檔案的字幕<br />請嘗試以下清單]]></string>
     <string name="sleep_timer_title">睡眠定時器</string>
     <string name="sleep_timer_description">停止播放時間：</string>
     <string name="picture_in_picture">畫中畫</string>
     <string name="cast">投放</string>
     <string name="cast_audio_background">Nova Video Player 於後台運行時，聲音將無法運作</string>
-    <string name="help_faq">説明 / 常見問題</string>
     <string name="provider_folders">雲端</string>
     <string name="rate_us">如果您喜歡這個應用程式，請用五顆星評分來支持我們</string>
     <string name="rate_us_title">☆ 支持我們</string>
     <string name="create_new_list">建立新的播放清單</string>
     <string name="add_to_list">新增至播放清單</string>
     <string name="no_resume_available">目前沒有可用的續播進度</string>
-    <string name="no_list_detected">目前找不到任何撥放清單。您可以直接藉由影片資訊中的「新增至播放清單」建立列表，或是同步您的 Trakt 帳戶。</string>
     <string name="remove_from_list">從播放清單中移除</string>
     <string name="warning_swdec">警告：硬體解碼已停用！</string>
     <string name="list_title">清單標題</string>
     <string name="loading">載入中&#8230;</string>
     <string name="refreshrate_failed">設定重新整理頻率失敗</string>
-    <string name="sponsor">贊助 Nova</string>
     <string name="enable_sponsor_title">開啟 Nova 贊助連結</string>
     <string name="enable_sponsor_summary">開啟捐贈贊助連結：每分捐獻都有幫助。</string>
     <string name="upgrade_info">升級資訊</string>
