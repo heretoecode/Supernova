@@ -143,10 +143,10 @@ final class ScreensaverView extends FrameLayout
     {
         layer.facts.setTextSize(13 * TvLayout.scale(getContext()));
         LayoutParams title = new LayoutParams(half(620), half(130), Gravity.BOTTOM | Gravity.START);
-        title.setMargins(half(66), 0, 0, half(126));
+        title.setMargins(half(66), 0, 0, half(112));
         layer.words.addView(layer.title, title);
         LayoutParams facts = new LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
-        facts.setMargins(half(66), 0, 0, half(70));
+        facts.setMargins(half(66), 0, 0, half(64));
         layer.words.addView(layer.facts, facts);
         layer.words.setVisibility(showWords ? VISIBLE : GONE);
         addView(layer.words, new LayoutParams(-1, -1));
@@ -163,6 +163,9 @@ final class ScreensaverView extends FrameLayout
         order = titles;
         running = true;
         due = true;
+        // The first turn comes even when none of the first pictures can be read (a drive still waking up).
+        removeCallbacks(turn);
+        postDelayed(turn, everyMs);
         prepare();
     }
 

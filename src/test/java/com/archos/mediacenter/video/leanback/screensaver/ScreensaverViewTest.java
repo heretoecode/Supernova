@@ -39,6 +39,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowChoreographer;
 import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -57,6 +58,7 @@ import java.util.Random;
 public class ScreensaverViewTest
 {
     private static final long EVERY = 20000;
+    private static Bitmap painted;
     private final List<Title> asked = new ArrayList<>();
     private final List<Callback> open = new ArrayList<>();
     private ScreensaverView.Pictures real;
@@ -77,6 +79,9 @@ public class ScreensaverViewTest
         {
             Picasso.setSingletonInstance(new Picasso.Builder(app).build());
         }
+        // The drift never ends, so frames follow the test's clock instead of moving it on: ten a second will do.
+        ShadowChoreographer.setPaused(true);
+        ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(100));
         real = ScreensaverView.pictures;
         ScreensaverView.pictures = (into, title, width, height, done) -> {
             asked.add(title);
@@ -106,8 +111,17 @@ public class ScreensaverViewTest
         }
     }
 
-    /** A warm light on a dark wall, like the approved frame's. */
+    /** A warm light on a dark wall, like the approved frame's; painted once, for it takes longer than the rest. */
     private static Bitmap picture(int width, int height)
+    {
+        if (painted == null || painted.getWidth() != width || painted.getHeight() != height)
+        {
+            painted = paint(width, height);
+        }
+        return painted;
+    }
+
+    private static Bitmap paint(int width, int height)
     {
         Bitmap made = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Paint paint = new Paint();
@@ -136,7 +150,11 @@ public class ScreensaverViewTest
 
     private void idle(long ms)
     {
-        ShadowLooper.idleMainLooper(ms, java.util.concurrent.TimeUnit.MILLISECONDS);
+        // In steps of a frame: what one step posts is due in the next.
+        for (long left = ms; left > 0; left -= 100)
+        {
+            ShadowLooper.idleMainLooper(Math.min(left, 100), java.util.concurrent.TimeUnit.MILLISECONDS);
+        }
         layout();
     }
 
@@ -213,7 +231,7 @@ public class ScreensaverViewTest
         assertNotSame("It drifts", before, pictureOf(first).getTranslationX());
         assertTrue("No edge of the TV shows through", covers(pictureOf(first)));
         assertEquals(0f, pictureOf(second).getAlpha(), 0f);
-        idle(EVERY / 2 - 200);
+        idle(EVERY / 2 - ScreensaverView.FADE_MS - 200);
         idle(ScreensaverView.FADE_MS / 2);
         assertSame(second, view.current());
         ViewGroup pictures = (ViewGroup) view.getChildAt(0);

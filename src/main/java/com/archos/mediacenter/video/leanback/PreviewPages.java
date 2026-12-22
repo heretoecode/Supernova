@@ -1242,8 +1242,8 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private static final int HEADER = 0, POSTER = 1, RAIL = 2, STORAGE = 3, HERO = 4, NOTICE = 5, LIST = 6, SCAN = 7,
-                             CUSTOMISE = 8, NETWORK_PANEL = 9, NETWORK = 10, HEALTH = 11, PLACEHOLDERS = 12, SET_UP = 13,
-                             STREAM_RAIL = 14;
+                             CUSTOMISE = 8, NETWORK_PANEL = 9, NETWORK = 10, HEALTH = 11, PLACEHOLDERS = 12,
+                             SET_UP = 13, STREAM_RAIL = 14;
 
     static class Cell {
         int type;
@@ -2304,8 +2304,9 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private static String entrySignature(Entry e) {
-        return e.key() + "|" + e.onlineId + "|" + displayName(e) + "|" + e.backdrop + "|" + e.media.getPosterUri() + "|" + e.secondary +
-            "|" + e.active + "|" + e.bytes + "|" + e.runtime + "|" + e.year() + "|" + e.resolution + "|" + e.audio +
+        return e.key() + "|" + e.onlineId + "|" + displayName(e) + "|" + e.backdrop + "|" + e.media.getPosterUri() +
+            "|" + e.secondary + "|" + e.active + "|" + e.bytes + "|" +
+            e.runtime + "|" + e.year() + "|" + e.resolution + "|" + e.audio +
             "|" + e.codec + "|" + e.hdr + "|" + e.tagline + "|" +
             (e.homeMetadata == null ? ""
                                     : SharedMetadata.primary(e.homeMetadata).toString() + e.homeMetadata.technical) +
