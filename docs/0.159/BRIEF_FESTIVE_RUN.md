@@ -208,6 +208,33 @@ Each item gets a report section or line, a test with made-up data, and a line in
 
 Not in this build: **Mark a moment** (a remote press that stamps the report) needs designing with the owner first.
 
+## 0.160.5, guard rails (owner approved, 22 Dec 2026)
+
+After 0.160.4, same rules; nothing the owner sees changes except as fixes.
+
+1. **Screenshot tests for every page:** each page sheet's main states rendered (Robolectric or the emulator run) and
+   compared with a stored approved image; a change beyond a small tolerance fails conformance. Approved images are
+   updated only on purpose, with the reason in the commit.
+2. **Baseline profiles:** generate a startup and scrolling profile (Home, library pages, Details, Files) on the
+   emulator and ship it; cold start before and after in the done checklist (limit 4000 ms, last report 3944).
+3. **Finish the reformat:** every file left in `docs/codex/REFORMAT_QUEUE.txt` brought to the house layout; the queue
+   ends empty.
+4. **Test coverage:** measure it (JaCoCo) in conformance; add tests where coverage is lowest and risk highest
+   (player control, network shares, the database, Continue Watching); the coverage figure may only go up.
+
+## Features built ahead (owner approved, 22 Dec 2026)
+
+After 0.160.5. **On a branch of their own, `claude/features-0161`, cut from the last signed source; never merged
+into the working branch or signed until the owner says so** (stability first: they join the app as 0.161 once the
+owner's walkthrough of 0.160.x says the base is solid). Conformance green on that branch is the finish line for each;
+no signing, no What's New. Build from the page sheet, one feature at a time, each with its done-checklist lines:
+
+1. **Onboarding** — `docs/design/pages/ONBOARDING.md` (v5, redrawn 21 Dec).
+2. [Others added here only when the owner says so: Trakt list row, Media Transfers, the screensaver, users and tags.]
+
+The owner may still change the drawings when they check them; note anything the sheet leaves open as a judgement
+call so it is easy to change.
+
 ## At the very end
 
 After step 4's stop message and the owner's word: the final report (what was built in all four, what is not proven,
