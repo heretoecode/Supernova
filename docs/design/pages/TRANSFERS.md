@@ -1,0 +1,34 @@
+# Page sheet: Media Transfers (Files › Transfers)
+
+The one place to build Media Transfers from. Designed and approved 16 Nov 2026 (`docs/0.158/MEDIA_TRANSFERS.md`,
+mock-ups `transfers-settings/` v2–v5). **Redrawn on today's rules 22 Dec 2026:** `transfers-v6/tv/01`–`07` (Drive
+"2026-12-22 Media Transfers v6"), **awaiting the owner's check**; once checked, this sheet moves to ROADMAP › Ready.
+`MEDIA_TRANSFERS.md` holds the reasoning; this sheet wins where they differ. RULES §1 (page), §4 (tab row), §7b
+(folder picker, Undo notice), §8 (steppers, switches), §14 (rows, pills, inline buttons), §21 (known progress = bar).
+
+## Whole flow
+| Frame | Screen | Actions |
+| --- | --- | --- |
+| `01` | A file on a connection, **Menu**: Play · Details · Mark as watched · **Copy to this device** ("To This device › TV Shows · 2.1 GB") · Exclude · Fix match. Only on network files; also on a folder's menu (copies what's inside) | Copy → `02` |
+| `02` | Queued at once: the row's pill reads "Copying · 3%"; Undo notice "Copying <title> to this device" / "Follow it in Files › Transfers" | Understood · Undo (cancels the copy) |
+| `03` | **Files › Transfers** (fifth tab, between Library Care and Your Library; count badge while something needs your OK). Sections: Needs your OK · Copying now (bar; "1.4 of 2.1 GB · 67%" in the second line) · Waiting · Bringing new episodes · Finished ("Copied and checked") · How copies run (Keep free ‹10% · 100 GB›, While you watch ‹Slow down›, Full speed hours ‹02:00–07:00›, Copies at once ‹1›) · Where copies go (Movies, TV Shows › folder picker; Remove the network copy, switch, off) | Copying row focused: **Boost this · Boost all · Pause · Cancel** inline |
+| `04` | Needs your OK row focused: **Copy anyway · Choose another folder · Cancel** | Copy anyway → copying · Choose another folder → the one folder picker · Cancel → gone, Undo notice |
+| `05` | Boosted: "… · boosted until done"; **Stop boost · Pause · Cancel** | Stop boost → back to `03`'s row |
+| `06` | Play pressed during a boost: "Boost is on" / "Copies are running at full speed, so playback may stutter." / "Boost picks up again when you stop watching." | **Slow copies while I watch** (focused) · Keep boost |
+| `07` | Details › More on a series, Files & Media: **Bring new episodes to this device** ("Each new episode is copied and checked"); flips to "Stop bringing new episodes" | Adds the series to Bringing new episodes on `03`; its focused row offers Stop bringing new episodes |
+
+## Behaviour (unchanged from 16 Nov)
+Free-space check before a copy; every copy checked; the copy is the same title (history, progress, matches carry over);
+copies give way to playback per While you watch; scans always first; resumes after a restart, power cut or dropped
+connection; overruns up to 2% of the amount kept free go ahead, bigger ones pause into Needs your OK (never a pop-up);
+a full disk stops with an error; watched copies are never cleaned up; Remove the network copy only after a checked,
+matched copy; the Files dot (top bar) while something needs your OK; no Android notifications.
+**Technical check before building:** copies while the Shield is in standby (may need a keep-awake while copying).
+
+## Judgement calls (22 Dec redraw)
+- Transfers is the fifth tab; the old facts at the tab row's right ("1 copying · 1 waiting · 412 GB free") are dropped
+  so five tabs and Scan library fit; the same facts live in the rows.
+- Keep free, While you watch and Copies at once are steppers (RULES §8: three or more choices), no longer chips.
+- The copying row's source is shortened to its name ("Put.io · …") so the inline buttons fit.
+- Starting a copy gives the Undo notice (Undo = cancel), like every other instant action.
+- `01` and `02` drawn on an episode; a folder's menu gets the same item.

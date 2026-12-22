@@ -35,8 +35,11 @@ Approved earlier, on older rules: redraw on today's rules, the owner checks, wri
 features), with a full walkthrough with the owner then, so it is drawn on the rules as they stand at that point.
 
 - **Media Transfers** (designed 16 Nov): copy, checks, resilience, keep free, While you watch, full speed hours, Boost,
-  per-series "Bring new episodes" (`docs/0.158/MEDIA_TRANSFERS.md`, mock-ups `transfers-settings/`).
-- **Supernova screensaver** (designed, `settings/16`–`17`).
+  per-series "Bring new episodes" (`docs/0.158/MEDIA_TRANSFERS.md`, mock-ups `transfers-settings/`). **Redrawn on
+  today's rules 22 Dec (owner asked):** `transfers-v6/tv/01`–`07`, page sheet `docs/design/pages/TRANSFERS.md`; moves
+  to Ready once the owner has checked it.
+- **Supernova screensaver** (designed, `settings/16`–`17`). **Redrawn 22 Dec:** `screensaver-v2/tv/01`–`02`, in
+  Settings › System (SETTINGS.md › System › Screensaver); moves to Ready once checked.
 
 ### To discuss (owner, 16 Nov)
 
