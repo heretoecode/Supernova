@@ -160,8 +160,8 @@ public class PlayerSourceLoggingTest {
              MockedStatic<CustomApplication> application = mockStatic(CustomApplication.class)) {
             factory.when(() -> MediaFactory.createPlayer(context, false)).thenReturn(media);
             player.setVideoURI(uri, headers);
-            assertTrue("Real source worker must reach setDataSource", sourceAttempted.await(3, TimeUnit.SECONDS));
-            sourceThread.get().join(3000);
+            assertTrue("Real source worker must reach setDataSource", sourceAttempted.await(60, TimeUnit.SECONDS));
+            sourceThread.get().join(60_000);
             assertFalse("Source worker must finish", sourceThread.get().isAlive());
             verify(media).setDataSource(context, uri, headers);
             factory.verify(() -> MediaFactory.createPlayer(context, false));

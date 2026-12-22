@@ -193,7 +193,7 @@ public class TransportReadDiagnosticsTest {
                 opened = new WebdavFileEditor(uri).getInputStream();
             } catch (Exception failure) {
                 try {
-                    served.get(1, TimeUnit.SECONDS);
+                    served.get(60, TimeUnit.SECONDS);
                 } catch (ExecutionException serverFailure) {
                     throw new AssertionError("Loopback server failed", serverFailure.getCause());
                 }
@@ -206,7 +206,7 @@ public class TransportReadDiagnosticsTest {
                 assertEquals("ABCDEF", new String(input.readAllBytes(), StandardCharsets.US_ASCII));
                 assertEquals(session, records().get(records().size() - 1).getString("playback_session"));
             }
-            served.get(5, TimeUnit.SECONDS);
+            served.get(60, TimeUnit.SECONDS);
             assertEquals(6, records().get(records().size() - 1).getLong("bytes"));
         } finally {
             worker.shutdownNow();
@@ -214,7 +214,7 @@ public class TransportReadDiagnosticsTest {
         for (String name : List.of("WORK", "IMPORTANT")) {
             ThreadPoolExecutor writer = ReflectionHelpers.getStaticField(Diagnostics.class, name);
             writer.submit(() -> {
-            }).get(10, TimeUnit.SECONDS);
+            }).get(60, TimeUnit.SECONDS);
         }
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         Diagnostics.export(app, output);

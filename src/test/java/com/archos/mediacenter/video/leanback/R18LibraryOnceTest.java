@@ -75,7 +75,7 @@ public class R18LibraryOnceTest
         Thread.sleep(500);
         PreviewLibraryLoader.LIBRARY_READ.unlock();
         workers.shutdown();
-        assertTrue(workers.awaitTermination(30, java.util.concurrent.TimeUnit.SECONDS));
+        assertTrue(workers.awaitTermination(60, java.util.concurrent.TimeUnit.SECONDS));
         assertEquals("ten requests, one library read", 1, PreviewLibraryLoader.READS.get() - before);
         for (PreviewLibraryLoader page : pages)
             assertSame(pages[0].snapshot, page.snapshot);

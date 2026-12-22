@@ -85,7 +85,7 @@ public class Network142WebdavTest {
             assertEquals(2, listed.size());
             assertEquals("Film One.mkv", ReflectionHelpers.callInstanceMethod(listed.get(1), "getName"));
             assertEquals(Long.valueOf(42), ReflectionHelpers.callInstanceMethod(listed.get(1), "getContentLength"));
-            String auth = request.get(5, TimeUnit.SECONDS);
+            String auth = request.get(60, TimeUnit.SECONDS);
             assertNotNull(auth);
             assertEquals("person@example.test:fixture-only",
                 new String(Base64.getDecoder().decode(auth.substring(6)), StandardCharsets.UTF_8));

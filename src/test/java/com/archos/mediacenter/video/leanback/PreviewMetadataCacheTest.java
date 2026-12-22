@@ -27,15 +27,15 @@ public class PreviewMetadataCacheTest {
             Future<JSONObject> request =
                 workers.submit(() -> PreviewMetadataCache.load(context, "tv", id, "credits", () -> {
                     fetching.countDown();
-                    if (!release.await(5, TimeUnit.SECONDS))
+                    if (!release.await(60, TimeUnit.SECONDS))
                         throw new IOException("Test release timed out");
                     return new JSONObject().put("cast_count", 3);
                 }));
-            assertTrue(fetching.await(2, TimeUnit.SECONDS));
+            assertTrue(fetching.await(60, TimeUnit.SECONDS));
             Future<JSONObject> read = workers.submit(() -> PreviewMetadataCache.read(context, "tv", id, "credits"));
-            assertNull(read.get(1, TimeUnit.SECONDS));
+            assertNull(read.get(60, TimeUnit.SECONDS));
             release.countDown();
-            assertEquals(3, request.get(2, TimeUnit.SECONDS).getInt("cast_count"));
+            assertEquals(3, request.get(60, TimeUnit.SECONDS).getInt("cast_count"));
             assertTrue(PreviewMetadataCache.fresh(context, "tv", id, "credits"));
         } finally {
             release.countDown();

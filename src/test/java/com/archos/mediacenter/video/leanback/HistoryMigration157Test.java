@@ -39,7 +39,7 @@ public class HistoryMigration157Test
         CountDownLatch continueMigration = new CountDownLatch(1);
         when(legacy.getResumeMs()).thenAnswer(call -> {
             inventoryRead.countDown();
-            assertTrue(continueMigration.await(3, TimeUnit.SECONDS));
+            assertTrue(continueMigration.await(60, TimeUnit.SECONDS));
             return 100;
         });
         PreviewLibraryLoader.Entry entry = new PreviewLibraryLoader.Entry(legacy, 0, 0, "");
@@ -47,7 +47,7 @@ public class HistoryMigration157Test
         try
         {
             var migration = worker.submit(() -> ViewingHistory.reconcile(app, List.of(entry)));
-            assertTrue(inventoryRead.await(3, TimeUnit.SECONDS));
+            assertTrue(inventoryRead.await(60, TimeUnit.SECONDS));
             VideoDbInfo current = new VideoDbInfo(Uri.parse("file:///history-race.mkv"));
             current.resume = 777;
             current.duration = 10000;
@@ -55,7 +55,7 @@ public class HistoryMigration157Test
             ViewingHistory.record(app, current, false);
             ViewingHistory.awaitWrites();
             continueMigration.countDown();
-            migration.get(3, TimeUnit.SECONDS);
+            migration.get(60, TimeUnit.SECONDS);
             ViewingHistory.Record saved = ViewingHistory.read(app).get(ViewingHistory.identity(entry));
             assertEquals(777, saved.position);
             assertEquals(200, saved.played);

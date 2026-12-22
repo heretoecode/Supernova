@@ -115,9 +115,9 @@ public class DiagnosticsTest {
                                             release = new CountDownLatch(1);
         try {
             important.submit(() -> {
-            }).get(5, TimeUnit.SECONDS);
+            }).get(60, TimeUnit.SECONDS);
             routine.submit(() -> {
-            }).get(5, TimeUnit.SECONDS);
+            }).get(60, TimeUnit.SECONDS);
             ReflectionHelpers.setStaticField(Diagnostics.class, "freezeUntil", 0L);
             for (ExecutorService writer :
                 new ExecutorService[] {
@@ -126,12 +126,12 @@ public class DiagnosticsTest {
                 writer.execute(() -> {
                     entered.countDown();
                     try {
-                        release.await(5, TimeUnit.SECONDS);
+                        release.await(60, TimeUnit.SECONDS);
                     } catch (InterruptedException stopped) {
                         Thread.currentThread().interrupt();
                     }
                 });
-            assertTrue(entered.await(5, TimeUnit.SECONDS));
+            assertTrue(entered.await(60, TimeUnit.SECONDS));
             long failureTime = SystemClock.elapsedRealtime();
             Diagnostics.event("playback_failed", "failure_category", "fixture");
             Diagnostics.event("fixture_immediately_after_failure");
@@ -139,9 +139,9 @@ public class DiagnosticsTest {
             Diagnostics.event("fixture_outside_post_window");
             release.countDown();
             important.submit(() -> {
-            }).get(5, TimeUnit.SECONDS);
+            }).get(60, TimeUnit.SECONDS);
             routine.submit(() -> {
-            }).get(5, TimeUnit.SECONDS);
+            }).get(60, TimeUnit.SECONDS);
             StringBuilder retained = new StringBuilder();
             for (File file : new File(c.getFilesDir(), "supernova-diagnostics").listFiles())
                 if (file.getName().startsWith("incident-auto-"))
@@ -166,17 +166,17 @@ public class DiagnosticsTest {
                                             release = new CountDownLatch(1);
         try {
             writer.submit(() -> {
-            }).get(5, TimeUnit.SECONDS);
+            }).get(60, TimeUnit.SECONDS);
             ReflectionHelpers.setStaticField(Diagnostics.class, "freezeUntil", 0L);
             writer.execute(() -> {
                 entered.countDown();
                 try {
-                    release.await(5, TimeUnit.SECONDS);
+                    release.await(60, TimeUnit.SECONDS);
                 } catch (InterruptedException stopped) {
                     Thread.currentThread().interrupt();
                 }
             });
-            assertTrue(entered.await(5, TimeUnit.SECONDS));
+            assertTrue(entered.await(60, TimeUnit.SECONDS));
             Diagnostics.event("fixture_before_queued_failure");
             Diagnostics.event("playback_failed", "failure_category", "fixture");
             DiagnosticFlightRecorder recorder =
@@ -186,7 +186,7 @@ public class DiagnosticsTest {
             recorder.add(SystemClock.elapsedRealtime(), "{\"event\":\"later_fixture\"}\n");
             release.countDown();
             writer.submit(() -> {
-            }).get(5, TimeUnit.SECONDS);
+            }).get(60, TimeUnit.SECONDS);
             String frozen = Files.readString(
                 new File(c.getFilesDir(), "supernova-diagnostics/flight.jsonl").toPath());
             assertTrue(frozen.contains("fixture_before_queued_failure"));

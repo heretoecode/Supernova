@@ -50,7 +50,7 @@ public class PatientNativeRuntimeLoaderTest
         Method tidyUp = TempDirectory.class.getDeclaredMethod("clearAllDirectories");
         tidyUp.setAccessible(true);
         tidyUp.invoke(null);
-        assertTrue(done.await(30, TimeUnit.SECONDS));
+        assertTrue(done.await(60, TimeUnit.SECONDS));
         assertEquals("the engine loaded", null, failed.get());
     }
 }

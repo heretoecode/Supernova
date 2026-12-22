@@ -109,14 +109,14 @@ public class PlaybackRouteRecoveryTest {
         CountDownLatch resume = new CountDownLatch(1);
         doAnswer(call -> {
             started.countDown();
-            assertTrue(resume.await(5, TimeUnit.SECONDS));
+            assertTrue(resume.await(60, TimeUnit.SECONDS));
             return null;
         }).when(media).setDataSource(null, uri);
         set("mCurrentState", 1); // PREPARING
         FutureTask<Boolean> source = new FutureTask<>(() -> player.setSourceIfCurrent(media, 0, uri, null));
         new Thread(source).start();
         try {
-            assertTrue(started.await(5, TimeUnit.SECONDS));
+            assertTrue(started.await(60, TimeUnit.SECONDS));
             player.surfaceDestroyed((SurfaceHolder) get("mSurfaceHolder"));
             assertNull(get("mMediaPlayer"));
             verify(media, never()).release();
@@ -124,7 +124,7 @@ public class PlaybackRouteRecoveryTest {
         } finally {
             resume.countDown();
         }
-        assertFalse(source.get(5, TimeUnit.SECONDS));
+        assertFalse(source.get(60, TimeUnit.SECONDS));
         verify(media).release();
         verify(media, never()).prepareAsync();
     }

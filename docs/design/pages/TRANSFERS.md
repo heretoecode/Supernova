@@ -1,5 +1,8 @@
 # Page sheet: Media Transfers (Files › Transfers)
 
+**Approved for building (owner, 22 Dec 2026)** ahead of the owner's look at the redrawn mock-ups; small
+adjustments may follow and are made on `claude/features-0161`.
+
 The one place to build Media Transfers from. Designed and approved 16 Nov 2026 (`docs/0.158/MEDIA_TRANSFERS.md`,
 mock-ups `transfers-settings/` v2–v5). **Redrawn on today's rules 22 Dec 2026:** `transfers-v6/tv/01`–`07` (Drive
 "2026-12-22 Media Transfers v6"), **awaiting the owner's check**; once checked, this sheet moves to ROADMAP › Ready.

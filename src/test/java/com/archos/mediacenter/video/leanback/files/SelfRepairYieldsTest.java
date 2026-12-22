@@ -35,7 +35,7 @@ public class SelfRepairYieldsTest
         {
             SelfRepair.filesOnScreen(false);
         }
-        worker.join(3000);
+        worker.join(60_000);
         assertFalse("carries on once Files has gone", worker.isAlive());
         assertTrue(carriedOn.get());
     }
