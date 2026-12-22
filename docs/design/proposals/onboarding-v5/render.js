@@ -44,10 +44,19 @@ frames.push({ name: '01-welcome', html: page(
   '<div class="a soft" style="left:0;right:0;top:790px;text-align:center;font-size:26px">Or look around first: every ' +
   'page is up in the top bar.</div>') });
 
+const howTo = (y, list) => list.map((t, i) => `<div class="a" style="left:${X}px;top:${y + i * 64}px;width:${W}px;` +
+  `display:flex;align-items:center;gap:22px;font-size:30px"><span style="width:46px;height:46px;border-radius:23px;` +
+  `box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;` +
+  `font-size:24px;font-weight:500;flex:none">${i + 1}</span><span>${t}</span></div>`).join('');
 frames.push({ name: '02-access', html: page(step('Step 1 of 3', 'Access to your files',
   'Supernova asks once, so it can play, copy and delete your videos and read your backups without Android asking each ' +
-  'time. Android shows one screen of its own: switch Supernova on, then press Back.') +
-  btns(470, [{ ic: 'shield', t: 'Allow access', f: true }, { ic: 'skip', t: 'Not now' }])) });
+  'time.') +
+  howTo(400, ['Press <b style="font-weight:500">Allow access</b>: Android opens its own page for Supernova.',
+    'Turn on its one switch, <b style="font-weight:500">Allow access to manage all files</b>.',
+    'Press <b style="font-weight:500">Back</b>: you come straight back here for step 2.']) +
+  btns(620, [{ ic: 'shield', t: 'Allow access', f: true }, { ic: 'skip', t: 'Not now' }]) +
+  `<div class="a soft" style="left:${X}px;top:716px;width:${W}px;font-size:26px">Not now is fine: a folder on this ` +
+  'device will ask again when you open it.</div>') });
 
 frames.push({ name: '03-add-videos', html: page(step('Step 2 of 3', 'Add your videos',
   'Pick where your films and TV shows are. Nothing is scanned until you finish.') +

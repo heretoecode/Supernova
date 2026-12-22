@@ -409,4 +409,65 @@ frames.push({ name: '20-folders-list', html: home() + dim + pop(1868 - PW, 112, 
       'New videos in it follow by themselves.') });
 }
 
+// ---- 22 Dec 2026 (owner asked): groups of users, and bulk auto-tagging ----
+// 23 Edit users and tags: groups listed with the users, "Add a group" beside "Add a user".
+const usersPanel2 = (f) => gh('Users') +
+  mr({ ic: 'person', t: 'Me', s: 'Default user on this device', chev: true }) +
+  mr({ ic: 'flower', t: 'Alex', s: '14 titles · in Together', chev: true }) +
+  mr({ ic: 'guest', t: 'Guest', s: 'Watches anything; changes nothing', chev: true }) +
+  mr({ ic: 'plus', t: 'Add a user', f: f === 'user' }) + gh('Groups') +
+  mr({ ic: 'two', t: 'Together', s: 'Alex and Me · 62 titles', chev: true, f: f === 'together' }) +
+  mr({ ic: 'plus', t: 'Add a group', s: 'Two or more people who watch together', f: f === 'group' }) + gh('Tags') +
+  mr({ ic: 'tree', t: 'Christmas', s: '24 titles · on Home in season', chev: true }) +
+  mr({ ic: 'classics', t: 'Classics', s: '61 titles', chev: true }) + mr({ ic: 'tag', t: 'New tag' }) +
+  gh('This Device') + mr({ ic: 'monitor', t: 'Default user', s: 'Supernova opens as this user', v: 'Me', chev: true });
+frames.push({ name: '23-users-and-groups', h: 1200, html: home() + dim + panel(usersPanel2('group')) });
+
+// 24 Edit a group: Members opens the people list over the same spot; a group needs two people.
+const groupPanel = (f) => userHead('two', 'Together', 'Group · 62 titles · watched here counts for each member') +
+  mr({ ic: 't', t: 'Name', v: 'Together' }) + mr({ ic: 'icons', t: 'Icon', v: 'Two people', chev: true }) +
+  mr({ ic: 'person', t: 'Members', v: 'Alex and Me', chev: true, f: f === 'members' }) + sep() +
+  mr({ ic: 'bin', t: 'Delete Together', s: 'Its titles go back to their members' });
+frames.push({ name: '24-edit-a-group-members', html: home() + dim + pop(1868 - PW, 112, PW, groupPanel('members'), 'back') +
+  pop(1868 - PW, 440, PW, '<div class="note" style="padding:10px 22px 8px">A group needs at least two people.</div>' +
+    mr({ ic: 'person', t: 'Me', tick: true }) + mr({ ic: 'flower', t: 'Alex', tick: true }) +
+    mr({ ic: 'star', t: 'Sam', tickSlot: true, f: true }) + mr({ ic: 'guest', t: 'Guest', s: 'Can\'t be in a group', dis: true,
+      tickSlot: true })) });
+
+// 25 Add a user: "Also in" puts the new person straight into groups (several allowed), or makes a new one.
+const samPanel = (f) => userHead('star', 'Sam', 'New user') +
+  mr({ ic: 't', t: 'Name', v: 'Sam' }) + mr({ ic: 'icons', t: 'Icon', v: 'Star', chev: true }) +
+  mr({ ic: 'two', t: 'Also in', s: 'Groups Sam watches with', v: 'None', chev: true, f: f === 'also' }) +
+  mr({ ic: 'checkc', t: 'Trakt', s: 'Sam\'s own account; tracking off until turned on', q: 'Not connected', chev: true });
+frames.push({ name: '25-add-a-user-also-in', html: home() + dim + pop(1868 - PW, 112, PW, samPanel('also'), 'back') +
+  pop(1868 - PW, 440, PW, mr({ ic: 'two', t: 'Together', s: 'Alex and Me', tick: true, f: true }) +
+    mr({ ic: 'popcorn', t: 'Film club', s: 'Me and Jo', tickSlot: true }) + sep() +
+    mr({ ic: 'plus', t: 'New group with Sam', s: 'Choose who else is in it' })) });
+
+// 26 Select mode › Add suggested tags: how many per title, then a plain preview before anything changes.
+frames.push({ name: '26-add-suggested-tags', html: movies({ pf: 3, facts: 'Select mode · 12 of 214 ticked',
+  toolbar: [[`${sv('tag', 26)}Tag 12 titles`], [`${sv('sparkle', 26)}Add suggested tags`, true],
+    [`${sv('sel', 26)}Select all`], [`${sv('check', 26)}Done`]],
+  sel: [true, true, true, true, false, true, true, true] }) + '<div class="dimall"></div>' +
+  pop(380, 200, 1060, '<div style="padding:14px 22px 4px;font-size:30px;font-weight:500">Add suggested tags</div>' +
+    '<div class="note" style="padding:0 22px 10px">From TMDB keywords, collections and studios, and your own tags. ' +
+    'Only your tags, and new ones shared by 5 or more titles.</div>' +
+    mr({ ic: 'layers', t: 'Top tags per title', s: 'The strongest suggestions only', step: '2' }) + sep() +
+    '<div style="padding:8px 22px;font-size:27px">Adds <b style="font-weight:500">19 tags</b> across 12 titles · ' +
+    '<b style="font-weight:500">2 new tags</b>: Ghibli, Time travel</div>' +
+    mr({ ic: 'film', t: 'Glass Garden', s: 'Classics · Ghibli (new)' }) +
+    mr({ ic: 'film', t: 'Late Trains', s: 'Time travel (new) · Classics' }) +
+    mr({ ic: 'film', t: 'Holly Lane', s: 'Christmas' }) +
+    '<div class="note" style="padding:6px 22px 12px">and 9 more · nothing changes until Apply</div>' +
+    '<div style="display:flex;gap:16px;padding:6px 22px 12px"><span class="btn f" style="background:#F4F6FB;' +
+    `color:#0B0D12">${sv('check', 26)}Apply</span><span class="btn">${sv('x', 26)}Cancel</span></div>`) });
+
+// 27 Library Care › Suggested tags: the same for every title at once, at the top of the list.
+frames.push({ name: '27-suggested-tags-all', h: 1490, html: careSub('Library Care › <b style="color:#fff;font-weight:500">' +
+  'Suggested tags</b> · 48 titles', C.head(52, 290, 'sparkle', 'Every Title') +
+  C.prow({ y: 354, ic: 'sparkle', t: 'Add top suggestions for every title', s: 'Shows what it will add first; Undo ' +
+    'afterwards', step: 'Top 2', f: true, tw: 900 }) +
+  C.head(52, 546, 'sparkle', 'Titles') + sugRows(610, titles6(false)) +
+  noteAt(1410, 'OK on the top row shows what it will add, as in Select mode; nothing is tagged until Apply.')) });
+
 C.render(`${__dirname}/tv`, frames).then(() => console.log('users done'));

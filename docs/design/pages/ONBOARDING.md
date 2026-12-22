@@ -18,7 +18,7 @@ RULES §23 (never blocks the app, smart steps, "Step n of 3" in words), §22 ("t
 | Frame | Screen | Actions |
 | --- | --- | --- |
 | `01` v2 | **Welcome to Supernova** (official mark), "Your films and TV shows from anywhere, in one place." | Start fresh → `02` (or `03` if access is already allowed) · Restore from a backup → `02` (or `06`) · "Or look around first: every page is up in the top bar." |
-| `02` | **Access to your files** (Step 1 of 3) | Allow access → Android's one screen, Back returns → next step · Not now → next step (`10` on Start fresh) |
+| `02` | **Access to your files** (Step 1 of 3), with three numbered lines (owner, 22 Dec): 1 Press **Allow access**: Android opens its own page for Supernova · 2 Turn on its one switch, **Allow access to manage all files** · 3 Press **Back**: you come straight back here for step 2; under the buttons "Not now is fine: a folder on this device will ask again when you open it." | Allow access → Android's "All files access" page for Supernova (`ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION`; if a device lacks it, the app's own Android info page), Back returns → next step · Not now → next step (`10` on Start fresh) |
 | `03` | **Add your videos** (Step 2 of 3): Folders on this device (folder picker) · each USB drive · servers added in Files (ticked) · Add a server (Files' connection form; Back returns here) | Continue → `04` |
 | `04` | **Languages** (Step 3 of 3): Audio language · Subtitles (on, in this language) · Where to watch; each opens the shared choice list (flags); set elsewhere = tick and "Set in Settings" | Finish and start scanning → `05` |
 | `05` v2 | **Finding your videos** (loading ring): "They'll appear here as they're ready. Feel free to look around." | Titles appear whole when ready (P40); the welcome goes when the first is in |
@@ -28,6 +28,17 @@ RULES §23 (never blocks the app, smart steps, "Step n of 3" in words), §22 ("t
 | `08` | **Restoring** (Step 3 of 3): words and a bar | → `09` |
 | `09` | **Restored**: each connection needs its sign-in (backups keep no usernames or passwords) | A connection → its sign-in (the one keyboard) · Restart now · Sign in later, in Files |
 | `10` | Add your videos after "Not now": local rows say "Needs access to your files first" | OK on one asks for access again |
+
+## Add your videos: what each row does (owner asked, 22 Dec 2026)
+- **Folders on this device:** opens the one folder picker (RULES §7b) on this device; tick folders, Add; back here
+  with the row reading "2 folders" and a tick. OK again reopens the picker with those ticked.
+- **A USB drive** (e.g. Media Drive): opens the same picker at the drive's top with **Use the whole drive** as its
+  first, focused row; either way back here ticked ("Whole drive" or "3 folders").
+- **A server already added in Files** (e.g. Seedbox): already ticked; OK opens its top folders in the picker to change
+  which are used. Removing a server stays in Files.
+- **Add a server:** Files' connection form (the one keyboard); Save brings you back here with the new server ticked;
+  Back without saving returns here unchanged.
+- Nothing is scanned until **Finish and start scanning** on the Languages step.
 
 ## Never opens from onboarding
 Android's file picker or keyboard, NOVA's old welcome pop-up, "Choose Your Media Folders", `PermissionChecker`'s

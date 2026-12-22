@@ -143,3 +143,29 @@ Redrawn by the discussion session on RULES.md as of 21 Dec (pure black speckle, 
   safe choice); Edit a tag's dates are From · Until rows with chevrons; the Guest notice times out with focus staying
   where it was.
 - **Folder rules** drawn as `19`–`22` (section above), on the owner's go-ahead.
+
+## Groups and bulk auto-tagging (owner asked and approved with Claude's recommendations, 22 Dec 2026)
+Frames `users-tags-v8/tv/23`–`27` (Drive "2026-12-22 Users and tags v8 – groups and bulk auto-tagging").
+
+**Groups.** A user is either a **person** or a **group** of two or more people (Together is a group of Alex and Me).
+| Frame | Screen | Actions |
+| --- | --- | --- |
+| `23` | **Edit users and tags**: Users (people) with Add a user; **Groups** with **Add a group** ("Two or more people who watch together"); Tags; This Device | Add a group → Edit a group, empty, Name's keyboard open, then Members · a group → `24` |
+| `24` | **Edit a group**: head "Group · 62 titles · watched here counts for each member"; Name · Icon · **Members** (› "Alex and Me") · Delete <group> ("Its titles go back to their members"). Members opens the people list over the same spot (RULES §11): ticks, "A group needs at least two people."; Guest greyed ("Can't be in a group") | OK ticks / unticks at once; unticking below two is refused with the note shaking once |
+| `25` | **Add a user** gains **Also in** ("Groups <name> watches with", › None): the groups list over the same spot, several can be ticked, and **New group with <name>** (opens Edit a group with them ticked) | OK ticks at once · Back returns |
+- A person can be in several groups. A group's view is its own titles plus untagged ones (as Together today); watched
+  as a group counts for every member; "Watch without Alex?" (`14`) asks about any member who hasn't seen it.
+- The user switcher lists people, then groups (each with its members as the second line).
+- Deleting a group: its titles go back to all its members (each member gets them); nobody is deleted.
+- Deleting a person who is in a group of two: the group goes too, its titles move as `04` says.
+
+**Bulk auto-tagging.**
+| Frame | Screen | Actions |
+| --- | --- | --- |
+| `26` | **Select mode** gains **Add suggested tags** beside Tag N titles: a pop-up over the page: **Top tags per title** ‹1–5, default 2›; the plain preview "Adds 19 tags across 12 titles · 2 new tags: Ghibli, Time travel" with the first titles and their tags ("(new)" marked), "and 9 more · nothing changes until Apply" | Apply → done, Undo notice ("19 tags added to 12 titles") · Cancel → back to select mode |
+| `27` | **Library Care › Suggested tags** gains an **Every Title** section first: **Add top suggestions for every title**, stepper ‹Top 1–5›; OK shows the same preview as `26` for every title with suggestions | Apply / Cancel as `26` |
+- Sources as the suggestions above (TMDB keywords, collections, studio or network, director and cast, look-alikes of
+  your tags). Trakt keeps no tags of its own, so it isn't a source.
+- **Keeps the tag list short:** only tags that already exist, plus new tags shared by 5 or more of the titles (the
+  same rule as `16b`); new tags get a suggested icon. Users (people and groups) are never added by auto-tagging.
+- Skipped suggestions stay skipped; a title already carrying a suggested tag isn't counted.
