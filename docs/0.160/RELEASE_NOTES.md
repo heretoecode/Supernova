@@ -2,8 +2,8 @@
 
 ## 0.160.4 (code 1616) — SIGNED_LINE_0160_4
 
-Diagnostics that see more (`docs/0.159/BRIEF_FESTIVE_RUN.md`). Nothing on screen changes; everything here is in the
-report. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_4.md`.
+Diagnostics that see more (`docs/0.159/BRIEF_FESTIVE_RUN.md`). Nothing on screen changes: everything here is in the
+report, apart from one fix. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_4.md`.
 
 **The report now says**
 - What changed since your last report: better, worse and new
@@ -12,6 +12,10 @@ report. Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_4
   straight through, sound and picture apart, rebuffering, and subtitles that wouldn't load
 - Each connection on its own: speed, response time, reconnects and errors, by number and never by name or address
 - Each USB drive on its own: speed and read errors, from normal reading only
+
+**Fix**
+- On a brand-new install, the folders and servers you add in Files are looked in straight away; before, they were kept
+  but never scanned. Folders put back by a restore are looked in from the next start (R293)
 
 ## 0.160.3 (code 1615) — SIGNED_LINE_0160_3
 

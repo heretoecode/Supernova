@@ -68,6 +68,7 @@ import com.archos.mediacenter.video.foundation.FoundationVersion;
 import com.archos.mediacenter.video.leanback.PreviewAutoScanPolicy;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewLibraryScan;
+import com.archos.mediacenter.video.leanback.files.LibraryChanges;
 import com.archos.mediacenter.video.leanback.presenter.CardPosterRequestHandler;
 import com.archos.mediacenter.video.picasso.SmbRequestHandler;
 import com.archos.mediacenter.video.picasso.ThumbnailRequestHandler;
@@ -1086,6 +1087,9 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             public void run() {
                 try {
                     SupernovaLibraryPolicy.initialiseSetup(appContext);
+                    // R293: folders put back by a restore are looked in from the next start.
+                    if (Diagnostics.mainProcess(appContext))
+                        LibraryChanges.finishSetUp(appContext);
                 } catch (RuntimeException unavailable) {
                     Diagnostics.error("setup_migration_deferred", unavailable);
                 }
