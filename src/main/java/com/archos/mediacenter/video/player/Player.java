@@ -2732,7 +2732,7 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         case IMediaPlayer.MEDIA_INFO_SUBTITLE_TRACK_APPLIED:
         case IMediaPlayer.MEDIA_INFO_SUBTITLE_TRACK_FAILED:
             if (what == IMediaPlayer.MEDIA_INFO_SUBTITLE_TRACK_FAILED)
-                Diagnostics.event("subtitle_failed", "track", extra);
+                Diagnostics.event("subtitle_failed", "reason", "the engine could not show it", "track", extra);
             if (mPlayerListener != null)
             {
                 mPlayerListener.onSubtitleTrackSelectionCompleted(
