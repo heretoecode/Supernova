@@ -956,20 +956,9 @@
    {
     "state": "Restore: choose a backup",
     "picture": "s5-restore-list",
-    "left_out": [
-     {
-      "box": [
-       166,
-       404,
-       300,
-       32
-      ],
-      "why": "the backup's date"
-     }
-    ],
-    "sha256": "91dcdd5c6507c243c9f916c1382a44d20f08b5f5b79ab3128b55faf71e0ceb27",
+    "sha256": "673b70ed2e85e5883ae878913831ec22d82cc361866a3099de8d0cf859c48b27",
     "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "why": "0.160.5: names the usual backups folder, not the test's own random one"
    }
   ]
  },
