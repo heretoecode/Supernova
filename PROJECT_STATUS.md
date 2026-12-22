@@ -1,5 +1,13 @@
 # Supernova — project status
 
+**22 December 2026: 0.159.6 (code 1612) SIGNED** by run 51010885580 from conformance run 51002121066 (every test
+passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). `BRIEF_FESTIVE_RUN.md` step 2, the
+engine build: NOVA's engine of 18 Dec with FFmpeg 9.1 and the library bundle, built by run 50920975219; Supernova's
+changes to NOVA's libraries now live on library branches (CLAUDE.md › Branches). Most of it is not proven until it
+plays on the Shield: **`docs/0.159/PLAYBACK_CHECK_0159_6.md`, ten minutes, when the owner has time.** Judgement calls
+`JUDGEMENT_CALLS_0159_6.md`.
+**Next, in the same run, no stops:** 0.160.1 → 0.160.2 → 0.160.3 (the tool-led health check) → 0.160.4 (diagnostics that see more).
+
 **22 December 2026: 0.159.5 (code 1611) SIGNED** by run 50991264223 from conformance run 50983540621 (every test
 passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). `BRIEF_FESTIVE_RUN.md` step 3, the
 speed build, led by the 19 Dec diagnostics report; each speed-up's before and after number is in `DONE_CHECKLIST.md` ›
