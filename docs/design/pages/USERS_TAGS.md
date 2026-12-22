@@ -1,5 +1,8 @@
 # Page sheet: Users and tags
 
+**Approved for building (owner, 22 Dec 2026)** ahead of the owner's look at the redrawn mock-ups; small
+adjustments may follow and are made on `claude/features-0161`.
+
 The one place to build users and tags from. Discussed 15–18 Nov (`docs/REVISIT_LATER.md` › Profiles, Tags and views,
 rounds 1–8), settled 30 Nov; redrawn on today's rules 30 Nov – 2 Dec and **approved by the owner 2 Dec**: mock-ups
 `users-tags-v7/tv/01`–`17` plus `16b`, `16c` (Drive "2026-11-30 Users and tags v7"; for 01, 04, 05, 06, 10, 12, 13 the "v2" files are the

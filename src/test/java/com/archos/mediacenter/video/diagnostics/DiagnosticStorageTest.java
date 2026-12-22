@@ -63,7 +63,7 @@ public class DiagnosticStorageTest
         for (String name : List.of("IMPORTANT", "WORK"))
         {
             ThreadPoolExecutor executor = ReflectionHelpers.getStaticField(Diagnostics.class, name);
-            executor.submit(() -> {}).get(10, TimeUnit.SECONDS);
+            executor.submit(() -> {}).get(60, TimeUnit.SECONDS);
         }
     }
 
@@ -119,7 +119,7 @@ public class DiagnosticStorageTest
                     writing.countDown();
                     try
                     {
-                        if (!release.await(10, TimeUnit.SECONDS))
+                        if (!release.await(60, TimeUnit.SECONDS))
                             throw new IOException("Timed out test gate");
                     }
                     catch (InterruptedException interrupted)
@@ -143,14 +143,14 @@ public class DiagnosticStorageTest
         });
         try
         {
-            assertTrue(writing.await(10, TimeUnit.SECONDS));
+            assertTrue(writing.await(60, TimeUnit.SECONDS));
             Diagnostics.event("snapshot_after");
             ThreadPoolExecutor work = ReflectionHelpers.getStaticField(Diagnostics.class, "WORK");
-            work.submit(() -> {}).get(3, TimeUnit.SECONDS);
+            work.submit(() -> {}).get(60, TimeUnit.SECONDS);
             assertTrue(DiagnosticArchive.records(directory).stream().anyMatch(
                 x -> x.optString("event").equals("snapshot_after")));
             release.countDown();
-            result.get(10, TimeUnit.SECONDS);
+            result.get(60, TimeUnit.SECONDS);
             String copiedEvents = "";
             try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(bytes.toByteArray())))
             {

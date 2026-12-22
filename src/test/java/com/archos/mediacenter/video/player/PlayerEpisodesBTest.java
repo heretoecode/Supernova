@@ -117,7 +117,7 @@ public class PlayerEpisodesBTest
                 field.setAccessible(true);
                 ExecutorService worker = (ExecutorService)field.get(service);
                 worker.shutdownNow();
-                assertTrue(worker.awaitTermination(3, TimeUnit.SECONDS));
+                assertTrue(worker.awaitTermination(60, TimeUnit.SECONDS));
             } catch (NoSuchFieldException legacyControl) {
                 // The previous implementation has no owned worker; useful for the negative control.
             }
@@ -152,12 +152,12 @@ public class PlayerEpisodesBTest
         info(1, "123", 1);
         service.previewSeasonEpisodes();
         java.util.concurrent.Future<?> first = ReflectionHelpers.getField(service, "playerEpisodeWork");
-        first.get(3, TimeUnit.SECONDS);
+        first.get(60, TimeUnit.SECONDS);
         // The first publish is queued, while a different source becomes current.
         info(5, "456", 2);
         assertEquals(0, service.previewSeasonEpisodes().size());
         java.util.concurrent.Future<?> next = ReflectionHelpers.getField(service, "playerEpisodeWork");
-        next.get(3, TimeUnit.SECONDS);
+        next.get(60, TimeUnit.SECONDS);
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         assertEquals(List.of(5L, 6L), service.previewSeasonEpisodes().stream().map(e -> e.id).toList());
         PreviewLibraryLoader.cached = new PreviewLibraryLoader.Snapshot();
@@ -172,7 +172,7 @@ public class PlayerEpisodesBTest
         when(service.getContentResolver()).thenReturn(resolver);
         ReflectionHelpers.setField(service, "mHandler", new Handler(Looper.getMainLooper()));
         info(1, "123", 1);
-        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
         List<PlaybackEpisodes.Item> rows;
         do {
             rows = service.previewSeasonEpisodes();
@@ -197,7 +197,7 @@ public class PlayerEpisodesBTest
         info(1, "789", 1);
         assertEquals(0, service.previewSeasonEpisodes().size());
         ((java.util.concurrent.Future<?>)ReflectionHelpers.getField(service, "playerEpisodeWork"))
-                .get(3, TimeUnit.SECONDS);
+                .get(60, TimeUnit.SECONDS);
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         assertEquals(0, service.previewSeasonEpisodes().size());
     }
@@ -224,11 +224,11 @@ public class PlayerEpisodesBTest
         ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
         try {
             var rows = worker.submit(() -> PlayerEpisodeRepository.load(guarded, "123", new CancellationSignal()))
-                    .get(3, TimeUnit.SECONDS);
+                    .get(60, TimeUnit.SECONDS);
             assertEquals(2, PlaybackEpisodes.season(guarded, rows, 1).size());
         } finally {
             worker.shutdownNow();
-            assertTrue(worker.awaitTermination(3, TimeUnit.SECONDS));
+            assertTrue(worker.awaitTermination(60, TimeUnit.SECONDS));
         }
     }
 

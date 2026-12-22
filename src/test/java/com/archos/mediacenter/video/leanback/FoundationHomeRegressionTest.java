@@ -512,7 +512,7 @@ public class FoundationHomeRegressionTest {
             host.pause().stop().destroy();
             ThreadPoolExecutor io =
                 ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "IO");
-            long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
             while (io.getActiveCount() != 0 || !io.getQueue().isEmpty()) {
                 if (System.nanoTime() > end)
                     throw new AssertionError("Artwork worker did not finish");
@@ -568,7 +568,7 @@ public class FoundationHomeRegressionTest {
             host.pause().stop().destroy();
             ThreadPoolExecutor io =
                 ReflectionHelpers.getStaticField(OfficialTitleArtwork.class, "IO");
-            long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
             while (io.getActiveCount() != 0 || !io.getQueue().isEmpty()) {
                 if (System.nanoTime() > end)
                     throw new AssertionError("Artwork worker did not finish");

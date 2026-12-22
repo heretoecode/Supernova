@@ -262,7 +262,8 @@ is perfect** (owner, 26 Nov):
 | `heretoecode/aos-MediaLib` | Fork used by **every** build. Keep. |
 | `heretoecode/aos-AVP` | Not used. Archived by the owner on 5 Nov 2026 (read-only). |
 
-Other `codex/*`, `automation/*` and `archive/*` branches are history; leave them alone.
+Finished session branches are deleted once their work is in the working branch (owner, 22 Dec 2026); `archive/*` is
+history, leave it alone. Never delete a branch a session is still using.
 
 ## Build, test, sign
 
@@ -296,11 +297,22 @@ points at `docs/0.135/` … `docs/0.156/`. **Do not move those folders.**
 | `docs/Future Development/` | The old FD-xxx idea register (its open items now live in Issues). |
 | `docs/issues/` | The source files for the GitHub Issues, labels and milestones. |
 
-## GitHub Issues
+## GitHub Issues (owner, 22 Dec 2026: Issues is the list of findings)
 
-Labels: `bug`, `design`, `player`, `home-details-search`, `network-files`, `settings`, `diagnostics`, `engine`,
-`docs`, `parked`, `decision-needed`, `codex`, `claude`. Milestone `0.156` holds the current version's items.
-Parked ideas carry `parked` and no milestone; anything waiting for the owner carries `decision-needed`.
+- **Every finding gets an issue:** each new R number (the owner's walkthrough, a diagnostics read, an audit, "Also
+  spotted") is opened as an issue titled "R278: …" the same day, with labels and the version milestone. The review
+  notes keep the owner's words and the decision, and link to the issue (`#n`); they don't duplicate it.
+- **Fixes close their issue:** the commit that fixes it says "Fixes #n"; it closes when `main` is brought forward at
+  signing, so "closed" means "in a signed build". An item that only the Shield can confirm gets the `not-proven`
+  label and stays open until the owner (or a diagnostics report) confirms it.
+- **Public repository:** issues follow the same rule as the code: no personal details, and no screenshots showing
+  account names, folders or storage figures.
+- Labels: `bug`, `design`, `feature`, `not-proven`, `player`, `home-details-search`, `network-files`, `settings`,
+  `diagnostics`, `engine`, `docs`, `parked`, `decision-needed`, `codex`, `claude`. Milestones: `0.160` (the festive
+  run and its walkthrough), `0.161` (the first feature build: issues #103–#107). Parked ideas carry `parked` and no
+  milestone; anything waiting for the owner carries `decision-needed`.
+- Tidied 22 Dec 2026: the 47 issues from 0.156 closed as shipped; Profiles (#79), Downloads (#91) and the Details
+  redesign (#99) closed as replaced or built.
 
 ## Golden rule — keep it current
 

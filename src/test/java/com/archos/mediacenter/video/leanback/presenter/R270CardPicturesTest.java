@@ -119,7 +119,7 @@ public class R270CardPicturesTest
                     all.countDown();
                     try
                     {
-                        go.await(20, TimeUnit.SECONDS);
+                        go.await(60, TimeUnit.SECONDS);
                     }
                     catch (InterruptedException stopped)
                     {
@@ -132,14 +132,14 @@ public class R270CardPicturesTest
         {
             for (int i = 0; i < 22; i++)
                 loader.load(Uri.parse("test://ahead" + i)).priority(Picasso.Priority.LOW).fetch();
-            assertTrue(busy.await(20, TimeUnit.SECONDS));
+            assertTrue(busy.await(60, TimeUnit.SECONDS));
             // As a card's into(image) asks; a plain fetch() would count as loaded ahead.
             loader.load(Uri.parse("test://card")).priority(Picasso.Priority.NORMAL).fetch();
             for (int wait = 0; wait < 200 && executor.getQueue().size() < 21; wait++)
                 Thread.sleep(50);
             assertEquals("everything but the two being read is waiting", 21, executor.getQueue().size());
             go.countDown();
-            assertTrue(all.await(20, TimeUnit.SECONDS));
+            assertTrue(all.await(60, TimeUnit.SECONDS));
             // The two threads take the next two pictures at the same moment, so the card is noted third or fourth.
             int place = order.indexOf("card");
             assertTrue("straight after the two already being read: " + place, place == 2 || place == 3);

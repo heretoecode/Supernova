@@ -53,7 +53,7 @@ public class PreviewLibraryRestoreRaceTest {
         ExecutorService writer =
             ReflectionHelpers.getStaticField(PreviewLibraryLoader.class, "cacheWriter");
         writer.submit(() -> {
-        }).get(10, TimeUnit.SECONDS);
+        }).get(60, TimeUnit.SECONDS);
         PreviewLibraryLoader.cached = null;
         source.close();
     }

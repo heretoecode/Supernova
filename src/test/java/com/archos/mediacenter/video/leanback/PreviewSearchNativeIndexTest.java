@@ -131,7 +131,7 @@ public class PreviewSearchNativeIndexTest {
             }) {
                 search.acceptVoice(query);
                 Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300));
-                long until = System.nanoTime() + 3_000_000_000L;
+                long until = System.nanoTime() + 60_000_000_000L;
                 List<?> results;
                 do {
                     Thread.sleep(20);

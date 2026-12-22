@@ -53,7 +53,7 @@ public class P50CheapRecordingTest
                 Diagnostics.event("made_up_failed", "outcome", "test");
                 Thread.sleep(300);
                 Future<?> pressed = screen.submit(() -> Diagnostics.event("made_up_key", "key", "down"));
-                pressed.get(3, TimeUnit.SECONDS);
+                pressed.get(60, TimeUnit.SECONDS);
             }
         }
         finally

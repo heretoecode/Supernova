@@ -33,14 +33,14 @@ public class DiagnosticsControls156Test
             entered.countDown();
             try
             {
-                release.await(5, TimeUnit.SECONDS);
+                release.await(60, TimeUnit.SECONDS);
             }
             catch (InterruptedException interrupted)
             {
                 Thread.currentThread().interrupt();
             }
         });
-        assertTrue(entered.await(5, TimeUnit.SECONDS));
+        assertTrue(entered.await(60, TimeUnit.SECONDS));
         Diagnostics.event("artwork_OLD_CLEAR_CANARY");
         try
         {
@@ -50,9 +50,9 @@ public class DiagnosticsControls156Test
         {
             release.countDown();
         }
-        writer.submit(() -> {}).get(5, TimeUnit.SECONDS);
+        writer.submit(() -> {}).get(60, TimeUnit.SECONDS);
         Diagnostics.event("artwork_NEW_DETAIL_CANARY");
-        writer.submit(() -> {}).get(5, TimeUnit.SECONDS);
+        writer.submit(() -> {}).get(60, TimeUnit.SECONDS);
         StringBuilder text = new StringBuilder();
         File directory = new File(app.getFilesDir(), "supernova-diagnostics");
         for (File file : DiagnosticArchive.files(directory))

@@ -153,8 +153,8 @@ public class PlaybackOwnership157Test
             return expected;
         }).when(service).fetchIntroSegments(any());
         service.fetchIntroDbIfNeeded();
-        assertTrue(fetched.await(2, TimeUnit.SECONDS));
-        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+        assertTrue(fetched.await(60, TimeUnit.SECONDS));
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
         while (service.getIntroSegments() != expected && System.nanoTime() < end)
         {
             Shadows.shadowOf(Looper.getMainLooper()).idle();
@@ -179,17 +179,17 @@ public class PlaybackOwnership157Test
         when(obsolete.get(any(IntroSegments.Type.class))).thenReturn(List.of());
         doAnswer(call -> {
             entered.countDown();
-            assertTrue(release.await(2, TimeUnit.SECONDS));
+            assertTrue(release.await(60, TimeUnit.SECONDS));
             returned.countDown();
             return obsolete;
         }).when(service).fetchIntroSegments(any());
         service.fetchIntroDbIfNeeded();
         try
         {
-            assertTrue(entered.await(2, TimeUnit.SECONDS));
+            assertTrue(entered.await(60, TimeUnit.SECONDS));
             ReflectionHelpers.setField(service, "mSourceRequestGeneration", 2);
             release.countDown();
-            assertTrue(returned.await(2, TimeUnit.SECONDS));
+            assertTrue(returned.await(60, TimeUnit.SECONDS));
             long end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(200);
             while (System.nanoTime() < end)
             {

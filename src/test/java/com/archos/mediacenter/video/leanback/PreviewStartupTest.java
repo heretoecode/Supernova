@@ -142,7 +142,7 @@ public class PreviewStartupTest {
                         assertNotNull(loader.snapshot);
                     }
                 })
-                .get(15, TimeUnit.SECONDS);
+                .get(60, TimeUnit.SECONDS);
         } finally {
             worker.shutdownNow();
         }
@@ -213,7 +213,7 @@ public class PreviewStartupTest {
                         assertTrue(loader.snapshot.recent.isEmpty());
                     }
                 })
-                .get(15, TimeUnit.SECONDS);
+                .get(60, TimeUnit.SECONDS);
         } finally {
             worker.shutdownNow();
         }

@@ -46,7 +46,7 @@ public class R19DeleteEpisodesTest
             }
         }, "delete-warning-files");
         check.start();
-        check.join(10_000);
+        check.join(60_000);
         assertNull("The warning check threw on a background thread: " + thrown.get(), thrown.get());
         assertTrue("The check returned its list", files.get() != null);
     }

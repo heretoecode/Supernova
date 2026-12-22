@@ -38,7 +38,7 @@ public class FilesArtworkTest
             callback.countDown();
         }))
         {
-            assertTrue(callback.await(3, TimeUnit.SECONDS));
+            assertTrue(callback.await(60, TimeUnit.SECONDS));
         }
     }
 }

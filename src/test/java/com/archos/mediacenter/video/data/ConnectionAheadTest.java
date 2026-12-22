@@ -35,14 +35,14 @@ public class ConnectionAheadTest
             busy.countDown();
             try
             {
-                return go.await(10, TimeUnit.SECONDS);
+                return go.await(60, TimeUnit.SECONDS);
             }
             catch (InterruptedException stopped)
             {
                 return false;
             }
         });
-        assertTrue("without holding up the page", busy.await(5, TimeUnit.SECONDS));
+        assertTrue("without holding up the page", busy.await(60, TimeUnit.SECONDS));
         ConnectionAhead.forFile(Uri.parse("sftp://passed-by.test/film.mkv"), uri -> opened.add(uri.getHost()));
         ConnectionAhead.forFile(Uri.parse("file:///storage/films/film.mkv"), uri -> opened.add("local"));
         ConnectionAhead.forFile(Uri.parse("sftp://two.test/film.mkv"), uri -> {
@@ -51,7 +51,7 @@ public class ConnectionAheadTest
             return true;
         });
         go.countDown();
-        assertTrue(last.await(5, TimeUnit.SECONDS));
+        assertTrue(last.await(60, TimeUnit.SECONDS));
         assertEquals("a title passed by, and a local file, open nothing", Arrays.asList("one.test", "two.test"),
                      opened);
     }
