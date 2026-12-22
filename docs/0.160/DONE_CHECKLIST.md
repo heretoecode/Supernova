@@ -29,6 +29,7 @@ render: the rows are "not proven" by a picture and proven by their tests.
 | Old build and signing scripts out; the signing gate asks for every tooling test that is left | — | — | not proven (used at this version's signing) |
 | The reformat queue is empty: the last 104 files have one statement per line | `tools/test_code_layout.py` | — | not proven (layout only, checked token by token with `tools/check_format_only.py`) |
 | Ratchets lowered: warnings and the giant files | `tools/test_ratchets.py` | — | not proven (numbers in `docs/0.159/RATCHETS.json`) |
+| Playback start measured again on the new engine (P48) | — | — | not proven (both numbers need the Shield: about 2 s to the first picture from a network folder on the old engine, from the 19 Dec report; the new one is the `first_frame` line, Play to first picture in ms, of the next report made on 0.159.6 or later) |
 
 # 0.160.2 done checklist (BRIEF_FESTIVE_RUN, "If usage remains after 0.160.1")
 
