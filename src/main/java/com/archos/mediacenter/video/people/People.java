@@ -81,6 +81,12 @@ public final class People
         LISTENERS.remove(listener);
     }
 
+    /** Someone else is watching: every page shows their view now. */
+    static void viewerChanged()
+    {
+        tell();
+    }
+
     private static void tell()
     {
         MAIN.removeCallbacks(TELL);
@@ -653,38 +659,69 @@ public final class People
 
     public synchronized void giveTo(Collection<String> titles, long user, boolean on)
     {
+        Map<String, Set<Long>> changed = new LinkedHashMap<>();
         for (String title : titles)
         {
             Set<Long> owners = usersOf(title);
             if (on ? owners.add(user) : owners.remove(user))
             {
-                putUsers(title, owners);
+                changed.put(title, owners);
             }
         }
+        put(changed, Collections.emptyMap());
     }
 
     public synchronized void tag(Collection<String> titles, long tag, boolean on)
     {
+        Map<String, Set<Long>> changed = new LinkedHashMap<>();
         for (String title : titles)
         {
             Set<Long> has = tagsOf(title);
             if (on ? has.add(tag) : has.remove(tag))
             {
-                putTags(title, has);
+                changed.put(title, has);
             }
         }
+        put(Collections.emptyMap(), changed);
     }
 
     private void putUsers(String title, Set<Long> owners)
     {
-        write(db -> put(db, "title_users", "user", title, owners));
-        titleUsers.put(title, new LinkedHashSet<>(owners));
+        put(Collections.singletonMap(title, owners), Collections.emptyMap());
     }
 
     private void putTags(String title, Set<Long> has)
     {
-        write(db -> put(db, "title_tags", "tag", title, has));
-        titleTags.put(title, new LinkedHashSet<>(has));
+        put(Collections.emptyMap(), Collections.singletonMap(title, has));
+    }
+
+    /** However many titles, one write: all of it, or none. */
+    private void put(Map<String, Set<Long>> owners, Map<String, Set<Long>> has)
+    {
+        if (owners.isEmpty() && has.isEmpty())
+        {
+            return;
+        }
+        write(db -> {
+            owners.forEach((title, ids) -> put(db, "title_users", "user", title, ids));
+            has.forEach((title, ids) -> put(db, "title_tags", "tag", title, ids));
+        });
+        owners.forEach((title, ids) -> titleUsers.put(title, new LinkedHashSet<>(ids)));
+        has.forEach((title, ids) -> titleTags.put(title, new LinkedHashSet<>(ids)));
+    }
+
+    /** Several tags for several titles at once (Add suggested tags): title to the tags it gains. */
+    public synchronized void addTags(Map<String, Set<Long>> more)
+    {
+        Map<String, Set<Long>> changed = new LinkedHashMap<>();
+        more.forEach((title, ids) -> {
+            Set<Long> has = tagsOf(title);
+            if (has.addAll(ids))
+            {
+                changed.put(title, has);
+            }
+        });
+        put(Collections.emptyMap(), changed);
     }
 
     private static void put(SQLiteDatabase db, String table, String column, String title, Set<Long> ids)
@@ -719,14 +756,9 @@ public final class People
 
     public synchronized void putBack(Kept kept)
     {
-        kept.users.forEach((title, owners) -> {
-            owners.retainAll(users.keySet());
-            putUsers(title, owners);
-        });
-        kept.tags.forEach((title, has) -> {
-            has.retainAll(tags.keySet());
-            putTags(title, has);
-        });
+        kept.users.values().forEach(owners -> owners.retainAll(users.keySet()));
+        kept.tags.values().forEach(has -> has.retainAll(tags.keySet()));
+        put(kept.users, kept.tags);
     }
 
     /** Fix match gave a title another name: its users and tags go with it. */

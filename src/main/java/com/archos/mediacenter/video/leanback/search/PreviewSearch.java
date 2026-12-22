@@ -30,6 +30,8 @@ import com.archos.mediaprovider.video.VideoStore;
 import com.squareup.picasso.Picasso;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
+import com.archos.mediacenter.video.leanback.people.TagsList;
+import com.archos.mediacenter.video.people.Titles;
 import java.lang.ref.WeakReference;
 import java.util.*;
 import java.util.concurrent.*;
@@ -1928,6 +1930,7 @@ public final class PreviewSearch extends LinearLayout {
             });
         };
         spec.delete = () -> LibraryActions.confirmDelete(activity, media, spec.title, changed);
+        TagsList.into(activity, spec, Titles.of(r.show != null ? r.show : r.video));
         LibraryItemMenu.show(activity, anchor, spec);
     }
 

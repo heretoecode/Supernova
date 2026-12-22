@@ -4,6 +4,7 @@ import android.app.Dialog;
 import com.archos.mediacenter.video.R;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
@@ -595,7 +596,7 @@ public final class FloatingPanel
         @Override
         public void draw(android.graphics.Canvas canvas)
         {
-            android.graphics.Rect b = getBounds();
+            Rect b = getBounds();
             float r = b.height() / 2f;
             // R128: the one switch's colours.
             int track = StandardSwitchDrawable.track(on, focused);
@@ -909,7 +910,7 @@ public final class FloatingPanel
     static final int MIN_WIDTH_DP = 280;
     private int shownWidth = -1;
     private int shownTop = -1;
-    private android.graphics.Rect button;
+    private Rect button;
 
     /** R251: a panel that keeps one width whatever it holds. */
     public void fixedWidth(float width)
@@ -936,6 +937,8 @@ public final class FloatingPanel
     }
 
     private boolean dims;
+    /** A menu somewhere of its own: under the top bar's left end, or on top of another menu. */
+    private Rect spot;
     /** Where {@link #under} puts it; a list that wouldn't fit there starts higher. */
     private int lowTop = -1;
 
@@ -993,7 +996,7 @@ public final class FloatingPanel
     }
 
     /** Where a button is on the screen, for {@link #clearOf}; null when it isn't shown. */
-    public static android.graphics.Rect onScreen(View view)
+    public static Rect onScreen(View view)
     {
         if (view == null || !view.isAttachedToWindow() || view.getWidth() == 0)
         {
@@ -1001,20 +1004,20 @@ public final class FloatingPanel
         }
         int[] at = new int[2];
         view.getLocationOnScreen(at);
-        return new android.graphics.Rect(at[0], at[1], at[0] + view.getWidth(), at[1] + view.getHeight());
+        return new Rect(at[0], at[1], at[0] + view.getWidth(), at[1] + view.getHeight());
     }
 
     /**
      * R247, R262 (owner, 18 and 19 Dec): the panel never covers the button that opened it, which stays in view with
      * its outline (RULES §2). The panel ends 24 px short of it when it can stay wide enough, else it opens under it.
      */
-    public void clearOf(android.graphics.Rect opener)
+    public void clearOf(Rect opener)
     {
         button = opener;
     }
 
     /** {left, top} of a panel {@code width} wide that keeps clear of {@code button} (pure). */
-    static int[] clear(android.graphics.Rect button, int width, int right, int top, int gap, int least)
+    static int[] clear(Rect button, int width, int right, int top, int gap, int least)
     {
         int left = right - width;
         boolean across = button != null && button.right + gap > left && button.left - gap < right;
@@ -1070,9 +1073,50 @@ public final class FloatingPanel
             at.y = top;
             shownTop = top;
         }
+        if (spot != null)
+        {
+            at.gravity = Gravity.TOP | Gravity.LEFT;
+            top = spot.top;
+            shownTop = top;
+            shownWidth = spot.width();
+            at.x = spot.left;
+            at.y = top;
+            at.width = spot.width();
+            body.measure(View.MeasureSpec.makeMeasureSpec(spot.width(), View.MeasureSpec.EXACTLY),
+                         View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        }
         at.height = Math.min(body.getMeasuredHeight(), height - top - dp(16));
         window.setAttributes(at);
         (focus != null ? focus : first()).requestFocus();
+    }
+
+    /** A menu that drops from the left end of the top bar (the user switcher), in place of a panel at the right. */
+    public void drop(int widthDp)
+    {
+        int left = TvLayout.sideMargin(context);
+        spot = new Rect(left, TopNavigation.barHeight(context), left + dp(widthDp), 0);
+    }
+
+    /** On top of the menu that opened it, over the same spot (R257); null leaves it where panels are. */
+    public void over(Rect menu)
+    {
+        spot = menu;
+    }
+
+    /** Wider from now on, for the keyboard inside it; it stays on the screen. */
+    public void widen(int widthDp)
+    {
+        int width = Math.max(dp(widthDp), shownWidth);
+        int right = context.getResources().getDisplayMetrics().widthPixels - TvLayout.sideMargin(context);
+        int left = Math.max(0, Math.min(spot == null ? right - width : spot.left, right - width));
+        spot = new Rect(left, shownTop, left + width, 0);
+        WindowManager.LayoutParams at = dialog.getWindow().getAttributes();
+        at.gravity = Gravity.TOP | Gravity.LEFT;
+        at.x = left;
+        at.width = width;
+        dialog.getWindow().setAttributes(at);
+        shownWidth = width;
+        refit();
     }
 
     /** R75: the content's natural width (buttons, arrows and second lines included) plus spare, within limits. */
@@ -1096,13 +1140,13 @@ public final class FloatingPanel
     }
 
     /** R214/R257: where the panel sits on the screen, for a list that opens on top of it in the same spot. */
-    public android.graphics.Rect place()
+    public Rect place()
     {
         int screen = context.getResources().getDisplayMetrics().widthPixels;
         int right = screen - TvLayout.sideMargin(context);
         int top = shownTop >= 0 ? shownTop : TvLayout.heroTop(context);
         int height = dialog.getWindow() == null ? 0 : dialog.getWindow().getAttributes().height;
-        return new android.graphics.Rect(right - width(), top, right, top + Math.max(0, height));
+        return new Rect(right - width(), top, right, top + Math.max(0, height));
     }
 
     /** The panel's left edge on the screen, for the keyboard beside it (RULES §15). */

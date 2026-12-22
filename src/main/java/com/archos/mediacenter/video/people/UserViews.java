@@ -34,10 +34,17 @@ public final class UserViews
     {
     }
 
+    /** False for a library read as another user: their progress is never shown as this one's. */
+    public static boolean current(Context context, Snapshot library)
+    {
+        Snapshot whole = library.whole == null ? library : library.whole;
+        return whole.viewer == 0 || whole.viewer == Viewer.id(context);
+    }
+
     /** The same library again when there is nothing to hide, so one user alone never notices any of this. */
     public static synchronized Snapshot of(Context context, Snapshot library)
     {
-        if (library == null)
+        if (library == null || !current(context, library))
         {
             return null;
         }

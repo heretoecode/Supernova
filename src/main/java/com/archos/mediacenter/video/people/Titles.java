@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.people;
 
 import com.archos.mediacenter.utils.videodb.VideoDbInfo;
+import com.archos.mediacenter.video.browser.adapters.object.Base;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
@@ -8,6 +9,7 @@ import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
 
+import java.util.List;
 import java.util.Locale;
 
 /** What a title is called where users and tags are kept: tags belong to the film or the whole show. */
@@ -37,6 +39,28 @@ public final class Titles
             return movie(entry.onlineId, ((Video) entry.media).getFilePath());
         }
         return entry.media instanceof Video ? movie(0, ((Video) entry.media).getFilePath()) : null;
+    }
+
+    /** What a page has in its hand: a film, a show or one of its episodes; the library knows a show's number. */
+    public static String of(Base media)
+    {
+        if (media instanceof Movie)
+        {
+            return movie(((Movie) media).getOnlineId(), ((Movie) media).getFilePath());
+        }
+        PreviewLibraryLoader.Snapshot library = PreviewLibraryLoader.memoryCache();
+        long show = media instanceof Tvshow ? ((Tvshow) media).getTvshowId() : 0;
+        for (PreviewLibraryLoader.Entry entry : library == null ? List.<PreviewLibraryLoader.Entry>of()
+                                                                : library.episodes)
+        {
+            Episode episode = (Episode) entry.media;
+            if (show > 0 ? entry.show == show
+                         : media instanceof Episode && episode.getId() == ((Episode) media).getId())
+            {
+                return of(entry);
+            }
+        }
+        return of(new PreviewLibraryLoader.Entry(media, 0, show, ""));
     }
 
     public static String of(VideoDbInfo info)

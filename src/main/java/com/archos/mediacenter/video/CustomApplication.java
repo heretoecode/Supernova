@@ -932,6 +932,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
 
         // init application context to make it available to all static methods
         mContext = getApplicationContext();
+        if (Diagnostics.mainProcess(this))
+            com.archos.mediacenter.video.people.UserSwitch.open(this);
         PreviewLibraryLoader.warmCache(this);
         // restore persisted private mode state so it survives process restarts for all UIs
         PrivateMode.init(mContext);

@@ -46,6 +46,10 @@ import com.archos.mediaprovider.video.NetworkAutoRefresh;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import java.util.*;
 import com.archos.mediacenter.video.browser.adapters.object.*;
+import com.archos.mediacenter.video.leanback.people.PeopleFilter;
+import com.archos.mediacenter.video.leanback.people.TagsList;
+import com.archos.mediacenter.video.people.Titles;
+import com.archos.mediacenter.video.people.Viewer;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.TimeZone;
@@ -607,6 +611,8 @@ public final class PreviewPages extends FrameLayout {
     private final int[] yearFrom = {0, 0, 0};
     private final int[] yearTo = {0, 0, 0};
     private final boolean[] genreAll = {false, false, false};
+    /** Users and tags, Off · Hide · Only (none on Home). */
+    private final PeopleFilter[] people = new PeopleFilter[3];
     /** Each started show's next episode, for its poster caption ("S2 E3 · 18 of 30 left"). */
     private final Map<Long, Entry> nextEpisodes = new HashMap<>();
     /** Your own page before it is set up ("Make this page your own"). */
@@ -840,6 +846,8 @@ public final class PreviewPages extends FrameLayout {
         super.onWindowFocusChanged(focused);
         if (focused)
         {
+            if (peopleWaiting)
+                post(peopleChanged);
             startHeroClock();
             post(this::recoverLostFocus);
             // Once more after the page has re-laid itself out (the snapshot may refresh on return).
@@ -1341,9 +1349,11 @@ public final class PreviewPages extends FrameLayout {
                                                                        adapter.getItemCount(), true);
         addView(list, new FrameLayout.LayoutParams(-1, -1));
         preferences = PreferenceManager.getDefaultSharedPreferences(c);
+        Arrays.setAll(people, i -> new PeopleFilter(c, ""));
         if (preferences.getBoolean("remember_library_views", true))
             for (int i = 1; i <= 2; i++) {
                 String k = "preview_library_" + i + "_";
+                people[i] = new PeopleFilter(c, preferences.getString(k + "people", ""));
                 sorts[i] = Math.max(0, Math.min(4, preferences.getInt(k + "sort", 0)));
                 genres[i] = preferences.getString(k + "genre", "");
                 years[i] = preferences.getInt(k + "year", 0);
@@ -1556,10 +1566,24 @@ public final class PreviewPages extends FrameLayout {
         }
     }
 
-    /** Users and tags: a title given to someone, or someone else watching, shows at once from what is already read. */
+    /**
+     * Users and tags: a title given to someone shows at once from what is already read. When someone else watches, the
+     * page waits as it does at first, and nothing of the last user's is left on it.
+     */
+    private boolean peopleWaiting;
     private final Runnable peopleChanged = () -> {
-        if (loaded)
-            setSnapshot(snapshot);
+        if (loaded && UserViews.current(getContext(), snapshot)) {
+            // Behind an open menu nothing moves; the page follows as the menu closes.
+            peopleWaiting = !hasWindowFocus();
+            if (!peopleWaiting)
+                setSnapshot(snapshot);
+        }
+        else if (loaded) {
+            loaded = false;
+            snapshot = new Snapshot();
+            snapshotSignature = "";
+            render("user_switched");
+        }
     };
 
     /** The library as read; the page shows the present user's view of it. */
@@ -1659,24 +1683,21 @@ public final class PreviewPages extends FrameLayout {
 
     private boolean filtersActive() {
         return !genres[tab].isEmpty() || years[tab] != 0 || !selectedYears[tab].isEmpty() || !providers[tab].isEmpty()
-            || watchedFilter[tab] != 0 || yearFrom[tab] > 0 || yearTo[tab] > 0;
+            || watchedFilter[tab] != 0 || yearFrom[tab] > 0 || yearTo[tab] > 0 || people[tab].active();
     }
 
     EmptyPage emptyPage() {
         if (customLibrary != null && customEdit != null)
             return new EmptyPage("No titles in your library match this page’s choices.", "Edit Page", "edit",
                                  customEdit);
+        if (!filtersActive() && !snapshot.hidden.isEmpty())
+            return new EmptyPage("Everything here is hidden by " + Viewer.now(getContext()).name +
+                                 ". Filters can bring it back.", null, "people", null);
         if (filtersActive())
             return new EmptyPage(!providers[tab].isEmpty()
                                      ? "Nothing in your library is known to be on the services you chose."
                                      : "No titles match the filters you chose.",
-                                 "Clear filters", "close", () -> {
-                                     genres[tab] = "";
-                                     years[tab] = 0;
-                                     selectedYears[tab] = "";
-                                     providers[tab] = "";
-                                     render("filters_cleared");
-                                 });
+                                 "Clear filters", "close", this::clearFilters);
         return new EmptyPage(tab == 2 ? "Your library has no TV shows yet." : "Your library has no films yet.",
                              "Add your videos", "plus", this::openFiles);
     }
@@ -1740,6 +1761,7 @@ public final class PreviewPages extends FrameLayout {
                 .putString("preview_custom_genres", genres[tab])
                 .putString("preview_custom_years", selectedYears[tab])
                 .putString("preview_custom_providers", providers[tab])
+                .putString("preview_custom_people", people[tab].encode())
                 .apply();
             return;
         }
@@ -1750,6 +1772,7 @@ public final class PreviewPages extends FrameLayout {
             .putInt(k + "year", years[tab])
             .putString(k + "years", selectedYears[tab])
             .putString(k + "providers", providers[tab])
+            .putString(k + "people", people[tab].encode())
             .putBoolean(k + "ascending", ascending[tab])
             .putBoolean(k + "list", listMode[tab])
             .putInt(k + "watched", watchedFilter[tab])
@@ -2175,7 +2198,7 @@ public final class PreviewPages extends FrameLayout {
                                                      : "TV Shows",
                                featured()));
             refreshNextEpisodes();
-            boolean nothingAdded = customLibrary == null && loaded && source().isEmpty();
+            boolean nothingAdded = customLibrary == null && loaded && source().isEmpty() && snapshot.hidden.isEmpty();
             if (customUnset) {
                 // Your third page before it is set up (sheet; RULES §23): no toolbar, one message.
                 cells.add(new Cell(NOTICE, "Make this page your own", unsetPage()));
@@ -2191,6 +2214,7 @@ public final class PreviewPages extends FrameLayout {
                 header(tab == 1 ? "Movie library" : "TV show library", true);
                 List<Entry> entries =
                     customPlaceholder != null ? java.util.Collections.<Entry>emptyList() : filtered();
+                cells.get(cells.size() - 1).headingNote = peopleFacts(entries.size());
                 for (Entry e : entries)
                     cells.add(new Cell(POSTER, "", e));
                 if (customPlaceholder != null)
@@ -2398,6 +2422,7 @@ public final class PreviewPages extends FrameLayout {
         genres[1] = saved.getString("preview_custom_genres", "");
         selectedYears[1] = saved.getString("preview_custom_years", "");
         providers[1] = saved.getString("preview_custom_providers", "");
+        people[1] = new PeopleFilter(getContext(), saved.getString("preview_custom_people", ""));
         render();
     }
 
@@ -2415,6 +2440,16 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private List<Entry> source() {
+        return source(people[tab].pool(snapshot));
+    }
+
+    /** "12 hidden by Me" (USERS_TAGS.md `09`), beside how many are here; empty when nobody else's are left out. */
+    private String peopleFacts(int shown) {
+        int hidden = snapshot.hidden.isEmpty() ? 0 : source(people[tab].left(snapshot)).size();
+        return hidden == 0 ? "" : titles(shown) + " · " + hidden + " hidden by " + Viewer.now(getContext()).name;
+    }
+
+    private List<Entry> source(Snapshot snapshot) {
         if (customLibrary != null)
             return customLibrary.entries(snapshot);
         if (!unmatched[tab])
@@ -2487,7 +2522,7 @@ public final class PreviewPages extends FrameLayout {
         List<Entry> entries = new ArrayList<>();
         for (Entry e : source())
             if (!hiddenByWatchedPreference(getContext(), e) && !removedKeys.contains(e.key()) &&
-                LibraryFilters.watchedMatches(e, watchedFilter[tab]) &&
+                LibraryFilters.watchedMatches(e, watchedFilter[tab]) && people[tab].matches(e) &&
                 LibraryFilters.yearMatches(e, yearFrom[tab], yearTo[tab]) &&
                 PreviewGenres.matches(e.genres, PreviewGenres.parse(genres[tab]), genreAll[tab]) &&
                 (selectedYears[tab].isEmpty() ||
@@ -2660,7 +2695,7 @@ public final class PreviewPages extends FrameLayout {
      * (· Columns in list view), Customise page locked on the right. Focus is the white box; menus drop down under the
      * button pressed.
      */
-    private void bindLibraryToolbar(LinearLayout v, Runnable refreshColumns) {
+    private void bindLibraryToolbar(LinearLayout v, String facts, Runnable refreshColumns) {
         v.setOrientation(LinearLayout.VERTICAL);
         v.setPadding(0, dp(TOOLBAR_TOP_GAP_DP), 0, dp(listMode[tab] ? 4 : 14));
         v.setTag("library.toolbar.row");
@@ -2692,14 +2727,14 @@ public final class PreviewPages extends FrameLayout {
         if (customLibrary != null) {
             TextView customise = toolbarButton("Customise page", "edit", b -> customisePage());
             customise.setTag("custom.control.edit");
-            v.addView(PreviewToolbar.withTrailingAction(controls, customise));
+            v.addView(LibraryToolbarFacts.beside(PreviewToolbar.withTrailingAction(controls, customise), 1, facts));
             keepOwnLook(customise);
         } else {
             LinearLayout row = new LinearLayout(getContext());
             row.setClipChildren(false);
             row.setClipToPadding(false);
             row.addView(PreviewToolbar.viewport(controls), new LinearLayout.LayoutParams(0, -2, 1));
-            v.addView(row);
+            v.addView(LibraryToolbarFacts.beside(row, 1, facts));
         }
         View divider = new View(getContext());
         divider.setTag("library.toolbar.divider");
@@ -2772,56 +2807,31 @@ public final class PreviewPages extends FrameLayout {
         return count + (count == 1 ? " title" : " titles");
     }
 
-    /**
-     * Filters (`library-pages/23`, `24`): Watched · Genre · Year · Streaming services (when you have services), then
-     * Clear filters apart by a line. Each opens its list on top of the menu; choices apply live; Back closes.
-     */
+    /** Filters: {@link LibraryFilterMenu}, its lists for this page. */
     private void filter(View anchor) {
-        boolean services = !StreamingRepository.selectedCatalogue(getContext()).isEmpty();
-        List<String> labels = new ArrayList<>(Arrays.asList("Watched · " + watchedSummary(), "Genre · " + genreSummary(),
-                                                            "Year · " + yearSummary()));
-        List<String> icons = new ArrayList<>(Arrays.asList("eye", "genre", "year"));
-        if (services) {
-            labels.add("Streaming services · " + providerSummary());
-            icons.add("cloud");
-        }
-        labels.add("— ");
-        icons.add(null);
-        labels.add("Clear filters");
-        icons.add("close");
-        int clear = labels.size() - 1;
-        Dialog[] menu = {null};
-        menu[0] = PreviewDialog.menuBelow(getContext(), anchor, "Filters", labels.toArray(new String[0]),
-                                          icons.toArray(new String[0]), Collections.emptySet(), 0, false, n -> {
-            if (n == clear) {
-                genres[tab] = "";
-                years[tab] = 0;
-                selectedYears[tab] = "";
-                providers[tab] = "";
-                watchedFilter[tab] = 0;
-                yearFrom[tab] = 0;
-                yearTo[tab] = 0;
-                quietOrder.clear();
-                menu[0].dismiss();
-                render("filters_cleared");
-                return;
-            }
-            Runnable refreshMenu = () -> {
-                PreviewDialog.updateLabel(menu[0], 0, "Watched · " + watchedSummary());
-                PreviewDialog.updateLabel(menu[0], 1, "Genre · " + genreSummary());
-                PreviewDialog.updateLabel(menu[0], 2, "Year · " + yearSummary());
-                if (services)
-                    PreviewDialog.updateLabel(menu[0], 3, "Streaming services · " + providerSummary());
-            };
-            if (n == 0)
-                chooseWatched(refreshMenu);
-            else if (n == 1)
-                chooseGenres(refreshMenu);
-            else if (n == 2)
-                chooseYears(refreshMenu);
-            else if (n == 3 && services)
-                chooseServices(refreshMenu);
-        });
+        LibraryFilterMenu menu = new LibraryFilterMenu(getContext());
+        menu.row("Watched", "eye", this::watchedSummary, this::chooseWatched);
+        menu.row("Genre", "genre", this::genreSummary, this::chooseGenres);
+        menu.row("Year", "year", this::yearSummary, this::chooseYears);
+        if (!StreamingRepository.selectedCatalogue(getContext()).isEmpty())
+            menu.row("Streaming services", "cloud", this::providerSummary, this::chooseServices);
+        menu.show(anchor, people[tab], () -> {
+            quietOrder.clear();
+            render("filter_people");
+        }, this::clearFilters);
+    }
+
+    private void clearFilters() {
+        genres[tab] = "";
+        years[tab] = 0;
+        selectedYears[tab] = "";
+        providers[tab] = "";
+        watchedFilter[tab] = 0;
+        yearFrom[tab] = 0;
+        yearTo[tab] = 0;
+        people[tab].clear();
+        quietOrder.clear();
+        render("filters_cleared");
     }
 
     private void chooseWatched(Runnable refreshMenu) {
@@ -3011,6 +3021,7 @@ public final class PreviewPages extends FrameLayout {
             spec.fixMatch = () -> adapter.openFixMatch(matchable); // a pencil (owner, 21 Nov; home-v3/tv/10 B)
         spec.remove = () -> removeFromLibrary(e);
         spec.delete = () -> deleteFiles(e);
+        TagsList.into(getContext(), spec, Titles.of(e));
         LibraryItemMenu.show(getContext(), anchor, spec);
     }
 
@@ -3182,6 +3193,7 @@ public final class PreviewPages extends FrameLayout {
         spec.markWatched = () -> markWatched(e, true);
         spec.resetWatch = () -> markWatched(e, false);
         spec.excludeFromHero = () -> excludeFromHero(e);
+        TagsList.into(getContext(), spec, Titles.of(e));
         LibraryItemMenu.show(getContext(), anchor, spec);
     }
 
@@ -3742,7 +3754,7 @@ public final class PreviewPages extends FrameLayout {
                 v.setPadding(0, dp(12), 0, dp(12));
             } else if (c.type == HEADER) {
                 if (Boolean.TRUE.equals(c.value)) {
-                    bindLibraryToolbar(v, this::refreshColumns);
+                    bindLibraryToolbar(v, c.headingNote, this::refreshColumns);
                 } else {
                     TextView title = text(c.title, tab == 3 && c.title.equals("Network & files") ? 30 : 19);
                     title.setTextColor(tab == 0 ? Color.WHITE : 0xff9ed4f7);

@@ -28,9 +28,12 @@ import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
+import com.archos.mediacenter.video.leanback.people.GuestNotice;
+import com.archos.mediacenter.video.leanback.people.TagsList;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
 import com.archos.mediacenter.video.leanback.tvshow.TvshowActionAdapter;
 import com.archos.mediacenter.video.metadata.OmdbSupplement;
+import com.archos.mediacenter.video.people.Titles;
 import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.player.TitleBlockLine;
@@ -3222,6 +3225,7 @@ public final class PreviewMoviePage extends ScrollView {
                 moreItem(labels, icons, commands, "Delete season", "delete",
                          () -> PreviewEpisodeMenu.deleteSeason((Activity)getContext(), seasonNumber, files));
             }
+            GuestNotice.lock(getContext(), labels, commands, "Delete season");
             PreviewDialog.menu(getContext(), moreButton, "Season " + seasonNumber, labels.toArray(new String[0]),
                                icons.toArray(new String[0]), -1, n -> {
                                    if (commands.get(n) != null)
@@ -3276,6 +3280,10 @@ public final class PreviewMoviePage extends ScrollView {
                                  ? new Action(VideoActionAdapter.ACTION_MARK_AS_NOT_WATCHED, LibraryItemMenu.RESET)
                                  : toggle));
             }
+            String title = titleKey();
+            if (title != null)
+                moreItem(labels, icons, commands, TagsList.label(getContext(), title, false), TagsList.ICON,
+                         TagsList.opener(getContext(), title));
             if (movie != null) {
                 moreItem(labels, icons, commands, "Fix match", "edit",
                          () -> getContext().startActivity(new android.content.Intent(
@@ -3318,6 +3326,7 @@ public final class PreviewMoviePage extends ScrollView {
             moreItem(labels, icons, commands, "TMDB page QR code", "external",
                      () -> PreviewTmdbCode.show(getContext(), tmdb));
         }
+        GuestNotice.lock(getContext(), labels, commands, "Fix match", "Remove from library", "Delete file", "Artwork");
         Dialog dialog = PreviewDialog.menu(getContext(), moreButton, "More", labels.toArray(new String[0]),
                                            icons.toArray(new String[0]), -1, n -> {
                                                if (commands.get(n) != null)
@@ -3330,6 +3339,16 @@ public final class PreviewMoviePage extends ScrollView {
                 moreRows.clear();
             }
         });
+    }
+
+    /** Users and tags: this title's name where they are kept; null for one that isn't in the library. */
+    private String titleKey() {
+        if (movie == null && show == null)
+            return null;
+        long online = metadataIdentity();
+        if (movie instanceof Movie)
+            return Titles.movie(online, movie.getFilePath());
+        return online > 0 ? Titles.show(online, null) : Titles.of(show != null ? show : movie);
     }
 
     private static void moreItem(List<String> labels, List<String> icons, List<Runnable> commands, String label,

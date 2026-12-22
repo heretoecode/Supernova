@@ -36,7 +36,13 @@ public final class Viewer
     /** Supernova opens as this user on this device. */
     public static Person first(Context context)
     {
-        return known(context, prefs(context).getLong(DEFAULT, Person.FIRST));
+        return known(context, firstId(context));
+    }
+
+    /** Their number alone, without reading who there is: for the app's start. */
+    static long firstId(Context context)
+    {
+        return prefs(context).getLong(DEFAULT, Person.FIRST);
     }
 
     /** A user who is no longer there gives the first one who is. */

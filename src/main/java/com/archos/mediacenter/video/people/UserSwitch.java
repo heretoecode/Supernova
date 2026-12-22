@@ -116,6 +116,7 @@ public final class UserSwitch
             settle(app);
         }
         PreviewLibraryLoader.invalidateHistoryCache(app);
+        People.viewerChanged();
         return true;
     }
 
@@ -197,20 +198,24 @@ public final class UserSwitch
         }
     }
 
-    /** Before the library is read: its progress is the present user's. Worker only; quick when nothing is owed. */
-    public static void settle(Context context)
+    /**
+     * Before the library is read: its progress is the present user's, and that is who this answers with. Worker only;
+     * quick when nothing is owed.
+     */
+    public static long settle(Context context)
     {
+        Context app = context.getApplicationContext();
         if (settled)
         {
-            return;
+            return Viewer.id(app);
         }
-        Context app = context.getApplicationContext();
         synchronized (LOCK)
         {
             Bundle who = new Bundle();
             who.putLong(ViewerProgress.VIEWER, Viewer.id(app));
             library(app, who);
             settled = true;
+            return Viewer.id(app);
         }
     }
 
@@ -231,23 +236,25 @@ public final class UserSwitch
     public static void open(Context context)
     {
         Context app = context.getApplicationContext();
-        long first = Viewer.first(app).id;
-        if (Viewer.id(app) == first)
+        if (Viewer.id(app) == Viewer.firstId(app))
         {
             return;
         }
         synchronized (LOCK)
         {
-            settings(app, first);
+            settings(app, Viewer.first(app).id);
             settled = false;
         }
-        WORKER.execute(() -> settle(app));
+        WORKER.execute(() -> {
+            settle(app);
+            PreviewLibraryLoader.invalidateHistoryCache(app);
+        });
     }
 
     /** Back in front after a long while: the default user again, unless something is still playing. */
     public static void back(Context context, long awayMs, boolean playing)
     {
-        if (awayMs >= AWAY_MS && !playing)
+        if (awayMs >= AWAY_MS && !playing && Viewer.id(context) != Viewer.firstId(context))
         {
             to(context, Viewer.first(context).id, null);
         }
@@ -261,7 +268,39 @@ public final class UserSwitch
         who.putLong(ViewerProgress.FORGET, user);
         library(app, who);
         ViewingHistory.forget(app, user);
-        PreferenceManager.getDefaultSharedPreferences(app).edit().remove(KEPT + user).commit();
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
+        SharedPreferences.Editor edit = prefs.edit().remove(KEPT + user);
+        boolean watching = Viewer.id(app) == user;
+        if (watching)
+        {
+            startAgain(prefs, edit);
+        }
+        edit.commit();
+        if (watching)
+        {
+            Trakt.accountChanged();
+            PreviewLibraryLoader.invalidateHistoryCache(app);
+        }
+    }
+
+    /** Guest cleared while watching: their settings are a new user's again. */
+    private static void startAgain(SharedPreferences prefs, SharedPreferences.Editor edit)
+    {
+        for (String key : prefs.getAll().keySet())
+        {
+            if (personal(key))
+            {
+                edit.remove(key);
+            }
+        }
+        try
+        {
+            putBack(edit, fresh());
+        }
+        catch (JSONException impossible)
+        {
+            throw new IllegalStateException(impossible);
+        }
     }
 
     /** Guest starts again: nothing watched, nothing kept. On the worker. */

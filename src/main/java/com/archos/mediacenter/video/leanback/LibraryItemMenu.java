@@ -2,6 +2,10 @@ package com.archos.mediacenter.video.leanback;
 
 import android.content.Context;
 import android.view.View;
+
+import com.archos.mediacenter.video.leanback.people.GuestNotice;
+import com.archos.mediacenter.video.leanback.people.TagsList;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,6 +40,9 @@ public final class LibraryItemMenu
         public Runnable delete;
         /** Home's hero only: This Title › Exclude from hero, in place of the library rows (owner, 21 Nov). */
         public Runnable excludeFromHero;
+        /** Users and tags: whose it is and its tags; the row's words ({@link TagsList#label}) and what it opens. */
+        public String tagsLabel;
+        public Runnable tags;
         /** P9 (owner, 27 Nov): a Continue Watching card offers Remove from Continue Watching. */
         public Runnable removeFromContinueWatching;
     }
@@ -89,6 +96,7 @@ public final class LibraryItemMenu
         {
             rows.group("This Title");
             watchRows(rows, spec);
+            tagsRow(rows, spec);
             rows.add("Exclude from hero", "hero-exclude", spec.excludeFromHero);
             return rows;
         }
@@ -98,6 +106,7 @@ public final class LibraryItemMenu
             rows.add("Remove from Continue Watching", "clock-minus", spec.removeFromContinueWatching);
         }
         watchRows(rows, spec);
+        tagsRow(rows, spec);
         if (spec.fixMatch != null)
         {
             rows.add("Fix match", "edit", spec.fixMatch);
@@ -134,9 +143,27 @@ public final class LibraryItemMenu
         }
     }
 
+    private static void tagsRow(Rows rows, Spec spec)
+    {
+        if (spec.tags != null)
+        {
+            rows.add(spec.tagsLabel, TagsList.ICON, spec.tags);
+        }
+    }
+
+    /** Guest changes nothing: the rows stay, and say so when pressed (USERS_TAGS.md, frame 13). */
+    private static void lock(Context context, Spec spec)
+    {
+        spec.fixMatch = GuestNotice.guard(context, spec.fixMatch);
+        spec.remove = GuestNotice.guard(context, spec.remove);
+        spec.delete = GuestNotice.guard(context, spec.delete);
+        spec.excludeFromHero = GuestNotice.guard(context, spec.excludeFromHero);
+    }
+
     /** Opens the menu beside the anchor; focus starts on the first row (Resume / Play). */
     public static void show(Context context, View anchor, Spec spec)
     {
+        lock(context, spec);
         Rows rows = rows(spec);
         PreviewDialog.menu(context, anchor, spec.title, rows.labels.toArray(new String[0]),
                            rows.icons.toArray(new String[0]), -1, n -> {

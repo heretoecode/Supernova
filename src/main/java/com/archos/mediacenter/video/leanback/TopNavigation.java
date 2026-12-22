@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback;
 
 import android.animation.ValueAnimator;
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -28,6 +29,10 @@ import android.widget.TextView;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.filebrowsing.UniversalFileBrowser;
+import com.archos.mediacenter.video.leanback.onboarding.Onboarding;
+import com.archos.mediacenter.video.leanback.people.GuestNotice;
+import com.archos.mediacenter.video.leanback.people.UserSwitcher;
+import com.archos.mediacenter.video.people.Viewer;
 import java.util.function.IntConsumer;
 import java.util.function.BooleanSupplier;
 
@@ -52,6 +57,7 @@ public final class TopNavigation extends LinearLayout {
     private TextView selected;
     private int selectedIndex;
     private final TextView[] tabs = new TextView[7];
+    private final UserSwitcher user;
     private final Paint fadePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     public TopNavigation(Context c, View content, IntConsumer navigate, BooleanSupplier firstRow) {
@@ -90,6 +96,11 @@ public final class TopNavigation extends LinearLayout {
         rail.setFocusable(false);
         rail.addView(group, new FrameLayout.LayoutParams(-2, -1));
         bar.addView(rail, new LayoutParams(0, -1, 1));
+        user = new UserSwitcher(c, this::userSwitched);
+        user.setOnKeyListener(this::userKey);
+        LayoutParams first = new LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
+        first.rightMargin = dp(3);
+        group.addView(user, first);
         String[] labels = {"Home", "Movies", "TV Shows", "Files", "Settings", "Search", customLabel(c)};
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
@@ -121,6 +132,8 @@ public final class TopNavigation extends LinearLayout {
             tab.setOnClickListener(v -> {
                 if (index == 6 && getContext() instanceof CustomLibraryActivity)
                     return;
+                if ((index == 3 || index == 4) && GuestNotice.refuses(getContext()))
+                    return;
                 requestBrowserExit(content, () -> {
                     if (index == 6) {
                         if (getContext() instanceof CustomLibraryActivity)
@@ -149,6 +162,8 @@ public final class TopNavigation extends LinearLayout {
                             if (VISUAL_ORDER[position] != index)
                                 continue;
                             int target = position + (key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+                            if (target < 0 && user.getVisibility() == VISIBLE)
+                                user.requestFocus();
                             if (target >= 0 && target < VISUAL_ORDER.length)
                                 tabs[VISUAL_ORDER[target]].requestFocus();
                             return true;
@@ -334,6 +349,7 @@ public final class TopNavigation extends LinearLayout {
     @Override
     protected void onMeasure(int width, int height) {
         int tabHeight = wordHeight(getContext(), tabs[0]);
+        user.getLayoutParams().height = tabHeight;
         for (TextView tab : tabs)
             tab.getLayoutParams().height = tabHeight;
         int inset = barHeight(getContext(), tabHeight);
@@ -393,6 +409,8 @@ public final class TopNavigation extends LinearLayout {
             refreshAccent();
         else if (CustomLibraryPage.KEY.equals(key))
             updateCustomPage();
+        else if ("supernova_onboarding_complete".equals(key))
+            refreshUser();
     };
 
     private void refreshAccent() {
@@ -459,6 +477,33 @@ public final class TopNavigation extends LinearLayout {
         return index <= 2 || index == 6;
     }
 
+    /** Who is watching sits before Home: Right goes to it, Down to the page. */
+    private boolean userKey(View view, int key, KeyEvent event) {
+        if (event.getAction() != KeyEvent.ACTION_DOWN)
+            return false;
+        if (key == KeyEvent.KEYCODE_DPAD_RIGHT)
+            return tabs[0].requestFocus();
+        if (key == KeyEvent.KEYCODE_DPAD_DOWN)
+            return focusLibraryEntry(content) || content.requestFocus();
+        return key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_LEFT;
+    }
+
+    /**
+     * Someone else is watching now. Home, the library pages and your own page show it by themselves; Guest has no
+     * Files or Settings, so those give way to Home; any other page is made again as the new user sees it.
+     */
+    private void userSwitched() {
+        if ((selectedIndex == 3 || selectedIndex == 4) && Viewer.guest(getContext()))
+            tabs[0].performClick();
+        else if (findPreviewPages(content) == null && getContext() instanceof Activity)
+            UserSwitcher.again((Activity)getContext());
+    }
+
+    /** Nobody to choose between until Supernova is set up (ONBOARDING.md draws the bar without it). */
+    private void refreshUser() {
+        user.setVisibility(Onboarding.neededOnHome(getContext()) ? GONE : VISIBLE);
+    }
+
     private int pendingOpen = -1;
     private final Runnable openFocusedPage = () -> {
         int index = pendingOpen;
@@ -484,7 +529,8 @@ public final class TopNavigation extends LinearLayout {
         removeCallbacks(openFocusedPage);
         pendingOpen = -1;
         int index = tabIndex(after);
-        if (index < 0 || tabIndex(before) < 0 || !opensOnFocus(index) || index == selectedIndex)
+        boolean along = tabIndex(before) >= 0 || before == user;
+        if (index < 0 || !along || !opensOnFocus(index) || index == selectedIndex)
             return;
         pendingOpen = index;
         postDelayed(openFocusedPage, OPEN_ON_FOCUS_MS);
@@ -550,6 +596,7 @@ public final class TopNavigation extends LinearLayout {
             styleTab(tab);
         getViewTreeObserver().addOnGlobalFocusChangeListener(pathListener);
         refreshPath();
+        refreshUser();
     }
 
     private boolean scrolled;
