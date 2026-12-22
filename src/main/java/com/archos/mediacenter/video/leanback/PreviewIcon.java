@@ -110,6 +110,19 @@ public final class PreviewIcon extends Drawable {
             c.drawCircle(12, 12, 3, p);
             if (kind.equals("eye-off"))
                 line(c, 2, 2, 22, 22);
+        } else if (kind.equals("ear-off")) {
+            // Subtitles for the hard of hearing (`settings-v3/tv/03`): an ear, crossed out.
+            Path ear = new Path();
+            ear.moveTo(6, 8.5f);
+            ear.arcTo(6, 2, 19, 15, 180, 180, false);
+            ear.cubicTo(19, 14.5f, 13, 14.5f, 13, 18.5f);
+            ear.arcTo(6, 15, 13, 22, 0, 180, false);
+            ear.moveTo(15, 8.5f);
+            ear.arcTo(10, 6, 15, 11, 0, -180, false);
+            ear.lineTo(10, 9.5f);
+            ear.arcTo(8, 9.5f, 12, 13.5f, 270, 180, false);
+            c.drawPath(ear, p);
+            line(c, 3, 3, 21, 21);
         } else if (kind.equals("bookmark")) {
             line(c, 6, 2, 18, 2, 18, 22, 12, 17, 6, 22, 6, 2);
         } else if (kind.equals("pin")) {

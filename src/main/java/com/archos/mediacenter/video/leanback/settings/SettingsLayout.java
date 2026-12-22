@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback.settings;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.leanback.HideSpoilers;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -85,7 +86,8 @@ final class SettingsLayout {
                                     "enable_dynamic_audio_delay"});
         page(2,
              "When To Show", new String[] {"preview_subtitles_by_default", "subtitles_show_full_for_local_audio",
-                                           com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY},
+                                           com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY,
+                                           com.archos.mediacenter.video.player.HearingSubtitles.KEY},
              "Languages", new String[] {"favSubLang", "languages_list"},
              // `05c`: OpenSubtitles is the first row of Downloading (signed out › `05b`, signed in › its panel).
              "Downloading", new String[] {InlineOpenSubtitles.KEY, "supernova_subtitle_discovery",
@@ -93,7 +95,7 @@ final class SettingsLayout {
              "Default Appearance", new String[] {"subtitle_default_font", "subtitle_fonts_folder_uri",
                                                  "subtitle_use_margins", "codepage"});
         page(3,
-             "Your Library", new String[] {"sort_ignore_articles", "pref_create_remote_thumbs"},
+             "Your Library", new String[] {"sort_ignore_articles", "pref_create_remote_thumbs", HideSpoilers.KEY},
              // Scanning rules (owner, approved 4 Dec; `scanning-rules/tv/01`): Look for new videos moves here.
              "Finding Videos", new String[] {com.archos.mediacenter.video.scanning.LookForNewVideos.KEY,
                                              com.archos.mediaprovider.video.ScanRules.WATCH_DEVICE,
@@ -247,6 +249,9 @@ final class SettingsLayout {
         copy("supernova_backup_what", "What to back up", "Everything, settings only, or pick the parts");
         copy(com.archos.mediacenter.video.player.ForeignPartsOverlay.KEY, "Also translate other languages · Experimental",
              "Shows a foreign-parts subtitle file beside the video together with your subtitles");
+        copy(com.archos.mediacenter.video.player.HearingSubtitles.KEY, "Subtitles for the hard of hearing",
+             "SDH: with sounds and speaker names");
+        copy(HideSpoilers.KEY, "Hide spoilers", "Blur pictures and hide descriptions of episodes you haven't seen");
         copy(AutoBackup.KEY, "Back up automatically", "Keeps the last five; your own backups are never removed");
         copy("supernova_backups_folder", "Backups folder", "Restore lists the backups in this folder");
         copy("supernova_backup_now", "Back up now", "Saves a backup in the backups folder");
@@ -335,6 +340,8 @@ final class SettingsLayout {
         ICONS.put("sort_ignore_articles", "spelling");
         ICONS.put("pref_create_remote_thumbs", "film");
         ICONS.put(com.archos.mediacenter.video.scanning.LookForNewVideos.KEY, "scan");
+        ICONS.put(com.archos.mediacenter.video.player.HearingSubtitles.KEY, "ear-off");
+        ICONS.put(HideSpoilers.KEY, "eye-off");
         ICONS.put(com.archos.mediaprovider.video.ScanRules.WATCH_DEVICE, "tv");
         ICONS.put(com.archos.mediaprovider.video.ScanRules.SKIP_SMALL, "video-file");
         ICONS.put(com.archos.mediaprovider.video.ScanRules.SKIP_FOLDERS, "folder");

@@ -95,10 +95,9 @@ final class PreviewUpNext {
             LinearLayout.LayoutParams frame = new LinearLayout.LayoutParams(-1, dp(90));
             frame.topMargin = dp(8);
             panel.addView(still, frame);
-            Picasso.get()
-                .load(next.getPictureUri())
-                .resize(dp(283), dp(90))
-                .centerCrop()
+            HideSpoilers
+                .guard(Picasso.get().load(next.getPictureUri()).resize(dp(283), dp(90)).centerCrop(),
+                       HideSpoilers.hides(activity, next))
                 .networkPolicy(NetworkPolicy.OFFLINE)
                 .noFade()
                 .into(still);

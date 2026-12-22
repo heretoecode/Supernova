@@ -2388,7 +2388,9 @@ public final class PreviewSearch extends LinearLayout {
             if (art != null)
                 ArtworkRequest.load(h.image, art, video.getId(), "search.results",
                                     video instanceof Episode ? "episode_still" : "backdrop",
-                                    Picasso.get().load(art).resize(dp(128), dp(72)).centerCrop().noFade());
+                                    HideSpoilers.guard(
+                                        Picasso.get().load(art).resize(dp(128), dp(72)).centerCrop().noFade(),
+                                        HideSpoilers.hides(h.image.getContext(), video)));
             h.itemView.setOnFocusChangeListener((v, focused) -> {
                 if (focused) {
                     selectedId = video.getId();

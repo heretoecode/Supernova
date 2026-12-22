@@ -1,5 +1,23 @@
 # Supernova 0.160 release notes
 
+## 0.160.2 (code 1614) — SIGNED_LINE_0160_2
+
+Three things the owner approved earlier and left until after the bug hunt (`docs/0.159/BRIEF_FESTIVE_RUN.md`, "If usage
+remains"). Proof in `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0160_2.md`.
+
+**Library pages**
+- Studio / Network shows each one's own logo, in white; the TV or building icon stays where there is none
+
+**Settings**
+- Subtitles › Subtitles for the hard of hearing: Prefer, Avoid or Either (Either to begin with). It decides which
+  subtitles the player picks and which come first in Download subtitles
+- Library › Hide spoilers (off to begin with): blurs the picture and hides the description of episodes you haven't
+  started
+
+**Subtitles beside your videos**
+- Subtitle files beside videos on network folders are found again, so they are no longer downloaded a second time. A
+  folder is looked at once for all its videos, and never while a video plays
+
 ## 0.160.1 (code 1613) — SIGNED_LINE_0160_1
 
 Step 4 of `docs/0.159/BRIEF_FESTIVE_RUN.md`: the bug hunt and spring clean. Every fault found, with its test, is in

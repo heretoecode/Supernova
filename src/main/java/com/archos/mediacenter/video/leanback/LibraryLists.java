@@ -288,7 +288,9 @@ public final class LibraryLists
             labels.add(studio + " · " + titles(counts.get(studio)));
             icons.add(networks.contains(studio) ? "tv" : "building"); // R94: a network, or a studio
         }
-        return several(context, "Studio / Network", "All Studios", keys, labels, icons, 0, chosen, changed);
+        Dialog list = several(context, "Studio / Network", "All Studios", keys, labels, icons, 0, chosen, changed);
+        StudioLogos.show(list, pool, keys);
+        return list;
     }
 
     /**

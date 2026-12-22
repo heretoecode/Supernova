@@ -75,6 +75,31 @@ public class SubtitleTrackSelectionPolicyTest {
         Locale.setDefault(mOriginalLocale);
     }
 
+    /** Settings › Subtitles › Subtitles for the hard of hearing (0.160.2): foreign audio, two kinds of English. */
+    private int chosenWith(String choice, SubFixture... tracks) throws Exception {
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(mService)
+            .edit()
+            .putString(HearingSubtitles.KEY, choice)
+            .commit();
+        VideoMetadata video = createMetadata(new AudioFixture("Korean", "kor", 1, true), tracks);
+        return runSubtitleSelection(video, 0, "en", "en", false);
+    }
+
+    @Test
+    public void hardOfHearingPreferAvoidEitherPicksTheTrack() throws Exception {
+        SubFixture plain = new SubFixture("English", "eng", "", 1, false, 0);
+        SubFixture marked = new SubFixture("English", "eng", "", 128, false, 0);
+        SubFixture named = new SubFixture("English (SDH)", "eng", "", 0, false, 0);
+        SubFixture french = new SubFixture("French (SDH)", "fre", "", 128, false, 0);
+        assertEquals("either: as before", 0, chosenWith(HearingSubtitles.EITHER, plain, marked));
+        assertEquals("either: as before", 0, chosenWith(HearingSubtitles.EITHER, named, plain, french));
+        assertEquals("prefer: the marked one", 1, chosenWith(HearingSubtitles.PREFER, plain, marked));
+        assertEquals("prefer: the one called SDH", 1, chosenWith(HearingSubtitles.PREFER, plain, named));
+        assertEquals("avoid: the plain one", 1, chosenWith(HearingSubtitles.AVOID, named, plain));
+        assertEquals("never another language's", 0, chosenWith(HearingSubtitles.PREFER, plain, french));
+        assertEquals("never none because of it", 0, chosenWith(HearingSubtitles.AVOID, marked, french));
+    }
+
     // -------------------------------------------------------------------------
     // Specification Examples Table (Video/docs/nova/SUBTITLES.md lines 201-213)
     // -------------------------------------------------------------------------

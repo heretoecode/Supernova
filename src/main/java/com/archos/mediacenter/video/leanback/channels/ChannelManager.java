@@ -714,7 +714,9 @@ public class ChannelManager {
                     // plot
                     String plot = cursor.getString(plotColumn);
 
-                    if (plot != null && !plot.isEmpty())
+                    // Settings › Library › Hide spoilers: the launcher's row shows no episode descriptions either.
+                    boolean spoiler = isEpisode && com.archos.mediacenter.video.leanback.HideSpoilers.on(mContext);
+                    if (plot != null && !plot.isEmpty() && !spoiler)
                         builder.setDescription(plot);
                     
                     Uri uri = mContext.getContentResolver().insert(TvContractCompat.PreviewPrograms.CONTENT_URI, builder.build().toContentValues());

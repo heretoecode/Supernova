@@ -3776,6 +3776,9 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     Integer languageVariantMatchTrack = null;
                     Integer englishMatchTrack = null;
                     Integer englishDefaultMatchTrack = null;
+                    List<Integer> favouriteTracks = new ArrayList<>();
+                    List<Integer> favouriteVariantTracks = new ArrayList<>();
+                    List<Integer> englishTracks = new ArrayList<>();
                     for (int i = 0; i < nbTrack; ++i)
                     {
                         // select default track
@@ -3824,6 +3827,9 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                                     subTrack.isExternal ? extractLanguageCode(lang) : subTrack.language;
                                 if (ISO639codes.isFavoriteLanguageMatch(mSubsFavoriteLanguage, trackLangCode))
                                 {
+                                    favouriteTracks.add(i);
+                                    if (ISO639codes.titleMatchesChineseVariant(mSubsFavoriteLanguage, trackName))
+                                        favouriteVariantTracks.add(i);
                                     if (languageMatchTrack == null)
                                     {
                                         if (log.isDebugEnabled())
@@ -3867,6 +3873,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                                 if (selectedAudioIsOutsideCurrentLocale &&
                                     isSubtitleTrackInLanguage(vMetadata, i, "en"))
                                 {
+                                    englishTracks.add(i);
                                     if (englishMatchTrack == null)
                                     {
                                         if (log.isDebugEnabled())
@@ -3898,15 +3905,21 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     // matches and the active audio is foreign, use the English fallback below.
                     Integer selectedSubtitleTrack = ISO639codes.selectPreferredTrack(
                         languageVariantMatchTrack, languageDefaultMatchTrack, languageMatchTrack);
+                    List<Integer> sameLanguage =
+                        languageVariantMatchTrack != null ? favouriteVariantTracks : favouriteTracks;
                     if (selectedSubtitleTrack == null && selectedAudioIsOutsideCurrentLocale)
                     {
                         selectedSubtitleTrack =
                             ISO639codes.selectPreferredTrack(null, englishDefaultMatchTrack, englishMatchTrack);
+                        sameLanguage = englishTracks;
                         if (selectedSubtitleTrack != null && log.isDebugEnabled())
                             log.debug("onSubtitleMetadataUpdated: no favorite-language subtitle found -> selected "
                                           + "English fallback track {}",
                                       selectedSubtitleTrack);
                     }
+                    selectedSubtitleTrack =
+                        HearingSubtitles.pick(HearingSubtitles.choice(this), selectedSubtitleTrack, sameLanguage,
+                                              track -> HearingSubtitles.hearing(vMetadata.getSubtitleTrack(track)));
                     if (selectedSubtitleTrack != null)
                         mVideoInfo.subtitleTrack = selectedSubtitleTrack;
                     if (!mHideSubtitles && mVideoInfo.subtitleTrack == -1)

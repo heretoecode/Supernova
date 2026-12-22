@@ -1180,7 +1180,7 @@ public final class PreviewMoviePage extends ScrollView {
         // R220 / R242: from Home's hero, the logo Home shows is in the first frame (nothing swaps).
         OfficialTitleArtwork.adopt(title, HeroHandOff.takeLogo("video:" + value.getId()));
         if (plot.length() == 0 || !safe(movie.getDescriptionBody()).isEmpty())
-            plot.setText(movie.getDescriptionBody());
+            plot.setText(HideSpoilers.description(getContext(), movie, movie.getDescriptionBody()));
         if (!movie.hasScraperData()) {
             if (safe(movie.getName()).isEmpty())
                 title.setText(movie.getFilenameNonCryptic());
@@ -3061,7 +3061,7 @@ public final class PreviewMoviePage extends ScrollView {
         infoSection(overview, "Overview",
                     show != null    ? safe(show.getPlot())
                     : movie == null ? ""
-                                    : safe(movie.getDescriptionBody()));
+                                    : safe(HideSpoilers.description(getContext(), movie, movie.getDescriptionBody())));
         if (tags != null) {
             StringBuilder people = new StringBuilder();
             int count = 0;

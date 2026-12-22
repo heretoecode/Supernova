@@ -18,6 +18,7 @@ import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import com.archos.mediacenter.video.leanback.HideSpoilers;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.squareup.picasso.Picasso;
 import java.util.ArrayList;
@@ -369,7 +370,10 @@ final class PlayerPartsStrip implements PlayerController.Strip
                 card.view.setOnFocusChangeListener((v, has) -> focusChanged(card, has, null));
                 card.view.setForeground(restingEdge());
                 if (item.still != null)
-                    Picasso.get().load(item.still).fit().centerCrop().into(card.image);
+                    HideSpoilers
+                        .guard(Picasso.get().load(item.still).fit().centerCrop(),
+                               item.spoiler && item.id != source.currentEpisodeId())
+                        .into(card.image);
                 add(card);
             }
         }

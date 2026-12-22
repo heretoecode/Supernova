@@ -120,6 +120,8 @@ public final class SubtitleDiscovery {
         WORK.execute(() -> {
             if (!enabled(app) || cached(app, key, System.currentTimeMillis()) != null)
                 return;
+            if (besideCovers(app, (Video) entry.media, languages))
+                return;
             QUEUE.offer(key, query, languages, priority);
             schedule(app, 0);
         });
@@ -410,23 +412,17 @@ public final class SubtitleDiscovery {
                     }
                 }
         } else if (listsNetworkSidecars(uri)) {
-            // P47 (owner, 30 Nov): the owner's library is on SFTP with a matching .srt beside each video. The same
-            // sidecar listing the player uses (on this background thread) tells which languages are already there.
-            try {
-                String name = uri.getLastPathSegment() == null ? "" : uri.getLastPathSegment();
-                int dot = name.lastIndexOf('.');
-                String base = dot > 0 ? name.substring(0, dot) : name;
-                for (com.archos.filecorelibrary.MetaFile2 sub
-                     : com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager.getSubtitleList(uri)) {
-                    String language = sidecarLanguage(base, sub.getName());
-                    if (language == null)
-                        continue;
-                    subtitles = true;
-                    if (!language.isEmpty())
-                        languages.add(normalise(language));
-                }
-            } catch (Exception | LinkageError unreachable) {
-                // The server isn't reachable now; the next look records it. Supernova's own finding stays in use.
+            // P47 (owner, 30 Nov; back on in 0.160.2): the owner's library is on SFTP with a matching .srt beside
+            // each video; the folder is listed once for all of them, on this background thread.
+            Set<String> beside = besideLanguages(uri);
+            if (beside == null) {
+                // The server can't be asked now: what was found last time stays.
+                languages.addAll(state(c).getStringSet("local:" + fileKey(video), Collections.emptySet()));
+                subtitles |= state(c).getBoolean("subs:" + fileKey(video), false);
+            } else {
+                subtitles |= !beside.isEmpty();
+                languages.addAll(beside);
+                languages.remove("");
             }
         }
         state(c)
@@ -439,16 +435,55 @@ public final class SubtitleDiscovery {
             .commit();
     }
 
-    /**
-     * P54 (owner, 3 Dec): held while SFTP playback failing on 0.158.16 is found. Listing a network folder for every
-     * video loaded while browsing is extra traffic on the same server the player needs, so it stays off until the
-     * cause is known; local folders keep it. Network videos fall back to Supernova's own finding.
-     */
-    static final boolean NETWORK_SIDECARS = false;
+    /** The languages of the subtitle files beside a network video ("" for one that doesn't say); null if unknown. */
+    static Set<String> besideLanguages(Uri uri) {
+        List<String> beside = NetworkSidecars.beside(uri);
+        if (beside == null)
+            return null;
+        String name = uri.getLastPathSegment() == null ? "" : uri.getLastPathSegment();
+        int dot = name.lastIndexOf('.');
+        String base = dot > 0 ? name.substring(0, dot) : name;
+        Set<String> languages = new TreeSet<>();
+        for (String sidecar : beside) {
+            String language = sidecarLanguage(base, sidecar);
+            if (language != null)
+                languages.add(language.isEmpty() ? "" : normalise(language));
+        }
+        return languages;
+    }
 
-    /** Whether the network sidecar listing runs for this video. Pure, for tests. */
+    /**
+     * P47: looked at just before Supernova would find one online, so a video already in the library counts too, not
+     * only a new one. What is found is kept for the badges and the next time. Not for the main thread.
+     */
+    static boolean besideCovers(Context c, Video video, String requested) {
+        if (!listsNetworkSidecars(video.getFileUri()))
+            return false;
+        Set<String> beside = besideLanguages(video.getFileUri());
+        if (beside == null || beside.isEmpty())
+            return false;
+        Set<String> all =
+            new TreeSet<>(state(c).getStringSet("local:" + fileKey(video), Collections.emptySet()));
+        all.addAll(beside);
+        all.remove("");
+        state(c)
+            .edit()
+            .putStringSet("local:" + fileKey(video), all)
+            .putBoolean("subs:" + fileKey(video), true)
+            .apply();
+        return covers(beside, requested);
+    }
+
+    /** A subtitle file's name. */
+    static final String SIDECAR = "(?i).*\\.(srt|vtt|ass|ssa|sub|idx)$";
+
+    /**
+     * Whether the video's folder is a network folder that can be listed. Held off in 0.158.17 while SFTP videos
+     * failed to open (P54); that was a second, out-of-date folder record (R14), not this listing. Pure, for tests.
+     */
     static boolean listsNetworkSidecars(Uri uri) {
-        return NETWORK_SIDECARS && uri != null && uri.getScheme() != null && !"file".equals(uri.getScheme());
+        return uri != null && uri.getScheme() != null
+            && uri.getScheme().matches("sftp|sshj|smb|smbj|ftp|ftps|webdav|webdavs");
     }
 
     /**
@@ -458,7 +493,7 @@ public final class SubtitleDiscovery {
     static String sidecarLanguage(String base, String sidecar) {
         if (sidecar == null || base == null || base.isEmpty())
             return null;
-        if (!sidecar.matches("(?i).*\\.(srt|vtt|ass|ssa|sub|idx)$"))
+        if (!sidecar.matches(SIDECAR))
             return null;
         if (!sidecar.startsWith(base + "."))
             return null;

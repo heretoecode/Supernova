@@ -273,7 +273,17 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   **Rows move only when the list next opens,** never under the remote: focus stays on the row just ticked. (Replaces
   "glides up into its place", 13 Nov.) Several studios or networks can be ticked, as genres can.
 - **Studio / Network icons (R94):** a network (the name a TV show is filed under) shows the TV icon, a film's studio
-  the building. Their logos stay on the polish list.
+  the building. **Their own logos (0.160.2, `library-filters-0158-25/tv/03` picture 6):** from TMDB, drawn white, in
+  a place 108 px wide at the row's left, so every name starts at the same spot; the TV or building icon sits in the
+  middle of that place where TMDB has no logo, or one that is a filled badge and would be a white block. Focused, the
+  logo turns black with the text.
+- **Hide spoilers (Settings › Library, off by default; 0.160.2):** an episode you haven't started has its own picture
+  blurred (Home's rows, Details' episodes, Search, the player's Episodes strip and Up Next) and its description
+  replaced by "Description hidden until you watch this episode." The show's artwork, titles, films and an episode you
+  have started stay as they are.
+- **Subtitles for the hard of hearing (Settings › Subtitles; 0.160.2):** Prefer · Avoid · Either (default). With
+  several subtitles in your language the player takes that kind, and Download subtitles lists it first (Avoid: last);
+  one made for the exact file stays at the top. It never leaves a video without subtitles.
 - **Search appears automatically when a choice list has more than 12 items** (grouped menus such as Sort excepted) (more than one screen), at the top, worded for
   the list ("Search countries", "Search services"); a list that grows past 12 (services come and go) gains it, one that
   shrinks loses it. OK opens the shared keyboard in its own matching panel beside the list; results filter live.

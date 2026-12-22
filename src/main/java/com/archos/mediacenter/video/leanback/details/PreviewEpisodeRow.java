@@ -102,7 +102,8 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler {
                         (ep.getDurationMs() > 0 ? ep.getDurationMs() / 60000 + " min" : "")
                             + (PreviewSeriesJourney.completed(ep) ? " · Watched" : ""),
                         ep.getPictureUri() != null ? ep.getPictureUri() : ep.getPreviewBackdrop(), true, ep.getId(),
-                        "details.episodes", "episode_still");
+                        "details.episodes", "episode_still",
+                        ep.getPictureUri() != null && HideSpoilers.hides(activity, ep));
                     card.setTag("episode:" + ep.getId());
                     card.progress.setProgress(
                         PreviewCardPresenter.progress(
@@ -142,7 +143,8 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler {
                                 : offers.isEmpty() ? "Unavailable"
                                                                                : offers.get(0).provider.name),
                     still.matches("/[A-Za-z0-9._-]+") ? Uri.parse("https://image.tmdb.org/t/p/w780" + still) : null,
-                    exact && !offers.isEmpty(), remote.optLong("id"), "details.episodes", "episode_still");
+                    exact && !offers.isEmpty(), remote.optLong("id"), "details.episodes", "episode_still",
+                    HideSpoilers.on(activity));
                 card.setTag("remote-episode:" + choice.season + ":" + choice.number);
                 if (exact && !offers.isEmpty()) {
                     StreamingRepository.Provider provider = offers.get(0).provider;

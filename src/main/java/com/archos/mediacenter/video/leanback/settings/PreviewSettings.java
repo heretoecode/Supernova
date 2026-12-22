@@ -462,6 +462,18 @@ public final class PreviewSettings {
         translate.setTitle("Also translate other languages");
         translate.setDefaultValue(true);
         categories.get("Advanced").addPreference(translate);
+        ListPreference hearing = new ListPreference(fragment.requireContext());
+        hearing.setKey(com.archos.mediacenter.video.player.HearingSubtitles.KEY);
+        hearing.setTitle("Subtitles for the hard of hearing");
+        hearing.setEntries(com.archos.mediacenter.video.player.HearingSubtitles.LABELS);
+        hearing.setEntryValues(com.archos.mediacenter.video.player.HearingSubtitles.VALUES);
+        hearing.setDefaultValue(com.archos.mediacenter.video.player.HearingSubtitles.EITHER);
+        categories.get("Advanced").addPreference(hearing);
+        SwitchPreferenceCompat spoilers = new SwitchPreferenceCompat(fragment.requireContext());
+        spoilers.setKey(com.archos.mediacenter.video.leanback.HideSpoilers.KEY);
+        spoilers.setTitle("Hide spoilers");
+        spoilers.setDefaultValue(false);
+        categories.get("Home & Discovery").addPreference(spoilers);
         for (String[] choice :
             new String[][] {
                 {

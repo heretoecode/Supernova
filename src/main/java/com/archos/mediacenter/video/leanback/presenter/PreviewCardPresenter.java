@@ -21,6 +21,7 @@ import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.diagnostics.ArtworkTrace;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.leanback.HideSpoilers;
 import com.archos.mediacenter.video.leanback.LibraryHealth;
 import com.archos.mediacenter.video.leanback.PreviewAccent;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
@@ -361,6 +362,8 @@ public final class PreviewCardPresenter extends Presenter {
         c.progress.setVisibility(View.GONE);
         Uri uri = null;
         boolean landscape = false;
+        // Settings › Library › Hide spoilers: only an episode's own picture is blurred, never the show's.
+        boolean spoiler = false;
         c.subtitle.setTextColor(0xffa4b6c7);
         if (item instanceof Box) {
             Box box = (Box) item;
@@ -393,6 +396,7 @@ public final class PreviewCardPresenter extends Presenter {
                     if ((style == Style.CONTINUE || style == Style.ROW || style == Style.LIST) && e.getPictureUri() != null) {
                         uri = e.getPictureUri();
                         landscape = true;
+                        spoiler = HideSpoilers.hides(c.getContext(), e);
                     }
                 }
                 if (style == Style.CONTINUE || style == Style.ROW || style == Style.LIST) {
@@ -426,6 +430,7 @@ public final class PreviewCardPresenter extends Presenter {
         if (c.preferredArtwork != null && (style == Style.CONTINUE || style == Style.ROW || style == Style.LIST)) {
             uri = c.preferredArtwork;
             landscape = true;
+            spoiler = false;
         }
         // D21: a poster whose kept file was replaced earlier goes straight to the replacement.
         uri = ArtworkRecovery.resolve(uri);
@@ -446,8 +451,10 @@ public final class PreviewCardPresenter extends Presenter {
             c.artworkGeneration++;
             c.image.setImageDrawable(null);
         }
-        if (uri != null && !uri.equals(c.requestedArtwork)) {
+        final boolean blurred = spoiler;
+        if (uri != null && (!uri.equals(c.requestedArtwork) || blurred != c.blurredArtwork)) {
             c.requestedArtwork = uri;
+            c.blurredArtwork = blurred;
             final int generation = ++c.artworkGeneration;
             c.artworkReady = false;
             final long mediaId = item instanceof Video ? ((Video) item).getId()
@@ -486,6 +493,7 @@ public final class PreviewCardPresenter extends Presenter {
             // P37 (c): a library poster whose picture arrives after its card fades in (Picasso fades only what
             // wasn't already in memory); other cards keep their instant swap.
             // R24: no fade for a poster that arrives within 100 ms of its card; only a genuinely late one fades.
+            HideSpoilers.guard(request, blurred);
             request.noPlaceholder();
             request.noFade();
             request.into(c.image, new Callback() {
@@ -522,6 +530,7 @@ public final class PreviewCardPresenter extends Presenter {
                             again.centerInside();
                         else
                             again.centerCrop();
+                        HideSpoilers.guard(again, blurred);
                         again.noPlaceholder().noFade().into(c.image, new Callback() {
                             @Override
                             public void onSuccess() {
@@ -603,7 +612,11 @@ public final class PreviewCardPresenter extends Presenter {
         int width = PreviewDialog.dp(context, Card.ROW_WIDTH_DP);
         int height = PreviewDialog.dp(context, Card.ROW_PICTURE_DP);
         Uri card = CardPosters.request(uri, width, height);
-        rowRequest(card, width, height, !landscape[0]).priority(Picasso.Priority.LOW).fetch();
+        boolean spoiler = entry.backdrop == null && entry.media instanceof Episode
+            && ((Episode) entry.media).getPictureUri() != null && HideSpoilers.hides(context, entry.media);
+        HideSpoilers.guard(rowRequest(card, width, height, !landscape[0]), spoiler)
+            .priority(Picasso.Priority.LOW)
+            .fetch();
     }
 
     /**

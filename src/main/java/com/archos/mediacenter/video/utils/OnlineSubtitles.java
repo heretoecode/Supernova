@@ -125,7 +125,8 @@ public final class OnlineSubtitles {
                                    : result != OpenSubtitlesApiHelper.RESULT_CODE_OK ? UNREACHABLE : null;
             return new Found(new ArrayList<>(), why, title);
         }
-        return new Found(results, null, title);
+        String hearing = com.archos.mediacenter.video.player.HearingSubtitles.choice(context);
+        return new Found(com.archos.mediacenter.video.player.HearingSubtitles.order(hearing, results), null, title);
     }
 
     /** "No English subtitles found online" (R213): the one quiet line when a search finds nothing. */

@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.Uri;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
+import com.archos.mediacenter.video.leanback.HideSpoilers;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.leanback.PreviewVariants;
 import java.util.ArrayList;
@@ -26,9 +27,17 @@ public final class PlaybackEpisodes
         public final long durationMs;
         public final long resumeMs;
         public final boolean watched;
+        /** Settings › Library › Hide spoilers: its picture is blurred while another episode plays. */
+        public final boolean spoiler;
 
         Item(Episode episode)
         {
+            this(episode, false);
+        }
+
+        Item(Episode episode, boolean spoiler)
+        {
+            this.spoiler = spoiler;
             id = episode.getId();
             number = episode.getEpisodeNumber();
             title = episode.getEpisodeName();
@@ -64,7 +73,8 @@ public final class PlaybackEpisodes
         List<Item> result = new ArrayList<>();
         for (List<Episode> choices : groups.values())
         {
-            result.add(new Item((Episode)PreviewVariants.choose(context, choices)));
+            Episode episode = (Episode)PreviewVariants.choose(context, choices);
+            result.add(new Item(episode, HideSpoilers.hides(context, episode)));
         }
         return Collections.unmodifiableList(result);
     }

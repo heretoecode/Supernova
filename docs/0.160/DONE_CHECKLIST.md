@@ -29,3 +29,12 @@ render: the rows are "not proven" by a picture and proven by their tests.
 | Old build and signing scripts out; the signing gate asks for every tooling test that is left | — | — | not proven (used at this version's signing) |
 | The reformat queue is empty: the last 104 files have one statement per line | `tools/test_code_layout.py` | — | not proven (layout only, checked token by token with `tools/check_format_only.py`) |
 | Ratchets lowered: warnings and the giant files | `tools/test_ratchets.py` | — | not proven (numbers in `docs/0.159/RATCHETS.json`) |
+
+# 0.160.2 done checklist (BRIEF_FESTIVE_RUN, "If usage remains after 0.160.1")
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| R94 — Studio / Network: TMDB's logos in white, the TV or building icon where there is none | `R94StudioLogosTest.theListShowsLogosAndKeepsTheIconsWhereThereIsNone`, `R94StudioLogosTest.aLogoIsDrawnWhiteWithoutItsEmptyEdges`, `R94StudioLogosTest.aFilledBadgeOrAnEmptyPictureIsNoLogo`, `R94StudioLogosTest.theAddressesComeFromTheDetailsAlreadyKept` | `r94-studio-logos` | done (made-up logos; real ones need TMDB) |
+| P47 — Subtitle files beside network videos found again, one listing per folder, none while a video plays | `P47SidecarFirstTest.aFolderIsListedOnceForAllItsEpisodes`, `P47SidecarFirstTest.nothingIsListedWhileAVideoPlays`, `P47SidecarFirstTest.aServerThatDoesNotAnswerIsNotAskedForEveryEpisode` | — | not proven (tested with a pretend server; needs a play from a real network folder) |
+| Subtitles for the hard of hearing: Prefer · Avoid · Either | `SubtitleTrackSelectionPolicyTest.hardOfHearingPreferAvoidEitherPicksTheTrack`, `HearingSubtitlesTest.theKindYouWantIsFirstOnlineAndThisFilesOwnStaysOnTop` | `settings-pair-03-subtitles` | done |
+| Hide spoilers: pictures blurred, descriptions hidden | `HideSpoilersTest.onlyAnEpisodeYouHaveNotStartedIsHidden`, `HideSpoilersTest.theEpisodesPageHidesItsStory`, `HideSpoilersTest.thePictureKeepsItsColoursButNoDetail` | `settings-pair-07-library`, `hide-spoilers-episode-page`, `hide-spoilers-before-and-after` | done |

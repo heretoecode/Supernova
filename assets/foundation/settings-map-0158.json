@@ -141,6 +141,20 @@
    "destination": "Audio & Subtitles",
    "subsection": "Downloading",
    "disposition": "Owner, 27 Nov 2026 (SETTINGS.md round 2): OpenSubtitles (signed out › the sign-in page `05b`; signed in › the account panel `05c`) in Subtitles › Downloading"
+  },
+  {
+   "id": "N15821",
+   "key": "supernova_sdh_subtitles",
+   "destination": "Audio & Subtitles",
+   "subsection": "When To Show",
+   "disposition": "Owner, approved 27 Nov 2026 (`settings-v3/tv/03`), built in 0.160.2: Subtitles for the hard of hearing (Prefer · Avoid · Either, default Either) in Subtitles › When To Show"
+  },
+  {
+   "id": "N15822",
+   "key": "supernova_hide_spoilers",
+   "destination": "Library & Home",
+   "subsection": "Your Library",
+   "disposition": "Owner, approved 27 Nov 2026 (`settings-v3/tv/07`), built in 0.160.2: Hide spoilers (off by default) in Library › Your Library"
   }
  ]
 }

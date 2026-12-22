@@ -343,7 +343,7 @@ Shield; the bugs found are fixed along the way, in the next build, ahead of new 
    matches, local import notifications. First check NOVA for newer releases (CLAUDE.md).
    **NOVA's newest releases (Dec 2026, incl. FFmpeg and other library updates): held until the 0.158.21–0.158.24
    run is done (owner, 9 Dec); then checked and planned, here or in their own build.**
-3. P47's subtitle listing for network folders back on, once SFTP playback is sound (held out in 0.158.17).
+3. P47's subtitle listing for network folders: back on in 0.160.2, one listing per folder, never while a video plays.
 4. **Bug hunt (P43),** over everything, after the clean-out, speed work and NOVA fixes. **Order confirmed (owner, 10 Dec): last, in
    0.160**, not before the performance pass as first noted on 30 Nov, so it hunts the finished code.
 5. **Library spring clean (P51),** last.

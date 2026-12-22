@@ -505,9 +505,6 @@ is ever wanted back.
   Claude's notes: two badges per poster may crowd the artwork; availability changes weekly and by region, so an
   always-on badge goes stale; a lighter version shows the logo only while a Streaming services filter is on.
 
-- **Subtitles for the hard of hearing (SDH: Prefer · Avoid · Either) and Hide spoilers (Settings, approved 27 Nov):
-  parked by the owner, 3 Dec,** until after 0.160 (stability first). Designs: SETTINGS.md, `settings-v3/tv/03`–`10`.
-
 - **Claude's suggestions for the owner's setup (owner, 3 Dec: parked; 1–4 candidates for 0.159's performance pass,
   as they sit in the same connection code as the shared pool):**
   1. **Fall back to another copy:** when a source doesn't answer, offer the other copy ("Seedbox isn't answering:

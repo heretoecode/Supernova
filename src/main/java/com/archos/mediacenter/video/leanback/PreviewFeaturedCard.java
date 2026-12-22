@@ -95,6 +95,8 @@ final class PreviewFeaturedCard extends FrameLayout {
                                             : "";
         if (plot == null)
             plot = "";
+        if (entry != null && entry.media instanceof Video)
+            plot = HideSpoilers.description(c, (Video) entry.media, plot);
         TextView synopsis = text(plot, 16);
         // The description on two lines; no tagline anywhere (owner, 13 Nov 2026; RULES §14).
         HeroText.styleDescription(synopsis);

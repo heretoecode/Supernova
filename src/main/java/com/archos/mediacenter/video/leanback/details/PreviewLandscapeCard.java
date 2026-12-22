@@ -64,6 +64,12 @@ final class PreviewLandscapeCard extends LinearLayout {
     }
 
     void bind(String name, String detail, Uri art, boolean localIndicator, long media, String surface, String type) {
+        bind(name, detail, art, localIndicator, media, surface, type, false);
+    }
+
+    /** {@code spoiler}: the picture is blurred (Settings › Library › Hide spoilers). */
+    void bind(String name, String detail, Uri art, boolean localIndicator, long media, String surface, String type,
+              boolean spoiler) {
         title.setText(name);
         metadata.setText(detail);
         metadata.setVisibility(detail == null || detail.isEmpty() ? GONE : VISIBLE);
@@ -77,7 +83,7 @@ final class PreviewLandscapeCard extends LinearLayout {
         image.setImageDrawable(null);
         if (art != null)
             ArtworkRequest.load(image, art, media, surface, type,
-                Picasso.get().load(art).resize(dp(352), dp(198)).centerCrop().noFade());
+                HideSpoilers.guard(Picasso.get().load(art).resize(dp(352), dp(198)).centerCrop().noFade(), spoiler));
         setContentDescription(name + (detail == null ? "" : " · " + detail));
     }
 
