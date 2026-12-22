@@ -17,6 +17,7 @@ import com.archos.mediacenter.video.leanback.files.ConnectionFormPage;
 import com.archos.mediacenter.video.leanback.files.DeviceLine;
 import com.archos.mediacenter.video.leanback.files.FilesPage;
 import com.archos.mediacenter.video.leanback.files.FilesPageData;
+import com.archos.mediacenter.video.leanback.files.FoldersPicker;
 import com.archos.mediacenter.video.leanback.settings.BackupFolder;
 import com.archos.mediacenter.video.leanback.settings.BackupRows;
 import com.archos.mediacenter.video.leanback.settings.FolderChooser;
@@ -38,7 +39,7 @@ import java.util.Map;
  */
 public final class OnboardingPage extends FrameLayout
 {
-    static final String FOLDERS_TITLE = "Choose a folder for your videos";
+    static final String FOLDERS_TITLE = "Choose folders for your videos";
     private static final String NEEDS_ACCESS = "Needs access to your files first";
     /** How often the backups folder is looked at while its list is on screen. */
     private static final long WATCH_MS = 2000;
@@ -280,11 +281,15 @@ public final class OnboardingPage extends FrameLayout
     {
         views.step(steps().screen().label(), "Access to your files",
                    "Supernova asks once, so it can play, copy and delete your videos and read your backups without "
-                       + "Android asking each time. Android shows one screen of its own: switch Supernova on, then "
-                       + "press Back.");
-        views.buttonsFrom(235);
+                       + "Android asking each time.");
+        views.stepsFrom(200);
+        views.oneStep(OnboardingViews.bold("Press ", "Allow access", ": Android opens its own page for Supernova."));
+        views.oneStep(OnboardingViews.bold("Turn on its one switch, ", "Allow access to manage all files", "."));
+        views.oneStep(OnboardingViews.bold("Press ", "Back", ": you come straight back here for step 2."));
+        views.buttonsFrom(310);
         views.button("allow", "shield", "Allow access", this::askForAccess);
         views.button("not_now", "skip", "Not now", this::accessAnswered);
+        views.soft("Not now is fine: a folder on this device will ask again when you open it.", 15);
     }
 
     private void askForAccess()
@@ -347,15 +352,16 @@ public final class OnboardingPage extends FrameLayout
         views.rowsFrom(190);
         List<File> here = places.on(null, tops);
         folderRow("device", "internal-storage", "Folders on this device", "Choose folders", here, null, allowed,
-                  use -> FolderChooser.show(context, FOLDERS_TITLE, null, use));
+                  () -> pick("device", "This device", android.os.Environment.getExternalStorageDirectory(), null, here));
         for (int i = 0; i < drives.size(); i++)
         {
             FilesPage.Device drive = drives.get(i);
             File top = tops.get(i);
             String kind = drive.kind.isEmpty() ? "USB drive" : drive.kind;
             String line = drive.totalBytes > 0 ? kind + " · " + DeviceLine.size(drive.totalBytes) : kind;
-            folderRow("drive:" + drive.path, "usbdrive", drive.name, line, places.on(top, tops), top, allowed,
-                      use -> FolderChooser.showDrive(context, FOLDERS_TITLE, top, drive.name, use));
+            List<File> chosen = places.on(top, tops);
+            folderRow("drive:" + drive.path, "usbdrive", drive.name, line, chosen, top, allowed,
+                      () -> pick("drive:" + drive.path, drive.name, top, "Use the whole drive", chosen));
         }
         for (FilesPage.Connection server : places.servers)
         {
@@ -363,7 +369,7 @@ public final class OnboardingPage extends FrameLayout
             String line = OnboardingWords.server(kind, folderNames(server),
                                                  !steps().addedHere.contains(OnboardingPlaces.key(server.root)));
             views.row("server:" + server.root, icon(kind), server.name, line, null, OnboardingViews.TICK,
-                      () -> openForm(server.root, server.name));
+                      () -> serverFolders(server));
         }
         views.row("add_server", "plus", "Add a server", "Computer or NAS, WebDAV, SFTP or FTP", null,
                   OnboardingViews.OPENS, () -> openForm(null, null));
@@ -389,64 +395,64 @@ public final class OnboardingPage extends FrameLayout
         return "WebDAV".equals(kind) ? "cloud" : "integration";
     }
 
-    private interface Picker
-    {
-        void pick(java.util.function.Consumer<File> use);
-    }
-
-    /** A place on this device: its folders once chosen (ticked); without access, OK asks for it again. */
+    /** A place on this device: how much of it is used once chosen (ticked); without access, OK asks for it again. */
     private void folderRow(String tag, String icon, String name, String line, List<File> chosen, File drive,
-                           boolean allowed, Picker picker)
+                           boolean allowed, Runnable picker)
     {
-        String second = !allowed ? NEEDS_ACCESS : chosen.isEmpty() ? line : OnboardingPlaces.names(chosen, drive);
-        Runnable add = () -> picker.pick(folder -> {
-            wanted = tag;
-            boolean kept = OnboardingPlaces.add(getContext(), folder);
-            show();
-            focusFirst();
-            views.say(kept ? "" : "That folder could not be added just now. Try again.");
-        });
+        String second = !allowed ? NEEDS_ACCESS : chosen.isEmpty() ? line : OnboardingPlaces.count(chosen, drive);
         views.row(tag, icon, name, second, null,
                   allowed && !chosen.isEmpty() ? OnboardingViews.TICK : OnboardingViews.OPENS, () -> {
                       wanted = tag;
-                      if (!allowed)
+                      if (allowed)
                       {
-                          askForAccess();
-                      }
-                      else if (chosen.isEmpty())
-                      {
-                          add.run();
+                          picker.run();
                       }
                       else
                       {
-                          chosenFolders(name, chosen, drive, add);
+                          askForAccess();
                       }
                   });
     }
 
-    /** OK on a place already chosen: another folder, or one of them left out again. */
-    private void chosenFolders(String name, List<File> chosen, File drive, Runnable add)
+    /** The one folder picker on this device or a drive; what is ticked there comes back as "2 folders". */
+    private void pick(String tag, String name, File top, String whole, List<File> chosen)
     {
-        List<String> labels = new ArrayList<>();
-        List<String> icons = new ArrayList<>();
-        labels.add("Add another folder");
-        icons.add("plus");
-        for (File folder : chosen)
+        List<Uri> before = OnboardingPlaces.places(chosen);
+        FoldersPicker.show(getContext(), FOLDERS_TITLE, name, Uri.fromFile(top), whole, "usbdrive", before,
+                           now -> picked(tag, before, now));
+    }
+
+    /** OK on a server: its own folders, to change which are used. Taking it away stays in Files. */
+    private void serverFolders(FilesPage.Connection server)
+    {
+        List<Uri> before = OnboardingPlaces.used(server);
+        String key = OnboardingPlaces.key(server.root);
+        Uri top = steps().serverTops.computeIfAbsent(key, first -> OnboardingPlaces.top(server));
+        String tag = "server:" + server.root;
+        wanted = tag;
+        FoldersPicker.show(getContext(), "Choose the folders to use on " + server.name, server.name, top,
+                           "Use the whole server", icon(OnboardingPlaces.kind(server.root)), before, now -> {
+                               if (now.isEmpty())
+                               {
+                                   views.say("To take a server away, use Files.");
+                                   return;
+                               }
+                               picked(now.contains(server.root) ? tag : "server:" + now.get(0), before, now);
+                           });
+    }
+
+    private void picked(String tag, List<Uri> before, List<Uri> now)
+    {
+        boolean kept = OnboardingPlaces.use(getContext(), before, now);
+        Diagnostics.event("onboarding_folders", "used", now.size(), "before", before.size(), "kept", kept);
+        wanted = tag;
+        show();
+        if (findViewWithTag(tag) == null)
         {
-            labels.add("Leave out " + OnboardingPlaces.names(Collections.singletonList(folder), drive));
-            icons.add("discard");
+            wanted = null;
         }
-        PreviewDialog.choose(getContext(), name, labels.toArray(new String[0]), icons.toArray(new String[0]), 0,
-                             index -> {
-                                 if (index == 0)
-                                 {
-                                     add.run();
-                                     return;
-                                 }
-                                 OnboardingPlaces.remove(getContext(), chosen.get(index - 1));
-                                 show();
-                                 focusFirst();
-                             });
+        focusFirst();
+        views.say(kept ? "" : "Those folders could not be kept just now. Try again.");
     }
 
     /** Files' own connection form, over the step; saved or left with Back, it returns here. */

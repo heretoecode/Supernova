@@ -13,7 +13,7 @@ final class DiagnosticFeatures
 
     static String all(List<JSONObject> window)
     {
-        return settingUp(window);
+        return settingUp(window) + traktRows(window);
     }
 
     /** Setting Supernova up on Home: the way taken, and how it ended or where it was left. */
@@ -63,6 +63,58 @@ final class DiagnosticFeatures
                 .append(when).append('\n');
         if (problems > 0)
             text.append("  Problems: ").append(problems).append(" · FINDING\n");
+        return text.append('\n').toString();
+    }
+
+    /** Home's Trakt list rows: the daily checks, how the last one ended, and what Trakt didn't answer. */
+    static String traktRows(List<JSONObject> window)
+    {
+        int checks = 0;
+        int failed = 0;
+        int unread = 0;
+        int chosen = 0;
+        JSONObject last = null;
+        for (JSONObject record : window)
+        {
+            switch (record.optString("event"))
+            {
+                case "trakt_row_checked" ->
+                {
+                    checks++;
+                    last = record;
+                }
+                case "trakt_row_failed" ->
+                {
+                    failed++;
+                    last = record;
+                }
+                case "trakt_lists_unread", "trakt_list_unread" -> unread++;
+                case "trakt_list_chosen" -> chosen++;
+                default ->
+                {
+                }
+            }
+        }
+        if (checks + failed + unread + chosen == 0)
+            return "Trakt list rows: none checked since the last report\n\n";
+        StringBuilder text = new StringBuilder("Trakt list rows\n  Checks: ").append(checks + failed);
+        if (failed > 0)
+            text.append(", of which ").append(failed).append(" failed");
+        text.append('\n');
+        if (last != null)
+        {
+            String when = DiagnosticReportWindow.when(last.optLong("utc_ms"));
+            text.append("  Last one ").append(when).append(": ");
+            if (last.has("reason"))
+                text.append("failed (").append(last.optString("reason")).append(") · FINDING\n");
+            else
+                text.append(last.optInt("found")).append(" of ").append(last.optInt("looked"))
+                    .append(" titles on your services\n");
+        }
+        if (chosen > 0)
+            text.append("  Lists chosen in the window: ").append(chosen).append('\n');
+        if (unread > 0)
+            text.append("  Times Trakt didn't answer the window: ").append(unread).append('\n');
         return text.append('\n').toString();
     }
 }

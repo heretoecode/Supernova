@@ -58,7 +58,14 @@ public final class TraktLists
         String read(Context context, String path) throws Exception;
     }
 
+    /** Your own lists ({@code list} 0), or what is on one of them; a test puts its own in its place. */
+    interface Yours
+    {
+        Trakt.Result read(Context context, long list);
+    }
+
     static volatile Source source = StreamingRepository::traktText;
+    static volatile Yours signedIn = TraktLists::askAsYou;
 
     private TraktLists()
     {
@@ -87,10 +94,16 @@ public final class TraktLists
         return named(ask(context, "search/list?query=" + words + "&page=1&limit=" + GROUP));
     }
 
+    private static Trakt.Result askAsYou(Context context, long list)
+    {
+        Trakt trakt = new Trakt(context);
+        return list == 0 ? trakt.getLists(0) : trakt.getListContent(0, list);
+    }
+
     /** Your own lists, with the sign-in Settings › Services › Trakt keeps. */
     public static List<Named> yours(Context context) throws IOException
     {
-        Trakt.Result answer = new Trakt(context).getLists(0);
+        Trakt.Result answer = signedIn.read(context, 0);
         if (answer == null || answer.status != Trakt.Status.SUCCESS || !(answer.obj instanceof List))
         {
             throw new IOException("Your lists couldn't be read");
@@ -140,7 +153,7 @@ public final class TraktLists
 
     private static void yours(Context context, long id, List<Title> titles, Set<String> seen) throws IOException
     {
-        Trakt.Result answer = new Trakt(context).getListContent(0, id);
+        Trakt.Result answer = signedIn.read(context, id);
         if (answer == null || answer.status != Trakt.Status.SUCCESS || !(answer.obj instanceof List))
         {
             throw new IOException("Your list couldn't be read");

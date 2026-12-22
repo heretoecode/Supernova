@@ -33,39 +33,55 @@ public final class FileAccess
 
     public static boolean allowed(Context context)
     {
-        if (hasScreen(context))
+        if (wholeAccess() && Environment.isExternalStorageManager())
         {
-            return Environment.isExternalStorageManager();
+            return true;
         }
-        return ContextCompat.checkSelfPermission(context, permission()) == PackageManager.PERMISSION_GRANTED;
+        return (!wholeAccess() || !opens(context, screen(context)))
+            && ContextCompat.checkSelfPermission(context, permission()) == PackageManager.PERMISSION_GRANTED;
     }
 
     /** Opens Android's screen, or its question; false when neither could be shown. */
     static boolean ask(Activity activity)
     {
         PermissionChecker.askedElsewhere(activity);
-        if (hasScreen(activity))
+        if (!wholeAccess())
+        {
+            ActivityCompat.requestPermissions(activity, new String[] {permission()}, REQUEST);
+            return true;
+        }
+        // A device without the one-switch page has Supernova's own page in Android's settings, where the switch is too.
+        for (Intent page : new Intent[] {screen(activity), information(activity)})
         {
             try
             {
-                activity.startActivity(screen(activity));
+                activity.startActivity(page);
                 return true;
             }
             catch (ActivityNotFoundException | SecurityException refused)
             {
                 Diagnostics.error("onboarding_access_screen_refused", refused);
-                return false;
             }
         }
-        ActivityCompat.requestPermissions(activity, new String[] {permission()}, REQUEST);
-        return true;
+        return false;
     }
 
-    private static boolean hasScreen(Context context)
+    /** This Android keeps access to all files behind a switch of its own. */
+    private static boolean wholeAccess()
     {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-            && CustomApplication.isManageExternalStoragePermissionInManifest()
-            && screen(context).resolveActivity(context.getPackageManager()) != null;
+            && CustomApplication.isManageExternalStoragePermissionInManifest();
+    }
+
+    private static boolean opens(Context context, Intent page)
+    {
+        return page.resolveActivity(context.getPackageManager()) != null;
+    }
+
+    private static Intent information(Context context)
+    {
+        return new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                          Uri.parse("package:" + context.getPackageName()));
     }
 
     private static Intent screen(Context context)

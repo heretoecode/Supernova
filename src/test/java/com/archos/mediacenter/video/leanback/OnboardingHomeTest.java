@@ -222,6 +222,59 @@ public class OnboardingHomeTest
     }
 
     @Test
+    public void foldersOnThisDeviceAreTickedInTheOnePicker() throws Exception
+    {
+        allowAccess();
+        File device = android.os.Environment.getExternalStorageDirectory();
+        assertTrue(new File(device, "Films").mkdirs());
+        assertTrue(new File(device, "TV Shows").mkdirs());
+        open();
+        press("start");
+        press("device");
+        Dialog picker = pickerOpened();
+        assertNull("The whole of this device is never offered",
+                   PreviewPagesTest.findText(picker.getWindow().getDecorView(), "Use the whole drive"));
+        tick(picker, "Films   ›");
+        tick(picker, "TV Shows   ›");
+        Review0158Fixture.saveWithDialog(navigation, "onboarding-03-folders");
+        tick(picker, "Add 2 folders");
+        settle();
+        assertFalse(picker.isShowing());
+        assertEquals("Back on the same row", "device", focused());
+        View row = pages.findViewWithTag("device");
+        assertNotNull(PreviewPagesTest.findText(row, "2 folders"));
+        assertNotNull(row.findViewWithTag("onboarding.tick"));
+        assertTrue("Nothing is scanned until Finish", Onboarding.holdsScanning());
+        assertFalse(SupernovaLibraryPolicy.configured(app));
+    }
+
+    private Dialog pickerOpened() throws Exception
+    {
+        long until = System.currentTimeMillis() + 10_000;
+        while (System.currentTimeMillis() < until)
+        {
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            Dialog latest = ShadowDialog.getLatestDialog();
+            if (latest != null && latest.isShowing()
+                && PreviewPagesTest.findText(latest.getWindow().getDecorView(), "Add") != null)
+            {
+                return latest;
+            }
+            Thread.sleep(10);
+        }
+        throw new AssertionError("The folder picker never opened");
+    }
+
+    private static void tick(Dialog picker, String words)
+    {
+        View found = PreviewPagesTest.findText(picker.getWindow().getDecorView(), words);
+        assertNotNull(words, found);
+        View row = found.isFocusable() ? found : (View) found.getParent();
+        assertTrue(words, row.performClick());
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    @Test
     public void backOnWelcomeLeavesItToHome()
     {
         open();

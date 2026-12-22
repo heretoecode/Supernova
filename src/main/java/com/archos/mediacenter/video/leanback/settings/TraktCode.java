@@ -33,6 +33,30 @@ public final class TraktCode
         void signedIn(String user);
     }
 
+    /** Trakt's side of it; a test puts its own in its place. */
+    interface Service
+    {
+        Trakt.deviceCode code() throws Exception;
+
+        /** Null while it hasn't been confirmed yet. */
+        Trakt.accessToken confirmed(String device) throws Exception;
+    }
+
+    static volatile Service service = new Service()
+    {
+        @Override
+        public Trakt.deviceCode code() throws Exception
+        {
+            return Trakt.generateDeviceCode();
+        }
+
+        @Override
+        public Trakt.accessToken confirmed(String device) throws Exception
+        {
+            return Trakt.exchangeDeviceCodeForAccessToken(device);
+        }
+    };
+
     private final Context context;
     private final SharedPreferences prefs;
     private final Face face;
@@ -67,7 +91,7 @@ public final class TraktCode
             String problem = null;
             try
             {
-                made = Trakt.generateDeviceCode();
+                made = service.code();
             }
             catch (Trakt.AccountLockedError locked)
             {
@@ -121,7 +145,7 @@ public final class TraktCode
                 Trakt.accessToken token = null;
                 try
                 {
-                    token = Trakt.exchangeDeviceCodeForAccessToken(device);
+                    token = service.confirmed(device);
                 }
                 catch (Exception notYet)
                 {

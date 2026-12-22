@@ -50,6 +50,7 @@ final class OnboardingViews
     private LinearLayout rows;
     private FadeBands.List list;
     private LinearLayout buttons;
+    private LinearLayout numbered;
     private TextView said;
     private TextView intro;
     private TextView figure;
@@ -75,6 +76,7 @@ final class OnboardingViews
         intro = null;
         figure = null;
         bar = null;
+        numbered = null;
         takesFocus.clear();
     }
 
@@ -134,6 +136,35 @@ final class OnboardingViews
         intro.setLineSpacing(dp(3), 1f);
         intro.setTag("onboarding.intro");
         at(intro, 153);
+    }
+
+    void stepsFrom(float top)
+    {
+        numbered = new LinearLayout(context);
+        numbered.setOrientation(LinearLayout.VERTICAL);
+        numbered.setTag("onboarding.how");
+        at(numbered, top);
+    }
+
+    /** The next numbered line of how to do it: its number in a thin circle, then the words. */
+    void oneStep(CharSequence words)
+    {
+        LinearLayout line = new LinearLayout(context);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        TextView number = text(String.valueOf(numbered.getChildCount() + 1), 12, Color.WHITE);
+        number.setTypeface(SupernovaStyle.LABEL);
+        number.setGravity(Gravity.CENTER);
+        number.setIncludeFontPadding(false);
+        GradientDrawable ring = box(Color.TRANSPARENT, 11.5f);
+        ring.setStroke(Math.max(1, Math.round(1.5f * context.getResources().getDisplayMetrics().widthPixels / 1920f)),
+                       0xBFFFFFFF);
+        number.setBackground(ring);
+        line.addView(number, new LinearLayout.LayoutParams(dp(23), dp(23)));
+        TextView what = text(words, 15, Color.WHITE);
+        what.setIncludeFontPadding(false);
+        what.setPadding(dp(11), 0, 0, 0);
+        line.addView(what);
+        numbered.addView(line, new LinearLayout.LayoutParams(-1, dp(32)));
     }
 
     private void at(View view, float top)
@@ -349,6 +380,14 @@ final class OnboardingViews
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
         size.topMargin = dp(gap);
         column.addView(note, size);
+    }
+
+    /** A soft line under the buttons. */
+    void soft(String words, float gap)
+    {
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
+        size.topMargin = dp(gap);
+        column.addView(text(words, 13, SupernovaStyle.TEXT_SECONDARY), size);
     }
 
     void below(String words, float gap)

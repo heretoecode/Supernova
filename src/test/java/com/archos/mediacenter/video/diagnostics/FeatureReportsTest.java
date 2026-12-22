@@ -70,4 +70,30 @@ public class FeatureReportsTest
         assertEquals("Setting Supernova up: not used since the last report\n\n",
                      DiagnosticFeatures.settingUp(Collections.singletonList(record("playback_begin"))));
     }
+
+    @Test
+    public void traktRowsSayHowTheLastCheckEnded()
+    {
+        String text = DiagnosticFeatures.traktRows(Arrays.asList(
+            record("trakt_list_chosen", "titles", 48, "yours", false),
+            record("trakt_lists_unread", "group", "popular", "reason", "SocketTimeoutException"),
+            record("trakt_row_failed", "reason", "UnknownHostException"),
+            record("trakt_row_checked", "looked", 48, "found", 21)));
+        assertTrue(text, text.contains("Checks: 2, of which 1 failed"));
+        assertTrue(text, text.contains(": 21 of 48 titles on your services"));
+        assertTrue(text, text.contains("Lists chosen in the window: 1"));
+        assertTrue(text, text.contains("Times Trakt didn't answer the window: 1"));
+        assertFalse("A later check went well", text.contains("FINDING"));
+    }
+
+    @Test
+    public void aLastCheckThatFailedIsAFinding()
+    {
+        String text = DiagnosticFeatures.traktRows(Arrays.asList(
+            record("trakt_row_checked", "looked", 48, "found", 21),
+            record("trakt_row_failed", "reason", "UnknownHostException")));
+        assertTrue(text, text.contains("failed (UnknownHostException) · FINDING"));
+        assertEquals("Trakt list rows: none checked since the last report\n\n",
+                     DiagnosticFeatures.traktRows(Collections.singletonList(record("playback_begin"))));
+    }
 }

@@ -10,11 +10,13 @@ import com.archos.mediacenter.video.leanback.filebrowsing.BrowserSelection;
 import com.archos.mediacenter.video.leanback.files.ConnectionLine;
 import com.archos.mediacenter.video.leanback.files.FilesPage;
 import com.archos.mediacenter.video.leanback.files.FilesPageData;
+import com.archos.mediacenter.video.leanback.files.FoldersPicker;
 import com.archos.mediacenter.video.leanback.files.LibraryChanges;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -80,25 +82,104 @@ final class OnboardingPlaces
         return folder.equals(drive) || folder.getPath().startsWith(drive.getPath() + "/");
     }
 
-    /** "Movies, TV Shows"; a whole drive is "The whole drive". */
-    static String names(List<File> folders, File drive)
+    /** "2 folders", "Whole drive"; empty while none is chosen. */
+    static String count(List<File> folders, File drive)
     {
-        List<String> names = new ArrayList<>();
+        if (folders.isEmpty())
+        {
+            return "";
+        }
+        if (folders.contains(drive))
+        {
+            return "Whole drive";
+        }
+        return folders.size() + (folders.size() == 1 ? " folder" : " folders");
+    }
+
+    static List<Uri> places(List<File> folders)
+    {
+        List<Uri> places = new ArrayList<>();
         for (File folder : folders)
         {
-            names.add(folder.equals(drive) ? "The whole drive" : folder.getName());
+            places.add(Uri.fromFile(folder));
         }
-        return String.join(", ", names);
+        return places;
     }
 
-    static boolean add(Context context, File folder)
+    /** What the picker brought back, in place of what was used there before; false when it could not be kept. */
+    static boolean use(Context context, List<Uri> before, List<Uri> now)
     {
-        return LibraryChanges.apply(context, selection -> selection.include(Uri.fromFile(folder)));
+        return LibraryChanges.apply(context, selection -> {
+            Set<String> stay = new HashSet<>();
+            for (Uri place : now)
+            {
+                stay.add(BrowserSelection.canonical(place));
+            }
+            for (Uri place : before)
+            {
+                if (!stay.contains(BrowserSelection.canonical(place)))
+                {
+                    selection.remove(place);
+                }
+            }
+            for (Uri place : now)
+            {
+                selection.include(place);
+            }
+        });
     }
 
-    static boolean remove(Context context, File folder)
+    /**
+     * Where a server's folders are looked for: the address it was signed in to, when everything used is inside it;
+     * else the nearest folder that holds them all.
+     */
+    static Uri top(FilesPage.Connection server)
     {
-        return LibraryChanges.apply(context, selection -> selection.remove(Uri.fromFile(folder)));
+        List<Uri> used = used(server);
+        try
+        {
+            NetworkCredentialsDatabase.Credential login =
+                NetworkCredentialsDatabase.getInstance().getCredential(server.root.toString());
+            Uri address = login == null ? null : Uri.parse(login.getUriString());
+            if (address != null && holds(address, used))
+            {
+                return address;
+            }
+        }
+        catch (RuntimeException unavailable)
+        {
+            // No saved sign-ins to ask: the folders themselves say where to look.
+        }
+        Uri top = used.get(0);
+        while (!holds(top, used) && !top.getPathSegments().isEmpty())
+        {
+            top = FoldersPicker.parent(top);
+        }
+        return top;
+    }
+
+    static List<Uri> used(FilesPage.Connection server)
+    {
+        List<Uri> used = new ArrayList<>(server.folders);
+        used.removeIf(folder -> folder == null);
+        if (used.isEmpty())
+        {
+            used.add(server.root);
+        }
+        return used;
+    }
+
+    private static boolean holds(Uri top, List<Uri> folders)
+    {
+        String key = BrowserSelection.canonical(top);
+        for (Uri folder : folders)
+        {
+            if (!BrowserSelection.contains(key, BrowserSelection.canonical(folder)))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** "SFTP". */

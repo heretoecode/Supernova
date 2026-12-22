@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback.onboarding;
 
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 
 import androidx.preference.PreferenceManager;
 
@@ -12,8 +13,10 @@ import com.archos.mediaprovider.ArchosMediaIntent;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediaprovider.video.VideoStoreImportService;
 
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -73,6 +76,8 @@ public final class Onboarding
     private long finishedAt;
     /** The servers signed in to, or added, on these pages (the rest were "Added in Files"). */
     final Set<String> addedHere = new LinkedHashSet<>();
+    /** Where each server's folders were first looked for, so using fewer of them never hides the rest. */
+    final Map<String, Uri> serverTops = new HashMap<>();
     /** The languages and country chosen on these pages (the rest were "Set in Settings"). */
     final Set<String> chosenHere = new LinkedHashSet<>();
 
