@@ -127,15 +127,19 @@ public final class SupernovaStyle {
         applyContent(view, true);
         if (view instanceof TextView)
             restWhileMenuOpen((TextView) view);
-        if (view instanceof TextView) {
-            TextView text = (TextView) view;
-            int side = dp(c, SMALL_BOX_SIDE_DP);
-            text.setPadding(side, 0, side, 0);
-            text.setMinimumHeight(0);
-            text.setMinHeight(0);
-            text.setHeight(dp(c, SMALL_BOX_HEIGHT_DP));
-            text.setGravity(Gravity.CENTER);
-        }
+        if (view instanceof TextView)
+            smallBox((TextView) view);
+    }
+
+    /** R178: the one small-box shape for a button's words, 66 px tall with 22 px at the sides. */
+    public static void smallBox(TextView button) {
+        Context c = button.getContext();
+        int side = dp(c, SMALL_BOX_SIDE_DP);
+        button.setPadding(side, 0, side, 0);
+        button.setMinimumHeight(0);
+        button.setMinHeight(0);
+        button.setHeight(dp(c, SMALL_BOX_HEIGHT_DP));
+        button.setGravity(Gravity.CENTER);
     }
 
     /**

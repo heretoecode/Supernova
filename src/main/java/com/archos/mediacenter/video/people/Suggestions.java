@@ -1,0 +1,503 @@
+package com.archos.mediacenter.video.people;
+
+import com.archos.mediacenter.video.leanback.PickerIcons;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+
+/**
+ * Which tags would suit which titles (USERS_TAGS.md, "Tag suggestions from TMDB and from your own use"). Only ever a
+ * suggestion: nothing here changes anything. Worked out from {@link TitleFacts} alone, so every rule can be tested.
+ */
+public final class Suggestions
+{
+    /** Titles that must share something before a new tag is offered for it. */
+    public static final int NEW_TAG_FROM = 5;
+    /** New tags offered at once; the next ones come when these are made or skipped. */
+    static final int NEW_TAGS = 3;
+    /** Titles by one studio or person that must carry a tag before the others are thought to belong to it. */
+    private static final int ALIKE_FROM = 3;
+    /** Titles a tag needs before it is clear what they have in common. */
+    private static final int LEARN_FROM = 5;
+    /** Where skipped new tags are kept, in place of a title. */
+    public static final String NEW = "new tag";
+
+    /** One title and the tag or user that would suit it, with the reason in a line. */
+    public static final class Suggestion
+    {
+        public final TitleFacts title;
+        /** One of the two; the other is null. */
+        public final Tag tag;
+        public final Person user;
+        public final String why;
+        final int strength;
+
+        Suggestion(TitleFacts title, Tag tag, Person user, String why, int strength)
+        {
+            this.title = title;
+            this.tag = tag;
+            this.user = user;
+            this.why = why;
+            this.strength = strength;
+        }
+
+        public String what()
+        {
+            return tag != null ? "tag:" + tag.id : "user:" + user.id;
+        }
+
+        public String name()
+        {
+            return tag != null ? tag.name : user.name;
+        }
+
+        public String icon()
+        {
+            return tag != null ? tag.icon : user.icon;
+        }
+    }
+
+    /** A tag that isn't there yet, and the titles it would be for. */
+    public static final class NewTag
+    {
+        public final String name;
+        public final String icon;
+        public final String why;
+        /** What a skip remembers: "studio:Studio Ghibli". */
+        public final String what;
+        public final List<TitleFacts> titles;
+        final int strength;
+
+        NewTag(String name, String icon, String why, String what, List<TitleFacts> titles, int strength)
+        {
+            this.name = name;
+            this.icon = icon;
+            this.why = why;
+            this.what = what;
+            this.titles = titles;
+            this.strength = strength;
+        }
+
+        /** "9 films". */
+        public String count()
+        {
+            return Suggestions.count(titles);
+        }
+    }
+
+    /** Every suggestion a title has, the strongest first; titles with the strongest first. */
+    public final Map<String, List<Suggestion>> byTitle = new LinkedHashMap<>();
+    public final List<NewTag> newTags;
+    private final People people;
+    private final List<TitleFacts> titles;
+    private final Map<String, List<TitleFacts>> everyStudio;
+    private final Map<String, List<TitleFacts>> everyDirector;
+    private final Map<String, List<TitleFacts>> everyLead;
+
+    private Suggestions(People people, List<TitleFacts> titles, Map<String, Set<Long>> watchedBy, long usual)
+    {
+        this.people = people;
+        this.titles = titles;
+        everyStudio = by(titles, one -> one.studios);
+        everyDirector = by(titles, one -> one.directors);
+        everyLead = by(titles, one -> one.leads);
+        List<Suggestion> all = new ArrayList<>();
+        for (Tag tag : people.tags())
+        {
+            forGroup(tag, null, people.titlesWith(tag.id), all);
+            lookAlikes(tag, all);
+        }
+        for (Person user : people.users())
+        {
+            if (!user.guest())
+            {
+                forGroup(null, user, people.titlesOf(user.id), all);
+            }
+        }
+        watchers(watchedBy, usual, all);
+        all.sort(Comparator.<Suggestion>comparingInt(one -> -one.strength)
+                     .thenComparing(one -> one.title.name, String.CASE_INSENSITIVE_ORDER));
+        for (Suggestion one : all)
+        {
+            List<Suggestion> has = byTitle.computeIfAbsent(one.title.title, k -> new ArrayList<>());
+            if (has.stream().noneMatch(other -> other.what().equals(one.what())))
+            {
+                has.add(one);
+            }
+        }
+        newTags = newTags(titles);
+    }
+
+    /**
+     * {@code watchedBy} is who has ever played each title; {@code usual} the default user, who watches most things
+     * alone, so that says nothing.
+     */
+    public static Suggestions of(People people, List<TitleFacts> titles, Map<String, Set<Long>> watchedBy, long usual)
+    {
+        return new Suggestions(people, titles, watchedBy, usual);
+    }
+
+    /** One row per title, its strongest suggestion. */
+    public List<Suggestion> strongest()
+    {
+        List<Suggestion> first = new ArrayList<>();
+        byTitle.values().forEach(has -> first.add(has.get(0)));
+        return first;
+    }
+
+    // Titles for a tag or a user that is there.
+
+    private void forGroup(Tag tag, Person user, Set<String> members, List<Suggestion> all)
+    {
+        String name = tag != null ? tag.name : user.name;
+        List<TitleFacts> has = new ArrayList<>();
+        List<TitleFacts> others = new ArrayList<>();
+        for (TitleFacts one : titles)
+        {
+            (members.contains(one.title) ? has : others).add(one);
+        }
+        Function<TitleFacts, Collection<String>> collection = one -> one.collection.isEmpty()
+            ? Collections.emptyList() : Collections.singletonList(one.collection);
+        Map<String, List<TitleFacts>> collections = by(has, collection);
+        Map<String, List<TitleFacts>> studios = tag == null ? Collections.emptyMap() : by(has, one -> one.studios);
+        Map<String, List<TitleFacts>> directors = tag == null ? Collections.emptyMap() : by(has, one -> one.directors);
+        Map<String, List<TitleFacts>> leads = tag == null ? Collections.emptyMap() : by(has, one -> one.leads);
+        for (TitleFacts one : others)
+        {
+            String what = tag != null ? "tag:" + tag.id : "user:" + user.id;
+            if (people.skipped(one.title, what) || user != null && !people.usersOf(one.title).isEmpty())
+            {
+                continue;
+            }
+            for (String keyword : tag == null ? Collections.<String>emptySet() : one.keywords)
+            {
+                if (TitleFacts.holds(keyword, name))
+                {
+                    all.add(new Suggestion(one, tag, user, "\"" + keyword + "\" in its TMDB keywords", 100));
+                    break;
+                }
+            }
+            for (String folder : one.folders)
+            {
+                if (TitleFacts.plain(folder).equals(TitleFacts.plain(name)))
+                {
+                    all.add(new Suggestion(one, tag, user, "in the folder " + folder, 95));
+                    break;
+                }
+            }
+            List<TitleFacts> series = collections.get(one.collection);
+            if (series != null)
+            {
+                all.add(new Suggestion(one, tag, user, "same collection as " + series.size() + " you tagged " + name,
+                                       90));
+            }
+            alike(one, tag, one.studios, studios, everyStudio, false, 70, all);
+            alike(one, tag, one.directors, directors, everyDirector, true, 65, all);
+            alike(one, tag, one.leads, leads, everyLead, true, 55, all);
+        }
+    }
+
+    /** "4 Nolan films are tagged Classics": three or more, and at least half of what there is by them. */
+    private static void alike(TitleFacts one, Tag tag, Set<String> names, Map<String, List<TitleFacts>> tagged,
+                              Map<String, List<TitleFacts>> every, boolean person, int strength, List<Suggestion> all)
+    {
+        for (String name : names)
+        {
+            List<TitleFacts> has = tagged.getOrDefault(name, Collections.emptyList());
+            if (has.size() >= ALIKE_FROM && has.size() * 2 >= every.get(name).size()
+                && (person || !TagTopics.large(name)))
+            {
+                String called = person ? name.substring(name.lastIndexOf(' ') + 1) : name;
+                all.add(new Suggestion(one, tag, null, has.size() + " " + called + " " + TitleFacts.kind(has)
+                                                           + " are tagged " + tag.name, strength));
+                return;
+            }
+        }
+    }
+
+    private static Map<String, List<TitleFacts>> by(Collection<TitleFacts> titles,
+                                                    Function<TitleFacts, Collection<String>> values)
+    {
+        Map<String, List<TitleFacts>> found = new LinkedHashMap<>();
+        for (TitleFacts one : titles)
+        {
+            for (String value : values.apply(one))
+            {
+                found.computeIfAbsent(value, k -> new ArrayList<>()).add(one);
+            }
+        }
+        return found;
+    }
+
+    // What a tag's titles have in common.
+
+    /** "looks like your Classics: older, highly rated": at least two things, and not true of most of the library. */
+    private void lookAlikes(Tag tag, List<Suggestion> all)
+    {
+        Set<String> members = people.titlesWith(tag.id);
+        List<TitleFacts> has = new ArrayList<>(titles);
+        has.removeIf(one -> !members.contains(one.title));
+        if (has.size() < LEARN_FROM)
+        {
+            return;
+        }
+        List<String> words = new ArrayList<>();
+        List<Function<TitleFacts, Boolean>> traits = new ArrayList<>();
+        int until = percentile(has, one -> one.year, 80);
+        if (until > 0 && until <= percentile(titles, one -> one.year, 50) - 10)
+        {
+            words.add("older");
+            traits.add(one -> one.year > 0 && one.year <= until);
+        }
+        int score = percentile(has, one -> (int) Math.round(one.rating * 10), 20);
+        if (score >= 70)
+        {
+            words.add("highly rated");
+            traits.add(one -> one.rating * 10 >= score);
+        }
+        if (most(has, one -> one.forChildren) && !most(titles, one -> one.forChildren))
+        {
+            words.add("for children");
+            traits.add(one -> one.forChildren);
+        }
+        by(has, one -> one.genres).forEach((genre, with) -> {
+            if (words.size() < 3 && with.size() * 10 >= has.size() * 8
+                && by(titles, one -> one.genres).get(genre).size() * 2 < titles.size())
+            {
+                words.add(genre);
+                traits.add(one -> one.genres.contains(genre));
+            }
+        });
+        if (traits.size() < 2)
+        {
+            return;
+        }
+        List<TitleFacts> like = new ArrayList<>(titles);
+        like.removeIf(one -> traits.stream().anyMatch(trait -> !trait.apply(one)));
+        if (like.size() * 10 > titles.size() * 4)
+        {
+            return;
+        }
+        for (TitleFacts one : like)
+        {
+            if (!members.contains(one.title) && !people.skipped(one.title, "tag:" + tag.id))
+            {
+                all.add(new Suggestion(one, tag, null, "looks like your " + tag.name + ": " + String.join(", ", words),
+                                       40));
+            }
+        }
+    }
+
+    private static boolean most(List<TitleFacts> titles, Function<TitleFacts, Boolean> trait)
+    {
+        return titles.stream().filter(trait::apply).count() * 10 >= titles.size() * 8L;
+    }
+
+    /** The value this many in a hundred of the titles are at or below, those without one left out. */
+    private static int percentile(List<TitleFacts> titles, Function<TitleFacts, Integer> value, int part)
+    {
+        List<Integer> values = new ArrayList<>();
+        titles.forEach(one -> values.add(value.apply(one)));
+        values.removeIf(one -> one <= 0);
+        Collections.sort(values);
+        return values.isEmpty() ? 0 : values.get(Math.min(values.size() - 1, values.size() * part / 100));
+    }
+
+    // Who watches it.
+
+    private void watchers(Map<String, Set<Long>> watchedBy, long usual, List<Suggestion> all)
+    {
+        for (TitleFacts one : titles)
+        {
+            Set<Long> by = watchedBy.getOrDefault(one.title, Collections.emptySet());
+            Person user = by.size() == 1 ? people.user(by.iterator().next()) : null;
+            if (user != null && !user.guest() && user.id != usual && people.usersOf(one.title).isEmpty()
+                && !people.skipped(one.title, "user:" + user.id))
+            {
+                all.add(new Suggestion(one, null, user, "only " + user.name + " watches this", 85));
+            }
+        }
+    }
+
+    // Tags that aren't there yet.
+
+    /**
+     * Something five or more of these titles share that no tag covers yet: a collection, a small studio, a director or a
+     * subject among their keywords. The clearest few, each about different titles.
+     */
+    public List<NewTag> newTags(List<TitleFacts> among)
+    {
+        List<NewTag> found = new ArrayList<>();
+        by(among, one -> one.collection.isEmpty() ? Collections.emptyList()
+                                                  : Collections.singletonList(one.collection))
+            .forEach((name, has) -> offer(found, "collection:" + name, TagTopics.shorter(name),
+                                          count(has) + " from " + name, null, has, 60));
+        by(among, one -> one.studios).forEach((name, has) -> {
+            if (!TagTopics.large(name))
+            {
+                offer(found, "studio:" + name, TagTopics.shorter(name), has.size() + " " + name + " "
+                          + TitleFacts.kind(has), name.contains("Ghibli") ? "Cat" : null, has, 55);
+            }
+        });
+        by(among, one -> one.directors).forEach((name, has) -> offer(
+            found, "director:" + name, name, has.size() + " " + name + " " + TitleFacts.kind(has), null, has, 45));
+        by(among, Suggestions::subjects).forEach((subject, has) -> offer(
+            found, "keyword:" + subject, TagTopics.capital(subject),
+            count(has) + " with \"" + subject + "\" in " + (has.size() == 1 ? "its" : "their") + " TMDB keywords",
+            TagTopics.icon(subject), has, TagTopics.icon(subject) == null ? 40 : 58));
+        found.sort(Comparator.<NewTag>comparingInt(one -> -one.strength - Math.min(20, one.titles.size()))
+                       .thenComparing(one -> one.name));
+        List<NewTag> kept = new ArrayList<>();
+        for (NewTag one : found)
+        {
+            if (kept.size() < NEW_TAGS && kept.stream().noneMatch(other -> overlap(one, other)))
+            {
+                kept.add(one);
+            }
+        }
+        return kept;
+    }
+
+    private static Set<String> subjects(TitleFacts one)
+    {
+        Set<String> subjects = new LinkedHashSet<>();
+        one.keywords.forEach(keyword -> subjects.add(TagTopics.subject(keyword)));
+        subjects.remove(null);
+        return subjects;
+    }
+
+    private static String count(List<TitleFacts> titles)
+    {
+        return titles.size() + " " + TitleFacts.kind(titles);
+    }
+
+    private static boolean overlap(NewTag one, NewTag other)
+    {
+        Set<TitleFacts> shared = new HashSet<>(one.titles);
+        shared.retainAll(new HashSet<>(other.titles));
+        return one.name.equalsIgnoreCase(other.name) || shared.size() * 10 >= one.titles.size() * 6;
+    }
+
+    private void offer(List<NewTag> found, String what, String name, String why, String icon, List<TitleFacts> has,
+                       int strength)
+    {
+        if (has.size() < NEW_TAG_FROM || name.isEmpty() || people.tag(name) != null || people.skipped(NEW, what))
+        {
+            return;
+        }
+        // Not for what is true of most of a large library, nor for what a tag already gathers.
+        if (titles.size() >= 40 && has.size() * 4 > titles.size())
+        {
+            return;
+        }
+        Map<Long, Integer> tagged = new HashMap<>();
+        has.forEach(one -> people.tagsOf(one.title).forEach(tag -> tagged.merge(tag, 1, Integer::sum)));
+        if (tagged.values().stream().anyMatch(count -> count * 2 >= has.size()))
+        {
+            return;
+        }
+        String mark = icon != null ? icon : icon(has);
+        found.add(new NewTag(name, mark, why + (tagged.isEmpty() ? ", none tagged yet" : "") + " · icon: " + mark, what,
+                             has, strength));
+    }
+
+    /** The genre most of them share, else a film reel. */
+    private static String icon(List<TitleFacts> has)
+    {
+        String most = "Film reel";
+        int count = has.size() / 2;
+        for (Map.Entry<String, List<TitleFacts>> genre : by(has, one -> one.genres).entrySet())
+        {
+            if (genre.getValue().size() > count && PickerIcons.known(genre.getKey()))
+            {
+                most = genre.getKey();
+                count = genre.getValue().size();
+            }
+        }
+        return most;
+    }
+
+    // Several at once.
+
+    /** What Add suggested tags would do: nothing happens until {@link #apply}. Users are never added this way. */
+    public static final class Plan
+    {
+        /** Each title and the tags it gets, new ones included, the strongest first. */
+        public final Map<TitleFacts, List<Object>> adds = new LinkedHashMap<>();
+        public final Set<NewTag> newTags = new LinkedHashSet<>();
+        public int tags;
+
+        /** The new tags are made, everything is added in one write; answers with the tags made. */
+        public List<Tag> apply(People people, long madeBy)
+        {
+            Map<NewTag, Long> made = new HashMap<>();
+            List<Tag> fresh = new ArrayList<>();
+            for (NewTag one : newTags)
+            {
+                Tag tag = people.addTag(one.name, one.icon, madeBy);
+                made.put(one, tag.id);
+                fresh.add(tag);
+            }
+            Map<String, Set<Long>> more = new LinkedHashMap<>();
+            adds.forEach((title, what) -> {
+                Set<Long> ids = new LinkedHashSet<>();
+                what.forEach(one -> ids.add(one instanceof Tag ? ((Tag) one).id : made.get(one)));
+                more.put(title.title, ids);
+            });
+            people.addTags(more);
+            return fresh;
+        }
+    }
+
+    /** The {@code most} strongest tags for each of these titles (null: every title). */
+    public Plan plan(Collection<String> wanted, int most)
+    {
+        List<TitleFacts> among = new ArrayList<>(titles);
+        among.removeIf(one -> wanted != null && !wanted.contains(one.title));
+        List<NewTag> fresh = wanted == null ? newTags : newTags(among);
+        Plan plan = new Plan();
+        for (TitleFacts one : among)
+        {
+            Map<Object, Integer> choices = new LinkedHashMap<>();
+            for (Suggestion has : byTitle.getOrDefault(one.title, Collections.emptyList()))
+            {
+                if (has.tag != null)
+                {
+                    choices.put(has.tag, has.strength);
+                }
+            }
+            for (NewTag tag : fresh)
+            {
+                if (tag.titles.contains(one))
+                {
+                    choices.put(tag, tag.strength);
+                }
+            }
+            List<Object> best = new ArrayList<>(choices.keySet());
+            best.sort(Comparator.comparingInt(choice -> -choices.get(choice)));
+            best = best.subList(0, Math.min(most, best.size()));
+            if (!best.isEmpty())
+            {
+                plan.adds.put(one, new ArrayList<>(best));
+                plan.tags += best.size();
+                best.forEach(choice -> {
+                    if (choice instanceof NewTag)
+                    {
+                        plan.newTags.add((NewTag) choice);
+                    }
+                });
+            }
+        }
+        return plan;
+    }
+}

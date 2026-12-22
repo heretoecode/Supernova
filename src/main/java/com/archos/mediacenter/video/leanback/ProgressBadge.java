@@ -82,6 +82,14 @@ public final class ProgressBadge extends Drawable
             }
             return;
         }
+        badge = corner(frame, sizePx1080);
+        badge.setBackground(new ProgressBadge(fraction, watched));
+        badge.setContentDescription(watched ? "Watched" : Math.round(fraction * 100) + "% watched");
+    }
+
+    private static View corner(FrameLayout frame, int sizePx1080)
+    {
+        View badge = frame.findViewWithTag(TAG);
         Context context = frame.getContext();
         if (badge == null)
         {
@@ -97,9 +105,30 @@ public final class ProgressBadge extends Drawable
             frame.addView(badge, where);
         }
         badge.setVisibility(View.VISIBLE);
-        badge.setBackground(new ProgressBadge(fraction, watched));
-        badge.setContentDescription(watched ? "Watched" : Math.round(fraction * 100) + "% watched");
         badge.setElevation(px(context, 4));
+        return badge;
+    }
+
+    /** Select mode: the same corner says whether the title is ticked (USERS_TAGS.md, `users-tags-v8/tv/11`). */
+    static void choose(FrameLayout frame, boolean chosen)
+    {
+        View badge = corner(frame, SIZE_PX_1080);
+        badge.setBackground(choice(frame.getContext(), chosen));
+        badge.setContentDescription(null);
+    }
+
+    /** The tick on white, or an empty ring. */
+    static Drawable choice(Context context, boolean chosen)
+    {
+        if (chosen)
+        {
+            return new ProgressBadge(1, true);
+        }
+        android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable();
+        ring.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        ring.setColor(LibrarySelection.RING_FILL);
+        ring.setStroke(px(context, RIM_PX_1080), 0xFFFFFFFF);
+        return ring;
     }
 
     static final String TAG = "progress.badge";

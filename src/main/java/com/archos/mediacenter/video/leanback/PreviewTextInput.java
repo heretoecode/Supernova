@@ -202,7 +202,12 @@ public final class PreviewTextInput {
      */
     public static Dialog showLiveOver(Context c, String prompt, String previous, View row,
                                       Consumer<String> changed) {
-        View sidePanel = row.getRootView();
+        return showLiveOver(c, prompt, previous, row, row.getRootView(), changed);
+    }
+
+    /** {@code sidePanel}: what the keyboard is as wide as; one column of a window that has two. */
+    static Dialog showLiveOver(Context c, String prompt, String previous, View row, View sidePanel,
+                               Consumer<String> changed) {
         int[] panelAt = new int[2];
         sidePanel.getLocationOnScreen(panelAt);
         int[] rowAt = new int[2];

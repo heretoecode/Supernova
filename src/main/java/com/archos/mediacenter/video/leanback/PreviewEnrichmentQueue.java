@@ -24,7 +24,9 @@ public final class PreviewEnrichmentQueue {
     // temporary visible priorities. Package progress remains in the persistent store.
     private static final Map<String, Integer> pagePriorities = new HashMap<>();
     private static final String[] SECTIONS = {
-        "", "credits", "images", "videos", "recommendations", "external_ids", "providers", "seasons", "classification"
+        "", "credits", "images", "videos", "recommendations", "external_ids", "providers", "seasons", "classification",
+        // Last, so a title that was finished before fetches this one part and nothing else (Suggested tags).
+        "keywords"
     };
     /**
      * R97 (0.158.25 report: every start re-staged ~300 titles × 9 parts, about 20 minutes of work and 60–90 garbage

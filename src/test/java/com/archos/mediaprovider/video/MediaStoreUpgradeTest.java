@@ -56,7 +56,7 @@ public class MediaStoreUpgradeTest
         try (VideoOpenHelper helper = new VideoOpenHelper(app))
         {
             SQLiteDatabase db = helper.getWritableDatabase();
-            assertEquals(66, db.getVersion());
+            assertEquals(67, db.getVersion());
             retained(db, "file:///one.mkv");
             assertTrue(MissingMediaActions.change(db, new MissingMediaActions.StoredFile(31, "file:///one.mkv", 123),
                                                   "smb://nas/Films/one.mkv"));
@@ -78,7 +78,7 @@ public class MediaStoreUpgradeTest
         try (VideoOpenHelper helper = new VideoOpenHelper(app))
         {
             seed(helper.getWritableDatabase());
-            helper.getWritableDatabase().setVersion(67);
+            helper.getWritableDatabase().setVersion(68);
             current = VideoOpenHelper.getDatabaseFile(app);
         }
         try (VideoOpenHelper helper = new VideoOpenHelper(app))
@@ -88,7 +88,7 @@ public class MediaStoreUpgradeTest
         assertTrue(current.isFile());
         try (SQLiteDatabase raw = SQLiteDatabase.openDatabase(current.getPath(), null, SQLiteDatabase.OPEN_READONLY))
         {
-            assertEquals(67, raw.getVersion());
+            assertEquals(68, raw.getVersion());
             retained(raw, "file:///one.mkv");
         }
     }

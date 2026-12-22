@@ -1,0 +1,423 @@
+package com.archos.mediacenter.video.transfers;
+
+import android.system.ErrnoException;
+import android.system.OsConstants;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.Locale;
+
+/**
+ * One copy, from "is there room?" to "copied and checked", on a thread of its own: look at the file, look at the
+ * room, copy, read back and compare, give it its name, wait for the library to list it, and only then (when the owner
+ * asked for it) remove the network copy.
+ */
+final class CopyRun extends Thread implements FileCopier.Gate
+{
+    /** The library lists a new file within seconds; after this many looks the copy is done without it. */
+    private static final int LOOKS_AT_LIBRARY = 6;
+    private static final long TELL_EVERY_MS = 1000;
+    /** Two copies never settle on the same name at the same moment. */
+    private static final Object NAMING = new Object();
+
+    final Transfer transfer;
+    private final Transfers queue;
+    private final TransferStore store;
+    private final Surroundings world;
+    private volatile Transfers.Asked asked = Transfers.Asked.NOTHING;
+    private long told;
+    private long copied;
+    private long busyMs;
+    private long copiedWhenTold;
+    private long inStandby;
+
+    CopyRun(Transfers queue, Transfer transfer, TransferStore store, Surroundings world)
+    {
+        super("Copy to this device");
+        setDaemon(true);
+        setPriority(MIN_PRIORITY);
+        this.queue = queue;
+        this.transfer = transfer;
+        this.store = store;
+        this.world = world;
+    }
+
+    /** Stop where you are. The first thing asked stands. */
+    void ask(Transfers.Asked what)
+    {
+        if (asked == Transfers.Asked.NOTHING || what == Transfers.Asked.CANCEL)
+        {
+            asked = what;
+        }
+        interrupt();
+    }
+
+    @Override public void run()
+    {
+        try
+        {
+            if (transfer.state == Transfer.State.MATCHING)
+            {
+                match(new File(transfer.file));
+            }
+            else
+            {
+                bring();
+            }
+        }
+        catch (FileCopier.WriteFailure refused)
+        {
+            refused(refused);
+        }
+        catch (Exception lost)
+        {
+            if (asked == Transfers.Asked.NOTHING)
+            {
+                later(Transfer.Why.UNREACHABLE, lost);
+            }
+        }
+        finally
+        {
+            stoodAside();
+            queue.ended(this);
+        }
+    }
+
+    /** Asked to stand aside for a scan or for playback: it waits its turn again. */
+    private void stoodAside()
+    {
+        synchronized (queue)
+        {
+            boolean mayGoOn = asked == Transfers.Asked.NOTHING || asked == Transfers.Asked.STAND_ASIDE;
+            if (mayGoOn && (transfer.state == Transfer.State.COPYING || transfer.state == Transfer.State.CHECKING))
+            {
+                transfer.state = Transfer.State.WAITING;
+            }
+        }
+        if (asked == Transfers.Asked.STAND_ASIDE || asked == Transfers.Asked.PAUSE)
+        {
+            world.event("transfer_paused", "why", pausedFor(), "percent", transfer.percent(), "mb_in_standby",
+                        mbInStandby());
+        }
+    }
+
+    private long mbInStandby()
+    {
+        standby();
+        return inStandby >> 20;
+    }
+
+    private String pausedFor()
+    {
+        if (asked == Transfers.Asked.PAUSE)
+        {
+            return "owner";
+        }
+        return world.scanning() ? "scan" : "watching";
+    }
+
+    private void bring() throws Exception
+    {
+        File root = new File(transfer.root);
+        Surroundings.Drive drive = world.drive(root);
+        if (drive == null)
+        {
+            later(Transfer.Why.DRIVE_AWAY, null);
+            return;
+        }
+        Surroundings.Remote remote = world.remote(transfer.source);
+        if (remote == null || remote.size() <= 0)
+        {
+            stop(Transfer.Why.GONE);
+            return;
+        }
+        File part = Transfers.part(transfer);
+        File named = transfer.file.isEmpty() ? null : new File(transfer.file);
+        if (named != null && !part.exists() && named.length() == remote.size())
+        {
+            // The app stopped just as the copy was given its name: it is all there.
+            transfer.size = remote.size();
+            companions(remote, named);
+            return;
+        }
+        FileCopier copier = new FileCopier(part, store.log(transfer.id), remote.size(), remote.modified());
+        synchronized (queue)
+        {
+            transfer.size = remote.size();
+            transfer.modified = remote.modified();
+            transfer.done = copier.already();
+            TransferRules.Room room = queue.room(transfer, drive);
+            if (room != TransferRules.Room.ENOUGH)
+            {
+                transfer.state = Transfer.State.NEEDS_OK;
+                transfer.why = room == TransferRules.Room.TOO_LITTLE ? Transfer.Why.FULL : Transfer.Why.NONE;
+                world.event("transfer_needs_ok", "fits", room == TransferRules.Room.NEEDS_OK);
+                return;
+            }
+            if (asked != Transfers.Asked.NOTHING)
+            {
+                return;
+            }
+            transfer.state = Transfer.State.COPYING;
+            transfer.why = Transfer.Why.NONE;
+        }
+        queue.changed(true);
+        File folder = part.getParentFile();
+        if (!folder.isDirectory() && !folder.mkdirs())
+        {
+            throw new FileCopier.WriteFailure(new IOException("The folder couldn't be made"));
+        }
+        world.addToLibrary(root);
+        world.event("transfer_started", "source", Transfers.kind(transfer), "mb", transfer.size >> 20, "from_percent",
+                    transfer.percent());
+        if (!copier.copy(remote::open, this, this::progress))
+        {
+            return;
+        }
+        if (!same(remote))
+        {
+            // Still being written there, or replaced while it was copied: from the start, a little later.
+            copier.forget();
+            later(Transfer.Why.UNREACHABLE, new IOException("The file changed while it was copied"));
+            return;
+        }
+        check(copier, folder, remote);
+    }
+
+    private boolean same(Surroundings.Remote before) throws Exception
+    {
+        Surroundings.Remote after = world.remote(transfer.source);
+        return after != null && after.size() == before.size() && after.modified() == before.modified();
+    }
+
+    private void check(FileCopier copier, File folder, Surroundings.Remote remote) throws IOException
+    {
+        become(Transfer.State.CHECKING);
+        FileCopier.Check result = copier.check(this);
+        if (result == FileCopier.Check.STOPPED)
+        {
+            return;
+        }
+        if (result == FileCopier.Check.DIFFERENT)
+        {
+            copier.forget();
+            boolean again = !transfer.copiedAgain;
+            transfer.copiedAgain = true;
+            world.event("transfer_check_failed", "source", Transfers.kind(transfer), "again", again);
+            if (again)
+            {
+                later(Transfer.Why.CHECK_FAILED, null);
+                return;
+            }
+            stop(Transfer.Why.CHECK_FAILED);
+            return;
+        }
+        File named;
+        synchronized (NAMING)
+        {
+            named = FileCopier.free(folder, transfer.name);
+            transfer.file = named.getPath();
+            // Written down first: a power cut between the two must not bring the whole file again.
+            queue.keep();
+            try
+            {
+                copier.name(named);
+            }
+            catch (IOException refused)
+            {
+                throw new FileCopier.WriteFailure(refused);
+            }
+        }
+        companions(remote, named);
+    }
+
+    /** Its subtitles too, then on to the library. */
+    private void companions(Surroundings.Remote remote, File named)
+    {
+        boolean companions = remote.bringCompanions(named);
+        synchronized (queue)
+        {
+            transfer.done = transfer.size;
+            transfer.tries = 0;
+            // Without its subtitles the network copy is still needed.
+            transfer.why = companions ? Transfer.Why.NONE : Transfer.Why.CANNOT_WRITE;
+        }
+        become(Transfer.State.MATCHING);
+        match(named);
+    }
+
+    /** The library lists the copy as the same title; then, if asked, the network copy goes. */
+    private void match(File named)
+    {
+        Surroundings.Listed listed = world.adopt(transfer, named);
+        if (listed == Surroundings.Listed.NOT_YET && transfer.tries < LOOKS_AT_LIBRARY && named.isFile())
+        {
+            synchronized (queue)
+            {
+                transfer.tries++;
+                transfer.nextTry = world.now() + TransferRules.nextTry(transfer.tries);
+            }
+            return;
+        }
+        boolean safe = listed == Surroundings.Listed.MATCHED && transfer.why == Transfer.Why.NONE
+            && named.length() == transfer.size;
+        boolean toRemove = safe && queue.settings().removesSource();
+        boolean removed = toRemove && world.removeSource(transfer);
+        synchronized (queue)
+        {
+            transfer.state = Transfer.State.FINISHED;
+            transfer.why = Transfer.Why.NONE;
+            transfer.boosted = false;
+            transfer.finished = world.now();
+            transfer.sourceRemoved = removed;
+            transfer.sourceLeft = toRemove && !removed;
+        }
+        world.event("transfer_finished", "source", Transfers.kind(transfer), "mb", transfer.size >> 20, "listed",
+                    listed.name().toLowerCase(Locale.ROOT), "source_removed", removed, "mb_a_second",
+                    busyMs == 0 ? 0 : copied * 10 / 1049 / busyMs / 10.0, "mb_in_standby", mbInStandby());
+    }
+
+    private void become(Transfer.State state)
+    {
+        synchronized (queue)
+        {
+            if (asked == Transfers.Asked.NOTHING)
+            {
+                transfer.state = state;
+            }
+        }
+        queue.changed(true);
+    }
+
+    private void progress(long done)
+    {
+        transfer.done = done;
+        long now = world.now();
+        if (now - told >= TELL_EVERY_MS || now < told)
+        {
+            told = now;
+            standby();
+            queue.changed(false);
+        }
+    }
+
+    /** Counts what comes across while the TV is in standby: the one thing only a report from the device can show. */
+    private void standby()
+    {
+        if (world.standby())
+        {
+            inStandby += copied - copiedWhenTold;
+        }
+        copiedWhenTold = copied;
+    }
+
+    /** After every piece: is anything asked, and how long to rest so the copy keeps to its pace. */
+    @Override public boolean go(int bytes, long tookMs)
+    {
+        if (transfer.state != Transfer.State.CHECKING)
+        {
+            // Reading the copy back is this device's own speed, not the connection's.
+            copied += bytes;
+            busyMs += tookMs;
+        }
+        if (transfer.state == Transfer.State.COPYING && copied > BlockLog.BLOCK)
+        {
+            // It is getting somewhere: the next failure is a first one again.
+            transfer.tries = 0;
+        }
+        long rest = -1;
+        while (asked == Transfers.Asked.NOTHING)
+        {
+            TransferRules.Pace pace = queue.pace(transfer);
+            transfer.slowed = pace == TransferRules.Pace.SLOW;
+            if (pace.held())
+            {
+                asked = Transfers.Asked.STAND_ASIDE;
+                return false;
+            }
+            long wait = TransferRules.rest(pace, bytes, tookMs) - Math.max(0, rest);
+            if (wait <= 0)
+            {
+                return asked == Transfers.Asked.NOTHING;
+            }
+            // In short naps, so a boost, a scan or Cancel is noticed at once.
+            long nap = Math.min(wait, 250);
+            try
+            {
+                Thread.sleep(nap);
+            }
+            catch (InterruptedException called)
+            {
+                continue;
+            }
+            rest = Math.max(0, rest) + nap;
+        }
+        return false;
+    }
+
+    /** Tried again by itself, a little later each time. */
+    private void later(Transfer.Why why, Exception cause)
+    {
+        synchronized (queue)
+        {
+            transfer.state = Transfer.State.WAITING;
+            transfer.why = why;
+            transfer.tries++;
+            transfer.nextTry = world.now() + TransferRules.nextTry(transfer.tries);
+        }
+        world.event("transfer_waits", "source", Transfers.kind(transfer), "why", why.name().toLowerCase(Locale.ROOT),
+                    "tries", transfer.tries, "error", cause == null ? "none" : cause.getClass().getSimpleName(),
+                    "mb_in_standby", mbInStandby());
+    }
+
+    private void stop(Transfer.Why why)
+    {
+        synchronized (queue)
+        {
+            transfer.state = Transfer.State.STOPPED;
+            transfer.why = why;
+        }
+        world.event("transfer_stopped", "source", Transfers.kind(transfer), "why", why.name().toLowerCase(Locale.ROOT),
+                    "percent", transfer.percent());
+    }
+
+    /** The drive wouldn't take it: gone, full, too small a drive format, or closed to Supernova. */
+    private void refused(FileCopier.WriteFailure failure)
+    {
+        if (world.drive(new File(transfer.root)) == null)
+        {
+            later(Transfer.Why.DRIVE_AWAY, failure);
+            return;
+        }
+        stop(why(failure));
+    }
+
+    static Transfer.Why why(Throwable failure)
+    {
+        for (Throwable at = failure; at != null; at = at.getCause())
+        {
+            if (at instanceof ErrnoException)
+            {
+                int number = ((ErrnoException) at).errno;
+                if (number == OsConstants.ENOSPC || number == OsConstants.EDQUOT)
+                {
+                    return Transfer.Why.FULL;
+                }
+                if (number == OsConstants.EFBIG)
+                {
+                    return Transfer.Why.TOO_BIG;
+                }
+            }
+            String words = String.valueOf(at.getMessage());
+            if (words.contains("ENOSPC") || words.contains("No space left"))
+            {
+                return Transfer.Why.FULL;
+            }
+            if (words.contains("EFBIG") || words.contains("File too large"))
+            {
+                return Transfer.Why.TOO_BIG;
+            }
+        }
+        return Transfer.Why.CANNOT_WRITE;
+    }
+}

@@ -10,6 +10,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.RecyclerView;
+import com.archos.mediacenter.video.leanback.people.GuestNotice;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -248,6 +249,9 @@ final class HomeRowMover implements HomeRowControls.Actions {
 
     @Override
     public void hide() {
+        if (GuestNotice.locks(context)) {
+            return;
+        }
         PreviewHomeRows model = new PreviewHomeRows(context);
         PreviewHomeRows.Row row = find(model, rowId);
         if (row == null) {
@@ -295,7 +299,7 @@ final class HomeRowMover implements HomeRowControls.Actions {
 
     @Override
     public void startMove() {
-        if (controls == null) {
+        if (controls == null || GuestNotice.locks(context)) {
             return;
         }
         controls.setMoving(true);

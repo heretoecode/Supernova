@@ -4,6 +4,7 @@ import android.app.Dialog;
 import com.archos.mediacenter.video.R;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
@@ -45,7 +46,7 @@ public final class FloatingPanel
 
     private final Context context;
     final Dialog dialog;
-    final LinearLayout body;
+    public final LinearLayout body;
     private final ScrollView scroll;
     private Runnable closed = () -> {
     };
@@ -74,12 +75,20 @@ public final class FloatingPanel
         dialog.setOnKeyListener((d, key, event) -> moving != null && carry(key, event));
     }
 
-    void onClosed(Runnable action)
+    /** The rows alone, scrolling, for a window that sets two columns of them side by side (Add a Trakt list). */
+    ScrollView embedded()
+    {
+        ((android.view.ViewGroup) scroll.getParent()).removeView(scroll);
+        scroll.setBackground(null);
+        return scroll;
+    }
+
+    public void onClosed(Runnable action)
     {
         closed = action;
     }
 
-    int dp(float value)
+    public int dp(float value)
     {
         return SupernovaStyle.dp(context, value);
     }
@@ -134,7 +143,7 @@ public final class FloatingPanel
         row.setClickable(true);
         row.setDescendantFocusability(LinearLayout.FOCUS_BLOCK_DESCENDANTS);
         ImageView mark = new ImageView(context);
-        mark.setImageDrawable(new PreviewIcon(icon));
+        mark.setImageDrawable(PreviewIcon.of(icon));
         mark.setTag("icon");
         row.addView(mark, new LinearLayout.LayoutParams(dp(16), dp(16)));
         TextView name = new TextView(context);
@@ -274,9 +283,16 @@ public final class FloatingPanel
      * A row of up to five chips (RULES §8). Left / Right moves the choice, applied at once; OK moves on too.
      * Returns a way to change the chosen chip from outside (e.g. Order's words follow Sort by).
      */
-    ChipRow chips(String tag, String icon, String label, String[] options, int chosen, IntConsumer changed)
+    public ChipRow chips(String tag, String icon, String label, String[] options, int chosen, IntConsumer changed)
     {
-        LinearLayout row = row(tag, icon, label);
+        return chips(tag, icon, label, null, options, chosen, changed);
+    }
+
+    /** The same with a soft second line under the label ("Garden Shows", "8 titles"). */
+    public ChipRow chips(String tag, String icon, String label, String second, String[] options, int chosen,
+                         IntConsumer changed)
+    {
+        LinearLayout row = row(tag, icon, label, second);
         LinearLayout chips = new LinearLayout(context);
         chips.setTag("chips");
         chips.setGravity(Gravity.CENTER_VERTICAL);
@@ -306,7 +322,7 @@ public final class FloatingPanel
     }
 
     /** A chip row's state. */
-    final class ChipRow
+    public final class ChipRow
     {
         final LinearLayout row;
         private final LinearLayout chips;
@@ -326,7 +342,7 @@ public final class FloatingPanel
             return chips.getChildCount();
         }
 
-        void setOptions(String[] options)
+        public void setOptions(String[] options)
         {
             chips.removeAllViews();
             for (String option : options)
@@ -348,7 +364,7 @@ public final class FloatingPanel
             paint(row, row.isFocused(), chosen);
         }
 
-        void choose(int index, boolean notify)
+        public void choose(int index, boolean notify)
         {
             chosen = index;
             CharSequence label = ((TextView) row.findViewWithTag("label")).getText();
@@ -389,8 +405,139 @@ public final class FloatingPanel
         return shown;
     }
 
+    /** An opener with a soft second line; the value sits beside both ("Default user", "Supernova opens as …", Me). */
+    public TextView opener(String tag, String icon, String label, String second, String value, Runnable open)
+    {
+        int at = body.getChildCount();
+        TextView shown = opener(tag, icon, label, value, open);
+        View row = body.getChildAt(at);
+        TextView soft = new TextView(context);
+        soft.setText(second);
+        soft.setTag("second");
+        soft.setTextSize(11);
+        soft.setMaxLines(2);
+        soft.setEllipsize(TextUtils.TruncateAt.END);
+        soft.setIncludeFontPadding(false);
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, -2);
+        size.topMargin = dp(3);
+        ((LinearLayout) row.findViewWithTag("label").getParent()).addView(soft, size);
+        row.setMinimumHeight(dp(ROW_DP + 10));
+        row.getLayoutParams().height = LinearLayout.LayoutParams.WRAP_CONTENT;
+        row.setPadding(row.getPaddingLeft(), dp(5), row.getPaddingRight(), dp(5));
+        row.setContentDescription(label + ", " + second + ", " + value);
+        paint((LinearLayout) row, false, -1);
+        return shown;
+    }
+
+    /** Whose or what the panel is about: its icon in a ring, its name and a soft line (USERS_TAGS.md `03`). */
+    public static final class Head
+    {
+        public final ImageView icon;
+        public final TextView name;
+        public final TextView line;
+
+        Head(ImageView icon, TextView name, TextView line)
+        {
+            this.icon = icon;
+            this.name = name;
+            this.line = line;
+        }
+
+        public void icon(String mark)
+        {
+            icon.setImageDrawable(PreviewIcon.of(mark));
+            icon.setColorFilter(Color.WHITE);
+        }
+    }
+
+    /** A line of words among the rows, lined up with their icons. */
+    public TextView words(String tag, String words, float size, int colour, int above)
+    {
+        TextView text = new TextView(context);
+        text.setTag(tag);
+        text.setText(words);
+        text.setTextSize(size);
+        text.setTextColor(colour);
+        text.setIncludeFontPadding(false);
+        if (size > 14)
+        {
+            text.setTypeface(SupernovaStyle.LABEL);
+        }
+        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(-1, -2);
+        at.topMargin = dp(above);
+        at.leftMargin = dp(10);
+        at.rightMargin = dp(10);
+        body.addView(text, at);
+        return text;
+    }
+
+    public Head head(String icon, String name, String line)
+    {
+        LinearLayout head = new LinearLayout(context);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPadding(dp(10), dp(8), dp(10), dp(9));
+        head.setTag("panel.head");
+        ImageView mark = new ImageView(context);
+        GradientDrawable ring = new GradientDrawable();
+        ring.setShape(GradientDrawable.OVAL);
+        ring.setStroke(Math.max(1, dp(.75f)), 0xB3FFFFFF);
+        mark.setBackground(ring);
+        mark.setPadding(dp(8.5f), dp(8.5f), dp(8.5f), dp(8.5f));
+        head.addView(mark, new LinearLayout.LayoutParams(dp(36), dp(36)));
+        LinearLayout words = new LinearLayout(context);
+        words.setOrientation(LinearLayout.VERTICAL);
+        TextView title = new TextView(context);
+        title.setTag("panel.head.name");
+        title.setText(name);
+        title.setTextSize(18);
+        title.setTextColor(Color.WHITE);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setSingleLine(true);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        title.setIncludeFontPadding(false);
+        words.addView(title);
+        TextView soft = new TextView(context);
+        soft.setTag("panel.head.line");
+        soft.setText(line);
+        soft.setTextSize(11);
+        soft.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+        soft.setSingleLine(true);
+        soft.setEllipsize(TextUtils.TruncateAt.END);
+        soft.setIncludeFontPadding(false);
+        LinearLayout.LayoutParams under = new LinearLayout.LayoutParams(-2, -2);
+        under.topMargin = dp(4);
+        words.addView(soft, under);
+        LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(0, -2, 1);
+        beside.leftMargin = dp(11);
+        head.addView(words, beside);
+        body.addView(head, new LinearLayout.LayoutParams(-1, -2));
+        Head made = new Head(mark, title, soft);
+        made.icon(icon);
+        return made;
+    }
+
+    /** A line of explanation above or among the rows. */
+    public TextView note(String words)
+    {
+        TextView note = new TextView(context);
+        note.setTag("panel.note");
+        note.setText(words);
+        note.setTextSize(12);
+        note.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+        note.setPadding(dp(10), dp(6), dp(10), dp(5));
+        body.addView(note, new LinearLayout.LayoutParams(-1, -2));
+        return note;
+    }
+
+    /** A row that is here to say something can't be done (Guest among a group's members): quiet, passed by. */
+    public static void quiet(View row)
+    {
+        still(row);
+        row.setAlpha(.45f);
+    }
+
     /** An on/off setting: a switch (RULES §8); OK flips it, applied at once. */
-    View toggle(String tag, String icon, String label, String second, boolean on,
+    public View toggle(String tag, String icon, String label, String second, boolean on,
                 java.util.function.Consumer<Boolean> changed)
     {
         LinearLayout row = row(tag, icon, label, second);
@@ -470,7 +617,7 @@ public final class FloatingPanel
         @Override
         public void draw(android.graphics.Canvas canvas)
         {
-            android.graphics.Rect b = getBounds();
+            Rect b = getBounds();
             float r = b.height() / 2f;
             // R128: the one switch's colours.
             int track = StandardSwitchDrawable.track(on, focused);
@@ -589,7 +736,7 @@ public final class FloatingPanel
      * focused row; a hidden row shows "Show"). Left / Right picks a button, OK presses it; Up / Down move between
      * rows as usual. Returns the row.
      */
-    View buttons(String tag, String icon, String label, String second, String[] names, IntConsumer pressed)
+    public View buttons(String tag, String icon, String label, String second, String[] names, IntConsumer pressed)
     {
         LinearLayout row = row(tag, icon, label, second);
         // R78 (owner, 11 Dec; `customise-home-0158-25/tv/01`): the ⌃⌄ of a picked-up row, icon-sized (28 px at
@@ -686,6 +833,68 @@ public final class FloatingPanel
         return row;
     }
 
+    /** A row that opens something (›), with a soft line saying what it is for: "Add a row", "From your library". */
+    public View door(String tag, String icon, String label, String second, Runnable run)
+    {
+        LinearLayout row = row(tag, icon, label, second);
+        TextView chevron = new TextView(context);
+        chevron.setTag("chevron");
+        chevron.setText("›");
+        chevron.setTextSize(16);
+        chevron.setIncludeFontPadding(false);
+        row.addView(chevron, new LinearLayout.LayoutParams(-2, -2));
+        row.setOnFocusChangeListener((v, has) -> paint(row, has, -1));
+        row.setOnClickListener(v -> run.run());
+        paint(row, false, -1);
+        return row;
+    }
+
+    /** One of a list of choices: a tick on the right marks the chosen one (RULES §10); {@link #tick} moves it. */
+    public View choice(String tag, String icon, String label, String second, boolean chosen, Runnable run)
+    {
+        LinearLayout row = row(tag, icon, label, second);
+        ImageView tick = new ImageView(context);
+        tick.setTag("tick");
+        tick.setImageDrawable(new PreviewIcon("check"));
+        row.addView(tick, new LinearLayout.LayoutParams(dp(14), dp(14)));
+        row.setOnFocusChangeListener((v, has) -> paint(row, has, -1));
+        row.setOnClickListener(v -> run.run());
+        paint(row, false, -1);
+        tick(row, chosen);
+        return row;
+    }
+
+    public static void tick(View row, boolean chosen)
+    {
+        row.findViewWithTag("tick").setVisibility(chosen ? View.VISIBLE : View.INVISIBLE);
+        row.setSelected(chosen);
+    }
+
+    /** A line of information among the rows: never focused. Returns the value, at the right. */
+    public TextView fact(String tag, String icon, String label, String second, String value)
+    {
+        LinearLayout row = row(tag, icon, label, second);
+        TextView shown = new TextView(context);
+        shown.setTag("fact");
+        shown.setText(value);
+        shown.setTextSize(13);
+        shown.setSingleLine(true);
+        shown.setIncludeFontPadding(false);
+        row.addView(shown, new LinearLayout.LayoutParams(-2, -2));
+        still(row);
+        paint(row, false, -1);
+        row.setContentDescription(label + ", " + value);
+        return shown;
+    }
+
+    /** A row the remote passes by. */
+    public static void still(View row)
+    {
+        row.setFocusable(false);
+        row.setFocusableInTouchMode(false);
+        row.setClickable(false);
+    }
+
     /**
      * R255 (owner, 19 Dec; LIBRARY.md): deleting is one line. The note beside it shows only while the row is focused,
      * on the right; OK deletes (the page offers Undo). No second line and no pill.
@@ -716,20 +925,99 @@ public final class FloatingPanel
 
     /** R75: the room added to the content's own width, so the panel is comfortable, not tight (about 32 px). */
     static final int SPARE_DP = 16;
+    /** The least of a list under its row that must show; one that is longer scrolls. */
+    static final int LIST_LEAST_DP = 200;
     /** R75: the narrowest panel, about 560 px at 1080p. */
     static final int MIN_WIDTH_DP = 280;
     private int shownWidth = -1;
     private int shownTop = -1;
-    private android.graphics.Rect button;
+    private Rect button;
 
     /** R251: a panel that keeps one width whatever it holds. */
-    void fixedWidth(float width)
+    public void fixedWidth(float width)
     {
         shownWidth = dp(width);
     }
 
+    /** The page behind goes dark while the panel is open (USERS_TAGS.md), instead of staying live. */
+    public void dimPage()
+    {
+        dims = true;
+    }
+
+    /** A list that belongs to a row of the panel under it: just below that row, at the panel's own width. */
+    public void under(View row)
+    {
+        View panel = row.getRootView();
+        int[] panelAt = new int[2];
+        panel.getLocationOnScreen(panelAt);
+        int[] rowAt = new int[2];
+        row.getLocationOnScreen(rowAt);
+        shownWidth = panel.getWidth();
+        lowTop = rowAt[1] + row.getHeight() + dp(6);
+    }
+
+    private boolean dims;
+    /** A menu somewhere of its own: under the top bar's left end, or on top of another menu. */
+    private Rect spot;
+    /** Where {@link #under} puts it; a list that wouldn't fit there starts higher. */
+    private int lowTop = -1;
+
+    /** Rows came or went while it was open: as tall as they are now. */
+    public void refit()
+    {
+        Window window = dialog.getWindow();
+        if (window == null || shownTop < 0)
+        {
+            return;
+        }
+        int height = context.getResources().getDisplayMetrics().heightPixels;
+        body.measure(View.MeasureSpec.makeMeasureSpec(width(), View.MeasureSpec.EXACTLY),
+                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        WindowManager.LayoutParams at = window.getAttributes();
+        at.height = Math.min(body.getMeasuredHeight(), height - shownTop - dp(16));
+        window.setAttributes(at);
+    }
+
+    /** The panel's closing choice, side by side in the 66 px shape ("Keep Alex", "Delete Alex"). Returns the first. */
+    public View foot(String tag, String[] names, String[] icons, IntConsumer pressed)
+    {
+        LinearLayout foot = new LinearLayout(context);
+        foot.setTag(tag);
+        foot.setPadding(dp(3), 0, dp(3), dp(1));
+        for (int n = 0; n < names.length; n++)
+        {
+            int which = n;
+            TextView button = new TextView(context);
+            button.setTag(tag + "." + n);
+            button.setText(names[n]);
+            button.setTextSize(14);
+            button.setSingleLine(true);
+            button.setGravity(Gravity.CENTER);
+            button.setFocusable(true);
+            button.setFocusableInTouchMode(true);
+            SupernovaStyle.applyButton(button, SupernovaStyle.Surface.PANEL);
+            SupernovaStyle.applyPlainButton(button);
+            int side = dp(SupernovaStyle.SMALL_BOX_SIDE_DP);
+            button.setPadding(side, 0, side, 0);
+            if (icons[n] != null)
+            {
+                PreviewIcon.apply(button, icons[n], 14);
+            }
+            button.setOnClickListener(view -> pressed.accept(which));
+            LinearLayout.LayoutParams size =
+                new LinearLayout.LayoutParams(-2, dp(SupernovaStyle.SMALL_BOX_HEIGHT_DP));
+            size.leftMargin = n == 0 ? 0 : dp(9);
+            foot.addView(button, size);
+        }
+        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(-1, -2);
+        at.topMargin = dp(8);
+        body.addView(foot, at);
+        return foot.getChildAt(0);
+    }
+
     /** Where a button is on the screen, for {@link #clearOf}; null when it isn't shown. */
-    static android.graphics.Rect onScreen(View view)
+    public static Rect onScreen(View view)
     {
         if (view == null || !view.isAttachedToWindow() || view.getWidth() == 0)
         {
@@ -737,20 +1025,20 @@ public final class FloatingPanel
         }
         int[] at = new int[2];
         view.getLocationOnScreen(at);
-        return new android.graphics.Rect(at[0], at[1], at[0] + view.getWidth(), at[1] + view.getHeight());
+        return new Rect(at[0], at[1], at[0] + view.getWidth(), at[1] + view.getHeight());
     }
 
     /**
      * R247, R262 (owner, 18 and 19 Dec): the panel never covers the button that opened it, which stays in view with
      * its outline (RULES §2). The panel ends 24 px short of it when it can stay wide enough, else it opens under it.
      */
-    void clearOf(android.graphics.Rect opener)
+    public void clearOf(Rect opener)
     {
         button = opener;
     }
 
     /** {left, top} of a panel {@code width} wide that keeps clear of {@code button} (pure). */
-    static int[] clear(android.graphics.Rect button, int width, int right, int top, int gap, int least)
+    static int[] clear(Rect button, int width, int right, int top, int gap, int least)
     {
         int left = right - width;
         boolean across = button != null && button.right + gap > left && button.left - gap < right;
@@ -775,7 +1063,15 @@ public final class FloatingPanel
         dialog.show();
         Window window = dialog.getWindow();
         window.setBackgroundDrawableResource(android.R.color.transparent);
-        window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        if (dims)
+        {
+            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            window.setDimAmount(.45f);
+        }
+        else
+        {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        }
         int height = context.getResources().getDisplayMetrics().heightPixels;
         int right = context.getResources().getDisplayMetrics().widthPixels - TvLayout.sideMargin(context);
         int[] clear = clear(button, width(), right, TvLayout.heroTop(context), dp(BUTTON_GAP_DP), dp(BESIDE_MIN_DP));
@@ -790,9 +1086,58 @@ public final class FloatingPanel
         at.x = TvLayout.sideMargin(context);
         at.y = top;
         at.width = width;
+        if (lowTop >= 0)
+        {
+            // As low as its row, unless that would leave less than half the list showing.
+            int least = Math.min(body.getMeasuredHeight(), dp(LIST_LEAST_DP));
+            top = Math.max(top, Math.min(lowTop, height - dp(16) - least));
+            at.y = top;
+            shownTop = top;
+        }
+        if (spot != null)
+        {
+            at.gravity = Gravity.TOP | Gravity.LEFT;
+            top = spot.top;
+            shownTop = top;
+            shownWidth = spot.width();
+            at.x = spot.left;
+            at.y = top;
+            at.width = spot.width();
+            body.measure(View.MeasureSpec.makeMeasureSpec(spot.width(), View.MeasureSpec.EXACTLY),
+                         View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        }
         at.height = Math.min(body.getMeasuredHeight(), height - top - dp(16));
         window.setAttributes(at);
         (focus != null ? focus : first()).requestFocus();
+    }
+
+    /** A menu that drops from the left end of the top bar (the user switcher), in place of a panel at the right. */
+    public void drop(int widthDp)
+    {
+        int left = TvLayout.sideMargin(context);
+        spot = new Rect(left, TopNavigation.barHeight(context), left + dp(widthDp), 0);
+    }
+
+    /** On top of the menu that opened it, over the same spot (R257); null leaves it where panels are. */
+    public void over(Rect menu)
+    {
+        spot = menu;
+    }
+
+    /** Wider from now on, for the keyboard inside it; it stays on the screen. */
+    public void widen(int widthDp)
+    {
+        int width = Math.max(dp(widthDp), shownWidth);
+        int right = context.getResources().getDisplayMetrics().widthPixels - TvLayout.sideMargin(context);
+        int left = Math.max(0, Math.min(spot == null ? right - width : spot.left, right - width));
+        spot = new Rect(left, shownTop, left + width, 0);
+        WindowManager.LayoutParams at = dialog.getWindow().getAttributes();
+        at.gravity = Gravity.TOP | Gravity.LEFT;
+        at.x = left;
+        at.width = width;
+        dialog.getWindow().setAttributes(at);
+        shownWidth = width;
+        refit();
     }
 
     /** R75: the content's natural width (buttons, arrows and second lines included) plus spare, within limits. */
@@ -816,13 +1161,13 @@ public final class FloatingPanel
     }
 
     /** R214/R257: where the panel sits on the screen, for a list that opens on top of it in the same spot. */
-    public android.graphics.Rect place()
+    public Rect place()
     {
         int screen = context.getResources().getDisplayMetrics().widthPixels;
         int right = screen - TvLayout.sideMargin(context);
         int top = shownTop >= 0 ? shownTop : TvLayout.heroTop(context);
         int height = dialog.getWindow() == null ? 0 : dialog.getWindow().getAttributes().height;
-        return new android.graphics.Rect(right - width(), top, right, top + Math.max(0, height));
+        return new Rect(right - width(), top, right, top + Math.max(0, height));
     }
 
     /** The panel's left edge on the screen, for the keyboard beside it (RULES §15). */
@@ -832,11 +1177,11 @@ public final class FloatingPanel
         return width - TvLayout.sideMargin(context) - width();
     }
 
-    View first()
+    public View first()
     {
         for (int i = 0; i < body.getChildCount(); i++)
         {
-            if (body.getChildAt(i).isFocusable())
+            if (body.getChildAt(i).isFocusable() && body.getChildAt(i).getVisibility() == View.VISIBLE)
             {
                 return body.getChildAt(i);
             }

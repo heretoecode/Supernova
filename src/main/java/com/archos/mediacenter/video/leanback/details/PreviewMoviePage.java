@@ -28,9 +28,14 @@ import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
+import com.archos.mediacenter.video.leanback.people.GuestNotice;
+import com.archos.mediacenter.video.leanback.people.TagsList;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
+import com.archos.mediacenter.video.leanback.search.TitleMenu;
 import com.archos.mediacenter.video.leanback.tvshow.TvshowActionAdapter;
 import com.archos.mediacenter.video.metadata.OmdbSupplement;
+import com.archos.mediacenter.video.people.Titles;
+import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.player.TitleBlockLine;
 import com.archos.mediacenter.video.streaming.StreamingActionPresenter;
@@ -222,6 +227,8 @@ public final class PreviewMoviePage extends ScrollView {
         pills = new LinearLayout(c);
         pills.setVisibility(GONE);
         heroText.withFacts(pills);
+        heroPeople = new com.archos.mediacenter.video.leanback.people.HeroPeople(c, this::titleKey);
+        heroText.withFacts(heroPeople);
         // The full synopsis feeds the Details tab; the card itself shows the hero line (tagline, else a
         // two-line synopsis), the same as the Home hero (owner, 3 Nov 2026).
         plot = text("", 14);
@@ -242,7 +249,7 @@ public final class PreviewMoviePage extends ScrollView {
         heroText.description(heroLine, Math.min(dp(440), getResources().getDisplayMetrics().widthPixels - dp(84)));
         matchMetadata = button("Match Metadata", () -> {
             Action match = matchingAction();
-            if (match != null)
+            if (match != null && !GuestNotice.locks(getContext()))
                 action.accept(match);
         });
         matchMetadata.setVisibility(GONE);
@@ -1739,6 +1746,7 @@ public final class PreviewMoviePage extends ScrollView {
         if (!signature.equals(summarySignature)) {
             summarySignature = signature;
             SharedMetadata.bindCard(meta, pills, summary, false);
+            heroPeople.show();
         }
         updateHeroLine();
     }
@@ -2327,12 +2335,16 @@ public final class PreviewMoviePage extends ScrollView {
             for (Entry entry : television ? snapshot.shows : snapshot.movies)
                 if (entry.onlineId > 0)
                     local.putIfAbsent(entry.onlineId, entry);
+        // Users and tags: what is somebody else's isn't recommended here; Search still finds it.
+        Set<Long> others = UserViews.othersOnline(getContext(), snapshot, television);
         Set<String> shown = new HashSet<>();
         if (enrichment != null)
             for (PreviewDetailsData.Remote recommendation : enrichment.related) {
                 if (landscapeCards.size() >= 12)
                     break;
                 long id = recommendation.title.optLong("id");
+                if (others.contains(id))
+                    continue;
                 Entry entry = local.get(id);
                 if (entry != null) {
                     addLocalRecommendation(entry);
@@ -2370,7 +2382,7 @@ public final class PreviewMoviePage extends ScrollView {
                 }
             }
         if (snapshot != null)
-            for (Entry entry : PreviewDiscovery.similar(selected, snapshot)) {
+            for (Entry entry : PreviewDiscovery.similar(selected, UserViews.of(getContext(), snapshot))) {
                 if (landscapeCards.size() >= 12)
                     break;
                 if (television ? !(entry.media instanceof Tvshow) : !(entry.media instanceof Movie))
@@ -2400,7 +2412,22 @@ public final class PreviewMoviePage extends ScrollView {
         card.setOnClickListener(v
                                 -> new VideoViewClickedListener((Activity)getContext())
                                        .onItemClicked(new Presenter.ViewHolder(v), entry.media, null, null));
+        card.setOnLongClickListener(v -> relatedMenu(entry, v));
+        card.setOnKeyListener((v, key, event) -> {
+            if (key != KeyEvent.KEYCODE_MENU)
+                return false;
+            return event.getAction() != KeyEvent.ACTION_UP || relatedMenu(entry, v);
+        });
         addRecommendation(card, null);
+    }
+
+    /** Hold OK, or Menu, on a title of yours: Playback, then its watch status and Tags (DETAILS.md, USERS_TAGS.md). */
+    private boolean relatedMenu(Entry entry, View card) {
+        Activity activity = (Activity)getContext();
+        List<Entry> episodes = TitleMenu.episodes(activity, entry.media instanceof Tvshow ? (Tvshow)entry.media : null);
+        LibraryItemMenu.show(activity, card, TitleMenu.of(activity, entry.media, episodes, () -> {
+        }));
+        return true;
     }
 
     /**
@@ -3217,6 +3244,7 @@ public final class PreviewMoviePage extends ScrollView {
                 moreItem(labels, icons, commands, "Delete season", "delete",
                          () -> PreviewEpisodeMenu.deleteSeason((Activity)getContext(), seasonNumber, files));
             }
+            GuestNotice.lock(getContext(), labels, commands, "Delete season");
             PreviewDialog.menu(getContext(), moreButton, "Season " + seasonNumber, labels.toArray(new String[0]),
                                icons.toArray(new String[0]), -1, n -> {
                                    if (commands.get(n) != null)
@@ -3271,6 +3299,10 @@ public final class PreviewMoviePage extends ScrollView {
                                  ? new Action(VideoActionAdapter.ACTION_MARK_AS_NOT_WATCHED, LibraryItemMenu.RESET)
                                  : toggle));
             }
+            String title = titleKey();
+            if (title != null)
+                moreItem(labels, icons, commands, TagsList.label(getContext(), title), TagsList.ICON,
+                         TagsList.opener(getContext(), title));
             if (movie != null) {
                 moreItem(labels, icons, commands, "Fix match", "edit",
                          () -> getContext().startActivity(new android.content.Intent(
@@ -3291,6 +3323,8 @@ public final class PreviewMoviePage extends ScrollView {
             }
         }
         moreItem(labels, icons, commands, "— Files & Media", null, null);
+        if (show != null)
+            SeriesCopies.addTo(labels, icons, commands, getContext(), metadataIdentity(), show.getName(), artworkUri);
         if (movie != null)
             moreItem(labels, icons, commands, "Subtitles", "sub",
                      this::subtitlesPanel);
@@ -3311,6 +3345,7 @@ public final class PreviewMoviePage extends ScrollView {
             moreItem(labels, icons, commands, "TMDB page QR code", "external",
                      () -> PreviewTmdbCode.show(getContext(), tmdb));
         }
+        GuestNotice.lock(getContext(), labels, commands, "Fix match", "Remove from library", "Delete file", "Artwork");
         Dialog dialog = PreviewDialog.menu(getContext(), moreButton, "More", labels.toArray(new String[0]),
                                            icons.toArray(new String[0]), -1, n -> {
                                                if (commands.get(n) != null)
@@ -3323,6 +3358,18 @@ public final class PreviewMoviePage extends ScrollView {
                 moreRows.clear();
             }
         });
+    }
+
+    private final com.archos.mediacenter.video.leanback.people.HeroPeople heroPeople;
+
+    /** Users and tags: this title's name where they are kept; null for one that isn't in the library. */
+    private String titleKey() {
+        if (movie == null && show == null)
+            return null;
+        long online = metadataIdentity();
+        if (movie instanceof Movie)
+            return Titles.movie(online, movie.getFilePath());
+        return online > 0 ? Titles.show(online, null) : Titles.of(show != null ? show : movie);
     }
 
     private static void moreItem(List<String> labels, List<String> icons, List<Runnable> commands, String label,

@@ -266,12 +266,12 @@ public class R74R84CustomiseHomeTest
         ShadowLooper.idleMainLooper();
         Dialog picker = ShadowDialog.getLatestDialog();
         WindowManager.LayoutParams at = picker.getWindow().getAttributes();
-        assertEquals(HomeIconPicker.height(host.get()), at.height);
-        assertEquals("about 640 px at 1080p", SupernovaStyle.dp(host.get(), 320), HomeIconPicker.width(host.get()));
         assertEquals("R257: as wide as the panel it lies on", settings.getWindow().getDecorView().getWidth(), at.width);
-        assertNotNull("it scrolls", find(picker, "home.icon.picker.scroll"));
-        ViewGroup grid = (ViewGroup) find(picker, "home.icon.picker");
-        assertEquals("four across", 4, ((ViewGroup) grid.getChildAt(0)).getChildCount());
+        assertNotNull("it scrolls", find(picker, "icon.picker.scroll"));
+        ViewGroup grid = (ViewGroup) find(picker, "icon.picker");
+        assertNotNull("a row's icon can follow its genre", find(picker, "icon:" + IconPicker.AUTOMATIC));
+        assertEquals("five across, under the first heading", IconPicker.COLUMNS,
+                     ((ViewGroup) grid.getChildAt(2)).getChildCount());
         assertTrue("opens on its panel, below the top bar (R257)", at.y >= TvLayout.heroTop(host.get()));
         capture(picker, "r81-icon-picker");
         picker.dismiss();

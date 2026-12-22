@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback;
 
+import com.archos.mediacenter.video.people.UserSwitch;
 import com.archos.mediacenter.video.utils.PlaybackWriteHold;
 
 import android.content.Context;
@@ -87,8 +88,11 @@ public final class ReopenMemory
     public static void back(Context context, long nowMs)
     {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        if (awayTooLong(prefs.getLong(LEFT, 0), nowMs))
+        long left = prefs.getLong(LEFT, 0);
+        if (awayTooLong(left, nowMs))
             homeNext = true;
+        if (left > 0)
+            UserSwitch.back(context, nowMs - left, PlaybackWriteHold.playing());
         PlaybackWriteHold.write(LEFT, () -> prefs.edit().remove(LEFT).apply());
     }
 

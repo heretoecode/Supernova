@@ -43,9 +43,12 @@ import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.UiModePolicy;
 import com.archos.mediacenter.video.browser.BootupRecommandationService;
 import com.archos.mediacenter.video.browser.PermissionChecker;
+import com.archos.mediacenter.video.leanback.onboarding.FileAccess;
+import com.archos.mediacenter.video.leanback.onboarding.Onboarding;
 import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
-import com.archos.mediacenter.video.leanback.channels.ChannelManager;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreenOpen;
 import com.archos.mediaprovider.video.LoaderUtils;
 
 import com.archos.mediascraper.AutoScrapeService;
@@ -86,6 +89,9 @@ public class MainActivityLeanback extends LeanbackActivity {
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
                                            @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        // Onboarding asks in its own words and carries on whatever the answer: never the old Exit question.
+        if (requestCode == FileAccess.REQUEST)
+            return;
         mPermissionChecker.onRequestPermissionsResult(requestCode, permissions, grantResults, this);
     }
     @Override
@@ -96,7 +102,9 @@ public class MainActivityLeanback extends LeanbackActivity {
 
         new DensityTweak(this)
                 .applyUserDensity();
-        mPermissionChecker.checkAndRequestPermission(this);
+        // Until Supernova is set up, access to the files is onboarding's Step 1 (ONBOARDING.md `02`).
+        if (!Onboarding.neededOnHome(this))
+            mPermissionChecker.checkAndRequestPermission(this);
     }
 
     @Override
@@ -107,6 +115,7 @@ public class MainActivityLeanback extends LeanbackActivity {
         MainFragment browse = (MainFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.main_browse_fragment);
         if (browse != null) browse.consumePreviewNavigation();
+        HomeScreenOpen.sayGone(this);
     }
 
     @Override
@@ -119,6 +128,7 @@ public class MainActivityLeanback extends LeanbackActivity {
         getWindow().setBackgroundDrawable(new PreviewStartupSurface(this));
         // P46: back on Home after something went wrong; say so once.
         getWindow().getDecorView().post(() -> CrashSafetyNet.consumeNotice(this));
+        HomeScreenOpen.sayGone(this);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             private long mBackStartedAt;
@@ -182,7 +192,7 @@ public class MainActivityLeanback extends LeanbackActivity {
         Handler handler = new Handler(Looper.getMainLooper());
         handler.post(() -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                ChannelManager.refreshChannels(MainActivityLeanback.this);
+                HomeScreen.started(MainActivityLeanback.this);
             else {
                 Intent intent = new Intent(BootupRecommandationService.UPDATE_ACTION);
                 intent.setPackage(ArchosUtils.getGlobalContext().getPackageName());

@@ -172,7 +172,7 @@ public class LogicalBackupArchiveTest {
         assertEquals(0, read.get(BackupCategory.HOME).getJSONArray("rows").length());
         assertTrue(read.get(BackupCategory.CUSTOM_PAGES).isNull("page"));
         assertFalse(read.containsKey(BackupCategory.WATCH_NEXT));
-        assertEquals(26, LogicalBackupArchive.registered().size());
+        assertEquals(27, LogicalBackupArchive.registered().size());
         try {
             LogicalBackupArchive.read(archive, () -> false);
             fail("settings-only reader must not silently drop Home");

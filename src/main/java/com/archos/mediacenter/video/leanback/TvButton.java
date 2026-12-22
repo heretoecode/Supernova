@@ -5,6 +5,8 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.widget.TextView;
 
+import com.archos.mediacenter.video.R;
+
 /** One proportional size family for app-owned actions and functional library controls. */
 public final class TvButton {
     private TvButton() {
@@ -29,7 +31,10 @@ public final class TvButton {
         view.setMinimumHeight(TvLayout.dimension(c, 44 * ratio));
         int padding = TvLayout.dimension(c, 16 * ratio);
         view.setPadding(padding, TvLayout.dimension(c, 8 * ratio), padding, TvLayout.dimension(c, 8 * ratio));
-        PreviewIcon.apply(view, view.getText().toString(), Math.round(18 * ratio * TvLayout.scale(c)));
+        // An icon of its own, else the one its words suggest.
+        Object icon = view.getTag(R.id.supernova_toolbar_icon);
+        PreviewIcon.apply(view, icon instanceof String ? (String) icon : view.getText().toString(),
+                          Math.round(18 * ratio * TvLayout.scale(c)));
         view.setCompoundDrawablePadding(TvLayout.dimension(c, 8 * ratio));
         SupernovaStyle.applyButton(view, SupernovaStyle.Surface.STANDARD);
         view.setSingleLine(true);

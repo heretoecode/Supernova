@@ -36,6 +36,7 @@ import com.archos.mediacenter.video.BuildConfig;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewPages;
+import com.archos.mediacenter.video.people.UserSwitch;
 import com.google.zxing.WriterException;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -413,10 +414,11 @@ public final class Diagnostics
             heartbeatInstalled = true;
             HEARTBEAT.scheduleWithFixedDelay(Diagnostics::heartbeat, 10, 10, TimeUnit.SECONDS);
             HEARTBEAT.scheduleWithFixedDelay(Diagnostics::freezeWatch, 1, FREEZE_TICK_MS, TimeUnit.MILLISECONDS);
+            measureConnections(app);
         }
         PreferenceManager.getDefaultSharedPreferences(app).registerOnSharedPreferenceChangeListener(CONFIG);
         for (Map.Entry<String, ?> setting : PreferenceManager.getDefaultSharedPreferences(app).getAll().entrySet())
-            if (setting.getValue() != null)
+            if (setting.getValue() != null && !UserSwitch.swapped(setting.getKey()))
                 SETTINGS_SEEN.put(setting.getKey(), setting.getValue());
         sessionState = processSessionState(app, currentProcessName(app));
         previousPage = sessionState.getString("last_page", "");
@@ -962,6 +964,31 @@ public final class Diagnostics
     }
 
     private static volatile PlaceNumbers placeNumbers;
+    private static volatile ConnectionFigures connectionFigures;
+
+    /** 0.161 (#121): the week's figures for Files; films, scans and copies all run in the app's own process. */
+    private static void measureConnections(Application app)
+    {
+        if (!mainProcess(app))
+            return;
+        ConnectionFigures figures = new ConnectionFigures(app.getNoBackupFilesDir());
+        connectionFigures = figures;
+        HEARTBEAT.execute(() -> figures.read(System.currentTimeMillis()));
+        HEARTBEAT.scheduleWithFixedDelay(() -> figures.save(System.currentTimeMillis()), 20, 20, TimeUnit.SECONDS);
+    }
+
+    /** How each connection and drive did over the last 7 days, by its number ("SMB 1"); see {@link #placeOf}. */
+    public static Map<String, ConnectionFigures.Did> connectionWeek()
+    {
+        ConnectionFigures figures = connectionFigures;
+        return figures == null ? Collections.emptyMap() : figures.week(System.currentTimeMillis());
+    }
+
+    /** The number a connection's or a drive's figures are kept under, or "" when it has none. */
+    public static String placeOf(Uri uri)
+    {
+        return place(uri);
+    }
     private static final DriveReads DRIVES = new DriveReads(Diagnostics::event);
 
     public static String sourceType(Uri uri)
@@ -1147,6 +1174,9 @@ public final class Diagnostics
             }
             lastSignature = signature;
             lastSignatureAt = now;
+            ConnectionFigures measured = connectionFigures;
+            if (measured != null)
+                measured.heard(event, fields, System.currentTimeMillis(), now);
             String line = record(event, fields), session = playback;
             if (line.isEmpty())
                 return;
@@ -1318,7 +1348,8 @@ public final class Diagnostics
             prefs.getString(LEVEL, "qa");
         if (KEEP_WEEKS.equals(key))
             keepMs = keepWeeks(prefs.getAll().get(KEEP_WEEKS)) * WEEK_MS;
-        if (key != null && !key.startsWith("supernova_diagnostic_session"))
+        // Another user taking over changes all their settings at once: that is one event (user_switched), not a hundred.
+        if (key != null && !key.startsWith("supernova_diagnostic_session") && !UserSwitch.swapped(key))
         {
             event("configuration_changed", "setting", key, "value",
                   DiagnosticRedactor.settingValue(key, prefs.getAll().get(key)));
@@ -2731,7 +2762,8 @@ public final class Diagnostics
             + DiagnosticReportWindow.crashes(window) + DiagnosticCloses.all(window) + DiagnosticReportWindow.frustration(window)
             + DiagnosticFindings.all(window) + DiagnosticPlays.all(window) + DiagnosticPlaces.connections(window)
             + DiagnosticPlaces.drives(window, driveStates()) + OnlineServices.report(window)
-            + DiagnosticHeat.report(window);
+            + DiagnosticHeat.report(window) + DiagnosticFeatures.all(window)
+            + ConnectionFigures.report(connectionWeek());
         return top + DiagnosticHealthSummary.build(window)
             + "\nHistory: everything kept, older versions included\n" + linked +
             "Supernova diagnostic summary\nCompleteness: PARTIAL (native/direct transport coverage is incomplete)\n" +

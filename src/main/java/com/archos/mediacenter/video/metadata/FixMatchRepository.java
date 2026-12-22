@@ -4,7 +4,10 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
+import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
+import com.archos.mediacenter.video.people.People;
+import com.archos.mediacenter.video.people.Titles;
 import com.archos.mediacenter.video.streaming.StreamingRepository;
 import com.archos.mediacenter.video.utils.backup.CanonicalMatchExecutor;
 import com.archos.mediacenter.video.utils.backup.CanonicalMatchMaterial;
@@ -151,7 +154,10 @@ public final class FixMatchRepository
         long started = android.os.SystemClock.elapsedRealtime();
         try
         {
+            String before = title(videoId);
             int refreshed = applyMatch(videoId, candidate, season, episode, cancelled);
+            // Whose the title is, and its tags, go with it to its new name (USERS_TAGS.md).
+            People.of(context).renamed(before, title(videoId));
             // P121 (R110): the match chosen, "saved", and what was refreshed.
             com.archos.mediacenter.video.diagnostics.Diagnostics.event("fix_match_saved", "kind", candidate.kind,
                 "tmdb_id", candidate.id, "best_match", candidate.bestMatch, "was_current", candidate.currentMatch,
@@ -165,6 +171,12 @@ public final class FixMatchRepository
                 android.os.SystemClock.elapsedRealtime() - started);
             throw failure;
         }
+    }
+
+    private String title(long videoId)
+    {
+        VideoDbInfo info = VideoDbInfo.fromId(context.getContentResolver(), videoId);
+        return info == null ? null : Titles.of(info);
     }
 
     private int applyMatch(long videoId, Candidate candidate, int season, int episode, BooleanSupplier cancelled)

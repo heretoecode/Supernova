@@ -74,6 +74,7 @@ import com.archos.mediacenter.video.picasso.SmbRequestHandler;
 import com.archos.mediacenter.video.picasso.ThumbnailRequestHandler;
 import com.archos.mediacenter.video.player.Player;
 import com.archos.mediacenter.video.player.PrivateMode;
+import com.archos.mediacenter.video.transfers.Transfers;
 import com.archos.mediacenter.video.utils.CodecDiscovery;
 import com.archos.mediacenter.video.utils.LocaleConfigParser;
 import com.archos.mediacenter.video.utils.MigrationBackup;
@@ -931,6 +932,8 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
 
         // init application context to make it available to all static methods
         mContext = getApplicationContext();
+        if (Diagnostics.mainProcess(this))
+            com.archos.mediacenter.video.people.UserSwitch.open(this);
         PreviewLibraryLoader.warmCache(this);
         // restore persisted private mode state so it survives process restarts for all UIs
         PrivateMode.init(mContext);
@@ -1088,8 +1091,10 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
                 try {
                     SupernovaLibraryPolicy.initialiseSetup(appContext);
                     // R293: folders put back by a restore are looked in from the next start.
-                    if (Diagnostics.mainProcess(appContext))
+                    if (Diagnostics.mainProcess(appContext)) {
                         LibraryChanges.finishSetUp(appContext);
+                        Transfers.resume(appContext);
+                    }
                 } catch (RuntimeException unavailable) {
                     Diagnostics.error("setup_migration_deferred", unavailable);
                 }
@@ -1818,6 +1823,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         // Handle background state
         isForeground = false;
         com.archos.mediacenter.video.leanback.ReopenMemory.left(this, System.currentTimeMillis());
+        com.archos.mediacenter.video.leanback.homescreen.HomeScreen.left(this);
         if (log.isDebugEnabled())
             log.debug("onStop: lifecycle app now in BackGround");
         handleForeGround(false);

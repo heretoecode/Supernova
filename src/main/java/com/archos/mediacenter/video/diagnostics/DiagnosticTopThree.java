@@ -17,6 +17,8 @@ final class DiagnosticTopThree
     static final int SHOWN = 3;
     /** The same failure this often is worth naming; once or twice is the internet being the internet. */
     static final int REPEATED = 3;
+    /** How a feature's part of the report marks a fault. */
+    private static final String FINDING = " · FINDING";
 
     /** One thing worth fixing. */
     static final class Worth
@@ -63,6 +65,7 @@ final class DiagnosticTopThree
         DiagnosticHeat.Total heat = DiagnosticHeat.total(window);
         if (heat.slowed > 0)
             found.add(new Worth(45, "The Shield slows itself down for the heat", DiagnosticHeat.slowed(heat)));
+        features(window, found);
         repeats(window, found);
         found.sort((a, b) -> b.weight - a.weight);
         return found;
@@ -179,6 +182,22 @@ final class DiagnosticTopThree
             else if (total.slow())
                 found.add(new Worth(over((double) total.average() / OnlineServices.SLOW_MS),
                                     total.name + " answers slowly", asked));
+        }
+    }
+
+    /** Whatever one of the 0.161 features marked as a fault in its own part of the report, once for each feature. */
+    private static void features(List<JSONObject> window, List<Worth> found)
+    {
+        for (String section : DiagnosticFeatures.sections(window))
+        {
+            String[] lines = section.split("\n");
+            List<String> faults = new ArrayList<>();
+            for (String line : lines)
+                if (line.contains(FINDING))
+                    faults.add(line.replace(FINDING, "").trim());
+            if (!faults.isEmpty())
+                found.add(new Worth(30 + 2 * Math.min(5, faults.size()), "Something went wrong in: " + lines[0],
+                                    String.join("; ", faults)));
         }
     }
 

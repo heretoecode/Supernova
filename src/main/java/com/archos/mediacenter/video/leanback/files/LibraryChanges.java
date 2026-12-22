@@ -11,6 +11,7 @@ import com.archos.mediacenter.utils.ShortcutDbAdapter;
 import com.archos.mediacenter.video.leanback.PreviewAutoScanPolicy;
 import com.archos.mediacenter.video.leanback.PreviewLibraryScan;
 import com.archos.mediacenter.video.leanback.filebrowsing.BrowserSelection;
+import com.archos.mediacenter.video.leanback.onboarding.Onboarding;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 
 import java.util.ArrayList;
@@ -69,7 +70,7 @@ public final class LibraryChanges
         if (written)
         {
             selection.applied();
-            if (!finishSetUp(context))
+            if (!Onboarding.holdsScanning() && !finishSetUp(context))
             {
                 PreviewLibraryScan.requestAfterChanges(context);
             }
@@ -80,12 +81,13 @@ public final class LibraryChanges
     /**
      * R293: a library with a folder in it is set up, so scanning may start. Only the old browser's Save & Finish said
      * so, and on a fresh install the folders added in Files (or put back by a restore) were kept but never looked in.
-     * True when this was the moment: the scan times are set and the first scan has been asked for.
+     * True when this was the moment: the scan times are set and the first scan has been asked for. While Home's
+     * steps are open nothing is scanned: Finish does that (ONBOARDING.md).
      */
     public static boolean finishSetUp(Context context)
     {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
-        if (SupernovaLibraryPolicy.configured(context)
+        if (Onboarding.holdsScanning() || SupernovaLibraryPolicy.configured(context)
             || preferences.getStringSet(BrowserSelection.ROOTS, Collections.emptySet()).isEmpty())
         {
             return false;

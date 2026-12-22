@@ -26,7 +26,7 @@ import java.util.Set;
  * Settings › System › Backup (SETTINGS.md; owner, 27 Nov 2026): backups are saved in one folder, Download › Supernova ›
  * Backups unless changed, and Restore lists every backup found there, newest first, including one copied in by hand.
  */
-final class BackupFolder
+public final class BackupFolder
 {
     static final String KEY = "supernova_backups_folder";
     static final String WHAT = "supernova_backup_what";
@@ -39,16 +39,16 @@ final class BackupFolder
     static final String PROGRESS = "supernova_backup_progress";
     static final String RESTORE_PROGRESS = "supernova_restore_progress";
     /** `15`: when the last restore finished; while set, the Restore row offers Restart now. */
-    static final String RESTORED_AT = "supernova_restore_done";
+    public static final String RESTORED_AT = "supernova_restore_done";
     static final String[] WHAT_VALUES = {"everything", "settings", "choose"};
     static final String[] WHAT_NAMES = {"Everything", "Settings only", "Choose"};
 
     /** The six groups of "Choose" (SETTINGS.md › System), each with the line on what it holds. */
-    static final String[] GROUP_NAMES = {"Settings", "Home rows and library pages", "Viewing history",
+    public static final String[] GROUP_NAMES = {"Settings", "Home rows and library pages", "Viewing history",
                                          "Fixed matches and hidden titles", "Connections"};
     static final String[] GROUP_LINES = {"Every choice on these tabs.",
                                          "Your Home rows, own library pages, pinned titles and playlists.",
-                                         "What you watched, where you stopped and your bookmarks.",
+                                         "What you watched, where you stopped, bookmarks, users and tags.",
                                          "Titles you matched by hand, hidden titles and preferred versions.",
                                          "Your connections, without usernames or passwords."};
 
@@ -62,19 +62,19 @@ final class BackupFolder
         return new File(new File(download, "Supernova"), "Backups");
     }
 
-    static File folder(Context context)
+    public static File folder(Context context)
     {
         String saved = PreferenceManager.getDefaultSharedPreferences(context).getString(KEY, "");
         return saved.isEmpty() ? defaultFolder() : new File(saved);
     }
 
-    static void use(Context context, File folder)
+    public static void use(Context context, File folder)
     {
         PreferenceManager.getDefaultSharedPreferences(context).edit().putString(KEY, folder.getPath()).apply();
     }
 
     /** "Download › Supernova › Backups": the folder named from the device's storage down. */
-    static String label(File folder)
+    public static String label(File folder)
     {
         String path = folder.getPath();
         String storage = Environment.getExternalStorageDirectory().getPath();
@@ -99,7 +99,7 @@ final class BackupFolder
     }
 
     /** Every backup in the folder (a .zip), newest first. Pure apart from reading the folder. */
-    static List<File> backups(File folder)
+    public static List<File> backups(File folder)
     {
         List<File> found = new ArrayList<>();
         File[] files = folder.listFiles();
@@ -135,12 +135,36 @@ final class BackupFolder
             + ".zip";
     }
 
+    /** What a backup says about itself without being opened whole: when, by which version, what it holds, its size. */
+    public static final class Facts
+    {
+        public final long when;
+        public final String version;
+        public final String what;
+        public final long bytes;
+
+        Facts(long when, String version, String what, long bytes)
+        {
+            this.when = when;
+            this.version = version;
+            this.what = what;
+            this.bytes = bytes;
+        }
+    }
+
     /**
      * P98 (owner, 4 Dec 2026): a backup in Restore's list, two lines: "Thu 4 Dec · 10:36", then "0.158.19 ·
      * Everything · 124 KB" (the version that made it, what it holds, its size). Read from the backup's manifest;
      * an unreadable one shows its date and size only.
      */
     static String describe(File backup)
+    {
+        Facts facts = facts(backup);
+        return describe(facts.when, facts.version, facts.what, facts.bytes);
+    }
+
+    /** Reads the file: never on the main thread for more than a few. */
+    public static Facts facts(File backup)
     {
         long when = backup.lastModified();
         String version = null;
@@ -150,40 +174,51 @@ final class BackupFolder
             java.util.zip.ZipEntry entry = zip.getEntry("manifest.json");
             if (entry != null && entry.getSize() < 64 * 1024)
             {
-                try (InputStream in = zip.getInputStream(entry))
-                {
-                    byte[] bytes = new byte[(int) Math.max(0, entry.getSize())];
-                    int read = 0;
-                    while (read < bytes.length)
-                    {
-                        int got = in.read(bytes, read, bytes.length - read);
-                        if (got < 0)
-                            break;
-                        read += got;
-                    }
-                    org.json.JSONObject manifest =
-                        new org.json.JSONObject(new String(bytes, 0, read, java.nio.charset.StandardCharsets.UTF_8));
-                    version = manifest.optString("applicationVersion", null);
-                    when = manifest.optLong("createdUtc", when);
-                    org.json.JSONArray held = manifest.optJSONArray("categories");
-                    if (held != null)
-                    {
-                        Set<String> names = new LinkedHashSet<>();
-                        for (int i = 0; i < held.length(); i++)
-                        {
-                            org.json.JSONObject category = held.optJSONObject(i);
-                            names.add(category != null ? category.optString("id") : held.optString(i));
-                        }
-                        what = what(names);
-                    }
-                }
+                org.json.JSONObject manifest = new org.json.JSONObject(words(zip, entry));
+                version = manifest.optString("applicationVersion", null);
+                when = manifest.optLong("createdUtc", when);
+                what = held(manifest.optJSONArray("categories"));
             }
         }
         catch (IOException | org.json.JSONException | RuntimeException unreadable)
         {
             // Date and size only.
         }
-        return describe(when, version, what, backup.length());
+        return new Facts(when, version, what, backup.length());
+    }
+
+    private static String words(java.util.zip.ZipFile zip, java.util.zip.ZipEntry entry) throws IOException
+    {
+        try (InputStream in = zip.getInputStream(entry))
+        {
+            byte[] bytes = new byte[(int) Math.max(0, entry.getSize())];
+            int read = 0;
+            while (read < bytes.length)
+            {
+                int got = in.read(bytes, read, bytes.length - read);
+                if (got < 0)
+                {
+                    break;
+                }
+                read += got;
+            }
+            return new String(bytes, 0, read, java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    private static String held(org.json.JSONArray categories)
+    {
+        if (categories == null)
+        {
+            return null;
+        }
+        Set<String> names = new LinkedHashSet<>();
+        for (int i = 0; i < categories.length(); i++)
+        {
+            org.json.JSONObject category = categories.optJSONObject(i);
+            names.add(category != null ? category.optString("id") : categories.optString(i));
+        }
+        return what(names);
     }
 
     /** P98: the two lines. Pure. */
@@ -200,7 +235,7 @@ final class BackupFolder
     }
 
     /** P98: under 1 MB in KB ("124 KB"); from 1 MB with one decimal ("1.4 MB"). Pure. */
-    static String size(long bytes)
+    public static String size(long bytes)
     {
         if (bytes < 1024L * 1024)
             return Math.max(1, Math.round(bytes / 1024.0)) + " KB";
@@ -276,6 +311,7 @@ final class BackupFolder
             case TITLE_PLAYBACK:
             case HISTORY:
             case BOOKMARKS:
+            case PEOPLE:
                 return 2;
             case SOURCES:
             case LOCATIONS:

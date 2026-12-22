@@ -79,10 +79,13 @@ public final class BackupPrivacy {
         return false;
     }
 
+    private static final java.util.regex.Pattern SECRET_KEY = java.util.regex.Pattern.compile(
+        ".*(password|passwd|credential|token|cookie|authorization|secret|session|api.?key|access.?key"
+        // The settings of users who aren't watching hold their sign-ins (Users and tags).
+        + "|viewer_kept).*");
+
     public static boolean secretKey(String key) {
-        return key.toLowerCase(Locale.ROOT)
-            .matches(".*(password|passwd|credential|token|cookie|authorization|secret|session|api.?key|access.?key).* "
-                    .trim());
+        return SECRET_KEY.matcher(key.toLowerCase(Locale.ROOT)).matches();
     }
 
     public static boolean setting(String key) {

@@ -95,7 +95,7 @@ public class LogicalBackupExporterTest {
         assertTrue(archive.isFile());
         var read = LogicalBackupArchive.readCategories(archive, () -> false);
         assertEquals(LogicalBackupArchive.registered(), read.keySet());
-        assertEquals(26, read.size());
+        assertEquals(27, read.size());
         assertFalse("Export must not create a media database", VideoOpenHelper.getDatabaseFile(app).exists());
         assertFalse("Export must not create a viewing database", app.getDatabasePath(ViewingHistory.DATABASE).exists());
         assertFalse(contents(archive).contains("CANARY"));

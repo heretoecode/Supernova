@@ -19,7 +19,9 @@ public final class DiagnosticRedactor
     /** R21: compiled once (it was compiled for every event, on the main thread: a 1.1 s freeze on Home). */
     private static final Pattern PATH = Pattern.compile("(?m)(?:^|(?<=\\s))/[^\\s]+");
     private static final Pattern SECRET_SETTING = Pattern.compile(
-        ".*(?:password|passwd|token|secret|api.?key|authorization|cookie|credential|username|login|account).*");
+        ".*(?:password|passwd|token|secret|api.?key|authorization|cookie|credential|username|login|account"
+        // What Supernova keeps for the users who aren't watching holds their sign-ins (Users and tags).
+        + "|viewer_kept).*");
     private static final int MAX = 256 * 1024;
 
     private DiagnosticRedactor()

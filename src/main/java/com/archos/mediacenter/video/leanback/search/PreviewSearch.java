@@ -30,6 +30,8 @@ import com.archos.mediaprovider.video.VideoStore;
 import com.squareup.picasso.Picasso;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
+import com.archos.mediacenter.video.leanback.people.WhoseLine;
+import com.archos.mediacenter.video.people.Titles;
 import java.lang.ref.WeakReference;
 import java.util.*;
 import java.util.concurrent.*;
@@ -1870,45 +1872,11 @@ public final class PreviewSearch extends LinearLayout {
      * same rows and order as on a library page. A change re-runs the search so the row shows it.
      */
     private void menu(Result r, View anchor) {
-        LibraryItemMenu.Spec spec = new LibraryItemMenu.Spec();
-        Object media = r.show != null ? r.show : r.video;
-        spec.title = r.show != null ? r.show.getName() : r.video.getName();
-        spec.show = r.show != null;
+        Base media = r.show != null ? r.show : r.video;
         Runnable changed = () -> schedule(query.getText().toString());
-        Video play = r.video;
-        Video first = null;
-        if (r.show != null) {
-            List<PreviewLibraryLoader.Entry> episodes = SearchShowEpisodes.of(activity, r.show.getTvshowId());
-            PreviewSeriesJourney.Selection next = PreviewSeriesJourney.select(activity, episodes);
-            play = next.episode == null ? null : (Video)next.episode.media;
-            spec.started = next.started && play != null;
-            spec.playLabel = PreviewSeriesJourney.playLabel(next);
-            spec.watched = r.show.getEpisodeCount() > 0 && r.show.isWatched();
-            first = SearchShowEpisodes.first(episodes);
-        } else {
-            spec.watched = r.video.isWatched();
-            spec.started = r.video.getResumeMs() > 0 && !spec.watched;
-            long left = r.video.getDurationMs() - r.video.getResumeMs();
-            spec.playLabel = !spec.started ? "Play" : left > 0 ? "Resume · " + length(left) + " left" : "Resume";
-            first = r.video;
-        }
-        Video target = play;
-        Video start = first;
-        if (target != null)
-            spec.play = () -> PlayUtils.startVideo(activity, target, PlayerActivity.RESUME_FROM_LAST_POS, false, -1,
-                                                   null, -1);
-        if (start != null)
-            spec.playFromStart = () -> PlayUtils.startVideo(activity, start, PlayerActivity.RESUME_NO, false, -1,
-                                                            null, -1);
-        spec.markWatched = () -> {
-            LibraryActions.markWatched(activity, media, true);
-            changed.run();
-        };
-        spec.resetWatch = () -> {
-            LibraryActions.markWatched(activity, media, false);
-            changed.run();
-        };
-        Video matchable = r.video != null ? r.video : start;
+        List<PreviewLibraryLoader.Entry> episodes = TitleMenu.episodes(activity, r.show);
+        LibraryItemMenu.Spec spec = TitleMenu.of(activity, media, episodes, changed);
+        Video matchable = r.video != null ? r.video : SearchShowEpisodes.first(episodes);
         if (r.show != null)
             spec.fixMatch = () -> LibraryActions.openShowMatch(activity, r.show);
         else if (matchable != null)
@@ -2333,7 +2301,7 @@ public final class PreviewSearch extends LinearLayout {
                                      ? show.getSeasonCount() + (show.getSeasonCount() == 1 ? " season" : " seasons")
                                      : "";
                 String about = secondLine(show.getYear(), "TV show", seasons);
-                h.metadata.setText(r.reason.isEmpty() ? about : r.reason + " · " + about);
+                about(h, show, r.reason.isEmpty() ? about : r.reason + " · " + about);
                 h.pill.setVisibility(GONE);
                 ProgressBadge.apply(h.thumb, show.getEpisodeCount() > 0
                                                  ? (float)show.getEpisodeWatchedCount() / show.getEpisodeCount()
@@ -2366,13 +2334,13 @@ public final class PreviewSearch extends LinearLayout {
                 String name = TextUtils.isEmpty(e.getEpisodeName()) ? "Episode " + e.getEpisodeNumber()
                                                                     : e.getEpisodeName();
                 h.title.setText(highlighted(e.getShowName() + " · " + name, typed));
-                h.metadata.setText(secondLine(0, "Episode · S" + e.getSeasonNumber() + " E" + e.getEpisodeNumber(),
-                                              length(length)));
+                about(h, e, secondLine(0, "Episode · S" + e.getSeasonNumber() + " E" + e.getEpisodeNumber(),
+                                       length(length)));
             } else {
                 int year = video instanceof Movie ? ((Movie)video).getYear() : 0;
                 h.title.setText(highlighted(shownName(video.getName(), video.getFilePath()), typed));
                 String about = secondLine(year, "Movie", length(length));
-                h.metadata.setText(r.reason.isEmpty() ? about : r.reason + " · " + about);
+                about(h, video, r.reason.isEmpty() ? about : r.reason + " · " + about);
             }
             bindPill(h.pill, video);
             boolean watched = video.isWatched();
@@ -2399,6 +2367,12 @@ public final class PreviewSearch extends LinearLayout {
                 recordDetailsEntry(v);
                 VideoViewClickedListener.showVideoDetails(activity, video, new Presenter.ViewHolder(v), true, -1);
             });
+        }
+
+        /** The second line; a title that isn't in this user's view says whose it is (users and tags). */
+        private void about(Holder h, Base media, String line) {
+            boolean several = com.archos.mediacenter.video.people.People.of(activity).several();
+            h.metadata.setText(several ? WhoseLine.with(activity, line, Titles.of(media)) : line);
         }
 
         public void onViewRecycled(Holder h) {

@@ -7,13 +7,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
-import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.ColorFilter;
-import android.graphics.Paint;
-import android.graphics.PixelFormat;
 import android.graphics.Rect;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Parcelable;
@@ -36,6 +31,10 @@ import com.archos.mediacenter.video.leanback.adapter.NetworkShortcutMapper;
 import com.archos.mediacenter.video.leanback.adapter.object.Box;
 import com.archos.mediacenter.video.leanback.adapter.object.Shortcut;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
+import com.archos.mediacenter.video.leanback.trakt.TraktRows;
+import com.archos.mediacenter.video.people.People;
+import com.archos.mediacenter.video.people.TagRows;
+import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.player.PlayerService;
 import com.archos.mediacenter.video.streaming.PreviewProviderIcons;
@@ -47,6 +46,11 @@ import com.archos.mediaprovider.video.NetworkAutoRefresh;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import java.util.*;
 import com.archos.mediacenter.video.browser.adapters.object.*;
+import com.archos.mediacenter.video.leanback.people.GuestNotice;
+import com.archos.mediacenter.video.leanback.people.PeopleFilter;
+import com.archos.mediacenter.video.leanback.people.TagsList;
+import com.archos.mediacenter.video.people.Titles;
+import com.archos.mediacenter.video.people.Viewer;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.TimeZone;
@@ -132,7 +136,28 @@ public final class PreviewPages extends FrameLayout {
     private final List<Cell> cells = new ArrayList<>();
     private HomeRowMover rowMover;
     private int tab;
-    private PreviewNetworkWorkspace sharedBrowser, networkBrowser, homeSetupBrowser;
+    private PreviewNetworkWorkspace sharedBrowser, networkBrowser;
+    /** Setting up, on Home in place of the hero and rows (ONBOARDING.md); made once and kept while Home is. */
+    private final HomeSetUp setUp = new HomeSetUp(new HomeSetUp.Host() {
+        @Override
+        public void openFiles() {
+            PreviewPages.this.openFiles();
+        }
+
+        @Override
+        public void focusTopBar() {
+            TopNavigation bar = topNavigation();
+            if (bar != null)
+                bar.focusSelectedTab();
+        }
+
+        @Override
+        public void finished() {
+            render("set_up_finished");
+            removeCallbacks(importRefresh);
+            post(importRefresh);
+        }
+    });
     private final FocusAnchor[] anchors = new FocusAnchor[4];
     private final Parcelable[] scrollStates = new Parcelable[4];
     /** Each tab's hero position, so coming back shows the same title (focus audit F3). */
@@ -250,6 +275,8 @@ public final class PreviewPages extends FrameLayout {
                     break;
                 }
         }
+        if (cells.get(pos).type == STREAM_RAIL)
+            a.inner = TraktStreamRail.position(streams(cells.get(pos)), a.child, 0);
         anchors[tab] = a;
     }
 
@@ -392,6 +419,8 @@ public final class PreviewPages extends FrameLayout {
             return sharedBrowser.browser().focusOverview();
         if (restoringFocus)
             return false;
+        if (tab == 0 && setUp.on())
+            return setUp.focusFirst();
         if (anchors[tab] != null) {
             holdFocus();
             restoreFocus();
@@ -410,7 +439,7 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private String firstLibraryControl() {
-        return customLibrary == null ? "control:0" : "custom.control.filters";
+        return selection.on() ? LibrarySelection.TAG : customLibrary == null ? "control:0" : "custom.control.filters";
     }
 
     /** Navigation entry is deliberate; returning from Details uses the saved item anchor instead. */
@@ -532,6 +561,19 @@ public final class PreviewPages extends FrameLayout {
                     if (holder != null)
                         item = holder.itemView;
                 }
+                if (item != null && anchor != null && target < cells.size() &&
+                    cells.get(target).type == STREAM_RAIL) {
+                    RecyclerView rail = railIn(item);
+                    int inner = TraktStreamRail.position(streams(cells.get(target)), anchor.child, anchor.inner);
+                    if (rail.findViewHolderForAdapterPosition(inner) == null && attempts++ < 8) {
+                        rail.scrollToPosition(inner);
+                        list.postOnAnimation(this);
+                        return;
+                    }
+                    RecyclerView.ViewHolder holder = rail.findViewHolderForAdapterPosition(inner);
+                    if (holder != null)
+                        item = holder.itemView;
+                }
                 View exact = item == null || anchor == null ? null : tagged(item, anchor.child);
                 restoringFocus = false;
                 if (exact != null)
@@ -570,6 +612,74 @@ public final class PreviewPages extends FrameLayout {
     private final int[] yearFrom = {0, 0, 0};
     private final int[] yearTo = {0, 0, 0};
     private final boolean[] genreAll = {false, false, false};
+    /** Users and tags, Off · Hide · Only (none on Home). */
+    private final PeopleFilter[] people = new PeopleFilter[3];
+    /** Select mode (USERS_TAGS.md `11`): the page's cards tick instead of opening. */
+    final LibrarySelection selection = new LibrarySelection(new SelectionPage());
+
+    private final class SelectionPage implements LibrarySelection.Page {
+        @Override
+        public Context getContext() {
+            return PreviewPages.this.getContext();
+        }
+
+        @Override
+        public List<Entry> shown() {
+            List<Entry> shown = new ArrayList<>();
+            for (Cell cell : cells)
+                if (cell.type == POSTER)
+                    shown.add((Entry)cell.value);
+            return shown;
+        }
+
+        @Override
+        public Snapshot library() {
+            return snapshot;
+        }
+
+        @Override
+        public void drawn(String why) {
+            boolean toolbar = findFocus() != null && libraryControl(findFocus());
+            render(why);
+            if (toolbar)
+                focusSoon(firstLibraryControl(), 8);
+        }
+
+        @Override
+        public void marked() {
+            for (int n = 0; n < list.getChildCount(); n++) {
+                int at = list.getChildAdapterPosition(list.getChildAt(n));
+                if (at >= 0 && at < cells.size() && cells.get(at).type == POSTER)
+                    selection.mark(list.getChildAt(n), (Entry)cells.get(at).value);
+            }
+        }
+
+        @Override
+        public TextView button(String label, String icon, Runnable run) {
+            return toolbarButton(label, icon, pressed -> run.run());
+        }
+    }
+
+    /** The remote goes there as soon as the page has drawn it. */
+    private void focusSoon(String tag, int tries) {
+        list.postOnAnimation(() -> {
+            View wanted = list.findViewWithTag(tag);
+            if ((wanted == null || !wanted.requestFocus()) && tries > 0)
+                focusSoon(tag, tries - 1);
+        });
+    }
+
+    /** Library Care › Tag them: these titles in select mode, all ticked; leaving goes back to Library Care. */
+    private void tagTitles(java.util.Collection<String> titles) {
+        boolean film = snapshot.movies.stream().anyMatch(entry -> titles.contains(Titles.of(entry)));
+        openPage(film ? 1 : 2);
+        selection.start(titles, () -> {
+            openPage(3);
+            filesPage.openLibraryCare();
+        });
+        focusSoon(firstLibraryControl(), 20);
+    }
+
     /** Each started show's next episode, for its poster caption ("S2 E3 · 18 of 30 left"). */
     private final Map<Long, Entry> nextEpisodes = new HashMap<>();
     /** Your own page before it is set up ("Make this page your own"). */
@@ -803,6 +913,8 @@ public final class PreviewPages extends FrameLayout {
         super.onWindowFocusChanged(focused);
         if (focused)
         {
+            if (peopleWaiting)
+                post(peopleChanged);
             startHeroClock();
             post(this::recoverLostFocus);
             // Once more after the page has re-laid itself out (the snapshot may refresh on return).
@@ -1034,7 +1146,7 @@ public final class PreviewPages extends FrameLayout {
         public void run() {
             if (!isAttachedToWindow() || !loaded || !emptyHome())
                 return;
-            if (tab == 0 && PreviewLibraryScan.building() != homeBuilding)
+            if (tab == 0 && (HomeSetUp.shows(getContext(), true) == HomeSetUp.Shows.FINDING) != homeBuilding)
                 render("first_import_state_changed");
             else
                 postDelayed(this, 1000);
@@ -1043,7 +1155,8 @@ public final class PreviewPages extends FrameLayout {
     private final SharedPreferences.OnSharedPreferenceChangeListener homeSettings = (prefs, key) -> {
         if (key != null && (key.startsWith("preview_featured_") || key.equals("preview_home_rows41") ||
                             key.equals("preview_accent41") || key.equals("hide_watched") ||
-                            key.equals("sort_ignore_articles") || key.equals("supernova_onboarding_complete")))
+                            key.equals("sort_ignore_articles") || key.equals("supernova_onboarding_complete") ||
+                            tab == 0 && TraktStreamRail.dependsOn(key)))
             post(() -> {
                 if (isAttachedToWindow()) {
                     if (key.equals("hide_watched") || key.equals("sort_ignore_articles"))
@@ -1058,7 +1171,6 @@ public final class PreviewPages extends FrameLayout {
         super.onAttachedToWindow();
         getViewTreeObserver().addOnGlobalFocusChangeListener(detailsFocusChanged);
         prepareDetails(findFocus());
-        post(this::showWelcome);
         if (tab == 3 || loaded && snapshot.technical.isEmpty())
             loadSources();
         preferences.registerOnSharedPreferenceChangeListener(homeSettings);
@@ -1066,6 +1178,7 @@ public final class PreviewPages extends FrameLayout {
         com.archos.mediacenter.video.streaming.StreamingAnswers.listen(providerAnswers);
         requestDiscovery();
         startHeroClock();
+        People.listen(peopleChanged);
         post(importRefresh);
     }
 
@@ -1090,6 +1203,7 @@ public final class PreviewPages extends FrameLayout {
 
     @Override
     protected void onDetachedFromWindow() {
+        People.unlisten(peopleChanged);
         if (networkSearch != null) {
             networkSearch.close();
             networkSearch = null;
@@ -1106,12 +1220,7 @@ public final class PreviewPages extends FrameLayout {
         for (PreviewFeaturedCard card : heroWindow.values())
             card.releaseArtwork();
         heroWindow.clear();
-        finishHeroFade();
-        for (int i = 0; i < heroSnapshots.length; i++) {
-            if (heroSnapshots[i] != null)
-                heroSnapshots[i].recycle();
-            heroSnapshots[i] = null;
-        }
+        heroChange.forget();
         removeCallbacks(rotateFeatured);
         heroClock.suspend();
         heroOwnsHorizontal = false;
@@ -1207,13 +1316,16 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private static final int HEADER = 0, POSTER = 1, RAIL = 2, STORAGE = 3, HERO = 4, NOTICE = 5, LIST = 6, SCAN = 7,
-                             CUSTOMISE = 8, NETWORK_PANEL = 9, NETWORK = 10, HEALTH = 11, PLACEHOLDERS = 12;
+                             CUSTOMISE = 8, NETWORK = 10, HEALTH = 11, PLACEHOLDERS = 12,
+                             SET_UP = 13, STREAM_RAIL = 14;
 
     static class Cell {
         int type;
         String title;
         Object value;
         String signature = "", homeRowId = "", headingIcon = "";
+        /** Soft words after a row's heading: "21 on your services". */
+        String headingNote = "";
         int viewType;
 
         Cell(int type, String title, Object value) {
@@ -1271,7 +1383,6 @@ public final class PreviewPages extends FrameLayout {
             @Override
             public int getSpanSize(int p) {
                 return cells.get(p).type == POSTER   ? (tab < 3 && listMode[tab] ? SPANS : SPANS / libraryColumns())
-                : cells.get(p).type == NETWORK_PANEL ? SPANS / 3
                 : cells.get(p).type == STORAGE       ? SPANS / 4
                                                      : SPANS;
             }
@@ -1299,9 +1410,11 @@ public final class PreviewPages extends FrameLayout {
                                                                        adapter.getItemCount(), true);
         addView(list, new FrameLayout.LayoutParams(-1, -1));
         preferences = PreferenceManager.getDefaultSharedPreferences(c);
+        Arrays.setAll(people, i -> new PeopleFilter(c, ""));
         if (preferences.getBoolean("remember_library_views", true))
             for (int i = 1; i <= 2; i++) {
                 String k = "preview_library_" + i + "_";
+                people[i] = new PeopleFilter(c, preferences.getString(k + "people", ""));
                 sorts[i] = Math.max(0, Math.min(4, preferences.getInt(k + "sort", 0)));
                 genres[i] = preferences.getString(k + "genre", "");
                 years[i] = preferences.getInt(k + "year", 0);
@@ -1397,6 +1510,8 @@ public final class PreviewPages extends FrameLayout {
         if (p < 0 || p >= cells.size())
             return false;
         Cell cell = cells.get(p);
+        if (cell.type == SET_UP)
+            return setUp.atTop();
         if (tab == 0)
             return cell.type == HERO && item.getTop() >= list.getPaddingTop() ||
                 cell.type == CUSTOMISE && cells.stream().noneMatch(c -> c.type == HERO) &&
@@ -1416,8 +1531,6 @@ public final class PreviewPages extends FrameLayout {
             }
             return false;
         }
-        if (cell.type == NETWORK_PANEL)
-            return p <= 3 && !list.canScrollVertically(-1);
         if (cell.type == SCAN)
             return !list.canScrollVertically(-1);
         if (cell.type != STORAGE)
@@ -1431,7 +1544,17 @@ public final class PreviewPages extends FrameLayout {
             !list.canScrollVertically(-1);
     }
 
+    /** First launch: the remote starts on Start fresh; false when Home isn't setting up. */
+    public boolean focusSetUp() {
+        return tab == 0 && setUp.focusFirst();
+    }
+
     public boolean browserBack(Runnable leave) {
+        // Back while setting up goes a step back; from Welcome it leaves as Home always does.
+        if (tab == 0 && setUp.back())
+            return true;
+        if (selection.done())
+            return true;
         // Back from the top bar while Files is inside a folder goes up a level there, never out of the app (F10).
         if (tab == 3 && filesPage != null && filesPage.isShown() && filesPage.back())
             return true;
@@ -1461,6 +1584,7 @@ public final class PreviewPages extends FrameLayout {
         carouselGeneration++;
         featuredMoving = false;
         this.tab = tab;
+        selection.forget();
         // R27: the gap under the bar depends on the page (none on Files), so it is worked out again on every switch,
         // not only when the bar is measured (Files kept Home's extra 10 dp and sat 12 px low).
         if (navigationInset > 0)
@@ -1504,7 +1628,29 @@ public final class PreviewPages extends FrameLayout {
         }
     }
 
-    public void setSnapshot(Snapshot s) {
+    /**
+     * Users and tags: a title given to someone shows at once from what is already read. When someone else watches, the
+     * page waits as it does at first, and nothing of the last user's is left on it.
+     */
+    private boolean peopleWaiting;
+    private final Runnable peopleChanged = () -> {
+        if (loaded && UserViews.current(getContext(), snapshot)) {
+            // Behind an open menu nothing moves; the page follows as the menu closes.
+            peopleWaiting = !hasWindowFocus();
+            if (!peopleWaiting)
+                setSnapshot(snapshot);
+        }
+        else if (loaded) {
+            loaded = false;
+            snapshot = new Snapshot();
+            snapshotSignature = "";
+            render("user_switched");
+        }
+    };
+
+    /** The library as read; the page shows the present user's view of it. */
+    public void setSnapshot(Snapshot library) {
+        Snapshot s = UserViews.of(getContext(), library);
         if (s == null)
             return;
         String nextSignature = snapshotSignature(s);
@@ -1557,6 +1703,7 @@ public final class PreviewPages extends FrameLayout {
         if (same)
             return;
         files = f;
+        setUp.drives(files);
         if (sharedBrowser != null)
             sharedBrowser.browser().locations(files, librarySources, savedLocations, section -> {
             });
@@ -1570,31 +1717,6 @@ public final class PreviewPages extends FrameLayout {
 
     static final long STORAGE_SETTLE_MS = 400;
     private final Runnable storageRender = () -> render("storage_changed");
-
-    /**
-     * Approved empty page (0.156 #43, mock-up suggestions/07): one calm line, why the page is empty and one useful
-     * button. Rows and pages are never silently blank.
-     */
-    static final class EmptyPage {
-        final String reason;
-        final String button;
-        final String icon;
-        final Runnable action;
-        /** A quiet line under the button ("More options for your library are in Files and Settings."). */
-        String note = "";
-
-        EmptyPage(String reason, String button, String icon, Runnable action) {
-            this.reason = reason;
-            this.button = button;
-            this.icon = icon;
-            this.action = action;
-        }
-
-        @Override
-        public String toString() {
-            return reason + "|" + button + "|" + note;
-        }
-    }
 
     /** "Make this page your own" (sheet; RULES §23): the same Customise page button the page keeps once set up. */
     private EmptyPage unsetPage() {
@@ -1623,75 +1745,69 @@ public final class PreviewPages extends FrameLayout {
 
     private boolean filtersActive() {
         return !genres[tab].isEmpty() || years[tab] != 0 || !selectedYears[tab].isEmpty() || !providers[tab].isEmpty()
-            || watchedFilter[tab] != 0 || yearFrom[tab] > 0 || yearTo[tab] > 0;
+            || watchedFilter[tab] != 0 || yearFrom[tab] > 0 || yearTo[tab] > 0 || people[tab].active();
     }
 
     EmptyPage emptyPage() {
         if (customLibrary != null && customEdit != null)
             return new EmptyPage("No titles in your library match this page’s choices.", "Edit Page", "edit",
                                  customEdit);
+        if (!filtersActive() && !snapshot.hidden.isEmpty())
+            return new EmptyPage("Everything here is hidden by " + Viewer.now(getContext()).name +
+                                 ". Filters can bring it back.", null, "people", null);
         if (filtersActive())
             return new EmptyPage(!providers[tab].isEmpty()
                                      ? "Nothing in your library is known to be on the services you chose."
                                      : "No titles match the filters you chose.",
-                                 "Clear filters", "close", () -> {
-                                     genres[tab] = "";
-                                     years[tab] = 0;
-                                     selectedYears[tab] = "";
-                                     providers[tab] = "";
-                                     render("filters_cleared");
-                                 });
+                                 "Clear filters", "close", this::clearFilters);
         return new EmptyPage(tab == 2 ? "Your library has no TV shows yet." : "Your library has no films yet.",
                              "Add your videos", "plus", this::openFiles);
     }
 
-    private void bindEmptyPage(LinearLayout v, String title, EmptyPage page) {
-        v.setOrientation(LinearLayout.VERTICAL);
-        v.setGravity(Gravity.CENTER_HORIZONTAL);
-        v.setPadding(0, dp(48), 0, dp(48));
-        v.setTag("library.empty");
-        ImageView icon = new ImageView(getContext());
-        if ("ring".equals(page.icon)) {
-            // The loading ring (RULES §21): the first scan is running and nothing is found yet.
-            com.archos.mediacenter.video.foundation.DoubleRingDrawable ring =
-                new com.archos.mediacenter.video.foundation.DoubleRingDrawable();
-            icon.setImageDrawable(ring);
-            ring.start();
-        } else {
-            icon.setImageDrawable(new PreviewIcon(page.button == null ? "empty" : page.icon));
-        }
-        v.addView(icon, new LinearLayout.LayoutParams(dp(26), dp(26)));
-        TextView heading = text(title, 21);
-        heading.setTextColor(SupernovaStyle.TEXT);
-        heading.setGravity(Gravity.CENTER);
-        heading.setPadding(0, dp(12), 0, dp(6));
-        v.addView(heading);
-        if (!page.reason.isEmpty()) {
-            TextView reason = text(page.reason, 13);
-            reason.setTextColor(SupernovaStyle.TEXT_SECONDARY);
-            reason.setGravity(Gravity.CENTER);
-            reason.setPadding(0, 0, 0, dp(14));
-            v.addView(reason);
-        } else {
-            v.addView(new View(getContext()), new LinearLayout.LayoutParams(1, dp(8)));
-        }
-        if (page.button == null)
-            return;
-        TextView button = TvButton.create(getContext(), page.button, page.action, false);
-        PreviewIcon.apply(button, page.icon, 14);
-        button.setTag("library.empty.action");
-        v.addView(button, new LinearLayout.LayoutParams(-2, -2));
-        if (!page.note.isEmpty()) {
-            TextView note = text(page.note, 12);
-            note.setTextColor(SupernovaStyle.TEXT_SECONDARY);
-            note.setGravity(Gravity.CENTER);
-            note.setPadding(0, dp(14), 0, 0);
-            v.addView(note);
-        }
-    }
-
     private void header(String title, boolean controls) {
         cells.add(new Cell(HEADER, title, controls));
+    }
+
+    /** One of Home's rows of cards. */
+    private static boolean row(Cell cell) {
+        return cell.type == RAIL || cell.type == STREAM_RAIL || cell.type == PLACEHOLDERS;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<TraktRows.Stream> streams(Cell cell) {
+        return (List<TraktRows.Stream>)cell.value;
+    }
+
+    /** Tags on Home, always or in season (USERS_TAGS.md), right under what is being watched. */
+    private void tagRows() {
+        TagRows.of(getContext(), snapshot, TagRows.today()).forEach((tag, titles) -> {
+            rail(tag.name, titles);
+            cells.get(cells.size() - 2).headingIcon = PickerIcons.mark(tag.icon);
+        });
+    }
+
+    /** A Trakt list row (TRAKT_ROW.md); hidden while it has no titles, and while Where to watch is off. */
+    private void traktRow(PreviewHomeRows.Row row) {
+        List<TraktRows.Stream> shown = TraktStreamRail.titles(getContext(), row, snapshot, loaded, () -> {
+            if (isAttachedToWindow())
+                render("trakt_row_checked");
+        });
+        if (shown.isEmpty())
+            return;
+        header(row.name, false);
+        Cell heading = cells.get(cells.size() - 1);
+        heading.homeRowId = row.id;
+        heading.headingIcon = PreviewHomeRows.iconName(row);
+        heading.headingNote = TraktRows.onYourServices(getContext(), row.id) + " on your services";
+        Cell cards = new Cell(STREAM_RAIL, row.name, shown);
+        cards.homeRowId = row.id;
+        cells.add(cards);
+    }
+
+    /** Long press on a Trakt row's card edits the row (the sheet: its window, with Delete this row). */
+    private void editTraktRow(String id) {
+        HomeCustomisePanel.editTrakt(getContext(), new PreviewHomeRows(getContext()), id,
+                                     () -> render("trakt_row_edited"));
     }
 
     private void rail(String title, List<Entry> items) {
@@ -1715,6 +1831,7 @@ public final class PreviewPages extends FrameLayout {
                 .putString("preview_custom_genres", genres[tab])
                 .putString("preview_custom_years", selectedYears[tab])
                 .putString("preview_custom_providers", providers[tab])
+                .putString("preview_custom_people", people[tab].encode())
                 .apply();
             return;
         }
@@ -1725,6 +1842,7 @@ public final class PreviewPages extends FrameLayout {
             .putInt(k + "year", years[tab])
             .putString(k + "years", selectedYears[tab])
             .putString(k + "providers", providers[tab])
+            .putString(k + "people", people[tab].encode())
             .putBoolean(k + "ascending", ascending[tab])
             .putBoolean(k + "list", listMode[tab])
             .putInt(k + "watched", watchedFilter[tab])
@@ -1923,7 +2041,7 @@ public final class PreviewPages extends FrameLayout {
         if (tab == 0 && event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN &&
             findFocus() != null && "hero:info".equals(findFocus().getTag())) {
             for (int i = 0; i < cells.size(); i++)
-                if (cells.get(i).type == RAIL || cells.get(i).type == PLACEHOLDERS) {
+                if (row(cells.get(i))) {
                     FocusAnchor anchor = new FocusAnchor();
                     anchor.cell = cellKey(cells.get(i));
                     anchor.position = i;
@@ -1993,10 +2111,10 @@ public final class PreviewPages extends FrameLayout {
                         layout.scrollToPositionWithOffset(0, 0);
                         return true;
                     }
-                    if (cells.get(p).type == RAIL || cells.get(p).type == PLACEHOLDERS) {
+                    if (row(cells.get(p))) {
                         boolean first = true;
                         for (int i = 0; i < p; i++)
-                            if (cells.get(i).type == RAIL)
+                            if (cells.get(i).type == RAIL || cells.get(i).type == STREAM_RAIL)
                                 first = false;
                         if (first) {
                             FocusAnchor a = new FocusAnchor();
@@ -2061,58 +2179,36 @@ public final class PreviewPages extends FrameLayout {
         int focusedPosition = focusedItem == null ? -1 : list.getChildAdapterPosition(focusedItem);
         Object state = layout.onSaveInstanceState();
         cells.clear();
-        if (tab == 0) {
+        HomeSetUp.Shows setting =
+            tab == 0 ? HomeSetUp.shows(getContext(), loaded && emptyHome()) : HomeSetUp.Shows.OVER;
+        homeBuilding = setting == HomeSetUp.Shows.FINDING;
+        if (setting != HomeSetUp.Shows.OVER) {
+            cells.add(new Cell(SET_UP, "Set up", setting));
+        } else if (tab == 0) {
             refreshNextEpisodes();
             if (featured() == null)
                 cells.add(new Cell(HERO, "Featured", HomePlaceholder.Kind.HERO));
             if (featured() != null)
                 cells.add(new Cell(HERO, "Featured", featured()));
-            List<Entry> continuing = new ArrayList<>(snapshot.continuingMovies);
-            continuing.addAll(snapshot.continuingShows);
-            continuing.sort(Comparator.comparingLong((Entry e) -> e.playedAt).reversed());
             PreviewHomeRows home = new PreviewHomeRows(getContext());
-            Set<String> continuingKeys = new HashSet<>();
-            for (Entry e : continuing)
-                continuingKeys.add(e.key());
-            continuing.removeIf(home::dismissed);
-            home.supersedeWatchNext(continuingKeys);
+            HomeRowTitles titles = new HomeRowTitles(home, snapshot, discovery);
+            boolean tagged = false;
             for (PreviewHomeRows.Row row : home.rows) {
+                if (!tagged && !row.id.equals("continue") && !row.id.equals("watchnext")) {
+                    tagRows();
+                    tagged = true;
+                }
                 if (!row.visible || !SupernovaLibraryPolicy.configured(getContext()))
                     continue;
-                List<Entry> entries = new ArrayList<>();
-                String name = row.name;
-                switch (row.id) {
-                case "continue":
-                    entries = new ArrayList<>(continuing);
-                    break;
-                case "recent":
-                    for (Entry e : snapshot.recent)
-                        if (!e.started && !continuingKeys.contains(e.key()) && entries.size() < 50)
-                            entries.add(e);
-                    break;
-                case "trending":
-                    entries = discovery.matches(snapshot, true);
-                    break;
-                case "popular":
-                    entries = discovery.matches(snapshot, false);
-                    break;
-                case "watched":
-                    entries = snapshot.watched;
-                    break;
-                case "similar":
-                    Entry seed = snapshot.played.isEmpty() ? null : snapshot.played.get(0);
-                    if (seed != null) {
-                        entries = PreviewDiscovery.similar(seed, snapshot);
-                        name = "Because You Watched " + displayName(seed);
-                    }
-                    break;
-                default:
-                    entries = home.members(row, snapshot);
+                if (row.trakt()) {
+                    traktRow(row);
+                    continue;
                 }
+                List<Entry> entries = titles.of(row);
                 if (!row.custom() && !row.id.equals("watchnext"))
                     entries = new ArrayList<>(entries.subList(0, Math.min(15, entries.size())));
                 int before = cells.size();
-                rail(name, entries);
+                rail(titles.name(row), entries);
                 if (cells.size() > before) {
                     cells.get(cells.size() - 1).homeRowId = row.id;
                     cells.get(before).homeRowId = row.id;
@@ -2141,7 +2237,7 @@ public final class PreviewPages extends FrameLayout {
                                                      : "TV Shows",
                                featured()));
             refreshNextEpisodes();
-            boolean nothingAdded = customLibrary == null && loaded && source().isEmpty();
+            boolean nothingAdded = customLibrary == null && loaded && source().isEmpty() && snapshot.hidden.isEmpty();
             if (customUnset) {
                 // Your third page before it is set up (sheet; RULES §23): no toolbar, one message.
                 cells.add(new Cell(NOTICE, "Make this page your own", unsetPage()));
@@ -2157,6 +2253,7 @@ public final class PreviewPages extends FrameLayout {
                 header(tab == 1 ? "Movie library" : "TV show library", true);
                 List<Entry> entries =
                     customPlaceholder != null ? java.util.Collections.<Entry>emptyList() : filtered();
+                cells.get(cells.size() - 1).headingNote = peopleFacts(entries.size());
                 for (Entry e : entries)
                     cells.add(new Cell(POSTER, "", e));
                 if (customPlaceholder != null)
@@ -2282,8 +2379,9 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private static String entrySignature(Entry e) {
-        return e.key() + "|" + displayName(e) + "|" + e.backdrop + "|" + e.media.getPosterUri() + "|" + e.secondary +
-            "|" + e.active + "|" + e.bytes + "|" + e.runtime + "|" + e.year() + "|" + e.resolution + "|" + e.audio +
+        return e.key() + "|" + e.onlineId + "|" + displayName(e) + "|" + e.backdrop + "|" + e.media.getPosterUri() +
+            "|" + e.secondary + "|" + e.active + "|" + e.bytes + "|" +
+            e.runtime + "|" + e.year() + "|" + e.resolution + "|" + e.audio +
             "|" + e.codec + "|" + e.hdr + "|" + e.tagline + "|" +
             (e.homeMetadata == null ? ""
                                     : SharedMetadata.primary(e.homeMetadata).toString() + e.homeMetadata.technical) +
@@ -2291,9 +2389,9 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private String signature(Cell c) {
-        String base = tab + ":" + c.title + ":" + c.headingIcon + ":" + c.type + ":" +
+        String base = tab + ":" + c.title + ":" + c.headingIcon + ":" + c.headingNote + ":" + c.type + ":" +
                       (tab > 0 && tab < 3
-                           ? listMode[tab] + ":" + sorts[tab] + ":" + ascending[tab] + ":" + genres[tab] + ":" +
+                           ? selection.on() + ":" + listMode[tab] + ":" + sorts[tab] + ":" + ascending[tab] + ":" + genres[tab] + ":" +
                                  selectedYears[tab] + ":" + unmatched[tab] + ":" + providers[tab] + ":" +
                                  columns[tab].sortColumn + ":" + columns[tab].ascending + ":" + columns[tab].visible()
                            : "");
@@ -2314,7 +2412,7 @@ public final class PreviewPages extends FrameLayout {
                                                          : snapshot.movies,
                                    System.currentTimeMillis(), TimeZone.getDefault())
                         .signature();
-        if (c.type == NETWORK_PANEL || c.type == NETWORK) {
+        if (c.type == NETWORK) {
             StringBuilder sources = new StringBuilder(base);
             for (Shortcut source : librarySources)
                 sources.append(source.getName()).append(source.getUri());
@@ -2363,6 +2461,7 @@ public final class PreviewPages extends FrameLayout {
         genres[1] = saved.getString("preview_custom_genres", "");
         selectedYears[1] = saved.getString("preview_custom_years", "");
         providers[1] = saved.getString("preview_custom_providers", "");
+        people[1] = new PeopleFilter(getContext(), saved.getString("preview_custom_people", ""));
         render();
     }
 
@@ -2380,6 +2479,19 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private List<Entry> source() {
+        List<Entry> asked = selection.pool();
+        if (asked != null)
+            return asked;
+        return source(people[tab].pool(snapshot));
+    }
+
+    /** "12 hidden by Me" (USERS_TAGS.md `09`), beside how many are here; empty when nobody else's are left out. */
+    private String peopleFacts(int shown) {
+        int hidden = snapshot.hidden.isEmpty() ? 0 : source(people[tab].left(snapshot)).size();
+        return hidden == 0 ? "" : titles(shown) + " · " + hidden + " hidden by " + Viewer.now(getContext()).name;
+    }
+
+    private List<Entry> source(Snapshot snapshot) {
         if (customLibrary != null)
             return customLibrary.entries(snapshot);
         if (!unmatched[tab])
@@ -2451,8 +2563,8 @@ public final class PreviewPages extends FrameLayout {
     private List<Entry> filtered() {
         List<Entry> entries = new ArrayList<>();
         for (Entry e : source())
-            if (!hiddenByWatchedPreference(getContext(), e) && !removedKeys.contains(e.key()) &&
-                LibraryFilters.watchedMatches(e, watchedFilter[tab]) &&
+            if (selection.pool() != null || !hiddenByWatchedPreference(getContext(), e) && !removedKeys.contains(e.key()) &&
+                LibraryFilters.watchedMatches(e, watchedFilter[tab]) && people[tab].matches(e) &&
                 LibraryFilters.yearMatches(e, yearFrom[tab], yearTo[tab]) &&
                 PreviewGenres.matches(e.genres, PreviewGenres.parse(genres[tab]), genreAll[tab]) &&
                 (selectedYears[tab].isEmpty() ||
@@ -2590,13 +2702,10 @@ public final class PreviewPages extends FrameLayout {
     }
 
     /**
-     * The shared toolbar restyles what it holds (a box at rest, an icon guessed from the words); library buttons keep
-     * their own icon and are plain until focused (RULES §12).
+     * The shared toolbar gives what it holds a box at rest; library buttons are plain until focused (RULES §12).
      */
     private void keepOwnLook(TextView button) {
-        Object icon = button.getTag(com.archos.mediacenter.video.R.id.supernova_toolbar_icon);
-        if (icon instanceof String)
-            PreviewIcon.apply(button, (String)icon, Math.round(18 * TvLayout.scale(getContext())));
+        button.setCompoundDrawablePadding(dp(9));
         SupernovaStyle.applyPlainButton(button);
     }
 
@@ -2625,10 +2734,18 @@ public final class PreviewPages extends FrameLayout {
      * (· Columns in list view), Customise page locked on the right. Focus is the white box; menus drop down under the
      * button pressed.
      */
-    private void bindLibraryToolbar(LinearLayout v, Runnable refreshColumns) {
+    private void bindLibraryToolbar(LinearLayout v, String facts, Runnable refreshColumns) {
         v.setOrientation(LinearLayout.VERTICAL);
         v.setPadding(0, dp(TOOLBAR_TOP_GAP_DP), 0, dp(listMode[tab] ? 4 : 14));
         v.setTag("library.toolbar.row");
+        if (selection.on())
+            v.addView(selection.bar());
+        else
+            v.addView(libraryControls(facts, refreshColumns));
+        underLibraryToolbar(v, refreshColumns);
+    }
+
+    private View libraryControls(String facts, Runnable refreshColumns) {
         PreviewToolbar controls = new PreviewToolbar(getContext(), true);
         String key = sortKey();
         boolean up = sortAscending();
@@ -2641,7 +2758,10 @@ public final class PreviewPages extends FrameLayout {
                                   b -> setListMode(!listMode[tab])));
         if (listMode[tab])
             buttons.add(toolbarButton("Columns", "columns", b -> columns[tab].choose(b, refreshColumns)));
-        String[] controlIds = {"filters", "sort", "order", "view", "columns"};
+        if (listMode[tab])
+            buttons.add(toolbarButton("Select", PickerIcons.MARK + "Select",
+                                      b -> GuestNotice.guard(getContext(), () -> selection.start(null)).run()));
+        String[] controlIds = {"filters", "sort", "order", "view", "columns", "select"};
         for (int i = 0; i < buttons.size(); i++) {
             TextView control = buttons.get(i);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
@@ -2657,15 +2777,14 @@ public final class PreviewPages extends FrameLayout {
         if (customLibrary != null) {
             TextView customise = toolbarButton("Customise page", "edit", b -> customisePage());
             customise.setTag("custom.control.edit");
-            v.addView(PreviewToolbar.withTrailingAction(controls, customise));
+            View beside = LibraryToolbarFacts.beside(PreviewToolbar.withTrailingAction(controls, customise), 1, facts);
             keepOwnLook(customise);
-        } else {
-            LinearLayout row = new LinearLayout(getContext());
-            row.setClipChildren(false);
-            row.setClipToPadding(false);
-            row.addView(PreviewToolbar.viewport(controls), new LinearLayout.LayoutParams(0, -2, 1));
-            v.addView(row);
+            return beside;
         }
+        return LibraryToolbarFacts.beside(LibraryToolbarFacts.alone(controls), 1, facts);
+    }
+
+    private void underLibraryToolbar(LinearLayout v, Runnable refreshColumns) {
         View divider = new View(getContext());
         divider.setTag("library.toolbar.divider");
         // The lifted-pen line (LIBRARY.md: white 35%, about 2 px, thinning at both ends), 12 px under the buttons.
@@ -2737,56 +2856,31 @@ public final class PreviewPages extends FrameLayout {
         return count + (count == 1 ? " title" : " titles");
     }
 
-    /**
-     * Filters (`library-pages/23`, `24`): Watched · Genre · Year · Streaming services (when you have services), then
-     * Clear filters apart by a line. Each opens its list on top of the menu; choices apply live; Back closes.
-     */
+    /** Filters: {@link LibraryFilterMenu}, its lists for this page. */
     private void filter(View anchor) {
-        boolean services = !StreamingRepository.selectedCatalogue(getContext()).isEmpty();
-        List<String> labels = new ArrayList<>(Arrays.asList("Watched · " + watchedSummary(), "Genre · " + genreSummary(),
-                                                            "Year · " + yearSummary()));
-        List<String> icons = new ArrayList<>(Arrays.asList("eye", "genre", "year"));
-        if (services) {
-            labels.add("Streaming services · " + providerSummary());
-            icons.add("cloud");
-        }
-        labels.add("— ");
-        icons.add(null);
-        labels.add("Clear filters");
-        icons.add("close");
-        int clear = labels.size() - 1;
-        Dialog[] menu = {null};
-        menu[0] = PreviewDialog.menuBelow(getContext(), anchor, "Filters", labels.toArray(new String[0]),
-                                          icons.toArray(new String[0]), Collections.emptySet(), 0, false, n -> {
-            if (n == clear) {
-                genres[tab] = "";
-                years[tab] = 0;
-                selectedYears[tab] = "";
-                providers[tab] = "";
-                watchedFilter[tab] = 0;
-                yearFrom[tab] = 0;
-                yearTo[tab] = 0;
-                quietOrder.clear();
-                menu[0].dismiss();
-                render("filters_cleared");
-                return;
-            }
-            Runnable refreshMenu = () -> {
-                PreviewDialog.updateLabel(menu[0], 0, "Watched · " + watchedSummary());
-                PreviewDialog.updateLabel(menu[0], 1, "Genre · " + genreSummary());
-                PreviewDialog.updateLabel(menu[0], 2, "Year · " + yearSummary());
-                if (services)
-                    PreviewDialog.updateLabel(menu[0], 3, "Streaming services · " + providerSummary());
-            };
-            if (n == 0)
-                chooseWatched(refreshMenu);
-            else if (n == 1)
-                chooseGenres(refreshMenu);
-            else if (n == 2)
-                chooseYears(refreshMenu);
-            else if (n == 3 && services)
-                chooseServices(refreshMenu);
-        });
+        LibraryFilterMenu menu = new LibraryFilterMenu(getContext());
+        menu.row("Watched", "eye", this::watchedSummary, this::chooseWatched);
+        menu.row("Genre", "genre", this::genreSummary, this::chooseGenres);
+        menu.row("Year", "year", this::yearSummary, this::chooseYears);
+        if (!StreamingRepository.selectedCatalogue(getContext()).isEmpty())
+            menu.row("Streaming services", "cloud", this::providerSummary, this::chooseServices);
+        menu.show(anchor, people[tab], () -> {
+            quietOrder.clear();
+            render("filter_people");
+        }, this::clearFilters);
+    }
+
+    private void clearFilters() {
+        genres[tab] = "";
+        years[tab] = 0;
+        selectedYears[tab] = "";
+        providers[tab] = "";
+        watchedFilter[tab] = 0;
+        yearFrom[tab] = 0;
+        yearTo[tab] = 0;
+        people[tab].clear();
+        quietOrder.clear();
+        render("filters_cleared");
     }
 
     private void chooseWatched(Runnable refreshMenu) {
@@ -2859,6 +2953,8 @@ public final class PreviewPages extends FrameLayout {
 
     /** Customise page: the floating side panel on the right (sheet), for Movies, TV Shows and your own page. */
     private void customisePage() {
+        if (GuestNotice.locks(getContext()))
+            return;
         if (customLibrary != null) {
             if (customEdit != null)
                 customEdit.run();
@@ -2929,8 +3025,16 @@ public final class PreviewPages extends FrameLayout {
      * Long-press (or Menu) on a poster (`library-pages/30`): beside the poster, an icon each, Playback · Library ·
      * Files & Media; no "More info" (OK opens Details), no Restart on an unstarted title.
      */
-    private void libraryMenu(Entry e, View anchor) {
-        libraryMenu(e, anchor, false);
+    private void openOrTick(Entry e, View card) {
+        if (!selection.press(e))
+            open(e, card);
+    }
+
+    /** In select mode the menu waits: OK held down does nothing. */
+    private boolean menuOrTick(Entry e, View card) {
+        if (!selection.on())
+            libraryMenu(e, card, false);
+        return true;
     }
 
     /** P127: {@code homeRow} puts Details first, as on every Home row (OK on Continue Watching plays instead). */
@@ -2976,130 +3080,16 @@ public final class PreviewPages extends FrameLayout {
             spec.fixMatch = () -> adapter.openFixMatch(matchable); // a pencil (owner, 21 Nov; home-v3/tv/10 B)
         spec.remove = () -> removeFromLibrary(e);
         spec.delete = () -> deleteFiles(e);
+        TagsList.into(getContext(), spec, Titles.of(e));
+        spec.select = homeRow || spec.tags == null ? null : () -> selection.start(e);
         LibraryItemMenu.show(getContext(), anchor, spec);
     }
 
-    /**
-     * The hero as it looks now, for the cross-fade (P28): its picture without the words, or its words alone; never the
-     * carousel dots (they move on their own at the midpoint). Null when it has no size yet.
-     */
-    private android.graphics.drawable.BitmapDrawable snapshot(View hero, boolean words) {
-        if (hero.getWidth() <= 0 || hero.getHeight() <= 0 || ((ViewGroup)hero).getChildCount() == 0)
-            return null;
-        View copy = hero.findViewWithTag("featured.copy");
-        if (words && copy == null)
-            return null;
-        // R39 (owner, 10 Dec): two new full-size bitmaps per change (about 11 MB) piled up in native memory while
-        // Home was left alone. The hero now keeps one pair and draws each change into it.
-        android.graphics.Bitmap picture = heroSnapshot(words, hero.getWidth(), hero.getHeight());
-        picture.eraseColor(Color.TRANSPARENT);
-        Canvas canvas = new Canvas(picture);
-        if (words) {
-            Rect at = new Rect(0, 0, copy.getWidth(), copy.getHeight());
-            ((ViewGroup)hero).offsetDescendantRectToMyCoords(copy, at);
-            canvas.translate(at.left, at.top);
-            copy.draw(canvas);
-        } else {
-            int copyWas = copy == null ? View.VISIBLE : copy.getVisibility();
-            int dotsWas = featuredIndicators == null ? View.VISIBLE : featuredIndicators.getVisibility();
-            if (copy != null)
-                copy.setVisibility(View.INVISIBLE);
-            if (featuredIndicators != null && featuredIndicators.getParent() == hero)
-                featuredIndicators.setVisibility(View.INVISIBLE);
-            hero.draw(canvas);
-            if (copy != null)
-                copy.setVisibility(copyWas);
-            if (featuredIndicators != null && featuredIndicators.getParent() == hero)
-                featuredIndicators.setVisibility(dotsWas);
-        }
-        android.graphics.drawable.BitmapDrawable drawable =
-            new android.graphics.drawable.BitmapDrawable(getResources(), picture);
-        drawable.setBounds(0, 0, hero.getWidth(), hero.getHeight());
-        return drawable;
-    }
-
-    /** The changing hero (page sheet HOME.md; P128): the outgoing card's pictures, reused for every change (R39). */
-    private final android.graphics.Bitmap[] heroSnapshots = new android.graphics.Bitmap[2];
-    private android.animation.ValueAnimator heroFade;
-    /** R241: the hero holder sliding now, and a rebind waiting for its slide to end. */
-    private View slidingHero;
-    private final HeroRebind heroRebind = new HeroRebind();
-
-    /** R39: the hero's one reusable snapshot bitmap (0 picture, 1 words), made again only when the size changes. */
-    private android.graphics.Bitmap heroSnapshot(boolean words, int width, int height) {
-        int slot = words ? 1 : 0;
-        android.graphics.Bitmap kept = heroSnapshots[slot];
-        if (kept != null && !kept.isRecycled() && kept.getWidth() == width && kept.getHeight() == height)
-            return kept;
-        if (kept != null && !kept.isRecycled())
-            kept.recycle();
-        heroSnapshots[slot] = android.graphics.Bitmap.createBitmap(width, height,
-                                                                   android.graphics.Bitmap.Config.ARGB_8888);
-        return heroSnapshots[slot];
-    }
-
-    /** R39: finish a cross-fade still running, so its overlay is gone before the snapshots are drawn again. */
-    private void finishHeroFade() {
-        heroRebind.release();
-        if (heroFade != null && heroFade.isRunning())
-            heroFade.end();
-        heroFade = null;
-    }
-
-    /** R39: how many snapshot bitmaps the hero holds; never more than two, however often it changes. */
-    int heroSnapshotCount() {
-        int count = 0;
-        for (android.graphics.Bitmap kept : heroSnapshots)
-            if (kept != null && !kept.isRecycled())
-                count++;
-        return count;
-    }
-
-    /**
-     * P128: the hero slides like a row (HeroSlide). The outgoing card is its picture (and words) drawn in the overlay,
-     * moving one card's step ahead of the new card, which carries its own words and More.
-     */
-    private void slide(LinearLayout hero, PreviewFeaturedCard incoming, android.graphics.drawable.BitmapDrawable
-                       outgoing, android.graphics.drawable.BitmapDrawable outgoingWords, int direction,
-                       Runnable moveDot) {
-        int width = outgoing.getBounds().width();
-        int height = outgoing.getBounds().height();
-        int step = TvLayout.heroWidth(getContext()) + Math.round(HeroSlide.GAP_1080P * width / 1920f);
-        hero.getOverlay().add(outgoing);
-        slidingHero = hero;
-        if (outgoingWords != null)
-            hero.getOverlay().add(outgoingWords);
-        incoming.setTranslationX(HeroSlide.incoming(0f, step, direction));
-        moveDot.run();
-        android.animation.ValueAnimator move = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        move.setDuration(HeroSlide.DURATION_MS);
-        move.setInterpolator(new android.view.animation.LinearInterpolator());
-        move.addUpdateListener(frame -> {
-            float t = frame.getAnimatedFraction();
-            incoming.setTranslationX(HeroSlide.incoming(t, step, direction));
-            int left = HeroSlide.outgoing(t, step, direction);
-            outgoing.setBounds(left, 0, left + width, height);
-            if (outgoingWords != null)
-                outgoingWords.setBounds(left, 0, left + width, height);
-            hero.invalidate();
-        });
-        move.addListener(new android.animation.AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(android.animation.Animator animation) {
-                hero.getOverlay().remove(outgoing);
-                if (outgoingWords != null)
-                    hero.getOverlay().remove(outgoingWords);
-                incoming.setTranslationX(0);
-                if (heroFade == animation)
-                    heroFade = null;
-                slidingHero = null;
-                if (heroRebind.release() && tab == 0 && !cells.isEmpty() && cells.get(0).type == HERO)
-                    post(() -> adapter.notifyItemChanged(0));
-            }
-        });
-        heroFade = move;
-        move.start();
-    }
+    /** The changing hero (page sheet HOME.md; P128). */
+    final HeroChange heroChange = new HeroChange(() -> {
+        if (tab == 0 && !cells.isEmpty() && cells.get(0).type == HERO)
+            post(() -> adapter.notifyItemChanged(0));
+    });
 
     /** "Play", "Resume · 42 min left" or "Resume S1 E5 · 16 min left" (RULES §6 wording). */
     String heroPlayLabel(Entry e) {
@@ -3147,6 +3137,7 @@ public final class PreviewPages extends FrameLayout {
         spec.markWatched = () -> markWatched(e, true);
         spec.resetWatch = () -> markWatched(e, false);
         spec.excludeFromHero = () -> excludeFromHero(e);
+        TagsList.into(getContext(), spec, Titles.of(e));
         LibraryItemMenu.show(getContext(), anchor, spec);
     }
 
@@ -3333,16 +3324,21 @@ public final class PreviewPages extends FrameLayout {
         return view == null ? this : view;
     }
 
-    private void openNetwork() {
+    private TopNavigation topNavigation() {
         View parent = this;
         while (parent.getParent() instanceof View) {
             parent = (View)parent.getParent();
-            if (parent instanceof TopNavigation) {
-                ((TopNavigation)parent).selectTab(3);
-                break;
-            }
+            if (parent instanceof TopNavigation)
+                return (TopNavigation)parent;
         }
-        setTab(3);
+        return null;
+    }
+
+    private void openPage(int page) {
+        TopNavigation bar = topNavigation();
+        if (bar != null)
+            bar.selectTab(page);
+        setTab(page);
     }
 
     private void placeholderInfo() {
@@ -3355,23 +3351,8 @@ public final class PreviewPages extends FrameLayout {
                 : "No media is attached to this placeholder. Browse your library or add more folders in Files.",
             false, new String[] {"Files", "Continue Browsing"}, 0, n -> {
                 if (n == 0)
-                    openNetwork();
+                    openPage(3);
             });
-    }
-
-    private void showWelcome() {
-        if (tab != 0 || !isAttachedToWindow() || preferences.getBoolean("supernova_welcome_dismissed", false) ||
-            SupernovaLibraryPolicy.configured(getContext()))
-            return;
-        Dialog dialog = PreviewDialog.message(
-            getContext(), "Welcome to Supernova",
-            "Add movies and TV shows from local storage, external drives or network shares. Supernova will only begin scanning once you've selected and confirmed your folders.",
-            true, new String[] {"Files", "Explore Supernova"}, 0, n -> {
-                preferences.edit().putBoolean("supernova_welcome_dismissed", true).apply();
-                if (n == 0)
-                    openNetwork();
-            });
-        dialog.setOnCancelListener(d -> preferences.edit().putBoolean("supernova_welcome_dismissed", true).apply());
     }
 
     static final int SPANS = 840;
@@ -3500,11 +3481,9 @@ public final class PreviewPages extends FrameLayout {
                 Entry e = (Entry)c.value;
                 columns[tab].bind((LinearLayout)h.itemView, e);
                 h.itemView.setTag(e.key());
-                h.itemView.setOnClickListener(v -> open(e, v));
-                h.itemView.setOnLongClickListener(v -> {
-                    libraryMenu(e, v);
-                    return true;
-                });
+                h.itemView.setOnClickListener(v -> openOrTick(e, v));
+                h.itemView.setOnLongClickListener(v -> menuOrTick(e, v));
+                selection.mark(h.itemView, e);
                 return;
             }
             if (c.type == POSTER) {
@@ -3528,10 +3507,9 @@ public final class PreviewPages extends FrameLayout {
                         LibraryPageModel.watched(e));
                     placeInRow(h.itemView, p);
                     loadAhead(p);
-                    h.itemView.setOnLongClickListener(v -> {
-                        libraryMenu(e, v);
-                        return true;
-                    });
+                    h.itemView.setOnClickListener(v -> openOrTick(e, v));
+                    h.itemView.setOnLongClickListener(v -> menuOrTick(e, v));
+                    selection.mark(h.itemView, e);
                     return;
                 }
                 h.itemView.setOnLongClickListener(v -> {
@@ -3550,16 +3528,21 @@ public final class PreviewPages extends FrameLayout {
                     return;
                 }
             }
+            if (c.type == STREAM_RAIL && railIn(v) != null &&
+                railIn(v).getAdapter() instanceof TraktStreamRail) {
+                ((TraktStreamRail)railIn(v).getAdapter()).update(streams(c), () -> editTraktRow(c.homeRowId));
+                return;
+            }
             // Changing hero (HOME.md; P128): keep a picture of the outgoing card to slide out beside the new one.
             boolean changingHero = tab == 0 && c.type == HERO && featuredDirection != 0 && motionAllowed();
             // R241: the same hero bound again mid-slide (its logo arriving, a refresh) waits for the slide's end, so
             // the slide runs its full time instead of stopping dead.
-            if (c.type == HERO && heroRebind.hold(v == slidingHero && heroFade != null, featuredDirection != 0))
+            if (c.type == HERO && heroChange.hold(v, featuredDirection != 0))
                 return;
             if (c.type == HERO)
-                finishHeroFade();
-            android.graphics.drawable.BitmapDrawable outgoing = changingHero ? snapshot(v, false) : null;
-            android.graphics.drawable.BitmapDrawable outgoingWords = changingHero ? snapshot(v, true) : null;
+                heroChange.finish();
+            android.graphics.drawable.BitmapDrawable outgoing = changingHero ? heroChange.picture(v, featuredIndicators, false) : null;
+            android.graphics.drawable.BitmapDrawable outgoingWords = changingHero ? heroChange.picture(v, featuredIndicators, true) : null;
             // R26 (owner, 7 Dec): removing the card that holds the focused More let Android give focus to the first
             // focusable view on screen, Home in the top bar. Park it on the page first; the new card's More takes it.
             boolean heroHadFocus = c.type == HERO && tab == 0 && v.hasFocus();
@@ -3641,7 +3624,7 @@ public final class PreviewPages extends FrameLayout {
                     v.setAlpha(1f);
                     v.setTranslationX(0);
                     if (outgoing != null) {
-                        slide(v, featured, outgoing, outgoingWords, featuredDirection, moveDot);
+                        heroChange.slide(v, featured, outgoing, outgoingWords, featuredDirection, moveDot);
                     } else {
                         moveDot.run();
                     }
@@ -3668,6 +3651,9 @@ public final class PreviewPages extends FrameLayout {
                 v.addView(custom);
                 // R74: centred between the last row's cards and the screen's foot (once scrolled to the end).
                 custom.addOnLayoutChangeListener((b, l, t, r, bottom, ol, ot, or, ob) -> centreCustomise(v, custom));
+            } else if (c.type == SET_UP) {
+                wholePage(v);
+                setUp.draw(v, (HomeSetUp.Shows)c.value, list.getPaddingTop(), files);
             } else if (c.type == NETWORK) {
                 networkLayout(v);
             } else if (c.type == SCAN) {
@@ -3697,7 +3683,7 @@ public final class PreviewPages extends FrameLayout {
                     }
                 });
             } else if (c.type == NOTICE && c.value instanceof EmptyPage) {
-                bindEmptyPage(v, c.title, (EmptyPage)c.value);
+                ((EmptyPage)c.value).draw(v, c.title);
             } else if (c.type == NOTICE) {
                 v.setOrientation(LinearLayout.VERTICAL);
                 TextView title = text(c.title, 18);
@@ -3709,17 +3695,25 @@ public final class PreviewPages extends FrameLayout {
                 v.setPadding(0, dp(12), 0, dp(12));
             } else if (c.type == HEADER) {
                 if (Boolean.TRUE.equals(c.value)) {
-                    bindLibraryToolbar(v, this::refreshColumns);
+                    bindLibraryToolbar(v, c.headingNote, this::refreshColumns);
                 } else {
                     TextView title = text(c.title, tab == 3 && c.title.equals("Network & files") ? 30 : 19);
                     title.setTextColor(tab == 0 ? Color.WHITE : 0xff9ed4f7);
                     if (tab == 0 && !c.headingIcon.isEmpty())
                         MenuFoundation.icon(title, c.headingIcon);
                     v.addView(title);
+                    if (!c.headingNote.isEmpty()) {
+                        TextView note = text(c.headingNote, 12);
+                        note.setTag("home.heading.note");
+                        note.setTextColor(SupernovaStyle.TEXT_SECONDARY);
+                        LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(-2, -2);
+                        beside.leftMargin = dp(10);
+                        v.addView(note, beside);
+                    }
                     // RULES §14d (owner, 21 Nov): Home's row headings are never focusable and have no Move or Hide;
                     // ordering and hiding live in Customise Home.
                 }
-            } else if (c.type == RAIL) {
+            } else if (c.type == RAIL || c.type == STREAM_RAIL) {
                 v.setPadding(0, 0, 0, dp(10));
                 RecyclerView rail = new FocusRecycler(getContext(), true);
                 rail.setLayoutManager(new LinearLayoutManager(getContext(), RecyclerView.HORIZONTAL, false));
@@ -3727,7 +3721,9 @@ public final class PreviewPages extends FrameLayout {
                 rail.setClipToPadding(false);
                 rail.setPadding(list.getPaddingLeft(), dp(10), list.getPaddingRight(), dp(10));
                 rail.setItemAnimator(null);
-                rail.setAdapter(new RailAdapter((List<Entry>)c.value, "Continue Watching".equals(c.title)));
+                rail.setAdapter(c.type == STREAM_RAIL
+                                    ? new TraktStreamRail(streams(c), () -> editTraktRow(c.homeRowId))
+                                    : new RailAdapter((List<Entry>)c.value, "Continue Watching".equals(c.title)));
                 Diagnostics.uiRebuild(rail, "home.rail", "row_bound", 0,
                                                                                rail.getAdapter().getItemCount(), true);
                 rail.addOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -3804,33 +3800,25 @@ public final class PreviewPages extends FrameLayout {
             container.setClipChildren(false);
             container.setLayoutParams(new RecyclerView.LayoutParams(
                 -1, Math.max(dp(360), getHeight() - list.getPaddingTop() - list.getPaddingBottom())));
-            sharedBrowser = tab == 0 ? homeSetupBrowser : networkBrowser;
+            sharedBrowser = networkBrowser;
             if (sharedBrowser == null) {
                 sharedBrowser = new PreviewNetworkWorkspace(getContext(), files, librarySources, savedLocations,
                                                             box
                                                             -> click.open(new Presenter.ViewHolder(container), box),
                                                             section -> {
-                                                            }, tab != 0);
-                if (tab == 0)
-                    homeSetupBrowser = sharedBrowser;
-                else
-                    networkBrowser = sharedBrowser;
+                                                            }, true);
+                networkBrowser = sharedBrowser;
             } else
                 sharedBrowser.update(files, librarySources, savedLocations, section -> {
             });
             if (sharedBrowser.getParent() instanceof ViewGroup)
                 ((ViewGroup)sharedBrowser.getParent()).removeView(sharedBrowser);
-            int browserHeight =
-                tab == 0
-                    ? Math.max(dp(260), (int)((getHeight() - list.getPaddingTop() - list.getPaddingBottom()) * .65f))
-                    : Math.max(dp(360), getHeight() - list.getPaddingTop() - list.getPaddingBottom());
+            int browserHeight = Math.max(dp(360), getHeight() - list.getPaddingTop() - list.getPaddingBottom());
             RecyclerView.LayoutParams browserSize = new RecyclerView.LayoutParams(-1, browserHeight);
-            if (tab == 3) {
-                browserSize.leftMargin = -list.getPaddingLeft();
-                browserSize.rightMargin = -list.getPaddingRight();
-            }
+            browserSize.leftMargin = -list.getPaddingLeft();
+            browserSize.rightMargin = -list.getPaddingRight();
             container.setLayoutParams(browserSize);
-            sharedBrowser.browser().onboarding(tab == 0);
+            sharedBrowser.browser().onboarding(false);
             sharedBrowser.update(files, librarySources, savedLocations, section -> {
             });
             container.addView(sharedBrowser, new LinearLayout.LayoutParams(-1, -1));
@@ -3838,10 +3826,8 @@ public final class PreviewPages extends FrameLayout {
                 container.post(PreviewPages.this::requestNetworkEntryFocus);
         }
 
-        /** The redesigned Files page (step 8 of 0.157); the old screens still open from it. */
-        private void filesLayout(LinearLayout container) {
-            // Files fills the page itself, not a cell inside the old page's padding (F3): the old list's 28 dp each
-            // side is cancelled here and Files keeps the same visible margin on its own, without clipping.
+        /** A page of its own in the list's one cell: no padding, and the list's own margins cancelled. */
+        private void wholePage(LinearLayout container) {
             // R27: no row cushion either (6 dp above and below every row), or the tab row sits 12 px lower than
             // Settings'.
             container.setPadding(0, 0, 0, 0);
@@ -3852,6 +3838,11 @@ public final class PreviewPages extends FrameLayout {
             container.setLayoutParams(whole);
             container.setClipChildren(false);
             container.setClipToPadding(false);
+        }
+
+        /** The redesigned Files page (step 8 of 0.157); it keeps the same visible margin on its own (F3). */
+        private void filesLayout(LinearLayout container) {
+            wholePage(container);
             if (filesPage == null)
                 filesPage = new com.archos.mediacenter.video.leanback.files.FilesPage(getContext());
             if (filesPage.getParent() instanceof ViewGroup)
@@ -3930,6 +3921,7 @@ public final class PreviewPages extends FrameLayout {
                 }
             });
             filesPage.setStats(libraryStats());
+            filesPage.setTagger(PreviewPages.this::tagTitles);
             filesPage.setScanActions(() -> PreviewLibraryScan.request(getContext()),
                                      () -> PreviewLibraryScan.stop(getContext()));
             container.addView(filesPage, new LinearLayout.LayoutParams(-1, -1));
@@ -4171,56 +4163,5 @@ public final class PreviewPages extends FrameLayout {
                     getContext(), (Video)entry.media, PlayerService.RESUME_NO,
                     false, -1, null, -1);
         });
-    }
-
-    static final class StorageIcon extends Drawable {
-        final Box.ID id;
-        final Paint paint = new Paint(3);
-
-        StorageIcon(Box.ID id) {
-            this.id = id;
-            paint.setColor(0xffb7d7f5);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(1.7f);
-            paint.setStrokeCap(Paint.Cap.ROUND);
-        }
-
-        @Override
-        public void draw(Canvas c) {
-            c.save();
-            c.translate(getBounds().left, getBounds().top);
-            c.scale(getBounds().width() / 32f, getBounds().height() / 32f);
-            if (id == Box.ID.VIDEOS_BY_LISTS) {
-                for (int y = 7; y < 29; y += 8) {
-                    c.drawCircle(4, y, 1, paint);
-                    c.drawLine(10, y, 29, y, paint);
-                }
-            } else if (id == Box.ID.NETWORK) {
-                for (int y = 3; y < 25; y += 14) {
-                    c.drawRoundRect(2, y, 30, y + 10, 2, 2, paint);
-                    c.drawCircle(7, y + 5, 1, paint);
-                }
-            } else {
-                c.drawRoundRect(4, 5, 28, 27, 3, 3, paint);
-                c.drawLine(4, 20, 28, 20, paint);
-                c.drawCircle(23, 24, 1, paint);
-            }
-            c.restore();
-        }
-
-        @Override
-        public void setAlpha(int a) {
-            paint.setAlpha(a);
-        }
-
-        @Override
-        public void setColorFilter(ColorFilter f) {
-            paint.setColorFilter(f);
-        }
-
-        @Override
-        public int getOpacity() {
-            return PixelFormat.TRANSLUCENT;
-        }
     }
 }

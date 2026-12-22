@@ -1,0 +1,283 @@
+package com.archos.mediacenter.video.leanback.files;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.app.Application;
+import android.app.Dialog;
+import android.os.Looper;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import com.archos.mediacenter.video.leanback.PageTabs;
+import com.archos.mediacenter.video.leanback.PreviewPagesTest;
+import com.archos.mediacenter.video.transfers.Transfer;
+import com.archos.mediacenter.video.transfers.TransferRules;
+import com.archos.mediacenter.video.transfers.TransferScenes;
+import com.archos.mediacenter.video.transfers.TransferSettings;
+import com.archos.mediacenter.video.transfers.Transfers;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowDialog;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** Files › Transfers (TRANSFERS.md, `transfers-v6/tv/03`–`05`): what each row says, offers and does. */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = Application.class, sdk = 30, qualifiers = "w960dp-h540dp-land-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class TransfersTabTest
+{
+    @Rule public TemporaryFolder folder = new TemporaryFolder();
+    private Transfers queue;
+    private FilesPage page;
+    private Activity activity;
+
+    @Before public void open() throws Exception
+    {
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication())
+            .edit().clear().commit();
+        queue = TransferScenes.frame(RuntimeEnvironment.getApplication(), folder.getRoot(),
+                                     System.currentTimeMillis());
+    }
+
+    @After public void close()
+    {
+        TransferScenes.none();
+    }
+
+    private void show()
+    {
+        activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        page = new FilesPage(activity);
+        activity.setContentView(page);
+        tabs(page).select(FilesPage.TRANSFERS);
+        settle(1080);
+    }
+
+    private void settle(int height)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            page.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                         View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+            page.layout(0, 0, 1920, height);
+        }
+    }
+
+    private static PageTabs tabs(View view)
+    {
+        return find(view, PageTabs.class);
+    }
+
+    private TransfersTab tab()
+    {
+        return find(page, TransfersTab.class);
+    }
+
+    private static <T> T find(View view, Class<T> kind)
+    {
+        if (kind.isInstance(view))
+        {
+            return kind.cast(view);
+        }
+        if (view instanceof ViewGroup)
+        {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
+            {
+                T found = find(((ViewGroup) view).getChildAt(i), kind);
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static List<String> words(View view)
+    {
+        List<String> words = new ArrayList<>();
+        gather(view, words);
+        return words;
+    }
+
+    private static void gather(View view, List<String> words)
+    {
+        if (view.getVisibility() != View.VISIBLE)
+        {
+            return;
+        }
+        if (view instanceof TextView && ((TextView) view).length() > 0)
+        {
+            words.add(((TextView) view).getText().toString());
+        }
+        for (int i = 0; view instanceof ViewGroup && i < ((ViewGroup) view).getChildCount(); i++)
+        {
+            gather(((ViewGroup) view).getChildAt(i), words);
+        }
+    }
+
+    private void press(String row, int... keys)
+    {
+        TransferRow at = tab().rowOf(row);
+        for (int key : keys)
+        {
+            at.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
+            at.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private static View notice()
+    {
+        Dialog notice = ShadowDialog.getLatestDialog();
+        assertNotNull("a notice", notice);
+        return notice.getWindow().getDecorView().findViewWithTag("undo.notice");
+    }
+
+    @Test public void theTabStandsBetweenLibraryCareAndYourLibraryWithItsCount() throws Exception
+    {
+        show();
+        assertEquals(Arrays.asList("This Device", "Connections", "Library Care", "Transfers", "Your Library"),
+                     Arrays.asList(FilesPage.TABS));
+        assertEquals("the page has its sections in the drawn order",
+                     Arrays.asList("dune", "five", "conclave", "six", "series 77", "salt", "tidelands", "keep", "watch",
+                                   "hours", "once", "movies", "shows", "remove"), tab().keys());
+        tab().rowOf("five").requestFocus();
+        settle(2950);
+        PreviewPagesTest.capture(page, "transfers-03-tab");
+        assertTrue(words(tabs(page)).toString(), words(tabs(page)).contains("1"));
+        List<String> five = words(tab().rowOf("five"));
+        assertEquals("Marshals · S1 E5", five.get(0));
+        assertEquals("Put.io · 1.4 of 2.1 GB · 67% · slowed while you watch", five.get(1));
+        assertEquals("OK does the first; the rest are to its right",
+                     Arrays.asList("Boost this", "Boost all", "Pause", "Cancel"), five.subList(2, five.size()));
+    }
+
+    @Test public void aCopyThatNeedsAnOkShortensItsWordsForItsButtons() throws Exception
+    {
+        show();
+        TransferRow dune = tab().rowOf("dune");
+        assertEquals(Arrays.asList("Dune: Part Two · 62 GB",
+                                   "Paused: would leave 31 GB, under the 10% you keep free", "Needs your OK"),
+                     words(dune));
+        dune.requestFocus();
+        settle(1080);
+        assertEquals(Arrays.asList("Dune: Part Two · 62 GB", "Paused: would leave 31 GB free", "Needs your OK",
+                                   "Copy anyway", "Choose another folder", "Cancel"), words(dune));
+        PreviewPagesTest.capture(page, "transfers-04-needs-your-ok");
+        press("dune", KeyEvent.KEYCODE_DPAD_CENTER);
+        assertEquals("allowed, and waiting for its turn", Transfer.State.WAITING,
+                     TransferScenes.held(queue, "dune").state);
+        assertTrue(TransferScenes.held(queue, "dune").allowed);
+    }
+
+    @Test public void focusStaysWithTheRowWhenItMovesToAnotherSection()
+    {
+        show();
+        TransferRow dune = tab().rowOf("dune");
+        dune.requestFocus();
+        press("dune", KeyEvent.KEYCODE_DPAD_CENTER);
+        settle(1080);
+        TransferRow moved = tab().rowOf("dune");
+        assertTrue("it went to Waiting and took the focus along", moved.isFocused());
+        assertFalse(words(page).contains("Needs your OK"));
+    }
+
+    @Test public void aFinishedCopyLeavesItsFocusBehindOnlyWhenItIsGone()
+    {
+        show();
+        tab().rowOf("conclave").requestFocus();
+        press("conclave", KeyEvent.KEYCODE_DPAD_CENTER);
+        settle(1080);
+        assertNull("Cancel took it off the list", tab().rowOf("conclave"));
+        assertTrue("the row now in its place has the focus", tab().rowOf("six").isFocused());
+        assertEquals("Conclave won't be copied", words(notice()).get(0));
+        notice().findViewWithTag("undo.notice.undo").performClick();
+        settle(1080);
+        assertNotNull("Undo brings it back", tab().rowOf("conclave"));
+    }
+
+    @Test public void theWordsChangeWhereTheyStandWhileACopyGoesOn()
+    {
+        show();
+        TransferRow five = tab().rowOf("five");
+        five.requestFocus();
+        press("five", KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_RIGHT);
+        TransferScenes.held(queue, "five").done = 1_700_000_000L;
+        TransferScenes.held(queue, "five").slowed = false;
+        TransferScenes.tell(queue);
+        settle(1080);
+        assertSame("the same row", five, tab().rowOf("five"));
+        assertTrue(five.isFocused());
+        assertEquals("Put.io · 1.7 of 2.1 GB · 80%", words(five).get(1));
+        press("five", KeyEvent.KEYCODE_DPAD_CENTER);
+        assertEquals("the button chosen before is still the one OK presses", Transfer.State.PAUSED,
+                     TransferScenes.held(queue, "five").state);
+    }
+
+    @Test public void boostGoesOnAndOff() throws Exception
+    {
+        show();
+        TransferScenes.held(queue, "five").slowed = false;
+        tab().rowOf("five").requestFocus();
+        press("five", KeyEvent.KEYCODE_DPAD_CENTER);
+        settle(1080);
+        List<String> five = words(tab().rowOf("five"));
+        assertEquals("Put.io · 1.4 of 2.1 GB · 67% · boosted until done", five.get(1));
+        assertEquals(Arrays.asList("Stop boost", "Pause", "Cancel"), five.subList(2, five.size()));
+        PreviewPagesTest.capture(page, "transfers-05-boosted");
+        press("five", KeyEvent.KEYCODE_DPAD_CENTER);
+        assertFalse(TransferScenes.held(queue, "five").boosted);
+    }
+
+    @Test public void theSettingsStepWhereTheyStand()
+    {
+        show();
+        TransferSettings settings = queue.settings();
+        tab().rowOf("keep").requestFocus();
+        press("keep", KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals("the next one up", 15, settings.keepFree());
+        tab().rowOf("watch").requestFocus();
+        press("watch", KeyEvent.KEYCODE_DPAD_LEFT);
+        assertEquals(TransferRules.PAUSE, settings.whileWatching());
+        tab().rowOf("remove").requestFocus();
+        press("remove", KeyEvent.KEYCODE_DPAD_CENTER);
+        assertTrue(settings.removesSource());
+        assertTrue(words(tab().rowOf("movies")).toString(),
+                   words(tab().rowOf("movies")).contains("This device › Movies"));
+        tab().rowOf("movies").requestFocus();
+        press("movies", KeyEvent.KEYCODE_DPAD_CENTER);
+        assertNotNull(ShadowDialog.getLatestDialog());
+    }
+
+    @Test public void beforeTheFirstCopyThePageSaysHowToStartOne() throws Exception
+    {
+        TransferScenes.empty(RuntimeEnvironment.getApplication(), folder.newFolder("none"));
+        show();
+        assertEquals("Nothing is being copied", words(tab().rowOf("none")).get(0));
+        PreviewPagesTest.capture(page, "transfers-empty");
+    }
+}

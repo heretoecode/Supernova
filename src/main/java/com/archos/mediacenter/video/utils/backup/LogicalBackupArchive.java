@@ -35,6 +35,7 @@ import com.archos.mediacenter.video.leanback.PortableViewingChoices;
 import com.archos.mediacenter.video.leanback.PortablePreferredVersions;
 import com.archos.mediacenter.video.leanback.PortableReviewNotes;
 import com.archos.mediacenter.video.leanback.PortableViewingState;
+import com.archos.mediacenter.video.people.PeopleBackup;
 import com.archos.mediacenter.video.utils.backup.PortableSettingsRegistry.Category;
 
 /** Logical2.0 archive foundation. Only positively registered codecs may write or read payloads. */
@@ -164,7 +165,7 @@ public final class LogicalBackupArchive
             EnumSet.of(BackupCategory.HOME, BackupCategory.CUSTOM_PAGES, BackupCategory.WATCH_NEXT,
                        BackupCategory.CONTINUE_CHOICES, BackupCategory.PREFERRED, BackupCategory.REVIEW,
                        BackupCategory.HISTORY, BackupCategory.POSITIONS, BackupCategory.PINNED, BackupCategory.HIDDEN,
-                       BackupCategory.SOURCES, BackupCategory.BOOKMARKS, BackupCategory.PLAYLISTS,
+                       BackupCategory.SOURCES, BackupCategory.BOOKMARKS, BackupCategory.PLAYLISTS, BackupCategory.PEOPLE,
                        BackupCategory.TITLE_PLAYBACK, BackupCategory.MATCHES, BackupCategory.LOCATIONS);
         for (BackupCategory category : BackupCategory.values())
             if (category.settings() != null)
@@ -204,6 +205,8 @@ public final class LogicalBackupArchive
             PortableMediaMatches.validate(payload);
         else if (category == BackupCategory.LOCATIONS)
             PortableLocations.validate(payload);
+        else if (category == BackupCategory.PEOPLE)
+            PeopleBackup.validate(payload);
         else
             throw new JSONException("Category codec is not registered");
     }

@@ -14,6 +14,8 @@ import androidx.preference.*;
 import androidx.recyclerview.widget.RecyclerView;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.*;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreenRowsPanel;
 import com.archos.mediacenter.video.foundation.FoundationAboutWorkspace;
 import com.archos.mediacenter.video.player.SegmentSkippingPolicy;
 import java.util.*;
@@ -567,6 +569,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "Finding Videos": return "scan";
             case "Details": return "details";
             case "Home Hero": return "home";
+            case "Shield Home Screen": return "tv";
             case "Viewing History": return "history";
             case "Where To Watch": return "streaming";
             case "Ratings": return "star";
@@ -587,6 +590,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "OpenSubtitles": return "sub";
             case "Backup & restore": return "save";
             case "Backup": return "save";
+            case "Screensaver": return "picture";
             case "Diagnostics": return "health";
             case "Advanced": return "advanced";
             default: return "info";
@@ -1188,6 +1192,10 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
                 String names = SkipFoldersPanel.summary(prefs);
                 value.setText(names + "   ›");
                 spoken = names;
+            } else if (HomeScreen.ROWS.equals(entry.key)) {
+                // `home-screen-rows-v1/tv/01`: how many of Home's rows are there, before ›.
+                spoken = HomeScreenRowsPanel.count(getContext());
+                value.setText(spoken + "   ›");
             } else if (InlineOpenSubtitles.KEY.equals(entry.key)) {
                 // `05c`: the account name, or "Not signed in", before ›.
                 String account = InlineOpenSubtitles.account(getContext());

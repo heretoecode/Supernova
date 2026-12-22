@@ -54,6 +54,10 @@ public class SettingsMockupPairsTest {
     static final String MOCKUPS = "docs/design/proposals/settings-v3/tv/";
     /** P120's About frames, reached from MOCKUPS. */
     static final String ABOUT = "../../about-redesign/tv/";
+    /** The System tab with its Screensaver group (22 Dec), which replaces `12-system`. */
+    static final String SCREENSAVER = "../../screensaver-v2/tv/";
+    /** The Library tab with its Shield Home Screen group (22 Dec), which replaces `07-library`. */
+    static final String HOME_SCREEN = "../../home-screen-rows-v1/tv/";
     private ActivityController<TopNavigationTest.Host> host;
     private VideoSettingsFragment.PrefsFragment fragment;
     private View root;
@@ -120,11 +124,12 @@ public class SettingsMockupPairsTest {
         workspace.open(2, null);
         PreviewPagesTest.capture(pair("03-subtitles"), "settings-pair-03-subtitles");
         workspace.open(3, null);
-        PreviewPagesTest.capture(pair("07-library"), "settings-pair-07-library");
+        PreviewPagesTest.capture(pair(HOME_SCREEN + "01-settings-library-shield-home-screen"),
+                                 "settings-pair-07-library");
         workspace.open(4, null);
         PreviewPagesTest.capture(pair("09-services"), "settings-pair-09-services");
         workspace.open(5, null);
-        PreviewPagesTest.capture(pair("12-system"), "settings-pair-12-system");
+        PreviewPagesTest.capture(pair(SCREENSAVER + "01-settings-system-screensaver"), "settings-pair-12-system");
         workspace.open(7, null);
         // P120 (11 Dec): About is the two-column page; its frames are paired in p120AboutBesideItsMockups.
         PreviewPagesTest.capture(pair(ABOUT + "05-whats-new"), "settings-pair-16-about");

@@ -44,6 +44,35 @@ public class NoOldScreensTest
         assertTrue("Old screens reachable from Files: " + found, found.isEmpty());
     }
 
+    /** Never opens from 0.161's new pages (ONBOARDING.md, TRAKT_ROW.md, the screensaver). */
+    static final String[] NEVER_FROM_THE_NEW_PAGES = {
+        "new PermissionChecker", "checkAndRequestPermission", "ACTION_OPEN_DOCUMENT", "InputMethodManager",
+        "showSoftInput", "SharedThreePanel", "createChooser", "UniversalFileBrowser", "PreviewNetworkWorkspace",
+        "CreateShareDialog", "GuidedStep", "AlertDialog",
+    };
+
+    @Test
+    public void theNewPagesNameNoOldScreen() throws IOException
+    {
+        List<String> found = new ArrayList<>();
+        Path leanback = Path.of("src/main/java/com/archos/mediacenter/video/leanback");
+        for (String folder : new String[] {"onboarding", "trakt", "screensaver"})
+        {
+            try (Stream<Path> sources = Files.list(leanback.resolve(folder)))
+            {
+                for (Path source : (Iterable<Path>) sources::iterator)
+                {
+                    check(source.getFileName().toString(), read(source), NEVER_FROM_THE_NEW_PAGES, found);
+                }
+            }
+        }
+        for (String file : new String[] {"TraktListWindow.java", "TraktRowColumn.java", "BoostQuestion.java"})
+        {
+            check(file, read(leanback.resolve(file)), NEVER_FROM_THE_NEW_PAGES, found);
+        }
+        assertTrue("Old screens reachable from the new pages: " + found, found.isEmpty());
+    }
+
     /**
      * Never opens from Settings (SETTINGS.md): the old tiles, Android's preference screens and pickers, the "Open
      * with" chooser, Android's keyboard, NOVA's old licence and settings screens.
@@ -232,7 +261,7 @@ public class NoOldScreensTest
         assertTrue("Old show screens still named: " + found, found.isEmpty());
         String leanback = "src/main/java/com/archos/mediacenter/video/leanback/";
         String[] routes = {"VideoViewClickedListener.java", "details/VideoDetailsFragment.java",
-                           "channels/ChannelManager.java"};
+                           "homescreen/HomeScreenOpen.java"};
         for (String route : routes)
         {
             assertTrue(route + " opens the show's Details",

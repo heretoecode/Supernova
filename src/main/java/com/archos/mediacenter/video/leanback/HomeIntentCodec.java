@@ -18,6 +18,43 @@ public final class HomeIntentCodec {
             throw new JSONException("Home label needs privacy review before backup");
     }
 
+    /** True when a label can go in a backup as it is; a list's name on Trakt can be anything at all. */
+    static boolean allowed(String value, int max) {
+        try {
+            label(value, max);
+            return true;
+        } catch (JSONException refused) {
+            return false;
+        }
+    }
+
+    /** A Trakt list row's own fields (TRAKT_ROW.md): the list, by its public number, name and line. */
+    private static void putList(JSONObject item, PreviewHomeRows.Row row) throws JSONException {
+        item.put("list", row.list)
+            .put("listName", allowed(row.listName, 200) ? row.listName : "")
+            .put("listLine", allowed(row.listLine, 200) ? row.listLine : "")
+            .put("yours", row.yours);
+    }
+
+    private static int list(JSONObject row) throws JSONException {
+        if (!row.getString("id").startsWith("trakt:"))
+            return 0;
+        Object list = row.get("list");
+        if (!(list instanceof Integer || list instanceof Long) || ((Number) list).longValue() <= 0
+            || !(row.get("yours") instanceof Boolean))
+            throw new JSONException("Invalid Trakt list");
+        for (String key : new String[] {
+            "listName", "listLine"
+        })
+            if (!row.getString(key).isEmpty())
+                label(row.getString(key), 200);
+        return 4;
+    }
+
+    private static boolean known(String id) {
+        return Arrays.asList(PreviewHomeRows.SYSTEM).contains(id) || id.matches("(?:custom|trakt):[a-zA-Z0-9-]{1,80}");
+    }
+
     private static JSONArray refs(Set<String> keys, PortableTitleReferences identities) throws JSONException {
         JSONArray result = new JSONArray();
         Set<String> distinct = new LinkedHashSet<>();
@@ -33,7 +70,7 @@ public final class HomeIntentCodec {
         PortableTitleReferences ids = new PortableTitleReferences(context, snapshot);
         JSONArray rows = new JSONArray();
         for (PreviewHomeRows.Row row : home.rows) {
-            label(row.name, row.custom() ? 40 : 100);
+            label(row.name, row.custom() || row.trakt() ? 40 : 100);
             JSONObject item = new JSONObject()
                                   .put("id", row.id)
                                   .put("name", row.name)
@@ -50,6 +87,8 @@ public final class HomeIntentCodec {
                                   .put("rating", row.rating)
                                   .put("descending", row.descending)
                                   .put("maximum", row.maximum);
+            if (row.trakt())
+                putList(item, row);
             item.put("members", row.id.equals("watchnext") ? new JSONArray() : refs(row.members, ids));
             item.put("calculated", row.id.equals("watchnext") ? new JSONArray() : refs(row.calculated, ids));
             rows.put(item);
@@ -98,7 +137,7 @@ public final class HomeIntentCodec {
             JSONObject row = rows.getJSONObject(i);
             String id = row.getString("id");
             if (row.length() != 3 || !ids.add(id)
-                || !(Arrays.asList(PreviewHomeRows.SYSTEM).contains(id) || id.matches("custom:[a-zA-Z0-9-]{1,80}")))
+                || !known(id))
                 throw new JSONException("Invalid pending Home row");
             for (String key : new String[] {
                 "members", "calculated"
@@ -146,10 +185,10 @@ public final class HomeIntentCodec {
         for (int i = 0; i < rows.length(); i++) {
             JSONObject row = rows.getJSONObject(i);
             String id = row.getString("id");
-            if (row.length() != 14 + filters(row) || !ids.add(id)
-                || !(Arrays.asList(PreviewHomeRows.SYSTEM).contains(id) || id.matches("custom:[a-zA-Z0-9-]{1,80}")))
+            if (row.length() != 14 + filters(row) + list(row) || !ids.add(id)
+                || !known(id))
                 throw new JSONException("Invalid Home row identity");
-            label(row.getString("name"), id.startsWith("custom:") ? 40 : 100);
+            label(row.getString("name"), id.startsWith("custom:") || id.startsWith("trakt:") ? 40 : 100);
             for (String key : new String[] {
                 "visible", "dynamic", "movies", "tv", "matchAll", "descending"
             })
@@ -165,7 +204,7 @@ public final class HomeIntentCodec {
                 throw new JSONException("Invalid Home maximum type or range");
             int maximum = row.getInt("maximum");
             if (maximum < 0 || maximum > 30
-                || id.startsWith("custom:") && !Arrays.asList(5, 10, 15, 20, 25, 30).contains(maximum))
+                || (id.startsWith("custom:") || id.startsWith("trakt:")) && !Arrays.asList(5, 10, 15, 20, 25, 30).contains(maximum))
                 throw new JSONException("Invalid Home maximum");
             String genres = row.getString("genres"), icon = row.getString("icon");
             if (!genres.isEmpty())

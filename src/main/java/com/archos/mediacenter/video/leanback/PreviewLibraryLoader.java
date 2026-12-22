@@ -17,6 +17,9 @@ import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.details.PreviewMediaInfo;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
+import com.archos.mediacenter.video.people.UserSwitch;
+import com.archos.mediacenter.video.people.UserViews;
 import com.archos.mediacenter.video.player.PrivateMode;
 import com.archos.mediacenter.video.utils.backup.MediaMatchReconciler;
 import com.archos.mediacenter.video.utils.backup.PreferenceRestoreTransaction;
@@ -175,6 +178,11 @@ public final class PreviewLibraryLoader extends CursorLoader {
         public final List<Entry> movies = new ArrayList<>(), shows = new ArrayList<>(), recent = new ArrayList<>(),
                                  played = new ArrayList<>(), continuingMovies = new ArrayList<>(),
                                  continuingShows = new ArrayList<>();
+        /** Users and tags: a user's view knows the whole library it is a view of, and the titles it leaves out. */
+        public transient Snapshot whole;
+        public transient List<Entry> hidden = new ArrayList<>();
+        /** Whose progress it was read with; 0 when it wasn't read from a library (tests, the first moment). */
+        public long viewer;
     }
 
     public static boolean watched(Video v) {
@@ -425,6 +433,9 @@ public final class PreviewLibraryLoader extends CursorLoader {
         try (ObjectInputStream in = new ObjectInputStream(new BufferedInputStream(
                  new FileInputStream(new File(c.getCacheDir(), "preview-library-v42"))))) {
             Snapshot s = (Snapshot) in.readObject();
+            if (!UserViews.current(c, s))
+                return null;
+            s.hidden = new ArrayList<>();
             for (List<Entry> list : Arrays.asList(s.movies, s.shows, s.recent, s.played, s.watched,
                      s.continuingMovies, s.continuingShows, s.episodes))
                 for (Entry e : list)
@@ -682,6 +693,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
             int libraryAt = LibraryChanges.version();
             READS.incrementAndGet();
             long read = LIBRARY_READ.begin();
+            long viewer = UserSwitch.settle(getContext());
             // Step 4 items 4 and 5: the read's steps timed; a second read while one runs is flagged (R18).
             job = com.archos.mediacenter.video.diagnostics.DiagnosticJobs.begin("Library read");
             Cursor loaded = super.loadInBackground();
@@ -784,6 +796,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
             PreviewMetadata.hydrate(getContext(), videos);
             job.step("metadata");
             Snapshot result = build(videos, shows);
+            result.viewer = viewer;
             refreshTechnicalSummaries(result);
             job.step("build");
             if (rejected == 0) {
@@ -815,6 +828,8 @@ public final class PreviewLibraryLoader extends CursorLoader {
             Diagnostics.event("indexed_library_counts", "operation_id",
                 operation, "visited", visited, "rejected", rejected, "movies", result.movies.size(), "shows",
                 result.shows.size(), "episodes", result.episodes.size());
+            UserViews.afterRead(getContext(), result);
+            HomeScreen.libraryRead(getContext());
             job.step("finish");
             // R269: the page has gone, but its read is kept above: the next page shows it instead of reading again.
             if (isLoadInBackgroundCanceled())

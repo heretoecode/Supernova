@@ -103,7 +103,7 @@ public class R39HeroMemoryTest
 
     private static Bitmap[] snapshots(PreviewPages pages)
     {
-        return ((Bitmap[]) ReflectionHelpers.getField(pages, "heroSnapshots")).clone();
+        return ((Bitmap[]) ReflectionHelpers.getField(pages.heroChange, "pictures")).clone();
     }
 
     @SuppressWarnings("unchecked")
@@ -128,7 +128,7 @@ public class R39HeroMemoryTest
         for (int i = 0; i < now.length; i++)
             if (first[i] != null)
                 assertSame(when + ": the hero draws each change into the same snapshot " + i, first[i], now[i]);
-        assertTrue(when + ": two snapshots at most", pages.heroSnapshotCount() <= 2);
+        assertTrue(when + ": two snapshots at most", pages.heroChange.held() <= 2);
         Map<String, PreviewFeaturedCard> cards = window(pages);
         assertTrue(when + ": three cards at most in the window", cards.size() <= 3);
         for (PreviewFeaturedCard card : cards.values())
@@ -178,7 +178,7 @@ public class R39HeroMemoryTest
                 check(pages, first, seen, "automatic change " + (change + 1));
                 assertEquals("focus stays on More", "hero:info", screen.findFocus().getTag());
             }
-            assertEquals("the cross-fade drew into a snapshot", 2, pages.heroSnapshotCount());
+            assertEquals("the cross-fade drew into a snapshot", 2, pages.heroChange.held());
             int[] keys = {KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT};
             for (int press = 0; press < 60; press++)
             {

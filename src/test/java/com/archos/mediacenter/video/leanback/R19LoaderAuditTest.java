@@ -87,9 +87,9 @@ public class R19LoaderAuditTest
         assertTrue("Looper.prepare() hides a loader on a worker thread: " + found, found.isEmpty());
     }
 
-    /** Item 8: NOVA's own loaders are left only for the switched-off Android TV channels; nothing else may use one. */
+    /** Item 8: NOVA's own loaders went with its Android TV channels (#78 has rows of its own); none comes back. */
     @Test
-    public void novasLoadersServeOnlyTheSwitchedOffChannels() throws IOException
+    public void novasLoadersAreGone() throws IOException
     {
         String novas = "com.archos.mediacenter.video.browser.loader";
         List<String> found = new ArrayList<>();
@@ -99,10 +99,8 @@ public class R19LoaderAuditTest
             {
                 String name = file.getFileName().toString();
                 String text = Files.readString(file);
-                if (name.equals("ChannelManager.java") || text.contains("package " + novas + ";"))
-                    continue;
                 if (text.contains(novas))
-                    found.add(name + " uses a NOVA loader");
+                    found.add(name + " is or uses a NOVA loader");
                 if (text.contains("AsyncTask;") || text.contains("extends AsyncTask"))
                     found.add(name + " uses AsyncTask");
             }

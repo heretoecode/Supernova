@@ -18,6 +18,11 @@ public final class PreviewIcon extends Drawable {
         p.setStrokeJoin(Paint.Join.ROUND);
     }
 
+    /** An icon by name wherever one may be a genre's, a person's or an occasion's as well as one of these. */
+    public static Drawable of(String name) {
+        return PreviewGenres.known(name) ? new PreviewGenres.Icon(name) : new PreviewIcon(name);
+    }
+
     public void focus(boolean focused, int accent) {
         p.setColor(0xffe1e9ef);
         p.clearShadowLayer();
@@ -37,12 +42,31 @@ public final class PreviewIcon extends Drawable {
         c.save();
         c.translate(getBounds().left, getBounds().top);
         c.scale(getBounds().width() / 24f, getBounds().height() / 24f);
-        if (kind.startsWith("read ")) {
+        Path picked = kind.startsWith(PickerIcons.MARK) ? PickerIcons.path(kind.substring(PickerIcons.MARK.length()))
+                                                        : null;
+        if (picked != null) {
+            c.drawPath(picked, p);
+        } else if (kind.startsWith("read ")) {
             // P83: "Read the licence" is a page of text, not the minus-in-a-circle fallback.
             line(c, 6, 2, 15, 2, 19, 6, 19, 22, 6, 22, 6, 2);
             line(c, 9, 10, 16, 10);
             line(c, 9, 14, 16, 14);
             line(c, 9, 18, 13, 18);
+        } else if (kind.equals("sparkle")) {
+            // Onboarding's Start fresh: a four-pointed star and a small one.
+            line(c, 12, 3, 13.8f, 8.2f, 19, 10, 13.8f, 11.8f, 12, 17, 10.2f, 11.8f, 5, 10, 10.2f, 8.2f, 12, 3);
+            line(c, 19, 16, 19.8f, 18.2f, 22, 19, 19.8f, 19.8f, 19, 22, 18.2f, 19.8f, 16, 19, 18.2f, 18.2f, 19, 16);
+        } else if (kind.equals("shield")) {
+            line(c, 12, 3, 20, 6, 20, 12, 17.5f, 17.5f, 12, 21, 6.5f, 17.5f, 4, 12, 4, 6, 12, 3);
+        } else if (kind.equals("skip")) {
+            line(c, 5, 5, 14, 12, 5, 19, 5, 5);
+            line(c, 18, 5, 18, 19);
+        } else if (kind.equals("restart")) {
+            c.drawArc(4, 4, 20, 20, -135, 315, false, p);
+            line(c, 4, 4, 4, 9, 9, 9);
+        } else if (kind.equals("refresh")) {
+            c.drawArc(4, 4, 20, 20, 0, 315, false, p);
+            line(c, 20, 4, 20, 9, 15, 9);
         } else if (kind.equals("letter-t")) {
             // R83: Add a row › Row name, a text "T".
             line(c, 5, 5, 19, 5);
@@ -128,6 +152,17 @@ public final class PreviewIcon extends Drawable {
         } else if (kind.equals("pin")) {
             line(c, 7, 3, 17, 3, 15, 6, 15, 11, 19, 15, 5, 15, 9, 11, 9, 6, 7, 3);
             line(c, 12, 15, 12, 22);
+        } else if (kind.equals("map-pin")) {
+            // Onboarding › Where to watch: a place on a map.
+            Path place = new Path();
+            place.moveTo(12, 21);
+            place.cubicTo(12, 21, 5, 14.5f, 5, 9);
+            place.arcTo(5, 2, 19, 16, 180, 180, false);
+            place.cubicTo(19, 14.5f, 12, 21, 12, 21);
+            c.drawPath(place, p);
+            c.drawCircle(12, 9, 2.5f, p);
+        } else if (kind.equals("chevron")) {
+            line(c, 9, 5, 16, 12, 9, 19);
         } else if (kind.equals("integration")) {
             c.drawOval(2, 7, 14, 15, p);
             c.drawOval(10, 9, 22, 17, p);
@@ -189,6 +224,19 @@ public final class PreviewIcon extends Drawable {
             // R190: Any year, the one choice with no limit.
             c.drawCircle(7.5f, 12, 4.5f, p);
             c.drawCircle(16.5f, 12, 4.5f, p);
+        } else if (kind.equals("picture")) {
+            // A framed picture: hills with the sun over them (the screensaver).
+            c.drawRoundRect(3, 4, 21, 20, 1.5f, 1.5f, p);
+            line(c, 5, 17, 9.5f, 11, 13, 15, 15.5f, 12.5f, 19, 17);
+            c.drawCircle(15.5f, 8.5f, 1.4f, p);
+        } else if (kind.equals("clock")) {
+            c.drawCircle(12, 12, 9, p);
+            line(c, 12, 7, 12, 12, 15.5f, 14);
+        } else if (kind.equals("stopwatch")) {
+            c.drawCircle(12, 13.5f, 7.5f, p);
+            line(c, 12, 13.5f, 12, 9.5f);
+            line(c, 9.5f, 2.5f, 14.5f, 2.5f);
+            line(c, 12, 2.5f, 12, 6);
         } else if (kind.equals("history")) {
             c.drawArc(3, 3, 21, 21, -90, 290, false, p);
             line(c, 3, 4, 3, 10, 8, 10);
@@ -564,6 +612,29 @@ public final class PreviewIcon extends Drawable {
             line(c, 10, 4, 4, 4, 4, 20, 10, 20);
             line(c, 9, 12, 20, 12);
             line(c, 16, 8, 20, 12, 16, 16);
+        } else if (kind.equals("warning")) {
+            // Files › Transfers (`transfers-v6/tv/03`–`05`): needs your OK, boost, how copies run, full speed hours.
+            line(c, 12, 3.5f, 21.5f, 20, 2.5f, 20, 12, 3.5f);
+            line(c, 12, 10, 12, 14.5f);
+            line(c, 12, 17, 12, 17.1f);
+        } else if (kind.equals("bolt")) {
+            line(c, 13, 3, 5, 13.5f, 11.5f, 13.5f, 11, 21, 19, 10.5f, 12.5f, 10.5f, 13, 3);
+        } else if (kind.equals("gauge")) {
+            c.drawArc(3, 6, 21, 24, 180, 180, false, p);
+            line(c, 3, 15, 3, 18);
+            line(c, 21, 15, 21, 18);
+            line(c, 12, 17.5f, 16.5f, 10);
+        } else if (kind.equals("moon")) {
+            android.graphics.Path moon = new android.graphics.Path();
+            moon.moveTo(20.5f, 14.5f);
+            moon.cubicTo(17.5f, 21.5f, 8, 22, 4.5f, 15);
+            moon.cubicTo(2, 9.5f, 5, 4, 10.5f, 3);
+            moon.cubicTo(8, 9, 12.5f, 16.5f, 20.5f, 14.5f);
+            c.drawPath(moon, p);
+        } else if (kind.equals("hard drive")) {
+            line(c, 3, 13, 21, 13, 21, 19, 3, 19, 3, 13);
+            line(c, 3, 13, 6, 5, 18, 5, 21, 13);
+            line(c, 16.5f, 16, 17.5f, 16);
         } else if (kind.equals("pause")) {
             line(c, 8, 5, 8, 19);
             line(c, 16, 5, 16, 19);

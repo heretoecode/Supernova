@@ -54,6 +54,8 @@ public final class PortableSettingsRegistry {
             "audio_interface_choice audio_decoder_choice force_audio_passthrough_multiple supernova_pcm_speed_engine");
         rules(Category.AUDIO, Type.LANGUAGE, "favAudioLang");
         rules(Category.AUDIO, Type.FLOAT, "save_audio_speed_setting_pref_key");
+        rules(Category.APPEARANCE, Type.CHOICE, "supernova_screensaver_shows supernova_screensaver_every");
+        rules(Category.APPEARANCE, Type.BOOLEAN, "supernova_screensaver_words");
         rules(Category.AUDIO, Type.INT, "pref_audio_filt_int_key");
         rules(Category.AUDIO, Type.BOOLEAN, "pref_audio_filt_night_int_key");
         rules(Category.DIAGNOSTICS, Type.BOOLEAN, "supernova_diagnostic_logging");
@@ -65,6 +67,7 @@ public final class PortableSettingsRegistry {
         rules(Category.LIBRARY, Type.BOOLEAN,
             "hide_watched sort_ignore_articles remember_library_views enable_auto_scrap_key network_nfo_parse scrape_from_database_key nfo_export_auto enable_adult_scrap_key smart_recently_rows hide_trailer_row show_by_rating separate_anime_movie_show show_last_added_row show_last_played_row show_watching_up_next_row show_all_movies_row show_documentaries show_all_tv_shows_row show_all_animes_row");
         rules(Category.LIBRARY, Type.BOOLEAN, "supernova_hide_spoilers supernova_watch_device");
+        rules(Category.LIBRARY, Type.BOOLEAN, "supernova_home_screen supernova_home_screen_play_next");
         rules(Category.LIBRARY, Type.CHOICE, "supernova_look_for_new supernova_skip_small_mb");
         rules(Category.LIBRARY, Type.NAMES, "supernova_skip_folders supernova_skip_folder_names");
         rules(Category.LIBRARY, Type.LANGUAGE, "favScraperLang");
@@ -75,6 +78,10 @@ public final class PortableSettingsRegistry {
         rules(Category.NETWORK, Type.BOOLEAN,
             "pref_smbj pref_smbv2 pref_smb_resolv pref_smb_disable_tcp_discovery pref_smb_disable_udp_discovery pref_smb_disable_mdns_discovery pref_sshj pref_create_remote_thumbs network_bookmarks pref_network_prefer_vpn vpn_mobile auto_rescan_on_app_restart preference_display_all_files");
         rules(Category.NETWORK, Type.INT, "preview_scan_frequency auto_rescan_period auto_rescan_starting_time");
+        // Files › Transfers: how copies run. Its folders are this device's own, and "Remove the network copy" deletes
+        // files, so it is only ever switched on by hand.
+        rules(Category.NETWORK, Type.CHOICE,
+            "supernova_copy_keep_free supernova_copy_while_watching supernova_copy_full_speed supernova_copies_at_once");
         rules(Category.PLAYBACK, Type.BOOLEAN,
             "display_resume_box hide_controls_on_pause make_time_negative playback_speed allow_3rd_party_player reset_brightness_on_start supernova_track_viewing_history supernova_keep_search_history supernova_save_resume PREF_PRIVATE_MODE preview_featured_recent preview_featured_trending preview_featured_popular preview_featured_because");
         // R296: these were missing, or held as switches, so a backup left them out and a restore put them back to new.
@@ -119,6 +126,12 @@ public final class PortableSettingsRegistry {
         choices("parser_sync_mode", "0|1");
         choices("enable_tv_refreshrate_switch_mode", "0|1|2");
         choices("dolby_vision_mode", "auto|off|force");
+        choices("supernova_screensaver_shows", "films|tv|both");
+        choices("supernova_screensaver_every", "10|20|30");
+        choices("supernova_copy_keep_free", "5|10|15|20");
+        choices("supernova_copy_while_watching", "pause|slow|carry_on");
+        choices("supernova_copy_full_speed", "-1|22|23|0|1|2");
+        choices("supernova_copies_at_once", "1|2|3");
         choices("preview_featured_interval", "8000|12000|20000");
         choices("supernova_resume_choice", "ask|resume|start");
         choices("seek_preview_mode", "off|chapters|frames");

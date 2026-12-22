@@ -246,11 +246,11 @@ public class PreviewPagesTest {
             assertTrue(columnsControl.requestFocus());
             nav.dispatchKeyEvent(
                 new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
-            // 0.158: Customise page is locked on the right of the toolbar; Right from Columns reaches it.
+            // 0.161: Select titles stands after Columns; Customise page is locked on the right (0.158).
             View afterColumns = nav.findFocus();
             assertTrue("Right from Columns stays in the toolbar: " + (afterColumns == null ? null
                            : afterColumns.getTag()),
-                afterColumns == columnsControl || "control:customise".equals(afterColumns.getTag()));
+                String.valueOf(afterColumns.getTag()).startsWith("control:"));
             for (int control = 0; control < 5; control++) {
                 View opener = nav.findViewWithTag("control:" + control);
                 assertNotNull(opener);

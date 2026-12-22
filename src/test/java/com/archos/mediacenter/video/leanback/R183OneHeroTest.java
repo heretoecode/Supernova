@@ -72,6 +72,11 @@ public class R183OneHeroTest
     @Test
     public void homesHeroIs1816By820At112() throws Exception
     {
+        androidx.preference.PreferenceManager
+            .getDefaultSharedPreferences(org.robolectric.RuntimeEnvironment.getApplication())
+            .edit()
+            .putBoolean("supernova_onboarding_complete", true)
+            .commit();
         ActivityController<TopNavigationTest.Host> host =
             Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try

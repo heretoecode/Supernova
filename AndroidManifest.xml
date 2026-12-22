@@ -1095,6 +1095,43 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- The Supernova screensaver (Settings › System › Screensaver): only Android itself may start it. -->
+        <service
+            android:name=".leanback.screensaver.SupernovaDream"
+            android:exported="true"
+            android:icon="${novaIcon}"
+            android:label="@string/nova"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
+        <!-- Supernova's rows on the Shield's own home screen: the check that runs while Supernova is closed, the
+             pictures Android's home screen shows (it reads them itself, each by its exact name; they can't be
+             listed or changed), and what opens when a title is pressed there. -->
+        <service
+            android:name=".leanback.homescreen.HomeScreenJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <provider
+            android:name=".leanback.homescreen.HomeScreenPictures"
+            android:authorities="${applicationId}.homescreen"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+        <activity
+            android:name=".leanback.homescreen.HomeScreenOpen"
+            android:exported="true"
+            android:taskAffinity="archos.task.video"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Media Transfers: copies to this device go on while the TV is asleep. -->
+        <service
+            android:name=".transfers.TransferService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <service android:name="com.archos.mediascraper.AutoScrapeService"/>
             <!-- android:foregroundServiceType="dataSync"/>-->
         <service android:name="com.archos.mediascraper.AllCollectionScrapeService"/>

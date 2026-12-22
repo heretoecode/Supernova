@@ -378,7 +378,7 @@ public class R247R268PanelsAndListsTest
         }
         Dialog home = homeRow();
         Rect settings = PreviewDialog.frameOf(home);
-        for (String row : new String[] {"home.row.genres", "home.row.years", "home.row.sort", "home.row.icon"})
+        for (String row : new String[] {"home.row.genres", "home.row.years", "home.row.sort"})
         {
             Dialog list = open(home, row);
             Rect on = PreviewDialog.frameOf(list);
@@ -387,6 +387,12 @@ public class R247R268PanelsAndListsTest
             list.dismiss();
             ShadowLooper.idleMainLooper();
         }
+        // The icon picker opens just under its row, which stays in view (users-tags-v8/tv/17).
+        Dialog picker = open(home, "home.row.icon");
+        assertEquals("the picker's right edge", settings.right, PreviewDialog.frameOf(picker).right);
+        assertTrue("under the panel's top", PreviewDialog.frameOf(picker).top > settings.top);
+        picker.dismiss();
+        ShadowLooper.idleMainLooper();
         // The Filters menu drops from the left: a wider list keeps the menu's left edge.
         assertArrayEquals(new int[] {104, 210, 600},
                           PreviewDialog.onTop(new Rect(104, 210, 504, 500), 600, 1920, 28, false));

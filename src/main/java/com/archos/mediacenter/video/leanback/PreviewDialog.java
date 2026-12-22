@@ -226,7 +226,7 @@ public final class PreviewDialog {
         return context;
     }
 
-    private static Dialog top(Context context) {
+    public static Dialog top(Context context) {
         List<WeakReference<Dialog>> windows = WINDOWS.get(owner(context));
         if (windows != null)
             for (int i = windows.size() - 1; i >= 0; i--) {
@@ -602,7 +602,7 @@ public final class PreviewDialog {
     }
 
     /** Where a pop-up sits on the screen, from its own window's settings. */
-    static android.graphics.Rect frameOf(Dialog dialog) {
+    public static android.graphics.Rect frameOf(Dialog dialog) {
         WindowManager.LayoutParams at = dialog.getWindow().getAttributes();
         int screen = dialog.getContext().getResources().getDisplayMetrics().widthPixels;
         boolean fromRight = (at.gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.RIGHT;
@@ -682,6 +682,13 @@ public final class PreviewDialog {
         View initial = null;
         int height = search == null ? 60 : 97;
         int footerHeight = 0;
+        boolean[] opens = new boolean[labels.length];
+        for (int i = 0; i < labels.length; i++) {
+            opens[i] = labels[i].startsWith(OPENS);
+            if (opens[i]) {
+                labels[i] = labels[i].substring(OPENS.length());
+            }
+        }
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
             if (labels[i].startsWith(NOTE)) {
@@ -742,10 +749,7 @@ public final class PreviewDialog {
                                        ? "Subtitles"
                                        : labels[i];
                 boolean own = icons != null && i < icons.length && icons[i] != null;
-                icon.setImageDrawable(own ? (PreviewGenres.known(icons[i]) ? new PreviewGenres.Icon(icons[i])
-                                                           : new PreviewIcon(icons[i]))
-                                          : PreviewGenres.known(iconLabel) ? new PreviewGenres.Icon(iconLabel)
-                                                                           : new PreviewIcon(iconLabel));
+                icon.setImageDrawable(PreviewIcon.of(own ? icons[i] : iconLabel));
                 row.addView(icon, new LinearLayout.LayoutParams(dp(c, 18), dp(c, 18)));
             }
             // P98: a label "first\nsecond" is a two-line row: the second line quieter and smaller (Restore's backups).
@@ -786,7 +790,15 @@ public final class PreviewDialog {
                 detail.setEllipsize(TextUtils.TruncateAt.END);
                 row.addView(detail, new LinearLayout.LayoutParams(0, -2, 1));
             }
-            if (!group) {
+            if (opens[i]) {
+                TextView chevron = new TextView(c);
+                chevron.setTag("preview-opens:" + i);
+                chevron.setText("›");
+                chevron.setTextSize(16);
+                chevron.setTextColor(Color.WHITE);
+                chevron.setGravity(Gravity.CENTER);
+                row.addView(chevron, new LinearLayout.LayoutParams(dp(c, 18), -2));
+            } else if (!group) {
                 ImageView check = new ImageView(c);
                 check.setTag("preview-check:" + i);
                 check.setImageDrawable(new PreviewIcon("check"));
@@ -800,7 +812,7 @@ public final class PreviewDialog {
                 Marquee.follow(row, rowLines(row));
             row.setContentDescription(labels[i] + (checked.contains(i) ? ", selected" : ""));
             row.setOnClickListener(v -> {
-                if (dismissOnSelect)
+                if (dismissOnSelect && !opens[index])
                     d.dismiss();
                 action.accept(index);
             });
@@ -1046,6 +1058,8 @@ public final class PreviewDialog {
     private static final String CHOICE_ROWS = "choice.rows";
     /** A label starting with this is a plain wrapping line of help, not a choice or heading. */
     public static final String NOTE = "\u2139 ";
+    /** A label starting with this opens a list on top of its menu, which stays open: › in place of the tick. */
+    public static final String OPENS = "\u203a ";
     private static final String CHOSEN_HEADING = "choice.chosen.heading";
     private static final String ALL_HEADING = "choice.all.heading";
 
@@ -1248,6 +1262,41 @@ public final class PreviewDialog {
             return true;
         });
         paintStep(row, shown);
+    }
+
+    /** The value of a row that opens a list, beside its › ({@link #OPENS}); set again whenever it changes. */
+    static void value(Dialog dialog, int index, String value) {
+        View root = dialog == null || dialog.getWindow() == null ? null : dialog.getWindow().getDecorView();
+        View chevron = root == null ? null : root.findViewWithTag("preview-opens:" + index);
+        if (chevron == null)
+            return;
+        LinearLayout row = (LinearLayout) chevron.getParent();
+        TextView label = row.findViewWithTag("preview-label:" + index);
+        TextView shown = row.findViewWithTag("preview-value:" + index);
+        if (shown == null) {
+            shown = new TextView(row.getContext());
+            shown.setTag("preview-value:" + index);
+            shown.setTextSize(14);
+            shown.setTextColor(Color.WHITE);
+            shown.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+            shown.setSingleLine(true);
+            shown.setEllipsize(TextUtils.TruncateAt.END);
+            shown.setMaxWidth(dp(row.getContext(), 130));
+            row.addView(shown, row.indexOfChild(chevron), new LinearLayout.LayoutParams(-2, -2));
+        }
+        shown.setText(value);
+        row.setContentDescription(label.getText() + ", " + value);
+        paintRow(row, row.isFocused());
+    }
+
+    /** The words of a menu's {@link #NOTE}; null hides it. */
+    public static void updateNote(Dialog dialog, int index, String words) {
+        View note = dialog == null || dialog.getWindow() == null ? null
+            : dialog.getWindow().getDecorView().findViewWithTag(index);
+        if (note instanceof TextView) {
+            ((TextView) note).setText(words == null ? "" : words);
+            note.setVisibility(words == null ? View.GONE : View.VISIBLE);
+        }
     }
 
     /** Changes the value of a stepped row ({@link #inlineStepper}). */

@@ -29,7 +29,7 @@ import java.util.Set;
  * "Not in this backup"; then Restore this backup. That asks first (Keep it focused, "This can't be undone." beside
  * the focused Restore), and only then does the restore start, its progress in the Restore row (`15`).
  */
-final class InThisBackupPanel
+public final class InThisBackupPanel
 {
     private InThisBackupPanel()
     {
@@ -72,7 +72,7 @@ final class InThisBackupPanel
     }
 
     /** The parts and what the backup holds of each ({name, value}), in the mock-up's order. Pure. */
-    static List<String[]> parts(Set<BackupCategory> held)
+    public static List<String[]> parts(Set<BackupCategory> held)
     {
         int settings = 0;
         int settingsAll = 0;

@@ -1,0 +1,178 @@
+package com.archos.mediacenter.video.transfers;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+/** A made-up network, drive, library and TV for the queue's tests. */
+final class FakeWorld implements Surroundings
+{
+    static final long GB = 1_000_000_000L;
+
+    final Map<String, byte[]> network = Collections.synchronizedMap(new HashMap<>());
+    final List<String> events = Collections.synchronizedList(new ArrayList<>());
+    final List<String> removed = Collections.synchronizedList(new ArrayList<>());
+    final List<File> library = Collections.synchronizedList(new ArrayList<>());
+    volatile boolean scanning;
+    volatile boolean watching;
+    volatile boolean standby;
+    volatile boolean unreachable;
+    volatile boolean driveAway;
+    volatile boolean companionsFail;
+    volatile boolean deleteFails;
+    volatile long free = 500 * GB;
+    volatile long total = 1000 * GB;
+    volatile long now = 1_000_000;
+    volatile int hour = 3;
+    volatile long modified = 5;
+    /** The source stops answering after this many bytes, once. */
+    volatile long dropsAfter = -1;
+    /** Reading waits here while it is closed, so a test can look at a copy that is running. */
+    volatile boolean gateOpen = true;
+    volatile Listed listed = Listed.MATCHED;
+    volatile boolean awake;
+    volatile long nextTry;
+
+    byte[] put(String address, int size)
+    {
+        byte[] bytes = new byte[size];
+        new Random(address.hashCode()).nextBytes(bytes);
+        network.put(address, bytes);
+        return bytes;
+    }
+
+    @Override public boolean scanning()
+    {
+        return scanning;
+    }
+
+    @Override public boolean watching()
+    {
+        return watching;
+    }
+
+    @Override public boolean standby()
+    {
+        return standby;
+    }
+
+    @Override public long now()
+    {
+        return now;
+    }
+
+    @Override public int hour()
+    {
+        return hour;
+    }
+
+    @Override public Remote remote(String address) throws Exception
+    {
+        if (unreachable)
+        {
+            throw new IOException("No route to host");
+        }
+        byte[] bytes = network.get(address);
+        if (bytes == null)
+        {
+            return null;
+        }
+        return new Remote()
+        {
+            private final long date = modified;
+
+            @Override public long size()
+            {
+                return bytes.length;
+            }
+
+            @Override public long modified()
+            {
+                return date;
+            }
+
+            @Override public InputStream open(long from)
+            {
+                return new Line(bytes, (int) from);
+            }
+
+            @Override public boolean bringCompanions(File copy)
+            {
+                return !companionsFail;
+            }
+        };
+    }
+
+    private final class Line extends ByteArrayInputStream
+    {
+        Line(byte[] bytes, int from)
+        {
+            super(bytes, from, bytes.length - from);
+        }
+
+        @Override public synchronized int read(byte[] into, int offset, int length)
+        {
+            while (!gateOpen)
+            {
+                try
+                {
+                    Thread.sleep(5);
+                }
+                catch (InterruptedException called)
+                {
+                    throw new IllegalStateException("Interrupted while reading");
+                }
+            }
+            if (dropsAfter >= 0 && pos >= dropsAfter)
+            {
+                dropsAfter = -1;
+                throw new IllegalStateException("Connection reset");
+            }
+            return super.read(into, offset, length);
+        }
+    }
+
+    @Override public Drive drive(File folder)
+    {
+        return driveAway ? null : new Drive(free, total);
+    }
+
+    @Override public void addToLibrary(File root)
+    {
+        library.add(root);
+    }
+
+    @Override public Listed adopt(Transfer transfer, File copy)
+    {
+        return listed;
+    }
+
+    @Override public boolean removeSource(Transfer transfer)
+    {
+        if (deleteFails)
+        {
+            return false;
+        }
+        removed.add(transfer.source);
+        network.remove(transfer.source);
+        return true;
+    }
+
+    @Override public void awake(boolean running, long next)
+    {
+        awake = running;
+        nextTry = next;
+    }
+
+    @Override public void event(String name, Object... facts)
+    {
+        events.add(name + " " + java.util.Arrays.toString(facts));
+    }
+}

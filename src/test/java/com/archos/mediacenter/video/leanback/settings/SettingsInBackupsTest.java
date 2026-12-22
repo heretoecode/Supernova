@@ -10,6 +10,8 @@ import android.content.SharedPreferences;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.HideSpoilers;
 import com.archos.mediacenter.video.leanback.PlayWhichCopy;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
+import com.archos.mediacenter.video.leanback.screensaver.Screensaver;
 import com.archos.mediacenter.video.player.ForeignPartsOverlay;
 import com.archos.mediacenter.video.player.HearingSubtitles;
 import com.archos.mediacenter.video.player.PlaybackLimits;
@@ -45,7 +47,7 @@ public class SettingsInBackupsTest
         "export_manual_prefkey", "supernova_clear_history", "supernova_clear_search_history", "(JustWatch)",
         "trakt_getfull", "trakt_force_push", "trakt_force_pull", "trakt_wipe", "supernova_backup_what",
         "supernova_backup_now", "supernova_restore", "export_diagnostic_report", "supernova_diagnostic_clear",
-        "supernova_streaming_links_test");
+        "supernova_streaming_links_test", Screensaver.OPEN);
     /** The switch shown is the other way round of {@code subtitles_hide_default}, which is the one kept. */
     private static final Set<String> SHOWN_THE_OTHER_WAY = Set.of("preview_subtitles_by_default");
     /** Sign-ins and keys: never in the settings part of a backup. */
@@ -53,6 +55,8 @@ public class SettingsInBackupsTest
     /** Folders and files of this one device. */
     private static final Set<String> THIS_DEVICE = Set.of("subtitle_default_font", "subtitle_fonts_folder_uri",
                                                           "supernova_backups_folder");
+    /** Rows of this one device's own home screen: another device's Android has not been asked about them. */
+    private static final Set<String> THIS_HOME_SCREEN = Set.of(HomeScreen.ROWS, HomeScreen.FOR);
 
     private static SharedPreferences prefs(String name)
     {
@@ -72,7 +76,8 @@ public class SettingsInBackupsTest
                 for (String row : SettingsLayout.keys(tab, section))
                 {
                     boolean known = ACTIONS.contains(row) || SHOWN_THE_OTHER_WAY.contains(row)
-                        || SIGN_INS.contains(row) || THIS_DEVICE.contains(row);
+                        || SIGN_INS.contains(row) || THIS_DEVICE.contains(row)
+                        || THIS_HOME_SCREEN.contains(row);
                     String key = row.replace("{country}", "GB");
                     if (!known && PortableSettingsRegistry.rule(key) == null)
                     {
@@ -83,6 +88,22 @@ public class SettingsInBackupsTest
         }
         assertEquals("Settings no backup would hold", List.of(), missing);
         assertNotNull(PortableSettingsRegistry.rule("subtitles_hide_default"));
+    }
+
+    /** R297: a row the page lists but its map doesn't know is silently left out: two were, for a week and more. */
+    @Test
+    public void everyRowThePageListsIsReallyThere()
+    {
+        SettingsRegistry registry = new SettingsRegistry(RuntimeEnvironment.getApplication());
+        for (int tab : SettingsLayout.TABS)
+        {
+            for (String section : SettingsLayout.sections(tab))
+            {
+                List<String> shown = new ArrayList<>();
+                registry.in(tab, section).forEach(entry -> shown.add(entry.key));
+                assertEquals(section, SettingsLayout.keys(tab, section), shown);
+            }
+        }
     }
 
     /** Puts one value in a made-up device's settings, and takes it through a backup to another's. */
@@ -145,6 +166,9 @@ public class SettingsInBackupsTest
         each(HearingSubtitles.KEY, HearingSubtitles.VALUES);
         each(AutoBackup.KEY, AutoBackup.VALUES);
         each(Diagnostics.KEEP_WEEKS, "1", "2", "4");
+        each(Screensaver.SHOWS, Screensaver.SHOWS_VALUES);
+        each(Screensaver.EVERY, Screensaver.EVERY_VALUES);
+        there(Screensaver.WORDS, false);
         there(ForeignPartsOverlay.KEY, false);
         there(HideSpoilers.KEY, true);
         there(ScanRules.WATCH_DEVICE, false);

@@ -149,6 +149,9 @@ public class Review01572FilesTest
             settle(nav);
             film.performLongClick();
             settle(nav);
+            View menu = ShadowDialog.getLatestDialog().getWindow().getDecorView();
+            assertNotNull("USERS_TAGS.md: a matched file's menu has its title's tags",
+                          Review0158Fixture.anyText(menu, "None yet"));
             saveWithMenu(nav, "01572-files-06-file-menu");
             dismissMenu(nav);
 

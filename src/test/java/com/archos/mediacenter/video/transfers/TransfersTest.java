@@ -1,0 +1,521 @@
+package com.archos.mediacenter.video.transfers;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Application;
+
+import androidx.preference.PreferenceManager;
+
+import com.archos.mediacenter.video.transfers.Transfer.State;
+import com.archos.mediacenter.video.transfers.Transfer.Why;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
+
+/** The queue as the owner lives with it: copies, waits, asks, stops and goes on (TRANSFERS.md, Behaviour). */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 30, application = Application.class)
+public final class TransfersTest
+{
+    private static final int SMALL = 300_000;
+    private static final String FILM = "smb://nas/films/The Salt Road.mkv";
+    private static final String EPISODE = "sftp://box/tv/Marshals.S01E05.mkv";
+
+    @Rule public TemporaryFolder folder = new TemporaryFolder();
+    private final FakeWorld world = new FakeWorld();
+    private File movies;
+    private File shows;
+    private TransferSettings settings;
+    private ScheduledExecutorService clock;
+    private Transfers queue;
+
+    @Before public void begin() throws Exception
+    {
+        movies = folder.newFolder("Movies");
+        shows = folder.newFolder("TV Shows");
+        settings = new TransferSettings(RuntimeEnvironment.getApplication());
+        settings.folder(false, movies);
+        settings.folder(true, shows);
+        start();
+    }
+
+    @After public void end() throws Exception
+    {
+        stop();
+        PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()).edit().clear().commit();
+    }
+
+    /** The app starts: a queue that reads what the last one kept. */
+    private void start() throws Exception
+    {
+        clock = Transfers.thread();
+        queue = new Transfers(new TransferStore(new File(folder.getRoot(), "kept")), settings, world, clock);
+        clock.submit(queue::load).get();
+    }
+
+    /** The app is gone, as after a power cut: nothing more is written down. */
+    private void stop() throws Exception
+    {
+        world.gateOpen = true;
+        clock.shutdownNow();
+        clock.awaitTermination(5, TimeUnit.SECONDS);
+    }
+
+    private static Transfer copy(String id, String source, String title)
+    {
+        boolean episode = title.contains(" E");
+        String name = source.substring(source.lastIndexOf('/') + 1);
+        return new Transfer(id, source, title, "Backup", episode, episode ? "Marshals/Season 1" : "", name, -1, "",
+                            false, Long.parseLong(id));
+    }
+
+    private Transfer look(String id)
+    {
+        for (Transfer transfer : queue.all())
+        {
+            if (transfer.id.equals(id))
+            {
+                return transfer;
+            }
+        }
+        return null;
+    }
+
+    private static void until(String what, BooleanSupplier done) throws InterruptedException
+    {
+        long end = System.nanoTime() + 20_000_000_000L;
+        while (!done.getAsBoolean() && System.nanoTime() < end)
+        {
+            Thread.sleep(10);
+        }
+        assertTrue(what, done.getAsBoolean());
+    }
+
+    private void untilState(String id, State state) throws InterruptedException
+    {
+        until(id + " is " + state, () -> look(id) != null && look(id).state == state);
+    }
+
+    @Test public void aFilmGoesToMoviesAndAnEpisodeToItsSeason() throws Exception
+    {
+        byte[] film = world.put(FILM, SMALL);
+        byte[] episode = world.put(EPISODE, SMALL);
+        assertTrue(queue.add(copy("1", FILM, "The Salt Road")));
+        assertTrue(queue.add(copy("2", EPISODE, "Marshals · S1 E5")));
+        untilState("1", State.FINISHED);
+        untilState("2", State.FINISHED);
+        assertArrayEquals(film, Files.readAllBytes(new File(movies, "The Salt Road.mkv").toPath()));
+        assertArrayEquals(episode,
+            Files.readAllBytes(new File(shows, "Marshals/Season 1/Marshals.S01E05.mkv").toPath()));
+        assertTrue("the library looks where the copies are", world.library.contains(movies));
+        assertTrue(world.library.contains(shows));
+        assertEquals("the network copy stays", 2, world.network.size());
+        assertEquals("nothing unfinished is left behind", 1, movies.list().length);
+        until("the TV may sleep", () -> !world.awake);
+    }
+
+    @Test public void theSameFileIsNeverCopiedTwiceAtOnce() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.gateOpen = false;
+        assertTrue(queue.add(copy("1", FILM, "The Salt Road")));
+        assertFalse(queue.add(copy("2", FILM, "The Salt Road")));
+        assertEquals(1, queue.all().size());
+        world.gateOpen = true;
+        untilState("1", State.FINISHED);
+        assertTrue("once it is done it may be copied again", queue.add(copy("3", FILM, "The Salt Road")));
+        untilState("3", State.FINISHED);
+        assertTrue("beside the first, never over it", new File(movies, "The Salt Road (2).mkv").isFile());
+    }
+
+    @Test public void oneCopyAtATimeUnlessTheOwnerSaysMore() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.put(EPISODE, SMALL);
+        world.gateOpen = false;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        queue.add(copy("2", EPISODE, "Marshals · S1 E5"));
+        untilState("1", State.COPYING);
+        until("the second waits its turn", () -> look("2").hold == Transfer.Hold.TURN);
+        settings.set(TransferSettings.AT_ONCE, "2");
+        queue.settingsChanged();
+        untilState("2", State.COPYING);
+        world.gateOpen = true;
+        untilState("1", State.FINISHED);
+        untilState("2", State.FINISHED);
+    }
+
+    @Test public void aBigOverrunWaitsForAnOkAndCopyAnywayGoesAhead() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.free = 50 * FakeWorld.GB;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.NEEDS_OK);
+        assertEquals("the badge and the dot", 1, queue.needsLook());
+        assertEquals(50 * FakeWorld.GB - SMALL, look("1").leaves);
+        assertEquals(0, movies.list().length);
+        queue.allow("1");
+        untilState("1", State.FINISHED);
+        assertEquals(0, queue.needsLook());
+    }
+
+    @Test public void makingRoomSettlesIt() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.free = 50 * FakeWorld.GB;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.NEEDS_OK);
+        world.free = 300 * FakeWorld.GB;
+        queue.lookRoundSoon();
+        untilState("1", State.FINISHED);
+    }
+
+    @Test public void aFullDriveOffersNoCopyAnyway() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.free = 1000;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.NEEDS_OK);
+        assertEquals(Why.FULL, look("1").why);
+        queue.allow("1");
+        until("still doesn't fit", () -> look("1").state == State.NEEDS_OK && look("1").allowed);
+    }
+
+    @Test public void anotherFolderTakesIt() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.free = 50 * FakeWorld.GB;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.NEEDS_OK);
+        world.free = 500 * FakeWorld.GB;
+        File other = folder.newFolder("Other");
+        queue.sendTo("1", other);
+        untilState("1", State.FINISHED);
+        assertTrue(new File(other, "The Salt Road.mkv").isFile());
+        assertEquals("the usual folder stays as it was", movies, settings.folder(false));
+    }
+
+    @Test public void aScanGoesFirstAndTheCopyGoesOnAfterwards() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.scanning = true;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        until("held for the scan", () -> look("1").hold == Transfer.Hold.SCAN);
+        assertEquals(State.WAITING, look("1").state);
+        world.scanning = false;
+        untilState("1", State.FINISHED);
+    }
+
+    @Test public void playbackPausesItWhenTheOwnerChosePause() throws Exception
+    {
+        world.put(FILM, SMALL);
+        settings.set(TransferSettings.WHILE_WATCHING, TransferRules.PAUSE);
+        world.watching = true;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        until("held for playback", () -> look("1").hold == Transfer.Hold.WATCHING);
+        world.watching = false;
+        untilState("1", State.FINISHED);
+    }
+
+    @Test public void theReportIsToldOfPausesAndOfWhatCameAcrossInStandby() throws Exception
+    {
+        world.put(FILM, (int) BlockLog.BLOCK + 2_000_000);
+        world.gateOpen = false;
+        world.standby = true;
+        settings.set(TransferSettings.WHILE_WATCHING, TransferRules.PAUSE);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.COPYING);
+        world.watching = true;
+        world.gateOpen = true;
+        until("it said why it paused", () -> told("transfer_paused", "why, watching"));
+        world.watching = false;
+        untilState("1", State.FINISHED);
+        until("it said how much came across in standby", () -> told("transfer_finished", "mb_in_standby, 1"));
+    }
+
+    private boolean told(String event, String fact)
+    {
+        synchronized (world.events)
+        {
+            return world.events.stream().anyMatch(told -> told.startsWith(event) && told.contains(fact));
+        }
+    }
+
+    @Test public void pressingPlayAsksOnlyDuringABoost() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.gateOpen = false;
+        assertFalse(queue.asksBeforePlaying());
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.COPYING);
+        assertFalse("copying gently: no question", queue.asksBeforePlaying());
+        queue.boost("1", true);
+        assertTrue(queue.asksBeforePlaying());
+        queue.slowForThisWatch(true);
+        world.watching = true;
+        assertEquals(TransferRules.Pace.SLOW, queue.pace(look("1")));
+        queue.slowForThisWatch(false);
+        assertEquals("Keep boost", TransferRules.Pace.FULL, queue.pace(look("1")));
+        world.watching = false;
+        queue.boost("1", false);
+        assertFalse(queue.asksBeforePlaying());
+        queue.boostAll(true);
+        assertTrue(queue.asksBeforePlaying());
+        queue.boostAll(false);
+        assertFalse(queue.asksBeforePlaying());
+        world.gateOpen = true;
+        untilState("1", State.FINISHED);
+    }
+
+    @Test public void pauseHoldsItAndResumeGoesOn() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.gateOpen = false;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.COPYING);
+        queue.pause("1");
+        assertEquals(State.PAUSED, look("1").state);
+        world.gateOpen = true;
+        queue.lookRoundSoon();
+        Thread.sleep(200);
+        assertEquals("nothing starts it but the owner", State.PAUSED, look("1").state);
+        queue.go("1");
+        untilState("1", State.FINISHED);
+    }
+
+    @Test public void cancelTakesItAwayAndUndoBringsItBack() throws Exception
+    {
+        world.put(FILM, (int) BlockLog.BLOCK + SMALL);
+        world.gateOpen = false;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.COPYING);
+        Transfer gone = queue.cancel("1");
+        assertNull(look("1"));
+        queue.restore(gone);
+        world.gateOpen = true;
+        untilState("1", State.FINISHED);
+        assertArrayEquals(world.network.get(FILM),
+            Files.readAllBytes(new File(movies, "The Salt Road.mkv").toPath()));
+    }
+
+    @Test public void aCancelledCopyLeavesNothingBehind() throws Exception
+    {
+        world.put(EPISODE, SMALL);
+        world.gateOpen = false;
+        queue.add(copy("1", EPISODE, "Marshals · S1 E5"));
+        untilState("1", State.COPYING);
+        until("its folder is made", () -> new File(shows, "Marshals/Season 1").isDirectory());
+        queue.cancel("1");
+        world.gateOpen = true;
+        world.now += Transfers.UNDO_MS + 1;
+        queue.lookRoundSoon();
+        until("its folders are gone", () -> shows.list().length == 0);
+        assertTrue("the folder copies go to stays", shows.isDirectory());
+        assertTrue("the network copy is untouched", world.network.containsKey(EPISODE));
+    }
+
+    @Test public void aServerThatIsAwayIsTriedAgain() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.unreachable = true;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        until("waits for the server", () -> look("1").why == Why.UNREACHABLE && look("1").tries == 1);
+        assertEquals(State.WAITING, look("1").state);
+        assertEquals("the owner has nothing to do", 0, queue.needsLook());
+        until("the TV may sleep until the next try", () -> !world.awake && world.nextTry > world.now);
+        world.unreachable = false;
+        world.now += 31_000;
+        untilState("1", State.FINISHED);
+    }
+
+    @Test public void aDroppedConnectionGoesOnWhereItWas() throws Exception
+    {
+        byte[] film = world.put(FILM, (int) BlockLog.BLOCK * 2);
+        world.dropsAfter = BlockLog.BLOCK + 2_000_000;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        until("the connection dropped", () -> look("1").tries == 1 || look("1").state == State.FINISHED);
+        world.now += 31_000;
+        untilState("1", State.FINISHED);
+        assertArrayEquals(film, Files.readAllBytes(new File(movies, "The Salt Road.mkv").toPath()));
+        assertTrue(world.events.toString(), world.events.stream()
+            .anyMatch(event -> event.startsWith("transfer_started") && event.contains("from_percent, 50")));
+    }
+
+    @Test public void aPowerCutCostsOnlyThePieceBeingCopied() throws Exception
+    {
+        byte[] film = world.put(FILM, (int) BlockLog.BLOCK * 2);
+        world.dropsAfter = BlockLog.BLOCK + 2_000_000;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        until("part of it is copied", () -> look("1").tries == 1);
+        until("the queue is written down", () -> new File(folder.getRoot(), "kept/queue.json").isFile());
+        stop();
+        start();
+        untilState("1", State.FINISHED);
+        assertArrayEquals(film, Files.readAllBytes(new File(movies, "The Salt Road.mkv").toPath()));
+        assertEquals("one copy, not two", 1, movies.list().length);
+    }
+
+    @Test public void aStopJustAfterTheNameWasGivenBringsNothingAgain() throws Exception
+    {
+        byte[] film = world.put(FILM, SMALL);
+        Files.write(new File(movies, "The Salt Road.mkv").toPath(), film);
+        Transfer named = copy("1", FILM, "The Salt Road");
+        named.file = new File(movies, "The Salt Road.mkv").getPath();
+        queue.add(named);
+        untilState("1", State.FINISHED);
+        assertEquals(1, movies.list().length);
+    }
+
+    @Test public void aDriveThatIsPulledOutIsWaitedFor() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.driveAway = true;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        until("waits for the drive", () -> look("1").why == Why.DRIVE_AWAY);
+        assertEquals(State.WAITING, look("1").state);
+        world.driveAway = false;
+        world.now += 31_000;
+        untilState("1", State.FINISHED);
+    }
+
+    @Test public void aFileThatIsGoneStopsAndSaysSo() throws Exception
+    {
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.STOPPED);
+        assertEquals(Why.GONE, look("1").why);
+        assertEquals(1, queue.needsLook());
+    }
+
+    @Test public void theNetworkCopyGoesOnlyWhenAskedCheckedAndMatched() throws Exception
+    {
+        settings.removesSource(true);
+        world.put(FILM, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.FINISHED);
+        assertEquals(List.of(FILM), world.removed);
+        assertTrue(look("1").sourceRemoved);
+
+        world.listed = Surroundings.Listed.UNMATCHED;
+        world.put(EPISODE, SMALL);
+        queue.add(copy("2", EPISODE, "Marshals · S1 E5"));
+        untilState("2", State.FINISHED);
+        assertFalse("no match: the network copy stays", look("2").sourceRemoved);
+        assertTrue(world.network.containsKey(EPISODE));
+    }
+
+    @Test public void theNetworkCopyStaysWhenItsSubtitlesDidNotCome() throws Exception
+    {
+        settings.removesSource(true);
+        world.companionsFail = true;
+        world.put(FILM, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.FINISHED);
+        assertTrue(world.removed.isEmpty());
+        assertTrue(world.network.containsKey(FILM));
+    }
+
+    @Test public void aNetworkCopyThatCannotGoIsReported() throws Exception
+    {
+        settings.removesSource(true);
+        world.deleteFails = true;
+        world.put(FILM, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.FINISHED);
+        assertTrue(look("1").sourceLeft);
+        assertFalse(look("1").sourceRemoved);
+    }
+
+    @Test public void theLibraryIsAskedAgainBeforeItCountsAsUnmatched() throws Exception
+    {
+        settings.removesSource(true);
+        world.listed = Surroundings.Listed.NOT_YET;
+        world.put(FILM, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        until("copied, not listed yet", () -> look("1").state == State.MATCHING && look("1").tries == 1);
+        assertTrue(world.network.containsKey(FILM));
+        world.listed = Surroundings.Listed.MATCHED;
+        world.now += 31_000;
+        untilState("1", State.FINISHED);
+        assertEquals(List.of(FILM), world.removed);
+    }
+
+    @Test public void theQueueComesBackAsItWas() throws Exception
+    {
+        world.free = 50 * FakeWorld.GB;
+        world.put(FILM, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.NEEDS_OK);
+        FollowedSeries series = new FollowedSeries(4242, "Marshals", "");
+        series.known.add("1x5");
+        queue.follow(series);
+        queue.brought(4242, "1x6", "S1 E6");
+        clock.submit(() -> {
+        }).get();
+        stop();
+        start();
+        assertEquals(State.NEEDS_OK, look("1").state);
+        assertTrue(queue.follows(4242));
+        assertEquals("S1 E6", queue.followed().get(0).last);
+        assertEquals(2, queue.followed().get(0).known.size());
+        assertNotNull(queue.stopFollowing(4242));
+        assertFalse(queue.follows(4242));
+    }
+
+    @Test public void aDamagedQueueStartsEmptyInsteadOfFailing() throws Exception
+    {
+        stop();
+        File kept = new File(folder.getRoot(), "kept");
+        assertTrue(kept.isDirectory() || kept.mkdirs());
+        Files.write(new File(kept, "queue.json").toPath(), "{\"transfers\":[{".getBytes());
+        start();
+        assertTrue(queue.all().isEmpty());
+        assertTrue(world.events.toString().contains("transfers_queue_unreadable"));
+        world.put(FILM, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.FINISHED);
+    }
+
+    @Test public void onlyTheLastFinishedCopiesStayListed() throws Exception
+    {
+        settings.set(TransferSettings.AT_ONCE, "3");
+        int copies = Transfers.FINISHED_KEPT + 5;
+        for (int number = 1; number <= copies; number++)
+        {
+            String source = "smb://nas/films/Film " + number + ".mkv";
+            world.put(source, 1000);
+            queue.add(copy(String.valueOf(number), source, "Film " + number));
+        }
+        until("all are copied", () -> movies.list().length == copies && !world.awake);
+        assertEquals(Transfers.FINISHED_KEPT, queue.all().size());
+    }
+
+    @Test public void theDriveSaysWhyItRefused() throws IOException
+    {
+        assertEquals(Why.FULL, CopyRun.why(new FileCopier.WriteFailure(
+            new IOException("write failed: ENOSPC (No space left on device)"))));
+        assertEquals(Why.TOO_BIG, CopyRun.why(new FileCopier.WriteFailure(
+            new IOException("write failed: EFBIG (File too large)"))));
+        assertEquals(Why.CANNOT_WRITE, CopyRun.why(new FileCopier.WriteFailure(
+            new IOException("open failed: EACCES (Permission denied)"))));
+    }
+}

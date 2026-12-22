@@ -35,9 +35,11 @@ import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager;
+import com.archos.mediacenter.video.leanback.BoostQuestion;
 import com.archos.mediacenter.video.leanback.LibraryHealth;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewVariants;
+import com.archos.mediacenter.video.leanback.people.WatchWithout;
 import com.archos.mediacenter.video.player.ExternalPlayerService;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.player.PlayerService;
@@ -106,6 +108,10 @@ public class PlayUtils implements IndexHelper.Listener {
     public static final String RESUME_CHOICE = "supernova_resume_choice";
     /** Set while the Ask choice replays the start, so it is not asked twice. */
     private static boolean resumeChosen;
+    /** Files › Transfers: set while the answer to "Boost is on" replays the start. */
+    private static boolean boostAnswered;
+    /** Users and tags: set while the answer to "Watch without Alex?" replays the start. */
+    private static boolean aloneAnswered;
 
     static public void startVideo(final Context context, final Video requested, final int resume,
         final boolean legacyPlayer,
@@ -123,6 +129,34 @@ public class PlayUtils implements IndexHelper.Listener {
                 PreviewDialog.read(context,
                     LibraryHealth.message(state),
                     "Reconnect the source and scan to check this item again. Your library, watched state and playback progress are retained.");
+                return;
+            }
+        }
+        if (video != null && !aloneAnswered && !boostAnswered && !resumeChosen) {
+            Runnable play = () -> {
+                aloneAnswered = true;
+                try {
+                    startVideo(context, requested, resume, legacyPlayer, resumePosition,
+                               externalPlayerWithResultStarter, playlistId);
+                } finally {
+                    aloneAnswered = false;
+                }
+            };
+            if (WatchWithout.asked(context, video, play)) {
+                return;
+            }
+        }
+        if (video != null && !boostAnswered && !resumeChosen && context instanceof Activity) {
+            Runnable play = () -> {
+                boostAnswered = true;
+                try {
+                    startVideo(context, requested, resume, legacyPlayer, resumePosition,
+                               externalPlayerWithResultStarter, playlistId);
+                } finally {
+                    boostAnswered = false;
+                }
+            };
+            if (BoostQuestion.asked(context, play)) {
                 return;
             }
         }

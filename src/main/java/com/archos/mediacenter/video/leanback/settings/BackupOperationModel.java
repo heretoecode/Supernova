@@ -63,6 +63,9 @@ public final class BackupOperationModel extends AndroidViewModel {
     private BackupImportPreparation imported;
     private PreferenceRestoreTransaction.Plan restorePlan;
     private Set<BackupCategory> exportCategories = Collections.emptySet();
+    /** What the backup being looked at holds; null before it is read, and for the old format. */
+    private volatile BackupCounts counts;
+    private final MutableLiveData<Integer> progress = new MutableLiveData<>(0);
 
     public BackupOperationModel(Application application) {
         this(application, Executors.newSingleThreadExecutor(r -> {
@@ -84,6 +87,15 @@ public final class BackupOperationModel extends AndroidViewModel {
 
     public State current() {
         return latest;
+    }
+
+    public BackupCounts counts() {
+        return counts;
+    }
+
+    /** How far a restore has gone, 0 to 100: a third for checking, the rest one step at a time as each part is back. */
+    public LiveData<Integer> progress() {
+        return progress;
     }
 
     public boolean isBusy() {
@@ -222,20 +234,21 @@ public final class BackupOperationModel extends AndroidViewModel {
             restorePlan = null;
             imported = BackupImportPreparation.prepare(
                 getApplication(), getApplication().getContentResolver().openInputStream(document), token::get);
-            reviewImported();
+            reviewImported(token);
         });
     }
 
-    void open(InputStream source) {
+    public void open(InputStream source) {
         work(Phase.IMPORTING, "Copying and validating backup…", token -> {
             closeImported();
             restorePlan = null;
             imported = BackupImportPreparation.prepare(getApplication(), source, token::get);
-            reviewImported();
+            reviewImported(token);
         });
     }
 
-    private void reviewImported() {
+    private void reviewImported(AtomicBoolean token) throws IOException {
+        counts = imported.isLegacy() ? null : BackupCounts.of(imported.payloads(token::get));
         state(imported.isLegacy() ? Phase.LEGACY_PREVIEW : Phase.REVIEW,
             imported.isLegacy()
                 ? "Legacy format1.0: replaces the whole supported library and settings together, including retained artwork and source locations. Receiving authentication is cleared; reconnect protected services and shares. Logical category selection does not apply. Make a destination backup before continuing."
@@ -265,6 +278,7 @@ public final class BackupOperationModel extends AndroidViewModel {
     public void preview(Set<BackupCategory> selected) {
         Set<BackupCategory> copy = new LinkedHashSet<>(selected);
         work(Phase.PREPARING_RESTORE, "Checking selected replacement and receiving identities…", token -> {
+            progress.postValue(5);
             if (imported == null || copy.isEmpty() || !imported.categories().containsAll(copy))
                 throw new IOException("Select only present categories");
             Map<BackupCategory, JSONObject> payloads = new EnumMap<>(BackupCategory.class);
@@ -277,6 +291,7 @@ public final class BackupOperationModel extends AndroidViewModel {
                     BackupCategory.TITLE_PLAYBACK, BackupCategory.MATCHES));
             LogicalBackupCatalog catalog =
                 needsInventory ? LogicalBackupCatalog.capture(getApplication(), token::get) : null;
+            progress.postValue(20);
             PreferenceRestoreTransaction transaction = new PreferenceRestoreTransaction(getApplication());
             restorePlan = transaction.prepareCanonicalMatches(payloads,
                 catalog == null ? new PreviewLibraryLoader.Snapshot()
@@ -298,7 +313,8 @@ public final class BackupOperationModel extends AndroidViewModel {
         PreferenceRestoreTransaction.Plan plan = restorePlan;
         work(Phase.RESTORING, "Restoring selected categories…", token -> {
             PreferenceRestoreTransaction transaction = new PreferenceRestoreTransaction(getApplication());
-            transaction.apply(plan, token::get);
+            progress.postValue(RESTORE_BEGINS);
+            transaction.apply(plan, token::get, reached -> progress.postValue(progress(reached)));
             restorePlan = null;
             String message =
                 "Selected state restored. Reconnect sources and services, then scan and check unresolved items.";
@@ -311,6 +327,14 @@ public final class BackupOperationModel extends AndroidViewModel {
             }
             state(Phase.RESTORED, message, plan.categories, plan.unresolved, false);
         });
+    }
+
+    static final int RESTORE_BEGINS = 33;
+
+    /** The bar's place once this part of a restore is safely back. */
+    static int progress(PreferenceRestoreTransaction.Checkpoint reached) {
+        int steps = PreferenceRestoreTransaction.Checkpoint.values().length;
+        return RESTORE_BEGINS + (100 - RESTORE_BEGINS) * (reached.ordinal() + 1) / steps;
     }
 
     public void closeReview() {

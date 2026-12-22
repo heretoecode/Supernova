@@ -205,7 +205,7 @@ final class PreviewDetailsData {
                 JSONArray episodes = data == null ? null : data.optJSONArray("episodes");
                 if (episodes != null)
                     result.episodes.put(number, episodes);
-                if (StreamingRepository.prefs(c).getBoolean(StreamingRepository.ENABLED, false)) {
+                if (StreamingRepository.enabled(c)) {
                     StreamingRepository.Availability known =
                         StreamingRepository.cachedAvailability(c, kind, id, StreamingRepository.country(c), number);
                     if (known != null)
@@ -227,7 +227,7 @@ final class PreviewDetailsData {
                     result.related.add(new Remote(title, null));
                     continue;
                 }
-                if (StreamingRepository.prefs(c).getBoolean(StreamingRepository.ENABLED, false)) {
+                if (StreamingRepository.enabled(c)) {
                     StreamingRepository.Availability known =
                         StreamingRepository.cachedAvailability(c, kind, candidate, StreamingRepository.country(c), -1);
                     if (known != null) {
@@ -319,7 +319,7 @@ final class PreviewDetailsData {
                         Diagnostics.event(
                             "season_metadata_unavailable", "season", number);
                     }
-                    if (StreamingRepository.prefs(c).getBoolean(StreamingRepository.ENABLED, false)
+                    if (StreamingRepository.enabled(c)
                         && !StreamingRepository.selected(c).isEmpty())
                         try {
                             result.seasonAvailability.put(
@@ -344,7 +344,7 @@ final class PreviewDetailsData {
         Set<String> configured = StreamingRepository.selected(c);
         String country = StreamingRepository.country(c);
         boolean providersEnabled =
-            StreamingRepository.prefs(c).getBoolean(StreamingRepository.ENABLED, false) && !configured.isEmpty();
+            StreamingRepository.enabled(c) && !configured.isEmpty();
         Set<Long> seen = new HashSet<>();
         int providerChecks = 0;
         for (int i = 0; i < Math.min(60, candidates.length()) && result.related.size() < 12; i++) {
@@ -410,7 +410,7 @@ final class PreviewDetailsData {
         } catch (Exception unavailable) {
             /* No fabricated extras. */
         }
-        if (StreamingRepository.prefs(c).getBoolean(StreamingRepository.ENABLED, false))
+        if (StreamingRepository.enabled(c))
             try {
                 result.seasonAvailability.put(
                     number, StreamingRepository.load(c, "tv", id, StreamingRepository.country(c), number));

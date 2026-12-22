@@ -1,0 +1,741 @@
+package com.archos.mediacenter.video.transfers;
+
+import android.content.Context;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * The queue of copies to this device (TRANSFERS.md). It decides which copy runs, how fast, and what waits for the
+ * owner; {@link CopyRun} does one copy from start to finish. Scans go first, then playback, then copies. Everything
+ * is kept as it happens, so a restart, a power cut or a lost connection only costs the piece being copied.
+ */
+public final class Transfers
+{
+    /** Finished copies stay listed until this many newer ones. */
+    static final int FINISHED_KEPT = 20;
+    /** While something is on the go, the queue looks round this often. */
+    private static final long LOOK_ROUND_MS = 2000;
+    /** A cancelled copy's file stays this long, for Undo. */
+    static final long UNDO_MS = 20_000;
+
+    /** What the owner asked of a copy that is running. */
+    enum Asked
+    {
+        NOTHING,
+        PAUSE,
+        CANCEL,
+        /** Stand aside for a scan or for playback; go on by itself afterwards. */
+        STAND_ASIDE
+    }
+
+    private static Transfers instance;
+
+    private final TransferStore store;
+    private final TransferSettings settings;
+    private final Surroundings world;
+    private final ScheduledExecutorService clock;
+    private final List<Transfer> queue = new ArrayList<>();
+    private final List<FollowedSeries> followed = new ArrayList<>();
+    private final Map<String, Long> cancelled = new HashMap<>();
+    private final Map<String, String> leftovers = new LinkedHashMap<>();
+    private final Map<String, CopyRun> running = new HashMap<>();
+    private final CopyOnWriteArrayList<Runnable> listeners = new CopyOnWriteArrayList<>();
+    private boolean boostAll;
+    private boolean slowForThisWatch;
+    private boolean lookingRound;
+    private boolean ready;
+
+    /** The app's one queue. What was kept is read in the background; until then the list is empty. */
+    public static synchronized Transfers of(Context context)
+    {
+        if (instance == null)
+        {
+            Context app = context.getApplicationContext();
+            instance = new Transfers(new TransferStore(new File(app.getNoBackupFilesDir(), "transfers")),
+                                     new TransferSettings(app), new DeviceSurroundings(app), thread());
+            NewEpisodes episodes = new NewEpisodes(app, instance, instance.clock);
+            instance.listen(() -> episodes.watch(!instance.followed().isEmpty()));
+            instance.clock.execute(instance::load);
+        }
+        return instance;
+    }
+
+    /** At start-up: goes on with what was left unfinished. Nothing is set up when nothing was. */
+    public static void resume(Context context)
+    {
+        if (new TransferStore(new File(context.getNoBackupFilesDir(), "transfers")).exists())
+        {
+            of(context);
+        }
+    }
+
+    /** For tests: the queue with other surroundings. */
+    static synchronized void use(Transfers other)
+    {
+        instance = other;
+    }
+
+    static ScheduledExecutorService thread()
+    {
+        return Executors.newSingleThreadScheduledExecutor(work -> {
+            Thread thread = new Thread(work, "Transfers");
+            thread.setDaemon(true);
+            return thread;
+        });
+    }
+
+    Transfers(TransferStore store, TransferSettings settings, Surroundings world, ScheduledExecutorService clock)
+    {
+        this.store = store;
+        this.settings = settings;
+        this.world = world;
+        this.clock = clock;
+    }
+
+    void load()
+    {
+        TransferStore.Kept kept;
+        try
+        {
+            kept = store.load();
+        }
+        catch (IOException damaged)
+        {
+            world.event("transfers_queue_unreadable", "reason", String.valueOf(damaged.getMessage()));
+            kept = new TransferStore.Kept();
+        }
+        synchronized (this)
+        {
+            // Anything asked for while this was being read comes after what was already waiting.
+            queue.addAll(0, kept.transfers);
+            for (FollowedSeries series : kept.series)
+            {
+                if (series(series.online) == null)
+                {
+                    followed.add(series);
+                }
+            }
+            leftovers.putAll(kept.leftovers);
+            boostAll |= kept.boostAll;
+            ready = true;
+        }
+        for (String path : kept.leftovers.keySet())
+        {
+            clear(path);
+        }
+        changed(true);
+        lookRound();
+    }
+
+    // ---- what the pages read ---------------------------------------------------------------------------------
+
+    /** Every copy, oldest first; copies of the queue's own, so a page can keep them. */
+    public synchronized List<Transfer> all()
+    {
+        List<Transfer> all = new ArrayList<>();
+        for (Transfer transfer : queue)
+        {
+            all.add(transfer.copy());
+        }
+        return all;
+    }
+
+    public synchronized List<FollowedSeries> followed()
+    {
+        List<FollowedSeries> all = new ArrayList<>();
+        for (FollowedSeries series : followed)
+        {
+            all.add(series.copy());
+        }
+        return all;
+    }
+
+    /** The count on the Transfers tab and the dot beside Files. */
+    public synchronized int needsLook()
+    {
+        int count = 0;
+        for (Transfer transfer : queue)
+        {
+            count += transfer.needsLook() ? 1 : 0;
+        }
+        return count;
+    }
+
+    /** The unfinished copy of this file, or null. */
+    public synchronized Transfer of(String source)
+    {
+        for (Transfer transfer : queue)
+        {
+            if (transfer.unfinished() && transfer.source.equals(source))
+            {
+                return transfer.copy();
+            }
+        }
+        return null;
+    }
+
+    /** The size of the drive films or episodes go to; 0 while it isn't there. Not for the main thread. */
+    public long driveSize(boolean episodes)
+    {
+        Surroundings.Drive drive = world.drive(settings.folder(episodes));
+        return drive == null ? 0 : drive.total();
+    }
+
+    public TransferSettings settings()
+    {
+        return settings;
+    }
+
+    public synchronized boolean everyoneBoosted()
+    {
+        return boostAll;
+    }
+
+    public void listen(Runnable listener)
+    {
+        listeners.addIfAbsent(listener);
+    }
+
+    public void stopListening(Runnable listener)
+    {
+        listeners.remove(listener);
+    }
+
+    // ---- what the owner asks ---------------------------------------------------------------------------------
+
+    /** Queues a copy; false when that file is already on its way. */
+    public boolean add(Transfer transfer)
+    {
+        synchronized (this)
+        {
+            for (Transfer one : queue)
+            {
+                if (one.unfinished() && one.source.equals(transfer.source))
+                {
+                    return false;
+                }
+            }
+            if (transfer.root == null)
+            {
+                transfer.root = settings.folder(transfer.episode).getPath();
+            }
+            queue.add(transfer);
+        }
+        world.event("transfer_queued", "source", kind(transfer), "new_episode", transfer.newEpisode);
+        changed(true);
+        lookRoundSoon();
+        return true;
+    }
+
+    /** Takes a copy off the list. Undo ({@link #restore}) goes on where it was. */
+    public Transfer cancel(String id)
+    {
+        Transfer gone;
+        synchronized (this)
+        {
+            gone = find(id);
+            if (gone == null)
+            {
+                return null;
+            }
+            CopyRun run = running.get(id);
+            if (run != null)
+            {
+                run.ask(Asked.CANCEL);
+            }
+            queue.remove(gone);
+            if (gone.state != Transfer.State.FINISHED)
+            {
+                cancelled.put(part(gone).getPath(), world.now() + UNDO_MS);
+                leftovers.put(part(gone).getPath(), gone.root);
+            }
+        }
+        world.event("transfer_cancelled", "source", kind(gone), "percent", gone.percent());
+        changed(true);
+        lookRoundSoon();
+        return gone.copy();
+    }
+
+    /** Undo after Cancel: back in the queue, going on from what is already copied. */
+    public void restore(Transfer gone)
+    {
+        synchronized (this)
+        {
+            if (find(gone.id) != null)
+            {
+                return;
+            }
+            cancelled.remove(part(gone).getPath());
+            leftovers.remove(part(gone).getPath());
+            if (gone.active())
+            {
+                gone.state = Transfer.State.WAITING;
+            }
+            int place = 0;
+            while (place < queue.size() && queue.get(place).added <= gone.added)
+            {
+                place++;
+            }
+            queue.add(place, gone);
+        }
+        changed(true);
+        lookRoundSoon();
+    }
+
+    public void pause(String id)
+    {
+        change(id, transfer -> {
+            transfer.state = Transfer.State.PAUSED;
+            CopyRun run = running.get(id);
+            if (run != null)
+            {
+                run.ask(Asked.PAUSE);
+            }
+        });
+    }
+
+    /** Resume after Pause, or Try again after it stopped. */
+    public void go(String id)
+    {
+        change(id, Transfers::waitAgain);
+    }
+
+    /** Copy anyway: less room is kept free, this once. */
+    public void allow(String id)
+    {
+        change(id, transfer -> {
+            transfer.allowed = true;
+            waitAgain(transfer);
+        });
+    }
+
+    /** Choose another folder: this copy goes there. What was copied to the old place is cleared away. */
+    public void sendTo(String id, File root)
+    {
+        change(id, transfer -> {
+            if (root.getPath().equals(transfer.root))
+            {
+                waitAgain(transfer);
+                return;
+            }
+            leftovers.put(part(transfer).getPath(), transfer.root);
+            cancelled.put(part(transfer).getPath(), world.now());
+            store.log(id).delete();
+            transfer.root = root.getPath();
+            transfer.done = 0;
+            transfer.allowed = false;
+            waitAgain(transfer);
+        });
+    }
+
+    public void boost(String id, boolean on)
+    {
+        change(id, transfer -> transfer.boosted = on);
+    }
+
+    /** Boost all, until the queue is empty. */
+    public void boostAll(boolean on)
+    {
+        synchronized (this)
+        {
+            boostAll = on;
+            for (Transfer transfer : queue)
+            {
+                transfer.boosted &= on;
+            }
+        }
+        changed(true);
+        lookRoundSoon();
+    }
+
+    /** True when pressing Play has to ask first: a boosted copy is running. */
+    public synchronized boolean asksBeforePlaying()
+    {
+        for (CopyRun run : running.values())
+        {
+            if ((boostAll || run.transfer.boosted) && run.transfer.active() && !world.watching())
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The answer to "Boost is on": slow copies while I watch, or keep the boost. Until playback ends. */
+    public synchronized void slowForThisWatch(boolean slow)
+    {
+        slowForThisWatch = slow;
+    }
+
+    public void follow(FollowedSeries series)
+    {
+        synchronized (this)
+        {
+            if (series(series.online) == null)
+            {
+                followed.add(series);
+            }
+        }
+        world.event("transfers_series_followed", "known_episodes", series.known.size());
+        changed(true);
+    }
+
+    public FollowedSeries stopFollowing(long online)
+    {
+        FollowedSeries stopped;
+        synchronized (this)
+        {
+            stopped = series(online);
+            followed.remove(stopped);
+        }
+        changed(true);
+        return stopped;
+    }
+
+    public synchronized boolean follows(long online)
+    {
+        return series(online) != null;
+    }
+
+    /** An episode of a followed series was queued: never again. */
+    void brought(long online, String key, String label)
+    {
+        synchronized (this)
+        {
+            FollowedSeries series = series(online);
+            if (series == null || !series.known.add(key))
+            {
+                return;
+            }
+            series.last = label;
+            series.lastAt = world.now();
+        }
+        changed(true);
+    }
+
+    // ---- how it runs -----------------------------------------------------------------------------------------
+
+    /** The settings changed: what waits may go now. */
+    public void settingsChanged()
+    {
+        changed(false);
+        lookRoundSoon();
+    }
+
+    /** Something the queue waits for may have happened: playback ended, a scan ended, a drive came back. */
+    public void lookRoundSoon()
+    {
+        clock.execute(this::lookRound);
+    }
+
+    /** Starts what may start, and looks round again in a moment while anything is on the go. */
+    void lookRound()
+    {
+        List<String> clearNow = new ArrayList<>();
+        boolean busy = false;
+        long nextTry = 0;
+        boolean changed = false;
+        synchronized (this)
+        {
+            if (!ready)
+            {
+                return;
+            }
+            long now = world.now();
+            boolean scanning = world.scanning();
+            boolean watching = world.watching();
+            slowForThisWatch &= watching || asksBeforePlaying();
+            for (Map.Entry<String, Long> old : cancelled.entrySet())
+            {
+                if (old.getValue() <= now)
+                {
+                    clearNow.add(old.getKey());
+                }
+            }
+            for (Transfer transfer : new ArrayList<>(queue))
+            {
+                if (transfer.state == Transfer.State.NEEDS_OK && fitsNow(transfer))
+                {
+                    waitAgain(transfer);
+                    changed = true;
+                }
+                if (transfer.state != Transfer.State.WAITING && transfer.state != Transfer.State.MATCHING
+                    || running.containsKey(transfer.id))
+                {
+                    continue;
+                }
+                if (transfer.nextTry > now)
+                {
+                    nextTry = nextTry == 0 ? transfer.nextTry : Math.min(nextTry, transfer.nextTry);
+                    changed |= hold(transfer, Transfer.Hold.NONE);
+                    continue;
+                }
+                TransferRules.Pace pace = pace(transfer, scanning, watching);
+                if (pace.held())
+                {
+                    changed |= hold(transfer, pace == TransferRules.Pace.AFTER_SCAN ? Transfer.Hold.SCAN
+                                                                                   : Transfer.Hold.WATCHING);
+                    busy = true;
+                    continue;
+                }
+                if (running.size() >= settings.atOnce())
+                {
+                    changed |= hold(transfer, Transfer.Hold.TURN);
+                    continue;
+                }
+                transfer.hold = Transfer.Hold.NONE;
+                CopyRun run = new CopyRun(this, transfer, store, world);
+                running.put(transfer.id, run);
+                run.start();
+                changed = true;
+            }
+            busy |= !running.isEmpty();
+            boostAll &= busy || nextTry > 0;
+            if ((busy || nextTry > 0 || !cancelled.isEmpty()) && !lookingRound)
+            {
+                lookingRound = true;
+                clock.schedule(this::lookAgain, LOOK_ROUND_MS, TimeUnit.MILLISECONDS);
+            }
+        }
+        world.awake(busy, nextTry);
+        for (String path : clearNow)
+        {
+            clear(path);
+        }
+        if (changed)
+        {
+            changed(true);
+        }
+    }
+
+    private void lookAgain()
+    {
+        synchronized (this)
+        {
+            lookingRound = false;
+        }
+        lookRound();
+    }
+
+    private static boolean hold(Transfer transfer, Transfer.Hold hold)
+    {
+        boolean different = transfer.hold != hold;
+        transfer.hold = hold;
+        return different;
+    }
+
+    private static void waitAgain(Transfer transfer)
+    {
+        transfer.state = Transfer.State.WAITING;
+        transfer.why = Transfer.Why.NONE;
+        transfer.tries = 0;
+        transfer.nextTry = 0;
+    }
+
+    /** Room was made since: it no longer needs an OK. */
+    private boolean fitsNow(Transfer transfer)
+    {
+        Surroundings.Drive drive = world.drive(new File(transfer.root));
+        return drive != null && room(transfer, drive) == TransferRules.Room.ENOUGH;
+    }
+
+    synchronized TransferRules.Room room(Transfer transfer, Surroundings.Drive drive)
+    {
+        long toCome = Math.max(0, transfer.size - transfer.done);
+        for (CopyRun run : running.values())
+        {
+            Transfer other = run.transfer;
+            if (other != transfer && other.state == Transfer.State.COPYING && sameDrive(other, transfer))
+            {
+                toCome += Math.max(0, other.size - other.done);
+            }
+        }
+        transfer.leaves = drive.free() - toCome;
+        return TransferRules.room(drive.free(), drive.total(), toCome, settings.keepFree(), transfer.allowed);
+    }
+
+    /** Two folders on one drive ("/storage/1234-ABCD", "/storage/emulated"). */
+    private static boolean sameDrive(Transfer one, Transfer other)
+    {
+        return drive(one.root).equals(drive(other.root));
+    }
+
+    private static String drive(String root)
+    {
+        String[] parts = root.split("/", 4);
+        return parts.length > 2 ? parts[1] + "/" + parts[2] : root;
+    }
+
+    TransferRules.Pace pace(Transfer transfer)
+    {
+        return pace(transfer, world.scanning(), world.watching());
+    }
+
+    private synchronized TransferRules.Pace pace(Transfer transfer, boolean scanning, boolean watching)
+    {
+        boolean fullSpeed = TransferRules.fullSpeed(settings.fullSpeedFrom(), world.hour());
+        return TransferRules.pace(scanning, watching, settings.whileWatching(), fullSpeed,
+                                  boostAll || transfer.boosted, slowForThisWatch);
+    }
+
+    /** The unfinished copy: a name of its own, hidden, in the folder it goes to. */
+    static File part(Transfer transfer)
+    {
+        File folder = transfer.folder.isEmpty() ? new File(transfer.root) : new File(transfer.root, transfer.folder);
+        return new File(folder, "." + transfer.name + "." + transfer.id + ".copying");
+    }
+
+    /** Clears away an unfinished copy of a cancelled transfer: only ever a file this queue made. */
+    private void clear(String path)
+    {
+        File part = new File(path);
+        if (!part.getName().startsWith(".") || !part.getName().endsWith(".copying"))
+        {
+            return;
+        }
+        String[] name = part.getName().split("\\.");
+        store.log(name[name.length - 2]).delete();
+        boolean gone = !part.exists() || part.delete();
+        String root;
+        synchronized (this)
+        {
+            cancelled.remove(path);
+            root = leftovers.get(path);
+            if (gone)
+            {
+                leftovers.remove(path);
+            }
+        }
+        // The folders made for it go too, while they are empty: delete() refuses a folder with anything in it.
+        File folder = part.getParentFile();
+        while (root != null && folder != null && folder.getPath().startsWith(root + "/") && folder.delete())
+        {
+            folder = folder.getParentFile();
+        }
+    }
+
+    /** A run ended, one way or another. */
+    void ended(CopyRun run)
+    {
+        synchronized (this)
+        {
+            running.remove(run.transfer.id);
+            int finished = 0;
+            for (int index = queue.size() - 1; index >= 0; index--)
+            {
+                boolean done = queue.get(index).state == Transfer.State.FINISHED;
+                finished += done ? 1 : 0;
+                if (done && finished > FINISHED_KEPT)
+                {
+                    queue.remove(index);
+                }
+            }
+        }
+        changed(true);
+        lookRoundSoon();
+    }
+
+    /** Changes one copy, tells everyone, and lets the queue go on. */
+    private void change(String id, java.util.function.Consumer<Transfer> change)
+    {
+        synchronized (this)
+        {
+            Transfer transfer = find(id);
+            if (transfer == null)
+            {
+                return;
+            }
+            change.accept(transfer);
+        }
+        changed(true);
+        lookRoundSoon();
+    }
+
+    private Transfer find(String id)
+    {
+        for (Transfer transfer : queue)
+        {
+            if (transfer.id.equals(id))
+            {
+                return transfer;
+            }
+        }
+        return null;
+    }
+
+    private FollowedSeries series(long online)
+    {
+        for (FollowedSeries series : followed)
+        {
+            if (series.online == online)
+            {
+                return series;
+            }
+        }
+        return null;
+    }
+
+    /** Something is different: pages redraw; {@code keep} writes the queue down too. */
+    void changed(boolean keep)
+    {
+        if (keep)
+        {
+            clock.execute(this::keep);
+        }
+        for (Runnable listener : listeners)
+        {
+            listener.run();
+        }
+    }
+
+    /** Writes the queue down now, on whichever thread asks. */
+    void keep()
+    {
+        TransferStore.Kept kept = new TransferStore.Kept();
+        synchronized (this)
+        {
+            if (!ready)
+            {
+                return;
+            }
+            for (Transfer transfer : queue)
+            {
+                kept.transfers.add(transfer.copy());
+            }
+            for (FollowedSeries series : followed)
+            {
+                kept.series.add(series.copy());
+            }
+            kept.leftovers.putAll(leftovers);
+            kept.boostAll = boostAll;
+        }
+        try
+        {
+            synchronized (store)
+            {
+                store.save(kept);
+            }
+        }
+        catch (IOException refused)
+        {
+            world.event("transfers_queue_not_kept", "reason", String.valueOf(refused.getMessage()));
+        }
+    }
+
+    /** "smb", "sftp": never the address. */
+    static String kind(Transfer transfer)
+    {
+        int colon = transfer.source.indexOf(':');
+        return colon < 0 ? "unknown" : transfer.source.substring(0, colon);
+    }
+}

@@ -31,6 +31,7 @@ import androidx.fragment.app.FragmentActivity;
 
 import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
 import com.archos.mediacenter.video.utils.TraktSigninDialogPreference;
 
@@ -52,6 +53,13 @@ public abstract class LeanbackActivity extends FragmentActivity {
     @Override
     public SharedPreferences getSharedPreferences(String name, int mode) {
         return getApplicationContext().getSharedPreferences(name, mode);
+    }
+
+    /** Back. A page opened from the Shield's home screen leads back there ({@link HomeScreen#closing}). */
+    @Override
+    public void finishAfterTransition() {
+        HomeScreen.closing(this);
+        super.finishAfterTransition();
     }
 
     @Override

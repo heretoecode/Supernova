@@ -144,6 +144,7 @@ public class LegacyViewingRestoreTest {
         var service = Mockito.mock(
             PlayerService.class, Mockito.CALLS_REAL_METHODS);
         Mockito.doReturn(app.getPackageName()).when(service).getPackageName();
+        Mockito.doReturn(app).when(service).getApplicationContext();
         Mockito.doReturn(app.getDatabasePath(ViewingHistory.DATABASE))
             .when(service)
             .getDatabasePath(ViewingHistory.DATABASE);

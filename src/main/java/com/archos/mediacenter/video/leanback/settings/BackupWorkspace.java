@@ -189,7 +189,7 @@ public final class BackupWorkspace extends MenuFoundation.WindowPanel {
                 return true;
             if (category == BackupCategory.LOCATIONS) {
                 if (key == KeyEvent.KEYCODE_DPAD_UP) {
-                    focus(ordered.get(Math.min(last, Math.max(last / COLUMNS * COLUMNS, lastGrid))));
+                    focus(ordered.get(aboveLocations(last)));
                     return true;
                 }
                 if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
@@ -197,7 +197,10 @@ public final class BackupWorkspace extends MenuFoundation.WindowPanel {
                     return true;
                 }
                 if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
-                    sidebar.run();
+                    if ((last + 1) % COLUMNS == 0)
+                        sidebar.run();
+                    else
+                        focus(ordered.get(last));
                     return true;
                 }
                 if (key == KeyEvent.KEYCODE_DPAD_RIGHT)
@@ -211,7 +214,10 @@ public final class BackupWorkspace extends MenuFoundation.WindowPanel {
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
-                focus(ordered.get(index + COLUMNS > last ? ordered.size() - 1 : index + COLUMNS));
+                if (index / COLUMNS == (last + 1) / COLUMNS)
+                    detailsButton.requestFocus();
+                else
+                    focus(ordered.get(Math.min(index + COLUMNS, last + 1)));
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
@@ -222,13 +228,20 @@ public final class BackupWorkspace extends MenuFoundation.WindowPanel {
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                if (index % COLUMNS < COLUMNS - 1 && index < last)
+                if (index % COLUMNS < COLUMNS - 1)
                     focus(ordered.get(index + 1));
                 return true;
             }
             return false;
         });
         return view;
+    }
+
+    /** Up from Filenames and locations: where the remote came down from, in the row above it. */
+    private int aboveLocations(int last) {
+        int under = (last + 1) / COLUMNS * COLUMNS;
+        int straightUp = under - COLUMNS + (last + 1) % COLUMNS;
+        return lastGrid < under ? Math.max(straightUp, lastGrid) : straightUp;
     }
 
     /** The same choices, consent and persistence on the main Settings page. */
@@ -370,26 +383,24 @@ public final class BackupWorkspace extends MenuFoundation.WindowPanel {
         options.setClipToPadding(false);
         options.setPadding(dp(compact ? 2 : 8), dp(compact ? 2 : 8), dp(compact ? 2 : 8), dp(compact ? 10 : 20));
         options.setBackground(MenuFoundation.surface(getContext(), false));
-        for (int index = 0; index < ordered.size() - 1; index += COLUMNS) {
+        // Filenames and locations ends the list, beside whatever the full rows leave over, or on a row of its own.
+        for (int index = 0; index < ordered.size(); index += COLUMNS) {
             LinearLayout row = new LinearLayout(getContext());
             row.setClipChildren(false);
             row.setClipToPadding(false);
-            for (int column = 0; column < COLUMNS; column++) {
+            for (int column = 0; column < COLUMNS && index + column < ordered.size(); column++) {
                 int position = index + column;
-                View cell = position < ordered.size() - 1 ? cell(ordered.get(position)) : new View(getContext());
-                LayoutParams size = new LayoutParams(0, -2, 1);
+                boolean end = position == ordered.size() - 1;
+                LayoutParams size = new LayoutParams(0, -2, end ? COLUMNS - column : 1);
                 if (column > 0)
                     size.leftMargin = dp(compact ? 2 : 4);
-                row.addView(cell, size);
+                row.addView(cell(ordered.get(position)), size);
             }
             LayoutParams size = new LayoutParams(-1, -2);
             if (index > 0)
                 size.topMargin = dp(compact ? 0 : 4);
             options.addView(row, size);
         }
-        LayoutParams locationsSize = new LayoutParams(-1, -2);
-        locationsSize.topMargin = dp(compact ? 0 : 4);
-        options.addView(cell(BackupCategory.LOCATIONS), locationsSize);
         LayoutParams optionsSize = new LayoutParams(-1, 0, 1);
         optionsSize.topMargin = dp(compact ? 2 : 8);
         optionsSize.bottomMargin = dp(compact ? 2 : 8);

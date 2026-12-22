@@ -27,6 +27,13 @@ who's watching). NOVA's old `ChannelManager` stays switched off (0.159.1); this 
   library any more".
 - Hidden titles and kids' rules from users and tags apply to everything sent to the home screen.
 
+## Built 22 Dec 2026 on `claude/features-0161` (0.161)
+- `leanback/homescreen/`: what goes there (`HomeScreenUpdate`), Android's store (`HomeScreenStore`), the pictures,
+  Android's question, the panel, and what OK opens. NOVA's `ChannelManager` is deleted, not left switched off.
+- Said where the frames are silent: with the main switch off the rows below say what to turn on; Trakt list rows
+  aren't offered (their titles have no Details); a row taken off on the Shield turns its own switch off.
+- Choices made while building: `docs/0.161/JUDGEMENT_CALLS_0161.md`.
+
 ## Judgement calls
 - Settings › Library (not System): the rows are library content.
 - No setting for what OK does: Play Next plays (it is "carry on"), every other row opens Details.

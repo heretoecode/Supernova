@@ -11,7 +11,10 @@ import com.archos.mediacenter.video.leanback.LibraryActions;
 import com.archos.mediacenter.video.leanback.LibraryItemMenu;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.UndoNotice;
+import com.archos.mediacenter.video.leanback.people.GuestNotice;
+import com.archos.mediacenter.video.leanback.people.TagsList;
 import com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity;
+import com.archos.mediacenter.video.people.Titles;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediaprovider.video.VideoStore;
@@ -125,6 +128,11 @@ final class PreviewEpisodeMenu {
         if (watchedOrStarted(episode))
             add(labels, icons, commands, LibraryItemMenu.RESET, LibraryItemMenu.RESET_ICON,
                 () -> setWatched(activity, episode, false, "Watch status reset"));
+        // Users and tags belong to the show, whichever episode they are changed from.
+        String title = Titles.of(episode);
+        if (title != null)
+            add(labels, icons, commands, TagsList.row(activity, "For the whole show"), TagsList.ICON,
+                TagsList.opener(activity, title));
         add(labels, icons, commands, "Fix match", "edit",
             () -> activity.startActivity(new android.content.Intent(activity, FixMatchActivity.class)
                                              .putExtra(FixMatchActivity.EXTRA_VIDEO, episode)));
@@ -141,6 +149,7 @@ final class PreviewEpisodeMenu {
         // R114 (owner, 12 Dec): Subtitles, the same panel as a film's More › Subtitles.
         add(labels, icons, commands, "Subtitles", "sub", () -> EpisodeSubtitles.show(activity, episode));
         add(labels, icons, commands, "Delete episode", "delete", () -> delete(activity, episode, season));
+        GuestNotice.lock(activity, labels, commands, "Fix match", "Remove from library", "Delete episode");
         return PreviewDialog.menu(activity, card, name(episode), labels.toArray(new String[0]),
                                   icons.toArray(new String[0]), -1, n -> {
                                       if (commands.get(n) != null)

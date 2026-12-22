@@ -140,7 +140,8 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
                                 com.archos.mediacenter.video.diagnostics.DiagnosticTimings.homeReady(composed);
                                 // P7 (owner, 27 Nov): when Supernova opens on Home, focus sits on Home in the top
                                 // bar, not the hero's More (a deliberate exception, RULES §4).
-                                if (mActiveTab == 0 && mNavigation != null)
+                                // Setting up starts on Start fresh instead (ONBOARDING.md, first launch).
+                                if (mActiveTab == 0 && mNavigation != null && !mPreviewPages.focusSetUp())
                                     mNavigation.focusSelectedTab();
                                 launch.animate()
                                     .alpha(0f)

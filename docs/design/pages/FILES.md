@@ -239,7 +239,7 @@ line up in one column.
   speed per protocol). Figures from 0.160.4's network-per-connection diagnostics; nothing shown that the report
   doesn't measure. Judgement calls: on Your Library (read-only, beside By Source) rather than a page of its own;
   7 days fixed (no stepper); 10 MB/s as the 4K line (a typical 4K remux peak); speed is the average while reading,
-  not a speed test.
+  not a speed test. Built 22 Dec 2026 on `claude/features-0161` (0.161), with By Source's names put right (R300).
 - **Biggest Movies** (owner, 26 Nov): the three largest films, "2019 · 4K HDR ·
   2 h 51 min", size on the right.
 - **Most Space Per Episode:** the top three shows, "6 episodes · 14.4 GB", "2.4 GB per episode".

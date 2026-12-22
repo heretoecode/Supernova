@@ -38,6 +38,8 @@ public final class PreviewVariants {
                     .comparingLong(
                         (Video v) -> v.getDurationMs() > 0 ? Math.max(0, v.getSize()) / v.getDurationMs() : 0)
                     .reversed())
+            // Files › Transfers: of two copies alike, the one on this device plays, network or no network.
+            .thenComparingInt(video -> video.isLocalFile() ? 0 : 1)
             .thenComparingLong(Video::getId);
 
     private static int availabilityRank(Video video) {
