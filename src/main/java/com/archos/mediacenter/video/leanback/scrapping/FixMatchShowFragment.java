@@ -249,11 +249,19 @@ public class FixMatchShowFragment extends FixMatchFragment {
             Toast.makeText(getActivity(), R.string.error, Toast.LENGTH_SHORT).show();
         }
     }
+    /** Leaving the page (Home, or the screen going to sleep) does not stop a save: it finishes, and shows on return. */
     @Override
-    public void onStop(){
-        super.onStop();
+    public void onResume() {
+        super.onResume();
         if (mEpisodeSaveTask != null)
-            mEpisodeSaveTask.cancel();
+            mEpisodeSaveTask.showResult();
+    }
+
+    @Override
+    public void onDestroy() {
+        if (mEpisodeSaveTask != null)
+            mEpisodeSaveTask.closePanel();
+        super.onDestroy();
     }
 
     private class EpSaveTask {
@@ -265,16 +273,17 @@ public class FixMatchShowFragment extends FixMatchFragment {
         NovaProgressDialog mProgressDialog;
         private final ExecutorService executor = Executors.newSingleThreadExecutor();
         private final Handler handler = new Handler(Looper.getMainLooper());
-        private volatile boolean isCancelled = false;
+        private boolean mSaved;
+        private ShowTags mNewShow;
 
         public EpSaveTask() {
-            mContext = getActivity();
+            mContext = requireContext().getApplicationContext();
         }
 
         void execute(ShowTags showTags) {
             // onPreExecute equivalent — runs on main thread before background work
             // TODO with progressBar https://stackoverflow.com/questions/56627616/how-to-show-a-progressbar-example-with-percentage-in-android
-            mProgressDialog = new NovaProgressDialog(mContext);
+            mProgressDialog = new NovaProgressDialog(requireActivity());
             mProgressDialog.setTitle(R.string.scrap_change_title);
             mProgressDialog.setMessage(getString(R.string.scrap_change_initializing));
             mProgressDialog.setProgressStyle(NovaProgressDialog.STYLE_HORIZONTAL);
@@ -286,7 +295,6 @@ public class FixMatchShowFragment extends FixMatchFragment {
                 ShowTags newShow = null;
                 int episodeCount = 0;
                 try {
-                    if (isCancelled || Thread.currentThread().isInterrupted()) return;
                     // step 1: find all episodes in database that belong to the old show
                     List<EpisodeTags> episodeList = getEpisodeList(mShowId);
                     episodeCount = episodeList == null ? 0 : episodeList.size();
@@ -305,34 +313,45 @@ public class FixMatchShowFragment extends FixMatchFragment {
                 } finally {
                     executor.shutdown();
                 }
-                if (isCancelled) return;
                 final ShowTags finalNewShow = newShow;
                 // R110: a whole show saved, with how many episodes were refreshed.
                 com.archos.mediacenter.video.diagnostics.Diagnostics.event("fix_match_saved", "kind", "show",
                     "saved", finalNewShow != null, "episodes", episodeCount);
                 handler.post(() -> {
-                    mProgressDialog.dismiss();
-                    if (finalNewShow != null) {
-                        Intent resultIntent = new Intent();
-                        resultIntent.putExtra(FixMatchActivity.EXTRA_TVSHOW_ID, finalNewShow.getId());
-                        resultIntent.putExtra(FixMatchActivity.EXTRA_TVSHOW_NAME, finalNewShow.getTitle());
-                        getActivity().setResult(Activity.RESULT_OK, resultIntent);
-                    } else {
-                        Toast.makeText(getActivity(), R.string.error, Toast.LENGTH_SHORT).show();
-                    }
-                    getActivity().finish();
+                    mSaved = true;
+                    mNewShow = finalNewShow;
+                    if (isResumed())
+                        showResult();
                 });
             });
         }
 
-        void cancel() {
-            isCancelled = true;
-            executor.shutdownNow();
+        /** Closes the page once the save has ended; while the page is out of sight it waits for the return. */
+        void showResult() {
+            if (!mSaved)
+                return;
+            closePanel();
+            Activity activity = requireActivity();
+            if (mNewShow != null) {
+                Intent resultIntent = new Intent();
+                resultIntent.putExtra(FixMatchActivity.EXTRA_TVSHOW_ID, mNewShow.getId());
+                resultIntent.putExtra(FixMatchActivity.EXTRA_TVSHOW_NAME, mNewShow.getTitle());
+                activity.setResult(Activity.RESULT_OK, resultIntent);
+            } else {
+                Toast.makeText(activity, R.string.error, Toast.LENGTH_SHORT).show();
+            }
+            activity.finish();
+        }
+
+        void closePanel() {
+            if (mProgressDialog != null)
+                mProgressDialog.dismiss();
+            mProgressDialog = null;
         }
 
         private void updateProgress(int... values) {
             handler.post(() -> {
-                if (isCancelled) return;
+                if (!isAdded() || mProgressDialog == null) return;
                 if (values[0] == PROGRESS_ID_MAX) {
                     mProgressDialog.setMax(values[1]);
                 } else if (values[0] == PROGRESS_ID_FINALIZING) {
@@ -428,7 +447,6 @@ public class FixMatchShowFragment extends FixMatchFragment {
             ArrayList<ContentProviderOperation> opList = new ArrayList<ContentProviderOperation>();
             Map<String, Long> poster2IdMap = createPosterIdMap(mContext, newShowId);
             for (EpisodeTags oldEpisodeTag : targetEpisodesList) {
-                if (isCancelled || Thread.currentThread().isInterrupted()) return null;
                 log.info("Saving " + (i++) + " of " + size + " episodes.");
                 EpisodeTags newEpisodeTag = getEpisode(epMap, oldEpisodeTag.getEpisode(), oldEpisodeTag.getSeason(), newShow);
                 newEpisodeTag.setVideoId(oldEpisodeTag.getVideoId());
@@ -456,7 +474,6 @@ public class FixMatchShowFragment extends FixMatchFragment {
             }
             updateProgress(PROGRESS_ID_FINALIZING);
             log.info("preparations took:" + t.step());
-            if (isCancelled || Thread.currentThread().isInterrupted()) return null;
             if (opList.size() > 0) {
                 try {
                     mContext.getContentResolver().applyBatch(ScraperStore.AUTHORITY, opList);

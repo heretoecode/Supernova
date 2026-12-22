@@ -1099,7 +1099,6 @@
             <!-- android:foregroundServiceType="dataSync"/>-->
         <service android:name="com.archos.mediascraper.AllCollectionScrapeService"/>
             <!-- android:foregroundServiceType="dataSync"/>-->
-        <service android:name="com.archos.mediacenter.video.browser.FileManagerService"/>
             <!-- android:foregroundServiceType="dataSync"/>-->
         <service android:name="com.archos.mediacenter.video.utils.MediaLibraryBackupService" android:exported="false" android:foregroundServiceType="dataSync"/>
             <!-- android:foregroundServiceType="dataSync"/>-->

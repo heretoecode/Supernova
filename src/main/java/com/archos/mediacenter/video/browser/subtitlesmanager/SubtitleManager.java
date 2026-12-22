@@ -51,6 +51,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Serializable;
 import java.net.HttpURLConnection;
+import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.util.ArrayList;
@@ -72,6 +73,8 @@ public class SubtitleManager {
     private static final Logger log = LoggerFactory.getLogger(SubtitleManager.class);
 
     private static final int MAX_SUB_SIZE = 61644800; //not more than 50mo (subs can be really large)
+    /** How long a film on a web address waits for its server to say whether it has subtitles. */
+    private static final int HTTP_LOOK_MS = 3000;
     private CopyCutEngine engine;
 
     public void abort() {
@@ -325,6 +328,9 @@ public class SubtitleManager {
                         HttpURLConnection con = null;
                         try {
                             con = (HttpURLConnection) new URL(url).openConnection();
+                            // Playback waits for this look: a server that never answers must not hold it up.
+                            con.setConnectTimeout(HTTP_LOOK_MS);
+                            con.setReadTimeout(HTTP_LOOK_MS);
                             if (con.getResponseCode() == HttpURLConnection.HTTP_OK) {
                                 int total = 0;
                                 /*     Do not download more than MAX_SUB_SIZE
@@ -357,6 +363,9 @@ public class SubtitleManager {
                                 }
 
                             }
+                        } catch (SocketTimeoutException silent) {
+                            log.warn("preFetchHTTPSubtitlesAndPrepareUpnpSubs: the server gives no answer about subtitles");
+                            break;
                         } catch (IOException e) {
                             log.error("preFetchHTTPSubtitlesAndPrepareUpnpSubs: caught IOException", e);
                         } finally {

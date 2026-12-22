@@ -33,6 +33,25 @@ public final class PreviewSeriesJourney {
         edit.apply();
     }
     public static void explicitlyWatched(Context c,Video video){if(video instanceof Episode&&!PrivateMode.isActive())prefs(c).edit().putLong("preview_journey41:mark:"+video.getId(),System.currentTimeMillis()/1000L).apply();}
+    /**
+     * A2 (0.160 audit): a reset episode is watched again. When Continue Watching stood on it, one reset episode is up
+     * next once more; a reset season or show (several episodes) starts afresh.
+     */
+    static void reset(Context c, VideoDbInfo info, boolean only) {
+        if (!info.isShow || info.scraperShowId == null || info.scraperShowId.isEmpty())
+            return;
+        SharedPreferences p = prefs(c);
+        String key = "preview_journey41:show:" + info.scraperShowId + ":";
+        if (p.getInt(key + "season", -1) != info.scraperSeasonNr
+            || p.getInt(key + "episode", -1) != info.scraperEpisodeNr)
+            return;
+        SharedPreferences.Editor edit = p.edit().remove("preview_journey41:mark:" + info.id);
+        if (only)
+            edit.putBoolean(key + "complete", false);
+        else
+            edit.remove(key + "season").remove(key + "episode").remove(key + "complete").remove(key + "time");
+        edit.apply();
+    }
     public static final class Selection {
         public final Entry episode; public final boolean started;public final long activity;
         Selection(Entry episode,boolean started,long activity){this.episode=episode;this.started=started;this.activity=activity;}

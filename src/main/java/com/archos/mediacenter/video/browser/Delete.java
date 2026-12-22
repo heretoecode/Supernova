@@ -41,13 +41,12 @@ import com.archos.mediacenter.filecoreextension.UriUtils;
 import com.archos.mediacenter.filecoreextension.upnp2.MetaFileFactoryWithUpnp;
 import com.archos.mediacenter.filecoreextension.upnp2.RawListerFactoryWithUpnp;
 import com.archos.mediacenter.utils.videodb.XmlDb;
-import com.archos.mediacenter.video.browser.adapters.mappers.SeasonCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
-import com.archos.mediacenter.video.browser.adapters.object.Season;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager;
 import com.archos.mediacenter.video.utils.VideoUtils;
+import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediaprovider.NetworkScanner;
 import com.archos.mediaprovider.video.ProviderDiscoveryGate;
 import com.archos.mediascraper.EpisodeTags;
@@ -783,43 +782,12 @@ public class Delete {
 
                 EpisodeTags tags = (EpisodeTags) video.getFullScraperTags(ArchosUtils.getGlobalContext());
                 if (tags != null) {
-                    boolean shouldDeleteSeasonExportedFiles = true;
-                    Cursor cursor2 = LibraryRows.episodes(tags.getShowId(), tags.getSeason()).read(app);
-                    if (cursor2 != null && cursor2.getCount() > 0) {
-                        cursor2.moveToFirst();
-                        VideoCursorMapper videoCursorMapper2 = new VideoCursorMapper();
-                        videoCursorMapper2.bindColumns(cursor2);
-                        do {
-                            Episode episode2 = (Episode) videoCursorMapper2.bind(cursor2);
-                            if (!Uri.parse(episode2.getFilePath()).equals(fileUri)) {
-                                shouldDeleteSeasonExportedFiles = false;
-                                break;
-                            }
-                        } while (cursor2.moveToNext());
-                    }
-                    if (cursor2 != null)
-                        cursor2.close();
+                    boolean shouldDeleteSeasonExportedFiles =
+                        nothingElse(app, tags.getShowId(), tags.getSeason(), fileUri);
                     if (shouldDeleteSeasonExportedFiles) {
                         //add nfo/jpg files to delete
 
-                        boolean shouldDeleteShowExportedFiles = true;
-                        Cursor cursor3 = LibraryRows.seasons(tags.getShowId()).read(app);
-
-                        if (cursor3 != null && cursor3.getCount() > 0) {
-
-                            SeasonCursorMapper seasonCursorMapper2 = new SeasonCursorMapper();
-                            seasonCursorMapper2.bindColumns(cursor3);
-                            cursor3.moveToFirst();
-                            do {
-                                Season season = (Season) seasonCursorMapper2.bind(cursor3);
-                                if (season.getSeasonNumber() != tags.getSeason()) {
-                                    shouldDeleteShowExportedFiles = false;
-                                    break;
-                                }
-                            } while (cursor3.moveToNext());
-                        }
-                        if (cursor3 != null)
-                            cursor3.close();
+                        boolean shouldDeleteShowExportedFiles = nothingElse(app, tags.getShowId(), -1, fileUri);
                         //add season poster file
                         String formatedName = parentUri + NfoParser.getCustomSeasonPosterName(tags.getShowTitle(), tags.getSeason());
                         if (formatedName != null)
@@ -846,5 +814,25 @@ public class Delete {
         if (cursor != null) cursor.close();
 
         return result;
+    }
+
+    /**
+     * Whether this file is the last of its season (or of its show, -1), counting hidden and watched episodes. When the
+     * library can't answer, something may be left, so nothing shared is deleted.
+     */
+    private static boolean nothingElse(Context app, long show, int season, Uri file) {
+        try (Cursor files = LibraryRows.everyFile(show, season).read(app)) {
+            if (files == null) {
+                return false;
+            }
+            int path = files.getColumnIndexOrThrow(VideoStore.MediaColumns.DATA);
+            while (files.moveToNext()) {
+                String other = files.getString(path);
+                if (other != null && !Uri.parse(other).equals(file)) {
+                    return false;
+                }
+            }
+            return true;
+        }
     }
 }

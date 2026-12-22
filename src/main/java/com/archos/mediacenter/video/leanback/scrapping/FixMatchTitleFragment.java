@@ -24,14 +24,12 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import com.archos.mediacenter.utils.trakt.TraktService;
-import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewMatchSearch;
 import com.archos.mediacenter.video.leanback.PreviewOperationDialog;
-import com.archos.mediacenter.video.ui.NovaProgressDialog;
 import com.archos.mediacenter.video.utils.DirectEpisodeLookup;
 import com.archos.mediacenter.video.utils.DirectMovieLookup;
 import com.archos.mediacenter.video.utils.backup.MediaMatchManualChanges;
@@ -299,112 +297,26 @@ public class FixMatchTitleFragment extends FixMatchFragment {
      */
     @Override
     protected void saveTagsAndFinish(final BaseTags fTags) {
-        if (previewEpisode || fTags instanceof MovieTags) {
-            savePreviewMatch(fTags);
-            return;
-        }
+        savePreviewMatch(fTags);
+    }
 
-        if (log.isDebugEnabled())
-            log.debug("saveTagsAndFinish");
-
-        final NovaProgressDialog progressDialog = new NovaProgressDialog(getActivity());
-        progressDialog.setTitle(R.string.scrap_get_title);
-        progressDialog.setMessage(getString(R.string.scrap_change_initializing));
-        progressDialog.setProgressStyle(NovaProgressDialog.STYLE_HORIZONTAL);
-        progressDialog.setIndeterminate(false);
-        progressDialog.setCancelable(false);
-        progressDialog.setMax(1);
-        progressDialog.show();
-
-        // at this point the shows have been displayed and one is selected as fTags
-
-        new Thread() {
-            @Override
-            public void run() {
-                BaseTags tags = fTags;
-                Bundle bundle = new Bundle();
-                bundle.putBoolean(Scraper.ITEM_REQUEST_REFRESH_SHOW_METADATA, true);
-                if (tags instanceof EpisodeTags) {
-                    // note that this is for a single episode scraping not the whole show here thus get only the required season
-                    // this enables to get the right poster from the show
-                    bundle.putInt(Scraper.ITEM_REQUEST_SEASON, ((EpisodeTags) tags).getSeason());
-                    // this is required to get the season poster (episode does not have this information on tmdb)
-                    bundle.putInt(Scraper.ITEM_REQUEST_EPISODE, ((EpisodeTags) tags).getEpisode());
-                    SearchResult sr =
-                        mTagsToSearchResultMap.get(tags); // Get the searchResult from the map we built for it
-                    ScrapeDetailResult detail = Scraper.getDetails(sr, bundle);
-                    if (detail.isOkay())
-                        tags = detail.tag;
-                }
-
-                if (log.isTraceEnabled())
-                    log.trace("saveTagsAndFinish: found this tag {}", tags);
-                if (log.isDebugEnabled())
-                    log.debug("saveTagsAndFinish: downloadPoster");
-
-                // since poster can be deleted again we refresh it here
-                //tags.downloadPoster(getActivity());
-
-                // Nfo export does network access => thread
-                if (NfoWriter.isNfoAutoExportEnabled(getActivity())) {
-                    // also auto-export all the data
-                    try {
-                        NfoWriter.export(mVideo.getFileUri(), tags, null);
-                    } catch (IOException e) {
-                        log.error("IOException ", e);
-                    }
-                }
-
-                if (getActivity() != null && !getActivity().isFinishing() && !getActivity().isDestroyed()) {
-                    getActivity().runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            progressDialog.setProgress(1);
-                            progressDialog.setMessage(getString(R.string.scrap_change_finalizing));
-                        }
-                    });
-                }
-
-                // saving will trigger database change notification and reloading in
-                // Legacy phone metadata host
-                try {
-                    MediaMatchManualChanges.mark(
-                        getActivity(), mVideo.getId());
-                } catch (IOException unavailable) {
-                    log.warn("Manual matching protection unavailable", unavailable);
-                    if (getActivity() != null)
-                        getActivity().runOnUiThread(() -> {
-                            progressDialog.dismiss();
-                            PreviewOperationDialog.notice(getActivity(),
-                                "Find a Match", "The match could not be saved. Check the current match and try again.",
-                                () -> {
-                                });
-                        });
-                    return;
-                }
-                tags.save(getActivity(), mVideo.getId());
-
-                // Update Trakt
-                TraktService.onNewVideo(getActivity());
-
-                if (getActivity() != null && !getActivity().isFinishing() && !getActivity().isDestroyed()) {
-                    getActivity().runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            progressDialog.dismiss();
-                            getActivity().finish();
-                        }
-                    });
-                }
-            }
-        }.start();
+    /** An episode found by its file's name is asked for once more by season, which brings that season's own poster. */
+    private BaseTags withSeason(BaseTags tags) {
+        SearchResult result = mTagsToSearchResultMap.get(tags);
+        if (previewEpisode || !(tags instanceof EpisodeTags) || result == null)
+            return tags;
+        Bundle bundle = new Bundle();
+        bundle.putBoolean(Scraper.ITEM_REQUEST_REFRESH_SHOW_METADATA, true);
+        bundle.putInt(Scraper.ITEM_REQUEST_SEASON, ((EpisodeTags) tags).getSeason());
+        bundle.putInt(Scraper.ITEM_REQUEST_EPISODE, ((EpisodeTags) tags).getEpisode());
+        ScrapeDetailResult detail = Scraper.getDetails(result, bundle);
+        return detail.isOkay() && detail.tag != null ? detail.tag : tags;
     }
 
     /** Keep the accepted parent/episode fixed while saving; failures leave the chooser available. */
     private void savePreviewMatch(BaseTags accepted) {
         if (accepted == null || !isAdded() || previewEpisode && !(accepted instanceof EpisodeTags))
             return;
-        final BaseTags choice = accepted;
         final Context app = requireContext().getApplicationContext();
         final Dialog progress = PreviewOperationDialog.waiting(
             requireContext(), "Find a Match", "Saving the selected match…");
@@ -412,6 +324,7 @@ public class FixMatchTitleFragment extends FixMatchFragment {
         worker.execute(() -> {
             boolean saved = false;
             try {
+                final BaseTags choice = withSeason(accepted);
                 if (previewEpisode) {
                     EpisodeTags current =
                         DirectEpisodeLookup.current(app, mVideo.getId());
@@ -423,7 +336,7 @@ public class FixMatchTitleFragment extends FixMatchFragment {
                 persistAcceptedMatch(app, choice, mVideo.getId());
                 saved = true;
                 // R110: saved, and what was refreshed.
-                Diagnostics.event("fix_match_saved", "kind", previewEpisode ? "episode" : "movie",
+                Diagnostics.event("fix_match_saved", "kind", choice instanceof EpisodeTags ? "episode" : "movie",
                                   "refreshed", "details,artwork");
                 try {
                     TraktService.onNewVideo(app);

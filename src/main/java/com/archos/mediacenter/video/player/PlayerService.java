@@ -2379,7 +2379,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         mIndexHelper.requestVideoDb(mUri, mVideoId, null, this, false, true);
     }
 
-    private class VideoObserver extends ContentObserver implements IndexHelper.ScraperTask.Listener
+    private class VideoObserver extends ContentObserver
     {
         public VideoObserver(Handler handler)
         {
@@ -2419,23 +2419,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 if (log.isDebugEnabled())
                     log.debug("VideoObserver onChange: no need to update");
             }
-        }
-
-        @Override public void onScraperTaskResult(ScrapeDetailResult result)
-        {
-            /*if (mVideoInfo != null && result.tag != null) {
-                mVideoInfo.updateFromScraper(result);
-                mVideoInfo.title = result.tag.getTitle();
-                if(result.tag.getCover()!=null)
-                    mVideoInfo.scraperCover = result.tag.getCover().getPath();
-                if (mVideoInfo.id != -1) {
-                    result.tag.save(PlayerService.this, mVideoInfo.id);
-                }
-                else
-                    mScraperTag = result.tag; // save it, it will be retrieved when index has worked
-                if (!PrivateMode.isActive())
-                updateNowPlayingMetadata();
-            }*/
         }
     }
 
@@ -2537,7 +2520,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         }
         if (mIndexHelper != null)
             mIndexHelper.abort();
-        mDestroyed = true;
+        if (mVideoObserver != null)
+            getContentResolver().unregisterContentObserver(mVideoObserver);
         if (mAutoSaveTask != null)
             mHandler.removeCallbacks(mAutoSaveTask);
         if (log.isDebugEnabled())
@@ -2939,6 +2923,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             {
                 mHasRequestedIndexing = true;
 
+                getContentResolver().unregisterContentObserver(mVideoObserver);
                 getContentResolver().registerContentObserver(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, true,
                                                              mVideoObserver);
                 if (UriUtils.isIndexable(mVideoInfo.uri))

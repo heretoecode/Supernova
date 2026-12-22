@@ -41,8 +41,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.ArrayList;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -519,6 +517,8 @@ public final class ViewingHistory
                         app.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, newer, "_id=?",
                                                         new String[] {Long.toString(info.id)});
                     }
+                    if (!complete)
+                        PreviewSeriesJourney.reset(app, info, rows.getCount() == 1);
                     if (complete && info.uri != null)
                         watchedUris.add(info.uri);
                     if (privateMode)
@@ -533,20 +533,13 @@ public final class ViewingHistory
                         try (Store helper = new Store(app))
                         {
                             ContentValues record = new ContentValues();
-                            record.put("identity", key)
-                            ;
-                            record.put("completed", complete)
-                            ;
-                            record.put("started", complete)
-                            ;
-                            record.put("position", complete ? -2 : 0)
-                            ;
-                            record.put("duration", Math.max(0, info.duration))
-                            ;
-                            record.put("played", complete ? System.currentTimeMillis() / 1000L : 0)
-                            ;
-                            record.put("completed_at", complete ? System.currentTimeMillis() / 1000L : 0)
-                            ;
+                            record.put("identity", key);
+                            record.put("completed", complete);
+                            record.put("started", complete);
+                            record.put("position", complete ? -2 : 0);
+                            record.put("duration", Math.max(0, info.duration));
+                            record.put("played", complete ? System.currentTimeMillis() / 1000L : 0);
+                            record.put("completed_at", complete ? System.currentTimeMillis() / 1000L : 0);
                             helper.getWritableDatabase().insertWithOnConflict("history", null, record,
                                                                               SQLiteDatabase.CONFLICT_REPLACE);
                         }

@@ -6,6 +6,7 @@ import android.net.Uri;
 
 import com.archos.mediaprovider.video.ScraperStore;
 import com.archos.mediaprovider.video.VideoStore;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * R11/R18 (0.158.22): one count of library changes (a scan, a match, a hide), heard from the library's own change
@@ -14,7 +15,8 @@ import com.archos.mediaprovider.video.VideoStore;
  */
 public final class LibraryChanges
 {
-    private static volatile int version;
+    /** Counted whole: changes are heard on several threads at once. */
+    private static final AtomicInteger VERSION = new AtomicInteger();
     private static volatile boolean listening;
     private static volatile long changedAt = System.nanoTime();
     /** The application the notices are heard for; a new one (a restart, each test) counts as a change. */
@@ -27,18 +29,18 @@ public final class LibraryChanges
     /** The change count: take it before reading, so a change during the read is not lost. */
     public static int version()
     {
-        return version;
+        return VERSION.get();
     }
 
     /** Whether something built at {@code builtAt} still matches the library. */
     public static boolean unchangedSince(int builtAt)
     {
-        return listening && builtAt == version;
+        return listening && builtAt == VERSION.get();
     }
 
     public static void changed()
     {
-        version++;
+        VERSION.incrementAndGet();
         changedAt = System.nanoTime();
     }
 

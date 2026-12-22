@@ -18,7 +18,6 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.sqlite.SQLiteDatabase;
 import android.media.MediaScannerConnection;
@@ -41,7 +40,6 @@ import android.os.Looper;
 import android.provider.MediaStore;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.EditTextPreference;
@@ -247,7 +245,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     public static final boolean TRAKT_LIVE_SCROBBLING_DEFAULT = true;
     public static final boolean ENABLE_SPONSOR_DEFAULT = false;
 
-    private static final boolean ACTIVATE_EMAIL_MEDIA_DB = true;
     private static final String KEY_RESCAN_STORAGE = "rescan_storage";
     private static final String KEY_DISPLAY_ALL_FILE = "preference_display_all_files";
     private final static String KEY_SCRAPER_CATEGORY = "scraper_category";
@@ -255,8 +252,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     private SharedPreferences mSharedPreferences = null;
     private int mAdvancedPrefsClickCount = 0;
     private long mAdvancedPrefsClickLastTime = 0;
-    private int mEmailMediaDBPrefsClickCount = 0;
-    private long mEmailMediaDBPrefsClickLastTime = 0;
     private ListPreference mDecChoicePreferences = null;
     private ListPreference mParserSyncMode = null;
     private ListPreference mAudioInterfaceChoicePreferences = null;
@@ -1437,43 +1432,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         }
 
         mTraktStatus = Trakt.Status.SUCCESS;
-
-        CheckBoxPreference nfoExportAutoPreferences = (CheckBoxPreference)findPreference("nfo_export_auto");
-        if (nfoExportAutoPreferences != null) {
-            nfoExportAutoPreferences.setOnPreferenceClickListener(preference -> {
-                if (!ACTIVATE_EMAIL_MEDIA_DB) {
-                    return false;
-                }
-                // Check click speed
-                long currentTime = System.currentTimeMillis();
-                if (currentTime - mEmailMediaDBPrefsClickLastTime < 1000) {
-                    mEmailMediaDBPrefsClickCount++;
-                } else {
-                    mEmailMediaDBPrefsClickCount = 0;
-                }
-                mEmailMediaDBPrefsClickLastTime = currentTime;
-
-                if (mEmailMediaDBPrefsClickCount > 4) {
-                    new AlertDialog.Builder(getActivity())
-                        .setMessage(R.string.ask_to_mail_media_DB)
-                        .setPositiveButton(android.R.string.ok,
-                                           new DialogInterface.OnClickListener() {
-                                               @Override
-                                               public void onClick(DialogInterface dialog, int which) {
-                                                   new DebugDbExportDialogFragment().show(
-                                                       getParentFragmentManager(), "DebugDbExportDialogFragment");
-                                               }
-                                           })
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .create()
-                        .show();
-                    mEmailMediaDBPrefsClickCount =
-                        0; // reset to not have several dialogs displayed if user continue to click very quickly
-                    return true;
-                }
-                return false;
-            });
-        }
 
         PreferenceCategory userInterfaceCategory = (PreferenceCategory)findPreference("category_user_interface");
         if (userInterfaceCategory != null) {

@@ -17,14 +17,13 @@ package com.archos.mediacenter.video.utils;
 import android.app.Activity;
 import android.view.WindowManager;
 
-import com.archos.mediacenter.video.browser.FileManagerService;
 import com.archos.mediacenter.video.leanback.overlay.LocalImportActivity;
 import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.NetworkScannerReceiver;
 
 /**
  * Monitors active background operations (network scanning, metadata scraping,
- * media importing, and file copy/transfers) to manage activity window keep-screen-on state.
+ * media importing) to manage activity window keep-screen-on state.
  */
 public class ActiveOperationMonitor {
 
@@ -40,10 +39,7 @@ public class ActiveOperationMonitor {
         boolean isScraping = LoaderUtils.getScrapeInProgress();
         // A stuck import must not keep the screen awake for ever.
         boolean isLocalImport = LocalImportActivity.moving();
-        boolean isFileCopy = FileManagerService.fileManagerService != null
-                && FileManagerService.fileManagerService.isPastingInProgress();
-
-        return isScanning || isScraping || isLocalImport || isFileCopy;
+        return isScanning || isScraping || isLocalImport;
     }
 
     /**

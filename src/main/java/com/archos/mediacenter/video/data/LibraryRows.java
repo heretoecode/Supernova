@@ -266,20 +266,32 @@ public final class LibraryRows
         return VideoStore.Video.Media.EXTERNAL_CONTENT_URI.buildUpon().appendQueryParameter("group", group).build();
     }
 
-    /** The next episode: the next number in the same season, or the next season's first. */
+    /** The next episode the library holds: later in the same season, or the first of the next season there is. */
     public static LibraryRead nextEpisode(EpisodeTags episode)
     {
-        String place = VideoColumns.SCRAPER_E_SEASON + "=? AND " + VideoColumns.SCRAPER_E_EPISODE + "=?";
-        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_SHOW_ID + "=? AND ( (" + place + " ) OR ( "
-            + place + " ) ) ";
+        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_SHOW_ID + "=? AND (("
+            + VideoColumns.SCRAPER_E_SEASON + "=? AND " + VideoColumns.SCRAPER_E_EPISODE + ">?) OR "
+            + VideoColumns.SCRAPER_E_SEASON + ">?)";
         String[] args = {
             Long.toString(episode.getShowId()),
             Integer.toString(episode.getSeason()),
-            Integer.toString(episode.getEpisode() + 1),
-            Integer.toString(episode.getSeason() + 1),
-            Integer.toString(1),
+            Integer.toString(episode.getEpisode()),
+            Integer.toString(episode.getSeason()),
         };
         return new LibraryRead(VIDEO, selection, args, EPISODE_SORT + " LIMIT 1");
+    }
+
+    /**
+     * Every file of a show's episodes, one season or all of them (-1), hidden and watched ones too: for deciding
+     * whether a season or a show has anything left, never for showing.
+     */
+    public static LibraryRead everyFile(long show, int season)
+    {
+        String selection = VideoColumns.SCRAPER_SHOW_ID + "=?";
+        if (season == -1)
+            return new LibraryRead(VIDEO, selection, new String[] {Long.toString(show)}, EPISODE_SORT);
+        return new LibraryRead(VIDEO, selection + " AND " + VideoColumns.SCRAPER_E_SEASON + "=?",
+                               new String[] {Long.toString(show), Integer.toString(season)}, EPISODE_SORT);
     }
 
     /** The videos directly in a folder, as the database names it. */

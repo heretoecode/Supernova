@@ -66,6 +66,26 @@ public class Preview41ProgressTest {
         assertSame(later, PreviewSeriesJourney.select(context, Arrays.asList(first, later)).episode);
     }
 
+    /** The 0.160 audit, A2: "Reset watch status" on the episode just finished puts it up next again. */
+    @Test
+    public void aResetEpisodeIsUpNextAgain() {
+        VideoDbInfo info = new VideoDbInfo();
+        info.id = 3;
+        info.isShow = true;
+        info.scraperShowId = "7";
+        info.scraperSeasonNr = 1;
+        info.scraperEpisodeNr = 3;
+        info.lastTimePlayed = 30;
+        PreviewSeriesJourney.record(context, info, true, 200000);
+        List<Entry> season = Arrays.asList(episode(2, -2, true, 20), episode(3, 0, false, 0), episode(4, 0, false, 0));
+        assertSame(season.get(2), PreviewSeriesJourney.select(context, season).episode);
+        PreviewSeriesJourney.reset(context, info, true);
+        assertSame(season.get(1), PreviewSeriesJourney.select(context, season).episode);
+        PreviewSeriesJourney.reset(context, info, false);
+        List<Entry> unseen = Arrays.asList(episode(2, 0, false, 0), episode(3, 0, false, 0));
+        assertFalse("a reset season starts afresh", PreviewSeriesJourney.select(context, unseen).started);
+    }
+
     @Test
     public void thresholdHasCentralBounds() {
         assertEquals(60000, PreviewSeriesJourney.meaningfulViewMs(100000));

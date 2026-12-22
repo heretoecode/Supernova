@@ -1,8 +1,10 @@
 package com.archos.mediacenter.video.utils;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
+
 import android.app.Application;
+import android.net.Uri;
 import java.io.File;
 import java.io.RandomAccessFile;
 import java.nio.file.Files;
@@ -23,7 +25,7 @@ public class SubtitleFileHash157Test
     {
         File file = temporary.newFile();
         Files.write(file.toPath(), new byte[] {1, 0, 0, 0, 0, 0, 0, 0});
-        assertEquals("000000000000000a", OpenSubtitlesHasher.computeHash(file));
+        assertEquals("000000000000000a", OpenSubtitlesHasher.computeHash(Uri.fromFile(file), file.length()));
     }
 
     @Test public void theMiddleChunkDoesNotAffectThePublishedHash() throws Exception
@@ -36,13 +38,13 @@ public class SubtitleFileHash157Test
             bytes[2 * 65536 + i] = 2;
         }
         Files.write(file.toPath(), bytes);
-        assertEquals("0000000000036000", OpenSubtitlesHasher.computeHash(file));
+        assertEquals("0000000000036000", OpenSubtitlesHasher.computeHash(Uri.fromFile(file), file.length()));
         java.util.Arrays.fill(bytes, 65536, 2 * 65536, (byte)127);
         Files.write(file.toPath(), bytes);
-        assertEquals("0000000000036000", OpenSubtitlesHasher.computeHash(file));
+        assertEquals("0000000000036000", OpenSubtitlesHasher.computeHash(Uri.fromFile(file), file.length()));
     }
 
-    @Test public void aSparseFileBeyondFourGiBUsesTheRealTailOffsetAndMissingFilesReturnNull() throws Exception
+    @Test public void aSparseFileBeyondFourGiBUsesTheRealTailOffsetAndAMissingFileFails() throws Exception
     {
         File file = temporary.newFile();
         try (RandomAccessFile writer = new RandomAccessFile(file, "rw"))
@@ -52,7 +54,8 @@ public class SubtitleFileHash157Test
             writer.seek(0x100000000L);
             writer.write(2);
         }
-        assertEquals("0000000100010003", OpenSubtitlesHasher.computeHash(file));
-        assertNull(OpenSubtitlesHasher.computeHash(new File(temporary.getRoot(), "missing")));
+        assertEquals("0000000100010003", OpenSubtitlesHasher.computeHash(Uri.fromFile(file), file.length()));
+        File missing = new File(temporary.getRoot(), "missing");
+        assertThrows(Exception.class, () -> OpenSubtitlesHasher.computeHash(Uri.fromFile(missing), 100));
     }
 }
