@@ -26,7 +26,9 @@ public final class PortableCustomPage {
         if (page == null || page.validation() != null)
             throw new JSONException("Saved Library page needs review");
         JSONObject definition = new JSONObject(page.encode());
-        definition.put("franchise", definition.getString("collection"));
+        definition.put("name", BackupNames.plain(page.name, 40, "Library"));
+        definition.put("studio", BackupNames.plain(page.studio, 256, ""));
+        definition.put("franchise", BackupNames.plain(page.collection, 256, ""));
         definition.remove("collection");
         payload.put("page", definition);
         validate(payload);

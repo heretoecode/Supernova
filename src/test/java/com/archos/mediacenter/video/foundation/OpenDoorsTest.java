@@ -8,14 +8,21 @@ import android.content.Intent;
 import android.content.pm.ComponentInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.PermissionInfo;
 import android.content.pm.ProviderInfo;
 import android.content.pm.ServiceInfo;
+
+import com.archos.mediacenter.video.leanback.PreviewLibraryScan;
+import com.archos.mediacenter.video.utils.OwnBroadcasts;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowApplication;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.util.List;
 import java.util.Map;
@@ -76,6 +83,33 @@ public class OpenDoorsTest
                 assertEquals("android.permission.BIND_DREAM_SERVICE", service.permission);
             }
         }
+    }
+
+    /** Below Android 13 a receiver registered while the app runs hears every app, unless the sender needs our key. */
+    @Test
+    public void aScanIsReportedBySupernovaAlone() throws Exception
+    {
+        Application app = RuntimeEnvironment.getApplication();
+        PackageManager packages = app.getPackageManager();
+        String own = OwnBroadcasts.permission(app);
+        assertEquals("another app can't hold it", PermissionInfo.PROTECTION_SIGNATURE,
+                     packages.getPermissionInfo(own, 0).getProtection());
+        assertTrue("Supernova holds it",
+                   List.of(packages.getPackageInfo(app.getPackageName(), PackageManager.GET_PERMISSIONS)
+                               .requestedPermissions).contains(own));
+        ReflectionHelpers.setStaticField(PreviewLibraryScan.class, "installed", false);
+        PreviewLibraryScan.install(app);
+        String scan = app.getPackageName() + ".SCAN_LIFECYCLE";
+        int listening = 0;
+        for (ShadowApplication.Wrapper one : Shadows.shadowOf(app).getRegisteredReceivers())
+        {
+            if (one.intentFilter.hasAction(scan))
+            {
+                assertEquals(own, one.broadcastPermission);
+                listening++;
+            }
+        }
+        assertEquals("the scan's progress and its record", 2, listening);
     }
 
     /** NOVA's own video list, which another app's "choose a video" opened, is gone. */

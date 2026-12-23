@@ -142,6 +142,19 @@ public class PortableBookmarksTest {
         assertEquals(2, explicit.get(BackupCategory.LOCATIONS).getJSONArray("rows").length());
     }
 
+    /** R337: a favourite's own name never stops the backup; what follows "Token:" stays here. */
+    @Test
+    public void aFavouritesNameNeverStopsTheBackup() throws Exception {
+        seed(2);
+        try (var db = SQLiteDatabase.openDatabase(
+                 app.getDatabasePath(BookmarkStoreRecovery.DATABASE).getPath(), null, SQLiteDatabase.OPEN_READWRITE)) {
+            db.execSQL("UPDATE shortcuts SET shortcut_name='Token: PRIVATE_CANARY',friendly_uri=NULL");
+        }
+        String text = LogicalBackupExporter.collect(app, Set.of(BackupCategory.BOOKMARKS), () -> false).toString();
+        assertFalse(text.contains("PRIVATE_CANARY"));
+        assertTrue(text.contains("\"name\":\"Token\""));
+    }
+
     @Test
     public void credentialLocationsFailBeforeArchiveAllocationAndNeverEchoSecrets() throws Exception {
         seed(2);

@@ -12,7 +12,6 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
-import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
@@ -24,6 +23,7 @@ import com.archos.mediaprovider.ArchosMediaIntent;
 import com.archos.mediaprovider.ImportState;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
+import com.archos.mediacenter.video.utils.OwnBroadcasts;
 import com.archos.mediascraper.AutoScrapeService;
 import com.archos.mediacenter.video.scanning.LibraryScanController;
 import com.archos.mediacenter.video.scanning.ScanProgress;
@@ -158,8 +158,7 @@ public final class PreviewLibraryScan
             return;
         IntentFilter filter = new IntentFilter(app.getPackageName() + ".SCAN_LIFECYCLE");
         filter.addAction(app.getPackageName() + ".LOCAL_IMPORT_LIFECYCLE");
-        // R334: below Android 13 a plain registerReceiver hears every other app too.
-        ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
+        OwnBroadcasts.listen(app, receiver, filter);
     }
 
     public static synchronized void request(Context context)

@@ -35,9 +35,11 @@ photo and a word is enough for anything that looks wrong.
 - "12 hidden by Me" at the right of the buttons when someone else's titles are kept off the page.
 - Filters › Users and Tags: Off, Hide, Only.
 - Hold OK › Select titles: tick a few, Tags, Suggested tags, Done.
+- A page with nothing on it (a user with no TV shows, or everything hidden) says so in the middle, with its own icon.
 
 **Details**
 - Whose it is and its tags, under the facts. On a series, More › Bring new episodes to this device.
+- A series: hold OK on a season's card, or More on the season's own page. Tags there are for the whole show.
 - More Like This: hold OK on a title you have.
 
 **Search**

@@ -148,18 +148,30 @@ public class HomeIntentCodecTest {
         assertEquals(0, empty.unresolved);
     }
 
+    /** R337: a row's name that looks like an address or a password stopped every backup, the daily one too. */
     @Test
-    public void unsafeUserLabelOrInjectedMembershipBlocksExportOrPreparation() throws Exception {
+    public void aRowsNameNeverStopsTheBackupAndItsAddressStaysHere() throws Exception {
         Context source = scope("source");
         PreviewHomeRows home = new PreviewHomeRows(source);
-        home.rows.add(new PreviewHomeRows.Row("custom:test", "smb://person:CANARY@host/private"));
+        String[][] names = {
+            {"smb://person:CANARY@host/private", "Row"}, {"The Secret: CANARY films", "The Secret"},
+            {"/Kids", "Kids"}, {"C:/CANARY", "Row"}, {"Password = CANARY", "Password"}, {"Crime / Drama", "Crime / Drama"}
+        };
+        int first = home.rows.size();
+        for (int at = 0; at < names.length; at++)
+            home.rows.add(new PreviewHomeRows.Row("custom:test" + at, names[at][0]));
         home.save();
-        try {
-            HomeIntentCodec.export(source, null);
-            fail();
-        } catch (JSONException expected) {
-        }
-        home.rows.remove(home.rows.size() - 1);
+        JSONObject payload = HomeIntentCodec.export(source, null);
+        assertFalse(payload.toString().contains("CANARY"));
+        for (int at = 0; at < names.length; at++)
+            assertEquals(names[at][1], payload.getJSONArray("rows").getJSONObject(first + at).getString("name"));
+        HomeIntentCodec.prepare(scope("target"), payload, null);
+    }
+
+    @Test
+    public void injectedMembershipBlocksPreparation() throws Exception {
+        Context source = scope("source");
+        PreviewHomeRows home = new PreviewHomeRows(source);
         home.save();
         JSONObject payload = HomeIntentCodec.export(source, null);
         payload.getJSONArray("rows").getJSONObject(0).getJSONArray("members").put("file:///private/CANARY");

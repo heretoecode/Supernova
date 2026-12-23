@@ -61,7 +61,10 @@ public class EmptyLibraryPagesTest
     @After
     public void close() throws Exception
     {
-        host.pause().stop().destroy();
+        if (host != null)
+        {
+            host.pause().stop().destroy();
+        }
         PreviewAsyncFixtures.drain();
     }
 

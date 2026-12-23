@@ -82,6 +82,19 @@ public class IndexedSourceRecoveryTest {
         assertEquals(Set.of("smb://nas.example/PRIVATE_FOLDER"), PortableIndexedSources.locations(image));
     }
 
+    /** R337: an indexed folder's own name never stops the backup. */
+    @Test
+    public void aFoldersNameNeverStopsTheBackup() throws Exception {
+        try (var db = SQLiteDatabase.openDatabase(
+                 app.getDatabasePath(IndexedSourceStoreRecovery.DATABASE).getPath(), null,
+                 SQLiteDatabase.OPEN_READWRITE)) {
+            db.execSQL("UPDATE shortcuts_table_video SET name='Password: AUTH_CANARY'");
+        }
+        JSONObject payload = PortableIndexedSources.export(app, before());
+        assertEquals("Password", payload.getJSONArray("rows").getJSONObject(0).getString("name"));
+        assertFalse(payload.toString().contains("AUTH_CANARY"));
+    }
+
     @Test
     public void configuredLocationRestoresRescanAndNameWithoutOptionalLocatorDisclosure() throws Exception {
         JSONObject before = before();

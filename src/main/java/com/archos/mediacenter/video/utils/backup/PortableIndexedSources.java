@@ -110,7 +110,8 @@ public final class PortableIndexedSources {
             } catch (Exception invalid) {
                 throw new JSONException("Indexed-source label cannot be classified safely");
             }
-            Object saved = locatorName ? JSONObject.NULL : name;
+            String plain = locatorName ? null : BackupNames.plain(name, 8192, null);
+            Object saved = plain == null ? JSONObject.NULL : plain;
             label(saved);
             values.put(ref,
                 new JSONObject()

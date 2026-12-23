@@ -136,6 +136,8 @@ public class SeasonMenuTest
 
     private void hold()
     {
+        assertTrue(details.findViewWithTag("section:Episodes").requestFocus());
+        page.settle();
         View card = details.findViewWithTag("season-card");
         assertNotNull("the season's card leads its row", card);
         assertTrue(card.requestFocus());

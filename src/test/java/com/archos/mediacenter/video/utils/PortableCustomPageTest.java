@@ -67,6 +67,20 @@ public class PortableCustomPageTest {
         assertEquals("Comedy", targetPrefs.getString("preview_library_1_genre", ""));
     }
 
+    /** R337: a page called "The Secret: ..." stopped every backup, the daily one too. */
+    @Test
+    public void aPagesNameNeverStopsTheBackup() throws Exception {
+        Context source = scope("source");
+        CustomLibraryPage page = new CustomLibraryPage();
+        page.name = "The Secret: CANARY films";
+        page.studio = "smb://person:CANARY@host/share";
+        assertTrue(page.save(source));
+        JSONObject saved = PortableCustomPage.export(source).getJSONObject("page");
+        assertEquals("The Secret", saved.getString("name"));
+        assertEquals("", saved.getString("studio"));
+        PortableCustomPage.replace(scope("target"), PortableCustomPage.export(source));
+    }
+
     @Test
     public void injectedCredentialLocationOrLegacyCollectionPayloadIsRejectedBeforeMutation() throws Exception {
         Context source = scope("source"), target = scope("target");

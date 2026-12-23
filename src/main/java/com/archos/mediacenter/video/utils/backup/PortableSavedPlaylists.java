@@ -157,7 +157,8 @@ public final class PortableSavedPlaylists {
                 }
             }
             for (var item : names.entrySet())
-                result.put(item.getKey(), new Definition(item.getKey(), item.getValue(), members.get(item.getKey())));
+                result.put(item.getKey(), new Definition(item.getKey(), BackupNames.plain(item.getValue(), 8192, null),
+                                                         members.get(item.getKey())));
             return Collections.unmodifiableMap(result);
         } catch (JSONException | RuntimeException invalid) {
             throw new IOException("Saved-playlist inventory cannot be exported safely", invalid);

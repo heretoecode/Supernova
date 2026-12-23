@@ -91,7 +91,8 @@ public final class PortableBookmarks {
             } catch (Exception invalid) {
                 throw new JSONException("Bookmark label cannot be classified safely");
             }
-            Object saved = locatorLabel ? JSONObject.NULL : label;
+            String plain = locatorLabel ? null : BackupNames.plain(label, 200, null);
+            Object saved = plain == null ? JSONObject.NULL : plain;
             name(saved);
             String id = "bookmark:" + origin + ":" + row.getLong("id");
             values.put(id,

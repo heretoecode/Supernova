@@ -3,6 +3,7 @@ package com.archos.mediacenter.video.leanback;
 import android.content.Context;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
+import com.archos.mediacenter.video.utils.backup.BackupNames;
 import com.archos.mediacenter.video.utils.backup.PortableTitleReferences;
 import java.util.*;
 import org.json.*;
@@ -70,10 +71,10 @@ public final class HomeIntentCodec {
         PortableTitleReferences ids = new PortableTitleReferences(context, snapshot);
         JSONArray rows = new JSONArray();
         for (PreviewHomeRows.Row row : home.rows) {
-            label(row.name, row.custom() || row.trakt() ? 40 : 100);
             JSONObject item = new JSONObject()
                                   .put("id", row.id)
-                                  .put("name", row.name)
+                                  .put("name", BackupNames.plain(row.name, row.custom() || row.trakt() ? 40 : 100,
+                                                                 "Row"))
                                   .put("visible", row.visible)
                                   .put("dynamic", row.dynamic)
                                   .put("movies", row.movies)

@@ -8,12 +8,11 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.SystemClock;
 
-import androidx.core.content.ContextCompat;
-
 import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PlayQuestion;
 import com.archos.mediacenter.video.people.Viewer;
+import com.archos.mediacenter.video.utils.OwnBroadcasts;
 
 /**
  * Trakt has ended the sign-in of whoever is watching: its password was changed, or Supernova's access was taken back.
@@ -36,8 +35,7 @@ public final class TraktSignedOut extends BroadcastReceiver
     /** While the page is in front. */
     public void listen()
     {
-        ContextCompat.registerReceiver(page, this, new IntentFilter(Trakt.TRAKT_ISSUE_REFRESH_TOKEN),
-                                       ContextCompat.RECEIVER_NOT_EXPORTED);
+        OwnBroadcasts.listen(page, this, new IntentFilter(Trakt.TRAKT_ISSUE_REFRESH_TOKEN));
     }
 
     public void rest()
