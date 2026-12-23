@@ -114,8 +114,10 @@ public class P121ReportAdditionsTest
         assertTrue(read(root + "player/Player.java").contains("\"refresh_rate_switch\""));
         assertTrue(read(root + "player/Player.java").contains("\"refresh_rate_switch_result\""));
         assertTrue(read(root + "player/PlayerController.java").contains("\"seek_preview_pictures\""));
-        assertTrue(read(root + "metadata/FixMatchRepository.java").contains("\"fix_match_search\""));
-        assertTrue(read(root + "metadata/FixMatchRepository.java").contains("\"fix_match_saved\""));
+        String match = root + "leanback/scrapping/";
+        assertTrue(read(match + "FixMatchFragment.java").contains("\"fix_match_search\""));
+        assertTrue(read(match + "FixMatchTitleFragment.java").contains("\"fix_match_saved\""));
+        assertTrue(read(match + "FixMatchShowFragment.java").contains("\"fix_match_saved\""));
         assertTrue(read(root + "leanback/search/PreviewSearch.java").contains("\"search_online\", \"asked\""));
         assertTrue(read(root + "utils/backup/LogicalBackupExporter.java").contains("\"Backup gathering\""));
         assertTrue(read(root + "diagnostics/DiagnosticReportSaver.java").contains("\"report_saved\""));

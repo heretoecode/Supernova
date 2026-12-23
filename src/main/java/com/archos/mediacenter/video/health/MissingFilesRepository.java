@@ -9,7 +9,6 @@ import android.os.Build;
 import androidx.preference.PreferenceManager;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.webdav.ScanIoScope;
-import com.archos.mediacenter.filecoreextension.upnp2.MetaFileFactoryWithUpnp;
 import com.archos.mediacenter.utils.ShortcutDbAdapter;
 import com.archos.mediacenter.video.foundation.ShownName;
 import com.archos.mediacenter.video.leanback.LibraryAttentionCount;

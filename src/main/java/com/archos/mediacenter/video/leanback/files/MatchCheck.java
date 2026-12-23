@@ -5,6 +5,7 @@ import android.os.Bundle;
 
 import com.archos.mediacenter.video.browser.adapters.object.Base;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
+import com.archos.mediacenter.video.people.Rematch;
 import com.archos.mediascraper.ScrapeDetailResult;
 import com.archos.mediascraper.ScrapeSearchResult;
 import com.archos.mediascraper.Scraper;
@@ -124,7 +125,9 @@ public final class MatchCheck
             {
                 return false;
             }
-            return details.tag.save(context.getApplicationContext(), change.movie.getId()) >= 0;
+            Context app = context.getApplicationContext();
+            long file = change.movie.getId();
+            return Rematch.save(app, file, () -> details.tag.save(app, file) >= 0);
         }
         catch (RuntimeException saveFailed)
         {

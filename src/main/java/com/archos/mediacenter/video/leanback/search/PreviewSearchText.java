@@ -1,4 +1,5 @@
 package com.archos.mediacenter.video.leanback.search;
+import com.archos.mediacenter.video.metadata.ForgivingMatchSearch;
 import java.text.Normalizer;
 import java.util.Locale;
 import java.util.List;
@@ -95,7 +96,7 @@ public final class PreviewSearchText
     {
         if (token.length() < TYPO_LETTERS || word.length() < TYPO_LETTERS)
             return false;
-        return oneEdit(token, word);
+        return ForgivingMatchSearch.oneEdit(token, word);
     }
 
     /**
@@ -251,30 +252,6 @@ public final class PreviewSearchText
     public static boolean matches(String query, String... values)
     {
         return fold(query).isEmpty() || rank(query, values) > 0;
-    }
-
-    /** At most one substitution/insertion/deletion; no unbounded matrix allocation. */
-    static boolean oneEdit(String a, String b)
-    {
-        if (Math.abs(a.length() - b.length()) > 1)
-            return false;
-        int i = 0, j = 0, edits = 0;
-        while (i < a.length() && j < b.length())
-        {
-            if (a.charAt(i) == b.charAt(j))
-            {
-                i++;
-                j++;
-                continue;
-            }
-            if (++edits > 1)
-                return false;
-            if (a.length() <= b.length())
-                j++;
-            if (a.length() >= b.length())
-                i++;
-        }
-        return edits + (a.length() - i) + (b.length() - j) <= 1;
     }
 
     private PreviewSearchText()

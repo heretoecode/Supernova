@@ -35,7 +35,7 @@ public final class CustomLibraryActivity extends LeanbackActivity {
         setContentView(navigation);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             public void handleOnBackPressed() {
-                if (workspace.sharedLibrary == null || !workspace.sharedLibrary.browserBack(null))
+                if (workspace.sharedLibrary == null || !workspace.sharedLibrary.browserBack())
                     finish();
             }
         });

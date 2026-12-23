@@ -26,6 +26,12 @@ public final class ForgivingMatchSearch
     {
     }
 
+    /** Whether a TVDB, Trakt or TMDB number was typed with its name in front: "tvdb:81189", "trakt:movie:dune-2021". */
+    public static boolean isNumber(String query)
+    {
+        return query != null && query.trim().toLowerCase(Locale.ROOT).matches("(?:tvdb|trakt|tmdb):[a-z0-9:-]+");
+    }
+
     public static List<Hit> search(String query, String scope, Gateway gateway, BooleanSupplier cancelled)
     {
         if (query == null || query.trim().isEmpty() || query.length() > 240 ||
@@ -113,7 +119,8 @@ public final class ForgivingMatchSearch
                         JSONObject found = gateway.tmdb("search/" + kind, Map.of("query", variant));
                         add(hits, found.optJSONArray("results"), kind, input, -1);
                     }
-                    if (hits.values().stream().anyMatch(hit -> hit.score() == 100) || stopped(cancelled, deadline))
+                    // One letter out is what the shorter spellings are for: once it is found, the rest add nothing.
+                    if (hits.values().stream().anyMatch(hit -> hit.score() >= 85) || stopped(cancelled, deadline))
                         break;
                 }
             }
@@ -125,8 +132,8 @@ public final class ForgivingMatchSearch
         if (cancelled.getAsBoolean() || Thread.currentThread().isInterrupted())
             return List.of();
         List<Hit> result = new ArrayList<>(hits.values());
-        result.sort(Comparator.comparingInt(Hit::score).reversed()
-            .thenComparing(hit -> hit.kind() + ":" + hit.row().optLong("id")));
+        // Equally close ones stay as TMDB gave them, the best known first.
+        result.sort(Comparator.comparingInt(Hit::score).reversed());
         if (result.size() > 40)
             result = new ArrayList<>(result.subList(0, 40));
         if (!result.isEmpty())
@@ -152,13 +159,37 @@ public final class ForgivingMatchSearch
         variants.add(clean);
         variants.add("the " + clean);
         variants.add(clean.replaceAll("(?<=\\b\\p{L}) (?=\\p{L}\\b)", ""));
-        // Removing the mistyped character lets TMDB's partial-title matching retry a one-letter spelling error.
-        // Bound query fan-out as well as wall time; exact results stop expansion immediately.
+        // TMDB forgives nothing itself: every word has to be right, and only the last may stop short. So the word that
+        // is wrong is left out, or the end of the last one, and what comes back is compared with what was typed.
+        String[] words = clean.split(" ");
+        for (int out = 0; words.length > 1 && out < Math.min(words.length, 8); out++)
+        {
+            variants.add(without(words, out));
+        }
+        int last = words[words.length - 1].length();
+        for (int cut = 1; cut <= 8 && last - cut >= (words.length > 1 ? 1 : 3); cut++)
+        {
+            variants.add(clean.substring(0, clean.length() - cut));
+        }
+        // One letter too many. Bound query fan-out as well as wall time; a title one letter out stops it at once.
         for (int i = 0; i < clean.length() && variants.size() < 32; i++)
             if (Character.isLetterOrDigit(clean.charAt(i)))
                 variants.add((clean.substring(0, i) + clean.substring(i + 1)).trim());
         variants.remove("");
         return List.copyOf(variants);
+    }
+
+    private static String without(String[] words, int out)
+    {
+        StringBuilder rest = new StringBuilder();
+        for (int word = 0; word < words.length; word++)
+        {
+            if (word != out)
+            {
+                rest.append(rest.length() == 0 ? "" : " ").append(words[word]);
+            }
+        }
+        return rest.toString();
     }
 
     static String normal(String text)
@@ -202,7 +233,8 @@ public final class ForgivingMatchSearch
         return wanted.contains(actual) || actual.contains(wanted) ? 60 : 10;
     }
 
-    private static boolean oneEdit(String left, String right)
+    /** One letter wrong, missing or too many: what Search forgives too. */
+    public static boolean oneEdit(String left, String right)
     {
         if (Math.abs(left.length() - right.length()) > 1)
             return false;

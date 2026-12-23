@@ -50,7 +50,6 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.view.WindowManager.LayoutParams;
 
-import com.archos.filecorelibrary.FileUtils;
 import com.archos.filecorelibrary.NetworkInitialization;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.R;

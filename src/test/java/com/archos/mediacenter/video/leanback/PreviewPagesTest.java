@@ -151,10 +151,6 @@ public class PreviewPagesTest {
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     public void renderActualPagesAndCheckTabFocus() throws Exception {
-        // Checks the old Files landing; the new Files page has its own tests (FilesPageTest).
-        android.content.Context files = org.robolectric.RuntimeEnvironment.getApplication();
-        androidx.preference.PreferenceManager.getDefaultSharedPreferences(files)
-            .edit().putBoolean("supernova_files_page", false).commit();
         try {
             Picasso.get();
         } catch (IllegalStateException e) {
@@ -207,14 +203,9 @@ public class PreviewPagesTest {
                     Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50));
                 }
                 if (tab == 3) {
-                    assertNotNull(nav.findViewWithTag("network.landing"));
-                    for (int n = 0; n < 6; n++) {
-                        View card = nav.findViewWithTag("network.card." + n);
-                        assertNotNull(card);
-                        assertTrue(card.getWidth() > 0);
-                        assertTrue(card.getHeight() > 0);
-                    }
-                    assertNull(findText(nav, "Quick Actions"));
+                    View firstTab = nav.findViewWithTag("semantic:tabs.0");
+                    assertNotNull("Files opens on its tabs", firstTab);
+                    assertTrue(firstTab.getWidth() > 0 && firstTab.getHeight() > 0);
                 }
 
                 decorateCards(nav);

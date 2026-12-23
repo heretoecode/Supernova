@@ -18,7 +18,6 @@ import com.archos.mediaprovider.video.ScanSchedulePolicy;
 import com.archos.mediascraper.AutoScrapeService;
 import java.lang.reflect.Method;
 import java.util.List;
-import java.util.UUID;
 import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.After;
@@ -74,23 +73,8 @@ public class PreviewScanLifecycleTest
         return context;
     }
 
-    @Test public void libraryControlIncludesLocalProgressButNetworkControlStaysNetworkOnly()
-    {
-        Context context = RuntimeEnvironment.getApplication();
-        PreviewLocalScanState.accept(context, new Intent()
-                                                  .putExtra("batch_id", UUID.randomUUID().toString())
-                                                  .putExtra("mode", "full")
-                                                  .putExtra("phase", "complete")
-                                                  .putExtra("checked", 23L));
-        assertTrue(PreviewNetworkWorkspace.scanStatus(context, true).contains("23 media rows checked"));
-        assertFalse(PreviewNetworkWorkspace.scanStatus(context, false).contains("23 media rows checked"));
-    }
-
     @Before public void registerReceiverForThisTestApplication()
     {
-        android.content.Context files = org.robolectric.RuntimeEnvironment.getApplication();
-        androidx.preference.PreferenceManager.getDefaultSharedPreferences(files)
-            .edit().putBoolean("supernova_files_page", false).commit();
         // Robolectric replaces the Application/registered receivers between tests;
         // the production process-wide installation guard otherwise retains the old registration.
         ReflectionHelpers.setStaticField(PreviewLibraryScan.class, "installed", false);

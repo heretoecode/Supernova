@@ -67,7 +67,6 @@ public class Review01572FilesTest
         File drive = drive();
         PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication())
             .edit()
-            .putBoolean("supernova_files_page", true)
             .commit();
         try
         {
@@ -403,7 +402,6 @@ public class Review01572FilesTest
         }
         PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication())
             .edit()
-            .putBoolean("supernova_files_page", true)
             .putBoolean("files_browse_all", true)
             .commit();
         try

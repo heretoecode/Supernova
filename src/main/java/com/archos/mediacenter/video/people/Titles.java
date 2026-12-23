@@ -15,6 +15,9 @@ import java.util.Locale;
 /** What a title is called where users and tags are kept: tags belong to the film or the whole show. */
 public final class Titles
 {
+    static final String FILM = "tmdb:movie:";
+    static final String SHOW = "tmdb:tv:";
+
     private Titles()
     {
     }
@@ -87,20 +90,20 @@ public final class Titles
     {
         if (online > 0)
         {
-            return "tmdb:tv:" + online;
+            return SHOW + online;
         }
         return name == null || name.trim().isEmpty() ? null : "show:" + name.trim().toLowerCase(Locale.ROOT);
     }
 
     public static String movie(long online, String path)
     {
-        return online > 0 ? "tmdb:movie:" + online : ViewingHistory.identity(false, null, -1, -1, path);
+        return online > 0 ? FILM + online : ViewingHistory.identity(false, null, -1, -1, path);
     }
 
     /** True for a whole show. */
     public static boolean show(String title)
     {
-        return title != null && (title.startsWith("tmdb:tv:") || title.startsWith("show:"));
+        return title != null && (title.startsWith(SHOW) || title.startsWith("show:"));
     }
 
     private static long number(String text)

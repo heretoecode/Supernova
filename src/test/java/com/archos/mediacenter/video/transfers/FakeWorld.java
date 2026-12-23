@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** A made-up network, drive, library and TV for the queue's tests. */
 final class FakeWorld implements Surroundings
@@ -28,6 +29,10 @@ final class FakeWorld implements Surroundings
     volatile boolean companionsFail;
     volatile boolean deleteFails;
     volatile long free = 500 * GB;
+    /** The room in one folder, where it isn't the same as everywhere. */
+    final Map<String, Long> roomAt = new ConcurrentHashMap<>();
+    /** The folders whose drive is pulled out. */
+    final java.util.Set<String> awayAt = ConcurrentHashMap.newKeySet();
     volatile long total = 1000 * GB;
     volatile long now = 1_000_000;
     volatile int hour = 3;
@@ -36,10 +41,14 @@ final class FakeWorld implements Surroundings
     volatile long dropsAfter = -1;
     /** Reading waits here while it is closed, so a test can look at a copy that is running. */
     volatile boolean gateOpen = true;
+    /** The gate closes by itself after this many bytes, once. */
+    volatile long gateClosesAfter = -1;
     volatile Listed listed = Listed.MATCHED;
     /** Something that happens while the library is asked about a copy, or while a drive's room is looked at: once. */
     volatile Runnable whileAdopting;
     volatile Runnable whileLookingAtTheDrive;
+    /** Something that happens between a copy being started and the old unfinished ones being cleared away: once. */
+    volatile Runnable onceStarted;
     volatile boolean awake;
     volatile long nextTry;
 
@@ -122,6 +131,11 @@ final class FakeWorld implements Surroundings
 
         @Override public synchronized int read(byte[] into, int offset, int length)
         {
+            if (gateClosesAfter >= 0 && pos >= gateClosesAfter)
+            {
+                gateClosesAfter = -1;
+                gateOpen = false;
+            }
             while (!gateOpen)
             {
                 try
@@ -147,7 +161,8 @@ final class FakeWorld implements Surroundings
         Runnable happens = whileLookingAtTheDrive;
         whileLookingAtTheDrive = null;
         run(happens);
-        return driveAway ? null : new Drive(free, total);
+        boolean away = driveAway || awayAt.contains(folder.getPath());
+        return away ? null : new Drive(roomAt.getOrDefault(folder.getPath(), free), total);
     }
 
     private static void run(Runnable happens)
@@ -186,6 +201,12 @@ final class FakeWorld implements Surroundings
     {
         awake = running;
         nextTry = next;
+        if (running)
+        {
+            Runnable happens = onceStarted;
+            onceStarted = null;
+            run(happens);
+        }
     }
 
     @Override public void event(String name, Object... facts)

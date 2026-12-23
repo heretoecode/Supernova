@@ -10,7 +10,6 @@ import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import com.archos.mediacenter.video.leanback.details.PreviewMoviePage;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
 import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
-import com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Future;

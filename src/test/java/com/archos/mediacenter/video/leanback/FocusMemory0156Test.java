@@ -22,9 +22,6 @@ public class FocusMemory0156Test
 {
     @org.junit.Before
     public void oldFilesPage() {
-        android.content.Context files = org.robolectric.RuntimeEnvironment.getApplication();
-        androidx.preference.PreferenceManager.getDefaultSharedPreferences(files)
-            .edit().putBoolean("supernova_files_page", false).commit();
     }
 
     @Test
@@ -39,36 +36,6 @@ public class FocusMemory0156Test
             pages.setTab(1);
             pages.setTab(0);
             assertEquals(2, (int) ReflectionHelpers.getField(pages, "featuredIndex"));
-        } finally {
-            host.pause().stop().destroy();
-        }
-    }
-
-    @Test
-    public void networkSectionReturnsToTheLastRowAfterTheTopBar()
-    {
-        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
-        try {
-            var browser = new com.archos.mediacenter.video.leanback.filebrowsing.UniversalFileBrowser(host.get());
-            host.get().setContentView(browser);
-            browser.networkWorkspace();
-            ReflectionHelpers.callInstanceMethod(browser, "openLandingCard",
-                ReflectionHelpers.ClassParameter.from(int.class, 4));
-            PreviewPagesTest.layout(browser);
-            // A section's rows and buttons are remembered; the top bar keeps its own focus.
-            java.util.List<View> targets = new java.util.ArrayList<>();
-            for (String name : new String[] {"items", "actions"}) {
-                android.view.ViewGroup group = ReflectionHelpers.getField(browser, name);
-                for (View target : group.getFocusables(View.FOCUS_FORWARD))
-                    if (target != group && target.isShown() && target.isEnabled())
-                        targets.add(target);
-            }
-            org.junit.Assert.assertTrue(targets.size() > 1);
-            View previous = targets.get(targets.size() - 1);
-            org.junit.Assert.assertTrue(previous.requestFocus());
-            browser.focusOverview();
-            org.junit.Assert.assertSame(previous, browser.findFocus());
-            browser.close();
         } finally {
             host.pause().stop().destroy();
         }

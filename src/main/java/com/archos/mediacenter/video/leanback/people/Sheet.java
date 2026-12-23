@@ -5,12 +5,10 @@ import android.content.Context;
 import android.graphics.Color;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.archos.mediacenter.video.leanback.FloatingPanel;
 import com.archos.mediacenter.video.leanback.PreviewTextInput;
-import com.archos.mediacenter.video.leanback.SupernovaStyle;
 
 import java.util.function.Consumer;
 

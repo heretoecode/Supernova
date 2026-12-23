@@ -17,7 +17,6 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.squareup.picasso.Picasso;
-import java.text.SimpleDateFormat;
 import java.util.*;
 
 /** Shared library table. All values come from the background-built database snapshot. */

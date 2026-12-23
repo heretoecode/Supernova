@@ -2,9 +2,7 @@ package com.archos.mediacenter.video.leanback;
 import android.app.Application;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Rect;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Looper;
 import android.text.format.Formatter;
@@ -18,7 +16,6 @@ import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.NonIndexedVideo;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.leanback.details.*;
-import com.archos.mediacenter.video.leanback.filebrowsing.UniversalFileBrowser;
 import com.archos.mediascraper.EpisodeTags;
 import com.archos.mediascraper.ScraperTrailer;
 import com.archos.mediascraper.ShowTags;
@@ -56,7 +53,7 @@ public class PreviewMoviePageTest {
     }
 
     @Test
-    public void detailsPeopleAreReadOnlyWhileBrowserRetainsWhiteFocus() {
+    public void detailsPeopleAreReadOnly() {
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page =
@@ -69,12 +66,6 @@ public class PreviewMoviePageTest {
                 ReflectionHelpers.ClassParameter.from(String.class, "Role"));
             assertFalse(people.getChildAt(0).isFocusable());
             assertNull(people.getChildAt(0).getBackground());
-            var browser = new UniversalFileBrowser(host.get());
-            Drawable navigation =
-                browser.findViewWithTag("semantic:network.category.overview").getBackground();
-            navigation.setState(new int[] {android.R.attr.state_focused});
-            assertEquals("browser keeps a focus outline, now the shared white one", Color.WHITE,
-                         ((SupernovaStyle.Box)navigation.getCurrent()).edge());
         } finally {
             host.pause().stop().destroy();
         }

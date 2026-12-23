@@ -11,11 +11,9 @@ import androidx.leanback.widget.*;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.foundation.BundledNoticeReader;
 import com.archos.mediacenter.video.foundation.FoundationAboutWorkspace;
-import com.archos.mediacenter.video.leanback.adapter.object.Box;
 import com.archos.mediacenter.video.leanback.details.*;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
-import com.archos.mediacenter.video.leanback.filebrowsing.UniversalFileBrowser;
 import com.archos.mediacenter.video.player.PlayerController;
 import com.archos.mediacenter.video.utils.VideoMetadata;
 import com.archos.medialib.IMediaPlayer;
@@ -355,43 +353,6 @@ public class Supernova138UiTest {
     }
 
     @Test
-    public void breadcrumbUpdatesCannotStealLeftDeviceFocusAndAllFilesActuallyToggles() {
-        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
-        try {
-            var browser = new UniversalFileBrowser(host.get());
-            host.get().setContentView(browser);
-            List<Box> volumes = new ArrayList<>();
-            for (int n = 0; n < 10; n++) {
-                var box = new Box(
-                    Box.ID.USB, "USB " + n, 0, "/storage/usb" + n);
-                volumes.add(box);
-            }
-            browser.locations(volumes, Collections.emptyList(), Collections.emptyList(), s -> {
-            });
-            PreviewPagesTest.layout(browser);
-            View local = browser.findViewWithTag("semantic:network.category.local_storage");
-            local.requestFocus();
-            local.performClick();
-            PreviewPagesTest.layout(browser);
-            for (int n = 0; n < 10; n++) {
-                browser.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN));
-                Shadows.shadowOf(Looper.getMainLooper()).idle();
-                PreviewPagesTest.layout(browser);
-                assertEquals("storage:file:///storage/usb" + n, browser.findFocus().getTag());
-            }
-            TextView toggle = browser.findViewWithTag("browser.all_files");
-            assertNotNull(toggle);
-            toggle.performClick();
-            assertTrue(toggle.getText().toString().endsWith("On"));
-            toggle.performClick();
-            assertTrue(toggle.getText().toString().endsWith("Off"));
-            browser.close();
-        } finally {
-            host.pause().stop().destroy();
-        }
-    }
-
-    @Test
     public void settingsBottomRowsAndActualFirstLicenceRemainReachable() throws Exception {
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
@@ -474,27 +435,6 @@ public class Supernova138UiTest {
                     return found;
             }
         return null;
-    }
-
-    @Test
-    public void overviewScanTextIsReadOnlyAndContained() {
-        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
-        try {
-            var browser = new UniversalFileBrowser(host.get());
-            host.get().setContentView(browser);
-            PreviewPagesTest.layout(browser);
-            TextView scan = ReflectionHelpers.getField(browser, "scanOverview");
-            assertFalse(scan.isFocusable());
-            View centre = ReflectionHelpers.getField(browser, "centre");
-            assertTrue(
-                "Read-only Overview has no centre focus stop", centre.getFocusables(View.FOCUS_FORWARD).isEmpty());
-            Rect visible = new Rect();
-            assertTrue(scan.getGlobalVisibleRect(visible));
-            assertTrue(visible.bottom <= browser.getHeight());
-            browser.close();
-        } finally {
-            host.pause().stop().destroy();
-        }
     }
 
     @Test

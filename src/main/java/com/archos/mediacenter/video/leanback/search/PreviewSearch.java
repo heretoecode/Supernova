@@ -19,8 +19,6 @@ import android.widget.*;
 import androidx.recyclerview.widget.*;
 import androidx.leanback.widget.Presenter;
 import com.archos.mediacenter.video.R;
-import com.archos.mediacenter.video.player.PlayerActivity;
-import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediacenter.video.browser.adapters.mappers.TvshowCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;

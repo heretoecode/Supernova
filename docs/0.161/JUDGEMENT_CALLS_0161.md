@@ -90,6 +90,7 @@ changes.
     very large studio never makes one.
 15. "Only Alex watches this" isn't suggested for the device's default user, who watches most things alone.
 16. A Fix match copies users and tags to the new title; the old name keeps them, should the match be put back.
+    *(Replaced in 0.161.1, R349: they go with the match, and come back when it is put back.)*
 17. In select mode, "Select all" turns into "Untick all"; holding OK does nothing there. It is also in list view's
     toolbar.
 18. The Tags list says "3 of 8" beside a tag only some of the ticked titles have.

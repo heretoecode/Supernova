@@ -8,10 +8,8 @@ import static org.junit.Assert.assertTrue;
 import android.app.Application;
 import android.content.Context;
 import android.database.Cursor;
-import android.net.Uri;
 import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.data.LibraryRows;
-import com.archos.mediacenter.video.leanback.filebrowsing.LibraryFileLookup;
 import com.archos.mediascraper.EpisodeTags;
 import com.archos.mediascraper.ShowTags;
 import java.io.IOException;
@@ -133,7 +131,6 @@ public class R19LoaderAuditTest
                     LibraryRows.episodes(42, 3),
                     LibraryRows.nextEpisode(new EpisodeTags(new ShowTags(), 2, 5)),
                     LibraryRows.inFolder("/storage/fixture/Films"),
-                    LibraryFileLookup.plain(Uri.parse("file:///storage/fixture/Films")),
                     LibraryRows.file("/storage/fixture/Films/Film.mkv")})
                 {
                     Cursor cursor = query.read(context);

@@ -210,6 +210,12 @@ and backup-nas.local found on the network; empty folders; long file and title na
     all 24 episodes · 6 not in your library"; an episode's row shows its description (no Match Preview pop-up).
   - **From a library page or Details:** a show matches the whole show (every episode in one go), a film the film. A
     single episode is matched from Files or on that episode's own menu. After a match, the Undo notice (RULES §7b).
+  - **Typing slips (RULES §15; 0.161.1, R350):** when TMDB knows nothing of the words as typed, the title one letter
+    away is looked for and searched instead, with the year or the episode number typed beside it. A TVDB or Trakt number
+    typed as `tvdb:81189` or `trakt:movie:<its name there>` finds its title. The page looks the same, and words that
+    find something are never second-guessed.
+  - **Whose it is stays (0.161.1, R349):** a corrected match takes the title's users, tags and what its folders gave it
+    along to the new title, and Put back brings them back.
 - **Scan details** (`tv/24`), a whole page, "Library Care › Recent scans › Seedbox  Today 18:28":
   - **Summary** (read-only): When (what started it; "Today 18:24 – 18:28 · 4 min 8 s") · Folders looked in ("2 of 3 ·
     1 held back") · Files listed · Result ("3 new · 1 updated · 1 missing · 1 not matched").

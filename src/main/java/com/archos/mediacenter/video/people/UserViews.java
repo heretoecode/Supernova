@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
+import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
@@ -138,24 +139,36 @@ public final class UserViews
         }
     }
 
-    private static void follow(People people, Snapshot whole)
+    /** Each matched file is asked for its old name once, until something is given or taken again. */
+    private static synchronized void follow(People people, Snapshot whole)
     {
+        int state = people.version();
+        Set<Long> known = people.followedAt == state ? people.followed : Collections.emptySet();
         Set<String> seen = new HashSet<>();
+        Set<Long> followed = new HashSet<>();
         Map<String, String> matched = new LinkedHashMap<>();
         for (Entry entry : whole.technical)
         {
-            String title = Titles.of(entry);
-            if (entry.onlineId <= 0 || title == null)
+            String title = entry.onlineId > 0 && entry.media instanceof Video ? Titles.of(entry) : null;
+            if (title == null)
+            {
+                continue;
+            }
+            long file = ((Video) entry.media).getId();
+            followed.add(file);
+            if (known.contains(file))
             {
                 continue;
             }
             String before = entry.media instanceof Episode ? Titles.show(0, ((Episode) entry.media).getShowName())
                                                            : Titles.movie(0, entry.path);
-            if (seen.add(before) && !before.equals(title) && people.has(before))
+            if (before != null && seen.add(before) && !before.equals(title) && people.knows(before))
             {
                 matched.put(before, title);
             }
         }
+        people.followed = followed;
+        people.followedAt = matched.isEmpty() ? state : 0;
         people.moved(matched);
     }
 

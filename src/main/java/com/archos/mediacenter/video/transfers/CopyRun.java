@@ -44,14 +44,20 @@ final class CopyRun extends Thread implements FileCopier.Gate
         this.world = world;
     }
 
-    /** Stop where you are. The first thing asked stands. */
+    /** Stop where you are. The first thing the owner asked stands, except that Cancel is always heard. */
     void ask(Transfers.Asked what)
     {
-        if (asked == Transfers.Asked.NOTHING || what == Transfers.Asked.CANCEL)
+        if (!ownerSaid() || what == Transfers.Asked.CANCEL)
         {
             asked = what;
         }
         interrupt();
+    }
+
+    /** Asked to stop, though it may not have stopped yet. */
+    boolean stops()
+    {
+        return asked != Transfers.Asked.NOTHING;
     }
 
     @Override public void run()
@@ -85,10 +91,14 @@ final class CopyRun extends Thread implements FileCopier.Gate
         }
     }
 
-    /** The owner pressed Pause or Cancel: that stands, whatever else happens to the copy at that moment. */
+    /**
+     * The owner pressed Pause or Cancel, or chose another folder: that stands, whatever else happens to the copy at
+     * that moment.
+     */
     private boolean ownerSaid()
     {
-        return asked == Transfers.Asked.PAUSE || asked == Transfers.Asked.CANCEL;
+        return asked == Transfers.Asked.PAUSE || asked == Transfers.Asked.CANCEL
+            || asked == Transfers.Asked.ELSEWHERE;
     }
 
     /** Asked to stand aside for a scan or for playback: it waits its turn again. */
@@ -243,7 +253,14 @@ final class CopyRun extends Thread implements FileCopier.Gate
         synchronized (NAMING)
         {
             named = FileCopier.free(folder, transfer.name);
-            transfer.file = named.getPath();
+            synchronized (queue)
+            {
+                if (ownerSaid())
+                {
+                    return;
+                }
+                transfer.file = named.getPath();
+            }
             // Written down first: a power cut between the two must not bring the whole file again.
             queue.keep();
             try
@@ -425,6 +442,10 @@ final class CopyRun extends Thread implements FileCopier.Gate
     /** The drive wouldn't take it: gone, full, too small a drive format, or closed to Supernova. */
     private void refused(FileCopier.WriteFailure failure)
     {
+        if (asked == Transfers.Asked.ELSEWHERE)
+        {
+            return;
+        }
         Surroundings.Drive drive = world.drive(new File(transfer.root));
         if (drive == null)
         {

@@ -17,7 +17,6 @@ package com.archos.mediacenter.video.leanback.scrapping;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 
@@ -30,6 +29,8 @@ import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewMatchSearch;
 import com.archos.mediacenter.video.leanback.PreviewOperationDialog;
+import com.archos.mediacenter.video.metadata.ForgivingMatchSearch;
+import com.archos.mediacenter.video.people.Rematch;
 import com.archos.mediacenter.video.utils.DirectEpisodeLookup;
 import com.archos.mediacenter.video.utils.DirectMovieLookup;
 import com.archos.mediacenter.video.utils.backup.MediaMatchManualChanges;
@@ -45,6 +46,7 @@ import com.archos.mediascraper.ScrapeStatus;
 import com.archos.mediascraper.Scraper;
 import com.archos.mediascraper.SearchResult;
 import com.archos.mediascraper.ShowTags;
+import com.archos.mediascraper.preprocess.MovieSearchInfo;
 import com.archos.mediascraper.preprocess.SearchInfo;
 import com.archos.mediascraper.preprocess.SearchPreprocessor;
 import com.archos.mediascraper.preprocess.TvShowSearchInfo;
@@ -241,11 +243,36 @@ public class FixMatchTitleFragment extends FixMatchFragment {
         }
         mSearchInfo.setUserInput(text);
         ScrapeSearchResult result = mScraper.getAllMatches(mSearchInfo);
+        if (foundNothing(result))
+            result = meant(text, result);
         result = withNumberedTitle(result);
         if (result.isOkay() && result.results != null && result.results.size() > SEARCH_RESULT_MAX_ITEMS) {
             result.results.subList(SEARCH_RESULT_MAX_ITEMS, result.results.size()).clear();
         }
         return result;
+    }
+
+    /** RULES §15: nothing under the words as typed, so the title that was meant is looked for in the same way. */
+    private ScrapeSearchResult meant(String text, ScrapeSearchResult nothing) {
+        SearchInfo asked = SearchPreprocessor.instance().reParseInfo(mSearchInfo);
+        TvShowSearchInfo show = asked instanceof TvShowSearchInfo ? (TvShowSearchInfo) asked : null;
+        MovieSearchInfo movie = asked instanceof MovieSearchInfo ? (MovieSearchInfo) asked : null;
+        boolean number = ForgivingMatchSearch.isNumber(text);
+        String words = number ? text : show != null ? show.getShowName() : movie != null ? movie.getName() : text;
+        MeantTitle meant = MeantTitle.by(words, show != null ? "tv" : "movie", meantFrom);
+        if (meant == null)
+            return nothing;
+        if (number && show == null) {
+            try {
+                return DirectMovieLookup.find(
+                    requireContext().getApplicationContext(), String.valueOf(meant.tmdb), mVideo.getFileUri());
+            } catch (Exception failed) {
+                return new ScrapeSearchResult(Collections.emptyList(), false, ScrapeStatus.ERROR, failed);
+            }
+        }
+        String year = movie == null || movie.getYear() == null ? "" : " " + movie.getYear();
+        mSearchInfo.setUserInput(meant.title + (show == null ? year : " " + show.getEpisodeCode()));
+        return mScraper.getAllMatches(mSearchInfo);
     }
 
     @Override
@@ -372,7 +399,7 @@ public class FixMatchTitleFragment extends FixMatchFragment {
 
     static void persistAcceptedMatch(Context context, BaseTags tags, long videoId) throws IOException {
         MediaMatchManualChanges.mark(context, videoId);
-        if (tags.save(context, videoId) < 0)
+        if (!Rematch.save(context, videoId, () -> tags.save(context, videoId) >= 0))
             throw new IOException("Metadata persistence failed");
         context.getSharedPreferences(SupernovaLibraryPolicy.HEALTH, 0)
             .edit()

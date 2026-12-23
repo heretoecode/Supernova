@@ -14,6 +14,7 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import com.archos.mediacenter.video.leanback.PreviewMatchSearch;
 import com.archos.mediacenter.video.leanback.TopNavigation;
+import com.archos.mediacenter.video.metadata.ForgivingMatchSearch;
 import com.archos.mediascraper.BaseTags;
 import com.archos.mediascraper.EpisodeTags;
 import com.archos.mediascraper.ScrapeSearchResult;
@@ -35,6 +36,8 @@ public abstract class FixMatchFragment extends Fragment {
     protected static final int SEARCH_RESULT_MAX_ITEMS = 10;
 
     Scraper mScraper;
+    /** Where what was meant is looked for, once the words as typed find nothing. */
+    ForgivingMatchSearch.Gateway meantFrom;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final List<BaseTags> matches = new ArrayList<>();
     private Work fileWork;
@@ -96,6 +99,7 @@ public abstract class FixMatchFragment extends Fragment {
     public void onCreate(Bundle state) {
         super.onCreate(state);
         mScraper = new Scraper(getActivity());
+        meantFrom = MeantTitle.online(requireContext());
     }
 
     @Override
@@ -211,6 +215,12 @@ public abstract class FixMatchFragment extends Fragment {
                     page.unavailable();
             });
         });
+    }
+
+    /** TMDB answered, and knows nothing of it: not the same as no answer. */
+    static boolean foundNothing(ScrapeSearchResult result) {
+        return result != null && (result.isOkay() || result.status == ScrapeStatus.NOT_FOUND)
+            && (result.results == null || result.results.isEmpty());
     }
 
     /** Shows what was found; each match joins the list as its details arrive. */

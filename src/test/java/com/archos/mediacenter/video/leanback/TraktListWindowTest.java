@@ -12,7 +12,6 @@ import android.content.SharedPreferences;
 import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.preference.PreferenceManager;

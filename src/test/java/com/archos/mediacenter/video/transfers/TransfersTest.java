@@ -103,6 +103,18 @@ public final class TransfersTest
         return null;
     }
 
+    private static void nap()
+    {
+        try
+        {
+            Thread.sleep(10);
+        }
+        catch (InterruptedException called)
+        {
+            throw new IllegalStateException(called);
+        }
+    }
+
     private static void until(String what, BooleanSupplier done) throws InterruptedException
     {
         long end = System.nanoTime() + 20_000_000_000L;
@@ -215,6 +227,107 @@ public final class TransfersTest
         untilState("1", State.FINISHED);
         assertTrue(new File(other, "The Salt Road.mkv").isFile());
         assertEquals("the usual folder stays as it was", movies, settings.folder(false));
+    }
+
+    /** The old folder is cleared just after the copy to the new one has begun: only its own things may go. */
+    @Test public void aCopySentElsewhereKeepsTheListOfItsPieces() throws Exception
+    {
+        byte[] film = world.put(FILM, (int) BlockLog.BLOCK * 2);
+        world.free = 50 * FakeWorld.GB;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.NEEDS_OK);
+        File other = folder.newFolder("Other");
+        world.roomAt.put(other.getPath(), 500 * FakeWorld.GB);
+        world.gateClosesAfter = BlockLog.BLOCK + 1_000_000;
+        world.onceStarted = () -> {
+            for (int wait = 0; wait < 500 && world.gateOpen; wait++)
+            {
+                nap();
+            }
+        };
+        queue.sendTo("1", other);
+        until("one piece is there and the second is coming", () -> !world.gateOpen);
+        until("the old folder has been cleared", () -> world.onceStarted == null);
+        clock.submit(() -> { }).get();
+        assertTrue("its pieces are still written down", new File(folder.getRoot(), "kept/1.blocks").isFile());
+        world.gateOpen = true;
+        untilState("1", State.FINISHED);
+        assertArrayEquals(film, Files.readAllBytes(new File(other, "The Salt Road.mkv").toPath()));
+        assertFalse("it came across once", told("transfer_check_failed", ""));
+    }
+
+    /** Room was made while the folders were looked through, so it had already gone on by itself. */
+    @Test public void aCopyThatWentOnByItselfStillGoesWhereItIsSent() throws Exception
+    {
+        byte[] film = world.put(FILM, SMALL);
+        world.free = 50 * FakeWorld.GB;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.NEEDS_OK);
+        world.gateOpen = false;
+        world.free = 500 * FakeWorld.GB;
+        queue.lookRoundSoon();
+        untilState("1", State.COPYING);
+        File other = folder.newFolder("Other");
+        queue.sendTo("1", other);
+        assertEquals("it doesn't show as copying to where it no longer goes", State.WAITING, look("1").state);
+        world.gateOpen = true;
+        untilState("1", State.FINISHED);
+        assertArrayEquals(film, Files.readAllBytes(new File(other, "The Salt Road.mkv").toPath()));
+        until("nothing is left in the first folder", () -> movies.list().length == 0);
+    }
+
+    @Test public void sentAwayAndBackAgainItIsStillWhole() throws Exception
+    {
+        byte[] film = world.put(FILM, SMALL);
+        world.gateOpen = false;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.COPYING);
+        File other = folder.newFolder("Other");
+        queue.sendTo("1", other);
+        queue.sendTo("1", movies);
+        world.gateOpen = true;
+        untilState("1", State.FINISHED);
+        assertArrayEquals(film, Files.readAllBytes(new File(movies, "The Salt Road.mkv").toPath()));
+        assertEquals(1, movies.list().length);
+        assertEquals("nothing went to the other one", 0, other.list().length);
+    }
+
+    @Test public void oneThatIsAllThereAlreadyStaysWhereItIs() throws Exception
+    {
+        world.put(FILM, SMALL);
+        queue.add(copy("1", FILM, "The Salt Road"));
+        untilState("1", State.FINISHED);
+        File other = folder.newFolder("Other");
+        queue.sendTo("1", other);
+        clock.submit(() -> { }).get();
+        assertEquals(State.FINISHED, look("1").state);
+        assertEquals("Play still finds it", new File(movies, "The Salt Road.mkv").getPath(), look("1").file);
+        assertEquals(movies.getPath(), look("1").root);
+    }
+
+    /** A drive pulled out, its copy cancelled, the drive put back: the unfinished copy is hidden, so it must go. */
+    @Test public void whatIsLeftOnADriveThatIsAwayGoesOnceItIsBack() throws Exception
+    {
+        world.put(FILM, SMALL);
+        world.gateClosesAfter = 0;
+        queue.add(copy("1", FILM, "The Salt Road"));
+        until("it has begun", () -> !world.gateOpen && movies.list().length == 1);
+        File pulledOut = new File(folder.getRoot(), "pulled out");
+        world.awayAt.add(movies.getPath());
+        assertTrue(movies.renameTo(pulledOut));
+        queue.cancel("1");
+        world.gateOpen = true;
+        until("it stopped", () -> !world.awake);
+        world.now += Transfers.UNDO_MS + 1;
+        queue.lookRoundSoon();
+        clock.submit(() -> { }).get();
+        stop();
+        start();
+        assertTrue(pulledOut.renameTo(movies));
+        assertEquals("the unfinished copy came back with its drive", 1, movies.list().length);
+        world.awayAt.clear();
+        queue.lookRoundSoon();
+        until("it is cleared away", () -> movies.list().length == 0);
     }
 
     @Test public void aScanGoesFirstAndTheCopyGoesOnAfterwards() throws Exception

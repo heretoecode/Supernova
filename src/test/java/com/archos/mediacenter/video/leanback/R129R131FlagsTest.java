@@ -1,7 +1,6 @@
 package com.archos.mediacenter.video.leanback;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
 import android.content.Context;

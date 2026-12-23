@@ -32,6 +32,9 @@ back and goes on from there once there is room. A file still being written on it
 is ("still being written, tries again by itself"). No copy waits longer than ten minutes for its next try. A long list
 shows its first 40 rows, then "and 262 more, as these are done". Unfinished copies nothing knows of any more are
 cleared away once, when the list of copies had to start afresh.
+**0.161.1 (R351):** Choose another folder stops the copy where it is, then goes on in the new folder; the list of its
+checked pieces stays with it. A copy that is all here already and only being put in its place stays there. An unfinished
+copy on a drive that isn't there now is cleared away once the drive is back.
 **Technical check before building:** copies while the Shield is in standby (may need a keep-awake while copying).
 **Checked 22 Dec 2026:** a foreground job and a wake lock while copies run; findings in `docs/0.161/DONE_CHECKLIST.md`.
 

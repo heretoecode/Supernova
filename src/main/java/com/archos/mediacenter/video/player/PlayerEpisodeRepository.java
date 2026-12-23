@@ -9,7 +9,6 @@ import com.archos.mediacenter.video.leanback.PreviewVariants;
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
-import com.archos.mediaprovider.video.PersonalVideoActions;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import java.util.ArrayList;

@@ -57,16 +57,6 @@ public class BrowserSelectionTest {
         assertTrue(saved.getBoolean("supernova_library_policy_initialized", false));
     }
     @Test
-    public void deepBreadcrumbsRetainEveryAncestorIncludingRoot() {
-        String path = "smb://nas";
-        for (int i = 0; i < 50; i++)
-            path += "/folder" + i;
-        List<Uri> ancestors = UniversalFileBrowser.ancestors(Uri.parse(path));
-        assertEquals(51, ancestors.size());
-        assertEquals("smb://nas/", ancestors.get(0).toString());
-        assertEquals(path, ancestors.get(50).toString());
-    }
-    @Test
     public void inventoryRefreshDoesNotUndoAnUnsavedRootRemoval() {
         BrowserSelection selection = new BrowserSelection(Set.of("smb://nas/Movies"), Set.of());
         selection.remove(Uri.parse("smb://nas/Movies"));

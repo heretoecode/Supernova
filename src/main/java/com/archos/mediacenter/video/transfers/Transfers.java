@@ -38,6 +38,8 @@ public final class Transfers
         NOTHING,
         PAUSE,
         CANCEL,
+        /** Stop: it goes to another folder. */
+        ELSEWHERE,
         /** Stand aside for a scan or for playback; go on by itself afterwards. */
         STAND_ASIDE
     }
@@ -138,10 +140,6 @@ public final class Transfers
             lookedThrough.addAll(kept.lookedThrough);
             boostAll |= kept.boostAll;
             ready = true;
-        }
-        for (String path : kept.leftovers.keySet())
-        {
-            clear(path);
         }
         changed(true);
         lookRound();
@@ -398,7 +396,7 @@ public final class Transfers
     /** Resume after Pause, or Try again after it stopped. */
     public void go(String id)
     {
-        change(id, Transfers::waitAgain);
+        change(id, this::goOn);
     }
 
     /** Copy anyway: less room is kept free, this once. */
@@ -406,27 +404,55 @@ public final class Transfers
     {
         change(id, transfer -> {
             transfer.allowed = true;
-            waitAgain(transfer);
+            goOn(transfer);
         });
     }
 
-    /** Choose another folder: this copy goes there. What was copied to the old place is cleared away. */
+    /**
+     * Choose another folder: this copy goes there. What was copied to the old place is cleared away. It may have gone
+     * on by itself while the folders were looked through: then it stops there first, and one that already has its
+     * name stays where it is.
+     */
     public void sendTo(String id, File root)
     {
         change(id, transfer -> {
+            CopyRun run = running.get(id);
+            if (!transfer.unfinished() || transfer.state == Transfer.State.MATCHING
+                || run != null && !transfer.file.isEmpty())
+            {
+                return;
+            }
             if (root.getPath().equals(transfer.root))
             {
-                waitAgain(transfer);
+                goOn(transfer);
                 return;
+            }
+            if (run != null)
+            {
+                run.ask(Asked.ELSEWHERE);
             }
             leftovers.put(part(transfer).getPath(), transfer.root);
             cancelled.put(part(transfer).getPath(), world.now());
             store.log(id).delete();
             transfer.root = root.getPath();
+            transfer.file = "";
             transfer.done = 0;
             transfer.allowed = false;
+            // Back to a folder it was sent away from: what lies there is its own again.
+            leftovers.remove(part(transfer).getPath());
+            cancelled.remove(part(transfer).getPath());
             waitAgain(transfer);
         });
+    }
+
+    /** It waits for its turn again, unless a run is at it already. */
+    private void goOn(Transfer transfer)
+    {
+        CopyRun run = running.get(transfer.id);
+        if (run == null || run.stops())
+        {
+            waitAgain(transfer);
+        }
     }
 
     public void boost(String id, boolean on)
@@ -552,13 +578,7 @@ public final class Transfers
             boolean scanning = world.scanning();
             boolean watching = world.watching();
             slowForThisWatch &= watching || asksBeforePlaying();
-            for (Map.Entry<String, Long> old : cancelled.entrySet())
-            {
-                if (old.getValue() <= now)
-                {
-                    clearNow.add(old.getKey());
-                }
-            }
+            clearNow.addAll(toClear(now));
             for (Transfer transfer : new ArrayList<>(queue))
             {
                 if (transfer.state == Transfer.State.NEEDS_OK && fitsNow(transfer))
@@ -619,6 +639,30 @@ public final class Transfers
         {
             changed(true);
         }
+    }
+
+    /**
+     * The unfinished copies nobody can bring back any more. One that is still being written waits for its run to end,
+     * and one on a drive that isn't there waits for the drive.
+     */
+    private List<String> toClear(long now)
+    {
+        List<String> due = new ArrayList<>();
+        for (Map.Entry<String, String> left : leftovers.entrySet())
+        {
+            String path = left.getKey();
+            Long undoUntil = cancelled.get(path);
+            if (undoUntil != null && undoUntil > now || running.containsKey(idOf(path)))
+            {
+                continue;
+            }
+            cancelled.remove(path);
+            if (world.drive(new File(left.getValue())) != null)
+            {
+                due.add(path);
+            }
+        }
+        return due;
     }
 
     private void lookAgain()
@@ -698,6 +742,13 @@ public final class Transfers
         return new File(folder, "." + transfer.name + "." + transfer.id + ".copying");
     }
 
+    /** The copy's own number in an unfinished copy's name. */
+    private static String idOf(String part)
+    {
+        String[] name = new File(part).getName().split("\\.");
+        return name.length < 2 ? "" : name[name.length - 2];
+    }
+
     /** Clears away an unfinished copy of a cancelled transfer: only ever a file this queue made. */
     private void clear(String path)
     {
@@ -706,22 +757,32 @@ public final class Transfers
         {
             return;
         }
-        String[] name = part.getName().split("\\.");
-        store.log(name[name.length - 2]).delete();
-        boolean gone = !part.exists() || part.delete();
         String root;
         synchronized (this)
         {
-            cancelled.remove(path);
             root = leftovers.get(path);
-            if (gone)
+            if (root == null)
+            {
+                // Brought back with Undo a moment ago.
+                return;
+            }
+            if (find(idOf(path)) == null)
+            {
+                // One that was sent to another folder still needs its pieces written down: they are of the copy there.
+                store.log(idOf(path)).delete();
+            }
+        }
+        boolean gone = !part.exists() || part.delete();
+        if (gone)
+        {
+            synchronized (this)
             {
                 leftovers.remove(path);
             }
         }
         // The folders made for it go too, while they are empty: delete() refuses a folder with anything in it.
         File folder = part.getParentFile();
-        while (root != null && folder != null && folder.getPath().startsWith(root + "/") && folder.delete())
+        while (folder != null && folder.getPath().startsWith(root + "/") && folder.delete())
         {
             folder = folder.getParentFile();
         }
