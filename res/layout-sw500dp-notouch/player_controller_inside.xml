@@ -99,18 +99,6 @@
                 android:textColor="#ffffff"
                 android:textStyle="bold" />
 
-            <ProgressBar
-                android:id="@+id/seek_state"
-                style="?android:attr/progressBarStyleSmallTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentTop="true"
-                android:layout_alignParentRight="true"
-                android:layout_marginTop="2dip"
-                android:layout_marginRight="10dip"
-                android:layout_gravity="center"
-                android:visibility="gone" />
-
             <TextView
                 android:id="@+id/time"
                 android:layout_width="60dip"

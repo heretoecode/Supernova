@@ -7,6 +7,9 @@ import static org.mockito.Mockito.when;
 
 import android.app.Activity;
 import android.app.Application;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Looper;
 import android.view.LayoutInflater;
@@ -17,6 +20,7 @@ import android.widget.ProgressBar;
 
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
+import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
 import com.archos.mediacenter.video.leanback.PreviewPagesTest;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 
@@ -172,5 +176,38 @@ public class P64ControlsTest
         layout();
         assertTrue("the controls rode up", centre(seek) / (float)height < at - 0.1f);
         PreviewPagesTest.capture(root, "p64-controls-episodes-open");
+    }
+
+    /** R352 (mock-up `player/16-v7-controls-closed-loading`): the ring in the centre while the film waits. */
+    @Test
+    public void theRingTurnsInTheCentreWhileTheFilmWaits() throws Exception
+    {
+        ViewGroup screen = (ViewGroup)root;
+        PlaybackLoadingRing ring = new PlaybackLoadingRing(host.get(), screen.getChildAt(0));
+        layout();
+        assertEquals("nothing is awaited", View.GONE, ring.getVisibility());
+        ring.shown(true);
+        layout();
+        int size = Math.round(32 * density());
+        assertEquals("64 px at 1080p", size, ring.getWidth());
+        assertEquals(size, ring.getHeight());
+        assertEquals("the centre of the screen", root.getHeight() / 2, ring.getTop() + size / 2);
+        assertEquals(root.getWidth() / 2, ring.getLeft() + size / 2);
+        assertEquals("under everything that comes on top of the film", 0, screen.indexOfChild(ring));
+        assertTrue("the app's one ring", ring.getIndeterminateDrawable() instanceof DoubleRingDrawable);
+        Bitmap picture = Bitmap.createBitmap(root.getWidth(), root.getHeight(), Bitmap.Config.ARGB_8888);
+        root.draw(new Canvas(picture));
+        int white = 0;
+        for (int x = ring.getLeft(); x < ring.getRight(); x++)
+        {
+            for (int y = ring.getTop(); y < ring.getBottom(); y++)
+            {
+                white += Color.red(picture.getPixel(x, y)) > 200 ? 1 : 0;
+            }
+        }
+        assertTrue("two white rings are drawn: " + white, white > 500);
+        PreviewPagesTest.capture(root, "r352-player-waiting");
+        ring.shown(false);
+        assertEquals(View.GONE, ring.getVisibility());
     }
 }

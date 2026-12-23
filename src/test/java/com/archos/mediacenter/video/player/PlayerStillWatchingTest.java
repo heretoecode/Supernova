@@ -25,6 +25,7 @@ public class PlayerStillWatchingTest
     private static final class Fixture implements PlayerStillWatching.Question
     {
         boolean pending;
+        int hours;
         Boolean answer;
 
         @Override
@@ -56,6 +57,12 @@ public class PlayerStillWatchingTest
         public int episodes()
         {
             return 3;
+        }
+
+        @Override
+        public int quietHours()
+        {
+            return hours;
         }
     }
 
@@ -113,6 +120,33 @@ public class PlayerStillWatchingTest
             card.check();
             assertFalse(card.showing());
             assertNull(fixture.answer);
+        } finally {
+            card.stop();
+            host.pause().stop().destroy();
+        }
+    }
+
+    /** R355: it says why it asks; two hours without a press are no episodes in a row. */
+    @Test
+    public void theCardSaysHowLongNothingWasPressed()
+    {
+        ActivityController<Activity> host = Robolectric.buildActivity(Activity.class).setup();
+        Fixture fixture = new Fixture();
+        PlayerStillWatching card = new PlayerStillWatching(host.get(), fixture);
+        try {
+            fixture.pending = true;
+            for (int hours : new int[] {1, 2, 3})
+            {
+                fixture.hours = hours;
+                fixture.pending = true;
+                card.check();
+                String text = PlayerPartsStripTestText.of(
+                    host.get().findViewById(android.R.id.content).findViewWithTag(PlayerStillWatching.TAG));
+                String said = hours == 1 ? "for 1 hour." : "for " + hours + " hours.";
+                assertTrue(text, text.contains("Nothing has been pressed " + said));
+                assertFalse(text, text.contains("in a row"));
+                assertTrue(press(card, KeyEvent.KEYCODE_DPAD_CENTER));
+            }
         } finally {
             card.stop();
             host.pause().stop().destroy();

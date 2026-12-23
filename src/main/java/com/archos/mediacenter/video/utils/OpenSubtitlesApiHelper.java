@@ -259,35 +259,34 @@ public class OpenSubtitlesApiHelper {
         return false;
     }
 
-    public static synchronized void logout() throws IOException {
-        if (authenticated) {
-            try {
-                Request.Builder requestBuilder = new Request.Builder()
-                                                     .url(baseUrl + "logout")
-                                                     .delete()
-                                                     .addHeader(USER_AGENT, USER_AGENT_VALUE)
-                                                     .addHeader(AUTHORIZATION, "Bearer " + authToken);
-                //.addHeader(API_KEY, apiKey);
-                Request request = requestBuilder.build();
-                try (Response response = httpClient.newCall(request).execute()) {
-                    parseResponse(response);
-                    String responseBody = response.body().string();
-                    JSONObject jsonResponse = new JSONObject(responseBody);
-                    parseResult(jsonResponse);
-                    if (!response.isSuccessful()) {
-                        log.error("logout: response is not successful, error code={}", LAST_QUERY_RESULT);
-                    } else {
-                        if (log.isDebugEnabled())
-                            log.debug("logout: status={}", LAST_QUERY_RESULT);
-                    }
-                }
-            } catch (JSONException e) {
-                log.error("auth: caught JSONException");
-            }
+    /**
+     * Signs out (R354): the pass and the account are forgotten first, then OpenSubtitles is told, so that the pass
+     * ends there too. Not for the screen's own thread: a sign-in that is still going on is waited for.
+     */
+    public static void logout() {
+        Request farewell;
+        synchronized (OpenSubtitlesApiHelper.class) {
+            farewell = !authenticated ? null
+                                      : new Request.Builder()
+                                            .url(baseUrl + "logout")
+                                            .delete()
+                                            .addHeader(USER_AGENT, USER_AGENT_VALUE)
+                                            .addHeader(API_KEY, apiKey)
+                                            .addHeader(AUTHORIZATION, "Bearer " + authToken)
+                                            .build();
+            invalidToken();
+            authToken = null;
+            username = "";
+            password = "";
         }
-        authTokenValid = false;
-        authenticated = false;
-        authToken = null;
+        if (farewell == null)
+            return;
+        try (Response response = httpClient.newCall(farewell).execute()) {
+            if (!response.isSuccessful())
+                log.warn("logout: OpenSubtitles answered {}", response.code());
+        } catch (IOException unreachable) {
+            log.warn("logout: OpenSubtitles could not be told ({})", unreachable.getClass().getSimpleName());
+        }
     }
 
     public static synchronized void initializeDiscovery(String key) {

@@ -213,20 +213,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             return durationMs;
         }
 
-        public boolean isCompleted()
-        {
-            return completed;
-        }
-
-        public boolean isPaused()
-        {
-            return paused;
-        }
-
-        public ResumeSource getResumeSource()
-        {
-            return resumeSource;
-        }
     }
 
     private static final class PlaybackSession
@@ -387,11 +373,24 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
             closeSeekThumbnails(true);
     }
 
+    /** The film stops to fill up: the player says so itself (its connection opened again, Android's own player)... */
+    private boolean playerFills;
+    /** ...or it has nothing left to play and its picture stands still (R353). */
+    private boolean filmFills;
+
     public void seekThumbnailBuffering(boolean buffering)
     {
+        playerFills = buffering;
+        fillsUp(android.os.SystemClock.elapsedRealtime());
+        waitWatch.begin();
+    }
+
+    private void fillsUp(long since)
+    {
+        boolean buffering = playerFills || filmFills;
         if (buffering && !thumbnailBuffering)
         {
-            bufferingStarted = android.os.SystemClock.elapsedRealtime();
+            bufferingStarted = since;
             Diagnostics.event("playback_buffering_start");
         }
         else if (!buffering && thumbnailBuffering)
@@ -401,6 +400,28 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         thumbnailBuffering = buffering;
         updateThumbnailState();
     }
+
+    /** R352, R353: whether the film waits, for the loading ring and for the count of stops to fill up. */
+    private final PlaybackWaitWatch waitWatch = new PlaybackWaitWatch(new PlaybackWaitWatch.Film() {
+        @Override public PlaybackWait.Look look()
+        {
+            boolean playing = mPlayerState == PlayerState.PLAYING;
+            PlaybackWait.Look look = mPlayer == null ? null : mPlayer.look(playing, playerFills);
+            return look == null ? PlaybackWait.NOTHING : look;
+        }
+
+        @Override public void waits(boolean ring)
+        {
+            if (mPlayerFrontend != null)
+                mPlayerFrontend.onWaiting(ring);
+        }
+
+        @Override public void fills(boolean filling, long since)
+        {
+            filmFills = filling;
+            fillsUp(since);
+        }
+    });
 
     private void updateThumbnailState()
     {
@@ -453,6 +474,9 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         }
         thumbnailSeeking = false;
         thumbnailBuffering = false;
+        playerFills = false;
+        filmFills = false;
+        waitWatch.end();
     }
 
     private boolean mDatabaseInfoHasBeenRetrieved;
@@ -531,18 +555,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     private static final String notifChannelId = "PlayerService_id";
     private static final String notifChannelName = "PlayerService";
     private static final String notifChannelDescr = "PlayerService"; */
-
-    private boolean isSeeking = false;
-
-    public boolean isSeeking()
-    {
-        return isSeeking;
-    }
-
-    public void setSeeking(boolean seek)
-    {
-        isSeeking = seek;
-    }
 
     /* Everything to update playmode */
 
@@ -1468,6 +1480,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
 
         void onFirstPlay();
 
+        /** R352: the film waits (a seek's picture, a slow or broken connection), or no longer does. */
+        default void onWaiting(boolean waiting)
+        {
+        }
+
         /** NOVA 6.6.10 (b8d59b7c): the copy that was opening failed and another copy of it now plays. */
         default void onPlayingAnotherCopy(String notice)
         {
@@ -2316,19 +2333,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         return prompt != null && skippingEnabled && now < prompt.expires;
     }
 
-    public void skipPrompt()
-    {
-        SegmentPrompt prompt = segmentPrompt();
-        if (prompt != null && Player.sPlayer != null &&
-            isSafeAutoSkipTarget(prompt.target, Player.sPlayer.getDuration()))
-        {
-            Diagnostics.event("introdb_skip_used", "mode", "prompt", "segment", prompt.type.name(), "target_ms",
-                              prompt.target);
-            Player.sPlayer.seekTo((int)prompt.target);
-            mSegmentPrompt = null;
-        }
-    }
-
     // end (ms) of the last segment we prompted to skip
     private long mLastPromptedEndMs = -1;
     // true when the current episode was reached by auto-advancing from the previous one (binge),
@@ -2488,6 +2492,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         // R66: playback is over; the held settings are written now (the checkpoint below writes at once).
         PlaybackWriteHold.end();
         super.onDestroy();
+        waitWatch.end();
         if (log.isDebugEnabled())
             log.debug("onDestroy");
         if (mAutoSkipTask != null)
@@ -2921,9 +2926,11 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         playbackLimits.configureStillWatching(
             settings.getBoolean(PlaybackLimits.KEY_STILL_WATCHING, true),
             settings.getInt(PlaybackLimits.KEY_EPISODES, PlaybackLimits.DEFAULT_EPISODES));
-        playbackLimits.configureEpisodeCounting(settings.getBoolean(PlaybackLimits.KEY_COUNT_EPISODES, true));
-        playbackLimits.configureInactivity(Math.max(0L,
-                settings.getInt(PlaybackLimits.KEY_IDLE_MINUTES, 0)) * 60000);
+        boolean counting = settings.getBoolean(PlaybackLimits.KEY_COUNT_EPISODES, true);
+        boolean film = mVideoInfo != null && !mVideoInfo.isShow;
+        playbackLimits.configureEpisodeCounting(counting && !film);
+        playbackLimits.configureInactivity(60_000L * (counting && film ? StillWatchingChoices.FILM_FALLBACK_MINUTES
+                                                : Math.max(0, settings.getInt(PlaybackLimits.KEY_IDLE_MINUTES, 0))));
         playbackLimits.checkDeadlines();
         return playbackLimits;
     }
@@ -3232,6 +3239,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         {
             mPlayerFrontend.onSeekStart(pos);
         }
+        waitWatch.begin();
     }
 
     @Override public void onSeekComplete()
@@ -3354,6 +3362,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         {
             mPlayerFrontend.onPlay(state);
         }
+        waitWatch.begin();
     }
 
     @Override public void onPause(int state)
@@ -4281,6 +4290,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 @Override public void onPlay()
                 {
                     super.onPlay();
+                    playbackInteraction();
                     if (log.isDebugEnabled())
                         log.debug("setNowPlayingCards.onPlay");
                     if (Player.sPlayer != null)
@@ -4294,6 +4304,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                 @Override public void onPause()
                 {
                     super.onPause();
+                    playbackInteraction();
                     if (log.isDebugEnabled())
                         log.debug("setNowPlayingCards.onPause PlayerController.STATE_OTHER");
                     if (Player.sPlayer != null)
@@ -4305,6 +4316,7 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
 
                 @Override public boolean onMediaButtonEvent(Intent mediaButtonIntent)
                 {
+                    playbackInteraction();
                     if (handleMediaButton(mediaButtonIntent))
                         return true;
                     return super.onMediaButtonEvent(mediaButtonIntent);

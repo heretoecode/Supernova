@@ -243,9 +243,10 @@ public final class PlaybackLimits implements AutoCloseable
             stop();
     }
 
-    public synchronized boolean inactivityQuestion()
+    /** The hours without a press, when that is why it asks; 0 when nothing is asked or the episodes were counted. */
+    public synchronized int quietHours()
     {
-        return question && idleQuestion;
+        return question && idleQuestion ? (int)Math.max(1, Math.round(idleLimitMs / 3_600_000d)) : 0;
     }
 
     public synchronized long selectedStopAtEpochMs(long wallClockMs)

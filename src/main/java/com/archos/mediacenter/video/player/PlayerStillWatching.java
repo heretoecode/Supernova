@@ -40,6 +40,9 @@ final class PlayerStillWatching
         String next();
 
         int episodes();
+
+        /** The hours without a button pressed, when that is why it asks; 0 when it counted the episodes. */
+        int quietHours();
     }
 
     private final Activity activity;
@@ -135,10 +138,7 @@ final class PlayerStillWatching
         String title = question.title();
         box.addView(text(title.isEmpty() ? "Still watching?" : "Still watching " + title + "?", 22, Typeface.BOLD,
                          SupernovaStyle.TEXT));
-        String next = question.next();
-        String line = "You've watched " + question.episodes() + " episodes in a row." +
-                      (next.isEmpty() ? "" : " Next: " + next);
-        TextView detail = text(line, 13, Typeface.NORMAL, SupernovaStyle.TEXT_SECONDARY);
+        TextView detail = text(why(), 13, Typeface.NORMAL, SupernovaStyle.TEXT_SECONDARY);
         detail.setPadding(0, dp(6), 0, dp(14));
         box.addView(detail);
         LinearLayout buttons = new LinearLayout(activity);
@@ -158,6 +158,16 @@ final class PlayerStillWatching
         card = box;
         content.addView(card, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         keep.requestFocus();
+    }
+
+    private String why()
+    {
+        int hours = question.quietHours();
+        if (hours > 0)
+            return "Nothing has been pressed for " + hours + (hours == 1 ? " hour." : " hours.");
+        String next = question.next();
+        return "You've watched " + question.episodes() + " episodes in a row." +
+            (next.isEmpty() ? "" : " Next: " + next);
     }
 
     private void remove()
@@ -226,6 +236,13 @@ final class PlayerStillWatching
             {
                 return PreferenceManager.getDefaultSharedPreferences(activity)
                     .getInt(PlaybackLimits.KEY_EPISODES, PlaybackLimits.DEFAULT_EPISODES);
+            }
+
+            @Override
+            public int quietHours()
+            {
+                PlayerService service = PlayerService.sPlayerService;
+                return service == null ? 0 : service.playbackLimits().quietHours();
             }
         };
     }

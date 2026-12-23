@@ -209,8 +209,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
     private SeekBar mProgress2;
     private TextView mEndTime, mCurrentTime;
     private TextView mEndTime2, mCurrentTime2;
-    private View mSeekState;
-    private View mSeekState2;
     private TextView mClock;
     private SimpleDateFormat mDateFormat;
     private boolean splitView;
@@ -369,12 +367,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
                 return false;
             }
         });
-    }
-
-    private boolean isInfoActivityDisplayed() {
-        if (mContext instanceof PlayerActivity)
-            return ((PlayerActivity)mContext).isInfoActivityDisplayed();
-        return false;
     }
 
     public void reset() {
@@ -637,7 +629,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
             this.mForwardButton = mForwardButton;
             this.mProgress = mProgress;
             mEndTime = (TextView)v.findViewById(R.id.time);
-            mSeekState = v.findViewById(R.id.seek_state);
             mCurrentTime = (TextView)v.findViewById(R.id.time_current);
             // Selected Preview TV mode uses the same clock as hardware-detected TV.
             if (experimentalUi() || mContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
@@ -676,7 +667,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
             //this.mForwardButton2=mForwardButton ;
             mCurrentTime2 = (TextView)v.findViewById(R.id.time_current);
             mEndTime2 = (TextView)v.findViewById(R.id.time);
-            mSeekState2 = v.findViewById(R.id.seek_state);
         }
 
         updateVolumeBar();
@@ -981,24 +971,12 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
      * This requires the control interface to be a MediaControlExt
      */
     private void updatePauseButton() {
-        if (mSeekState == null || mPauseButton == null || mFormatButton == null)
+        if (mPauseButton == null || mFormatButton == null)
             return;
-        // NOVA's small spinner sits below the transport row in Supernova's HUD, so it showed half off the bottom
-        // of the screen (owner photos, 5 Nov 2026) and, now the bar grows for Chapters · Episodes, it would push the
-        // controls up while seeking. It stays hidden there until the approved replacement is built.
-        if (Player.sPlayer.isBusy() && !experimentalUi()) {
-            mSeekState.setVisibility(View.VISIBLE);
-        } else {
-            mSeekState.setVisibility(View.GONE);
-        }
-        if (mPauseButton != null) {
-            mPauseButton.setEnabled(mEnabled && Player.sPlayer.canPause() && !Player.sPlayer.isBusy());
-            if (mPauseButton2 != null)
-                mPauseButton2.setEnabled(mEnabled && Player.sPlayer.canPause() && !Player.sPlayer.isBusy());
-        }
-        if (mFormatButton != null) {
-            mFormatButton.setEnabled(mEnabled);
-        }
+        mPauseButton.setEnabled(mEnabled && Player.sPlayer.canPause() && !Player.sPlayer.isBusy());
+        if (mPauseButton2 != null)
+            mPauseButton2.setEnabled(mEnabled && Player.sPlayer.canPause() && !Player.sPlayer.isBusy());
+        mFormatButton.setEnabled(mEnabled);
     }
 
     private void updateButtons() {
@@ -1229,10 +1207,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         if (!isShowing()) {
             mHandler.removeMessages(MSG_FADE_OUT);
         }
-    }
-
-    public void updateBookmarkToast(int position) {
-        updateToast(mContext.getResources().getText(R.string.player_bookmark_set) + " " + stringForTime(position));
     }
 
     public void updateToast(int resId) {
@@ -2291,34 +2265,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         if (log.isDebugEnabled())
             log.debug("onSeekComplete");
         setProgress();
-    }
-
-    public void resumePosition(int position, boolean playOnResume) {
-        if (log.isDebugEnabled())
-            log.debug("resumePositionresumePosition: {} pos: {}", playOnResume, position);
-        if (position > 0) {
-            mSeekWasPlaying = playOnResume;
-            if (Player.sPlayer.getCurrentPosition() > 0) {
-                /*
-                 * case where mPlayer started at a time, no need to re-seek
-                 */
-                mHandler.removeMessages(MSG_SEEK_RESUME);
-                mHandler.sendMessage(mHandler.obtainMessage(MSG_SEEK_RESUME));
-            } else {
-                mSeekComplete = false;
-                Player.sPlayer.seekTo(position);
-                show(FLAG_SIDE_CONTROL_BAR, 0);
-            }
-        } else {
-            if (playOnResume) {
-                Player.sPlayer.start(PlayerController.STATE_SEEK);
-                updatePausePlay();
-                hide();
-            } else {
-                show(FLAG_SIDE_CONTROL_BAR, 0);
-                updatePausePlay();
-            }
-        }
     }
 
     private boolean experimentalUi() {

@@ -518,12 +518,10 @@ final class InlineOpenSubtitles {
             signedIn.run();
     }
 
+    /** Forgets the account, its last figures with it, and ends the sign-in at OpenSubtitles as well (R354). */
     static void signOut(Context context) {
-        context.getSharedPreferences(CREDENTIALS, 0)
-            .edit()
-            .remove(OpenSubtitlesCredentialsDialog.OPENSUBTITLES_USERNAME)
-            .remove(OpenSubtitlesCredentialsDialog.OPENSUBTITLES_PASSWORD)
-            .apply();
+        context.getSharedPreferences(CREDENTIALS, 0).edit().clear().apply();
+        IO.execute(OpenSubtitlesApiHelper::logout);
     }
 
     // ---- 05c: the account panel --------------------------------------------------------------------------------

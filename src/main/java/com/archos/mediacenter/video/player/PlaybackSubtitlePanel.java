@@ -198,7 +198,6 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             return 0;
         }
 
-        /** "Still watching?" after this many auto-played episodes; 0 is Off. */
         /** Minutes without the remote before "Still watching?" asks; 0 when it counts episodes or is off. */
         default int stillWatchingMinutes() {
             return 0;
@@ -206,7 +205,6 @@ final class PlaybackSubtitlePanel extends LinearLayout {
 
         /** Sets "Still watching?" to a number of episodes or of minutes (one of them 0), or Off (both 0). */
         default void setStillWatching(int episodes, int minutes) {
-            setStillWatchingAfter(episodes);
         }
 
         /** Whether an episode is playing (its last choice reads "End of episode", otherwise "End of movie"). */
@@ -214,11 +212,9 @@ final class PlaybackSubtitlePanel extends LinearLayout {
             return true;
         }
 
+        /** "Still watching?" after this many auto-played episodes; 0 when it counts time or is off. */
         default int stillWatchingAfter() {
             return 0;
-        }
-
-        default void setStillWatchingAfter(int episodes) {
         }
 
         /** Per-series audio/subtitle choices (0.156 #42): null when this is not a series episode. */
