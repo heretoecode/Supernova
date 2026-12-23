@@ -78,7 +78,6 @@
     <string name="player_loading_video">ᱵᱷᱤᱰᱤᱭᱚ ᱞᱳᱰᱤᱝ ᱠᱟᱱᱟ\u2026</string>
     <string name="player_audio_track_toast">ᱚᱰᱤᱭᱳ ᱴᱨᱮᱠᱺ</string>
     <string name="player_subtitle_track_toast">ᱥᱟᱹᱵᱽᱴᱟᱭᱴᱟᱹᱞ ᱴᱨᱟᱠᱺ</string>
-    <string name="player_bookmark_set">ᱵᱩᱠᱢᱟᱨᱠ ᱥᱮᱴ ᱟᱠᱟᱱᱟ</string>
     <string name="player_pref_subtitle_delay_title">ᱫᱤᱨᱤ</string>
     <string name="floating_player_restore">ᱨᱤᱥᱴᱳᱨ ᱢᱮ</string>
     <string name="floating_player_play">ᱪᱟᱹᱞᱩᱭ ᱢᱮ</string>
@@ -116,11 +115,6 @@
     <string name="player_plugin_video_msg">ᱱᱚᱣᱟ ᱨᱮᱫ ᱨᱮ ᱢᱤᱫ <xliff:g id="ᱵᱷᱤᱰᱤᱭᱳ">%1$s</xliff:g> ᱵᱷᱤᱰᱤᱭᱳ ᱨᱩᱯ ᱢᱮᱱᱟᱜᱼᱟ |</string>
     <string name="player_plugin_audio_msg">ᱱᱚᱣᱟ ᱨᱮᱫ ᱨᱮ ᱢᱤᱫ <xliff:g id="ᱚᱰᱤᱭᱚ">%1$s</xliff:g> ᱚᱰᱤᱭᱚ ᱨᱩᱯ ᱢᱮᱱᱟᱜᱼᱟ |</string>
     <string name="player_plugin_video_audio_msg">ᱱᱚᱣᱟ ᱨᱮᱫ ᱨᱮ ᱢᱤᱫ <xliff:g id="video">%1$s</xliff:g> ᱵᱷᱤᱰᱤᱭᱚ ᱨᱩᱯ ᱟᱨ ᱢᱤᱫ <xliff:g id="audio">%2$s</xliff:g> ᱚᱰᱤᱭᱚ ᱨᱩᱯ ᱢᱮᱱᱟᱜᱼᱟ ᱾</string>
-    <string name="player_plugin_purchase_google_play_button">ᱜᱩᱜᱚᱞ ᱯᱞᱮ ᱛᱮ ᱪᱟᱞᱟᱜ ᱢᱮ</string>
-    <string name="plugin_update_required_title">ᱠᱚᱰᱮᱠ ᱟᱯᱰᱮᱴ ᱞᱟᱹᱠᱛᱤᱜ ᱠᱟᱱᱟ</string>
-    <string name="plugin_update_required_message">ᱱᱚᱶᱟ ᱧᱮᱞᱚᱜ ᱠᱟᱱᱟ ᱡᱮ ᱟᱢ ᱴᱷᱮᱱ Nova Video Player ᱞᱟᱹᱜᱤᱫ ᱵᱟᱹᱲᱛᱤ codecs ᱠᱚ ᱞᱟᱦᱟ ᱠᱷᱚᱱ ᱜᱮ ᱢᱮᱱᱟᱜᱼᱟ ᱾
-\n\nᱱᱚᱶᱟ Nova Video Player ᱨᱮᱱᱟᱜ ᱱᱟᱶᱟ ᱵᱷᱟᱨᱥᱚᱱ ᱞᱟᱹᱜᱤᱫ ᱱᱚᱶᱟ codecs ᱠᱚ ᱟᱯᱰᱮᱴ ᱞᱟᱹᱠᱛᱤ ᱠᱟᱱᱟ ᱾
-\n\nᱫᱟᱭᱟ ᱠᱟᱛᱮ Google Play ᱛᱮ ᱪᱟᱞᱟᱣ ᱠᱟᱛᱮ ᱱᱚᱶᱟ codecs ᱠᱚ ᱟᱯᱰᱮᱴ ᱟᱨ ᱫᱚᱲᱦᱟ ᱛᱮ ᱤᱱᱥᱴᱚᱞ ᱢᱮ ᱾</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">ᱥᱴᱚᱨᱮᱡᱽ ᱨᱮ ᱥᱟᱵᱴᱟᱭᱤᱴᱟᱞ ᱵᱟᱪᱷᱟᱣ ᱢᱮ</string>
     <!-- Subloader -->

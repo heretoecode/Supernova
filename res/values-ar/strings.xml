@@ -73,7 +73,6 @@
     <string name="player_loading_video">تحميل الفيديو\u2026</string>
     <string name="player_audio_track_toast">مسارات الصوت:</string>
     <string name="player_subtitle_track_toast">مسارات الترجمة:</string>
-    <string name="player_bookmark_set">وضع مؤشر فى</string>
     <string name="player_pref_subtitle_delay_title">تأخير</string>
     <string name="floating_player_restore">إستعادة</string>
     <string name="floating_player_play">تشغيل</string>
@@ -100,7 +99,6 @@
     <string name="menu_subtitles">مسارات الترجمة</string>
     <string name="menu_audio">مسارات الصوت</string>
     <string name="menu_lock_player">قفل الشاشة</string>
-    <string name="menu_bookmark">وضع مؤشر</string>
     <string name="menu_brightness_settings">الإضاءة</string>
     <string name="menu_player_settings">الضبط</string>
     <string name="unlock_instructions">اضغط مطولا لفتح الشاشة</string>
@@ -134,9 +132,6 @@
     <string name="player_plugin_video_msg">هذا الملف يحتوي على<xliff:g id="video">%1$s</xliff:g> تصميم الفيديو.</string>
     <string name="player_plugin_audio_msg">هذا الملف يحتوي على<xliff:g id="audio">%1$s</xliff:g> تصميم الصوت.</string>
     <string name="player_plugin_video_audio_msg">هذا الملف يحتوى على<xliff:g id="video">%1$s</xliff:g> تصميم الفيديو و <xliff:g id="audio">%2$s</xliff:g>تصميم الصوت.</string>
-    <string name="player_plugin_purchase_google_play_button">إذهب إلى متجر قوقل</string>
-    <string name="plugin_update_required_title">مطلوب تحديث الترميز</string>
-    <string name="plugin_update_required_message">يبدو انه يتواجد ترميز اضافي لمشغل الفيديو للتحميل اذهب الي متجر الجوجل</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">اختر الترجمة من وحدة التخزين</string>
     <!-- Subloader -->

@@ -110,7 +110,6 @@
     <string name="player_loading_video">Įkeliamas video\u2026</string>
     <string name="player_audio_track_toast">Garso takelis:</string>
     <string name="player_subtitle_track_toast">Subtitrų takelis:</string>
-    <string name="player_bookmark_set">Žymė nustatyta ties</string>
     <string name="player_pref_subtitle_delay_title">Delsa</string>
     <string name="floating_player_restore">Atstatyti</string>
     <string name="floating_player_play">Leisti</string>
@@ -137,7 +136,6 @@
     <string name="menu_subtitles">Subtitrų takeliai</string>
     <string name="menu_audio">Garso takeliai</string>
     <string name="menu_lock_player">Užrakinti grotuvą</string>
-    <string name="menu_bookmark">Nustatyti žymę</string>
     <string name="menu_brightness_settings">Šviesumas</string>
     <string name="menu_player_settings">Nustatymai</string>
     <string name="unlock_instructions">Atrakinimui ilgai palaikykite ant ikonos</string>
@@ -171,9 +169,6 @@
     <string name="player_plugin_video_msg">Šis failas yra <xliff:g id="video">%1$s</xliff:g> video formato.</string>
     <string name="player_plugin_audio_msg">Šis failas yra <xliff:g id="audio">%1$s</xliff:g> audio formato.</string>
     <string name="player_plugin_video_audio_msg">Šis failas yra <xliff:g id="video">%1$s</xliff:g> video formato ir <xliff:g id="audio">%2$s</xliff:g> audio formato.</string>
-    <string name="player_plugin_purchase_google_play_button">Eiti į Google Play</string>
-    <string name="plugin_update_required_title">Reikia atnaujinti kodekus</string>
-    <string name="plugin_update_required_message">Panašu, kad jau turite Nova Video grotuvui reikiamus papildomus kodekus.\n\nŠiai naujai Nova Video grotuvo versijai reikia atnaujintų kodekų.\n\nEikite į Google Play ir atnaujinkite arba įdiekite iš naujo kodekus.</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">Pasirinkite subtitrus iš saugyklos</string>
     <!-- Subloader -->

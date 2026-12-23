@@ -113,7 +113,8 @@ Signed in (`05c`), languages (`04`) and Font (`06`) as drawn.
   translate other languages **Experimental** (on by default).
 - **Languages:** Preferred subtitle language (› one) · Languages to search online (› several).
 - **Downloading:** OpenSubtitles (› panel: signed out = one line, Sign in, QR code to create a free account; signed in
-  = account, downloads left today, Change account, Sign out; sign-in = username and password with the keyboard beside,
+  = account, downloads left today, Change account, Sign out (which also ends the sign-in at OpenSubtitles, and forgets
+  the name, the password and the figures here, R354); sign-in = username and password with the keyboard beside,
   show/hide eye; `06`–`08`) · Find subtitles when none are included (switch) · Have subtitles ready (switch: fetched
   while a video prepares, and for the next two episodes).
 - **Default Appearance** (the same rows as the player's Subtitle Appearance, one for one; Playback Settings' "For

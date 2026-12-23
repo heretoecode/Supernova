@@ -1,5 +1,7 @@
 package com.archos.mediacenter.video.player;
 
+import android.content.SharedPreferences;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,6 +48,17 @@ public final class StillWatchingChoices
             options.add(new Choice(hours + " hours", 0, hours * 60));
         }
         return options;
+    }
+
+    /** Hands what Settings says to the session's limits, in the film's own way or the show's (R355). */
+    static void apply(SharedPreferences settings, boolean film, PlaybackLimits limits)
+    {
+        limits.configureStillWatching(settings.getBoolean(PlaybackLimits.KEY_STILL_WATCHING, true),
+                                      settings.getInt(PlaybackLimits.KEY_EPISODES, PlaybackLimits.DEFAULT_EPISODES));
+        boolean counting = settings.getBoolean(PlaybackLimits.KEY_COUNT_EPISODES, true);
+        limits.configureEpisodeCounting(counting && !film);
+        int quiet = settings.getInt(PlaybackLimits.KEY_IDLE_MINUTES, 0);
+        limits.configureInactivity(60_000L * (counting && film ? FILM_FALLBACK_MINUTES : Math.max(0, quiet)));
     }
 
     /** Which option the saved setting matches. */

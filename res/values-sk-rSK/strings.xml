@@ -111,7 +111,6 @@
     <string name="player_loading_video">Načítava sa video\u2026</string>
     <string name="player_audio_track_toast">Zvuková stopa:</string>
     <string name="player_subtitle_track_toast">Stopa s titulkami:</string>
-    <string name="player_bookmark_set">Záložka nastavená na</string>
     <string name="player_pref_subtitle_delay_title">Oneskorenie</string>
     <string name="player_pref_audio_speed_title">Rýchlosť prehrávania</string>
     <string name="floating_player_restore">Obnoviť</string>
@@ -145,7 +144,6 @@
     <string name="menu_subtitles">Stopa s titulkami</string>
     <string name="menu_audio">Zvukové stopy</string>
     <string name="menu_lock_player">Zamknúť prehrávač</string>
-    <string name="menu_bookmark">Pridať záložku</string>
     <string name="menu_brightness_settings">Jas</string>
     <string name="menu_player_settings">Nastavenia</string>
     <string name="unlock_instructions">Na odomknutie dlho stlačte ikonu</string>
@@ -197,9 +195,6 @@
     <string name="player_plugin_video_msg">Tento súbor obsahuje video vo formáte <xliff:g id="video">%1$s</xliff:g>.</string>
     <string name="player_plugin_audio_msg">Tento súbor obsahuje zvukový formát <xliff:g id="audio">%1$s</xliff:g>.</string>
     <string name="player_plugin_video_audio_msg">Tento súbor obsahuje video vo formáte <xliff:g id="video">%1$s</xliff:g> a zvuk vo formáte <xliff:g id="audio">%2$s</xliff:g>.</string>
-    <string name="player_plugin_purchase_google_play_button">Prejsť do Google Play</string>
-    <string name="plugin_update_required_title">Je potrebná aktualizácia kodeku</string>
-    <string name="plugin_update_required_message">Vyzerá to, že máte pre prehrávač Nova Video Player už nainštalované ďalšie kodeky.\n\nTáto nová verzia prehrávača Nova Video Player vyžaduje aktualizáciu týchto kodekov.\n\nPrejdite prosím do služby Google Play, kde si kodeky aktualizujte a znovu nainštalujte.</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">Vybrať titulky z úložiska</string>
     <!-- Subloader -->

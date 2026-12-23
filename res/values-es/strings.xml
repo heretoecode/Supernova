@@ -105,7 +105,6 @@
     <string name="player_loading_video">Cargando vídeo\u2026</string>
     <string name="player_audio_track_toast">Pista de audio:</string>
     <string name="player_subtitle_track_toast">Pista de subtítulos:</string>
-    <string name="player_bookmark_set">Marcador establecido en</string>
     <string name="player_pref_subtitle_delay_title">Retardo</string>
     <string name="player_pref_audio_speed_title">Velocidad de reproducción</string>
     <string name="floating_player_restore">Restaurar</string>
@@ -139,7 +138,6 @@
     <string name="menu_subtitles">Pistas de subtítulos</string>
     <string name="menu_audio">Pistas de audio</string>
     <string name="menu_lock_player">Bloquear reproductor</string>
-    <string name="menu_bookmark">Establecer marcador</string>
     <string name="menu_brightness_settings">Brillo</string>
     <string name="menu_player_settings">Ajustes</string>
     <string name="unlock_instructions">Pulsación larga en el icono para desbloquear</string>
@@ -191,9 +189,6 @@
     <string name="player_plugin_video_msg">Este archivo contiene formato de vídeo <xliff:g id="video">%1$s</xliff:g>.</string>
     <string name="player_plugin_audio_msg">Este archivo contiene formato de audio <xliff:g id="audio">%1$s</xliff:g>.</string>
     <string name="player_plugin_video_audio_msg">Este archivo contiene formato de vídeo <xliff:g id="video">%1$s</xliff:g> y de audio <xliff:g id="audio">%2$s</xliff:g>.</string>
-    <string name="player_plugin_purchase_google_play_button">Ir a Google Play</string>
-    <string name="plugin_update_required_title">Se requiere una actualización de códec</string>
-    <string name="plugin_update_required_message">Parece que ya tienes codecs adicionales instalados para Nova Video Player. \n\nEsta nueva versión de Nova Video Player requiere una actualización de estos codecs. \n\nPor favor, ve a Google Play para actualizar e instalar los codecs.</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">Seleccionar subtítulos en almacenamiento</string>
     <!-- Subloader -->

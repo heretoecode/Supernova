@@ -97,7 +97,6 @@
     <string name="player_loading_video">Načítání videa\u2026</string>
     <string name="player_audio_track_toast">Zvuková stopa:</string>
     <string name="player_subtitle_track_toast">Stopa titulků:</string>
-    <string name="player_bookmark_set">Záložka nastavena na</string>
     <string name="player_pref_subtitle_delay_title">Zpoždění</string>
     <string name="player_pref_audio_speed_title">Rychlost přehrávání</string>
     <string name="floating_player_restore">Obnovit</string>
@@ -126,7 +125,6 @@
     <string name="menu_subtitles">Stopy titulků</string>
     <string name="menu_audio">Zvukové stopy</string>
     <string name="menu_lock_player">Zamknout přehrávač</string>
-    <string name="menu_bookmark">Nastavit záložku</string>
     <string name="menu_brightness_settings">Jas</string>
     <string name="menu_player_settings">Nastavení</string>
     <string name="unlock_instructions">Dlouze stiskněte ikonu pro odemknutí</string>
@@ -175,9 +173,6 @@
     <string name="player_plugin_video_msg">Tento soubor obsahuje formát videa <xliff:g id="video">%1$s</xliff:g>.</string>
     <string name="player_plugin_audio_msg">Tento soubor obsahuje formát audia <xliff:g id="audio">%1$s</xliff:g>.</string>
     <string name="player_plugin_video_audio_msg">Tento soubor obsahuje formát videa <xliff:g id="video">%1$s</xliff:g> a formát audia <xliff:g id="audio">%2$s</xliff:g>.</string>
-    <string name="player_plugin_purchase_google_play_button">Přejít na Google Play</string>
-    <string name="plugin_update_required_title">Je vyžadována aktualizace kodeku</string>
-    <string name="plugin_update_required_message">Zdá se, že do aplikace Nova Video Player již máte nainstalovány dodatečné kodeky.\n\nTato nová verze aplikace vyžaduje aktualizaci těchto kodeků.\n\nProsím použijte Google Play pro aktualizaci a opětovnou instalaci kodeků.</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">Vyberte titulky na úložišti</string>
     <!-- Subloader -->

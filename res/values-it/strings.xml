@@ -104,7 +104,6 @@
     <string name="player_loading_video">Caricamento dei video\u2026</string>
     <string name="player_audio_track_toast">Traccia audio:</string>
     <string name="player_subtitle_track_toast">Traccia dei sottotitoli:</string>
-    <string name="player_bookmark_set">Segnalibro impostato su</string>
     <string name="player_pref_subtitle_delay_title">Ritardo</string>
     <string name="player_pref_audio_speed_title">Velocità di riproduzione</string>
     <string name="floating_player_restore">Ripristina</string>
@@ -132,7 +131,6 @@
     <string name="menu_subtitles">Tracce dei sottotitoli</string>
     <string name="menu_audio">Tracce audio</string>
     <string name="menu_lock_player">Blocca il player</string>
-    <string name="menu_bookmark">Imposta segnalibro</string>
     <string name="menu_brightness_settings">Luminosità</string>
     <string name="menu_player_settings">Impostazioni</string>
     <string name="unlock_instructions">Pressione prolungata sull\'icona per sbloccare</string>
@@ -176,9 +174,6 @@
     <string name="player_plugin_video_msg">Questo file contiene un formato video <xliff:g id="video">%1$s</xliff:g> </string>
     <string name="player_plugin_audio_msg">Questo file contiene un formato audio <xliff:g id="audio">%1$s</xliff:g> </string>
     <string name="player_plugin_video_audio_msg">Questo file contiene un formato video <xliff:g id="video">%1$s</xliff:g> e un formato audio <xliff:g id="audio">%2$s</xliff:g> </string>
-    <string name="player_plugin_purchase_google_play_button">Vai su Google Play</string>
-    <string name="plugin_update_required_title">Richiesto aggiornamento del codec</string>
-    <string name="plugin_update_required_message">Sembra che tu abbia già installato i codec addizionali per Nova Video Player.\n\nQuesta nuova versione di Nova Video Player richiede un aggiornamento di questi codec.\n\nVai su Google Play per aggiornare e reinstallare i codec</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">Seleziona i sottotitoli dall\'archivio</string>
     <!-- Subloader -->

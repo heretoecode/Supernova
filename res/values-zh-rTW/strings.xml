@@ -102,7 +102,6 @@
     <string name="player_loading_video">正在載入影片\u2026</string>
     <string name="player_audio_track_toast">音軌：</string>
     <string name="player_subtitle_track_toast">字幕軌：</string>
-    <string name="player_bookmark_set">書籤設定在</string>
     <string name="player_pref_subtitle_delay_title">延遲</string>
     <string name="player_pref_audio_speed_title">播放速度</string>
     <string name="floating_player_restore">還原</string>
@@ -131,7 +130,6 @@
     <string name="menu_subtitles">字幕軌</string>
     <string name="menu_audio">音軌</string>
     <string name="menu_lock_player">鎖定播放器</string>
-    <string name="menu_bookmark">設定書籤</string>
     <string name="menu_brightness_settings">亮度</string>
     <string name="menu_player_settings">設定</string>
     <string name="unlock_instructions">長按圖示來解鎖</string>
@@ -183,9 +181,6 @@
     <string name="player_plugin_video_msg">該檔案包含 <xliff:g id="video">%1$s</xliff:g> 影片格式。</string>
     <string name="player_plugin_audio_msg">該檔案包含 <xliff:g id="audio">%1$s</xliff:g> 音訊格式。</string>
     <string name="player_plugin_video_audio_msg">該檔案包含 <xliff:g id="video">%1$s</xliff:g> 影片格式和 <xliff:g id="audio">%2$s</xliff:g> 音訊格式。</string>
-    <string name="player_plugin_purchase_google_play_button">前往 Play 商店</string>
-    <string name="plugin_update_required_title">需要更新解碼器</string>
-    <string name="plugin_update_required_message">您似乎已經為 Nova Video Player 安裝了額外的解碼套件。\n\n新版的 Nova Video Player 需要更新這些解碼套件，\n\n請至 Play 商店更新和重裝解碼套件。</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">選擇儲存裝置上的字幕</string>
     <!-- Subloader -->

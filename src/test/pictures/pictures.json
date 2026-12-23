@@ -842,6 +842,13 @@
     "sha256": "070933c2feca12b33d0b6e6a55618711635dbd22c40a50183eb2eca132dddd59",
     "approved": "22 Dec 2026",
     "why": "0.160.5: the first approved pictures"
+   },
+   {
+    "state": "Waiting: the ring in the centre",
+    "picture": "r352-player-waiting",
+    "sha256": "fe65f715e3ef080e93b0b461e21bae356a794b004cd7982d8f9439d4c55a2a97",
+    "approved": "23 Dec 2026",
+    "why": "R352: the ring the sheet asks for, never shown before"
    }
   ],
   "SETTINGS": [
