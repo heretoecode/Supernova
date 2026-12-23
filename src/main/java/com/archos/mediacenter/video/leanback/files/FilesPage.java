@@ -241,6 +241,11 @@ public final class FilesPage extends LinearLayout
     protected boolean onRequestFocusInDescendants(int direction, android.graphics.Rect previouslyFocusedRect)
     {
         // Coming back (from the player, Details or the top bar): to what was focused, else the first row.
+        RowPlace stood = RowPlace.of(column(), lastFocused);
+        if (stood != null && stood.focus(column()))
+        {
+            return true;
+        }
         if (lastFocused != null && lastFocused.isShown() && isInside(body, lastFocused) && lastFocused.requestFocus())
         {
             return true;
@@ -283,24 +288,23 @@ public final class FilesPage extends LinearLayout
         return true;
     }
 
-    private void unpark(boolean parked, String key)
+    private void unpark(boolean parked, String key, RowPlace stood)
     {
         if (!parked)
         {
             return;
         }
         View again = key == null ? null : findByKey(body, key);
-        if (again != null && again.requestFocus())
+        if ((stood == null || !stood.focus(column())) && (again == null || !again.requestFocus()))
         {
-            holder.setFocusable(false);
-            return;
+            focusContent();
         }
-        focusContent();
-        holder.setFocusable(false);
         if (holder.isFocused())
         {
+            // R341: nothing here to press. The tab first: once the holder is gone Android picks the top bar.
             tabs.tab(tabs.openTab()).requestFocus();
         }
+        holder.setFocusable(false);
     }
 
     /** What identifies a focused view across a rebuild: its spoken name, else its words. */
@@ -638,7 +642,14 @@ public final class FilesPage extends LinearLayout
             com.archos.mediacenter.video.diagnostics.DiagnosticTimings.mainWork("drawing " + TABS[tab]);
         }
         View focus = findFocus();
-        String key = focus != null && isInside(body, focus) ? keyOf(focus) : null;
+        boolean inside = focus != null && isInside(body, focus);
+        String key = inside ? keyOf(focus) : null;
+        String page = tab + " " + (tab == LIBRARY_CARE ? carePage : topFolders == null ? null : topFolders.root);
+        // With the remote elsewhere (in Fix match, say) it comes back to where it was.
+        RowPlace stood = page.equals(shownPage) ? RowPlace.of(column(), inside ? focus : lastFocused) : null;
+        int scrolled = stood == null ? 0 : body.getChildAt(0).getScrollY();
+        shownPage = page;
+        rows.drawnAgain(stood);
         boolean parked = park();
         body.removeAllViews();
         showSummary();
@@ -646,13 +657,13 @@ public final class FilesPage extends LinearLayout
         if (browser == null && tab == CONNECTIONS && form != null)
         {
             body.addView(form, new FrameLayout.LayoutParams(-1, -1));
-            unpark(parked, key);
+            unpark(parked, key, null);
             return;
         }
         if (browser != null)
         {
             body.addView(browser, new FrameLayout.LayoutParams(-1, -1));
-            unpark(parked, key);
+            unpark(parked, key, null);
             return;
         }
         ScrollView scroll = new BelowBarScroll(getContext());
@@ -693,7 +704,42 @@ public final class FilesPage extends LinearLayout
             transfers = new TransfersTab(getContext(), transferOpens);
             column.addView(transfers);
         }
-        unpark(parked, key);
+        unpark(parked, key, stood);
+        if (stood != null)
+        {
+            View row = stood.in(column);
+            lastFocused = parked ? lastFocused : row;
+            standAt(scroll, scrolled, row);
+        }
+    }
+
+    /** What the page showed when it was last drawn: only on the same one does the remote keep its place (R344). */
+    private String shownPage;
+
+    /** The open page's rows; null while a folder or a form is open. */
+    private ViewGroup column()
+    {
+        View scroll = body.getChildAt(0);
+        return scroll instanceof ScrollView ? (ViewGroup) ((ScrollView) scroll).getChildAt(0) : null;
+    }
+
+    /** Drawn again, the page stands where it stood, or as near as shows the whole of the remote's row. */
+    private static void standAt(ScrollView scroll, int y, View row)
+    {
+        scroll.addOnLayoutChangeListener(new OnLayoutChangeListener()
+        {
+            @Override
+            public void onLayoutChange(View view, int l, int t, int r, int b, int wasL, int wasT, int wasR, int wasB)
+            {
+                scroll.removeOnLayoutChangeListener(this);
+                scroll.scrollTo(0, y);
+                if (row != null)
+                {
+                    row.requestRectangleOnScreen(new android.graphics.Rect(0, 0, row.getWidth(), row.getHeight()),
+                                                 true);
+                }
+            }
+        });
     }
 
     private FolderBrowser browser;
@@ -1195,7 +1241,7 @@ public final class FilesPage extends LinearLayout
         {
             if (tabs.openTab() == LIBRARY_CARE && browser == null)
             {
-                careAgain();
+                show(LIBRARY_CARE);
             }
         }
 
@@ -1211,40 +1257,6 @@ public final class FilesPage extends LinearLayout
             tagger.accept(titles);
         }
     };
-
-    /** Library Care drawn anew: when the row the remote was on has gone, the one that took its place has it. */
-    private void careAgain()
-    {
-        View focus = findFocus();
-        String key = keyOf(focus);
-        int at = -1;
-        List<View> before = careRows();
-        for (int n = 0; focus != null && n < before.size(); n++)
-        {
-            at = isInside(before.get(n), focus) ? n : at;
-        }
-        show(LIBRARY_CARE);
-        List<View> now = careRows();
-        if (at >= 0 && !now.isEmpty() && (key == null || findByKey(body, key) == null))
-        {
-            now.get(Math.min(at, now.size() - 1)).requestFocus();
-        }
-    }
-
-    private List<View> careRows()
-    {
-        List<View> found = new java.util.ArrayList<>();
-        View scroll = body.getChildCount() == 0 ? null : body.getChildAt(0);
-        ViewGroup column = scroll instanceof ScrollView ? (ViewGroup) ((ScrollView) scroll).getChildAt(0) : null;
-        for (int n = 0; column != null && n < column.getChildCount(); n++)
-        {
-            if (column.getChildAt(n).isFocusable())
-            {
-                found.add(column.getChildAt(n));
-            }
-        }
-        return found;
-    }
 
     /** Back from select mode to where Tag them was pressed. */
     public void openLibraryCare()
@@ -1394,8 +1406,7 @@ public final class FilesPage extends LinearLayout
             column.addView(rows.text("Nothing is missing: every file was found", 16, Color.WHITE));
             return;
         }
-        for (com.archos.mediacenter.video.health.MissingFilesRepository.MissingFile file : inventory.missing)
-        {
+        rows.list(column, inventory.missing, file -> file.id, (list, file) -> {
             String key = "missing:" + file.id;
             String where = (file.sourceName == null || file.sourceName.isEmpty() ? "Unknown source" : file.sourceName)
                 + (file.folder == null || file.folder.isEmpty() ? "" : " › " + file.folder);
@@ -1408,9 +1419,9 @@ public final class FilesPage extends LinearLayout
             List<Action> actions = new java.util.ArrayList<>();
             actions.add(new Action("Find it again", "search", () -> missingWork(file, key, true)));
             actions.add(new Action("Remove", "discard", () -> missingWork(file, key, false)));
-            rows.actionRow(column, "folder", name, outcomes.containsKey(key) ? outcomes.get(key) : where, null, actions,
+            rows.actionRow(list, "folder", name, outcomes.containsKey(key) ? outcomes.get(key) : where, null, actions,
                       false);
-        }
+        });
         TextView note = rows.text("Find it again looks for the same file and links it back, keeping where you stopped. "
                              + "Remove takes it out of your library only.", 14, SECOND_LINE);
         note.setSingleLine(false);
@@ -1504,12 +1515,9 @@ public final class FilesPage extends LinearLayout
         }
         java.util.Set<String> fine = getContext().getSharedPreferences(CARE, Context.MODE_PRIVATE)
             .getStringSet("plays_fine", java.util.Collections.emptySet());
-        for (String[] row : new java.util.ArrayList<>(unreadableRows))
-        {
-            if (fine.contains(row[0]))
-            {
-                continue;
-            }
+        List<String[]> left = new java.util.ArrayList<>(unreadableRows);
+        left.removeIf(row -> fine.contains(row[0]));
+        rows.list(column, left, row -> row[0], (list, row) -> {
             android.net.Uri uri = android.net.Uri.parse(row[0]);
             String name = uri.getLastPathSegment() == null ? row[0] : uri.getLastPathSegment();
             String key = "unreadable:" + row[0];
@@ -1532,9 +1540,9 @@ public final class FilesPage extends LinearLayout
                 show(LIBRARY_CARE);
             }));
             String folder = parent(uri) == null ? "" : parent(uri).getPath();
-            rows.actionRow(column, "film", name, outcomes.containsKey(key) ? outcomes.get(key) : folder, null, actions,
+            rows.actionRow(list, "film", name, outcomes.containsKey(key) ? outcomes.get(key) : folder, null, actions,
                       false);
-        }
+        });
     }
 
     private static android.net.Uri parent(android.net.Uri uri)
@@ -1558,8 +1566,7 @@ public final class FilesPage extends LinearLayout
         }
         careNoticeRow(column);
         acceptAllRow(column, videos, java.util.Collections.emptyList());
-        for (com.archos.mediacenter.video.browser.adapters.object.Video video : videos)
-        {
+        rows.list(column, videos, video -> video.getId(), (list, video) -> {
             List<Action> actions = new java.util.ArrayList<>();
             actions.add(new Action("Fix match", "edit", () -> {
                 if (folderActions != null)
@@ -1573,9 +1580,9 @@ public final class FilesPage extends LinearLayout
                 show(LIBRARY_CARE);
             }));
             String name = video.getName() == null ? video.getFilenameNonCryptic() : video.getName();
-            rows.actionRow(column, "film", name, bestGuess(video.getFilenameNonCryptic(), where(video)), null, actions,
+            rows.actionRow(list, "film", name, bestGuess(video.getFilenameNonCryptic(), where(video)), null, actions,
                       false);
-        }
+        });
         pendingLine(column);
     }
 
@@ -1678,8 +1685,7 @@ public final class FilesPage extends LinearLayout
             column.addView(rows.text("Nothing to fix", 16, Color.WHITE));
             return;
         }
-        for (com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry entry : titles)
-        {
+        rows.list(column, titles, entry -> entry.key(), (list, entry) -> {
             boolean show = entry.media instanceof com.archos.mediacenter.video.browser.adapters.object.Tvshow;
             String kind = show ? "tv" : "movie";
             List<Action> actions = new java.util.ArrayList<>();
@@ -1694,10 +1700,10 @@ public final class FilesPage extends LinearLayout
                 fine("fix_is_right", kind + ":" + entry.onlineId);
                 show(LIBRARY_CARE);
             }));
-            rows.actionRow(column, show ? "tv" : "film",
+            rows.actionRow(list, show ? "tv" : "film",
                       com.archos.mediacenter.video.leanback.PreviewPages.displayName(entry),
                       com.archos.mediacenter.video.leanback.TmdbGone.line(kind), null, actions, false);
-        }
+        });
     }
 
     /** Excluded from hero (FILES.md, tv/19): A–Z, Include again on the focused row, Include all again on top. */
@@ -1716,8 +1722,7 @@ public final class FilesPage extends LinearLayout
             show(LIBRARY_CARE);
         }, true);
         java.text.DateFormat day = new java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.UK);
-        for (com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry entry : titles)
-        {
+        rows.list(column, titles, entry -> entry.key(), (list, entry) -> {
             boolean show = entry.media instanceof com.archos.mediacenter.video.browser.adapters.object.Tvshow;
             long at = com.archos.mediacenter.video.leanback.HeroExclusions.excludedAt(getContext(), entry);
             int year = entry.media instanceof com.archos.mediacenter.video.browser.adapters.object.Movie
@@ -1729,10 +1734,10 @@ public final class FilesPage extends LinearLayout
                 com.archos.mediacenter.video.leanback.HeroExclusions.include(getContext(), entry);
                 show(LIBRARY_CARE);
             }));
-            rows.actionRow(column, show ? "tv" : "film",
+            rows.actionRow(list, show ? "tv" : "film",
                       com.archos.mediacenter.video.leanback.PreviewPages.displayName(entry), line, null, actions,
                       false);
-        }
+        });
     }
 
     /** The Library Care badge, also the top bar's dot (FL8: the dot shows only when a tab has a badge). */
@@ -2438,7 +2443,6 @@ public final class FilesPage extends LinearLayout
         if (topFolders != null)
         {
             show(CONNECTIONS);
-            focusContent();
         }
     }
 
@@ -2459,7 +2463,6 @@ public final class FilesPage extends LinearLayout
             removedFolderNotice(label, connection.name, connection.videosIn(folder)),
             () -> undoRemoveTopFolder(folder), "Understood", "check", () -> { });
         show(CONNECTIONS);
-        focusContent();
     }
 
     private void undoRemoveTopFolder(android.net.Uri folder)
@@ -2681,7 +2684,6 @@ public final class FilesPage extends LinearLayout
             connection.name + (off ? " is off: its titles are hidden" : " is on again"),
             () -> setConnectionOff(connection, !off));
         show(CONNECTIONS);
-        focusContent();
     }
 
     private int unreadable = -1;
@@ -2765,17 +2767,10 @@ public final class FilesPage extends LinearLayout
 
     private void refreshMatches()
     {
+        // FL9 (owner, 18 Nov 2026): focus stays on the row pressed while the page redraws around it.
         if (tabs.openTab() == LIBRARY_CARE)
         {
-            // FL9 (owner, 18 Nov 2026): focus stays on the row pressed while the page redraws around it.
-            View focused = findFocus();
-            Object tag = focused == null ? null : focused.getTag();
             show(LIBRARY_CARE);
-            View again = tag == null ? null : findViewWithTag(tag);
-            if (again != null && again.isFocusable())
-            {
-                again.requestFocus();
-            }
         }
     }
 
@@ -2814,8 +2809,7 @@ public final class FilesPage extends LinearLayout
         {
             return;
         }
-        for (MatchCheck.Change change : new java.util.ArrayList<>(changes))
-        {
+        rows.list(column, new java.util.ArrayList<>(changes), change -> change.movie.getId(), (list, change) -> {
             List<Action> actions = new java.util.ArrayList<>();
             actions.add(new Action("Accept", "done", () -> accept(change)));
             actions.add(new Action("Keep current", "cancel", () -> {
@@ -2829,9 +2823,9 @@ public final class FilesPage extends LinearLayout
                 }
             }));
             String current = change.movie.getName() == null ? "" : change.movie.getName();
-            rows.actionRow(column, "film", current + "  →  " + change.newTitle,
+            rows.actionRow(list, "film", current + "  →  " + change.newTitle,
                       "Found from the file name: " + change.movie.getFilenameNonCryptic(), "Movie", actions, false);
-        }
+        });
     }
 
     /** P6 (c): the films and episodes in the library whose matched name shares no word with their file or folder. */
@@ -2863,8 +2857,7 @@ public final class FilesPage extends LinearLayout
     /** P6 (c): each title that looks wrongly matched, with Fix match · It's right, above the lookup's changes. */
     private void wrongRows(LinearLayout column)
     {
-        for (com.archos.mediacenter.video.browser.adapters.object.Video video : new java.util.ArrayList<>(looksWrong))
-        {
+        rows.list(column, new java.util.ArrayList<>(looksWrong), video -> "wrong " + video.getId(), (list, video) -> {
             List<Action> actions = new java.util.ArrayList<>();
             actions.add(new Action("Fix match", "edit", () -> {
                 if (folderActions != null)
@@ -2880,9 +2873,9 @@ public final class FilesPage extends LinearLayout
             }));
             String[] names = writtenNames(video);
             String matched = names[2] == null ? "" : names[2];
-            rows.actionRow(column, "film", matched + " · looks wrong",
+            rows.actionRow(list, "film", matched + " · looks wrong",
                       bestGuess(video.getFilenameNonCryptic(), where(video)), null, actions, false);
-        }
+        });
     }
 
     private void accept(MatchCheck.Change change)

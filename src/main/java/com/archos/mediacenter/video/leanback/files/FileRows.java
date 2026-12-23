@@ -11,10 +11,13 @@ import android.widget.LinearLayout;
 import android.widget.LinearLayout.LayoutParams;
 import android.widget.TextView;
 
+import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 /** The rows and headings of the Files page (RULES §5, §7), shared by its tabs. */
 final class FileRows
@@ -35,10 +38,40 @@ final class FileRows
     static final int WORTH_A_LOOK = 0xFFFF9A8A;
 
     private final Context context;
+    /** Where the remote stood as the page is drawn again: a long list is made around it. */
+    private RowPlace stood;
 
     FileRows(Context context)
     {
         this.context = context;
+    }
+
+    /** The page is about to be drawn again, with the remote in this row; null for another page, or none. */
+    void drawnAgain(RowPlace stood)
+    {
+        this.stood = stood;
+    }
+
+    /**
+     * A list as long as the library may be: its rows are made around the remote only (R339, R345). Two may have the
+     * same name, so {@code what} tells them apart.
+     */
+    <T> void list(LinearLayout column, List<T> all, Function<T, Object> what, BiConsumer<LinearLayout, T> row)
+    {
+        if (all.isEmpty())
+        {
+            return;
+        }
+        divider(column);
+        LongColumn list = new LongColumn(context);
+        list.setTag(ROW);
+        list.setClipChildren(false);
+        int start = stood == null ? 0 : Math.max(0, Math.min(all.size() - 1, stood.within(column)));
+        column.addView(list, new LayoutParams(-1, -2));
+        list.show(all.size(), start, index -> {
+            row.accept(list, all.get(index));
+            list.getChildAt(list.placed() - 1).setTag(R.id.files_row, what.apply(all.get(index)));
+        });
     }
 
     void heading(LinearLayout column, String title, String icon, boolean gapAbove)
@@ -131,6 +164,7 @@ final class FileRows
         restyle.run();
         divider(column);
         row.setTag(first ? "files.row.first" : ROW);
+        row.setTag(R.id.files_row, name);
         column.addView(row, new LayoutParams(-1, SupernovaStyle.dp(context, ROW_HEIGHT_DP)));
     }
 
@@ -238,7 +272,10 @@ final class FileRows
             row.setOnClickListener(view -> actions.get(0).run.run());
         }
         divider(column);
-        row.setTag(column.findViewWithTag("files.row.first") == null ? "files.row.first" : ROW);
+        boolean first = column instanceof LongColumn ? ((LongColumn) column).makingFirst()
+            : column.findViewWithTag("files.row.first") == null;
+        row.setTag(first ? "files.row.first" : ROW);
+        row.setTag(R.id.files_row, name);
         column.addView(row, new LayoutParams(-1, SupernovaStyle.dp(context, ROW_HEIGHT_DP)));
     }
 
@@ -374,7 +411,8 @@ final class FileRows
 
     void divider(LinearLayout column)
     {
-        Object previous = column.getChildCount() == 0 ? null : column.getChildAt(column.getChildCount() - 1).getTag();
+        int end = column instanceof LongColumn ? ((LongColumn) column).placed() : column.getChildCount();
+        Object previous = end == 0 ? null : column.getChildAt(end - 1).getTag();
         if (previous instanceof String && ((String) previous).startsWith(ROW))
         {
             View divider = new View(context);

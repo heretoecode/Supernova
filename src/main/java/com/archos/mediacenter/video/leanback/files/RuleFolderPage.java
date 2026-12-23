@@ -87,7 +87,7 @@ public final class RuleFolderPage
     private final Dialog dialog;
     private final FileRows rows;
     private final TextView crumb;
-    private final LinearLayout column;
+    private final LongColumn column;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final List<Uri> tops;
     private final Map<String, String> drives;
@@ -120,8 +120,7 @@ public final class RuleFolderPage
         under.topMargin = SupernovaStyle.dp(context, 4);
         under.bottomMargin = SupernovaStyle.dp(context, 18);
         page.addView(crumb, under);
-        column = new LinearLayout(context);
-        column.setOrientation(LinearLayout.VERTICAL);
+        column = new LongColumn(context);
         column.setPadding(0, 0, 0, SupernovaStyle.dp(context, 24));
         ScrollView scroll = new FadeBands.List(context);
         scroll.setVerticalScrollBarEnabled(false);
@@ -342,22 +341,31 @@ public final class RuleFolderPage
         {
             note(at == null ? "Your library has no folders yet. Add some in Files." : "There are no folders in here.");
         }
-        View focus = null;
-        for (int i = 0; folders != null && i < folders.size(); i++)
+        boolean making = at != null && local(at) && folders != null;
+        View wanted = null;
+        if (folders != null && !folders.isEmpty())
         {
-            FoldersPicker.Folder folder = folders.get(i);
-            rows.actionRow(column, "folder", folder.name, lines.get(i), null, Arrays.asList(
-                new FileRows.Action("Use this folder", "check", () -> use(folder.place)),
-                new FileRows.Action("Open", "folder", () -> {
-                    path.addLast(folder.place);
-                    open(null);
-                })), true);
-            boolean left = from != null && address(from).equals(address(folder.place));
-            focus = left || focus == null ? column.getChildAt(column.getChildCount() - 1) : focus;
+            int start = 0;
+            for (int i = 0; from != null && i < folders.size(); i++)
+            {
+                start = address(from).equals(address(folders.get(i).place)) ? i : start;
+            }
+            View[] stand = {null};
+            int on = start;
+            column.show(folders.size(), start, index -> {
+                row(folders.get(index), lines.get(index));
+                stand[0] = index == on ? column.getChildAt(column.placed() - 1) : stand[0];
+                if (making && index == folders.size() - 1)
+                {
+                    newFolder(new File(String.valueOf(at.getPath())));
+                }
+            });
+            wanted = stand[0];
         }
-        View foot = at != null && local(at) && folders != null ? newFolder(new File(String.valueOf(at.getPath())))
-                                                               : null;
-        View wanted = focus != null ? focus : foot;
+        else if (making)
+        {
+            wanted = newFolder(new File(String.valueOf(at.getPath())));
+        }
         if (wanted == null)
         {
             // Nothing to press here; Back still leads up or out.
@@ -365,6 +373,16 @@ public final class RuleFolderPage
             wanted = column;
         }
         wanted.requestFocus();
+    }
+
+    private void row(FoldersPicker.Folder folder, String line)
+    {
+        rows.actionRow(column, "folder", folder.name, line, null, Arrays.asList(
+            new FileRows.Action("Use this folder", "check", () -> use(folder.place)),
+            new FileRows.Action("Open", "folder", () -> {
+                path.addLast(folder.place);
+                open(null);
+            })), true);
     }
 
     private void note(String words)

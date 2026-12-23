@@ -105,7 +105,7 @@ public final class FolderBrowser extends LinearLayout
     private final TextView orderButton;
     private final TextView filterButton;
     private final View holder;
-    private final LinearLayout items;
+    private final LongColumn items;
     private final ScrollView scroll;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Opener opener;
@@ -138,6 +138,8 @@ public final class FolderBrowser extends LinearLayout
     /** The files on their way to this device when the rows were last drawn or their pills last changed. */
     private Map<String, Transfer> underWay = new HashMap<>();
     private final AtomicBoolean repillAsked = new AtomicBoolean();
+    /** The pills on the page by their file's name, so nobody looks for one through every row (R339). */
+    private final Map<String, TextView> pills = new HashMap<>();
     /** Told of every step of every copy, on any thread: the pills change a few times a second at most. */
     private final Runnable copiesChanged = () -> {
         if (!repillAsked.getAndSet(true))
@@ -206,8 +208,7 @@ public final class FolderBrowser extends LinearLayout
         scroll.setClipChildren(false);
         scroll.setClipToPadding(false);
         scroll.setVerticalScrollBarEnabled(false);
-        items = new LinearLayout(context);
-        items.setOrientation(VERTICAL);
+        items = new LongColumn(context);
         items.setClipChildren(false);
         items.setClipToPadding(false);
         items.setPadding(side, dp(8), side, dp(24));
@@ -254,10 +255,9 @@ public final class FolderBrowser extends LinearLayout
         underWay = copies.queue().underWay();
         for (MetaFile2 file : listed)
         {
+            TextView status = pills.get(file.getName());
             boolean titled = file.isDirectory() || video(file);
-            TextView status = titled && NewCopy.canCopy(file.getUri())
-                ? items.findViewWithTag(PILL + file.getName()) : null;
-            if (status == null)
+            if (status == null || !titled || !NewCopy.canCopy(file.getUri()))
             {
                 continue;
             }
@@ -685,13 +685,15 @@ public final class FolderBrowser extends LinearLayout
             }
             return;
         }
+        pills.clear();
+        int start = focusName == null ? 0 : named(shown, focusName);
         if (grid)
         {
-            renderGrid(shown);
+            items.show((shown.size() + COLUMNS - 1) / COLUMNS, start / COLUMNS, line -> gridRow(shown, line * COLUMNS));
         }
         else
         {
-            renderList(shown);
+            items.show(shown.size(), start, index -> lineAndRow(shown.get(index), index > 0));
         }
         if (hadFocus)
         {
@@ -700,18 +702,28 @@ public final class FolderBrowser extends LinearLayout
         countFolders(shown);
     }
 
-    private void renderList(List<MetaFile2> shown)
+    /** Where the item of this name stands, or 0: the list starts from its first row. */
+    private static int named(List<MetaFile2> shown, String name)
     {
         for (int index = 0; index < shown.size(); index++)
         {
-            if (index > 0)
+            if (name.equals(shown.get(index).getName()))
             {
-                View line = new View(getContext());
-                line.setBackgroundColor(FilesPage.LINE);
-                items.addView(line, new LayoutParams(-1, Math.max(1, dp(1))));
+                return index;
             }
-            items.addView(listRow(shown.get(index)), new LayoutParams(-1, dp(ROW_HEIGHT_DP)));
         }
+        return 0;
+    }
+
+    private void lineAndRow(MetaFile2 file, boolean lined)
+    {
+        if (lined)
+        {
+            View line = new View(getContext());
+            line.setBackgroundColor(FilesPage.LINE);
+            items.addView(line, new LayoutParams(-1, Math.max(1, dp(1))));
+        }
+        items.addView(listRow(file), new LayoutParams(-1, dp(ROW_HEIGHT_DP)));
     }
 
     /** Two rows of outline cards (grid) or four outline rows (list), nothing to focus. */
@@ -754,31 +766,23 @@ public final class FolderBrowser extends LinearLayout
         }
     }
 
-    private void renderGrid(List<MetaFile2> shown)
+    /** One line of cards; the last is filled up, so its cards are as wide as the others. */
+    private void gridRow(List<MetaFile2> shown, int from)
     {
-        LinearLayout row = null;
-        for (int index = 0; index < shown.size(); index++)
+        LinearLayout row = new LinearLayout(getContext());
+        row.setClipChildren(false);
+        LayoutParams rowSize = new LayoutParams(-1, -2);
+        rowSize.bottomMargin = dp(22);
+        items.addView(row, rowSize);
+        for (int index = from; index < from + COLUMNS; index++)
         {
-            if (index % COLUMNS == 0)
-            {
-                row = new LinearLayout(getContext());
-                row.setClipChildren(false);
-                LayoutParams rowSize = new LayoutParams(-1, -2);
-                rowSize.bottomMargin = dp(22);
-                items.addView(row, rowSize);
-            }
-            LayoutParams cardSize = new LayoutParams(0, -2, 1);
-            if (index % COLUMNS > 0)
+            boolean card = index < shown.size();
+            LayoutParams cardSize = new LayoutParams(0, card ? -2 : 1, 1);
+            if (index > from)
             {
                 cardSize.leftMargin = dp(22);
             }
-            row.addView(card(shown.get(index)), cardSize);
-        }
-        for (int index = shown.size() % COLUMNS; index > 0 && index < COLUMNS; index++)
-        {
-            LayoutParams filler = new LayoutParams(0, 1, 1);
-            filler.leftMargin = dp(22);
-            row.addView(new View(getContext()), filler);
+            row.addView(card ? card(shown.get(index)) : new View(getContext()), cardSize);
         }
     }
 
@@ -971,6 +975,7 @@ public final class FolderBrowser extends LinearLayout
         TextView status = text(pill == null ? "" : pill, 13.5f, Color.WHITE);
         status.setGravity(Gravity.CENTER);
         status.setTag(PILL + file.getName());
+        pills.put(file.getName(), status);
         status.setVisibility(pill == null ? INVISIBLE : VISIBLE);
         LayoutParams pillSize = new LayoutParams(dp(PILL_DP), dp(24));
         pillSize.leftMargin = dp(16);
@@ -1436,7 +1441,7 @@ public final class FolderBrowser extends LinearLayout
         }
         if (grid)
         {
-            TextView status = items.findViewWithTag(PILL + file.getName());
+            TextView status = pills.get(file.getName());
             if (status != null)
             {
                 boolean isIn = file.isDirectory() ? !inside(file).isEmpty() : inLibrary(file) != null;
@@ -1620,6 +1625,7 @@ public final class FolderBrowser extends LinearLayout
         {
             TextView status = text(pill, 11, Color.WHITE);
             status.setTag(PILL + file.getName());
+            pills.put(file.getName(), status);
             status.setPadding(dp(10), dp(3), dp(10), dp(3));
             GradientDrawable edge = new GradientDrawable();
             edge.setColor(0xCC16181C);
