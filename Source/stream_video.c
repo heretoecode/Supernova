@@ -4177,8 +4177,13 @@ static void _get_next_chunk( STREAM *s )
 DBGS serprintf("video end\r\n");
 						s->video_end = 1;
 					}
+				} else if( !s->audio->valid ) {
+					// No sound to set the pace: the picture says when there is nothing left to play.
+					frame_observation_starved( &s->frame_observation, 1, atime64() );
 				}
 			} else {
+				if( !s->audio->valid )
+					frame_observation_starved( &s->frame_observation, 0, 0 );
 				stream_put_chunk_cache( &s->cc, s->cbe, &s->cdata_next );
 			}
 		}

@@ -14,6 +14,8 @@ typedef struct {
     FRAME_COUNTER early;
     FRAME_COUNTER last_submit_ns;
     FRAME_PHASE scheduled_phase_ms;
+    /* When the film ran out of things to play while its source hadn't ended; 0 while there is some (R353). */
+    FRAME_COUNTER starved_since_ms;
     uint32_t coverage, decoder_revision;
     char decoder[128];
 } FRAME_OBSERVATION;
@@ -21,6 +23,25 @@ typedef struct {
 static inline void frame_observation_increment(FRAME_COUNTER *counter)
 {
     __atomic_add_fetch(counter, 1, __ATOMIC_RELAXED);
+}
+
+/* Told by the thread that sets the film's pace: the sound's, or the picture's where there is no sound. */
+static inline void frame_observation_starved(FRAME_OBSERVATION *value, int starved, uint64_t now_ms)
+{
+    uint64_t fed = 0;
+    if (!starved)
+        __atomic_store_n(&value->starved_since_ms, 0, __ATOMIC_RELAXED);
+    else
+        __atomic_compare_exchange_n(&value->starved_since_ms, &fed, now_ms ? now_ms : 1, 0,
+                                    __ATOMIC_RELAXED, __ATOMIC_RELAXED);
+}
+
+/* How long the film has had nothing to play, in ms; 0 while it has. */
+static inline uint64_t frame_observation_starved_ms(FRAME_OBSERVATION *value, uint64_t now_ms)
+{
+    uint64_t since = __atomic_load_n(&value->starved_since_ms, __ATOMIC_RELAXED);
+    if (!since) return 0;
+    return now_ms > since ? now_ms - since : 1;
 }
 
 static inline void frame_observation_decoder(FRAME_OBSERVATION *value, const char *name)

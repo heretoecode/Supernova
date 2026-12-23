@@ -1507,6 +1507,7 @@ serprintf("audio drain\r\n");
 					// of bug - visible in a plain field capture without needing to
 					// pre-enable DBG_STREAM.
 					int now_ms = atime();
+					frame_observation_starved( &s->frame_observation, 1, atime64() );
 					if( now_ms - starve_last_log_ms >= 1000 ) {
 						starve_last_log_ms = now_ms;
 						STREAM_PARSER_STATS _pst;
@@ -1521,6 +1522,7 @@ serprintf("audio drain\r\n");
 				stream_yield_RT();
 				continue;
 			}
+			frame_observation_starved( &s->frame_observation, 0, 0 );
 
 			// if we have video as well, if video has stopped, drop all audio as well, but consume all chunks!
 			if( s->video->valid && s->video_end ) {

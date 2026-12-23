@@ -619,14 +619,15 @@ int avos_mp_video_frame_metrics(avos_mp_video_t *video, avos_frame_metrics_t *me
     if (!video || !video->s) return AVOS_ERR;
     FRAME_OBSERVATION *value = &video->s->frame_observation;
     metrics->values[0] = 1;
-    metrics->values[1] = 16 | __atomic_load_n(&value->coverage, __ATOMIC_ACQUIRE);
+    metrics->values[1] = 16 | 32 | __atomic_load_n(&value->coverage, __ATOMIC_ACQUIRE);
     metrics->values[2] = __atomic_load_n(&value->accepted, __ATOMIC_RELAXED);
     metrics->values[3] = __atomic_load_n(&value->late, __ATOMIC_RELAXED);
     metrics->values[4] = __atomic_load_n(&value->stale, __ATOMIC_RELAXED);
     metrics->values[5] = __atomic_load_n(&value->early, __ATOMIC_RELAXED);
     metrics->values[6] = __atomic_load_n(&value->last_submit_ns, __ATOMIC_RELAXED);
     metrics->values[7] = __atomic_load_n(&value->scheduled_phase_ms, __ATOMIC_RELAXED);
-    metrics->values[8] = 0; /* Physical display timestamp / measured hardware A/V drift unavailable. */
+    /* Bit 32: how long the film has had nothing to play while its source hadn't ended (R353). */
+    metrics->values[8] = frame_observation_starved_ms(value, atime64());
     frame_observation_name(value, metrics->initialized_decoder, sizeof(metrics->initialized_decoder));
     return AVOS_ERR_OK;
 }
