@@ -580,8 +580,9 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
   Files › Connections at that connection's form. A scan refused for its login says "Log in again to <connection>" on
   the tab row until the login is opened or another scan starts; OK there opens the form.
 - **One loading ring for the player, in the centre of the screen** (the app's ring, as on Preparing playback and the
-  Files scan) whenever playback waits (after a seek, slow network). The time box only ever shows the time over the
-  chapter name; the seek preview picture uses exactly that layout inside it (owner, 12 Nov; replaces §14 A).
+  Files scan) whenever playback waits (after a seek, slow network), from half a second on, so a quick one never
+  blinks (R352, 23 Dec). The time box only ever shows the time over the chapter name; the seek preview picture uses
+  exactly that layout inside it (owner, 12 Nov; replaces §14 A).
 - **Seek preview (owner, 21 Nov):** a setting Off · Chapter pictures · Video frames; Off shows no picture; never a grey
   box: a picture not ready in time leaves the time box alone.
 

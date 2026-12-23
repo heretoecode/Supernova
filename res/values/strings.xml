@@ -130,7 +130,6 @@
 
     <string name="player_audio_track_toast">Audio track:</string>
     <string name="player_subtitle_track_toast">Subtitle track:</string>
-    <string name="player_bookmark_set">Bookmark set at</string>
 
     <string name="player_pref_subtitle_delay_title">Delay</string>
 
@@ -168,7 +167,6 @@
     <string name="menu_subtitles">Subtitle tracks</string>
     <string name="menu_audio">Audio tracks</string>
     <string name="menu_lock_player">Lock player</string>
-    <string name="menu_bookmark">Set bookmark</string>
     <string name="menu_brightness_settings">Brightness</string>
     <string name="menu_player_settings">Settings</string>
 
@@ -225,9 +223,6 @@
     <string name="player_plugin_video_msg">This file contains an <xliff:g id="video">%1$s</xliff:g> video format.</string>
     <string name="player_plugin_audio_msg">This file contains an <xliff:g id="audio">%1$s</xliff:g> audio format.</string>
     <string name="player_plugin_video_audio_msg">This file contains an <xliff:g id="video">%1$s</xliff:g> video format and an <xliff:g id="audio">%2$s</xliff:g> audio format.</string>
-    <string name="player_plugin_purchase_google_play_button">Go to Google Play</string>
-    <string name="plugin_update_required_title">Codec update required</string>
-    <string name="plugin_update_required_message">It looks like you already have additional codecs installed for Nova Video Player.\n\nThis new version of Nova Video Player requires an update of these codecs.\n\nPlease go to Google Play to update and re-install the codecs.</string>
 
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">Select subtitles on storage</string>

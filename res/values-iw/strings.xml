@@ -108,7 +108,6 @@
     <string name="player_loading_video">טוען וידאו\u2026</string>
     <string name="player_audio_track_toast">רצועת שמע:</string>
     <string name="player_subtitle_track_toast">רצועת כתוביות:</string>
-    <string name="player_bookmark_set">הגדרת סימניה ב- </string>
     <string name="player_pref_subtitle_delay_title">רווח</string>
     <string name="player_pref_audio_speed_title">מהירות ניגון</string>
     <string name="floating_player_restore">שחזר</string>
@@ -137,7 +136,6 @@
     <string name="menu_subtitles">רצועות כתוביות</string>
     <string name="menu_audio">רצועות שמע</string>
     <string name="menu_lock_player">נעל נגן</string>
-    <string name="menu_bookmark">הגדר סימניה</string>
     <string name="menu_brightness_settings">בהירות</string>
     <string name="menu_player_settings">הגדרות</string>
     <string name="unlock_instructions">לחיצה ארוכה על הסמל כדי לשחרר נעילה</string>
@@ -186,11 +184,6 @@
     <string name="player_plugin_video_msg">קובץ זה מכיל תבנית וידאו של <xliff:g id="video">%1$s</xliff:g>.</string>
     <string name="player_plugin_audio_msg">קובץ זה מכיל תבנית שמע של <xliff:g id="audio">%1$s</xliff:g>.</string>
     <string name="player_plugin_video_audio_msg">קובץ זה מכיל תבנית וידאו של <xliff:g id="video">%1$s</xliff:g> ותבנית שמע של <xliff:g id="audio">%2$s</xliff:g>.</string>
-    <string name="player_plugin_purchase_google_play_button">עבור אל Google Play</string>
-    <string name="plugin_update_required_title">נדרש עדכון מקודד</string>
-    <string name="plugin_update_required_message">נראש שכבר מותקנים לך מקודדים נוספים עובר Nova Video Player.\n\n
-גרסה חדשה זו דורשת עדכון של מקודדים אלו.\n\n
-כנס ל-Google Play לעדכון והתקנה מחדש של המקודדים.</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">בחר כתוביות באחסון</string>
     <!-- Subloader -->

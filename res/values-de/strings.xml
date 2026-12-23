@@ -105,7 +105,6 @@
     <string name="player_loading_video">Laden des Videos\u2026</string>
     <string name="player_audio_track_toast">Audiospur:</string>
     <string name="player_subtitle_track_toast">Untertitelspur:</string>
-    <string name="player_bookmark_set">Lesezeichen gesetzt bei</string>
     <string name="player_pref_subtitle_delay_title">Verzögerung</string>
     <string name="player_pref_audio_speed_title">Wiedergabegeschwindigkeit</string>
     <string name="floating_player_restore">Wiederherstellen</string>
@@ -139,7 +138,6 @@
     <string name="menu_subtitles">Untertitelspuren</string>
     <string name="menu_audio">Tonspuren</string>
     <string name="menu_lock_player">Player sperren</string>
-    <string name="menu_bookmark">Lesezeichen setzen</string>
     <string name="menu_brightness_settings">Helligkeit</string>
     <string name="menu_player_settings">Einstellungen</string>
     <string name="unlock_instructions">Zum Entsperren lange auf das Icon drücken</string>
@@ -191,9 +189,6 @@
     <string name="player_plugin_video_msg">Diese Datei enthält ein <xliff:g id="video">%1$s</xliff:g> Videoformat.</string>
     <string name="player_plugin_audio_msg">Diese Datei enthält ein <xliff:g id="audio">%1$s</xliff:g> Audioformat.</string>
     <string name="player_plugin_video_audio_msg">Diese Datei enthält ein<xliff:g id="video">%1$s</xliff:g> Videoformat und ein <xliff:g id="audio">%2$s</xliff:g> Audioformat.</string>
-    <string name="player_plugin_purchase_google_play_button">Zu Google Play gehen</string>
-    <string name="plugin_update_required_title">Codec-Update erforderlich</string>
-    <string name="plugin_update_required_message">Es sieht so aus, als hätten Sie zusätzliche Codec Plugins für den Nova Video\n\nPlayer installiert. Die neue Version des Nova Video Player benötigt auch ein Update\n\nder Codec Plugins, diese sind im Google Play Store erhältlich.</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">Untertitel im Speicher auswählen</string>
     <!-- Subloader -->

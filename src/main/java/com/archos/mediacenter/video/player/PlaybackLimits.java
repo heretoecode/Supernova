@@ -1,7 +1,5 @@
 package com.archos.mediacenter.video.player;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
@@ -40,7 +38,7 @@ public final class PlaybackLimits implements AutoCloseable
 
     private final LongSupplier clock;
     private final Scheduler scheduler;
-    private final List<Consumer<Event>> listeners = new ArrayList<>();
+    private Consumer<Event> listener;
     private Timer timer = Timer.OFF;
     private long deadline;
     private Runnable cancelTimer = () ->
@@ -112,17 +110,7 @@ public final class PlaybackLimits implements AutoCloseable
     {
         this.clock = clock;
         this.scheduler = scheduler;
-        listeners.add(listener);
-    }
-
-    public synchronized void addListener(Consumer<Event> listener)
-    {
-        listeners.add(listener);
-    }
-
-    public synchronized void removeListener(Consumer<Event> listener)
-    {
-        listeners.remove(listener);
+        this.listener = listener;
     }
 
     public synchronized void configureStillWatching(boolean enabled, int episodes)
@@ -303,10 +291,7 @@ public final class PlaybackLimits implements AutoCloseable
 
     private void emit(Event event)
     {
-        for (Consumer<Event> listener : new ArrayList<>(listeners))
-        {
-            listener.accept(event);
-        }
+        listener.accept(event);
     }
 
     @Override public synchronized void close()
@@ -319,6 +304,8 @@ public final class PlaybackLimits implements AutoCloseable
         cancelQuestion.run();
         cancelIdle.run();
         idleGeneration++;
-        listeners.clear();
+        listener = event ->
+        {
+        };
     }
 }

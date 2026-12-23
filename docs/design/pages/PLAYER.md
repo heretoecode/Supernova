@@ -59,6 +59,10 @@ only); numbers − +; › for rows that open a list. Never scrolls.
   (Off · Low · Medium · High) · Night mode · Spatial audio (switches). This Show: Remember for this show.
 - **Playback:** Picture and Speed: Format · Speed. Playing On: Stop playing at · Still watching? · Play mode ·
   **Skipping (Off · Show button · Skip, stepper)**. This Show: Remember for this show.
+  **Still watching?** asks after 2 or 3 episodes in a row, or after 2 or 3 hours without a press (a film: the hours
+  only; the episodes choice counts as 3 hours there). Any press starts the time again, on the remote or from a phone
+  or a voice (R355). Its card says why it asks: "You've watched 2 episodes in a row. Next: …" or "Nothing has been
+  pressed for 2 hours."
 
 ## Lists opened from the panel (`tv/11`–`13`)
 On top of the panel (panel behind ~45% brightness, 96% size, the row you came from visible), no title, Back returns
@@ -90,6 +94,7 @@ up with it. Pause and Settings are 66 px small boxes, their icon and word centre
 | --- | --- |
 | OK / play-pause | Pauses or plays; controls show |
 | Left / Right on the seek bar | Seeks with the preview; the loading ring in the centre while it waits |
+| (nothing pressed: the film waits for its connection, or for more of the film to come in) | The same ring, after half a second of standing still; it goes as soon as the film moves on (R352) |
 | Settings | Playback Settings panel, focus on the open tab's first row |
 | Subtitle track / Audio track / Download subtitles | Its list on top of the panel |
 | Skip intro / credits | Jumps past it |

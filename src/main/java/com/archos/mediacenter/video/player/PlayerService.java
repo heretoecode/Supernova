@@ -212,7 +212,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         {
             return durationMs;
         }
-
     }
 
     private static final class PlaybackSession
@@ -548,13 +547,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         PAUSED,
         STOPPED,
     }
-
-    /* private static final int PLAYER_NOTIFICATION_ID = 5;
-    private NotificationManager nm;
-    private NotificationCompat.Builder nb;
-    private static final String notifChannelId = "PlayerService_id";
-    private static final String notifChannelName = "PlayerService";
-    private static final String notifChannelDescr = "PlayerService"; */
 
     /* Everything to update playmode */
 
@@ -2922,15 +2914,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                                                     }
                                                 });
         }
-        android.content.SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(this);
-        playbackLimits.configureStillWatching(
-            settings.getBoolean(PlaybackLimits.KEY_STILL_WATCHING, true),
-            settings.getInt(PlaybackLimits.KEY_EPISODES, PlaybackLimits.DEFAULT_EPISODES));
-        boolean counting = settings.getBoolean(PlaybackLimits.KEY_COUNT_EPISODES, true);
-        boolean film = mVideoInfo != null && !mVideoInfo.isShow;
-        playbackLimits.configureEpisodeCounting(counting && !film);
-        playbackLimits.configureInactivity(60_000L * (counting && film ? StillWatchingChoices.FILM_FALLBACK_MINUTES
-                                                : Math.max(0, settings.getInt(PlaybackLimits.KEY_IDLE_MINUTES, 0))));
+        StillWatchingChoices.apply(PreferenceManager.getDefaultSharedPreferences(this),
+                                   mVideoInfo != null && !mVideoInfo.isShow, playbackLimits);
         playbackLimits.checkDeadlines();
         return playbackLimits;
     }

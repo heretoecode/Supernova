@@ -92,7 +92,6 @@
     <string name="player_loading_video">Vîdeo tê barkirin\u2026</string>
     <string name="player_audio_track_toast">Strana Deng:</string>
     <string name="player_subtitle_track_toast">Parçeya jêrnav:</string>
-    <string name="player_bookmark_set">Bijmer vî awayî miheng bû</string>
     <!-- Subtitles/Audio languages -->
     <!-- Subtitles in filename HI = Hearing Impaired -->
     <!-- Subtitles in filename SDH = Subtitles for the Deaf and Hard of Hearing -->

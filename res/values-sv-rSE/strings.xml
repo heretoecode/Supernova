@@ -82,7 +82,6 @@
     <string name="player_loading_video">Laddar video\u2026</string>
     <string name="player_audio_track_toast">Ljudspår:</string>
     <string name="player_subtitle_track_toast">Undertext spår:</string>
-    <string name="player_bookmark_set">Bokmärke inställt den</string>
     <string name="player_pref_subtitle_delay_title">Fördröjning</string>
     <string name="floating_player_restore">Återställ</string>
     <string name="floating_player_play">Spela</string>
@@ -130,9 +129,6 @@
     <string name="player_plugin_video_msg">Filen innehåller ett <xliff:g id="video">%1$s</xliff:g> videoformat.</string>
     <string name="player_plugin_audio_msg">Den här filen innehåller ett <xliff:g id="audio">%1$s</xliff:g> ljudformat.</string>
     <string name="player_plugin_video_audio_msg">Den här filen innehåller ett <xliff:g id="video">%1$s</xliff:g> videoformat och ett <xliff:g id="audio">%2$s</xliff:g> ljudformat.</string>
-    <string name="player_plugin_purchase_google_play_button">Gå till Google Play</string>
-    <string name="plugin_update_required_title">Kodekuppdatering krävs</string>
-    <string name="plugin_update_required_message">Det verkar som om du redan har ytterligare codecs installerat för Nova Video Player.\n\nDenna nya version av Nova Video Player kräver en uppdatering av dessa codecs.\n\nGå till Google Play för att uppdatera och installera om codecs.</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">Välj undertexter från lagring</string>
     <!-- Subloader -->

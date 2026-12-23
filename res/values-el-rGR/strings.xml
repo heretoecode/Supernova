@@ -90,7 +90,6 @@
     <string name="player_loading_video">Φόρτωση βίντεο\u2026</string>
     <string name="player_audio_track_toast">Κομμάτι ήχου:</string>
     <string name="player_subtitle_track_toast">Κομμάτι υποτίτλων:</string>
-    <string name="player_bookmark_set">Ο σελιδοδείκτης ορίστηκε στο</string>
     <string name="player_pref_subtitle_delay_title">Καθυστέρηση</string>
     <string name="player_pref_audio_speed_title">Ταχύτητα αναπαραγωγής</string>
     <string name="floating_player_restore">Επαναφορά</string>
@@ -119,7 +118,6 @@
     <string name="menu_subtitles">Κομμάτια υποτίτλων</string>
     <string name="menu_audio">Κομμάτια ήχου</string>
     <string name="menu_lock_player">Κλείδωμα αναπαραγωγής</string>
-    <string name="menu_bookmark">Ορισμός σελιδοδείκτη</string>
     <string name="menu_brightness_settings">Φωτεινότητα</string>
     <string name="menu_player_settings">Ρυθμίσεις</string>
     <string name="unlock_instructions">Πατήστε παρατεταμένα στο εικονίδιο για ξεκλείδωμα</string>
@@ -163,9 +161,6 @@
     <string name="player_plugin_video_msg">Αυτό το αρχείο περιέχει μια <xliff:g id="video">%1$s</xliff:g> μορφή βίντεο.</string>
     <string name="player_plugin_audio_msg">Αυτό το αρχείο περιέχει μια <xliff:g id="audio">%1$s</xliff:g> μορφή ήχου.</string>
     <string name="player_plugin_video_audio_msg">Αυτό το αρχείο περιέχει μια <xliff:g id="video">%1$s</xliff:g> μορφή βίντεο και μια <xliff:g id="audio">%2$s</xliff:g> μορφή ήχου.</string>
-    <string name="player_plugin_purchase_google_play_button">Μετάβαση στο Google Play</string>
-    <string name="plugin_update_required_title">Απαιτείται ενημέρωση Codec</string>
-    <string name="plugin_update_required_message">Φαίνεται ότι έχετε ήδη εγκατεστημένους επιπλέον κωδικοποιητές για το Nova Video Player.\n\nΑυτή η νέα έκδοση του Nova Video Player απαιτεί ενημέρωση αυτών των κωδικοποιητών.\n\nΠαρακαλώ πηγαίνετε στο Google Play για να ενημερώσετε και να επανεγκαταστήσετε τους κωδικοποιητές.</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">Επιλέξτε υπότιτλους στον αποθηκευτικό χώρο</string>
     <!-- Subloader -->

@@ -111,7 +111,6 @@
     <string name="player_loading_video">Завантаження відео\u2026</string>
     <string name="player_audio_track_toast">Аудіодоріжка:</string>
     <string name="player_subtitle_track_toast">Субтитри:</string>
-    <string name="player_bookmark_set">Встановлення закладки в</string>
     <string name="player_pref_subtitle_delay_title">Затримка</string>
     <string name="player_pref_audio_speed_title">Швидкість відтворення</string>
     <string name="floating_player_restore">Відновити</string>
@@ -140,7 +139,6 @@
     <string name="menu_subtitles">Субтитри</string>
     <string name="menu_audio">Аудіодоріжка</string>
     <string name="menu_lock_player">Заблокувати програвач</string>
-    <string name="menu_bookmark">Встановити закладку</string>
     <string name="menu_brightness_settings">Яскравість</string>
     <string name="menu_player_settings">Налаштування</string>
     <string name="unlock_instructions">Довге натискання на іконку для розблокування</string>
@@ -192,9 +190,6 @@
     <string name="player_plugin_video_msg">Цей файл містить <xliff:g id="video">%1$s</xliff:g> формат відео.</string>
     <string name="player_plugin_audio_msg">Цей файл містить <xliff:g id="audio">%1$s</xliff:g> формат аудіо.</string>
     <string name="player_plugin_video_audio_msg">Цей файл містить <xliff:g id="video">%1$s</xliff:g> формат відео та <xliff:g id="audio">%2$s</xliff:g> формат аудіо.</string>
-    <string name="player_plugin_purchase_google_play_button">Перейти до Google Play</string>
-    <string name="plugin_update_required_title">Необхідне оновлення кодека</string>
-    <string name="plugin_update_required_message">Схоже, що вже встановлені додаткові кодеки для Nova Video Player.\n\nНова версія Nova Video Player потребує оновлення кодеків.\n\nБудь ласка, перейдіть до Google Play, щоб оновити та повторно встановити кодеки.</string>
     <!-- Subtitles wizard -->
     <string name="get_subtitles_on_drive">Вибір субтитрів на накопичувачі</string>
     <!-- Subloader -->
