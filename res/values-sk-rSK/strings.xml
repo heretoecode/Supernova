@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Informácie o súbore</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Nedávno pridané</string>
-    <string name="recently_played">Nedávno prehrávané</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Vnútorné úložisko</string>
     <string name="network_storage">Sieť</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Disk</string>
     <string name="network_shared_folders">Zdieľané priečinky (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Všetky filmy</string>
-    <string name="all_tvshows">Všetky seriály</string>
-    <string name="all_animes">Všetky animované filmy</string>
     <string name="all_movies_and_tv_shows">Filmy a seriály</string>
     <string name="resume">Pokračovať</string>
     <string name="remote_resume">Pokračovať (na sieti)</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Titulky</string>
     <string name="use_remote_resume">Použiť obnovenie pozície na sieti?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Žiadne videá</string>
     <plurals name="Nmovies">
         <item quantity="one">1 film</item>
         <item quantity="few"><xliff:g id="count">%d</xliff:g> filmov</item>
@@ -511,7 +505,6 @@
     <string name="trakt_force_pull_title">Vynútiť opätovný import z Traktu</string>
     <string name="trakt_force_pull_summary">Jednorazový import stavu sledovania a bodov pokračovania do Traktu</string>
     <string name="trakt_toast_syncing">Synchronizácia s Trakt&#8230;</string>
-    <string name="trakt_account_locked">Účet na Trakt je zablokovaný. Odblokujte ho na trakt.tv alebo to skúste neskôr.</string>
     <string name="trakt_sync_status_never">Ešte nie je synchronizované</string>
     <string name="trakt_sync_status_ok">Posledná synchronizácia: pred %1$s</string>
     <string name="trakt_sync_status_ok_skipped">Posledná synchronizácia: pred %1$s · čaká %2$d videí (neznáma dĺžka)</string>
@@ -587,7 +580,6 @@
     <string name="remove_from_list">Odstrániť zo zoznamu</string>
     <string name="warning_swdec">Varovanie: hardvérové dekódovanie je vypnuté!</string>
     <string name="list_title">Názov zoznamu</string>
-    <string name="loading">Načítava sa…</string>
     <string name="refreshrate_failed">Nepodarilo sa nastaviť požadovanú obnovovaciu frekvenciu</string>
     <string name="enable_sponsor_title">Zapnúť sponzorský odkaz Nova</string>
     <string name="enable_sponsor_summary">Zapnúť sponzorský odkaz na darovanie: každý príspevok pomáha.</string>

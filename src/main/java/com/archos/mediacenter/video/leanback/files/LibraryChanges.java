@@ -92,7 +92,7 @@ public final class LibraryChanges
         {
             return false;
         }
-        preferences.edit().putBoolean("supernova_onboarding_complete", true).commit();
+        preferences.edit().putBoolean("supernova_onboarding_complete", true).apply();
         PreviewAutoScanPolicy.initialise(context);
         PreviewLibraryScan.requestAfterChanges(context);
         return true;

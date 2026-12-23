@@ -66,6 +66,7 @@ final class StorageIcon extends Drawable
     }
 
     @Override
+    @SuppressWarnings("deprecation") // every drawable still has to answer this
     public int getOpacity()
     {
         return PixelFormat.TRANSLUCENT;

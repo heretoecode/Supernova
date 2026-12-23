@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Thông tin tệp</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Đã thêm gần đây</string>
-    <string name="recently_played">Đã phát gần đây</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Bộ nhớ trong</string>
     <string name="network_storage">Mạng</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Bộ Nhớ Khác</string>
     <string name="network_shared_folders">Thư mục chia sẻ (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Tất cả phim</string>
-    <string name="all_tvshows">Tất cả chương trình TV</string>
-    <string name="all_animes">Tất cả phim hoạt hình</string>
     <string name="all_movies_and_tv_shows">Phim và Chương trình TV</string>
     <string name="resume">Tiếp tục</string>
     <string name="remote_resume">Tiếp tục từ xa</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Phụ đề</string>
     <string name="use_remote_resume">Sử dụng vị trí tiếp tục mạng?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Không có băng hình</string>
     <plurals name="Nmovies">
         <item quantity="other"><xliff:g id="count">%d</xliff:g> phim</item>
     </plurals>
@@ -486,7 +480,6 @@
     <string name="remove_from_list">Loại khỏi danh sách</string>
     <string name="warning_swdec">Cảnh báo: giải mã phần cứng bị vô hiệu hóa!</string>
     <string name="list_title">Tiêu đề danh sách</string>
-    <string name="loading">Đang tải…</string>
     <string name="refreshrate_failed">Không thể đặt tốc độ làm mới mong muốn</string>
     <string name="enable_sponsor_title">Kích hoạt liên kết nhà tài trợ Nova</string>
     <string name="enable_sponsor_summary">Bật liên kết nhà tài trợ để quyên góp: mọi đóng góp đều có ích.</string>

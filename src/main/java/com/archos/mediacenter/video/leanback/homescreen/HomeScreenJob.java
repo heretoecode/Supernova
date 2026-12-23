@@ -21,7 +21,7 @@ public final class HomeScreenJob extends JobService
     static void book(Context context)
     {
         JobScheduler jobs = context.getSystemService(JobScheduler.class);
-        if (jobs == null || jobs.getPendingJob(ID) != null)
+        if (jobs == null || booked(jobs))
         {
             return;
         }
@@ -29,6 +29,18 @@ public final class HomeScreenJob extends JobService
                           .setPeriodic(EVERY_MS)
                           .setPersisted(true)
                           .build());
+    }
+
+    private static boolean booked(JobScheduler jobs)
+    {
+        for (JobInfo job : jobs.getAllPendingJobs())
+        {
+            if (job.getId() == ID)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

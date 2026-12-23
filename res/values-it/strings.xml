@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Informazioni file</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Aggiunti di recente</string>
-    <string name="recently_played">Visti di recente</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Memoria interna</string>
     <string name="network_storage">Rete</string>
@@ -50,8 +48,6 @@
     <string name="other_storage">Archivio</string>
     <string name="network_shared_folders">Cartelle condivise (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Tutti i film</string>
-    <string name="all_tvshows">Tutte le serie TV</string>
     <string name="all_movies_and_tv_shows">Film e serie TV</string>
     <string name="resume">Riprendi</string>
     <string name="remote_resume">Riprendi da remoto</string>
@@ -89,7 +85,6 @@
     <string name="info_subtitle">Sottotitolo</string>
     <string name="use_remote_resume">Utilizzare la posizione di ripristino della rete?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Nessun video</string>
     <plurals name="Nmovies">
         <item quantity="one">1 film</item>
         <item quantity="other"><xliff:g id="count">%d</xliff:g> film</item>
@@ -465,7 +460,6 @@
     <string name="remove_from_list">Rimuovi dalla lista</string>
     <string name="warning_swdec">Attenzione: decodifica hardware disabilitata! </string>
     <string name="list_title">Titolo della lista</string>
-    <string name="loading">Caricamento…</string>
     <string name="refreshrate_failed">Impossibile impostare la frequenza di aggiornamento desiderata</string>
     <string name="enable_sponsor_title">Abilita il sponsor link di Nova</string>
     <string name="enable_sponsor_summary">Abilita il sponsor link per le donazioni: ogni contributo aiuta.</string>

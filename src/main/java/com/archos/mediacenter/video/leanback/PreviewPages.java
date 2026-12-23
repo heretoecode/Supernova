@@ -1404,7 +1404,8 @@ public final class PreviewPages extends FrameLayout {
                                                                        adapter.getItemCount(), true);
         addView(list, new FrameLayout.LayoutParams(-1, -1));
         preferences = PreferenceManager.getDefaultSharedPreferences(c);
-        Arrays.setAll(people, i -> new PeopleFilter(c, ""));
+        for (int i = 0; i < people.length; i++)
+            people[i] = new PeopleFilter(c, "");
         if (preferences.getBoolean("remember_library_views", true))
             for (int i = 1; i <= 2; i++) {
                 String k = "preview_library_" + i + "_";

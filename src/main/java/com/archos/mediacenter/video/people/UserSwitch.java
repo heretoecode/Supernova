@@ -171,11 +171,8 @@ public final class UserSwitch
             edit.remove(KEPT + user);
             edit.putLong(Viewer.NOW, user);
             swappedAt = SystemClock.elapsedRealtime();
-            if (!edit.commit())
-            {
-                // A full drive: they are watching all the same, and the next start is as before the switch.
-                Diagnostics.event("user_switch_unkept");
-            }
+            // A full drive: they are watching all the same, and the next start is as before the switch.
+            write(edit, "user_switch_unkept");
             Trakt.accountChanged();
         }
     }
@@ -195,7 +192,7 @@ public final class UserSwitch
                 {
                     SharedPreferences.Editor edit = prefs.edit();
                     renewed.forEach((key, value) -> edit.putString(key, (String) value));
-                    edit.commit();
+                    write(edit, "user_trakt_unkept");
                     Trakt.accountChanged();
                     return;
                 }
@@ -384,7 +381,7 @@ public final class UserSwitch
         {
             startAgain(prefs, edit);
         }
-        edit.commit();
+        write(edit, "user_forget_unkept");
         if (watching)
         {
             Trakt.accountChanged();
@@ -447,8 +444,17 @@ public final class UserSwitch
 
     static void keep(Context context, long user, JSONObject settings)
     {
-        PreferenceManager.getDefaultSharedPreferences(context).edit().putString(KEPT + user, settings.toString())
-            .commit();
+        write(PreferenceManager.getDefaultSharedPreferences(context).edit()
+                  .putString(KEPT + user, settings.toString()), "user_settings_unkept");
+    }
+
+    /** On disk before anything else happens; when that can't be done the report says so. */
+    private static void write(SharedPreferences.Editor edit, String unkept)
+    {
+        if (!edit.commit())
+        {
+            Diagnostics.event(unkept);
+        }
     }
 
     /** What a new user starts with: nothing older to bring over, and nothing sent to Trakt until they say so. */

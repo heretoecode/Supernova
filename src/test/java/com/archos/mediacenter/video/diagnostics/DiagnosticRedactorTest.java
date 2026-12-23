@@ -78,6 +78,8 @@ public class DiagnosticRedactorTest
         says("[location] not found", "smb://nas/Films/My Film.mkv not found");
         says("[location]: STATUS_OBJECT_NAME_NOT_FOUND", "smb://nas/Films/My Film.mkv: STATUS_OBJECT_NAME_NOT_FOUND");
         says("Create failed for [path]", "Create failed for \\\\nas\\Films\\My Film.mkv");
+        says("copied [location] to [path] in 4 s", "copied smb://nas/films to /storage/ABCD-1234/My Film.mkv in 4 s");
+        says("moved [path] to [location]", "moved /storage/ABCD-1234/Films to smb://nas/films");
     }
 
     /** R338: a path in quotes or brackets, after an equals sign or in a setting's list stayed whole. */
@@ -118,6 +120,7 @@ public class DiagnosticRedactorTest
     @Test(timeout = 5000) public void aLongLineOfPathsIsReadOnce()
     {
         assertFalse(DiagnosticRedactor.clean("/a.mkv ".repeat(30_000)).contains("mkv"));
+        assertFalse(DiagnosticRedactor.clean("/storage/a ".repeat(30_000)).contains("storage"));
         assertFalse(DiagnosticRedactor.clean("'/a ".repeat(30_000)).contains("/a"));
     }
 }

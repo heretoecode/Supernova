@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Informace o souboru</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Nedávno přidané</string>
-    <string name="recently_played">Nedávno přehrávané</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Interní</string>
     <string name="network_storage">Síť</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Disk</string>
     <string name="network_shared_folders">Sdílené složky (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Všechny filmy</string>
-    <string name="all_tvshows">Všechny seriály</string>
-    <string name="all_animes">Všechny animované filmy</string>
     <string name="all_movies_and_tv_shows">Filmy a seriály</string>
     <string name="resume">Pokračovat</string>
     <string name="remote_resume">Obnovení pozice na síti</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Titulky</string>
     <string name="use_remote_resume">Použít funkci obnovení pozice pro síťová připojení?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Žádná videa</string>
     <plurals name="Nseasons">
         <item quantity="one">1 sezóna</item>
         <item quantity="few"><xliff:g id="count">%d</xliff:g> sezóny</item>
@@ -468,7 +462,6 @@
     <string name="remove_from_list">Odebrat z playlistu</string>
     <string name="warning_swdec">Varování: hardwarové dekódování vypnuto!</string>
     <string name="list_title">Název</string>
-    <string name="loading">Načítání…</string>
     <string name="refreshrate_failed">Nepodařilo se nastavit požadovanou obnovovací frekvenci</string>
     <string name="enable_sponsor_title">Aktivovat odkaz na sponzorské dary pro aplikaci Nova</string>
     <string name="enable_sponsor_summary">Aktivovat odkaz na sponzorské dary: každý příspěvek pomůže.</string>

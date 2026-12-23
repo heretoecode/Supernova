@@ -134,7 +134,6 @@
   <string name="trakt_force_push_summary">Μεμονωμένη μεταφόρτωση της κατάστασης προβολής και των σημείων συνέχισης στο Trakt</string>
   <string name="trakt_force_pull_title">Εξαναγκασμός επανεισαγωγής από Trakt</string>
   <string name="trakt_force_pull_summary">Μεμονωμένη μεταφόρτωση της κατάστασης προβολής και των σημείων συνέχισης στο Trakt</string>
-  <string name="trakt_account_locked">Ο λογαριασμός Trakt κλειδώθηκε. Ξεκλειδώστε στο trakt.tv ή δοκιμάστε αργότερα.</string>
   <string name="trakt_sync_status_never">Δεν έχει συγχρονιστεί ακόμα</string>
   <string name="trakt_sync_status_ok">Τελευταίος συγχρονισμός: πριν από %1$s</string>
   <string name="trakt_sync_status_ok_skipped" ns1:ignore="PluralsCandidate">Τελευταίος συγχρονισμός: %1$s πριν · %2$d βίντεο(α) εκκρεμούν (άγνωστη διάρκεια)</string>

@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">ᱨᱮᱫ ᱵᱤᱵᱨᱚᱬ</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">ᱱᱤᱛᱚᱜ ᱜᱮ ᱥᱮᱞᱮᱫ ᱟᱠᱟᱱᱟ</string>
-    <string name="recently_played">ᱱᱤᱛᱚᱜ ᱜᱮ ᱪᱟᱞᱩ ᱞᱮᱱᱟ</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">ᱵᱷᱤᱛᱨᱤ </string>
     <string name="network_storage">ᱱᱮᱴᱣᱟᱨᱠ</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">ᱰᱨᱟᱭᱤᱵᱷ </string>
     <string name="network_shared_folders">ᱦᱟᱹᱴᱤᱧ ᱟᱠᱟᱱ ᱯᱷᱚᱞᱰᱟᱨ (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">ᱥᱟᱱᱟᱢ ᱪᱚᱞᱚᱱᱪᱤᱛᱟᱹᱨ ᱠᱚ</string>
-    <string name="all_tvshows">ᱥᱟᱱᱟᱢ TV ᱥᱚ</string>
-    <string name="all_animes">ᱥᱟᱱᱟᱢ ᱮᱱᱤᱢᱮᱥᱚᱱ ᱯᱷᱤᱞᱤᱢ</string>
     <string name="all_movies_and_tv_shows">ᱯᱷᱤᱞᱤᱢ ᱟᱨ ᱴᱤᱵᱷᱤ ᱥᱚ</string>
     <string name="resume">ᱮᱦᱳᱵ ᱟᱨᱩ</string>
     <string name="remote_resume">ᱨᱤᱢᱚᱴ ᱨᱮᱡᱩᱢ</string>
@@ -77,7 +72,6 @@
     <string name="info_subtitle">ᱥᱟᱵᱽᱴᱟᱭᱤᱴᱟᱞ</string>
     <string name="use_remote_resume">ᱱᱮᱴᱣᱟᱨᱠ ᱨᱮᱡᱩᱢ ᱯᱚᱡᱤᱥᱚᱱ ᱵᱮᱵᱷᱟᱨ ᱢᱮ?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">ᱵᱷᱤᱰᱤᱭᱳ ᱵᱟᱹᱱᱩᱜᱼᱟ</string>
     <!-- Media Center -->
     <!-- VideoPlayer -->
     <string name="player_track">ᱴᱨᱟᱠ</string>

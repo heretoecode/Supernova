@@ -512,7 +512,8 @@ final class OnboardingViews
         ViewGroup.LayoutParams size = bar.getLayoutParams();
         size.width = dp(COLUMN) * Math.max(0, Math.min(100, percent)) / 100;
         bar.setLayoutParams(size);
-        figure.setText(percent + "%");
+        String share = percent + "%";
+        figure.setText(share);
         intro.setText(words);
     }
 

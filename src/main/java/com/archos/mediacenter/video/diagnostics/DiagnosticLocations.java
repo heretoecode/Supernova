@@ -38,6 +38,9 @@ final class DiagnosticLocations
         + "|googleapis\\.com|github\\.com)");
     /** A reason after a file's name: ": open failed", ": STATUS_ACCESS_DENIED"; not "Alien: Romulus". */
     private static final Pattern REASON = Pattern.compile(":\\s+(?=[a-z]|[A-Z]{2})");
+    /** Another place in the same sentence: "copied smb://nas/films to /storage/…". */
+    private static final Pattern ANOTHER = Pattern.compile("\\s(?=[A-Za-z][A-Za-z0-9+.-]*+://"
+        + "|/(?:storage|data|sdcard|mnt|system|vendor|product|apex|proc|dev|cache|tmp)/)");
     private static final Pattern ESCAPED = Pattern.compile("\\\\+/");
 
     private DiagnosticLocations()
@@ -165,13 +168,15 @@ final class DiagnosticLocations
         {
             line = quote;
         }
-        for (int dot = text.indexOf('.', from); dot >= 0 && dot < line; dot = text.indexOf('.', dot + 1))
+        int last = firstFileEnd(text, from, line);
+        Matcher another = ANOTHER.matcher(text).region(from, last > 0 ? last : line);
+        if (another.find())
         {
-            int last = fileEnd(text, dot, line);
-            if (last > 0)
-            {
-                return last;
-            }
+            line = another.start();
+        }
+        else if (last > 0)
+        {
+            return last;
         }
         int slash = Math.max(text.lastIndexOf('/', line - 1), text.lastIndexOf('\\', line - 1));
         Matcher reason = REASON.matcher(text).region(Math.max(slash, from + 1), line);
@@ -234,6 +239,20 @@ final class DiagnosticLocations
     private static boolean letterAfter(String text, int at)
     {
         return text.charAt(at) == '\'' && at + 1 < text.length() && Character.isLetterOrDigit(text.charAt(at + 1));
+    }
+
+    /** Where the first file's name in this part of the line ends; -1 when there is none. */
+    private static int firstFileEnd(String text, int from, int line)
+    {
+        for (int dot = text.indexOf('.', from); dot >= 0 && dot < line; dot = text.indexOf('.', dot + 1))
+        {
+            int last = fileEnd(text, dot, line);
+            if (last > 0)
+            {
+                return last;
+            }
+        }
+        return -1;
     }
 
     /** Where the ending that starts at this dot ends, if it is a file's and the name ends there; else -1. */

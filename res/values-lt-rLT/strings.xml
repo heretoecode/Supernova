@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Failo duomenys</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Nauji</string>
-    <string name="recently_played">Žiūrėti</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Vidinė</string>
     <string name="network_storage">Tinklas</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Diskas</string>
     <string name="network_shared_folders">Bendrinami aplankai (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Visi filmai</string>
-    <string name="all_tvshows">Visi serialai</string>
-    <string name="all_animes">Visi animaciniai filmai</string>
     <string name="all_movies_and_tv_shows">Filmai ir serialai</string>
     <string name="resume">Tęsti</string>
     <string name="remote_resume">Tęsti iš tinklo</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Subtitrai</string>
     <string name="use_remote_resume">Tęsti iš tinklo?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Nėra video</string>
     <plurals name="Nmovies">
         <item quantity="one">1 filmas</item>
         <item quantity="few"><xliff:g id="count">%d</xliff:g> filmai</item>
@@ -426,7 +420,6 @@
     <string name="remove_from_list">Pašalinti iš sąrašo</string>
     <string name="warning_swdec">Įspėjimas: aparatinis dekodavimas išjungtas!</string>
     <string name="list_title">Sąrašo pavadinimas</string>
-    <string name="loading">Įkeliama…</string>
     <string name="refreshrate_failed">Nepavyko nustatyti reikiamo kadrų dažnio</string>
     <string name="enable_sponsor_title">Įjungti Nova rėmėjo nuorodą</string>
     <string name="enable_sponsor_summary">Įjungti rėmėjo nuorodą: kiekvienas įnašas padeda.</string>

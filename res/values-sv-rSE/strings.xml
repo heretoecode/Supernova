@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Filinfo</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Nyligen tillagda</string>
-    <string name="recently_played">Nyligen spelade</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Intern</string>
     <string name="network_storage">Nätverk</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Enhet</string>
     <string name="network_shared_folders">Delade mappar (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Alla filmer</string>
-    <string name="all_tvshows">Alla TV-serier</string>
-    <string name="all_animes">Alla animerade filmer</string>
     <string name="resume">Återuppta</string>
     <string name="remote_resume">Fjärråteruppta</string>
     <string name="delete">Radera</string>
@@ -78,7 +73,6 @@
     <!-- To be translated only in case there is a localized IMDB -->
     <string name="use_remote_resume">Använd nätverkets återupptagningsposition?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Inga videor</string>
     <plurals name="Nmovies">
         <item quantity="one">1 film</item>
         <item quantity="other"><xliff:g id="count">%d</xliff:g> filmer</item>

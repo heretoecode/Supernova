@@ -147,7 +147,7 @@ public final class IconPicker
         grid.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                      View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         WindowManager.LayoutParams at = window.getAttributes();
-        at.gravity = Gravity.TOP | Gravity.LEFT;
+        at.gravity = Gravity.TOP | Gravity.START;
         at.width = width;
         at.x = over.right - width;
         at.y = Math.min(under, screenHeight - margin - SupernovaStyle.dp(context, MIN_HEIGHT_DP));
