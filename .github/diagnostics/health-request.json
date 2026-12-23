@@ -1,13 +1,24 @@
 {
-  "request": 23,
+  "request": 24,
   "note": "Each change on claude/peaceful-gauss-hnrazz starts one emulator health check (supernova-health.yml).",
   "checks": [
-    "walk"
+    "walk",
+    "big",
+    "explore",
+    "offline",
+    "cuts",
+    "poor",
+    "upgrade",
+    "soak",
+    "idle"
   ],
   "gpus": [
     "swangle_indirect"
   ],
   "seeds": [
     4
-  ]
+  ],
+  "old_run": 51247607020,
+  "hours": 1,
+  "minutes": 30
 }
