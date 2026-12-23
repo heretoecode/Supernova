@@ -551,3 +551,9 @@ recheck only what NOVA adds after 25 Nov (CLAUDE.md).
   artifact, "Supernova mock-ups to look at", pinned to the owner's sidebar (13 folders, 96 pictures, each with a tick
   box). **Whenever new mock-ups go to Drive, add them to that artifact** (republish it), so the owner never has to ask
   for the brief again.
+- **Folder go-ahead rule (owner, 23 Dec):** the pinned guide has a tick and a note box per picture. Ticked with no note =
+  approved as it is. **No change to a folder's design or code until the owner pastes that folder's "Mock-up folder
+  done … Go-ahead for this folder" block** (sent only once every picture in it is ticked). The owner works folder by
+  folder, in any order. On receiving one: write the changes into the owner notes and the page sheet, open an issue for
+  each change, and add the folder's work to the next coding brief; never act on a part-finished folder. This applies
+  to the approved folders too (already built in 0.161: their changes go into a later build).

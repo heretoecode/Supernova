@@ -361,3 +361,7 @@ fixes are signed as **0.161.1**. The audit's report goes in
 
 After step 4's stop message and the owner's word: the final report (what was built in all four, what is not proven,
 the judgement calls), and `docs/ROADMAP.md` moved on (the polish build, onboarding and the owner's fresh install).
+
+**Mock-up folder rule (owner, 23 Dec 2026):** the owner is reviewing every mock-up folder since 21 Dec, folder by
+folder. Make no design change to any of those pages from the owner's notes until the discussion session passes on a
+finished folder's go-ahead (DISCUSSION_HANDOVER.md, 23 Dec). The audit's own bug fixes are not affected.
