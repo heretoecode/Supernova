@@ -26,7 +26,6 @@ import android.widget.FrameLayout;
 import com.archos.mediacenter.video.data.LibraryRowsLoader;
 import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.data.LibraryRead;
-import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import com.archos.mediacenter.video.leanback.PreviewArtworkPicker;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
@@ -35,8 +34,6 @@ import com.archos.mediacenter.video.leanback.PreviewNotice;
 import com.archos.mediacenter.video.leanback.PlayWhichCopy;
 import com.archos.mediacenter.video.leanback.PreviewVersionsDialog;
 import com.archos.mediacenter.video.leanback.TopNavigation;
-import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
-import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.picasso.FidelityTransformation;
 import com.archos.mediacenter.video.streaming.StreamingActions;
 import android.content.DialogInterface;
@@ -242,30 +239,17 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         mPreviewMovie.setSubtitleFiles(this::subtitleFileNames);
         container.addView(mPreviewMovie, new FrameLayout.LayoutParams(-1, -1));
         mPreviewNavigation =
-            new TopNavigation(requireContext(), container, tab -> {
-                if (tab == 4)
-                    startActivity(new Intent(
-                        requireContext(), SettingsActivity.class));
-                else if (tab == 5)
-                    startActivity(new Intent(
-                        requireContext(), VideoSearchActivity.class));
-                else {
-                    Intent home =
-                        new Intent(requireContext(), MainActivityLeanback.class);
-                    home.putExtra("preview_tab", tab);
-                    home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                    startActivity(home);
-                    requireActivity().finish();
-                }
-            }, () -> mPreviewMovie != null && mPreviewMovie.atTop());
+            new TopNavigation(requireContext(), container, tab -> TopNavigation.leave(requireActivity(), tab),
+                () -> mPreviewMovie != null && mPreviewMovie.atTop());
         mPreviewNavigation.selectOrigin();
         mPreviewMovie.bind(mVideo);
         mPreviewMovie.focusInFirstFrame();
         return mPreviewNavigation;
     }
 
-    public boolean closePreviewNativeDetails() {
-        return false;
+    /** Back, asked of the page first ({@link DetailsBack}). */
+    boolean back() {
+        return mPreviewMovie != null && mPreviewMovie.back();
     }
 
     /**
@@ -834,22 +818,11 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         super.onViewCreated(view, savedInstanceState);
         mOverlay = new Overlay(this);
         if (mPreviewMovie != null) {
-            PreviewLibraryLoader loader =
-                new PreviewLibraryLoader(
-                    requireContext().getApplicationContext());
-            final PreviewMoviePage page = mPreviewMovie;
+            PreviewMoviePage page = mPreviewMovie;
             mPreviewWorker = Executors.newSingleThreadExecutor();
-            mPreviewWorker.execute(() -> {
-                try (Cursor cursor = loader.loadInBackground()) {
-                    if (cursor != null)
-                        page.post(() -> {
-                            if (mPreviewMovie == page && page.isAttachedToWindow())
-                                page.setSnapshot(loader.snapshot);
-                        });
-                } catch (RuntimeException ignored) {
-                } finally {
-                    page.post(loader::reset);
-                }
+            PreviewLibraryLoader.whole(requireContext(), mPreviewWorker, library -> {
+                if (mPreviewMovie == page)
+                    page.setSnapshot(library);
             });
         }
 

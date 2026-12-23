@@ -10,8 +10,6 @@ import com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import com.archos.mediacenter.video.leanback.details.*;
-import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
-import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediaprovider.ImportState;
 import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
@@ -28,19 +26,8 @@ public final class LibraryHealthActivity extends LeanbackActivity {
     public void onCreate(Bundle state) {
         super.onCreate(state);
         workspace = new Workspace();
-        TopNavigation shell = new TopNavigation(this, workspace, index -> {
-            if (index == 4)
-                startActivity(
-                    new Intent(this, SettingsActivity.class));
-            else if (index == 5)
-                startActivity(new Intent(this, VideoSearchActivity.class));
-            else {
-                startActivity(new Intent(this, MainActivityLeanback.class)
-                        .putExtra("preview_tab", index)
-                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
-                finish();
-            }
-        }, () -> workspace.categories.hasFocus());
+        TopNavigation shell = new TopNavigation(this, workspace, index -> TopNavigation.leave(this, index),
+                                                () -> workspace.categories.hasFocus());
         shell.selectTab(3);
         setContentView(shell);
     }

@@ -23,7 +23,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
 import android.widget.ImageView;
-import androidx.activity.OnBackPressedCallback;
 import androidx.fragment.app.Fragment;
 
 import com.archos.mediacenter.video.R;
@@ -69,13 +68,9 @@ public class VideoDetailsActivity extends LeanbackActivity {
         }
 
         setContentView(R.layout.androidtv_details_activity);
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override public void handleOnBackPressed() {
-                Fragment fragment=getSupportFragmentManager().findFragmentById(R.id.main_browse_fragment);
-                if(fragment instanceof VideoDetailsFragment&&((VideoDetailsFragment)fragment).closePreviewNativeDetails())return;
-                setEnabled(false);
-                try{getOnBackPressedDispatcher().onBackPressed();}finally{setEnabled(true);}
-            }
+        DetailsBack.ask(this, () -> {
+            Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.main_browse_fragment);
+            return fragment instanceof VideoDetailsFragment && ((VideoDetailsFragment) fragment).back();
         });
 
         ImageView backdropView = findViewById(R.id.details_backdrop);

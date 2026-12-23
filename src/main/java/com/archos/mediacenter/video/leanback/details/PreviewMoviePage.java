@@ -796,19 +796,12 @@ public final class PreviewMoviePage extends ScrollView {
         reading.requestChildRectangleOnScreen(lower, rect, true);
     }
 
+    /** Down into the Episodes tab: onto the episode Play would play, else the first card. */
     private void focusNextEpisode() {
-        Snapshot cache = library();
-        if (cache != null && show != null) {
-            List<Entry> values = new ArrayList<>();
-            for (Entry e : cache.episodes)
-                if (e.show == show.getTvshowId())
-                    values.add(e);
-            PreviewSeriesJourney.Selection selected = PreviewSeriesJourney.select(getContext(), values);
-            if (selected.episode != null)
-                for (PreviewEpisodeRow row : episodeRows)
-                    if (row.focusEpisode(((Video)selected.episode.media).getId()))
-                        return;
-        }
+        if (next != null)
+            for (PreviewEpisodeRow row : episodeRows)
+                if (row.focusEpisode(next.getId()))
+                    return;
         if (!episodeRows.isEmpty())
             episodeRows.get(0).focusRemembered();
     }
@@ -1283,6 +1276,8 @@ public final class PreviewMoviePage extends ScrollView {
         episodeRows.clear();
         movie = null;
         show = null;
+        given = null;
+        next = null;
         tags = null;
         remoteDetails = null;
         remoteKind = null;
@@ -1323,7 +1318,7 @@ public final class PreviewMoviePage extends ScrollView {
                 title.setText(movie.getFilenameNonCryptic());
             plot.setText("Not matched · Synopsis unavailable");
         }
-        play.setText(movie.getResumeMs() > 0 && !PreviewSeriesJourney.completed(movie) ? "Resume" : "Play");
+        play.setText(PlayWords.of(movie));
         // P102: from the Home hero, the picture Home already shows is on the card in the first frame.
         Drawable handed = HeroHandOff.take("video:" + value.getId(), getResources());
         if (handed != null && cardArtwork.getDrawable() == null)
@@ -1415,8 +1410,52 @@ public final class PreviewMoviePage extends ScrollView {
 
     private boolean askedWithoutLibrary;
 
-    public void setSeriesPlaybackTarget(PreviewSeriesJourney.Selection selection) {
-        play.setText(PreviewSeriesJourney.playLabel(selection));
+    /** The library's files of this show, as its page was given them; null on a page that wasn't. */
+    private List<Entry> given;
+    /** The episode of a show, or a season of it, that Play plays. */
+    private Episode next;
+
+    /** The library's files of this show (on a season's page, of the season) as they are now, and what Play plays. */
+    public void setFiles(List<Entry> files, PreviewSeriesJourney.Selection toPlay) {
+        given = files;
+        next = toPlay.episode == null ? null : (Episode)toPlay.episode.media;
+        play.setText(toPlay.started && next != null ? PlayWords.goOn(next) : "Play");
+        Map<Integer, List<Episode>> seasons = new TreeMap<>();
+        for (Entry file : files) {
+            Episode episode = (Episode)file.media;
+            seasons.computeIfAbsent(episode.getSeasonNumber(), number -> new ArrayList<>()).add(episode);
+        }
+        setSeasons(seasons);
+        renderDetails("library_files");
+    }
+
+    /** The show's files (on a season's page, the season's): what was given, else what the library has. */
+    private List<Entry> files() {
+        if (given != null)
+            return given;
+        List<Entry> found = new ArrayList<>();
+        Snapshot library = library();
+        if (library != null && show != null)
+            for (Entry entry : library.episodes)
+                if (entry.show == show.getTvshowId() &&
+                    (seasonNumber < 0 || ((Episode)entry.media).getSeasonNumber() == seasonNumber))
+                    found.add(entry);
+        return found;
+    }
+
+    /** How many different episodes those files are: a second copy is no second episode. */
+    private int episodeCount() {
+        Set<String> each = new HashSet<>();
+        for (Entry file : files())
+            each.add(((Episode)file.media).getSeasonNumber() + ":" + ((Episode)file.media).getEpisodeNumber());
+        return each.size();
+    }
+
+    private int seasonCount() {
+        Set<Integer> each = new HashSet<>();
+        for (Entry file : files())
+            each.add(((Episode)file.media).getSeasonNumber());
+        return each.size();
     }
 
     private void renderDetails() {
@@ -1492,7 +1531,7 @@ public final class PreviewMoviePage extends ScrollView {
         // the library pages show (the library's, as TMDB gave it); the database tags and the live TMDB answer only
         // fill in when the library has none, and a line once drawn for this title is never reordered.
         String genre = "";
-        Snapshot genreLibrary = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
+        Snapshot genreLibrary = library();
         if (genreLibrary != null)
             for (Entry entry : movie != null ? genreLibrary.technical : genreLibrary.shows)
                 if (movie != null && entry.media instanceof Video &&
@@ -1684,52 +1723,45 @@ public final class PreviewMoviePage extends ScrollView {
                 builtInSubtitles = new ArrayList<>(codes);
             }
         } else if (show != null) {
-            Snapshot library = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
-            if (library != null) {
+            if (given != null || library() != null) {
                 Set<Long> physical = new HashSet<>();
-                Set<String> logical = new HashSet<>();
-                Set<Integer> availableSeasons = new HashSet<>();
                 long bytes = 0;
                 int specials = 0, knownSizes = 0;
                 Set<String> locations = new TreeSet<>(), audioFormats = new TreeSet<>(), containers = new TreeSet<>();
                 long firstAdded = Long.MAX_VALUE;
                 Map<String, Integer> formats = new TreeMap<>();
-                for (Entry entry : library.episodes)
-                    if (entry.show == show.getTvshowId() && entry.media instanceof Episode &&
-                        (seasonNumber < 0 || ((Episode)entry.media).getSeasonNumber() == seasonNumber)) {
-                        if (!entry.audio.isEmpty())
-                            audioFormats.add(entry.audio);
-                        if (!entry.container.isEmpty())
-                            containers.add(entry.container);
-                        if (entry.added > 0)
-                            firstAdded = Math.min(firstAdded, entry.added);
-                        Episode episode = (Episode)entry.media;
-                        logical.add(episode.getSeasonNumber() + ":" + episode.getEpisodeNumber());
-                        availableSeasons.add(episode.getSeasonNumber());
-                        if (physical.add(episode.getId())) {
-                            bytes += Math.max(0, episode.getSize());
-                            if (episode.getSize() > 0)
-                                knownSizes++;
-                            if (episode.getSeasonNumber() == 0)
-                                specials++;
-                            Uri uri = episode.getFileUri();
-                            if (uri != null) {
-                                String path = uri.getPath();
-                                int slash = path == null ? -1 : path.lastIndexOf('/');
-                                locations.add(
-                                    PreviewVariants.safeLocation(uri.buildUpon()
-                                                                     .path(slash >= 0 ? path.substring(0, slash) : "")
-                                                                     .clearQuery()
-                                                                     .fragment(null)
-                                                                     .build()));
-                            }
-                            String format = (entry.resolution + " " + entry.codec + " " + entry.hdr).trim();
-                            if (!format.isEmpty())
-                                formats.put(format, formats.getOrDefault(format, 0) + 1);
+                for (Entry entry : files()) {
+                    if (!entry.audio.isEmpty())
+                        audioFormats.add(entry.audio);
+                    if (!entry.container.isEmpty())
+                        containers.add(entry.container);
+                    if (entry.added > 0)
+                        firstAdded = Math.min(firstAdded, entry.added);
+                    Episode episode = (Episode)entry.media;
+                    if (physical.add(episode.getId())) {
+                        bytes += Math.max(0, episode.getSize());
+                        if (episode.getSize() > 0)
+                            knownSizes++;
+                        if (episode.getSeasonNumber() == 0)
+                            specials++;
+                        Uri uri = episode.getFileUri();
+                        if (uri != null) {
+                            String path = uri.getPath();
+                            int slash = path == null ? -1 : path.lastIndexOf('/');
+                            locations.add(
+                                PreviewVariants.safeLocation(uri.buildUpon()
+                                                                 .path(slash >= 0 ? path.substring(0, slash) : "")
+                                                                 .clearQuery()
+                                                                 .fragment(null)
+                                                                 .build()));
                         }
+                        String format = (entry.resolution + " " + entry.codec + " " + entry.hdr).trim();
+                        if (!format.isEmpty())
+                            formats.put(format, formats.getOrDefault(format, 0) + 1);
                     }
-                fact(technical, "Local episodes", String.valueOf(logical.size()));
-                fact(technical, "Local seasons", String.valueOf(availableSeasons.size()));
+                }
+                fact(technical, "Local episodes", String.valueOf(episodeCount()));
+                fact(technical, "Local seasons", String.valueOf(seasonCount()));
                 if (bytes > 0)
                     fact(technical, "Library size",
                          (knownSizes < physical.size() ? "≥ " : "") +
@@ -1772,7 +1804,7 @@ public final class PreviewMoviePage extends ScrollView {
                                                       StreamingRepository.country(getContext())));
         }
         if (movie != null) {
-            Snapshot local = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
+            Snapshot local = library();
             if (local != null)
                 for (Entry entry : local.technical)
                     if (entry.media instanceof Video && ((Video)entry.media).getId() == movie.getId() &&
@@ -1796,7 +1828,7 @@ public final class PreviewMoviePage extends ScrollView {
         DetailsKindFacts.add(kind, keyFacts, technicalFacts, enriched, episodeFacts,
                              enrichment == null ? null : enrichment.episodes,
                              selectedEpisode != null ? selectedEpisode.getSeasonNumber() : seasonNumber,
-                             selectedEpisode != null ? selectedEpisode.getEpisodeNumber() : 0, localEpisodeCount());
+                             selectedEpisode != null ? selectedEpisode.getEpisodeNumber() : 0, episodeCount());
         OmdbSupplement.Ratings supplied =
             enrichment != null && selectedEpisode == null && seasonNumber < 0
                 ? enrichment.supplementary
@@ -1837,28 +1869,21 @@ public final class PreviewMoviePage extends ScrollView {
         JSONObject votesSource = selectedEpisode == null ? enriched : episodeFacts;
         summary.votes = votesSource == null ? 0 : votesSource.optLong("vote_count");
         if (show != null || "tv".equals(remoteKind)) {
-            Snapshot library = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
-            Entry local = null;
-            if (library != null && show != null)
-                for (Entry e : library.shows)
-                    if (e.show == show.getTvshowId())
-                        local = e;
-            int seasonCount = libraryCount(show != null, local != null ? local.seasons : -1,
-                                           show == null ? 0 : show.getSeasonCount(),
-                                           enriched == null ? 0 : enriched.optInt("number_of_seasons"));
-            int episodeCount = libraryCount(show != null, local != null ? local.episodes : -1,
-                                            show == null ? 0 : show.getEpisodeCount(),
-                                            enriched == null ? 0 : enriched.optInt("number_of_episodes"));
             if (seasonNumber >= 0) {
-                Set<Integer> localEpisodes = new HashSet<>();
-                if (library != null)
-                    for (Entry e : library.episodes)
-                        if (e.show == show.getTvshowId() && ((Episode)e.media).getSeasonNumber() == seasonNumber)
-                            localEpisodes.add(((Episode)e.media).getEpisodeNumber());
-                summary.context = SharedMetadata.count(localEpisodes.size(), "Episode");
-            } else
+                summary.context = SharedMetadata.count(episodeCount(), "Episode");
+            } else {
+                Entry local = given == null ? libraryShow() : null;
+                int seasonCount = libraryCount(show != null,
+                                               given != null ? seasonCount() : local != null ? local.seasons : -1,
+                                               show == null ? 0 : show.getSeasonCount(),
+                                               enriched == null ? 0 : enriched.optInt("number_of_seasons"));
+                int episodeCount = libraryCount(show != null,
+                                                given != null ? episodeCount() : local != null ? local.episodes : -1,
+                                                show == null ? 0 : show.getEpisodeCount(),
+                                                enriched == null ? 0 : enriched.optInt("number_of_episodes"));
                 summary.context = SharedMetadata.join(SharedMetadata.count(seasonCount, "Season"),
                                                       SharedMetadata.count(episodeCount, "Episode"));
+            }
         } else
             summary.context = SharedMetadata.runtime(runtime);
         if (movie != null)
@@ -2058,12 +2083,12 @@ public final class PreviewMoviePage extends ScrollView {
         for (Presenter.ViewHolder holder : providerHolders)
             providerPresenter.onUnbindViewHolder(holder);
         providerHolders.clear();
+        // R358: held meanwhile by Play, or Android would hand the remote to the top bar.
+        if (focused != null)
+            play.requestFocus();
         providerActions.removeAllViews();
-        if (observedActions == null) {
-            if (focused != null)
-                play.requestFocus();
+        if (observedActions == null)
             return;
-        }
         List<Action> offers = new ArrayList<>(), extraOptions = new ArrayList<>();
         for (int i = 0; i < observedActions.size(); i++) {
             Object item = observedActions.get(i);
@@ -2607,23 +2632,18 @@ public final class PreviewMoviePage extends ScrollView {
         long shown = show.getTvshowId();
         return new PreviewEpisodeRow.SeasonCard(
             seasonName(number), line, poster,
-            () -> getContext().startActivity(new android.content.Intent(getContext(), PreviewSeasonActivity.class)
-                                                 .putExtra("show", shown)
-                                                 .putExtra("season", number)),
+            () -> getContext().startActivity(PreviewSeasonActivity.intent(getContext(), shown, number)),
             card -> seasonMenu(card, number, listed, false));
     }
 
-    /** The show's (or, on a season page, the season's) episodes in the library. */
-    private int localEpisodeCount() {
-        Snapshot cache = library();
-        if (cache == null || show == null)
-            return 0;
-        int count = 0;
-        for (Entry e : cache.episodes)
-            if (e.show == show.getTvshowId() && (seasonNumber < 0 || e.media instanceof Episode
-                                                 && ((Episode)e.media).getSeasonNumber() == seasonNumber))
-                count++;
-        return count;
+    /** The show as the library's pages know it; null when they don't. */
+    private Entry libraryShow() {
+        Snapshot library = library();
+        if (library != null && show != null)
+            for (Entry entry : library.shows)
+                if (entry.show == show.getTvshowId())
+                    return entry;
+        return null;
     }
 
     /** The subtitle tracks inside the file, by language, from its media information. */
@@ -3207,9 +3227,9 @@ public final class PreviewMoviePage extends ScrollView {
         if (movie == null)
             return null;
         long showId = 0;
-        Snapshot cached = PreviewLibraryLoader.memoryCache();
-        if (movie instanceof Episode && cached != null)
-            for (Entry e : cached.episodes)
+        Snapshot library = library();
+        if (movie instanceof Episode && library != null)
+            for (Entry e : library.episodes)
                 if (((Video)e.media).getId() == movie.getId()) {
                     showId = e.show;
                     break;
@@ -3383,7 +3403,7 @@ public final class PreviewMoviePage extends ScrollView {
      * A season's menu (DETAILS.md; R332): beside More on its own page, or beside its card on the show's page. Users
      * and tags belong to the whole show, as they do in an episode's menu.
      */
-    private void seasonMenu(View anchor, int number, List<Episode> files, boolean ownPage) {
+    private void seasonMenu(View anchor, int number, List<Episode> listed, boolean ownPage) {
         List<String> labels = new ArrayList<>();
         List<String> icons = new ArrayList<>();
         List<Runnable> commands = new ArrayList<>();
@@ -3398,7 +3418,11 @@ public final class PreviewMoviePage extends ScrollView {
             moreItem(labels, icons, commands, TagsList.row(getContext(), "For the whole show"), TagsList.ICON,
                      TagsList.opener(getContext(), title));
         }
-        if (!files.isEmpty() && getContext() instanceof Activity) {
+        if (!listed.isEmpty() && getContext() instanceof Activity) {
+            // Every file of it, second copies too: the warning lists what goes (LIBRARY.md › Delete warnings).
+            List<Episode> files = new ArrayList<>();
+            for (Episode episode : listed)
+                files.addAll(copiesOf(episode));
             moreItem(labels, icons, commands, "— Files & Media", null, null);
             moreItem(labels, icons, commands, "Delete season", "delete",
                      () -> PreviewEpisodeMenu.deleteSeason((Activity)getContext(), number, files));
@@ -3420,10 +3444,10 @@ public final class PreviewMoviePage extends ScrollView {
     private void more() {
         if (seasonNumber >= 0) {
             // R4 (owner, 18 Nov 2026): the Details More menu beside its button, with Delete season.
-            List<com.archos.mediacenter.video.browser.adapters.object.Episode> files = new ArrayList<>();
+            List<Episode> listed = new ArrayList<>();
             for (PreviewEpisodeRow row : episodeRows)
-                files.addAll(row.localEpisodes());
-            seasonMenu(moreButton, seasonNumber, files, true);
+                listed.addAll(row.localEpisodes());
+            seasonMenu(moreButton, seasonNumber, listed, true);
             return;
         }
         // The More menu (page sheet DETAILS.md; D1, D2): beside More, an icon per item, groups Playback · Library ·

@@ -1,14 +1,11 @@
 package com.archos.mediacenter.video.leanback;
 import android.os.Bundle;
-import android.content.Intent;
 import android.database.Cursor;
 import android.view.*;
 import android.widget.*;
 import androidx.activity.OnBackPressedCallback;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
-import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
-import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import java.util.concurrent.*;
 
 /**
@@ -30,7 +27,8 @@ public final class CustomLibraryActivity extends LeanbackActivity {
     public void onCreate(Bundle state) {
         super.onCreate(state);
         workspace = new Workspace();
-        navigation = new TopNavigation(this, workspace, this::navigate, () -> workspace.atTop());
+        navigation = new TopNavigation(this, workspace, index -> TopNavigation.leave(this, index),
+                                       () -> workspace.atTop());
         navigation.selectTab(6);
         setContentView(navigation);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -65,21 +63,6 @@ public final class CustomLibraryActivity extends LeanbackActivity {
         workspace.snapshot = library;
         if (workspace.sharedLibrary != null)
             workspace.sharedLibrary.setSnapshot(library);
-    }
-
-    private void navigate(int index) {
-        if (index == 6)
-            return;
-        if (index == 4)
-            startActivity(new Intent(this, SettingsActivity.class));
-        else if (index == 5)
-            startActivity(new Intent(this, VideoSearchActivity.class));
-        else {
-            startActivity(new Intent(this, MainActivityLeanback.class)
-                              .putExtra("preview_tab", index)
-                              .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
-            finish();
-        }
     }
 
     @Override

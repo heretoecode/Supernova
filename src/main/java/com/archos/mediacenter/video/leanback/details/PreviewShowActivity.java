@@ -3,59 +3,38 @@ package com.archos.mediacenter.video.leanback.details;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.KeyEvent;
 
 import androidx.leanback.widget.Action;
 
 import com.archos.mediacenter.video.browser.adapters.mappers.SeasonCursorMapper;
-import com.archos.mediacenter.video.browser.adapters.mappers.TvshowCursorMapper;
-import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
-import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Season;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
-import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.data.LibraryRows;
-import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
-import com.archos.mediacenter.video.leanback.CustomLibraryActivity;
-import com.archos.mediacenter.video.leanback.LeanbackActivity;
 import com.archos.mediacenter.video.leanback.LibraryActions;
-import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
-import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
+import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.leanback.PreviewNotice;
 import com.archos.mediacenter.video.leanback.PreviewSeriesJourney;
 import com.archos.mediacenter.video.leanback.PreviewWatchedScopeDialog;
-import com.archos.mediacenter.video.leanback.TopNavigation;
-import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
-import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.leanback.tvshow.TvshowActionAdapter;
-import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.streaming.StreamingActions;
 import com.archos.mediacenter.video.utils.DbUtils;
-import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediascraper.BaseTags;
 import com.archos.mediascraper.ScraperImage;
-import com.archos.mediascraper.ScraperTrailer;
-import com.archos.mediascraper.ShowTags;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.TreeMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * A show's Details (page sheet DETAILS.md), Supernova's own home for it (0.159.1 item 5). It replaces NOVA's old show
  * page, which used to host this same Details Card on top of a hidden NOVA screen with its own loaders, and NOVA's
  * season and "more details" screens behind it. Every read is a plain database read on a worker thread.
  */
-public final class PreviewShowActivity extends LeanbackActivity
+public final class PreviewShowActivity extends ShowPageActivity
 {
     /** The show to open (a {@link Tvshow}); the extra names are NOVA's, so published links still open. */
     public static final String EXTRA_TVSHOW = "TVSHOW";
@@ -63,15 +42,8 @@ public final class PreviewShowActivity extends LeanbackActivity
     /** Or only its id, as the Shield home-screen rows and older links give it. */
     public static final String EXTRA_TV_SHOW_ID = "tv_show_id";
 
-    private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    private PreviewMoviePage page;
-    private TopNavigation navigation;
     private TvshowActionAdapter actions;
-    private Tvshow show;
-    private List<Episode> episodes = new ArrayList<>();
-    private boolean closed;
     private boolean busy;
-    private boolean started;
 
     /** The intent that opens a show's Details. */
     public static Intent intent(Context context, Tvshow show)
@@ -91,30 +63,55 @@ public final class PreviewShowActivity extends LeanbackActivity
     {
         super.onCreate(saved);
         Intent intent = getIntent();
-        show = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-               ? intent.getSerializableExtra(EXTRA_TVSHOW, Tvshow.class)
-               : (Tvshow) intent.getSerializableExtra(EXTRA_TVSHOW);
-        long id = show != null ? show.getTvshowId() : intent.getLongExtra(EXTRA_TV_SHOW_ID, -1);
-        if (id < 0)
+        Tvshow given = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                       ? intent.getSerializableExtra(EXTRA_TVSHOW, Tvshow.class)
+                       : (Tvshow) intent.getSerializableExtra(EXTRA_TVSHOW);
+        long id = given != null ? given.getTvshowId() : intent.getLongExtra(EXTRA_TV_SHOW_ID, -1);
+        if (id <= 0)
         {
-            gone();
+            close(goneWords());
             return;
         }
-        page = new PreviewMoviePage(this, () -> actions, this::onAction, this::artworkPanel, uri -> {
-            if (navigation != null)
-            {
-                navigation.setArtwork(uri);
-            }
+        open(id, -1, given);
+    }
+
+    @Override
+    PreviewMoviePage makePage()
+    {
+        PreviewMoviePage made = new PreviewMoviePage(this, () -> actions, this::onAction, null, uri -> {
         });
-        page.setArtworkPanel(this::artworkPanel);
-        navigation = new TopNavigation(this, page, this::navigate, page::atTop);
-        navigation.selectOrigin();
-        setContentView(navigation);
-        if (show != null)
+        made.setArtworkPanel(this::artworkPanel);
+        return made;
+    }
+
+    @Override
+    void bind(ShowFiles found)
+    {
+        if (actions == null)
         {
-            bindShow(show);
+            actions = new TvshowActionAdapter(this, found.show);
         }
-        reload(id);
+        else
+        {
+            actions.update(found.show);
+        }
+        page.bindShow(found.show, this::play);
+        if (found.show.getShowTags() != null)
+        {
+            page.setTags(found.show.getShowTags(), null, found.backdrop);
+        }
+    }
+
+    @Override
+    PreviewSeriesJourney.Selection toPlay(List<Entry> files)
+    {
+        return PreviewSeriesJourney.select(this, files);
+    }
+
+    @Override
+    String goneWords()
+    {
+        return "This show is no longer in the library";
     }
 
     @Override
@@ -125,19 +122,11 @@ public final class PreviewShowActivity extends LeanbackActivity
         {
             StreamingActions.refresh(actions);
         }
-        // Back from the player, Fix match or a watched change: read the show again (watched state, episodes).
-        if (started && show != null)
-        {
-            reload(show.getTvshowId());
-        }
-        started = true;
     }
 
     @Override
     protected void onDestroy()
     {
-        closed = true;
-        worker.shutdownNow();
         if (actions != null)
         {
             StreamingActions.cancel(actions);
@@ -145,198 +134,10 @@ public final class PreviewShowActivity extends LeanbackActivity
         super.onDestroy();
     }
 
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event)
-    {
-        if (keyCode == KeyEvent.KEYCODE_MEDIA_PLAY || keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
-        {
-            play();
-            return true;
-        }
-        return super.onKeyDown(keyCode, event);
-    }
-
-    private void bindShow(Tvshow value)
-    {
-        show = value;
-        if (actions == null)
-        {
-            actions = new TvshowActionAdapter(this, value);
-        }
-        else
-        {
-            actions.update(value);
-        }
-        page.bindShow(value, this::play);
-        if (!page.hasFocus())
-        {
-            page.focusInFirstFrame();
-        }
-    }
-
-    /** Reads the show, its episodes and its tags off the main thread, then shows them. */
-    private void reload(long id)
-    {
-        LibraryRead showQuery = LibraryRows.show(id);
-        LibraryRead episodeQuery = LibraryRows.episodesOnce(id);
-        Context app = getApplicationContext();
-        worker.execute(() -> {
-            Tvshow found = readShow(app, showQuery);
-            List<Episode> read = readEpisodes(app, episodeQuery);
-            ShowTags tags = null;
-            List<ScraperTrailer> trailers = Collections.emptyList();
-            List<ScraperImage> backdrops = Collections.emptyList();
-            if (found != null)
-            {
-                try
-                {
-                    tags = (ShowTags) found.getFullScraperTags(app);
-                    if (tags != null)
-                    {
-                        trailers = tags.getAllTrailersInDb(app);
-                        backdrops = tags.getAllBackdropsInDb(app);
-                        if (trailers.isEmpty())
-                        {
-                            trailers = PreviewTvTrailers.load(app, tags);
-                        }
-                    }
-                }
-                catch (RuntimeException failed)
-                {
-                    Diagnostics.error("show_details_tags", failed);
-                }
-            }
-            ShowTags foundTags = tags;
-            List<ScraperTrailer> foundTrailers = trailers;
-            Uri picture = PreviewMoviePage.backdrop(tags, backdrops);
-            runOnUiThread(() -> {
-                if (closed)
-                {
-                    return;
-                }
-                if (found == null || read.isEmpty())
-                {
-                    gone();
-                    return;
-                }
-                found.setShowTags(foundTags);
-                bindShow(found);
-                if (foundTags != null)
-                {
-                    page.setTags(foundTags, foundTrailers, picture);
-                }
-                bindEpisodes(read);
-            });
-        });
-    }
-
-    private static Tvshow readShow(Context app, LibraryRead query)
-    {
-        try (Cursor cursor = query.read(app))
-        {
-            if (cursor == null || !cursor.moveToFirst())
-            {
-                return null;
-            }
-            TvshowCursorMapper mapper = new TvshowCursorMapper();
-            mapper.bindColumns(cursor);
-            return (Tvshow) mapper.bind(cursor);
-        }
-        catch (RuntimeException failed)
-        {
-            Diagnostics.error("show_details_read", failed);
-            return null;
-        }
-    }
-
-    private static List<Episode> readEpisodes(Context app, LibraryRead query)
-    {
-        List<Episode> read = new ArrayList<>();
-        try (Cursor cursor = query.read(app))
-        {
-            if (cursor == null)
-            {
-                return read;
-            }
-            VideoCursorMapper mapper = new VideoCursorMapper();
-            mapper.bindColumns(cursor);
-            while (cursor.moveToNext())
-            {
-                Object video = mapper.bind(cursor);
-                if (video instanceof Episode)
-                {
-                    read.add((Episode) video);
-                }
-            }
-        }
-        catch (RuntimeException failed)
-        {
-            Diagnostics.error("show_details_episodes", failed);
-            read.clear();
-        }
-        return read;
-    }
-
-    private void bindEpisodes(List<Episode> read)
-    {
-        episodes = read;
-        TreeMap<Integer, List<Episode>> seasons = new TreeMap<>();
-        for (Episode episode : read)
-        {
-            seasons.computeIfAbsent(episode.getSeasonNumber(), number -> new ArrayList<>()).add(episode);
-        }
-        for (Integer number : seasons.keySet())
-        {
-            page.setSeason(number, seasons.get(number));
-        }
-        page.setSeriesPlaybackTarget(PreviewSeriesJourney.select(this, entries()));
-    }
-
-    private List<PreviewLibraryLoader.Entry> entries()
-    {
-        List<PreviewLibraryLoader.Entry> entries = new ArrayList<>();
-        for (Episode episode : episodes)
-        {
-            PreviewLibraryLoader.Entry entry = new PreviewLibraryLoader.Entry(episode, 0, show.getTvshowId(), "");
-            if (show.getShowTags() != null)
-            {
-                entry.onlineId = show.getShowTags().getOnlineId();
-            }
-            entries.add(entry);
-        }
-        return entries;
-    }
-
-    /** Play: the series journey's next episode, else the first one. */
-    private void play()
-    {
-        if (show == null || episodes.isEmpty())
-        {
-            return;
-        }
-        List<PreviewLibraryLoader.Entry> entries = entries();
-        PreviewLibraryLoader.Entry next = PreviewSeriesJourney.select(this, entries).episode;
-        if (next == null)
-        {
-            next = entries.get(0);
-        }
-        Video video = (Video) next.media;
-        ShowTags tags = show.getShowTags();
-        if (tags != null && tags.getDefaultBackdrop() != null)
-        {
-            File backdrop = tags.getDefaultBackdrop().getLargeFileF();
-            if (backdrop != null && backdrop.exists())
-            {
-                video.setPreviewBackdrop(Uri.fromFile(backdrop).toString());
-            }
-        }
-        PlayUtils.startVideo(this, video, PlayerActivity.RESUME_FROM_LAST_POS, false, -1, null, -1);
-    }
-
     /** The Details Card's actions, each to Supernova's own flow (no NOVA season or "more details" screen). */
     private void onAction(Action action)
     {
-        if (show == null || StreamingActions.onClick(action))
+        if (shown == null || StreamingActions.onClick(action))
         {
             return;
         }
@@ -352,7 +153,7 @@ public final class PreviewShowActivity extends LeanbackActivity
         }
         else if (id == TvshowActionAdapter.ACTION_CHANGE_INFO)
         {
-            LibraryActions.openShowMatch(this, show);
+            LibraryActions.openShowMatch(this, shown.show);
         }
         else if (id == TvshowActionAdapter.ACTION_UNINDEX)
         {
@@ -363,13 +164,13 @@ public final class PreviewShowActivity extends LeanbackActivity
     /** Remove from library, as on the library pages: the show leaves (its files stay), then Details closes. */
     private void removeFromLibrary()
     {
-        Tvshow target = show;
+        Tvshow target = shown.show;
         Context app = getApplicationContext();
         worker.execute(() -> {
             LibraryActions.removeFromLibrary(app, target, true);
             runOnUiThread(() -> {
                 PreviewNotice.show(app, target.getName() + " left the library", false);
-                if (!closed)
+                if (!isDestroyed())
                 {
                     finish();
                 }
@@ -385,7 +186,7 @@ public final class PreviewShowActivity extends LeanbackActivity
             return;
         }
         busy = true;
-        Tvshow target = show;
+        Tvshow target = shown.show;
         Context app = getApplicationContext();
         worker.execute(() -> {
             List<Season> seasons = new ArrayList<>();
@@ -408,7 +209,7 @@ public final class PreviewShowActivity extends LeanbackActivity
             }
             runOnUiThread(() -> {
                 busy = false;
-                if (closed)
+                if (isDestroyed())
                 {
                     return;
                 }
@@ -426,7 +227,6 @@ public final class PreviewShowActivity extends LeanbackActivity
     {
         busy = true;
         Context app = getApplicationContext();
-        long id = show.getTvshowId();
         worker.execute(() -> {
             boolean applied = true;
             try
@@ -451,11 +251,11 @@ public final class PreviewShowActivity extends LeanbackActivity
             boolean success = applied;
             runOnUiThread(() -> {
                 busy = false;
-                if (closed)
+                if (isDestroyed())
                 {
                     return;
                 }
-                reload(id);
+                read();
                 if (!success)
                 {
                     PreviewDialog.read(this, "Watched state",
@@ -468,12 +268,12 @@ public final class PreviewShowActivity extends LeanbackActivity
     /** More › Artwork: the shared side panel, backdrops (Hero and rows) and posters (Library page) of the show. */
     private void artworkPanel()
     {
-        if (busy || show == null)
+        if (busy || shown == null)
         {
             return;
         }
         busy = true;
-        Tvshow target = show;
+        Tvshow target = shown.show;
         Context app = getApplicationContext();
         worker.execute(() -> {
             List<ScraperImage> backdrops = Collections.emptyList();
@@ -501,7 +301,7 @@ public final class PreviewShowActivity extends LeanbackActivity
             ScraperImage chosenPoster = poster;
             runOnUiThread(() -> {
                 busy = false;
-                if (closed)
+                if (isDestroyed())
                 {
                     return;
                 }
@@ -520,7 +320,6 @@ public final class PreviewShowActivity extends LeanbackActivity
     private void saveArtwork(ScraperImage image, boolean isPoster, java.util.function.Consumer<Boolean> done)
     {
         Context app = getApplicationContext();
-        long id = show.getTvshowId();
         worker.execute(() -> {
             boolean saved = false;
             try
@@ -536,50 +335,16 @@ public final class PreviewShowActivity extends LeanbackActivity
             }
             boolean success = saved;
             runOnUiThread(() -> {
-                if (closed)
+                if (isDestroyed())
                 {
                     return;
                 }
                 if (success)
                 {
-                    File large = image.getLargeFileF();
-                    if (!isPoster && large != null && large.isFile())
-                    {
-                        navigation.setArtwork(Uri.fromFile(large));
-                    }
-                    reload(id);
+                    read();
                 }
                 done.accept(success);
             });
         });
-    }
-
-    private void gone()
-    {
-        PreviewNotice.show(getApplicationContext(), "This show is no longer in the library", false);
-        finish();
-    }
-
-    private void navigate(int tab)
-    {
-        if (tab == 4)
-        {
-            startActivity(new Intent(this, SettingsActivity.class));
-        }
-        else if (tab == 5)
-        {
-            startActivity(new Intent(this, VideoSearchActivity.class));
-        }
-        else if (tab == 6)
-        {
-            startActivity(new Intent(this, CustomLibraryActivity.class));
-        }
-        else
-        {
-            startActivity(new Intent(this, MainActivityLeanback.class)
-                              .putExtra("preview_tab", tab)
-                              .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
-            finish();
-        }
     }
 }

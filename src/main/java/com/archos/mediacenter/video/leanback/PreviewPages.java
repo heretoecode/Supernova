@@ -2978,7 +2978,7 @@ public final class PreviewPages extends FrameLayout {
                 spec.play = () -> play(e, anchor);
         } else {
             spec.started = e.media instanceof Video && ((Video)e.media).getResumeMs() > 0 && !spec.watched;
-            spec.playLabel = spec.started ? heroPlayLabel(e) : "Play";
+            spec.playLabel = heroPlayLabel(e);
             spec.play = () -> play(e, anchor);
             if (spec.started)
                 spec.playFromStart = () -> playFromStart(e);
@@ -3010,19 +3010,9 @@ public final class PreviewPages extends FrameLayout {
     /** "Play", "Resume · 42 min left" or "Resume S1 E5 · 16 min left" (RULES §6 wording). */
     String heroPlayLabel(Entry e) {
         Entry next = e.media instanceof Tvshow ? nextEpisodes.get(((Tvshow)e.media).getTvshowId()) : null;
-        if (next != null && next.media instanceof Episode) {
-            Episode episode = (Episode)next.media;
-            String where = "Resume S" + episode.getSeasonNumber() + " E" + episode.getEpisodeNumber();
-            long left = episode.getDurationMs() - episode.getResumeMs();
-            return episode.getResumeMs() > 0 && left > 0 ? where + " · " + LibraryPageModel.duration(left) + " left"
-                                                        : where;
-        }
-        if (e.media instanceof Video && ((Video)e.media).getResumeMs() > 0 && !LibraryPageModel.watched(e)) {
-            Video video = (Video)e.media;
-            long left = video.getDurationMs() - video.getResumeMs();
-            return left > 0 ? "Resume · " + LibraryPageModel.duration(left) + " left" : "Resume";
-        }
-        return "Play";
+        if (next != null && next.media instanceof Episode)
+            return PlayWords.goOn((Episode)next.media);
+        return e.media instanceof Video ? PlayWords.of((Video)e.media) : "Play";
     }
 
     /**
@@ -3043,7 +3033,7 @@ public final class PreviewPages extends FrameLayout {
             spec.play = () -> play(next, anchor);
         } else {
             spec.started = e.media instanceof Video && ((Video)e.media).getResumeMs() > 0 && !spec.watched;
-            spec.playLabel = spec.started ? heroPlayLabel(e) : "Play";
+            spec.playLabel = heroPlayLabel(e);
             spec.play = () -> play(e, anchor);
         }
         Entry first = spec.show ? firstEpisode(e) : e;

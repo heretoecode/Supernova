@@ -26,10 +26,8 @@ import androidx.fragment.app.FragmentActivity;
 
 import android.view.KeyEvent;
 
-import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import com.archos.mediacenter.video.leanback.TopNavigation;
 
-import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import java.util.ArrayList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -83,19 +81,10 @@ public class VideoSearchActivity extends FragmentActivity {
         if (savedInstanceState == null)
             previewSearch.acceptVoice(SearchIntentContract.query(intent));
         TopNavigation nav = new TopNavigation(this, previewSearch, index -> {
-            if (index == 5) {
+            if (index == 5)
                 previewSearch.focusQuery();
-                return;
-            }
-            if (index == 4) {
-                startActivity(new Intent(this, SettingsActivity.class));
-                return;
-            }
-            Intent home = new Intent(this, MainActivityLeanback.class)
-                              .putExtra("preview_tab", index)
-                              .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(home);
-            finish();
+            else
+                TopNavigation.leave(this, index);
         }, previewSearch::atTop);
         nav.selectTab(5);
         nav.setScrolled(true);

@@ -1,6 +1,5 @@
 package com.archos.mediacenter.video.leanback.scrapping;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -11,7 +10,6 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import androidx.fragment.app.Fragment;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
-import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import com.archos.mediacenter.video.leanback.PreviewMatchSearch;
 import com.archos.mediacenter.video.leanback.TopNavigation;
 import com.archos.mediacenter.video.metadata.ForgivingMatchSearch;
@@ -110,12 +108,8 @@ public abstract class FixMatchFragment extends Fragment {
         // The page sits under the real top bar with Files chosen (fix-match-from-details/v2), as Library Health
         // does; choosing another page in the bar leaves the match unchanged.
         TopNavigation shell = new TopNavigation(requireContext(), page, index -> {
-            if (index == 3)
-                return;
-            startActivity(new Intent(requireContext(), MainActivityLeanback.class)
-                              .putExtra("preview_tab", index)
-                              .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
-            requireActivity().finish();
+            if (index != 3)
+                TopNavigation.leave(requireActivity(), index);
         }, () -> true);
         shell.selectTab(3);
         root.addView(shell, new FrameLayout.LayoutParams(-1, -1));

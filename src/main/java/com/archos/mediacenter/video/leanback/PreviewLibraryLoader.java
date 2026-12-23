@@ -4,6 +4,8 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteException;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.util.AtomicFile;
@@ -38,9 +40,11 @@ import java.io.Serializable;
 import java.util.*;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 
 /** Builds an immutable UI snapshot on the loader worker, never querying per card. */
 public final class PreviewLibraryLoader extends CursorLoader {
@@ -671,6 +675,38 @@ public final class PreviewLibraryLoader extends CursorLoader {
                 entry.onlineId = cursor.getLong(showOnline);
             return entry;
         }
+    }
+
+    /**
+     * The whole library for a page that stands on top of the library's own: the one in memory while nothing has
+     * changed, else read again. Asked for and answered on the screen's thread, read on {@code worker}; no answer when
+     * it can't be read.
+     */
+    public static void whole(Context context, Executor worker, Consumer<Snapshot> answer) {
+        PreviewLibraryLoader source = new PreviewLibraryLoader(context.getApplicationContext());
+        Handler screen = new Handler(Looper.getMainLooper());
+        worker.execute(() -> {
+            try (Cursor rows = source.loadUndisturbed()) {
+                Snapshot library = source.snapshot;
+                if (rows != null)
+                    screen.post(() -> answer.accept(library));
+            } catch (RuntimeException unavailable) {
+                Diagnostics.error("whole_library_unavailable", unavailable);
+            } finally {
+                screen.post(source::reset);
+            }
+        });
+    }
+
+    /** As {@link #loadInBackground}, begun again when the library changes in the middle of it, twice at most. */
+    private Cursor loadUndisturbed() {
+        for (int again = 0; again < 2; again++)
+            try {
+                return loadInBackground();
+            } catch (android.os.OperationCanceledException | androidx.core.os.OperationCanceledException changed) {
+                Diagnostics.event("whole_library_again", "times", again + 1);
+            }
+        return loadInBackground();
     }
 
     /**
