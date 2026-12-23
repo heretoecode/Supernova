@@ -3,10 +3,10 @@ package com.archos.mediacenter.video.leanback;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
-import android.view.ViewTreeObserver;
 import android.widget.LinearLayout;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.utils.WhileOnScreen;
 
 /** Home's hero at its one place on screen (R183, R199, R240); moved from PreviewPages, whose size may only shrink. */
 final class HeroPin
@@ -109,30 +109,15 @@ final class HeroPin
         report(card, reason);
         if (card.getTag(R_FOLLOW) != null)
             return;
-        ViewTreeObserver.OnGlobalLayoutListener check = () -> {
+        card.setTag(R_FOLLOW, Boolean.TRUE);
+        WhileOnScreen.afterEachLayout(card, () -> {
             ViewParent parent = card.getParent();
             if (parent instanceof LinearLayout)
                 pin(list, (LinearLayout) parent, card);
-        };
-        card.setTag(R_FOLLOW, check);
-        if (card.isAttachedToWindow())
-            card.getViewTreeObserver().addOnGlobalLayoutListener(check);
-        card.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override
-            public void onViewAttachedToWindow(View view)
-            {
-                view.getViewTreeObserver().addOnGlobalLayoutListener(check);
-            }
-
-            @Override
-            public void onViewDetachedFromWindow(View view)
-            {
-                view.getViewTreeObserver().removeOnGlobalLayoutListener(check);
-            }
         });
     }
 
-    /** A key for the card's follow listener; any id of this app that no view uses as a tag key. */
+    /** A key for "this card is followed"; any id of this app that no view uses as a tag key. */
     private static final int R_FOLLOW = com.archos.mediacenter.video.R.id.hero_pin_follow;
 
     /**
@@ -141,27 +126,19 @@ final class HeroPin
      */
     static void report(View card, String reason)
     {
-        ViewTreeObserver.OnPreDrawListener once = new ViewTreeObserver.OnPreDrawListener() {
-            private int frames;
-
-            @Override
-            public boolean onPreDraw()
-            {
-                frames++;
-                if (moving(card) && frames < REPORT_FRAMES)
-                    return true;
-                card.getViewTreeObserver().removeOnPreDrawListener(this);
-                int[] at = new int[2];
-                card.getLocationInWindow(at);
-                int expected = TvLayout.heroTop(card.getContext());
-                int width = card.getResources().getDisplayMetrics().widthPixels;
-                Diagnostics.event("home_hero_place", "reason", reason, "top_px", at[1], "expected_px", expected,
-                                  "top_1080p", Math.round(at[1] * 1920f / Math.max(1, width)), "settled",
-                                  !moving(card));
-                return true;
-            }
-        };
-        card.getViewTreeObserver().addOnPreDrawListener(once);
+        int[] frames = {0};
+        WhileOnScreen.beforePictures(card, () -> {
+            frames[0]++;
+            if (moving(card) && frames[0] < REPORT_FRAMES)
+                return false;
+            int[] at = new int[2];
+            card.getLocationInWindow(at);
+            int expected = TvLayout.heroTop(card.getContext());
+            int width = card.getResources().getDisplayMetrics().widthPixels;
+            Diagnostics.event("home_hero_place", "reason", reason, "top_px", at[1], "expected_px", expected,
+                              "top_1080p", Math.round(at[1] * 1920f / Math.max(1, width)), "settled", !moving(card));
+            return true;
+        });
     }
 
     /** True while the card or any view above it is offset upwards or downwards (a page moving in). */
