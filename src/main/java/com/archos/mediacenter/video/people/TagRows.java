@@ -7,10 +7,12 @@ import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Tags shown as a row on Home, always or in their season (USERS_TAGS.md › Edit a tag, On Home). A tag with nothing
@@ -35,35 +37,46 @@ public final class TagRows
     /** The rows for this day, in the tags' own order. {@code library} is what the present user sees. */
     public static Map<Tag, List<Entry>> of(Context context, Snapshot library, int day)
     {
-        Map<Tag, List<Entry>> rows = new LinkedHashMap<>();
         People people = People.of(context);
-        List<Entry> all = new ArrayList<>();
+        Map<Tag, List<Entry>> rows = new LinkedHashMap<>();
         for (Tag tag : people.tags())
         {
-            if (!tag.onHome(day))
+            if (tag.onHome(day))
             {
-                continue;
-            }
-            if (all.isEmpty())
-            {
-                all.addAll(library.movies);
-                all.addAll(library.shows);
-                all.sort(Comparator.comparingLong((Entry entry) -> entry.added).reversed());
-            }
-            List<Entry> tagged = new ArrayList<>();
-            for (Entry entry : all)
-            {
-                String title = tagged.size() < MOST ? Titles.of(entry) : null;
-                if (title != null && people.tagsOf(title).contains(tag.id))
-                {
-                    tagged.add(entry);
-                }
-            }
-            if (!tagged.isEmpty())
-            {
-                rows.put(tag, tagged);
+                rows.put(tag, new ArrayList<>());
             }
         }
+        if (rows.isEmpty())
+        {
+            return rows;
+        }
+        // One look at each title, however many tags have a row
+        Map<Entry, Set<Long>> tagged = new LinkedHashMap<>();
+        for (List<Entry> titles : List.of(library.movies, library.shows))
+        {
+            for (Entry entry : titles)
+            {
+                String title = Titles.of(entry);
+                Set<Long> tags = title == null ? Collections.emptySet() : people.tagsOf(title);
+                if (!tags.isEmpty())
+                {
+                    tagged.put(entry, tags);
+                }
+            }
+        }
+        List<Entry> newest = new ArrayList<>(tagged.keySet());
+        newest.sort(Comparator.comparingLong((Entry entry) -> entry.added).reversed());
+        for (Entry entry : newest)
+        {
+            for (Map.Entry<Tag, List<Entry>> row : rows.entrySet())
+            {
+                if (row.getValue().size() < MOST && tagged.get(entry).contains(row.getKey().id))
+                {
+                    row.getValue().add(entry);
+                }
+            }
+        }
+        rows.values().removeIf(List::isEmpty);
         return rows;
     }
 }

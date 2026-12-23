@@ -741,9 +741,9 @@ public final class PreviewPages extends FrameLayout {
     private long heroPoolGeneration = -1;
     private List<Entry> heroPool = Collections.emptyList();
 
-    private boolean eligibleFeatured(Entry entry) {
+    private boolean eligibleFeatured(Entry entry, BegunTitles begun) {
         if (!(entry.media instanceof Movie || entry.media instanceof Tvshow) || entry.heroSequential ||
-            !entry.heroEligible || HeroPlaybackEligibility.consumed(entry) ||
+            !entry.heroEligible || HeroPlaybackEligibility.consumed(entry) || begun.has(entry) ||
             HeroExclusions.excluded(getContext(), entry))
             return false;
         if (entry.media instanceof Video) {
@@ -752,16 +752,6 @@ public final class PreviewPages extends FrameLayout {
                 PreviewLibraryLoader.watched(video) || video.getResumeMs() > 0)
                 return false;
         }
-        for (List<Entry> excluded :
-             Arrays.asList(snapshot.watched, snapshot.continuingMovies, snapshot.continuingShows))
-            for (Entry watched : excluded)
-                if (watched.key().equals(entry.key()))
-                    return false;
-        if (entry.media instanceof Tvshow)
-            for (Entry episode : snapshot.episodes)
-                if (episode.show == entry.show &&
-                    (PreviewLibraryLoader.watched((Video)episode.media) || ((Video)episode.media).getResumeMs() > 0))
-                    return false;
         return true;
     }
 
@@ -812,8 +802,9 @@ public final class PreviewPages extends FrameLayout {
         List<Entry> result = new ArrayList<>();
         String[] reasons = {"Recently Added", "TRENDING ON TRAKT · IN YOUR LIBRARY",
                             "POPULAR ON TRAKT · IN YOUR LIBRARY", "Because You Watched", "Recently Added"};
-        for (HeroRotationPolicy.Selection<Entry> chosen :
-             HeroRotationPolicy.select(sources, heroSource(recent), candidate -> eligibleFeatured(candidate.value))) {
+        BegunTitles begun = new BegunTitles(snapshot);
+        for (HeroRotationPolicy.Selection<Entry> chosen : HeroRotationPolicy.select(
+                 sources, heroSource(recent), candidate -> eligibleFeatured(candidate.value, begun))) {
             Entry entry = chosen.candidate.value;
             result.add(entry);
             featuredReasons.put(entry.key(), reasons[chosen.source]);
