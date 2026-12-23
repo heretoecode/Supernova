@@ -11,7 +11,7 @@ import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.webdav.ScanIoScope;
 import com.archos.mediacenter.filecoreextension.upnp2.MetaFileFactoryWithUpnp;
 import com.archos.mediacenter.utils.ShortcutDbAdapter;
-import com.archos.mediacenter.video.diagnostics.DiagnosticRedactor;
+import com.archos.mediacenter.video.foundation.ShownName;
 import com.archos.mediacenter.video.leanback.LibraryAttentionCount;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediaprovider.video.MissingMediaActions;
@@ -165,7 +165,10 @@ public final class MissingFilesRepository
         if (shortcuts == null)
             throw new IOException("Source inventory unavailable");
         for (ShortcutDbAdapter.Shortcut shortcut : shortcuts)
-            roots.add(new Source(Uri.parse(shortcut.getUri()), safe(shortcut.getName())));
+        {
+            String name = ShownName.of(shortcut.getName());
+            roots.add(new Source(Uri.parse(shortcut.getUri()), name.isEmpty() ? "Source" : name));
+        }
         Set<String> configured =
             PreferenceManager.getDefaultSharedPreferences(context).getStringSet("supernova_library_roots", Set.of());
         for (String root : configured)
@@ -182,7 +185,7 @@ public final class MissingFilesRepository
                                                                  : "/storage/" + volume.getUuid();
                     if (!location.isEmpty() &&
                         (uri.getPath().equals(location) || uri.getPath().startsWith(location + "/")))
-                        name = safe(volume.getDescription(context));
+                        name = ShownName.of(volume.getDescription(context));
                 }
             roots.add(new Source(uri, name));
         }
@@ -260,11 +263,6 @@ public final class MissingFilesRepository
         if (changed)
             PreviewLibraryLoader.invalidateHistoryCache(context);
         return changed;
-    }
-    private static String safe(String value)
-    {
-        String result = DiagnosticRedactor.clean(value == null ? "Source" : value).replaceAll("[\\p{Cntrl}]", " ");
-        return result.length() > 160 ? result.substring(0, 160) : result;
     }
     private static String path(String value)
     {
