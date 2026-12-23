@@ -21,9 +21,9 @@ those; then they are built. Not done earlier, so nothing is approved twice.
 **Approved for building (owner, 22 Dec 2026):** all seven below (five redrawn on today's rules 21–22 Dec (Drive folders
 "2026-12-21 …" and "2026-12-22 …"), network statistics and the home-screen rows drawn 22 Dec), approved ahead of the owner's look at the mock-ups;
 small adjustments may follow.
-Being built by the festive run on `claude/features-0161` in this order: onboarding, Trakt list row, screensaver,
-Media Transfers, users and tags, network statistics, the Shield home-screen rows. **Merged into one code base and signed as 0.161 (owner, 22 Dec)**, then the deep
-audit runs over everything. Issues #103–#107, milestone 0.161.
+**Built and signed as 0.161 on 23 Dec 2026, all seven** (onboarding, Trakt list row, screensaver, Media Transfers,
+users and tags, network statistics, the Shield home-screen rows); what to look at: `docs/0.161/WALKTHROUGH_0161.md`.
+The deep audit runs over everything now; its fixes are 0.161.1. Issues #103–#107, #78, #121, milestone 0.161.
 
 - **Onboarding** — `docs/design/pages/ONBOARDING.md`, mock-ups `onboarding-v4/tv/01`–`10` (approved 30 Nov);
   redrawn `onboarding-v5/tv/01`–`10`, `06b` (21 Dec, to check).

@@ -1,6 +1,9 @@
 # Supernova 0.161 release notes
 
-## 0.161 (code 1619) — not signed yet: seven new features
+## 0.161 (code 1619) — signed 23 Dec 2026: seven new features
+
+Signed by run 51405579364 from conformance run 51394565167 (every test passed, lint and ratchets within their
+counts). The APK is that run's `supernova-0157-signed-qa` artifact.
 
 The first feature build: everything drawn and approved since November, on top of the finished 0.160. Proof in
 `DONE_CHECKLIST.md`; judgement calls in `JUDGEMENT_CALLS_0161.md`; what to look at in `WALKTHROUGH_0161.md`.
