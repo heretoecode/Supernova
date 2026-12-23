@@ -139,7 +139,7 @@ changes.
 10. NOVA's old home-screen code is deleted, not left switched off: nothing used it any more.
 11. A title without a backdrop shows its whole poster, as on Home, rather than a strip of it.
 
-## Found while reading it all again (R301 to R337)
+## Found while reading it all again (R301 to R338)
 1. **Trakt has signed you out** (R333): the box and its words are new. "Trakt has signed you out · What you watch isn’t
    sent to Trakt until you sign in again. · Your history in Supernova stays as it is.", with Sign in and Not now. It
    takes the place of NOVA's "Authentication error" box, comes at most every six hours, and never in the player.

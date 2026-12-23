@@ -11,13 +11,10 @@ public final class DiagnosticRedactor
 {
     private static final Pattern SECRET =
         Pattern.compile("(?i)password|passwd|token|secret|api[_-]?key|authorization|cookie|credential|username|login");
-    private static final Pattern LOCATION = Pattern.compile("(?i)(?<![a-z0-9+.-])[a-z0-9+.-]++://[^\\s\\\"'<>]+");
     private static final Pattern ASSIGNMENT =
         Pattern.compile("(?i)(?<![a-z0-9_.-])([\\\"']?([a-z0-9_.-]++)[\\\"']?\\s*[:=]\\s*)");
     private static final Pattern HEADER = Pattern.compile(
         "(?im)(authorization\\s*[:=]\\s*)(?:bearer|basic)\\s+[^\\r\\n,;]+|\\b(?:bearer|basic)\\s+[A-Za-z0-9+/=_~.-]+");
-    /** R21: compiled once (it was compiled for every event, on the main thread: a 1.1 s freeze on Home). */
-    private static final Pattern PATH = Pattern.compile("(?m)(?:^|(?<=\\s))/[^\\s]+");
     private static final Pattern SECRET_SETTING = Pattern.compile(
         ".*(?:password|passwd|token|secret|api.?key|authorization|cookie|credential|username|login|account"
         // What Supernova keeps for the users who aren't watching holds their sign-ins (Users and tags).
@@ -34,19 +31,20 @@ public final class DiagnosticRedactor
             return "";
         if (plain(value))
             return value;
-        String clean = PATH.matcher(LOCATION.matcher(value).replaceAll("[location]")).replaceAll("[path]");
-        clean = HEADER.matcher(clean).replaceAll("[redacted]");
+        String clean = HEADER.matcher(value).replaceAll("[redacted]");
+        clean = DiagnosticLocations.clean(clean);
         clean = redactAssignments(clean);
         return clean.length() > MAX ? clean.substring(0, MAX) + "\n[diagnostic text truncated at 256 KiB]" : clean;
     }
 
     /**
      * P50 (0.159.5): most values are one word ("ready", "home.row"). Everything removed below holds a slash, a colon,
-     * an equals sign or a space, so a value with none of them has nothing to remove and skips the searches.
+     * an equals sign or a space, or is a server's number, so any other value has nothing to remove and skips the
+     * searches.
      */
     static boolean plain(String value)
     {
-        if (value.length() > MAX)
+        if (value.length() > MAX || DiagnosticLocations.isNumber(value))
             return false;
         for (int i = 0; i < value.length(); i++)
         {

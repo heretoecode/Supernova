@@ -53,4 +53,71 @@ public class DiagnosticRedactorTest
             assertFalse(clean.contains(canary));
         assertTrue(clean.contains("failed"));
     }
+
+    private static void says(String expected, String raw)
+    {
+        String clean = DiagnosticRedactor.clean(raw);
+        assertEquals(expected, clean);
+        assertEquals("cleaned twice", expected, DiagnosticRedactor.clean(clean));
+    }
+
+    /** R338: a name with a space in it was only taken out up to the space. */
+    @Test public void aFilesWholeNameGoesAndTheReasonStays()
+    {
+        says("[path]: open failed: ENOENT (No such file or directory)",
+             "/storage/emulated/0/My Film (2020)/My Film.mkv: open failed: ENOENT (No such file or directory)");
+        says("java.io.FileNotFoundException: [path]: open failed: EACCES (Permission denied)\n\tat android.system.Os.open",
+             "java.io.FileNotFoundException: /storage/ABCD-1234/Film: Subtitle (2024)/Film: Subtitle.mkv: open failed: "
+             + "EACCES (Permission denied)\n\tat android.system.Os.open");
+        says("[path]: open failed: EACCES", "/storage/ABCD-1234/Film: Subtitle (2024): open failed: EACCES");
+        says("[path]", "/storage/ABCD-1234/Somebody's Eleven");
+        says("can't read [path] now", "can't read /storage/ABCD-1234/Somebody's Eleven.mkv now");
+        says("[path]: open failed", "/storage/A/Film.2019.1080p.BluRay.DTS.x264-GRP.mkv: open failed");
+        says("rename [path] to [path] failed", "rename /storage/a b/c.mkv to /storage/d e/f.mkv failed");
+        says("Cannot list [path] because it is busy", "Cannot list /storage/Films because it is busy");
+        says("[location] not found", "smb://nas/Films/My Film.mkv not found");
+        says("[location]: STATUS_OBJECT_NAME_NOT_FOUND", "smb://nas/Films/My Film.mkv: STATUS_OBJECT_NAME_NOT_FOUND");
+        says("Create failed for [path]", "Create failed for \\\\nas\\Films\\My Film.mkv");
+    }
+
+    /** R338: a path in quotes or brackets, after an equals sign or in a setting's list stayed whole. */
+    @Test public void aPathInQuotesOrBracketsGoesToo()
+    {
+        says("Cannot open database '[path]'", "Cannot open database '/data/user/0/app/databases/media.db'");
+        says("file=[path] size=12", "file=/storage/emulated/0/a.mkv size=12");
+        says("Failed to copy ([path]) after 3 tries", "Failed to copy (/storage/emulated/0/My Film (2020)) after 3 tries");
+        says("{\"folders\":[\"[path]\",\"[location]\"],\"n\":2}",
+             "{\"folders\":[\"\\/storage\\/emulated\\/0\\/My Films\",\"smb:\\/\\/nas\\/TV Shows\\/\"],\"n\":2}");
+        says("{\"url\":\"[location]\",\"count\":2}", "{\"url\":\"https://host/x y\",\"count\":2}");
+    }
+
+    /** R338: the names and numbers of the owner's own servers; which online service failed still shows. */
+    @Test public void yourOwnServersAreNotNamed()
+    {
+        says("Unable to resolve host \"[server]\": No address", "Unable to resolve host \"nas.local\": No address");
+        says("Unable to resolve host \"api.themoviedb.org\": No address",
+             "Unable to resolve host \"api.themoviedb.org\": No address");
+        says("failed to connect to [address] (port 445) from [address] (port 40112) after 5000ms: isConnected failed",
+             "failed to connect to nas.local/192.0.2.4 (port 445) from /192.0.2.7 (port 40112) after 5000ms: isConnected"
+             + " failed");
+        says("Failed to connect to api.trakt.tv/[address]:443", "Failed to connect to api.trakt.tv/192.0.2.4:443");
+        says("Failed to connect to [server]:445", "Failed to connect to nas:445");
+        says("host key for `[server]` on port 22", "host key for `my-server.example` on port 22");
+        says("[address]", "192.0.2.4");
+    }
+
+    @Test public void whatOnlyLooksLikeAPathStays()
+    {
+        for (String words : new String[] {"video/avc 1920/1080 5 / 10 and/or 24/7", "12:30 / 14:00", "a // comment",
+                                          "Shield 9.1.1.33.2.0.157", "0.160.6 (1618)", "connect to the server",
+                                          "ProcessRecord{abc 123:app.supernova.player/u0a77} (pid=1)", "yes \"no\" / x"})
+            says(words, words);
+    }
+
+    /** As long as a crash's text may be, all of it paths. */
+    @Test(timeout = 5000) public void aLongLineOfPathsIsReadOnce()
+    {
+        assertFalse(DiagnosticRedactor.clean("/a.mkv ".repeat(30_000)).contains("mkv"));
+        assertFalse(DiagnosticRedactor.clean("'/a ".repeat(30_000)).contains("/a"));
+    }
 }
