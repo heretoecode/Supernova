@@ -97,7 +97,9 @@ jni_listener     The same policy through the real jni_sub_engine.c against a moc
                  global ref per engine, attach once / detach at exit, no call on a freed ref
                  or detached thread, and 200 create/announce/destroy races with no leak. Run 4:
                  nativeDestroy() while a stream still holds the engine defers the destroy; the
-                 last registry release frees the engine and the listener ref.
+                 last registry release frees the engine and the listener ref. Runs 5 to 7 (R357):
+                 a film that ends lets go of the surface its subtitles were drawn on, whether or not
+                 its page was closed first, and a render thread Android attached is detached.
 registry_lifetime  sub_engine_registry.c on its own: an engine is destroyed exactly once, never
                  while held, immediately when unheld and otherwise by the LAST release; retract
                  never blocks; a newer publish does not lose older references; the destroy
@@ -477,7 +479,7 @@ class HostNativeTests(HostTestCase):
 
     def test_jni_listener(self):
         """Listener ref lifetime and thread attach/detach, against a mock JavaVM."""
-        self.build_and_run('jni_listener_test.c', JNI, flags=ENGINE_FLAGS)
+        self.build_and_run('jni_listener_test.c', JNI, flags=(*ENGINE_FLAGS, '-DHOST_WINDOWS'))
 
     def test_registry_lifetime(self):
         """Engine destroyed once, never while held, deferred to the last release."""

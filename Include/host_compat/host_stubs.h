@@ -99,15 +99,23 @@ struct JNINativeInterface_ {
 typedef struct ANativeWindow ANativeWindow;
 
 /* sub_render_gl.c calls these three; sub_format_ssa.c only ever sees ANativeWindow as an
- * opaque pointer. */
+ * opaque pointer. A test that counts who holds a window is built with HOST_WINDOWS and brings its own. */
+#ifdef HOST_WINDOWS
+void ANativeWindow_acquire(ANativeWindow *window);
+void ANativeWindow_release(ANativeWindow *window);
+ANativeWindow *ANativeWindow_fromSurface(JNIEnv *env, jobject surface);
+#else
 static inline void ANativeWindow_acquire(ANativeWindow *window) {}
 static inline void ANativeWindow_release(ANativeWindow *window) {}
+#endif
 static inline int  ANativeWindow_setBuffersGeometry(ANativeWindow *window, int width, int height, int format) { return 0; }
 
 /* jni_sub_engine.c's nativeSurfaceCreated() turns a Java Surface into an ANativeWindow. No
  * real Surface here, so NULL -- sub_engine_attach_surface() already treats a NULL window as
  * "no surface" (surfaceless render thread, as in 3D UI mode). */
+#ifndef HOST_WINDOWS
 static inline ANativeWindow *ANativeWindow_fromSurface(JNIEnv *env, jobject surface) { return NULL; }
+#endif
 
 /* ------------------------------------------------------------ android/bitmap.h */
 

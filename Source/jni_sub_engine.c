@@ -87,6 +87,18 @@ static void on_content_changed(void *ctx) {
     }
 }
 
+// R357: handing a frame to a TextureView attaches the render thread to the VM (Android's own SurfaceTexture code does
+// it), and Android 16 leaves it attached: the VM then keeps a record of every film's render thread. The thread is
+// detached as it ends, whoever attached it. The key is cleared first, so that it isn't detached twice.
+static void on_render_thread_end(void *ctx) {
+    SUB_JNI_LISTENER *l = (SUB_JNI_LISTENER *)ctx;
+    JNIEnv *env = NULL;
+    if ((*l->vm)->GetEnv(l->vm, (void **)&env, JNI_VERSION_1_4) != JNI_OK) return;
+    pthread_once(&s_detach_key_once, make_detach_key);
+    pthread_setspecific(s_detach_key, NULL);
+    (*l->vm)->DetachCurrentThread(l->vm);
+}
+
 // Best effort: if anything fails (or the Java method has been stripped/renamed by shrinking)
 // the push is simply off and the 3D path behaves as before -- pulls on video frames and
 // style changes. Never fails engine creation.
@@ -108,6 +120,7 @@ static void install_change_listener(JNIEnv *env, jobject thiz, SUB_ENGINE *eng) 
     if (!l->obj) { free(l); return; }
 
     sub_engine_set_change_callback(eng, on_content_changed, l);
+    sub_engine_set_render_end_callback(eng, on_render_thread_end);
 }
 
 // Final teardown of an engine and its Java listener. Called exactly once by the registry, from

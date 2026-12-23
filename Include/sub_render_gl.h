@@ -49,6 +49,8 @@ void sub_render_gl_resize(SUB_RENDERER *r, int width, int height);
 typedef void (*sub_render_change_cb)(void *ctx);
 void  sub_render_gl_set_change_callback(SUB_RENDERER *r, sub_render_change_cb cb, void *ctx);
 void *sub_render_gl_get_change_ctx(SUB_RENDERER *r);
+// R357: the render thread's last act, with the same ctx, after everything it drew with is gone.
+void  sub_render_gl_set_end_callback(SUB_RENDERER *r, sub_render_change_cb cb);
 
 void sub_render_gl_clear(SUB_RENDERER *r);
 // Same, for callers that ALREADY hold the engine lock (open_track()/close_track()): clears in

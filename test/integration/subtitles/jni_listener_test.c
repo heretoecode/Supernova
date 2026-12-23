@@ -22,7 +22,8 @@
  * joined; a missing Java method leaves the engine working with the push disabled; and 200
  * create / announce / destroy races leak nothing and never touch a freed ref. Run 4 covers the
  * deferred destroy: when a STREAM still holds the engine, nativeDestroy() must not free the engine
- * or its listener ref; the last registry release does, on the releasing thread.
+ * or its listener ref; the last registry release does, on the releasing thread. Runs 5 to 7 (R357): every
+ * reference to the drawing surface is handed back, and a render thread Android attached is detached.
  *
  * This validates OUR use of the JNI contract, not the JVM's behaviour -- see the notes in test_host_native.py.
  */
@@ -71,6 +72,22 @@ void  Java_com_archos_mediacenter_video_player_SubtitleEngine_nativeDestroy(JNIE
 void  Java_com_archos_mediacenter_video_player_SubtitleEngine_nativeSetUIMode(JNIEnv*,jobject,jlong,jint);
 #define J(n) Java_com_archos_mediacenter_video_player_SubtitleEngine_##n
 
+void  Java_com_archos_mediacenter_video_player_SubtitleEngine_nativeSurfaceCreated(JNIEnv*,jobject,jlong,jobject);
+void  Java_com_archos_mediacenter_video_player_SubtitleEngine_nativeSurfaceDestroyed(JNIEnv*,jobject,jlong);
+
+// ---- windows: who holds one; as on Android, a frame for it attaches the thread that hands it over ----
+struct ANativeWindow { int held; };
+static struct ANativeWindow g_windows[2];
+static int g_android_attaches = 0;
+static __thread int t_is_main = 0;
+void ANativeWindow_acquire(ANativeWindow *window){ __atomic_fetch_add(&window->held,1,__ATOMIC_SEQ_CST);
+    if(__atomic_load_n(&g_android_attaches,__ATOMIC_ACQUIRE) && !t_is_main && !t_attached){
+        t_attached=1; __atomic_fetch_add(&g_attach,1,__ATOMIC_RELAXED); } }
+void ANativeWindow_release(ANativeWindow *window){ __atomic_fetch_sub(&window->held,1,__ATOMIC_SEQ_CST); }
+ANativeWindow *ANativeWindow_fromSurface(JNIEnv *env, jobject surface){
+    __atomic_fetch_add(&((ANativeWindow*)surface)->held,1,__ATOMIC_SEQ_CST); return (ANativeWindow*)surface; }
+static int held(int window){ return __atomic_load_n(&g_windows[window].held,__ATOMIC_SEQ_CST); }
+
 static int fails=0;
 #define CHECK(c,msg) do{ if(!(c)){printf("FAIL: %s\n",msg);fails++;} else printf("ok:   %s\n",msg);}while(0)
 static int calls(void){return __atomic_load_n(&g_calls,__ATOMIC_RELAXED);}
@@ -85,6 +102,7 @@ int main(void){
     // deferred-destroy change the env was passed in; the destroy callback now asks the JVM itself,
     // because the last release may happen on a native thread that is not attached.)
     t_attached=1;
+    t_is_main=1;
 
     // ---- run 1: normal life cycle ----
     jlong h=J(nativeCreate)(env,thiz); SUB_ENGINE *eng=(SUB_ENGINE*)(intptr_t)h;
@@ -159,6 +177,43 @@ int main(void){
         sub_engine_registry_release(next);
         J(nativeDestroy)(env,thiz,h2);
         CHECK(__atomic_load_n(&g_live_refs,__ATOMIC_ACQUIRE)==0,"deferred: replacement engine destroyed cleanly");
+    }
+
+    // ---- run 5: the page goes first, then the player: the surface is detached, then the engine destroyed ----
+    h=J(nativeCreate)(env,thiz); eng=(SUB_ENGINE*)(intptr_t)h;
+    sub_engine_start(eng,fake_clock,NULL);
+    J(nativeSurfaceCreated)(env,thiz,h,&g_windows[0]); settle();
+    CHECK(held(0)>=1,"a film being watched holds the surface its subtitles are drawn on");
+    J(nativeSurfaceDestroyed)(env,thiz,h); settle();
+    CHECK(held(0)==0,"page first: the detached surface is let go while the engine lives");
+    J(nativeDestroy)(env,thiz,h);
+    CHECK(held(0)==0,"page first: nothing is handed back twice");
+
+    // ---- run 6: the player goes first (as Supernova's does), 20 films, also with a second surface in between ----
+    for(int film=0; film<20; film++){
+        h=J(nativeCreate)(env,thiz); eng=(SUB_ENGINE*)(intptr_t)h;
+        sub_engine_start(eng,fake_clock,NULL);
+        J(nativeSurfaceCreated)(env,thiz,h,&g_windows[0]);
+        if(film%2) usleep(3000);
+        if(film%3==0) J(nativeSurfaceCreated)(env,thiz,h,&g_windows[1]);
+        J(nativeDestroy)(env,thiz,h);
+    }
+    CHECK(held(0)==0 && held(1)==0,"player first: twenty films leave no surface behind");
+
+    // ---- run 7: Android attaches the render thread as it draws: it is detached at its end, once ----
+    {
+        int a0=__atomic_load_n(&g_attach,__ATOMIC_ACQUIRE), d0=__atomic_load_n(&g_detach,__ATOMIC_ACQUIRE);
+        __atomic_store_n(&g_android_attaches,1,__ATOMIC_RELEASE);
+        for(int film=0; film<20; film++){
+            h=J(nativeCreate)(env,thiz); eng=(SUB_ENGINE*)(intptr_t)h;
+            sub_engine_start(eng,fake_clock,NULL);
+            J(nativeSurfaceCreated)(env,thiz,h,&g_windows[0]); usleep(20000);
+            J(nativeDestroy)(env,thiz,h);
+        }
+        int attached=__atomic_load_n(&g_attach,__ATOMIC_ACQUIRE)-a0, detached=__atomic_load_n(&g_detach,__ATOMIC_ACQUIRE)-d0;
+        CHECK(attached>0,"Android attached render threads that drew");
+        CHECK(attached==detached,"each of them was detached as it ended, once");
+        CHECK(held(0)==0,"and none left its surface behind");
     }
     printf("%s\n",fails?"FAILED":"ALL PASSED"); return fails;
 }

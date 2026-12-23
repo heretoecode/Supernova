@@ -48,8 +48,9 @@ struct SUB_RENDERER {
     GLint            attrib_pos;
     GLint            attrib_tex;
     void            *engine;
-    sub_render_change_cb change_cb;   // see sub_render_gl.h; both under r->lock
+    sub_render_change_cb change_cb;   // see sub_render_gl.h; all three under r->lock
     void            *change_ctx;
+    sub_render_change_cb end_cb;
 };
 
 static GLuint compile_shader(GLenum type, const char *source) {
@@ -559,6 +560,11 @@ release_frame:
         subgl_check_egl(eglDestroyContext(display, context), "eglDestroyContext", NULL);
     if (initialized)
         subgl_check_egl(eglTerminate(display), "eglTerminate", NULL);
+    pthread_mutex_lock(&r->lock);
+    sub_render_change_cb end_cb = r->end_cb;
+    void *end_ctx = r->change_ctx;
+    pthread_mutex_unlock(&r->lock);
+    if (end_cb) end_cb(end_ctx);
     return NULL;
 }
 
@@ -567,6 +573,13 @@ void sub_render_gl_set_change_callback(SUB_RENDERER *r, sub_render_change_cb cb,
     pthread_mutex_lock(&r->lock);
     r->change_cb  = cb;
     r->change_ctx = ctx;
+    pthread_mutex_unlock(&r->lock);
+}
+
+void sub_render_gl_set_end_callback(SUB_RENDERER *r, sub_render_change_cb cb) {
+    if (!r) return;
+    pthread_mutex_lock(&r->lock);
+    r->end_cb = cb;
     pthread_mutex_unlock(&r->lock);
 }
 
@@ -616,6 +629,9 @@ void sub_render_gl_destroy(SUB_RENDERER *r) {
     // close_track then destroy_renderer), so use the bare global free —
     // no backend vtable to route through.
     if (leftover) sub_engine_free_frame(leftover);
+    // R357: a player that closes before its page does never detaches the surface, and the reference attach_surface()
+    // took was left here: one surface, with its fence, for every film played.
+    if (r->window) ANativeWindow_release(r->window);
     pthread_mutex_destroy(&r->lock);
     pthread_cond_destroy(&r->frame_cond);
     free(r);

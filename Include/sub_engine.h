@@ -121,6 +121,8 @@ int  sub_engine_is_paused(SUB_ENGINE *eng);
 // the callback can no longer be running).
 void  sub_engine_set_change_callback(SUB_ENGINE *eng, sub_render_change_cb cb, void *ctx);
 void *sub_engine_get_change_ctx(SUB_ENGINE *eng);
+// Called on the render thread as its last act, with the ctx registered above (R357).
+void  sub_engine_set_render_end_callback(SUB_ENGINE *eng, sub_render_change_cb cb);
 
 void sub_engine_attach_surface(SUB_ENGINE *eng, ANativeWindow *window);
 void sub_engine_detach_surface(SUB_ENGINE *eng);

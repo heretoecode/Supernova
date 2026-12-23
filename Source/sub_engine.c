@@ -764,6 +764,11 @@ void sub_engine_set_change_callback(SUB_ENGINE *eng, sub_render_change_cb cb, vo
     sub_render_gl_set_change_callback(eng->renderer, cb, ctx);
 }
 
+void sub_engine_set_render_end_callback(SUB_ENGINE *eng, sub_render_change_cb cb) {
+    if (!eng) return;
+    sub_render_gl_set_end_callback(eng->renderer, cb);
+}
+
 void *sub_engine_get_change_ctx(SUB_ENGINE *eng) {
     if (!eng) return NULL;
     return sub_render_gl_get_change_ctx(eng->renderer);
