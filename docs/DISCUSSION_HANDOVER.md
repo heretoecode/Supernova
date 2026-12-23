@@ -547,3 +547,7 @@ recheck only what NOVA adds after 25 Nov (CLAUDE.md).
   1 Surprise me and Something for Tonight rows (01–03), 3 "What did they say?" (04), 4 Worth upgrading in Library Care
   (05–06, needs Radarr/Sonarr, so after Seerr), 5 Playing at its best panel (07–08). 2 (gentler HDR subtitles) is
   finer setting F15, already drawn. Waiting for the owner's look; not in any brief.
+- **23 Dec:** the owner asked for one standing guide to every mock-up folder since 21 Dec. It is a private Claude
+  artifact, "Supernova mock-ups to look at", pinned to the owner's sidebar (13 folders, 96 pictures, each with a tick
+  box). **Whenever new mock-ups go to Drive, add them to that artifact** (republish it), so the owner never has to ask
+  for the brief again.
