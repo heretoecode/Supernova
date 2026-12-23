@@ -8,8 +8,15 @@ photo and a word is enough for anything that looks wrong.
 The deep audit began on this version's code while it was being tested. What it has found so far goes into **0.161.1**, which
 follows; if you meet one of these on 0.161, it is known:
 
+- **Pressing a film on the Shield's own home screen** (in the "Recently Added" row, for example) leads to NOVA's old
+  details page and very probably closes Supernova. Seen in a test, not on a TV. Shows and "Continue Watching" are fine;
+  until 0.161.1, open films from inside Supernova.
 - The remote jumps to the top bar: in Files when a list's last title is done, in Search after OK on a genre, a person or
   a recent search, and on Details when a tab turns out to be empty or you come back from the player.
+- A show's or season's page doesn't show what you have just watched until you open it again, and opens on Details instead
+  of Episodes. Back from its episodes leaves the page instead of going to the tabs first.
+- Remove from library: no Undo on Details; a film with two copies comes back; removing an episode from its card on Home
+  hides the whole show until Supernova starts again.
 - In Files, the remote goes to the first row when the page is drawn again.
 - Home slowly uses more memory while it sits there, and each film leaves a little behind.
 - Big folders and long Library Care lists are slow to open.
