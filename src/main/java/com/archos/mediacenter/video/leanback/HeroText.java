@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback;
 
 import android.content.Context;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
@@ -43,8 +44,27 @@ public final class HeroText
         card.addView(copy, new FrameLayout.LayoutParams(-1, -1));
         // Everything below this spacer is pushed to the foot: the block grows upwards, the buttons stay put.
         copy.addView(new View(context), new LinearLayout.LayoutParams(1, 0, 1));
-        copy.getViewTreeObserver().addOnPreDrawListener(this::placeLabel);
+        copy.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener()
+        {
+            @Override
+            public void onViewAttachedToWindow(View view)
+            {
+                view.getViewTreeObserver().addOnPreDrawListener(beforeEachPicture);
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View view)
+            {
+                view.getViewTreeObserver().removeOnPreDrawListener(beforeEachPicture);
+            }
+        });
     }
+
+    /**
+     * R346: asked for only while the block is on screen. A window keeps whatever asks it, so a hero that had gone was
+     * never let go of.
+     */
+    private final ViewTreeObserver.OnPreDrawListener beforeEachPicture = this::placeLabel;
 
     /**
      * P20 (RULES §14d): the label sits 22 px above the logo's visible top, not above its padded box. Checked before
