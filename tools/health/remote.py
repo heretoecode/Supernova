@@ -169,10 +169,12 @@ def in_front(limit=20):
 
 
 def playing():
-    """What Android's media session says of the player: state (3 plays, 2 paused, 6 waiting for data), position in s."""
-    line = shell("dumpsys media_session | grep -m1 'state=PlaybackState'")
-    found = re.search(r"state=(?:\w+\()?(\d+)\)?, position=(\d+)", line)
-    return (int(found.group(1)), int(found.group(2)) / 1000) if found else (0, -1.0)
+    """What the player itself says of its film: playing, paused, busy (it waits for its data), none; and its place in s.
+
+    Android's media session can't be asked: the app never tells it the place, and "paused" was read as nothing at all.
+    """
+    now = ask("film")
+    return now.get("state", "no answer"), round(now.get("at", -1000) / 1000, 1)
 
 
 def open_app():

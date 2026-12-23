@@ -6,6 +6,7 @@ comes back. Every two seconds the player's own word (playing, paused, waiting fo
 are written down. Then Files opens the same folder on a server that hangs, and on one that has gone.
 """
 import argparse
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -16,7 +17,6 @@ import remote
 import walk as walking
 from remote import ask, focus, press, settled
 
-STATES = {0: "nothing", 1: "stopped", 2: "paused", 3: "playing", 6: "waiting for data", 7: "failed"}
 #: A second or two may pass before a stop shows; then the picture has to move again within this long.
 AGAIN = 45
 
@@ -28,7 +28,7 @@ def watch(seconds, step=2):
     while time.time() - began < seconds:
         state, position = remote.playing()
         said, waiting = remote.words()
-        now = (STATES.get(state, str(state)), " | ".join(said)[:200], waiting)
+        now = (state, " | ".join(said)[:200], waiting)
         if now != last:
             print(f"    {time.time() - began:5.0f} s  {now[0]} at {position:.0f} s, rings {waiting}: {now[1]}",
                   flush=True)
@@ -44,6 +44,16 @@ def moved(seen, least=4):
     return len(late) > 1 and late[-1] - late[0] >= least
 
 
+def found(words, limit=300):
+    """Opens the title's Details once the scan has brought it in."""
+    until = time.time() + limit
+    while time.time() < until:
+        if "opened" in ask("open", words=words):
+            return True
+        time.sleep(5)
+    return False
+
+
 class Poor:
     def __init__(self, out):
         self.walk = walking.Walk(out, False)
@@ -51,7 +61,9 @@ class Poor:
         self.results = []
 
     def film(self, words, line, kind):
-        ask("open", words=words)
+        if not found(words):
+            self.walk.problem(kind, "its film never came into the library")
+            return
         time.sleep(4)
         if focus() != walking.PLAY:
             self.walk.problem(kind, "Play was not reached: " + focus())
@@ -89,6 +101,21 @@ class Poor:
             self.walk.problem(kind, f"after \"{what}\" the film did not go on within {seconds} s: {seen[-1]}")
         remote.screenshot(self.out / "pictures" / f"poor-{len(self.results):02d}.png")
 
+    def row(self, name):
+        """The remote on the connection's own row of Files › Connections."""
+        self.walk.place("network")
+        settled()
+        press("down", *["left"] * 5, "right", pause=0.5)
+        if focus() != walking.TABS + "1":
+            return False
+        for _ in range(8):
+            press("down", pause=0.6)
+            words = (remote.state().get("focus") or {}).get("words", "")
+            print("    the remote is on", words, flush=True)
+            if name in words:
+                return True
+        return False
+
     def folder(self, line, kind):
         """Files, the connection's own folder, while the server hangs and once it has gone."""
         for how in ("hangs", "is gone"):
@@ -97,13 +124,9 @@ class Poor:
             else:
                 line.go()
             line.drop()
-            self.walk.place("network")
-            settled()
-            press("down", "right", pause=0.8)
-            for _ in range(8):
-                if kind in " ".join(remote.words()[0]) and kind in (remote.state().get("focus") or {}).get("words", ""):
-                    break
-                press("down", pause=0.6)
+            if not self.row(kind):
+                self.walk.problem(f"Files, the server {how}", f"{kind} has no row on Files › Connections")
+                return
             press("ok", pause=2)
             for second in (0, 5, 15, 40):
                 time.sleep(second and 5 if second < 15 else 12)
@@ -118,6 +141,43 @@ class Poor:
                 line.back()
 
 
+    def copy(self, line, address, original, limit=900):
+        """A copy to this device whose line drops, hangs and goes away on the way: it goes on by itself, and is whole."""
+        def hang():
+            line.state = line.HANGING
+            time.sleep(40)
+            line.state = line.UP
+
+        def gone():
+            line.go()
+            time.sleep(40)
+            line.back()
+
+        troubles = [(0.2, "every connection dropped", line.drop), (0.4, "the server hangs for 40 s", hang),
+                    (0.6, "the server is gone for 40 s", gone)]
+        print(ask("copy", address=address), flush=True)
+        seen, last, until = [], {}, time.time() + limit
+        while time.time() < until:
+            time.sleep(1)
+            copies = ask("copies").get("copies", [])
+            last = copies[-1] if copies else last
+            now = (last.get("state"), last.get("why"), last.get("hold"), last.get("tries"))
+            if not seen or seen[-1] != now:
+                seen.append(now)
+                print("    the copy:", now, last.get("done"), "of", last.get("size"), flush=True)
+            if last.get("state") == "FINISHED":
+                break
+            if troubles and last.get("size") and last["done"] > last["size"] * troubles[0][0]:
+                _, what, begin = troubles.pop(0)
+                print("   ", what, "at", last["done"], flush=True)
+                begin()
+        there = remote.shell(f"sha256sum '{last.get('file')}'", timeout=300).split(" ")[0]
+        same = there == hashlib.sha256(original.read_bytes()).hexdigest()
+        self.results.append({"copy": seen, "last": last, "same": same, "troubles_left": len(troubles)})
+        if not same or troubles:
+            self.walk.problem("A copy over a bad line", f"same {same}, {len(troubles)} troubles not met: {last}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
@@ -127,17 +187,23 @@ def main():
     (arguments.out / "pictures").mkdir(parents=True, exist_ok=True)
     remote.open_app()
     time.sleep(8)
-    windows, _, _ = cuts.share(arguments.share)
+    windows, address_of_film, film = cuts.share(arguments.share)
     windows.speed = 0
     sftp = network.Line(2222, 22)
-    address = f"sshj://{network.HOST}:2222{Path(arguments.share).resolve()}/"
+    # A film of its own, outside the Windows share: one name on both would be two versions of one title
+    apart = Path(arguments.share + "-sftp")
+    apart.mkdir(exist_ok=True)
+    (apart / "The Far Shore (2003).mkv").write_bytes(film.read_bytes())
+    network.run(f"chmod -R a+rX '{apart}'")
+    address = f"sshj://{network.HOST}:2222{apart.resolve()}/"
     print(ask("share", address=address, user=network.USER, password=network.PASSWORD, name="Over SFTP"), flush=True)
-    time.sleep(5)
-    print("library:", walking.wait_for_library(77, limit=240), flush=True)
     poor = Poor(arguments.out)
     try:
         poor.film("1445/films/The%20Long", windows, "Windows share")
         poor.film("2222", sftp, "SFTP")
+        windows.speed = 12_000_000
+        poor.copy(windows, address_of_film, film)
+        windows.speed = 0
         poor.folder(windows, "The test machine")
         poor.folder(sftp, "Over SFTP")
     finally:

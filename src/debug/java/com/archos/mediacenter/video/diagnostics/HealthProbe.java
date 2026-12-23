@@ -28,6 +28,7 @@ import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
 import com.archos.mediacenter.video.leanback.PreviewLibraryScan;
+import com.archos.mediacenter.video.player.Player;
 import com.archos.mediaprovider.video.VideoStore;
 
 import org.json.JSONArray;
@@ -149,6 +150,8 @@ public final class HealthProbe extends BroadcastReceiver
                 later(context, HealthProbe::report);
             else if ("words".equals(ask))
                 answer(words());
+            else if ("film".equals(ask))
+                answer(film());
             else if ("result".equals(ask))
                 answer(HealthSetUp.last());
             else
@@ -158,6 +161,20 @@ public final class HealthProbe extends BroadcastReceiver
         {
             setResult(1, String.valueOf(failed), null);
         }
+    }
+
+    /** What the player itself says of its film; while it waits for a server it may not be asked (it would freeze). */
+    private static JSONObject film() throws JSONException
+    {
+        Player player = Player.sPlayer;
+        JSONObject film = new JSONObject();
+        if (player == null || player.isBusy())
+            return film.put("state", player == null ? "none" : "busy");
+        String state = player.isPlaying() ? "playing" : player.isPaused() ? "paused" : "neither";
+        return film.put("state", state)
+            .put("at", player.getCurrentPosition())
+            .put("of", player.getDuration())
+            .put("buffered", player.getBufferPosition());
     }
 
     /** The deep audit's questions (0.161.1). */
