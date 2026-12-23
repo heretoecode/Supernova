@@ -55,11 +55,21 @@ class TestsRanTest(unittest.TestCase):
         self.assertEqual(["HomeTest.closes: in no result"],
                          tests_ran.missing(*tests_ran.written(self.source), tests_ran.ran(self.results)))
 
+    def test_one_that_is_left_out_by_name_is_not_missed(self):
+        self.gone('<testcase name="restarts" classname="made.up.HomeTest"><skipped/></testcase>'
+                  '<testcase name="closes" classname="made.up.HomeTest"/>')
+        self.assertEqual([], tests_ran.missing(*tests_ran.written(self.source), tests_ran.ran(self.results),
+                                               {"HomeTest.restarts": "a measurement"}))
+
     def test_every_skip_is_a_test_with_its_reason(self):
-        tests, _ = tests_ran.written(ROOT / "src/test/java")
-        for name, reason in tests_ran.SKIPS.items():
-            self.assertIn(name.split(".")[1], tests[name.split(".")[0]])
-            self.assertGreater(len(reason), 20)
+        """The libraries' own are looked at where they lie beside the app, as in conformance."""
+        self.assertEqual(set(tests_ran.MODULES), set(tests_ran.SKIPS))
+        for module, (source, _) in tests_ran.MODULES.items():
+            tests, _ = tests_ran.written(source) if source.is_dir() else (None, None)
+            for name, reason in tests_ran.SKIPS[module].items():
+                self.assertGreater(len(reason), 20)
+                if tests is not None:
+                    self.assertIn(name.split(".")[1], tests[name.split(".")[0]])
 
     def test_conformance_checks_it(self):
         steps = (ROOT / ".github/workflows/supernova-0157-conformance.yml").read_text()
