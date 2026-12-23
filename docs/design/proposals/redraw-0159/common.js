@@ -260,6 +260,19 @@ async function render(outDir, frames) {
   if (process.env.REVIEW) {
     return renderReview(outDir, frames);
   }
+  if (process.env.DUMPTEXT) {
+    const { chromium } = require('playwright');
+    const b = await chromium.launch();
+    const p = await b.newPage({ viewport: { width: 1924, height: 1084 } });
+    for (const f of frames) {
+      await p.setContent(`<html><head><style>${css}</style></head><body><div class="wrap"><div class="fr" ` +
+        `style="height:${f.h || 1080}px">${f.html}</div></div></body></html>`);
+      const t = await p.evaluate(() => document.querySelector('.fr').innerText);
+      console.log(`### ${f.name}\n${t.replace(/\n+/g, ' | ')}`);
+    }
+    await b.close();
+    return;
+  }
   const { chromium } = require('playwright');
   fs.mkdirSync(outDir, { recursive: true });
   const b = await chromium.launch();
