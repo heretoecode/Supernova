@@ -308,6 +308,7 @@ public final class UserSwitch
     public static void open(Context context)
     {
         Context app = context.getApplicationContext();
+        People.readAhead(app);
         Trakt.keepRenewed((spent, renewed) -> renewed(app, spent, renewed));
         if (Viewer.id(app) == Viewer.firstId(app))
         {
