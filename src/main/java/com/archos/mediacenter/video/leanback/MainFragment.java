@@ -220,8 +220,8 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
         }
     }
 
-    public boolean browserBack(Runnable leave) {
-        return mPreviewPages != null && mPreviewPages.browserBack(leave);
+    public boolean browserBack() {
+        return mPreviewPages != null && mPreviewPages.browserBack();
     }
 
     public boolean focusTopNavigation() {

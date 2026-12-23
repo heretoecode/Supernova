@@ -73,8 +73,6 @@ public final class PreviewPages extends FrameLayout {
     private final PageAdapter adapter = new PageAdapter();
     private final Click click;
     private Snapshot snapshot = new Snapshot();
-    /** The redesigned Files page (0.157 step 8); false brings back the old page (tests of the old screens). */
-    static final String FILES_PAGE_SWITCH = "supernova_files_page";
     private com.archos.mediacenter.video.leanback.files.FilesPage filesPage;
     private com.archos.mediacenter.video.connections.NetworkDeviceDiscovery.Job networkSearch;
     private final Map<String, Boolean> reachability = new java.util.HashMap<>();
@@ -86,7 +84,6 @@ public final class PreviewPages extends FrameLayout {
                                                                                           new ArrayList<>();
     private boolean sourcesLoading, sourcesLoaded;
     private int sourceGeneration;
-    private boolean networkEntryPending;
 
     private void loadSources() {
         if (sourcesLoading || !isAttachedToWindow())
@@ -137,9 +134,7 @@ public final class PreviewPages extends FrameLayout {
     }
 
     private final List<Cell> cells = new ArrayList<>();
-    private HomeRowMover rowMover;
     private int tab;
-    private PreviewNetworkWorkspace sharedBrowser, networkBrowser;
     /** Setting up, on Home in place of the hero and rows (ONBOARDING.md); made once and kept while Home is. */
     private final HomeSetUp setUp = new HomeSetUp(new HomeSetUp.Host() {
         @Override
@@ -176,9 +171,7 @@ public final class PreviewPages extends FrameLayout {
 
     private String cellKey(Cell c) {
         return c.type + ":" +
-            (c.type == POSTER    ? ((Entry)c.value).key()
-             : c.type == STORAGE ? ((Box)c.value).getBoxId() + ":" + ((Box)c.value).getPath()
-                                 : c.title);
+            (c.type == POSTER ? ((Entry)c.value).key() : c.title);
     }
 
     private boolean inside(View view, View ancestor) {
@@ -418,8 +411,6 @@ public final class PreviewPages extends FrameLayout {
 
     @Override
     protected boolean onRequestFocusInDescendants(int direction, Rect rect) {
-        if (sharedBrowser != null && sharedBrowser.isShown())
-            return sharedBrowser.browser().focusOverview();
         if (restoringFocus)
             return false;
         if (tab == 0 && setUp.on())
@@ -1309,9 +1300,8 @@ public final class PreviewPages extends FrameLayout {
             open(e, v);
     }
 
-    private static final int HEADER = 0, POSTER = 1, RAIL = 2, STORAGE = 3, HERO = 4, NOTICE = 5, LIST = 6, SCAN = 7,
-                             CUSTOMISE = 8, NETWORK = 10, HEALTH = 11, PLACEHOLDERS = 12,
-                             SET_UP = 13, STREAM_RAIL = 14;
+    private static final int HEADER = 0, POSTER = 1, RAIL = 2, HERO = 4, NOTICE = 5, LIST = 6, CUSTOMISE = 8,
+                             NETWORK = 10, PLACEHOLDERS = 12, SET_UP = 13, STREAM_RAIL = 14;
 
     static class Cell {
         int type;
@@ -1376,9 +1366,7 @@ public final class PreviewPages extends FrameLayout {
         layout.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override
             public int getSpanSize(int p) {
-                return cells.get(p).type == POSTER   ? (tab < 3 && listMode[tab] ? SPANS : SPANS / libraryColumns())
-                : cells.get(p).type == STORAGE       ? SPANS / 4
-                                                     : SPANS;
+                return cells.get(p).type == POSTER && !(tab < 3 && listMode[tab]) ? SPANS / libraryColumns() : SPANS;
             }
         });
         adapter.setHasStableIds(true);
@@ -1517,8 +1505,6 @@ public final class PreviewPages extends FrameLayout {
         if (cell.type == NETWORK) {
             View cursor = focused;
             while (cursor != null && cursor != item) {
-                if (cursor instanceof PreviewNetworkWorkspace)
-                    return ((PreviewNetworkWorkspace)cursor).atTop();
                 // Up from Files' tab row reaches the top bar (F1); from its content it goes to the tabs.
                 if (cursor instanceof com.archos.mediacenter.video.leanback.files.FilesPage)
                     return ((com.archos.mediacenter.video.leanback.files.FilesPage)cursor).atTop();
@@ -1526,17 +1512,7 @@ public final class PreviewPages extends FrameLayout {
             }
             return false;
         }
-        if (cell.type == SCAN)
-            return !list.canScrollVertically(-1);
-        if (cell.type != STORAGE)
-            return false;
-        int first = 0;
-        while (first < cells.size() && cells.get(first).type != STORAGE)
-            first++;
-        return cells.stream().noneMatch(c -> c.type == SCAN) && first < cells.size() &&
-            layout.getSpanSizeLookup().getSpanGroupIndex(p, layout.getSpanCount()) ==
-                layout.getSpanSizeLookup().getSpanGroupIndex(first, layout.getSpanCount()) &&
-            !list.canScrollVertically(-1);
+        return false;
     }
 
     /** First launch: the remote starts on Start fresh; false when Home isn't setting up. */
@@ -1544,7 +1520,7 @@ public final class PreviewPages extends FrameLayout {
         return tab == 0 && setUp.focusFirst();
     }
 
-    public boolean browserBack(Runnable leave) {
+    public boolean browserBack() {
         // Back while setting up goes a step back; from Welcome it leaves as Home always does.
         if (tab == 0 && setUp.back())
             return true;
@@ -1553,21 +1529,17 @@ public final class PreviewPages extends FrameLayout {
         // Back from the top bar while Files is inside a folder goes up a level there, never out of the app (F10).
         if (tab == 3 && filesPage != null && filesPage.isShown() && filesPage.back())
             return true;
-        return sharedBrowser != null && sharedBrowser.isShown() && sharedBrowser.browser().back(leave);
+        return false;
     }
 
     public void setTab(int tab) {
         // Files opens on This Device, at its start, every time it is chosen from the top bar (F2).
         if (tab == 3 && this.tab != 3 && filesPage != null)
             filesPage.reset();
-        networkEntryPending = tab == 3;
         if (tab == 3)
             loadSources();
-        if (this.tab == tab) {
-            if (tab == 3)
-                requestNetworkEntryFocus();
+        if (this.tab == tab)
             return;
-        }
         rememberFocus();
         scrollStates[this.tab] = layout.onSaveInstanceState();
         if (this.tab >= 0 && this.tab < featuredByTab.length)
@@ -1612,15 +1584,6 @@ public final class PreviewPages extends FrameLayout {
             scrollStates[tab] = null;
         }
         list.scrollToPosition(0);
-    }
-
-    private void requestNetworkEntryFocus() {
-        if (!networkEntryPending || tab != 3 || !isAttachedToWindow())
-            return;
-        if (sharedBrowser != null && sharedBrowser.isShown()) {
-            networkEntryPending = false;
-            sharedBrowser.browser().enterNetworkLanding();
-        }
     }
 
     /**
@@ -1699,9 +1662,6 @@ public final class PreviewPages extends FrameLayout {
             return;
         files = f;
         setUp.drives(files);
-        if (sharedBrowser != null)
-            sharedBrowser.browser().locations(files, librarySources, savedLocations, section -> {
-            });
         if (tab == 3 || tab == 0 && snapshot.technical.isEmpty()) {
             // D9 (0.158.8): storage broadcasts come in bursts (27 of 54 renders that changed nothing, 26 Nov);
             // one render after the burst settles.
@@ -1861,7 +1821,6 @@ public final class PreviewPages extends FrameLayout {
             .apply();
     }
 
-    /** The row's card rail: the item's only child, or its last child while the row controls are showing. */
     /**
      * R74 (owner, 11 Dec: 72 px above, 34 below): moves the Customise Home button so it sits half way between the
      * bottom of the last row's cards and the bottom of the screen, as it rests when Home is scrolled to its end.
@@ -1896,6 +1855,7 @@ public final class PreviewPages extends FrameLayout {
         return wanted - (aboveCell + buttonTop);
     }
 
+    /** The row's card rail: the item's only child. */
     static RecyclerView railIn(View item) {
         if (!(item instanceof ViewGroup))
             return null;
@@ -1903,35 +1863,7 @@ public final class PreviewPages extends FrameLayout {
         int count = group.getChildCount();
         if (count == 1 && group.getChildAt(0) instanceof RecyclerView)
             return (RecyclerView)group.getChildAt(0);
-        if (count == 2 && group.getChildAt(0) instanceof HomeRowControls && group.getChildAt(1) instanceof RecyclerView)
-            return (RecyclerView)group.getChildAt(1);
         return null;
-    }
-
-    HomeRowMover rowMover() {
-        if (rowMover == null)
-            rowMover = new HomeRowMover(getContext(), new HomeRowMover.Host() {
-                @Override
-                public RecyclerView list() {
-                    return list;
-                }
-
-                @Override
-                public List<Cell> cells() {
-                    return cells;
-                }
-
-                @Override
-                public RecyclerView.Adapter<?> adapter() {
-                    return adapter;
-                }
-
-                @Override
-                public void rerender() {
-                    render();
-                }
-            });
-        return rowMover;
     }
 
     /**
@@ -1992,14 +1924,6 @@ public final class PreviewPages extends FrameLayout {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (tab == 0 && rowMover != null && event.getKeyCode() == KeyEvent.KEYCODE_BACK && !rowMover.moving()) {
-            if (event.getAction() == KeyEvent.ACTION_DOWN && rowMover.showing()) {
-                rowMover.dismiss(true);
-                return true;
-            }
-            if (event.getAction() == KeyEvent.ACTION_DOWN && rowMover.undoOnBack())
-                return true;
-        }
         if (event.getAction() == KeyEvent.ACTION_DOWN || event.getAction() == KeyEvent.ACTION_UP)
             recordRemoteInput();
         if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN || event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP)
@@ -2669,24 +2593,6 @@ public final class PreviewPages extends FrameLayout {
         quietOrder.clear();
         listMode[tab] = list;
         render("view_change");
-    }
-
-    /**
-     * Move and Hide beside a Home row's heading (page sheet HOME.md; `home-v2/02`): plain buttons, shown when focus
-     * reaches the heading. Down from a card lands on Move; Down again on the next row's first card.
-     */
-    private void addRowControls(LinearLayout heading, String rowId) {
-        HomeRowControls controls = new HomeRowControls(getContext(), rowMover());
-        controls.setAlpha(0f);
-        controls.focusHook = () -> {
-            boolean here = controls.hasFocus() || controls.moving();
-            controls.setAlpha(here ? 1f : 0f);
-            if (here)
-                rowMover().activate(controls, rowId);
-        };
-        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-2, -2);
-        size.leftMargin = dp(14);
-        heading.addView(controls, size);
     }
 
     /**
@@ -3429,9 +3335,7 @@ public final class PreviewPages extends FrameLayout {
         @Override
         public long getItemId(int p) {
             Cell c = cells.get(p);
-            String key = c.type == POSTER    ? ((Entry)c.value).key()
-                         : c.type == STORAGE ? ((Box)c.value).getBoxId() + ":" + ((Box)c.value).getPath()
-                                             : c.title;
+            String key = c.type == POSTER ? ((Entry)c.value).key() : c.title;
             return ((long)c.type << 32) | (key.hashCode() & 0xffffffffL);
         }
 
@@ -3530,8 +3434,6 @@ public final class PreviewPages extends FrameLayout {
                 return;
             }
             LinearLayout v = (LinearLayout)h.itemView;
-            if (rowMover != null && rowMover.owns(v) && !rowMover.rowId().equals(c.homeRowId))
-                rowMover.dismiss(false);
             if (c.type == RAIL && railIn(v) != null) {
                 RecyclerView rail = railIn(v);
                 if (rail.getAdapter() instanceof RailAdapter) {
@@ -3666,33 +3568,7 @@ public final class PreviewPages extends FrameLayout {
                 wholePage(v);
                 setUp.draw(v, (HomeSetUp.Shows)c.value, list.getPaddingTop(), files);
             } else if (c.type == NETWORK) {
-                networkLayout(v);
-            } else if (c.type == SCAN) {
-                v.setOrientation(LinearLayout.VERTICAL);
-                TextView scan = button("Scan Library", () -> PreviewLibraryScan.request(getContext()));
-                scan.setTag("scan:library");
-                v.addView(scan, new LinearLayout.LayoutParams(dp(158), dp(40)));
-                TextView description = text(
-                    "Scan local storage and indexed network folders. Full Library Scan in Settings also retries unmatched descriptions.",
-                    12);
-                description.setPadding(0, dp(8), 0, dp(8));
-                description.setTextColor(0xffaac1d1);
-                v.addView(description);
-                TextView progress = text("", 13);
-                progress.setTextColor(0xFFFFFFFF); // A6: no blue (RULES)
-                progress.setMinHeight(dp(36));
-                v.addView(progress, new LinearLayout.LayoutParams(-1, -2));
-                progress.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (!progress.isAttachedToWindow())
-                            return;
-                        String status = PreviewLibraryScan.libraryStatus(getContext());
-                        progress.setText(status);
-                        progress.setVisibility(VISIBLE);
-                        progress.postDelayed(this, 1000);
-                    }
-                });
+                filesLayout(v);
             } else if (c.type == NOTICE && c.value instanceof EmptyPage) {
                 if (((EmptyPage)c.value).whole())
                     wholePage(v);
@@ -3752,91 +3628,7 @@ public final class PreviewPages extends FrameLayout {
                 // Room for the focused card's 10% growth above and below (RULES §3: never crowd a heading).
                 v.addView(rail, new LinearLayout.LayoutParams(
                     -1, dp(PreviewCardPresenter.Card.ROW_PICTURE_DP + PreviewCardPresenter.Card.ROW_CAPTION_DP + 20)));
-            } else if (c.type == STORAGE) {
-                Box b = (Box)c.value;
-                v.setPadding(dp(12), dp(12), dp(12), dp(12));
-                RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(-1, dp(76));
-                lp.setMargins(0, 0, dp(12), dp(12));
-                v.setLayoutParams(lp);
-                v.setBackground(PreviewDialog.surface(getContext(), false));
-                v.setForeground(PreviewDialog.focus(getContext()));
-                v.setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
-                v.setFocusable(true);
-                v.setClickable(true);
-                ImageView icon = new ImageView(getContext());
-                icon.setImageDrawable(new StorageIcon(b.getBoxId()));
-                v.addView(icon, new LinearLayout.LayoutParams(dp(35), dp(35)));
-                LinearLayout labels = new LinearLayout(getContext());
-                labels.setOrientation(LinearLayout.VERTICAL);
-                labels.setPadding(dp(12), 0, 0, 0);
-                String name = b.getName(), sub = "";
-                if (b.getBoxId() == Box.ID.NETWORK) {
-                    name = "Browse network";
-                    sub = "Find shared folders";
-                } else if (b.getBoxId() == Box.ID.FOLDERS) {
-                    name = "Internal storage";
-                } else if (b.getBoxId() == Box.ID.VIDEOS_BY_LISTS) {
-                    name = "Playlists";
-                    sub = "Browse saved playlists";
-                } else {
-                    int at = name.indexOf('(');
-                    if (at > 0) {
-                        sub = name.substring(at + 1).replace(")", "").trim();
-                        name = name.substring(0, at).trim();
-                    }
-                    name = name.replaceFirst("^[^:]+:\\s*", "");
-                }
-                TextView title = text(name, 13);
-                title.setMaxLines(1);
-                title.setEllipsize(TextUtils.TruncateAt.END);
-                labels.addView(title);
-                if (!sub.isEmpty()) {
-                    TextView detail = text(sub, 10);
-                    detail.setTextColor(0xffb4cbe0);
-                    detail.setMaxLines(2);
-                    labels.addView(detail);
-                }
-                v.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-                v.setContentDescription(name + " " + sub);
-                v.setOnClickListener(view -> click.open(new Presenter.ViewHolder(view), b));
             }
-        }
-
-        private void networkLayout(LinearLayout container) {
-            if (tab == 3 && PreferenceManager.getDefaultSharedPreferences(getContext())
-                                .getBoolean(FILES_PAGE_SWITCH, true)) {
-                filesLayout(container);
-                return;
-            }
-            container.setOrientation(LinearLayout.HORIZONTAL);
-            container.setGravity(Gravity.TOP);
-            container.setClipChildren(false);
-            container.setLayoutParams(new RecyclerView.LayoutParams(
-                -1, Math.max(dp(360), getHeight() - list.getPaddingTop() - list.getPaddingBottom())));
-            sharedBrowser = networkBrowser;
-            if (sharedBrowser == null) {
-                sharedBrowser = new PreviewNetworkWorkspace(getContext(), files, librarySources, savedLocations,
-                                                            box
-                                                            -> click.open(new Presenter.ViewHolder(container), box),
-                                                            section -> {
-                                                            }, true);
-                networkBrowser = sharedBrowser;
-            } else
-                sharedBrowser.update(files, librarySources, savedLocations, section -> {
-            });
-            if (sharedBrowser.getParent() instanceof ViewGroup)
-                ((ViewGroup)sharedBrowser.getParent()).removeView(sharedBrowser);
-            int browserHeight = Math.max(dp(360), getHeight() - list.getPaddingTop() - list.getPaddingBottom());
-            RecyclerView.LayoutParams browserSize = new RecyclerView.LayoutParams(-1, browserHeight);
-            browserSize.leftMargin = -list.getPaddingLeft();
-            browserSize.rightMargin = -list.getPaddingRight();
-            container.setLayoutParams(browserSize);
-            sharedBrowser.browser().onboarding(false);
-            sharedBrowser.update(files, librarySources, savedLocations, section -> {
-            });
-            container.addView(sharedBrowser, new LinearLayout.LayoutParams(-1, -1));
-            if (networkEntryPending)
-                container.post(PreviewPages.this::requestNetworkEntryFocus);
         }
 
         /** A page of its own in the list's one cell: no padding, and the list's own margins cancelled. */
@@ -4031,20 +3823,6 @@ public final class PreviewPages extends FrameLayout {
                     }));
             }
             return known;
-        }
-
-        private void setNetworkBack(View view, Runnable back) {
-            if (view.isFocusable())
-                view.setOnKeyListener((v, key, event) -> {
-                    if (key == KeyEvent.KEYCODE_DPAD_LEFT && event.getAction() == KeyEvent.ACTION_DOWN) {
-                        back.run();
-                        return true;
-                    }
-                    return false;
-                });
-            if (view instanceof ViewGroup)
-                for (int i = 0; i < ((ViewGroup)view).getChildCount(); i++)
-                    setNetworkBack(((ViewGroup)view).getChildAt(i), back);
         }
 
         @Override

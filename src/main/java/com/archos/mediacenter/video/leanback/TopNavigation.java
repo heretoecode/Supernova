@@ -28,7 +28,6 @@ import android.widget.TextClock;
 import android.widget.TextView;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
-import com.archos.mediacenter.video.leanback.filebrowsing.UniversalFileBrowser;
 import com.archos.mediacenter.video.leanback.onboarding.Onboarding;
 import com.archos.mediacenter.video.leanback.people.GuestNotice;
 import com.archos.mediacenter.video.leanback.people.UserSwitcher;
@@ -793,23 +792,6 @@ public final class TopNavigation extends LinearLayout {
         return TvLayout.dimension(getContext(), n);
     }
 
-    private static UniversalFileBrowser visibleBrowser(View view) {
-        if (!view.isShown())
-            return null;
-        if (view instanceof UniversalFileBrowser)
-            return (UniversalFileBrowser)view;
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup)view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                UniversalFileBrowser result =
-                    visibleBrowser(group.getChildAt(i));
-                if (result != null)
-                    return result;
-            }
-        }
-        return null;
-    }
-
     private static String customLabel(Context c) {
         CustomLibraryPage page = CustomLibraryPage.load(c);
         return page == null ? "+" : page.name;
@@ -856,12 +838,7 @@ public final class TopNavigation extends LinearLayout {
             guard.requestExit(action);
             return;
         }
-
-        UniversalFileBrowser browser = visibleBrowser(content);
-        if (browser == null)
-            action.run();
-        else
-            browser.requestExit(action);
+        action.run();
     }
 
     /** FD-033 lower tabs retain the selected title, without the unrelated application bar. */
