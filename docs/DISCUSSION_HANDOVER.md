@@ -540,6 +540,6 @@ recheck only what NOVA adds after 25 Nov (CLAUDE.md).
 - **22 Dec, late (discussion 13 continued):** Discover and request (Seerr) drawn, 12 frames, `pages/DISCOVER_REQUEST.md`;
   finer settings compared and all 25 drawn, `design/FINER_SETTINGS.md`. Both wait for the owner's look; neither is in
   the coding brief yet. Drive folders split by feature (owner asked). The AI feature lists (Gemini, ChatGPT) were
-  triaged: shortlist of 11 in the chat (Surprise me, gentler HDR subtitles, "What did they say?", worth upgrading,
+  triaged: shortlist of 11 in the chat (QR typing later dropped, owner 23 Dec: the Shield phone app already types and pastes into any box, so 10 remain) (Surprise me, gentler HDR subtitles, "What did they say?", worth upgrading,
   QR typing, back after a while, bookmarks, viewing year, PIN per user, playing at its best, go to a time); the owner
   hasn't chosen yet. Mark a moment found already built (Menu ×3, #108 not-proven).
