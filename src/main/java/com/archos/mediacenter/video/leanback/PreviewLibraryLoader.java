@@ -187,6 +187,8 @@ public final class PreviewLibraryLoader extends CursorLoader {
         public transient List<Entry> hidden = new ArrayList<>();
         /** Whose progress it was read with; 0 when it wasn't read from a library (tests, the first moment). */
         public long viewer;
+        /** When the reading began, in time since the TV started; 0 for the copy kept from the last run. */
+        public transient long readAt;
     }
 
     public static boolean watched(Video v) {
@@ -810,6 +812,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
             int libraryAt = LibraryChanges.version();
             READS.incrementAndGet();
             long read = LIBRARY_READ.begin();
+            long readAt = SystemClock.elapsedRealtime();
             long viewer = UserSwitch.settle(getContext());
             // Step 4 items 4 and 5: the read's steps timed; a second read while one runs is flagged (R18).
             job = com.archos.mediacenter.video.diagnostics.DiagnosticJobs.begin("Library read");
@@ -877,6 +880,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
             job.step("metadata");
             Snapshot result = build(videos, shows);
             result.viewer = viewer;
+            result.readAt = readAt;
             refreshTechnicalSummaries(result);
             job.step("build");
             if (rejected == 0) {

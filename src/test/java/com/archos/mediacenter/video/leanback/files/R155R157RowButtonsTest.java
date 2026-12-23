@@ -34,11 +34,16 @@ public class R155R157RowButtonsTest
     }
 
     @Test
-    public void excludeSaysHowManyTitlesLeave()
+    public void excludeSaysHowManyVideosLeaveAndThatTheFilesStay()
     {
-        assertEquals("Movies excluded · 31 titles leave the library", FolderBrowser.leavingLine("Movies", 31));
-        assertEquals("Flow excluded · 1 title leaves the library", FolderBrowser.leavingLine("Flow", 1));
-        assertEquals("Empty folder excluded", FolderBrowser.leavingLine("Empty folder", 0));
+        assertEquals("Its 31 videos leave your library pages. The files stay on the drive.",
+                     FolderBrowser.leavingLine(31, true, false));
+        assertEquals("Its 1 video leaves your library pages. The files stay on the server.",
+                     FolderBrowser.leavingLine(1, true, true));
+        assertEquals("It leaves your library pages. The file stays on the drive.",
+                     FolderBrowser.leavingLine(1, false, false));
+        assertEquals("nothing leaves an empty folder", "The files stay on the drive.",
+                     FolderBrowser.leavingLine(0, true, false));
     }
 
     @Test

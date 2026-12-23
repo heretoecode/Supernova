@@ -15,6 +15,7 @@ import com.archos.mediacenter.video.leanback.LibraryHealth;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
+import com.archos.mediacenter.video.leanback.Removal;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
 import com.archos.mediascraper.ShowTags;
 
@@ -110,6 +111,7 @@ final class ShowFiles
     {
         try
         {
+            Removal.awaitWrites();
             IndexHelper.awaitWrites();
             ViewingHistory.awaitWrites();
         }

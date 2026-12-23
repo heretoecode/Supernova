@@ -235,7 +235,7 @@ public class TransfersTabTest
         settle(1080);
         assertNull("Cancel took it off the list", tab().rowOf("conclave"));
         assertTrue("the row now in its place has the focus", tab().rowOf("six").isFocused());
-        assertEquals("Conclave won't be copied", words(notice()).get(0));
+        assertEquals("Conclave won't be copied", String.join("", words(notice()).subList(0, 2)));
         notice().findViewWithTag("undo.notice.undo").performClick();
         settle(1080);
         assertNotNull("Undo brings it back", tab().rowOf("conclave"));

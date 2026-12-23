@@ -666,8 +666,6 @@ public final class PreviewPages extends FrameLayout {
     private final Map<Long, Entry> nextEpisodes = new HashMap<>();
     /** Your own page before it is set up ("Make this page your own"). */
     private boolean customUnset;
-    /** Titles just removed from the library: they leave the page at once (Undo brings them back). */
-    private final Set<String> removedKeys = new HashSet<>();
     private int featuredIndex;
     private PreviewFeaturedIndicators featuredIndicators;
     private int featuredDirection;
@@ -721,7 +719,7 @@ public final class PreviewPages extends FrameLayout {
     private boolean eligibleFeatured(Entry entry, BegunTitles begun) {
         if (!(entry.media instanceof Movie || entry.media instanceof Tvshow) || entry.heroSequential ||
             !entry.heroEligible || HeroPlaybackEligibility.consumed(entry) || begun.has(entry) ||
-            HeroExclusions.excluded(getContext(), entry))
+            HeroExclusions.excluded(getContext(), entry) || !Departures.here(entry, snapshot))
             return false;
         if (entry.media instanceof Video) {
             Video video = (Video)entry.media;
@@ -907,6 +905,8 @@ public final class PreviewPages extends FrameLayout {
 
     private boolean reopenPending;
     private int reopenAttempts;
+    /** Where Supernova was left on Files, for the page once it is made. */
+    private ReopenMemory.Place reopenFiles;
 
     /** The place to save for reopening: the current page's focused item, if any. */
     public ReopenMemory.Place reopenPlace() {
@@ -914,14 +914,27 @@ public final class PreviewPages extends FrameLayout {
         FocusAnchor anchor = anchors[tab];
         if (anchor == null)
         {
-            return new ReopenMemory.Place(tab, null, null, 0, 0);
+            return new ReopenMemory.Place(tab, null, null, 0, tab == 3 && filesPage != null ? filesPage.openTab() : 0);
+        }
+        if (tab == 3 && filesPage != null)
+        {
+            return new ReopenMemory.Place(tab, anchor.cell, null, filesPage.openRow(), filesPage.openTab());
         }
         return new ReopenMemory.Place(tab, anchor.cell, anchor.child, anchor.position, anchor.inner);
     }
 
     /** Call after setTab: focus returns to this item once the page has its content. */
     public void reopenAt(ReopenMemory.Place place) {
-        if (place == null || place.tab != tab || place.cell == null)
+        if (place == null || place.tab != tab)
+        {
+            return;
+        }
+        if (tab == 3)
+        {
+            reopenFiles = place;
+            reopenFilesPage();
+        }
+        if (place.cell == null)
         {
             return;
         }
@@ -936,6 +949,14 @@ public final class PreviewPages extends FrameLayout {
         if (loaded)
         {
             post(this::finishReopen);
+        }
+    }
+
+    private void reopenFilesPage() {
+        if (reopenFiles != null && filesPage != null)
+        {
+            filesPage.reopen(reopenFiles.inner, reopenFiles.position);
+            reopenFiles = null;
         }
     }
 
@@ -1145,6 +1166,7 @@ public final class PreviewPages extends FrameLayout {
         requestDiscovery();
         startHeroClock();
         People.listen(peopleChanged);
+        Departures.listen(departed);
         post(importRefresh);
     }
 
@@ -1170,6 +1192,7 @@ public final class PreviewPages extends FrameLayout {
     @Override
     protected void onDetachedFromWindow() {
         People.unlisten(peopleChanged);
+        Departures.unlisten(departed);
         if (networkSearch != null) {
             networkSearch.close();
             networkSearch = null;
@@ -1264,7 +1287,9 @@ public final class PreviewPages extends FrameLayout {
         int type;
         String title;
         Object value;
-        String signature = "", homeRowId = "", headingIcon = "";
+        String homeRowId = "", headingIcon = "";
+        /** What it shows ({@link LibraryMark}): the same again, and it isn't drawn again. */
+        long mark;
         /** Soft words after a row's heading: "21 on your services". */
         String headingNote = "";
         int viewType;
@@ -1491,8 +1516,11 @@ public final class PreviewPages extends FrameLayout {
 
     public void setTab(int tab) {
         // Files opens on This Device, at its start, every time it is chosen from the top bar (F2).
-        if (tab == 3 && this.tab != 3 && filesPage != null)
-            filesPage.reset();
+        if (tab == 3 && this.tab != 3) {
+            reopenFiles = null;
+            if (filesPage != null)
+                filesPage.reset();
+        }
         if (tab == 3)
             loadSources();
         if (this.tab == tab)
@@ -1558,7 +1586,7 @@ public final class PreviewPages extends FrameLayout {
         else if (loaded) {
             loaded = false;
             snapshot = new Snapshot();
-            snapshotSignature = "";
+            snapshotMark = 0;
             render("user_switched");
         }
     };
@@ -1568,15 +1596,15 @@ public final class PreviewPages extends FrameLayout {
         Snapshot s = UserViews.of(getContext(), library);
         if (s == null)
             return;
-        String nextSignature = snapshotSignature(s);
-        if (loaded && nextSignature.equals(snapshotSignature)) {
+        long mark = LibraryMark.of(s);
+        if (loaded && mark == snapshotMark) {
             // A scan that changed nothing (e.g. Put.io's frequent checks) must not rebuild or re-lay out the page:
             // that caused the stalls and the page "jumping" seen in the 13 Nov diagnostics.
             Diagnostics.event("ui_rebuild_skipped", "surface", tab == 0 ? "home" : "library", "reason",
                               "unchanged_snapshot");
             return;
         }
-        snapshotSignature = nextSignature;
+        snapshotMark = mark;
         quietOrder.clear();
         String featuredKey =
             loaded && tab == 0 && featured() != null ? HeroPlaybackEligibility.identity(featured()) : null;
@@ -2035,7 +2063,7 @@ public final class PreviewPages extends FrameLayout {
             holdFocus();
         Entry featuredEntry = featured();
         cells.set(0, new Cell(HERO, "Featured", featuredEntry == null ? HomePlaceholder.Kind.HERO : featuredEntry));
-        cells.get(0).signature = signature(cells.get(0));
+        cells.get(0).mark = mark(cells.get(0), pageMark());
         adapter.notifyItemChanged(0);
         if (preserve)
             restoreFocus();
@@ -2093,7 +2121,7 @@ public final class PreviewPages extends FrameLayout {
                     traktRow(row);
                     continue;
                 }
-                List<Entry> entries = titles.of(row);
+                List<Entry> entries = Departures.here(titles.of(row), snapshot);
                 if (!row.custom() && !row.id.equals("watchnext"))
                     entries = new ArrayList<>(entries.subList(0, Math.min(15, entries.size())));
                 int before = cells.size();
@@ -2154,8 +2182,9 @@ public final class PreviewPages extends FrameLayout {
         // P71: your own page says "Loading…" until its library is read (RULES §1), never "Nothing on this page yet".
         if (!loaded && tab > 0 && tab != 3)
             header(customLibrary != null ? "Loading…" : tab == 1 ? "Movies" : "TV Shows", false);
+        long page = pageMark();
         for (Cell cell : cells) {
-            cell.signature = signature(cell);
+            cell.mark = mark(cell, page);
             cell.viewType = cell.type == POSTER && tab < 3 && listMode[tab] ? LIST : cell.type;
         }
         // Keep the actual focused view across unrelated or no-op refreshes. Only
@@ -2169,7 +2198,7 @@ public final class PreviewPages extends FrameLayout {
                     break;
                 }
             preserve = match != focusedPosition || match < 0 || old.viewType != cells.get(match).viewType ||
-                       !old.signature.equals(cells.get(match).signature);
+                       old.mark != cells.get(match).mark;
             if (preserve)
                 holdFocus();
         }
@@ -2189,7 +2218,7 @@ public final class PreviewPages extends FrameLayout {
                         cellKey(previous.get(a)).equals(cellKey(cells.get(b)));
                 }
                 public boolean areContentsTheSame(int a, int b) {
-                    return previous.get(a).signature.equals(cells.get(b).signature);
+                    return previous.get(a).mark == cells.get(b).mark;
                 }
             })
             .dispatchUpdatesTo(new ListUpdateCallback() {
@@ -2246,67 +2275,51 @@ public final class PreviewPages extends FrameLayout {
             postDelayed(importRefresh, 1000);
     }
 
-    private String snapshotSignature = "";
+    /** Of the library on the page; an identical one can be ignored. */
+    private long snapshotMark;
 
-    /** Everything a page shows from a snapshot, so an identical one can be ignored. */
-    private static String snapshotSignature(Snapshot s) {
-        StringBuilder out = new StringBuilder();
-        List<List<Entry>> parts = Arrays.asList(s.featured, s.technical, s.episodes, s.unmatched, s.watched, s.movies,
-            s.shows, s.recent, s.played, s.continuingMovies, s.continuingShows);
-        for (List<Entry> part : parts) {
-            out.append('#').append(part.size());
-            for (Entry e : part) {
-                out.append('\n').append(entrySignature(e));
-                if (e.media instanceof Video)
-                    out.append('|').append(((Video)e.media).getLastPlayed());
-            }
-        }
-        return out.toString();
+    /** What all of the page's cells share: how it is laid out, sorted and filtered. */
+    private long pageMark() {
+        if (tab < 1 || tab > 2)
+            return tab;
+        String page = tab + ":" + selection.on() + ":" + listMode[tab] + ":" + sorts[tab] + ":" + ascending[tab] + ":" +
+                      genres[tab] + ":" + selectedYears[tab] + ":" + unmatched[tab] + ":" + providers[tab] + ":" +
+                      columns[tab].sortColumn + ":" + columns[tab].ascending + ":" + columns[tab].visible();
+        return page.hashCode();
     }
 
-    private static String entrySignature(Entry e) {
-        return e.key() + "|" + e.onlineId + "|" + displayName(e) + "|" + e.backdrop + "|" + e.media.getPosterUri() +
-            "|" + e.secondary + "|" + e.active + "|" + e.bytes + "|" +
-            e.runtime + "|" + e.year() + "|" + e.resolution + "|" + e.audio +
-            "|" + e.codec + "|" + e.hdr + "|" + e.tagline + "|" +
-            (e.homeMetadata == null ? ""
-                                    : SharedMetadata.primary(e.homeMetadata).toString() + e.homeMetadata.technical) +
-            "|" + (e.media instanceof Video ? ((Video)e.media).getResumeMs() : 0);
-    }
-
-    private String signature(Cell c) {
-        String base = tab + ":" + c.title + ":" + c.headingIcon + ":" + c.headingNote + ":" + c.type + ":" +
-                      (tab > 0 && tab < 3
-                           ? selection.on() + ":" + listMode[tab] + ":" + sorts[tab] + ":" + ascending[tab] + ":" + genres[tab] + ":" +
-                                 selectedYears[tab] + ":" + unmatched[tab] + ":" + providers[tab] + ":" +
-                                 columns[tab].sortColumn + ":" + columns[tab].ascending + ":" + columns[tab].visible()
-                           : "");
-        if (c.value instanceof Entry)
-            base += entrySignature((Entry)c.value);
-        else if (c.type == RAIL) {
-            StringBuilder rail = new StringBuilder(base);
-            for (Entry e : (List<Entry>)c.value)
-                rail.append(entrySignature(e));
-            base = rail.toString();
-        } else
-            base += String.valueOf(c.value);
+    private long mark(Cell c, long page) {
+        long mark = LibraryMark.with(page, c.type);
+        mark = LibraryMark.with(mark, c.title);
+        mark = LibraryMark.with(mark, c.headingIcon);
+        mark = LibraryMark.with(mark, c.headingNote);
+        if (c.value instanceof Entry) {
+            Entry entry = (Entry)c.value;
+            mark = LibraryMark.with(mark, LibraryMark.of(entry));
+            // A show's card says where to go on.
+            Entry next = tab > 0 && entry.media instanceof Tvshow
+                             ? nextEpisodes.get(((Tvshow)entry.media).getTvshowId()) : null;
+            mark = next == null ? mark : LibraryMark.with(mark, LibraryMark.of(next));
+        } else if (c.type == RAIL)
+            mark = LibraryMark.with(mark, (List<Entry>)c.value);
+        else
+            mark = LibraryMark.with(mark, String.valueOf(c.value));
         if (c.type == HERO && tab > 0)
-            base += LibraryStatistics
+            mark = LibraryMark.with(mark, LibraryStatistics
                         .calculate(snapshot,
                                    customLibrary != null ? customLibrary.entries(snapshot)
                                    : tab == 2            ? snapshot.shows
                                                          : snapshot.movies,
                                    System.currentTimeMillis(), TimeZone.getDefault())
-                        .signature();
+                        .signature());
         if (c.type == NETWORK) {
-            StringBuilder sources = new StringBuilder(base);
             for (Shortcut source : librarySources)
-                sources.append(source.getName()).append(source.getUri());
+                mark = LibraryMark.with(LibraryMark.with(mark, source.getName()), source.getUri());
             for (Shortcut source : savedLocations)
-                sources.append(source.getName()).append(source.getUri());
-            base = sources.append(files).toString();
+                mark = LibraryMark.with(LibraryMark.with(mark, source.getName()), source.getUri());
+            mark = LibraryMark.with(mark, files.toString());
         }
-        return base;
+        return mark;
     }
 
     private CustomLibraryPage customLibrary;
@@ -2450,7 +2463,7 @@ public final class PreviewPages extends FrameLayout {
         List<Entry> entries = new ArrayList<>();
         Predicate<Entry> theirs = people[tab].pass();
         for (Entry e : source())
-            if (selection.pool() != null || !hiddenByWatchedPreference(getContext(), e) && !removedKeys.contains(e.key()) &&
+            if (selection.pool() != null || !hiddenByWatchedPreference(getContext(), e) && Departures.here(e, snapshot) &&
                 LibraryFilters.watchedMatches(e, watchedFilter[tab]) && theirs.test(e) &&
                 LibraryFilters.yearMatches(e, yearFrom[tab], yearTo[tab]) &&
                 PreviewGenres.matches(e.genres, PreviewGenres.parse(genres[tab]), genreAll[tab]) &&
@@ -2950,8 +2963,9 @@ public final class PreviewPages extends FrameLayout {
             spec.fixMatch = () -> LibraryActions.openShowMatch(getContext(), (Tvshow)e.media);
         else if (matchable != null)
             spec.fixMatch = () -> adapter.openFixMatch(matchable); // a pencil (owner, 21 Nov; home-v3/tv/10 B)
-        spec.remove = () -> removeFromLibrary(e);
-        spec.delete = () -> deleteFiles(e);
+        spec.remove = () -> Removal.from(getContext(), e.media);
+        spec.delete = () -> LibraryActions.confirmDelete(getContext(), e.media, Removal.name(e.media),
+                                                         this::requestLibraryRefresh);
         TagsList.into(getContext(), spec, Titles.of(e));
         spec.select = homeRow || spec.tags == null ? null : () -> selection.start(e);
         LibraryItemMenu.show(getContext(), anchor, spec);
@@ -3022,7 +3036,7 @@ public final class PreviewPages extends FrameLayout {
         PreviewHomeRows rows = new PreviewHomeRows(getContext());
         rows.dismiss(e);
         render();
-        UndoNotice.show(getContext(), displayName(e) + " removed from Continue Watching", () -> {
+        UndoNotice.offering(getContext(), noticeIcon(e), displayName(e) + " removed from Continue Watching", () -> {
             new PreviewHomeRows(getContext()).undismiss(e);
             render();
         }, LibraryItemMenu.RESET, LibraryItemMenu.RESET_ICON, () -> markWatched(e, false));
@@ -3033,11 +3047,16 @@ public final class PreviewPages extends FrameLayout {
         HeroExclusions.exclude(getContext(), e);
         heroPoolSnapshot = null;
         render("hero_exclusion");
-        UndoNotice.show(getContext(), displayName(e) + " excluded from hero", () -> {
+        UndoNotice.started(getContext(), noticeIcon(e), displayName(e) + " excluded from hero",
+                           "Manage in Files › Library Care › Excluded from hero.", () -> {
             HeroExclusions.include(getContext(), e);
             heroPoolSnapshot = null;
             render("hero_exclusion_undone");
         });
+    }
+
+    private static String noticeIcon(Entry e) {
+        return e.media instanceof Movie ? "film" : "tv";
     }
 
     /** Set only while the hero's More builds its menu: adds Details at the top. */
@@ -3072,35 +3091,11 @@ public final class PreviewPages extends FrameLayout {
         requestLibraryRefresh();
     }
 
-    /** Remove from library: the poster leaves, with an Undo notice; the file stays. */
-    private void removeFromLibrary(Entry e) {
-        LibraryActions.removeFromLibrary(getContext(), e.media, true);
-        removedKeys.add(e.key());
-        UndoNotice.show(getContext(), displayName(e) + " left the library", () -> {
-            removedKeys.remove(e.key());
-            LibraryActions.removeFromLibrary(getContext(), e.media, false);
-            requestLibraryRefresh();
-        });
-        requestLibraryRefresh();
-    }
-
-    /** Delete file(s): the delete warning, "Keep file" focused first (RULES §7b); then the files go. */
-    private void deleteFiles(Entry e) {
-        // R100: the poster leaves the moment Delete is pressed (as Remove from library does) and comes back only if a
-        // file couldn't be deleted.
-        LibraryActions.confirmDelete(getContext(), e.media, displayName(e), this::requestLibraryRefresh,
-                                     new LibraryActions.Leaving() {
-                                         public void gone() {
-                                             removedKeys.add(e.key());
-                                             render("library_delete");
-                                         }
-
-                                         public void back() {
-                                             removedKeys.remove(e.key());
-                                             requestLibraryRefresh();
-                                         }
-                                     });
-    }
+    /** A title was removed or deleted, here or on the page on top of this one: it goes at once, and Undo is as quick. */
+    private final Runnable departed = () -> {
+        heroPoolSnapshot = null;
+        render("title_departed");
+    };
 
     /** The library changed underneath: reload the snapshot (the page refreshes as it arrives). */
     private void requestLibraryRefresh() {
@@ -3144,7 +3139,7 @@ public final class PreviewPages extends FrameLayout {
         for (int offset : new int[] {0, -1, 1}) {
             int index = Math.floorMod(current + offset, entries.size());
             Entry candidate = entries.get(index);
-            String key = entrySignature(candidate) + "|logo:" + OfficialTitleArtwork.cachedRevision(candidate.media);
+            String key = LibraryMark.of(candidate) + "|logo:" + OfficialTitleArtwork.cachedRevision(candidate.media);
             if (offset == 0)
                 activeKey = key;
             keep.add(key);
@@ -3593,8 +3588,10 @@ public final class PreviewPages extends FrameLayout {
         /** The redesigned Files page (step 8 of 0.157); it keeps the same visible margin on its own (F3). */
         private void filesLayout(LinearLayout container) {
             wholePage(container);
-            if (filesPage == null)
+            if (filesPage == null) {
                 filesPage = new com.archos.mediacenter.video.leanback.files.FilesPage(getContext());
+                reopenFilesPage();
+            }
             if (filesPage.getParent() instanceof ViewGroup)
                 ((ViewGroup)filesPage.getParent()).removeView(filesPage);
             List<Base> media = new ArrayList<>();
@@ -3812,7 +3809,7 @@ public final class PreviewPages extends FrameLayout {
                         return old.get(a).key().equals(entries.get(b).key());
                     }
                     public boolean areContentsTheSame(int a, int b) {
-                        return entrySignature(old.get(a)).equals(entrySignature(entries.get(b)));
+                        return LibraryMark.of(old.get(a)) == LibraryMark.of(entries.get(b));
                     }
                 })
                 .dispatchUpdatesTo(this);

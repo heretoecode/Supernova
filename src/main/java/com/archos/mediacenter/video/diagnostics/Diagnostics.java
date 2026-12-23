@@ -1699,6 +1699,12 @@ public final class Diagnostics
         }
     }
 
+    /** The page Supernova starts on: the reports know it from the first moment, and it is no action of the owner's. */
+    public static void startedOn(String page)
+    {
+        openPage = page;
+    }
+
     /** R52: the page now open ("home", "movies" …, "Settings"). */
     static String openPage()
     {

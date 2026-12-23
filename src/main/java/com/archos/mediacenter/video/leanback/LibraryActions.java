@@ -1,6 +1,5 @@
 package com.archos.mediacenter.video.leanback;
 
-import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.net.Uri;
@@ -63,30 +62,6 @@ public final class LibraryActions
         }
     }
 
-    /** Hides a film or a whole show from the library (the file stays); {@code false} brings it back (Undo). */
-    public static void removeFromLibrary(Context context, Object media, boolean removed)
-    {
-        if (media instanceof Video)
-        {
-            if (removed)
-            {
-                DbUtils.markAsHiddenByUser(context, (Video) media);
-            }
-            else
-            {
-                DbUtils.markAsNotHiddenByUser(context, (Video) media);
-            }
-            return;
-        }
-        if (media instanceof Tvshow)
-        {
-            ContentValues values = new ContentValues();
-            values.put(VideoStore.Video.VideoColumns.ARCHOS_HIDDEN_BY_USER, removed ? 1 : 0);
-            context.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, values, SHOW_VIDEOS,
-                                                new String[] {Long.toString(((Tvshow) media).getTvshowId())});
-        }
-    }
-
     /** The files a delete would remove: the film's file, or every episode file of the show. */
     public static List<Uri> files(Context context, Object media)
     {
@@ -142,16 +117,6 @@ public final class LibraryActions
     }
 
     /**
-     * Delete file(s) from a long-press menu or Details: the delete warning (LIBRARY.md, RULES §7b) with the film's
-     * versions or the show's episodes, Clean Up, "Keep" focused first; then the chosen files go and {@code changed}
-     * runs so the page refreshes.
-     */
-    public static void confirmDelete(Context context, Object media, String name, Runnable changed)
-    {
-        confirmDelete(context, media, name, changed, (Leaving) null);
-    }
-
-    /**
      * R108 (owner, 12 Dec): from a library page, Details or Search a show matches as a whole show (every episode in
      * one go), not as its first episode. A single episode is matched from Files or on that episode's own menu.
      */
@@ -184,18 +149,6 @@ public final class LibraryActions
         }
     }
 
-    /**
-     * R100 (owner, 232024): what a page does while the files go. When the whole title is deleted its poster leaves at
-     * once ({@link #gone}); if a file can't be deleted it comes back ({@link #back}) with a notice saying which file
-     * and why.
-     */
-    public interface Leaving
-    {
-        void gone();
-
-        void back();
-    }
-
     /** "Deleting Match of the Day · 2 files". */
     static String deletingWords(String name, int files)
     {
@@ -208,7 +161,13 @@ public final class LibraryActions
         return fileName == null || fileName.isEmpty() ? reason : fileName + ": " + reason;
     }
 
-    public static void confirmDelete(Context context, Object media, String name, Runnable changed, Leaving leaving)
+    /**
+     * Delete file(s) from a long-press menu or Details: the delete warning (LIBRARY.md, RULES §7b) with the film's
+     * versions or the show's episodes, Clean Up, "Keep" focused first; then the chosen files go and {@code changed}
+     * runs so the page refreshes. The title leaves every page the moment all of it is to go, and comes back only if a
+     * file can't be deleted (R100).
+     */
+    public static void confirmDelete(Context context, Object media, String name, Runnable changed)
     {
         if (media instanceof Tvshow)
         {
@@ -220,7 +179,7 @@ public final class LibraryActions
                     List<DeleteWarning.File> files = warningFiles(context, media);
                     files = withFilesNotInLibrary(files);
                     List<DeleteWarning.File> found = files;
-                    main.post(() -> confirmDeleteSafely(context, media, name, changed, found, leaving));
+                    main.post(() -> confirmDeleteSafely(context, media, name, changed, found));
                 }
                 catch (RuntimeException failure)
                 {
@@ -233,7 +192,7 @@ public final class LibraryActions
         }
         try
         {
-            confirmDelete(context, media, name, changed, warningFiles(context, media), leaving);
+            confirmDelete(context, media, name, changed, warningFiles(context, media));
         }
         catch (RuntimeException failure)
         {
@@ -243,11 +202,11 @@ public final class LibraryActions
     }
 
     private static void confirmDeleteSafely(Context context, Object media, String name, Runnable changed,
-                                            List<DeleteWarning.File> files, Leaving leaving)
+                                            List<DeleteWarning.File> files)
     {
         try
         {
-            confirmDelete(context, media, name, changed, files, leaving);
+            confirmDelete(context, media, name, changed, files);
         }
         catch (RuntimeException failure)
         {
@@ -368,7 +327,7 @@ public final class LibraryActions
     }
 
     private static void confirmDelete(Context context, Object media, String name, Runnable changed,
-                                      List<DeleteWarning.File> files, Leaving leaving)
+                                      List<DeleteWarning.File> files)
     {
         boolean show = media instanceof Tvshow;
         if (files.isEmpty())
@@ -393,13 +352,13 @@ public final class LibraryActions
                 markWatched(context, media, false);
             }
             // R100: the poster goes at once when the whole title goes; the files are deleted behind it.
-            Leaving whole = chosen.size() == files.size() ? leaving : null;
-            if (whole != null)
+            boolean whole = chosen.size() == files.size();
+            if (whole)
             {
-                whole.gone();
+                Departures.leaving(media);
             }
             PreviewNotice.show(context, deletingWords(name, chosen.size()), false);
-            delete(context, chosen, changed, emptyFolder, whole);
+            delete(context, chosen, changed, emptyFolder, whole ? media : null);
         });
     }
 
@@ -523,8 +482,9 @@ public final class LibraryActions
         return left != null && left.length == 0;
     }
 
+    /** {@code leaving}: the title that goes with these files, when that is all of them. */
     private static void delete(Context context, List<Uri> files, Runnable changed, boolean emptyFolder,
-                               Leaving leaving)
+                               Object leaving)
     {
         if (files.isEmpty() || !(context instanceof android.app.Activity))
         {
@@ -565,7 +525,7 @@ public final class LibraryActions
                 {
                     if (leaving != null)
                     {
-                        leaving.back();
+                        Departures.stays(leaving);
                     }
                     PreviewNotice.show(context, failedWords(videoFile == null ? "" : videoFile.getLastPathSegment(),
                                                             com.archos.mediacenter.video.browser.Delete.failureMessage(
@@ -578,6 +538,10 @@ public final class LibraryActions
 
                 public void onDeleteSuccess()
                 {
+                    if (leaving != null)
+                    {
+                        Departures.left(leaving);
+                    }
                     PreviewNotice.show(context, "Deleted", false);
                     changed.run();
                 }

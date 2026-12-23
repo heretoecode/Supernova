@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import android.app.Application;
 import android.app.Dialog;
 import android.net.Uri;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,10 +21,12 @@ import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -33,6 +36,7 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowSystemClock;
 
 /**
  * Deleting (REVIEW_0158_25 R99–R103; LIBRARY.md › Delete warnings, `rows-captions/tv/18`): the warning fits under the
@@ -166,24 +170,52 @@ public class R99R103DeletingTest
     }
 
     @Test
-    public void r100ThePosterGoesAtOnceAndTheNoticesSayWhatHappens() throws Exception
+    public void r100TheNoticesSayWhatHappens()
     {
         assertEquals("Deleting Match of the Day · 2 files", LibraryActions.deletingWords("Match of the Day", 2));
         assertEquals("Deleting Anora · 1 file", LibraryActions.deletingWords("Anora", 1));
         assertEquals("Pilot.mkv: Home server didn't delete this file.",
                      LibraryActions.failedWords("Pilot.mkv", "Home server didn't delete this file."));
-        String pages = new String(Files.readAllBytes(Paths.get(
-            "src/main/java/com/archos/mediacenter/video/leanback/PreviewPages.java")), StandardCharsets.UTF_8);
-        int delete = pages.indexOf("private void deleteFiles(Entry e)");
-        String body = pages.substring(delete, pages.indexOf("private void requestLibraryRefresh()", delete));
-        assertTrue("The page drops the poster when the delete starts", body.contains("removedKeys.add(e.key())"));
-        assertTrue("and brings it back if a file can't go", body.contains("removedKeys.remove(e.key())"));
-        String actions = new String(Files.readAllBytes(Paths.get(
-            "src/main/java/com/archos/mediacenter/video/leanback/LibraryActions.java")), StandardCharsets.UTF_8);
-        int chose = actions.indexOf("Leaving whole = ");
-        assertTrue(chose > 0);
-        assertTrue("Gone before the files are deleted",
-                   actions.indexOf("whole.gone()", chose) < actions.indexOf("delete(context, chosen", chose));
+    }
+
+    /** The title is left out of every page from the moment it is asked to go, whatever the page last read. */
+    @Test
+    public void r100ThePosterGoesAtOnceAndComesBackIfAFileCannotGo()
+    {
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(5));
+        Snapshot shown = shows(3, 0);
+        shown.readAt = SystemClock.elapsedRealtime();
+        Object second = shown.shows.get(1).media;
+        AtomicInteger drawn = new AtomicInteger();
+        Departures.listen(drawn::incrementAndGet);
+        try
+        {
+            Departures.leaving(second);
+            assertEquals("the pages are told at once", 1, drawn.get());
+            assertEquals(List.of("Series 1", "Series 3"), names(Departures.here(shown.shows, shown)));
+            Departures.stays(second);
+            assertEquals(2, drawn.get());
+            assertEquals("a file couldn't go: it is back", 3, Departures.here(shown.shows, shown).size());
+
+            Departures.leaving(second);
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(1));
+            Departures.left(second);
+            assertEquals("a reading from before still holds it", 2, Departures.here(shown.shows, shown).size());
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(1));
+            shown.readAt = SystemClock.elapsedRealtime();
+            assertEquals("a reading from after is believed", 3, Departures.here(shown.shows, shown).size());
+        }
+        finally
+        {
+            Departures.clearForTest();
+        }
+    }
+
+    private static List<String> names(List<Entry> titles)
+    {
+        List<String> names = new ArrayList<>();
+        titles.forEach(title -> names.add(((Tvshow) title.media).getName()));
+        return names;
     }
 
     private static Snapshot shows(int count, long skip)

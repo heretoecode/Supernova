@@ -1414,18 +1414,22 @@ public final class FolderBrowser extends LinearLayout
                 redraw(file);
             }
         };
-        UndoNotice.show(context, leavingLine(file.getName(), leaving), undo, "Understood", "check", () -> {
-        });
+        UndoNotice.started(context, file.isDirectory() ? "folder" : "film",
+                           file.getName() + " excluded from your library",
+                           leavingLine(leaving, file.isDirectory(), file.isRemote()), undo);
     }
 
-    /** The Exclude notice's words. Pure, for tests. */
-    static String leavingLine(String name, int titles)
+    /** What follows from an Exclude, under its notice (`tv/06`). Pure, for tests. */
+    static String leavingLine(long videos, boolean folder, boolean server)
     {
-        if (titles <= 0)
+        String stays = (folder ? "The files stay on the " : "The file stays on the ") + (server ? "server." : "drive.");
+        if (videos <= 0)
         {
-            return name + " excluded";
+            return stays;
         }
-        return name + " excluded · " + titles + (titles == 1 ? " title leaves" : " titles leave") + " the library";
+        String leaves = folder ? "Its " + FilesPage.count(videos, "video") + (videos == 1 ? " leaves" : " leave")
+                               : "It leaves";
+        return leaves + " your library pages. " + stays;
     }
 
     /** Folders added on this visit count as in the library until the scan catches up (R155). */

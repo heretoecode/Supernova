@@ -90,7 +90,7 @@ public class PreviewDialogStackTest {
         activity.finish();
         panel.show(null);
         assertFalse("closing already", panel.dialog.isShowing());
-        assertFalse(UndoNotice.show(activity, "Too late", () -> {
+        assertFalse(UndoNotice.show(activity, "film", "Too late", () -> {
         }).isShowing());
         host.pause().stop().destroy();
         Dialog read = PreviewDialog.read(activity, "Films", "This folder doesn't answer.");

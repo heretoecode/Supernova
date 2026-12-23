@@ -216,8 +216,10 @@ public final class HomeScreenOpen extends Activity
         long id = Long.parseLong(key.substring(1));
         if (key.charAt(0) == 'v')
         {
-            return video(context, id) == null ? null
-                : new Intent(context, VideoDetailsActivity.class).putExtra(VideoDetailsFragment.EXTRA_VIDEO_ID, id);
+            // Whole, as from every page of Supernova's: Details doesn't look titles up by their number (R377).
+            Video title = video(context, id);
+            return title == null ? null
+                : new Intent(context, VideoDetailsActivity.class).putExtra(VideoDetailsFragment.EXTRA_VIDEO, title);
         }
         try (Cursor show = LibraryRows.show(id).read(context))
         {

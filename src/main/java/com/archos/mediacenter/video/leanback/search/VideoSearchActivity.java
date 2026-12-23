@@ -27,6 +27,8 @@ import androidx.fragment.app.FragmentActivity;
 import android.view.KeyEvent;
 
 import com.archos.mediacenter.video.leanback.TopNavigation;
+import com.archos.mediacenter.video.leanback.ReopenMemory;
+import com.archos.mediacenter.video.leanback.UndoNotice;
 
 import java.util.ArrayList;
 import org.slf4j.Logger;
@@ -65,21 +67,14 @@ public class VideoSearchActivity extends FragmentActivity {
             savedInstanceState = null;
         }
         super.onCreate(savedInstanceState);
-
-        Intent intent = getIntent();
-        String action = intent != null ? intent.getAction() : null;
-        if (Intent.ACTION_VIEW.equals(action) && intent.getData() != null) {
-            startActivity(SearchIntentContract.detailsIntent(this, intent));
-            finish();
-            return;
-        }
+        ReopenMemory.homeInstead(this, savedInstanceState);
 
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
             | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
         int mode = getIntent().getIntExtra(EXTRA_SEARCH_MODE, SEARCH_MODE_ALL);
         previewSearch = new PreviewSearch(this, mode, savedInstanceState);
         if (savedInstanceState == null)
-            previewSearch.acceptVoice(SearchIntentContract.query(intent));
+            previewSearch.acceptVoice(SearchIntentContract.query(getIntent()));
         TopNavigation nav = new TopNavigation(this, previewSearch, index -> {
             if (index == 5)
                 previewSearch.focusQuery();
@@ -155,7 +150,17 @@ public class VideoSearchActivity extends FragmentActivity {
         state.putBoolean("new_search_intent", newSearchIntent);
     }
     @Override
+    protected void onResume() {
+        super.onResume();
+        UndoNotice.arrived(this);
+        if (previewSearch != null)
+            previewSearch.resumed();
+    }
+
+    @Override
     protected void onPause() {
+        if (previewSearch != null)
+            previewSearch.paused();
         // to avoid ACRA report on AFM (amazon)
         // RuntimeException: Unable to pause activity {VideoSearchActivity}:
         // IllegalArgumentException: Service not registered: android.speech.SpeechRecognizer

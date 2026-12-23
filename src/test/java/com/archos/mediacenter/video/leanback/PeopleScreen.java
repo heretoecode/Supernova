@@ -43,7 +43,7 @@ public final class PeopleScreen
 {
     private static final int WIDTH = 1920;
     private static final int HEIGHT = 1080;
-    private final ActivityController<TopNavigationTest.Host> host;
+    private final ActivityController<? extends Activity> host;
     private final TopNavigation navigation;
     private View shown;
     public final PreviewPages pages;
@@ -52,6 +52,7 @@ public final class PeopleScreen
     /** Before the first page: set up already, pictures can be asked for, nothing goes online, and time stands still. */
     public static void ready()
     {
+        startedUp();
         ShadowChoreographer.setPaused(true);
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16));
         PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()).edit()
@@ -64,6 +65,25 @@ public final class PeopleScreen
         catch (IllegalStateException none)
         {
             Picasso.setSingletonInstance(new Picasso.Builder(RuntimeEnvironment.getApplication()).build());
+        }
+    }
+
+    /** The app settles its own set-up a moment after it starts: what a test says has to come after. */
+    private static void startedUp()
+    {
+        for (Thread thread : Thread.getAllStackTraces().keySet())
+        {
+            if ("nova-deferred-init".equals(thread.getName()))
+            {
+                try
+                {
+                    thread.join(10_000);
+                }
+                catch (InterruptedException stopped)
+                {
+                    throw new AssertionError(stopped);
+                }
+            }
         }
     }
 
@@ -92,6 +112,19 @@ public final class PeopleScreen
         pages.setSnapshot(library);
         settle();
         navigation.findViewWithTag("semantic:topnav." + tab).performClick();
+        settle();
+    }
+
+    /** Over a page that its own activity put there. */
+    public PeopleScreen(ActivityController<? extends Activity> started)
+    {
+        library = null;
+        host = started;
+        pages = null;
+        navigation = null;
+        shown = started.get().getWindow().getDecorView();
+        settle();
+        host.windowFocusChanged(true);
         settle();
     }
 
@@ -147,6 +180,7 @@ public final class PeopleScreen
     /** Something else is on its way to the front, or has gone again. */
     public void paused(boolean paused)
     {
+        host.windowFocusChanged(!paused);
         if (paused)
         {
             host.pause();
@@ -338,7 +372,9 @@ public final class PeopleScreen
     public String focused()
     {
         List<Dialog> open = showing();
-        View focus = open.isEmpty() ? activity().getCurrentFocus() : open.get(open.size() - 1).getCurrentFocus();
+        // Asked of the views: Robolectric's activity knows only what a test told it.
+        View focus = open.isEmpty() ? activity().getWindow().getDecorView().findFocus()
+                                    : open.get(open.size() - 1).getCurrentFocus();
         return focus == null || focus.getTag() == null ? null : focus.getTag().toString();
     }
 

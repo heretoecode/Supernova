@@ -25,6 +25,7 @@ import com.archos.filecorelibrary.ExtStorageManager;
 import com.archos.filecorelibrary.ExtStorageReceiver;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.adapter.object.Box;
 import com.archos.mediacenter.video.leanback.overlay.Overlay;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
@@ -106,6 +107,12 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
         }
         mPreviewPages.reopenAt(reopen);
         requireActivity().getIntent().removeExtra("preview_tab");
+        int startTab = mActiveTab;
+        Diagnostics.startedOn(pageName(startTab));
+        // P7 (owner, 27 Nov): when Supernova opens on Home, focus sits on Home in the top bar, not the hero's More
+        // (a deliberate exception, RULES §4). So it does on a page asked for by name, or left with the remote in the
+        // bar: on that page's word, never on whatever stands first in the bar.
+        boolean startInBar = startTab == 0 || reopen == null || reopen.cell == null;
         FrameLayout composed = new FrameLayout(requireContext());
         composed.addView(mNavigation, new FrameLayout.LayoutParams(-1, -1));
         View launch = new View(requireContext());
@@ -137,10 +144,9 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
                                 composed.getViewTreeObserver().removeOnPreDrawListener(this);
                                 // Diagnostics upgrade: launch to Home drawn, then to the first focus.
                                 com.archos.mediacenter.video.diagnostics.DiagnosticTimings.homeReady(composed);
-                                // P7 (owner, 27 Nov): when Supernova opens on Home, focus sits on Home in the top
-                                // bar, not the hero's More (a deliberate exception, RULES §4).
                                 // Setting up starts on Start fresh instead (ONBOARDING.md, first launch).
-                                if (mActiveTab == 0 && mNavigation != null && !mPreviewPages.focusSetUp())
+                                if (startInBar && mActiveTab == startTab && mNavigation != null &&
+                                    !mPreviewPages.focusSetUp())
                                     mNavigation.focusSelectedTab();
                                 launch.animate()
                                     .alpha(0f)

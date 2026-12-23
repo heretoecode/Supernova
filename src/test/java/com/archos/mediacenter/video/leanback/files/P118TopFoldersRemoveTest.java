@@ -59,10 +59,12 @@ public class P118TopFoldersRemoveTest
     @Test
     public void theRemoveNoticeSaysWhatLeavesTheLibrary()
     {
-        assertEquals("media2 removed from Seedbox · It was empty, so nothing leaves your library. "
-                     + "Nothing is deleted on the server.", FilesPage.removedFolderNotice("media2", "Seedbox", 0));
-        assertEquals("media removed from Seedbox · 179 titles leave your library. Nothing is deleted on the server.",
-                     FilesPage.removedFolderNotice("media", "Seedbox", 179));
+        assertEquals("It was empty, so nothing leaves your library. Nothing is deleted on the server.",
+                     FilesPage.removedFolderLine(0));
+        assertEquals("1 title leaves your library. Nothing is deleted on the server.",
+                     FilesPage.removedFolderLine(1));
+        assertEquals("179 titles leave your library. Nothing is deleted on the server.",
+                     FilesPage.removedFolderLine(179));
         assertEquals(2, FilesPage.foldersLeft(Arrays.asList(MEDIA, MEDIA2), Collections.emptySet()));
         assertEquals(1, FilesPage.foldersLeft(Arrays.asList(MEDIA, MEDIA2), new HashSet<>(Arrays.asList(MEDIA2))));
     }
@@ -95,11 +97,11 @@ public class P118TopFoldersRemoveTest
         Dialog notice = ShadowDialog.getLatestDialog();
         assertNotNull("the notice", notice);
         View said = notice.getWindow().getDecorView();
-        String words = ((android.widget.TextView) said.findViewWithTag("undo.notice.title")).getText() + ""
-                       + ((android.widget.TextView) said.findViewWithTag("undo.notice.rest")).getText();
-        assertTrue(words, words.startsWith("media2 removed from Seedbox"));
+        assertEquals("media2 removed from Seedbox", words(said, "title") + words(said, "ending"));
+        assertEquals("It was empty, so nothing leaves your library. Nothing is deleted on the server.",
+                     words(said, "more"));
         assertNotNull("Undo", said.findViewWithTag("undo.notice.undo"));
-        assertNotNull("Understood", said.findViewWithTag("undo.notice.second"));
+        assertTrue("Understood has the remote", said.findViewWithTag("undo.notice.understood").isFocused());
         PreviewPagesTest.capture(page, "p118-top-folder-removed");
         notice.dismiss();
         assertTrue("Back returns to Connections", page.back());
@@ -110,6 +112,11 @@ public class P118TopFoldersRemoveTest
         assertNull("one folder left: no Top Folders page", byText(page, "Top Folders"));
         assertNotNull("browsing the last folder straight away", ReflectionHelpers.getField(page, "browser"));
         PreviewPagesTest.capture(page, "p118-one-folder-opens-straight-away");
+    }
+
+    private static String words(View notice, String part)
+    {
+        return ((android.widget.TextView) notice.findViewWithTag("undo.notice." + part)).getText().toString();
     }
 
     private static void settle(View page)

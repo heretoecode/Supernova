@@ -18,6 +18,7 @@ import android.widget.TextView;
 import com.archos.mediacenter.video.leanback.PageTabs;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
+import com.archos.mediacenter.video.leanback.UndoNotice;
 import com.archos.mediacenter.video.leanback.files.FileRows.Action;
 import com.archos.mediacenter.video.scanning.LibraryScanController;
 import com.archos.mediacenter.video.scanning.ScanProgress;
@@ -138,11 +139,36 @@ public final class FilesPage extends LinearLayout
         carePage = null;
         form = null;
         topFolders = null;
-        notice = null;
-        undo = null;
         lastFocused = null;
+        leftAt = null;
         tabs.select(THIS_DEVICE);
         openPendingLogin(false);
+    }
+
+    /** Where Supernova was left, until the remote is used: news may still bring the row (RULES §16 Reopening). */
+    private RowPlace leftAt;
+
+    /** Opens the tab Supernova was left on, at its first level, with the remote on the row it had. */
+    public void reopen(int tab, int row)
+    {
+        if (tab < 0 || tab >= TABS.length)
+        {
+            return;
+        }
+        leftAt = new RowPlace(row);
+        tabs.select(tab);
+    }
+
+    public int openTab()
+    {
+        return tabs.openTab();
+    }
+
+    /** The row of the open tab that has the remote, or had it last; the first one for a page inside the tab. */
+    public int openRow()
+    {
+        RowPlace stood = carePage != null || topFolders != null ? null : RowPlace.of(column(), lastFocused);
+        return stood == null ? 0 : stood.place();
     }
 
     /** R212: opens the login the player asked for (FilesLogin), once the connections are listed. */
@@ -241,7 +267,7 @@ public final class FilesPage extends LinearLayout
     protected boolean onRequestFocusInDescendants(int direction, android.graphics.Rect previouslyFocusedRect)
     {
         // Coming back (from the player, Details or the top bar): to what was focused, else the first row.
-        RowPlace stood = RowPlace.of(column(), lastFocused);
+        RowPlace stood = leftAt != null ? leftAt : RowPlace.of(column(), lastFocused);
         if (stood != null && stood.focus(column()))
         {
             return true;
@@ -648,6 +674,7 @@ public final class FilesPage extends LinearLayout
         // With the remote elsewhere (in Fix match, say) it comes back to where it was.
         RowPlace stood = page.equals(shownPage) ? RowPlace.of(column(), inside ? focus : lastFocused) : null;
         int scrolled = stood == null ? 0 : body.getChildAt(0).getScrollY();
+        stood = leftAt != null ? leftAt : stood;
         shownPage = page;
         rows.drawnAgain(stood);
         boolean parked = park();
@@ -2106,7 +2133,7 @@ public final class FilesPage extends LinearLayout
         {
             if (device.path == null)
             {
-                rows.row(column, device.removable ? "usbdrive" : "internal-storage", device.name,
+                rows.row(column, iconOf(device), device.name,
                     DeviceLine.second(device.kind, device.videos, device.freeBytes, device.totalBytes), null,
                     () -> openDevice.accept(device), column.findViewWithTag("files.row.first") == null);
             }
@@ -2152,7 +2179,7 @@ public final class FilesPage extends LinearLayout
         {
             actions.add(new Action("Exclude", "remove", () -> driveChange(device, root, true)));
         }
-        rows.actionRow(column, device.removable ? "usbdrive" : "internal-storage", device.name,
+        rows.actionRow(column, iconOf(device), device.name,
                   DeviceLine.second(device.kind, device.videos, device.freeBytes, device.totalBytes),
                   drivePill(added, excluded), actions, true);
     }
@@ -2188,9 +2215,9 @@ public final class FilesPage extends LinearLayout
         refreshDevices();
         if (out)
         {
-            com.archos.mediacenter.video.leanback.UndoNotice.show(getContext(),
-                FolderBrowser.leavingLine(device.name, (int) Math.min(Integer.MAX_VALUE, device.videos)),
-                () -> driveChange(device, root, false), "Understood", "check", () -> { });
+            UndoNotice.started(getContext(), iconOf(device), device.name + " excluded from your library",
+                               FolderBrowser.leavingLine(device.videos, true, false),
+                               () -> driveChange(device, root, false));
         }
     }
 
@@ -2238,23 +2265,6 @@ public final class FilesPage extends LinearLayout
     private void connections(LinearLayout column)
     {
         rows.heading(column, "Your Connections", "integration", false);
-        if (notice != null)
-        {
-            List<Action> undoing = new java.util.ArrayList<>();
-            undoing.add(new Action("Undo", "history", () -> {
-                Runnable again = undo;
-                notice = null;
-                undo = null;
-                if (again != null)
-                {
-                    again.run();
-                }
-                show(CONNECTIONS);
-                focusContent();
-            }));
-            rows.actionRow(column, "discard", notice, "Its videos leave the library; no file was deleted", null,
-                           undoing, false);
-        }
         for (Connection connection : new java.util.ArrayList<>(connections))
         {
             String scheme = connection.root == null ? "" : connection.root.getScheme();
@@ -2281,8 +2291,7 @@ public final class FilesPage extends LinearLayout
                 actions.add(new Action("Turn off", "pause", () -> setConnectionOff(connection, true)));
             }
             actions.add(new Action("Remove", "discard", () -> removeConnection(connection)));
-            String title = connection.account == null || connection.account.isEmpty()
-                ? connection.name : connection.name + " · " + connection.account;
+            String title = title(connection);
             String second = off ? ConnectionLine.kind(scheme) + " · Off · its " + count(connection.videos, "video")
                     + (connection.videos == 1 ? " is" : " are") + " hidden"
                 : outcomes.containsKey(key) ? outcomes.get(key)
@@ -2292,7 +2301,7 @@ public final class FilesPage extends LinearLayout
             boolean paused = !off && pausedFolder(connection);
             String pill = off ? "Off" : paused ? ConnectionLine.NEEDS_A_LOOK
                 : connection.reachable == null ? null : ConnectionLine.pill(connection.reachable);
-            rows.actionRow(column, connectionIcon(ConnectionLine.kind(scheme)), title, second, pill, actions, true);
+            rows.actionRow(column, iconOf(connection), title, second, pill, actions, true);
             if (off)
             {
                 column.getChildAt(column.getChildCount() - 1).setAlpha(.6f);
@@ -2318,8 +2327,6 @@ public final class FilesPage extends LinearLayout
             () -> com.archos.mediacenter.video.leanback.NetworkOptionsPanel.show(getContext(), () -> { }), false);
     }
 
-    private String notice;
-    private Runnable undo;
     private ConnectionFormPage form;
     private FolderBrowser.Opener player = (file, item) -> { };
 
@@ -2433,13 +2440,10 @@ public final class FilesPage extends LinearLayout
         });
         if (!saved)
             return;
-        long videos = connection.videosIn(folder);
-        String second = !out ? "it is looked in again at the next scan"
-            : videos <= 0 ? "it was empty, so nothing leaves your library"
-            : "its videos leave your library, their history kept";
-        com.archos.mediacenter.video.leanback.UndoNotice.show(getContext(),
-            label + (out ? " excluded: " : " included: ") + second,
-            () -> setFolderExcluded(connection, folder, label, !out));
+        String more = !out ? "It is looked in again at the next scan."
+            : connection.videosIn(folder) <= 0 ? WAS_EMPTY : "Its videos leave your library, their history kept.";
+        UndoNotice.started(getContext(), "folder", label + (out ? " excluded" : " included"), more,
+                           () -> setFolderExcluded(connection, folder, label, !out));
         if (topFolders != null)
         {
             show(CONNECTIONS);
@@ -2459,9 +2463,8 @@ public final class FilesPage extends LinearLayout
         if (!saved)
             return;
         removedTopFolders.add(folder);
-        com.archos.mediacenter.video.leanback.UndoNotice.show(getContext(),
-            removedFolderNotice(label, connection.name, connection.videosIn(folder)),
-            () -> undoRemoveTopFolder(folder), "Understood", "check", () -> { });
+        UndoNotice.started(getContext(), "folder", label + " removed from " + connection.name,
+                           removedFolderLine(connection.videosIn(folder)), () -> undoRemoveTopFolder(folder));
         show(CONNECTIONS);
     }
 
@@ -2483,12 +2486,14 @@ public final class FilesPage extends LinearLayout
         return false;
     }
 
-    /** P118 / P61: the notice after Remove on a folder. Pure, for tests. */
-    static String removedFolderNotice(String folder, String connection, long videos)
+    private static final String WAS_EMPTY = "It was empty, so nothing leaves your library.";
+
+    /** P118 / P61: what follows from Remove on a folder, under its notice. Pure, for tests. */
+    static String removedFolderLine(long videos)
     {
-        String leaves = videos <= 0 ? "It was empty, so nothing leaves your library."
-            : videos + (videos == 1 ? " title leaves" : " titles leave") + " your library.";
-        return folder + " removed from " + connection + " · " + leaves + " Nothing is deleted on the server.";
+        String leaves = videos <= 0 ? WAS_EMPTY
+            : count(videos, "title") + (videos == 1 ? " leaves" : " leave") + " your library.";
+        return leaves + " Nothing is deleted on the server.";
     }
 
     /** P118: the folders a Top Folders page still lists (removed ones go at once). Pure, for tests. */
@@ -2633,8 +2638,11 @@ public final class FilesPage extends LinearLayout
         }
         int at = connections.indexOf(connection);
         connections.remove(connection);
-        notice = connection.name + " removed";
-        undo = () -> {
+        show(CONNECTIONS);
+        focusContent();
+        String leaves = connection.videos <= 0 ? WAS_EMPTY : "Its videos leave your library.";
+        UndoNotice.started(getContext(), iconOf(connection), title(connection) + " removed",
+                           leaves + " Nothing is deleted on " + connection.name + ".", () -> {
             if (LibraryChanges.apply(getContext(), selection -> {
                 for (android.net.Uri folder : connection.folders)
                 {
@@ -2644,9 +2652,27 @@ public final class FilesPage extends LinearLayout
             {
                 connections.add(Math.max(0, Math.min(at, connections.size())), connection);
             }
-        };
-        show(CONNECTIONS);
-        focusContent();
+            show(CONNECTIONS);
+            focusContent();
+        });
+    }
+
+    /** "Put.io · alex.morgan", or the plain name of one you don't sign in to. */
+    private static String title(Connection connection)
+    {
+        return connection.account == null || connection.account.isEmpty()
+            ? connection.name : connection.name + " · " + connection.account;
+    }
+
+    private static String iconOf(Device drive)
+    {
+        return drive.removable ? "usbdrive" : "internal-storage";
+    }
+
+    private static String iconOf(Connection connection)
+    {
+        String scheme = connection.root == null ? "" : connection.root.getScheme();
+        return connectionIcon(ConnectionLine.kind(scheme));
     }
 
     private boolean connectionOff(Connection connection)
@@ -2680,9 +2706,8 @@ public final class FilesPage extends LinearLayout
         prefs.edit().putStringSet(com.archos.mediaprovider.video.SupernovaLibraryPolicy.CONNECTIONS_OFF, roots).apply();
         getContext().getContentResolver().notifyChange(
             com.archos.mediaprovider.video.VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
-        com.archos.mediacenter.video.leanback.UndoNotice.show(getContext(),
-            connection.name + (off ? " is off: its titles are hidden" : " is on again"),
-            () -> setConnectionOff(connection, !off));
+        UndoNotice.started(getContext(), iconOf(connection), connection.name + (off ? " is off" : " is on again"),
+                           off ? "Its titles are hidden." : null, () -> setConnectionOff(connection, !off));
         show(CONNECTIONS);
     }
 
@@ -3075,6 +3100,7 @@ public final class FilesPage extends LinearLayout
     @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent event)
     {
+        leftAt = null;
         View focus = findFocus();
         if (event.getAction() == android.view.KeyEvent.ACTION_DOWN
             && event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_UP && focus != null && isInside(body, focus))

@@ -64,23 +64,10 @@ public class YourLibraryConnectionsTest
     @Before
     public void aFreshWeek() throws Exception
     {
-        startedUp();
         PeopleScreen.ready();
         Diagnostics.setEnabled(RuntimeEnvironment.getApplication(), true);
         ReflectionHelpers.setStaticField(Diagnostics.class, "connectionFigures", ReflectionHelpers.callConstructor(
             ConnectionFigures.class, ClassParameter.from(File.class, folder.getRoot())));
-    }
-
-    /** The app writes whether it has been set up a moment after it starts: what the test says has to come after. */
-    private static void startedUp() throws InterruptedException
-    {
-        for (Thread thread : Thread.getAllStackTraces().keySet())
-        {
-            if ("nova-deferred-init".equals(thread.getName()))
-            {
-                thread.join(10_000);
-            }
-        }
     }
 
     @After
