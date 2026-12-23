@@ -477,23 +477,44 @@ static inline int call_int_method_current_vm(JNIEnv *jni_env, jclass clas, const
 	return result;
 }
 
-static inline void attach_thread(audio_ctx_t *at) {
-	(*myVm)->AttachCurrentThread(myVm, &(at->env), NULL);
+// R348: the VM keeps a record of every thread attached to it until that thread is detached, also after the thread has
+// ended. Several of the player's own threads call the functions below (writing, pausing, asking for the delay) and
+// none of them knows that it was attached, so every film left a few behind for good. The end of the thread detaches it
+// now: the pthread-key pattern of the JNI guide, as in jni_sub_engine.c. A thread that was detached before then, as
+// audiotrack_close() does, is not attached any more and the VM ignores the second time.
+static pthread_key_t s_detach_key;
+static pthread_once_t s_detach_once = PTHREAD_ONCE_INIT;
+
+static void detach_at_thread_end(void *vm) {
+	if (vm)
+		(*(JavaVM *)vm)->DetachCurrentThread((JavaVM *)vm);
 }
 
-static inline JNIEnv * attach_thread_current_vm() {
+static void make_detach_key(void) {
+	pthread_key_create(&s_detach_key, detach_at_thread_end);
+}
+
+// The current thread's environment; a thread that had none is attached until it ends. NULL when the VM refuses.
+static JNIEnv * attach_thread_current_vm(int *attached) {
 	JNIEnv *myEnv = NULL;
-	if ((*myVm)->GetEnv(myVm, (void**)&(myEnv), JNI_VERSION_1_4) != JNI_OK) {
-		DBG2 serprintf("audio_interface_audiotrack_java:attach_thread_current_vm thread not attached, attaching now\n");
-		if(((*myVm)->AttachCurrentThread(myVm, &(myEnv), NULL)) != 0 ) {
-			ERR serprintf("ERROR: audio_interface_audiotrack_java:attach_thread_current_vm Attach to JVM failed\n");
-			return NULL;
-		} else {
-			return myEnv;
-		}
-	} else {
+	if (attached)
+		*attached = 0;
+	if ((*myVm)->GetEnv(myVm, (void**)&(myEnv), JNI_VERSION_1_4) == JNI_OK)
 		return myEnv;
+	DBG2 serprintf("audio_interface_audiotrack_java:attach_thread_current_vm thread not attached, attaching now\n");
+	if ((*myVm)->AttachCurrentThread(myVm, &(myEnv), NULL) != JNI_OK) {
+		ERR serprintf("ERROR: audio_interface_audiotrack_java:attach_thread_current_vm Attach to JVM failed\n");
+		return NULL;
 	}
+	pthread_once(&s_detach_once, make_detach_key);
+	pthread_setspecific(s_detach_key, myVm);
+	if (attached)
+		*attached = 1;
+	return myEnv;
+}
+
+static inline void attach_thread(audio_ctx_t *at) {
+	at->env = attach_thread_current_vm(NULL);
 }
 
 static int audiotrack_init(void)
@@ -547,19 +568,15 @@ static audio_ctx_t *audiotrack_open(int mode)
 	DBG	LOG("mode: %i", mode);
 
 	//let's attach to the java VM
-	if ((*myVm)->GetEnv(myVm, (void**)&(at->env), JNI_VERSION_1_4) != JNI_OK) {
-		DBG2 LOG("Thread not attached to JVM, attaching now");
-		if(((*myVm)->AttachCurrentThread(myVm, &(at->env), NULL)) != 0 ) {
-			ERR LOG("ERROR: Attach to JVM failed");
-			pthread_mutex_destroy(&at->presentation_mutex);
-			free(at);
-			return NULL;
-		}
-		else {
-			at->willDetach = 1;
-			at->attach_thread_id = pthread_self();
-			at->attach_thread_id_valid = 1;
-		}
+	at->env = attach_thread_current_vm(&at->willDetach);
+	if (!at->env) {
+		pthread_mutex_destroy(&at->presentation_mutex);
+		free(at);
+		return NULL;
+	}
+	if (at->willDetach) {
+		at->attach_thread_id = pthread_self();
+		at->attach_thread_id_valid = 1;
 	}
 
 	at->audiotrackClass = (*at->env)->NewGlobalRef(at->env, (*at->env)->FindClass(at->env, AUDIOTRACK_CLASS_NAME));
@@ -655,18 +672,14 @@ static int audiotrack_close(audio_ctx_t **pat)
 		// Attach close thread to JVM if not already attached.
 		// Track whether we attached it so we can detach afterwards.
 		int close_thread_attached = 0;
-		JNIEnv *env = NULL;
-		if ((*myVm)->GetEnv(myVm, (void**)&env, JNI_VERSION_1_4) != JNI_OK) {
-			if ((*myVm)->AttachCurrentThread(myVm, &env, NULL) == 0) {
-				close_thread_attached = 1;
-			} else {
-				ERR LOG("audiotrack_close: AttachCurrentThread failed, skipping JNI cleanup");
-				at->init = 0;
-				pthread_mutex_destroy(&at->presentation_mutex);
-				free(at);
-				*pat = NULL;
-				return -1;
-			}
+		JNIEnv *env = attach_thread_current_vm(&close_thread_attached);
+		if (!env) {
+			ERR LOG("audiotrack_close: AttachCurrentThread failed, skipping JNI cleanup");
+			at->init = 0;
+			pthread_mutex_destroy(&at->presentation_mutex);
+			free(at);
+			*pat = NULL;
+			return -1;
 		}
 		at->env = env;
 
@@ -1625,7 +1638,7 @@ ERR		LOG("audiotrack_start: track not valid, error");
 	at->startup_hold_start_ms = atime64();
 	at->frozen_ts_streak = 0;
 
-	JNIEnv *env_local = attach_thread_current_vm();
+	JNIEnv *env_local = attach_thread_current_vm(NULL);
 	if (!env_local) {
 		return -1;
 	}
@@ -1660,7 +1673,7 @@ ERR		LOG("audiotrack_pause: track not valid, error");
 	// its codec lock on resume (short muted stretch), which is the lesser evil.
 	// A pause changes changes neither codec nor track parameters, so no recreation is
 	// armed; resume is a plain play().
-	JNIEnv *env_local = attach_thread_current_vm();
+	JNIEnv *env_local = attach_thread_current_vm(NULL);
 	if (!env_local) {
 		return -1;
 	}
@@ -1686,7 +1699,7 @@ ERR		LOG("track not valid, error");
 		return -1;
 	}
 
-	JNIEnv *env_local = attach_thread_current_vm();
+	JNIEnv *env_local = attach_thread_current_vm(NULL);
 	if (!env_local) {
 		return -1;
 	}
@@ -1761,7 +1774,7 @@ static int audiotrack_can_write(audio_ctx_t *at, int len)
 		return 1;
 	}
 
-	JNIEnv *env_local = attach_thread_current_vm();
+	JNIEnv *env_local = attach_thread_current_vm(NULL);
 	if (!env_local) {
 		DBG LOG("audiotrack_can_write: format=%04X, passthrough=%d, len=%d (no env, fallback=true)",
 			at->format, at->passthrough, len);
@@ -1849,7 +1862,7 @@ static uint64_t audiotrack_observer_counter(uint64_t raw, int64_t sample_ns,
 static void *audiotrack_presentation_thread(void *arg)
 {
 	audio_ctx_t *at = (audio_ctx_t *)arg;
-	JNIEnv *env = attach_thread_current_vm();
+	JNIEnv *env = attach_thread_current_vm(NULL);
 	jmethodID get_playhead = NULL;
 	jmethodID get_underruns = NULL;
 	jobject timestamp = NULL;
@@ -2167,7 +2180,7 @@ static void audiotrack_add_logical_samples(audio_ctx_t *at, int samples, int acc
 			// before calculating and freezing the pipeline latency.
 			uint64_t threshold_samples = at->rate > 0 ? (uint64_t)(at->rate / 4) : 12000;
 			if (at->mode2_latency_samples_accum >= threshold_samples) {
-				JNIEnv *env = attach_thread_current_vm();
+				JNIEnv *env = attach_thread_current_vm(NULL);
 				if (env) {
 					uint32_t old_latency = at->pipeline_latency;
 					// Latch the correction flag only if the VM update executes successfully
@@ -2540,7 +2553,7 @@ DBG3		LOG("Invalid sample rate, using static latency: %d ms", at->latency);
 	// IMPORTANT: Get the JNIEnv for the CURRENT thread, not the cached one
 	// audiotrack_get_delay() is called from the audio thread, which is different
 	// from the thread that created at->env
-	JNIEnv *env = attach_thread_current_vm();
+	JNIEnv *env = attach_thread_current_vm(NULL);
 	if (!env) {
 		// Can't attach to current thread, fallback to static latency
 DBG2		LOG("Failed to attach to current thread, using static latency: %d ms", at->latency);
@@ -2965,7 +2978,7 @@ ERR		LOG("track not valid, error");
 	}
 
 	// Use thread-local env to avoid cross-thread JNIEnv* usage.
-	JNIEnv *env_local = attach_thread_current_vm();
+	JNIEnv *env_local = attach_thread_current_vm(NULL);
 	if (!env_local) {
 		ERR LOG("flush_output: failed to attach thread to JVM");
 		return;
@@ -3333,7 +3346,7 @@ DBG	LOG("audio_interface_audiotrack_java:audiotrack_change_audio_speed speed=%f"
 			using_atempo, at->passthrough, device_get_android_api(), at->rate, at->channel_count,
 			at->format, at->frame_size, at->buf_size, at->obj, audio_interface_get_audio_speed());
 
-		JNIEnv *myEnv = attach_thread_current_vm();
+		JNIEnv *myEnv = attach_thread_current_vm(NULL);
 		if (!myEnv) return -1;
 
 		DBG LOG( "audio_interface_audiotrack_java:audiotrack_change_audio_speed attached to current thread" );
@@ -3548,7 +3561,7 @@ DBG2			serprintf_record("audio_present_diag: presented=%llu source=timestamp age
 
 	// prefer_fresh=2, or timestamp cache is stale — call getPlaybackHeadPosition() directly.
 	// This bypasses the delay throttle for this lightweight 32-bit position query only.
-	JNIEnv *env = attach_thread_current_vm();
+	JNIEnv *env = attach_thread_current_vm(NULL);
 	if (!env || !at->obj) return 0;
 
 	// Preserve the querying thread and the entire query interval. Concurrent

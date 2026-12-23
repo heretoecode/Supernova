@@ -72,7 +72,7 @@ void acodecs_init(void) {
 		ERR serprintf("!!!EXCEPTION: acodecs_init:FindClass\n");
 		(*env)->ExceptionDescribe(env);
         (*env)->ExceptionClear(env);
-        return;
+        goto end;
     }
 
 	jCodecSupportedMethod = (*env)->GetStaticMethodID(env, jCodecDiscoveryClass, "isCodecTypeSupported", "(Ljava/lang/String;Z)Z");
@@ -81,7 +81,7 @@ void acodecs_init(void) {
 		ERR serprintf("!!!EXCEPTION: acodecs_init:isCodecTypeSupported\n");
 		(*env)->ExceptionDescribe(env);
         (*env)->ExceptionClear(env);
-        return;
+        goto end;
     }
 
 	jGetCodecForProfileMethod = (*env)->GetStaticMethodID(env, jCodecDiscoveryClass, "getCodecForProfile", "(Ljava/lang/String;I)Ljava/lang/String;");
@@ -90,7 +90,7 @@ void acodecs_init(void) {
 		ERR serprintf("!!!EXCEPTION: acodecs_init:getCodecForProfile\n");
 		(*env)->ExceptionDescribe(env);
         (*env)->ExceptionClear(env);
-        return;
+        goto end;
     }
 
 	jGetDoViModeMethod = (*env)->GetStaticMethodID(env, jCodecDiscoveryClass, "getDoViMode", "()I");
@@ -99,7 +99,7 @@ void acodecs_init(void) {
 		ERR serprintf("!!!EXCEPTION: acodecs_init:getDoViMode\n");
 		(*env)->ExceptionDescribe(env);
         (*env)->ExceptionClear(env);
-        return;
+        goto end;
     }
 
     // Optional for compatibility with older Java clients of this native library.
@@ -112,6 +112,7 @@ void acodecs_init(void) {
     jIsProfileAdvertisedMethod = (*env)->GetStaticMethodID(env, jCodecDiscoveryClass,
         "isProfileAdvertised", "(Ljava/lang/String;I)Z");
     if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+end:
 	if (willDetach)
 		(*myVm)->DetachCurrentThread(myVm);
 }
@@ -140,7 +141,7 @@ int acodecs_is_type_supported(const char *type, int is_sw_allowed)
 		ERR serprintf("!!!EXCEPTION: acodecs_init:acodecs_is_type_supported CallStaticBooleanMethod\n");
 		(*env)->ExceptionDescribe(env);
 		(*env)->ExceptionClear(env);
-		return 1;
+		result = 1;
 	}
 
 	(*env)->DeleteLocalRef(env, string);
@@ -175,7 +176,7 @@ const char* acodecs_get_for_profile(const char *mime_type, int profile)
 		ERR serprintf("!!!EXCEPTION: acodecs_init:acodecs_is_type_supported CallStaticBooleanMethod\n");
 		(*env)->ExceptionDescribe(env);
 		(*env)->ExceptionClear(env);
-		return NULL;
+		result = NULL;
 	}
 	(*env)->DeleteLocalRef(env, string);
 
