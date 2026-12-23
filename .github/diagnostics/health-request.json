@@ -1,16 +1,8 @@
 {
-  "request": 25,
-  "note": "Each change on claude/peaceful-gauss-hnrazz starts one emulator health check (supernova-health.yml).",
+  "request": 26,
+  "note": "The bad-connection check again: its emulator never started in run 51290348758 (same APK)",
   "checks": [
-    "walk",
-    "startup",
-    "big",
-    "explore",
-    "offline",
-    "cuts",
-    "poor",
-    "soak",
-    "idle"
+    "poor"
   ],
   "gpus": [
     "swangle_indirect"
@@ -20,5 +12,6 @@
   ],
   "old_run": 51247607020,
   "hours": 4,
-  "minutes": 60
+  "minutes": 60,
+  "apk_run": "51290348758"
 }
