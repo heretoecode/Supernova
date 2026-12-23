@@ -65,12 +65,32 @@ class RemoteTest(unittest.TestCase):
         own = "  topResumedActivity=ActivityRecord{1f u0 com.google.android.tvlauncher/.MainActivity t1}"
         self.assertEqual(("com.google.android.tvlauncher", "MainActivity"), self.said(own, remote.front))
 
+    def test_a_job_is_not_waited_for_once_the_app_has_gone(self):
+        with mock.patch.object(remote, "ask", return_value={}), mock.patch.object(remote.time, "sleep"), \
+                mock.patch.object(remote, "alive", side_effect=[["11"], ["11"], ["12"]]):
+            self.assertEqual("the app ended while it worked on it", remote.job("fill", limit=5)["failed"])
+
 
 class ExploreTest(unittest.TestCase):
     def test_a_row_is_told_by_its_tag_and_words(self):
         now = {"focus": {"tag": "", "type": "LinearLayout", "words": "Subtitles · On", "says": ""}}
         self.assertEqual("LinearLayout Subtitles · On", explore.name(explore.spot(now)))
         self.assertEqual("nothing", explore.name(explore.spot({})))
+
+    def test_a_row_stays_itself_when_its_words_change(self):
+        self.assertTrue(explore.same(("semantic:settings:preference:sdh", "Subtitles · On"),
+                                     ("semantic:settings:preference:sdh", "Subtitles · Off")))
+        self.assertTrue(explore.same(("files.row", "Check matches · Last: 17 Nov"),
+                                     ("files.row", "Check matches · Checking…")))
+        self.assertFalse(explore.same(("files.row", "Check matches · Last: 17 Nov"),
+                                      ("files.row.first", "Missing files · None")))
+        self.assertFalse(explore.same(("semantic:keyboard:T", "t"), ("semantic:keyboard:R", "r")))
+        self.assertFalse(explore.same(("TextView", "Open"), ("TextView", "Remove")))
+
+    def test_a_page_is_told_by_most_of_its_words(self):
+        page = ["Files", "Library Care", "Missing files", "To fix", "Check matches"]
+        self.assertTrue(explore.stays(page, page[:-1] + ["Checking…"]))
+        self.assertFalse(explore.stays(page, ["Files", "Library Care", "Not matched", "Accept all best guesses"]))
 
 
 class LineTest(unittest.TestCase):

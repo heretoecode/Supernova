@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.diagnostics;
 
+import android.app.ActivityManager;
 import android.content.BroadcastReceiver;
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -186,9 +187,20 @@ public final class HealthProbe extends BroadcastReceiver
                 return HealthSetUp.start(ask, () -> HealthSetUp.use(context));
             case "check":
                 return HealthSetUp.start(ask, () -> HealthSetUp.check(context));
+            case "recent":
+                return recent(context);
             default:
                 return new JSONObject().put("error", "no such question: " + ask);
         }
+    }
+
+    /** Back in front with whatever was on top, as from Android's own list of the apps used last. */
+    private static JSONObject recent(Context context) throws JSONException
+    {
+        List<ActivityManager.AppTask> tasks = context.getSystemService(ActivityManager.class).getAppTasks();
+        if (!tasks.isEmpty())
+            tasks.get(0).moveToFront();
+        return new JSONObject().put("tasks", tasks.size());
     }
 
     private interface Reading
@@ -282,20 +294,26 @@ public final class HealthProbe extends BroadcastReceiver
                 count(((ViewGroup) view).getChildAt(i), seen);
     }
 
-    /** A ring that says "wait": Supernova's own, as a picture or beside words, or Android's. */
+    /** A ring that says "wait": Supernova's own turning, as a picture or beside words, or Android's. */
     private static boolean waits(View view)
     {
         if (!view.isShown() || !view.getGlobalVisibleRect(new Rect()))
             return false;
         if (view instanceof ProgressBar && ((ProgressBar) view).isIndeterminate())
             return true;
-        boolean ring = view.getBackground() instanceof DoubleRingDrawable;
+        boolean ring = turns(view.getBackground());
         if (view instanceof ImageView)
-            ring |= ((ImageView) view).getDrawable() instanceof DoubleRingDrawable;
+            ring |= turns(((ImageView) view).getDrawable());
         if (view instanceof TextView)
             for (Drawable beside : ((TextView) view).getCompoundDrawablesRelative())
-                ring |= beside instanceof DoubleRingDrawable;
+                ring |= turns(beside);
         return ring;
+    }
+
+    /** Standing still it is Supernova's mark, as on Settings › About. */
+    private static boolean turns(Drawable picture)
+    {
+        return picture instanceof DoubleRingDrawable && ((DoubleRingDrawable) picture).isRunning();
     }
 
     /** Every word that can be read on the page in front, with the ring's count: what a page says without a network. */

@@ -31,7 +31,8 @@ def ask(question, **extras):
     """What the probe answers, or an empty dict when the app is too busy (or gone) to answer."""
     words = "".join(f" --es {name} '{value}'" for name, value in extras.items())
     try:
-        reply = shell(f"am broadcast --receiver-foreground -n {PROBE} --es ask {question}{words}", timeout=30)
+        reply = shell("am broadcast --receiver-foreground --allow-background-activity-starts "
+                      f"-n {PROBE} --es ask {question}{words}", timeout=30)
     except subprocess.TimeoutExpired:
         print(f"  {question}: no answer in 30 s; the app is {'running' if alive() else 'gone'}", flush=True)
         return {}
@@ -44,12 +45,15 @@ def ask(question, **extras):
 def job(question, limit=600, **extras):
     """A job too long for one broadcast (0.161.1): asked once, then asked after until it is done."""
     ask(question, **extras)
+    working = alive()
     until = time.time() + limit
     while time.time() < until:
         time.sleep(0.7)
         came = ask("result")
         if came.get("job") == question and not came.get("running"):
             return came
+        if alive() != working:
+            return {"job": question, "failed": "the app ended while it worked on it"}
     return {"job": question, "failed": f"no answer in {limit} s"}
 
 
@@ -144,9 +148,24 @@ def front():
 
 
 def open_again():
-    """As the launcher does it: a running app comes to the front as it was, a closed one starts."""
-    shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -n " + MAIN,
-          timeout=120)
+    """Its tile on the launcher: the library pages as they were; whatever stood on top of them is closed."""
+    return shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -n " + MAIN,
+                 timeout=120)
+
+
+def recent():
+    """From the list of the apps used last (Home pressed twice), or as the TV wakes: what was in front comes back."""
+    return ask("recent").get("tasks", 0)
+
+
+def in_front(limit=20):
+    """Waits until the app is in front with something under the remote; False if it never is."""
+    until = time.time() + limit
+    while time.time() < until:
+        if front()[0] == APP and state().get("focus"):
+            return True
+        time.sleep(0.5)
+    return False
 
 
 def playing():
@@ -160,6 +179,5 @@ def open_app():
     """Starts the app cold and returns Android's own figure for the first picture, in ms."""
     shell("am force-stop " + APP)
     time.sleep(2)
-    reply = shell("am start -W -n " + MAIN, timeout=120)
-    found = re.search(r"TotalTime: (\d+)", reply)
+    found = re.search(r"TotalTime: (\d+)", open_again())
     return int(found.group(1)) if found else -1

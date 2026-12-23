@@ -54,6 +54,10 @@ class Walk:
 
     def to_bar(self, where):
         """Back goes to the top bar from anywhere on a page; from deeper pages it takes a few."""
+        if not remote.in_front(4):
+            # One Back too many on Home closes it: these presses would all go to Android's own home screen
+            remote.open_again()
+            remote.in_front()
         for _ in range(8):
             if focus().startswith(BAR):
                 return True
@@ -266,11 +270,17 @@ def finished(dump, limit=60):
 
 def diary(saved):
     """The app's own diagnostics report, kept beside the walk; its events, a line each."""
-    if not ask("report"):
-        return ""
-    saved.write_bytes(remote.app_file("health-report.zip"))
-    with zipfile.ZipFile(saved) as report:
-        return report.read("events.jsonl").decode(errors="replace")
+    for _ in range(3):
+        if not ask("report"):
+            continue
+        saved.write_bytes(remote.app_file("health-report.zip"))
+        if zipfile.is_zipfile(saved):
+            with zipfile.ZipFile(saved) as report:
+                return report.read("events.jsonl").decode(errors="replace")
+        print("  not a report:", saved.read_bytes()[:200], "the app is", remote.alive() or "gone", flush=True)
+        saved.unlink()
+        time.sleep(5)
+    return ""
 
 
 def failures(events):

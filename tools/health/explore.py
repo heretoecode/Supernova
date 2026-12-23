@@ -21,6 +21,10 @@ WAIT = 10
 DEEP = 40
 
 
+#: Tags that many rows share: these rows are told apart by the name they begin with.
+SHARED = ("files.row", "files.row.first")
+
+
 def spot(now):
     """What has focus, told apart from its neighbours: its tag and words, and where it stands."""
     at = now.get("focus") or {}
@@ -29,6 +33,19 @@ def spot(now):
 
 def name(at):
     return " ".join(part for part in at if part) or "nothing"
+
+
+def same(one, other):
+    """The same row, though what it says may have changed: a switch turned, "Checking…" for "Last: 17 Nov"."""
+    if ":" in one[0] or "." in one[0] and one[0] not in SHARED:
+        return one[0] == other[0]
+    first, second = (at[1].split(" · ")[0] for at in (one, other))
+    return first == second and (one[0] == other[0] or one[0] in SHARED and other[0] in SHARED)
+
+
+def stays(before, said):
+    """Whether the page is still the one it was, by its words: most of them are still there."""
+    return not before or len(set(before) & set(said)) >= 0.6 * len(set(before))
 
 
 class Explorer(walking.Walk):
@@ -56,6 +73,7 @@ class Explorer(walking.Walk):
     def press_ok(self, where, at, page):
         """OK on one row, a look at what it opened, and Back until the page is there again."""
         before = remote.front()
+        words, _ = remote.words()
         press("ok", pause=0.8)
         label = f"{where} › {name(at)}"
         if not remote.alive():
@@ -76,17 +94,21 @@ class Explorer(walking.Walk):
             remote.screenshot(self.out / "pictures" / f"{len(self.opened):03d}.png")
         if not now.get("focus"):
             self.problem(label, "nothing has focus on what it opened")
-        for _ in range(4):
+        for press_back in (True, True, True, True, False):
             now = state()
-            if spot(now) == at and now.get("windows") == page and remote.front() == before:
+            here = now.get("windows") == page and remote.front() == before
+            if here and same(at, spot(now)):
                 return True
-            if spot(now) != at and now.get("windows") == page and remote.front() == before and _ == 0 \
-                    and self.opened[-1]["to"] == page_name(now):
-                break
-            press("back", pause=1.0)
-        now = state()
-        if spot(now) != at and remote.front() == before:
-            self.problem(label, "Back came to " + name(spot(now)) + " instead")
+            if here and stays(words, remote.words()[0]):
+                # Nothing opened, or it closed again: the remote moved on the page itself
+                self.opened[-1]["moved_to"] = name(spot(now))
+                print("        the remote is on", name(spot(now)), flush=True)
+                if spot(now)[0].startswith(walking.BAR):
+                    self.problem(label, "the focus went to the top bar unasked")
+                return True
+            if press_back:
+                press("back", pause=1.0)
+        self.problem(label, "Back came to " + name(spot(now)) + " instead")
         return remote.front() == before
 
     def rows(self, where, limit=DEEP):
@@ -106,7 +128,11 @@ class Explorer(walking.Walk):
                     return
                 continue
             seen.add(at)
+            began = remote.front()
             if not LEFT_ALONE.search(name(at)) and not self.press_ok(where, at, now.get("windows")):
+                self.place_again(where)
+                return
+            if remote.front() != began:
                 self.place_again(where)
                 return
             before = spot(state())
@@ -166,10 +192,6 @@ class Explorer(walking.Walk):
             return
         press("ok", pause=1.0)
         self.rows("Who's watching", 12)
-
-
-def page_name(now):
-    return now.get("page") or now.get("screen")
 
 
 def main():
