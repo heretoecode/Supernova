@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,12 +17,15 @@ import android.os.strictmode.Violation;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inspector.WindowInspector;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.RequiresApi;
 import androidx.preference.PreferenceManager;
 
 import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
 import com.archos.mediacenter.video.leanback.PreviewLibraryScan;
 import com.archos.mediaprovider.video.VideoStore;
 
@@ -142,12 +146,48 @@ public final class HealthProbe extends BroadcastReceiver
                 later(context, HealthProbe::findings);
             else if ("report".equals(ask))
                 later(context, HealthProbe::report);
+            else if ("words".equals(ask))
+                answer(words());
+            else if ("result".equals(ask))
+                answer(HealthSetUp.last());
             else
-                answer(new JSONObject().put("error", "ask: state, setup, library, findings or report"));
+                answer(audit(context, String.valueOf(ask), intent));
         }
         catch (JSONException | RuntimeException failed)
         {
             setResult(1, String.valueOf(failed), null);
+        }
+    }
+
+    /** The deep audit's questions (0.161.1). */
+    private JSONObject audit(Context context, String ask, Intent intent) throws JSONException
+    {
+        switch (ask)
+        {
+            case "fill":
+                String[] many = intent.getStringExtra("many").split(",");
+                return HealthSetUp.start(ask, () -> HealthSetUp.fill(context, Integer.parseInt(many[0]),
+                                                                     Integer.parseInt(many[1]),
+                                                                     Integer.parseInt(many[2])));
+            case "people":
+                return HealthSetUp.start(ask, () -> HealthSetUp.people(context));
+            case "share":
+                return HealthSetUp.share(context, intent.getStringExtra("address"), intent.getStringExtra("user"),
+                                         intent.getStringExtra("password"), intent.getStringExtra("name"));
+            case "copy":
+                return HealthSetUp.copy(context, intent.getStringExtra("address"));
+            case "backup":
+                return HealthSetUp.backup(context);
+            case "open":
+                return HealthSetUp.open(context, intent.getStringExtra("words"));
+            case "copies":
+                return HealthSetUp.copies(context);
+            case "use":
+                return HealthSetUp.start(ask, () -> HealthSetUp.use(context));
+            case "check":
+                return HealthSetUp.start(ask, () -> HealthSetUp.check(context));
+            default:
+                return new JSONObject().put("error", "no such question: " + ask);
         }
     }
 
@@ -190,9 +230,9 @@ public final class HealthProbe extends BroadcastReceiver
         {
             if (!window.hasWindowFocus())
                 continue;
-            int[] seen = new int[2];
+            int[] seen = new int[3];
             count(window, seen);
-            state.put("texts", seen[0]).put("views", seen[1]);
+            state.put("texts", seen[0]).put("views", seen[1]).put("waiting", seen[2]);
             View focused = window.findFocus();
             if (focused != null)
                 state.put("focus", focus(focused));
@@ -235,9 +275,52 @@ public final class HealthProbe extends BroadcastReceiver
         seen[1]++;
         if (view instanceof TextView && ((TextView) view).length() > 0 && view.getGlobalVisibleRect(new Rect()))
             seen[0]++;
+        if (waits(view))
+            seen[2]++;
         if (view instanceof ViewGroup)
             for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
                 count(((ViewGroup) view).getChildAt(i), seen);
+    }
+
+    /** A ring that says "wait": Supernova's own, as a picture or beside words, or Android's. */
+    private static boolean waits(View view)
+    {
+        if (!view.isShown() || !view.getGlobalVisibleRect(new Rect()))
+            return false;
+        if (view instanceof ProgressBar && ((ProgressBar) view).isIndeterminate())
+            return true;
+        boolean ring = view.getBackground() instanceof DoubleRingDrawable;
+        if (view instanceof ImageView)
+            ring |= ((ImageView) view).getDrawable() instanceof DoubleRingDrawable;
+        if (view instanceof TextView)
+            for (Drawable beside : ((TextView) view).getCompoundDrawablesRelative())
+                ring |= beside instanceof DoubleRingDrawable;
+        return ring;
+    }
+
+    /** Every word that can be read on the page in front, with the ring's count: what a page says without a network. */
+    private static JSONObject words() throws JSONException
+    {
+        JSONArray said = new JSONArray();
+        int[] seen = new int[3];
+        for (View window : WindowInspector.getGlobalWindowViews())
+            if (window.hasWindowFocus())
+            {
+                count(window, seen);
+                say(window, said);
+            }
+        return new JSONObject().put("words", said).put("waiting", seen[2]);
+    }
+
+    private static void say(View view, JSONArray said)
+    {
+        if (view.getVisibility() != View.VISIBLE || view.getAlpha() == 0)
+            return;
+        if (view instanceof TextView && ((TextView) view).length() > 0 && view.getGlobalVisibleRect(new Rect()))
+            said.put(((TextView) view).getText().toString());
+        if (view instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
+                say(((ViewGroup) view).getChildAt(i), said);
     }
 
     /** What Files' Save does for a first library: its folders, then a scan. */

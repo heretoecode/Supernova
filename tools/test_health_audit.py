@@ -1,0 +1,144 @@
+"""0.161.1: the deep audit's emulator tools, their reckoning and their bad network, without an emulator."""
+import socket
+import sys
+import threading
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "health"))
+import explore  # noqa: E402
+import network  # noqa: E402
+import poor  # noqa: E402
+import remote  # noqa: E402
+import soak  # noqa: E402
+
+
+def one_round(**more):
+    flat = {name: 100 for name in soak.MAY_GROW}
+    flat.update(more)
+    return flat
+
+
+class SoakTest(unittest.TestCase):
+    def test_a_few_rounds_say_nothing(self):
+        self.assertEqual({}, soak.grown([one_round()] * 8))
+
+    def test_only_what_grew_after_settling_counts(self):
+        rounds = [one_round(tasks=number) for number in (10, 40, 60, 80, 80, 80, 81, 90, 100, 110)]
+        more = soak.grown(rounds)
+        self.assertEqual(20, more["tasks"])
+        self.assertEqual(0, more["files"])
+
+    def test_names_what_there_is_more_of(self):
+        before = {"threads": {"pool-#": 2, "Transfers": 1}, "open": {"socket": 1}, "folders": {"files": 5_000_000}}
+        after = {"threads": {"pool-#": 9, "Transfers": 1}, "open": {"socket": 2}, "folders": {"files": 9_000_000}}
+        self.assertEqual(["threads: pool-# 2 → 9", "folders: files 5000000 → 9000000"],
+                         soak.names_that_grew(before, after))
+
+
+class PoorTest(unittest.TestCase):
+    def test_a_film_that_goes_on_moves_in_the_last_half(self):
+        playing = [(number, "playing", number, "") for number in range(20)]
+        self.assertTrue(poor.moved(playing))
+        waiting = playing[:10] + [(number, "waiting for data", 10, "") for number in range(10, 20)]
+        self.assertFalse(poor.moved(waiting))
+
+
+class RemoteTest(unittest.TestCase):
+    def said(self, line, ask):
+        with mock.patch.object(remote, "shell", return_value=line):
+            return ask()
+
+    def test_the_players_state_and_place(self):
+        old = "  state=PlaybackState {state=3, position=12500, buffered position=0, speed=1.0}"
+        new = "  state=PlaybackState {state=PLAYING(3), position=12500, buffered position=0, speed=1.0}"
+        self.assertEqual((3, 12.5), self.said(old, remote.playing))
+        self.assertEqual((3, 12.5), self.said(new, remote.playing))
+        self.assertEqual((0, -1.0), self.said("", remote.playing))
+
+    def test_what_is_in_front(self):
+        line = ("  topResumedActivity=ActivityRecord{1f u0 app.supernova.player/"
+                "com.archos.mediacenter.video.leanback.MainActivityLeanback t12}")
+        self.assertEqual(("app.supernova.player", "MainActivityLeanback"), self.said(line, remote.front))
+        own = "  topResumedActivity=ActivityRecord{1f u0 com.google.android.tvlauncher/.MainActivity t1}"
+        self.assertEqual(("com.google.android.tvlauncher", "MainActivity"), self.said(own, remote.front))
+
+
+class ExploreTest(unittest.TestCase):
+    def test_a_row_is_told_by_its_tag_and_words(self):
+        now = {"focus": {"tag": "", "type": "LinearLayout", "words": "Subtitles · On", "says": ""}}
+        self.assertEqual("LinearLayout Subtitles · On", explore.name(explore.spot(now)))
+        self.assertEqual("nothing", explore.name(explore.spot({})))
+
+
+class LineTest(unittest.TestCase):
+    """A server that answers each word with 200,000 letters, behind a line."""
+
+    def setUp(self):
+        self.server = socket.socket()
+        self.server.bind(("127.0.0.1", 0))
+        self.server.listen(8)
+        threading.Thread(target=self.serve, daemon=True).start()
+        with socket.socket() as free:
+            free.bind(("127.0.0.1", 0))
+            port = free.getsockname()[1]
+        self.line = network.Line(port, self.server.getsockname()[1])
+
+    def tearDown(self):
+        self.line.go()
+        self.server.close()
+
+    def serve(self):
+        while True:
+            try:
+                end, _ = self.server.accept()
+            except OSError:
+                return
+            threading.Thread(target=self.answer, args=(end,), daemon=True).start()
+
+    @staticmethod
+    def answer(end):
+        try:
+            while end.recv(100):
+                end.sendall(b"x" * 200_000)
+        except OSError:
+            pass
+
+    def read(self, limit=3.0):
+        began, got = time.time(), 0
+        with socket.create_connection(("127.0.0.1", self.line.port), timeout=limit) as end:
+            end.sendall(b"please")
+            while got < 200_000:
+                try:
+                    piece = end.recv(65536)
+                except OSError:
+                    break
+                if not piece:
+                    break
+                got += len(piece)
+        return got, time.time() - began
+
+    def test_it_can_be_slow_cut_hanging_gone_and_back(self):
+        self.assertEqual(200_000, self.read()[0])
+        self.line.speed = 400_000
+        got, took = self.read()
+        self.assertEqual(200_000, got)
+        self.assertGreater(took, 0.3)
+        self.line.speed = 100_000
+        threading.Timer(0.3, self.line.drop).start()
+        self.assertLess(self.read()[0], 200_000)
+        self.line.speed = 0
+        self.line.state = self.line.HANGING
+        self.assertEqual(0, self.read(limit=0.7)[0])
+        self.line.state = self.line.UP
+        self.line.go()
+        with self.assertRaises(OSError):
+            self.read()
+        self.line.back()
+        self.assertEqual(200_000, self.read()[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -22,6 +22,9 @@ jobs:
       checks: ${{ steps.which.outputs.checks }}
       gpus: ${{ steps.which.outputs.gpus }}
       seeds: ${{ steps.which.outputs.seeds }}
+      old: ${{ steps.which.outputs.old }}
+      hours: ${{ steps.which.outputs.hours }}
+      minutes: ${{ steps.which.outputs.minutes }}
     steps:
       - name: Checkout the source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -42,6 +45,10 @@ jobs:
           print('checks=' + json.dumps(request.get('checks', ['walk', 'monkey'])))
           print('seeds=' + ' '.join(str(int(seed)) for seed in request.get('seeds', [1, 2, 3])))
           print('gpus=' + json.dumps(request.get('gpus', ['swangle_indirect'])))
+          # The deep audit (0.161.1): the run whose APK is the version before, and how long to use it or leave it alone
+          print('old=' + str(int(request.get('old_run', 0))))
+          print('hours=' + str(float(request.get('hours', 4))))
+          print('minutes=' + str(int(request.get('minutes', 60))))
           PYRUN
       - name: Java21
         if: steps.which.outputs.build == 'yes'
@@ -130,7 +137,7 @@ jobs:
   emulator:
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: ${{ matrix.check == 'soak' && 355 || 175 }}
     strategy:
       fail-fast: false
       matrix:
@@ -153,6 +160,27 @@ jobs:
           path: apk
           run-id: ${{ needs.apk.outputs.run }}
           github-token: ${{ github.token }}
+      - name: Download the version before
+        if: matrix.check == 'upgrade'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: supernova-debug-x86_64
+          path: old
+          run-id: ${{ needs.apk.outputs.old }}
+          github-token: ${{ github.token }}
+      - name: One throwaway key for both, or Android would refuse the second
+        if: matrix.check == 'upgrade'
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -keystore "$RUNNER_TEMP/throwaway.jks" -storepass throwaway -alias emulator -keyalg RSA \
+            -dname "CN=Emulator only" -validity 2
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for apk in apk old; do
+            "$tools/apksigner" sign --ks "$RUNNER_TEMP/throwaway.jks" \
+              --ks-pass pass:throwaway --out "$apk/signed.apk" "$apk/supernova-debug.apk"
+          done
+          mv apk/signed.apk new.apk
+          mv old/signed.apk apk/supernova-debug.apk
       - name: Make the library
         run: |
           set -euo pipefail
@@ -172,6 +200,34 @@ jobs:
           set -euo pipefail
           python3 tools/health/walk.py --out health --roots file:///storage/emulated/0/Movies/Supernova --videos 75
           tools/health/heaps.sh health
+      - name: Every page with 10,000 films and 50,000 episodes (check 8)
+        if: matrix.check == 'big'
+        run: |
+          python3 tools/health/walk.py --out health --roots file:///storage/emulated/0/Movies/Supernova --videos 75 \
+            --fill 10000,1000,50 --no-heaps
+      - name: Set the library up for the deep audit's checks
+        if: contains(fromJson('["explore", "offline", "cuts", "poor", "soak", "idle"]'), matrix.check)
+        run: |
+          python3 tools/health/walk.py --out health --roots file:///storage/emulated/0/Movies/Supernova --videos 75 \
+            --only-library
+      - name: Every row pressed, with and without a network (checks 12 and 18)
+        if: matrix.check == 'explore' || matrix.check == 'offline'
+        run: python3 tools/health/explore.py --out health ${{ matrix.check == 'offline' && '--offline' || '' }}
+      - name: Ended, killed and unplugged (check 15)
+        if: matrix.check == 'cuts'
+        run: python3 tools/health/cuts.py --out health --share "$RUNNER_TEMP/share"
+      - name: A film over a bad line (check 16)
+        if: matrix.check == 'poor'
+        run: python3 tools/health/poor.py --out health --share "$RUNNER_TEMP/share"
+      - name: Hours of use (checks 7 and 11)
+        if: matrix.check == 'soak'
+        run: python3 tools/health/soak.py --out health --hours ${{ needs.apk.outputs.hours }}
+      - name: Left alone (check 19)
+        if: matrix.check == 'idle'
+        run: python3 tools/health/soak.py --out health --idle ${{ needs.apk.outputs.minutes }}
+      - name: The new version over the one before (check 9)
+        if: matrix.check == 'upgrade'
+        run: python3 tools/health/upgrade.py --out health --new new.apk
       - name: Press random buttons
         if: matrix.check == 'monkey'
         env:
@@ -192,7 +248,7 @@ jobs:
         if: matrix.check == 'startup'
         run: python3 tools/health/startup.py measure --out health
       - name: The report
-        if: always() && (matrix.check == 'walk' || matrix.check == 'monkey')
+        if: always() && matrix.check != 'profile' && matrix.check != 'startup'
         run: |
           mkdir -p health
           timeout 60 adb logcat -d -v threadtime > health/logcat.txt || true
@@ -204,12 +260,12 @@ jobs:
           fi
           python3 tools/health/report.py health | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The report's own limits (0.160.4 item 6)
-        if: always() && matrix.check == 'walk'
+        if: always() && (matrix.check == 'walk' || matrix.check == 'big')
         run: |
           set -euo pipefail
           python3 tools/health/limits.py health | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The pictures, small, in the log
-        if: always() && matrix.check == 'walk'
+        if: always() && matrix.check != 'monkey' && matrix.check != 'profile' && matrix.check != 'startup'
         continue-on-error: true
         run: python3 tools/health/pictures.py health
       - name: Keep the findings

@@ -66,10 +66,12 @@ class Walk:
     def place(self, name):
         """Along the top bar to a place, and wait for its page."""
         self.to_bar(name)
-        for _ in range(len(PLACES)):
-            if focus() == BAR + "home":
+        for _ in range(len(PLACES) + 1):
+            at = focus()
+            if at == BAR + "home":
                 break
-            press("left")
+            # 0.161: the user icon stands left of Home
+            press("right" if at == BAR + "user" else "left")
         for _ in range(PLACES.index(name)):
             before = focus()
             press("right")
@@ -295,6 +297,7 @@ def main():
     parser.add_argument("--videos", type=int, default=0, help="How many videos the scan should find")
     parser.add_argument("--no-heaps", action="store_true")
     parser.add_argument("--only-library", action="store_true", help="Set the library up and stop")
+    parser.add_argument("--fill", help="A huge library on top (check 8): films,shows,episodes of each")
     arguments = parser.parse_args()
     arguments.out.mkdir(parents=True, exist_ok=True)
     report = {"first_start_ms": remote.open_app()}
@@ -302,6 +305,8 @@ def main():
     if arguments.roots:
         print(ask("setup", roots=arguments.roots), flush=True)
         report["library"] = wait_for_library(arguments.videos)
+    if arguments.fill:
+        report["filled"] = fill(arguments.fill)
     if arguments.only_library:
         return
     report["cold_start_ms"] = [remote.open_app() for _ in range(3)]
@@ -317,6 +322,20 @@ def main():
                       findings=remote.from_app("findings", "health-findings.json"))
         report["failures"] = failures(diary(arguments.out / "report.zip"))
         (arguments.out / "walk.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+
+
+def fill(many):
+    """Thousands of titles straight into the library, then users and tags for them once the app has read it again."""
+    filled = remote.job("fill", limit=900, many=many)
+    print("filled:", filled, flush=True)
+    remote.open_app()
+    for _ in range(30):
+        time.sleep(4)
+        people = remote.job("people", limit=300)
+        if not people.get("failed"):
+            break
+    print("people:", people, flush=True)
+    return {"library": filled, "people": people}
 
 
 def wait_for_library(videos, limit=600):

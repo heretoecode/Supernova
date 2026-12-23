@@ -9,7 +9,7 @@ APP = "app.supernova.player"
 PROBE = APP + "/com.archos.mediacenter.video.diagnostics.HealthProbe"
 MAIN = APP + "/com.archos.mediacenter.video.leanback.MainActivityLeanback"
 KEYS = {"up": "DPAD_UP", "down": "DPAD_DOWN", "left": "DPAD_LEFT", "right": "DPAD_RIGHT", "ok": "DPAD_CENTER",
-        "back": "BACK", "menu": "MENU", "play": "MEDIA_PLAY_PAUSE"}
+        "back": "BACK", "menu": "MENU", "play": "MEDIA_PLAY_PAUSE", "home": "HOME"}
 
 
 def adb(*arguments, timeout=60, raw=False):
@@ -39,6 +39,24 @@ def ask(question, **extras):
     if not answer:
         print(f"  {question}: {reply.strip()[-600:]}", flush=True)
     return answer
+
+
+def job(question, limit=600, **extras):
+    """A job too long for one broadcast (0.161.1): asked once, then asked after until it is done."""
+    ask(question, **extras)
+    until = time.time() + limit
+    while time.time() < until:
+        time.sleep(0.7)
+        came = ask("result")
+        if came.get("job") == question and not came.get("running"):
+            return came
+    return {"job": question, "failed": f"no answer in {limit} s"}
+
+
+def words():
+    """Every word on the page in front, and how many rings say "wait"."""
+    now = ask("words")
+    return now.get("words", []), now.get("waiting", 0)
 
 
 def answered(reply):
@@ -116,6 +134,26 @@ def still_there():
 
 def screenshot(path):
     path.write_bytes(adb("exec-out", "screencap -p", raw=True))
+
+
+def front():
+    """The app and page in front: ("app.supernova.player", "MainActivityLeanback")."""
+    line = shell("dumpsys activity activities | grep -m1 topResumedActivity")
+    found = re.search(r" ([\w.]+)/([\w.$]*?)([\w$]+)[ }]", line)
+    return (found.group(1), found.group(3)) if found else ("", "")
+
+
+def open_again():
+    """As the launcher does it: a running app comes to the front as it was, a closed one starts."""
+    shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -n " + MAIN,
+          timeout=120)
+
+
+def playing():
+    """What Android's media session says of the player: state (3 plays, 2 paused, 6 waiting for data), position in s."""
+    line = shell("dumpsys media_session | grep -m1 'state=PlaybackState'")
+    found = re.search(r"state=(?:\w+\()?(\d+)\)?, position=(\d+)", line)
+    return (int(found.group(1)), int(found.group(2)) / 1000) if found else (0, -1.0)
 
 
 def open_app():

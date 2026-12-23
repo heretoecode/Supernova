@@ -29,26 +29,7 @@ INI
 # The emulator takes the key it will trust as it starts: without one there yet, it may never let adb in
 mkdir -p "$HOME/.android"
 [ -f "$HOME/.android/adbkey" ] || adb keygen "$HOME/.android/adbkey"
-adb start-server
-nohup "$ANDROID_HOME/emulator/emulator" -avd shield -no-window -no-audio -no-boot-anim -no-snapshot \
-  -gpu "${GPU:-swangle_indirect}" -accel on -verbose > emulator.log 2>&1 &
-emulator=$!
-seen=no
-for _ in $(seq 100); do
-  adb devices | grep -q "emulator-.*device" && { seen=yes; break; }
-  kill -0 "$emulator" 2> /dev/null || break
-  sleep 3
-done
-if [ "$seen" = no ]; then
-  echo "The emulator did not come up:"
-  tail -80 emulator.log
-  ldd "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless" | grep "not found" || true
-  exit 1
-fi
-for _ in $(seq 120); do
-  [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
-  sleep 3
-done
+"$(dirname "$0")/start.sh"
 adb shell getprop ro.product.cpu.abilist
 adb shell settings put global window_animation_scale 1
 # Room for a whole run of random buttons, so an early crash is still there at the end
