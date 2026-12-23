@@ -26,6 +26,8 @@ public final class ConnectionFigures
 {
     /** Today and the six days before it. */
     static final int DAYS = 7;
+    /** Days kept: the week, and as many again that a wrong clock put ahead of today. */
+    static final int KEPT_DAYS = 2 * DAYS;
     /** A pause this soon after the start or a jump is the film being fetched, not the connection falling behind. */
     static final long SETTLED_MS = 10_000;
     /** Too little read to say how fast a place is. */
@@ -109,7 +111,7 @@ public final class ConnectionFigures
         }
     }
 
-    private final Map<Long, Map<String, Did>> days = new TreeMap<>();
+    private final TreeMap<Long, Map<String, Did>> days = new TreeMap<>();
     private final Map<String, String> lastScan = new TreeMap<>();
     private final AtomicFile file;
     private String playing = "";
@@ -201,6 +203,15 @@ public final class ConnectionFigures
         return Math.floorDiv(utcMs + TimeZone.getDefault().getOffset(utcMs), DAY_MS);
     }
 
+    /**
+     * A day that is more than a week ago. One that hasn't come yet stays: a Shield that lost its power starts years
+     * behind and hears the time a little later, and the whole week would be gone by then (R336).
+     */
+    private static boolean over(long day, long nowUtcMs)
+    {
+        return day <= day(nowUtcMs) - DAYS;
+    }
+
     /** Each place's last 7 days added together. */
     synchronized Map<String, Did> week(long nowUtcMs)
     {
@@ -245,7 +256,7 @@ public final class ConnectionFigures
         if (places == null || !name.matches("\\d{1,9}"))
             return;
         long day = Long.parseLong(name);
-        if (day > day(nowUtcMs) || day <= day(nowUtcMs) - DAYS)
+        if (over(day, nowUtcMs))
             return;
         Iterator<String> each = places.keys();
         while (each.hasNext())
@@ -266,8 +277,9 @@ public final class ConnectionFigures
             if (!read || !changed)
                 return;
             changed = false;
-            long today = day(nowUtcMs);
-            days.keySet().removeIf(day -> day > today || day <= today - DAYS);
+            days.keySet().removeIf(day -> over(day, nowUtcMs));
+            while (days.size() > KEPT_DAYS)
+                days.pollLastEntry();
             text = written().getBytes(StandardCharsets.UTF_8);
         }
         FileOutputStream out = null;
@@ -305,6 +317,11 @@ public final class ConnectionFigures
         {
             throw new IllegalStateException(impossible);
         }
+    }
+
+    synchronized int daysForTest()
+    {
+        return days.size();
     }
 
     private static Object field(Object[] fields, String name)

@@ -151,6 +151,30 @@ public class ConnectionFiguresTest
         assertEquals(0, next.week(NOON + DAY).get("SMB 1").drops());
     }
 
+    /** R336: a Shield that lost its power starts with the clock years behind, until it hears the time. */
+    @Test
+    public void aClockThatStartsYearsBehindKeepsTheWeek()
+    {
+        ConnectionFigures before = figures();
+        stream(before, "SMB 1", "CLOSED", 92, 1, 0, NOON - DAY);
+        before.save(NOON);
+        long behind = NOON - 900 * DAY;
+        ConnectionFigures after = new ConnectionFigures(folder.getRoot());
+        after.read(behind);
+        stream(after, "SMB 1", "CLOSED", 500, 1, 0, behind);
+        after.save(behind);
+        assertEquals("the time has been heard", 92, after.week(NOON).get("SMB 1").speed(), 0.01);
+        assertEquals("and after the next start", 92, figures().week(NOON).get("SMB 1").speed(), 0.01);
+        ConnectionFigures many = new ConnectionFigures(folder.getRoot());
+        many.read(behind);
+        for (int day = 1; day < 40; day++)
+            stream(many, "SMB 1", "CLOSED", 10, 1, 0, behind + day * DAY);
+        many.save(behind);
+        ConnectionFigures kept = new ConnectionFigures(folder.getRoot());
+        kept.read(behind);
+        assertEquals("only so many days that haven't come", ConnectionFigures.KEPT_DAYS, kept.daysForTest());
+    }
+
     @Test
     public void aBrokenFileStartsTheWeekAgain() throws Exception
     {

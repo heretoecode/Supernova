@@ -148,10 +148,10 @@ Shield to show.**
 | The Shield's launcher, Android's question and Play Next, as they really look | — | — | not proven (needs the Shield) |
 | Its part of the diagnostics report | `FeatureReportsTest.theHomeScreenSaysWhatIsThereAndWhatAndroidRefused` | — | not proven (words in the report, no picture; tested) |
 
-## 8. Found by the audit's first reading, fixed before signing (R301 to R335; R326 is in 0.160.6)
+## 8. Found by the audit's first reading, fixed before signing (R301 to R336; R326 is in 0.160.6)
 
 Each test failed on the code as it was and passes on the code as it is, unless its line says otherwise. The findings are
-GitHub issues #134 to #168, one each.
+GitHub issues #134 to #169, one each.
 
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
@@ -186,3 +186,4 @@ GitHub issues #134 to #168, one each.
 | R333 — When Trakt ends the sign-in, Supernova's own question box says so and leads to its own sign-in; a Trakt that is only out of order asks nothing | `TraktSignedOutTest.thePageSaysSoAndLeadsToSupernovasOwnSignIn`, `TraktSignedOutTest.notNowIsRespectedForSixHours`, `TraktSignedOutTest.behindAnotherAppNothingIsAsked`, `OldScreensGone0159Test.removedScreensAreNamedNowhere` | `r333-trakt-signed-out` | done |
 | R334 — Every way into Supernova from another app has a reason, written down; six without one are closed | `OpenDoorsTest.everyWayInHasAReason`, `OpenDoorsTest.nobodyIsOfferedNovasVideoList`, `OpenDoorsTest.nothingButTheRowsPicturesCanBeRead` | — | not proven (a behaviour, no picture; tested) |
 | R335 — Two tests that could fail on a busy machine can't | `R270CardPicturesTest.aCardOnScreenGoesBeforeEverythingLoadedAhead` | — | not proven (a behaviour, no picture; tested) |
+| R336 — A clock that starts years behind keeps the week's network figures | `ConnectionFiguresTest.aClockThatStartsYearsBehindKeepsTheWeek` | — | not proven (a behaviour, no picture; tested) |
