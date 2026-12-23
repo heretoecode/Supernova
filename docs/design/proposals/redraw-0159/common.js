@@ -186,7 +186,80 @@ function speckScript(h) {
     `c.fillRect((r()*1920)|0,(r()*${h})|0,1,1);}})();</script>`;
 }
 
+// Review copies (owner, 23 Dec 2026): with REVIEW=1, frames named in the folder's review.js are drawn again into
+// review/ with numbered amber boxes round what is new and the notes underneath. The clean mock-ups are untouched.
+// review.js: { '<frame name>': { title, intro?, notes: [{ find, note, drop?, box?: [x, y, w, h], up? }] } }.
+const ANNOTATE = `(spec) => {
+  const fr = document.querySelector('.fr');
+  const fb = fr.getBoundingClientRect();
+  const hit = (txt) => {
+    const w = document.createTreeWalker(fr, NodeFilter.SHOW_TEXT);
+    let n;
+    let best = null;
+    while ((n = w.nextNode())) {
+      if (n.textContent.includes(txt)) { best = n.parentElement; break; }
+    }
+    if (!best) {
+      for (const e of fr.querySelectorAll('*')) {
+        if (e.textContent.includes(txt) && e.getBoundingClientRect().height < 300) best = e;
+      }
+    }
+    return best;
+  };
+  const out = [];
+  spec.notes.forEach((n, i) => {
+    let r;
+    if (n.box) {
+      r = { x: n.box[0], y: n.box[1], w: n.box[2], h: n.box[3] };
+    } else {
+      let e = hit(n.find);
+      if (!e) { out.push({ i, miss: n.find }); return; }
+      const lim = n.up === undefined ? 190 : n.up;
+      for (;;) {
+        const p = e.parentElement;
+        if (!p || p === fr) break;
+        const b = p.getBoundingClientRect();
+        if (b.height > lim || b.width > 1830) break;
+        e = p;
+      }
+      const b = e.getBoundingClientRect();
+      r = { x: b.left - fb.left, y: b.top - fb.top, w: b.width, h: b.height };
+    }
+    const c = n.drop ? '#8a8f99' : '#ffb020';
+    const d = document.createElement('div');
+    d.style.cssText = 'position:absolute;z-index:99;pointer-events:none;border:4px solid ' + c + ';border-radius:12px;' +
+      'left:' + (r.x - 6) + 'px;top:' + (r.y - 3) + 'px;width:' + (r.w + 12) + 'px;height:' + (r.h + 6) + 'px;' +
+      (n.drop ? 'background:repeating-linear-gradient(135deg,rgba(20,22,26,.55) 0 14px,rgba(20,22,26,.25) 14px 28px)' : '');
+    const t = document.createElement('div');
+    t.textContent = String(i + 1);
+    t.style.cssText = 'position:absolute;left:-30px;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:24px;background:' + c +
+      ';color:#000;font:700 30px/52px R;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.6)';
+    d.appendChild(t);
+    fr.appendChild(d);
+  });
+  return out;
+}`;
+
+function reviewPanel(spec) {
+  const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const items = spec.notes.map((n, i) => {
+    const c = n.drop ? '#8a8f99' : '#ffb020';
+    const body = n.drop ? `<s>${esc(n.find)}</s> Dropped by you: skip it.` : esc(n.note);
+    return `<div style="display:flex;gap:22px;margin:0 0 22px"><span style="flex:none;width:52px;height:52px;` +
+      `border-radius:26px;background:${c};color:#000;font:700 30px/52px R;text-align:center">${i + 1}</span>` +
+      `<span style="font-size:36px;line-height:50px;color:#fff">${body}</span></div>`;
+  }).join('');
+  const intro = spec.intro ? `<div style="font-size:34px;line-height:48px;color:#C9D3E6;margin:0 0 28px">` +
+    `${esc(spec.intro)}</div>` : '';
+  return `<div class="rev" style="width:1920px;margin:0 2px 2px;padding:44px 60px 28px;background:#0B0D12;` +
+    `border-top:6px solid #ffb020;font-family:R"><div style="font-size:48px;font-weight:700;color:#fff;` +
+    `margin:0 0 20px">${esc(spec.title)}</div>${intro}${items}</div>`;
+}
+
 async function render(outDir, frames) {
+  if (process.env.REVIEW) {
+    return renderReview(outDir, frames);
+  }
   const { chromium } = require('playwright');
   fs.mkdirSync(outDir, { recursive: true });
   const b = await chromium.launch();
@@ -198,6 +271,30 @@ async function render(outDir, frames) {
       `style="height:${h}px">${speckScript(h)}${f.html}</div></div></body></html>`);
     await p.waitForTimeout(150);
     await (await p.$('.wrap')).screenshot({ path: path.join(outDir, `${f.name}.png`) });
+  }
+  await b.close();
+}
+
+async function renderReview(outDir, frames) {
+  const dir = path.dirname(outDir);
+  const specs = require(path.join(dir, 'review.js'));
+  const rdir = path.join(dir, 'review');
+  fs.mkdirSync(rdir, { recursive: true });
+  const { chromium } = require('playwright');
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1924, height: 1084 }, deviceScaleFactor: 1 });
+  for (const f of frames) {
+    const spec = specs[f.name];
+    if (!spec) continue;
+    const h = f.h || 1080;
+    await p.setViewportSize({ width: 1924, height: h + 4 });
+    await p.setContent(`<html><head><style>${css}</style></head><body><div class="wrap"><div class="fr" ` +
+      `style="height:${h}px">${speckScript(h)}${f.html}</div>${reviewPanel(spec)}</div></body></html>`);
+    await p.waitForTimeout(150);
+    const miss = await p.evaluate(`(${ANNOTATE})(${JSON.stringify(spec)})`);
+    miss.forEach((m) => console.log(`  MISSING in ${f.name}: note ${m.i + 1} "${m.miss}"`));
+    const name = spec.file || f.name;
+    await (await p.$('.wrap')).screenshot({ path: path.join(rdir, `${name}.png`) });
   }
   await b.close();
 }
