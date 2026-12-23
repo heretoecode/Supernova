@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
@@ -55,7 +56,8 @@ public final class StreamingAnswers
     });
     private static Helper helper;
     private static Context helperFor;
-    private static boolean flushBooked;
+    /** The write that is booked; null when there is none. */
+    private static ScheduledFuture<?> booked;
     private static boolean migrated;
 
     private StreamingAnswers()
@@ -237,11 +239,18 @@ public final class StreamingAnswers
 
     private static void book(Context context)
     {
-        if (flushBooked)
+        if (booked != null)
             return;
-        flushBooked = true;
         Context app = context.getApplicationContext();
-        WRITER.schedule(() -> flush(app), BATCH_MS, TimeUnit.MILLISECONDS);
+        booked = WRITER.schedule(() -> flush(app), BATCH_MS, TimeUnit.MILLISECONDS);
+    }
+
+    /** The booked write is taken back: its answers are written now, or forgotten. */
+    private static void unbook()
+    {
+        if (booked != null)
+            booked.cancel(false);
+        booked = null;
     }
 
     /** Writes everything waiting in one transaction; returns how many answers it wrote. */
@@ -252,7 +261,7 @@ public final class StreamingAnswers
         Map<Long, Long> corrected;
         synchronized (LOCK)
         {
-            flushBooked = false;
+            unbook();
             answers = new HashMap<>(PENDING);
             missing = new HashMap<>(PENDING_MISSING);
             corrected = new HashMap<>(PENDING_CORRECTED);
@@ -310,6 +319,7 @@ public final class StreamingAnswers
     {
         synchronized (LOCK)
         {
+            unbook();
             PENDING.clear();
             MEMORY.clear();
             PENDING_MISSING.clear();
