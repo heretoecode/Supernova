@@ -530,12 +530,12 @@
     "left_out": [
      {
       "box": [
-       560,
+       400,
        914,
-       220,
+       330,
        34
       ],
-      "why": "the backup's date"
+      "why": "the backup's date, and what follows it"
      }
     ],
     "sha256": "c2dd50c465e96a0e67ff2603a42d39f6267447fba72909867d01b6412f3688e5",
@@ -548,12 +548,12 @@
     "left_out": [
      {
       "box": [
-       560,
+       400,
        914,
-       220,
+       330,
        34
       ],
-      "why": "the backup's date"
+      "why": "the backup's date, and what follows it"
      }
     ],
     "sha256": "74a6bdbbbfa8b1dc64a87712875d75897b737528cccf18763ffb99f8b04080b2",
@@ -697,7 +697,7 @@
      {
       "box": [
        200,
-       635,
+       460,
        240,
        34
       ],
