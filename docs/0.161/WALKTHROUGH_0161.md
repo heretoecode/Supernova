@@ -3,6 +3,20 @@
 What only the Shield can show comes first; then the features page by page, in the app's order. Tick off as you go; a
 photo and a word is enough for anything that looks wrong.
 
+## Already found: no need to write these down
+
+The deep audit began on this version's code while it was being tested. What it has found so far goes into **0.161.1**, which
+follows; if you meet one of these on 0.161, it is known:
+
+- The remote jumps to the top bar: in Files when a list's last title is done, in Search after OK on a genre, a person or
+  a recent search, and on Details when a tab turns out to be empty or you come back from the player.
+- In Files, the remote goes to the first row when the page is drawn again.
+- Home slowly uses more memory while it sits there, and each film leaves a little behind.
+- Big folders and long Library Care lists are slow to open.
+- A corrected match loses its users and tags.
+- No loading ring in the player while a film waits for the network.
+- Still watching? doesn't notice the remote.
+
 ## First: what the tests could not prove
 
 1. **Copies while the TV is off.** Files › Connections › a big film › Copy to this device. Switch the TV off for an hour,

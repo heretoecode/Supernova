@@ -12,8 +12,9 @@ redesigned player.
 
 ## Current version
 
-**0.160.6** (code 1618), signed 23 December 2026: diagnostics, round two. What each APK
-brought: [`docs/0.160/RELEASE_NOTES.md`](docs/0.160/RELEASE_NOTES.md),
+**0.161** (code 1619), signed 23 December 2026: seven new features. What each APK
+brought: [`docs/0.161/RELEASE_NOTES.md`](docs/0.161/RELEASE_NOTES.md),
+[`docs/0.160/RELEASE_NOTES.md`](docs/0.160/RELEASE_NOTES.md),
 [`docs/0.159/RELEASE_NOTES.md`](docs/0.159/RELEASE_NOTES.md) and
 [`docs/0.158/RELEASE_NOTES.md`](docs/0.158/RELEASE_NOTES.md) (one section per version).
 
