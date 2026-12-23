@@ -21,8 +21,20 @@ MODULES = {
     "FileCore": (ROOT.parent / "FileCoreLibrary/test/java",
                  ROOT.parent / "FileCoreLibrary/build/test-results/testReleaseUnitTest"),
 }
+BY_HAND = "a measurement of real servers, given by hand"
+REAL_LIBRARY = "needs a real library, given by hand"
 SKIPS = {
-    "NextListingChildMain.realBlockingListing": "does its work in a program of its own, started by another test",
+    "app": {
+        "NextListingChildMain.realBlockingListing": "does its work in a program of its own, started by another test",
+    },
+    "MediaLib": {
+        "RealDatabasePruningTest.realDatabaseUpgradesCleanlyAndPassesIntegrityCheck": REAL_LIBRARY,
+        "RealDatabasePruningTest.syntheticUsbBacklogIsPrunedAndLeavesDatabaseConsistent": REAL_LIBRARY,
+    },
+    "FileCore": {
+        "SpeedTestTransferTest.compareTransferRates": BY_HAND,
+        "WebdavPropfindBenchmarkTest.compareMinimalPropertiesWithAllprop": BY_HAND,
+    },
 }
 TEST = re.compile(r"@Test\b.*?\bvoid\s+(\w+)\s*\(", re.S)
 COMMENT = re.compile(r"/\*.*?\*/|^\s*//[^\n]*", re.S | re.M)
@@ -54,14 +66,14 @@ def ran(results):
     return found
 
 
-def missing(tests, shared, found):
-    """The written tests nobody ran, each with what became of it."""
+def missing(tests, shared, found, skips=()):
+    """The written tests nobody ran, each with what became of it; `skips` are the ones that may be left out."""
     everywhere = {test for tests_of in found.values() for test, did in tests_of.items() if did}
     gone = []
     for name, wanted in tests.items():
         for test in sorted(wanted):
             did = (test in everywhere or None) if name in shared else found.get(name, {}).get(test)
-            if not did and f"{name}.{test}" not in SKIPS:
+            if not did and f"{name}.{test}" not in skips:
                 gone.append(f"{name}.{test}: " + ("skipped" if did is False else "in no result"))
     return gone
 
@@ -72,7 +84,7 @@ def main():
         if module != "app" and not source.is_dir():
             continue
         tests, shared = written(source)
-        lost = missing(tests, shared, ran(results))
+        lost = missing(tests, shared, ran(results), SKIPS[module])
         print(f"TESTS RUN {module}: {sum(map(len, tests.values())) - len(lost)} of {sum(map(len, tests.values()))}")
         gone += [f"{module} {one}" for one in lost]
     for one in gone:

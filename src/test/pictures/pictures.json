@@ -927,6 +927,15 @@
      },
      {
       "box": [
+       120,
+       362,
+       500,
+       30
+      ],
+      "why": "the pages the version changed"
+     },
+     {
+      "box": [
        690,
        236,
        1200,
