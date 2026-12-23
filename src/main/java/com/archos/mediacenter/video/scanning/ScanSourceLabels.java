@@ -6,7 +6,7 @@ import android.os.Build;
 import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import com.archos.mediacenter.utils.ShortcutDbAdapter;
-import com.archos.mediacenter.video.diagnostics.DiagnosticRedactor;
+import com.archos.mediacenter.video.foundation.ShownName;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -30,7 +30,7 @@ final class ScanSourceLabels
     void remember(String id, String label)
     {
         if (id != null && id.matches("[a-f0-9]{24}") && label != null)
-            supplied.put(id, safe(label));
+            supplied.put(id, ShownName.of(label));
     }
 
     void refresh(Context context) throws Exception
@@ -57,7 +57,7 @@ final class ScanSourceLabels
                                   : volume.getUuid() == null ? ""
                                                              : "/storage/" + volume.getUuid();
                     if (!path.isEmpty())
-                        next.add(new Source("", path, safe(volume.getDescription(context))));
+                        next.add(new Source("", path, ShownName.of(volume.getDescription(context))));
                 }
             }
         }
@@ -84,7 +84,7 @@ final class ScanSourceLabels
             return "Local library";
         String folder = location == null ? "" : location.substring(location.lastIndexOf('/') + 1);
         return (kind == null ? "Source" : kind.toUpperCase(Locale.ROOT)) +
-            (folder.isEmpty() ? "" : " › " + safe(folder));
+            (folder.isEmpty() ? "" : " › " + ShownName.of(folder));
     }
 
     /**
@@ -103,16 +103,10 @@ final class ScanSourceLabels
         if (folder.isEmpty())
             folder = shortcutName == null ? "" : shortcutName.trim();
         if (server.isEmpty())
-            return safe(folder.isEmpty() ? "Source" : folder);
+            return ShownName.of(folder.isEmpty() ? "Source" : folder);
         if (folder.isEmpty() || folder.equalsIgnoreCase(server))
-            return safe(server);
-        return safe(server + " › " + Uri.decode(folder));
-    }
-
-    static String safe(String label)
-    {
-        String clean = DiagnosticRedactor.clean(label).replaceAll("[\\p{Cntrl}]", " ").trim();
-        return clean.length() > 160 ? clean.substring(0, 160) : clean;
+            return ShownName.of(server);
+        return ShownName.of(server + " › " + Uri.decode(folder));
     }
 
     static String id(String uri) throws java.security.NoSuchAlgorithmException

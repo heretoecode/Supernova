@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Pulled out from under it (0.161.1, check 15): the app ended by Android, killed at work, and the plug pulled.
 
-1. "Don't keep activities": each page, away to Android's home screen and back.
+1. "Don't keep activities": each page, away to Android's home screen and back by the list of the apps used last, which
+   is also how the TV wakes: the same page is there again. In the player the film stands where it stood.
 2. The same with the app's process ended while it was away, on each page and in the player.
 3. Killed in the middle of a scan, a backup, users-and-tags writing, a huge library's writing and a copy.
 4. The plug pulled: the emulator itself is killed in the same places and started again.
@@ -23,6 +24,9 @@ from remote import adb, ask, focus, press, settled, shell
 
 ROOTS = "file:///storage/emulated/0/Movies/Supernova"
 BACKUPS = "/sdcard/Supernova"
+#: The pages that open in front of the main one.
+ONWARD = {"Settings": "SettingsActivity", "Search": "VideoSearchActivity", "Details": "VideoDetailsActivity",
+          "The player": "PlayerActivity"}
 
 
 class Cuts:
@@ -72,26 +76,32 @@ class Cuts:
     def away(self, how, ending):
         for name, go in self.places():
             go()
-            before = (remote.front()[1], focus())
+            now, _ = settled()
+            before, page = (remote.front()[1], focus(now)), now.get("page", "")
             play = remote.playing() if name == "The player" else None
+            if before[0] not in ONWARD.get(name, before[0]):
+                self.walk.problem(f"{how}: {name}", f"it was never opened; {before} is in front")
             press("home", pause=3)
             pid = remote.alive()
             if ending:
                 shell("am kill " + remote.APP)
                 time.sleep(2)
             gone = not remote.alive()
-            remote.open_again()
+            back = remote.recent()
+            came = remote.in_front()
             time.sleep(4)
             now, _ = settled()
             after = (remote.front()[1], focus(now))
-            self.note(f"{how}: {name}", before=before, after=after, same=before == after,
-                      ended=gone if ending else pid != remote.alive(),
+            self.note(f"{how}: {name}", before=before, after=after, page=[page, now.get("page", "")],
+                      same=before == after, ended=gone if ending else pid != remote.alive(), tasks=back,
                       **({"player": [play, remote.playing()]} if play else {}))
-            if not now.get("focus"):
-                self.walk.problem(f"{how}: {name}", "nothing has focus after coming back")
-            self.walk.living(f"{how}: {name}")
-            press("back", "back", pause=1)
+            if not came:
+                self.walk.problem(f"{how}: {name}", "it didn't come back with something under the remote")
+            elif before[0] != after[0] or page != now.get("page", ""):
+                self.walk.problem(f"{how}: {name}", f"came back to {after} on {now.get('page', '')}")
+            self.walk.started = remote.alive()
             remote.open_again()
+            remote.in_front()
 
     # ---- cut off at work ----
 

@@ -1286,4 +1286,23 @@ public class SettingsWorkspaceTest {
             "src/main/java/com/archos/mediacenter/video/leanback/settings/SettingsAboutPage.java")), "UTF-8");
         assertFalse("no code drawn while the page is built", source.contains("code.setImageBitmap(qr("));
     }
+
+    /** R346: a visit to About ends when it is left: the window goes on telling only what is on screen. */
+    @Test
+    public void r346AboutIsForgottenOnceLeft() {
+        int told = toldOfTheFocus();
+        for (int visit = 0; visit < 5; visit++) {
+            workspace.open(7, null);
+            layout();
+            assertNotNull(tagged("about.columns"));
+            workspace.open(0, null);
+            layout();
+        }
+        assertEquals(told, toldOfTheFocus());
+    }
+
+    private int toldOfTheFocus() {
+        java.util.List<?> told = ReflectionHelpers.getField(root.getViewTreeObserver(), "mOnGlobalFocusListeners");
+        return told == null ? 0 : told.size();
+    }
 }

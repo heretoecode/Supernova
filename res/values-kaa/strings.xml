@@ -54,7 +54,6 @@
     <string name="preference_display_all_files">Barlıq fayllardı brauzerde kórsetiw</string>
     <string name="info_audio_vbr">VBR</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Videolar joq</string>
     <!-- Media Center -->
     <!-- VideoPlayer -->
     <string name="floating_player_play">Qoyıw</string>
@@ -129,5 +128,4 @@
     <string name="create_new_list">Jańa dizim jaratıw</string>
     <string name="add_to_list">Dizimge qosıw</string>
     <string name="remove_from_list">Dizimnen alıp taslaw</string>
-    <string name="loading">Júklenbekte…</string>
 </resources>

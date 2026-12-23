@@ -4,6 +4,7 @@ import android.content.Context;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import com.archos.mediacenter.video.utils.WhileOnScreen;
 
 /**
  * One hero, one text block (RULES §14d, owner 21 Nov 2026; `home-v3/tv/01`–`05`): the same layout on Home and every
@@ -43,7 +44,8 @@ public final class HeroText
         card.addView(copy, new FrameLayout.LayoutParams(-1, -1));
         // Everything below this spacer is pushed to the foot: the block grows upwards, the buttons stay put.
         copy.addView(new View(context), new LinearLayout.LayoutParams(1, 0, 1));
-        copy.getViewTreeObserver().addOnPreDrawListener(this::placeLabel);
+        // R346: only while the block is on screen, or the window never lets go of a hero that has gone.
+        WhileOnScreen.beforeEachPicture(copy, this::placeLabel);
     }
 
     /**

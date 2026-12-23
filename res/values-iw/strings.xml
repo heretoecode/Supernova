@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">מידע על הקובץ</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">נוספו לאחרונה</string>
-    <string name="recently_played">הופעלו לאחרונה</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">פנימי</string>
     <string name="network_storage">רשת</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">כונן</string>
     <string name="network_shared_folders">תיקיות משותפות (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">כל הסרטים</string>
-    <string name="all_tvshows">כל הסדרות</string>
-    <string name="all_animes">כל סרטי האנימציה</string>
     <string name="all_movies_and_tv_shows">סרטים וסדרות</string>
     <string name="resume">המשך</string>
     <string name="remote_resume">המשך מרוחק</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">כתוביות</string>
     <string name="use_remote_resume">המשך מהנקודה שנשמרה דרך הרשת?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">אין וידאו</string>
     <plurals name="Nmovies">
         <item quantity="one">סרט אחד</item>
         <item quantity="two"><xliff:g id="count">%d</xliff:g> סרטים</item>
@@ -487,7 +481,6 @@
     <string name="remove_from_list">הסר מהרשימה</string>
     <string name="warning_swdec">אזהרה: פענוח בחומרה מושבת!</string>
     <string name="list_title">כותרת רשימה</string>
-    <string name="loading">טוען…</string>
     <string name="refreshrate_failed">קביעת קצב הרענון המבוקש נכשלה</string>
     <string name="enable_sponsor_title">אפשר קישור מתן חסות</string>
     <string name="enable_sponsor_summary">אפשר קישור מתן חסות עבור תרומות: כל תמיכה עוזרת.</string>

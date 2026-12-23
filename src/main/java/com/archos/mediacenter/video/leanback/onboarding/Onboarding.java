@@ -257,7 +257,7 @@ public final class Onboarding
         preferences.edit()
             .putLong(REPORT_FINISHED, System.currentTimeMillis())
             .putBoolean("supernova_onboarding_complete", true)
-            .commit();
+            .apply();
         PreviewAutoScanPolicy.initialise(context);
         PreviewLibraryScan.requestAfterChanges(context);
         if (FileAccess.allowed(context))

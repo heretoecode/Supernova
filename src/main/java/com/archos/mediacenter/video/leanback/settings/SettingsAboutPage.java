@@ -31,6 +31,7 @@ import com.archos.mediacenter.video.leanback.Marquee;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewIcon;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
+import com.archos.mediacenter.video.utils.WhileOnScreen;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
@@ -116,7 +117,7 @@ final class SettingsAboutPage extends LinearLayout
         heading(left, "Credits", "favourite", true);
         leftRow(left, SERVICES, "integrations", "Services", servicesLine());
         leftRow(left, LICENCES, "file", "Open-source licences", "The software inside Supernova");
-        getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> markPath());
+        WhileOnScreen.focusMoves(this, (was, now) -> markPath());
         show(WHATS_NEW);
     }
 

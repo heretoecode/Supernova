@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Відомості про файл</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Недавно додані</string>
-    <string name="recently_played">Недавно відтворені</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Внутрішнє</string>
     <string name="network_storage">Мережа</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Диск</string>
     <string name="network_shared_folders">Спільні теки (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Всі фільми</string>
-    <string name="all_tvshows">Всі серіали</string>
-    <string name="all_animes">Всі мультфільми</string>
     <string name="all_movies_and_tv_shows">Фільми та серіали</string>
     <string name="resume">Продовжити</string>
     <string name="remote_resume">Подовжити перегляд з іншого пристрою</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Субтитри</string>
     <string name="use_remote_resume">Відновити позицію через мережу?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Немає відео</string>
     <plurals name="Nmovies">
         <item quantity="one">1 фільм</item>
         <item quantity="few"><xliff:g id="count">%d</xliff:g> фільми</item>
@@ -483,7 +477,6 @@
     <string name="trakt_force_pull_title">Примусово повторно імпортувати дані з Trakt</string>
     <string name="trakt_force_pull_summary">Одноразово імпортувати з Trakt статус перегляду та позиції продовження перегляду</string>
     <string name="trakt_toast_syncing">Синхронізація з Trakt&#8230;</string>
-    <string name="trakt_account_locked">Обліковий запис Trakt заблоковано. Розблокуйте його на trakt.tv або спробуйте пізніше.</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">Приватний режим</string>
     <string name="private_mode_description">Під час приватного режиму, наступні функції вимкнено:
@@ -546,7 +539,6 @@
     <string name="remove_from_list">Видалити зі списку</string>
     <string name="warning_swdec">Апаратне декодування вимкнено</string>
     <string name="list_title">Назва списку</string>
-    <string name="loading">Завантаження…</string>
     <string name="refreshrate_failed">Не вдалося задати бажану частоту оновлення</string>
     <string name="enable_sponsor_title">Посилання для підтримки Nova</string>
     <string name="enable_sponsor_summary">Перейти за посиланням для пожертвувань: важлива будь-яка допомога проєкту.</string>

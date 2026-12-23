@@ -91,7 +91,9 @@ class HealthCheckTests(unittest.TestCase):
         self.assertEqual(monkey.script(5, 200, 120), monkey.script(5, 200, 120))
         self.assertNotEqual(monkey.script(5, 200, 120), monkey.script(6, 200, 120))
         keys = {line for line in monkey.script(5, 3000, 120).splitlines() if line.startswith("DispatchPress")}
-        self.assertEqual({f"DispatchPress(KEYCODE_{key})" for key in remote.KEYS.values()}, keys)
+        # Every button of the remote but Home, which leaves Supernova
+        pressed = {f"DispatchPress(KEYCODE_{key})" for name, key in remote.KEYS.items() if name != "home"}
+        self.assertEqual(pressed, keys)
 
     def test_only_supernovas_own_crashes_count(self):
         found = monkey.faults(CRASH)

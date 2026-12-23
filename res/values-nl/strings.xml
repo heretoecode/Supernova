@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Bestandsinformatie</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Onlangs toegevoegd</string>
-    <string name="recently_played">Onlangs gespeeld</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Intern</string>
     <string name="network_storage">Netwerk</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Schijf</string>
     <string name="network_shared_folders">Gedeelde mappen (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Alle films</string>
-    <string name="all_tvshows">Alle TV-series</string>
-    <string name="all_animes">Alle animatiefilms</string>
     <string name="all_movies_and_tv_shows">Films en tv-series</string>
     <string name="resume">Hervatten</string>
     <string name="remote_resume">Hervatten op afstand</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Ondertiteling</string>
     <string name="use_remote_resume">Doorgaan vanaf netwerkpositie?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Geen video\'s</string>
     <plurals name="Nmovies">
         <item quantity="one">1 film</item>
         <item quantity="other"><xliff:g id="count">%d</xliff:g> films</item>

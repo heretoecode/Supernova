@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewTreeObserver;
+import com.archos.mediacenter.video.utils.WhileOnScreen;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -54,14 +55,10 @@ public final class DiagnosticTimings
         if (activity.getClass().getSimpleName().equals("MainActivityLeanback"))
             homeStep = "main screen created";
         View decor = activity.getWindow().getDecorView();
-        ViewTreeObserver.OnPreDrawListener[] holder = {null};
-        holder[0] = () -> {
-            decor.getViewTreeObserver().removeOnPreDrawListener(holder[0]);
+        WhileOnScreen.beforeNextPicture(decor, () -> {
             if (windowFirstFrame == 0)
                 windowFirstFrame = SystemClock.uptimeMillis();
-            return true;
-        };
-        decor.getViewTreeObserver().addOnPreDrawListener(holder[0]);
+        });
         // R38 (narrowed, 10 Dec): a delay posted on the window is lost if that window closes first; the main
         // thread's own queue always runs it.
         if (checkPosted)
@@ -168,16 +165,12 @@ public final class DiagnosticTimings
             return;
         long started = SystemClock.uptimeMillis();
         Diagnostics.pageOpened(from, to, started);
-        ViewTreeObserver.OnPreDrawListener[] holder = {null};
-        holder[0] = () -> {
-            page.getViewTreeObserver().removeOnPreDrawListener(holder[0]);
+        WhileOnScreen.beforeNextPicture(page, () -> {
             page.post(() -> Diagnostics.event("page_switch", "from", from, "to", to, "drawn_ms",
                                               SystemClock.uptimeMillis() - started));
             // Step 4 item 11: the page's looks measured once it has settled.
             DiagnosticLooks.checkLater(page, to);
-            return true;
-        };
-        page.getViewTreeObserver().addOnPreDrawListener(holder[0]);
+        });
         page.invalidate();
     }
 
@@ -195,17 +188,13 @@ public final class DiagnosticTimings
             return;
         long now = SystemClock.elapsedRealtime();
         long started = keyAt > 0 && now - keyAt < 2000 ? keyAt : now;
-        ViewTreeObserver.OnPreDrawListener[] holder = {null};
-        holder[0] = () -> {
-            page.getViewTreeObserver().removeOnPreDrawListener(holder[0]);
+        WhileOnScreen.beforeNextPicture(page, () -> {
             long drawn = SystemClock.elapsedRealtime() - started;
             String background = busy(threads());
             String held = heldBy(drawn, background, lastMainWork);
             page.post(() -> Diagnostics.event("files_tab_switch", "from", from, "to", to, "drawn_ms", drawn,
                                               "background", background, "held_by", held));
-            return true;
-        };
-        page.getViewTreeObserver().addOnPreDrawListener(holder[0]);
+        });
         page.invalidate();
     }
 

@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Dosya bilgisi</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Son eklenenler</string>
-    <string name="recently_played">Son oynatılanlar</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Dahili</string>
     <string name="network_storage">Ağ</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Sürücü</string>
     <string name="network_shared_folders">Paylaşılan klasörler (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Tüm filmler</string>
-    <string name="all_tvshows">Tüm TV programları</string>
-    <string name="all_animes">Tüm animasyon filmleri</string>
     <string name="all_movies_and_tv_shows">Filmler ve diziler</string>
     <string name="resume">Devam et</string>
     <string name="remote_resume">Uzaktan devam et</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Alt yazı</string>
     <string name="use_remote_resume">Ağ bağlantısı için konum yenileme işlevi kullanılsın mı?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Video yok</string>
     <plurals name="Nmovies">
         <item quantity="one">1 film</item>
         <item quantity="other"><xliff:g id="count">%d</xliff:g> film</item>
@@ -483,7 +477,6 @@
     <string name="trakt_force_pull_title">Trakt\'tan yeniden içe aktarmayı zorla</string>
     <string name="trakt_force_pull_summary">İzlendi durumunu ve devam etme noktalarını Trakt\'a tek seferlik olarak aktar</string>
     <string name="trakt_toast_syncing">Trakt ile senkronize ediliyor&#8230;</string>
-    <string name="trakt_account_locked">Trakt hesabınız kilitlendi. Kilidi trakt.tv\'den açın veya daha sonra tekrar deneyin.</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">Özel mod</string>
     <string name="private_mode_description">Özel moddayken aşağıdaki özellikler devre dışı bırakılır:\n
@@ -546,7 +539,6 @@
     <string name="remove_from_list">Listeden kaldır</string>
     <string name="warning_swdec">Uyarı: Donanım kod çözme devre dışı!</string>
     <string name="list_title">Liste başlığı</string>
-    <string name="loading">Yükleniyor…</string>
     <string name="refreshrate_failed">İstenen yenileme hızı ayarlanamadı</string>
     <string name="enable_sponsor_title">Nova sponsor bağlantısını etkinleştir</string>
     <string name="enable_sponsor_summary">Bağışlar için sponsor bağlantısını etkinleştirin: Her katkı önemlidir.</string>

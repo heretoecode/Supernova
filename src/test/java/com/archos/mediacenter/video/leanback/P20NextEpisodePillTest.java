@@ -54,8 +54,10 @@ public class P20NextEpisodePillTest {
      */
     @Test
     public void thePillSits22pxAboveTheVisibleTitle() throws Exception {
-        android.content.Context c = RuntimeEnvironment.getApplication();
+        android.app.Activity c = org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup().get();
         android.widget.FrameLayout card = new android.widget.FrameLayout(c);
+        // The pill is put in its place before each picture of the window the hero is in.
+        c.setContentView(card);
         HeroText block = new HeroText(c, card);
         TextView label = NextEpisodeLabel.create(c);
         label.setText("New episode every Sunday");

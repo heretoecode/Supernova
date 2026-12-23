@@ -3,6 +3,7 @@ package com.archos.mediacenter.video.people;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
@@ -18,7 +19,9 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -434,5 +437,34 @@ public final class PeopleTest
         people.giveTo(Set.of(SALT), alex.id, true);
         assertSame(first, PeopleStore.of(app));
         assertTrue(first.isWriteAheadLoggingEnabled());
+    }
+
+    /** R343: Home asks who is watching as it is drawn; by then they have been read on another thread. */
+    @Test
+    public void readWhileSupernovaStarts() throws Exception
+    {
+        People.reread();
+        People.readAhead(app).join(10_000);
+        People read = ReflectionHelpers.getStaticField(People.class, "shared");
+        assertNotNull("read before anybody asks", read);
+        assertSame(read, People.of(app));
+        assertEquals("Alex", read.user(alex.id).name);
+    }
+
+    /** R343: a device too full to open the file still opens Supernova; everybody is there the next time. */
+    @Test
+    public void aFileThatCannotBeOpenedLeavesMe() throws Exception
+    {
+        PeopleStore.of(app).close();
+        File kept = app.getDatabasePath(PeopleStore.DATABASE);
+        File aside = new File(kept.getParentFile(), "aside");
+        assertTrue(kept.renameTo(aside));
+        assertTrue("nothing can be opened there", kept.mkdir());
+        People.reread();
+        assertEquals(List.of("Me"), names(People.of(app).users()));
+        assertEquals("Me", Viewer.now(app).name);
+        assertTrue(kept.delete() && aside.renameTo(kept));
+        People.reread();
+        assertEquals("Alex", People.of(app).user(alex.id).name);
     }
 }

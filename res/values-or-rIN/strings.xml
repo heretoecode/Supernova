@@ -42,7 +42,6 @@
     <!-- The string used in main storage list -->
     <string name="internal_storage">ଅନ୍ତଃସ୍ଥ</string>
     <!-- VIDEO -->
-    <string name="all_movies">ସବୁ ଚଳଚ୍ଚିତ୍ର</string>
     <string name="mark_as_watched">ଦେଖିସାରିଥିବା ପରି ଚିହ୍ନିତ କର</string>
     <string name="mark_as_not_watched">ଦେଖିନଥିବା ପରି ଚିହ୍ନିତ କର</string>
     <!-- for small screens -->

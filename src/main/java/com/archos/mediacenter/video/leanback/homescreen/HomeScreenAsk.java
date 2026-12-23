@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewTreeObserver;
 
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
@@ -39,6 +40,7 @@ final class HomeScreenAsk
     private final View watched;
     private final BiConsumer<Choice, Boolean> answer;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final ViewTreeObserver.OnWindowFocusChangeListener back = this::windowFocus;
     private Choice asking;
 
     /** @param watched something in the window that has the remote while the question is asked */
@@ -48,12 +50,21 @@ final class HomeScreenAsk
         this.watched = watched;
         this.answer = answer;
         app = page.getApplicationContext();
-        watched.getViewTreeObserver().addOnWindowFocusChangeListener(focused -> {
-            if (focused)
-            {
-                answered();
-            }
-        });
+        watched.getViewTreeObserver().addOnWindowFocusChangeListener(back);
+    }
+
+    private void windowFocus(boolean focused)
+    {
+        if (focused)
+        {
+            answered();
+        }
+    }
+
+    /** Nothing more to ask: the window needn't tell this any more (a page's window lives on, a panel's doesn't). */
+    private void done()
+    {
+        watched.getViewTreeObserver().removeOnWindowFocusChangeListener(back);
     }
 
     void about(Choice choice)
@@ -190,6 +201,7 @@ final class HomeScreenAsk
         Choice choice = left.poll();
         if (choice == null)
         {
+            ask.done();
             HomeScreen.settingChanged(page);
             return;
         }

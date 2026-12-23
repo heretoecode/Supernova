@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Agahdariya pelê</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Vê dawiyê lê zêde kir</string>
-    <string name="recently_played">Di van demên dawî de lîstin</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Hundirî</string>
     <string name="network_storage">Tor</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Ajokar</string>
     <string name="network_shared_folders">Peldankên hevbeş (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Hemû fîlm</string>
-    <string name="all_tvshows">Hemî pêşandanên TVyê</string>
-    <string name="all_animes">Hemî fîlimên anîmasyonê</string>
     <string name="all_movies_and_tv_shows">Fîlim û pêşandanên TVyê</string>
     <string name="resume">Berdewam bike</string>
     <string name="remote_resume">Ji nû ve destpêkirin</string>
@@ -78,7 +73,6 @@
     <string name="info_subtitle">Binnivîs</string>
     <string name="use_remote_resume">Cihê ji nû ve avakirina torê bi kar bîne?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Vîdyoyên tune</string>
     <plurals name="Nmovies">
         <item quantity="one">1 fîlim</item>
         <item quantity="other"><xliff:g id="count">%d</xliff:g> fîliman</item>

@@ -34,7 +34,7 @@ import com.archos.mediacenter.video.transfers.NewCopy;
 import com.archos.mediacenter.video.transfers.Transfer;
 import com.archos.mediacenter.video.transfers.Transfers;
 import com.archos.mediaprovider.ArchosMediaCommon;
-import com.archos.mediaprovider.video.VideoOpenHelper;
+import com.archos.mediaprovider.VideoDb;
 import com.archos.mediaprovider.video.VideoStore;
 
 import org.json.JSONArray;
@@ -93,7 +93,7 @@ final class HealthSetUp
             {
                 came = job.run();
             }
-            catch (Exception failed)
+            catch (Exception | OutOfMemoryError failed)
             {
                 put(came, "failed", String.valueOf(failed));
             }
@@ -118,30 +118,47 @@ final class HealthSetUp
 
     // ---- the huge library ------------------------------------------------------------------------------------
 
-    /** Films and shows as a scan of a network folder would leave them, with the made-up library's own pictures. */
+    /**
+     * Films and shows as a scan of a network folder would leave them, with the made-up library's own pictures: through
+     * the app's own database, a few hundred at a time, so whatever else it is doing goes on in between.
+     */
     static JSONObject fill(Context context, int films, int shows, int episodes) throws JSONException
     {
-        try (VideoOpenHelper helper = new VideoOpenHelper(context))
+        SQLiteDatabase library = VideoDb.getHolder(context).get();
+        List<String[]> pictures = pictures(library);
+        for (int from = 1; from <= films; from += 400)
         {
-            SQLiteDatabase library = helper.getWritableDatabase();
-            List<String[]> pictures = pictures(library);
-            library.beginTransaction();
-            try
-            {
-                for (int film = 1; film <= films; film++)
+            int first = from;
+            together(library, () -> {
+                for (int film = first; film <= Math.min(films, first + 399); film++)
                     film(library, film, pictures);
-                for (int show = 1; show <= shows; show++)
+            });
+        }
+        for (int from = 1; from <= shows; from += 8)
+        {
+            int first = from;
+            together(library, () -> {
+                for (int show = first; show <= Math.min(shows, first + 7); show++)
                     show(library, show, episodes, pictures);
-                library.setTransactionSuccessful();
-            }
-            finally
-            {
-                library.endTransaction();
-            }
+            });
         }
         LibraryChanges.apply(context, selection -> selection.include(Uri.parse(BIG)));
         context.getContentResolver().notifyChange(VideoStore.ALL_CONTENT_URI, null);
         return new JSONObject().put("films", films).put("episodes", shows * episodes);
+    }
+
+    private static void together(SQLiteDatabase library, Runnable writing)
+    {
+        library.beginTransactionNonExclusive();
+        try
+        {
+            writing.run();
+            library.setTransactionSuccessful();
+        }
+        finally
+        {
+            library.endTransaction();
+        }
     }
 
     private static List<String[]> pictures(SQLiteDatabase library)

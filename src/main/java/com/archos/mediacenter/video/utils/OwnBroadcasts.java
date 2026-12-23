@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.utils;
 
+import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.IntentFilter;
@@ -23,6 +24,7 @@ public final class OwnBroadcasts
         return context.getPackageName() + OWN_ONLY;
     }
 
+    @SuppressLint("UnspecifiedRegisterReceiverFlag") // below Android 13 there is no flag; the permission does it
     public static void listen(Context context, BroadcastReceiver receiver, IntentFilter filter)
     {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)

@@ -45,6 +45,7 @@ import com.archos.mediacenter.video.streaming.PreviewProviderIcons;
 import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediacenter.video.utils.SubtitleDiscovery;
 import com.archos.mediacenter.video.utils.VideoMetadata;
+import com.archos.mediacenter.video.utils.WhileOnScreen;
 import com.archos.mediascraper.*;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.NetworkPolicy;
@@ -776,14 +777,9 @@ public final class PreviewMoviePage extends ScrollView {
      * just before it is drawn, and again once it is on screen in case the window took it back.
      */
     public void focusInFirstFrame() {
-        getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
-            @Override
-            public boolean onPreDraw() {
-                getViewTreeObserver().removeOnPreDrawListener(this);
-                if (findFocus() == null)
-                    focusPrimary();
-                return true;
-            }
+        WhileOnScreen.beforeNextPicture(this, () -> {
+            if (findFocus() == null)
+                focusPrimary();
         });
         post(() -> {
             if (findFocus() == null)

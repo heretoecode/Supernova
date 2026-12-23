@@ -223,7 +223,8 @@ public final class LibrarySelection
         int here = here().size();
         say(tag, count == 0 ? "Tag titles" : "Tag " + count + (count == 1 ? " title" : " titles"));
         say(all, count > 0 && count == here ? "Untick all" : "Select all");
-        facts.setText("Select mode · " + count + " of " + here + " ticked");
+        String ticked = "Select mode · " + count + " of " + here + " ticked";
+        facts.setText(ticked);
     }
 
     private static void say(TextView button, String words)

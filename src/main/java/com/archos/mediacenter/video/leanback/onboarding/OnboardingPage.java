@@ -27,13 +27,13 @@ import com.archos.mediacenter.video.leanback.settings.BackupRows;
 import com.archos.mediacenter.video.leanback.settings.FolderChooser;
 import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.people.Person;
+import com.archos.mediacenter.video.streaming.StreamingCountries;
 import com.archos.mediacenter.video.streaming.StreamingRepository;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -576,7 +576,7 @@ public final class OnboardingPage extends FrameLayout
         boolean chosen = !country.equals(Locale.getDefault().getCountry());
         views.row(StreamingRepository.COUNTRY, "map-pin", "Where to watch",
                   setWhere(StreamingRepository.COUNTRY, chosen, "From this device"),
-                  views.value(PreviewLanguageIcon.countryCode(country), new Locale("", country).getDisplayCountry()),
+                  views.value(PreviewLanguageIcon.countryCode(country), StreamingCountries.name(country)),
                   chosen ? OnboardingViews.TICK : OnboardingViews.OPENS, this::chooseCountry);
         views.buttonsBelowRows(13);
         boolean anything = OnboardingPlaces.read(context).any();
@@ -594,7 +594,8 @@ public final class OnboardingPage extends FrameLayout
         String code = preferences.getString(key, own);
         boolean chosen = !own.equals(code);
         Map<String, String> choices = VideoPreferencesCommon.subtitleLanguageChoices(getContext());
-        String language = choices.containsKey(code) ? choices.get(code) : new Locale(code).getDisplayLanguage();
+        String language = choices.containsKey(code) ? choices.get(code)
+            : Locale.forLanguageTag(code).getDisplayLanguage();
         views.row(key, icon, name, setWhere(key, chosen, line),
                   views.value(PreviewLanguageIcon.providerCode(code), language),
                   chosen ? OnboardingViews.TICK : OnboardingViews.OPENS, () -> {
@@ -616,13 +617,12 @@ public final class OnboardingPage extends FrameLayout
 
     private void chooseCountry()
     {
-        List<String> codes = new ArrayList<>(java.util.Arrays.asList(Locale.getISOCountries()));
-        codes.sort(Comparator.comparing(code -> new Locale("", code).getDisplayCountry()));
+        List<String> codes = StreamingCountries.codes();
         List<String> names = new ArrayList<>();
         List<String> flags = new ArrayList<>();
         for (String code : codes)
         {
-            names.add(new Locale("", code).getDisplayCountry());
+            names.add(StreamingCountries.name(code));
             flags.add(PreviewLanguageIcon.countryCode(code));
         }
         choose(StreamingRepository.COUNTRY, "Where to watch", codes, names, flags,

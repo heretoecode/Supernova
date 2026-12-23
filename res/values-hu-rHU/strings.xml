@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Fájlinfó</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Mostanában hozzáadva</string>
-    <string name="recently_played">Mostanában lejátszott</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Belső</string>
     <string name="network_storage">Hálózat</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Meghajtó</string>
     <string name="network_shared_folders">Megosztott mappák (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Összes film</string>
-    <string name="all_tvshows">Minden sorozat</string>
-    <string name="all_animes">Az összes animációs film</string>
     <string name="all_movies_and_tv_shows">Filmek és Sorozatok</string>
     <string name="resume">Folytatás</string>
     <string name="remote_resume">Távoli folytatás</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Felirat</string>
     <string name="use_remote_resume">Hálózati folytatás használata?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Nincsenek videók</string>
     <plurals name="Nmovies">
         <item quantity="one">1 film</item>
         <item quantity="other"><xliff:g id="count">%d</xliff:g> film</item>
@@ -529,7 +523,6 @@
     <string name="remove_from_list">Eltávolítás a listából</string>
     <string name="warning_swdec">Figyelem: hardveres dekódolás kikapcsolva!</string>
     <string name="list_title">Lista címe</string>
-    <string name="loading">Betöltés…</string>
     <string name="refreshrate_failed">Hiba a kívánt frissítési érték beállítása közben</string>
     <string name="enable_sponsor_title">Nova támogatói link bekapcsolása</string>
     <string name="enable_sponsor_summary">Támogatói link bekapcsolása adományokhoz: minden hozzájárulás segít.</string>

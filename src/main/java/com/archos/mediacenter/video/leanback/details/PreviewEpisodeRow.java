@@ -2,12 +2,12 @@ package com.archos.mediacenter.video.leanback.details;
 
 import android.app.Activity;
 import android.view.*;
-import android.view.ViewTreeObserver;
 import androidx.recyclerview.widget.*;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
+import com.archos.mediacenter.video.utils.WhileOnScreen;
 import com.archos.mediacenter.video.player.TitleBlockLine;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -238,25 +238,20 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler {
         if (episodes.isEmpty())
             return;
         scrollToPosition(remembered);
-        // Wait for layout, not an arbitrary time delay: off-screen cards do not exist yet.
-        final ViewTreeObserver.OnGlobalLayoutListener listener =
-            new ViewTreeObserver.OnGlobalLayoutListener() {
-                @Override
-                public void onGlobalLayout() {
-                    RecyclerView.ViewHolder holder = findViewHolderForAdapterPosition(remembered);
-                    if (holder != null) {
-                        getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                        holder.itemView.requestFocus();
-                    }
-                }
-            };
+        if (rememberedTakesFocus())
+            return;
+        // Wait for the card itself, not an arbitrary time delay: off-screen cards do not exist yet.
+        WhileOnScreen.beforePictures(this, this::rememberedTakesFocus);
+        requestLayout();
+    }
+
+    /** False while the remembered card isn't made yet. */
+    private boolean rememberedTakesFocus() {
         RecyclerView.ViewHolder holder = findViewHolderForAdapterPosition(remembered);
-        if (holder != null)
-            holder.itemView.requestFocus();
-        else {
-            getViewTreeObserver().addOnGlobalLayoutListener(listener);
-            requestLayout();
-        }
+        if (holder == null)
+            return false;
+        holder.itemView.requestFocus();
+        return true;
     }
 
     @Override

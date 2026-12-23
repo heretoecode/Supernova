@@ -70,6 +70,17 @@ public final class People
         return shared;
     }
 
+    /**
+     * Read while Supernova starts, on a thread of its own (R343): Home asks who is watching as it is drawn, and then
+     * waits for what is left to read at most.
+     */
+    static Thread readAhead(Context context)
+    {
+        Thread reading = new Thread(() -> of(context), "People");
+        reading.start();
+        return reading;
+    }
+
     /** After a restore, and between tests: read again from the store. */
     public static synchronized void reread()
     {
@@ -139,9 +150,26 @@ public final class People
         return !usersOf(title).isEmpty() || !tagsOf(title).isEmpty();
     }
 
+    /** A device too full to open the file doesn't keep Supernova shut: everybody is back once it can be read. */
     private void load()
     {
-        SQLiteDatabase db = PeopleStore.of(context);
+        try
+        {
+            read(PeopleStore.of(context));
+        }
+        catch (SQLiteException unreadable)
+        {
+            Diagnostics.error("people_not_read", unreadable);
+        }
+        if (users.isEmpty())
+        {
+            users.put(Person.FIRST, new Person(Person.FIRST, Person.PERSON, "Me", Person.PERSON_ICON,
+                                               Collections.emptySet()));
+        }
+    }
+
+    private void read(SQLiteDatabase db)
+    {
         Map<Long, Set<Long>> members = new HashMap<>();
         each(db, "SELECT in_group, person FROM members ORDER BY rowid",
              row -> members.computeIfAbsent(row.getLong(0), k -> new LinkedHashSet<>()).add(row.getLong(1)));

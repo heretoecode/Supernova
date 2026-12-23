@@ -34,6 +34,7 @@ import com.archos.mediacenter.video.leanback.StandardSwitchDrawable;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
 import com.archos.mediacenter.video.player.SegmentSkippingPolicy;
 import com.archos.mediacenter.video.utils.SubtitleDiscovery;
+import com.archos.mediacenter.video.utils.WhileOnScreen;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
 import com.archos.mediaprovider.video.NetworkScannerUtil;
 import java.lang.ref.WeakReference;
@@ -1544,14 +1545,7 @@ public final class PreviewSettings {
             }
         };
         child.post(reveal);
-        child.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-            @Override
-            public void onGlobalLayout() {
-                if (child.getViewTreeObserver().isAlive())
-                    child.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                child.post(reveal);
-            }
-        });
+        WhileOnScreen.beforeNextPicture(child, () -> child.post(reveal));
     }
 
     private static TextView sidebarButton(Context c, String name, boolean child) {

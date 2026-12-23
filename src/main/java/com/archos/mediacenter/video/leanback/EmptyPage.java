@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.text.Layout;
 import android.view.Gravity;
@@ -114,6 +115,7 @@ final class EmptyPage
         }
     }
 
+    @SuppressLint("WrongConstant") // Layout's own name for it, there on every Android; lint asks for a newer one
     private static void words(LinearLayout box, String words, int size, int colour, int above, int below)
     {
         TextView view = new TextView(box.getContext());

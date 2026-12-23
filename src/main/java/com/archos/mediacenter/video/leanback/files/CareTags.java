@@ -243,17 +243,15 @@ final class CareTags
             return;
         }
         SimpleDateFormat day = new SimpleDateFormat("d MMM", Locale.UK);
-        for (Entry entry : FileRows.shown(untagged))
-        {
+        rows.list(column, untagged, Entry::key, (list, entry) -> {
             boolean show = entry.media instanceof Tvshow;
             String line = (show ? "TV show" : (entry.year() > 0 ? entry.year() + " · " : "") + "Movie") + " · added "
                 + day.format(new Date(TimeUnit.SECONDS.toMillis(entry.added)));
             FileRows.Action tag = new FileRows.Action("Tags", TagsList.ICON, () -> TagsList.forAll(
                 context, Collections.singletonList(Titles.of(entry)), host::redraw));
-            rows.actionRow(column, show ? "tv" : "film", PreviewPages.displayName(entry), line, null,
+            rows.actionRow(list, show ? "tv" : "film", PreviewPages.displayName(entry), line, null,
                            Collections.singletonList(tag), false);
-        }
-        rows.more(column, untagged);
+        });
     }
 
     private static String count(int count, String what)
@@ -294,8 +292,7 @@ final class CareTags
         if (!titles.isEmpty())
         {
             rows.heading(column, "Titles", "sparkle", true);
-            FileRows.shown(titles).forEach(one -> title(column, one));
-            rows.more(column, titles);
+            rows.list(column, titles, one -> one.title.title, this::title);
         }
         rows.foot(column, "Nothing is tagged until you press; a skipped suggestion doesn't come back. Folder rules you set "
             + "apply on their own.");

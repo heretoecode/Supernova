@@ -1640,7 +1640,9 @@ public final class PreviewSearch extends LinearLayout {
 
     /** Shows what a search found (main thread): results, the streaming group, or the nothing-found panel. */
     void present(List<Result> found, String value, String message, int request) {
-        boolean focusResults = results.hasFocus();
+        // R342: the genre, person or recent search just pressed goes as its results come; so does the remote (`tv/11`).
+        boolean pressed = guidancePanel.hasFocus();
+        boolean focusResults = results.hasFocus() || pressed;
         int previous = items.size();
         items.clear();
         items.addAll(found);
@@ -1649,8 +1651,12 @@ public final class PreviewSearch extends LinearLayout {
         // No filter chips on the 0.158 Search (page sheet): one list, library first.
         filters.setVisibility(GONE);
         loadStreaming(found, request);
-        guidancePanel.setVisibility(GONE);
         setFilter(filter);
+        if (pressed && visible().isEmpty())
+            keyboard.focusLastKey();
+        else if (pressed)
+            results.requestFocus();
+        guidancePanel.setVisibility(GONE);
         Diagnostics.uiRebuild(results, "search.results", "query_result", previous, items.size(), false);
         updateStatus(message);
         // Coming back from Details restores the same query, filter and row (approved search/06).

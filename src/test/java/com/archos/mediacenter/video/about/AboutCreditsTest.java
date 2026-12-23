@@ -153,12 +153,12 @@ public class AboutCreditsTest
     {
         JSONObject history = json("assets/foundation/release-history.json");
         assertEquals("0.161", history.getJSONObject("current").getString("version"));
-        assertEquals("docs/0.160/", history.getJSONObject("current").getString("documentation"));
+        assertEquals("docs/0.161/", history.getJSONObject("current").getString("documentation"));
         JSONObject previous = history.getJSONArray("history").getJSONObject(0);
-        assertEquals("0.159", previous.getString("version"));
-        assertEquals("docs/0.159/", previous.getString("documentation"));
+        assertEquals("0.160", previous.getString("version"));
+        assertEquals("docs/0.160/", previous.getString("documentation"));
         assertTrue(Files.isDirectory(Path.of(previous.getString("documentation"))));
-        assertTrue(Files.isDirectory(Path.of("docs/0.158/")));
+        assertTrue(Files.isDirectory(Path.of("docs/0.159/")));
     }
 
     /** P119 (owner, 11 Dec): What's New starts at 0.133; 0.1 to 0.132 said nothing and are gone. */
@@ -172,7 +172,7 @@ public class AboutCreditsTest
             String version = versions.getJSONObject(i).getString("version");
             assertTrue(version + " is 0.133 or later", Integer.parseInt(version.split("\\.")[1]) >= 133);
         }
-        assertEquals(27, versions.length());
+        assertEquals(28, versions.length());
     }
 
     @Test

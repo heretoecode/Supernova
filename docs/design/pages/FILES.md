@@ -159,7 +159,9 @@ and backup-nas.local found on the network; empty folders; long file and title na
   1 folder held back", pill Finished / Failed (second line soft red, with the reason) / Stopped; then **Show all
   scans** ("The last ten").
 - **Every problem list has a "this is fine" answer** beside its fix; an item answered either way leaves the list and
-  its count:
+  its count. **The remote goes to the next item** (after the last, to the one before it; with none left, to the open
+  tab), never back to the top; an item that stays keeps the remote on its button (0.161.1, R341, R344). The same goes
+  for every page of Files that is drawn again, e.g. Turn off on a connection, and for Back from Fix match:
 
 | List | Second line of each item | Buttons on the focused item |
 | --- | --- | --- |
