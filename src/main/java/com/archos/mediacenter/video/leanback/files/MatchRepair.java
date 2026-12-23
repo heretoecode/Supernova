@@ -7,6 +7,7 @@ import android.database.Cursor;
 import android.net.Uri;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.people.Rematch;
 import com.archos.mediaprovider.video.PersonalVideoActions;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediascraper.BaseTags;
@@ -258,7 +259,8 @@ public final class MatchRepair
                 @Override public boolean save()
                 {
                     tag.setVideoId(title.id());
-                    return PersonalVideoActions.saveIfMatchable(context, title.id(), tag) >= 0;
+                    return Rematch.save(context, title.id(),
+                                        () -> PersonalVideoActions.saveIfMatchable(context, title.id(), tag) >= 0);
                 }
             };
         };
@@ -286,6 +288,11 @@ public final class MatchRepair
             }
 
             @Override public boolean restore(Title title, Object snapshot)
+            {
+                return Rematch.save(context, title.id(), () -> putBack(title, snapshot));
+            }
+
+            private boolean putBack(Title title, Object snapshot)
             {
                 if (snapshot instanceof BaseTags)
                 {

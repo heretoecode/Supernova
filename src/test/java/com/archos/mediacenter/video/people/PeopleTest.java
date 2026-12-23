@@ -328,7 +328,7 @@ public final class PeopleTest
         people.giveTo(Set.of(SALT), alex.id, true);
         people.tag(Set.of(SALT), classics.id, true);
         people.giveTo(Set.of(TIDE), me.id, true);
-        people.renamed(SALT, TIDE);
+        people.renamed(SALT, TIDE, false);
         assertEquals(Set.of(alex.id, me.id), again().usersOf(TIDE));
         assertEquals(Set.of(classics.id), again().tagsOf(TIDE));
         People.of(app).moved(Map.of(TIDE, LIGHTS));

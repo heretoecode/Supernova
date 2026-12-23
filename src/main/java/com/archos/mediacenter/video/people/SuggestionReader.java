@@ -9,7 +9,6 @@ import android.os.Process;
 
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
-import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewGenres;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;

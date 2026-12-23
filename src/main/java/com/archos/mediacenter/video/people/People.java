@@ -44,6 +44,9 @@ public final class People
     private final Map<Long, FolderRule> rules = new LinkedHashMap<>();
     private final Map<Long, Set<String>> ruleTitles = new HashMap<>();
     private final Map<String, Set<String>> skipped = new HashMap<>();
+    /** The matched files whose old names have been looked for (UserViews), and the state that was true of. */
+    Set<Long> followed = Collections.emptySet();
+    int followedAt;
 
     /**
      * Counts changes, so what is made from users and tags is made again only after one. It goes on counting after a
@@ -129,20 +132,25 @@ public final class People
         return false;
     }
 
-    /** True when something without a match was given a user or a tag. */
+    /** True when something without a match was given a user or a tag, by hand or by its folder. */
     synchronized boolean anyUnmatched()
     {
         for (Map<String, Set<Long>> where : List.of(titleUsers, titleTags))
         {
             for (Map.Entry<String, Set<Long>> title : where.entrySet())
             {
-                if (!title.getValue().isEmpty() && !title.getKey().startsWith("tmdb:"))
+                if (!title.getValue().isEmpty() && unmatched(title.getKey()))
                 {
                     return true;
                 }
             }
         }
-        return false;
+        return ruleTitles.values().stream().flatMap(Set::stream).anyMatch(People::unmatched);
+    }
+
+    private static boolean unmatched(String title)
+    {
+        return !title.startsWith("tmdb:");
     }
 
     synchronized boolean has(String title)
@@ -222,6 +230,14 @@ public final class People
     /** A device with no room left never closes the app: the change then lasts until Supernova is closed. */
     private void write(Change change)
     {
+        note(change);
+        version = CHANGES.incrementAndGet();
+        tell();
+    }
+
+    /** Written without a word to the pages: nothing they show is different. */
+    private void note(Change change)
+    {
         try
         {
             commit(change);
@@ -230,8 +246,6 @@ public final class People
         {
             Diagnostics.error("people_not_written", noRoom);
         }
-        version = CHANGES.incrementAndGet();
-        tell();
     }
 
     /** All of a change, or none of it. */
@@ -754,16 +768,6 @@ public final class People
         put(Collections.emptyMap(), changed);
     }
 
-    private void putUsers(String title, Set<Long> owners)
-    {
-        put(Collections.singletonMap(title, owners), Collections.emptyMap());
-    }
-
-    private void putTags(String title, Set<Long> has)
-    {
-        put(Collections.emptyMap(), Collections.singletonMap(title, has));
-    }
-
     /** However many titles, one write: all of it, or none. */
     private void put(Map<String, Set<Long>> owners, Map<String, Set<Long>> has)
     {
@@ -771,10 +775,18 @@ public final class People
         {
             return;
         }
-        write(db -> {
-            owners.forEach((title, ids) -> put(db, "title_users", "user", title, ids));
-            has.forEach((title, ids) -> put(db, "title_tags", "tag", title, ids));
-        });
+        write(db -> put(db, owners, has));
+        keepInMind(owners, has);
+    }
+
+    private static void put(SQLiteDatabase db, Map<String, Set<Long>> owners, Map<String, Set<Long>> has)
+    {
+        owners.forEach((title, ids) -> put(db, "title_users", "user", title, ids));
+        has.forEach((title, ids) -> put(db, "title_tags", "tag", title, ids));
+    }
+
+    private void keepInMind(Map<String, Set<Long>> owners, Map<String, Set<Long>> has)
+    {
         owners.forEach((title, ids) -> titleUsers.put(title, new LinkedHashSet<>(ids)));
         has.forEach((title, ids) -> titleTags.put(title, new LinkedHashSet<>(ids)));
     }
@@ -832,25 +844,13 @@ public final class People
         put(kept.users, kept.tags);
     }
 
-    /** Fix match gave a title another name: its users and tags go with it. */
-    public synchronized void renamed(String before, String after)
+    /**
+     * A match was corrected (R349): whose the title is, its tags, what its folders gave it and the suggestions it
+     * turned down go with it to its new name. The old name keeps its own while another file still has it.
+     */
+    synchronized void renamed(String before, String after, boolean stays)
     {
-        if (before == null || after == null || before.equals(after))
-        {
-            return;
-        }
-        Set<Long> owners = usersOf(before);
-        Set<Long> has = tagsOf(before);
-        if (!owners.isEmpty())
-        {
-            owners.addAll(usersOf(after));
-            putUsers(after, owners);
-        }
-        if (!has.isEmpty())
-        {
-            has.addAll(tagsOf(after));
-            putTags(after, has);
-        }
+        handOver(Map.of(before, after), stays ? Set.of(before) : Collections.emptySet());
     }
 
     /**
@@ -859,24 +859,100 @@ public final class People
      */
     synchronized void moved(Map<String, String> matched)
     {
-        Map<String, Set<Long>> owners = new LinkedHashMap<>();
-        Map<String, Set<Long>> has = new LinkedHashMap<>();
-        matched.forEach((before, after) -> {
-            move(titleUsers, before, after, owners);
-            move(titleTags, before, after, has);
-        });
-        put(owners, has);
+        handOver(matched, Collections.emptySet());
     }
 
-    private static void move(Map<String, Set<Long>> where, String before, String after, Map<String, Set<Long>> to)
+    private void handOver(Map<String, String> names, Set<String> staying)
+    {
+        if (names.isEmpty())
+        {
+            return;
+        }
+        Map<String, Set<Long>> owners = new LinkedHashMap<>();
+        Map<String, Set<Long>> has = new LinkedHashMap<>();
+        names.forEach((before, after) -> {
+            boolean stays = staying.contains(before);
+            hand(titleUsers, before, after, stays, owners);
+            hand(titleTags, before, after, stays, has);
+        });
+        Change change = db -> {
+            put(db, owners, has);
+            names.forEach((before, after) -> remember(db, before, after, staying.contains(before)));
+        };
+        if (owners.isEmpty() && has.isEmpty())
+        {
+            note(change);
+        }
+        else
+        {
+            write(change);
+        }
+        keepInMind(owners, has);
+        names.forEach((before, after) -> remember(before, after, staying.contains(before)));
+    }
+
+    private static void hand(Map<String, Set<Long>> where, String before, String after, boolean stays,
+                             Map<String, Set<Long>> to)
     {
         Set<Long> given = where.getOrDefault(before, Collections.emptySet());
-        if (!given.isEmpty())
+        if (given.isEmpty())
         {
-            to.computeIfAbsent(after, k -> new LinkedHashSet<>(where.getOrDefault(k, Collections.emptySet())))
-                .addAll(given);
+            return;
+        }
+        to.computeIfAbsent(after, k -> new LinkedHashSet<>(where.getOrDefault(k, Collections.emptySet())))
+            .addAll(given);
+        if (!stays)
+        {
             to.put(before, Collections.emptySet());
         }
+    }
+
+    /** One taken off by hand stays off, and one turned down stays turned down, under the new name too. */
+    private static void remember(SQLiteDatabase db, String before, String after, boolean stays)
+    {
+        Object[] both = {after, before};
+        db.execSQL("INSERT OR IGNORE INTO rule_titles (rule, title) SELECT rule, ? FROM rule_titles WHERE title=?",
+                   both);
+        db.execSQL("INSERT OR IGNORE INTO skipped (title, what) SELECT ?, what FROM skipped WHERE title=?", both);
+        if (!stays)
+        {
+            db.delete("rule_titles", "title=?", new String[] {before});
+            db.delete("skipped", "title=?", new String[] {before});
+        }
+    }
+
+    private void remember(String before, String after, boolean stays)
+    {
+        for (Set<String> given : ruleTitles.values())
+        {
+            if (stays ? given.contains(before) : given.remove(before))
+            {
+                given.add(after);
+            }
+        }
+        Set<String> down = stays ? skipped.get(before) : skipped.remove(before);
+        if (down != null)
+        {
+            skipped.computeIfAbsent(after, k -> new HashSet<>()).addAll(down);
+        }
+    }
+
+    /** True when this title was ever given anything, or turned a suggestion down. */
+    synchronized boolean knows(String title)
+    {
+        return has(title) || skipped.containsKey(title) || givenByARule(title);
+    }
+
+    private boolean givenByARule(String title)
+    {
+        for (Set<String> given : ruleTitles.values())
+        {
+            if (given.contains(title))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Folder rules.
@@ -968,8 +1044,7 @@ public final class People
         };
         if (changed.isEmpty())
         {
-            // Nothing a page shows is different.
-            commit(change);
+            note(change);
         }
         else
         {

@@ -34,6 +34,8 @@ import android.widget.Toast;
 import com.archos.mediacenter.utils.trakt.TraktService;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.PreviewHomeRows;
+import com.archos.mediacenter.video.metadata.ForgivingMatchSearch;
+import com.archos.mediacenter.video.people.Rematch;
 import com.archos.mediacenter.video.ui.NovaProgressDialog;
 import com.archos.mediacenter.video.utils.DirectShowLookup;
 import com.archos.mediacenter.video.utils.backup.MediaMatchManualChanges;
@@ -53,6 +55,7 @@ import com.archos.mediascraper.ShowTags;
 import com.archos.mediascraper.TagsFactory;
 import com.archos.mediascraper.preprocess.SearchInfo;
 import com.archos.mediascraper.preprocess.SearchPreprocessor;
+import com.archos.mediascraper.preprocess.TvShowSearchInfo;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -189,6 +192,26 @@ public class FixMatchShowFragment extends FixMatchFragment {
         }
         mSearchInfo.setUserInput(text+ " S1E1");
         // search for param + " S1E1" so we get show results only, filename is ignored but has to be != null
+        ScrapeSearchResult found = mScraper.getAllMatches(mSearchInfo);
+        return foundNothing(found) ? meant(text, found) : found;
+    }
+
+    /** RULES §15: nothing under the words as typed, so the show that was meant is looked for in the same way. */
+    private ScrapeSearchResult meant(String text, ScrapeSearchResult nothing) {
+        SearchInfo asked = SearchPreprocessor.instance().reParseInfo(mSearchInfo);
+        boolean number = ForgivingMatchSearch.isNumber(text);
+        String words = !number && asked instanceof TvShowSearchInfo ? ((TvShowSearchInfo) asked).getShowName() : text;
+        MeantTitle meant = MeantTitle.by(words, "tv", meantFrom);
+        if (meant == null)
+            return nothing;
+        if (number) {
+            try {
+                return DirectShowLookup.find(requireContext().getApplicationContext(), String.valueOf(meant.tmdb));
+            } catch (Exception failed) {
+                return new ScrapeSearchResult(new ArrayList<>(), false, ScrapeStatus.ERROR, failed);
+            }
+        }
+        mSearchInfo.setUserInput(meant.title + " S1E1");
         return mScraper.getAllMatches(mSearchInfo);
     }
 
@@ -439,6 +462,7 @@ public class FixMatchShowFragment extends FixMatchFragment {
                 log.warn("Manual matching protection unavailable", unavailable);
                 return null;
             }
+            Rematch rematch = new Rematch(mContext, manualOwners);
             final long newShowId = newShow.save(mContext, 0); // second argument is not used in case of ShowTags
             if(newShowId<=0)return null;
             newShow.setId(newShowId);
@@ -485,6 +509,7 @@ public class FixMatchShowFragment extends FixMatchFragment {
                     return null;
                 }
             }
+            rematch.saved();
             PreviewHomeRows.reconcileShowIdentity(mContext,mShowId,newShowId);
             TraktService.onNewVideo(mContext);
             log.info("saving in the end:" + t.step() + " thats:" + t.total());

@@ -19,7 +19,8 @@ One small database of its own (`PeopleStore`), read once into memory (`People`) 
 
 **Titles are named by what they are**, never by a library row: `tmdb:movie:42`, `tmdb:tv:500` (the whole show), or a
 fingerprint of the file for one without a match. A rescan, a new drive or a restore forgets nothing. A file that is
-matched later takes its users and tags along (`UserViews.afterRead`, `People.renamed`).
+matched later takes its users and tags along (`UserViews.follow`, `People.moved`), and so does one whose match is
+corrected (0.161.1: `Rematch`, which every way of changing a match goes through).
 
 **A deleted user's number is never used again**, so nothing they left behind can become somebody else's.
 
