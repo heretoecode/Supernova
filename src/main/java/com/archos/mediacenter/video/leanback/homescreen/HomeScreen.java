@@ -331,11 +331,16 @@ public final class HomeScreen
      */
     public static void closing(Activity page)
     {
-        Intent intent = page.getIntent();
-        if (intent != null && intent.getBooleanExtra(HomeScreenOpen.FROM_HERE, false)
-            && !page.isChangingConfigurations())
+        if (opened(page) && !page.isChangingConfigurations())
         {
             page.moveTaskToBack(true);
         }
+    }
+
+    /** Whether this page was opened from the home screen, so nothing of Supernova is behind it. */
+    public static boolean opened(Activity page)
+    {
+        Intent intent = page.getIntent();
+        return intent != null && intent.getBooleanExtra(HomeScreenOpen.FROM_HERE, false);
     }
 }

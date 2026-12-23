@@ -1,6 +1,8 @@
 package com.archos.mediacenter.video.leanback.search;
 
 import android.app.Activity;
+import com.archos.mediacenter.video.data.LibraryChanges;
+import com.archos.mediacenter.video.data.LibraryNews;
 import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.leanback.TvLayout;
@@ -30,6 +32,7 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
 import com.archos.mediacenter.video.leanback.people.WhoseLine;
 import com.archos.mediacenter.video.people.Titles;
+import com.archos.mediacenter.video.utils.WhileOnScreen;
 import java.lang.ref.WeakReference;
 import java.util.*;
 import java.util.concurrent.*;
@@ -70,6 +73,13 @@ public final class PreviewSearch extends LinearLayout {
     private boolean restoring;
     private Parcelable scrollState;
     private Runnable pending;
+    /** The search whose results show, and which library they were found in, and when. */
+    private int foundFor = -1;
+    private int foundIn = -1;
+    private long foundAt;
+    private final LibraryNews news;
+    /** A title was removed or deleted, here or on its Details page on top: its row goes at once. */
+    private final Runnable departed = this::withoutTheDeparted;
     private String detailsFocusToken = "";
     private WeakReference<View> detailsOpener = new WeakReference<>(null);
     private boolean detailsWindowAway;
@@ -173,6 +183,7 @@ public final class PreviewSearch extends LinearLayout {
         Diagnostics.uiState("search", "results", "list", "none", "none", 0);
         this.activity = activity;
         this.mode = mode;
+        news = new LibraryNews(activity, this::libraryChanged);
         setOrientation(VERTICAL);
         setPadding(TvLayout.sideMargin(getContext()), dp(8), TvLayout.sideMargin(getContext()), dp(14));
         setBackgroundColor(Color.TRANSPARENT);
@@ -768,7 +779,7 @@ public final class PreviewSearch extends LinearLayout {
         bindRecent();
         bindLanding();
         keyboard.focusLastKey();
-        UndoNotice.show(activity, "Search history cleared", () -> {
+        UndoNotice.show(activity, "history", "Recent searches cleared", () -> {
             androidx.preference.PreferenceManager.getDefaultSharedPreferences(activity).edit()
                 .putString(RECENT_KEY, saved).apply();
             bindRecent();
@@ -984,7 +995,7 @@ public final class PreviewSearch extends LinearLayout {
         Map<String, Integer> counts = new HashMap<>();
         for (String group : new String[] {FILMS, SHOWS, EPISODES, PEOPLE, STREAM})
             for (Result result : items) {
-                if (!group.equals(result.group()))
+                if (!group.equals(result.group()) || !here(result))
                     continue;
                 if (!ALL.equals(filter) && !filter.equals(group))
                     continue;
@@ -1357,7 +1368,7 @@ public final class PreviewSearch extends LinearLayout {
                 Diagnostics.error("search_worker_failed", failure);
                 Diagnostics.finishOperation(operation, "search", started);
                 main.post(() -> {
-                    if (request != generation || !isAttachedToWindow())
+                    if (request != generation || !isAttachedToWindow() || request == foundFor)
                         return;
                     present(new ArrayList<>(), value, "Library search is temporarily unavailable", request);
                 });
@@ -1380,6 +1391,8 @@ public final class PreviewSearch extends LinearLayout {
                                CancellationSignal signal, Context app, LibraryRead series) {
         // R11: the library is read and cleaned once into a prepared index, kept until the library changes.
         SearchIndex.watch(app);
+        int library = LibraryChanges.version();
+        long read = SystemClock.elapsedRealtime();
         boolean wantShows = mode != VideoSearchActivity.SEARCH_MODE_MOVIE
                             && mode != VideoSearchActivity.SEARCH_MODE_NON_SCRAPED;
         long readStart = SystemClock.elapsedRealtime();
@@ -1434,8 +1447,10 @@ public final class PreviewSearch extends LinearLayout {
                           "read_ms", rankStart - readStart, "rank_ms", sortStart - rankStart,
                           "sort_ms", done - sortStart, "index", cached ? "kept" : "built");
         main.post(() -> {
-            if (request != generation || !isAttachedToWindow())
+            if (request != generation || !isAttachedToWindow() || request == foundFor && message != null)
                 return;
+            foundIn = library;
+            foundAt = read;
             present(found, value, message, request);
         });
     }
@@ -1642,13 +1657,18 @@ public final class PreviewSearch extends LinearLayout {
         boolean pressed = guidancePanel.hasFocus();
         boolean focusResults = results.hasFocus() || pressed;
         int previous = items.size();
-        items.clear();
-        items.addAll(found);
+        int row = rowOf(selectedId);
+        // The library has changed since: found again for the same words, and what streams stays as it is.
+        boolean again = request == foundFor;
+        foundFor = request;
+        items.removeIf(old -> !again || old.stream == null && !old.loading);
+        items.addAll(0, found);
         lastQuery = value;
         results.setVisibility(items.isEmpty() ? GONE : VISIBLE);
         // No filter chips on the 0.158 Search (page sheet): one list, library first.
         filters.setVisibility(GONE);
-        loadStreaming(found, request);
+        if (!again)
+            loadStreaming(found, request);
         setFilter(filter);
         if (pressed && visible().isEmpty())
             keyboard.focusLastKey();
@@ -1658,28 +1678,68 @@ public final class PreviewSearch extends LinearLayout {
         Diagnostics.uiRebuild(results, "search.results", "query_result", previous, items.size(), false);
         updateStatus(message);
         // Coming back from Details restores the same query, filter and row (approved search/06).
-        int position = 0;
-        List<Result> shown = visible();
-        if (selectedId != -1)
-            for (int i = 0; i < shown.size(); i++)
-                if (shown.get(i).id() == selectedId) {
-                    position = i;
-                    break;
-                }
         if (scrollState != null) {
             layout.onRestoreInstanceState(scrollState);
             scrollState = null;
         }
-        if ((restoring || focusResults) && !items.isEmpty()) {
-            final int target = position;
-            results.scrollToPosition(target);
-            results.post(() -> {
-                RecyclerView.ViewHolder h = results.findViewHolderForAdapterPosition(target);
-                if (h != null)
-                    h.itemView.requestFocus();
-            });
-        }
+        if (restoring || focusResults)
+            focusRow(again ? row : 0);
         restoring = false;
+    }
+
+    /** The remote on the title it was last on, or on the row that took this place when that one has gone. */
+    private void focusRow(int place) {
+        int row = rowOf(selectedId);
+        int target = row >= 0 ? row : Math.max(0, Math.min(place, visible().size() - 1));
+        results.scrollToPosition(target);
+        WhileOnScreen.beforeNextPicture(results, () -> {
+            RecyclerView.ViewHolder h = results.findViewHolderForAdapterPosition(target);
+            if (h != null)
+                h.itemView.requestFocus();
+            else if (visible().isEmpty())
+                keyboard.focusLastKey();
+        });
+    }
+
+    private int rowOf(long id) {
+        List<Result> library = visible();
+        for (int i = 0; i < library.size(); i++)
+            if (library.get(i).id() == id)
+                return i;
+        return -1;
+    }
+
+    private void withoutTheDeparted() {
+        keepingRow(() -> setFilter(filter));
+    }
+
+    private void keepingRow(Runnable change) {
+        boolean focused = results.hasFocus();
+        int row = rowOf(selectedId);
+        change.run();
+        if (focused)
+            focusRow(row);
+    }
+
+    private boolean here(Result result) {
+        return result.stream != null || result.loading ||
+            Departures.here(result.show != null ? result.show : result.video, result.showId, foundAt);
+    }
+
+    /** Search is in front: its results follow the library, first of all what was done on a Details page on top. */
+    public void resumed() {
+        news.start();
+        libraryChanged();
+    }
+
+    public void paused() {
+        news.stop();
+    }
+
+    /** What was found is looked up again where it stands, without the "Searching for…" line. */
+    private void libraryChanged() {
+        if (!lastQuery.isEmpty() && foundFor == generation && !LibraryChanges.unchangedSince(foundIn))
+            load(lastQuery, generation);
     }
 
     int generation() {
@@ -1753,7 +1813,14 @@ public final class PreviewSearch extends LinearLayout {
     }
 
     @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        Departures.listen(departed);
+    }
+
+    @Override
     protected void onDetachedFromWindow() {
+        Departures.unlisten(departed);
         main.removeCallbacksAndMessages(null);
         if (recognizer != null) {
             recognizer.destroy();
@@ -1873,13 +1940,12 @@ public final class PreviewSearch extends LinearLayout {
 
     /**
      * Long-press / Menu on a library result: the library long-press menu beside the row (LIBRARY.md; `tv/03`), the
-     * same rows and order as on a library page. A change re-runs the search so the row shows it.
+     * same rows and order as on a library page. The results follow what is changed from it.
      */
     private void menu(Result r, View anchor) {
         Base media = r.show != null ? r.show : r.video;
-        Runnable changed = () -> schedule(query.getText().toString());
         List<PreviewLibraryLoader.Entry> episodes = TitleMenu.episodes(activity, r.show);
-        LibraryItemMenu.Spec spec = TitleMenu.of(activity, media, episodes, changed);
+        LibraryItemMenu.Spec spec = TitleMenu.of(activity, media, episodes, this::libraryChanged);
         Video matchable = r.video != null ? r.video : SearchShowEpisodes.first(episodes);
         if (r.show != null)
             spec.fixMatch = () -> LibraryActions.openShowMatch(activity, r.show);
@@ -1891,15 +1957,8 @@ public final class PreviewSearch extends LinearLayout {
                              matchable);
                 activity.startActivity(fix);
             };
-        spec.remove = () -> {
-            LibraryActions.removeFromLibrary(activity, media, true);
-            changed.run();
-            UndoNotice.show(activity, spec.title + " left the library", () -> {
-                LibraryActions.removeFromLibrary(activity, media, false);
-                changed.run();
-            });
-        };
-        spec.delete = () -> LibraryActions.confirmDelete(activity, media, spec.title, changed);
+        spec.remove = () -> Removal.from(activity, media);
+        spec.delete = () -> LibraryActions.confirmDelete(activity, media, Removal.name(media), this::libraryChanged);
         LibraryItemMenu.show(activity, anchor, spec);
     }
 

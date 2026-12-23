@@ -1,0 +1,128 @@
+package com.archos.mediacenter.video.leanback;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.net.Uri;
+
+import androidx.preference.PreferenceManager;
+
+import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
+import com.archos.mediacenter.video.browser.adapters.object.Video;
+import com.archos.mediacenter.video.data.LibraryRows;
+import com.archos.mediaprovider.video.VideoProvider;
+import com.archos.mediaprovider.video.VideoStore;
+import com.archos.mediascraper.BaseTags;
+import com.archos.mediascraper.EpisodeTags;
+import com.archos.mediascraper.MovieTags;
+import com.archos.mediascraper.ShowTags;
+
+import org.robolectric.Robolectric;
+import org.robolectric.RuntimeEnvironment;
+
+import java.util.Set;
+
+/** Made-up titles in the library's real database, for tests that start the real pages. */
+public final class RealLibrary
+{
+    private static final Uri FILES = Uri.parse("content://" + VideoStore.AUTHORITY + "/raw/files_scanned");
+
+    private RealLibrary()
+    {
+    }
+
+    private static Context app()
+    {
+        return RuntimeEnvironment.getApplication();
+    }
+
+    /** One database lives as long as a test class: each test starts with an empty one. */
+    public static void empty()
+    {
+        Robolectric.setupContentProvider(VideoProvider.class, VideoStore.AUTHORITY);
+        app().getContentResolver().delete(FILES, null, null);
+    }
+
+    /** The folders chosen for the library: the app itself (not a test's plain one) shows only what is in them. */
+    public static void folders(String... roots)
+    {
+        PreferenceManager.getDefaultSharedPreferences(app()).edit()
+            .putBoolean("supernova_library_policy_initialized", true)
+            .putStringSet("supernova_library_roots", Set.of(roots)).commit();
+    }
+
+    /** A film matched as this title; two paths with one number are two copies of it. */
+    public static Video film(String path, String title, long online)
+    {
+        MovieTags tags = new MovieTags();
+        tags.setTitle(title);
+        tags.setOnlineId(online);
+        tags.setYear(2001);
+        tags.setPlot("A film.");
+        tags.addGenreIfAbsent("Drama");
+        return add(path, tags);
+    }
+
+    public static Video episode(String path, String show, long showOnline, int season, int number)
+    {
+        ShowTags of = new ShowTags();
+        of.setTitle(show);
+        of.setOnlineId(showOnline);
+        of.setPlot("A series.");
+        of.addGenreIfAbsent("Drama");
+        EpisodeTags tags = new EpisodeTags();
+        tags.setTitle("Part " + number);
+        tags.setOnlineId(showOnline * 10_000 + season * 100 + number);
+        tags.setSeason(season);
+        tags.setEpisode(number);
+        tags.setShowTitle(show);
+        tags.setShowTags(of);
+        return add(path, tags);
+    }
+
+    private static Video add(String path, BaseTags tags)
+    {
+        String name = path.substring(path.lastIndexOf('/') + 1);
+        ContentValues values = new ContentValues();
+        values.put("_data", path);
+        values.put("_display_name", name);
+        values.put("title", name);
+        values.put("_size", 2_100_000_000L);
+        values.put("media_type", 3);
+        app().getContentResolver().insert(FILES, values);
+        tags.save(app(), number(path, "_id"));
+        return read(path);
+    }
+
+    /** As the library holds it now; null when it doesn't show it. */
+    public static Video read(String path)
+    {
+        try (Cursor row = LibraryRows.file(path).read(app()))
+        {
+            if (row == null || !row.moveToFirst())
+            {
+                return null;
+            }
+            VideoCursorMapper mapper = new VideoCursorMapper();
+            mapper.bindColumns(row);
+            return (Video) mapper.bind(row);
+        }
+    }
+
+    /** The library's own number for the show this file is an episode of. */
+    public static long show(String path)
+    {
+        return number(path, VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID);
+    }
+
+    /** One number of this file's, removed from the library or not. */
+    public static long number(String path, String column)
+    {
+        try (Cursor row = app().getContentResolver().query(VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
+                                                           new String[] {column}, "_data=?", new String[] {path},
+                                                           null))
+        {
+            return row != null && row.moveToFirst() ? row.getLong(0) : -1;
+        }
+    }
+}

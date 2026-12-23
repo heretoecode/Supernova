@@ -10,7 +10,7 @@ import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.leanback.LibraryActions;
 import com.archos.mediacenter.video.leanback.LibraryItemMenu;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
-import com.archos.mediacenter.video.leanback.UndoNotice;
+import com.archos.mediacenter.video.leanback.Removal;
 import com.archos.mediacenter.video.leanback.people.GuestNotice;
 import com.archos.mediacenter.video.leanback.people.TagsList;
 import com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity;
@@ -33,22 +33,19 @@ final class PreviewEpisodeMenu {
     private PreviewEpisodeMenu() {
     }
 
-    /** OK on an episode card: plays it, from where you stopped. */
-    /** P10: watched, or started (a resume point) and not finished. Pure, for tests. */
-    private static void setWatched(Activity activity, Episode episode, boolean watched, String notice) {
+    /** At once and without a notice (RULES §7b): the menu's row turns round. */
+    private static void setWatched(Activity activity, Episode episode, boolean watched) {
         LibraryActions.markWatched(activity, episode, watched);
-        UndoNotice.show(activity, notice, () -> {
-            LibraryActions.markWatched(activity, episode, !watched);
-            refresh(activity);
-        });
         refresh(activity);
     }
 
+    /** P10: watched, or started (a resume point) and not finished. Pure, for tests. */
     static boolean watchedOrStarted(Episode episode) {
         return com.archos.mediacenter.video.leanback.PreviewSeriesJourney.completed(episode)
             || episode.getResumeMs() > 0;
     }
 
+    /** OK on an episode card: plays it, from where you stopped. */
     static void play(Activity activity, Episode episode) {
         PlayUtils.startVideo(activity, episode, PlayerActivity.RESUME_FROM_LAST_POS, false, -1, null, -1);
     }
@@ -124,10 +121,10 @@ final class PreviewEpisodeMenu {
         // watch status (it also forgets where you stopped).
         if (!watched)
             add(labels, icons, commands, "Mark as watched", "check",
-                () -> setWatched(activity, episode, true, "Marked as watched"));
+                () -> setWatched(activity, episode, true));
         if (watchedOrStarted(episode))
             add(labels, icons, commands, LibraryItemMenu.RESET, LibraryItemMenu.RESET_ICON,
-                () -> setWatched(activity, episode, false, "Watch status reset"));
+                () -> setWatched(activity, episode, false));
         // Users and tags belong to the show, whichever episode they are changed from.
         String title = Titles.of(episode);
         if (title != null)
@@ -137,14 +134,7 @@ final class PreviewEpisodeMenu {
             () -> activity.startActivity(new android.content.Intent(activity, FixMatchActivity.class)
                                              .putExtra(FixMatchActivity.EXTRA_VIDEO, episode)));
         // P11 (owner, 27 Nov): Remove from library beside Delete; the file stays where it is.
-        add(labels, icons, commands, "Remove from library", "remove library", () -> {
-            LibraryActions.removeFromLibrary(activity, episode, true);
-            UndoNotice.show(activity, name(episode) + " left the library", () -> {
-                LibraryActions.removeFromLibrary(activity, episode, false);
-                refresh(activity);
-            });
-            refresh(activity);
-        });
+        add(labels, icons, commands, "Remove from library", "remove library", () -> Removal.from(activity, episode));
         add(labels, icons, commands, "— Files & Media", null, null);
         // R114 (owner, 12 Dec): Subtitles, the same panel as a film's More › Subtitles.
         add(labels, icons, commands, "Subtitles", "sub", () -> EpisodeSubtitles.show(activity, episode));
@@ -234,12 +224,6 @@ final class PreviewEpisodeMenu {
             if (remove != null)
                 remove.setTextColor(com.archos.mediacenter.video.leanback.SupernovaStyle.destructiveContent());
         }
-    }
-
-    private static List<Episode> single(Episode episode) {
-        List<Episode> one = new ArrayList<>();
-        one.add(episode);
-        return one;
     }
 
     /** Choose…: the shared choice list with ticks, Select all at its top, then the same warning for what's ticked. */

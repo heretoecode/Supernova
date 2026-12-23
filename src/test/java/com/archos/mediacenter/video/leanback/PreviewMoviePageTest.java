@@ -337,7 +337,7 @@ public class PreviewMoviePageTest {
             page.play();
             assertEquals(VideoActionAdapter.ACTION_RESUME, selected[0]);
             View primary = page.findViewWithTag("action:Play"), more = page.findViewWithTag("action:More");
-            assertEquals("Resume", ((TextView)primary).getText().toString());
+            assertEquals("Resume · 2 h left", ((TextView)primary).getText().toString());
             primary.requestFocus();
             page.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT));
             assertSame(primary, page.findFocus());

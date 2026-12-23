@@ -252,6 +252,8 @@ public final class UndoNotice
         " won't be copied",
         " stay where they are",
         " to this device",
+        " is off",
+        " is on again",
     };
 
     /** Splits a notice into the title, which may be shortened, and the ending that always stays whole. */

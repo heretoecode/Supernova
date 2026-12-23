@@ -194,7 +194,7 @@ public final class CustomLibraryActivity extends LeanbackActivity {
             navigation.updateCustomPage();
             if (kept == null)
                 return;
-            UndoNotice.show(getContext(), kept.name + " page deleted", () -> {
+            UndoNotice.show(getContext(), kept.icon, kept.name + " page deleted", () -> {
                 if (!kept.save(getContext()))
                     return;
                 draft = kept;

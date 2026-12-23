@@ -33,6 +33,7 @@ import com.archos.mediacenter.video.leanback.PreviewVariants;
 import com.archos.mediacenter.video.leanback.PreviewNotice;
 import com.archos.mediacenter.video.leanback.PlayWhichCopy;
 import com.archos.mediacenter.video.leanback.PreviewVersionsDialog;
+import com.archos.mediacenter.video.leanback.Removal;
 import com.archos.mediacenter.video.leanback.TopNavigation;
 import com.archos.mediacenter.video.picasso.FidelityTransformation;
 import com.archos.mediacenter.video.streaming.StreamingActions;
@@ -1092,7 +1093,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             } else if (action.getId() == VideoActionAdapter.ACTION_INDEX) {
                 VideoStore.requestIndexing(mVideo.getFileUri(), getActivity());
             } else if (action.getId() == VideoActionAdapter.ACTION_UNINDEX) {
-                DbUtils.markAsHiddenByUser(getActivity(), mVideo);
+                Removal.andClose(requireActivity(), mVideo);
             } else if (action.getId() == VideoActionAdapter.ACTION_DELETE) {
                 if (mPreviewMovie != null) {
                     PreviewDialog.choose(requireContext(),

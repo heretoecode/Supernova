@@ -190,8 +190,6 @@ public class DetailsImprovementsTest {
         apply(page, partial, generation);
         assertNotNull(find(page, "English"));
         assertNotNull(find(page, "2 h"));
-        ReflectionHelpers.callInstanceMethod(
-            page, "freshTitle", ReflectionHelpers.ClassParameter.from(String.class, "other"));
     }
 
     @Test

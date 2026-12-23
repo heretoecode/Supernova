@@ -1,10 +1,14 @@
 package com.archos.mediacenter.video.leanback;
 
+import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.people.UserSwitch;
 import com.archos.mediacenter.video.utils.PlaybackWriteHold;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Bundle;
 import android.os.SystemClock;
 
 import androidx.preference.PreferenceManager;
@@ -35,9 +39,11 @@ public final class ReopenMemory
     /** P55: set when the app comes back after a long time away while it was still running; Home takes it. */
     private static volatile boolean homeNext;
 
+    /** On Files, {@code position} is the row and {@code inner} the open tab of it. */
     public static final class Place
     {
         public final int tab;
+        /** Null when the remote was never on the page itself. */
         public final String cell;
         public final String child;
         public final int position;
@@ -94,6 +100,28 @@ public final class ReopenMemory
         if (left > 0)
             UserSwitch.back(context, nowMs - left, PlaybackWriteHold.playing());
         PlaybackWriteHold.write(LEFT, () -> prefs.edit().remove(LEFT).apply());
+    }
+
+    /**
+     * P55, from every page's onCreate: Android brings back a page it had ended, and Supernova was left too long ago.
+     * True when Home takes its place. The main screen sees to itself ({@link #load}), the player stays (J11), and
+     * going from page to page within Supernova is no coming back.
+     */
+    public static boolean homeInstead(Activity page, Bundle saved)
+    {
+        if (saved == null || page instanceof MainActivityLeanback || CustomApplication.isForeground())
+        {
+            return false;
+        }
+        long left = PreferenceManager.getDefaultSharedPreferences(page).getLong(LEFT, 0);
+        if (!awayTooLong(left, System.currentTimeMillis()))
+        {
+            return false;
+        }
+        page.startActivity(new Intent(page, MainActivityLeanback.class)
+                               .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        page.finish();
+        return true;
     }
 
     /** P55: true once after a long time away with the app still running. */

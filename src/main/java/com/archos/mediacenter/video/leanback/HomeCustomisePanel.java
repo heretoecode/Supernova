@@ -271,7 +271,7 @@ final class HomeCustomisePanel
         model.rows.remove(row);
         save();
         then.run();
-        UndoNotice.show(context, row.name + " deleted", () -> {
+        UndoNotice.show(context, icon(row), row.name + " deleted", () -> {
             model.rows.add(Math.min(at, model.rows.size()), row);
             save();
             restored.run();
@@ -510,7 +510,7 @@ final class HomeCustomisePanel
                                              });
                                              settings.dismiss();
                                              rebuild("home.customise.add");
-                                             UndoNotice.show(context, row.name + " deleted", () -> {
+                                             UndoNotice.show(context, icon(row), row.name + " deleted", () -> {
                                                  model.rows.add(Math.min(at, model.rows.size()), row);
                                                  save();
                                                  rebuild(tag(row));

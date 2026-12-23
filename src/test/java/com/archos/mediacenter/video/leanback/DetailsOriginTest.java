@@ -71,8 +71,8 @@ public class DetailsOriginTest
     {
         String root = "src/main/java/com/archos/mediacenter/video/";
         String[] pages = {
-            "leanback/details/VideoDetailsFragment.java", "leanback/details/PreviewSeasonActivity.java",
-            "leanback/details/PreviewShowActivity.java", "streaming/PreviewRemoteDetailsActivity.java"};
+            "leanback/details/VideoDetailsFragment.java", "leanback/details/ShowPageActivity.java",
+            "streaming/PreviewRemoteDetailsActivity.java"};
         for (String page : pages) {
             String source = new String(Files.readAllBytes(Path.of(root + page)));
             assertTrue(page + " marks its origin", source.contains(".selectOrigin();"));

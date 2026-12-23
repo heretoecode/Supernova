@@ -32,6 +32,19 @@ final class RowPlace
         this.button = at;
     }
 
+    /** The row that many rows down, whatever it is now. */
+    RowPlace(int place)
+    {
+        this.what = null;
+        this.place = place;
+        this.button = -1;
+    }
+
+    int place()
+    {
+        return place;
+    }
+
     /** The row of this column that this view is in, or null. A long list counts with all its rows, made or not. */
     static RowPlace of(ViewGroup column, View focus)
     {

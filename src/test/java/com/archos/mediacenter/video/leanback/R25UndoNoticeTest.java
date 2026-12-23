@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
 
 /**
  * R25 (owner, 0.158.20 walkthrough): with a long title the Undo notice cut "Reset watch status" in half. Proof: a
- * 60-character title leaves both buttons whole, keeps "removed from Continue Watching" whole, shortens only the title
+ * 60-character title leaves every button whole, keeps "removed from Continue Watching" whole, shortens only the title
  * with "…", and the notice stays inside 90% of the screen width.
  */
 @RunWith(RobolectricTestRunner.class)
@@ -33,11 +33,11 @@ public class R25UndoNoticeTest {
     }
 
     @Test
-    public void longTitleLeavesBothButtonsWhole() throws Exception {
+    public void longTitleLeavesEveryButtonWhole() throws Exception {
         assertTrue("the title is at least 60 characters", TITLE.length() >= 60);
         var host = Robolectric.buildActivity(FragmentActivity.class).setup().visible();
         try {
-            Dialog notice = UndoNotice.show(host.get(), TITLE + " removed from Continue Watching", () -> {
+            Dialog notice = UndoNotice.offering(host.get(), "film", TITLE + " removed from Continue Watching", () -> {
             }, "Reset watch status", "check", () -> {
             });
             View decor = notice.getWindow().getDecorView();
@@ -46,14 +46,16 @@ public class R25UndoNoticeTest {
             decor.layout(0, 0, decor.getMeasuredWidth(), decor.getMeasuredHeight());
             View line = decor.findViewWithTag("undo.notice");
             TextView title = decor.findViewWithTag("undo.notice.title");
-            TextView rest = decor.findViewWithTag("undo.notice.rest");
+            TextView ending = decor.findViewWithTag("undo.notice.ending");
+            TextView understood = decor.findViewWithTag("undo.notice.understood");
             TextView undo = decor.findViewWithTag("undo.notice.undo");
             TextView second = decor.findViewWithTag("undo.notice.second");
             assertTrue("inside 90% of the screen: " + line.getWidth(), line.getWidth() <= 864);
+            assertWhole(understood, line);
             assertWhole(undo, line);
             assertWhole(second, line);
-            assertWhole(rest, line);
-            assertEquals(" removed from Continue Watching", rest.getText().toString());
+            assertWhole(ending, line);
+            assertEquals(" removed from Continue Watching", ending.getText().toString());
             assertNotNull(title.getLayout());
             assertTrue("the title is shortened with …", title.getLayout().getEllipsisCount(0) > 0);
             PreviewPagesTest.capture(decor, "r25-undo-notice-long-title");

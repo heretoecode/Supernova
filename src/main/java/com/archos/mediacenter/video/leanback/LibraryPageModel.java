@@ -189,10 +189,9 @@ final class LibraryPageModel
     }
 
     /** Episodes still to watch in a show. */
-    static int episodesLeft(Tvshow show, Entry e)
+    static int episodesLeft(Entry e)
     {
-        int total = show.getEpisodeCount() > 0 ? show.getEpisodeCount() : e.episodes;
-        return Math.max(0, total - show.getEpisodeWatchedCount());
+        return Math.max(0, showEpisodes(e) - showWatched(e));
     }
 
     /** R95: a show's episode count, from the show or (when it says 0) from the episodes found. */
@@ -240,7 +239,7 @@ final class LibraryPageModel
             int episodes = show.getEpisodeCount() > 0 ? show.getEpisodeCount() : e.episodes;
             if (started(e) && !watched(e))
             {
-                String left = episodesLeft(show, e) + " of " + episodes + " left";
+                String left = episodesLeft(e) + " of " + episodes + " left";
                 if (nextEpisode != null && nextEpisode.media instanceof Episode)
                 {
                     Episode next = (Episode) nextEpisode.media;

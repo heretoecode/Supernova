@@ -151,9 +151,10 @@ public class CopyMenuTest
         View notice = dialog.getWindow().getDecorView();
         TextView title = notice.findViewWithTag("undo.notice.title");
         assertTrue(title.getText().toString(), title.getText().toString().startsWith("Copying Marshals"));
-        assertTrue(title.getText().toString(), title.getText().toString().endsWith("to this device"));
+        assertEquals(" to this device",
+                     ((TextView) notice.findViewWithTag("undo.notice.ending")).getText().toString());
         assertEquals("Follow it in Files › Transfers.",
-                     ((TextView) notice.findViewWithTag("undo.notice.rest")).getText().toString());
+                     ((TextView) notice.findViewWithTag("undo.notice.more")).getText().toString());
         View understood = notice.findViewWithTag("undo.notice.understood");
         assertTrue("an accidental OK never undoes it", understood.isFocused());
         picture(dialog, "transfers-02-notice");

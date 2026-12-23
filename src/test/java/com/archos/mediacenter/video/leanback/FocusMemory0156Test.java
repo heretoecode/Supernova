@@ -48,8 +48,6 @@ public class FocusMemory0156Test
         try {
             var page = new com.archos.mediacenter.video.leanback.details.PreviewMoviePage(
                 host.get(), androidx.leanback.widget.ArrayObjectAdapter::new, action -> {
-                }, () -> {
-                }, uri -> {
                 });
             host.get().setContentView(page);
             android.widget.LinearLayout extras = ReflectionHelpers.getField(page, "trailers");

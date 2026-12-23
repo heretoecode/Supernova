@@ -16,9 +16,9 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.LibraryActions;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
-import com.archos.mediacenter.video.leanback.PreviewNotice;
 import com.archos.mediacenter.video.leanback.PreviewSeriesJourney;
 import com.archos.mediacenter.video.leanback.PreviewWatchedScopeDialog;
+import com.archos.mediacenter.video.leanback.Removal;
 import com.archos.mediacenter.video.leanback.tvshow.TvshowActionAdapter;
 import com.archos.mediacenter.video.streaming.StreamingActions;
 import com.archos.mediacenter.video.utils.DbUtils;
@@ -156,25 +156,8 @@ public final class PreviewShowActivity extends ShowPageActivity
         }
         else if (id == TvshowActionAdapter.ACTION_UNINDEX)
         {
-            removeFromLibrary();
+            Removal.andClose(this, shown.show);
         }
-    }
-
-    /** Remove from library, as on the library pages: the show leaves (its files stay), then Details closes. */
-    private void removeFromLibrary()
-    {
-        Tvshow target = shown.show;
-        Context app = getApplicationContext();
-        worker.execute(() -> {
-            LibraryActions.removeFromLibrary(app, target, true);
-            runOnUiThread(() -> {
-                PreviewNotice.show(app, target.getName() + " left the library", false);
-                if (!isDestroyed())
-                {
-                    finish();
-                }
-            });
-        });
     }
 
     /** Mark as watched: the season choice (which seasons), then a plain update. */

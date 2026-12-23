@@ -79,12 +79,13 @@ public final class Departures
 
     static boolean here(Entry title, Snapshot shown)
     {
-        if (UNTIL.isEmpty())
-        {
-            return true;
-        }
-        long read = shown.whole == null ? shown.readAt : shown.whole.readAt;
-        return read > until(key(title.media)) && read > until("s" + title.show);
+        return here(title.media, title.show, shown.whole == null ? shown.readAt : shown.whole.readAt);
+    }
+
+    /** Whether what was read at this moment may still show this title, an episode's with its show's number. */
+    public static boolean here(Object title, long show, long readAt)
+    {
+        return UNTIL.isEmpty() || readAt > until(key(title)) && readAt > until("s" + show);
     }
 
     private static long until(String key)

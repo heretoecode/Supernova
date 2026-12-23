@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 
 import com.archos.mediacenter.video.browser.adapters.object.Base;
@@ -103,18 +105,21 @@ public final class Removal
         Departures.leaving(title);
         WRITER.execute(() -> {
             files = inLibrary();
-            write(true);
-            Departures.left(title);
+            if (written(true))
+            {
+                Departures.left(title);
+            }
+            else
+            {
+                new Handler(Looper.getMainLooper()).post(() -> Departures.stays(title));
+            }
         });
     }
 
     private void putBack()
     {
         Departures.stays(title);
-        WRITER.execute(() -> {
-            write(false);
-            Departures.left(title);
-        });
+        WRITER.execute(() -> written(false));
     }
 
     /** Its files that are in the library now. */
@@ -140,7 +145,7 @@ public final class Removal
         return TextUtils.join(",", found);
     }
 
-    private void write(boolean removed)
+    private boolean written(boolean removed)
     {
         ContentValues values = new ContentValues(1);
         values.put(HIDDEN, removed ? 1 : 0);
@@ -148,12 +153,17 @@ public final class Removal
         {
             app.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, values,
                                             "_id IN (" + files + ")", null);
+            return true;
         }
         catch (RuntimeException failed)
         {
             Diagnostics.error("library_removal", failed);
+            return false;
         }
-        LibraryChanges.changed();
+        finally
+        {
+            LibraryChanges.changed();
+        }
     }
 
     private String icon()
@@ -167,7 +177,7 @@ public final class Removal
     }
 
     /** "Greenwood", or "Greenwood S1 E3" for one episode of it. */
-    static String name(Base title)
+    public static String name(Base title)
     {
         if (!(title instanceof Episode))
         {

@@ -5,6 +5,7 @@ import android.view.KeyEvent;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import com.archos.mediacenter.video.leanback.PreviewMatchSearch;
+import com.archos.mediacenter.video.leanback.ReopenMemory;
 
 /** The Fix match page (Files › Library Care › Fix match) for a film, an episode or a whole show. */
 public class FixMatchActivity extends FragmentActivity {
@@ -19,6 +20,7 @@ public class FixMatchActivity extends FragmentActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ReopenMemory.homeInstead(this, savedInstanceState);
         // Fix match is one page on Files › Library Care (owner, 16 Nov 2026).
         PreviewMatchSearch.asSidePanel(this);
         if (savedInstanceState == null) {
