@@ -2,6 +2,8 @@ package com.archos.mediacenter.video.diagnostics;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -102,6 +104,22 @@ public class RemoteDelayTest
         RemoteDelay.handled(root, new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN, 3), "home");
         draw();
         assertTrue("a repeat of a held key is not another press", RemoteDelay.take().isEmpty());
+    }
+
+    /** R326: Back out of the player kept the whole player in memory until the next press. */
+    @Test
+    public void aPageClosedByThePressIsNotKept() throws InterruptedException
+    {
+        View closing = new View(activity);
+        RemoteDelay.handled(closing, key(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK), "player");
+        assertSame(closing, RemoteDelay.waitedFor());
+        closing = null;
+        for (int tries = 0; tries < 50 && RemoteDelay.waitedFor() != null; tries++)
+        {
+            System.gc();
+            Thread.sleep(20);
+        }
+        assertNull(RemoteDelay.waitedFor());
     }
 
     @Test

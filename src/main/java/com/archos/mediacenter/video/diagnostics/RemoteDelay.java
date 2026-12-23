@@ -4,6 +4,7 @@ import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -90,30 +91,35 @@ final class RemoteDelay
     {
     }
 
-    /** Waits for the first picture drawn after a press. */
+    /**
+     * Waits for the first picture drawn after a press. When the press closed its page, that page is not kept in memory
+     * for the sake of a picture it will never draw.
+     */
     private static final class Waiting implements ViewTreeObserver.OnPreDrawListener
     {
-        private final View root;
+        private final WeakReference<View> root;
         private final long pressed;
         private final String page;
         private final String key;
 
         Waiting(View root, long pressed, String page, String key)
         {
-            this.root = root;
+            this.root = new WeakReference<>(root);
             this.pressed = pressed;
             this.page = page;
             this.key = key;
         }
 
-        void start()
+        void start(View on)
         {
-            root.getViewTreeObserver().addOnPreDrawListener(this);
+            on.getViewTreeObserver().addOnPreDrawListener(this);
         }
 
         void stop()
         {
-            root.getViewTreeObserver().removeOnPreDrawListener(this);
+            View on = root.get();
+            if (on != null)
+                on.getViewTreeObserver().removeOnPreDrawListener(this);
         }
 
         @Override
@@ -122,12 +128,19 @@ final class RemoteDelay
             stop();
             if (waiting == this)
                 waiting = null;
+            View on = root.get();
             // Runs as soon as this picture is drawn, ahead of anything else queued.
-            if (root.getHandler() != null)
-                root.getHandler().postAtFrontOfQueue(
+            if (on != null && on.getHandler() != null)
+                on.getHandler().postAtFrontOfQueue(
                     () -> add(page, SystemClock.uptimeMillis() - pressed, key));
             return true;
         }
+    }
+
+    /** The page still waited for, if it is still there. */
+    static View waitedFor()
+    {
+        return waiting == null ? null : waiting.root.get();
     }
 
     /** A press the page has just handled, on the main thread. */
@@ -139,7 +152,7 @@ final class RemoteDelay
             waiting.stop();
         waiting = new Waiting(root, key.getEventTime(), page,
                               KeyEvent.keyCodeToString(key.getKeyCode()).replace("KEYCODE_", ""));
-        waiting.start();
+        waiting.start(root);
     }
 
     /** OK acts when it is let go; every other key when it goes down. Pure. */
