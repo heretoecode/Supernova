@@ -664,10 +664,15 @@ final class TraktListWindow
             return size;
         }
 
+        private void say(String words)
+        {
+            status.setText(words);
+        }
+
         @Override
         public void asking()
         {
-            status.setText("Getting a code…");
+            say("Getting a code…");
         }
 
         @Override
@@ -677,19 +682,19 @@ final class TraktListWindow
             letters.setAlpha(1f);
             qr.setAlpha(1f);
             qr.setImageBitmap(image);
-            status.setText("Waiting for you to confirm · Back cancels");
+            say("Waiting for you to confirm · Back cancels");
         }
 
         @Override
         public void failed(String why)
         {
-            status.setText(why);
+            say(why);
         }
 
         @Override
         public void ranOut()
         {
-            status.setText("The code ran out · New code gives you another");
+            say("The code ran out · New code gives you another");
             letters.setAlpha(.3f);
             qr.setAlpha(.3f);
         }

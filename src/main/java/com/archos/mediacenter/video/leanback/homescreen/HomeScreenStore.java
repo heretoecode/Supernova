@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback.homescreen;
 
+import android.annotation.SuppressLint;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.ContentValues;
@@ -17,7 +18,6 @@ import androidx.tvprovider.media.tv.TvContractCompat.Channels;
 import androidx.tvprovider.media.tv.TvContractCompat.PreviewPrograms;
 import androidx.tvprovider.media.tv.TvContractCompat.WatchNextPrograms;
 
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -30,6 +30,7 @@ import java.util.Set;
  * programs") and Play Next ("watch next programs"). Only what differs is written, so the home screen doesn't flicker
  * and a title keeps its place. An app sees nothing but its own. Worker only.
  */
+@SuppressLint("RestrictedApi") // the columns are TvContract's public ones; only the interface they sit in is not
 final class HomeScreenStore
 {
     /** Marks a row as one of these; NOVA's old ones have no such mark. */

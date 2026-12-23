@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Datei-Info</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Kürzlich hinzugefügt</string>
-    <string name="recently_played">Kürzlich abgespielt</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Intern</string>
     <string name="network_storage">Netzwerk</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Laufwerk</string>
     <string name="network_shared_folders">Netzwerkfreigaben (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Alle Filme</string>
-    <string name="all_tvshows">Alle TV-Serien</string>
-    <string name="all_animes">Alle Animationsfilme</string>
     <string name="all_movies_and_tv_shows">Filme und TV-Serien</string>
     <string name="resume">Fortsetzen</string>
     <string name="remote_resume">Remote fortsetzen</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Untertitel</string>
     <string name="use_remote_resume">Netzwerk-Fortsetzen-Position verwenden?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Keine Videos</string>
     <plurals name="Nmovies">
         <item quantity="one">Ein Film</item>
         <item quantity="other"><xliff:g id="count">%d</xliff:g> Filme</item>
@@ -503,7 +497,6 @@
     <string name="trakt_force_pull_title">Erneutes Importieren von Trakt erzwingen</string>
     <string name="trakt_force_pull_summary">Einmaliges Hochladen des Gesehen-Status und der Fortsetzungspunkte auf Trakt</string>
     <string name="trakt_toast_syncing">Synchronisiere mit Trakt&#8230;</string>
-    <string name="trakt_account_locked">Trakt-Konto gesperrt. Auf trakt.tv entsperren oder später erneut versuchen.</string>
     <string name="trakt_sync_status_never">Noch nicht synchronisiert</string>
     <string name="trakt_sync_status_ok">Letzte Synchronisierung: vor %1$s</string>
     <string name="trakt_sync_status_ok_skipped">Letzte Synchronisierung: vor %1$s · %2$d Video(s) ausstehend (unbekannte Dauer)</string>
@@ -578,7 +571,6 @@
     <string name="remove_from_list">Aus Liste entfernen</string>
     <string name="warning_swdec">Warnung: Hardware-Decodierung deaktiviert!</string>
     <string name="list_title">Listenname</string>
-    <string name="loading">Laden …</string>
     <string name="refreshrate_failed">Gewünschte Aktualisierungsrate konnte nicht festgelegt werden</string>
     <string name="enable_sponsor_title">Nova Sponsor-Link aktivieren</string>
     <string name="enable_sponsor_summary">Sponsor-Link für Spenden aktivieren: Jeder Beitrag hilft.</string>

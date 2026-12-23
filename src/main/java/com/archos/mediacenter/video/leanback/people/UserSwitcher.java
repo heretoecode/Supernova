@@ -7,6 +7,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 
@@ -62,7 +63,7 @@ public final class UserSwitcher extends View
     {
         Person now = Viewer.now(getContext());
         icon = PreviewIcon.of(PickerIcons.mark(now.icon));
-        icon.setColorFilter(ink(), PorterDuff.Mode.SRC_IN);
+        icon.setColorFilter(new PorterDuffColorFilter(ink(), PorterDuff.Mode.SRC_IN));
         ring.setColor(isFocused() ? SupernovaStyle.FOCUS_TEXT : RING);
         setBackground(isFocused() ? SupernovaStyle.focusFill(getContext(), SupernovaStyle.SMALL_BOX_RADIUS_DP) : null);
         setContentDescription("Watching as " + now.name);

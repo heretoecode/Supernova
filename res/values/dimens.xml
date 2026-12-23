@@ -59,7 +59,6 @@
     <!-- These dimens provide baseline phone values matching MediaLib/res/values/dimens.xml,
          preventing MissingDefaultResource lint errors and Resources.NotFoundException while
          preserving correct phone layout scaling and 2:3 poster aspect ratios. -->
-    <dimen name="content_list_vertical_spacing_between_items">2dip</dimen>
     <dimen name="subtitles_settings_dialog_margin_large">4dip</dimen>
     <dimen name="subtitles_settings_dialog_margin_outerframe">10dip</dimen>
     <dimen name="subtitles_settings_dialog_margin_small">2dip</dimen>

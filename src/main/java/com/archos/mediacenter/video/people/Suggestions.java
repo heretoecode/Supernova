@@ -153,12 +153,24 @@ public final class Suggestions
         for (Suggestion one : all)
         {
             List<Suggestion> has = byTitle.computeIfAbsent(one.title.title, k -> new ArrayList<>());
-            if (has.stream().noneMatch(other -> other.what().equals(one.what())))
+            if (!says(has, one.what()))
             {
                 has.add(one);
             }
         }
         newTags = newTags(titles);
+    }
+
+    private static boolean says(List<Suggestion> suggestions, String what)
+    {
+        for (Suggestion one : suggestions)
+        {
+            if (one.what().equals(what))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Map<String, String> spaced(List<TitleFacts> titles, Function<TitleFacts, List<String>> words)

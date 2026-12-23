@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Informações do arquivo</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Adicionados recentemente</string>
-    <string name="recently_played">Reproduzidos recentemente</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Interno</string>
     <string name="network_storage">Rede</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Unidade</string>
     <string name="network_shared_folders">Pastas compartilhadas (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Todos os filmes</string>
-    <string name="all_tvshows">Todas as séries</string>
-    <string name="all_animes">Todos os filmes de animação</string>
     <string name="all_movies_and_tv_shows">Filmes e Séries</string>
     <string name="resume">Retomar</string>
     <string name="remote_resume">Retomada remota</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Legendas</string>
     <string name="use_remote_resume">Usar posição de retomada da rede?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Nenhum vídeo</string>
     <plurals name="Nmovies">
         <item quantity="one">1 filme</item>
         <item quantity="other"><xliff:g id="count">%d</xliff:g> filmes</item>
@@ -505,7 +499,6 @@
     <string name="trakt_force_pull_title">Forçar reimportação do Trakt</string>
     <string name="trakt_force_pull_summary">Importação única do status de assistido e pontos de retomada do Trakt.</string>
     <string name="trakt_toast_syncing">Sincronizando com o Trakt&#8230;</string>
-    <string name="trakt_account_locked">Conta do Trakt bloqueada. Desbloqueie em trakt.tv ou tente mais tarde.</string>
     <string name="trakt_sync_status_never">Ainda não sincronizado</string>
     <string name="trakt_sync_status_ok">Última sincronização: %1$s atrás</string>
     <string name="trakt_sync_status_ok_skipped">Última sincronização: %1$s atrás · %2$d vídeo(s) pendente(s) (duração desconhecida)</string>
@@ -581,7 +574,6 @@
     <string name="remove_from_list">Remover da lista</string>
     <string name="warning_swdec">Aviso: decodificação por hardware desativada!</string>
     <string name="list_title">Título da lista</string>
-    <string name="loading">Carregando…</string>
     <string name="refreshrate_failed">Falha ao definir a taxa de atualização desejada</string>
     <string name="enable_sponsor_title">Ativar link de patrocinador do Nova</string>
     <string name="enable_sponsor_summary">Ativar link de patrocinador para doações: cada contribuição ajuda.</string>

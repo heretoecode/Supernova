@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">檔案資訊</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">最近新增</string>
-    <string name="recently_played">最近播放</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">內部儲存空間</string>
     <string name="network_storage">網路儲存空間</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">儲存裝置</string>
     <string name="network_shared_folders">共用資料夾 (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">所有電影</string>
-    <string name="all_tvshows">所有電視劇</string>
-    <string name="all_animes">所有電影動畫</string>
     <string name="all_movies_and_tv_shows">電影和電視劇</string>
     <string name="resume">繼續播放</string>
     <string name="remote_resume">繼續播放</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">字幕</string>
     <string name="use_remote_resume">使用網路上的續播進度？</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">沒有任何影片</string>
     <plurals name="Nmovies">
         <item quantity="other"><xliff:g id="count">%d</xliff:g> 部電影</item>
     </plurals>
@@ -487,7 +481,6 @@
     <string name="remove_from_list">從播放清單中移除</string>
     <string name="warning_swdec">警告：硬體解碼已停用！</string>
     <string name="list_title">清單標題</string>
-    <string name="loading">載入中&#8230;</string>
     <string name="refreshrate_failed">設定重新整理頻率失敗</string>
     <string name="enable_sponsor_title">開啟 Nova 贊助連結</string>
     <string name="enable_sponsor_summary">開啟捐贈贊助連結：每分捐獻都有幫助。</string>

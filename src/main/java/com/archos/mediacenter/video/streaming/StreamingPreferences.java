@@ -52,11 +52,10 @@ public final class StreamingPreferences {
         country.setTitle(R.string.streaming_country);
         country.setDefaultValue(StreamingRepository.country(context));
         country.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
-        List<String> codes = new ArrayList<>(Arrays.asList(Locale.getISOCountries()));
-        codes.sort(Comparator.comparing(code -> new Locale("", code).getDisplayCountry()));
+        List<String> codes = StreamingCountries.codes();
         CharSequence[] names = new CharSequence[codes.size()];
         for (int i = 0; i < names.length; i++)
-            names[i] = new Locale("", codes.get(i)).getDisplayCountry();
+            names[i] = StreamingCountries.name(codes.get(i));
         country.setEntries(names);
         country.setEntryValues(codes.toArray(new CharSequence[0]));
         add(country);

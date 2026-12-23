@@ -11,6 +11,8 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.Settings;
 
+import androidx.annotation.ChecksSdkIntAtLeast;
+import androidx.annotation.RequiresApi;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
@@ -67,6 +69,7 @@ public final class FileAccess
     }
 
     /** This Android keeps access to all files behind a switch of its own. */
+    @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.R)
     private static boolean wholeAccess()
     {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
@@ -84,6 +87,7 @@ public final class FileAccess
                           Uri.parse("package:" + context.getPackageName()));
     }
 
+    @RequiresApi(Build.VERSION_CODES.R)
     private static Intent screen(Context context)
     {
         return new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,

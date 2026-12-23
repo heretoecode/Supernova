@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Информация о файле</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Добавленные</string>
-    <string name="recently_played">Просмотренные</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Внутр.</string>
     <string name="network_storage">Сеть</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Хранилище файлов</string>
     <string name="network_shared_folders">Общие папки (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Все фильмы</string>
-    <string name="all_tvshows">Все сериалы</string>
-    <string name="all_animes">Все мультфильмы</string>
     <string name="all_movies_and_tv_shows">Фильмы и сериалы</string>
     <string name="resume">Продолжить</string>
     <string name="remote_resume">Продолжить</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Субтитры</string>
     <string name="use_remote_resume">Восстановить позицию по сети?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Нет видео</string>
     <plurals name="Nmovies">
         <item quantity="one">1 фильм</item>
         <item quantity="few"><xliff:g id="count">%d</xliff:g> фильма</item>
@@ -543,7 +537,6 @@
     <string name="remove_from_list">Удалить из списка</string>
     <string name="warning_swdec">Аппаратное декодирование отключено</string>
     <string name="list_title">Заголовок списка</string>
-    <string name="loading">Загрузка…</string>
     <string name="refreshrate_failed">Не удалось задать желаемую частоту обновления</string>
     <string name="enable_sponsor_title">Ссылка для поддержки Nova</string>
     <string name="enable_sponsor_summary">Перейти по ссылке для пожертвований: важна любая помощь проекту.</string>

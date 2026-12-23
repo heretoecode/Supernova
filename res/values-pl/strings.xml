@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Informacje o pliku</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Ostatnio dodane</string>
-    <string name="recently_played">Ostatnio odtwarzane</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Pamięć wewnętrzna</string>
     <string name="network_storage">Zasoby sieciowe</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Dysk</string>
     <string name="network_shared_folders">Foldery udostępnione (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Wszystkie filmy</string>
-    <string name="all_tvshows">Wszystkie seriale</string>
-    <string name="all_animes">Wszystkie filmy animowane</string>
     <string name="all_movies_and_tv_shows">Filmy i seriale</string>
     <string name="resume">Wznów</string>
     <string name="remote_resume">Zdalne wznawianie</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Napisy</string>
     <string name="use_remote_resume">Używać wznawiania z sieci?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Brak filmów</string>
     <plurals name="Nmovies">
         <item quantity="one">1 film</item>
         <item quantity="few"><xliff:g id="count">%d</xliff:g> filmy</item>
@@ -511,7 +505,6 @@
     <string name="trakt_force_pull_title">Wymuś ponowny import z Trakt.tv</string>
     <string name="trakt_force_pull_summary">Jednorazowy import danych z Trakt.tv</string>
     <string name="trakt_toast_syncing">Synchronizowanie z Trakt&#8230;</string>
-    <string name="trakt_account_locked">Konto Trakt zablokowane. Odblokuj na Trakt.tv lub spróbuj później.</string>
     <string name="trakt_sync_status_never">Jeszcze nie zsynchronizowano</string>
     <string name="trakt_sync_status_ok">Zsynchronizowano: %1$s temu</string>
     <string name="trakt_sync_status_ok_skipped">Zsynchronizowano: %1$s temu · %2$d wideo oczekujące (nieznany czas trwania)</string>
@@ -587,7 +580,6 @@
     <string name="remove_from_list">Usuń z listy</string>
     <string name="warning_swdec">Ostrzeżenie: dekodowanie sprzętowe wyłączone!</string>
     <string name="list_title">Tytuł listy</string>
-    <string name="loading">Wczytywanie…</string>
     <string name="refreshrate_failed">Nie udało się ustawić wybranej częstotliwości odświeżania</string>
     <string name="enable_sponsor_title">Włącz link sponsora Nova</string>
     <string name="enable_sponsor_summary">Włącz link sponsora dla darowizn: każda pomoc jest ważna.</string>

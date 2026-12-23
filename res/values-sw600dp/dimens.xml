@@ -22,7 +22,6 @@
 <!-- no dip, because not used in framework but in texture bitmaps -->
 
     <!-- ============ MUSIC & VIDEO BROWSER ============ -->
-    <dimen name="content_list_vertical_spacing_between_items">2dip</dimen>
 
     <!-- ============ GLOBAL RESUME ============ -->
 

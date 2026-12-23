@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">கோப்பு விவரம்</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">சமீபத்தில் சேர்க்கப்பட்டது</string>
-    <string name="recently_played">சமீபத்தில் விளையாடியது</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">உள்</string>
     <string name="network_storage">பிணையம்</string>
@@ -50,8 +48,6 @@
     <string name="other_storage">ஓட்டு</string>
     <string name="network_shared_folders">பகிரப்பட்ட கோப்புறைகள் (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">அனைத்து திரைப்படங்கள்</string>
-    <string name="all_tvshows">அனைத்து டிவி நிகழ்ச்சிகள்</string>
     <string name="resume">தொடரவும்</string>
     <string name="delete">நீக்கு</string>
     <string name="confirm_delete_short">அழித்தலை உறுதிசெய்</string>
@@ -72,7 +68,6 @@
     <string name="storage">சேமிப்பகம்</string>
     <string name="info_subtitle">வசனவரி</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">வீடியோக்கள் இல்லை</string>
     <!-- Media Center -->
     <!-- VideoPlayer -->
     <string name="player_audio_track_toast">ஆடியோ டிராக்:</string>

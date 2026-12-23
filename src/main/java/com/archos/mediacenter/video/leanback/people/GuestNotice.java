@@ -137,8 +137,9 @@ public final class GuestNotice
         FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(SupernovaStyle.dp(page, WIDTH_DP), -2,
                                                                    Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         at.bottomMargin = SupernovaStyle.dp(page, FOOT_DP);
+        box.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         screen.addView(box, at);
-        box.announceForAccessibility("You’re watching as Guest. " + why);
+        box.setContentDescription("You’re watching as Guest. " + why);
         left.setPivotX(0);
         left.animate().scaleX(0).setDuration(SHOWN_MS).setInterpolator(new LinearInterpolator());
         box.postDelayed(() -> screen.removeView(box), SHOWN_MS);

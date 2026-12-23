@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Info fichier</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Ajouts récents</string>
-    <string name="recently_played">Joué récemment</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Interne</string>
     <string name="network_storage">Réseau</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Disque</string>
     <string name="network_shared_folders">Répertoires partagés (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Tous les films</string>
-    <string name="all_tvshows">Toutes les séries</string>
-    <string name="all_animes">Tous les films d\'animation</string>
     <string name="all_movies_and_tv_shows">Films et séries</string>
     <string name="resume">Reprendre</string>
     <string name="remote_resume">Reprise réseau</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Sous-titres</string>
     <string name="use_remote_resume">Utiliser le point de reprise du réseau ?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Aucune vidéo</string>
     <plurals name="Nmovies">
         <item quantity="one">1 film</item>
         <item quantity="other"><xliff:g id="count">%d</xliff:g> films</item>
@@ -505,7 +499,6 @@
     <string name="trakt_force_pull_title">Forcer la mise à jour depuis Trakt</string>
     <string name="trakt_force_pull_summary">Mise à jour forcée de Trakt des points de reprises et du statut regardé</string>
     <string name="trakt_toast_syncing">Synchronisation avec Trakt&#8230;</string>
-    <string name="trakt_account_locked">Compte Trakt verrouillé. Déverrouillez sur trakt.tv ou essayez plus tard.</string>
     <string name="trakt_sync_status_never">Pas encore synchronisé</string>
     <string name="trakt_sync_status_ok">Dernière synchronisation : il y a %1$s</string>
     <string name="trakt_sync_status_ok_skipped">Dernière synchronisation : Il y a %1$s · %2$d vidéo(s) en attente (durée inconnue)</string>
@@ -581,7 +574,6 @@
     <string name="remove_from_list">Retirer de la liste</string>
     <string name="warning_swdec">Attention: décodage matériel désactivé!</string>
     <string name="list_title">Liste de titres</string>
-    <string name="loading">Chargement en cours…</string>
     <string name="refreshrate_failed">Impossible de définir le taux de rafraîchissement désiré</string>
     <string name="enable_sponsor_title">Activer le lien de sponsor Nova</string>
     <string name="enable_sponsor_summary">Activer le lien pour effectuer des dons: chaque contribution compte.</string>

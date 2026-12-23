@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">Πληροφορίες αρχείου</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">Προστέθηκαν πρόσφατα</string>
-    <string name="recently_played">Έπαιξαν πρόσφατα</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">Εσωτερικός</string>
     <string name="network_storage">Δίκτυο</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">Οδηγός</string>
     <string name="network_shared_folders">Κοινόχρηστοι φάκελοι (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">Όλες οι ταινίες</string>
-    <string name="all_tvshows">Όλες οι τηλεοπτικές σειρές</string>
-    <string name="all_animes">Όλες οι ταινίες κινουμένων σχεδίων</string>
     <string name="all_movies_and_tv_shows">Ταινίες και τηλεοπτικές σειρές</string>
     <string name="resume">Συνέχιση</string>
     <string name="remote_resume">Απομακρυσμένη συνέχιση</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">Υπότιτλος</string>
     <string name="use_remote_resume">Συνέχιση απο θέση δικτύου;</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">Δεν υπάρχουν βίντεο</string>
     <!-- Media Center -->
     <!-- VideoPlayer -->
     <string name="player_loading_video">Φόρτωση βίντεο\u2026</string>
@@ -417,7 +411,6 @@
     <string name="remove_from_list">Αφαίρεση από τη λίστα</string>
     <string name="warning_swdec">Προειδοποίηση: η αποκωδικοποίηση υλικού απενεργοποιήθηκε!</string>
     <string name="list_title">Τίτλος λίστας</string>
-    <string name="loading">Φόρτωση…</string>
     <string name="refreshrate_failed">Αποτυχία ορισμού επιθυμητού ρυθμού ανανέωσης</string>
     <string name="enable_sponsor_title">Ενεργοποίηση συνδέσμου χορηγίας Nova</string>
     <string name="enable_sponsor_summary">Ενεργοποίηση συνδέσμου χορηγίας για δωρεές: κάθε συνεισφορά βοηθά.</string>

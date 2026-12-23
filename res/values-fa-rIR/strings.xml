@@ -40,8 +40,6 @@
     <!-- Infos dialog tabs -->
     <string name="info_tab_file">اطلاعات فایل</string>
     <!-- COVER ROLL -->
-    <string name="recently_added">اخیراً افزوده شده</string>
-    <string name="recently_played">اخیراً پخش شده</string>
     <!-- The string used in main storage list -->
     <string name="internal_storage">حافظه داخلی</string>
     <string name="network_storage">شبکه</string>
@@ -50,9 +48,6 @@
     <string name="other_storage">حافظه دیگر</string>
     <string name="network_shared_folders">پوشه های مشترک (SMB)</string>
     <!-- VIDEO -->
-    <string name="all_movies">همه فیلم ها</string>
-    <string name="all_tvshows">همه سریال ها</string>
-    <string name="all_animes">تمامی فیلم های انیمیشن</string>
     <string name="all_movies_and_tv_shows">فیلم ها و سریال ها</string>
     <string name="resume">ادامه</string>
     <string name="remote_resume">ادامه از راه دور</string>
@@ -90,7 +85,6 @@
     <string name="info_subtitle">زیرنویس</string>
     <string name="use_remote_resume">استفاده از موقعیت از سر گیری شبکه؟</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">ویدئویی وجود ندارد</string>
     <plurals name="Nmovies">
         <item quantity="one">۱ فیلم</item>
         <item quantity="other"><xliff:g id="count">%d</xliff:g> فیلم</item>
@@ -378,5 +372,4 @@
     <string name="leanback_weblinks_header">پیوندها</string>
     <string name="system">سامانه</string>
     <string name="add_to_list">افزودن به فهرست</string>
-    <string name="loading">در دریافت…</string>
 </resources>

@@ -1096,7 +1096,7 @@ public final class FloatingPanel
         }
         if (spot != null)
         {
-            at.gravity = Gravity.TOP | Gravity.LEFT;
+            at.gravity = Gravity.TOP | Gravity.START;
             top = spot.top;
             shownTop = top;
             shownWidth = spot.width();
@@ -1132,7 +1132,7 @@ public final class FloatingPanel
         int left = Math.max(0, Math.min(spot == null ? right - width : spot.left, right - width));
         spot = new Rect(left, shownTop, left + width, 0);
         WindowManager.LayoutParams at = dialog.getWindow().getAttributes();
-        at.gravity = Gravity.TOP | Gravity.LEFT;
+        at.gravity = Gravity.TOP | Gravity.START;
         at.x = left;
         at.width = width;
         dialog.getWindow().setAttributes(at);

@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback.homescreen;
 
+import android.annotation.SuppressLint;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
@@ -49,6 +50,7 @@ import java.util.Set;
  * order, and Play Next. What a user may not see never gets there, because it goes by that user's view of the library.
  * First everything is made ready, pictures and all, which can take a while; then what differs is written, which can't.
  */
+@SuppressLint("RestrictedApi") // the columns are TvContract's public ones; only the interface they sit in is not
 final class HomeScreenUpdate
 {
     /** What a chosen row is to hold. */

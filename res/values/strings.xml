@@ -48,8 +48,6 @@
     <string name="info_tab_file">File info</string>
 
     <!-- COVER ROLL -->
-    <string name="recently_added">Recently added</string>
-    <string name="recently_played">Recently played</string>
     
     <!-- The string used in main storage list -->
     <string name="internal_storage">Internal</string>
@@ -60,10 +58,7 @@
     <string name="network_shared_folders">Shared folders (SMB)</string>
 
     <!-- VIDEO -->
-    <string name="all_movies">All movies</string>
 
-    <string name="all_tvshows">All TV shows</string>
-    <string name="all_animes">All animation movies</string>
     <string name="all_movies_and_tv_shows">Movies and TV shows</string>
 
     <string name="resume">Resume</string>
@@ -107,7 +102,6 @@
     <string name="info_subtitle">Subtitle</string>
     <string name="use_remote_resume">Use network resume position?</string>
     <!-- VIDEO COVER ROLL -->
-    <string name="you_have_no_video">No videos</string>
 
     <plurals name="Nmovies">
         <item quantity="one">1 movie</item>
@@ -572,7 +566,6 @@
     <string name="trakt_force_pull_title">Force re-import from Trakt</string>
     <string name="trakt_force_pull_summary">One-time import of watched status and resume points to Trakt</string>
     <string name="trakt_toast_syncing">Syncing with Trakt&#8230;</string>
-    <string name="trakt_account_locked">Trakt account locked. Unlock on trakt.tv or try later.</string>
     <string name="trakt_sync_status_never">Not yet synced</string>
     <string name="trakt_sync_status_ok">Last sync: %1$s ago</string>
     <string name="trakt_sync_status_ok_skipped">Last sync: %1$s ago · %2$d video(s) pending (unknown duration)</string>
@@ -657,7 +650,6 @@
 
     <string name="list_title">List title</string>
 
-    <string name="loading">Loading…</string>
 
     <string name="refreshrate_failed">Failed to set desired refresh rate</string>
     <string name="enable_sponsor_title">Enable Nova sponsor link</string>
