@@ -6,6 +6,7 @@ comes back. Every two seconds the player's own word (playing, paused, waiting fo
 are written down. Then Files opens the same folder on a server that hangs, and on one that has gone.
 """
 import argparse
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -140,6 +141,43 @@ class Poor:
                 line.back()
 
 
+    def copy(self, line, address, original, limit=900):
+        """A copy to this device whose line drops, hangs and goes away on the way: it goes on by itself, and is whole."""
+        def hang():
+            line.state = line.HANGING
+            time.sleep(40)
+            line.state = line.UP
+
+        def gone():
+            line.go()
+            time.sleep(40)
+            line.back()
+
+        troubles = [(0.2, "every connection dropped", line.drop), (0.4, "the server hangs for 40 s", hang),
+                    (0.6, "the server is gone for 40 s", gone)]
+        print(ask("copy", address=address), flush=True)
+        seen, last, until = [], {}, time.time() + limit
+        while time.time() < until:
+            time.sleep(1)
+            copies = ask("copies").get("copies", [])
+            last = copies[-1] if copies else last
+            now = (last.get("state"), last.get("why"), last.get("hold"), last.get("tries"))
+            if not seen or seen[-1] != now:
+                seen.append(now)
+                print("    the copy:", now, last.get("done"), "of", last.get("size"), flush=True)
+            if last.get("state") == "FINISHED":
+                break
+            if troubles and last.get("size") and last["done"] > last["size"] * troubles[0][0]:
+                _, what, begin = troubles.pop(0)
+                print("   ", what, "at", last["done"], flush=True)
+                begin()
+        there = remote.shell(f"sha256sum '{last.get('file')}'", timeout=300).split(" ")[0]
+        same = there == hashlib.sha256(original.read_bytes()).hexdigest()
+        self.results.append({"copy": seen, "last": last, "same": same, "troubles_left": len(troubles)})
+        if not same or troubles:
+            self.walk.problem("A copy over a bad line", f"same {same}, {len(troubles)} troubles not met: {last}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
@@ -149,13 +187,12 @@ def main():
     (arguments.out / "pictures").mkdir(parents=True, exist_ok=True)
     remote.open_app()
     time.sleep(8)
-    windows, _, _ = cuts.share(arguments.share)
+    windows, address_of_film, film = cuts.share(arguments.share)
     windows.speed = 0
     sftp = network.Line(2222, 22)
     # A film of its own, outside the Windows share: one name on both would be two versions of one title
     apart = Path(arguments.share + "-sftp")
     apart.mkdir(exist_ok=True)
-    film = next(Path(arguments.share).glob("The Long Voyage*.mkv"))
     (apart / "The Far Shore (2003).mkv").write_bytes(film.read_bytes())
     network.run(f"chmod -R a+rX '{apart}'")
     address = f"sshj://{network.HOST}:2222{apart.resolve()}/"
@@ -164,6 +201,9 @@ def main():
     try:
         poor.film("1445/films/The%20Long", windows, "Windows share")
         poor.film("2222", sftp, "SFTP")
+        windows.speed = 12_000_000
+        poor.copy(windows, address_of_film, film)
+        windows.speed = 0
         poor.folder(windows, "The test machine")
         poor.folder(sftp, "Over SFTP")
     finally:
