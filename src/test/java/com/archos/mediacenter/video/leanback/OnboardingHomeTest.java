@@ -21,6 +21,7 @@ import com.archos.mediacenter.video.leanback.adapter.object.Box;
 import com.archos.mediacenter.video.leanback.onboarding.Onboarding;
 import com.archos.mediacenter.video.leanback.onboarding.OnboardingTestAccess;
 import com.archos.mediacenter.video.leanback.settings.BackupFolder;
+import com.archos.mediacenter.video.leanback.settings.BackupRows;
 import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.utils.backup.BackupCategory;
 import com.archos.mediacenter.video.utils.backup.LogicalBackupExporter;
@@ -392,7 +393,10 @@ public class OnboardingHomeTest
         waitFor("Restored");
         picture("onboarding-09-restored");
         assertEquals("fra", preferences.getString("favAudioLang", ""));
-        press("later".equals(focused()) ? "later" : "restart");
+        boolean[] ended = {false};
+        BackupRows.endForTest(() -> ended[0] = true);
+        press("restart");
+        assertTrue("Supernova starts again with what was restored", ended[0]);
         assertTrue(SupernovaLibraryPolicy.configured(app));
     }
 

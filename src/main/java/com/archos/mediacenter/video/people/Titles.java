@@ -50,17 +50,28 @@ public final class Titles
         }
         PreviewLibraryLoader.Snapshot library = PreviewLibraryLoader.memoryCache();
         long show = media instanceof Tvshow ? ((Tvshow) media).getTvshowId() : 0;
-        for (PreviewLibraryLoader.Entry entry : library == null ? List.<PreviewLibraryLoader.Entry>of()
-                                                                : library.episodes)
+        PreviewLibraryLoader.Entry known = null;
+        if (library != null)
         {
-            Episode episode = (Episode) entry.media;
+            // Among the shows first: there are far fewer of them than episodes.
+            known = show > 0 ? find(library.shows, show, null) : null;
+            known = known == null ? find(library.episodes, show, media) : known;
+        }
+        return of(known != null ? known : new PreviewLibraryLoader.Entry(media, 0, show, ""));
+    }
+
+    private static PreviewLibraryLoader.Entry find(List<PreviewLibraryLoader.Entry> among, long show, Base media)
+    {
+        long file = media instanceof Episode ? ((Episode) media).getId() : 0;
+        for (PreviewLibraryLoader.Entry entry : among)
+        {
             if (show > 0 ? entry.show == show
-                         : media instanceof Episode && episode.getId() == ((Episode) media).getId())
+                         : media instanceof Episode && ((Episode) entry.media).getId() == file)
             {
-                return of(entry);
+                return entry;
             }
         }
-        return of(new PreviewLibraryLoader.Entry(media, 0, show, ""));
+        return null;
     }
 
     public static String of(VideoDbInfo info)

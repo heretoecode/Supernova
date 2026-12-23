@@ -82,6 +82,8 @@ jobs:
           # 0.159.1 item 11: build and lint warnings may only go down (docs/0.159/RATCHETS.json).
           python3 tools/ratchets.py --build-log build/supernova155-conformance.log \
             --lint 'build/reports/lint-results*.xml' | tee build/ratchets.txt
+          # R327: a test that is written but never ran fails the build.
+          python3 tools/tests_ran.py | tee build/tests-ran.txt
           # 0.160.5 item 4: the share of the code the tests run may only go up (docs/0.160/COVERAGE.json).
           python3 tools/coverage_figures.py --least 40 | tee build/coverage.txt
           mapfile -t apks < <(find build/outputs/apk/noamazon/release -maxdepth 1 -name '*.apk')

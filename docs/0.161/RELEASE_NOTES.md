@@ -46,3 +46,8 @@ The first feature build: everything drawn and approved since November, on top of
 **Fixes along the way**
 - A library page's **Clear filters** clears Watched and the year range too (R298, #131)
 - Details › More Like This: holding OK on a title you have opens its menu, as it does in Search (R299, #132)
+- Your Trakt sign-in and OpenSubtitles password are sealed on the device, as the network logins already were; nobody has
+  to sign in again (R318, #151)
+- A pop-up whose answer arrives after you have left its page no longer closes the app (R313, #146)
+- The waiting ring turns on every page, and rests while another app is on the screen (R325, #158)
+- Reading the seven features again before signing found another twenty-odd faults, all fixed: #134 to #161

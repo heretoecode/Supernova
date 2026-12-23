@@ -147,3 +147,35 @@ Shield to show.**
 | NOVA's own home-screen rows are deleted, and rows it left behind go | `HomeScreenStoreTest.novasOldRowsGo`, `R19LoaderAuditTest.novasLoadersAreGone` | — | not proven (a behaviour, no picture; tested) |
 | The Shield's launcher, Android's question and Play Next, as they really look | — | — | not proven (needs the Shield) |
 | Its part of the diagnostics report | `FeatureReportsTest.theHomeScreenSaysWhatIsThereAndWhatAndroidRefused` | — | not proven (words in the report, no picture; tested) |
+
+## 8. Found by the audit's first reading, fixed before signing (R301 to R328)
+
+Each test failed on the code as it was and passes on the code as it is, unless its line says otherwise. The findings are
+GitHub issues #134 to #161, one each.
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| R301, R302, R303 — Home screen rows: a change made while the library is being read gets an update of its own; the panel and Android's question wait for nothing; a slow question isn't a no | `HomeScreenUpdateTest.whatChangesWhileTheLibraryIsBeingReadGetsItsOwnUpdate`, `HomeScreenSettingsTest.nothingHereWaitsForTheLibraryToBeRead`, `HomeScreenSettingsTest.aQuestionThatIsStillOnItsWayIsNotANo` | — | not proven (a behaviour, no picture; tested) |
+| R304 — A title without a backdrop shows its poster whole on the home screen; with no network the pictures wait for the next update | `HomeScreenPicturesTest.aTitleWithoutABackdropShowsItsPosterWhole`, `HomeScreenPicturesTest.afterAFewThatCantBeHadTheRestWaitForTheNextUpdate` | — | not proven (a behaviour, no picture; tested) |
+| R305 — The network copy goes only while it is still the file that was copied, and its subtitles are here | `NetworkFileTest.aFileThatWasReplacedSinceStays`, `NetworkFileTest.subtitlesThatCameSinceComeAcrossFirst`, `NetworkFileTest.subtitlesThatDifferFromTheOnesHereStay` | — | not proven (a behaviour, no picture; tested) |
+| R306 — A power cut right after a copy was named can't lose it | `FileCopierTest.aNameIsWrittenOutToTheDrive` | — | not proven (a behaviour, no picture; tested) |
+| R307 — A Pause or Cancel stands whenever it is pressed; a copy that isn't there isn't finished; the newest queue is the one kept | `TransfersTest.aPauseStandsWhateverHappensAtThatMoment`, `TransfersTest.aCopyCancelledAtTheLastMomentNeverCostsTheNetworkCopy`, `TransfersTest.aCopyWhoseDriveIsPulledOutAtTheLastMomentIsNotFinished`, `TransfersTest.whatIsWrittenDownIsTheQueueAsItIsAtThatMoment` | — | not proven (a behaviour, no picture; tested) |
+| R308 — A folder of thousands is queued in one go | `TransfersTest.aFolderIsQueuedInOneGo` | — | not proven (a behaviour, no picture; tested) |
+| R309 — Unfinished copies nothing knows of are cleared away | `TransfersTest.unfinishedCopiesNothingKnowsOfAreClearedAway` | — | not proven (a behaviour, no picture; tested) |
+| R310 — A clock put back keeps no copy waiting | `TransfersTest.aClockPutBackKeepsNoCopyWaiting` | — | not proven (a behaviour, no picture; tested) |
+| R311 — A copy that filled the drive says so and gives half a gigabyte back | `TransfersTest.aDriveThatFilledUpSaysSo`, `FileCopierTest.aCopyThatFilledTheDriveGivesSomeRoomBack` | — | not proven (a behaviour, no picture; tested) |
+| R312 — Details stays up when somebody else starts watching from it | `PeopleOnPagesTest.detailsStaysUpWhenSomebodyElseIsWatchingAMomentLater` | — | not proven (a behaviour, no picture; tested) |
+| R313 — A pop-up for a page that has gone isn't shown, anywhere in the app | `PreviewDialogStackTest.anAnswerForAPageThatHasGoneIsNotShown` | — | not proven (a behaviour, no picture; tested) |
+| R314 — A folder rule removed while the library is read gives nothing | `PeopleTest.aRuleRemovedWhileTheLibraryIsReadGivesNothing` | — | not proven (a behaviour, no picture; tested) |
+| R315, R322 — With a full drive the app stays open: a switch of user or a tick lasts until it closes | `UserSwitchTest.aFullDriveStillSwitchesForNow`, `PeopleTest.onAFullDeviceAChangeLastsUntilTheAppCloses` | — | not proven (a behaviour, no picture; tested) |
+| R316 — Suggested tags for ten thousand titles take moments, not minutes | `SuggestionsTest.tenThousandTitlesAreLookedThroughInMoments`, `SuggestionsTest.aNameWithoutALetterIsOnlyItself` | — | not proven (a behaviour, no picture; tested) |
+| R317 — Users and tags: one write for each change, all of it or none | `PeopleTest.aUserWithAThousandTitlesGoesInOneChange`, `PeopleTest.everythingAScanMatchedIsOneChange`, `PeopleTest.aNumberNeverStandsForTwoStates`, `PeopleTest.theFileStaysOpenBetweenChanges` | — | not proven (a behaviour, no picture; tested) |
+| R318 — The Trakt sign-in and the OpenSubtitles password are sealed, those from before as well | `SealedLogInsTest.nothingOfASignInCanBeReadInTheSettings`, `SealedLogInsTest.thoseFromBeforeAreSealedAsTheAppStarts`, `UserSwitchTest.aSignInRenewedAsItsUserLeavesIsStillTheirs` | — | not proven (a behaviour, no picture; tested) |
+| R319 — A long list of copies shows its first forty and how many more | `TransfersTabTest.aBigFolderShowsItsNextFewAndHowManyMore` | — | not proven (a behaviour, no picture; tested) |
+| R320 — A file still being written on its server is left until it stays as it is | `TransfersTest.aFileStillBeingWrittenIsLeftUntilItStaysAsItIs`, `TransferWordsTest.aWaitingCopySaysWhatItWaitsFor` | — | not proven (a behaviour, no picture; tested) |
+| R321 — Folders and tags with odd names | `PreviewDialogStackTest.aNameThatBeginsLikeAHeadingIsStillARow`, `FoldersPickerTest.aFolderCalledComingSoonIsAFolderLikeAnyOther`, `UsersAndTagsScreensTest.aTagMadeInTheListIsNoLongerThanOneMadeInSettings`, `SuggestionsTest.anAccentCountsHoweverTheFolderSpellsIt` | — | not proven (a behaviour, no picture; tested) |
+| R323 — Setting up goes on when Home was closed half way: a restore cut short, access given meanwhile | `OnboardingHomeTest.aRestoreCutShortByClosingHomeLeadsBackToTheBackups`, `OnboardingHomeTest.accessGivenWhileHomeWasClosedIsNoticed` | — | not proven (a behaviour, no picture; tested) |
+| R324 — A Trakt list's day check stops once the connection has gone | `TraktRowsTest.onceTheConnectionHasGoneTheRestAreNotWaitedFor`, `TraktListWindowTest.aListPressedTwiceStillChangesTheRow` | — | not proven (a behaviour, no picture; tested) |
+| R325 — The waiting ring turns on every page, and stands still behind another app | `DoubleRingTest.aRingStartedBeforeItsPageIsOnTheScreenTurnsOnceItIs`, `TopBarSignalTest.behindAnotherAppTheRingStandsStill` | — | not proven (a behaviour, no picture; tested) |
+| R327 — Every test that is written is run, or the build fails | `tools/test_tests_ran.py`, `OnboardingHomeTest.aBackupCopiedInAppearsByItselfAndIsRestored` | — | not proven (a behaviour, no picture; tested) |
+| R328 — Select all counts titles, not cards, and stays quick with ten thousand | `LibrarySelectionTest.twoCardsOfOneTitleAreOneTick`, `LibrarySelectionTest.tenThousandTitlesAreTickedInAMoment` | — | not proven (a behaviour, no picture; tested) |

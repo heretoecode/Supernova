@@ -12,6 +12,8 @@ changes.
 6. In the folder picker OK ticks a folder and Right looks inside it; **Add** is at its foot.
 7. Unticking one folder inside a drive used whole keeps the other folders ticked.
 8. A server can't be emptied here: "To take a server away, use Files."
+9. Back does nothing while a backup is being restored: leaving would undo it half way. If it was cut short all the same,
+   you are back at the backups: "The restore was cut short. Choose the backup again."
 
 ## Trakt list row (#104)
 1. A list is read up to its first 300 titles; longer ones say so. Each title is one question to JustWatch.
@@ -50,6 +52,11 @@ changes.
 12. UPnP servers aren't offered: they don't give the file itself, only a stream.
 13. The notice follows RULES §7b (Understood first, the line that runs down). The older Undo notices don't yet; noted
     on `docs/POLISH_AFTER_0160.md`.
+14. The network copy stays whenever there is any doubt: the file has changed since, or a subtitle beside it isn't here.
+15. A copy that fills the drive gives half a gigabyte back, so the device keeps working, and goes on from there once
+    there is room.
+16. A file that is still being written on its server waits: "still being written, tries again by itself".
+17. A long list shows its first 40 rows, then "and 262 more, as these are done" (Library Care's wording).
 
 ## Users and tags (#105)
 **Who is watching**
@@ -103,6 +110,9 @@ changes.
     sign-ins never. Restoring users and tags without the history keeps what each remaining user watched here.
 26. In the restore list, "Filenames and locations" shares its row with what is left over.
 
+**With no room left on the device**
+27. A tick, a new tag or a switch of user still works, until Supernova closes; the report says it couldn't be kept.
+
 ## Network statistics (#121)
 1. The week is the last seven days by the clock on the wall, today included.
 2. "Fine for everything" starts at 100 MB/s, "Fine for 4K" at 10.
@@ -127,3 +137,4 @@ changes.
 8. Recently Added leaves out what you have started, as Home does: those are in Play Next.
 9. A tag's row can be chosen too, once the tag has a row on Home.
 10. NOVA's old home-screen code is deleted, not left switched off: nothing used it any more.
+11. A title without a backdrop shows its whole poster, as on Home, rather than a strip of it.

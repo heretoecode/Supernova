@@ -31,6 +31,9 @@ import java.util.Set;
  */
 public final class BackupRows
 {
+    /** Android has been asked to start the app again: this one ends. */
+    private static Runnable end = () -> Runtime.getRuntime().exit(0);
+
     private final PreferenceFragmentCompat fragment;
     private final SharedPreferences prefs;
     private BackupOperationModel model;
@@ -381,7 +384,13 @@ public final class BackupRows
         }
         start.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         c.startActivity(start);
-        Runtime.getRuntime().exit(0);
+        end.run();
+    }
+
+    /** R327: a test that let the app end itself took the whole test program with it. */
+    public static void endForTest(Runnable instead)
+    {
+        end = instead;
     }
 
     private void status(String key, String line)

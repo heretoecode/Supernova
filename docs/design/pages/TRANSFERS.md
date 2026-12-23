@@ -26,6 +26,12 @@ copies give way to playback per While you watch; scans always first; resumes aft
 connection; overruns up to 2% of the amount kept free go ahead, bigger ones pause into Needs your OK (never a pop-up);
 a full disk stops with an error; watched copies are never cleaned up; Remove the network copy only after a checked,
 matched copy; the Files dot (top bar) while something needs your OK; no Android notifications.
+**Since the audit (23 Dec 2026):** the network copy goes only while it is still the very file that was copied (size and
+date) and every subtitle beside it is here too; any doubt keeps it. A copy that fills the drive gives half a gigabyte
+back and goes on from there once there is room. A file still being written on its server is left until it stays as it
+is ("still being written, tries again by itself"). No copy waits longer than ten minutes for its next try. A long list
+shows its first 40 rows, then "and 262 more, as these are done". Unfinished copies nothing knows of any more are
+cleared away once, when the list of copies had to start afresh.
 **Technical check before building:** copies while the Shield is in standby (may need a keep-awake while copying).
 **Checked 22 Dec 2026:** a foreground job and a wake lock while copies run; findings in `docs/0.161/DONE_CHECKLIST.md`.
 

@@ -144,16 +144,20 @@ public final class LibrarySelection
     /** The ticked titles that are still on the page: one given to somebody else may have left it. */
     private List<String> chosen()
     {
-        List<String> chosen = new ArrayList<>();
+        Set<String> chosen = here();
+        chosen.retainAll(ticked);
+        return new ArrayList<>(chosen);
+    }
+
+    /** Every title on the page: two copies of one film are one title, and one tick. */
+    private Set<String> here()
+    {
+        Set<String> here = new LinkedHashSet<>();
         for (Entry entry : page.shown())
         {
-            String title = Titles.of(entry);
-            if (ticked.contains(title) && !chosen.contains(title))
-            {
-                chosen.add(title);
-            }
+            here.add(Titles.of(entry));
         }
-        return chosen;
+        return here;
     }
 
     private void changed()
@@ -164,11 +168,12 @@ public final class LibrarySelection
 
     private void selectAll()
     {
-        boolean everything = chosen().size() == page.shown().size();
+        Set<String> here = here();
+        boolean everything = ticked.containsAll(here);
         ticked.clear();
         if (!everything)
         {
-            page.shown().forEach(entry -> ticked.add(Titles.of(entry)));
+            ticked.addAll(here);
         }
         changed();
     }
@@ -215,7 +220,7 @@ public final class LibrarySelection
             return;
         }
         int count = chosen().size();
-        int here = page.shown().size();
+        int here = here().size();
         say(tag, count == 0 ? "Tag titles" : "Tag " + count + (count == 1 ? " title" : " titles"));
         say(all, count > 0 && count == here ? "Untick all" : "Select all");
         facts.setText("Select mode · " + count + " of " + here + " ticked");
