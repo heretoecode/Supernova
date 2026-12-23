@@ -22,20 +22,24 @@ Supernova doesn't have are listed. **All 25 drawn (owner asked, 22 Dec): `propos
 - **F9 Show end time:** the player shows "Ends at 22:41" beside the remaining time (Infuse, Plozz), on / off.
 
 ## Audio
-- ★ **F10 Separate languages for films and TV shows** (switch; when on, two language rows) (Plozz).
+- **[Dropped, owner 23 Dec: no use for it]** ~~F10 Separate languages for films and TV shows** (switch; when on, two language rows) (Plozz).
 - ★ **F11 Never pick commentary or audio description automatically** (switch, on) (Plozz, Infuse).
 - **F12 Theme music on Details:** Off · Quiet · Normal (TV shows' theme tunes, from TVDB / TMDB where they exist).
 
 ## Subtitles
-- ★ **F13 Two languages at once:** a second track at the top of the picture, smaller and dimmer (Plozz; both AI
+- **[Dropped, owner 23 Dec: no use for it]** ~~F13 Two languages at once:** a second track at the top of the picture, smaller and dimmer (Plozz; both AI
   lists). In the player's Subtitle panel too.
 - ★ **F14 Forced only:** Show subtitles becomes Off · Forced only (signs and foreign lines) · Always.
 - ★ **F15 Gentler subtitles in HDR:** On by default: about 70% brightness with a soft shadow during HDR / Dolby
   Vision (from the AI lists).
 - ★ **F16 Move up out of the controls' way** (switch, on): subtitles rise while the player's controls show (Plozz).
 - **F17 Use my style for styled subtitles (ASS/SSA):** ignore the file's fonts, colours and positions (Plozz).
-- **F18 Separate subtitle rules for films and TV shows** (as F10).
+- **[Dropped, owner 23 Dec: no use for it]** ~~F18 Separate subtitle rules for films and TV shows** (as F10).
 - ★ **F19 Preview:** a full-screen sample under Default Appearance, showing the style over a film still (Plozz).
+- ★ **F26 Foreign-language parts, done properly (owner, 23 Dec; #191):** the one case the owner has: a show in one
+  language with English subtitles, where characters switch to a third language. *Also translate other languages*
+  (0.158.18) exists but is unproven; prove it on a playing video and on the Shield, cover a foreign-parts track
+  inside the video, fetch one with downloads, then drop "Experimental". Replaces F10, F13 and F18.
 
 ## Library and Home
 - ★ **F20 Continue Watching:** OK plays straight away / opens Details · Card picture: episode still · show artwork ·
