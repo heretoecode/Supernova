@@ -562,3 +562,13 @@ recheck only what NOVA adds after 25 Nov (CLAUDE.md).
   chat.** Claude posts that folder's picture-by-picture description; the owner looks in Drive and dictates notes in
   the chat; a folder is done when the owner says so (that is its go-ahead). The pinned guide stays as the list of
   folders and pictures. Started with Finer settings.
+- **Review copies (owner, 23 Dec, late):** to save dictation, every mock-up folder now has annotated review copies:
+  amber numbered boxes on what is new or changed, with the numbered notes in a panel under the picture (keeps the
+  picture as large as possible). Made by the shared `redraw-0159/common.js`: each proposal folder has a `review.js`
+  (`{frame: {file, title, intro?, notes: [{find, note, box?, up?}]}}`); render with `REVIEW=1` (and `FONT_DIR` set in
+  the same shell) to write `review/<NN title> - review.png`; `DUMPTEXT=1` prints each frame's text for writing notes.
+  Drive was flattened (owner asked) into 10 folders named "<feature> - review" under the mock-ups parent, each with
+  the review copies, numbered to match the chat descriptions, and a "Clean originals (no notes)" subfolder. The old
+  dated folders (and "Fixes", whose fixes are in the current renders) were trashed. Finer settings is now 11 pictures
+  (F10, F13, F18 dropped; F26 the mixed-language show added); users and tags is one folder of 30 (folder rules and
+  groups are 19–28). New mock-ups get a `review.js` too.
