@@ -1,5 +1,13 @@
 # Supernova — project status
 
+**23 December 2026: 0.160.6 (code 1618) SIGNED** by run 51245242724 from conformance run 51234800970 (every test
+passed; lint and ratchets within their counts; all 122 page pictures as approved; artifact
+`supernova-0157-signed-qa`). Diagnostics, round two: the report opens with the three things most worth fixing, times the
+online services and the remote, says how warm the Shield got, and saves itself after a crash, a freeze or a failed play.
+Proof `docs/0.160/DONE_CHECKLIST.md`, judgement calls `docs/0.160/JUDGEMENT_CALLS_0160_6.md`.
+**Next, in the same run, without a stop:** the seven features, built on `claude/features-0161` and tested there, are merged
+and signed as **0.161**; then the deep audit (21 checks), its fixes signed as **0.161.1**, and the final report.
+
 **22 December 2026: 0.160.5 (code 1617) SIGNED** by run 51181084315 from conformance run 51132508397 (every test
 passed; lint and ratchets within their counts; artifact `supernova-0157-signed-qa`). Guard rails: 122 pictures of the
 app's pages compared with approved ones in every build, a start-up profile, the share of the code the tests run
