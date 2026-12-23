@@ -100,8 +100,8 @@ These win over anything older on this sheet.
 | Right from the keyboard's last column | The first item on the right (a recent search, a genre card, or a result) |
 | Left from the right side | Back to the keyboard, on the key last used |
 | Up / Down on the right | Between rows and sections; arrows show when there is more |
-| OK on a recent search | Fills the field and shows its results |
-| OK on a genre or person card | Fills the field with its name and shows the results, as if typed (`tv/11`) |
+| OK on a recent search | Fills the field and shows its results, with the remote on the first; none found: on the keyboard (R342) |
+| OK on a genre or person card | Fills the field with its name and shows the results, as if typed (`tv/11`), with the remote on the first; none found: on the keyboard (R342) |
 | Clear history | Recent searches cleared at once; the landing shows two rows of genres; the Undo notice (`tv/05`, RULES §7b) |
 | OK on a library result | That title's Details; Back returns to Search with the text and focus kept |
 | Long-press / Menu on a library result | The library long-press menu beside the row (LIBRARY.md; `tv/03`); with Tags once users and tags is built (USERS_TAGS.md) |
