@@ -150,7 +150,9 @@ Shield to show.**
 
 ## 8. Found by the audit's first reading, fixed before signing (R301 to R337; R326 is in 0.160.6)
 
-Each test failed on the code as it was and passes on the code as it is, unless its line says otherwise. The findings are
+Each test failed on the code as it was and passes on the code as it is. Three can't show that, because they ask for
+something the old code didn't have: R304's two and R306's. One guards what already worked in tests: R303's
+`aQuestionThatIsStillOnItsWayIsNotANo` (the fault needs a device that is slow to show Android's question). The findings are
 GitHub issues #134 to #170, one each.
 
 | Item | Test | Render | Status |
