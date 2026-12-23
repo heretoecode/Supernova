@@ -12,6 +12,8 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
+import android.os.Parcelable;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.text.format.Formatter;
@@ -21,8 +23,10 @@ import android.view.ViewParent;
 import android.view.WindowManager;
 import android.widget.*;
 import androidx.appcompat.widget.AppCompatImageView;
+import androidx.core.os.BundleCompat;
 import androidx.core.widget.TextViewCompat;
 import androidx.leanback.widget.*;
+import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
@@ -115,7 +119,6 @@ public final class PreviewMoviePage extends ScrollView {
     private boolean compactCard;
     private SharedMetadata.Facts latestSummary;
     private Runnable showPlay;
-    private final SortedMap<Integer, java.util.List<Episode>> seasons = new java.util.TreeMap<>();
     private LinearLayout episodes;
     private BaseTags tags;
     private final Map<String, ImageView> portraits = new HashMap<>();
@@ -171,6 +174,12 @@ public final class PreviewMoviePage extends ScrollView {
     public PreviewMoviePage(Context c, Supplier<ObjectAdapter> actions, Consumer<Action> action, Runnable nativeDetails,
                             Consumer<Uri> artwork) {
         super(c);
+        // R360: what a page keeps while Android has taken it away is kept under its name.
+        setId(R.id.details_page);
+        WhileOnScreen.beforeEachPicture(this, () -> {
+            comeBack();
+            return true;
+        });
         setBackground(new PreviewUtilityBackground(c));
         this.actions = actions;
         this.action = action;
@@ -522,91 +531,128 @@ public final class PreviewMoviePage extends ScrollView {
 
     public static final long TAB_SETTLE_MS = 8000;
 
-    private void rebuildTabs() {
-        View oldFocus = tabBar.findFocus();
-        Object focusedTag = oldFocus == null ? null : oldFocus.getTag();
-        String selected = activeSection;
+    /** One master order, each tab shown or hidden, never moved (owner, 12 Nov 2026; notes §29). */
+    private static final List<String> TABS = Arrays.asList("Details", "Episodes", "Extras", "More Like This");
+
+    private final Runnable settleTabs = this::rebuildTabs;
+
+    private List<String> tabsWithSomethingToShow() {
         List<String> labels = new ArrayList<>();
-        // One master order, each tab shown or hidden, never moved (owner, 12 Nov 2026; notes §29).
         labels.add("Details");
         if (show != null || "tv".equals(remoteKind))
             labels.add("Episodes");
         // Tabs never pop in (RULES §4): while the title's data is still arriving the whole set is drawn; a tab
         // that is still empty once it has had time to load hides (the rest close up).
-        boolean settling = enrichment == null && SystemClock.elapsedRealtime() - openedAt < TAB_SETTLE_MS;
-        if (settling)
-            postDelayed(this::rebuildTabs, TAB_SETTLE_MS);
-        if (hasPlayableExtras() || settling)
+        long settling = enrichment != null ? 0 : openedAt + TAB_SETTLE_MS - SystemClock.elapsedRealtime();
+        removeCallbacks(settleTabs);
+        if (settling > 0)
+            postDelayed(settleTabs, settling);
+        if (hasPlayableExtras() || settling > 0)
             labels.add("Extras");
-        if (!landscapeCards.isEmpty() || settling)
+        if (!landscapeCards.isEmpty() || settling > 0)
             labels.add("More Like This");
-        boolean unchanged = labels.size() == sectionTabs.size();
-        for (int i = 0; unchanged && i < labels.size(); i++)
-            unchanged = ("section:" + labels.get(i)).equals(sectionTabs.get(i).getTag());
-        if (unchanged)
+        return labels;
+    }
+
+    /**
+     * Shows the tabs that have something to show, hides the rest. A tab that stays is the same tab, so the remote
+     * stays on it; one that hides under the remote first hands it to the tab that opens (R358).
+     */
+    private void rebuildTabs() {
+        List<String> labels = tabsWithSomethingToShow();
+        List<String> shown = new ArrayList<>();
+        for (TextView tab : sectionTabs)
+            shown.add(sectionOf(tab));
+        String open = labels.contains(activeSection) ? activeSection : labels.get(0);
+        if (labels.equals(shown) && tabOf(open).isSelected())
             return;
-        tabBar.removeAllViews();
-        sectionTabs.clear();
-        for (String label : labels) {
-            TextView tab = button(label, () -> showSection(label, true));
-            // R27 (owner, 10 Dec): the one tab row's words: Files' size and regular weight (was 12 sp).
-            tab.setTextSize(com.archos.mediacenter.video.leanback.PageTabs.TEXT_SP * TvLayout.scale(getContext()));
-            tab.setSingleLine(true);
-            PreviewIcon.apply(tab,
-                              label.equals("Details")              ? "info"
-                              : label.equals("Extras")             ? "play"
-                              : label.equals("Episodes") ? "tv"
-                                                                   : "recommendation",
-                              Math.round(com.archos.mediacenter.video.leanback.PageTabs.ICON
-                                         * TvLayout.scale(getContext())));
-            tab.setCompoundDrawablePadding(Math.round(PreviewDialog.dp(getContext(),
-                com.archos.mediacenter.video.leanback.PageTabs.ICON_GAP_DP) * TvLayout.scale(getContext())));
-            tab.setTag("section:" + label);
-            tab.setContentDescription(label);
-            // Approved global button style: tab icons follow the text colour (white at rest, black on the white focus box).
-            SupernovaStyle.applyButton(tab, SupernovaStyle.Surface.STANDARD);
-            tab.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL));
-            // The shared tab row (RULES §3; details-background/21): no box at rest, the white box when focused; the
-            // open tab's underline is drawn by the frame below the row.
-            tab.setBackground(null);
-            // P15: no tab is wider than its icon and word (the Details tab had a minimum width, so its icon sat far
-            // from its word). P16/P17: every tab is the small box (RULES §3), at the top of the row, with a clear gap
-            // above the line.
-            // A Button's default style keeps it at least 88 dp wide, which spread the short "Details" tab out.
-            tab.setMinWidth(0);
-            tab.setMinimumWidth(0);
-            // P73 (REVIEW_0158_18): the hero buttons' 9 px top and bottom padding left 8 px of a 26 px box for the
-            // letters, cutting their feet off. The tab is the small box: side padding only, letters centred.
-            tab.setIncludeFontPadding(false);
-            tab.setPadding(dp(Math.round(SupernovaStyle.SMALL_BOX_SIDE_DP)), 0,
-                           dp(Math.round(SupernovaStyle.SMALL_BOX_SIDE_DP)), 0);
-            LinearLayout.LayoutParams lp =
-                new LinearLayout.LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
-            lp.gravity = Gravity.TOP;
-            // R180: boxes 16 px apart, as on every tab row.
-            lp.rightMargin = com.archos.mediacenter.video.leanback.PageTabs.boxGap(getContext());
-            tabBar.addView(tab, lp);
-            tab.setForeground(null);
-            if (Build.VERSION.SDK_INT >= 26)
-                tab.setDefaultFocusHighlightEnabled(false);
-            if (TvLayout.width(getContext()) < 780) {
-                tab.setTextSize(10 * TvLayout.scale(getContext()));
-                tab.setPadding(dp(8), 0, dp(8), 0);
-            }
-            tab.setOnFocusChangeListener((v, focused) -> {
-                if (focused)
-                    showSection(label, false);
-                post(this::paintSectionTabs);
-                sectionFrame.invalidate();
-            });
-            sectionTabs.add(tab);
+        for (String label : labels)
+            if (!shown.contains(label))
+                addTab(label);
+        for (TextView tab : new ArrayList<>(sectionTabs)) {
+            if (labels.contains(sectionOf(tab)))
+                continue;
+            if (tab.isFocused())
+                tabOf(open).requestFocus();
+            sectionTabs.remove(tab);
+            tabBar.removeView(tab);
         }
-        showSection(labels.contains(selected) ? selected : labels.get(0), false);
-        if (focusedTag != null) {
-            View restore = tabBar.findViewWithTag(focusedTag);
-            if (restore != null)
-                restore.requestFocus();
+        showSection(open, false);
+    }
+
+    private static String sectionOf(TextView tab) {
+        return String.valueOf(tab.getTag()).substring("section:".length());
+    }
+
+    private TextView tabOf(String label) {
+        for (TextView tab : sectionTabs)
+            if (sectionOf(tab).equals(label))
+                return tab;
+        return null;
+    }
+
+    /** The open tab, whether or not the remote is on it. */
+    private TextView openTab() {
+        TextView open = tabOf(activeSection);
+        return open != null || sectionTabs.isEmpty() ? open : sectionTabs.get(0);
+    }
+
+    private void addTab(String label) {
+        int place = 0;
+        while (place < sectionTabs.size() && TABS.indexOf(sectionOf(sectionTabs.get(place))) < TABS.indexOf(label))
+            place++;
+        TextView tab = button(label, () -> showSection(label, true));
+        // R27 (owner, 10 Dec): the one tab row's words: Files' size and regular weight (was 12 sp).
+        tab.setTextSize(com.archos.mediacenter.video.leanback.PageTabs.TEXT_SP * TvLayout.scale(getContext()));
+        tab.setSingleLine(true);
+        PreviewIcon.apply(tab,
+                          label.equals("Details")    ? "info"
+                          : label.equals("Extras")   ? "play"
+                          : label.equals("Episodes") ? "tv"
+                                                     : "recommendation",
+                          Math.round(com.archos.mediacenter.video.leanback.PageTabs.ICON
+                                     * TvLayout.scale(getContext())));
+        tab.setCompoundDrawablePadding(Math.round(PreviewDialog.dp(getContext(),
+            com.archos.mediacenter.video.leanback.PageTabs.ICON_GAP_DP) * TvLayout.scale(getContext())));
+        tab.setTag("section:" + label);
+        tab.setContentDescription(label);
+        // Approved global button style: tab icons follow the text colour (white at rest, black on the white focus box).
+        SupernovaStyle.applyButton(tab, SupernovaStyle.Surface.STANDARD);
+        tab.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL));
+        // The shared tab row (RULES §3; details-background/21): no box at rest, the white box when focused; the
+        // open tab's underline is drawn by the frame below the row.
+        tab.setBackground(null);
+        // P15: no tab is wider than its icon and word (the Details tab had a minimum width, so its icon sat far
+        // from its word). P16/P17: every tab is the small box (RULES §3), at the top of the row, with a clear gap
+        // above the line.
+        // A Button's default style keeps it at least 88 dp wide, which spread the short "Details" tab out.
+        tab.setMinWidth(0);
+        tab.setMinimumWidth(0);
+        // P73 (REVIEW_0158_18): the hero buttons' 9 px top and bottom padding left 8 px of a 26 px box for the
+        // letters, cutting their feet off. The tab is the small box: side padding only, letters centred.
+        tab.setIncludeFontPadding(false);
+        tab.setPadding(dp(Math.round(SupernovaStyle.SMALL_BOX_SIDE_DP)), 0,
+                       dp(Math.round(SupernovaStyle.SMALL_BOX_SIDE_DP)), 0);
+        LinearLayout.LayoutParams lp =
+            new LinearLayout.LayoutParams(-2, dp(Math.round(SupernovaStyle.SMALL_BOX_HEIGHT_DP)));
+        lp.gravity = Gravity.TOP;
+        // R180: boxes 16 px apart, as on every tab row.
+        lp.rightMargin = com.archos.mediacenter.video.leanback.PageTabs.boxGap(getContext());
+        tabBar.addView(tab, place, lp);
+        tab.setForeground(null);
+        if (Build.VERSION.SDK_INT >= 26)
+            tab.setDefaultFocusHighlightEnabled(false);
+        if (TvLayout.width(getContext()) < 780) {
+            tab.setTextSize(10 * TvLayout.scale(getContext()));
+            tab.setPadding(dp(8), 0, dp(8), 0);
         }
+        tab.setOnFocusChangeListener((v, focused) -> {
+            if (focused)
+                showSection(label, false);
+            post(this::paintSectionTabs);
+            sectionFrame.invalidate();
+        });
+        sectionTabs.add(place, tab);
     }
 
     /**
@@ -664,7 +710,7 @@ public final class PreviewMoviePage extends ScrollView {
         if (watchingSections)
             return;
         watchingSections = true;
-        getViewTreeObserver().addOnGlobalFocusChangeListener((before, after) -> {
+        WhileOnScreen.focusMoves(this, (before, after) -> {
             if (!switchingSection && after != null && inside(after, lower))
                 focusBySection.put(activeSection, after);
         });
@@ -751,7 +797,7 @@ public final class PreviewMoviePage extends ScrollView {
     }
 
     private void focusNextEpisode() {
-        Snapshot cache = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
+        Snapshot cache = library();
         if (cache != null && show != null) {
             List<Entry> values = new ArrayList<>();
             for (Entry e : cache.episodes)
@@ -793,7 +839,7 @@ public final class PreviewMoviePage extends ScrollView {
         else if (trailer.getVisibility() == VISIBLE)
             trailer.requestFocus();
         else if (!providerActions.requestFocus() && !sectionTabs.isEmpty())
-            sectionTabs.get(0).requestFocus();
+            openTab().requestFocus();
     }
 
     public void setVersions(int count, Runnable choose) {
@@ -807,6 +853,8 @@ public final class PreviewMoviePage extends ScrollView {
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getAction() != KeyEvent.ACTION_DOWN)
             return super.dispatchKeyEvent(event);
+        // Whoever holds the remote decides where it goes from here.
+        wanted = null;
         View focused = findFocus();
         int key = event.getKeyCode();
         String tag = focused == null ? "" : String.valueOf(focused.getTag());
@@ -906,8 +954,9 @@ public final class PreviewMoviePage extends ScrollView {
                 activeSection.equals("Details"))
                 return true;
         } else if (focused != null && inside(focused, heroPage) && key == KeyEvent.KEYCODE_DPAD_DOWN) {
+            // R367: down to the tab whose page is showing, not the first one, which would turn the page.
             if (!sectionTabs.isEmpty()) {
-                sectionTabs.get(0).requestFocus();
+                openTab().requestFocus();
                 return true;
             }
         } else if (focused != null && (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN)) {
@@ -954,13 +1003,94 @@ public final class PreviewMoviePage extends ScrollView {
     }
 
     private void focusSectionTab() {
-        for (TextView tab : sectionTabs)
-            if (tab.isSelected()) {
-                tab.requestFocus();
-                reading.scrollTo(0, 0);
-                scrollTo(0, expandedScrollTarget());
-                return;
-            }
+        TextView open = openTab();
+        if (open == null)
+            return;
+        open.requestFocus();
+        reading.scrollTo(0, 0);
+        scrollTo(0, expandedScrollTarget());
+    }
+
+    /** Back from among a tab's cards goes to the tab first (DETAILS.md; R364); false where Back leaves the page. */
+    boolean back() {
+        if (!inside(findFocus(), lower))
+            return false;
+        focusSectionTab();
+        return true;
+    }
+
+    /**
+     * What the remote stood on has gone and Android looks for somewhere to put it: with the page scrolled down to its
+     * tabs, the open one, which turns no page; else the title's own first button.
+     */
+    @Override
+    protected boolean onRequestFocusInDescendants(int direction, Rect from) {
+        if (from == null && getScrollY() > 0 && openTab() != null && openTab().requestFocus())
+            return true;
+        return super.onRequestFocusInDescendants(direction, from);
+    }
+
+    /** Where the remote stood when Android took the page away; null once it is there again (R360). */
+    private DetailsPlace wanted;
+    private long wantedUntil;
+    /** What it stood on may come later than the page; after this long the remote stays where it then is. */
+    static final long COME_BACK_MS = 10000;
+    private static final String VIEW = "details_view";
+
+    private DetailsPlace place() {
+        if (wanted != null)
+            return wanted;
+        View focused = findFocus();
+        int season = -1;
+        for (PreviewEpisodeRow row : episodeRows)
+            if (row.hasFocus())
+                season = row.season;
+        return new DetailsPlace(boundTitle, activeSection, focused == null ? null : focused.getTag(), season);
+    }
+
+    @Override
+    protected Parcelable onSaveInstanceState() {
+        Bundle kept = new Bundle();
+        kept.putParcelable(VIEW, super.onSaveInstanceState());
+        place().into(kept);
+        return kept;
+    }
+
+    @Override
+    protected void onRestoreInstanceState(Parcelable state) {
+        Bundle kept = (Bundle)state;
+        super.onRestoreInstanceState(BundleCompat.getParcelable(kept, VIEW, Parcelable.class));
+        wanted = DetailsPlace.from(kept);
+        wantedUntil = SystemClock.elapsedRealtime() + COME_BACK_MS;
+    }
+
+    /** Before each picture, until the remote is back where it stood (R360): the page fills as its data arrives. */
+    private void comeBack() {
+        if (wanted == null)
+            return;
+        boolean below = wanted.belowTheTitle();
+        boolean known = boundTitle.equals(wanted.title);
+        boolean open = known && tabOf(wanted.section) != null;
+        if (open && !activeSection.equals(wanted.section))
+            showSection(wanted.section, false);
+        scrollTo(0, below && open ? expandedScrollTarget() : 0);
+        if (known && !open || standsAgain(open) || SystemClock.elapsedRealtime() > wantedUntil)
+            wanted = null;
+        else if (below && open && !openTab().isFocused())
+            openTab().requestFocus();
+    }
+
+    /** The remote onto what it stood on, once that is there to stand on. */
+    private boolean standsAgain(boolean open) {
+        if (!open)
+            return false;
+        if (wanted.item == null)
+            return true;
+        for (PreviewEpisodeRow row : episodeRows)
+            if (row.season == wanted.season)
+                return row.focusCard(String.valueOf(wanted.item));
+        View item = findViewWithTag(wanted.item);
+        return item != null && item.isShown() && item.isFocusable() && item.requestFocus();
     }
 
     private boolean inside(View child, View parent) {
@@ -1117,13 +1247,17 @@ public final class PreviewMoviePage extends ScrollView {
         return content;
     }
 
-    private void freshTitle(String identity) {
+    /** Another title from here on; it opens on its most useful tab (RULES §14b). */
+    private void freshTitle(String identity, String opensOn) {
         if (identity.equals(boundTitle))
             return;
         boundTitle = identity;
         providerSignature = "";
         openedAt = SystemClock.elapsedRealtime();
-        activeSection = "Details";
+        activeSection = opensOn;
+        readingBySection.clear();
+        focusBySection.clear();
+        reading.scrollTo(0, 0);
         scrollTo(0, 0);
         enrichmentGeneration++;
         if (enrichmentTask != null)
@@ -1167,16 +1301,15 @@ public final class PreviewMoviePage extends ScrollView {
         crew.removeAllViews();
         portraits.clear();
         trailerList = Collections.emptyList();
-        seasons.clear();
     }
 
     public void bind(Video value) {
         seasonNumber = -1;
-        freshTitle("video:" + value.getId() + ":" + (value instanceof Movie ? ((Movie)value).getOnlineId() : 0));
+        freshTitle("video:" + value.getId() + ":" + (value instanceof Movie ? ((Movie)value).getOnlineId() : 0),
+                   "Details");
         movie = value;
         com.archos.mediacenter.video.data.ConnectionAhead.forFile(value == null ? null : value.getFileUri());
-        SubtitleDiscovery.details(
-            getContext(), value, snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache());
+        SubtitleDiscovery.details(getContext(), value, library());
         title.setText(movie instanceof Episode
                           ? safe(((Episode)movie).getShowName()) + " — " + safe(((Episode)movie).getEpisodeName())
                           : movie.getName());
@@ -1266,11 +1399,21 @@ public final class PreviewMoviePage extends ScrollView {
     }
 
     public void setSnapshot(Snapshot value) {
+        // R365: asked before the library was known, More Like This left out what is yours and on no service.
+        if (askedWithoutLibrary)
+            enrichmentKey = "";
         snapshot = value;
         renderDetails("indexed_snapshot");
         renderRelated();
         requestEnrichment();
     }
+
+    /** The library as far as this page knows it: what it was given, else what is in memory; null before either. */
+    private Snapshot library() {
+        return snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
+    }
+
+    private boolean askedWithoutLibrary;
 
     public void setSeriesPlaybackTarget(PreviewSeriesJourney.Selection selection) {
         play.setText(PreviewSeriesJourney.playLabel(selection));
@@ -2120,10 +2263,9 @@ public final class PreviewMoviePage extends ScrollView {
     }
 
     public void bindShow(Tvshow value, Runnable playAction) {
-        freshTitle("show:" + value.getTvshowId() + ":" + seasonNumber);
+        freshTitle("show:" + value.getTvshowId() + ":" + seasonNumber, "Episodes");
         show = value;
-        SubtitleDiscovery.details(
-            getContext(), value, snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache());
+        SubtitleDiscovery.details(getContext(), value, library());
         showPlay = playAction;
         OfficialTitleArtwork.bind(title, value, false);
         OfficialTitleArtwork.adopt(title, HeroHandOff.takeLogo("show:" + value.getTvshowId()));
@@ -2142,8 +2284,7 @@ public final class PreviewMoviePage extends ScrollView {
     public void bindSeason(Tvshow value, int number, List<Episode> local, Runnable playAction) {
         seasonNumber = number;
         bindShow(value, playAction);
-        seasons.clear();
-        setSeason(number, local);
+        setSeasons(Collections.singletonMap(number, local));
         Uri art = seasonArtwork(value, local);
         if (art != null)
             cardArtwork(art);
@@ -2170,11 +2311,6 @@ public final class PreviewMoviePage extends ScrollView {
         return value.getPosterUri();
     }
 
-    public void setSeason(int number, List<Episode> values) {
-        seasons.put(number, new ArrayList<>(values));
-        renderSeasons();
-    }
-
     /** P3 (owner, 27 Nov): the available copies of each episode, by its logical key (stale copies never listed). */
     private final Map<String, List<Episode>> episodeCopies = new HashMap<>();
 
@@ -2185,77 +2321,97 @@ public final class PreviewMoviePage extends ScrollView {
         return copies == null || copies.isEmpty() ? Collections.singletonList(episode) : copies;
     }
 
-    private void renderSeasons() {
-        View focused = findFocus();
-        Object key = focused == null ? null : focused.getTag();
-        int y = getScrollY();
-        Map<Integer, List<Episode>> locals = new TreeMap<>();
+    /**
+     * The library's episodes, season by season (on a season's page, its own). What stays is kept as it is, with the
+     * remote on it: a show is read again each time its page is back in front (R359).
+     */
+    public void setSeasons(Map<Integer, List<Episode>> values) {
         episodeCopies.clear();
-        for (Map.Entry<Integer, List<Episode>> season : seasons.entrySet()) {
-            List<Entry> physical = new ArrayList<>();
-            for (Episode ep : season.getValue())
-                if (LibraryHealth.state(getContext(), ep) == LibraryHealth.State.AVAILABLE) {
-                    Entry copy = new Entry(ep, 0, show == null ? 0 : show.getTvshowId(), "");
-                    physical.add(copy);
-                    // P3: every available copy of the same episode, for the version menu.
-                    episodeCopies.computeIfAbsent(PreviewVariants.logicalKey(copy), k -> new ArrayList<>()).add(ep);
-                }
-            List<Episode> logical = new ArrayList<>();
-            for (Entry e : PreviewVariants.logicalChoices(physical))
-                logical.add((Episode)e.media);
-            locals.put(season.getKey(), logical);
+        SortedMap<Integer, List<Episode>> seasons = new TreeMap<>();
+        for (Map.Entry<Integer, List<Episode>> season : values.entrySet()) {
+            int number = season.getKey();
+            List<Episode> listed = number < 0 || seasonNumber >= 0 && number != seasonNumber
+                                       ? Collections.emptyList()
+                                       : eachOnce(season.getValue());
+            if (!listed.isEmpty())
+                seasons.put(number, listed);
         }
-        episodes.removeAllViews();
-        episodeRows.clear();
-        long id = remoteDetails != null                        ? remoteId
-                  : show != null && show.getShowTags() != null ? show.getShowTags().getOnlineId()
-                                                               : 0;
-        Map<Integer, List<PreviewEpisodeChoice>> indexedSeasons =
-            PreviewEpisodeChoice.indexed(locals, enrichment == null ? Collections.emptyMap() : enrichment.episodes);
         // A single-season show has no season page: its heading is plain and the episodes are listed here
         // (owner, 12 Nov 2026; notes §29).
-        int realSeasons = 0;
-        for (Integer number : indexedSeasons.keySet())
-            if (number != null && number > 0)
-                realSeasons++;
-        for (Map.Entry<Integer, List<PreviewEpisodeChoice>> season : indexedSeasons.entrySet()) {
-            if (seasonNumber >= 0 && season.getKey() != seasonNumber)
+        boolean seasonPages = seasonNumber < 0 && show != null && seasons.tailMap(1).size() > 1;
+        PreviewEpisodeRow lost = null;
+        for (int number : seasons.keySet()) {
+            PreviewEpisodeRow row = rowOf(number);
+            if (row == null)
+                row = addRow(number);
+            List<Episode> listed = seasons.get(number);
+            if (!row.show(listed, seasonPages ? seasonCard(number, listed) : null))
+                lost = row;
+        }
+        for (PreviewEpisodeRow row : new ArrayList<>(episodeRows)) {
+            if (seasons.containsKey(row.season))
                 continue;
-            // DETAILS.md › Episodes tab: one row per season under a plain heading (not focusable).
-            TextView heading = rowHeading(text(season.getKey() == 0 ? "Specials" : "Season " + season.getKey(), 16));
-            PreviewIcon.apply(heading, "tv", 16);
-            episodes.addView(heading);
-            PreviewEpisodeRow row =
-                new PreviewEpisodeRow((Activity)getContext(), season.getValue(), id,
-                                      enrichment == null ? null : enrichment.seasonAvailability.get(season.getKey()));
-            episodeRows.add(row);
-            row.setCopies(this::copiesOf);
-            if (seasonNumber < 0 && show != null && realSeasons > 1)
-                seasonCard(row, season.getKey(), season.getValue());
-            // DT3 (D6): the row runs off the page's edges; its padding keeps the first card where it was.
-            int side = rowSide();
-            LinearLayout.LayoutParams rowSize = new LinearLayout.LayoutParams(-1, dp(156));
-            rowSize.leftMargin = -side;
-            rowSize.rightMargin = -side;
-            row.setPadding(row.getPaddingLeft() + side, row.getPaddingTop(), row.getPaddingRight() + side,
-                           row.getPaddingBottom());
-            episodes.addView(row, rowSize);
+            int place = episodeRows.indexOf(row);
+            if (row.hasFocus())
+                lost = place + 1 < episodeRows.size() ? episodeRows.get(place + 1)
+                       : place > 0                    ? episodeRows.get(place - 1)
+                                                      : row;
+            episodeRows.remove(row);
+            episodes.removeViews(2 * place, 2);
         }
         spaceHeadings(episodes);
-        if (key instanceof String) {
-            String tag = (String)key;
-            for (PreviewEpisodeRow row : episodeRows) {
-                if (tag.startsWith("episode:")) {
-                    try {
-                        if (row.focusEpisode(Long.parseLong(tag.substring(8))))
-                            break;
-                    } catch (NumberFormatException ignored) {
-                    }
-                } else if (row.focusRemote(tag))
-                    break;
-            }
+        if (lost != null) {
+            focusSectionTab();
+            if (episodeRows.contains(lost))
+                lost.focusRemembered();
         }
-        scrollTo(0, y);
+    }
+
+    /** Each episode that can be reached, once, in order; its other copies are kept for the version menu (P3). */
+    private List<Episode> eachOnce(List<Episode> files) {
+        List<Entry> reached = new ArrayList<>();
+        for (Episode file : files) {
+            if (LibraryHealth.state(getContext(), file) != LibraryHealth.State.AVAILABLE)
+                continue;
+            Entry copy = new Entry(file, 0, show == null ? 0 : show.getTvshowId(), "");
+            reached.add(copy);
+            episodeCopies.computeIfAbsent(PreviewVariants.logicalKey(copy), k -> new ArrayList<>()).add(file);
+        }
+        SortedMap<Integer, Episode> each = new TreeMap<>();
+        for (Entry entry : PreviewVariants.logicalChoices(reached)) {
+            Episode episode = (Episode)entry.media;
+            if (episode.getEpisodeNumber() >= 0)
+                each.putIfAbsent(episode.getEpisodeNumber(), episode);
+        }
+        return new ArrayList<>(each.values());
+    }
+
+    private PreviewEpisodeRow rowOf(int season) {
+        for (PreviewEpisodeRow row : episodeRows)
+            if (row.season == season)
+                return row;
+        return null;
+    }
+
+    /** DETAILS.md › Episodes tab: one row per season, in order, under a plain heading (not focusable). */
+    private PreviewEpisodeRow addRow(int season) {
+        int place = 0;
+        while (place < episodeRows.size() && episodeRows.get(place).season < season)
+            place++;
+        TextView heading = rowHeading(text(seasonName(season), 16));
+        PreviewIcon.apply(heading, "tv", 16);
+        episodes.addView(heading, 2 * place);
+        PreviewEpisodeRow row = new PreviewEpisodeRow((Activity)getContext(), season, this::copiesOf);
+        // DT3 (D6): the row runs off the page's edges; its padding keeps the first card where it was.
+        int side = rowSide();
+        LinearLayout.LayoutParams rowSize = new LinearLayout.LayoutParams(-1, dp(156));
+        rowSize.leftMargin = -side;
+        rowSize.rightMargin = -side;
+        row.setPadding(row.getPaddingLeft() + side, row.getPaddingTop(), row.getPaddingRight() + side,
+                       row.getPaddingBottom());
+        episodes.addView(row, 2 * place + 1, rowSize);
+        episodeRows.add(place, row);
+        return row;
     }
 
     public static String source(Uri uri) {
@@ -2327,12 +2483,13 @@ public final class PreviewMoviePage extends ScrollView {
                                          tags instanceof VideoTags ? ((VideoTags)tags).getGenresFormatted()
                                                                    : context.getText().toString());
         Map<Long, Entry> local = new HashMap<>();
-        if (snapshot != null)
-            for (Entry entry : television ? snapshot.shows : snapshot.movies)
+        Snapshot library = library();
+        if (library != null)
+            for (Entry entry : television ? library.shows : library.movies)
                 if (entry.onlineId > 0)
                     local.putIfAbsent(entry.onlineId, entry);
         // Users and tags: what is somebody else's isn't recommended here; Search still finds it.
-        Set<Long> others = UserViews.othersOnline(getContext(), snapshot, television);
+        Set<Long> others = UserViews.othersOnline(getContext(), library, television);
         Set<String> shown = new HashSet<>();
         if (enrichment != null)
             for (PreviewDetailsData.Remote recommendation : enrichment.related) {
@@ -2378,7 +2535,7 @@ public final class PreviewMoviePage extends ScrollView {
                 }
             }
         // None while the library was read as another user: someone else pressed Play here a moment ago.
-        Snapshot theirs = snapshot == null ? null : UserViews.of(getContext(), snapshot);
+        Snapshot theirs = library == null ? null : UserViews.of(getContext(), library);
         if (theirs != null)
             for (Entry entry : PreviewDiscovery.similar(selected, theirs)) {
                 if (landscapeCards.size() >= 12)
@@ -2433,33 +2590,32 @@ public final class PreviewMoviePage extends ScrollView {
      * watched" ("not started" / "all watched"), "Open season ›"; OK opens the season page. Not on single-season shows
      * or a season page's own Episodes tab (the caller decides).
      */
-    private void seasonCard(PreviewEpisodeRow row, int number, List<PreviewEpisodeChoice> choices) {
+    private PreviewEpisodeRow.SeasonCard seasonCard(int number, List<Episode> listed) {
         int watched = 0;
         Uri poster = null;
-        for (PreviewEpisodeChoice choice : choices) {
-            if (choice.local == null)
-                continue;
-            if (PreviewSeriesJourney.completed(choice.local))
+        for (Episode episode : listed) {
+            if (PreviewSeriesJourney.completed(episode))
                 watched++;
             if (poster == null)
-                poster = choice.local.getPosterUri();
+                poster = episode.getPosterUri();
         }
-        if (poster == null && show != null)
+        if (poster == null)
             poster = show.getPosterUri();
-        int total = choices.size();
+        int total = listed.size();
         String state = watched == 0 ? "not started" : watched >= total ? "all watched" : watched + " watched";
         String line = total + (total == 1 ? " episode · " : " episodes · ") + state;
-        row.setSeasonCard(seasonName(number), line, poster,
-                          () -> getContext().startActivity(
-                              new android.content.Intent(getContext(), PreviewSeasonActivity.class)
-                                  .putExtra("show", show.getTvshowId())
-                                  .putExtra("season", number)),
-                          card -> seasonMenu(card, number, row.localEpisodes(), false));
+        long shown = show.getTvshowId();
+        return new PreviewEpisodeRow.SeasonCard(
+            seasonName(number), line, poster,
+            () -> getContext().startActivity(new android.content.Intent(getContext(), PreviewSeasonActivity.class)
+                                                 .putExtra("show", shown)
+                                                 .putExtra("season", number)),
+            card -> seasonMenu(card, number, listed, false));
     }
 
     /** The show's (or, on a season page, the season's) episodes in the library. */
     private int localEpisodeCount() {
-        Snapshot cache = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
+        Snapshot cache = library();
         if (cache == null || show == null)
             return 0;
         int count = 0;
@@ -2806,7 +2962,7 @@ public final class PreviewMoviePage extends ScrollView {
     }
 
     public void bindRemote(JSONObject details, String kind, long id) {
-        freshTitle(kind + ":" + id);
+        freshTitle(kind + ":" + id, "Details");
         remoteDetails = details;
         remoteKind = kind;
         remoteId = id;
@@ -2847,7 +3003,7 @@ public final class PreviewMoviePage extends ScrollView {
             return ((EpisodeTags)tags).getShowTags().getOnlineId();
         if (show != null && show.getShowTags() != null)
             return show.getShowTags().getOnlineId();
-        Snapshot library = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
+        Snapshot library = library();
         if (library != null)
             for (Entry entry : show != null ? library.shows : library.episodes)
                 if (show != null && entry.show == show.getTvshowId() ||
@@ -2875,8 +3031,10 @@ public final class PreviewMoviePage extends ScrollView {
         if (enrichmentTask != null)
             enrichmentTask.cancel(true);
         Set<Long> local = new HashSet<>();
-        if (snapshot != null)
-            for (Entry e : kind.equals("movie") ? snapshot.movies : snapshot.shows)
+        Snapshot library = library();
+        askedWithoutLibrary = library == null;
+        if (library != null)
+            for (Entry e : kind.equals("movie") ? library.movies : library.shows)
                 local.add(e.onlineId);
         Context app = getContext().getApplicationContext();
         final int requestedSeason = seasonNumber;
@@ -2954,8 +3112,6 @@ public final class PreviewMoviePage extends ScrollView {
             renderExtras();
             rebuildTabs();
         }
-        if (!PreviewDetailsData.sameEpisodes(old, enrichment))
-            renderSeasons();
     }
 
     private static String extrasFingerprint(PreviewDetailsData.Result result) {
@@ -3002,10 +3158,8 @@ public final class PreviewMoviePage extends ScrollView {
                     break;
                 }
         }
-        if (target == null) {
-            fallback = true;
-            target = play.getVisibility() == VISIBLE ? play : sectionTabs.isEmpty() ? null : sectionTabs.get(0);
-        }
+        if (target == null)
+            target = openTab();
         boolean success = target != null && target.requestFocus();
         Diagnostics.focusRestored(requested, findFocus(), fallback, success);
         scrollTo(0, y);
@@ -3452,7 +3606,7 @@ public final class PreviewMoviePage extends ScrollView {
             return "";
         if (!safe(show.getContentRating()).isEmpty())
             return show.getContentRating();
-        Snapshot local = snapshot != null ? snapshot : PreviewLibraryLoader.memoryCache();
+        Snapshot local = library();
         if (local == null)
             return "";
         Episode first = null;
