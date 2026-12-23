@@ -419,6 +419,21 @@ public class TraktListWindowTest
         assertEquals("Still kept for the day it goes", 20, TraktRows.kept(app, row.id).streams().size());
     }
 
+    /** R324: OK pressed twice on another list, and Home kept showing the old one. */
+    @Test
+    public void aListPressedTwiceStillChangesTheRow() throws Exception
+    {
+        aRow();
+        open();
+        card(9000, "movie").performLongClick();
+        until("the lists", () -> window() != null && window().isShowing() && find("trakt.list:201") != null);
+        find("trakt.list:201").performClick();
+        find("trakt.list:201").performClick();
+        window().dismiss();
+        settle();
+        assertEquals(201, onHome().list);
+    }
+
     @Test
     public void aLongPressEditsTheRowAndCanDeleteIt() throws Exception
     {

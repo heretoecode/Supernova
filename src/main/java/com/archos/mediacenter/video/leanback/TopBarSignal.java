@@ -3,7 +3,6 @@ package com.archos.mediacenter.video.leanback;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.drawable.Animatable;
 import android.view.View;
 
 import com.archos.mediacenter.video.foundation.DoubleRingDrawable;
@@ -84,6 +83,11 @@ public final class TopBarSignal extends View
         return state;
     }
 
+    boolean turning()
+    {
+        return ring.isRunning();
+    }
+
     void show(State next)
     {
         if (next == state)
@@ -93,7 +97,6 @@ public final class TopBarSignal extends View
         state = next;
         if (state == State.RING)
         {
-            ring.setVisible(true, false);
             ring.start();
             setContentDescription("Scanning the library");
         }
@@ -110,6 +113,7 @@ public final class TopBarSignal extends View
     {
         super.onAttachedToWindow();
         removeCallbacks(check);
+        ring.setVisible(true, false);
         post(check);
     }
 
@@ -117,8 +121,21 @@ public final class TopBarSignal extends View
     protected void onDetachedFromWindow()
     {
         removeCallbacks(check);
-        ((Animatable) ring).stop();
+        ring.setVisible(false, false);
         super.onDetachedFromWindow();
+    }
+
+    /** Behind another app the ring stands still and nothing is looked up. */
+    @Override
+    public void onVisibilityAggregated(boolean visible)
+    {
+        super.onVisibilityAggregated(visible);
+        removeCallbacks(check);
+        ring.setVisible(visible, false);
+        if (visible)
+        {
+            post(check);
+        }
     }
 
     @Override

@@ -34,6 +34,8 @@ public final class TraktRows
     static final long DAY_MS = TimeUnit.DAYS.toMillis(1);
     /** A check that failed is tried again after an hour, not on every visit to Home. */
     static final long AGAIN_MS = TimeUnit.HOURS.toMillis(1);
+    /** So many titles in a row without an answer: the connection has gone, and the rest aren't waited for one by one. */
+    static final int GIVE_UP = 5;
 
     /** One title to stream. {@code kind} is "movie" or "tv"; {@code picture} is TMDB's backdrop path, or empty. */
     public record Stream(String kind, long tmdb, String name, int year, int service, String serviceName,
@@ -103,7 +105,7 @@ public final class TraktRows
     /**
      * Looks a list's titles up on your services. {@code owned} holds "movie:603" and "tv:1399" for what is in the
      * library. A title that can't be looked up just now stays as it was in {@code before} (what the row holds now);
-     * when none of them can be, the check fails. Null when stopped.
+     * so do the rest once the connection has gone. When none of them can be, the check fails. Null when stopped.
      */
     public static Found look(Context context, TraktLists.Contents list, Set<String> owned, List<Stream> before,
                       Progress progress, BooleanSupplier stopped) throws Exception
@@ -113,7 +115,7 @@ public final class TraktRows
         String first = StreamingRepository.preferred(context);
         List<Stream> found = new ArrayList<>();
         int looked = 0;
-        int asked = 0;
+        int answered = 0;
         int unanswered = 0;
         Exception last = null;
         for (TraktLists.Title title : list.titles())
@@ -127,11 +129,17 @@ public final class TraktRows
             {
                 continue;
             }
-            asked++;
+            if (unanswered >= GIVE_UP)
+            {
+                asItWas(title, before, found);
+                continue;
+            }
             try
             {
                 List<StreamingRepository.Offer> offers = StreamingRepository.filter(
                     StreamingRepository.load(context, title.kind(), title.tmdb(), country), services, first);
+                answered++;
+                unanswered = 0;
                 if (!offers.isEmpty())
                 {
                     StreamingRepository.Provider service = offers.get(0).provider;
@@ -143,26 +151,32 @@ public final class TraktRows
             {
                 unanswered++;
                 last = notNow;
-                for (Stream each : before)
-                {
-                    if (each.tmdb() == title.tmdb() && each.kind().equals(title.kind()))
-                    {
-                        found.add(each);
-                    }
-                }
+                asItWas(title, before, found);
             }
         }
-        if (last != null && unanswered == asked)
+        if (last != null && answered == 0)
         {
             throw last;
         }
         return new Found(looked, list.all(), found);
     }
 
+    private static void asItWas(TraktLists.Title title, List<Stream> before, List<Stream> found)
+    {
+        for (Stream each : before)
+        {
+            if (each.tmdb() == title.tmdb() && each.kind().equals(title.kind()))
+            {
+                found.add(each);
+            }
+        }
+    }
+
     /** The first {@code most} titles, each with its picture. A title without one keeps its name on a plain card. */
     static List<Stream> pictured(Context context, List<Stream> streams, int most, BooleanSupplier stopped)
     {
         List<Stream> shown = new ArrayList<>();
+        int unanswered = 0;
         for (Stream stream : streams.subList(0, Math.min(most, streams.size())))
         {
             if (stopped.getAsBoolean())
@@ -172,12 +186,17 @@ public final class TraktRows
             String picture = "";
             try
             {
-                picture = StreamingRepository.metadata(context, stream.kind(), stream.tmdb(), "")
-                              .optString("backdrop_path");
+                if (unanswered < GIVE_UP)
+                {
+                    picture = StreamingRepository.metadata(context, stream.kind(), stream.tmdb(), "")
+                                  .optString("backdrop_path");
+                    unanswered = 0;
+                }
             }
             catch (Exception notNow)
             {
                 // The next day's check asks again.
+                unanswered++;
             }
             shown.add(new Stream(stream.kind(), stream.tmdb(), stream.name(), stream.year(), stream.service(),
                                  stream.serviceName(), stream.logo(),

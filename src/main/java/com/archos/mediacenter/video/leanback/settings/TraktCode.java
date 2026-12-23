@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.utils.trakt.TraktService;
@@ -65,8 +66,10 @@ public final class TraktCode
     private final SharedPreferences prefs;
     private final Face face;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private final ExecutorService worker = Executors.newSingleThreadExecutor(
+        task -> new Thread(task, "SupernovaTraktCode"));
     private Trakt.deviceCode current;
+    /** On the device's own running clock: setting the time doesn't end a code early, nor keep it for ever. */
     private long expires;
     private boolean polling;
     /** Each new code bumps this, so an older code's answers are ignored. */
@@ -132,7 +135,7 @@ public final class TraktCode
         }
         current = made;
         face.code(made.user_code, qr);
-        expires = System.currentTimeMillis() + made.expires_in * 1000L;
+        expires = SystemClock.elapsedRealtime() + made.expires_in * 1000L;
         polling = true;
         poll(asked);
     }
@@ -144,7 +147,7 @@ public final class TraktCode
             {
                 return;
             }
-            if (System.currentTimeMillis() >= expires)
+            if (SystemClock.elapsedRealtime() >= expires)
             {
                 polling = false;
                 face.ranOut();
@@ -203,10 +206,11 @@ public final class TraktCode
         face.signedIn(Trakt.getUserFromPreferences(prefs));
     }
 
-    /** No more answers: the code's own window has gone. */
+    /** No more answers, and no more codes: the code's own window has gone. */
     public void stop()
     {
         polling = false;
         generation++;
+        worker.shutdown();
     }
 }

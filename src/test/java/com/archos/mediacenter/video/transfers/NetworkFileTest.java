@@ -6,6 +6,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
+import android.content.ContentProvider;
+import android.content.ContentValues;
+import android.database.Cursor;
 import android.net.Uri;
 
 import com.archos.filecorelibrary.MetaFile2;
@@ -16,6 +19,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -38,8 +42,43 @@ public final class NetworkFileTest
     private File copy;
     private Transfer transfer;
 
+    /** Android's own list of media, empty: a file here stands in for one on a connection, which it never holds. */
+    public static final class NoMedia extends ContentProvider
+    {
+        @Override public boolean onCreate()
+        {
+            return true;
+        }
+
+        @Override public Cursor query(Uri uri, String[] columns, String where, String[] values, String order)
+        {
+            return null;
+        }
+
+        @Override public String getType(Uri uri)
+        {
+            return null;
+        }
+
+        @Override public Uri insert(Uri uri, ContentValues values)
+        {
+            return null;
+        }
+
+        @Override public int delete(Uri uri, String where, String[] values)
+        {
+            return 0;
+        }
+
+        @Override public int update(Uri uri, ContentValues change, String where, String[] values)
+        {
+            return 0;
+        }
+    }
+
     @Before public void aFinishedCopy() throws IOException
     {
+        Robolectric.setupContentProvider(NoMedia.class, "media");
         there = folder.newFolder("nas");
         here = folder.newFolder("Movies");
         film = write(new File(there, "The Salt Road.mkv"), 1000);

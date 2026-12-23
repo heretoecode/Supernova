@@ -2,9 +2,11 @@ package com.archos.mediacenter.video.foundation;
 
 import android.app.Application;
 import android.graphics.drawable.Drawable;
+import android.widget.ImageView;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import static org.junit.Assert.*;
 
@@ -49,11 +51,31 @@ public class DoubleRingTest {
         ring.start();
         assertFalse(ring.isRunning());
         ring.setVisible(true, false);
-        ring.start();
         assertTrue(ring.isRunning());
         ring.setCallback(null);
         ring.run();
         assertFalse(ring.isRunning());
+        ring.stop();
+        ring.setVisible(false, false);
+        ring.setVisible(true, false);
+        assertFalse("Stopped stays stopped", ring.isRunning());
+    }
+
+    /** R325: "Finding your videos" and Trakt's code had a ring that never turned. */
+    @Test
+    public void aRingStartedBeforeItsPageIsOnTheScreenTurnsOnceItIs() {
+        DoubleRingDrawable ring = new DoubleRingDrawable();
+        ImageView picture = new ImageView(RuntimeEnvironment.getApplication());
+        picture.setImageDrawable(ring);
+        ring.start();
+        assertFalse("Not on the screen yet", ring.isRunning());
+        // What Android tells a view as its page comes on the screen, goes behind another app and comes back.
+        picture.onVisibilityAggregated(true);
+        assertTrue("Turning", ring.isRunning());
+        picture.onVisibilityAggregated(false);
+        assertFalse("Behind another app", ring.isRunning());
+        picture.onVisibilityAggregated(true);
+        assertTrue("And back", ring.isRunning());
     }
     @Test
     public void smallRingsGetThickerStrokesSoBothStayClear() {

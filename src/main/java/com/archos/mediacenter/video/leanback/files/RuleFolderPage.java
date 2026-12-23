@@ -41,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -210,18 +211,15 @@ public final class RuleFolderPage
         return String.join(" › ", parts);
     }
 
-    /** "2 seasons · 18 videos": what the library has in a folder and everything under it. */
-    static String holds(Snapshot library, String address)
+    /** What the library has in a folder and everything under it. */
+    private static final class Held
     {
-        int videos = 0;
-        Set<Integer> seasons = new HashSet<>();
-        Set<String> shows = new HashSet<>();
-        for (Entry entry : library == null ? new ArrayList<Entry>() : library.technical)
+        private int videos;
+        private final Set<Integer> seasons = new HashSet<>();
+        private final Set<String> shows = new HashSet<>();
+
+        void add(Entry entry)
         {
-            if (entry.path == null || !entry.path.startsWith(address))
-            {
-                continue;
-            }
             videos++;
             if (entry.media instanceof Episode)
             {
@@ -233,13 +231,46 @@ public final class RuleFolderPage
                 shows.add("");
             }
         }
-        if (videos == 0)
+
+        /** "2 seasons · 18 videos". */
+        String line()
         {
-            return "Nothing from here in your library yet";
+            if (videos == 0)
+            {
+                return "Nothing from here in your library yet";
+            }
+            String all = videos + (videos == 1 ? " video" : " videos");
+            boolean oneShow = shows.size() == 1 && !shows.contains("");
+            return oneShow ? seasons.size() + (seasons.size() == 1 ? " season · " : " seasons · ") + all : all;
         }
-        String all = videos + (videos == 1 ? " video" : " videos");
-        boolean oneShow = shows.size() == 1 && !shows.contains("");
-        return oneShow ? seasons.size() + (seasons.size() == 1 ? " season · " : " seasons · ") + all : all;
+    }
+
+    /** Each folder's line, in their order: one look through the library, however many folders there are. */
+    static List<String> lines(Snapshot library, List<FoldersPicker.Folder> folders)
+    {
+        Map<String, Held> held = new HashMap<>();
+        for (FoldersPicker.Folder folder : folders)
+        {
+            held.put(address(folder.place), new Held());
+        }
+        for (Entry entry : library == null ? Collections.<Entry>emptyList() : library.technical)
+        {
+            String path = entry.path == null ? "" : entry.path;
+            for (int end = path.lastIndexOf('/'); end > 0; end = path.lastIndexOf('/', end - 1))
+            {
+                Held folder = held.get(path.substring(0, end + 1));
+                if (folder != null)
+                {
+                    folder.add(entry);
+                }
+            }
+        }
+        List<String> lines = new ArrayList<>();
+        for (FoldersPicker.Folder folder : folders)
+        {
+            lines.add(held.get(address(folder.place)).line());
+        }
+        return lines;
     }
 
     private static String name(Uri folder, String where)
@@ -279,11 +310,7 @@ public final class RuleFolderPage
             List<FoldersPicker.Folder> found = at == null ? library() : FoldersPicker.folders(at);
             Snapshot cached = PreviewLibraryLoader.memoryCache();
             Snapshot whole = cached == null || cached.whole == null ? cached : cached.whole;
-            List<String> lines = new ArrayList<>();
-            for (FoldersPicker.Folder folder : found == null ? Collections.<FoldersPicker.Folder>emptyList() : found)
-            {
-                lines.add(holds(whole, address(folder.place)));
-            }
+            List<String> lines = lines(whole, found == null ? Collections.emptyList() : found);
             main.post(() -> {
                 if (now == asked && dialog.isShowing())
                 {

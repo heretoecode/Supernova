@@ -545,6 +545,10 @@ public final class TransfersTest
     @Test public void unfinishedCopiesNothingKnowsOfAreClearedAway() throws Exception
     {
         stop();
+        // The list is lost, as when the app's data is cleared.
+        File list = new File(folder.getRoot(), "kept/queue.json");
+        list.delete();
+        assertFalse(list.exists());
         String number = "0f8fad5b-d9cb-469f-a165-70867728950e";
         File season = new File(shows, "Marshals/Season 1");
         assertTrue(season.mkdirs());
@@ -561,7 +565,7 @@ public final class TransfersTest
         until("and the folders made for them", () -> !new File(shows, "Marshals").exists());
         assertTrue("somebody else's file stays", other.exists());
         assertTrue(kept.exists());
-        until("it is known to be done", () -> new File(folder.getRoot(), "kept/queue.json").isFile());
+        until("it is known to be done", list::isFile);
     }
 
     @Test public void aNetworkCopyThatCannotGoIsReported() throws Exception

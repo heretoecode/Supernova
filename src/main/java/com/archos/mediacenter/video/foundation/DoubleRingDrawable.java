@@ -28,6 +28,8 @@ public final class DoubleRingDrawable extends Drawable implements Animatable, Ru
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF circle = new RectF();
+    /** Asked to turn: it does while it can be seen, and goes on when it is shown again. */
+    private boolean asked;
     private boolean running;
     private long started;
     private int alpha = 255;
@@ -81,6 +83,12 @@ public final class DoubleRingDrawable extends Drawable implements Animatable, Ru
     @Override
     public void start()
     {
+        asked = true;
+        turn();
+    }
+
+    private void turn()
+    {
         if (!running && isVisible())
         {
             running = true;
@@ -91,6 +99,12 @@ public final class DoubleRingDrawable extends Drawable implements Animatable, Ru
 
     @Override
     public void stop()
+    {
+        asked = false;
+        still();
+    }
+
+    private void still()
     {
         running = false;
         unscheduleSelf(this);
@@ -108,7 +122,7 @@ public final class DoubleRingDrawable extends Drawable implements Animatable, Ru
     {
         if (!running || !isVisible() || getCallback() == null)
         {
-            stop();
+            still();
             return;
         }
         invalidateSelf();
@@ -121,7 +135,12 @@ public final class DoubleRingDrawable extends Drawable implements Animatable, Ru
         boolean changed = super.setVisible(visible, restart);
         if (!visible)
         {
-            stop();
+            still();
+        }
+        else if (asked)
+        {
+            // A picture set into a page not yet on the screen starts out unseen.
+            turn();
         }
         return changed;
     }

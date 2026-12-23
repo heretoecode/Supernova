@@ -807,6 +807,7 @@ public final class FilesPage extends LinearLayout
         }
         long bytes = 0;
         int titles = 0;
+        java.util.Set<Long> shows = new java.util.HashSet<>();
         for (com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry entry : page.entries(snapshot))
         {
             titles++;
@@ -815,13 +816,14 @@ public final class FilesPage extends LinearLayout
                 bytes += ((com.archos.mediacenter.video.browser.adapters.object.Video) entry.media).getSize();
                 continue;
             }
-            for (com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry episode : snapshot.episodes)
+            shows.add(entry.show);
+        }
+        for (com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry episode : snapshot.episodes)
+        {
+            if (shows.contains(episode.show)
+                && episode.media instanceof com.archos.mediacenter.video.browser.adapters.object.Video)
             {
-                if (episode.show == entry.show
-                    && episode.media instanceof com.archos.mediacenter.video.browser.adapters.object.Video)
-                {
-                    bytes += ((com.archos.mediacenter.video.browser.adapters.object.Video) episode.media).getSize();
-                }
+                bytes += ((com.archos.mediacenter.video.browser.adapters.object.Video) episode.media).getSize();
             }
         }
         // M7 (owner, 26 Nov): every library page, built-in or your own, has its size on the right.

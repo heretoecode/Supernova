@@ -14,6 +14,13 @@ public final class OnboardingTestAccess
         Onboarding.restartForTest();
     }
 
+    /** Set-up had got this far when Home was closed. */
+    public static void at(Context context, String path, String screen)
+    {
+        Onboarding.current().start(context, Onboarding.Path.valueOf(path), false);
+        Onboarding.current().go(context, Onboarding.Screen.valueOf(screen));
+    }
+
     public static boolean addFolder(Context context, File folder)
     {
         return OnboardingPlaces.use(context, Collections.emptyList(), Collections.singletonList(Uri.fromFile(folder)));

@@ -78,6 +78,11 @@ public final class OnboardingPage extends FrameLayout
         views = new OnboardingViews(context, above);
         setClipChildren(false);
         setTag("onboarding");
+        if (steps().screen() == Onboarding.Screen.ACCESS && FileAccess.allowed(context))
+        {
+            // Android closed Home while its own page was open: what was chosen there stands.
+            steps().accessAnswered(context);
+        }
         show();
     }
 
@@ -236,6 +241,11 @@ public final class OnboardingPage extends FrameLayout
             return true;
         }
         Onboarding.Screen before = steps().screen();
+        if (before == Onboarding.Screen.RESTORING)
+        {
+            // Leaving Home would undo it half way.
+            return true;
+        }
         if (before == Onboarding.Screen.IN_THIS_BACKUP && restore != null)
         {
             restore.close();
@@ -798,6 +808,15 @@ public final class OnboardingPage extends FrameLayout
 
     private void restoring()
     {
+        if (restore().opened() == null)
+        {
+            // Home was closed while it ran: put back as it was, or finished as the app started. Choosing it again is
+            // right after either.
+            steps().go(getContext(), Onboarding.Screen.CHOOSE_BACKUP);
+            chooseBackup();
+            views.say("The restore was cut short. Choose the backup again.");
+            return;
+        }
         int percent = restore().percent();
         views.step(steps().label(), "Restoring", OnboardingWords.restoring(percent));
         views.bar(195);

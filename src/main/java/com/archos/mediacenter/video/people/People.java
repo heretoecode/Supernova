@@ -4,8 +4,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteDiskIOException;
-import android.database.sqlite.SQLiteFullException;
+import android.database.sqlite.SQLiteException;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -199,7 +198,7 @@ public final class People
         {
             commit(change);
         }
-        catch (SQLiteFullException | SQLiteDiskIOException noRoom)
+        catch (SQLiteException noRoom)
         {
             Diagnostics.error("people_not_written", noRoom);
         }
@@ -212,14 +211,36 @@ public final class People
     {
         SQLiteDatabase db = PeopleStore.of(context);
         db.beginTransaction();
+        SQLiteException first = null;
         try
         {
             change.make(db);
             db.setTransactionSuccessful();
         }
+        catch (SQLiteException failed)
+        {
+            first = failed;
+            throw failed;
+        }
         finally
         {
+            end(db, first);
+        }
+    }
+
+    /** A full device has undone the change already, and complains when it is asked to again: the first fault counts. */
+    private static void end(SQLiteDatabase db, SQLiteException first)
+    {
+        try
+        {
             db.endTransaction();
+        }
+        catch (SQLiteException undone)
+        {
+            if (first == null)
+            {
+                throw undone;
+            }
         }
     }
 

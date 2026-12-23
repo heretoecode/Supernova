@@ -10,6 +10,7 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,8 @@ final class SourceRows
     private static final String HERE = "here";
     private final Map<String, Source> sources = new LinkedHashMap<>();
     private final Map<String, String> drives = new LinkedHashMap<>();
+    /** The source of each folder met so far: a library has many files to a folder, and each is asked about once. */
+    private final Map<String, Source> folders = new HashMap<>();
 
     /** The sources in their order: this device, the drives, then the connections as the Connections tab lists them. */
     SourceRows(List<FilesPage.Device> devices, List<FilesPage.Connection> connections)
@@ -73,7 +76,8 @@ final class SourceRows
 
     void add(Uri file, long bytes)
     {
-        Source source = source(file);
+        String address = String.valueOf(file);
+        Source source = folders.computeIfAbsent(address.substring(0, address.lastIndexOf('/') + 1), k -> source(file));
         source.videos++;
         source.bytes += Math.max(0, bytes);
     }

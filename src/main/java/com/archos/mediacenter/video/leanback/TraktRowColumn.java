@@ -85,7 +85,7 @@ final class TraktRowColumn
     /** The list the row shows, and what of it is on your services, looked up while the window stays usable. */
     void choose(TraktLists.Named chosen)
     {
-        unsaved = editing && list != null && list.id() != chosen.id();
+        unsaved |= editing && list != null && list.id() != chosen.id();
         list = chosen;
         found = null;
         said = null;
@@ -107,7 +107,10 @@ final class TraktRowColumn
      */
     static String shortened(String name)
     {
-        String row = name.trim().length() <= 40 ? name.trim() : name.trim().substring(0, 39).trim() + "…";
+        String whole = name.trim();
+        // Never half of an emoji before the dots.
+        int end = whole.length() > 40 && Character.isHighSurrogate(whole.charAt(38)) ? 38 : 39;
+        String row = whole.length() <= 40 ? whole : whole.substring(0, end).trim() + "…";
         return HomeIntentCodec.allowed(row, 40) ? row : "Trakt list";
     }
 
@@ -177,6 +180,10 @@ final class TraktRowColumn
             }
             catch (Exception failed)
             {
+                if (mine != asked.get())
+                {
+                    return; // stopped: another list was chosen, or the window was closed
+                }
                 Diagnostics.event("trakt_list_unread", "reason", failed.getClass().getSimpleName());
                 main.post(() -> {
                     if (mine == asked.get())

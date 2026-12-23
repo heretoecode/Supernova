@@ -24,10 +24,15 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import okhttp3.Interceptor;
+import okhttp3.OkHttpClient;
 
 /** What a Trakt list row holds, and when it is checked (TRAKT_ROW.md). */
 @RunWith(RobolectricTestRunner.class)
@@ -114,6 +119,32 @@ public class TraktRowsTest
         TraktFixture.answer("lists/7/items/movie,show?page=1&limit=100",
                             new JSONArray().put(TraktFixture.film(78, "Offline just now", 2008)).toString());
         assertThrows(Exception.class, () -> look(Set.of(), List.of()));
+    }
+
+    /** R324: once the connection had gone, each of three hundred titles was still waited for, one by one. */
+    @Test
+    public void onceTheConnectionHasGoneTheRestAreNotWaitedFor() throws Exception
+    {
+        AtomicInteger asked = new AtomicInteger();
+        OkHttpClient tmdb = ReflectionHelpers.getStaticField(StreamingRepository.class, "HTTP");
+        ReflectionHelpers.setField(tmdb, "interceptors", List.<Interceptor>of(chain -> {
+            asked.incrementAndGet();
+            throw new IOException("The connection has gone");
+        }));
+        JSONArray rows = new JSONArray();
+        for (int i = 0; i < 60; i++)
+        {
+            rows.put(TraktFixture.film(500 + i, "Film " + i, 2000));
+        }
+        TraktFixture.answer("lists/7/items/movie,show?page=1&limit=100", rows.toString());
+        TraktFixture.on(context, "movie", 500, TraktFixture.NETFLIX);
+        TraktRows.Stream held = new TraktRows.Stream("movie", 555, "Film 55", 2000, TraktFixture.PRIME, "Prime Video",
+                                                     "", "");
+        TraktRows.Found found = look(Set.of(), List.of(held));
+        assertEquals("What the row had stays", List.of(500L, 555L),
+                     found.streams().stream().map(TraktRows.Stream::tmdb).toList());
+        assertEquals("60 titles", 60, found.looked());
+        assertTrue(asked + " asked", asked.get() <= 3 * TraktRows.GIVE_UP);
     }
 
     @Test

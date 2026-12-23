@@ -396,6 +396,29 @@ public class OnboardingHomeTest
         assertTrue(SupernovaLibraryPolicy.configured(app));
     }
 
+    /** R323: "Restoring" stood there for ever, with nothing the remote could press. */
+    @Test
+    public void aRestoreCutShortByClosingHomeLeadsBackToTheBackups() throws Exception
+    {
+        allowAccess();
+        BackupFolder.use(app, temporary.newFolder("Backups"));
+        OnboardingTestAccess.at(app, "RESTORE", "RESTORING");
+        open();
+        waitFor("No backups found yet");
+        assertNotNull(PreviewPagesTest.findText(pages, "The restore was cut short. Choose the backup again."));
+        assertNotNull("The remote has somewhere to be", focused());
+    }
+
+    /** R323: the page still asked for access that had been given on Android's own page. */
+    @Test
+    public void accessGivenWhileHomeWasClosedIsNoticed()
+    {
+        OnboardingTestAccess.at(app, "FRESH", "ACCESS");
+        allowAccess();
+        open();
+        assertEquals("Add your videos", heading());
+    }
+
     @Test
     public void theOldWelcomeAndFolderQuestionAreGone()
     {
