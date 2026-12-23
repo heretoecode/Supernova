@@ -1,6 +1,5 @@
 package com.archos.mediacenter.video.leanback;
 
-import android.content.Context;
 
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;

@@ -214,12 +214,10 @@ public class OnboardingHomeTest
         press("continue");
         press("continue");
         picture("onboarding-04-languages");
-        assertTrue(pages.browserBack(() -> {
-        }));
+        assertTrue(pages.browserBack());
         settle();
         assertEquals("Back is the step before", "Who’s watching?", heading());
-        assertTrue(pages.browserBack(() -> {
-        }));
+        assertTrue(pages.browserBack());
         settle();
         assertEquals("Back is the step before", "Add your videos", heading());
         assertNotNull(pages.findViewWithTag("onboarding.tick"));
@@ -291,11 +289,9 @@ public class OnboardingHomeTest
     public void backOnWelcomeLeavesItToHome()
     {
         open();
-        assertFalse(pages.browserBack(() -> {
-        }));
+        assertFalse(pages.browserBack());
         press("start");
-        assertTrue(pages.browserBack(() -> {
-        }));
+        assertTrue(pages.browserBack());
         settle();
         assertNotNull(PreviewPagesTest.findText(pages, "Welcome to Supernova"));
     }
@@ -377,8 +373,7 @@ public class OnboardingHomeTest
         people.addPerson("Alex", "Rocket");
         press("continue");
         assertEquals("Languages", heading());
-        assertTrue(pages.browserBack(() -> {
-        }));
+        assertTrue(pages.browserBack());
         settle();
         assertNotNull("Alex is on the list", PreviewPagesTest.findText(pages, "Alex"));
         picture("onboarding-18-with-alex");

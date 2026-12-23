@@ -7,7 +7,6 @@ import com.archos.mediacenter.video.leanback.TopNavigationTest;
 import com.archos.mediascraper.ScraperTrailer;
 import com.squareup.picasso.Picasso;
 import java.util.Arrays;
-import java.util.Collections;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;

@@ -23,7 +23,6 @@ import com.archos.mediacenter.video.diagnostics.ArtworkTrace;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.HideSpoilers;
 import com.archos.mediacenter.video.leanback.LibraryHealth;
-import com.archos.mediacenter.video.leanback.PreviewAccent;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.ArtworkEdge;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;

@@ -18,7 +18,6 @@ import com.archos.mediascraper.ScraperTrailer;
 import com.squareup.picasso.Picasso;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import org.junit.After;

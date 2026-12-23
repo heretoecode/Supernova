@@ -25,7 +25,6 @@ import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
 import com.archos.mediacenter.video.leanback.settings.TraktCode;
 import com.archos.mediacenter.video.leanback.trakt.TraktLists;
 import com.archos.mediacenter.video.leanback.trakt.TraktRows;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;

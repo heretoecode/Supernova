@@ -1,7 +1,6 @@
 package com.archos.mediacenter.video.leanback;
 
 import android.app.Application;
-import android.os.SystemClock;
 import java.time.Duration;
 import org.junit.Test;
 import org.junit.runner.RunWith;

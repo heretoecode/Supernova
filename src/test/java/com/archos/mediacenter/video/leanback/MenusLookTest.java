@@ -19,7 +19,6 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
-import org.robolectric.shadows.ShadowDialog;
 
 /**
  * P94, P98, P86 (REVIEW_0158_19, REVIEW_0158_18; BRIEF_0158_E §1.7). Every menu showed dark square corners outside

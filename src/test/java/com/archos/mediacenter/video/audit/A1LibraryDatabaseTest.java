@@ -2,7 +2,6 @@ package com.archos.mediacenter.video.audit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
@@ -13,7 +12,6 @@ import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.data.LibraryChanges;
 import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.data.LibraryRows;
-import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import com.archos.mediascraper.EpisodeTags;
 import com.archos.mediascraper.ShowTags;
 import java.nio.file.Files;

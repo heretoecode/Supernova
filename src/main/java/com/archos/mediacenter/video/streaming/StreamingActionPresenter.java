@@ -5,7 +5,6 @@ import android.text.TextUtils;
 import android.view.*;
 import android.widget.*;
 import androidx.leanback.widget.*;
-import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import com.squareup.picasso.Picasso;
 import java.util.Arrays;

@@ -2,7 +2,6 @@ package com.archos.mediacenter.video.leanback;
 
 import android.app.Application;
 import android.os.Looper;
-import android.view.View;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;

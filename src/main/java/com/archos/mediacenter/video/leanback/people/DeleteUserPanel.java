@@ -2,8 +2,6 @@ package com.archos.mediacenter.video.leanback.people;
 
 import android.content.Context;
 import android.graphics.Color;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import com.archos.mediacenter.video.leanback.FloatingPanel;
 import com.archos.mediacenter.video.leanback.PickerIcons;

@@ -6,7 +6,6 @@ import static org.junit.Assert.assertSame;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import com.archos.mediacenter.video.CustomApplication;

@@ -2,7 +2,6 @@ package com.archos.mediacenter.video.leanback;
 import android.app.Application;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
-import android.graphics.Rect;
 import android.os.Looper;
 import android.view.View;
 import android.widget.FrameLayout;

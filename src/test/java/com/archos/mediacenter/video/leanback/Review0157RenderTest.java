@@ -41,7 +41,6 @@ public class Review0157RenderTest {
     public void filesPageInTheAppFrame() throws Exception {
         PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication())
             .edit()
-            .putBoolean("supernova_files_page", true)
             .commit();
         try {
             Picasso.get();

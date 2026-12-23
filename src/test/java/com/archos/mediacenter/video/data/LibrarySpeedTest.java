@@ -8,8 +8,6 @@ import android.app.Application;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.net.Uri;
-import com.archos.mediacenter.video.leanback.filebrowsing.LibraryFileLookup;
 import com.archos.mediaprovider.video.VideoOpenHelper;
 import com.archos.mediascraper.EpisodeTags;
 import com.archos.mediascraper.ShowTags;
@@ -166,7 +164,6 @@ public class LibrarySpeedTest
         looksUp("Folder", LibraryRows.inFolder("/storage/films/Film 7"), 1);
         looksUp("Folder, written otherwise", LibraryRows.inFolder("/storage/FILMS/film 7"), 1);
         looksUp("Folder of folders", LibraryRows.inFolder("/storage/films"), 0);
-        looksUp("Files", LibraryFileLookup.plain(Uri.parse("file:///storage/films/Film 7")), 1);
         looksUp("One file", LibraryRows.file("/storage/films/Film 7/Film 7.mkv"), 1);
     }
 

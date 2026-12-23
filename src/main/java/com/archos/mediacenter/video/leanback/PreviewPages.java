@@ -44,7 +44,6 @@ import com.archos.mediacenter.video.streaming.StreamingRepository;
 import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediacenter.video.utils.SortUtils;
 import com.archos.mediacenter.video.utils.SubtitleDiscovery;
-import com.archos.mediaprovider.video.NetworkAutoRefresh;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import java.util.*;
 import com.archos.mediacenter.video.browser.adapters.object.*;
