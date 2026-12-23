@@ -557,3 +557,8 @@ recheck only what NOVA adds after 25 Nov (CLAUDE.md).
   folder, in any order. On receiving one: write the changes into the owner notes and the page sheet, open an issue for
   each change, and add the folder's work to the next coding brief; never act on a part-finished folder. This applies
   to the approved folders too (already built in 0.161: their changes go into a later build).
+- **Review method changed (owner, 23 Dec, later):** the note boxes don't suit the owner (the iPhone keyboard's
+  microphone stops when they switch to Drive; the Claude app's keeps listening). So: **one folder at a time in the
+  chat.** Claude posts that folder's picture-by-picture description; the owner looks in Drive and dictates notes in
+  the chat; a folder is done when the owner says so (that is its go-ahead). The pinned guide stays as the list of
+  folders and pictures. Started with Finer settings.
