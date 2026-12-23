@@ -148,12 +148,12 @@ Shield to show.**
 | The Shield's launcher, Android's question and Play Next, as they really look | — | — | not proven (needs the Shield) |
 | Its part of the diagnostics report | `FeatureReportsTest.theHomeScreenSaysWhatIsThereAndWhatAndroidRefused` | — | not proven (words in the report, no picture; tested) |
 
-## 8. Found by the audit's first reading, fixed before signing (R301 to R338; R326 is in 0.160.6)
+## 8. Found by the audit's first reading, fixed before signing (R301 to R338, and R356; R326 is in 0.160.6)
 
 Each test failed on the code as it was and passes on the code as it is. Three can't show that, because they ask for
 something the old code didn't have: R304's two and R306's. One guards what already worked in tests: R303's
 `aQuestionThatIsStillOnItsWayIsNotANo` (the fault needs a device that is slow to show Android's question). The findings are
-GitHub issues #134 to #171, one each.
+GitHub issues #134 to #171 and #189, one each.
 
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
@@ -191,3 +191,4 @@ GitHub issues #134 to #171, one each.
 | R336 — A clock that starts years behind keeps the week's network figures | `ConnectionFiguresTest.aClockThatStartsYearsBehindKeepsTheWeek` | — | not proven (a behaviour, no picture; tested) |
 | R337 — A row, page, favourite or folder called like an address never stops the backup, and the address stays here | `HomeIntentCodecTest.aRowsNameNeverStopsTheBackupAndItsAddressStaysHere`, `PortableCustomPageTest.aPagesNameNeverStopsTheBackup`, `PortableBookmarksTest.aFavouritesNameNeverStopsTheBackup`, `IndexedSourceRecoveryTest.aFoldersNameNeverStopsTheBackup` | — | not proven (a behaviour, no picture; tested) |
 | R338 — A file's whole name goes from the diagnostics report, spaces, quotes and all, and so do your own servers' names; the reason stays. The screen goes on naming them | `ShownNameTest.theScreenSaysTheNameYouGave`, `ShownNameTest.neverALogin`, `R33ScanButtonTest.stepsNameTheSourceThenTheFolder`, `DiagnosticRedactorTest.aFilesWholeNameGoesAndTheReasonStays`, `DiagnosticRedactorTest.aPathInQuotesOrBracketsGoesToo`, `DiagnosticRedactorTest.yourOwnServersAreNotNamed`, `DiagnosticRedactorTest.whatOnlyLooksLikeAPathStays`, `DiagnosticRedactorTest.aLongLineOfPathsIsReadOnce` | — | not proven (a behaviour, no picture; tested) |
+| R356 — Streaming answers written early are not written again a moment later; the test that failed for it on a slow machine can't | `StreamingSweepCalmTest.aWriteMadeEarlyTakesTheBookedOnesPlace`, `StreamingSweepCalmTest.manyAnswersAreWrittenInOneBatch` | — | not proven (a behaviour, no picture; tested) |

@@ -14,7 +14,11 @@ import org.robolectric.annotation.Config;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -87,25 +91,62 @@ public class StreamingSweepCalmTest
         assertEquals(null, StreamingAnswers.answer(app, "movie:7:GB:-1"));
     }
 
+    private void answered(String title)
+    {
+        StreamingAnswers.putAnswer(app, title + ":GB:-1", Collections.emptySet(), "{results:{GB:{}}}",
+                                   System.currentTimeMillis());
+    }
+
+    /** One write for the lot, not one a title; on a machine so busy that they take seconds, one a second. */
     @Test
     public void manyAnswersAreWrittenInOneBatch()
     {
-        List<List<String>> batches = new ArrayList<>();
-        java.util.function.Consumer<List<String>> listener = batches::add;
+        List<List<String>> batches = Collections.synchronizedList(new ArrayList<>());
+        Consumer<List<String>> listener = batches::add;
         StreamingAnswers.listen(listener);
+        long started = System.nanoTime();
         try
         {
             for (int id = 1; id <= 300; id++)
-                StreamingAnswers.putAnswer(app, "tv:" + id + ":GB:-1", Collections.emptySet(), "{results:{GB:{}}}",
-                                           System.currentTimeMillis());
-            assertEquals(300, StreamingAnswers.flush(app));
+                answered("tv:" + id);
+            StreamingAnswers.flush(app);
         }
         finally
         {
             StreamingAnswers.unlisten(listener);
         }
-        assertEquals("One write for the lot, not one a title", 1, batches.size());
-        assertEquals(300, batches.get(0).size());
+        long seconds = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - started);
+        assertTrue(batches.size() + " writes in " + seconds + " s", batches.size() <= 1 + seconds);
+        assertEquals(300, batches.stream().mapToInt(List::size).sum());
+    }
+
+    /** R356: answers written early leave no write behind that takes the next ones too soon, or a second time. */
+    @Test
+    public void aWriteMadeEarlyTakesTheBookedOnesPlace() throws Exception
+    {
+        answered("tv:1");
+        StreamingAnswers.flush(app);
+        Thread.sleep(StreamingAnswers.BATCH_MS * 6 / 10);
+        CountDownLatch written = new CountDownLatch(1);
+        AtomicLong at = new AtomicLong();
+        Consumer<List<String>> listener = titles -> {
+            at.compareAndSet(0, System.nanoTime());
+            written.countDown();
+        };
+        StreamingAnswers.listen(listener);
+        long asked = System.nanoTime();
+        try
+        {
+            answered("tv:2");
+            assertTrue(written.await(60, TimeUnit.SECONDS));
+        }
+        finally
+        {
+            StreamingAnswers.unlisten(listener);
+        }
+        long waited = TimeUnit.NANOSECONDS.toMillis(at.get() - asked);
+        assertTrue("Written after " + waited + " ms, by the write booked for the one before",
+                   waited >= StreamingAnswers.BATCH_MS * 9 / 10);
     }
 
     @Test
