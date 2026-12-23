@@ -1,10 +1,9 @@
 package com.archos.mediacenter.video.leanback;
 import android.os.Bundle;
-import android.database.Cursor;
 import android.view.*;
 import android.widget.*;
 import androidx.activity.OnBackPressedCallback;
-import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.data.LibraryNews;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import java.util.concurrent.*;
 
@@ -21,7 +20,8 @@ public final class CustomLibraryActivity extends LeanbackActivity {
     /** Where the library is read (tests hold the read back to see the page before it loads). */
     static java.util.function.Supplier<ExecutorService> workers = Executors::newSingleThreadExecutor;
     private final ExecutorService worker = workers.get();
-    private volatile boolean closed;
+    /** The library is read again when the page is back in front, and when it changes while the page is there. */
+    private LibraryNews news;
 
     @Override
     public void onCreate(Bundle state) {
@@ -44,17 +44,26 @@ public final class CustomLibraryActivity extends LeanbackActivity {
         if (state != null)
             workspace.restoreFocus = state.getString("focus", "");
         workspace.render();
-        PreviewLibraryLoader loader = new PreviewLibraryLoader(this);
-        worker.execute(() -> {
-            try (Cursor cursor = loader.loadInBackground()) {
-                Snapshot library = loader.snapshot;
-                runOnUiThread(() -> {
-                    if (!closed)
-                        applySnapshot(library);
-                });
-            } catch (RuntimeException failure) {
-                Diagnostics.error("custom_library_load", failure);
-            }
+        news = new LibraryNews(this, this::read);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        news.start();
+        read();
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        news.stop();
+    }
+
+    private void read() {
+        PreviewLibraryLoader.whole(this, worker, library -> {
+            if (!isDestroyed())
+                applySnapshot(library);
         });
     }
 
@@ -74,7 +83,6 @@ public final class CustomLibraryActivity extends LeanbackActivity {
 
     @Override
     protected void onDestroy() {
-        closed = true;
         worker.shutdownNow();
         workspace.closePanel();
         super.onDestroy();
@@ -100,20 +108,6 @@ public final class CustomLibraryActivity extends LeanbackActivity {
             super(CustomLibraryActivity.this);
             CustomLibraryPage saved = CustomLibraryPage.load(getContext());
             draft = saved != null ? saved : fresh();
-            getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
-                if (navigation == null || newFocus == null)
-                    return;
-                View target = newFocus;
-                while (target != this && !(target.getTag() instanceof String) && target.getParent() instanceof View)
-                    target = (View)target.getParent();
-                if (!(target.getTag() instanceof String) || snapshot == null)
-                    return;
-                for (Entry entry : draft.entries(snapshot))
-                    if (entry.key().equals(target.getTag())) {
-                        navigation.setArtwork(entry.backdrop);
-                        break;
-                    }
-            });
         }
 
         private CustomLibraryPage fresh() {
@@ -223,10 +217,6 @@ public final class CustomLibraryActivity extends LeanbackActivity {
                                                             .onItemClicked(holder, item, null, null));
                 sharedLibrary.configureCustomLibrary(draft, this::customise);
                 sharedLibrary.setCustomUnset(unset());
-                sharedLibrary.setArtworkListener(uri -> {
-                    if (navigation != null)
-                        navigation.setArtwork(uri);
-                });
                 // Same charcoal fade under the top bar as Home, Movies and TV Shows, driven by the real scroll.
                 sharedLibrary.setScrollOffsetListener(offset -> {
                     if (navigation != null)

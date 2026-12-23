@@ -67,8 +67,6 @@ public class R358DetailsRemoteTest
     {
         page = new PeopleScreen("home", library);
         details = new PreviewMoviePage(page.activity(), ArrayObjectAdapter::new, action -> {
-        }, () -> {
-        }, uri -> {
         });
         details.setSnapshot(library);
     }
@@ -116,8 +114,7 @@ public class R358DetailsRemoteTest
     /** What the show's page does each time it is in front again. */
     private void readAgain()
     {
-        details.setSeason(1, season(1));
-        details.setSeason(2, season(2));
+        ShowPageFiles.give(details, season(1), season(2));
     }
 
     private String remote()

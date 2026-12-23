@@ -73,15 +73,13 @@ public class P73P74DetailsTabsTest
         try
         {
             PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-            }, () -> {
-            }, uri -> {
             });
             TopNavigation shell = new TopNavigation(host.get(), page, i -> {
             }, page::atTop);
             host.get().setContentView(shell);
             page.bindShow(new Tvshow(100, "Fixture Series", null, 1, 4, 0, "/fixture/tv"), () -> {
             });
-            page.setSeason(1, episodes());
+            ShowPageFiles.give(page, episodes());
             List<ScraperTrailer> extras = new ArrayList<>();
             extras.add(new ScraperTrailer(ScraperTrailer.Type.SHOW_TRAILER, "Trailer", "abcdefghijk", "YouTube", ""));
             page.setTags(null, extras, null);

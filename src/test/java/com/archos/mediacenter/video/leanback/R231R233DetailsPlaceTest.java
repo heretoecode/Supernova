@@ -60,8 +60,6 @@ public class R231R233DetailsPlaceTest
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-            }, () -> {
-            }, uri -> {
             });
             TopNavigation shell = new TopNavigation(host.get(), page, i -> {
             }, page::atTop);
@@ -102,8 +100,6 @@ public class R231R233DetailsPlaceTest
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-            }, () -> {
-            }, uri -> {
             });
             TopNavigation shell = new TopNavigation(host.get(), page, i -> {
             }, page::atTop);
@@ -133,8 +129,6 @@ public class R231R233DetailsPlaceTest
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-            }, () -> {
-            }, uri -> {
             });
             host.get().setContentView(page);
             android.widget.LinearLayout row = new android.widget.LinearLayout(host.get());

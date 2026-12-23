@@ -34,6 +34,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.io.File;
 import java.util.EnumSet;
@@ -41,6 +42,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Progress, watched state, Continue Watching and Trakt are per user (USERS_TAGS.md › How it behaves), in the library's
@@ -191,6 +194,22 @@ public final class UserSwitchTest
         UserSwitch.startedAgain();
         assertEquals(90_000, get(SALT, PLACE));
         assertEquals("the library says whose it is", me, UserSwitch.settle(app));
+        assertEquals(600_000, get(SALT, PLACE));
+    }
+
+    /** A film's own page and the player read the library by themselves, before any page of titles has. */
+    @Test
+    public void switchedOffHalfWayBackTheLibraryCatchesUpAsSupernovaStarts() throws Exception
+    {
+        set(SALT, PLACE, 600_000);
+        watching(alex);
+        set(SALT, PLACE, 90_000);
+        prefs.edit().putLong(Viewer.NOW, me).commit();
+        UserSwitch.startedAgain();
+        UserSwitch.open(app);
+        ExecutorService worker = ReflectionHelpers.getStaticField(UserSwitch.class, "WORKER");
+        worker.submit(() -> {
+        }).get(60, TimeUnit.SECONDS);
         assertEquals(600_000, get(SALT, PLACE));
     }
 

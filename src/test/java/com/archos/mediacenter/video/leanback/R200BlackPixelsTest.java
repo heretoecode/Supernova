@@ -124,8 +124,6 @@ public class R200BlackPixelsTest
         try
         {
             PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-            }, () -> {
-            }, uri -> {
             });
             TopNavigation nav = new TopNavigation(host.get(), page, i -> {
             }, page::atTop);

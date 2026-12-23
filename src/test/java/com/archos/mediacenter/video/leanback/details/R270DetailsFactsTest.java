@@ -81,12 +81,9 @@ public class R270DetailsFactsTest
         old.episodes.put(1, new JSONArray().put(new JSONObject().put("episode_number", 1)));
         PreviewDetailsData.Result now = PreviewDetailsData.copy(old);
         assertTrue(PreviewDetailsData.sameInformation(old, now, true));
-        assertTrue(PreviewDetailsData.sameEpisodes(old, now));
         assertFalse("the first answer always draws", PreviewDetailsData.sameInformation(null, now, false));
-        assertFalse(PreviewDetailsData.sameEpisodes(null, now));
         now.episodes.put(2, new JSONArray());
         assertTrue(PreviewDetailsData.sameInformation(old, now, false));
         assertFalse(PreviewDetailsData.sameInformation(old, now, true));
-        assertFalse(PreviewDetailsData.sameEpisodes(old, now));
     }
 }

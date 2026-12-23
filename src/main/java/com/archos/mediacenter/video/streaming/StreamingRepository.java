@@ -995,31 +995,9 @@ public final class StreamingRepository
         List<String> path = u.getPathSegments();
         return (path.size() == 3 ||
                 "tv".equals(kind) && path.size() == 5 && "season".equals(path.get(2)) &&
-                    path.get(3).matches("[0-9]{1,4}") ||
-                "tv".equals(kind) && path.size() == 7 && "season".equals(path.get(2)) &&
-                    path.get(3).matches("[0-9]{1,4}") && "episode".equals(path.get(4)) &&
-                    path.get(5).matches("[0-9]{1,4}")) &&
+                    path.get(3).matches("[0-9]{1,4}")) &&
             kind.equals(path.get(0)) && (path.get(1).equals(Long.toString(id)) || path.get(1).startsWith(id + "-")) &&
             "watch".equals(path.get(path.size() - 1));
-    }
-
-    /** An API-supplied season/series offer cannot establish availability for an exact episode. */
-    public static boolean exactEpisodeAvailability(Availability availability, long showId, int season, int episode)
-    {
-        if (availability == null || !isTmdbWatchUrl(availability.watchUrl, "tv", showId))
-            return false;
-        List<String> path = Uri.parse(availability.watchUrl).getPathSegments();
-        return path.size() == 7 && Integer.toString(season).equals(path.get(3)) &&
-            Integer.toString(episode).equals(path.get(5));
-    }
-
-    public static String episodeLink(Context c, long showId, int season, int episode, Availability availability,
-                                     int provider)
-    {
-        if (!enabled(c) || !exactEpisodeAvailability(availability, showId, season, episode))
-            return "";
-        String link = titleLink(c, "tv", showId, country(c), availability, provider);
-        return safeWebUrl(link) ? resolveTitleUrl(link) : availability.watchUrl;
     }
 
     public static Availability parseAvailability(JSONObject root, String country) throws Exception

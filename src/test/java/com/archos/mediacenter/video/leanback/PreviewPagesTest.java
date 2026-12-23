@@ -4,10 +4,7 @@ import android.app.Application;
 import android.app.Dialog;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.Shader;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Looper;
@@ -164,7 +161,6 @@ public class PreviewPagesTest {
             });
             TopNavigation nav = new TopNavigation(host.get(), pages, pages::setTab, pages::atTop);
             host.get().setContentView(nav);
-            pages.setArtworkListener(nav::setArtwork);
             pages.setDiscovery(new PreviewDiscovery());
             Snapshot s = new Snapshot();
             for (int i = 1; i <= 18; i++) {
@@ -210,7 +206,6 @@ public class PreviewPagesTest {
 
                 decorateCards(nav);
                 if (tab != 3)
-                    addTestArtwork(nav);
                 Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(210));
                 Bitmap bitmap =
                     Bitmap.createBitmap(960, 540, Bitmap.Config.ARGB_8888);
@@ -411,29 +406,5 @@ public class PreviewPagesTest {
         } else if (v instanceof ViewGroup)
             for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++)
                 decorateCards(((ViewGroup) v).getChildAt(i));
-    }
-
-    static void addTestArtwork(TopNavigation nav) {
-        Bitmap art =
-            Bitmap.createBitmap(1600, 900, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(art);
-        Paint paint = new Paint();
-        paint.setShader(new LinearGradient(0, 0, 1600, 900,
-            new int[] {
-                0xff39586e, 0xffaf8b66, 0xff203c4e
-            }, null, Shader.TileMode.CLAMP));
-        canvas.drawPaint(paint);
-        paint.setShader(null);
-        paint.setColor(0xff203d4c);
-        Path mountain = new Path();
-        mountain.moveTo(650, 900);
-        mountain.lineTo(1180, 180);
-        mountain.lineTo(1600, 770);
-        mountain.lineTo(1600, 900);
-        mountain.close();
-        canvas.drawPath(mountain, paint);
-        // Every page is plain charcoal now (F27); the artwork backdrop is only there outside Supernova builds.
-        if (nav.getBackground() instanceof PreviewBackdrop)
-            ((PreviewBackdrop) nav.getBackground()).onBitmapLoaded(art, Picasso.LoadedFrom.MEMORY);
     }
 }

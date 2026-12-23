@@ -22,7 +22,6 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import org.junit.After;
@@ -130,8 +129,6 @@ public class FoundationHomeRegressionTest {
             });
             TopNavigation nav = new TopNavigation(host.get(), pages, pages::setTab, pages::atTop);
             host.get().setContentView(nav);
-            List<Uri> background = new ArrayList<>();
-            pages.setArtworkListener(background::add);
             pages.setDiscovery(new PreviewDiscovery());
             Snapshot s = source();
             for (Entry e : s.recent)
@@ -158,7 +155,6 @@ public class FoundationHomeRegressionTest {
             // 0.158.8 (HOME.md, owner 19 Nov): the hero has one button, More.
             assertNull(nav.findViewWithTag("hero:play"));
             assertNotNull(nav.findViewWithTag("hero:info"));
-            assertTrue(background.stream().allMatch(Objects::isNull));
             RecyclerView list = (RecyclerView) pages.getChildAt(0);
             GridLayoutManager layout = (GridLayoutManager) list.getLayoutManager();
             ViewGroup row = (ViewGroup) layout.findViewByPosition(2);
@@ -396,12 +392,9 @@ public class FoundationHomeRegressionTest {
             });
             host.get().setContentView(pages);
             pages.setDiscovery(new PreviewDiscovery());
-            List<Uri> artwork = new ArrayList<>();
-            pages.setArtworkListener(artwork::add);
             pages.setSnapshot(new Snapshot());
             PreviewPagesTest.layout(pages);
             assertNotNull(pages.findViewWithTag("semantic:featured.active"));
-            assertTrue(artwork.stream().allMatch(Objects::isNull));
             Snapshot source = source();
             source.movies.get(0).backdrop = Uri.parse("https://example.invalid/movie.jpg");
             pages.setSnapshot(source);
@@ -410,11 +403,9 @@ public class FoundationHomeRegressionTest {
             PreviewPagesTest.layout(pages);
             List<Entry> displayed =
                 ReflectionHelpers.callInstanceMethod(pages, "filtered");
-            assertNull("Library focus must not request scene artwork", artwork.get(artwork.size() - 1));
             pages.setTab(0);
             for (int i = 0; i < 5; i++)
                 PreviewPagesTest.layout(pages);
-            assertNull(artwork.get(artwork.size() - 1));
             assertNotNull(pages.findViewWithTag("semantic:featured.active"));
         } finally {
             host.pause().stop().destroy();

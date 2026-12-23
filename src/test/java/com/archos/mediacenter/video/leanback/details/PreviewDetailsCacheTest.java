@@ -19,7 +19,7 @@ import static org.junit.Assert.*;
 @Config(application = Application.class, sdk = 28)
 public class PreviewDetailsCacheTest {
     @Test
-    public void cachedSeasonAndRecommendationsConsumeKnownProviderPackages() throws Exception {
+    public void cachedRecommendationsConsumeKnownProviderPackages() throws Exception {
         Context context = RuntimeEnvironment.getApplication();
         PreviewMetadataCache.load(
             context, "tv", 432, "", () -> new JSONObject("{name:'Series',seasons:[{season_number:1}]}"));
@@ -32,13 +32,10 @@ public class PreviewDetailsCacheTest {
             .putString("streaming_country", "IE")
             .putStringSet("streaming_providers_IE", Collections.singleton("8"))
             .apply();
-        for (String key : new String[] {
-            "tv:432:IE:1", "tv:433:IE:-1"
-        })
-            com.archos.mediacenter.video.streaming.StreamingAnswers.putAnswer(context, key, Collections.singleton("8"),
-                "{results:{IE:{flatrate:[{provider_id:8,provider_name:'Provider'}]}}}", System.currentTimeMillis());
+        com.archos.mediacenter.video.streaming.StreamingAnswers.putAnswer(context, "tv:433:IE:-1",
+            Collections.singleton("8"), "{results:{IE:{flatrate:[{provider_id:8,provider_name:'Provider'}]}}}",
+            System.currentTimeMillis());
         PreviewDetailsData.Result result = PreviewDetailsData.cached(context, "tv", 432, Collections.emptySet());
-        assertNotNull(result.seasonAvailability.get(1));
         assertEquals(1, result.related.size());
         assertEquals(433, result.related.get(0).title.getLong("id"));
         assertEquals(8, result.related.get(0).provider.id);
@@ -55,7 +52,6 @@ public class PreviewDetailsCacheTest {
         PreviewDetailsData.Result core = PreviewDetailsData.cachedCore(context, "tv", 88);
         assertEquals("Core", core.details.getString("name"));
         assertTrue(core.episodes.isEmpty());
-        assertTrue(core.seasonAvailability.isEmpty());
         assertFalse(core.extrasLoaded);
         assertFalse(core.relatedLoaded);
         assertNotNull(PreviewDetailsData.cached(context, "tv", 88, Collections.emptySet()).episodes.get(1));
@@ -83,7 +79,6 @@ public class PreviewDetailsCacheTest {
         assertEquals("abcdefghijk", cached.extras.get(0).key);
         assertEquals(1, cached.related.size());
         assertEquals(43, cached.related.get(0).title.getLong("id"));
-        assertTrue(cached.seasonAvailability.isEmpty());
         assertNull(PreviewDetailsData.cached(context, "tv", 99, Collections.emptySet()));
     }
 }

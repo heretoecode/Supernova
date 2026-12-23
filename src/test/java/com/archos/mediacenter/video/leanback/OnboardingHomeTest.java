@@ -102,7 +102,6 @@ public class OnboardingHomeTest
         });
         navigation = new TopNavigation(host.get(), pages, pages::setTab, pages::atTop);
         host.get().setContentView(navigation);
-        pages.setArtworkListener(navigation::setArtwork);
         pages.setDiscovery(new PreviewDiscovery());
         pages.setSnapshot(new PreviewLibraryLoader.Snapshot());
         pages.setFiles(List.of(new Box(Box.ID.FOLDERS, "Internal storage", 0),

@@ -319,7 +319,7 @@ public class Supernova141UiTest {
         try {
             for (boolean television : new boolean[] {false, true}) {
                 var page = new PreviewMoviePage(
-                    host.get(), ArrayObjectAdapter::new, a -> {}, () -> {}, uri -> {});
+                    host.get(), ArrayObjectAdapter::new, a -> {});
                 host.get().setContentView(page);
                 if (television)
                     page.bindShow(new Tvshow(7, "Series", null, 1,

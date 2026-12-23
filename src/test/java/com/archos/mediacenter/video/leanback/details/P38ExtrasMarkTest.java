@@ -32,8 +32,6 @@ public class P38ExtrasMarkTest {
             Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-            }, () -> {
-            }, uri -> {
             });
             host.get().setContentView(page);
             page.setTags(null, Arrays.asList(

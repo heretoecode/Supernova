@@ -66,8 +66,6 @@ public class Supernova139SharedCardMetadataTest {
         try {
             PreviewMoviePage page =
                 new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-                }, () -> {
-                }, uri -> {
                 });
             host.get().setContentView(page);
             page.bindRemote(

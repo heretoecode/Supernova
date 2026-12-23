@@ -232,8 +232,6 @@ public class DiagnosticsTest {
             PreviewMoviePage page =
                 new PreviewMoviePage(
                     activity, ArrayObjectAdapter::new, a -> {
-                    }, () -> {
-                    }, uri -> {
                     });
             activity.setContentView(page);
             page.bindRemote(new JSONObject().put("title", "private-fixture-title"), "movie", 0);
@@ -315,8 +313,6 @@ public class DiagnosticsTest {
         PreviewMoviePage page =
             new PreviewMoviePage(
                 activity, ArrayObjectAdapter::new, a -> {
-                }, () -> {
-                }, uri -> {
                 });
         activity.setContentView(page);
         View opener = page.findViewWithTag("action:More");

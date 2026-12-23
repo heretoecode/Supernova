@@ -59,8 +59,6 @@ public class P44FocusWalkerTest {
             Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-            }, () -> {
-            }, uri -> {
             });
             TopNavigation shell = new TopNavigation(host.get(), page, i -> {
             }, page::atTop);

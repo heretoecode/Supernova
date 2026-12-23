@@ -60,7 +60,6 @@ public class Review0158TopBarTest
                 pages.setTab(index);
             }, pages::atTop);
             host.get().setContentView(nav);
-            pages.setArtworkListener(nav::setArtwork);
             pages.setDiscovery(new PreviewDiscovery());
             pages.setSnapshot(Review0158Fixture.snapshot());
             Review0158Fixture.settle(nav);

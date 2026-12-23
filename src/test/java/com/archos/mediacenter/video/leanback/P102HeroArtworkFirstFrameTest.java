@@ -111,8 +111,6 @@ public class P102HeroArtworkFirstFrameTest
     private static PreviewMoviePage page(ActivityController<TopNavigationTest.Host> host)
     {
         PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-        }, () -> {
-        }, uri -> {
         });
         TopNavigation nav = new TopNavigation(host.get(), page, i -> {
         }, page::atTop);

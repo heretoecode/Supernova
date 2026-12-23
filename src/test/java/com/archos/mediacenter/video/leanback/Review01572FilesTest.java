@@ -84,7 +84,6 @@ public class Review01572FilesTest
             });
             TopNavigation nav = new TopNavigation(host.get(), pages, pages::setTab, pages::atTop);
             host.get().setContentView(nav);
-            pages.setArtworkListener(nav::setArtwork);
             pages.setDiscovery(new PreviewDiscovery());
             pages.setSnapshot(snapshot(drive));
             pages.setFiles(Arrays.asList(new Box(Box.ID.FOLDERS, "Internal storage", 0),

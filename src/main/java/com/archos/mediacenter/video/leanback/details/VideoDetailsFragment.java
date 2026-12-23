@@ -227,11 +227,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 mOnActionClickedListener.onActionClicked(a);
                 if (mVideo != null)
                     mPreviewMovie.bind(mVideo);
-            },
-            null,
-            uri -> {
-                if (mPreviewNavigation != null)
-                    mPreviewNavigation.setArtwork(uri);
             });
         mPreviewMovie.setArtworkPanel(this::showArtworkPanel);
         // DETAILS.md › Subtitles: the side panel's Subtitle Files and Find subtitles online.

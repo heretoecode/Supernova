@@ -428,8 +428,6 @@ public final class PeopleOnPagesTest
         tags.addGenreIfAbsent("Drama");
         PreviewMoviePage details =
             new PreviewMoviePage(page.activity(), ArrayObjectAdapter::new, action -> {
-            }, () -> {
-            }, uri -> {
             });
         details.bind((Movie) library.movies.get(0).media);
         details.setTags(tags, null, null);

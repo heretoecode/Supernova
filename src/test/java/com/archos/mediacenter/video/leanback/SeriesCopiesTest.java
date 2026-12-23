@@ -72,7 +72,7 @@ public class SeriesCopiesTest
         actions.add(new Action(VideoActionAdapter.ACTION_RESUME, "Resume"));
         actions.add(new Action(VideoActionAdapter.ACTION_MARK_AS_WATCHED, "Mark Watched"));
         actions.add(new Action(VideoActionAdapter.ACTION_UNINDEX, "Remove From Library"));
-        page = new PreviewMoviePage(host.get(), () -> actions, a -> { }, () -> { }, uri -> { });
+        page = new PreviewMoviePage(host.get(), () -> actions, a -> { });
         nav = new TopNavigation(host.get(), page, i -> { }, page::atTop);
         nav.selectTab(2);
         host.get().setContentView(nav);

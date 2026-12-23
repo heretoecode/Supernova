@@ -62,8 +62,7 @@ public class DT3DetailsEdgesTest {
         check("show", page -> {
             page.bindShow(show(), () -> {
             });
-            page.setSeason(1, episodes(1));
-            page.setSeason(2, episodes(2));
+            ShowPageFiles.give(page, episodes(1), episodes(2));
         }, "Episodes", "More Like This", "Extras");
     }
 
@@ -83,8 +82,6 @@ public class DT3DetailsEdgesTest {
         try {
             PreviewMoviePage page =
                 new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-                }, () -> {
-                }, uri -> {
                 });
             TopNavigation shell = new TopNavigation(host.get(), page, i -> {
             }, page::atTop);

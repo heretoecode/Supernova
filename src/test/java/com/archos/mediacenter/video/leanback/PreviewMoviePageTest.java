@@ -57,7 +57,7 @@ public class PreviewMoviePageTest {
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page =
-                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {}, () -> {}, uri -> {});
+                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {});
             LinearLayout people = new LinearLayout(host.get());
             ReflectionHelpers.callInstanceMethod(
                 page, "person",
@@ -76,7 +76,7 @@ public class PreviewMoviePageTest {
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page =
-                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {}, () -> {}, uri -> {});
+                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {});
             host.get().setContentView(page);
             page.bindShow(
                 new Tvshow(7, "Series", null, 1, 2, 0, "/series"),
@@ -117,7 +117,7 @@ public class PreviewMoviePageTest {
             actions.add(new Action(VideoActionAdapter.ACTION_SCRAP, "Find a Match"));
             long[] chosen = {-1};
             PreviewMoviePage page =
-                new PreviewMoviePage(host.get(), () -> actions, a -> chosen[0] = a.getId(), () -> {}, uri -> {});
+                new PreviewMoviePage(host.get(), () -> actions, a -> chosen[0] = a.getId());
             host.get().setContentView(page);
             Uri file = Uri.parse("file:///storage/unmatched.mkv");
             page.bind(new NonIndexedVideo(
@@ -155,7 +155,7 @@ public class PreviewMoviePageTest {
             Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page =
-                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {}, () -> {}, uri -> {});
+                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {});
             TopNavigation nav = new TopNavigation(host.get(), page, i -> {}, page::atTop);
             host.get().setContentView(nav);
             page.bindRemote(new JSONObject().put("title", "Compact title fixture"), "movie", 0);
@@ -188,7 +188,7 @@ public class PreviewMoviePageTest {
             Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page =
-                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {}, () -> {}, uri -> {});
+                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {});
             host.get().setContentView(page);
             page.bindRemote(new JSONObject().put("title", "Fixture"), "movie", 0);
             PreviewPagesTest.layout(page);
@@ -211,7 +211,7 @@ public class PreviewMoviePageTest {
             Robolectric.buildActivity(TopNavigationTest.Host.class).setup();
         try {
             PreviewMoviePage page =
-                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {}, () -> {}, uri -> {});
+                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {});
             host.get().setContentView(page);
             page.bindRemote(new JSONObject()
                                 .put("title", "Remote fixture")
@@ -242,7 +242,7 @@ public class PreviewMoviePageTest {
             Robolectric.buildActivity(TopNavigationTest.Host.class).setup();
         try {
             PreviewMoviePage page =
-                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {}, () -> {}, uri -> {});
+                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {});
             host.get().setContentView(page);
             page.setTags(
                 null,
@@ -277,7 +277,7 @@ public class PreviewMoviePageTest {
             Robolectric.buildActivity(TopNavigationTest.Host.class).setup();
         try {
             ArrayObjectAdapter actions = new ArrayObjectAdapter();
-            PreviewMoviePage page = new PreviewMoviePage(host.get(), () -> actions, a -> {}, () -> {}, uri -> {});
+            PreviewMoviePage page = new PreviewMoviePage(host.get(), () -> actions, a -> {});
             TopNavigation shell = new TopNavigation(host.get(), page, i -> {}, () -> page.getScrollY() == 0);
             host.get().setContentView(shell);
             Episode episode =
@@ -323,7 +323,7 @@ public class PreviewMoviePageTest {
             actions.add(new Action(VideoActionAdapter.ACTION_RESUME, "Resume"));
             final long[] selected = {-1};
             PreviewMoviePage page =
-                new PreviewMoviePage(host.get(), () -> actions, a -> selected[0] = a.getId(), () -> {}, uri -> {});
+                new PreviewMoviePage(host.get(), () -> actions, a -> selected[0] = a.getId());
             TopNavigation nav = new TopNavigation(host.get(), page, i -> {}, page::atTop);
             nav.selectTab(1);
             host.get().setContentView(nav);
@@ -380,7 +380,6 @@ public class PreviewMoviePageTest {
             }
             assertTrue("Initial hero leaves at least 32dp of lower content visible",
                        page.getPaddingTop() + hero.getBottom() <= page.getHeight() - 32);
-            PreviewPagesTest.addTestArtwork(nav);
             Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(210));
             Bitmap bitmap =
                 Bitmap.createBitmap(960, 540, Bitmap.Config.ARGB_8888);

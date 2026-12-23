@@ -43,7 +43,6 @@ public final class PreviewSeasonActivity extends ShowPageActivity
     PreviewMoviePage makePage()
     {
         return new PreviewMoviePage(this, ArrayObjectAdapter::new, action -> {
-        }, null, uri -> {
         });
     }
 

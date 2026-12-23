@@ -35,14 +35,7 @@ public final class PreviewRemoteDetailsActivity extends Activity {
             ()
                 -> actions,
             a
-            -> StreamingActions.onClick(a),
-            ()
-                -> {
-                },
-            uri -> {
-                if (navigation != null)
-                    navigation.setArtwork(uri);
-            });
+            -> StreamingActions.onClick(a));
         navigation = new TopNavigation(this, page, index -> {
             Intent intent;
             if (index == 4)
