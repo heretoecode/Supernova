@@ -243,12 +243,13 @@ public final class LibraryRows
     }
 
     /** The files of a show's episodes, one season or all of them (-1). */
-    public static LibraryRead episodes(long show, int season)
+    public static LibraryRead episodes(long show, int season, String... more)
     {
         String selection = visible(false) + ofShow(show);
+        String[] columns = with(VIDEO, more);
         if (season == -1)
-            return new LibraryRead(VIDEO, selection, new String[] {Long.toString(show)}, EPISODE_SORT);
-        return new LibraryRead(VIDEO, selection + " AND " + VideoColumns.SCRAPER_E_SEASON + "=?",
+            return new LibraryRead(columns, selection, new String[] {Long.toString(show)}, EPISODE_SORT);
+        return new LibraryRead(columns, selection + " AND " + VideoColumns.SCRAPER_E_SEASON + "=?",
                                new String[] {Long.toString(show), Integer.toString(season)}, EPISODE_SORT);
     }
 

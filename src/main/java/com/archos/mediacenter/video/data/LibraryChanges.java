@@ -94,9 +94,7 @@ public final class LibraryChanges
         };
         try
         {
-            for (Uri uri : new Uri[] {VideoStore.Video.Media.EXTERNAL_CONTENT_URI, ScraperStore.Movie.URI.ALL,
-                                      ScraperStore.Show.URI.ALL})
-                app.getContentResolver().registerContentObserver(uri, true, observer);
+            hear(app, observer);
             listening = true;
         }
         catch (RuntimeException unavailable)
@@ -104,5 +102,13 @@ public final class LibraryChanges
             // Without the notices nothing is kept: every read is a fresh one, as before.
             listening = false;
         }
+    }
+
+    /** Every notice of a library change: its videos, its film matches and its series. */
+    static void hear(Context context, ContentObserver observer)
+    {
+        for (Uri uri : new Uri[] {VideoStore.Video.Media.EXTERNAL_CONTENT_URI, ScraperStore.Movie.URI.ALL,
+                                  ScraperStore.Show.URI.ALL})
+            context.getContentResolver().registerContentObserver(uri, true, observer);
     }
 }
