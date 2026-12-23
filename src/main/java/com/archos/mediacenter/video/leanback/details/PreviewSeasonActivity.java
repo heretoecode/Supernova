@@ -1,117 +1,67 @@
 package com.archos.mediacenter.video.leanback.details;
 
-import android.os.Bundle;
+import android.content.Context;
 import android.content.Intent;
-import android.database.Cursor;
-import androidx.leanback.widget.*;
-import com.archos.mediacenter.video.browser.adapters.object.*;
-import com.archos.mediacenter.video.diagnostics.Diagnostics;
-import com.archos.mediacenter.video.leanback.*;
-import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
-import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
-import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
-import com.archos.mediacenter.video.player.PlayerActivity;
-import com.archos.mediacenter.video.utils.PlayUtils;
-import java.util.*;
-import java.util.concurrent.*;
+import android.os.Bundle;
 
-/** A season is a configuration of the shared Details Card, over real local episode inventory. */
-public final class PreviewSeasonActivity extends LeanbackActivity {
-    private PreviewMoviePage page;
-    private Tvshow series;
-    private Snapshot library;
-    private final ExecutorService loader = Executors.newSingleThreadExecutor();
-    private boolean closed;
-    private int season;
+import androidx.leanback.widget.ArrayObjectAdapter;
 
-    @Override
-    public void onCreate(Bundle saved) {
-        super.onCreate(saved);
-        season = getIntent().getIntExtra("season", -1);
-        page = new PreviewMoviePage(this, ArrayObjectAdapter::new,
-            a
-            -> {
-            },
-            ()
-                -> {
-                if (series != null)
-                    VideoViewClickedListener.showTvshowDetails(this, series, new Presenter.ViewHolder(page));
-            },
-            uri -> {
-            });
-        TopNavigation navigation = new TopNavigation(this, page, this::navigate, page::atTop);
-        navigation.selectOrigin();
-        setContentView(navigation);
-        library = PreviewLibraryLoader.memoryCache();
-        if (library != null)
-            bind(library);
-        PreviewLibraryLoader source = new PreviewLibraryLoader(this);
-        loader.execute(() -> {
-            try (Cursor ignored = source.loadInBackground()) {
-                Snapshot snapshot = source.snapshot;
-                runOnUiThread(() -> {
-                    if (!closed && snapshot != null)
-                        bind(snapshot);
-                });
-            } catch (RuntimeException failure) {
-                Diagnostics.error("season_library_load", failure);
-            }
-        });
+import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
+import com.archos.mediacenter.video.leanback.PreviewSeriesJourney;
+
+import java.util.List;
+
+/** One season's Details (DETAILS.md; `tv/14`, `tv/25`): the shared Details Card over that season's files. */
+public final class PreviewSeasonActivity extends ShowPageActivity
+{
+    private static final String EXTRA_SHOW = "show";
+    private static final String EXTRA_SEASON = "season";
+
+    /** The intent that opens a season's page. */
+    static Intent intent(Context context, long show, int season)
+    {
+        return new Intent(context, PreviewSeasonActivity.class)
+            .putExtra(EXTRA_SHOW, show)
+            .putExtra(EXTRA_SEASON, season);
     }
 
-    private void bind(Snapshot snapshot) {
-        library = snapshot;
-        long show = getIntent().getLongExtra("show", 0);
-        Entry identity = null;
-        for (Entry entry : snapshot.shows)
-            if (entry.show == show)
-                identity = entry;
-        if (identity == null || season < 0) {
-            PreviewNotice.show(this, "This season is no longer in the library", false);
-            finish();
+    @Override
+    protected void onCreate(Bundle saved)
+    {
+        super.onCreate(saved);
+        long show = getIntent().getLongExtra(EXTRA_SHOW, 0);
+        int season = getIntent().getIntExtra(EXTRA_SEASON, -1);
+        if (show <= 0 || season < 0)
+        {
+            close(goneWords());
             return;
         }
-        series = (Tvshow) identity.media;
-        List<Episode> episodes = new ArrayList<>();
-        List<Entry> choices = new ArrayList<>();
-        for (Entry entry : snapshot.episodes)
-            if (entry.show == show && ((Episode) entry.media).getSeasonNumber() == season) {
-                episodes.add((Episode) entry.media);
-                choices.add(entry);
-            }
-        Entry target = PreviewLibraryLoader.next(choices);
-        if (target == null && !choices.isEmpty())
-            target = choices.get(0);
-        Entry playable = target;
-        page.setSnapshot(snapshot);
-        page.bindSeason(series, season, episodes, () -> {
-            if (playable != null)
-                PlayUtils.startVideo(this, (Video) playable.media,
-                    PlayerActivity.RESUME_FROM_LAST_POS, false, -1, null, -1);
-        });
-        if (!page.hasFocus())
-            page.focusInFirstFrame();
-    }
-
-    private void navigate(int tab) {
-        if (tab == 4)
-            startActivity(new Intent(this, SettingsActivity.class));
-        else if (tab == 5)
-            startActivity(new Intent(this, VideoSearchActivity.class));
-        else if (tab == 6)
-            startActivity(new Intent(this, CustomLibraryActivity.class));
-        else {
-            startActivity(new Intent(this, MainActivityLeanback.class)
-                    .putExtra("preview_tab", tab)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
-            finish();
-        }
+        open(show, season, null);
     }
 
     @Override
-    protected void onDestroy() {
-        closed = true;
-        loader.shutdownNow();
-        super.onDestroy();
+    PreviewMoviePage makePage()
+    {
+        return new PreviewMoviePage(this, ArrayObjectAdapter::new, action -> {
+        }, null, uri -> {
+        });
+    }
+
+    @Override
+    void bind(ShowFiles found)
+    {
+        page.bindSeason(found.show, getIntent().getIntExtra(EXTRA_SEASON, -1), found.episodes(), this::play);
+    }
+
+    @Override
+    PreviewSeriesJourney.Selection toPlay(List<Entry> files)
+    {
+        return PreviewSeriesJourney.inSeason(files);
+    }
+
+    @Override
+    String goneWords()
+    {
+        return "This season is no longer in the library";
     }
 }

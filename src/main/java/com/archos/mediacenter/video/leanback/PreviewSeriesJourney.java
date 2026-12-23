@@ -185,6 +185,11 @@ public final class PreviewSeriesJourney {
         }
         return new Selection(selected, started, time);
     }
+    /** What one season's page plays by itself; it never moves the place kept in the whole show. */
+    public static Selection inSeason(List<Entry> files) {
+        Entry next = PreviewLibraryLoader.next(files);
+        return new Selection(next, next != null && resumable((Video) next.media), 0);
+    }
     private PreviewSeriesJourney() {
     }
 }

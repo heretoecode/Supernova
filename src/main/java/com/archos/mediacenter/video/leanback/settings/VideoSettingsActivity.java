@@ -14,7 +14,6 @@
 
 package com.archos.mediacenter.video.leanback.settings;
 
-import android.content.Intent;
 import android.os.Bundle;
 
 import android.view.View;
@@ -30,9 +29,7 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.LeanbackActivity;
-import com.archos.mediacenter.video.leanback.MainActivityLeanback;
 import com.archos.mediacenter.video.leanback.TopNavigation;
-import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
 
 /** Hosts the TV Settings screen and handles returning from it. */
 public class VideoSettingsActivity extends LeanbackActivity {
@@ -46,19 +43,9 @@ public class VideoSettingsActivity extends LeanbackActivity {
         FrameLayout full = new FrameLayout(this);
         full.setId(R.id.settingsFragment);
         previewNavigation = new TopNavigation(this, full,
-            index
-            -> {
-                if (index == 4)
-                    return;
-                if (index == 5)
-                    startActivity(new Intent(
-                        this, VideoSearchActivity.class));
-                else {
-                    startActivity(new Intent(this, MainActivityLeanback.class)
-                            .putExtra("preview_tab", index)
-                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
-                    finish();
-                }
+            index -> {
+                if (index != 4)
+                    TopNavigation.leave(this, index);
             },
             () -> {
                 Fragment f = getSupportFragmentManager().findFragmentById(R.id.settingsFragment);

@@ -6,6 +6,7 @@ import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.LibraryActions;
 import com.archos.mediacenter.video.leanback.LibraryItemMenu;
+import com.archos.mediacenter.video.leanback.PlayWords;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewSeriesJourney;
 import com.archos.mediacenter.video.leanback.people.TagsList;
@@ -56,9 +57,7 @@ public final class TitleMenu
             start = play;
             spec.watched = play.isWatched();
             spec.started = play.getResumeMs() > 0 && !spec.watched;
-            long left = play.getDurationMs() - play.getResumeMs();
-            String resume = left > 0 ? "Resume · " + PreviewSearch.length(left) + " left" : "Resume";
-            spec.playLabel = spec.started ? resume : "Play";
+            spec.playLabel = PlayWords.of(play);
         }
         if (play != null)
         {

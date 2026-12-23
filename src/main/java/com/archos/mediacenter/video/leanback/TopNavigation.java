@@ -31,6 +31,8 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.onboarding.Onboarding;
 import com.archos.mediacenter.video.leanback.people.GuestNotice;
 import com.archos.mediacenter.video.leanback.people.UserSwitcher;
+import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
+import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.people.Viewer;
 import java.util.function.IntConsumer;
 import java.util.function.BooleanSupplier;
@@ -733,6 +735,31 @@ public final class TopNavigation extends LinearLayout {
     public void selectOrigin() {
         followsOrigin = true;
         selectTab(openPage);
+    }
+
+    /** A word of the bar on a page that stands on top: Settings and Search open over it, any other place closes it. */
+    public static void leave(Activity page, int index) {
+        if (index == 4)
+            page.startActivity(new Intent(page, SettingsActivity.class));
+        else if (index == 5)
+            page.startActivity(new Intent(page, VideoSearchActivity.class));
+        else {
+            page.startActivity(new Intent(page, MainActivityLeanback.class)
+                                   .putExtra("preview_tab", index)
+                                   .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
+            page.finish();
+        }
+    }
+
+    /**
+     * What had the remote has gone, and Android looks for somewhere to put it: on a page opened from another that is
+     * the page, never the bar unasked (R358).
+     */
+    @Override
+    protected boolean onRequestFocusInDescendants(int direction, Rect from) {
+        if (followsOrigin && from == null && stage.requestFocus(direction))
+            return true;
+        return super.onRequestFocusInDescendants(direction, from);
     }
 
     public void selectTab(int index) {
