@@ -88,7 +88,6 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
         pages.addView(mPreviewPages, new FrameLayout.LayoutParams(-1, -1));
         mNavigation = new TopNavigation(
             requireContext(), pages, this::navigateTop, () -> mPreviewPages == null || mPreviewPages.atTop());
-        mPreviewPages.setArtworkListener(mNavigation::setArtwork);
         mPreviewPages.setScrollOffsetListener(mNavigation::setScrollOffset);
         // Reopen where the owner was when Android ended the app, unless a page was asked for by name.
         ReopenMemory.Place reopen = requireActivity().getIntent().hasExtra("preview_tab")

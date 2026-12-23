@@ -47,7 +47,6 @@ final class PreviewDetailsData {
         final List<Remote> related = new ArrayList<>();
         final List<Extra> extras = new ArrayList<>();
         final SortedMap<Integer, JSONArray> episodes = new TreeMap<>();
-        final Map<Integer, StreamingRepository.Availability> seasonAvailability = new HashMap<>();
     }
 
     /** Snapshot collections before posting across threads; section JSON is never mutated by the loader. */
@@ -63,7 +62,6 @@ final class PreviewDetailsData {
         result.related.addAll(value.related);
         result.extras.addAll(value.extras);
         result.episodes.putAll(value.episodes);
-        result.seasonAvailability.putAll(value.seasonAvailability);
         return result;
     }
 
@@ -91,7 +89,6 @@ final class PreviewDetailsData {
             result.extrasLoaded = incoming.extrasLoaded;
         }
         result.episodes.putAll(incoming.episodes);
-        result.seasonAvailability.putAll(incoming.seasonAvailability);
         return result;
     }
 
@@ -151,12 +148,6 @@ final class PreviewDetailsData {
         return !episode || sameLists(old, now);
     }
 
-    /** True when Seasons & Episodes can't have changed. */
-    static boolean sameEpisodes(Result old, Result now) {
-        return old != null && sameLists(old, now)
-            && old.seasonAvailability.toString().equals(now.seasonAvailability.toString());
-    }
-
     private static boolean sameLists(Result old, Result now) {
         if (!old.episodes.keySet().equals(now.episodes.keySet()))
             return false;
@@ -205,12 +196,6 @@ final class PreviewDetailsData {
                 JSONArray episodes = data == null ? null : data.optJSONArray("episodes");
                 if (episodes != null)
                     result.episodes.put(number, episodes);
-                if (StreamingRepository.enabled(c)) {
-                    StreamingRepository.Availability known =
-                        StreamingRepository.cachedAvailability(c, kind, id, StreamingRepository.country(c), number);
-                    if (known != null)
-                        result.seasonAvailability.put(number, known);
-                }
             }
         addExtras(result, cachedSection(c, kind, id, "videos"));
         JSONObject recommendations = cachedSection(c, kind, id, "recommendations");
@@ -294,7 +279,7 @@ final class PreviewDetailsData {
             Diagnostics.event("alternative_titles_unavailable");
         }
         publish(result, progress);
-        // Deliver extras before potentially many season/provider lookups.
+        // Deliver extras before potentially many season lookups.
         try {
             addExtras(result, source.load("videos"));
             publish(result, progress);
@@ -319,15 +304,6 @@ final class PreviewDetailsData {
                         Diagnostics.event(
                             "season_metadata_unavailable", "season", number);
                     }
-                    if (StreamingRepository.enabled(c)
-                        && !StreamingRepository.selected(c).isEmpty())
-                        try {
-                            result.seasonAvailability.put(
-                                number, StreamingRepository.load(c, kind, id, StreamingRepository.country(c), number));
-                        } catch (Exception unavailable) {
-                            Diagnostics.event(
-                                "season_availability_unavailable", "season", number);
-                        }
                     publish(result, progress);
                 }
         }
@@ -410,13 +386,6 @@ final class PreviewDetailsData {
         } catch (Exception unavailable) {
             /* No fabricated extras. */
         }
-        if (StreamingRepository.enabled(c))
-            try {
-                result.seasonAvailability.put(
-                    number, StreamingRepository.load(c, "tv", id, StreamingRepository.country(c), number));
-            } catch (Exception unavailable) {
-                /* Provider scope remains unknown. */
-            }
         return result;
     }
 }

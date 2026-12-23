@@ -68,8 +68,6 @@ public class Supernova138UiTest {
         try {
             PreviewMoviePage page =
                 new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-                }, () -> {
-                }, uri -> {
                 });
             TopNavigation nav = new TopNavigation(host.get(), page, n -> {
             }, page::atTop);
@@ -190,8 +188,6 @@ public class Supernova138UiTest {
         try {
             PreviewMoviePage page =
                 new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-                }, () -> {
-                }, uri -> {
                 });
             TopNavigation nav = new TopNavigation(host.get(), page, n -> {
             }, page::atTop);
@@ -230,8 +226,6 @@ public class Supernova138UiTest {
         try {
             PreviewMoviePage page =
                 new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-                }, () -> {
-                }, uri -> {
                 });
             TopNavigation nav = new TopNavigation(host.get(), page, n -> {
             }, page::atTop);

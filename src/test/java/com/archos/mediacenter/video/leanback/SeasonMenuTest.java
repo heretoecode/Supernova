@@ -106,8 +106,6 @@ public class SeasonMenuTest
         }
         page = new PeopleScreen("home", library);
         details = new PreviewMoviePage(page.activity(), ArrayObjectAdapter::new, action -> {
-        }, () -> {
-        }, uri -> {
         });
         details.setSnapshot(library);
         if (only > 0)
@@ -119,8 +117,7 @@ public class SeasonMenuTest
         {
             details.bindShow(show, () -> {
             });
-            details.setSeason(1, season(1));
-            details.setSeason(2, season(2));
+            ShowPageFiles.give(details, season(1), season(2));
         }
         page.show(details);
         page.settle();

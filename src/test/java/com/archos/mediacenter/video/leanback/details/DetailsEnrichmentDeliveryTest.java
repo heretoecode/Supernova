@@ -18,7 +18,7 @@ public class DetailsEnrichmentDeliveryTest {
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page =
-                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {}, () -> {}, u -> {});
+                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {});
             host.get().setContentView(page);
             PreviewDetailsData.Result incoming = new PreviewDetailsData.Result();
             incoming.details = new JSONObject("{title:'Current',overview:'Known synopsis'}");
@@ -38,7 +38,7 @@ public class DetailsEnrichmentDeliveryTest {
         var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page =
-                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {}, () -> {}, u -> {});
+                new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {});
             host.get().setContentView(page);
             PreviewDetailsData.Result first = new PreviewDetailsData.Result();
             first.details = new JSONObject("{title:'Current'}");

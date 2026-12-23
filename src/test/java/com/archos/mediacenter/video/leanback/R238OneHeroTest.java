@@ -74,8 +74,6 @@ public class R238OneHeroTest
             homeHost.get().setContentView(home);
             PreviewPagesTest.layout(home);
             PreviewMoviePage details = new PreviewMoviePage(detailsHost.get(), ArrayObjectAdapter::new, a -> {
-            }, () -> {
-            }, uri -> {
             });
             TopNavigation shell = new TopNavigation(detailsHost.get(), details, i -> {
             }, details::atTop);

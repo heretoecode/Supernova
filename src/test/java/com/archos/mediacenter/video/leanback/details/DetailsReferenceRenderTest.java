@@ -79,8 +79,6 @@ public class DetailsReferenceRenderTest {
         try {
             PreviewMoviePage page =
                 new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-                }, () -> {
-                }, uri -> {
                 });
             TopNavigation root = new TopNavigation(host.get(), page, i -> {
             }, page::atTop);

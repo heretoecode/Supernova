@@ -111,8 +111,6 @@ public final class PreviewMoviePage extends ScrollView {
     };
     private final Supplier<ObjectAdapter> actions;
     private final Consumer<Action> action;
-    private final Runnable nativeDetails;
-    private final Consumer<Uri> artwork;
     private Video movie;
     private Tvshow show;
     private int seasonNumber = -1;
@@ -166,13 +164,7 @@ public final class PreviewMoviePage extends ScrollView {
     private DetailsReviews reviews;
     private final PreviewCardPresenter presenter = new PreviewCardPresenter(PreviewCardPresenter.Style.CONTINUE);
 
-    /** What opens when nothing better is wired (a test page); never NOVA's old boxes. */
-    private Runnable nativeDetails() {
-        return nativeDetails != null ? nativeDetails : () -> showSection("Details", true);
-    }
-
-    public PreviewMoviePage(Context c, Supplier<ObjectAdapter> actions, Consumer<Action> action, Runnable nativeDetails,
-                            Consumer<Uri> artwork) {
+    public PreviewMoviePage(Context c, Supplier<ObjectAdapter> actions, Consumer<Action> action) {
         super(c);
         // R360: what a page keeps while Android has taken it away is kept under its name.
         setId(R.id.details_page);
@@ -183,8 +175,6 @@ public final class PreviewMoviePage extends ScrollView {
         setBackground(new PreviewUtilityBackground(c));
         this.actions = actions;
         this.action = action;
-        this.nativeDetails = nativeDetails;
-        this.artwork = artwork;
         setFillViewport(true);
         setVerticalScrollBarEnabled(false);
         setFocusable(false);
@@ -3526,8 +3516,7 @@ public final class PreviewMoviePage extends ScrollView {
         if (movie != null)
             moreItem(labels, icons, commands, "Subtitles", "sub",
                      this::subtitlesPanel);
-        moreItem(labels, icons, commands, "Artwork", "appearance",
-                 artworkPanel != null ? artworkPanel : nativeDetails());
+        moreItem(labels, icons, commands, "Artwork", "appearance", artworkPanel);
         moreItem(labels, icons, commands, "Full description", "synopsis", this::fullDescription);
         if (delete != null && movie != null) {
             // The approved delete warning (DETAILS.md tv/21; LIBRARY.md): versions, Clean Up, Keep file first.

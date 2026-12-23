@@ -309,6 +309,8 @@ public final class UserSwitch
         Trakt.keepRenewed((spent, renewed) -> renewed(app, spent, renewed));
         if (Viewer.id(app) == Viewer.firstId(app))
         {
+            // Back to them may have been cut off after the settings: a film's page and the player read by themselves.
+            WORKER.execute(() -> settle(app));
             return;
         }
         synchronized (LOCK)

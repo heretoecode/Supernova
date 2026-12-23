@@ -1,124 +1,113 @@
 package com.archos.mediacenter.video.leanback;
 
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.animation.LinearInterpolator;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.function.Consumer;
+
 /**
- * An instant action's notice with Undo (RULES §7: "Undo notice instead of are you sure?"): one line at the foot of
- * the screen, the Undo button focused, gone by itself after a few seconds; Back closes it and focus returns to the
- * item you pressed.
+ * An instant action's notice with Undo (RULES §7b, `rows-captions/tv/21`), instead of "are you sure?": at the foot of
+ * the screen, the icon of what it was, what happened to it and, where there is more to say, a quieter line under it.
+ * <b>Understood</b> has the remote, so an accidental OK never undoes anything; then Undo. A thin line along the foot
+ * runs down while the notice is shown. Back closes it too, and the remote returns to the page.
  */
 public final class UndoNotice
 {
     static final long SHOWN_MS = 6000;
+    /** The widest a notice may be: 90% of the screen, centred, so it stays inside the TV's safe area. */
+    static final float MAX_SHARE = 0.9f;
+    /** A page that closed is followed by the page behind it at once, or not at all. */
+    private static final long BEHIND_MS = 3000;
 
-    private UndoNotice()
-    {
-    }
+    /** What a page that closed has to tell on the page behind it, and since when. */
+    private static Consumer<Activity> waiting;
+    private static long waitingSince;
 
-    public static Dialog show(Context context, String message, Runnable undo)
-    {
-        return show(context, message, undo, null, null, null);
-    }
+    private final Context context;
+    private final Dialog dialog;
+    private final LinearLayout buttons;
+    private boolean undone;
 
-    /**
-     * The notice with a second button after Undo (P9: "Undo · Reset watch status"); with a null label it is the plain
-     * notice. The second button also closes the notice.
-     */
-    public static Dialog show(Context context, String message, Runnable undo, String secondLabel, String secondIcon,
-                              Runnable second)
+    private UndoNotice(Context context)
     {
-        Dialog dialog = PreviewDialog.create(context, "notice");
+        this.context = context;
+        dialog = PreviewDialog.create(context, "notice");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout line = new LinearLayout(context);
-        line.setTag("undo.notice");
-        line.setGravity(Gravity.CENTER_VERTICAL);
-        int pad = SupernovaStyle.dp(context, 10);
-        line.setPadding(pad + pad / 2, pad / 2, pad / 2, pad / 2);
-        line.setBackground(SupernovaStyle.glass(context));
-        ImageView mark = new ImageView(context);
-        mark.setImageDrawable(new PreviewIcon("check"));
-        int markSize = SupernovaStyle.dp(context, 16);
-        line.addView(mark, new LinearLayout.LayoutParams(markSize, markSize));
-        String[] parts = split(message);
-        TextView words = new TextView(context);
-        words.setTag("undo.notice.title");
-        words.setText(parts[0]);
-        words.setTextColor(Color.WHITE);
-        words.setTextSize(14);
-        words.setSingleLine(true);
-        words.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams wordsSize = new LinearLayout.LayoutParams(-2, -2);
-        wordsSize.leftMargin = pad;
-        line.addView(words, wordsSize);
-        TextView rest = new TextView(context);
-        rest.setTag("undo.notice.rest");
-        rest.setText(parts[1]);
-        rest.setTextColor(Color.WHITE);
-        rest.setTextSize(14);
-        rest.setSingleLine(true);
-        LinearLayout.LayoutParams restSize = new LinearLayout.LayoutParams(-2, -2);
-        restSize.rightMargin = pad * 2;
-        line.addView(rest, restSize);
-        TextView button = TvButton.create(context, "Undo", () -> {
-            dialog.dismiss();
-            undo.run();
-        }, false);
-        PreviewIcon.apply(button, "history", 14);
-        button.setTag("undo.notice.undo");
-        line.addView(button, new LinearLayout.LayoutParams(-2, -2));
-        if (secondLabel != null && second != null)
-        {
-            TextView other = TvButton.create(context, secondLabel, () -> {
-                dialog.dismiss();
-                second.run();
-            }, false);
-            PreviewIcon.apply(other, secondIcon, 14);
-            other.setTag("undo.notice.second");
-            LinearLayout.LayoutParams otherSize = new LinearLayout.LayoutParams(-2, -2);
-            otherSize.leftMargin = pad;
-            line.addView(other, otherSize);
-        }
-        fitTitle(context, line, words);
-        dialog.setContentView(line);
-        dialog.show();
-        atTheFoot(dialog, context);
-        button.requestFocus();
-        line.postDelayed(() -> {
-            if (dialog.isShowing())
-            {
-                dialog.dismiss();
-            }
-        }, SHOWN_MS);
-        return dialog;
+        buttons = new LinearLayout(context);
     }
 
-    /**
-     * RULES §7b's notice (`transfers-v6/tv/02`) for something that goes on by itself: its icon, what happens, a
-     * quieter line on where to follow it; <b>Understood</b> has focus, so an accidental OK never undoes it; Undo; and
-     * a thin line along the foot that runs down while it is shown.
-     */
-    public static Dialog started(Context context, String icon, String title, String second, Runnable undo)
+    /** "Greenwood removed from your library". */
+    public static Dialog show(Context context, String icon, String message, Runnable undo)
     {
-        return started(context, icon, title, second, undo, null);
+        return started(context, icon, message, null, undo, null);
+    }
+
+    /** With a line on what follows from it, or where to follow it: "Follow it in Files › Transfers". */
+    public static Dialog started(Context context, String icon, String message, String more, Runnable undo)
+    {
+        return started(context, icon, message, more, undo, null);
     }
 
     /** {@code stays}: run once the notice has gone and Undo wasn't pressed; null when there is nothing left to do. */
-    public static Dialog started(Context context, String icon, String title, String second, Runnable undo,
+    public static Dialog started(Context context, String icon, String message, String more, Runnable undo,
                                  Runnable stays)
     {
-        boolean[] undone = {false};
-        Dialog dialog = PreviewDialog.create(context, "notice");
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        return new UndoNotice(context).show(icon, message, more, undo, stays);
+    }
+
+    /** With something else worth doing after Undo (P9: "Reset watch status"). */
+    public static Dialog offering(Context context, String icon, String message, Runnable undo, String label,
+                                  String labelIcon, Runnable run)
+    {
+        UndoNotice notice = new UndoNotice(context);
+        notice.button("undo.notice.second", label, labelIcon, () -> {
+            notice.dialog.dismiss();
+            run.run();
+        });
+        return notice.show(icon, message, null, undo, null);
+    }
+
+    /**
+     * For a page that closes with the action: its own notice would close with it, so the page it was opened from shows
+     * it as it comes back.
+     */
+    public static void onThePageBehind(Consumer<Activity> notice)
+    {
+        waiting = notice;
+        waitingSince = SystemClock.elapsedRealtime();
+    }
+
+    /** From every page as it comes to the front. */
+    public static void arrived(Activity page)
+    {
+        Consumer<Activity> notice = waiting;
+        waiting = null;
+        if (notice == null || SystemClock.elapsedRealtime() - waitingSince > BEHIND_MS)
+        {
+            return;
+        }
+        page.getWindow().getDecorView().post(() -> {
+            if (!page.isFinishing() && !page.isDestroyed())
+            {
+                notice.accept(page);
+            }
+        });
+    }
+
+    private Dialog show(String icon, String message, String more, Runnable undo, Runnable stays)
+    {
         LinearLayout box = new LinearLayout(context);
         box.setTag("undo.notice");
         box.setOrientation(LinearLayout.VERTICAL);
@@ -131,44 +120,26 @@ public final class UndoNotice
         mark.setImageDrawable(PreviewIcon.of(icon));
         int size = SupernovaStyle.dp(context, 16);
         line.addView(mark, new LinearLayout.LayoutParams(size, size));
-        LinearLayout words = new LinearLayout(context);
-        words.setOrientation(LinearLayout.VERTICAL);
-        TextView name = words(context, title, 14, Color.WHITE);
-        name.setTag("undo.notice.title");
-        name.setTypeface(SupernovaStyle.LABEL);
-        words.addView(name);
-        TextView more = words(context, second, 11, SupernovaStyle.TEXT_SECONDARY);
-        more.setTag("undo.notice.rest");
-        words.addView(more);
-        LinearLayout.LayoutParams between = new LinearLayout.LayoutParams(-2, -2);
-        between.leftMargin = pad;
-        between.rightMargin = pad * 3;
-        line.addView(words, between);
-        TextView understood = action(context, "Understood", null, dialog::dismiss);
-        understood.setTag("undo.notice.understood");
-        TextView back = action(context, "Undo", "restart", () -> {
-            undone[0] = true;
+        View back = button("undo.notice.undo", "Undo", "restart", () -> {
+            undone = true;
             dialog.dismiss();
             undo.run();
         });
-        back.setTag("undo.notice.undo");
+        View understood = button("undo.notice.understood", "Understood", null, dialog::dismiss);
         dialog.setOnDismissListener(gone -> {
-            if (!undone[0] && stays != null)
+            if (!undone && stays != null)
             {
                 stays.run();
             }
         });
-        line.addView(understood);
-        LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(-2, -2);
-        beside.leftMargin = SupernovaStyle.dp(context, 10);
-        line.addView(back, beside);
         int free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
-        understood.measure(free, free);
-        back.measure(free, free);
-        int taken = size + pad * 7 + understood.getMeasuredWidth() + back.getMeasuredWidth();
-        int room = Math.round(context.getResources().getDisplayMetrics().widthPixels * MAX_SHARE) - taken;
-        name.setMaxWidth(room);
-        more.setMaxWidth(room);
+        buttons.measure(free, free);
+        int most = Math.round(context.getResources().getDisplayMetrics().widthPixels * MAX_SHARE);
+        LinearLayout.LayoutParams between = new LinearLayout.LayoutParams(-2, -2);
+        between.leftMargin = pad;
+        between.rightMargin = pad * 3;
+        line.addView(words(message, more, most - size - pad * 6 - buttons.getMeasuredWidth()), between);
+        line.addView(buttons);
         // As wide as its words and buttons: the line that runs down must not stretch it across the screen.
         box.addView(line, new LinearLayout.LayoutParams(-2, -2));
         View left = new View(context);
@@ -182,7 +153,7 @@ public final class UndoNotice
         atTheFoot(dialog, context);
         understood.requestFocus();
         left.setPivotX(0);
-        left.animate().scaleX(0).setDuration(SHOWN_MS).setInterpolator(new android.view.animation.LinearInterpolator());
+        left.animate().scaleX(0).setDuration(SHOWN_MS).setInterpolator(new LinearInterpolator());
         box.postDelayed(() -> {
             if (dialog.isShowing())
             {
@@ -192,21 +163,49 @@ public final class UndoNotice
         return dialog;
     }
 
-    private static TextView words(Context context, String text, int size, int colour)
+    /** What happened, a long title shortened in it with "…" and its ending always whole (R25); under it, more. */
+    private View words(String message, String more, int room)
     {
-        TextView words = new TextView(context);
-        words.setText(text);
-        words.setTextColor(colour);
-        words.setTextSize(size);
-        words.setSingleLine(true);
-        words.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout words = new LinearLayout(context);
+        words.setOrientation(LinearLayout.VERTICAL);
+        String[] parts = split(message);
+        TextView title = text("undo.notice.title", parts[0], 14, Color.WHITE);
+        title.setTypeface(SupernovaStyle.LABEL);
+        TextView ending = text("undo.notice.ending", parts[1], 14, Color.WHITE);
+        ending.setTypeface(SupernovaStyle.LABEL);
+        ending.setMaxWidth(room);
+        int free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        ending.measure(free, free);
+        title.setMaxWidth(room - ending.getMeasuredWidth());
+        LinearLayout first = new LinearLayout(context);
+        first.addView(title);
+        first.addView(ending);
+        words.addView(first);
+        if (more != null)
+        {
+            TextView second = text("undo.notice.more", more, 11, SupernovaStyle.TEXT_SECONDARY);
+            second.setMaxWidth(room);
+            words.addView(second);
+        }
         return words;
     }
 
-    /** A button in the 66 px shape (RULES §3). */
-    private static TextView action(Context context, String label, String icon, Runnable run)
+    private TextView text(String tag, String words, int size, int colour)
     {
-        TextView button = words(context, label, 13, Color.WHITE);
+        TextView text = new TextView(context);
+        text.setTag(tag);
+        text.setText(words);
+        text.setTextColor(colour);
+        text.setTextSize(size);
+        text.setSingleLine(true);
+        text.setEllipsize(TextUtils.TruncateAt.END);
+        return text;
+    }
+
+    /** A button in the 66 px shape (RULES §3), before those already there. */
+    private View button(String tag, String label, String icon, Runnable run)
+    {
+        TextView button = text(tag, label, 13, Color.WHITE);
         button.setFocusable(true);
         button.setFocusableInTouchMode(true);
         button.setGravity(Gravity.CENTER);
@@ -221,6 +220,12 @@ public final class UndoNotice
             PreviewIcon.apply(button, icon, 14);
         }
         button.setOnClickListener(pressed -> run.run());
+        LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-2, -2);
+        if (buttons.getChildCount() > 0)
+        {
+            place.rightMargin = SupernovaStyle.dp(context, 10);
+        }
+        buttons.addView(button, 0, place);
         return button;
     }
 
@@ -238,69 +243,31 @@ public final class UndoNotice
     }
 
     /** Words that follow the title and always stay whole (R25: "removed from Continue Watching"). */
-    static final String[] KEPT_ENDINGS = {
-        " removed from ",
-        " excluded from ",
-        " added to ",
-        " marked as ",
-        " hidden from ",
-        " moved to ",
+    private static final String[] KEPT_ENDINGS = {
+        " removed",
+        " excluded",
+        " included",
+        " deleted",
+        " will be copied to ",
+        " won't be copied",
+        " stay where they are",
+        " to this device",
     };
-
-    /** The widest a notice may be: 90% of the screen, centred, so it stays inside the TV's safe area. */
-    static final float MAX_SHARE = 0.9f;
 
     /** Splits a notice into the title, which may be shortened, and the ending that always stays whole. */
     static String[] split(String message)
     {
-        String text = message == null ? "" : message;
         int cut = -1;
         for (String ending : KEPT_ENDINGS)
         {
-            int at = text.indexOf(ending);
+            // The last one: a title may hold such words itself.
+            int at = message.lastIndexOf(ending);
             if (at > 0 && (cut < 0 || at < cut))
             {
                 cut = at;
             }
         }
-        if (cut < 0)
-        {
-            return new String[] {text, ""};
-        }
-        return new String[] {text.substring(0, cut), text.substring(cut)};
-    }
-
-    /**
-     * R25: the buttons and the kept ending are measured first and never shrink; the title gets what is left of 90% of
-     * the screen width and is shortened with "…" when it does not fit.
-     */
-    static void fitTitle(Context context, LinearLayout line, TextView title)
-    {
-        int screen = context.getResources().getDisplayMetrics().widthPixels;
-        int limit = Math.round(screen * MAX_SHARE);
-        int free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
-        int others = line.getPaddingLeft() + line.getPaddingRight();
-        for (int i = 0; i < line.getChildCount(); i++)
-        {
-            View child = line.getChildAt(i);
-            LinearLayout.LayoutParams size = (LinearLayout.LayoutParams)child.getLayoutParams();
-            others += size.leftMargin + size.rightMargin;
-            if (child == title)
-            {
-                continue;
-            }
-            // R25: a piece with a fixed size (the tick) counts at that size, not its drawable's.
-            int across = size.width > 0 ? View.MeasureSpec.makeMeasureSpec(size.width, View.MeasureSpec.EXACTLY)
-                                        : free;
-            child.measure(across, free);
-            int width = child.getMeasuredWidth();
-            child.setMinimumWidth(width);
-            if (child instanceof TextView)
-            {
-                ((TextView)child).setMinWidth(width);
-            }
-            others += width;
-        }
-        title.setMaxWidth(Math.max(0, limit - others));
+        return cut < 0 ? new String[] {message, ""}
+                       : new String[] {message.substring(0, cut), message.substring(cut)};
     }
 }

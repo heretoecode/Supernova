@@ -70,8 +70,6 @@ public class R242HomeToDetailsTest
             logo.eraseColor(Color.WHITE);
             HeroHandOff.giveLogo("video:41", logo);
             PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-            }, () -> {
-            }, uri -> {
             });
             TopNavigation nav = new TopNavigation(host.get(), page, i -> {
             }, page::atTop);
@@ -99,8 +97,6 @@ public class R242HomeToDetailsTest
             Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-            }, () -> {
-            }, uri -> {
             });
             TopNavigation nav = new TopNavigation(host.get(), page, i -> {
             }, page::atTop);

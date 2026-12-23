@@ -34,8 +34,6 @@ public class PreviewEpisodeFactsTest {
         try {
             PreviewMoviePage page =
                 new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-                }, () -> {
-                }, uri -> {
                 });
             host.get().setContentView(page);
             Episode episode = new Episode(42, 42, 2, 3, "Episode", 0, 0, "", "Synopsis", "Series", "/fixture", null,

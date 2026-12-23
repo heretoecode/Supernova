@@ -44,9 +44,7 @@ public class StreamingProviderFocusTest {
             actions.add(new StreamingActionPresenter.LogoAction(
                 new StreamingRepository.Provider(9, "Amazon Prime Video"), launched::incrementAndGet));
             PreviewMoviePage page =
-                new PreviewMoviePage(host.get(), () -> actions, StreamingActions::onClick, () -> {
-                }, uri -> {
-                });
+                new PreviewMoviePage(host.get(), () -> actions, StreamingActions::onClick);
             host.get().setContentView(page);
             Movie movie = new Movie(1, "/fixture/film", "Film", 0, "Fixture synopsis", 2026, 7, "", null, 100000, 0, 0,
                 0, false, false, false, false, 1, 1, 1920, 1080, "AAC", null, null, null, 0, 1, 1000, 0);

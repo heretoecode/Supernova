@@ -149,8 +149,6 @@ public class R179R181TabRowsTest
         try
         {
             PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-            }, () -> {
-            }, uri -> {
             });
             TopNavigation shell = new TopNavigation(host.get(), page, i -> {
             }, page::atTop);

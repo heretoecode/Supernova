@@ -44,8 +44,6 @@ public class PreviewSeasonTest {
         try {
             PreviewMoviePage page = new PreviewMoviePage(
                 host.get(), ArrayObjectAdapter::new, a -> {
-                }, () -> {
-                }, uri -> {
                 });
             host.get().setContentView(page);
             Tvshow show = new Tvshow(7, "Series", null, 4, 60, 0, "/series");

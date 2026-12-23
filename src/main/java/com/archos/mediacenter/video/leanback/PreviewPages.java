@@ -334,15 +334,6 @@ public final class PreviewPages extends FrameLayout {
         if (list != null) {
             rememberFocus();
             scheduleCentre();
-            if (tab == 1 || tab == 2) {
-                View item = list.findContainingItemView(focused);
-                int p = item == null ? -1 : list.getChildAdapterPosition(item);
-                if (p >= 0 && p < cells.size() && cells.get(p).value instanceof Entry) {
-                    artworkKeys[tab] = ((Entry)cells.get(p).value).key();
-                    lastArtwork[tab] = ((Entry)cells.get(p).value).backdrop;
-                    artwork.accept(null);
-                }
-            }
         }
     }
 
@@ -596,8 +587,6 @@ public final class PreviewPages extends FrameLayout {
     private final Map<String, Integer> quietOrder = new HashMap<>();
     private PreviewDiscovery discovery = new PreviewDiscovery();
     private ExecutorService worker;
-    private Consumer<Uri> artwork = uri -> {
-    };
     private final boolean[] ascending = {false, false, false};
     private final boolean[] listMode = {false, false, false};
     // 0.158 library page filters (page sheet LIBRARY.md): Watched, a year range and Match Any / All for genres.
@@ -722,8 +711,6 @@ public final class PreviewPages extends FrameLayout {
         renderFeatured();
     }
 
-    private final Uri[] lastArtwork = new Uri[4];
-    private final String[] artworkKeys = new String[4];
     private final Map<String, String> featuredReasons = new HashMap<>();
     private Snapshot heroPoolSnapshot;
     private PreviewDiscovery heroPoolDiscovery;
@@ -1066,11 +1053,6 @@ public final class PreviewPages extends FrameLayout {
         return loaded;
     }
 
-    public void setArtworkListener(Consumer<Uri> listener) {
-        artwork = listener;
-        updateArtwork();
-    }
-
     public void setDiscovery(PreviewDiscovery value) {
         requestedDiscovery = true;
         discovery = value;
@@ -1223,30 +1205,6 @@ public final class PreviewPages extends FrameLayout {
         List<Entry> entries = tab == 1 || tab == 2 ? filtered() : featuredCandidates();
         return entries.isEmpty() ? null
                                  : entries.get(tab == 1 || tab == 2 ? 0 : Math.floorMod(featuredIndex, entries.size()));
-    }
-
-    private void updateArtwork() {
-        if (tab == 1 || tab == 2 || tab == 6) {
-            artwork.accept(null);
-            return;
-        }
-        if ((tab == 1 || tab == 2) && loaded) {
-            if (artworkKeys[tab] != null) {
-                for (Entry selected : filtered())
-                    if (artworkKeys[tab].equals(selected.key())) {
-                        lastArtwork[tab] = selected.backdrop;
-                        artwork.accept(selected.backdrop);
-                        return;
-                    }
-                artworkKeys[tab] = null;
-                lastArtwork[tab] = null;
-            }
-            Entry first = featured();
-            artwork.accept(first == null ? null : first.backdrop);
-            return;
-        }
-        Entry entry = featured();
-        artwork.accept(tab == 0 || tab == 3 || entry == null ? null : entry.backdrop);
     }
 
     public static String displayName(Entry e) {
@@ -2077,7 +2035,6 @@ public final class PreviewPages extends FrameLayout {
             holdFocus();
         Entry featuredEntry = featured();
         cells.set(0, new Cell(HERO, "Featured", featuredEntry == null ? HomePlaceholder.Kind.HERO : featuredEntry));
-        updateArtwork();
         cells.get(0).signature = signature(cells.get(0));
         adapter.notifyItemChanged(0);
         if (preserve)
@@ -2197,7 +2154,6 @@ public final class PreviewPages extends FrameLayout {
         // P71: your own page says "Loading…" until its library is read (RULES §1), never "Nothing on this page yet".
         if (!loaded && tab > 0 && tab != 3)
             header(customLibrary != null ? "Loading…" : tab == 1 ? "Movies" : "TV Shows", false);
-        updateArtwork();
         for (Cell cell : cells) {
             cell.signature = signature(cell);
             cell.viewType = cell.type == POSTER && tab < 3 && listMode[tab] ? LIST : cell.type;

@@ -78,8 +78,7 @@ public final class PreviewShowActivity extends ShowPageActivity
     @Override
     PreviewMoviePage makePage()
     {
-        PreviewMoviePage made = new PreviewMoviePage(this, () -> actions, this::onAction, null, uri -> {
-        });
+        PreviewMoviePage made = new PreviewMoviePage(this, () -> actions, this::onAction);
         made.setArtworkPanel(this::artworkPanel);
         return made;
     }

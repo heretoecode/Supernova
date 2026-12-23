@@ -154,8 +154,6 @@ public class DetailsImprovementsTest {
     @Test
     public void sameInformationRetainsViewAndOldGenerationCannotReplaceNewTitle() throws Exception {
         PreviewMoviePage page = new PreviewMoviePage(context, ArrayObjectAdapter::new, a -> {
-        }, () -> {
-        }, u -> {
         });
         page.bind(movie(1, "First"));
         int generation = ReflectionHelpers.getField(page, "enrichmentGeneration");
@@ -180,8 +178,6 @@ public class DetailsImprovementsTest {
     @Test
     public void partialRemoteCacheKeepsAlreadySuppliedMetadata() throws Exception {
         PreviewMoviePage page = new PreviewMoviePage(context, ArrayObjectAdapter::new, a -> {
-        }, () -> {
-        }, u -> {
         });
         page.bindRemote(
             new JSONObject(
@@ -204,8 +200,6 @@ public class DetailsImprovementsTest {
         try {
             PreviewMoviePage page =
                 new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-                }, () -> {
-                }, u -> {
                 });
             TopNavigation root = new TopNavigation(host.get(), page, i2 -> {
             }, page::atTop);
@@ -231,8 +225,6 @@ public class DetailsImprovementsTest {
     @Test
     public void sameTitleArtRequestRetainsDrawableAndNewIdentityClearsIt() {
         PreviewMoviePage page = new PreviewMoviePage(context, ArrayObjectAdapter::new, a -> {
-        }, () -> {
-        }, u -> {
         });
         page.bind(movie(1, "First"));
         ImageView art = ReflectionHelpers.getField(page, "cardArtwork");

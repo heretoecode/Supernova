@@ -49,16 +49,13 @@ public class P18TabHeadingsTest {
             Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
         try {
             PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> {
-            }, () -> {
-            }, uri -> {
             });
             TopNavigation shell = new TopNavigation(host.get(), page, i -> {
             }, page::atTop);
             host.get().setContentView(shell);
             page.bindShow(new Tvshow(100, "Fixture Series", null, 2, 16, 0, "/fixture/tv"), () -> {
             });
-            page.setSeason(1, episodes(1));
-            page.setSeason(2, episodes(2));
+            ShowPageFiles.give(page, episodes(1), episodes(2));
             List<ScraperTrailer> extras = new ArrayList<>();
             extras.add(new ScraperTrailer(ScraperTrailer.Type.SHOW_TRAILER, "Trailer", "abcdefghijk", "YouTube", ""));
             extras.add(new ScraperTrailer(ScraperTrailer.Type.SHOW_TRAILER, "Teaser", "lmnopqrstuv", "YouTube", ""));

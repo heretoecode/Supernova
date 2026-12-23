@@ -58,8 +58,7 @@ public class Review01572DetailsTest
             actions.add(new Action(VideoActionAdapter.ACTION_UNINDEX, "Remove From Library"));
             actions.add(new Action(VideoActionAdapter.ACTION_DELETE, "Delete"));
             List<Long> pressed = new ArrayList<>();
-            PreviewMoviePage page = new PreviewMoviePage(host.get(), () -> actions, a -> pressed.add(a.getId()),
-                                                         () -> { }, uri -> { });
+            PreviewMoviePage page = new PreviewMoviePage(host.get(), () -> actions, a -> pressed.add(a.getId()));
             TopNavigation nav = new TopNavigation(host.get(), page, i -> { }, page::atTop);
             nav.selectTab(1);
             host.get().setContentView(nav);

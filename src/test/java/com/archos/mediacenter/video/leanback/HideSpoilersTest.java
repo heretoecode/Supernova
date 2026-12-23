@@ -101,8 +101,7 @@ public class HideSpoilersTest
             for (boolean on : new boolean[] {false, true})
             {
                 turn(on);
-                PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> { }, () -> { },
-                                                             uri -> { });
+                PreviewMoviePage page = new PreviewMoviePage(host.get(), ArrayObjectAdapter::new, a -> { });
                 TopNavigation shell = new TopNavigation(host.get(), page, i -> { }, () -> page.getScrollY() == 0);
                 host.get().setContentView(shell);
                 page.bind(episode(0, false));

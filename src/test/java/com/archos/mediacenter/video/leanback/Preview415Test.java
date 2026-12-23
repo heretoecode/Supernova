@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.SharedPreferences;
 import android.database.Cursor;
-import android.graphics.Bitmap;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.utils.ShortcutDbAdapter;
 import com.archos.mediacenter.video.browser.adapters.object.*;
@@ -15,8 +14,6 @@ import com.archos.mediacenter.video.player.PlayerService;
 import com.archos.mediacenter.video.utils.PlayUtils;
 import com.archos.mediacenter.video.utils.SettingsBackup;
 import com.archos.filecorelibrary.sftp.SftpHostTrust;
-import com.squareup.picasso.Picasso;
-import java.io.IOException;
 import java.util.*;
 import org.json.JSONException;
 import org.junit.After;
@@ -26,7 +23,6 @@ import org.junit.runner.RunWith;
 import org.robolectric.*;
 import org.robolectric.annotation.Config;
 import static org.junit.Assert.*;
-import org.robolectric.util.ReflectionHelpers;
 
 /** Checks playback version choices, settings replacement, SFTP trust and artwork fallback behavior. */
 @RunWith(RobolectricTestRunner.class) @Config(application=Application.class,sdk=28)
@@ -103,13 +99,5 @@ public class Preview415Test {
         assertEquals("Film, The",PreviewPages.titleForSort(context,entry));assertTrue(PreviewPages.hiddenByWatchedPreference(context,entry));
         prefs.edit().putBoolean("sort_ignore_articles",false).putBoolean("hide_watched",false).commit();
         assertEquals("Film",PreviewPages.titleForSort(context,entry));assertFalse(PreviewPages.hiddenByWatchedPreference(context,entry));
-    }
-    @Test public void backdropFailureRetainsDisplayedArtworkWithoutStaleCrossfade(){
-        PreviewBackdrop backdrop=new PreviewBackdrop(RuntimeEnvironment.getApplication());
-        Bitmap image=Bitmap.createBitmap(16,9,Bitmap.Config.ARGB_8888);
-        backdrop.onBitmapLoaded(image,Picasso.LoadedFrom.MEMORY);
-        backdrop.onBitmapFailed(new IOException(),null);
-        assertSame(image,ReflectionHelpers.getField(backdrop,"bitmap"));
-        assertNull(ReflectionHelpers.getField(backdrop,"previous"));
     }
 }

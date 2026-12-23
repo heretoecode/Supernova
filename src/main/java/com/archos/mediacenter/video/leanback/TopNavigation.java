@@ -13,7 +13,6 @@ import android.graphics.Rect;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
-import android.net.Uri;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -47,7 +46,6 @@ public final class TopNavigation extends LinearLayout {
     private int navigationInset;
     private final PreviewFocusRail group;
     private static final int[] VISUAL_ORDER = {0, 1, 2, 6, 3, 5, 4};
-    private final PreviewBackdrop artwork;
     private final View content;
     private final FrameLayout stage;
     private boolean scrollingContent;
@@ -72,8 +70,6 @@ public final class TopNavigation extends LinearLayout {
         setOrientation(VERTICAL);
         TvLayout.applyInsets(this);
         setWillNotDraw(false);
-        artwork = new PreviewBackdrop(c);
-        artwork.setFoundationHome(true);
         // One plain charcoal behind every page, Home and the library pages included (owner, 17 Nov 2026; F27).
         setBackground(new PreviewUtilityBackground(c));
         bar = new LinearLayout(c);
@@ -700,18 +696,6 @@ public final class TopNavigation extends LinearLayout {
         return scrimAlpha;
     }
 
-    public void setArtwork(Uri uri) {
-        artwork.load(uri);
-    }
-
-    public void setFeaturedDirection(int direction) {
-        artwork.setMotionDirection(direction);
-    }
-
-    public boolean readyForFirstFrame() {
-        return artwork.readyForFirstFrame();
-    }
-
     /** Gives D-pad focus to the currently selected top-navigation tab. */
     public boolean focusSelectedTab() {
         return selected != null && selected.requestFocus();
@@ -773,8 +757,6 @@ public final class TopNavigation extends LinearLayout {
         if (artworkPage && selectedIndex != index && (index == 3 || index == 5))
             com.archos.mediacenter.video.CustomApplication.releaseArtwork();
         selectedIndex = index;
-        artwork.setPage(index);
-        artwork.setFoundationHome(index == 0);
         // Plain charcoal on every page (F27): Home and the library pages match Files, Settings and Search exactly.
         setBackground(new PreviewUtilityBackground(getContext()));
         for (TextView t : tabs)
@@ -795,7 +777,6 @@ public final class TopNavigation extends LinearLayout {
         if (scrimAnimation != null)
             scrimAnimation.cancel();
         scrimAlpha = scrolled ? 255 : 0;
-        artwork.release();
         getViewTreeObserver().removeOnGlobalFocusChangeListener(pathListener);
         removeCallbacks(openFocusedPage);
         super.onDetachedFromWindow();
