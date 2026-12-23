@@ -306,6 +306,19 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
             PlayerService.sPlayerService.seekThumbnailBuffering(false);
     }
 
+    /**
+     * What the film waits for at this moment (R352, R353). A network film that is being moved isn't asked anything:
+     * the engine may hold the caller until the move is done.
+     */
+    PlaybackWait.Look look(boolean playing, boolean reopening)
+    {
+        SeekLoadingSignal.Snapshot seek = seekLoading().current();
+        boolean asked = !isBusy() && isInPlaybackState();
+        return new PlaybackWait.Look(playing, seek.loading() ? seek : null, reopening || networkReconnect != null,
+                                     asked ? NativeFrameMonitor.nothingLeftMs(nativeFrameMetrics()) : 0,
+                                     asked ? getCurrentPosition() : mStopPosition);
+    }
+
     private int reconnectPlayState()
     {
         Recovery request = networkReconnect != null ? networkReconnect : reconnectAwaitingFrame;

@@ -39,7 +39,6 @@
             </LinearLayout>
         </LinearLayout>
         <TextView android:id="@+id/time_current" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
-        <ProgressBar android:id="@+id/seek_state" style="?android:attr/progressBarStyleSmall" android:layout_width="16dp" android:layout_height="16dp" android:visibility="gone" />
         <ImageButton android:id="@+id/preview_info" android:visibility="gone" android:focusable="false" android:layout_width="1dp" android:layout_height="1dp" />
         <ImageButton android:id="@+id/preview_previous" android:visibility="gone" android:focusable="false" android:layout_width="42dp" android:layout_height="42dp" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:padding="9dp" android:scaleType="fitCenter" android:src="@drawable/preview_previous" android:background="@android:color/transparent" android:contentDescription="Previous episode" />
         <ImageButton android:id="@+id/backward" android:visibility="gone" android:focusable="false" android:layout_width="42dp" android:layout_height="42dp" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:padding="9dp" android:scaleType="fitCenter" android:src="@drawable/preview_rewind10" android:background="@android:color/transparent" android:contentDescription="Rewind 10 seconds" />

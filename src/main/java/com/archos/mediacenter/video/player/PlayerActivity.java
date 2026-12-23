@@ -32,7 +32,6 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.app.PictureInPictureParams;
-import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.ContentResolver;
@@ -267,7 +266,6 @@ public class PlayerActivity extends AppCompatActivity
     // Menu items management
     private static final int MENU_FILE_ACTIONS_GROUP = 10;
     private static final int MENU_INFO_ID = 101;
-    private static final int MENU_BOOKMARK_ID = 102;
 
     private static final int MENU_GLOBAL_ACTIONS_GROUP = 20;
 
@@ -309,7 +307,6 @@ public class PlayerActivity extends AppCompatActivity
     private String previewPendingSubtitlePath;
 
     private boolean mHasAskedFloatingPermission;
-    private boolean mIsInfoActivityDisplayed;
     private boolean mLaunchFloatingPlayer;
     private boolean mIsReadytoStart;
     private PermissionChecker mPermissionChecker;
@@ -368,6 +365,7 @@ public class PlayerActivity extends AppCompatActivity
     private SurfaceController mSurfaceController;
     private SubtitleManager mSubtitleManager = null;
     private View mProgressView;
+    private PlaybackLoadingRing loadingRing;
     private TextView mBufferView;
     private Uri mUri;
     /** Subtitles › Also translate other languages (Experimental): the foreign-parts file shown with the chosen one. */
@@ -417,12 +415,10 @@ public class PlayerActivity extends AppCompatActivity
     private boolean mHdmiPlugged = false;
     private int mNotificationMode;
     private MenuItem mInfoMenuItem;
-    private MenuItem mBookmarkMenuItem;
     private MenuItem mBrightnessMenuItem;
     private boolean mSeekingWithJoystickStarted = false;
 
     // Specific player settings used for demo mode
-    private boolean mForceExitOnTouch;
 
     private SubtitleManager.Defaults mSubtitleDefaults;
     private boolean mAudioSubtitleNeedUpdate = false;
@@ -909,6 +905,7 @@ public class PlayerActivity extends AppCompatActivity
         parent.removeView(mProgressView);
         mProgressView = new PreviewPlaybackLoading(this, getIntent());
         parent.addView(mProgressView, index, params);
+        loadingRing = new PlaybackLoadingRing(this, mProgressView);
         PreparingGate.watch(mProgressView);
         mBufferView = (TextView)mRootView.findViewById(R.id.buffer_percentage);
 
@@ -999,11 +996,6 @@ public class PlayerActivity extends AppCompatActivity
                     }
                 };
         }
-    }
-
-    public boolean isInfoActivityDisplayed()
-    {
-        return mIsInfoActivityDisplayed;
     }
 
     final BroadcastReceiver mClockReceiver = new BroadcastReceiver() {
@@ -1422,7 +1414,6 @@ public class PlayerActivity extends AppCompatActivity
                     PlayerService.sPlayerService.setPlayOnResume(false);
                 }
             }
-            mIsInfoActivityDisplayed = false;
         }
 
         // Restore the previous notifications mode
@@ -1987,6 +1978,8 @@ public class PlayerActivity extends AppCompatActivity
     @Override public boolean dispatchKeyEvent(KeyEvent event)
     {
         com.archos.mediacenter.video.leanback.RemoteIdle.touch();
+        if (PlayerService.sPlayerService != null)
+            PlayerService.sPlayerService.playbackInteraction();
         if (mOpenFailure != null && mOpenFailure.handleKey(event))
             return true;
         // P92: while Preparing playback shows, Back cancels and volume works; any other key does nothing.
@@ -3236,16 +3229,6 @@ public class PlayerActivity extends AppCompatActivity
         }
     }
 
-    public void bookmark()
-    {
-        if (mVideoInfo != null)
-        {
-            mVideoInfo.bookmark = getBookmarkPosition();
-            persistVideoInfo();
-            mPlayerController.updateBookmarkToast(mPlayer.getCurrentPosition());
-        }
-    }
-
     private void persistVideoInfo()
     {
         if (PlayerService.sPlayerService != null)
@@ -3290,11 +3273,6 @@ public class PlayerActivity extends AppCompatActivity
                 mInfoMenuItem.setIcon(R.drawable.ic_menu_info).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
             }
 
-            mBookmarkMenuItem = menu.add(MENU_FILE_ACTIONS_GROUP, MENU_BOOKMARK_ID, Menu.NONE, R.string.menu_bookmark);
-            if (mBookmarkMenuItem != null)
-            {
-                mBookmarkMenuItem.setIcon(R.drawable.ic_menu_bookmark).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
-            }
             mAudioInfoController.attachMenu(menu, R.drawable.ic_menu_languages);
             mSubtitleInfoController.attachMenu(menu, R.drawable.ic_menu_subtitles);
             //------------------------------------------------------------------
@@ -3420,11 +3398,6 @@ public class PlayerActivity extends AppCompatActivity
         {
             mInfoMenuItem.setVisible(mStreamingUri != null && !isTVMode);
         }
-        // The first time onPrepareOptionsMenu() is called we don't know yet if
-        // the "set bookmark" item can be enabled or not. However this does not
-        // matter because this item will be updated anyway after loading the video
-        if (mBookmarkMenuItem != null)
-            mBookmarkMenuItem.setVisible(canSetBookmark());
         if (menu.findItem(MENU_S3D_ID) != null)
             menu.findItem(MENU_S3D_ID).setVisible(isStereoEffectOn());
         if (menu.findItem(MENU_SPATIALIZATION_ID) != null)
@@ -3465,14 +3438,6 @@ public class PlayerActivity extends AppCompatActivity
             return true;
         case MENU_INFO_ID:
             showVideoInfos();
-            return true;
-        case MENU_BOOKMARK_ID:
-            if (mVideoInfo != null)
-            {
-                mVideoInfo.bookmark = getBookmarkPosition();
-                persistVideoInfo();
-                mPlayerController.updateBookmarkToast(mPlayer.getCurrentPosition());
-            }
             return true;
         case MENU_BRIGHTNESS_ID:
             myShowDialog(DIALOG_BRIGHTNESS);
@@ -3831,53 +3796,6 @@ public class PlayerActivity extends AppCompatActivity
         }
     }
 
-    public String previewAudioLabel()
-    {
-        if (mPlayer != null && mPlayer.getVideoMetadata() != null && mVideoInfo != null)
-        {
-            VideoMetadata metadata = mPlayer.getVideoMetadata();
-            int track = mVideoInfo.audioTrack;
-            if (track >= 0 && track < metadata.getAudioTrackNb())
-            {
-                VideoMetadata.AudioTrack audio = metadata.getAudioTrack(track);
-                if (audio != null)
-                    return PreviewTrackLabel.concise(audio.language, audio.format, audio.channels, "Audio");
-            }
-        }
-        if (mAudioInfoController == null || mAudioInfoController.getTrackCount() == 0)
-            return "Audio";
-        int i = mAudioInfoController.getTrack();
-        return i >= 0 && i < mAudioInfoController.getTrackCount()
-            ? String.valueOf(mAudioInfoController.getTrackNameAt(i))
-            : "Audio";
-    }
-
-    public String previewSubtitleLabel()
-    {
-        if (mPlayer != null && mPlayer.getVideoMetadata() != null && mVideoInfo != null)
-        {
-            VideoMetadata metadata = mPlayer.getVideoMetadata();
-            int track = mVideoInfo.subtitleTrack;
-            if (track < 0 || track >= metadata.getSubtitleTrackNb())
-                return "Off";
-            SubtitleTrack subtitle = metadata.getSubtitleTrack(track);
-            if (subtitle != null)
-            {
-                String language = subtitle.isExternal
-                                      ? com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager
-                                  .getExternalTrackLanguage(mContext, subtitle, mUri.toString())
-                                      : subtitle.language;
-                return PreviewTrackLabel.concise(language, "", "", "Subtitles");
-            }
-        }
-        if (mSubtitleInfoController == null || mSubtitleInfoController.getTrackCount() == 0)
-            return "Subtitles off";
-        int i = mSubtitleInfoController.getTrack();
-        return i >= 0 && i < mSubtitleInfoController.getTrackCount()
-            ? String.valueOf(mSubtitleInfoController.getTrackNameAt(i))
-            : "Subtitles";
-    }
-
     public boolean previewHasAudio()
     {
         return mAudioInfoController != null && mAudioInfoController.getTrackCount() > 0;
@@ -4155,44 +4073,6 @@ public class PlayerActivity extends AppCompatActivity
         }
     }
 
-    /**
-     * @return null if there is no update needed
-     */
-    private Dialog getPluginNeedUpdateDialog()
-    {
-        if (LibAvos.pluginNeedUpdate(this))
-        {
-            log.info("pluginNeedUpdate returns true");
-            return new AlertDialog.Builder(this)
-                .setTitle(R.string.plugin_update_required_title)
-                .setMessage(R.string.plugin_update_required_message)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(
-                    R.string.player_plugin_purchase_google_play_button,
-                    new DialogInterface.OnClickListener() {
-                        @Override public void onClick(DialogInterface dialog, int which)
-                        {
-                            try
-                            {
-                                startActivity(
-                                    new Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=archos+video+plugins"))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                                finish(); // probably safer to "quit" AVP now
-                            }
-                            catch (ActivityNotFoundException e)
-                            {
-                            }
-                        }
-                    })
-                .setCancelable(true)
-                .create();
-        }
-        else
-        {
-            return null;
-        }
-    }
-
     @Override public void onDismiss(DialogInterface dialog)
     {
         mShowingDialogId = DIALOG_NO;
@@ -4388,11 +4268,6 @@ public class PlayerActivity extends AppCompatActivity
             {
                 mInfoMenuItem.setVisible(mStreamingUri != null && !isTVMode);
             }
-            // Now that the video is loaded we know if the "set bookmark" item can be enabled or not
-            if (mBookmarkMenuItem != null)
-            {
-                mBookmarkMenuItem.setVisible(canSetBookmark());
-            }
         }
     }
 
@@ -4547,36 +4422,6 @@ public class PlayerActivity extends AppCompatActivity
     {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         mPermissionChecker.onRequestPermissionsResult(requestCode, permissions, grantResults, this);
-    }
-
-    private boolean canSetBookmark()
-    {
-        return false; //06/2015: no more bookmark feature!
-        //return mPlayer.canSeekBackward() && mPlayer.canSeekForward();
-    }
-
-    private boolean fileExists()
-    {
-        VideoMetadata metadata = mPlayer.getVideoMetadata();
-        if (metadata == null)
-            return false;
-
-        File file = metadata.getFile();
-        return file != null && file.exists();
-    }
-
-    private int getBookmarkPosition()
-    {
-        if (mPlayer.getDuration() != 0)
-        {
-            /* resume a little before */
-            int position = mPlayer.getCurrentPosition();
-            return position > 3000 ? position - 1000 : 0;
-        }
-        else
-        {
-            return mPlayer.getRelativePosition();
-        }
     }
 
     private void appendCodec(StringBuilder stringBuilder, String csq)
@@ -4986,16 +4831,6 @@ public class PlayerActivity extends AppCompatActivity
             return 0;
     }
 
-    int nextSubtitleTrack(int subtitleTrack, int nbTracks)
-    { // nbTracks does not count none track
-        // subtitleTracks are between 0<=track<=nbTrack-1 and none track is -1
-        // none track is covered in nextSubtitleTrack
-        if (subtitleTrack == nbTracks)
-            return -1; // none track
-        else
-            return (subtitleTrack + 1) % nbTracks;
-    }
-
     int nextVideoInfoSubtitleTrack(int subtitleTrack, int nbTracks)
     { // nbTracks does not count none track
         if (nbTracks == 0)
@@ -5003,12 +4838,6 @@ public class PlayerActivity extends AppCompatActivity
         // subtitleTracks are between 0<=track<=nbTrack and none track is nbTrack
         // none track is covered in nextSubtitleTrack
         return (subtitleTrack == nbTracks - 1) ? nbTracks : (subtitleTrack + 1) % (nbTracks + 1);
-    }
-
-    int nextPosition(int subtitleTrack, int nbTracks)
-    { // nbTracks does not count none track
-        // position is between 0<=position<=nbTrack with 0 is none track
-        return ((subtitleTrack + 1) % (nbTracks + 1));
     }
 
     // 0<=subtitleTrack<=nbTracks and noneTrack=nbTracks for mVideoInfo with nvTracks out of reach
@@ -5413,11 +5242,6 @@ public class PlayerActivity extends AppCompatActivity
                                  this::onSubtitleSaved);
     }
 
-    protected boolean forceExitOnTouch()
-    {
-        return mForceExitOnTouch;
-    }
-
     private boolean setPlayerAudioTrack(int audioTrack)
     {
         if (log.isDebugEnabled())
@@ -5703,6 +5527,11 @@ public class PlayerActivity extends AppCompatActivity
             }
 
             return true;
+        }
+
+        @Override public void onWaiting(boolean waiting)
+        {
+            loadingRing.shown(waiting);
         }
 
         @Override public void onSeekStart(int pos)

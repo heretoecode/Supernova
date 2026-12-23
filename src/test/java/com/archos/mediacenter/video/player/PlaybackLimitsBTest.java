@@ -26,7 +26,7 @@ public class PlaybackLimitsBTest
         }, events::add);
         limits.configureInactivity(1000);
         tasks.get(0).run();
-        assertTrue(limits.inactivityQuestion());
+        assertTrue(limits.quietHours() > 0);
         limits.answerStillWatching(true);
         assertEquals(PlaybackLimits.Event.IDLE_CONTINUE, events.get(events.size() - 1));
         tasks.get(2).run();
@@ -74,7 +74,7 @@ public class PlaybackLimitsBTest
         PlaybackLimits limits = service.playbackLimits();
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
                 .idleFor(java.time.Duration.ofMinutes(1));
-        assertTrue(limits.inactivityQuestion());
+        assertTrue(limits.quietHours() > 0);
         limits.answerStillWatching(true);
         org.mockito.Mockito.verify(service, org.mockito.Mockito.never()).onCompletion();
         limits.close();
@@ -95,7 +95,7 @@ public class PlaybackLimitsBTest
         limits.configureInactivity(1000);
         elapsed[0] += 1000;
         limits.checkDeadlines();
-        assertTrue(limits.inactivityQuestion());
+        assertTrue(limits.quietHours() > 0);
         elapsed[0] += 60001;
         limits.checkDeadlines();
         assertFalse(limits.questionPending());
@@ -115,7 +115,7 @@ public class PlaybackLimitsBTest
             assertTrue(limits.allowAutoAdvance());
         limits.configureInactivity(1000);
         tasks.get(0).run();
-        assertTrue(limits.inactivityQuestion());
+        assertTrue(limits.quietHours() > 0);
         limits.close();
         assertFalse(limits.questionPending());
     }

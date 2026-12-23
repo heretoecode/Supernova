@@ -35,8 +35,6 @@
 
     </FrameLayout>
 
-
-
     <LinearLayout
         android:id="@+id/control_bar"
         android:layout_width="match_parent"
@@ -75,18 +73,6 @@
                 android:paddingTop="10dip"
                 android:textSize="@dimen/player_time_text_size"
                 android:textStyle="bold" />
-
-            <ProgressBar
-                android:id="@+id/seek_state"
-                style="?android:attr/progressBarStyleSmallTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentTop="true"
-                android:layout_gravity="center"
-                android:layout_marginLeft="5dip"
-                android:layout_marginTop="12dip"
-                android:layout_toRightOf="@id/time_current"
-                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/time"
@@ -214,7 +200,6 @@
         android:paddingRight="12dp"
         android:paddingTop="6sp"
         android:paddingBottom="6sp"/>
-
 
     <ImageView
         android:id="@+id/central_play_icon"

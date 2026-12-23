@@ -16,6 +16,13 @@ public final class NativeFrameMonitor
         this.dropped = dropped;
     }
 
+    /** How long the film has had nothing left to play although it hasn't ended (R353); 0 when it has, or isn't told. */
+    static long nothingLeftMs(long[] values)
+    {
+        boolean told = values != null && values.length == 9 && values[0] == 1 && (values[1] & 32) != 0;
+        return told ? values[8] : 0;
+    }
+
     public void sample(long[] values, String decoder, long now)
     {
         boolean available = values != null && values.length == 9 && values[0] == 1;

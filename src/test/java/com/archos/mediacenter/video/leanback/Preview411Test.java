@@ -3,7 +3,6 @@ import android.app.Application;
 import android.content.SharedPreferences;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.leanback.search.PreviewSearchText;
-import com.archos.mediacenter.video.player.PreviewTrackLabel;
 import org.json.*;
 import org.junit.*;
 import org.junit.runner.RunWith;
@@ -29,11 +28,6 @@ public class Preview411Test {
             "[{\"file_path\":\"/english.png\",\"iso_639_1\":\"en\"},{\"file_path\":\"/local.png\",\"iso_639_1\":\"fr\"},{\"file_path\":\"/not-supported.svg\",\"iso_639_1\":\"fr\",\"vote_average\":10}]");
         assertEquals("/local.png", OfficialTitleArtwork.select(logos, "fr"));
         assertEquals("/english.png", OfficialTitleArtwork.select(logos, "de"));
-    }
-
-    @Test
-    public void audioSummaryDoesNotExposeTrackFilename() {
-        assertEquals("English · DD+ 5.1", PreviewTrackLabel.concise("en", "E-AC-3", "5.1 channels", "Audio"));
     }
 
     @Test

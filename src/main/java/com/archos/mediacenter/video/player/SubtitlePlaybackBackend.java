@@ -187,6 +187,7 @@ final class SubtitlePlaybackBackend implements PlaybackSubtitlePanel.Backend {
         return PlayerService.sPlayerService != null;
     }
 
+    /** The running film's limits, set as the settings say at this moment. */
     private PlaybackLimits limits() {
         PlayerService service = PlayerService.sPlayerService;
         return service == null ? null : service.playbackLimits();
@@ -246,25 +247,7 @@ final class SubtitlePlaybackBackend implements PlaybackSubtitlePanel.Backend {
         if (counting)
             prefs.putInt(PlaybackLimits.KEY_EPISODES, episodes);
         prefs.apply();
-        PlaybackLimits limits = limits();
-        if (limits != null) {
-            limits.configureStillWatching(enabled, counting ? episodes : PlaybackLimits.DEFAULT_EPISODES);
-            limits.configureEpisodeCounting(counting);
-            limits.configureInactivity(counting ? 0 : Math.max(0, minutes) * 60000L);
-        }
-    }
-
-    @Override
-    public void setStillWatchingAfter(int episodes) {
-        boolean enabled = episodes > 0;
-        SharedPreferences.Editor prefs = PreferenceManager.getDefaultSharedPreferences(owner).edit();
-        prefs.putBoolean(PlaybackLimits.KEY_STILL_WATCHING, enabled);
-        if (enabled)
-            prefs.putInt(PlaybackLimits.KEY_EPISODES, episodes);
-        prefs.apply();
-        PlaybackLimits limits = limits();
-        if (limits != null)
-            limits.configureStillWatching(enabled, enabled ? episodes : PlaybackLimits.DEFAULT_EPISODES);
+        limits();
     }
 
     @Override

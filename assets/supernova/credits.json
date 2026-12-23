@@ -1781,7 +1781,7 @@
     {
       "id": "module:avos",
       "name": "AVOS / NOVA native engine",
-      "version": "cb1dbcfe49198e710e2bcf414cadcf5cc46f010f",
+      "version": "9eca7115dc8d4077995ac54ce32c3b443e3906f2",
       "licence": "Apache-2.0",
       "url": "https://github.com/heretoecode/Supernova/tree/library/avos",
       "role": "Native decoding, playback and subtitle integration.",
@@ -1816,7 +1816,7 @@
     {
       "id": "native:VideoLAN deinterlace / NEON routines",
       "name": "VideoLAN deinterlace / NEON routines",
-      "version": "cb1dbcfe49198e710e2bcf414cadcf5cc46f010f",
+      "version": "9eca7115dc8d4077995ac54ce32c3b443e3906f2",
       "licence": "LGPL-2.1-or-later AND MIT",
       "url": "https://github.com/heretoecode/Supernova/tree/library/avos",
       "role": "Native deinterlacing and NEON pixel routines",
