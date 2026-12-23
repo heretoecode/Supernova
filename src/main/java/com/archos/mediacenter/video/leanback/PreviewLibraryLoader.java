@@ -614,9 +614,90 @@ public final class PreviewLibraryLoader extends CursorLoader {
         return index < 0 || cursor.isNull(index) ? "" : cursor.getString(index);
     }
 
-    private static String cell(Cursor cursor, String column) {
-        int index = cursor.getColumnIndex(column);
-        return index < 0 || cursor.isNull(index) ? "" : cursor.getString(index);
+    /**
+     * The library's files, one a row, each as the pages know it. R46: the columns are looked up once, not on every row
+     * (the "build" step took about 5 s).
+     */
+    private static final class FileRows {
+        private final Cursor cursor;
+        private final VideoCursorMapper mapper = new VideoCursorMapper();
+        private final int added, show, movieGenres, showGenres, backdropFile, backdropUrl, sortName, modified, bitrate,
+            showPremiered, movieReleased, showOnline, language, studios, collection;
+
+        FileRows(Cursor cursor) {
+            this.cursor = cursor;
+            mapper.bindColumns(cursor);
+            added = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.DATE_ADDED);
+            show = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID);
+            movieGenres = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_M_GENRES);
+            showGenres = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_GENRES);
+            backdropFile = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_FILE);
+            backdropUrl = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_URL);
+            sortName = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_SORT_NAME);
+            modified = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.DATE_MODIFIED);
+            bitrate = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.ARCHOS_VIDEO_BITRATE);
+            showPremiered = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_PREMIERED);
+            movieReleased = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_M_RELEASE_DATE);
+            showOnline = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_ONLINE_ID);
+            language = cursor.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_ORIGINAL_LANGUAGE);
+            studios = cursor.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_STUDIOS);
+            collection = cursor.getColumnIndex("m_coll_name");
+        }
+
+        /** Null for a file the library leaves out: an excluded folder, or a connection that is turned off. */
+        Entry entry(Context context) {
+            Video video = (Video) mapper.bind(cursor);
+            if (SupernovaLibraryPolicy.excluded(context, video.getFileUri()))
+                return null;
+            String backdrop = cursor.getString(backdropFile);
+            if (backdrop != null && !backdrop.isEmpty())
+                video.setPreviewBackdrop(Uri.fromFile(new File(backdrop)).toString());
+            else {
+                String remote = cursor.getString(backdropUrl);
+                if (remote != null && (remote.startsWith("https://") || remote.startsWith("http://")))
+                    video.setPreviewBackdrop(remote);
+            }
+            boolean episode = video instanceof Episode;
+            Entry entry = new Entry(video, cursor.getLong(added), cursor.getLong(show),
+                cursor.getString(episode ? showGenres : movieGenres));
+            entry.language = cell(cursor, language);
+            entry.studio = cell(cursor, studios);
+            entry.collection = cell(cursor, collection);
+            entry.sortTitle = cursor.getString(sortName);
+            entry.modified = cursor.getLong(modified);
+            entry.bitrate = 1000L * Math.max(0, cursor.getLong(bitrate));
+            entry.releaseDate = cursor.getString(episode ? showPremiered : movieReleased);
+            if (episode)
+                entry.onlineId = cursor.getLong(showOnline);
+            return entry;
+        }
+    }
+
+    /**
+     * One show's files as the library has them now, every season's or (from 0 up) one's: a page about one show need not
+     * wait for the whole library. Empty when nothing of it is left, null when the library can't be read just now.
+     * Worker only.
+     */
+    public static List<Entry> showFiles(Context context, long show, int season) {
+        PreviewVariants.initialize(context);
+        UserSwitch.settle(context);
+        List<Entry> files = new ArrayList<>();
+        try (Cursor cursor = LibraryRows.episodes(show, season, MORE_COLUMNS).read(context)) {
+            if (cursor == null)
+                return null;
+            FileRows rows = new FileRows(cursor);
+            while (cursor.moveToNext()) {
+                Entry file = rows.entry(context);
+                if (file != null && file.media instanceof Episode)
+                    files.add(file);
+            }
+            ViewingHistory.apply(context, files);
+        } catch (RuntimeException failed) {
+            Diagnostics.error("show_files_read", failed);
+            return null;
+        }
+        PreviewMetadata.hydrate(context, files);
+        return files;
     }
 
     @Override
@@ -702,51 +783,14 @@ public final class PreviewLibraryLoader extends CursorLoader {
                 throw new IllegalStateException("Library query unavailable");
             c = new PreviewMappingCursor(loaded);
             List<Entry> videos = new ArrayList<>(), shows = new ArrayList<>();
-            VideoCursorMapper mapper = new VideoCursorMapper();
-            mapper.bindColumns(c);
-            int added = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.DATE_ADDED);
-            int show = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID);
-            int mg = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_M_GENRES),
-                sg = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_GENRES);
+            FileRows rows = new FileRows(c);
             int visited = 0, rejected = 0, expected = c.getCount();
-            // R46: the columns are looked up once, not on every row (the "build" step took about 5 s).
-            int backdropFile = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_FILE);
-            int backdropUrl = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_LARGE_URL);
-            int sortName = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_SORT_NAME);
-            int modified = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.DATE_MODIFIED);
-            int bitrate = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.ARCHOS_VIDEO_BITRATE);
-            int showPremiered = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_PREMIERED);
-            int movieReleased = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_M_RELEASE_DATE);
-            int showOnline = c.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_S_ONLINE_ID);
-            int language = c.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_ORIGINAL_LANGUAGE);
-            int studios = c.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_STUDIOS);
-            int collection = c.getColumnIndex("m_coll_name");
             while (c.moveToNext()) {
                 visited++;
                 try {
-                    Video v = (Video) mapper.bind(c);
-                    if (SupernovaLibraryPolicy.excluded(getContext(), v.getFileUri()))
-                        continue;
-                    String backdrop = c.getString(backdropFile);
-                    if (backdrop != null && !backdrop.isEmpty())
-                        v.setPreviewBackdrop(Uri.fromFile(new File(backdrop)).toString());
-                    else {
-                        String remote = c.getString(backdropUrl);
-                        if (remote != null && (remote.startsWith("https://") || remote.startsWith("http://")))
-                            v.setPreviewBackdrop(remote);
-                    }
-                    Entry entry =
-                        new Entry(v, c.getLong(added), c.getLong(show), c.getString(v instanceof Episode ? sg : mg));
-                    entry.language = cell(c, language);
-                    entry.studio = cell(c, studios);
-                    entry.collection = cell(c, collection);
-                    entry.sortTitle = c.getString(sortName);
-                    entry.modified = c.getLong(modified);
-                    entry.bitrate = 1000L * Math.max(0, c.getLong(bitrate));
-                    entry.releaseDate = c.getString(v instanceof Episode ? showPremiered : movieReleased);
-                    if (v instanceof Episode)
-                        entry.onlineId = c.getLong(showOnline);
-                    videos.add(entry);
+                    Entry entry = rows.entry(getContext());
+                    if (entry != null)
+                        videos.add(entry);
                 } catch (SQLiteException databaseFailure) {
                     throw databaseFailure;
                 } catch (IllegalStateException | IllegalArgumentException badRecord) {

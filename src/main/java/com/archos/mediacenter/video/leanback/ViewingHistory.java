@@ -662,28 +662,31 @@ public final class ViewingHistory
         }
     }
 
-    /** Existing history migrates once per identity; turning tracking off never erases it. Worker only. */
-    public static Map<String, Record> reconcile(Context c, List<PreviewLibraryLoader.Entry> entries)
+    /** What is kept of a title, for the files of it that a page shows. */
+    private static final class Kept
     {
-        Map<String, Record> records = read(c);
-        if (PrivateMode.isActive())
-            return records;
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(c);
-        boolean migrate = !prefs.getBoolean("supernova_history_migrated", false);
-        boolean cleared = prefs.getBoolean("supernova_history_cleared", false);
-        boolean positionsReplaced = prefs.getBoolean("supernova_positions_replaced_v2", false);
-        for (PreviewLibraryLoader.Entry e : entries)
+        private final Map<String, Record> records;
+        private final boolean resume;
+        private final boolean cleared;
+        private final boolean positionsReplaced;
+
+        Kept(Context c, Map<String, Record> records)
+        {
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(c);
+            this.records = records;
+            resume = resumeEnabled(c);
+            cleared = prefs.getBoolean("supernova_history_cleared", false);
+            positionsReplaced = prefs.getBoolean("supernova_positions_replaced_v2", false);
+        }
+
+        /** Watched, where you stopped and when it was last played: the title's, whichever of its files this is. */
+        void on(PreviewLibraryLoader.Entry e)
         {
             Video v = (Video)e.media;
-            String key = identity(e);
-            Record previous = records.get(key);
-            if (migrate && tracking(c) && previous == null &&
-                (v.getLastPlayed() > 0 || PreviewSeriesJourney.completed(v)))
-                migrateIfAbsent(c, key, PreviewSeriesJourney.completed(v), positionsReplaced ? 0 : v.getResumeMs(),
-                                positionsReplaced ? 0 : v.getDurationMs(), v.getLastPlayed());
-            else if (previous != null)
+            Record previous = records.get(identity(e));
+            if (previous != null)
             {
-                v.applyIdentityHistory(previous.completed, previous.played, resumeEnabled(c) ? previous.position : 0);
+                v.applyIdentityHistory(previous.completed, previous.played, resume ? previous.position : 0);
                 e.playedAt = previous.played;
             }
             else if (cleared)
@@ -691,13 +694,44 @@ public final class ViewingHistory
                 // Clear also applies to legacy/offline identities not yet migrated. A restored backup's history
                 // sets the same mark and leaves the positions to their own.
                 int position = positionsReplaced ? 0 : Math.max(0, v.getResumeMs());
-                v.applyIdentityHistory(false, 0, resumeEnabled(c) ? position : 0);
+                v.applyIdentityHistory(false, 0, resume ? position : 0);
                 e.playedAt = 0;
             }
             else if (positionsReplaced)
             {
                 v.applyIdentityHistory(v.isWatched(), v.getLastPlayed(), 0);
             }
+        }
+    }
+
+    /** Puts what is kept of these titles on them, and changes nothing that is kept. Worker only. */
+    static void apply(Context c, List<PreviewLibraryLoader.Entry> entries)
+    {
+        if (!PrivateMode.isActive())
+        {
+            entries.forEach(new Kept(c, read(c))::on);
+        }
+    }
+
+    /** Existing history migrates once per identity; turning tracking off never erases it. Worker only. */
+    public static Map<String, Record> reconcile(Context c, List<PreviewLibraryLoader.Entry> entries)
+    {
+        Map<String, Record> records = read(c);
+        if (PrivateMode.isActive())
+            return records;
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(c);
+        boolean migrate = !prefs.getBoolean("supernova_history_migrated", false) && tracking(c);
+        Kept kept = new Kept(c, records);
+        for (PreviewLibraryLoader.Entry e : entries)
+        {
+            Video v = (Video)e.media;
+            boolean seen = v.getLastPlayed() > 0 || PreviewSeriesJourney.completed(v);
+            if (migrate && seen && records.get(identity(e)) == null)
+                migrateIfAbsent(c, identity(e), PreviewSeriesJourney.completed(v),
+                                kept.positionsReplaced ? 0 : v.getResumeMs(),
+                                kept.positionsReplaced ? 0 : v.getDurationMs(), v.getLastPlayed());
+            else
+                kept.on(e);
         }
         prefs.edit().putBoolean("supernova_history_migrated", true).commit();
         return read(c);

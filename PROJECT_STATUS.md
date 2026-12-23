@@ -1,5 +1,15 @@
 # Supernova — project status
 
+**23 December 2026: 0.161 (code 1619) SIGNED** by run 51405579364 from conformance run 51394565167 (every test
+passed: 2,918 of the app's and 728 of the two libraries'; lint and ratchets within their counts; all 183 page pictures
+as approved; artifact `supernova-0157-signed-qa`). The first feature build, and one code base again: setting up on Home,
+Trakt list rows, the screensaver, Media Transfers, users and tags, how your connections did, and Supernova on the
+Shield's home screen. Two runs before it were red: one test was right and found a fault (#189, mended), and one run
+never got its test files from a busy server. Proof `docs/0.161/DONE_CHECKLIST.md`, judgement calls
+`docs/0.161/JUDGEMENT_CALLS_0161.md`, what to look at `docs/0.161/WALKTHROUGH_0161.md`.
+**Next, in the same run, without a stop:** the deep audit, all 21 checks over the signed 0.161
+(`docs/0.160/DEEP_AUDIT.md`), whose fixes are signed as **0.161.1**, and then the final report.
+
 **23 December 2026: 0.160.6 (code 1618) SIGNED** by run 51245242724 from conformance run 51234800970 (every test
 passed; lint and ratchets within their counts; all 122 page pictures as approved; artifact
 `supernova-0157-signed-qa`). Diagnostics, round two: the report opens with the three things most worth fixing, times the
