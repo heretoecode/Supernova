@@ -37,6 +37,10 @@ class SoakTest(unittest.TestCase):
         self.assertEqual(["threads: pool-# 2 → 9", "folders: files 5000000 → 9000000"],
                          soak.names_that_grew(before, after))
 
+    def test_what_fills_the_diary(self):
+        diary = "\n".join(['{"event": "key", "at": 1}'] * 3 + ['{"event": "frames", "drawn": "' + "9" * 4000 + '"}'])
+        self.assertEqual([("frames", 1, 4), ("key", 3, 0)], soak.written(diary))
+
 
 class PoorTest(unittest.TestCase):
     def test_a_film_that_goes_on_moves_in_the_last_half(self):
@@ -52,11 +56,12 @@ class RemoteTest(unittest.TestCase):
             return ask()
 
     def test_the_players_state_and_place(self):
-        old = "  state=PlaybackState {state=3, position=12500, buffered position=0, speed=1.0}"
-        new = "  state=PlaybackState {state=PLAYING(3), position=12500, buffered position=0, speed=1.0}"
-        self.assertEqual((3, 12.5), self.said(old, remote.playing))
-        self.assertEqual((3, 12.5), self.said(new, remote.playing))
-        self.assertEqual((0, -1.0), self.said("", remote.playing))
+        with mock.patch.object(remote, "ask", return_value={"state": "paused", "at": 12500, "of": 90000}):
+            self.assertEqual(("paused", 12.5), remote.playing())
+        with mock.patch.object(remote, "ask", return_value={"state": "busy"}):
+            self.assertEqual(("busy", -1.0), remote.playing())
+        with mock.patch.object(remote, "ask", return_value={}):
+            self.assertEqual(("no answer", -1.0), remote.playing())
 
     def test_what_is_in_front(self):
         line = ("  topResumedActivity=ActivityRecord{1f u0 app.supernova.player/"

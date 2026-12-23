@@ -113,6 +113,17 @@ def soak(out, hours, roots):
     return {"rounds": rounds, "grew": more, "over": over, "problems": walk.problems, "last": details[-1:]}
 
 
+def written(events, most=8):
+    """What fills the diagnostics diary: its events by the room they take, in KB. Pure, for its test."""
+    room, times = {}, {}
+    for line in events.splitlines():
+        found = re.search(r'"event":\s*"([^"]+)"', line)
+        name = found.group(1) if found else "not an event"
+        room[name] = room.get(name, 0) + len(line)
+        times[name] = times.get(name, 0) + 1
+    return [(name, times[name], round(room[name] / 1024)) for name in sorted(room, key=room.get, reverse=True)[:most]]
+
+
 def drawn():
     found = re.search(r"Total frames rendered: (\d+)", shell("dumpsys gfxinfo " + remote.APP))
     return int(found.group(1)) if found else -1
@@ -171,7 +182,10 @@ def main():
         result["soak"] = soak(arguments.out, arguments.hours, arguments.roots)
     if arguments.idle:
         result["idle"] = idle(arguments.out, arguments.idle)
-    result["failures"] = walking.failures(walking.diary(arguments.out / "report.zip"))
+    diary = walking.diary(arguments.out / "report.zip")
+    for name, times, kb in written(diary):
+        print(f"diary: {name} ×{times}, {kb} KB", flush=True)
+    result["failures"] = walking.failures(diary)
     for failure in result["failures"]:
         print("FAILED", failure)
     (arguments.out / "soak.json").write_text(json.dumps(result, indent=1) + "\n")
