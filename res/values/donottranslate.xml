@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <string name="unknown_video_name">@string/unknown_track_name</string>
 
     <string name="tmdb_movie_title_url">https://www.themoviedb.org/movie/%1$s?language=%2$s</string>
     <string name="tmdb_tvshow_title_url">https://www.themoviedb.org/tv/%1$s?language=%2$s</string>

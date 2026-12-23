@@ -140,6 +140,7 @@ Left / Right (RULES §8); two choices are chips.
 - First scan running and nothing found yet: **the one spinning loading ring, animated exactly as on Preparing playback
   and the seek wait, with no grey circle behind it**; "Finding your TV shows" / "Finding your movies", **"The first
   ones will appear here in a moment."** No count; posters appear as soon as one is found.
+- **Built as written here in 0.161 (R331);** until then the wording had drifted and Add your videos always led to Files.
 - Your own page before set-up: approved as drawn in `34` (owner, 19 Nov), except its icon: plain white, no circle.
 - Your third page before it is set up: a **+** in the top bar; the page says "Make this page your own", **Customise
   page** (the same panel, floating right; the message steps aside while it's open) and "More options for your library
@@ -154,7 +155,7 @@ Left / Right (RULES §8); two choices are chips.
 | OK on a poster / list row | That title's Details page; Back returns here with focus on the same poster (D17) |
 | Long-press / Menu on a poster | Its menu beside the poster |
 | Play / Resume | Preparing playback, then the player; Back returns to the same poster |
-| Mark as watched | In place, with an Undo notice; caption and tick update |
+| Mark as watched / Reset watch status | In place, **no notice** (R245); caption and tick update |
 | Fix match | Files › Library Care's Fix match page for that title (Match and return · Match and stay); Back returns here |
 | Remove from library / Delete file | Undo notice / the delete warning ("Keep file" focused first); the poster leaves |
 | Filters / Sort / Columns | Menu under the button; choices apply live; Back closes, focus back on the button |

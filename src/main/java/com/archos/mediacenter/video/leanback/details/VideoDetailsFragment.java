@@ -81,7 +81,6 @@ import androidx.leanback.widget.FullWidthDetailsOverviewSharedElementHelper;
 import androidx.leanback.widget.HeaderItem;
 import androidx.leanback.widget.ListRow;
 import androidx.leanback.widget.ListRowPresenter;
-import androidx.leanback.widget.ObjectAdapter;
 import androidx.leanback.widget.OnActionClickedListener;
 import androidx.leanback.widget.OnItemViewClickedListener;
 import androidx.leanback.widget.Presenter;
@@ -212,7 +211,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     private TopNavigation mPreviewNavigation;
     private View mNativeDetails;
     private ExecutorService mPreviewWorker;
-    private boolean mPreviewAutoPlayed;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
@@ -1869,28 +1867,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             mPreviewMovie.bind(video);
             mPreviewMovie.setVersions(mVideoList.size(), this::showPreviewVersions);
             mPreviewMovie.setPlayVersions(this::playVersionMenu);
-        }
-        if (!mPreviewAutoPlayed && requireActivity().getIntent().getBooleanExtra("preview_play", false)) {
-            mPreviewAutoPlayed = true;
-            requireActivity().getIntent().removeExtra("preview_play");
-            getView().post(() -> {
-                if (!isAdded() || mDetailsOverviewRow == null)
-                    return;
-                ObjectAdapter actions = mDetailsOverviewRow.getActionsAdapter();
-                for (int id : new int[] {
-                    VideoActionAdapter.ACTION_RESUME, VideoActionAdapter.ACTION_LOCAL_RESUME,
-                         VideoActionAdapter.ACTION_PLAY, VideoActionAdapter.ACTION_PLAY_FROM_BEGIN,
-                         VideoActionAdapter.ACTION_REMOTE_RESUME
-                }) {
-                    for (int i = 0; i < actions.size(); i++) {
-                        Object value = actions.get(i);
-                        if (value instanceof Action && ((Action) value).getId() == id) {
-                            mOnActionClickedListener.onActionClicked((Action) value);
-                            return;
-                        }
-                    }
-                }
-            });
         }
         // Plot, Cast, Posters, Backdrops, Links rows will be added after, once we get the Scraper Tags
 

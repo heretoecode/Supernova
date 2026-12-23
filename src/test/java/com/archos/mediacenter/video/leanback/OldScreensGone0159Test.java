@@ -26,6 +26,8 @@ public class OldScreensGone0159Test
         "VideoSettingsLicences", "VideoSettingsMoreLeanback", "HelpOverlayActivity", "MainActivityStereo",
         "VideosByListActivity", "VideosByFragment", "ListingActivity", "ListingFragment", "HiddenNovaContent",
         "VideoSearchFragment", "CategoryBrowseFragment",
+        // R333 (0.161): NOVA's Trakt sign-in page and its phone browser window.
+        "TraktDeviceAuthActivity", "OAuthDialog", "TraktSigninDialogPreference",
     };
 
     @Test

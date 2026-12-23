@@ -14,36 +14,21 @@
 
 package com.archos.mediacenter.video.leanback;
 
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.KeyEvent;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 
-import com.archos.mediacenter.utils.trakt.Trakt;
-import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.search.VideoSearchActivity;
-import com.archos.mediacenter.video.utils.TraktSigninDialogPreference;
+import com.archos.mediacenter.video.leanback.settings.TraktSignedOut;
 
 /** Provides shared lifecycle and key handling for TV activities. */
 public abstract class LeanbackActivity extends FragmentActivity {
 
-    private BroadcastReceiver mTraktRelogBroadcastReceiver;
-    private AlertDialog mTraktRelogAlertDialog;
-
-    private final ActivityResultLauncher<Intent> traktRelogLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            result -> { /* Trakt relog completed; token stored by TraktDeviceAuthActivity */ });
+    private final TraktSignedOut traktSignedOut = new TraktSignedOut(this);
 
     /**
      * 0.160.3: every settings file is held once for the whole app. Asked for through the app, a page that opens
@@ -67,42 +52,18 @@ public abstract class LeanbackActivity extends FragmentActivity {
         super.onCreate(saved);
         // FL12: a page brought back after you closed the app fully gives way to a fresh Home.
         ClosedFully.reopenHome(this, saved);
-        //in case we need to re-log in trakt
-        mTraktRelogBroadcastReceiver = new BroadcastReceiver(){
-
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                if( System.currentTimeMillis() - Trakt.sLastTraktRefreshToken > Trakt.ASK_RELOG_FREQUENCY&&(mTraktRelogAlertDialog==null||!mTraktRelogAlertDialog.isShowing())) {
-                    Trakt.sLastTraktRefreshToken = System.currentTimeMillis();
-                    AlertDialog.Builder alert = new AlertDialog.Builder(LeanbackActivity.this);
-                    alert.setTitle(R.string.trakt_signin_summary_logged_error)
-                            .setMessage(R.string.trakt_relog_description)
-                            .setPositiveButton(R.string.trakt_signin, new DialogInterface.OnClickListener() {
-                                @Override
-                                public void onClick(DialogInterface dialogInterface, int i) {
-                                    TraktSigninDialogPreference dialog = new TraktSigninDialogPreference(LeanbackActivity.this, null);
-                                    dialog.setLauncher(traktRelogLauncher);
-                                    dialog.performDeviceAuth();
-                                }
-                            })
-                            .setNegativeButton(android.R.string.cancel, null);
-                    mTraktRelogAlertDialog = alert.create();
-                    mTraktRelogAlertDialog.show();
-                }
-            }
-        };
     }
 
     @Override
     public void onResume(){
         super.onResume();
-        ContextCompat.registerReceiver(this, mTraktRelogBroadcastReceiver, new IntentFilter(Trakt.TRAKT_ISSUE_REFRESH_TOKEN), ContextCompat.RECEIVER_NOT_EXPORTED);
+        traktSignedOut.listen();
     }
 
     @Override
     public void onPause(){
         super.onPause();
-        unregisterReceiver(mTraktRelogBroadcastReceiver);
+        traktSignedOut.rest();
     }
 
     /**

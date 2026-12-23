@@ -35,7 +35,6 @@
     <string name="play_from_beginning">تشغيل من البداية</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">أ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">المصدر</string>
     <!-- Infos dialog tabs -->
@@ -187,7 +186,6 @@
     <string name="yes">نعم</string>
     <string name="no">لا</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">تحديد الفيديو</string>
     <!-- Archos File Info -->
     <string name="notification_mode">التنبيهات</string>
     <string name="notifications_all">جميع الإشعارات</string>

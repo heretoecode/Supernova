@@ -66,7 +66,8 @@ public class NoOldScreensTest
                 }
             }
         }
-        for (String file : new String[] {"TraktListWindow.java", "TraktRowColumn.java", "BoostQuestion.java"})
+        for (String file : new String[] {"TraktListWindow.java", "TraktRowColumn.java", "BoostQuestion.java",
+                                         "LeanbackActivity.java"})
         {
             check(file, read(leanback.resolve(file)), NEVER_FROM_THE_NEW_PAGES, found);
         }

@@ -35,7 +35,6 @@
     <string name="play_from_beginning">En baştan oynat</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">Kaynaklar</string>
     <!-- Infos dialog tabs -->
@@ -324,7 +323,6 @@
     <string name="yes">Evet</string>
     <string name="no">Hayır</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Video seç</string>
     <!-- Archos File Info -->
     <string name="notification_mode">Bildirimler</string>
     <string name="notifications_all">Tüm bildirimler</string>
@@ -471,11 +469,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">Oturum aç</string>
     <string name="trakt_signin_summary_logged_error">Doğrulama hatası</string>
     <string name="trakt_signin_summary">Oturum açılmadı</string>
-    <string name="trakt_relog_description">Trakt ile ilgili bir sorun algılandı ve kimlik bilgilerinin sıfırlanması gerekiyor, lütfen tekrar giriş yapın.</string>
-    <string name="trakt_signin_dialog_title">Oturum aç</string>
     <string name="trakt_signin_title">Oturum Aç</string>
     <string name="trakt_wipe_title">Trakt.tv oturumunu kapat</string>
     <string name="trakt_live_scrobbling_title">Canlı scrobbler</string>
@@ -488,15 +483,7 @@
     <string name="trakt_force_pull_title">Trakt\'tan yeniden içe aktarmayı zorla</string>
     <string name="trakt_force_pull_summary">İzlendi durumunu ve devam etme noktalarını Trakt\'a tek seferlik olarak aktar</string>
     <string name="trakt_toast_syncing">Trakt ile senkronize ediliyor&#8230;</string>
-    <string name="trakt_device_auth_step1">1. Telefonunuzda veya bilgisayarınızda şu adrese gidin:</string>
-    <string name="trakt_device_auth_step2">2. Bu kodu girin:</string>
-    <string name="trakt_device_auth_waiting">Yetkilendirme bekleniyor…</string>
-    <string name="trakt_device_auth_success">Bağlantı kuruldu!</string>
-    <string name="trakt_device_auth_error">Yetkilendirme başarısız oldu. Lütfen tekrar deneyin.</string>
-    <string name="trakt_device_auth_invalid_code">Trakt\'tan geçerli bir cihaz kodu alınamadı. Lütfen tekrar deneyin.</string>
-    <string name="trakt_device_auth_timeout">Kodun geçerlilik süresi doldu. Lütfen tekrar deneyin.</string>
     <string name="trakt_account_locked">Trakt hesabınız kilitlendi. Kilidi trakt.tv\'den açın veya daha sonra tekrar deneyin.</string>
-    <string name="connect_trakt">Trakt\'a bağlan</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">Özel mod</string>
     <string name="private_mode_description">Özel moddayken aşağıdaki özellikler devre dışı bırakılır:\n

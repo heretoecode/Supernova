@@ -1036,46 +1036,6 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".utils.TraktDeviceAuthActivity"
-            android:label="@string/connect_trakt"
-            android:theme="@style/ArchosThemeBlue"
-            android:exported="true"
-            android:launchMode="singleTask">
-            <!-- Handle browser redirect for OAuth phone/tablet flow (legacy localhost) -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="http"
-                    android:host="localhost" />
-            </intent-filter>
-            <!-- Handle browser redirect for OAuth phone/tablet flow (custom scheme) -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="nova.trakt"
-                    android:host="auth" />
-            </intent-filter>
-        </activity>
-        <activity
-            android:name=".browser.VideoPicker"
-            android:exported="true"
-            android:label="@string/video_picker_title"
-            android:theme="@style/ArchosThemeBlue">
-            <!-- Someone asks to get content of any of the video types we support. -->
-            <intent-filter>
-                <action android:name="android.intent.action.GET_CONTENT" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.OPENABLE" />
-
-                <data android:mimeType="video/*" />
-            </intent-filter>
-        </activity>
-        <activity
             android:name="com.archos.filecorelibrary.samba.SharedPasswordRequest"
             android:theme="@style/Theme.Transparent" />
 
@@ -1188,10 +1148,11 @@
             android:name="com.archos.mediaprovider.video.VideoProvider"
             android:authorities="com.archos.media.videocommunity;com.archos.media.scrapercommunity"
             android:exported="false" />
-        <!-- BroadcastReceiver to trigger database import -->
+        <!-- BroadcastReceiver to trigger database import. R334: Supernova's own messages only; NOVA let any app ask
+             for a scan, or for a file to be dropped from the library. -->
         <receiver
             android:name="com.archos.mediaprovider.video.VideoStoreImportReceiver"
-            android:exported="true">
+            android:exported="false">
             <!-- Android broadcast that stops importing -->
             <intent-filter>
                 <action android:name="android.intent.action.ACTION_SHUTDOWN" />
@@ -1340,9 +1301,10 @@
             </intent-filter>
         </receiver>
 
+        <!-- Drives plugged in and out: Android's own messages, which reach it all the same (R334). -->
         <receiver
             android:name="com.archos.filecorelibrary.ExtStorageReceiver"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MEDIA_MOUNTED" />
                 <action android:name="android.intent.action.MEDIA_UNMOUNTED" />
@@ -1383,17 +1345,18 @@
             </intent-filter>
         </activity>
 
-        <!-- 0.159.1 item 5: a show's Details (NOVA's old show page is gone). Exported: the Shield's rows open it. -->
+        <!-- 0.159.1 item 5: a show's Details (NOVA's old show page is gone). The Shield's rows open HomeScreenOpen,
+             which checks who asks and opens this (R334). -->
         <activity
             android:name="com.archos.mediacenter.video.leanback.details.PreviewShowActivity"
-            android:exported="true"
+            android:exported="false"
             android:theme="@style/MyLeanbackTheme" />
 
         <activity android:name="com.archos.mediacenter.video.leanback.details.PreviewSeasonActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
 
         <activity
             android:name="com.archos.mediacenter.video.leanback.details.VideoDetailsActivity"
-            android:exported="true"
+            android:exported="false"
             android:theme="@style/MyLeanbackTheme" />
 
         <activity android:name="com.archos.mediacenter.video.diagnostics.DiagnosticExportActivity"
@@ -1414,10 +1377,12 @@
                 android:resource="@xml/androidtv_searchable_video" />
         </activity>
 
+        <!-- The titles for Android TV's own search. It can't reach them (0.158, judgement call 99), so nobody outside
+             has a use for this until that is repaired (R334). -->
         <provider
             android:name="com.archos.mediacenter.video.leanback.search.VideoSearchProvider"
             android:authorities="${applicationId}.leanback.search.VideoSearchProvider"
-            android:exported="true" />
+            android:exported="false" />
 
         <activity
             android:name="com.archos.mediacenter.video.utils.WebViewActivity"

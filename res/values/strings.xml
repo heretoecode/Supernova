@@ -40,7 +40,6 @@
     <!-- Dialog box button -->
 
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
 
     <!-- The string used in file/folder infos dialog. -->
 
@@ -393,7 +392,6 @@
     <string name="no">No</string>
 
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Select video</string>
 
     <!-- Archos File Info -->
 
@@ -560,11 +558,8 @@
     <string name="codepage_extra_1258">(CP1258)</string>
 
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">Sign in</string>
     <string name="trakt_signin_summary_logged_error">Authentication error</string>
     <string name="trakt_signin_summary">Not signed in</string>
-    <string name="trakt_relog_description">An issue with Trakt has been detected and credentials must be reset, please login again.</string>
-    <string name="trakt_signin_dialog_title">Sign in</string>
     <string name="trakt_signin_title">Sign In</string>
     <string name="trakt_wipe_title">Sign out of Trakt.tv</string>
     <string name="trakt_live_scrobbling_title">Live scrobbler</string>
@@ -577,16 +572,7 @@
     <string name="trakt_force_pull_title">Force re-import from Trakt</string>
     <string name="trakt_force_pull_summary">One-time import of watched status and resume points to Trakt</string>
     <string name="trakt_toast_syncing">Syncing with Trakt&#8230;</string>
-    <string name="trakt_device_auth_step1">1. On your phone or computer, go to:</string>
-    <string name="trakt_device_auth_step2">2. Enter this code:</string>
-    <string name="trakt_device_auth_waiting">Waiting for authorization…</string>
-    <string name="trakt_device_auth_success">Connected successfully!</string>
-    <string name="trakt_device_auth_error">Authentication failed. Please try again.</string>
-    <string name="trakt_device_auth_invalid_code">Failed to obtain a valid device code from Trakt. Please try again.</string>
-    <string name="trakt_device_auth_timeout">Code expired. Please try again.</string>
     <string name="trakt_account_locked">Trakt account locked. Unlock on trakt.tv or try later.</string>
-    <string name="trakt_social_signin_unsupported">Sign in with Google/Facebook/Apple is not supported here. Please sign in with your Trakt username and password instead.</string>
-    <string name="connect_trakt">Connect to Trakt</string>
     <string name="trakt_sync_status_never">Not yet synced</string>
     <string name="trakt_sync_status_ok">Last sync: %1$s ago</string>
     <string name="trakt_sync_status_ok_skipped">Last sync: %1$s ago · %2$d video(s) pending (unknown duration)</string>

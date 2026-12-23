@@ -138,3 +138,10 @@ changes.
 9. A tag's row can be chosen too, once the tag has a row on Home.
 10. NOVA's old home-screen code is deleted, not left switched off: nothing used it any more.
 11. A title without a backdrop shows its whole poster, as on Home, rather than a strip of it.
+
+## Found while reading it all again (R301 to R335)
+1. **Trakt has signed you out** (R333): the box and its words are new. "Trakt has signed you out · What you watch isn’t
+   sent to Trakt until you sign in again. · Your history in Supernova stays as it is.", with Sign in and Not now. It
+   takes the place of NOVA's "Authentication error" box, comes at most every six hours, and never in the player.
+2. **Ways in from other apps** (R334): opening a video with Supernova stays open to all. The Shield's own search still
+   can't find your titles, as you left it in 0.158 (judgement call 99); if you want it to, that is a small build item.

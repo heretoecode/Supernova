@@ -50,4 +50,7 @@ The first feature build: everything drawn and approved since November, on top of
   to sign in again (R318, #151)
 - A pop-up whose answer arrives after you have left its page no longer closes the app (R313, #146)
 - The waiting ring turns on every page, and rests while another app is on the screen (R325, #158)
-- Reading the seven features again before signing found another twenty-odd faults, all fixed: #134 to #161
+- When Trakt ends your sign-in, Supernova says so in its own words and leads to its own sign-in; NOVA's old sign-in page
+  is gone, and a Trakt that is only out of order asks nothing (R333, #166)
+- Other apps can no longer open Details, start a scan or drop a file from the library (R334, #167)
+- Reading the seven features again before signing found more than thirty other faults, all fixed: #134 to #168

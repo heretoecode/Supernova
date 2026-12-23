@@ -35,7 +35,6 @@
     <string name="play_from_beginning">Prehrať od začiatku</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u00200123456789AÁBCČDĎEÉĚFGHCHIÍJKLMNŇOÓPQRŘSŠTŤUÚVWXYÝZŽ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">Zdroje</string>
     <!-- Infos dialog tabs -->
@@ -348,7 +347,6 @@
     <string name="yes">Áno</string>
     <string name="no">Nie</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Vybrať video</string>
     <!-- Archos File Info -->
     <string name="notification_mode">Upozornenia</string>
     <string name="notifications_all">Všetky upozornenia</string>
@@ -499,11 +497,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">Prihlásiť sa</string>
     <string name="trakt_signin_summary_logged_error">Chyba overenia</string>
     <string name="trakt_signin_summary">Nie ste prihlásený</string>
-    <string name="trakt_relog_description">Zistila sa chyba v aplikácii Trakt a je potrebné obnoviť prihlasovacie údaje. Prosím, prihláste sa znovu.</string>
-    <string name="trakt_signin_dialog_title">Prihlásiť sa</string>
     <string name="trakt_signin_title">Prihlásiť sa</string>
     <string name="trakt_wipe_title">Odhlásiť sa z Trakt.tv</string>
     <string name="trakt_live_scrobbling_title">Zaznamenávanie sledovania (scrobbler)</string>
@@ -516,16 +511,7 @@
     <string name="trakt_force_pull_title">Vynútiť opätovný import z Traktu</string>
     <string name="trakt_force_pull_summary">Jednorazový import stavu sledovania a bodov pokračovania do Traktu</string>
     <string name="trakt_toast_syncing">Synchronizácia s Trakt&#8230;</string>
-    <string name="trakt_device_auth_step1">1. V telefóne alebo počítači prejdite na:</string>
-    <string name="trakt_device_auth_step2">2. Zadajte tento kód:</string>
-    <string name="trakt_device_auth_waiting">Čakám na autorizáciu…</string>
-    <string name="trakt_device_auth_success">Pripojenie prebehlo úspešne!</string>
-    <string name="trakt_device_auth_error">Overenie sa nepodarilo. Skúste to prosím znova.</string>
-    <string name="trakt_device_auth_invalid_code">Nepodarilo sa získať platný kód zariadenia od služby Trakt. Skúste to prosím znova.</string>
-    <string name="trakt_device_auth_timeout">Platnosť kódu vypršala. Skúste to prosím znova.</string>
     <string name="trakt_account_locked">Účet na Trakt je zablokovaný. Odblokujte ho na trakt.tv alebo to skúste neskôr.</string>
-    <string name="trakt_social_signin_unsupported">Prihlásenie cez Google/Facebook/Apple nie je podporované. Prihláste sa prosím pomocou svojho používateľského mena a hesla pre Trakt.</string>
-    <string name="connect_trakt">Pripojiť sa k Trakt</string>
     <string name="trakt_sync_status_never">Ešte nie je synchronizované</string>
     <string name="trakt_sync_status_ok">Posledná synchronizácia: pred %1$s</string>
     <string name="trakt_sync_status_ok_skipped">Posledná synchronizácia: pred %1$s · čaká %2$d videí (neznáma dĺžka)</string>

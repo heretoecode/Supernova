@@ -35,7 +35,6 @@
     <string name="play_from_beginning">从头播放</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">来源</string>
     <!-- Infos dialog tabs -->
@@ -339,7 +338,6 @@
     <string name="yes">是</string>
     <string name="no">否</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">选择视频</string>
     <!-- Archos File Info -->
     <string name="notification_mode">通知</string>
     <string name="notifications_all">所有通知</string>
@@ -490,11 +488,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">登录</string>
     <string name="trakt_signin_summary_logged_error">验证错误</string>
     <string name="trakt_signin_summary">未登录</string>
-    <string name="trakt_relog_description">Trakt 出现错误，必须重置凭据，请重新登录。</string>
-    <string name="trakt_signin_dialog_title">登录</string>
     <string name="trakt_signin_title">登录</string>
     <string name="trakt_wipe_title">已登出Trakt.tv</string>
     <string name="trakt_live_scrobbling_title">直播偏好收藏</string>
@@ -507,16 +502,7 @@
     <string name="trakt_force_pull_title">强制从 Trakt 重新导入</string>
     <string name="trakt_force_pull_summary">将观看状态和播放进度一次性导入到 Trakt</string>
     <string name="trakt_toast_syncing">正在与 Trakt&#8230; 同步</string>
-    <string name="trakt_device_auth_step1">1. 在您的手机或计算机上，转到：</string>
-    <string name="trakt_device_auth_step2">2. 输入此代码：</string>
-    <string name="trakt_device_auth_waiting">正在等待授权…</string>
-    <string name="trakt_device_auth_success">连接成功！</string>
-    <string name="trakt_device_auth_error">身份验证失败。请重试。</string>
-    <string name="trakt_device_auth_invalid_code">无法从 Trakt 获取有效的设备代码。请重试。</string>
-    <string name="trakt_device_auth_timeout">代码已过期。请重试。</string>
     <string name="trakt_account_locked">Trakt 账号已锁定。请前往 trakt.tv 解锁或稍后重试。</string>
-    <string name="trakt_social_signin_unsupported">此处不支持使用 Google/Facebook/Apple 账号登录。请改用您的 Trakt 用户名和密码登录。</string>
-    <string name="connect_trakt">连接到 Trakt</string>
     <string name="trakt_sync_status_never">尚未同步</string>
     <string name="trakt_sync_status_ok">上次同步：%1$s 前</string>
     <string name="trakt_sync_status_ok_skipped">上次同步：%1$s 前 · %2$d 个视频待处理（时长未知）</string>

@@ -2453,12 +2453,12 @@ public final class PreviewMoviePage extends ScrollView {
         int total = choices.size();
         String state = watched == 0 ? "not started" : watched >= total ? "all watched" : watched + " watched";
         String line = total + (total == 1 ? " episode · " : " episodes · ") + state;
-        row.setSeasonCard(number == 0 ? "Specials" : "Season " + number, line, poster,
+        row.setSeasonCard(seasonName(number), line, poster,
                           () -> getContext().startActivity(
                               new android.content.Intent(getContext(), PreviewSeasonActivity.class)
                                   .putExtra("show", show.getTvshowId())
                                   .putExtra("season", number)),
-                          null);
+                          card -> seasonMenu(card, number, row.localEpisodes(), false));
     }
 
     /** The show's (or, on a season page, the season's) episodes in the library. */
@@ -3229,29 +3229,51 @@ public final class PreviewMoviePage extends ScrollView {
             id == TvshowActionAdapter.ACTION_UNINDEX;
     }
 
+    /**
+     * A season's menu (DETAILS.md; R332): beside More on its own page, or beside its card on the show's page. Users
+     * and tags belong to the whole show, as they do in an episode's menu.
+     */
+    private void seasonMenu(View anchor, int number, List<Episode> files, boolean ownPage) {
+        List<String> labels = new ArrayList<>();
+        List<String> icons = new ArrayList<>();
+        List<Runnable> commands = new ArrayList<>();
+        if (ownPage) {
+            // 0.159.4: the Details tab, never NOVA's old "Subtitles and artwork" box.
+            moreItem(labels, icons, commands, "Series details", "details", () -> showSection("Details", true));
+            moreItem(labels, icons, commands, "Episodes", "list", () -> showSection("Episodes", true));
+        }
+        String title = titleKey();
+        if (title != null) {
+            moreItem(labels, icons, commands, "— Library", null, null);
+            moreItem(labels, icons, commands, TagsList.row(getContext(), "For the whole show"), TagsList.ICON,
+                     TagsList.opener(getContext(), title));
+        }
+        if (!files.isEmpty() && getContext() instanceof Activity) {
+            moreItem(labels, icons, commands, "— Files & Media", null, null);
+            moreItem(labels, icons, commands, "Delete season", "delete",
+                     () -> PreviewEpisodeMenu.deleteSeason((Activity)getContext(), number, files));
+        }
+        if (labels.isEmpty())
+            return;
+        GuestNotice.lock(getContext(), labels, commands, "Delete season");
+        PreviewDialog.menu(getContext(), anchor, seasonName(number), labels.toArray(new String[0]),
+                           icons.toArray(new String[0]), -1, n -> {
+                               if (commands.get(n) != null)
+                                   commands.get(n).run();
+                           });
+    }
+
+    private static String seasonName(int number) {
+        return number == 0 ? "Specials" : "Season " + number;
+    }
+
     private void more() {
         if (seasonNumber >= 0) {
             // R4 (owner, 18 Nov 2026): the Details More menu beside its button, with Delete season.
             List<com.archos.mediacenter.video.browser.adapters.object.Episode> files = new ArrayList<>();
             for (PreviewEpisodeRow row : episodeRows)
                 files.addAll(row.localEpisodes());
-            List<String> labels = new ArrayList<>();
-            List<String> icons = new ArrayList<>();
-            List<Runnable> commands = new ArrayList<>();
-            // 0.159.4: the Details tab, never NOVA's old "Subtitles and artwork" box.
-            moreItem(labels, icons, commands, "Series details", "details", () -> showSection("Details", true));
-            moreItem(labels, icons, commands, "Episodes", "list", () -> showSection("Episodes", true));
-            if (!files.isEmpty() && getContext() instanceof Activity) {
-                moreItem(labels, icons, commands, "— Files & Media", null, null);
-                moreItem(labels, icons, commands, "Delete season", "delete",
-                         () -> PreviewEpisodeMenu.deleteSeason((Activity)getContext(), seasonNumber, files));
-            }
-            GuestNotice.lock(getContext(), labels, commands, "Delete season");
-            PreviewDialog.menu(getContext(), moreButton, "Season " + seasonNumber, labels.toArray(new String[0]),
-                               icons.toArray(new String[0]), -1, n -> {
-                                   if (commands.get(n) != null)
-                                       commands.get(n).run();
-                               });
+            seasonMenu(moreButton, seasonNumber, files, true);
             return;
         }
         // The More menu (page sheet DETAILS.md; D1, D2): beside More, an icon per item, groups Playback · Library ·

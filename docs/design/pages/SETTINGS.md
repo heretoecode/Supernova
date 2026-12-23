@@ -263,6 +263,7 @@ These win over anything older on this sheet.
 | What to back up › Choose | The six groups with ticks, floating on the right |
 | Restore › a backup | In This Backup → Restore this backup (warning) → progress in the Restore row → Restart now |
 | OpenSubtitles / Trakt › | Their panel (sign in, account, sign out); OpenSubtitles' sign-in fields use the one keyboard; Trakt signed out opens the sign-in pop-up (code, QR, New code) |
+| Trakt ends the sign-in, on any page but the player | A question box, "Trakt has signed you out": Sign in (focused) opens the sign-in pop-up, Not now closes it; at most every six hours (R333) |
 | OMDb ratings key › | The key field with the keyboard beside; saved shows "Key saved", never the key |
 | Down / Up in About's left column | Shows that item in the right column (P120) |
 | Right, or OK, on an About item | Into the right column; the focused row opens in place (services, licences) |

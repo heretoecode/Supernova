@@ -51,20 +51,30 @@ public final class FakeHomeScreen extends ContentProvider
         return Robolectric.buildContentProvider(FakeHomeScreen.class).create(info).get();
     }
 
-    /** Nothing goes on into the next test: an update that is booked goes, and one that is running ends. */
+    /**
+     * Nothing goes on into the next test: an update that is booked goes, and one that is running ends. An answer can
+     * book or start another update, so both are looked at until a round finds nothing left over; an update that began
+     * as a test ended waited half a minute for a main thread that had been emptied, and failed the next one.
+     */
     public static void quiet() throws InterruptedException
     {
-        ScheduledFuture<?> booked = ReflectionHelpers.getStaticField(HomeScreen.class, "next");
-        if (booked != null)
+        for (int round = 0; round < 3; round++)
         {
-            booked.cancel(false);
+            ended("ANSWERS");
+            ScheduledFuture<?> booked = ReflectionHelpers.getStaticField(HomeScreen.class, "next");
+            if (booked != null)
+            {
+                booked.cancel(false);
+            }
+            ended("UPDATES");
         }
-        for (String worker : List.of("UPDATES", "ANSWERS"))
-        {
-            ExecutorService all = ReflectionHelpers.getStaticField(HomeScreen.class, worker);
-            SlowLibrary.waitFor(all.submit(() -> {
-            })::isDone);
-        }
+    }
+
+    private static void ended(String worker) throws InterruptedException
+    {
+        ExecutorService all = ReflectionHelpers.getStaticField(HomeScreen.class, worker);
+        SlowLibrary.waitFor(all.submit(() -> {
+        })::isDone);
     }
 
     // What somebody does with the remote.

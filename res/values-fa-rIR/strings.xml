@@ -35,7 +35,6 @@
     <string name="play_from_beginning">Play from beginning</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">منابع</string>
     <!-- Infos dialog tabs -->
@@ -306,7 +305,6 @@
     <string name="yes">بله</string>
     <string name="no">نه</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">انتخاب ویدئو</string>
     <!-- Archos File Info -->
     <string name="notification_mode">آگهداد</string>
     <string name="notifications_all">همه اعلان‌ها</string>
@@ -370,11 +368,8 @@
     <string name="preferences_show_all_tv_shows_row_summary">علامت بزنید تا یک ردیف با همه برنامه‌های تلویزیونی شما به جای ردیف دسته‌های نمایش تلویزیونی نمایش داده شود</string>
     <string name="preferences_show_all_tv_shows_row">نمایش ردیف همه سریال‌ها</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">ورود به سیستم</string>
     <string name="trakt_signin_summary_logged_error">خطا در احراز هویت</string>
     <string name="trakt_signin_summary">وارد حساب نشده است</string>
-    <string name="trakt_relog_description">مشکلی در Trakt شناسایی شده است و اعتبارنامه باید بازنشانی شود، لطفاً دوباره وارد شوید.</string>
-    <string name="trakt_signin_dialog_title">ورود به سیستم</string>
     <string name="trakt_signin_title">ورود به سیستم</string>
     <string name="trakt_wipe_title">از Trakt.tv خارج شوید</string>
     <string name="trakt_live_scrobbling_title">رهگیری زنده</string>

@@ -35,7 +35,6 @@
     <string name="play_from_beginning">נגן מהתחלה</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">מקורות</string>
     <!-- Infos dialog tabs -->
@@ -303,7 +302,6 @@
     <string name="yes">כן</string>
     <string name="no">לא</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">בחר וידאו</string>
     <!-- Archos File Info -->
     <string name="notification_mode">התראות</string>
     <string name="notifications_all">כל ההתראות</string>
@@ -425,11 +423,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">התחבר</string>
     <string name="trakt_signin_summary_logged_error">שגיאת אימות</string>
     <string name="trakt_signin_summary">לא מחובר</string>
-    <string name="trakt_relog_description">זוהתה בעיה עם Trakt ויש לאתחל את פרטי המשתמש, אנא התחבר מחדש.</string>
-    <string name="trakt_signin_dialog_title">התחבר</string>
     <string name="trakt_signin_title">התחבר</string>
     <string name="trakt_wipe_title">התנתק מ-Trakt.tv</string>
     <string name="trakt_live_scrobbling_title">מעקב צפייה חי</string>

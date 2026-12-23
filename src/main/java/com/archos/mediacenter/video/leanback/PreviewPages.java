@@ -17,6 +17,7 @@ import android.text.TextUtils;
 import android.view.*;
 import android.view.ViewParent;
 import android.widget.*;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.*;
 import androidx.leanback.widget.Presenter;
@@ -30,6 +31,7 @@ import com.archos.mediacenter.video.leanback.adapter.GenericNetworkShortcutMappe
 import com.archos.mediacenter.video.leanback.adapter.NetworkShortcutMapper;
 import com.archos.mediacenter.video.leanback.adapter.object.Box;
 import com.archos.mediacenter.video.leanback.adapter.object.Shortcut;
+import com.archos.mediacenter.video.leanback.onboarding.Onboarding;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
 import com.archos.mediacenter.video.leanback.trakt.TraktRows;
 import com.archos.mediacenter.video.people.People;
@@ -1721,10 +1723,12 @@ public final class PreviewPages extends FrameLayout {
 
     /** "Make this page your own" (sheet; RULES §23): the same Customise page button the page keeps once set up. */
     private EmptyPage unsetPage() {
-        EmptyPage page = new EmptyPage("", "Customise page", "edit", () -> {
+        EmptyPage page = new EmptyPage("Choose what it shows: a genre, a service, what you haven’t watched yet, "
+                                           + "anything you like. Give it a name and it takes the place of the + in "
+                                           + "the top bar.", "Customise page", "edit", () -> {
             if (customEdit != null)
                 customEdit.run();
-        });
+        }).whole("synopsis");
         page.note = "More options for your library are in Files and Settings.";
         return page;
     }
@@ -1734,6 +1738,18 @@ public final class PreviewPages extends FrameLayout {
         View files = getRootView() == null ? null : getRootView().findViewWithTag("semantic:topnav.network");
         if (files != null)
             files.performClick();
+    }
+
+    /** Add your videos (LIBRARY.md): Home's own step while Supernova is being set up, Files (This Device) after. */
+    private void addVideos() {
+        if (!Onboarding.neededOnHome(getContext())) {
+            openFiles();
+            return;
+        }
+        setUp.toAddVideos(getContext());
+        getRootView().findViewWithTag("semantic:topnav.home").performClick();
+        // The step is on the page from its next layout on, and the remote on the step's first row.
+        OneShotPreDrawListener.add(list, this::focusSetUp);
     }
 
     /** Started shows' next episodes, by show, for the posters' second line. */
@@ -1761,8 +1777,8 @@ public final class PreviewPages extends FrameLayout {
                                      ? "Nothing in your library is known to be on the services you chose."
                                      : "No titles match the filters you chose.",
                                  "Clear filters", "close", this::clearFilters);
-        return new EmptyPage(tab == 2 ? "Your library has no TV shows yet." : "Your library has no films yet.",
-                             "Add your videos", "plus", this::openFiles);
+        return new EmptyPage(tab == 2 ? "Your library has no TV shows yet." : "Your library has no movies yet.",
+                             "Add your videos", "plus", this::addVideos);
     }
 
     private void header(String title, boolean controls) {
@@ -2245,11 +2261,9 @@ public final class PreviewPages extends FrameLayout {
             } else if (nothingAdded) {
                 // Empty pages (`library-pages/34`): no toolbar while there is nothing to filter or sort.
                 boolean scanning = TopBarSignal.scanning();
-                String kind = tab == 2 ? "TV shows" : "films";
-                cells.add(new Cell(NOTICE, scanning ? "Finding your " + kind : "No " + kind + " yet",
-                                   scanning ? new EmptyPage("The first ones appear here in a moment.", null, "ring",
-                                                            null)
-                                            : new EmptyPage("", "Add your videos", "plus", this::openFiles)));
+                String kind = tab == 2 ? "TV shows" : "movies";
+                cells.add(new Cell(NOTICE, EmptyPage.title(kind, scanning),
+                                   EmptyPage.nothingYet(kind, scanning, this::addVideos)));
             } else {
                 header(tab == 1 ? "Movie library" : "TV show library", true);
                 List<Entry> entries =
@@ -3685,6 +3699,8 @@ public final class PreviewPages extends FrameLayout {
                     }
                 });
             } else if (c.type == NOTICE && c.value instanceof EmptyPage) {
+                if (((EmptyPage)c.value).whole())
+                    wholePage(v);
                 ((EmptyPage)c.value).draw(v, c.title);
             } else if (c.type == NOTICE) {
                 v.setOrientation(LinearLayout.VERTICAL);

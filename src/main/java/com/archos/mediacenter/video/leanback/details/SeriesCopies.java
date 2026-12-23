@@ -3,6 +3,7 @@ package com.archos.mediacenter.video.leanback.details;
 import android.content.Context;
 
 import com.archos.mediacenter.video.leanback.UndoNotice;
+import com.archos.mediacenter.video.leanback.people.GuestNotice;
 import com.archos.mediacenter.video.transfers.FollowedSeries;
 import com.archos.mediacenter.video.transfers.NewEpisodes;
 import com.archos.mediacenter.video.transfers.Transfers;
@@ -33,7 +34,9 @@ public final class SeriesCopies
         boolean on = Transfers.of(context).follows(online);
         labels.add(on ? STOP : BRING);
         icons.add("download");
-        commands.add(on ? () -> stop(context, online) : () -> bring(context, online, name, picture));
+        // R329: Guest changes nothing, and a series copied here takes room on the device.
+        commands.add(GuestNotice.guard(context, on ? () -> stop(context, online)
+                                                   : () -> bring(context, online, name, picture)));
     }
 
     private static void bring(Context context, long online, String name, String picture)

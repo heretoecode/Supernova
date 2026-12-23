@@ -19,7 +19,7 @@ and backup-nas.local found on the network; empty folders; long file and title na
   centred on the word: the scan ring while a scan runs, else a white dot while Library Care has anything waiting, else
   nothing. The slot never shifts anything (RULES §2). (`tv/01`, `tv/21`)
 - Opens on **This Device** every time (F2). Re-choosing the open tab returns it to its start (F12).
-- **Tab row:** This Device · Connections · Library Care (count badge) · Your Library. Focused tab = the white box; the
+- **Tab row:** This Device · Connections · Library Care (count badge) · Transfers (0.161, TRANSFERS.md) · Your Library. Focused tab = the white box; the
   open tab keeps a white underline (RULES focus and path). Moving along the tabs switches the page at once. Up into the
   tab row lands on the open tab (F17); Up again reaches the top bar (F1). Focus never jumps to the top bar by itself.
   **Same tab row as Settings, to the pixel (owner, 12 Dec; RULES §4):** same height on the page, word and icon
@@ -84,8 +84,8 @@ and backup-nas.local found on the network; empty folders; long file and title na
 | Open · Add to library · Exclude on a focused folder (R155) | As the menu items of the same name below |
 | Restore or Details on a Supernova backup (R157) | In This Backup for that file (Settings); Back returns here |
 | OK on a file | Plays it |
-| Menu (or long-press) on a file (`tv/05`) | Menu beside it: Play · Details · Mark as watched · Exclude · Fix match; Tags on a matched file once users and tags is built (USERS_TAGS.md) |
-| Menu on a folder (`tv/04`) | Open · Add to library · Scan this folder · Fix match · Exclude (the first, second and last also inline on the row, R155). Add / Scan only when they apply; **Fix match only on a folder holding one title** (a film's or a show's folder): it re-matches everything inside in one go |
+| Menu (or long-press) on a file (`tv/05`) | Menu beside it: Play · Details · Mark as watched · Exclude · Fix match; Tags on a file matched to a title (0.161, USERS_TAGS.md) · Copy to this device on a network file (0.161, TRANSFERS.md) |
+| Menu on a folder (`tv/04`) | Open · Add to library · Scan this folder · Fix match · Copy to this device (a network folder, 0.161) · Exclude (the first, second and last also inline on the row, R155). Add / Scan only when they apply; **Fix match only on a folder holding one title** (a film's or a show's folder): it re-matches everything inside in one go |
 | Details | The title's Details page; Back returns here |
 | Fix match | The Fix match page (below) for that title or folder; Back returns here |
 | Exclude (`tv/06`) | At once; the pill becomes Excluded; notice with Understood · Undo |
@@ -152,6 +152,7 @@ and backup-nas.local found on the network; empty folders; long file and title na
 - **Library health:** Missing files · Couldn't be read · Not matched · To fix (count pills) · Check matches ("Last:
   17 Nov"). A "None" row has no › and OK does nothing. The tab's badge equals the total.
 - **Kept by you:** Excluded from hero ("46 titles").
+- **Tags** (0.161, USERS_TAGS.md `10`, `16`): New titles without a user · Suggested tags.
 - **Scanning:** **Scan one source ›**, second line "One drive, server or folder only", or while scanning the same
   narration as the tab bar ("Seedbox: Scanning · 42% · 1 waiting").
 - **Recent scans:** the three latest, **each focusable with ›** (`tv/23`): source, "Today 18:28 · 3 new · 1 missing ·

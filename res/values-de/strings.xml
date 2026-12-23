@@ -35,7 +35,6 @@
     <string name="play_from_beginning">Vom Anfang abspielen</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">Quellen</string>
     <!-- Infos dialog tabs -->
@@ -340,7 +339,6 @@
     <string name="yes">Ja</string>
     <string name="no">Nein</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Video auswählen</string>
     <!-- Archos File Info -->
     <string name="notification_mode">Benachrichtigungen</string>
     <string name="notifications_all">Alle Benachrichtigungen</string>
@@ -491,11 +489,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">Anmelden</string>
     <string name="trakt_signin_summary_logged_error">Authentifizierungsfehler</string>
     <string name="trakt_signin_summary">Nicht angemeldet bei</string>
-    <string name="trakt_relog_description">Ein Problem mit Trakt wurde erkannt und Anmeldedaten müssen zurückgesetzt werden. Bitte loggen Sie sich erneut ein.</string>
-    <string name="trakt_signin_dialog_title">Anmelden</string>
     <string name="trakt_signin_title">Anmelden</string>
     <string name="trakt_wipe_title">Von Trakt.tv abmelden</string>
     <string name="trakt_live_scrobbling_title">Live-Scrobbler</string>
@@ -508,16 +503,7 @@
     <string name="trakt_force_pull_title">Erneutes Importieren von Trakt erzwingen</string>
     <string name="trakt_force_pull_summary">Einmaliges Hochladen des Gesehen-Status und der Fortsetzungspunkte auf Trakt</string>
     <string name="trakt_toast_syncing">Synchronisiere mit Trakt&#8230;</string>
-    <string name="trakt_device_auth_step1">1. Gehen Sie auf Ihrem Telefon oder Computer zu:</string>
-    <string name="trakt_device_auth_step2">2. Diesen Code eingeben:</string>
-    <string name="trakt_device_auth_waiting">Warte auf Authorisierung…</string>
-    <string name="trakt_device_auth_success">Erfolgreich verbunden!</string>
-    <string name="trakt_device_auth_error">Authentifizierung fehlgeschlagen. Bitte erneut versuchen.</string>
-    <string name="trakt_device_auth_invalid_code">Fehler beim Abrufen eines gültigen Gerätecodes von Trakt. Bitte erneut versuchen.</string>
-    <string name="trakt_device_auth_timeout">Code ist abgelaufen. Bitte erneut versuchen.</string>
     <string name="trakt_account_locked">Trakt-Konto gesperrt. Auf trakt.tv entsperren oder später erneut versuchen.</string>
-    <string name="trakt_social_signin_unsupported">Die Anmeldung über Google, Facebook oder Apple wird hier nicht unterstützt. Bitte melden Sie sich stattdessen mit Ihrem Trakt-Benutzernamen und -Passwort an.</string>
-    <string name="connect_trakt">Mit Trakt verbinden</string>
     <string name="trakt_sync_status_never">Noch nicht synchronisiert</string>
     <string name="trakt_sync_status_ok">Letzte Synchronisierung: vor %1$s</string>
     <string name="trakt_sync_status_ok_skipped">Letzte Synchronisierung: vor %1$s · %2$d Video(s) ausstehend (unbekannte Dauer)</string>

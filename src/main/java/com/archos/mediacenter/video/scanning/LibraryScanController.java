@@ -5,8 +5,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.Uri;
-import android.os.Build;
 import android.os.SystemClock;
+
+import androidx.core.content.ContextCompat;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediaprovider.video.LibraryScanControl;
 import java.util.Locale;
@@ -81,10 +82,8 @@ public final class LibraryScanController
         };
         IntentFilter filter = new IntentFilter(application.getPackageName() + ".SCAN_LIFECYCLE");
         filter.addAction(application.getPackageName() + ".LOCAL_IMPORT_LIFECYCLE");
-        if (Build.VERSION.SDK_INT >= 33)
-            application.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        else
-            application.registerReceiver(receiver, filter);
+        // R334: below Android 13 a plain registerReceiver hears every other app too.
+        ContextCompat.registerReceiver(application, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
         com.archos.mediaprovider.video.SavedConnectionRemoval.resume(app);
         refreshSourceNames();
     }

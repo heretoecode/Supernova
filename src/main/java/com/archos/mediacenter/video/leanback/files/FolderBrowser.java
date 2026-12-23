@@ -29,6 +29,8 @@ import androidx.preference.PreferenceManager;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.mediacenter.filecoreextension.upnp2.RawListerFactoryWithUpnp;
 import com.archos.mediacenter.video.browser.adapters.object.Base;
+import com.archos.mediacenter.video.browser.adapters.object.Episode;
+import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.ArtworkEdge;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
@@ -1299,7 +1301,8 @@ public final class FolderBrowser extends LinearLayout
             inLibrary = held.get(0);
         }
         Base target = inLibrary;
-        String title = Titles.of(target);
+        // Tags belong to a title: a file that is matched to none has no row for them (USERS_TAGS.md, R330).
+        String title = target instanceof Movie || target instanceof Episode ? Titles.of(target) : null;
         if (title != null)
         {
             labels.add(labels.indexOf("Fix match"), TagsList.label(getContext(), title));

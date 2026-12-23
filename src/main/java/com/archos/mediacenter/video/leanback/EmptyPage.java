@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback;
 
 import android.content.Context;
+import android.text.Layout;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
@@ -20,6 +21,10 @@ final class EmptyPage
     final Runnable action;
     /** A quiet line under the button ("More options for your library are in Files and Settings."). */
     String note = "";
+    /** The icon above the words where it isn't the button's. */
+    private String picture;
+    /** Nothing else is on the page, so the words stand in its middle (`library-pages/34`). */
+    private boolean whole;
 
     EmptyPage(String reason, String button, String icon, Runnable action)
     {
@@ -27,6 +32,36 @@ final class EmptyPage
         this.button = button;
         this.icon = icon;
         this.action = action;
+    }
+
+    /** A page that holds nothing but this, with {@code above} as its icon. */
+    EmptyPage whole(String above)
+    {
+        picture = above;
+        whole = true;
+        return this;
+    }
+
+    boolean whole()
+    {
+        return whole;
+    }
+
+    /** What an empty library page is called while the first scan looks, and when nothing was added yet. */
+    static String title(String kind, boolean scanning)
+    {
+        return scanning ? "Finding your " + kind : "No " + kind + " yet";
+    }
+
+    /** That page (LIBRARY.md › Empty pages); {@code kind} is "movies" or "TV shows". */
+    static EmptyPage nothingYet(String kind, boolean scanning, Runnable addVideos)
+    {
+        if (scanning)
+        {
+            return new EmptyPage("The first ones will appear here in a moment.", null, "ring", null).whole("ring");
+        }
+        return new EmptyPage("Add a folder, a drive or a network share and your " + kind + " will appear here.",
+                             "Add your videos", "plus", addVideos).whole("movies".equals(kind) ? "film" : "tv");
     }
 
     @Override
@@ -40,22 +75,22 @@ final class EmptyPage
     {
         Context context = box.getContext();
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER_HORIZONTAL);
-        box.setPadding(0, dp(context, 48), 0, dp(context, 48));
+        box.setGravity(whole ? Gravity.CENTER : Gravity.CENTER_HORIZONTAL);
+        box.setPadding(0, whole ? 0 : dp(context, 48), 0, dp(context, whole ? 32 : 48));
         box.setTag("library.empty");
-        ImageView picture = new ImageView(context);
+        ImageView above = new ImageView(context);
         if ("ring".equals(icon))
         {
             // The loading ring (RULES §21): the first scan is running and nothing is found yet.
             DoubleRingDrawable ring = new DoubleRingDrawable();
-            picture.setImageDrawable(ring);
+            above.setImageDrawable(ring);
             ring.start();
         }
         else
         {
-            picture.setImageDrawable(new PreviewIcon(button == null ? "empty" : icon));
+            above.setImageDrawable(new PreviewIcon(picture == null ? icon : picture));
         }
-        box.addView(picture, new LinearLayout.LayoutParams(dp(context, 26), dp(context, 26)));
+        box.addView(above, new LinearLayout.LayoutParams(dp(context, 26), dp(context, 26)));
         words(box, title, 21, SupernovaStyle.TEXT, 12, 6);
         if (reason.isEmpty())
         {
@@ -86,6 +121,8 @@ final class EmptyPage
         view.setTextSize(size);
         view.setTextColor(colour);
         view.setGravity(Gravity.CENTER);
+        view.setMaxWidth(dp(box.getContext(), 460));
+        view.setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED);
         view.setPadding(0, dp(box.getContext(), above), 0, dp(box.getContext(), below));
         box.addView(view);
     }

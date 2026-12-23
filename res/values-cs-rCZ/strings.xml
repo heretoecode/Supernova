@@ -35,7 +35,6 @@
     <string name="play_from_beginning">Přehrát od začátku</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020AÁBCČDĎEÉĚFGHCHIÍJKLMNŇOÓPQRŘSŠTŤUÚVWXYÝZŽ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">Zdroje</string>
     <!-- Infos dialog tabs -->
@@ -290,7 +289,6 @@
     <string name="yes">Ano</string>
     <string name="no">Ne</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Vybrat video</string>
     <!-- Archos File Info -->
     <string name="notification_mode">Oznámení</string>
     <string name="notifications_all">Všechna oznámení</string>
@@ -406,11 +404,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">Přihlášení</string>
     <string name="trakt_signin_summary_logged_error">Chyba ověření</string>
     <string name="trakt_signin_summary">Nepřihlášeno</string>
-    <string name="trakt_relog_description">Byl detekován problém s Trakt a je nutné zresetovat přihlašovací údaje; prosím přihlaste se znovu.</string>
-    <string name="trakt_signin_dialog_title">Přihlášení</string>
     <string name="trakt_signin_title">Přihlášení</string>
     <string name="trakt_wipe_title">Odhlásit se z Trakt.tv</string>
     <string name="trakt_live_scrobbling_title">Živé logování sledování (scrobbler)</string>

@@ -34,7 +34,6 @@
     <!-- Context menu item -->
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet"> ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- The string used in file/folder infos dialog. -->
     <!-- Infos dialog tabs -->
     <!-- COVER ROLL -->

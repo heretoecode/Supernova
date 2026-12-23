@@ -22,9 +22,6 @@ import android.content.Intent;
 import android.database.sqlite.SQLiteDatabase;
 import android.media.MediaScannerConnection;
 
-import androidx.activity.result.ActivityResult;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
@@ -284,7 +281,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     // Step 5 (NOVA 8576e38): signed in or not; a refreshed token is the same account, not a new one.
     private boolean mTraktSignedIn;
     private Trakt.Status mTraktStatus = Trakt.Status.SUCCESS;
-    private TraktSigninDialogPreference mTraktSigninPreference = null;
+    private Preference mTraktSigninPreference = null;
     private Preference mTraktWipePreference = null;
     private CheckBoxPreference mTraktLiveScrobblingPreference = null;
     private CheckBoxPreference mTraktSyncCollectionPreference = null;
@@ -333,13 +330,8 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     List<String> UiLanguageListEntries = new ArrayList<>();
     List<String> UiLanguageListEntryValues = new ArrayList<>();
 
-    private final ActivityResultLauncher<Intent> mTraktAuthLauncher;
-
-
     public VideoPreferencesCommon(PreferenceFragmentCompat preferencesFragment) {
         mPreferencesFragment = preferencesFragment;
-        mTraktAuthLauncher = preferencesFragment.registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(), this::onTraktAuthResult);
     }
 
     /** Custom fonts folder: Settings' own folder picker, then the folder's fonts are copied for the player. */
@@ -478,11 +470,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
                 .putString(KEY_SUBTITLE_DEFAULT_FONT, fallback)
                 .apply();
         }
-    }
-
-    private void onTraktAuthResult(ActivityResult result) {
-        if (mTraktSigninPreference != null)
-            mTraktSigninPreference.onAuthCompleted(result.getResultCode() == Activity.RESULT_OK);
     }
 
     private Activity getActivity() {
@@ -1385,9 +1372,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         lp.setEntries(entryArray);
 
         mHanlder = new Handler(Looper.getMainLooper());
-        mTraktSigninPreference = (TraktSigninDialogPreference)findPreference(KEY_TRAKT_SIGNIN);
-        if (mTraktSigninPreference != null)
-            mTraktSigninPreference.setLauncher(mTraktAuthLauncher);
+        mTraktSigninPreference = findPreference(KEY_TRAKT_SIGNIN);
         mTraktWipePreference = findPreference(KEY_TRAKT_WIPE);
         mTraktLiveScrobblingPreference = (CheckBoxPreference)findPreference(KEY_TRAKT_LIVE_SCROBBLING);
         //trakt resume must be disabled when no scrobbling

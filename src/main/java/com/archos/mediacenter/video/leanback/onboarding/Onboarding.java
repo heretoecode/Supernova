@@ -146,6 +146,34 @@ public final class Onboarding
         go(context, accessAllowed ? afterAccess() : Screen.ACCESS);
     }
 
+    /**
+     * "Add your videos" on an empty library page (LIBRARY.md): the step that does it, or access to the files first
+     * while that was never answered. A restore under way, or just done, is left as it is. False when nothing changed.
+     */
+    public static boolean toAddVideos(Context context)
+    {
+        return current.addVideosNext(context);
+    }
+
+    private boolean addVideosNext(Context context)
+    {
+        if (screen == Screen.RESTORING || screen == Screen.RESTORED || screen == Screen.ADD_VIDEOS)
+        {
+            return false;
+        }
+        if (path != Path.FRESH)
+        {
+            start(context, Path.FRESH, askedForAccess || FileAccess.allowed(context));
+            return true;
+        }
+        if (screen == Screen.ACCESS)
+        {
+            return false;
+        }
+        go(context, Screen.ADD_VIDEOS);
+        return true;
+    }
+
     /** Allowed or not now: setting up carries on either way. */
     void accessAnswered(Context context)
     {

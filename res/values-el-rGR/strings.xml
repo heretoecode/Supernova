@@ -35,7 +35,6 @@
     <string name="play_from_beginning">Αναπαραγωγή από την αρχή</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">Πηγές</string>
     <!-- Infos dialog tabs -->
@@ -265,7 +264,6 @@
     <string name="yes">Ναί</string>
     <string name="no">Όχι</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Επιλογή βίντεο</string>
     <!-- Archos File Info -->
     <string name="notification_mode">Ειδοποιήσεις</string>
     <string name="notifications_all">Όλες οι ειδοποιήσεις</string>
@@ -360,11 +358,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">Σύνδεση</string>
     <string name="trakt_signin_summary_logged_error">Σφάλμα ελέγχου ταυτότητας</string>
     <string name="trakt_signin_summary">Δεν έγινε σύνδεση</string>
-    <string name="trakt_relog_description">Εντοπίστηκε πρόβλημα με το Trakt και πρέπει να γίνει επαναφορά των διαπιστευτηρίων. Συνδεθείτε ξανά.</string>
-    <string name="trakt_signin_dialog_title">Σύνδεση</string>
     <string name="trakt_signin_title">Είσοδος</string>
     <string name="trakt_wipe_title">Αποσύνδεση από το Trakt.tv</string>
     <string name="trakt_live_scrobbling_title">Ζωντανό scrobbler</string>

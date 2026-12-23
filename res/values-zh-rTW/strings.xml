@@ -35,7 +35,6 @@
     <string name="play_from_beginning">從頭播放</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">來源</string>
     <!-- Infos dialog tabs -->
@@ -303,7 +302,6 @@
     <string name="yes">是</string>
     <string name="no">否</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">選擇影片</string>
     <!-- Archos File Info -->
     <string name="notification_mode">通知</string>
     <string name="notifications_all">所有通知</string>
@@ -425,11 +423,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">登入</string>
     <string name="trakt_signin_summary_logged_error">認證錯誤</string>
     <string name="trakt_signin_summary">尚未登入</string>
-    <string name="trakt_relog_description">Trakt 出現問題，憑證需要重設，請重新登入。</string>
-    <string name="trakt_signin_dialog_title">登入</string>
     <string name="trakt_signin_title">登入</string>
     <string name="trakt_wipe_title">登出 Trakt</string>
     <string name="trakt_live_scrobbling_title">即時同步紀錄</string>

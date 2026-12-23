@@ -141,6 +141,24 @@ public final class OnboardingPage extends FrameLayout
 
     // ---- moving about ----
 
+    /** "Add your videos" pressed on an empty library page (LIBRARY.md); a server half filled in stays as it is. */
+    public void toAddVideos()
+    {
+        if (form != null)
+        {
+            return;
+        }
+        if (steps().screen() == Onboarding.Screen.IN_THIS_BACKUP && restore != null)
+        {
+            restore.close();
+        }
+        if (Onboarding.toAddVideos(getContext()))
+        {
+            wanted = null;
+            show();
+        }
+    }
+
     private void go(Onboarding.Screen next)
     {
         wanted = null;

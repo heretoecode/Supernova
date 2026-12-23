@@ -77,7 +77,7 @@ episode shows its own scores where they exist, otherwise "Unknown".
 - One shared row per season, heading "Season 1" (not focusable).
 - **Season card first in each row (A, `tv/26`):** same size as an episode card; the season's own 2:3 poster whole on
   the left; "Season 1", "10 episodes · 2 watched" (or "not started" / "all watched"), "Open season ›". OK opens the
-  season page; long-press opens the season's More menu (artwork, Delete season). Not on single-season shows, not on
+  season page; long-press opens the season's menu: Tags ("For the whole show") · Delete season (R332, 0.161; a season's own artwork isn't built, J45). Not on single-season shows, not on
   a season page's own Episodes tab.
 - Episode cards: row design A, corner badge. **OK plays the episode.** **Long-press** (`tv/17`), beside the card on
   whichever side has room: Playback (Resume · n min left / Play, Play from the start) · Library (Mark as watched ⇄
@@ -101,7 +101,7 @@ Beside the button, sized to its longest item, an icon each (no two alike), centr
 makes sense (no Restart on an unstarted title).
 Playback: Restart movie / episode · Library: Mark as watched ⇄ unwatched, Fix match (pencil icon), Remove from
 library (crossed-off list) · Files & Media: Subtitles, Artwork, Full description, Delete file · foot, after a line:
-**TMDB page QR code**. **Users and tags (when built, USERS_TAGS.md):** a Tags row in the Library group opens the shared Tags list.
+**TMDB page QR code**. **Users and tags (0.161, USERS_TAGS.md):** a Tags row in the Library group opens the shared Tags list; a season's More has it too (Series details · Episodes · Tags · Delete season).
 
 ## Actions and where they lead
 

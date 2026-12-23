@@ -4,5 +4,4 @@
 <resources>
     <item name="episode_number_badge" type="id" />
     <item name="occurencies_container" type="id" />
-    <item name="webview" type="id" />
 </resources>

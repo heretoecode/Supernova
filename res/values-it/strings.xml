@@ -35,7 +35,6 @@
     <string name="play_from_beginning">Riproduci dall\'inizio</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet"> ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">Fonti</string>
     <!-- Infos dialog tabs -->
@@ -283,7 +282,6 @@
     <string name="yes">Sì</string>
     <string name="no">No</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Seleziona video</string>
     <!-- Archos File Info -->
     <string name="notification_mode">Notifiche</string>
     <string name="notifications_all">Tutte le notifiche</string>
@@ -400,11 +398,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">Accedi</string>
     <string name="trakt_signin_summary_logged_error">Errore di autentificazione</string>
     <string name="trakt_signin_summary">Non registrato</string>
-    <string name="trakt_relog_description">È stato rilevato un problema con Trakt e le credenziali devono essere ripristinate, effettua nuovamente l\'accesso</string>
-    <string name="trakt_signin_dialog_title">Accedi</string>
     <string name="trakt_signin_title">Accedi</string>
     <string name="trakt_wipe_title">Esci da Trakt.tv</string>
     <string name="trakt_live_scrobbling_title">Scrobbler live</string>

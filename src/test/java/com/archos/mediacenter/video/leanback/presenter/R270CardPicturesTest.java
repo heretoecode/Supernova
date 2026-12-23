@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 import okio.Okio;
@@ -100,8 +101,8 @@ public class R270CardPicturesTest
     {
         List<String> order = Collections.synchronizedList(new ArrayList<>());
         CountDownLatch busy = new CountDownLatch(2);
-        CountDownLatch go = new CountDownLatch(1);
-        CountDownLatch all = new CountDownLatch(23);
+        CountDownLatch next = new CountDownLatch(3);
+        Semaphore go = new Semaphore(0);
         ArtworkExecutor executor = new ArtworkExecutor();
         Picasso loader = new Picasso.Builder(context).executor(executor)
             .addRequestHandler(new RequestHandler() {
@@ -116,10 +117,10 @@ public class R270CardPicturesTest
                 {
                     order.add(request.uri.getHost());
                     busy.countDown();
-                    all.countDown();
+                    next.countDown();
                     try
                     {
-                        go.await(60, TimeUnit.SECONDS);
+                        go.tryAcquire(60, TimeUnit.SECONDS);
                     }
                     catch (InterruptedException stopped)
                     {
@@ -138,15 +139,15 @@ public class R270CardPicturesTest
             for (int wait = 0; wait < 200 && executor.getQueue().size() < 21; wait++)
                 Thread.sleep(50);
             assertEquals("everything but the two being read is waiting", 21, executor.getQueue().size());
-            go.countDown();
-            assertTrue(all.await(60, TimeUnit.SECONDS));
-            // The two threads take the next two pictures at the same moment, so the card is noted third or fourth.
-            int place = order.indexOf("card");
-            assertTrue("straight after the two already being read: " + place, place == 2 || place == 3);
+            // One of the two is let go, so one thread takes the next picture: with both, a busy machine can note
+            // the card later than it was taken.
+            go.release();
+            assertTrue(next.await(60, TimeUnit.SECONDS));
+            assertEquals("straight after the two already being read", "card", order.get(2));
         }
         finally
         {
-            go.countDown();
+            go.release(1000);
             loader.shutdown();
         }
     }

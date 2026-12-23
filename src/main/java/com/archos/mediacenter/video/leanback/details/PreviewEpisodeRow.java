@@ -84,9 +84,14 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler {
                     season.setTag("season-card");
                     season.setOnClickListener(v -> seasonOpen.run());
                     season.setOnLongClickListener(v -> {
-                        if (seasonMenu != null)
-                            seasonMenu.accept(v);
-                        return seasonMenu != null;
+                        seasonMenu.accept(v);
+                        return true;
+                    });
+                    season.setOnKeyListener((v, key, event) -> {
+                        if (key != KeyEvent.KEYCODE_MENU || event.getAction() != KeyEvent.ACTION_UP)
+                            return key == KeyEvent.KEYCODE_MENU;
+                        seasonMenu.accept(v);
+                        return true;
                     });
                     return;
                 }

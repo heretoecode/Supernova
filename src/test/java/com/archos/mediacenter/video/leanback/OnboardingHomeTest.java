@@ -300,6 +300,54 @@ public class OnboardingHomeTest
         assertNotNull(PreviewPagesTest.findText(pages, "Welcome to Supernova"));
     }
 
+    private void toPage(String tab)
+    {
+        View word = navigation.findViewWithTag("semantic:topnav." + tab);
+        assertTrue(word.requestFocus());
+        assertTrue(word.performClick());
+        settle();
+    }
+
+    /** R331 (LIBRARY.md › Empty pages): the empty page's button leads to Home's own step while setting up. */
+    @Test
+    public void addYourVideosOnAnEmptyPageLeadsToTheStep() throws Exception
+    {
+        allowAccess();
+        open();
+        toPage("movies");
+        assertNotNull(PreviewPagesTest.findText(pages, "No movies yet"));
+        press("library.empty.action");
+        assertEquals("From Welcome, access given: the step itself", "Add your videos", heading());
+        assertEquals("The remote is on its first row", "device", focused());
+        assertTrue(navigation.findViewWithTag("semantic:topnav.home").isSelected());
+        press("continue");
+        press("continue");
+        assertEquals("Languages", heading());
+        toPage("tv");
+        assertNotNull(PreviewPagesTest.findText(pages, "No TV shows yet"));
+        press("library.empty.action");
+        assertEquals("From a later step, back to it", "Add your videos", heading());
+        toPage("movies");
+        press("library.empty.action");
+        assertEquals("On the step already, it is simply shown", "Add your videos", heading());
+    }
+
+    /** The same before access to the files was ever asked for: that comes first, and Not now still leads on. */
+    @Test
+    public void addYourVideosAsksForAccessFirst() throws Exception
+    {
+        open();
+        toPage("movies");
+        press("library.empty.action");
+        assertEquals("Access to your files", heading());
+        assertEquals("allow", focused());
+        toPage("movies");
+        press("library.empty.action");
+        assertEquals("It isn't passed over", "Access to your files", heading());
+        press("not_now");
+        assertEquals("Add your videos", heading());
+    }
+
     /** users-tags-v8/tv/18: optional, Guest off to begin with, and somebody added is there at once. */
     @Test
     public void whoIsWatchingIsAnOptionalStep() throws Exception

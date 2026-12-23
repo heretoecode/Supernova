@@ -35,7 +35,6 @@
     <string name="play_from_beginning">Afspelen vanaf het begin</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">Bronnen</string>
     <!-- Infos dialog tabs -->
@@ -240,7 +239,6 @@
     <string name="yes">Ja</string>
     <string name="no">Nee</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Selecteer video</string>
     <!-- Archos File Info -->
     <string name="notification_mode">Meldingen</string>
     <string name="notifications_all">Alle meldingen</string>

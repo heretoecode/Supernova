@@ -35,7 +35,6 @@
     <string name="play_from_beginning">Reproducir desde el inicio</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">Fuentes</string>
     <!-- Infos dialog tabs -->
@@ -343,7 +342,6 @@ Experimental: puede no funcionar en todas las configuraciones.</string>
     <string name="yes">Sí</string>
     <string name="no">No</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Seleccionar vídeo</string>
     <!-- Archos File Info -->
     <string name="notification_mode">Notificaciones</string>
     <string name="notifications_all">Todas las notificaciones</string>
@@ -494,11 +492,8 @@ Experimental: puede no funcionar en todas las configuraciones.</string>
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">Iniciar sesión</string>
     <string name="trakt_signin_summary_logged_error">Error de autenticación</string>
     <string name="trakt_signin_summary">No has iniciado sesión</string>
-    <string name="trakt_relog_description">Se ha detectado un problema con Trakt y se deben restablecer las credenciales. Por favor, inicie sesión de nuevo.</string>
-    <string name="trakt_signin_dialog_title">Iniciar sesión</string>
     <string name="trakt_signin_title">Inicia sesión</string>
     <string name="trakt_wipe_title">Salir de Trakt.tv</string>
     <string name="trakt_live_scrobbling_title">Descargar información de películas en tiempo real</string>
@@ -511,16 +506,7 @@ Experimental: puede no funcionar en todas las configuraciones.</string>
     <string name="trakt_force_pull_title">Forzar reimportación desde Trakt</string>
     <string name="trakt_force_pull_summary">Descarga de una sola vez el estado de visionado y los puntos de reanudación desde Trakt</string>
     <string name="trakt_toast_syncing">Sincronizando con Trakt&#8230;</string>
-    <string name="trakt_device_auth_step1">1. En tu teléfono o computadora, ve a:</string>
-    <string name="trakt_device_auth_step2">2. Introduce este código:</string>
-    <string name="trakt_device_auth_waiting">Esperando autorización…</string>
-    <string name="trakt_device_auth_success">¡Conectado con éxito!</string>
-    <string name="trakt_device_auth_error">Autenticación fallida. Por favor, inténtalo de nuevo.</string>
-    <string name="trakt_device_auth_invalid_code">Error al obtener un código de dispositivo válido desde Trakt. Por favor, inténtalo de nuevo.</string>
-    <string name="trakt_device_auth_timeout">Código caducado. Por favor, inténtalo de nuevo.</string>
     <string name="trakt_account_locked">Cuenta de Trakt bloqueada. Desbloquea en trakt.tv o inténtalo más tarde.</string>
-    <string name="trakt_social_signin_unsupported">Iniciar sesión con Google/Facebook/Apple no es posible aquí. Por favor, inicia sesión con tu nombre de usuario y contraseña de Trakt.</string>
-    <string name="connect_trakt">Conectar a Trakt</string>
     <string name="trakt_sync_status_never">Aún no sincronizado</string>
     <string name="trakt_sync_status_ok">Última sincronización: hace %1$s</string>
     <string name="trakt_sync_status_ok_skipped">Última sincronización: hace %1$s · %2$d video(s) pendientes (duración desconocida)</string>

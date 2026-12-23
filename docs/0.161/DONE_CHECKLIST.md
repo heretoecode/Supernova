@@ -148,10 +148,10 @@ Shield to show.**
 | The Shield's launcher, Android's question and Play Next, as they really look | — | — | not proven (needs the Shield) |
 | Its part of the diagnostics report | `FeatureReportsTest.theHomeScreenSaysWhatIsThereAndWhatAndroidRefused` | — | not proven (words in the report, no picture; tested) |
 
-## 8. Found by the audit's first reading, fixed before signing (R301 to R328)
+## 8. Found by the audit's first reading, fixed before signing (R301 to R335; R326 is in 0.160.6)
 
 Each test failed on the code as it was and passes on the code as it is, unless its line says otherwise. The findings are
-GitHub issues #134 to #161, one each.
+GitHub issues #134 to #168, one each.
 
 | Item | Test | Render | Status |
 | --- | --- | --- | --- |
@@ -179,3 +179,10 @@ GitHub issues #134 to #161, one each.
 | R325 — The waiting ring turns on every page, and stands still behind another app | `DoubleRingTest.aRingStartedBeforeItsPageIsOnTheScreenTurnsOnceItIs`, `TopBarSignalTest.behindAnotherAppTheRingStandsStill` | — | not proven (a behaviour, no picture; tested) |
 | R327 — Every test that is written is run, or the build fails | `tools/test_tests_ran.py`, `OnboardingHomeTest.aBackupCopiedInAppearsByItselfAndIsRestored` | — | not proven (a behaviour, no picture; tested) |
 | R328 — Select all counts titles, not cards, and stays quick with ten thousand | `LibrarySelectionTest.twoCardsOfOneTitleAreOneTick`, `LibrarySelectionTest.tenThousandTitlesAreTickedInAMoment` | — | not proven (a behaviour, no picture; tested) |
+| R329 — Guest can't have a series copied to this device | `SeriesCopiesTest.guestCannotBringASeriesHere` | — | not proven (a behaviour, no picture; tested) |
+| R330 — In Files, only a file matched to a title has Tags | `FileMenuTagsTest.onlyAFileMatchedToATitleHasTags` | — | not proven (a behaviour, no picture; tested) |
+| R331 — Empty library pages as approved (LIBRARY.md › Empty pages, `library-pages/34`), and Add your videos leads to Home's own step while setting up | `EmptyLibraryPagesTest.nothingAddedYet`, `EmptyLibraryPagesTest.whileTheFirstScanLooks`, `EmptyLibraryPagesTest.yourOwnPageBeforeItIsSetUp`, `OnboardingHomeTest.addYourVideosOnAnEmptyPageLeadsToTheStep`, `OnboardingHomeTest.addYourVideosAsksForAccessFirst` | `r331-1-no-movies-yet`, `r331-2-finding-your-tv-shows`, `r331-3-make-this-page-your-own` | done |
+| R332 — A season's menu: Tags beside More on its page, and the menu on a held OK on its card | `SeasonMenuTest.theSeasonPagesMoreHasTagsForTheWholeShow`, `SeasonMenuTest.holdingOkOnASeasonsCardOpensItsMenu`, `SeasonMenuTest.guestChangesNothingFromEither` | `r332-1-season-more`, `r332-2-season-card-menu` | done |
+| R333 — When Trakt ends the sign-in, Supernova's own question box says so and leads to its own sign-in; a Trakt that is only out of order asks nothing | `TraktSignedOutTest.thePageSaysSoAndLeadsToSupernovasOwnSignIn`, `TraktSignedOutTest.notNowIsRespectedForSixHours`, `TraktSignedOutTest.behindAnotherAppNothingIsAsked`, `OldScreensGone0159Test.removedScreensAreNamedNowhere` | `r333-trakt-signed-out` | done |
+| R334 — Every way into Supernova from another app has a reason, written down; six without one are closed | `OpenDoorsTest.everyWayInHasAReason`, `OpenDoorsTest.nobodyIsOfferedNovasVideoList`, `OpenDoorsTest.nothingButTheRowsPicturesCanBeRead` | — | not proven (a behaviour, no picture; tested) |
+| R335 — Two tests that could fail on a busy machine can't | `R270CardPicturesTest.aCardOnScreenGoesBeforeEverythingLoadedAhead` | — | not proven (a behaviour, no picture; tested) |

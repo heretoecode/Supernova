@@ -75,6 +75,17 @@ final class HomeSetUp
         return on() && page.back();
     }
 
+    /** "Add your videos" on an empty library page while setting up: that step is what Home shows next. */
+    void toAddVideos(Context context)
+    {
+        if (page == null)
+        {
+            Onboarding.toAddVideos(context);
+            return;
+        }
+        page.toAddVideos();
+    }
+
     /** True when Up leaves for the top bar. */
     boolean atTop()
     {
@@ -97,6 +108,7 @@ final class HomeSetUp
         if (shows == Shows.NOTHING_FOUND)
         {
             new EmptyPage("Nothing was found in the folders you chose.", "Add your videos", "plus", host::openFiles)
+                .whole("film")
                 .draw(box, "No videos yet");
             return;
         }

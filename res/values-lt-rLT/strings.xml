@@ -35,7 +35,6 @@
     <string name="play_from_beginning">Rodyti nuo pradžios</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020AĄBCČDEĘĖFGHIĮYJKLMNOPQRSŠTUŲŪVWXZŽ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">Šaltiniai</string>
     <!-- Infos dialog tabs -->
@@ -254,7 +253,6 @@
     <string name="yes">Taip</string>
     <string name="no">Ne</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Pasirinkite video</string>
     <!-- Archos File Info -->
     <string name="notification_mode">Pranešimai</string>
     <string name="notifications_all">Visi pranešimai</string>
@@ -364,11 +362,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">Prisijungti</string>
     <string name="trakt_signin_summary_logged_error">Autentifikavimo klaida</string>
     <string name="trakt_signin_summary">Neprisijungta</string>
-    <string name="trakt_relog_description">Klaida jungiantis prie Trakt. Prisijunkite dar kartą.</string>
-    <string name="trakt_signin_dialog_title">Prisijungti</string>
     <string name="trakt_signin_title">Prisijungti</string>
     <string name="trakt_wipe_title">Atsijungi iš Trakt.tv</string>
     <string name="trakt_live_scrobbling_title">Atpažinimas</string>

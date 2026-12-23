@@ -16,6 +16,9 @@ import androidx.leanback.widget.ArrayObjectAdapter;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.leanback.details.PreviewMoviePage;
 import com.archos.mediacenter.video.leanback.details.VideoActionAdapter;
+import com.archos.mediacenter.video.people.People;
+import com.archos.mediacenter.video.people.Person;
+import com.archos.mediacenter.video.people.UserSwitchAccess;
 import com.archos.mediacenter.video.transfers.FollowedSeries;
 import com.archos.mediacenter.video.transfers.TransferScenes;
 import com.archos.mediacenter.video.transfers.Transfers;
@@ -133,6 +136,26 @@ public class SeriesCopiesTest
             }
         }
         throw new AssertionError(words + " isn't in " + rows(menu));
+    }
+
+    /** R329: Guest changes nothing. */
+    @Test public void guestCannotBringASeriesHere() throws Exception
+    {
+        Application app = RuntimeEnvironment.getApplication();
+        People.reread();
+        UserSwitchAccess.now(app, People.of(app).guest().id);
+        try
+        {
+            series(HARBOUR);
+            press(more(), "Bring new episodes");
+            assertFalse("nothing is copied here for Guest", queue.follows(HARBOUR));
+            assertNotNull(host.get().findViewById(android.R.id.content).findViewWithTag("guest.notice"));
+        }
+        finally
+        {
+            UserSwitchAccess.now(app, Person.FIRST);
+            People.reread();
+        }
     }
 
     @Test public void theRowIsFirstUnderFilesAndMediaAndSaysWhatItDoes() throws Exception

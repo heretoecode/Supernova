@@ -483,8 +483,7 @@
             android:title="@string/upgrade_to_add_free_version"
             app:iconSpaceReserved="false"/>
 
-        <com.archos.mediacenter.video.utils.TraktSigninDialogPreference
-            android:dialogTitle="@string/trakt_signin_dialog_title"
+        <Preference
             android:key="trakt_signin"
             android:title="@string/trakt_signin_title"
             app:iconSpaceReserved="false"/>

@@ -76,8 +76,7 @@ Floating side panel on the right; changes apply live; Back closes.
 | OK on a row card | That title's Details; Back returns with focus on the same card |
 | OK on a streaming-only card | The title in its service's app (no Supernova page) |
 | Long-press / Menu on a card | The library long-press menu beside the card (LIBRARY.md) |
-| Move (row heading) | Move mode for that row |
-| Hide (row heading) | Row hidden at once with an Undo notice; it can come back in Customise Home (approved 18 Nov) |
+| Move or hide a row | Customise Home only (row headings aren't focusable since 21 Nov, RULES §14d) |
 | Customise Home (the button at the bottom of Home, below the last row; owner, 18 Nov) | Customise Home panel on the right; Back returns to the button |
 | A row in Customise Home (›) / Add a row | Its settings on top of Customise Home |
 | Icon | Icon picker; OK chooses and returns |

@@ -7,12 +7,12 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
+import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
@@ -158,10 +158,8 @@ public final class PreviewLibraryScan
             return;
         IntentFilter filter = new IntentFilter(app.getPackageName() + ".SCAN_LIFECYCLE");
         filter.addAction(app.getPackageName() + ".LOCAL_IMPORT_LIFECYCLE");
-        if (Build.VERSION.SDK_INT >= 33)
-            app.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        else
-            app.registerReceiver(receiver, filter);
+        // R334: below Android 13 a plain registerReceiver hears every other app too.
+        ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     public static synchronized void request(Context context)

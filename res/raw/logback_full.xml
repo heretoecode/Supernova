@@ -129,8 +129,6 @@
     <logger name="com.archos.mediacenter.utils.trakt.Trakt" level="INFO"/>
     <logger name="com.archos.mediacenter.utils.trakt.TraktService" level="INFO"/>
     <logger name="com.archos.mediacenter.utils.trakt.TraktAPI" level="INFO"/>
-    <logger name="com.archos.mediacenter.video.utils.oauth.OAuthDialog" level="INFO"/>
-    <logger name="com.archos.mediacenter.video.utils.TraktSigninDialogPreference" level="INFO"/>
 
     <!-- Debug scraper -->
     <logger name="com.archos.mediascraper.Scraper" level="INFO"/>

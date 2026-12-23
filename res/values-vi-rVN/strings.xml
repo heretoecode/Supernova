@@ -35,7 +35,6 @@
     <string name="play_from_beginning">Phát từ đầu</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">Nguồn</string>
     <!-- Infos dialog tabs -->
@@ -302,7 +301,6 @@
     <string name="yes">Đồng ý</string>
     <string name="no">Không</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Chọn băng hình</string>
     <!-- Archos File Info -->
     <string name="notification_mode">Thông báo</string>
     <string name="notifications_all">Tất cả thông báo</string>
@@ -424,11 +422,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">Đăng nhập</string>
     <string name="trakt_signin_summary_logged_error">Lỗi xác thực</string>
     <string name="trakt_signin_summary">Chưa đăng nhập</string>
-    <string name="trakt_relog_description">Phát hiện một sự cố với Trakt và thông tin xác thực phải được đặt lại, vui lòng đăng nhập lại.</string>
-    <string name="trakt_signin_dialog_title">Đăng nhập</string>
     <string name="trakt_signin_title">Đăng Nhập</string>
     <string name="trakt_wipe_title">Đăng xuất khỏi Trakt.tv</string>
     <string name="trakt_live_scrobbling_title">Scrobbler trực tiếp</string>

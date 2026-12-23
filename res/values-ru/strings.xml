@@ -35,7 +35,6 @@
     <string name="play_from_beginning">Смотреть с начала</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet"> АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">Источники</string>
     <!-- Infos dialog tabs -->
@@ -330,7 +329,6 @@
     <string name="yes">Да</string>
     <string name="no">Нет</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Выбрать видео</string>
     <!-- Archos File Info -->
     <string name="notification_mode">Уведомления</string>
     <string name="notifications_all">Все уведомления</string>
@@ -477,11 +475,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">Войти</string>
     <string name="trakt_signin_summary_logged_error">Ошибка аутентификации</string>
     <string name="trakt_signin_summary">Вход не выполнен</string>
-    <string name="trakt_relog_description">Обнаружена проблема с Trakt и учетные данные должны быть сброшены. Пожалуйста, войдите снова.</string>
-    <string name="trakt_signin_dialog_title">Войти</string>
     <string name="trakt_signin_title">Войти</string>
     <string name="trakt_wipe_title">Выйти из Trakt.tv</string>
     <string name="trakt_live_scrobbling_title">Скробблер</string>

@@ -35,7 +35,6 @@
     <string name="play_from_beginning">Відтворити з початку</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">Джерела</string>
     <!-- Infos dialog tabs -->
@@ -326,7 +325,6 @@
     <string name="yes">Так</string>
     <string name="no">Ні</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Вибрати відео</string>
     <!-- Archos File Info -->
     <string name="notification_mode">Сповіщення</string>
     <string name="notifications_all">Усі сповіщення</string>
@@ -471,11 +469,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt</string>
-    <string name="trakt_signin">Увійти</string>
     <string name="trakt_signin_summary_logged_error">Помилка автентифікації</string>
     <string name="trakt_signin_summary">Вхід не виконано</string>
-    <string name="trakt_relog_description">Виявлено проблему з Trakt і облікові дані потрібно скинути. Будь ласка, увійдіть знову.</string>
-    <string name="trakt_signin_dialog_title">Увійти</string>
     <string name="trakt_signin_title">Увійти</string>
     <string name="trakt_wipe_title">Вийти з Trakt.tv</string>
     <string name="trakt_live_scrobbling_title">Скроблер</string>
@@ -488,15 +483,7 @@
     <string name="trakt_force_pull_title">Примусово повторно імпортувати дані з Trakt</string>
     <string name="trakt_force_pull_summary">Одноразово імпортувати з Trakt статус перегляду та позиції продовження перегляду</string>
     <string name="trakt_toast_syncing">Синхронізація з Trakt&#8230;</string>
-    <string name="trakt_device_auth_step1">1. На телефоні або комп’ютері перейдіть за адресою:</string>
-    <string name="trakt_device_auth_step2">2. Введіть цей код:</string>
-    <string name="trakt_device_auth_waiting">Очікування авторизації…</string>
-    <string name="trakt_device_auth_success">Під\'єднано успішно!</string>
-    <string name="trakt_device_auth_error">Помилка автентифікації. Спробуйте ще раз.</string>
-    <string name="trakt_device_auth_invalid_code">Не вдалося отримати коректний код пристрою від Trakt. Спробуйте ще раз.</string>
-    <string name="trakt_device_auth_timeout">Термін дії коду закінчився. Спробуйте ще раз.</string>
     <string name="trakt_account_locked">Обліковий запис Trakt заблоковано. Розблокуйте його на trakt.tv або спробуйте пізніше.</string>
-    <string name="connect_trakt">Під’єднатися до Trakt</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">Приватний режим</string>
     <string name="private_mode_description">Під час приватного режиму, наступні функції вимкнено:

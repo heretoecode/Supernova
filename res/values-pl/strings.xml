@@ -35,7 +35,6 @@
     <string name="play_from_beginning">Odtwórz od początku</string>
     <!-- Dialog box button -->
     <!--The fast scroll thumb will show one character from this string depending on the position in the list -->
-    <string name="fast_scroll_alphabet">\u0020AĄBCĆDEĘFGHIJKLŁMNŃOÓPQRSŚTUVWXYZŹŻ</string>
     <!-- The string used in file/folder infos dialog. -->
     <string name="video_sources">Źródła</string>
     <!-- Infos dialog tabs -->
@@ -348,7 +347,6 @@
     <string name="yes">Tak</string>
     <string name="no">Nie</string>
     <!--  Title of the video picker activity. -->
-    <string name="video_picker_title">Wybierz film wideo</string>
     <!-- Archos File Info -->
     <string name="notification_mode">Powiadomienia</string>
     <string name="notifications_all">Wszystkie powiadomienia</string>
@@ -499,11 +497,8 @@
     <string name="codepage_extra_1257">(CP1257)</string>
     <string name="codepage_extra_1258">(CP1258)</string>
     <string name="category_trakt">Trakt.tv</string>
-    <string name="trakt_signin">Zaloguj się</string>
     <string name="trakt_signin_summary_logged_error">Błąd uwierzytelniania</string>
     <string name="trakt_signin_summary">Nie zalogowano</string>
-    <string name="trakt_relog_description">Wykryto problem z Trakt i dane logowania muszą zostać zresetowane. Zaloguj się ponownie.</string>
-    <string name="trakt_signin_dialog_title">Zaloguj się</string>
     <string name="trakt_signin_title">Zaloguj się</string>
     <string name="trakt_wipe_title">Wyloguj się z Trakt.tv</string>
     <string name="trakt_live_scrobbling_title">Synchronizuj z Trakt.tv</string>
@@ -516,16 +511,7 @@
     <string name="trakt_force_pull_title">Wymuś ponowny import z Trakt.tv</string>
     <string name="trakt_force_pull_summary">Jednorazowy import danych z Trakt.tv</string>
     <string name="trakt_toast_syncing">Synchronizowanie z Trakt&#8230;</string>
-    <string name="trakt_device_auth_step1">1. Na telefonie lub komputerze przejdź do:</string>
-    <string name="trakt_device_auth_step2">2. Wprowadź ten kod:</string>
-    <string name="trakt_device_auth_waiting">Oczekiwanie na autoryzację…</string>
-    <string name="trakt_device_auth_success">Połączenie udane!</string>
-    <string name="trakt_device_auth_error">Uwierzytelnianie nieudane. Spróbuj ponownie.</string>
-    <string name="trakt_device_auth_invalid_code">Nie udało się uzyskać poprawnego kodu urządzenia z Trakt. Spróbuj ponownie.</string>
-    <string name="trakt_device_auth_timeout">Kod wygasł. Spróbuj ponownie.</string>
     <string name="trakt_account_locked">Konto Trakt zablokowane. Odblokuj na Trakt.tv lub spróbuj później.</string>
-    <string name="trakt_social_signin_unsupported">Logowanie za pomocą Google/Facebook/Apple nie jest obsługiwane. Zaloguj się za pomocą nazwy użytkownika i hasła z Trakt.</string>
-    <string name="connect_trakt">Połącz z Trakt.tv</string>
     <string name="trakt_sync_status_never">Jeszcze nie zsynchronizowano</string>
     <string name="trakt_sync_status_ok">Zsynchronizowano: %1$s temu</string>
     <string name="trakt_sync_status_ok_skipped">Zsynchronizowano: %1$s temu · %2$d wideo oczekujące (nieznany czas trwania)</string>
