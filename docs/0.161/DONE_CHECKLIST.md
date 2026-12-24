@@ -193,9 +193,9 @@ GitHub issues #134 to #171 and #189, one each.
 | R338 — A file's whole name goes from the diagnostics report, spaces, quotes and all, and so do your own servers' names; the reason stays. The screen goes on naming them | `ShownNameTest.theScreenSaysTheNameYouGave`, `ShownNameTest.neverALogin`, `R33ScanButtonTest.stepsNameTheSourceThenTheFolder`, `DiagnosticRedactorTest.aFilesWholeNameGoesAndTheReasonStays`, `DiagnosticRedactorTest.aPathInQuotesOrBracketsGoesToo`, `DiagnosticRedactorTest.yourOwnServersAreNotNamed`, `DiagnosticRedactorTest.whatOnlyLooksLikeAPathStays`, `DiagnosticRedactorTest.aLongLineOfPathsIsReadOnce` | — | not proven (a behaviour, no picture; tested) |
 | R356 — Streaming answers written early are not written again a moment later; the test that failed for it on a slow machine can't | `StreamingSweepCalmTest.aWriteMadeEarlyTakesTheBookedOnesPlace`, `StreamingSweepCalmTest.manyAnswersAreWrittenInOneBatch` | — | not proven (a behaviour, no picture; tested) |
 
-## 9. Found by the deep audit, fixed in 0.161.1 (R339 to R405; R356 is in 0.161)
+## 9. Found by the deep audit, fixed in 0.161.1 (R339 to R406; R356 is in 0.161)
 
-GitHub issues #172 to #188, #190 and #192 to #239, one each. The last column says what each test did on the code before its fix, and
+GitHub issues #172 to #188, #190 and #192 to #240, one each. The last column says what each test did on the code before its fix, and
 what has not been seen yet: some tests only guard what already worked, and some test a piece that was not there before.
 
 | Item | Test | Render | Status |
@@ -248,3 +248,4 @@ what has not been seen yet: some tests only guard what already worked, and some 
 | R402 — An episode's menu as `details-v3/tv/17`, with Mark earlier episodes as watched | `MarkingWatchedTest.anEpisodesMenuReadsAsApproved`, `MarkingWatchedTest.theEarlierEpisodesAreMarkedTogether` | — | not proven (no picture; the first failed before the fix, the second tests the new row) |
 | R403, R404 — Marking never waits for a scan, and a show that is reset starts at its beginning | `MarkingWatchedTest.aScanThatIsWritingDoesNotHoldThePage`, `MarkingWatchedTest.aResetShowStartsFromItsBeginning` | — | not proven (no picture; both failed before the fix) |
 | **R405 — Your own pictures beside a video stay** (MediaLib `OwnPicturesStayTest`) | — | — | not proven (tested in the library itself, where both its tests failed before the fix) |
+| **R406 — Search keeps the remote where it is when the streaming services answer** | `Review0158cSearchTest#theRemoteStaysOnItsResultWhenTheServicesAnswer` | — | not proven (the timing of real services is the Shield's) |

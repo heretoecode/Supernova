@@ -33,7 +33,7 @@
       "The remote stays where it was, also when Android had ended the page meanwhile",
       "Remove from library has its Undo here too, and takes every copy",
       "### Search",
-      "The remote goes to the results after a genre, a person or a recent search",
+      "The remote goes to the results after a genre, a person or a recent search, and stays there",
       "Fix match forgives a wrong letter, takes TVDB and Trakt numbers, and keeps users and tags",
       "### Player",
       "A ring turns while the film waits for the network",

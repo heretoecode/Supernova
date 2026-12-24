@@ -5,8 +5,8 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 
 ## In numbers (24 Dec 2026)
 
-- **104 faults found**, each with its own issue (R301 to R405, bar R326, which 0.160.6 already had).
-- **38 fixed in 0.161**, **65 fixed in 0.161.1**, 1 not built (R378, #212: a piece of design work).
+- **105 faults found**, each with its own issue (R301 to R406, bar R326, which 0.160.6 already had).
+- **38 fixed in 0.161**, **66 fixed in 0.161.1**, 1 not built (R378, #212: a piece of design work).
 - **5 of 21 checks finished:** 6, 9, 10, 17 and 20.
 - **Running: check 2** (reading, while 0.161.1 is tested). The rest follow **one at a time, in the order below**.
 

@@ -207,6 +207,44 @@ public class Review0158cSearchTest
         }
     }
 
+    /** R406: the services answer a moment after the library, when the remote is already on a result. */
+    @Test
+    public void theRemoteStaysOnItsResultWhenTheServicesAnswer() throws Exception
+    {
+        ActivityController<TopNavigationTest.Host> host =
+            Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
+        try
+        {
+            PreviewSearch search = new PreviewSearch(host.get(), 0, null);
+            TopNavigation nav = new TopNavigation(host.get(), search, n -> { }, () -> true);
+            nav.selectTab(5);
+            host.get().setContentView(nav);
+            for (boolean reached : new boolean[] {true, false})
+            {
+                PreviewSearchTestAccess.results(search, "har", Arrays.asList(
+                    movie(11, "Harbour Lights", 2019, 0, false), movie(12, "Harvest", 2021, 0, false),
+                    movie(13, "Hartland", 2022, 0, false)), null);
+                PreviewSearchTestAccess.loading(search, "Stream more from the world of Harbour Lights");
+                Review0158Fixture.settle(nav);
+                assertTrue(rowFor(search, "Harvest").requestFocus());
+
+                PreviewSearchTestAccess.answered(search, reached);
+                for (int i = 0; i < 100 && Review0158Fixture.anyText(search, "Looking on your services") != null; i++)
+                {
+                    Thread.sleep(10);
+                    Review0158Fixture.settle(nav);
+                }
+                assertNull("answered", Review0158Fixture.anyText(search, "Looking on your services"));
+
+                assertTrue("still on Harvest, answered: " + reached, rowFor(search, "Harvest").hasFocus());
+            }
+        }
+        finally
+        {
+            host.pause().stop().destroy();
+        }
+    }
+
     @Test
     public void wordsFromTheSheet()
     {

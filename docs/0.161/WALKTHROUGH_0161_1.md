@@ -31,7 +31,8 @@ down. After more than half an hour away, Supernova starts on Home.
 tabs, then leaves. An episode's own page lists its show. Switch the server off: the episodes stay, "Source offline". Hold OK
 on an episode: Mark earlier episodes as watched. Play says how much is left.
 
-**Search** — OK on a genre, a person or a recent search: the remote is on the results.
+**Search** — OK on a genre, a person or a recent search: the remote is on the results, and still there when your
+streaming services answer (#240).
 
 **Files** — leave on Transfers, press Home, come back: still on Transfers. Open a folder with hundreds of files.
 
