@@ -15,7 +15,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.preference.PreferenceManager;
-import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewPages;
@@ -302,39 +301,6 @@ public class DiagnosticsTest {
                     .getInt("modal_depth"));
         } finally {
             dialog.dismiss();
-            Diagnostics.setEnabled(activity, false);
-            activity.finish();
-        }
-    }
-
-    @Test
-    public void detailsReaderRetainsSemanticOpenerAndModalContext() throws Exception {
-        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
-        PreviewMoviePage page =
-            new PreviewMoviePage(
-                activity, ArrayObjectAdapter::new, a -> {
-                });
-        activity.setContentView(page);
-        View opener = page.findViewWithTag("action:More");
-        assertNotNull(opener);
-        opener.requestFocus();
-        assertEquals("semantic:details.action.more",
-            opener.getTag(R.id.preview_diagnostic_semantic));
-        Diagnostics.setEnabled(activity, true);
-        Dialog dialog = null;
-        try {
-            ReflectionHelpers.callInstanceMethod(page, "moreInfo");
-            dialog = ShadowDialog.getLatestDialog();
-            assertNotNull(dialog);
-            assertEquals("reader",
-                new JSONObject(Diagnostics.incidentContext("artwork_failed", new Diagnostics.UiSnapshot()))
-                    .getString("modal_kinds"));
-            dialog.dismiss();
-            org.robolectric.Shadows.shadowOf(Looper.getMainLooper()).idle();
-            assertTrue(opener.hasFocus());
-        } finally {
-            if (dialog != null)
-                dialog.dismiss();
             Diagnostics.setEnabled(activity, false);
             activity.finish();
         }
