@@ -1,12 +1,17 @@
 package com.archos.mediacenter.video.player;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -130,6 +135,47 @@ public class NetworkStreamRecovery156Test
         // Released backend errors cannot fail the replacement or initiate another reopen.
         assertTrue(player.onError(old, 1001, 1000, "late"));
         verify(player).openVideo();
+    }
+
+    /** R421: one failed opening ended the film, though its server was back seconds later. */
+    @Test public void aServerThatIsAwayForAMomentIsTriedAgainAtTheSamePlace() throws Exception
+    {
+        assertTrue(player.onError(old, 1001, 1000, "read failed"));
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        Object recovery = get(player, "networkReconnect");
+        for (int failed = 1; failed <= 3; failed++)
+        {
+            verify(player, times(failed)).openVideo();
+            IMediaPlayer another = mock(IMediaPlayer.class);
+            set(player, "mMediaPlayer", another);
+            assertTrue(player.onError(another, 1001, 1000, "still away"));
+            assertSame("the film is still awaited", recovery, get(player, "networkReconnect"));
+            assertEquals(42000, get(player, "mStopPosition"));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            verify(another).release();
+            verify(player, times(failed)).openVideo();
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(3_000));
+        }
+        verify(player, times(4)).openVideo();
+        // Leaving while it is awaited ends it
+        player.beginPlaybackExit();
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(60));
+        verify(player, times(4)).openVideo();
+    }
+
+    /** A server that says nothing at all: the opening is let go after half a minute, and the film after a minute. */
+    @Test public void theFilmIsGivenUpAfterAMinute() throws Exception
+    {
+        Player.Listener told = mock(Player.Listener.class);
+        player.setListener(told);
+        doNothing().when(player).stopPlayback();
+        assertTrue(player.onError(old, 1001, 1000, "read failed"));
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(59));
+        verify(player, times(2)).openVideo();
+        verify(told, never()).onError(anyInt(), anyInt(), any());
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+        verify(told).onError(1, 0, "Network reopen/seek timed out");
+        assertNull(get(player, "networkReconnect"));
     }
 
     @Test public void stopBeforeQueuedReopenInvalidatesRecoveryAndDoesNotRevivePlayback() throws Exception

@@ -45,7 +45,7 @@ public class P57OpenFailureTest
     @Test
     public void theReasonIsInPlainWordsNeverABareCode()
     {
-        assertEquals("The file isn't where the library expects it on the server",
+        assertEquals("the server hasn't been asked yet", "The file couldn't be read",
                      OpenFailurePanel.reason(1001, 1000, true));
         assertEquals("The file couldn't be read", OpenFailurePanel.reason(1001, 0, false));
         assertEquals("The connection to the server was lost", OpenFailurePanel.reason(1003, 1000, true));
@@ -60,7 +60,7 @@ public class P57OpenFailureTest
         activity.setContentView(screen);
         AtomicInteger tries = new AtomicInteger();
         AtomicInteger backs = new AtomicInteger();
-        OpenFailurePanel panel = new OpenFailurePanel(activity, OpenFailurePanel.reason(1001, 1000, true),
+        OpenFailurePanel panel = new OpenFailurePanel(activity, OpenFailurePanel.NOT_THERE,
                                                       tries::incrementAndGet, backs::incrementAndGet);
         screen.addView(panel, new FrameLayout.LayoutParams(-1, -1));
         panel.note("Looking for it in the connection's other folders…");

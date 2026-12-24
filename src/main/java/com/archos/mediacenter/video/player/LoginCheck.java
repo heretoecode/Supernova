@@ -5,8 +5,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 
+import com.archos.filecorelibrary.ServerAnswer;
 import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase;
 
+import com.archos.mediacenter.filecoreextension.upnp2.MetaFileFactoryWithUpnp;
+import com.archos.mediacenter.video.browser.DeleteFailure;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.files.PlaceName;
 
@@ -104,6 +107,45 @@ public final class LoginCheck
     {
         if (code != 1001)
             return;
+        Context app = player.getApplicationContext();
+        new Thread(() -> {
+            String why = why(app, address);
+            player.runOnUiThread(() -> {
+                if (shown != showing.get() || player.isFinishing())
+                    return;
+                shown.because(why);
+                if (OpenFailurePanel.NOT_THERE.equals(why))
+                    search(player, shown, address, showing, reopen);
+            });
+        }, "SupernovaFileCheck").start();
+    }
+
+    /**
+     * What the file's server says of a file that couldn't be read (R422). Only its own "no such file" says the file
+     * isn't there: before, a server that was switched off had the file blamed, and was searched for it. Not on the
+     * main thread.
+     */
+    static String why(Context context, Uri address)
+    {
+        Exception failure = null;
+        try
+        {
+            com.archos.filecorelibrary.NetworkInitialization.awaitReady(context);
+            if (MetaFileFactoryWithUpnp.getMetaFileForUrl(address) != null)
+                return OpenFailurePanel.UNREADABLE;
+        }
+        catch (Exception unanswered)
+        {
+            failure = unanswered;
+        }
+        if (DeleteFailure.alreadyGone(failure))
+            return OpenFailurePanel.NOT_THERE;
+        return ServerAnswer.unreached(failure) ? OpenFailurePanel.SERVER_LOST : OpenFailurePanel.UNREADABLE;
+    }
+
+    private static void search(Activity player, OpenFailurePanel shown, Uri address,
+                               Supplier<OpenFailurePanel> showing, Consumer<Uri> reopen)
+    {
         shown.note("Looking for it in the connection's other folders…");
         com.archos.mediacenter.video.leanback.files.SelfRepair.afterFailedOpen(player, address, found ->
             player.runOnUiThread(() -> {

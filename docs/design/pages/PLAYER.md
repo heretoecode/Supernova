@@ -95,6 +95,7 @@ up with it. Pause and Settings are 66 px small boxes, their icon and word centre
 | OK / play-pause | Pauses or plays; controls show |
 | Left / Right on the seek bar | Seeks with the preview; the loading ring in the centre while it waits |
 | (nothing pressed: the film waits for its connection, or for more of the film to come in) | The same ring, after half a second of standing still; it goes as soon as the film moves on (R352) |
+| (nothing pressed: the server goes away) | The ring for up to a minute while the film is tried again at the same place (R421), then the message with Try again and Back |
 | Settings | Playback Settings panel, focus on the open tab's first row |
 | Subtitle track / Audio track / Download subtitles | Its list on top of the panel |
 | Skip intro / credits | Jumps past it |

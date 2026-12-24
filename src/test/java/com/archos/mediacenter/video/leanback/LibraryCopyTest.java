@@ -28,6 +28,7 @@ import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.time.Duration;
@@ -145,6 +146,25 @@ public final class LibraryCopyTest
         wait = writeNow();
         assertTrue("soon when there is none: " + wait, wait <= LibraryCopy.SOON_MS);
         assertEquals("Five", kept());
+    }
+
+    /** R418: with ten thousand films, "No movies yet" stood there from a copy made before the first scan. */
+    @Test
+    public void anEmptyLibraryIsNeverKeptForTheNextStart() throws Exception
+    {
+        PreviewLibraryLoader.cached = library(film("Lantern"));
+        keepNow();
+        assertTrue(copy.exists());
+        PreviewLibraryLoader.cached = new Snapshot();
+        keepNow();
+        assertFalse("and what is no longer there isn't shown either", copy.exists());
+        try (ObjectOutputStream old = new ObjectOutputStream(new FileOutputStream(copy)))
+        {
+            old.writeObject(new Snapshot());
+        }
+        PreviewLibraryLoader.cached = null;
+        assertNull("one kept by an earlier version", PreviewLibraryLoader.readCache(app));
+        assertNull(PreviewLibraryLoader.memoryCache());
     }
 
     @Test
