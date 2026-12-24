@@ -547,3 +547,28 @@ recheck only what NOVA adds after 25 Nov (CLAUDE.md).
   1 Surprise me and Something for Tonight rows (01–03), 3 "What did they say?" (04), 4 Worth upgrading in Library Care
   (05–06, needs Radarr/Sonarr, so after Seerr), 5 Playing at its best panel (07–08). 2 (gentler HDR subtitles) is
   finer setting F15, already drawn. Waiting for the owner's look; not in any brief.
+- **23 Dec:** the owner asked for one standing guide to every mock-up folder since 21 Dec. It is a private Claude
+  artifact, "Supernova mock-ups to look at", pinned to the owner's sidebar (13 folders, 96 pictures, each with a tick
+  box). **Whenever new mock-ups go to Drive, add them to that artifact** (republish it), so the owner never has to ask
+  for the brief again.
+- **Folder go-ahead rule (owner, 23 Dec):** the pinned guide has a tick and a note box per picture. Ticked with no note =
+  approved as it is. **No change to a folder's design or code until the owner pastes that folder's "Mock-up folder
+  done … Go-ahead for this folder" block** (sent only once every picture in it is ticked). The owner works folder by
+  folder, in any order. On receiving one: write the changes into the owner notes and the page sheet, open an issue for
+  each change, and add the folder's work to the next coding brief; never act on a part-finished folder. This applies
+  to the approved folders too (already built in 0.161: their changes go into a later build).
+- **Review method changed (owner, 23 Dec, later):** the note boxes don't suit the owner (the iPhone keyboard's
+  microphone stops when they switch to Drive; the Claude app's keeps listening). So: **one folder at a time in the
+  chat.** Claude posts that folder's picture-by-picture description; the owner looks in Drive and dictates notes in
+  the chat; a folder is done when the owner says so (that is its go-ahead). The pinned guide stays as the list of
+  folders and pictures. Started with Finer settings.
+- **Review copies (owner, 23 Dec, late):** to save dictation, every mock-up folder now has annotated review copies:
+  amber numbered boxes on what is new or changed, with the numbered notes in a panel under the picture (keeps the
+  picture as large as possible). Made by the shared `redraw-0159/common.js`: each proposal folder has a `review.js`
+  (`{frame: {file, title, intro?, notes: [{find, note, box?, up?}]}}`); render with `REVIEW=1` (and `FONT_DIR` set in
+  the same shell) to write `review/<NN title> - review.png`; `DUMPTEXT=1` prints each frame's text for writing notes.
+  Drive was flattened (owner asked) into 10 folders named "<feature> - review" under the mock-ups parent, each with
+  the review copies, numbered to match the chat descriptions, and a "Clean originals (no notes)" subfolder. The old
+  dated folders (and "Fixes", whose fixes are in the current renders) were trashed. Finer settings is now 11 pictures
+  (F10, F13, F18 dropped; F26 the mixed-language show added); users and tags is one folder of 30 (folder rules and
+  groups are 19–28). New mock-ups get a `review.js` too.
