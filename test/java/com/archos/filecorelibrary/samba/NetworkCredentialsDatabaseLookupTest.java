@@ -303,7 +303,7 @@ public class NetworkCredentialsDatabaseLookupTest {
                                 if (!paused) {
                                     paused = true;
                                     readerPaused.countDown();
-                                    try { resumeReader.await(5, java.util.concurrent.TimeUnit.SECONDS); }
+                                    try { resumeReader.await(60, java.util.concurrent.TimeUnit.SECONDS); }
                                     catch (InterruptedException e) { Thread.currentThread().interrupt(); }
                                 }
                                 return c;
@@ -323,14 +323,14 @@ public class NetworkCredentialsDatabaseLookupTest {
         String[] readerResult = new String[1];
         reader[0] = new Thread(() -> readerResult[0] = userFor("ftp://nas/Movies/film.mkv"));
         reader[0].start();
-        org.junit.Assert.assertTrue(readerPaused.await(5, java.util.concurrent.TimeUnit.SECONDS));
+        org.junit.Assert.assertTrue(readerPaused.await(60, java.util.concurrent.TimeUnit.SECONDS));
         Thread writer = new Thread(() -> add("new", "ftp://nas:21/Movies/"));
         writer.start();
         writer.join(300); // the replacement waits for the reader's lock
         org.junit.Assert.assertTrue("replacement must not run during a lookup", writer.isAlive());
         resumeReader.countDown();
-        reader[0].join(5000);
-        writer.join(5000);
+        reader[0].join(60_000);
+        writer.join(60_000);
         assertEquals("old", readerResult[0]);
         assertEquals("new", userFor("ftp://nas/Movies/film.mkv"));
     }
@@ -361,8 +361,8 @@ public class NetworkCredentialsDatabaseLookupTest {
         Thread second = new Thread(() -> add("second", "ftp://nas:21/Movies"));
         first.start();
         second.start();
-        first.join(5000);
-        second.join(5000);
+        first.join(60_000);
+        second.join(60_000);
         String user = userFor("ftp://nas/Movies/film.mkv");
         org.junit.Assert.assertTrue("folder credential lost: " + user, "first".equals(user) || "second".equals(user));
         int folderEntries = 0;

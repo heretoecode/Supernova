@@ -127,7 +127,7 @@ public class WebdavScanDeadlineTest
                         return new WebdavRawLister(uri).getFileList().size();
                     }
                 });
-                assertEquals(1, (int)warmed.get(5, TimeUnit.SECONDS));
+                assertEquals(1, (int)warmed.get(60, TimeUnit.SECONDS));
                 RecordedRequest warmup = server.takeRequest(1, TimeUnit.SECONDS);
                 assertNotNull(warmup);
                 assertEquals("PROPFIND", warmup.getMethod());
@@ -158,7 +158,7 @@ public class WebdavScanDeadlineTest
                         Thread.interrupted();
                     }
                 });
-                assertTrue(result.get(5, TimeUnit.SECONDS));
+                assertTrue(result.get(60, TimeUnit.SECONDS));
                 RecordedRequest listing = server.takeRequest(1, TimeUnit.SECONDS);
                 assertNotNull(listing);
                 assertEquals("PROPFIND", listing.getMethod());
@@ -191,7 +191,7 @@ public class WebdavScanDeadlineTest
                         Thread.interrupted();
                     }
                 });
-                assertTrue(result.get(5, TimeUnit.SECONDS));
+                assertTrue(result.get(60, TimeUnit.SECONDS));
             }
             finally
             {

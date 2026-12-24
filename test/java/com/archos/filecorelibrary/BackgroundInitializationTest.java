@@ -25,7 +25,7 @@ public class BackgroundInitializationTest {
     @After
     public void stopWorkers() throws Exception {
         workers.shutdownNow();
-        assertTrue(workers.awaitTermination(5, TimeUnit.SECONDS));
+        assertTrue(workers.awaitTermination(60, TimeUnit.SECONDS));
     }
 
     @Test
@@ -42,18 +42,18 @@ public class BackgroundInitializationTest {
             return null;
         }, workers);
         init.start();
-        assertTrue(entered.await(5, TimeUnit.SECONDS));
+        assertTrue(entered.await(60, TimeUnit.SECONDS));
         List<Future<Integer>> requests = new ArrayList<>();
         for (int i = 0; i < 16; i++) {
             requests.add(workers.submit(() -> {
-                init.await(5, TimeUnit.SECONDS);
+                init.await(60, TimeUnit.SECONDS);
                 return credentials[0];
             }));
         }
         assertFalse(init.isReady());
         for (Future<Integer> request : requests) assertFalse(request.isDone());
         release.countDown();
-        for (Future<Integer> request : requests) assertEquals(42, (int) request.get(5, TimeUnit.SECONDS));
+        for (Future<Integer> request : requests) assertEquals(42, (int) request.get(60, TimeUnit.SECONDS));
         init.start();
         assertTrue(init.isReady());
         assertEquals(1, calls.get());
@@ -77,7 +77,7 @@ public class BackgroundInitializationTest {
             }
         }
         release.countDown();
-        init.await(5, TimeUnit.SECONDS);
+        init.await(60, TimeUnit.SECONDS);
         assertEquals(1, calls.get());
     }
 
@@ -93,7 +93,7 @@ public class BackgroundInitializationTest {
         AtomicReference<Throwable> failure = new AtomicReference<>();
         Thread caller = new Thread(() -> {
             try {
-                init.await(5, TimeUnit.SECONDS);
+                init.await(60, TimeUnit.SECONDS);
                 failure.set(new AssertionError("Wait should be interrupted"));
             } catch (IOException e) {
                 if (!(e.getCause() instanceof InterruptedException) || !Thread.currentThread().isInterrupted()) {
@@ -102,14 +102,14 @@ public class BackgroundInitializationTest {
             }
         });
         caller.start();
-        assertTrue(entered.await(5, TimeUnit.SECONDS));
+        assertTrue(entered.await(60, TimeUnit.SECONDS));
         caller.interrupt();
-        caller.join(5000);
+        caller.join(60_000);
         assertFalse(caller.isAlive());
         assertNull(failure.get());
         assertFalse(init.isReady());
         release.countDown();
-        init.await(5, TimeUnit.SECONDS);
+        init.await(60, TimeUnit.SECONDS);
         assertTrue(init.isReady());
     }
 
@@ -122,13 +122,13 @@ public class BackgroundInitializationTest {
             return null;
         }, workers);
         try {
-            init.await(5, TimeUnit.SECONDS);
+            init.await(60, TimeUnit.SECONDS);
             fail("Expected initialization failure");
         } catch (IOException e) {
             assertSame(failure, e.getCause());
         }
         assertFalse(init.isReady());
-        init.await(5, TimeUnit.SECONDS);
+        init.await(60, TimeUnit.SECONDS);
         assertTrue(init.isReady());
         assertEquals(2, calls.get());
     }

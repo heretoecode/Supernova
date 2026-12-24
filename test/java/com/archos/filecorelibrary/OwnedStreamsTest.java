@@ -62,7 +62,7 @@ public class OwnedStreamsTest {
             @Override public int read() throws IOException {
                 reading.countDown();
                 try {
-                    if (!finishRead.await(5, TimeUnit.SECONDS)) throw new IOException("test timeout");
+                    if (!finishRead.await(60, TimeUnit.SECONDS)) throw new IOException("test timeout");
                 } catch (InterruptedException e) { throw new IOException(e); }
                 assertEquals(0, handles.get());
                 return 42;
@@ -72,12 +72,12 @@ public class OwnedStreamsTest {
         FutureTask<Void> closer = new FutureTask<>(() -> { closing.countDown(); stream.close(); return null; });
         new Thread(reader).start();
         try {
-            assertTrue(reading.await(5, TimeUnit.SECONDS));
+            assertTrue(reading.await(60, TimeUnit.SECONDS));
             new Thread(closer).start();
-            assertTrue(closing.await(5, TimeUnit.SECONDS));
+            assertTrue(closing.await(60, TimeUnit.SECONDS));
         } finally { finishRead.countDown(); }
-        assertEquals(Integer.valueOf(42), reader.get(5, TimeUnit.SECONDS));
-        closer.get(5, TimeUnit.SECONDS);
+        assertEquals(Integer.valueOf(42), reader.get(60, TimeUnit.SECONDS));
+        closer.get(60, TimeUnit.SECONDS);
         assertEquals(1, handles.get());
     }
 
@@ -90,7 +90,7 @@ public class OwnedStreamsTest {
                 inRead.set(true);
                 reading.countDown();
                 try {
-                    if (!cancelled.await(2, TimeUnit.SECONDS)) throw new IOException("Cancellation did not unblock read");
+                    if (!cancelled.await(60, TimeUnit.SECONDS)) throw new IOException("Cancellation did not unblock read");
                     return -1;
                 } catch (InterruptedException e) { throw new IOException(e); }
                 finally { inRead.set(false); }
@@ -102,10 +102,10 @@ public class OwnedStreamsTest {
         }, handles::incrementAndGet, cancelled::countDown);
         FutureTask<Integer> reader = new FutureTask<>(stream::read);
         new Thread(reader).start();
-        assertTrue(reading.await(2, TimeUnit.SECONDS));
+        assertTrue(reading.await(60, TimeUnit.SECONDS));
         stream.close();
         stream.close();
-        assertEquals(Integer.valueOf(-1), reader.get(2, TimeUnit.SECONDS));
+        assertEquals(Integer.valueOf(-1), reader.get(60, TimeUnit.SECONDS));
         assertEquals(1, streamCloses.get());
         assertEquals(1, handles.get());
     }

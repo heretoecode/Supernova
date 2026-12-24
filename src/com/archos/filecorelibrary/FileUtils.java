@@ -428,11 +428,11 @@ public class FileUtils {
     /**
      * A file's address has no query and no fragment: a # or ? written as it stands is part of the name, and so is a
      * lone %. Read as the end of the address, "The Crossing#2.mkv" is something else: "The Crossing". Given back as a
-     * folder's listing spells it (0.161.1, R391).
+     * folder's listing spells it (0.161.1, R391). A web page's address is the one kind that does have them.
      */
     public static Uri wholeAddress(Uri uri) {
-        if (uri == null)
-            return null;
+        if (uri == null || "http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()))
+            return uri;
         String text = uri.toString();
         if (text.indexOf('#') < 0 && text.indexOf('?') < 0 && !INVALID_PERCENT_ENCODING.matcher(text).find())
             return uri;

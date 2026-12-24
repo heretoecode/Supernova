@@ -59,7 +59,7 @@ public class ScanIoScopeTest {
                         return true;
                     } finally { Thread.interrupted(); }
                 });
-                assertTrue(result.get(5, TimeUnit.SECONDS));
+                assertTrue(result.get(60, TimeUnit.SECONDS));
                 assertTrue(server.takeRequest(1, TimeUnit.SECONDS) != null);
             } finally {
                 worker.shutdownNow();

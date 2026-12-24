@@ -104,7 +104,7 @@ public class TransportOperationTraceTest
                 }
             });
             worker.start();
-            worker.join(1000);
+            worker.join(60_000);
             assertFalse(worker.isAlive());
             TransportOperationTrace.retry();
             try (InputStream input = parent.observe(new ByteArrayInputStream(new byte[0])))

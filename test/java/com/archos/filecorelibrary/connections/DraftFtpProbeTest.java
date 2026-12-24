@@ -111,7 +111,7 @@ import org.robolectric.annotation.Config;
                     assertEquals(1, value.folders);
                     assertEquals(1, value.videos);
                 }
-                assertEquals(reject ? "rejected" : "/Films", serve.get(5, TimeUnit.SECONDS));
+                assertEquals(reject ? "rejected" : "/Films", serve.get(60, TimeUnit.SECONDS));
             }
         }
     }

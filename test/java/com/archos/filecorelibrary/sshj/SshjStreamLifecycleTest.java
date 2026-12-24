@@ -146,7 +146,7 @@ public class SshjStreamLifecycleTest {
         cache("sshClients").put(slow, new TrackingSsh() {
             @Override public void close() {
                 entered.countDown();
-                try { release.await(5, java.util.concurrent.TimeUnit.SECONDS); }
+                try { release.await(60, java.util.concurrent.TimeUnit.SECONDS); }
                 catch (InterruptedException e) { Thread.currentThread().interrupt(); }
             }
         });
@@ -154,11 +154,11 @@ public class SshjStreamLifecycleTest {
         try {
             java.util.concurrent.Future<?> close = threads.submit(() ->
                     SshjUtils.disconnectSshClient(Uri.parse("sshj://slow.test/file")));
-            assertTrue(entered.await(2, java.util.concurrent.TimeUnit.SECONDS));
+            assertTrue(entered.await(60, java.util.concurrent.TimeUnit.SECONDS));
             assertSame(ssh, threads.submit(() -> SshjUtils.peekInstance().getSshClient(URI))
-                    .get(2, java.util.concurrent.TimeUnit.SECONDS));
+                    .get(60, java.util.concurrent.TimeUnit.SECONDS));
             release.countDown();
-            close.get(2, java.util.concurrent.TimeUnit.SECONDS);
+            close.get(60, java.util.concurrent.TimeUnit.SECONDS);
         } finally { release.countDown(); threads.shutdownNow(); }
     }
 

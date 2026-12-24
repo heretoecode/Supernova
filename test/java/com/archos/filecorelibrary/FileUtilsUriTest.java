@@ -205,4 +205,13 @@ public class FileUtilsUriTest {
         Uri smbUri = Uri.parse("smb://server/share/dir/%23Alive.mkv");
         assertEquals("#Alive.mkv", FileUtils.getName(smbUri));
     }
+
+    /** On a share a ? belongs to the name; a web address keeps its question as one. */
+    @Test
+    public void onlyAWebAddressHasAQuestion() {
+        Uri web = Uri.parse("https://host.example/films/one.m3u8?token=made-up#part");
+        assertEquals(web, FileUtils.wholeAddress(web));
+        assertEquals("smb://nas/films/Who%3F%231.mkv",
+            FileUtils.wholeAddress(Uri.parse("smb://nas/films/Who?#1.mkv")).toString());
+    }
 }

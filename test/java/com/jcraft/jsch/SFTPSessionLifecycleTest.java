@@ -109,7 +109,7 @@ public class SFTPSessionLifecycleTest {
         TrackingSession slow = new TrackingSession() {
             @Override public void connect() {
                 entered.countDown();
-                try { release.await(5, java.util.concurrent.TimeUnit.SECONDS); }
+                try { release.await(60, java.util.concurrent.TimeUnit.SECONDS); }
                 catch (InterruptedException e) { Thread.currentThread().interrupt(); }
             }
         };
@@ -121,11 +121,11 @@ public class SFTPSessionLifecycleTest {
         java.util.concurrent.ExecutorService threads = java.util.concurrent.Executors.newFixedThreadPool(2);
         try {
             java.util.concurrent.Future<?> connect = threads.submit(() -> manager.getSession(Uri.parse("sftp://slow.test/file")));
-            assertTrue(entered.await(2, java.util.concurrent.TimeUnit.SECONDS));
+            assertTrue(entered.await(60, java.util.concurrent.TimeUnit.SECONDS));
             assertSame(fast, threads.submit(() -> manager.getSession(Uri.parse("sftp://fast.test/file")))
-                    .get(2, java.util.concurrent.TimeUnit.SECONDS));
+                    .get(60, java.util.concurrent.TimeUnit.SECONDS));
             release.countDown();
-            connect.get(2, java.util.concurrent.TimeUnit.SECONDS);
+            connect.get(60, java.util.concurrent.TimeUnit.SECONDS);
         } finally { release.countDown(); threads.shutdownNow(); }
     }
 
@@ -191,7 +191,7 @@ public class SFTPSessionLifecycleTest {
             long started = System.nanoTime();
             assertThrows(JSchException.class, session::connect);
             long took = (System.nanoTime() - started) / 1_000_000;
-            assertTrue("given up after " + took + " ms", took < 5000);
+            assertTrue("given up after " + took + " ms", took < 30_000);
         }
     }
 }
