@@ -199,16 +199,16 @@
    {
     "state": "Delete: one file",
     "picture": "0158c-delete-01-one-file",
-    "sha256": "b24a6a54d088fd67a7d531ea4127a7295c8b96b067de57191b1228bf3e616890",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "c13f732cfdc98887f57758a5a29346b4d85cbefefbe03af7a7b54e44452f0945",
+    "approved": "24 Dec 2026",
+    "why": "R398: the warning as approved in details-v3/tv/21"
    },
    {
     "state": "Delete: Delete focused",
     "picture": "0158c-delete-02-delete-focused",
-    "sha256": "a93fa6bafd233ba00c1ef6f7d34d128d4ce1e89a334a077c8550f7e54c8be9c7",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "580a86ff617852dbdc00714eb4432daa3f1dfbaa7b7b9a743c0486423425b9eb",
+    "approved": "24 Dec 2026",
+    "why": "R398: the warning as approved in details-v3/tv/21"
    },
    {
     "state": "Delete: several versions",
@@ -285,16 +285,16 @@
    {
     "state": "A season's episodes",
     "picture": "dt3-season-episodes",
-    "sha256": "23ec9ab95d82a2c25e3726668c24ac0d22463a334ad1293dab13a7db0167f681",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "fd3e9458a916b34fcdf3dbfe9e83b53f9031bd746df36348d315b3e334d5f74c",
+    "approved": "24 Dec 2026",
+    "why": "R401: the facts line as approved: white, and seasons and episodes in small letters"
    },
    {
     "state": "A show's episodes",
     "picture": "dt3-show-episodes",
-    "sha256": "11dc38e18f20c42f0f4427a8213155424a58e3d9a652644e2fbfe6a0393355a3",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "e8419e21e23459e4702648a112dfd2401a4aa5b97d355c82d70df34cc618d467",
+    "approved": "24 Dec 2026",
+    "why": "R401: the facts line as approved: white, and seasons and episodes in small letters"
    },
    {
     "state": "The Details tab's columns",
@@ -306,51 +306,51 @@
    {
     "state": "The More menu",
     "picture": "01572-details-01-more-menu",
-    "sha256": "17b98b433601da122766ac51b975b72c5300fab5d6ef7c5fab1f3bdf8ff952da",
-    "approved": "23 Dec 2026",
-    "why": "0.161, #105 users and tags: Tags and Select titles in the menu"
+    "sha256": "0757a4d73be7a268c89808802624feb7a314e37efc9a5906c688c1de8e8c76be",
+    "approved": "24 Dec 2026",
+    "why": "R373: Resume says how much is left"
    },
    {
     "state": "The full description",
     "picture": "01572-details-02-full-description",
-    "sha256": "d411d29f25419dee550d81eae072928ca1ef32cb4dc6ee2c0117644b7665a77e",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "5677d794bd7dccb9279e048262fffc1aa5c6267db8764cebff445a074ada1dbb",
+    "approved": "24 Dec 2026",
+    "why": "R373: Resume says how much is left"
    },
    {
     "state": "TMDb's page",
     "picture": "01572-details-03-tmdb-page",
-    "sha256": "88d68d35dd3f2e02285d2d7755980f0eba52fc830d4f3d9b599060f7bb0a6622",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "be22c3fc2dbca37f7c386aacc5a2630caca30e68d6c08768582728acfa3a94e1",
+    "approved": "24 Dec 2026",
+    "why": "R373: Resume says how much is left"
    },
    {
     "state": "Artwork",
     "picture": "01572-details-04-artwork-panel",
-    "sha256": "274c6f89257cc423bd23cad3497466c25af22899c690bd9d69d70b1a1dc5ddd3",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "971d2448e5ff3b9db0a335b7c601f25e4f53d5dbd2ce50e40025ce893bbca51f",
+    "approved": "24 Dec 2026",
+    "why": "R373: Resume says how much is left"
    },
    {
     "state": "Subtitles",
     "picture": "01572-details-05-subtitles-panel",
-    "sha256": "1d213daf0639a2db4902643c983ccd577a3ddf29317e204632d667f1e32728e3",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "9f02371d632379151475dd043dc4bf0a63d5f95811f6a47803dffc30ba7fcc18",
+    "approved": "24 Dec 2026",
+    "why": "R373: Resume says how much is left"
    },
    {
     "state": "An episode, spoilers hidden",
     "picture": "hide-spoilers-episode-page",
-    "sha256": "eabdf3065c18babdc3b67d4ed990a70dda55eb48074c7d49df1cec1931eb5efb",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "44392e3169d8e3dbed5e89306eeea6dd3e1c4dae5e548922036b783748dab99f",
+    "approved": "24 Dec 2026",
+    "why": "R387: an episode's page has its show's episodes"
    },
    {
     "state": "An episode",
     "picture": "hide-spoilers-off-episode-page",
-    "sha256": "d976a8fe9006f6f0073a0465b84a3810a9a15d176090f02dcf868023b9678a67",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "e309b9776991e0179aa8a7fefbce4197c14c83b49916f9a6c5e7f1f4788156e6",
+    "approved": "24 Dec 2026",
+    "why": "R387: an episode's page has its show's episodes"
    },
    {
     "state": "Fix match: a film",
@@ -406,9 +406,9 @@
    {
     "state": "History cleared, with Undo",
     "picture": "0158-search-03-cleared-with-undo",
-    "sha256": "0944b324f875fea6722ba9392154b2fd39e12aef4247787ba8af659348d3e5cc",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "642b3889ebc7259adc9b7d0790f4d8194726b094bae5ad0ec35181bd6d5cd048",
+    "approved": "24 Dec 2026",
+    "why": "R376: every Undo notice in its one form, waiting for you"
    },
    {
     "state": "A genre focused",
@@ -420,16 +420,16 @@
    {
     "state": "Results",
     "picture": "0158c-search-05-results-badges",
-    "sha256": "a9a14e85e542465ef5b2a0a27e4b9b941248288cfc6fc3e76e348c46df8596e4",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "c10509f7591eb3faea1ea008003b9d516f1e78596255f381f31ec3e25a0ae319",
+    "approved": "24 Dec 2026",
+    "why": "R342, R406: the remote goes to the results and stays there"
    },
    {
     "state": "Looking on streaming services",
     "picture": "0158c-search-06-streaming-loading",
-    "sha256": "a87bf4ba89cf2659ffa25db7f494411b65fae884c71cdc9b30e0c4761b2f55e0",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "87afae08bc17f7fdc9a72b84d2419f4d283d6e9c17c5dfaf25b2839d1c65e79f",
+    "approved": "24 Dec 2026",
+    "why": "R342, R406: the remote goes to the results and stays there"
    },
    {
     "state": "A result's long-press menu",
@@ -1211,9 +1211,9 @@
    {
     "state": "The notice",
     "picture": "transfers-02-notice",
-    "sha256": "5334c5f0e26bb37e77b0de4b0869a0a7c11660c989bde2be320cc1bd8934a86f",
-    "approved": "23 Dec 2026",
-    "why": "#106 Media Transfers, beside its mock-up"
+    "sha256": "2d2b10de81b3a1410a190c676e7a60a7981e23e676ce257ab92cbb50c78c353f",
+    "approved": "24 Dec 2026",
+    "why": "The one notice every Undo has now: its ending is a piece of its own, half a pixel further on"
    },
    {
     "state": "The tab",
@@ -1275,9 +1275,9 @@
    {
     "state": "Details: Bring new episodes",
     "picture": "transfers-07-details-more",
-    "sha256": "9fe43df9e066133310d096fd5090769d39da08ac0584a49b954ed647442e6bc2",
-    "approved": "23 Dec 2026",
-    "why": "#106 Media Transfers, beside its mock-up"
+    "sha256": "3cb264ecdde56e640c42ab08e634b740e70bdb08fcf7b1de776fc8cfb04385a8",
+    "approved": "24 Dec 2026",
+    "why": "R364: a show opens on Episodes, as its sheet says"
    }
   ],
   "USERS_TAGS": [
