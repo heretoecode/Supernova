@@ -1,8 +1,12 @@
 {
-  "request": 26,
-  "note": "The bad-connection check again: its emulator never started in run 51290348758 (same APK)",
+  "request": 27,
+  "note": "0.161.2 so far: the bad line, no network, every row, cut off at work, a big library",
   "checks": [
-    "poor"
+    "poor",
+    "offline",
+    "explore",
+    "cuts",
+    "big"
   ],
   "gpus": [
     "swangle_indirect"
@@ -12,6 +16,5 @@
   ],
   "old_run": 51247607020,
   "hours": 4,
-  "minutes": 60,
-  "apk_run": "51290348758"
+  "minutes": 60
 }
