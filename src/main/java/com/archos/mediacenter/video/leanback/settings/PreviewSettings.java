@@ -258,7 +258,7 @@ public final class PreviewSettings {
             new String[] {
                 "always_leanback_on_tv_key", "reset_last_played_row", "reset_last_played_section",
                 "preferences_movie_sort_order", "preferences_tv_show_sort_order", "preferences_animes_sort_order",
-                "smart_recently_rows", "separate_anime_movie_show", "show_last_added_row",
+                "separate_anime_movie_show", "show_last_added_row",
                 "show_last_played_row", "show_watching_up_next_row", "show_all_movies_row", "show_all_tv_shows_row",
                 "show_all_animes_row", "show_documentaries", "hide_trailer_row", "show_by_rating"
             }) {
@@ -577,7 +577,7 @@ public final class PreviewSettings {
             })
                 move(root, categories.get("Playback"), key);
             for (String key : new String[] {
-                 "hide_watched", "sort_ignore_articles", "preference_display_all_files", "pref_create_remote_thumbs"
+                 "sort_ignore_articles", "preference_display_all_files", "pref_create_remote_thumbs"
             })
                 move(root, categories.get("Library"), key);
             PreferenceCategory advanced = categories.get("Advanced");
@@ -799,7 +799,7 @@ public final class PreviewSettings {
 
     public static void auditPresentation(PreferenceGroup root) {
         for (String key : new String[] {
-            "smart_recently_rows", "separate_anime_movie_show", "show_last_added_row",
+            "separate_anime_movie_show", "show_last_added_row",
                  "show_last_played_row", "show_watching_up_next_row", "show_all_movies_row", "show_all_tv_shows_row",
                  "show_all_animes_row", "show_documentaries", "hide_trailer_row", "show_by_rating"
         }) {

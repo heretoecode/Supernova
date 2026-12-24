@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.leanback.HideSpoilers;
+import com.archos.mediacenter.video.leanback.LibraryHealth;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewFocusRecycler;
 import com.archos.mediacenter.video.leanback.PreviewSeriesJourney;
@@ -55,7 +56,7 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler
     /** The season this row lists. */
     final int season;
     private final Activity activity;
-    /** P3: the available copies of an episode. */
+    /** P3: the copies of an episode. */
     private final Function<Episode, List<Episode>> copies;
     private final List<Episode> episodes = new ArrayList<>();
     /** Null when no season's card leads the row. */
@@ -316,9 +317,11 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler
     private void episode(PreviewLandscapeCard shown, Episode episode)
     {
         String length = episode.getDurationMs() > 0 ? TitleBlockLine.minutes(episode.getDurationMs()) + " min" : "";
+        LibraryHealth.State state = LibraryHealth.state(activity, episode);
         Uri still = episode.getPictureUri();
         shown.bind(episode.getEpisodeNumber() + " · " + episode.getEpisodeName(),
-                   length + (PreviewSeriesJourney.completed(episode) ? " · Watched" : ""),
+                   state != LibraryHealth.State.AVAILABLE ? LibraryHealth.message(state)
+                   : length + (PreviewSeriesJourney.completed(episode) ? " · Watched" : ""),
                    still != null ? still : episode.getPreviewBackdrop(), true, episode.getId(), "details.episodes",
                    "episode_still", still != null && HideSpoilers.hides(activity, episode));
         shown.progress.setProgress(PreviewCardPresenter.progress(episode.getResumeMs(), episode.getDurationMs()));

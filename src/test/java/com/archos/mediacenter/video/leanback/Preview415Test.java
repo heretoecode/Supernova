@@ -92,12 +92,12 @@ public class Preview415Test {
             assertEquals(2,cursor.getCount());while(cursor.moveToNext())assertEquals(cursor.getLong(0)==selected?0:1,cursor.getInt(5));
         }
     }
-    @Test public void modernLibraryPreferencesReachFilterAndTitleSort(){
+    @Test public void modernLibraryPreferencesReachTheTitleSort(){
         Context context=RuntimeEnvironment.getApplication();SharedPreferences prefs=PreferenceManager.getDefaultSharedPreferences(context);
         Entry entry=new Entry(movie(9,1920,PlayerActivity.LAST_POSITION_END),0,0,"");entry.sortTitle="Film, The";
-        prefs.edit().putBoolean("sort_ignore_articles",true).putBoolean("hide_watched",true).commit();
-        assertEquals("Film, The",PreviewPages.titleForSort(context,entry));assertTrue(PreviewPages.hiddenByWatchedPreference(context,entry));
-        prefs.edit().putBoolean("sort_ignore_articles",false).putBoolean("hide_watched",false).commit();
-        assertEquals("Film",PreviewPages.titleForSort(context,entry));assertFalse(PreviewPages.hiddenByWatchedPreference(context,entry));
+        prefs.edit().putBoolean("sort_ignore_articles",true).commit();
+        assertEquals("Film, The",PreviewPages.titleForSort(context,entry));
+        prefs.edit().putBoolean("sort_ignore_articles",false).commit();
+        assertEquals("Film",PreviewPages.titleForSort(context,entry));
     }
 }

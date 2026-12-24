@@ -1358,7 +1358,7 @@ public final class PreviewSearch extends LinearLayout {
         CancellationSignal signal = new CancellationSignal();
         cancellation = signal;
         Context app = activity.getApplicationContext();
-        LibraryRead series = LibraryRows.shows(activity, false);
+        LibraryRead series = LibraryRows.shows(activity);
         worker.execute(() -> {
             try {
                 searchLibrary(value, request, operation, started, uri, projection, extra, selection, args, sort,

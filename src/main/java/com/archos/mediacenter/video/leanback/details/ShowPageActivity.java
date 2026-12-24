@@ -5,8 +5,8 @@ import android.view.KeyEvent;
 
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.data.LibraryNews;
 import com.archos.mediacenter.video.leanback.LeanbackActivity;
+import com.archos.mediacenter.video.leanback.PageBack;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.leanback.PreviewNotice;
@@ -18,7 +18,6 @@ import com.archos.mediacenter.video.utils.PlayUtils;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * What a show's page and a season's page have in common (DETAILS.md): the shared Details Card over the show's own
@@ -30,11 +29,7 @@ abstract class ShowPageActivity extends LeanbackActivity
     final ExecutorService worker = Executors.newSingleThreadExecutor();
     /** The whole library, for More Like This: a long read, which nothing else has to wait for. */
     private final ExecutorService library = Executors.newSingleThreadExecutor();
-    /** A reading is asked for that hasn't begun: it will see everything that changes until it does. */
-    private final AtomicBoolean asked = new AtomicBoolean();
-    private LibraryNews news;
-    private long show;
-    private int season;
+    private ShowReading reading;
     PreviewMoviePage page;
     /** What is on the page; null until something is. */
     ShowFiles shown;
@@ -57,19 +52,18 @@ abstract class ShowPageActivity extends LeanbackActivity
     /** From onCreate: every season, or (from 0 up) one. {@code given} is the show as the page behind knew it. */
     final void open(long id, int number, Tvshow given)
     {
-        show = id;
-        season = number;
         page = makePage();
         TopNavigation navigation = new TopNavigation(this, page, tab -> TopNavigation.leave(this, tab), page::atTop);
         navigation.selectOrigin();
         setContentView(navigation);
-        DetailsBack.ask(this, page::back);
-        ShowFiles known = ShowFiles.known(show, season, given);
+        PageBack.ask(this, page::back);
+        ShowFiles known = ShowFiles.known(id, number, given);
         if (known != null)
         {
             show(known);
         }
-        news = new LibraryNews(this, this::read);
+        Context app = getApplicationContext();
+        reading = new ShowReading(app, worker, () -> ShowFiles.read(app, id, number), this::found);
         PreviewLibraryLoader.whole(this, library, whole -> {
             if (!isDestroyed())
             {
@@ -82,10 +76,9 @@ abstract class ShowPageActivity extends LeanbackActivity
     public void onResume()
     {
         super.onResume();
-        if (news != null)
+        if (reading != null)
         {
-            news.start();
-            read();
+            reading.start();
         }
     }
 
@@ -93,9 +86,9 @@ abstract class ShowPageActivity extends LeanbackActivity
     public void onPause()
     {
         super.onPause();
-        if (news != null)
+        if (reading != null)
         {
-            news.stop();
+            reading.stop();
         }
     }
 
@@ -137,19 +130,10 @@ abstract class ShowPageActivity extends LeanbackActivity
         }
     }
 
-    /** Asks for the files as they are now; at most one reading waits its turn. */
+    /** Asks for the files as they are now. */
     final void read()
     {
-        if (isDestroyed() || !asked.compareAndSet(false, true))
-        {
-            return;
-        }
-        Context app = getApplicationContext();
-        worker.execute(() -> {
-            asked.set(false);
-            ShowFiles found = ShowFiles.read(app, show, season);
-            runOnUiThread(() -> found(found));
-        });
+        reading.read();
     }
 
     private void found(ShowFiles found)

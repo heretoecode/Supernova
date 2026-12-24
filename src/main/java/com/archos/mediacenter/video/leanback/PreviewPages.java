@@ -1137,12 +1137,12 @@ public final class PreviewPages extends FrameLayout {
     };
     private final SharedPreferences.OnSharedPreferenceChangeListener homeSettings = (prefs, key) -> {
         if (key != null && (key.startsWith("preview_featured_") || key.equals("preview_home_rows41") ||
-                            key.equals("preview_accent41") || key.equals("hide_watched") ||
+                            key.equals("preview_accent41") ||
                             key.equals("sort_ignore_articles") || key.equals("supernova_onboarding_complete") ||
                             tab == 0 && TraktStreamRail.dependsOn(key)))
             post(() -> {
                 if (isAttachedToWindow()) {
-                    if (key.equals("hide_watched") || key.equals("sort_ignore_articles"))
+                    if (key.equals("sort_ignore_articles"))
                         quietOrder.clear();
                     render("home_settings_changed");
                 }
@@ -2445,21 +2445,11 @@ public final class PreviewPages extends FrameLayout {
             : displayName(entry);
     }
 
-    public static boolean hiddenByWatchedPreference(Context context, Entry entry) {
-        if (!PreferenceManager.getDefaultSharedPreferences(context).getBoolean("hide_watched",
-                                                                                                   false))
-            return false;
-        return entry.media instanceof Video
-            ? PreviewSeriesJourney.completed((Video)entry.media)
-            : entry.media instanceof Tvshow && ((Tvshow)entry.media).getEpisodeCount() > 0 &&
-                  ((Tvshow)entry.media).isWatched();
-    }
-
     private List<Entry> filtered() {
         List<Entry> entries = new ArrayList<>();
         Predicate<Entry> theirs = people[tab].pass();
         for (Entry e : source())
-            if (selection.pool() != null || !hiddenByWatchedPreference(getContext(), e) && Departures.here(e, snapshot) &&
+            if (selection.pool() != null || Departures.here(e, snapshot) &&
                 LibraryFilters.watchedMatches(e, watchedFilter[tab]) && theirs.test(e) &&
                 LibraryFilters.yearMatches(e, yearFrom[tab], yearTo[tab]) &&
                 PreviewGenres.matches(e.genres, PreviewGenres.parse(genres[tab]), genreAll[tab]) &&

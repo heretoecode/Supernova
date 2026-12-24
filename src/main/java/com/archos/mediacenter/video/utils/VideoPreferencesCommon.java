@@ -212,7 +212,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     public static final String KEY_TRAKT_WIPE = "trakt_wipe";
     public static final String KEY_TRAKT_LIVE_SCROBBLING = "trakt_live_scrobbling";
     public static final String KEY_TRAKT_SYNC_COLLECTION = "trakt_sync_collection";
-    public static final String KEY_HIDE_WATCHED = "hide_watched";
     public static final String KEY_SORT_IGNORE_ARTICLES = "sort_ignore_articles";
     public static final String KEY_CREATE_REMOTE_THUMBS = VideoProvider.PREFERENCE_CREATE_REMOTE_THUMBS;
     public static final String KEY_ENABLE_SPONSOR = "enable_sponsor";
@@ -999,14 +998,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
             return true;
         });
 
-        findPreference("hide_watched").setOnPreferenceChangeListener((preference, newValue) -> {
-            LoaderUtils.mMustHideWatchedVideo = (boolean)newValue;
-            getActivity().setResult(
-                ACTIVITY_RESULT_UI_MODE_CHANGED); // way to tell the MainActivity that an important preference has been changed
-            getActivity().finish();
-            return true;
-        });
-
         findPreference(getString(R.string.rescrap_all_prefkey)).setOnPreferenceClickListener(preference -> {
             Intent intent =
                 new Intent(AutoScrapeService.RESCAN_EVERYTHING, null, getActivity(), AutoScrapeService.class);
@@ -1460,7 +1451,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
                 Preference resetBrightnessPref = findPreference(getString(R.string.reset_brightness_on_start_key));
                 if (resetBrightnessPref != null && resetBrightnessPref.getParent() != null)
                     resetBrightnessPref.getParent().removePreference(resetBrightnessPref);
-                // Note: smart_recently_rows is kept visible as it applies to both phone and leanback
             }
             // Not a leanback device, but if the APK integrates leanback the user can choose to use it
             else {

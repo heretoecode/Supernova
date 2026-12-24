@@ -835,7 +835,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
             if (visited != expected)
                 throw new IllegalStateException("Library cursor ended before its reported count");
             job.step("rows");
-            try (Cursor sc = LibraryRows.shows(getContext(), true).read(getContext())) {
+            try (Cursor sc = LibraryRows.shows(getContext()).read(getContext())) {
                 if (sc != null) {
                     TvshowCursorMapper sm = new TvshowCursorMapper();
                     sm.bindColumns(sc);

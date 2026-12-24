@@ -185,7 +185,7 @@ public class LibrarySpeedTest
     {
         for (Object[] page : new Object[][] {
                  {"Home and the library pages", LibraryRows.videos(app)},
-                 {"Shows", LibraryRows.shows(app, true)},
+                 {"Shows", LibraryRows.shows(app)},
                  {"Films", LibraryRows.films(app, "name COLLATE NOCASE", true)},
                  {"Search", LibraryRows.search(app, "Film 7")}})
             System.out.println("SPEED " + page[0] + ": "

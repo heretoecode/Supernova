@@ -131,14 +131,12 @@ public final class LibraryRows
         return all;
     }
 
-    /** What every list leaves out: files hidden by the owner and, where the setting says so, watched ones. */
-    public static String visible(boolean hideWatched)
+    /** What every list leaves out: files hidden by the owner. */
+    public static String visible()
     {
         StringBuilder text = new StringBuilder(PersonalVideoActions.VISIBLE);
         if (LoaderUtils.mustHideUserHiddenObjects())
             text.append(" AND ").append(LoaderUtils.HIDE_USER_HIDDEN_FILTER);
-        if (LoaderUtils.mustHideWatchedVideo() || hideWatched)
-            text.append(" AND ").append(LoaderUtils.HIDE_WATCHED_FILTER);
         return text.toString();
     }
 
@@ -146,16 +144,13 @@ public final class LibraryRows
     public static LibraryRead videos(Context context, String... more)
     {
         String sort = SortUtils.resolveSortOrder(context, SortUtils.SortScope.VIDEO_VIEW, TITLE_THEN_EPISODE_SORT);
-        return new LibraryRead(with(VIDEO, more), visible(false), null, sort);
+        return new LibraryRead(with(VIDEO, more), visible(), null, sort);
     }
 
     /** Every show with its counts of seasons, episodes and watched episodes. */
-    public static LibraryRead shows(Context context, boolean watchedToo)
+    public static LibraryRead shows(Context context)
     {
-        String visible = visible(false);
-        if (watchedToo)
-            visible = visible.replace(LoaderUtils.HIDE_WATCHED_FILTER, "1");
-        String selection = visible + " AND " + VideoColumns.SCRAPER_SHOW_ID + " > '0') GROUP BY ("
+        String selection = visible() + " AND " + VideoColumns.SCRAPER_SHOW_ID + " > '0') GROUP BY ("
             + VideoColumns.SCRAPER_SHOW_ID;
         String sort =
             SortUtils.resolveSortOrder(context, SortUtils.SortScope.SHOW, TvshowSortOrderEntries.DEFAULT_SORT);
@@ -165,7 +160,7 @@ public final class LibraryRows
     /** One show with its counts. */
     public static LibraryRead show(long show)
     {
-        return new LibraryRead(showColumns(), visible(false) + ofShow(show),
+        return new LibraryRead(showColumns(), visible() + ofShow(show),
                                new String[] {Long.toString(show)}, null);
     }
 
@@ -237,7 +232,7 @@ public final class LibraryRows
             "COUNT(DISTINCT " + VideoColumns.SCRAPER_E_EPISODE + ") AS " + COLUMN_EPISODE_TOTAL_COUNT,
             watchedCount(false),
         };
-        String selection = visible(false) + ofShow(show) + ") GROUP BY ("
+        String selection = visible() + ofShow(show) + ") GROUP BY ("
             + VideoColumns.SCRAPER_E_SEASON;
         return new LibraryRead(columns, selection, new String[] {Long.toString(show)}, VideoColumns.SCRAPER_E_SEASON);
     }
@@ -245,12 +240,19 @@ public final class LibraryRows
     /** The files of a show's episodes, one season or all of them (-1). */
     public static LibraryRead episodes(long show, int season, String... more)
     {
-        String selection = visible(false) + ofShow(show);
+        String selection = visible() + ofShow(show);
         String[] columns = with(VIDEO, more);
         if (season == -1)
             return new LibraryRead(columns, selection, new String[] {Long.toString(show)}, EPISODE_SORT);
         return new LibraryRead(columns, selection + " AND " + VideoColumns.SCRAPER_E_SEASON + "=?",
                                new String[] {Long.toString(show), Integer.toString(season)}, EPISODE_SORT);
+    }
+
+    /** The number of the show this file is an episode of, as its only column. */
+    public static LibraryRead showOf(long file)
+    {
+        return new LibraryRead(new String[] {VideoColumns.SCRAPER_SHOW_ID}, VideoColumns._ID + "=?",
+                               new String[] {Long.toString(file)}, null);
     }
 
     /** A show's episodes, each once however many files it has. */
@@ -264,7 +266,7 @@ public final class LibraryRows
     /** The library's films, each once, in the order chosen on Movies. */
     public static LibraryRead films(Context context, String sort, boolean watchedToo)
     {
-        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_MOVIE_ID + " IS NOT NULL";
+        String selection = visible() + " AND " + VideoColumns.SCRAPER_MOVIE_ID + " IS NOT NULL";
         if (!watchedToo)
             selection += " AND " + LoaderUtils.HIDE_WATCHED_FILTER;
         return new LibraryRead(once(VideoColumns.SCRAPER_VIDEO_ONLINE_ID), with(VIDEO, GROUPED), selection, null,
@@ -280,7 +282,7 @@ public final class LibraryRows
     /** The next episode the library holds: later in the same season, or the first of the next season there is. */
     public static LibraryRead nextEpisode(EpisodeTags episode)
     {
-        String selection = visible(false) + ofShow(episode.getShowId()) + " AND (("
+        String selection = visible() + ofShow(episode.getShowId()) + " AND (("
             + VideoColumns.SCRAPER_E_SEASON + "=? AND " + VideoColumns.SCRAPER_E_EPISODE + ">?) OR "
             + VideoColumns.SCRAPER_E_SEASON + ">?)";
         String[] args = {
@@ -309,7 +311,7 @@ public final class LibraryRows
     public static LibraryRead inFolder(String path)
     {
         String folder = folderPath(path);
-        String selection = visible(false) + " AND " + VideoColumns.DATA + " NOT LIKE ? AND " + VideoColumns.DATA
+        String selection = visible() + " AND " + VideoColumns.DATA + " NOT LIKE ? AND " + VideoColumns.DATA
             + " LIKE ?" + UNDER;
         return new LibraryRead(VIDEO, selection,
                                new String[] {folder + "%/%", folder + "%.%", folder, folder + LAST}, null);
@@ -392,7 +394,7 @@ public final class LibraryRows
     public static LibraryRead searchFilms(String words)
     {
         String like = "%" + words + "%";
-        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_MOVIE_ID + " IS NOT NULL AND ("
+        String selection = visible() + " AND " + VideoColumns.SCRAPER_MOVIE_ID + " IS NOT NULL AND ("
             + VideoColumns.SCRAPER_TITLE + " LIKE ? OR " + VideoStore.MediaColumns.TITLE + " LIKE ? )";
         return new LibraryRead(VIDEO, selection, new String[] {like, like}, "name COLLATE NOCASE");
     }
@@ -401,7 +403,7 @@ public final class LibraryRows
     public static LibraryRead searchEpisodes(Context context, String words)
     {
         String like = "%" + words + "%";
-        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_EPISODE_ID + " IS NOT NULL AND ("
+        String selection = visible() + " AND " + VideoColumns.SCRAPER_EPISODE_ID + " IS NOT NULL AND ("
             + VideoColumns.SCRAPER_TITLE + " LIKE ? OR " + VideoColumns.SCRAPER_E_NAME + " LIKE ? OR "
             + VideoStore.MediaColumns.TITLE + " LIKE ?)";
         String sort = SortUtils.resolveSortOrder(context, SortUtils.SortScope.VIDEO_VIEW, "name COLLATE LOCALIZED,"
@@ -414,7 +416,7 @@ public final class LibraryRows
     {
         String camera =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM).getPath() + "/Camera/%";
-        String selection = visible(false) + " AND " + VideoColumns.SCRAPER_MOVIE_ID + " IS NULL AND "
+        String selection = visible() + " AND " + VideoColumns.SCRAPER_MOVIE_ID + " IS NULL AND "
             + VideoColumns.SCRAPER_SHOW_ID + " IS NULL AND " + VideoStore.MediaColumns.TITLE + " LIKE ? AND "
             + VideoStore.MediaColumns.DATA + " NOT LIKE ?";
         return new LibraryRead(VIDEO, selection, new String[] {"%" + words + "%", camera}, TITLE_SORT);
@@ -425,7 +427,7 @@ public final class LibraryRows
     {
         String like = "%" + words + "%";
         String first = words + "%";
-        String selection = visible(false) + " AND (" + VideoColumns.SCRAPER_TITLE + " LIKE ? OR "
+        String selection = visible() + " AND (" + VideoColumns.SCRAPER_TITLE + " LIKE ? OR "
             + VideoStore.MediaColumns.TITLE + " LIKE ? OR " + VideoColumns.SCRAPER_E_NAME + " LIKE ? )";
         String sort = "CASE WHEN " + VideoColumns.SCRAPER_TITLE + " LIKE ? THEN 0 WHEN "
             + VideoStore.MediaColumns.TITLE + " LIKE ? THEN 0 ELSE 1 END, CASE WHEN "

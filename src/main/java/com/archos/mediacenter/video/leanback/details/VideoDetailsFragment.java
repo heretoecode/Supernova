@@ -210,6 +210,9 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     private TopNavigation mPreviewNavigation;
     private View mNativeDetails;
     private ExecutorService mPreviewWorker;
+    /** The episodes of the show an episode is of, for its Episodes tab; the long read of the library isn't in its way. */
+    private ExecutorService mShowWorker;
+    private ShowReading mShowReading;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
@@ -243,7 +246,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         return mPreviewNavigation;
     }
 
-    /** Back, asked of the page first ({@link DetailsBack}). */
+    /** Back, asked of the page first ({@link com.archos.mediacenter.video.leanback.PageBack}). */
     boolean back() {
         return mPreviewMovie != null && mPreviewMovie.back();
     }
@@ -820,6 +823,11 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 if (mPreviewMovie == page)
                     page.setSnapshot(library);
             });
+            if (mVideo instanceof Episode) {
+                Context app = requireContext().getApplicationContext();
+                mShowWorker = Executors.newSingleThreadExecutor();
+                mShowReading = new ShowReading(app, mShowWorker, () -> episodesAround(app), page::setEpisodes);
+            }
         }
 
         // The clicked card already provides a Video.  Build a provisional overview immediately
@@ -834,10 +842,19 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         }
     }
 
+    /** The show of the episode on the page, which may be another one after the player. On the reading's own thread. */
+    private ShowFiles episodesAround(Context app) {
+        Video now = mVideo;
+        return now == null ? null : ShowFiles.around(app, now.getId());
+    }
+
     @Override
     public void onDestroyView() {
         if (mPreviewWorker != null)
             mPreviewWorker.shutdownNow();
+        if (mShowWorker != null)
+            mShowWorker.shutdownNow();
+        mShowReading = null;
         mPreviewMovie = null;
         mPreviewNavigation = null;
         mNativeDetails = null;
@@ -970,6 +987,8 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         // used to race the scraper-tag request and could replace the backdrop during the enter animation.
         if (!mLaunchedFromPlayer)
             mBackdropController.restoreIfNeeded();
+        if (mShowReading != null)
+            mShowReading.start();
     }
 
     private Video findPlayedVideoInCursor(Cursor cursor, long playerVideoId, Uri playerVideoUri) {
@@ -1003,6 +1022,8 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         if (log.isDebugEnabled())
             log.debug("onPause");
         mOverlay.pause();
+        if (mShowReading != null)
+            mShowReading.stop();
     }
 
     final OnActionClickedListener mOnActionClickedListener = new OnActionClickedListener() {

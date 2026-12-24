@@ -314,8 +314,6 @@
     <string name="preferences_allow_3rd_party_player_summary">Other compatible video player applications will be proposed by Android when launching a video playback. Be aware that some features will not work (resume, bookmarks, etc.)</string>
     <string name="preference_tv_3d_automatic_switch">Enable automatic 3D TV switch</string>
     <string name="preference_tv_3d_automatic_switch_summary">Use this feature only if your 3D TV supports it</string>
-    <string name="hide_watched_videos">Hide watched videos</string>
-    <string name="hide_watched_videos_summary">Hide videos from the media Library if they are marked as watched.</string>
     <string name="enable_projector_mode">Enable projector mode</string>
     <string name="enable_projector_mode_summary">Play videos at the top of the screen for viewing on a projector.</string>
     <string name="preference_tv_refreshrate_switch">Enable automatic refresh rate switch</string>
@@ -497,8 +495,6 @@
     <string name="preferences_show_last_played_row">Show last played row</string>
     <string name="preferences_reset_last_played_row">Reset last played row</string>
     <string name="reset_last_played_row_in_progress">Resetting last played row</string>
-    <string name="pref_smart_recently_rows_title">Smart recent categories</string>
-    <string name="pref_declutter_home_rows_summary">Show only unwatched content in recently added and avoid duplicates in recently played</string>
     <string name="preferences_show_all_movies_row_summary">Check to show a row with all your movies instead of the movie categories row</string>
     <string name="preferences_show_all_movies_row">Show all movie row</string>
     <string name="preferences_movie_sort_order_summary">Select the sort order of the all movie row</string>

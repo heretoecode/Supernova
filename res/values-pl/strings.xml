@@ -278,8 +278,6 @@
     <string name="preferences_allow_3rd_party_player_summary">Inne kompatybilne aplikacje będą proponowane przez system Android podczas uruchamiania odtwarzania wideo. Pamiętaj, że niektóre funkcje nie będą działać (wznawianie, zakładki, itp.)</string>
     <string name="preference_tv_3d_automatic_switch">Włącz automatyczne przełączanie TV 3D</string>
     <string name="preference_tv_3d_automatic_switch_summary">Użyj tej funkcji tylko wtedy, gdy telewizor obsługuje 3D</string>
-    <string name="hide_watched_videos">Ukryj obejrzane filmy</string>
-    <string name="hide_watched_videos_summary">Ukryj filmy z biblioteki mediów, jeśli są oznaczone jako obejrzane</string>
     <string name="enable_projector_mode">Włącz tryb projektora</string>
     <string name="enable_projector_mode_summary">Wyświetlaj filmy panoramiczne od góry ekranu (szerszy pas od dołu)</string>
     <string name="preference_tv_refreshrate_switch">Włącz automatyczne dostosowanie częstotliwości odświeżania</string>
@@ -439,8 +437,6 @@
     <string name="preferences_show_last_played_row">Ostatnio oglądane</string>
     <string name="preferences_reset_last_played_row">Resetuj ostatnio oglądane</string>
     <string name="reset_last_played_row_in_progress">Resetuje wiersz \'Ostatnio oglądane\'</string>
-    <string name="pref_smart_recently_rows_title">Inteligentne ostatnie kategorie</string>
-    <string name="pref_declutter_home_rows_summary">Pokaż tylko nieoglądane treści w ostatnio dodanych i unikaj duplikatów w ostatnio odtwarzanych</string>
     <string name="preferences_show_all_movies_row_summary">Zaznacz, aby pokazać wiersz ze wszystkimi filmami zamiast kategorii</string>
     <string name="preferences_show_all_movies_row">Wszystkie filmy</string>
     <string name="preferences_movie_sort_order_summary">Wybierz porządek sortowania filmów</string>

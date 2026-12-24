@@ -49,7 +49,6 @@ import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreenOpen;
-import com.archos.mediaprovider.video.LoaderUtils;
 
 import com.archos.mediascraper.AutoScrapeService;
 import com.archos.environment.ArchosUtils;
@@ -174,10 +173,6 @@ public class MainActivityLeanback extends LeanbackActivity {
 
         // Apply all changes at once
         editor.apply();
-
-        // Setup preferences before we start activities - read after batch write
-        LoaderUtils.mMustHideWatchedVideo = prefs.getBoolean("hide_watched", false);
-        LoaderUtils.mSmartRecentlyRows = prefs.getBoolean("smart_recently_rows", false);
 
         UnavailablePosterBroadcastReceiver.registerReceiver(this);
         mPermissionChecker = new PermissionChecker(hasManageExternalStoragePermission(getApplicationContext()));

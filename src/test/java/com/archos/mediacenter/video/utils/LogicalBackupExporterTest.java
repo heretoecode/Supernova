@@ -53,7 +53,7 @@ public class LogicalBackupExporterTest {
             db.execSQL("UPDATE files SET ArchosMediaScraper_type=11,ArchosMediaScraper_id=101 WHERE _id=11");
         }
         prefs.edit()
-            .putBoolean("hide_watched", true)
+            .putBoolean("sort_ignore_articles", true)
             .putBoolean("supernova_library_policy_initialized", true)
             .putBoolean("supernova_onboarding_complete", true)
             .putStringSet("supernova_library_roots", Set.of("file:///allowed"))
@@ -85,7 +85,7 @@ public class LogicalBackupExporterTest {
         assertEquals(789, catalog.snapshot.shows.get(0).onlineId);
         assertTrue(catalog.hidden.get(10L));
         assertEquals(3, catalog.pins.size());
-        assertTrue(prefs.getBoolean("hide_watched", false));
+        assertTrue(prefs.getBoolean("sort_ignore_articles", false));
         assertEquals("AUTH_CANARY", prefs.getString("oauth_token", null));
     }
 

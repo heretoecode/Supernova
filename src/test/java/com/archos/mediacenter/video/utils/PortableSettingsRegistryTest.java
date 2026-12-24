@@ -100,6 +100,24 @@ public class PortableSettingsRegistryTest {
         assertEquals(2, streaming.getJSONObject("values").length());
     }
 
+    /** R386: one name Supernova no longer knows turned a whole backup away. */
+    @Test
+    public void aSettingThatHasGoneSinceIsLeftOutAndTheRestIsRestored() throws Exception {
+        SharedPreferences source = prefs("source"), target = prefs("target");
+        source.edit().putBoolean("supernova_hide_spoilers", true).putBoolean("sort_ignore_articles", false).commit();
+        JSONObject older = PortableSettingsRegistry.export(source, Category.LIBRARY);
+        for (String gone : new String[] {"hide_watched", "smart_recently_rows"})
+            older.getJSONObject("values").put(gone, new JSONObject().put("type", "BOOLEAN").put("value", true));
+        assertTrue(PortableSettingsRegistry.replace(target, Category.LIBRARY, older).commit());
+        // Every installation before 0.160.1 had this one.
+        source.edit().putBoolean("supernova_screensaver_words", false).commit();
+        JSONObject colours = PortableSettingsRegistry.export(source, Category.APPEARANCE);
+        colours.getJSONObject("values")
+            .put("app_theme", new JSONObject().put("type", "CHOICE").put("value", "slate"));
+        assertTrue(PortableSettingsRegistry.replace(target, Category.APPEARANCE, colours).commit());
+        assertEquals(source.getAll(), target.getAll());
+    }
+
     @Test
     public void malformedOrInjectedPayloadIsRejectedBeforeAnyDestinationMutation() throws Exception {
         SharedPreferences source = prefs("source"), target = prefs("target");

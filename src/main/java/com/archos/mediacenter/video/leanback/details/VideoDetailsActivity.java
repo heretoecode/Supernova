@@ -27,6 +27,7 @@ import androidx.fragment.app.Fragment;
 
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.leanback.LeanbackActivity;
+import com.archos.mediacenter.video.leanback.PageBack;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,7 +69,7 @@ public class VideoDetailsActivity extends LeanbackActivity {
         }
 
         setContentView(R.layout.androidtv_details_activity);
-        DetailsBack.ask(this, () -> {
+        PageBack.ask(this, () -> {
             Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.main_browse_fragment);
             return fragment instanceof VideoDetailsFragment && ((VideoDetailsFragment) fragment).back();
         });

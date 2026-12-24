@@ -270,8 +270,6 @@
     <string name="preferences_allow_3rd_party_player_summary">Kompatible Apps werden zum Abspielen vorgeschlagen. Einige Features wie Fortsetzungspunkte und Lesezeichen werden allerdings nicht funktionieren.</string>
     <string name="preference_tv_3d_automatic_switch">Automatische 3D-Umschaltung</string>
     <string name="preference_tv_3d_automatic_switch_summary">Nur für TV-Geräte mit 3D-Wiedergabe</string>
-    <string name="hide_watched_videos">Gesehene Videos ausblenden</string>
-    <string name="hide_watched_videos_summary">Verberge Videos in der Bibliothek, wenn sie als gesehen markiert wurden.</string>
     <string name="enable_projector_mode">Projektor-Modus aktivieren</string>
     <string name="enable_projector_mode_summary">Spiele Videos am oberen Bildschirmrand ab, um sie auf einem Projektor anzusehen.</string>
     <string name="preference_tv_refreshrate_switch">Automatische Aktualisierungsrate aktivieren</string>
@@ -431,8 +429,6 @@
     <string name="preferences_show_last_played_row">\"Zuletzt abgespielt\"-Zeile anzeigen</string>
     <string name="preferences_reset_last_played_row">Zuletzt abgespielte Zeile zurücksetzen</string>
     <string name="reset_last_played_row_in_progress">Zurücksetzung der zuletzt abgespielten Zeile</string>
-    <string name="pref_smart_recently_rows_title">Intelligente Kategorien für zuletzt gesehene Inhalte</string>
-    <string name="pref_declutter_home_rows_summary">Zeige nur ungesehene Inhalte in \"Kürzlich hinzugefügt\" und vermeide Duplikate</string>
     <string name="preferences_show_all_movies_row_summary">Auswählen, um eine Zeile mit allen Filmen anstelle der Zeile mit den Filmkategorien zu zeigen</string>
     <string name="preferences_show_all_movies_row">Zeile \"Alle Filme\" zeigen</string>
     <string name="preferences_movie_sort_order_summary">Wählen Sie die Sortierreihenfolge der gesamten Zeile \"Alle Filme\"</string>

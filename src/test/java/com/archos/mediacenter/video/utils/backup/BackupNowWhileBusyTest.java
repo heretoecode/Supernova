@@ -41,7 +41,7 @@ public class BackupNowWhileBusyTest
     {
         app = RuntimeEnvironment.getApplication();
         prefs = PreferenceManager.getDefaultSharedPreferences(app);
-        prefs.edit().clear().putBoolean("hide_watched", true).commit();
+        prefs.edit().clear().putBoolean("sort_ignore_articles", true).commit();
     }
 
     @Test
@@ -70,7 +70,7 @@ public class BackupNowWhileBusyTest
         AtomicInteger calls = new AtomicInteger();
         File archive = LogicalBackupExporter.preparePrivate(app, LogicalBackupArchive.registered(), () -> {
             if (calls.incrementAndGet() == 2)
-                prefs.edit().putBoolean("hide_watched", false).commit();
+                prefs.edit().putBoolean("sort_ignore_articles", false).commit();
             return false;
         });
         assertTrue(archive.isFile());
@@ -100,7 +100,7 @@ public class BackupNowWhileBusyTest
         assertTrue(LogicalBackupExporter.volatileKey("streaming_known:tmdb:tv:1"));
         assertTrue(LogicalBackupExporter.volatileKey("streaming_snapshot:x"));
         assertTrue(LogicalBackupExporter.volatileKey("preview_local_scan_result"));
-        assertFalse(LogicalBackupExporter.volatileKey("hide_watched"));
+        assertFalse(LogicalBackupExporter.volatileKey("sort_ignore_articles"));
         assertFalse("A streaming setting the owner chose stays", LogicalBackupExporter.volatileKey(
             "streaming_providers_GB"));
         assertEquals(3, LogicalBackupExporter.TRIES);

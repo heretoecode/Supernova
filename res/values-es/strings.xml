@@ -273,8 +273,6 @@ Experimental: puede no funcionar en todas las configuraciones.</string>
     <string name="preferences_allow_3rd_party_player_summary">Otras aplicaciones de reproducción de vídeo compatibles serán propuestas por Android cuando se lance una reproducción de vídeo. Tenga en cuenta que algunas características no funcionarán (reanudar, marcadores, etc.)</string>
     <string name="preference_tv_3d_automatic_switch">Activar el conmutador automático de TV 3D</string>
     <string name="preference_tv_3d_automatic_switch_summary">Utilice esta función sólo si su TV es compatible con la función 3D</string>
-    <string name="hide_watched_videos">Ocultar videos vistos</string>
-    <string name="hide_watched_videos_summary">Ocultar vídeos de la Biblioteca de Medios si están marcados como vistos.</string>
     <string name="enable_projector_mode">Activar modo proyector</string>
     <string name="enable_projector_mode_summary">Reproduce vídeos en la parte superior de la pantalla para verlos en un proyector.</string>
     <string name="preference_tv_refreshrate_switch">Activar el cambio de tasa de refresco automático</string>
@@ -434,8 +432,6 @@ Experimental: puede no funcionar en todas las configuraciones.</string>
     <string name="preferences_show_last_played_row">Mostrar fila Recién visto</string>
     <string name="preferences_reset_last_played_row">Restablecer fila Recién visto</string>
     <string name="reset_last_played_row_in_progress">Restableciendo fila Recién visto</string>
-    <string name="pref_smart_recently_rows_title">Categorías inteligentes recientes</string>
-    <string name="pref_declutter_home_rows_summary">Mostrar sólo contenido no visto en Recién añadido y evitar duplicados en Recién visto</string>
     <string name="preferences_show_all_movies_row_summary">Marcar para mostrar una fila con todas tus películas en lugar de la fila de categorías de la película</string>
     <string name="preferences_show_all_movies_row">Mostrar fila Todas las películas</string>
     <string name="preferences_movie_sort_order_summary">Selecciona el orden de la fila Todas las películas</string>

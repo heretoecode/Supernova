@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Intent;
+import android.net.Uri;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.TextView;
@@ -18,9 +19,12 @@ import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.leanback.details.PreviewSeasonActivity;
 import com.archos.mediacenter.video.leanback.details.PreviewShowActivity;
+import com.archos.mediacenter.video.leanback.details.VideoDetailsActivity;
+import com.archos.mediacenter.video.leanback.details.VideoDetailsFragment;
 import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.streaming.StreamingRepository;
 import com.archos.mediacenter.video.utils.DbUtils;
+import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediascraper.xml.MovieScraper3;
 
 import org.junit.After;
@@ -31,8 +35,10 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowChoreographer;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.util.ArrayList;
@@ -48,8 +54,8 @@ import okhttp3.Response;
 import okhttp3.ResponseBody;
 
 /**
- * A show's page and a season's page as their own activities put them there, over a real library (DETAILS.md): what is
- * on them, how it follows what was just watched, and where Back leads.
+ * A show's page, a season's and an episode's own as their activities put them there, over a real library
+ * (DETAILS.md): what is on them, how it follows what was just watched, and where Back leads.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = CustomApplication.class, sdk = 28, qualifiers = "w960dp-h540dp-land-xhdpi")
@@ -61,7 +67,11 @@ public final class ShowPageTest
     private static final String SECOND = FOLDER + "S01E02.mkv";
     private static final String LATER = FOLDER + "S02E01.mkv";
 
+    private static final String FILM = "smb://nas/films/The Far Shore (2003).mkv";
+    private static final long MINUTE = 60_000;
+
     private Application app;
+    private ActivityController<? extends Activity> started;
     private PeopleScreen page;
     /** What was asked for online, and what holds the answers back. */
     private final List<String> asked = Collections.synchronizedList(new ArrayList<>());
@@ -78,7 +88,7 @@ public final class ShowPageTest
         People.reread();
         PreviewLibraryLoader.cached = null;
         RealLibrary.empty();
-        RealLibrary.folders("smb://nas/tv", "smb://nas/tv4k");
+        RealLibrary.folders("smb://nas/tv", "smb://nas/tv4k", "smb://attic/tv", "smb://nas/films");
         RealLibrary.episode(FIRST, "Greenwood", 700, 1, 1);
         RealLibrary.episode(SECOND, "Greenwood", 700, 1, 2);
         RealLibrary.episode(LATER, "Greenwood", 700, 2, 1);
@@ -105,11 +115,51 @@ public final class ShowPageTest
                  .putExtra("season", number), PreviewSeasonActivity.class, number == 1 ? FIRST : LATER);
     }
 
+    /** The page of a film, or of an episode by itself. */
+    private void title(String path)
+    {
+        started = Robolectric.buildActivity(VideoDetailsActivity.class, new Intent(app, VideoDetailsActivity.class)
+                                                .putExtra(VideoDetailsFragment.EXTRA_VIDEO, RealLibrary.read(path)));
+        page = new PeopleScreen(started.setup().visible());
+    }
+
+    /** An episode's own page, on the tab with its show's episodes. */
+    private void episodeByItself(String path) throws Exception
+    {
+        title(path);
+        remoteOn("section:Episodes");
+        page.waitFor(() -> page.find(episode(path)) != null);
+    }
+
     /** The page, once the card of one of its episodes is there. */
     private void open(Intent intent, Class<? extends Activity> activity, String card) throws Exception
     {
-        page = new PeopleScreen(Robolectric.buildActivity(activity, intent).setup().visible());
+        started = Robolectric.buildActivity(activity, intent);
+        page = new PeopleScreen(started.setup().visible());
         page.waitFor(() -> page.find(episode(card)) != null);
+    }
+
+    /** Android ended the page to have its memory, and makes it again from what it had written down. */
+    private void madeAgain()
+    {
+        // Robolectric gives the new page the window's focus before its first frame, so that one can't wait.
+        ShadowChoreographer.setPaused(false);
+        started.recreate();
+        ShadowChoreographer.setPaused(true);
+        page = new PeopleScreen(started);
+    }
+
+    /** A scan found nobody there. */
+    private void switchedOff(String folder)
+    {
+        app.getSharedPreferences(SupernovaLibraryPolicy.HEALTH, 0).edit()
+            .putLong("offline:" + SupernovaLibraryPolicy.canonical(Uri.parse(folder)), 1).commit();
+    }
+
+    private void remoteOn(String tag)
+    {
+        assertTrue(page.row(tag).requestFocus());
+        page.settle();
     }
 
     private static String episode(String path)
@@ -230,6 +280,134 @@ public final class ShowPageTest
         season(1);
         assertNotNull("its card", page.find(episode(pilot)));
         assertEquals(1, page.count("3 Episodes"));
+    }
+
+    /** What the remote stood on has gone: it is on the card beside it, not in the top bar. */
+    @Test
+    public void whenItsEpisodeGoesTheRemoteIsOnTheOneBesideIt() throws Exception
+    {
+        season(1);
+        remoteOn(episode(SECOND));
+        String gone = episode(SECOND);
+        DbUtils.markAsHiddenByUser(app, RealLibrary.read(SECOND));
+        page.waitFor(() -> page.find(gone) == null);
+        assertEquals(episode(FIRST), page.focused());
+    }
+
+    // An episode's own page.
+
+    /** DETAILS.md, Four kinds: it opens on Details and has the Episodes tab too, with its whole show on it. */
+    @Test
+    public void anEpisodesOwnPageListsItsWholeShow() throws Exception
+    {
+        title(SECOND);
+        assertEquals("it opens on Play", "action:Play", page.focused());
+        assertNotNull("and on Details", page.text("Key information"));
+        page.close();
+        episodeByItself(SECOND);
+        assertTrue(page.row(episode(FIRST)).isShown());
+        assertTrue(page.row(episode(LATER)).isShown());
+        assertEquals("a card for each season", 2, page.count("not started"));
+        down();
+        assertEquals("the remote is on this very episode", episode(SECOND), page.focused());
+        page.activity().onBackPressed();
+        page.settle();
+        assertEquals("section:Episodes", page.focused());
+    }
+
+    @Test
+    public void whatIsMarkedOnAnEpisodesOwnPageShowsAtOnce() throws Exception
+    {
+        episodeByItself(SECOND);
+        remoteOn(episode(FIRST));
+        assertTrue(page.row(episode(FIRST)).performLongClick());
+        page.settle();
+        page.pressText("Mark as watched");
+        page.waitFor(() -> page.count("· Watched") == 1);
+        assertEquals("the remote stays on the card", episode(FIRST), page.focused());
+    }
+
+    // With a server switched off.
+
+    /** A title whose server is off stays on the library's pages and says so; its episodes left an empty tab. */
+    @Test
+    public void withTheirServerOffTheEpisodesStayAndSaySo() throws Exception
+    {
+        switchedOff("smb://nas/tv");
+        show();
+        assertEquals(3, page.count("Source offline"));
+    }
+
+    /** P3 (REVIEW_0158_12): a copy that can't be played is greyed, saying why, and never stands for the episode. */
+    @Test
+    public void aCopyThatCannotBeReachedIsGreyedInTheChoice() throws Exception
+    {
+        String better = "smb://nas/tv4k/Greenwood/Greenwood S01E01 2160p.mkv";
+        String away = "smb://attic/tv/Greenwood/Greenwood S01E01.mkv";
+        RealLibrary.episode(better, "Greenwood", 700, 1, 1);
+        RealLibrary.episode(away, "Greenwood", 700, 1, 1);
+        switchedOff("smb://attic/tv");
+        show();
+        assertEquals("the episode can be played", 0, page.count("Source offline"));
+        page.press(page.find(episode(better)) == null ? episode(FIRST) : episode(better));
+        List<String> copies = page.onTop().stream().filter(words -> words.contains("GB")).toList();
+        assertEquals(String.valueOf(copies), 3, copies.size());
+        assertTrue(copies.get(2), copies.get(2).endsWith("source offline — unavailable"));
+        assertFalse(copies.get(1), copies.get(1).endsWith("unavailable"));
+    }
+
+    // What Play says (R373; DETAILS.md, Hero).
+
+    @Test
+    public void aFilmLeftHalfWaySaysHowMuchIsLeft() throws Exception
+    {
+        RealLibrary.film(FILM, "The Far Shore", 101);
+        RealLibrary.stopped(FILM, 100 * MINUTE, 58 * MINUTE);
+        title(FILM);
+        page.waitFor(() -> words("action:Play").startsWith("Resume"));
+        assertEquals("Resume · 42 min left", words("action:Play"));
+    }
+
+    @Test
+    public void aShowSaysWhichEpisodeAndHowMuchOfItIsLeft() throws Exception
+    {
+        RealLibrary.stopped(SECOND, 47 * MINUTE, 16 * MINUTE);
+        show();
+        page.waitFor(() -> words("action:Play").startsWith("Resume"));
+        assertEquals("Resume S1 E2 · 31 min left", words("action:Play"));
+    }
+
+    // Made again (R360; RULES §16, Reopening).
+
+    @Test
+    public void madeAgainAShowsPageHasTheRemoteOnTheSameCard() throws Exception
+    {
+        show();
+        remoteOn(episode(LATER));
+        madeAgain();
+        page.waitFor(() -> episode(LATER).equals(page.focused()));
+    }
+
+    @Test
+    public void madeAgainAnEpisodesPageIsOnTheSameTabAndCard() throws Exception
+    {
+        episodeByItself(SECOND);
+        remoteOn(episode(LATER));
+        madeAgain();
+        page.waitFor(() -> episode(LATER).equals(page.focused()));
+    }
+
+    @Test
+    public void madeAgainAFilmsPageHasTheRemoteOnTheSameButton() throws Exception
+    {
+        RealLibrary.film(FILM, "The Far Shore", 101);
+        title(FILM);
+        page.waitFor(() -> page.find("action:More") != null);
+        remoteOn("action:More");
+        madeAgain();
+        page.waitFor(() -> "action:More".equals(page.focused()));
+        page.pass(3000);
+        assertEquals("and it stays there", "action:More", page.focused());
     }
 
     // With TMDB on the line.

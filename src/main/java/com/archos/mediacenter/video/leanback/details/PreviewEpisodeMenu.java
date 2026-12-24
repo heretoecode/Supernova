@@ -8,9 +8,11 @@ import android.view.View;
 import com.archos.mediacenter.video.browser.Delete;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.leanback.LibraryActions;
+import com.archos.mediacenter.video.leanback.LibraryHealth;
 import com.archos.mediacenter.video.leanback.LibraryItemMenu;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.Removal;
+import com.archos.mediacenter.video.leanback.files.ConnectionGone;
 import com.archos.mediacenter.video.leanback.people.GuestNotice;
 import com.archos.mediacenter.video.leanback.people.TagsList;
 import com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity;
@@ -21,6 +23,7 @@ import com.archos.mediaprovider.video.VideoStore;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -52,11 +55,12 @@ final class PreviewEpisodeMenu {
 
     /**
      * P3 (owner, 27 Nov): one copy plays at once; more than one opens the films' version menu beside the card
-     * ("4K · HDR · 18.2 GB"), best first, the copy last chosen ticked. Only available copies are ever listed.
+     * ("4K · HDR · 18.2 GB"), best first, the copy last chosen ticked. A copy that can't be played is greyed, saying
+     * why; where only one can be, there is nothing to choose.
      */
     static void playChoosing(Activity activity, View anchor, Episode episode, List<Episode> copies) {
         List<Episode> versions = versions(episode, copies);
-        if (versions.size() < 2) {
+        if (versions.stream().filter(copy -> unavailable(activity, copy) == null).count() < 2) {
             play(activity, episode);
             return;
         }
@@ -64,11 +68,9 @@ final class PreviewEpisodeMenu {
         String[] icons = new String[versions.size()];
         int ticked = -1;
         for (int i = 0; i < versions.size(); i++) {
-            // P3: an unavailable copy is never offered as playable: greyed, saying why.
             labels[i] = versionLabel(
                 com.archos.mediacenter.video.leanback.PreviewVariants.shortName(activity, versions.get(i)),
-                com.archos.mediacenter.video.leanback.files.ConnectionGone.unavailableReason(activity,
-                                                                                         versions.get(i).getId()));
+                unavailable(activity, versions.get(i)));
             icons[i] = i == 0 ? "play" : "film";
             if (versions.get(i).getId() == episode.getId())
                 ticked = i;
@@ -83,6 +85,15 @@ final class PreviewEpisodeMenu {
                 }
                 play(activity, chosen);
             });
+    }
+
+    /** P3: why this copy can't be played just now; null when it can. */
+    private static String unavailable(Activity activity, Episode copy) {
+        LibraryHealth.State state = LibraryHealth.state(activity, copy);
+        if (state == LibraryHealth.State.AVAILABLE)
+            return null;
+        String reason = ConnectionGone.unavailableReason(activity, copy.getId());
+        return reason != null ? reason : LibraryHealth.message(state).toLowerCase(Locale.ROOT);
     }
 
     /** P3: a version's row; an unavailable one says why and ends as the menu's greyed rows do. Pure, for tests. */
