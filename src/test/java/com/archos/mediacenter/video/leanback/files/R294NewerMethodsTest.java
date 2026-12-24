@@ -2,23 +2,31 @@ package com.archos.mediacenter.video.leanback.files;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.app.Application;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
 
 import androidx.preference.PreferenceManager;
 
+import com.archos.filecorelibrary.smbj.SmbjUtils;
+import com.archos.filecorelibrary.sshj.SshjUtils;
 import com.archos.mediacenter.video.leanback.NetworkOptionsPanel;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowDialog;
 
 /** R294: a connection made with the newer SMB or SFTP method is still SMB or SFTP wherever it is named. */
 @RunWith(RobolectricTestRunner.class)
+@Config(application = Application.class, sdk = 28, qualifiers = "w960dp-h540dp-land-xhdpi")
 public class R294NewerMethodsTest
 {
     @Test
@@ -50,5 +58,20 @@ public class R294NewerMethodsTest
             ShadowDialog.getLatestDialog().getWindow().getDecorView().findViewWithTag(method[0]).performClick();
             assertFalse(method[1], preferences.getBoolean(method[1], true));
         }
+    }
+
+    /** An address typed or found as plain SMB or SFTP is opened the way the switches say. */
+    @Test
+    public void anAddressIsOpenedAsTheSwitchesSay()
+    {
+        Context app = RuntimeEnvironment.getApplication();
+        SmbjUtils.getInstance(app);
+        SshjUtils.getInstance(app);
+        assertTrue(SmbjUtils.isSMBjEnabled());
+        assertTrue(SshjUtils.isSSHjEnabled());
+        PreferenceManager.getDefaultSharedPreferences(app).edit()
+            .putBoolean("pref_smbj", false).putBoolean("pref_sshj", false).commit();
+        assertFalse(SmbjUtils.isSMBjEnabled());
+        assertFalse(SshjUtils.isSSHjEnabled());
     }
 }

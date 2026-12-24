@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback.settings;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
@@ -9,8 +10,11 @@ import android.os.Environment;
 import androidx.preference.PreferenceManager;
 
 import com.archos.mediacenter.video.leanback.RealLibrary;
+import com.archos.mediacenter.video.utils.backup.BackupCategory;
+import com.archos.mediacenter.video.utils.backup.LogicalBackupCatalog;
 import com.archos.mediacenter.video.utils.backup.LogicalBackupExporter;
 import com.archos.mediacenter.video.utils.backup.VerifiedBackupPublication;
+import com.archos.mediaprovider.VideoDb;
 import com.archos.mediascraper.EpisodeTags;
 import com.archos.mediascraper.MovieTags;
 import com.archos.mediascraper.ShowTags;
@@ -24,6 +28,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.SQLiteMode;
+import org.robolectric.util.ReflectionHelpers;
 
 /** Everything is backed up from a library as a scan leaves it: on the device's own storage and on a server. */
 @RunWith(RobolectricTestRunner.class)
@@ -39,6 +44,8 @@ public class BackUpNowTest
     {
         app = RuntimeEnvironment.getApplication();
         prefs = PreferenceManager.getDefaultSharedPreferences(app);
+        // The backup reads the file on disk, so each test's library has to be a new one, in its own place
+        ReflectionHelpers.setStaticField(VideoDb.class, "instance", null);
         RealLibrary.empty();
     }
 
@@ -76,6 +83,31 @@ public class BackUpNowTest
         film.setTitle("The Amber Orchard");
         film.setYear(2006);
         RealLibrary.add("/films/The Amber Orchard (2006).mkv", film);
+        assertTrue(RealLibrary.number("/films/The Amber Orchard (2006).mkv", "m_online_id") <= 0);
+        assertTrue(BackupFolder.selected(prefs).contains(BackupCategory.MATCHES));
+        backedUp();
+    }
+
+    /** One odd title never stands in the way of the rest. */
+    @Test
+    public void whateverIsInTheLibrary() throws Exception
+    {
+        RealLibrary.folders("smb://shelf/films");
+        for (String path : new String[] {"smb://shelf/films/Holiday.mp4", "smb://shelf/films/A\nB\tC.mkv",
+                                         "smb://shelf/films/100% #1 ?.mkv", "content://cloud/document/7",
+                                         "/storage/emulated/0/DCIM/clip.mp4", "https://host.example/one.m3u8"})
+        {
+            RealLibrary.add(path, null);
+        }
+        ShowTags show = new ShowTags();
+        show.setTitle("Lantern Bay");
+        EpisodeTags pilot = new EpisodeTags();
+        pilot.setTitle("Pilot");
+        pilot.setShowTitle("Lantern Bay");
+        pilot.setSeason(0);
+        pilot.setEpisode(0);
+        pilot.setShowTags(show);
+        RealLibrary.add("smb://shelf/tv/Lantern Bay/S00E00.mkv", pilot);
         backedUp();
     }
 
@@ -91,6 +123,7 @@ public class BackUpNowTest
 
     private void backedUp() throws Exception
     {
+        assertFalse("the backup reads this library", LogicalBackupCatalog.capture(app, () -> false).physical.isEmpty());
         File archive = LogicalBackupExporter.preparePrivate(app, BackupFolder.selected(prefs), () -> false);
         VerifiedBackupPublication.prepare(archive, () -> false);
         assertTrue(archive.length() > 0);

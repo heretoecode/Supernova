@@ -54,6 +54,19 @@ public class NovaTraktPlayerTest
         assertTrue(service.contains("progress = Trakt.SCROBBLE_THRESHOLD;"));
     }
 
+    /** R425: signed in with scrobbling off, a film that was watched is marked here and nowhere else. */
+    @Test
+    public void withScrobblingOffAStopIsMarkedHereOnly() throws Exception
+    {
+        String service = source("player/PlayerService.java");
+        int stop = service.indexOf("private void stopTrakt()");
+        String body = service.substring(stop, service.indexOf("\n    }", stop));
+        int gate = body.indexOf("mTraktWatching || Trakt.isLiveScrobblingEnabled(mPreferences)");
+        int sent = body.indexOf("mTraktClient.markAs(mVideoInfo, Trakt.ACTION_SEEN)");
+        int marked = body.indexOf("ARCHOS_TRAKT_SEEN, Trakt.TRAKT_DB_MARKED");
+        assertTrue("the switch is asked before anything is sent", gate > 0 && sent > gate && marked > sent);
+    }
+
     @Test
     public void aNetworkBookmarkKeepsTheLibraryRowsIdentity() throws Exception
     {

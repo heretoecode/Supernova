@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback.settings;
 
 import android.app.Application;
 import android.app.Dialog;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -15,6 +16,7 @@ import androidx.appcompat.widget.SwitchCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.*;
 import com.archos.environment.ArchosUtils;
+import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.leanback.StandardSwitchDrawable;
@@ -116,6 +118,24 @@ public class SettingsWorkspaceTest {
     private void key(int code) {
         root.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
         layout();
+    }
+
+    /** Settings holds these two switches as well: a look in there wrote them down as off (R424). */
+    @Test
+    public void aLookInSettingsLeavesTheNewerConnectionMethodsOn() {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(host.get());
+        assertTrue(preferences.getBoolean("pref_smbj", true));
+        assertTrue(preferences.getBoolean("pref_sshj", true));
+    }
+
+    /** RULES §18b: off until they are turned on. A look in Settings wrote them down as on (R425). */
+    @Test
+    public void aLookInSettingsTurnsNothingOnForTrakt() {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(host.get());
+        for (String key : new String[] {"trakt_live_scrobbling", "trakt_sync_collection", "trakt_sync_resume"}) {
+            assertFalse(key, preferences.getBoolean(key, false));
+        }
+        assertFalse(Trakt.isLiveScrobblingEnabled(preferences));
     }
 
     /** R28 (owner, 10 Dec; RULES §5): section headings are white, 32 px at 1080p, medium weight. */

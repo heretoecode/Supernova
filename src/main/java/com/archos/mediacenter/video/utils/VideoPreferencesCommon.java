@@ -237,7 +237,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     public static final boolean SHOW_DOCUMENTARIES_DEFAULT = true;
 
     public static final boolean TRAKT_SYNC_COLLECTION_DEFAULT = false;
-    public static final boolean TRAKT_LIVE_SCROBBLING_DEFAULT = true;
+    public static final boolean TRAKT_LIVE_SCROBBLING_DEFAULT = false;
     public static final boolean ENABLE_SPONSOR_DEFAULT = false;
 
     private static final String KEY_RESCAN_STORAGE = "rescan_storage";

@@ -316,6 +316,7 @@ public class TraktListWindowTest
         {
             assertFalse("Signing in never turns " + key + " on", preferences.getBoolean(key, false));
         }
+        assertFalse("and Trakt hears nothing of what is watched", Trakt.isLiveScrobblingEnabled(preferences));
         preferences.edit().remove(Trakt.KEY_TRAKT_ACCESS_TOKEN).remove(Trakt.KEY_TRAKT_REFRESH_TOKEN).commit();
         Trakt.accountChanged();
     }
