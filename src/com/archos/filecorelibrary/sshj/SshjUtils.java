@@ -49,6 +49,8 @@ public class SshjUtils {
     static private ConcurrentHashMap<NetworkCredentialsDatabase.Credential, SSHClient> sshClients = new ConcurrentHashMap<>();
     static private ConcurrentHashMap<NetworkCredentialsDatabase.Credential, SFTPClient> sftpClients = new ConcurrentHashMap<>();
     private static final ConnectionLocks connectionLocks = new ConnectionLocks();
+    /** A server that is switched off is given up after this, not after the two minutes Android takes (0.161.2, R415). */
+    static int connectTimeoutMs = 15_000;
     private static Context mContext;
     // singleton, volatile to make double-checked-locking work correctly
     private static volatile SshjUtils sInstance;
@@ -103,6 +105,7 @@ public class SshjUtils {
                 if (log.isTraceEnabled()) log.trace("getSshClient: sshClient is null or not connected for {}, connecting to {}", uri, server);
                 DefaultConfig sshjConfig = new DefaultConfig();
                 sshClient = new SSHClient(sshjConfig);
+                sshClient.setConnectTimeout(connectTimeoutMs);
                 sshClient.addHostKeyVerifier(new net.schmizz.sshj.transport.verification.HostKeyVerifier() {
                     public boolean verify(String hostname,int port,java.security.PublicKey key) {
                         return com.archos.filecorelibrary.sftp.SftpHostTrust.verify(hostname,port,

@@ -40,6 +40,8 @@ public class Session {
     private static final int DATA_SOCKET_RECEIVE_BUFFER_SIZE = 256 * 1024; // 256 KB
     private static final int DATA_SOCKET_SEND_BUFFER_SIZE = 64 * 1024; // 64 KB
     private static final int CONNECT_TIMEOUT_MS = 15000; // 15 seconds
+    /** A server gone quiet half-way through a folder or a film is given up after this; it had no end (0.161.2, R415). */
+    static Duration dataTimeout = Duration.ofSeconds(30);
 
     private static Session sSession = null;
 
@@ -127,6 +129,7 @@ public class Session {
         setupClientLogging(ftp);
         ftp.setDefaultTimeout(CONNECT_TIMEOUT_MS);
         ftp.setConnectTimeout(CONNECT_TIMEOUT_MS);
+        ftp.setDataTimeout(dataTimeout);
         ftp.setAutodetectUTF8(true); // must be done before connecting
         ftp.setStrictMultilineParsing(true); // enforce matching reply codes on multiline replies
         // Default to UNIX parser to avoid unhandled SYST responses (e.g. "End of list")
@@ -202,6 +205,7 @@ public class Session {
         setupClientLogging(ftp);
         ftp.setDefaultTimeout(CONNECT_TIMEOUT_MS);
         ftp.setConnectTimeout(CONNECT_TIMEOUT_MS);
+        ftp.setDataTimeout(dataTimeout);
         ftp.setAutodetectUTF8(true); // must be done before connecting
         ftp.setStrictMultilineParsing(true); // enforce matching reply codes on multiline replies
         // Default to UNIX parser to avoid unhandled SYST responses (e.g. "End of list")
