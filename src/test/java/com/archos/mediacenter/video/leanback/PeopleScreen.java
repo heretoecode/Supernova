@@ -177,6 +177,12 @@ public final class PeopleScreen
         return host.get();
     }
 
+    /** Back on the page itself, with nothing open over it. */
+    public void leave()
+    {
+        ((androidx.activity.ComponentActivity) activity()).getOnBackPressedDispatcher().onBackPressed();
+    }
+
     /** Something else is on its way to the front, or has gone again. */
     public void paused(boolean paused)
     {

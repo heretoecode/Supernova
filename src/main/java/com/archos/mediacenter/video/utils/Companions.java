@@ -48,7 +48,7 @@ public final class Companions
             {
                 continue;
             }
-            Locale language = new Locale(code);
+            Locale language = Locale.forLanguageTag(code);
             all.add(code);
             all.add(language.getDisplayLanguage(Locale.ENGLISH).toLowerCase(Locale.ROOT));
             try
