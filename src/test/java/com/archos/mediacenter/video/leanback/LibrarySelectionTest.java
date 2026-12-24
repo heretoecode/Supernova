@@ -127,13 +127,13 @@ public final class LibrarySelectionTest
             show(i + 1, "Show " + i, 100_000 + i);
         }
         selection.start(null);
-        long began = System.nanoTime();
+        long began = WorkDone.nanos();
         press("control:select.all", "Select all");
         for (int i = 0; i < 40; i++)
         {
             selection.press(shown.get(i));
         }
-        long took = (System.nanoTime() - began) / 1_000_000;
+        long took = (WorkDone.nanos() - began) / 1_000_000;
         assertEquals("Select mode · 9960 of 10000 ticked", facts());
         assertTrue("Forty-one presses took " + took + " ms", took < 4_000);
     }

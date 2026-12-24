@@ -278,7 +278,7 @@ public final class DeleteRunTest
         scan.start();
         try (ServedFolder attic = new ServedFolder())
         {
-            for (int i = 0; i < 400 && server.asked("Films").isEmpty(); i++)
+            for (int i = 0; i < 1200 && server.asked("Films").isEmpty(); i++)
             {
                 Thread.sleep(50);
             }

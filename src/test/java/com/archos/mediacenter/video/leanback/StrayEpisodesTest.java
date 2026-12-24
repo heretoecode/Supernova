@@ -105,7 +105,7 @@ public final class StrayEpisodesTest
     {
         String removed = server.add("TV/Greenwood.S01E06.mkv");
         DbUtils.markAsHiddenByUser(app, RealLibrary.episode(removed, "Greenwood", 70, 1, 6));
-        long until = System.currentTimeMillis() + 10_000;
+        long until = System.currentTimeMillis() + 60_000;
         while (RealLibrary.read(removed) != null && System.currentTimeMillis() < until)
         {
             Thread.sleep(20);

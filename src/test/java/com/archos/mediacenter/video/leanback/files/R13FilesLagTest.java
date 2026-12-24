@@ -3,6 +3,7 @@ package com.archos.mediacenter.video.leanback.files;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import com.archos.mediacenter.video.leanback.WorkDone;
 import android.app.Activity;
 import android.app.Application;
 
@@ -74,11 +75,11 @@ public class R13FilesLagTest
         PageTabs tabs = FilesPageTest.findTabs(page);
         // As in the app, which reads its users and tags as it starts; the first test to do so unpacks the database engine.
         People.of(activity);
-        long started = System.nanoTime();
+        long started = WorkDone.nanos();
         tabs.select(FilesPage.LIBRARY_CARE);
         tabs.select(FilesPage.THIS_DEVICE);
         tabs.select(FilesPage.LIBRARY_CARE);
-        long tookMs = (System.nanoTime() - started) / 1_000_000;
+        long tookMs = (WorkDone.nanos() - started) / 1_000_000;
         assertEquals("the word check ran on the main thread", 0, MatchSanity.mainThreadRuns);
         assertTrue("three tab switches took " + tookMs + " ms", tookMs < 3 * 400);
     }

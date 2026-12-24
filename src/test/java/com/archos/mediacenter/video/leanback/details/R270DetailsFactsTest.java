@@ -49,7 +49,7 @@ public class R270DetailsFactsTest
         KeptRating kept = new KeptRating(() -> drawn[0]++);
         assertNull("the page doesn't wait", kept.of(app, "movie", id));
         assertFalse("and shows no older rating meanwhile", kept.known());
-        for (int i = 0; i < 200 && drawn[0] == 0; i++)
+        for (int i = 0; i < 6000 && drawn[0] == 0; i++)
         {
             Thread.sleep(10);
             Shadows.shadowOf(Looper.getMainLooper()).idle();

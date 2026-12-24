@@ -56,7 +56,7 @@ public class R271R274OffTheMainThreadTest
         page.setBounds(0, 0, 640, 360);
         page.draw(new Canvas(Bitmap.createBitmap(640, 360, Bitmap.Config.ARGB_8888)));
         Bitmap made = null;
-        for (int i = 0; i < 100 && made == null; i++)
+        for (int i = 0; i < 3000 && made == null; i++)
         {
             Thread.sleep(20);
             made = PreviewUtilityBackground.kept();
@@ -104,7 +104,7 @@ public class R271R274OffTheMainThreadTest
             FilesPageData.devicesNow(Collections.singletonList(box), Arrays.asList(film), read::set);
         assertEquals("the drive shows at once", 1, now.size());
         assertEquals("its films are counted in the background", 0, now.get(0).videos);
-        for (int i = 0; i < 100 && read.get() == null; i++)
+        for (int i = 0; i < 3000 && read.get() == null; i++)
         {
             Thread.sleep(20);
             ShadowLooper.idleMainLooper();

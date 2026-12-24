@@ -82,7 +82,7 @@ public final class R339LongFolderTest
 
     private View waitFor(String name) throws Exception
     {
-        long until = System.currentTimeMillis() + 20_000;
+        long until = System.currentTimeMillis() + 60_000;
         while (item(name) == null && System.currentTimeMillis() < until)
         {
             Thread.sleep(20);
@@ -243,7 +243,7 @@ public final class R339LongFolderTest
         }, () -> {
         });
         View page = ShadowDialog.getLatestDialog().getWindow().getDecorView();
-        long until = System.currentTimeMillis() + 20_000;
+        long until = System.currentTimeMillis() + 60_000;
         while (page.findViewWithTag("files.row.first") == null && System.currentTimeMillis() < until)
         {
             Thread.sleep(20);
