@@ -57,6 +57,7 @@ import java.util.LinkedHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /** Recycled native TV grids. Only visible artwork is decoded. Classic Browse remains untouched. */
@@ -2367,25 +2368,31 @@ public final class PreviewPages extends FrameLayout {
     }
 
     public static String titleForSort(Context context, Entry entry) {
-        return SortUtils.isIgnoreArticlesEnabled(context) &&
-                entry.sortTitle != null && !entry.sortTitle.isEmpty()
-            ? entry.sortTitle
+        return titlesForSort(context).apply(entry);
+    }
+
+    /** What titles are ordered by, the setting for it read once: an order of thousands asks for each title many times. */
+    static Function<Entry, String> titlesForSort(Context context)
+    {
+        boolean withoutArticle = SortUtils.isIgnoreArticlesEnabled(context);
+        return entry -> withoutArticle && entry.sortTitle != null && !entry.sortTitle.isEmpty() ? entry.sortTitle
             : displayName(entry);
     }
 
     private List<Entry> filtered() {
         List<Entry> entries = new ArrayList<>();
         Predicate<Entry> theirs = people[tab].pass();
+        Set<String> wanted = PreviewGenres.parse(genres[tab]);
+        Set<String> years = PreviewGenres.parse(selectedYears[tab]);
+        Set<String> services = PreviewGenres.parse(providers[tab]);
         for (Entry e : source())
             if (selection.pool() != null || Departures.here(e, snapshot) &&
                 LibraryFilters.watchedMatches(e, watchedFilter[tab]) && theirs.test(e) &&
                 LibraryFilters.yearMatches(e, yearFrom[tab], yearTo[tab]) &&
-                PreviewGenres.matches(e.genres, PreviewGenres.parse(genres[tab]), genreAll[tab]) &&
-                (selectedYears[tab].isEmpty() ||
-                 PreviewGenres.parse(selectedYears[tab]).contains(String.valueOf(e.year()))) &&
+                PreviewGenres.matches(e.genres, wanted, genreAll[tab]) &&
+                (selectedYears[tab].isEmpty() || years.contains(String.valueOf(e.year()))) &&
                 (providers[tab].isEmpty() ||
-                 PreviewGenres.parse(providers[tab])
-                     .stream()
+                 services.stream()
                      .anyMatch(
                          provider
                          -> StreamingRepository.selected(getContext())
@@ -2396,7 +2403,7 @@ public final class PreviewPages extends FrameLayout {
         entries = sortEntries(entries, sorts[tab], ascending[tab], discovery);
         if (sorts[tab] == 1) {
             Comparator<Entry> titles =
-                Comparator.comparing(e -> titleForSort(getContext(), e), String.CASE_INSENSITIVE_ORDER);
+                Comparator.comparing(titlesForSort(getContext()), String.CASE_INSENSITIVE_ORDER);
             if (!ascending[tab])
                 titles = titles.reversed();
             entries.sort(titles);
