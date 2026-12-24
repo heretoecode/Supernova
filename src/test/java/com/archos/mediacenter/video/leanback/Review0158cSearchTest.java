@@ -130,6 +130,8 @@ public class Review0158cSearchTest
             clear.performClick();
             Review0158Fixture.settle(nav);
             assertNotNull("Two rows of genres without history", search.findViewWithTag("search.genre.Comedy"));
+            assertTrue("The remote is on the key it was last on, not the first one",
+                       search.findViewWithTag("semantic:keyboard:P").hasFocus());
             Review0158Fixture.save(nav, "0158c-search-03-landing-no-history");
 
             // A genre card focused: it grows with the ring, never a box.
@@ -140,6 +142,7 @@ public class Review0158cSearchTest
 
             // OK on a genre: fills the field as if typed (tv/11).
             drama.performClick();
+            PreviewSearchTestAccess.withoutLookingUp(search);
             Review0158Fixture.settle(nav);
             EditText field = field(search);
             assertEquals("Drama", field.getText().toString());
