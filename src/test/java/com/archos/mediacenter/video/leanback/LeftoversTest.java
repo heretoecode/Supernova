@@ -41,7 +41,11 @@ public final class LeftoversTest
 
     private File kept(String folder, String name, int daysOld) throws IOException
     {
-        File file = new File(new File(app.getFilesDir(), folder), name);
+        return aged(new File(new File(app.getFilesDir(), folder), name), daysOld);
+    }
+
+    private File aged(File file, int daysOld) throws IOException
+    {
         file.getParentFile().mkdirs();
         assertTrue(file.createNewFile());
         assertTrue(file.setLastModified(now - daysOld * DAY));
@@ -75,6 +79,27 @@ public final class LeftoversTest
         {
             assertFalse(goes.getName(), goes.exists());
         }
+    }
+
+    @Test
+    public void whatWasCutOffGoesOnceNothingCanStillBeUsingIt() throws Exception
+    {
+        File cache = app.getCacheDir();
+        File upload = aged(new File(cache, "webdav_upload_123.tmp"), 3);
+        File uploading = aged(new File(cache, "webdav_upload_124.tmp"), 1);
+        File backup = aged(new File(cache, "supernova-logical-backups/Supernova-1.zip"), 3);
+        File other = aged(new File(cache, "preview-library-v42"), 400);
+        File stage = new File(cache, "restore-01234567-89ab-cdef-0123-456789abcdef");
+        aged(new File(stage, "databases/media.db"), 3);
+        assertTrue(stage.setLastModified(now - 3 * DAY));
+
+        Leftovers.clear(app, new Snapshot(), now);
+
+        assertFalse(upload.exists());
+        assertFalse(backup.exists());
+        assertFalse(stage.exists());
+        assertTrue(uploading.exists());
+        assertTrue(other.exists());
     }
 
     @Test
