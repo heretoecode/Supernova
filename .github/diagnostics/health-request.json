@@ -1,10 +1,8 @@
 {
-  "request": 29,
-  "note": "0.161.2 so far: the bad line, a big library, cut off at work",
+  "request": 30,
+  "note": "every row pressed, and what stops a backup on the emulator",
   "checks": [
-    "poor",
-    "big",
-    "cuts"
+    "explore"
   ],
   "gpus": [
     "swangle_indirect"
