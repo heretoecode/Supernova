@@ -1,13 +1,9 @@
 package com.archos.mediacenter.video.leanback;
 
 import android.content.Context;
-import android.database.Cursor;
-import com.archos.mediacenter.video.browser.adapters.object.Season;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.utils.DbUtils;
-import com.archos.mediaprovider.video.VideoStore;
-import java.util.TreeSet;
 
 /**
  * What a title's long-press menu does (page sheet LIBRARY.md) besides {@link Removal} and {@link Deletion}: mark a film
@@ -15,65 +11,29 @@ import java.util.TreeSet;
  */
 public final class LibraryActions
 {
-    private static final String SHOW_VIDEOS =
-        "_id IN (SELECT video_id FROM episode e JOIN show s ON e.show_episode=s._id WHERE s._id=?)";
-
     private LibraryActions()
     {
     }
 
-    /** Marks a film, or every episode of a show season by season (so Trakt hears of it), as watched or not. */
+    /** Marks a film, an episode or a whole show as watched or not: at once, and written in the background. */
     public static void markWatched(Context context, Object media, boolean watched)
     {
-        if (media instanceof Video)
+        if (media instanceof Video && watched)
         {
-            if (watched)
-            {
-                DbUtils.markAsRead(context, (Video) media);
-            }
-            else
-            {
-                DbUtils.markAsNotRead(context, (Video) media);
-            }
-            return;
+            DbUtils.markAsRead(context, (Video) media);
         }
-        if (!(media instanceof Tvshow))
+        else if (media instanceof Video)
         {
-            return;
+            DbUtils.markAsNotRead(context, (Video) media);
         }
-        Tvshow show = (Tvshow) media;
-        for (int number : seasons(context, show.getTvshowId()))
+        else if (media instanceof Tvshow && watched)
         {
-            Season season = new Season(show.getTvshowId(), show.getName(), show.getPosterUri(), number, 0, 0);
-            if (watched)
-            {
-                DbUtils.markAsRead(context, season);
-            }
-            else
-            {
-                DbUtils.markAsNotRead(context, season);
-            }
+            DbUtils.markAsRead(context, (Tvshow) media);
         }
-    }
-
-    private static TreeSet<Integer> seasons(Context context, long show)
-    {
-        TreeSet<Integer> numbers = new TreeSet<>();
-        String[] projection = {VideoStore.Video.VideoColumns.SCRAPER_E_SEASON};
-        try (Cursor cursor = context.getContentResolver().query(
-                 VideoStore.Video.Media.EXTERNAL_CONTENT_URI, projection, SHOW_VIDEOS,
-                 new String[] {Long.toString(show)}, null))
+        else if (media instanceof Tvshow)
         {
-            while (cursor != null && cursor.moveToNext())
-            {
-                numbers.add(cursor.getInt(0));
-            }
+            DbUtils.markAsNotRead(context, (Tvshow) media);
         }
-        catch (RuntimeException unavailable)
-        {
-            return numbers;
-        }
-        return numbers;
     }
 
     /**

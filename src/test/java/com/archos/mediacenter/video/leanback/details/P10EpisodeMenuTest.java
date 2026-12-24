@@ -6,6 +6,7 @@ import android.view.View;
 import android.widget.Button;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.leanback.TopNavigationTest;
+import java.util.List;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -48,7 +49,7 @@ public class P10EpisodeMenuTest {
             host.get().setContentView(card);
             Episode started = episode(600_000);
             assertTrue(PreviewEpisodeMenu.watchedOrStarted(started));
-            Dialog menu = PreviewEpisodeMenu.show(host.get(), card, started);
+            Dialog menu = PreviewEpisodeMenu.show(host.get(), card, started, List.of(started));
             View content = menu.findViewById(android.R.id.content);
             assertNotNull("a started episode offers Reset watch status",
                           findText(content, "Reset watch status"));
@@ -56,7 +57,7 @@ public class P10EpisodeMenuTest {
             menu.dismiss();
             Episode fresh = episode(0);
             assertFalse(PreviewEpisodeMenu.watchedOrStarted(fresh));
-            Dialog other = PreviewEpisodeMenu.show(host.get(), card, fresh);
+            Dialog other = PreviewEpisodeMenu.show(host.get(), card, fresh, List.of(fresh));
             assertNotNull(findText(other.findViewById(android.R.id.content), "Mark as watched"));
             other.dismiss();
         } finally {

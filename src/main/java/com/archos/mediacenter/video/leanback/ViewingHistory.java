@@ -48,6 +48,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
@@ -572,65 +573,88 @@ public final class ViewingHistory
         app.sendBroadcast(new Intent(app.getPackageName() + ".VIEWING_STATE_CHANGED").setPackage(app.getPackageName()));
     }
 
-    /** Existing explicit watched/unwatched commands update the same identity, including bulk scopes. */
-    public static void manualChange(Context c, String where, String[] arguments, boolean complete)
+    /**
+     * Marked as watched, or reset, by hand: the library's own rows first, then the history of their titles. It is all
+     * written in the background, one after the other, so a page never waits for a scan that is writing; whose it is
+     * and whether it counts is settled now.
+     *
+     * @param rows what the library's rows get
+     * @param written runs in the background once they have it
+     * @return whether it could be written; waiting for the answer is for workers only
+     */
+    public static Future<Boolean> manualChange(Context c, ContentValues rows, String where, String[] arguments,
+                                               boolean complete, Runnable written)
     {
         boolean privateMode = PrivateMode.isActive();
-        if (privateMode && !complete)
-            return;
         Context app = c.getApplicationContext();
         Person viewer = Viewer.now(app);
-        WRITER.execute(() -> {
-            Set<Uri> watchedUris = new HashSet<>();
-            Set<Long> files = new HashSet<>();
-            try (Cursor rows =
-                     app.getContentResolver().query(VideoDbInfo.URI, VideoDbInfo.COLUMNS, where, arguments, null))
+        return WRITER.submit(() -> {
+            try
             {
-                if (rows == null)
-                    return;
-                while (rows.moveToNext())
+                app.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, rows, where, arguments);
+                if (complete || !privateMode)
                 {
-                    VideoDbInfo info = VideoDbInfo.fromCursor(rows, false);
-                    if (!privateMode && info.id >= 0)
-                    {
-                        // Step 5: this manual change is newer than any viewing still playing; theirs won't overwrite it.
-                        ContentValues newer = new ContentValues();
-                        newer.put(VideoStore.Video.VideoColumns.WATCH_REVISION, System.currentTimeMillis());
-                        app.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, newer, "_id=?",
-                                                        new String[] {Long.toString(info.id)});
-                    }
-                    if (!complete)
-                        PreviewSeriesJourney.reset(app, info, rows.getCount() == 1);
-                    if (complete && info.uri != null)
-                        watchedUris.add(info.uri);
-                    if (privateMode)
-                        continue;
-                    String key = identity(info);
-                    if (key == null)
-                        continue;
-                    mark(app, viewer.id, key, complete, info.duration);
-                    if (complete)
-                    {
-                        files.add(info.id);
-                        for (Long member : ViewRules.countsFor(viewer))
-                            write(app, member, key, true, true, -2, Math.max(0, info.duration),
-                                  System.currentTimeMillis() / 1000L, true, true);
-                    }
+                    markTitles(app, viewer, privateMode, where, arguments, complete);
                 }
-                if (viewer.group() && !files.isEmpty())
-                    UserSwitch.watchedBy(app, viewer.members, files);
-                if (!privateMode)
-                    notifyChanged(app);
+                written.run();
+                return true;
             }
             catch (RuntimeException failure)
             {
                 Diagnostics.error("manual_history_write_failed", failure);
-            }
-            finally
-            {
-                com.archos.mediacenter.video.player.SeekThumbnails.markWatched(app, watchedUris);
+                return false;
             }
         });
+    }
+
+    private static void markTitles(Context app, Person viewer, boolean privateMode, String where, String[] arguments,
+                                   boolean complete)
+    {
+        Set<Uri> watchedUris = new HashSet<>();
+        Set<Long> files = new HashSet<>();
+        try (Cursor rows =
+                 app.getContentResolver().query(VideoDbInfo.URI, VideoDbInfo.COLUMNS, where, arguments, null))
+        {
+            if (rows == null)
+                return;
+            while (rows.moveToNext())
+            {
+                VideoDbInfo info = VideoDbInfo.fromCursor(rows, false);
+                if (!privateMode && info.id >= 0)
+                {
+                    // Step 5: this manual change is newer than any viewing still playing; theirs won't overwrite it.
+                    ContentValues newer = new ContentValues();
+                    newer.put(VideoStore.Video.VideoColumns.WATCH_REVISION, System.currentTimeMillis());
+                    app.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, newer, "_id=?",
+                                                    new String[] {Long.toString(info.id)});
+                }
+                if (!complete)
+                    PreviewSeriesJourney.reset(app, info, rows.getCount() == 1);
+                if (complete && info.uri != null)
+                    watchedUris.add(info.uri);
+                if (privateMode)
+                    continue;
+                String key = identity(info);
+                if (key == null)
+                    continue;
+                mark(app, viewer.id, key, complete, info.duration);
+                if (complete)
+                {
+                    files.add(info.id);
+                    for (Long member : ViewRules.countsFor(viewer))
+                        write(app, member, key, true, true, -2, Math.max(0, info.duration),
+                              System.currentTimeMillis() / 1000L, true, true);
+                }
+            }
+            if (viewer.group() && !files.isEmpty())
+                UserSwitch.watchedBy(app, viewer.members, files);
+            if (!privateMode)
+                notifyChanged(app);
+        }
+        finally
+        {
+            com.archos.mediacenter.video.player.SeekThumbnails.markWatched(app, watchedUris);
+        }
     }
 
     /** Watched just now, or never: whatever was known of it before. */

@@ -273,9 +273,9 @@ public class Supernova138HomeTest {
         facts.votes = 8200;
         assertEquals("Drama", SharedMetadata.primary(facts).toString());
         facts.rating = 8.1;
-        facts.context = SharedMetadata.join(SharedMetadata.count(1, "Season"), SharedMetadata.count(24, "Episode"));
+        facts.context = SharedMetadata.join(SharedMetadata.count(1, "season"), SharedMetadata.count(24, "episode"));
         assertEquals(
-            "1 Season · 24 Episodes · Drama · TMDB 8.1/10 · 8.2k votes", SharedMetadata.primary(facts).toString());
+            "1 season · 24 episodes · Drama · TMDB 8.1/10 · 8.2k votes", SharedMetadata.primary(facts).toString());
         assertEquals("2 h 14 min", SharedMetadata.runtime(134));
         // DT9 (owner, 18 Nov 2026): readable values on the Details tab.
         assertEquals("48 min", SharedMetadata.runtime(48));

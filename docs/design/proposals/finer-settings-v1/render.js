@@ -68,9 +68,7 @@ function page(tab, groups, focus) {
 {
   const p = page('Audio', [
     ['vol', 'Language', [
-      { ic: 'list', t: 'Separate for films and TV shows', sw: 'on' },
-      { ic: 'film', t: 'Films', v: 'Original language', chev: true },
-      { ic: 'tv', t: 'TV shows', v: 'English', chev: true },
+      { ic: 'vol', t: 'Audio language', v: 'Original language', chev: true },
       { k: 'comm', ic: 'hide', t: 'Never pick commentary or audio description', s: 'You can still choose them in the player', sw: 'on' }]],
     ['vol', 'Sound', [
       { ic: 'vol', t: 'Surround sound', step: 'Automatic' },
@@ -90,10 +88,7 @@ function page(tab, groups, focus) {
       { ic: 'list', t: 'Full subtitles when the audio is in your language', sw: 'on' },
       { ic: 'sparkle', t: 'Also translate other languages', sw: 'on' },
       { ic: 'vol', t: 'Subtitles for the hard of hearing', step: 'Either' },
-      { ic: 'list', t: 'Separate rules for films and TV shows', sw: 'off' }]],
-    ['layers', 'Two Languages', [
-      { ic: 'layers', t: 'Second language', s: 'Shown at the same time, smaller', v: 'French', chev: true },
-      { ic: 'dn', t: 'Where', step: 'Top of the picture' }]],
+    ]],
     ['search', 'Languages', [
       { ic: 'sub', t: 'Preferred subtitle language', v: 'English', chev: true },
       { ic: 'search', t: 'Languages to search online', v: '2', chev: true }]],
@@ -192,13 +187,8 @@ function hud(o = {}) {
 const sub = (y, t, size = 40, op = 1) => `<div class="a" style="left:0;right:0;top:${y}px;text-align:center;font-size:${size}px;` +
   `font-weight:500;color:rgba(255,255,255,${op});text-shadow:0 0 4px #000,0 0 4px #000,0 2px 6px #000">${t}</div>`;
 {
-  const h = film(sub(200, 'Je ne pensais pas que tu reviendrais.', 30, 0.8) + hud({ ends: true }) +
-    sub(740, 'I didn\'t think you\'d come back.'));
-  frames.push({ name: '07-player-ends-at-two-languages-risen', html: h });
-}
-{
-  const h = film(sub(70, 'Je ne pensais pas que tu reviendrais.', 30, 0.8) + sub(960, 'I didn\'t think you\'d come back.'));
-  frames.push({ name: '08-player-two-languages-playing', html: h });
+  const h = film(hud({ ends: true }) + sub(740, 'I didn\'t think you\'d come back.'));
+  frames.push({ name: '07-player-subtitles-risen-ends-at', html: h });
 }
 // Credits: Up Next card and the skip button counting down
 {

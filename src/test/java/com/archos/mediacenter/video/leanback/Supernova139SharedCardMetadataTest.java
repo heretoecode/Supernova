@@ -34,14 +34,14 @@ public class Supernova139SharedCardMetadataTest {
         SharedMetadata.Facts full = new SharedMetadata.Facts();
         full.certificate = "15";
         full.year = "2024";
-        full.genres = "Action|Adventure|Drama|Fantasy";
+        full.genres = "Action|Adventure|Drama|Fantasy|Mystery";
         full.context = "2h";
         full.rating = 8.2;
         full.votes = 123456;
         full.technical.add("4K");
         SharedMetadata.Facts home = SharedMetadata.cardFacts(full, true),
                              details = SharedMetadata.cardFacts(full, false);
-        assertEquals(3, PreviewGenres.parse(home.genres).size());
+        assertEquals(4, PreviewGenres.parse(home.genres).size());
         assertEquals(home.genres, details.genres);
         assertEquals(0, home.votes);
         assertEquals(0, details.votes);
@@ -49,12 +49,12 @@ public class Supernova139SharedCardMetadataTest {
         assertTrue("0.154: no format badges on either hero", details.technical.isEmpty());
         assertEquals("2h", home.context);
         assertEquals("2024", details.year);
-        assertEquals(4, PreviewGenres.parse(full.genres).size());
+        assertEquals(5, PreviewGenres.parse(full.genres).size());
         assertEquals(123456, full.votes);
         assertEquals(1, full.technical.size());
-        // 0.157 (notes §29): Age rating · Year · Length · Genres on both cards; no score.
-        assertEquals("15 2024 · 2h · Action, Adventure, Drama", SharedMetadata.primary(home).toString());
-        assertEquals("15 2024 · 2h · Action, Adventure, Drama", SharedMetadata.primary(details).toString());
+        // RULES §14d: Age rating · Year · Length · Genres on both cards, up to four genres; no score.
+        assertEquals("15 2024 · 2h · Action, Adventure, Drama, Fantasy", SharedMetadata.primary(home).toString());
+        assertEquals("15 2024 · 2h · Action, Adventure, Drama, Fantasy", SharedMetadata.primary(details).toString());
         assertEquals(1, full.technical.size());
         assertEquals("15", full.certificate);
     }
@@ -70,7 +70,7 @@ public class Supernova139SharedCardMetadataTest {
             host.get().setContentView(page);
             page.bindRemote(
                 new JSONObject(
-                    "{title:'Metadata fixture',release_date:'2024-01-01',runtime:120,vote_average:8.2,vote_count:123456,overview:'Full synopsis remains unchanged.',genres:[{name:'Action'},{name:'Adventure'},{name:'Drama'},{name:'Fantasy'}]}"),
+                    "{title:'Metadata fixture',release_date:'2024-01-01',runtime:120,vote_average:8.2,vote_count:123456,overview:'Full synopsis remains unchanged.',genres:[{name:'Action'},{name:'Adventure'},{name:'Drama'},{name:'Fantasy'},{name:'Mystery'}]}"),
                 "movie", 123);
             PreviewPagesTest.layout(page);
             TextView meta = ReflectionHelpers.getField(page, "meta");
@@ -78,11 +78,12 @@ public class Supernova139SharedCardMetadataTest {
             assertFalse("0.154: scores stay in the Details tab, not the hero", header.contains("TMDB"));
             assertTrue(header.startsWith("2024 · 2 h"));
             assertFalse(header.contains("votes"));
-            assertFalse(header.contains("Fantasy"));
+            assertTrue(header.contains("Fantasy"));
+            assertFalse(header.contains("Mystery"));
             assertEquals(1, meta.getMaxLines());
             assertEquals(16, meta.getTextSize(), .01);
             LinearLayout lower = ReflectionHelpers.getField(page, "details");
-            assertTrue(contains(lower, "Fantasy"));
+            assertTrue(contains(lower, "Mystery"));
             assertTrue(contains(lower, "8.2/10"));
             assertTrue(contains(lower, "123,456 votes"));
             SharedMetadata.Facts full = ReflectionHelpers.getField(page, "latestSummary");

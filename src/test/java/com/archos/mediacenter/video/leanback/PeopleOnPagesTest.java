@@ -309,8 +309,7 @@ public final class PeopleOnPagesTest
         open("home");
         View card = poster("Conclave");
         Base film = library.movies.get(0).media;
-        LibraryItemMenu.show(page.activity(), card, TitleMenu.of(page.activity(), film, List.of(), () -> {
-        }));
+        LibraryItemMenu.show(page.activity(), card, TitleMenu.of(page.activity(), film, List.of()));
         page.settle();
         page.pressText("Tags");
         page.press("tags.tag:" + christmas.id);

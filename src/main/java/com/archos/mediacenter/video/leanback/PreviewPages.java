@@ -3070,11 +3070,10 @@ public final class PreviewPages extends FrameLayout {
 
     /**
      * Mark as watched: at once, with no notice (owner, 20 Nov; LIBRARY.md); the menu then reads Reset watch status, so
-     * it is undone from the same menu. Caption and tick update.
+     * it is undone from the same menu. Caption and tick follow as soon as the library has it.
      */
     private void markWatched(Entry e, boolean watched) {
         LibraryActions.markWatched(getContext(), e.media, watched);
-        requestLibraryRefresh();
     }
 
     /** A title was removed or deleted, here or on the page on top of this one: it goes at once, and Undo is as quick. */
@@ -3082,13 +3081,6 @@ public final class PreviewPages extends FrameLayout {
         heroPoolSnapshot = null;
         render("title_departed");
     };
-
-    /** The library changed underneath: reload the snapshot (the page refreshes as it arrives). */
-    private void requestLibraryRefresh() {
-        getContext().getContentResolver().notifyChange(
-            com.archos.mediaprovider.video.VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
-        render("library_action");
-    }
 
     private TextView text(String value, int size) {
         TextView t = new TextView(getContext());

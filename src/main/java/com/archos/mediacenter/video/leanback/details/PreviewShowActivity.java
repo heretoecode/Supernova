@@ -215,17 +215,10 @@ public final class PreviewShowActivity extends ShowPageActivity
             {
                 for (Season season : selected)
                 {
-                    if (watched)
-                    {
-                        DbUtils.markAsRead(app, season);
-                    }
-                    else
-                    {
-                        DbUtils.markAsNotRead(app, season);
-                    }
+                    applied &= (watched ? DbUtils.markAsRead(app, season) : DbUtils.markAsNotRead(app, season)).get();
                 }
             }
-            catch (RuntimeException failed)
+            catch (Exception failed)
             {
                 applied = false;
                 Diagnostics.error("watched_scope_update_failed", failed);

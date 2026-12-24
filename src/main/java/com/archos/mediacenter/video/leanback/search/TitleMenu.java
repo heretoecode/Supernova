@@ -32,9 +32,8 @@ public final class TitleMenu
         return show == null ? Collections.emptyList() : SearchShowEpisodes.of(activity, show.getTvshowId());
     }
 
-    /** {@code changed}: run once the title's watch status is another. */
-    public static LibraryItemMenu.Spec of(Activity activity, Base media, List<PreviewLibraryLoader.Entry> episodes,
-                                          Runnable changed)
+    /** Whoever shows the title hears from the library once its watch status is another. */
+    public static LibraryItemMenu.Spec of(Activity activity, Base media, List<PreviewLibraryLoader.Entry> episodes)
     {
         LibraryItemMenu.Spec spec = new LibraryItemMenu.Spec();
         spec.title = media.getName();
@@ -67,8 +66,8 @@ public final class TitleMenu
         {
             spec.playFromStart = () -> play(activity, start, PlayerActivity.RESUME_NO);
         }
-        spec.markWatched = () -> watched(activity, media, true, changed);
-        spec.resetWatch = () -> watched(activity, media, false, changed);
+        spec.markWatched = () -> LibraryActions.markWatched(activity, media, true);
+        spec.resetWatch = () -> LibraryActions.markWatched(activity, media, false);
         TagsList.into(activity, spec, Titles.of(media));
         return spec;
     }
@@ -76,11 +75,5 @@ public final class TitleMenu
     private static void play(Activity activity, Video video, int from)
     {
         PlayUtils.startVideo(activity, video, from, false, -1, null, -1);
-    }
-
-    private static void watched(Activity activity, Base media, boolean watched, Runnable changed)
-    {
-        LibraryActions.markWatched(activity, media, watched);
-        changed.run();
     }
 }

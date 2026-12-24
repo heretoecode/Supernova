@@ -61,8 +61,8 @@ public class R114R124DetailsTest
         assertTrue(menu.contains("\"Subtitles\""));
         assertTrue(menu.contains("EpisodeSubtitles.show("));
         int subtitles = menu.indexOf("\"Subtitles\"");
-        int delete = menu.indexOf("Delete episode");
-        assertTrue("Subtitles sits before Delete episode", subtitles > 0 && subtitles < delete);
+        int delete = menu.indexOf("DELETE, \"delete\"");
+        assertTrue("Subtitles sits before Delete episode file", subtitles > 0 && subtitles < delete);
     }
 
     @Test

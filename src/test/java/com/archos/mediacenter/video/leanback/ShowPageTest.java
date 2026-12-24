@@ -232,6 +232,15 @@ public final class ShowPageTest
         assertEquals("the remote stays on the card", episode(SECOND), page.focused());
     }
 
+    /** R401 (`details-v3/tv/25`): its name leads the facts and has no line of its own; only its row is headed so. */
+    @Test
+    public void aSeasonsNameLeadsItsFacts() throws Exception
+    {
+        season(1);
+        assertEquals("Season 1 · 2 episodes · Drama", words("details.hero.facts"));
+        assertEquals(1, Collections.frequency(page.onTop(), "Season 1"));
+    }
+
     /** R364 (DETAILS.md: from a tab's rows to the tabs, then to where Details was opened from). */
     @Test
     public void backGoesFromACardToTheTabsAndThenLeaves() throws Exception
@@ -264,7 +273,7 @@ public final class ShowPageTest
         String copy = "smb://nas/tv4k/Greenwood/Greenwood S01E01 2160p.mkv";
         RealLibrary.episode(copy, "Greenwood", 700, 1, 1);
         show();
-        assertEquals(1, page.count("3 Episodes"));
+        assertEquals(1, page.count("3 episodes"));
         assertEquals("one card for it", 1, (page.find(episode(copy)) == null ? 0 : 1)
             + (page.find(episode(FIRST)) == null ? 0 : 1));
         page.press(page.find(episode(copy)) == null ? episode(FIRST) : episode(copy));
@@ -279,7 +288,7 @@ public final class ShowPageTest
         RealLibrary.episode(pilot, "Greenwood", 700, 1, 0);
         season(1);
         assertNotNull("its card", page.find(episode(pilot)));
-        assertEquals(1, page.count("3 Episodes"));
+        assertEquals(1, page.count("3 episodes"));
     }
 
     /** What the remote stood on has gone: it is on the card beside it, not in the top bar. */

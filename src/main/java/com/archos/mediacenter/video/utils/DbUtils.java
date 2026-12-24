@@ -22,17 +22,25 @@ import com.archos.mediacenter.utils.trakt.TraktService;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.Season;
+import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.PreviewSeriesJourney;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediaprovider.video.VideoStore.Video.VideoColumns;
+import java.util.List;
+import java.util.concurrent.Future;
+import java.util.stream.Collectors;
 
-/** Marks titles as watched or not, and hides them, in the library's own database. Trakt hears of it when it's on. */
+/**
+ * Marks titles as watched or not, and hides them, in the library's own database. Marking is written in the background
+ * ({@link ViewingHistory#manualChange}); Trakt hears of it when it's on.
+ */
 public final class DbUtils
 {
     private static final String A_FILE = "_id=?";
+    private static final String A_SHOW = "_id IN (SELECT video_id FROM episode WHERE show_episode=?)";
     private static final String A_SEASON =
         "_id IN (SELECT video_id FROM episode WHERE show_episode=? AND season_episode=?)";
 
@@ -57,14 +65,38 @@ public final class DbUtils
         }
     }
 
-    public static void markAsRead(Context context, Season season)
+    /** Episodes of one show, in their order; the show goes on after the last of them. */
+    public static void markAsRead(Context context, List<Episode> episodes)
     {
-        mark(context, A_SEASON, id(season), true, TraktService.FLAG_SYNC_SHOWS);
+        if (episodes.isEmpty())
+        {
+            return;
+        }
+        PreviewSeriesJourney.explicitlyWatched(context, episodes.get(episodes.size() - 1));
+        String ids = episodes.stream().map(episode -> Long.toString(episode.getId())).collect(Collectors.joining(","));
+        mark(context, "_id IN (" + ids + ")", null, true, TraktService.FLAG_SYNC_SHOWS);
     }
 
-    public static void markAsNotRead(Context context, Season season)
+    public static void markAsRead(Context context, Tvshow show)
     {
-        mark(context, A_SEASON, id(season), false, TraktService.FLAG_SYNC_SHOWS);
+        mark(context, A_SHOW, id(show), true, TraktService.FLAG_SYNC_SHOWS);
+    }
+
+    public static void markAsNotRead(Context context, Tvshow show)
+    {
+        mark(context, A_SHOW, id(show), false, TraktService.FLAG_SYNC_SHOWS);
+    }
+
+    /** Whether it could be written; waiting for the answer is for workers only. */
+    public static Future<Boolean> markAsRead(Context context, Season season)
+    {
+        return mark(context, A_SEASON, id(season), true, TraktService.FLAG_SYNC_SHOWS);
+    }
+
+    /** Whether it could be written; waiting for the answer is for workers only. */
+    public static Future<Boolean> markAsNotRead(Context context, Season season)
+    {
+        return mark(context, A_SEASON, id(season), false, TraktService.FLAG_SYNC_SHOWS);
     }
 
     /** Everything in the library. */
@@ -80,9 +112,10 @@ public final class DbUtils
         context.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, hidden, A_FILE, id(video));
     }
 
-    private static void mark(Context context, String where, String[] which, boolean watched, int traktKinds)
+    private static Future<Boolean> mark(Context context, String where, String[] which, boolean watched, int traktKinds)
     {
-        boolean trakt = Trakt.isTraktV2Enabled(context, PreferenceManager.getDefaultSharedPreferences(context));
+        Context app = context.getApplicationContext();
+        boolean trakt = Trakt.isTraktV2Enabled(app, PreferenceManager.getDefaultSharedPreferences(app));
         ContentValues values = new ContentValues();
         if (watched)
         {
@@ -99,13 +132,13 @@ public final class DbUtils
             values.put(VideoColumns.ARCHOS_TRAKT_SEEN, Trakt.TRAKT_DB_UNMARK);
             values.put(VideoColumns.ARCHOS_LAST_TIME_PLAYED, 0);
         }
-        context.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, values, where, which);
-        ViewingHistory.manualChange(context, where, which, watched);
-        if (trakt && traktKinds != 0)
-        {
-            int now = TraktService.FLAG_SYNC_TO_TRAKT_WATCHED | TraktService.FLAG_SYNC_NOW;
-            new TraktService.Client(context, null, false).sync(now | traktKinds);
-        }
+        return ViewingHistory.manualChange(app, values, where, which, watched, () -> {
+            if (trakt && traktKinds != 0)
+            {
+                int now = TraktService.FLAG_SYNC_TO_TRAKT_WATCHED | TraktService.FLAG_SYNC_NOW;
+                new TraktService.Client(app, null, false).sync(now | traktKinds);
+            }
+        });
     }
 
     /** A video that is neither a film nor an episode is nothing Trakt knows. */
@@ -121,6 +154,11 @@ public final class DbUtils
     private static String[] id(Video video)
     {
         return new String[] {Long.toString(video.getId())};
+    }
+
+    private static String[] id(Tvshow show)
+    {
+        return new String[] {Long.toString(show.getTvshowId())};
     }
 
     private static String[] id(Season season)

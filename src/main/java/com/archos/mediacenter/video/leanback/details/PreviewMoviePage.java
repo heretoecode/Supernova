@@ -1574,11 +1574,10 @@ public final class PreviewMoviePage extends ScrollView {
         if (safe(genre).isEmpty() && enriched != null)
             genre = jsonNames(enriched.optJSONArray("genres"), "name");
         genre = GenreOrder.keep(boundTitle, genre);
-        // Title line under the logo, the same as the player (owner, 12 Nov 2026; notes §29):
-        // "Season 2" or "Season 2 · Episode 8 · We Don't Talk Anymore".
-        context.setText(seasonNumber >= 0 ? "Season " + seasonNumber
-                        : selectedEpisode == null ? "" : episodeTitleLine(selectedEpisode));
-        context.setVisibility(selectedEpisode == null && seasonNumber < 0 ? GONE : VISIBLE);
+        // Title line under the logo, the same as the player: "Season 2 · Episode 8 · We Don't Talk Anymore". Only an
+        // episode has one; a season's name leads its facts line (DETAILS.md, `details-v3/tv/25`).
+        context.setText(selectedEpisode == null ? "" : episodeTitleLine(selectedEpisode));
+        context.setVisibility(selectedEpisode == null ? GONE : VISIBLE);
         int year = movie instanceof Movie ? ((Movie)movie).getYear() : show != null ? show.getYear() : 0;
         if (selectedEpisode != null)
             year = episodeDate > 0 ? PreviewDetailsFacts.dateYear(episodeDate) : PreviewDetailsFacts.year(episodeFacts);
@@ -1887,14 +1886,15 @@ public final class PreviewMoviePage extends ScrollView {
         ((View)details.getParent()).setVisibility(VISIBLE);
         SharedMetadata.Facts summary = new SharedMetadata.Facts();
         summary.certificate = selectedEpisode == null ? safe(certificate) : "";
-        summary.year = year > 0 ? String.valueOf(year) : "";
+        summary.year = SharedMetadata.join(seasonNumber >= 0 ? seasonName(seasonNumber) : "",
+                                           year > 0 ? String.valueOf(year) : "");
         summary.genres = safe(genre);
         summary.rating = tmdbRating ? rating : 0;
         JSONObject votesSource = selectedEpisode == null ? enriched : episodeFacts;
         summary.votes = votesSource == null ? 0 : votesSource.optLong("vote_count");
         if (show != null || "tv".equals(remoteKind)) {
             if (seasonNumber >= 0) {
-                summary.context = SharedMetadata.count(episodeCount(), "Episode");
+                summary.context = SharedMetadata.count(episodeCount(), "episode");
             } else {
                 Entry local = given == null ? libraryShow() : null;
                 int seasonCount = libraryCount(show != null,
@@ -1905,8 +1905,8 @@ public final class PreviewMoviePage extends ScrollView {
                                                 given != null ? episodeCount() : local != null ? local.episodes : -1,
                                                 show == null ? 0 : show.getEpisodeCount(),
                                                 enriched == null ? 0 : enriched.optInt("number_of_episodes"));
-                summary.context = SharedMetadata.join(SharedMetadata.count(seasonCount, "Season"),
-                                                      SharedMetadata.count(episodeCount, "Episode"));
+                summary.context = SharedMetadata.join(SharedMetadata.count(seasonCount, "season"),
+                                                      SharedMetadata.count(episodeCount, "episode"));
             }
         } else
             summary.context = SharedMetadata.runtime(runtime);
@@ -1928,7 +1928,7 @@ public final class PreviewMoviePage extends ScrollView {
                                                   summary.context);
             context.setVisibility(GONE);
         } else
-            context.setVisibility(movie instanceof Episode || seasonNumber >= 0 ? VISIBLE : GONE);
+            context.setVisibility(movie instanceof Episode ? VISIBLE : GONE);
         SharedMetadata.Facts cardSummary = SharedMetadata.cardFacts(summary, false);
         String signature = compactCard + "|" + SharedMetadata.primary(cardSummary) + cardSummary.technical;
         if (!signature.equals(summarySignature)) {
@@ -2631,8 +2631,7 @@ public final class PreviewMoviePage extends ScrollView {
     private boolean relatedMenu(Entry entry, View card) {
         Activity activity = (Activity)getContext();
         List<Entry> episodes = TitleMenu.episodes(activity, entry.media instanceof Tvshow ? (Tvshow)entry.media : null);
-        LibraryItemMenu.show(activity, card, TitleMenu.of(activity, entry.media, episodes, () -> {
-        }));
+        LibraryItemMenu.show(activity, card, TitleMenu.of(activity, entry.media, episodes));
         return true;
     }
 
