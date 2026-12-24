@@ -48,6 +48,8 @@ def crashes(summary):
 
 def main(folder):
     store = json.loads(STORE.read_text())
+    if not (folder / "report.zip").exists():
+        sys.exit("The app never gave its report: it was gone, or too busy to answer.")
     with zipfile.ZipFile(folder / "report.zip") as packed:
         summary = packed.read("summary.txt").decode()
     failing, allowed = judged(over(summary), store["allowances"])

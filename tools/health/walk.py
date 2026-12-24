@@ -271,7 +271,7 @@ def finished(dump, limit=60):
 def diary(saved):
     """The app's own diagnostics report, kept beside the walk; its events, a line each."""
     for _ in range(3):
-        if not ask("report"):
+        if not remote.job("report", limit=120).get("saved"):
             continue
         saved.write_bytes(remote.app_file("health-report.zip"))
         if zipfile.is_zipfile(saved):
@@ -281,6 +281,20 @@ def diary(saved):
         saved.unlink()
         time.sleep(5)
     return ""
+
+
+def told(diary, kinds):
+    """The diary's events of these kinds, a line each. Pure, for its test."""
+    lines = []
+    for line in diary.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if str(event.get("event", "")).startswith(kinds):
+            lines.append(json.dumps({key: value for key, value in event.items() if key != "session_id"},
+                                    ensure_ascii=False)[:420])
+    return lines
 
 
 def failures(events):
@@ -330,7 +344,11 @@ def main():
     finally:
         report.update(stops=walk.stops, problems=walk.problems, dumps=walk.dumps,
                       findings=remote.from_app("findings", "health-findings.json"))
-        report["failures"] = failures(diary(arguments.out / "report.zip"))
+        events = diary(arguments.out / "report.zip")
+        report["failures"] = failures(events)
+        if arguments.fill:
+            for line in told(events, ("library_", "memory", "app_", "freeze", "launch"))[-80:]:
+                print("  the app:", line, flush=True)
         (arguments.out / "walk.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
 
 
@@ -379,7 +397,7 @@ def why_empty():
     for line in told[-120:]:
         print("  ", line[:300], flush=True)
     frozen(log)
-    if not ask("report"):
+    if not remote.job("report", limit=120).get("saved"):
         return
     with zipfile.ZipFile(io.BytesIO(remote.app_file("health-report.zip"))) as report:
         lines = report.read("events.jsonl").decode(errors="replace").splitlines()

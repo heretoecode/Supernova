@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -50,19 +51,24 @@ public final class HomeScreenOpen extends Activity
 
     static Intent play(Context context, long video, long user)
     {
-        return ours(context, user).putExtra(VIDEO, video);
+        return ours(context, user, "play/" + video).putExtra(VIDEO, video);
     }
 
     /** {@code key} is the library's own: "v" and a file's number, or "s" and a show's. */
-    static Intent details(Context context, String key, long user)
+    public static Intent details(Context context, String key, long user)
     {
-        return ours(context, user).putExtra(KEY, key);
+        return ours(context, user, "details/" + key).putExtra(KEY, key);
     }
 
-    private static Intent ours(Context context, long user)
+    /**
+     * Android tells two cards apart by their flags and address only, never by what else they carry: without these the
+     * second card brought back the first one's page as it was left (R423).
+     */
+    private static Intent ours(Context context, long user, String what)
     {
         return new Intent(context, HomeScreenOpen.class)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .setData(Uri.parse("supernova://home-screen/" + what))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
             .putExtra(USER, user)
             .putExtra(SECRET, HomeScreen.secret(context));
     }

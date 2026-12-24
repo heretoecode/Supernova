@@ -43,6 +43,11 @@ class SoakTest(unittest.TestCase):
 
 
 class PoorTest(unittest.TestCase):
+    def test_what_the_player_wrote_down(self):
+        diary = '{"event": "stream_reconnect", "result": "ready", "session_id": 7}\nbroken off\n{"event": "key"}'
+        self.assertEqual(['{"event": "stream_reconnect", "result": "ready"}'],
+                         poor.walking.told(diary, ("stream_", "open_failure")))
+
     def test_a_film_that_goes_on_moves_in_the_last_half(self):
         playing = [(number, "playing", number, "") for number in range(20)]
         self.assertTrue(poor.moved(playing))

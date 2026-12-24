@@ -75,7 +75,7 @@ def one_round(walk, number, roots):
     if number % 3 == 0:
         ask("setup", roots=roots)
     if number % 4 == 0:
-        ask("report")
+        remote.job("report", limit=120)
     if number % 5 == 0:
         ask("backup")
     if number % 2 == 0:
