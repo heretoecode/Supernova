@@ -53,6 +53,7 @@ class Explorer(walking.Walk):
         super().__init__(out, False)
         self.offline = offline
         self.opened = []
+        self.steps = []
 
     def look(self, where):
         """What a page that has just opened is like after a moment, and after ten seconds if it still waits."""
@@ -96,6 +97,7 @@ class Explorer(walking.Walk):
             remote.screenshot(self.out / "pictures" / f"{len(self.opened):03d}.png")
         if not now.get("focus"):
             self.problem(label, "nothing has focus on what it opened")
+        self.steps = []
         for press_back in (True, True, True, True, False):
             now = state()
             here = now.get("windows") == page and remote.front() == before
@@ -113,8 +115,9 @@ class Explorer(walking.Walk):
                     self.problem(label, "the focus went to the top bar unasked")
                 return True
             if press_back:
+                self.steps.append(f"{now.get('windows')} {remote.front()[1]} {name(spot(now))}")
                 press("back", pause=1.0)
-        self.problem(label, "Back came to " + name(spot(now)) + " instead")
+        self.problem(label, "Back came to " + name(spot(now)) + " instead, by way of " + " | ".join(self.steps))
         return remote.front() == before
 
     def rows(self, where, limit=DEEP):
