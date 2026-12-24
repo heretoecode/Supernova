@@ -13,6 +13,7 @@ import android.net.Uri;
 import android.os.Looper;
 import androidx.test.core.app.ApplicationProvider;
 import com.archos.environment.ArchosUtils;
+import com.archos.filecorelibrary.AuthenticationException;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.FileEditorFactory;
 import com.archos.filecorelibrary.FileUtils;
@@ -27,7 +28,11 @@ import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase.Credential;
 import com.archos.filecorelibrary.sftp.SftpHostTrust;
 import com.archos.filecorelibrary.smbj.SmbjUtils;
 import com.archos.filecorelibrary.sshj.SshjUtils;
+import com.jcraft.jsch.ChannelSftp;
+import com.jcraft.jsch.SftpException;
+import com.thegrizzlylabs.sardineandroid.impl.SardineException;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -222,6 +227,93 @@ public abstract class ShareContract
         assertTrue("found " + found, found == null || !found.isFile() && !found.isDirectory());
     }
 
+    /** Gone, out of reach and refused are three answers. Only "gone" may take a film out of the library (0.161.1). */
+    @Test public void aFileThatHasGoneIsSaidToHaveGone() throws Exception
+    {
+        assertEquals("there", answer(at("Films", "Anchor.mkv")));
+        assertEquals("gone", answer(at("Films", "Gone.mkv")));
+        assertEquals("gone", answer(at("Gone", "Gone.mkv")));
+    }
+
+    /** Only a login the server refused asks for it again; three of them in a row pause a connection (0.161.1). */
+    @Test public void aServerThatIsOffIsNotAWrongPassword() throws Exception
+    {
+        if (!asksForAPassword())
+        {
+            return;
+        }
+        logIn("wrong");
+        assertEquals("refused", answer(at("Films", "Anchor.mkv")));
+        logIn(PASSWORD);
+        stop();
+        assertEquals("out of reach", answer(at("Films", "Anchor.mkv")));
+        try
+        {
+            RawListerFactory.getRawListerForUrl(at("Films")).getFileList();
+            fail("listed a server that is off");
+        }
+        catch (AuthenticationException wrong)
+        {
+            fail("a server that is off has refused no login");
+        }
+        catch (Exception expected)
+        {
+            assertEquals("out of reach", said(expected));
+        }
+    }
+
+    /** The connection is shared: "there is no such file" must not cut off the film that plays over it (0.161.1). */
+    @Test public void aNoLeavesTheFilmThatIsPlaying() throws Exception
+    {
+        byte[] whole = new byte[12_000_000];
+        for (int i = 0; i < whole.length; i++)
+        {
+            whole[i] = (byte)(i * 7 + i / 999);
+        }
+        write("Long film.mkv", whole);
+        try (InputStream playing = editor("Films", "Long film.mkv").getInputStream())
+        {
+            assertEquals(whole[0], (byte)playing.read());
+            answer(at("Films", "Gone.mkv"));
+            assertFalse(editor("Films", "Gone.mkv").exists());
+            assertFalse(editor("Films", "Gone.mkv").rename("Still gone.mkv"));
+            editor("Films", "Series 1").mkdir();
+            try
+            {
+                RawListerFactory.getRawListerForUrl(at("Gone")).getFileList();
+            }
+            catch (Exception expected)
+            {
+                // what counts is the film
+            }
+            assertArrayEquals(Arrays.copyOfRange(whole, 1, whole.length), playing.readAllBytes());
+        }
+    }
+
+    /** What a lookup says, as the app tells the answers apart. */
+    private static String answer(Uri at)
+    {
+        try
+        {
+            return MetaFile2Factory.getMetaFileForUrl(at) == null ? "gone" : "there";
+        }
+        catch (Exception answer)
+        {
+            return said(answer);
+        }
+    }
+
+    private static String said(Exception answer)
+    {
+        int status = answer instanceof SardineException ? ((SardineException)answer).getStatusCode() : 0;
+        if (answer instanceof FileNotFoundException || status == 404
+            || answer instanceof SftpException && ((SftpException)answer).id == ChannelSftp.SSH_FX_NO_SUCH_FILE)
+        {
+            return "gone";
+        }
+        return answer instanceof AuthenticationException || status == 401 ? "refused" : "out of reach";
+    }
+
     @Test public void aFileIsWrittenRenamedMovedAndDeleted() throws Exception
     {
         byte[] words = "1\n00:00:01,000 --> 00:00:02,000\nÀ demain\n".getBytes(StandardCharsets.UTF_8);
@@ -243,9 +335,63 @@ public abstract class ShareContract
         {
             assertTrue("a move that didn't happen leaves the file", new File(films, "Anchor.fr.srt").exists());
         }
-        editor("Films", "Breakwater.srt").delete();
+        assertEquals(true, editor("Films", "Breakwater.srt").delete());
         assertFalse(new File(films, "Breakwater.srt").exists());
         assertEquals("nothing else went", 300_000, new File(films, "Anchor.mkv").length());
+    }
+
+    /** One file is asked to go: a folder of that name stays, with everything in it (0.161.1). */
+    @Test public void askingForAFileNeverTakesAFolder() throws Exception
+    {
+        write("Series 1/The only one.mkv", new byte[20]);
+        for (String folder : List.of("Series 1", "Series 2"))
+        {
+            try
+            {
+                editor("Films", folder).delete();
+            }
+            catch (Exception refused)
+            {
+                // as good an answer as any other: what counts is what is left
+            }
+            assertTrue(folder, new File(films, folder).isDirectory());
+        }
+        assertEquals(20, new File(films, "Series 1/The only one.mkv").length());
+    }
+
+    /** A # or ? written as it stands is part of the name: "Crossing#2.mkv" is never "Crossing" (0.161.1). */
+    @Test public void aNameIsNeverCutShort() throws Exception
+    {
+        for (String name : List.of("Crossing", "Crossing#2.mkv", "Crossing?.mkv"))
+        {
+            write(name, name.getBytes(StandardCharsets.UTF_8));
+        }
+        for (String name : List.of("Crossing#2.mkv", "Crossing?.mkv"))
+        {
+            FileEditor asWritten = FileEditorFactory.getFileEditorForUrl(Uri.parse(at("Films") + "/" + name), context);
+            assertEquals(name, new String(read(asWritten.getInputStream()), StandardCharsets.UTF_8));
+            asWritten.delete();
+            assertFalse(name, new File(films, name).exists());
+        }
+        assertTrue("another file went", new File(films, "Crossing").isFile());
+    }
+
+    /** The server or Android itself says whether a folder is empty: one hidden byte keeps it (0.161.1). */
+    @Test public void onlyAnEmptyFolderCanGo() throws Exception
+    {
+        write("Series 1/.kept", new byte[1]);
+        assertTrue(new File(films, "Series 3").mkdir());
+        assertTrue(new File(films, "Series 3/Season 1").mkdir());
+        assertFalse("something is in it", editor("Films", "Series 1").deleteEmptyFolder());
+        assertFalse("a folder is in it", editor("Films", "Series 3").deleteEmptyFolder());
+        assertFalse("no folder at all", editor("Films", "Breakwater.mkv").deleteEmptyFolder());
+        assertFalse("not there", editor("Films", "Series 4").deleteEmptyFolder());
+        assertEquals(1, new File(films, "Series 1/.kept").length());
+        assertTrue(new File(films, "Series 3/Season 1").isDirectory());
+        assertEquals(1000, new File(films, "Breakwater.mkv").length());
+        FileEditor empty = editor("Films", "Series 2");
+        assertEquals(empty.deletesEmptyFolders(), empty.deleteEmptyFolder());
+        assertEquals(empty.deletesEmptyFolders(), !new File(films, "Series 2").exists());
     }
 
     @Test public void aFileIsCopiedToThisDevice() throws Exception
@@ -321,6 +467,17 @@ public abstract class ShareContract
         {
             out.write(bytes);
         }
+    }
+
+    /** What Files shows of one of the folders in Films. */
+    List<String> listed(String inFilms) throws Exception
+    {
+        Shown shown = new Shown();
+        ListingEngine engine = ListingEngineFactory.getListingEngineForUrl(context, at("Films", inFilms));
+        engine.setListener(shown);
+        engine.setListingTimeOut(60_000);
+        shown.wait(engine);
+        return shown.names;
     }
 
     private Shown shown(SortOrder order, String... names) throws Exception

@@ -1,13 +1,27 @@
 package com.archos.filecorelibrary.shares;
 
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
 import android.app.Application;
 import android.net.Uri;
+import com.archos.filecorelibrary.MetaFile2;
+import com.archos.filecorelibrary.MetaFile2Factory;
+import com.archos.filecorelibrary.RawListerFactory;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.TreeSet;
 import org.apache.sshd.common.file.virtualfs.VirtualFileSystemFactory;
 import org.apache.sshd.server.SshServer;
 import org.apache.sshd.server.keyprovider.SimpleGeneratorHostKeyProvider;
 import org.apache.sshd.sftp.server.SftpSubsystemFactory;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
@@ -41,5 +55,103 @@ public class SftpShareTest extends ShareContract
     @Override void stop() throws Exception
     {
         server.stop(true);
+    }
+
+    /** Such a server allows * and ? and \\ in a name: they are letters there, never "anything goes" (0.161.1). */
+    private void filesWithStarsInTheirNames() throws Exception
+    {
+        for (String name : List.of("M*A*S*H 1.mkv", "MASH 1.mkv", "Who Sailed?.mkv", "Who Sailed!.mkv",
+                                   "Back\\slash.mkv", "Backslash.mkv"))
+        {
+            Files.write(new File(films, name).toPath(), name.getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    @Test public void aStarInANameIsOnlyAStar() throws Exception
+    {
+        filesWithStarsInTheirNames();
+        for (String name : List.of("M*A*S*H 1.mkv", "Who Sailed?.mkv", "Back\\slash.mkv"))
+        {
+            assertArrayEquals(name.getBytes(StandardCharsets.UTF_8), read(editor("Films", name).getInputStream()));
+            assertEquals(name.length(), MetaFile2Factory.getMetaFileForUrl(at("Films", name)).length());
+            assertTrue(name, editor("Films", name).exists());
+        }
+    }
+
+    @Test public void deletingANameWithAStarTakesThatFileAlone() throws Exception
+    {
+        filesWithStarsInTheirNames();
+        for (String name : List.of("M*A*S*H 1.mkv", "Who Sailed?.mkv", "Back\\slash.mkv"))
+        {
+            editor("Films", name).delete();
+        }
+        TreeSet<String> left = new TreeSet<>(List.of(films.list((folder, name) -> name.matches("[MWB].*[HhD!?].*"))));
+        assertEquals(new TreeSet<>(List.of("MASH 1.mkv", "Who Sailed!.mkv", "Backslash.mkv")), left);
+    }
+
+    /** A scan and Files look into such a folder like into any other. */
+    @Test public void aFolderWithAQuestionMarkListsWhatIsInIt() throws Exception
+    {
+        File folder = new File(films, "Who Sailed?");
+        assertTrue(folder.mkdir());
+        Files.write(new File(folder, "Episode 1.mkv").toPath(), new byte[7]);
+        List<MetaFile2> found = RawListerFactory.getRawListerForUrl(at("Films", "Who Sailed?")).getFileList();
+        assertEquals(1, found.size());
+        assertEquals("Episode 1.mkv", found.get(0).getName());
+        assertEquals(List.of("Episode 1.mkv"), listed("Who Sailed?"));
+        assertTrue(editor("Films", "What Now?").mkdir());
+        assertTrue(new File(films, "What Now?").isDirectory());
+        assertTrue(editor("Films", "Anchor.mkv").rename("Anchor*?.mkv"));
+        assertTrue(new File(films, "Anchor*?.mkv").exists());
+        assertFalse(new File(films, "Anchor.mkv").exists());
+    }
+
+    /**
+     * A link shows as what it leads to: a folder can be opened, a film has its own size. One that leads nowhere, or
+     * back to a folder it is in, isn't shown: a scan would go round for ever (0.161.1).
+     */
+    @Test public void aLinkIsWhatItLeadsTo() throws Exception
+    {
+        Files.write(new File(films, "Series 2/Episode 1.mkv").toPath(), new byte[700]);
+        link("Linked series", "Series 2");
+        link("Series 1/Linked film.mkv", "../Breakwater.mkv");
+        link("Series 1/Leads nowhere.mkv", "../Gone.mkv");
+        link("Series 1/Round and round", "..");
+        link("Series 1/Back again", ".");
+        boolean found = false;
+        for (MetaFile2 file : RawListerFactory.getRawListerForUrl(at("Films")).getFileList())
+        {
+            if (file.getName().equals("Linked series"))
+            {
+                found = true;
+                assertTrue("a linked folder is a folder", file.isDirectory());
+                assertFalse(file.isFile());
+            }
+        }
+        assertTrue("the linked folder is shown", found);
+        List<MetaFile2> series = RawListerFactory.getRawListerForUrl(at("Films", "Series 1")).getFileList();
+        assertEquals("only the link that leads to a film", 1, series.size());
+        assertEquals("the film's size, not its link's", 1000, series.get(0).length());
+        assertTrue(series.get(0).isFile());
+        assertEquals(List.of("Linked film.mkv"), listed("Series 1"));
+        assertEquals(List.of("Episode 1.mkv"), listed("Linked series"));
+        assertTrue(listed(".").contains("Linked series"));
+        MetaFile2 asked = MetaFile2Factory.getMetaFileForUrl(at("Films", "Series 1", "Linked film.mkv"));
+        assertEquals(1000, asked.length());
+        assertTrue(MetaFile2Factory.getMetaFileForUrl(at("Films", "Linked series")).isDirectory());
+    }
+
+    /** Deleting a link leaves what it leads to alone. */
+    @Test public void deletingALinkLeavesTheFilm() throws Exception
+    {
+        link("Series 1/Linked film.mkv", "../Breakwater.mkv");
+        assertEquals(true, editor("Films", "Series 1", "Linked film.mkv").delete());
+        assertEquals(1000, new File(films, "Breakwater.mkv").length());
+        assertFalse(Files.exists(new File(films, "Series 1/Linked film.mkv").toPath(), LinkOption.NOFOLLOW_LINKS));
+    }
+
+    private void link(String name, String leadsTo) throws Exception
+    {
+        Files.createSymbolicLink(new File(films, name).toPath(), Path.of(leadsTo));
     }
 }

@@ -17,20 +17,20 @@ package com.archos.filecorelibrary.sftp;
 import android.content.Context;
 import android.net.Uri;
 
+import com.archos.filecorelibrary.AuthenticationException;
 import com.archos.filecorelibrary.FileComparator;
-import com.archos.filecorelibrary.FileUtils;
 import com.archos.filecorelibrary.ListingEngine;
 import com.jcraft.jsch.Channel;
 import com.jcraft.jsch.ChannelSftp;
 import com.jcraft.jsch.ChannelSftp.LsEntry;
 import com.jcraft.jsch.ChannelSftp.LsEntrySelector;
 import com.jcraft.jsch.JSchException;
-import com.jcraft.jsch.SftpATTRS;
 import com.jcraft.jsch.SftpException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -138,7 +138,7 @@ public class SFtpListingEngine extends ListingEngine {
                     return;
                 }
                 ChannelSftp channelSftp = (ChannelSftp)channel;
-                Vector<LsEntry> vector = listEntries(channelSftp, mUri.getPath().isEmpty() ? "/" : mUri.getPath());
+                Vector<LsEntry> vector = listEntries(channelSftp, SftpPath.of(mUri));
                 // Check if timeout or abort occurred
                 if (timeOutHasOccurred() || mAbort) {
                     mUiHandler.post(new Runnable() {
@@ -169,33 +169,14 @@ public class SFtpListingEngine extends ListingEngine {
                 final ArrayList<SFTPFile2> directories = new ArrayList<SFTPFile2>();
                 final ArrayList<SFTPFile2> files = new ArrayList<SFTPFile2>();
                 for (LsEntry ls : vector) {
-                    if (ls.getAttrs().isLink()) {
-                        try {
-                            String filename = ls.getFilename();
-                            String path = channelSftp.readlink(mUri.getPath()+"/"+ls.getFilename());
-                            SftpATTRS stat = channelSftp.stat(path);
-                            Uri newUri = FileUtils.buildChildUri(mUri, ls.getFilename());
-                            SFTPFile2 sf = new SFTPFile2 ( stat, ls.getFilename(),newUri);
-                            if(stat.isDir()&&keepDirectory(filename)){
-                                directories.add(sf);
-                            }
-                            else {
-                                if (keepFile(filename)) {
-                                    files.add(sf);
-                                }
-                            }
-                        } catch (SftpException e) {
-                            log.warn("SFtpListingThread: failed to resolve symlink {}", ls.getFilename(), e);
-                        }
-                    }
-                    else {
-                        SFTPFile2 sf = new SFTPFile2(ls.getAttrs(), ls.getFilename(), FileUtils.buildChildUri(mUri, ls.getFilename()));
-                        if (sf.isDirectory()) {
-                            directories.add(sf);
-                        }
-                        else {
-                            files.add(sf);
-                        }
+                    SFTPFile2 file = SFTPFile2.listed(channelSftp, ls, mUri);
+                    if (file == null)
+                        continue;
+                    if (file.isDirectory()) {
+                        if (keepDirectory(ls.getFilename()))
+                            directories.add(file);
+                    } else if (keepFile(ls.getFilename())) {
+                        files.add(file);
                     }
                 }
 
@@ -281,22 +262,17 @@ public class SFtpListingEngine extends ListingEngine {
                     channel.disconnect();
                     SFTPSession.getInstance().releaseSession(channel);
                 }
-                if(e1.getCause() instanceof java.net.UnknownHostException)
-                    mUiHandler.post(new Runnable() {
-                        public void run() {
-                            if (mListener != null) {
-                                mListener.onListingFatalError(e1, ErrorEnum.ERROR_HOST_NOT_FOUND);
-                            }
-                        }
-                    });
-                else
-                    mUiHandler.post(new Runnable() {
-                        public void run() {
-                            if (mListener != null) {
-                                mListener.onCredentialRequired(e1);
-                            }
-                        }
-                    });
+                final Exception why = SFTPSession.told(e1);
+                mUiHandler.post(() -> {
+                    if (mListener == null)
+                        return;
+                    if (why instanceof AuthenticationException)
+                        mListener.onCredentialRequired(e1);
+                    else
+                        mListener.onListingFatalError(e1, why instanceof UnknownHostException
+                                                              ? ErrorEnum.ERROR_HOST_NOT_FOUND
+                                                              : ErrorEnum.ERROR_UNKNOWN);
+                });
             } 
         }
     }

@@ -57,7 +57,23 @@ public abstract class FileEditor {
         return options.wrap(getInputStream(from));
     }
     public OutputStream getOutputStream() throws Exception { return null; };
-    public Boolean delete() throws Exception { return null; };
+
+    /**
+     * Deletes this one file. A folder is never deleted here, on any kind of connection: a name that went astray once
+     * took a whole folder with it (0.161.1, R391).
+     * @return whether it has gone
+     */
+    public boolean delete() throws Exception { return false; }
+
+    /** Whether this kind of connection can take away an empty folder, and refuses by itself when anything is in it. */
+    public boolean deletesEmptyFolders() { return false; }
+
+    /**
+     * Takes this folder away if nothing at all is in it. Whoever keeps the files decides that, at that very moment.
+     * @return false when it stays
+     */
+    public boolean deleteEmptyFolder() throws Exception { return false; }
+
     public boolean rename(String newName) { return false; };
     public boolean move(Uri uri) { return false; };
     public abstract boolean exists();

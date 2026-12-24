@@ -16,7 +16,6 @@ package com.archos.filecorelibrary.sftp;
 
 import android.net.Uri;
 
-import com.archos.filecorelibrary.FileUtils;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.RawLister;
 import com.archos.filecorelibrary.AuthenticationException;
@@ -24,7 +23,6 @@ import com.jcraft.jsch.Channel;
 import com.jcraft.jsch.ChannelSftp;
 import com.jcraft.jsch.ChannelSftp.LsEntry;
 import com.jcraft.jsch.JSchException;
-import com.jcraft.jsch.SftpATTRS;
 import com.jcraft.jsch.SftpException;
 
 import org.slf4j.Logger;
@@ -60,7 +58,7 @@ public class SFTPRawLister extends RawLister {
 
         ChannelSftp channelSftp = (ChannelSftp)channel;
         try {
-            Vector<LsEntry> vec = channelSftp.ls(mUri.getPath().isEmpty() ? "/" : mUri.getPath());
+            Vector<LsEntry> vec = channelSftp.ls(SftpPath.of(mUri));
 
             // Check Error in reading the directory.
             if (vec == null) {
@@ -73,20 +71,9 @@ public class SFTPRawLister extends RawLister {
                 if (ls.getFilename().equals(".") || ls.getFilename().equals(".."))
                     continue;
                 if (log.isTraceEnabled()) log.trace("getFileList: entry {} isLink={} isDir={}", ls.getFilename(), ls.getAttrs().isLink(), ls.getAttrs().isDir());
-                if (ls.getAttrs().isLink()) {
-                    try {
-                        String path = channelSftp.readlink(mUri.getPath() + "/" + ls.getFilename());
-                        SftpATTRS stat = channelSftp.stat(path);
-                        Uri newUri = FileUtils.buildChildUri(mUri, ls.getFilename());
-                        SFTPFile2 sf = new SFTPFile2(stat, ls.getFilename(), newUri);
-                        files.add(sf);
-                    } catch (SftpException e) {
-                        log.warn("getFileList: failed to resolve symlink {}", ls.getFilename(), e);
-                    }
-                } else {
-                    SFTPFile2 sf = new SFTPFile2(ls.getAttrs(), ls.getFilename(), FileUtils.buildChildUri(mUri, ls.getFilename()));
-                    files.add(sf);
-                }
+                SFTPFile2 file = SFTPFile2.listed(channelSftp, ls, mUri);
+                if (file != null)
+                    files.add(file);
             }
             channel.disconnect();
             SFTPSession.getInstance().releaseSession(channel);

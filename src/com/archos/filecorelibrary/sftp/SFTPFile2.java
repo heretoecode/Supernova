@@ -21,7 +21,7 @@ import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.FileUtils;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.RawLister;
-import com.archos.filecorelibrary.AuthenticationException;
+import com.archos.filecorelibrary.sshj.SshjUtils;
 import com.jcraft.jsch.Channel;
 import com.jcraft.jsch.ChannelSftp;
 import com.jcraft.jsch.JSchException;
@@ -33,7 +33,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
-import java.net.UnknownHostException;
 
 public class SFTPFile2 extends MetaFile2 {
 
@@ -77,6 +76,26 @@ public class SFTPFile2 extends MetaFile2 {
     @SuppressWarnings("unused")
     private SFTPFile2() {
         throw new IllegalArgumentException("Unauthorized to create a SFTPFile2 from nothing! Can only be created from a com.jcraft.jsch.SftpATTRS and an android.net.Uri");
+    }
+
+    /**
+     * An entry of a folder. A link is what it leads to; asked about it, the server follows it by itself, also when it
+     * says "../Films" (0.161.1, R393).
+     * @return null for a link that leads nowhere, or back to a folder it is in: a scan would go round for ever
+     */
+    static SFTPFile2 listed(ChannelSftp channel, ChannelSftp.LsEntry entry, Uri folder) {
+        Uri uri = FileUtils.buildChildUri(folder, entry.getFilename());
+        if (!entry.getAttrs().isLink())
+            return new SFTPFile2(entry.getAttrs(), entry.getFilename(), uri);
+        try {
+            SftpATTRS target = channel.stat(SftpPath.of(uri));
+            if (SshjUtils.leadsBack(SshjUtils.getSftpPath(folder), channel.readlink(SftpPath.of(uri))))
+                return null;
+            return new SFTPFile2(target, entry.getFilename(), uri);
+        } catch (SftpException nowhere) {
+            if (log.isDebugEnabled()) log.debug("listed: {} leads nowhere", uri, nowhere);
+            return null;
+        }
     }
 
     @Override
@@ -152,9 +171,7 @@ public class SFTPFile2 extends MetaFile2 {
         Channel channel = null;
         try {
             channel = SFTPSession.getInstance().getSFTPChannel(uri);
-            String path = uri.getPath();
-            // The top of the share may be written without its slash, as for listing it
-            SftpATTRS attrs = ((ChannelSftp)channel).stat(path == null || path.isEmpty() ? "/" : path);
+            SftpATTRS attrs = ((ChannelSftp)channel).stat(SftpPath.of(uri));
             channel.disconnect();
             SFTPSession.getInstance().releaseSession(channel);
             return new SFTPFile2(attrs,FileUtils.getName(uri), uri);
@@ -164,17 +181,14 @@ public class SFTPFile2 extends MetaFile2 {
                 channel.disconnect();
                 SFTPSession.getInstance().releaseSession(channel);
             }
-            if(e.getCause() instanceof java.net.UnknownHostException)
-                throw new UnknownHostException();
-            else
-                throw new AuthenticationException();
+            throw SFTPSession.told(e);
         } catch (SftpException e) {
             log.warn("fromUri: SftpException for {}", uri, e);
             if(channel!=null&&channel.isConnected()) {
                 channel.disconnect();
                 SFTPSession.getInstance().releaseSession(channel);
             }
-            throw new Exception("permission");
+            throw e;
         }
     }
 }

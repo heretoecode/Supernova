@@ -52,7 +52,7 @@ public class WebdavFileEditor extends FileEditor {
     public boolean wasAlreadyAbsent(){return alreadyAbsent;}
 
     public WebdavFileEditor(Uri uri) {
-        super(uri);
+        super(FileUtils.wholeAddress(uri));
         mSardine = WebdavUtils.peekInstance().getSardine(uri);
         mHttpClient = WebdavUtils.peekInstance().getHttpClient(uri);
     }
@@ -189,11 +189,18 @@ public class WebdavFileEditor extends FileEditor {
         return false;
     }
 
+    /** This one file. The protocol takes a folder with all that is in it, so the server is asked first what this is. */
     @Override
-    public Boolean delete() throws Exception {
+    public boolean delete() throws Exception {
         alreadyAbsent=false;
         var u = WebdavFile2.uriToHttp(mUri);
-        try { mSardine.delete(u.toString());log.info("WebDAV delete: outcome=deleted"); }
+        try {
+            if (WebdavFile2.fromUri(mUri).isDirectory()) {
+                log.warn("WebDAV delete: a folder, so it stays");
+                return false;
+            }
+            mSardine.delete(u.toString());log.info("WebDAV delete: outcome=deleted");
+        }
         catch (com.thegrizzlylabs.sardineandroid.impl.SardineException failure) {
             // DELETE is idempotent only for authoritative absence. Propagate every other failure.
             log.info("WebDAV delete: http_status={}",failure.getStatusCode());
@@ -203,7 +210,7 @@ public class WebdavFileEditor extends FileEditor {
         } catch (java.io.IOException failure) {
             log.info("WebDAV delete: error_class={}",failure.getClass().getSimpleName());throw failure;
         }
-        return null;
+        return true;
     }
 
     @Override
@@ -225,7 +232,7 @@ public class WebdavFileEditor extends FileEditor {
 
     @Override
     public boolean rename(String newName) {
-        return move(Uri.parse(FileUtils.getParentUrl(mUri.toString()) + "/" + newName));
+        return move(FileUtils.buildChildUri(FileUtils.getParentUrl(mUri), newName));
     }
 
     @Override

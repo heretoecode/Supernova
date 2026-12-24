@@ -29,6 +29,7 @@ final class TinyFtpServer implements Closeable
     private final boolean modern;
     /** Servers from before UTF-8 write names in the older alphabet, and don't say so. */
     private final Charset letters;
+    private final Thread waiting = new Thread(this::welcome, "tiny-ftp");
 
     TinyFtpServer(File folder, String user, String password, boolean modern) throws IOException
     {
@@ -37,7 +38,6 @@ final class TinyFtpServer implements Closeable
         this.password = password;
         this.modern = modern;
         letters = modern ? StandardCharsets.UTF_8 : StandardCharsets.ISO_8859_1;
-        Thread waiting = new Thread(this::welcome, "tiny-ftp");
         waiting.setDaemon(true);
         waiting.start();
     }
@@ -47,9 +47,18 @@ final class TinyFtpServer implements Closeable
         return door.getLocalPort();
     }
 
+    /** Off is off: a caller who slipped in while the door was closing isn't served any more. */
     @Override public void close() throws IOException
     {
         door.close();
+        try
+        {
+            waiting.join();
+        }
+        catch (InterruptedException stopped)
+        {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private void welcome()
@@ -59,6 +68,11 @@ final class TinyFtpServer implements Closeable
             try
             {
                 Socket caller = door.accept();
+                if (door.isClosed())
+                {
+                    caller.close();
+                    return;
+                }
                 Thread talking = new Thread(new Talk(caller), "tiny-ftp-talk");
                 talking.setDaemon(true);
                 talking.start();

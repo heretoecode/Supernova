@@ -31,14 +31,16 @@ import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase;
 import net.schmizz.sshj.AndroidConfig;
 import net.schmizz.sshj.DefaultConfig;
 import net.schmizz.sshj.SSHClient;
-import net.schmizz.sshj.connection.ConnectionException;
+import net.schmizz.sshj.common.SSHException;
 import net.schmizz.sshj.sftp.SFTPClient;
+import net.schmizz.sshj.sftp.SFTPException;
 import net.schmizz.sshj.userauth.UserAuthException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class SshjUtils {
@@ -122,21 +124,47 @@ public class SshjUtils {
                 if (log.isTraceEnabled()) log.trace("getSshClient: found non null connected sshClient for {}", uri);
             }
             return sshClient;
-        } catch (UserAuthException uae) {
-            // E/com.archos.filecorelibrary.FileUtils: SshjListingEngine:SshjListingThread: caught IOException (2131886387) for sshj://192.168.234.14:22/volume1/video/
-            //    net.schmizz.sshj.userauth.UserAuthException: Exhausted available authentication methods
-            caughtException(uae, "SshjUtils:getSshClient", "UserAuthException, throwing AuthenticationException");
-            throw new AuthenticationException();
-        } catch (IOException ioe) {
-            // java.net.ConnectException: failed to connect to /192.168.0.10 (port 22) from /:: (port 47948): connect failed: ECONNREFUSED (Connection refused)
-            if (ioe instanceof ConnectionException) {
-                caughtException(ioe, "SshjUtils:getSshClient", "ConnectionException, throwing AuthenticationException");
+        } catch (IOException e) {
+            caughtException(e, "SshjUtils:getSshClient", "no connection");
+            if (refused(e))
                 throw new AuthenticationException();
-            } else {
-                caughtException(ioe, "SshjUtils:getSshClient", "IOException, throwing IOException");
-                throw ioe;
-            }
+            throw e;
         }
+    }
+
+    /**
+     * Whether the server turned the login down. One that is off, asleep or gone quiet half-way has refused nothing,
+     * and must not ask for the password again (0.161.1, R394).
+     */
+    static boolean refused(IOException failure) {
+        if (!(failure instanceof UserAuthException))
+            return false;
+        for (Throwable why = failure; why != null; why = why.getCause()) {
+            if (!(why instanceof UserAuthException))
+                return false;
+        }
+        return true;
+    }
+
+    /** Whether the server itself said no: "no such file" and "not allowed" say nothing against the connection. */
+    static boolean answered(IOException failure) {
+        if (!(failure instanceof SFTPException))
+            return false;
+        switch (((SFTPException) failure).getStatusCode()) {
+            case UNKNOWN:
+            case BAD_MESSAGE:
+            case NO_CONNECTION:
+            case CONNECITON_LOST:
+                return false;
+            default:
+                return true;
+        }
+    }
+
+    /** After a failure: a connection that broke is given up, one that works stays: a film may be playing over it. */
+    static void failed(Uri uri, IOException failure) {
+        if (failure instanceof SSHException && !answered(failure))
+            disconnectSshClient(uri);
     }
 
     public static void disconnectSshClient(Uri uri) {
@@ -223,6 +251,18 @@ public class SshjUtils {
         String filePath = encodeUri(uri).getPath();
         if(filePath.equals("")) filePath = "/";
         return filePath;
+    }
+
+    /** Whether a link in this folder leads to the folder itself, or to one the folder is in. */
+    public static boolean leadsBack(String folder, String link) {
+        ArrayDeque<String> steps = new ArrayDeque<>();
+        for (String step : (link.startsWith("/") ? link : folder + "/" + link).split("/")) {
+            if (step.equals(".."))
+                steps.pollLast();
+            else if (!step.isEmpty() && !step.equals("."))
+                steps.addLast(step);
+        }
+        return (folder + "/").startsWith(steps.isEmpty() ? "/" : "/" + String.join("/", steps) + "/");
     }
 
     public static boolean isSSHjEnabled() {

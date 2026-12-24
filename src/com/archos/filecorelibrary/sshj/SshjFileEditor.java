@@ -27,12 +27,12 @@ import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.OwnedStreams;
 import com.archos.filecorelibrary.ReadOptions;
 
-import net.schmizz.sshj.common.SSHException;
 import net.schmizz.sshj.sftp.FileAttributes;
 import net.schmizz.sshj.sftp.FileMode;
 import net.schmizz.sshj.sftp.OpenMode;
 import net.schmizz.sshj.sftp.RemoteFile;
 import net.schmizz.sshj.sftp.SFTPClient;
+import net.schmizz.sshj.sftp.SFTPException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -120,33 +120,39 @@ public class SshjFileEditor extends FileEditor {
             return true;
         } catch (IOException e) {
             caughtException(e, "SshjFileEditor:mkdir", "IOException" + mUri);
-            if (e instanceof SSHException) {
-                SshjUtils.closeSFTPClient(mUri);
-                SshjUtils.disconnectSshClient(mUri);
-            }
+            SshjUtils.failed(mUri, e);
         } catch (AuthenticationException e) {
             caughtException(e, "SshjFileEditor:mkdir", "AuthenticationException" + mUri);
-            SshjUtils.closeSFTPClient(mUri);
-            SshjUtils.disconnectSshClient(mUri);
         }
         return false;
     }
 
+    /** This one file: the protocol's own call for it refuses a folder. */
     @Override
-    public Boolean delete() throws Exception {
+    public boolean delete() throws Exception {
         final SFTPClient sftpClient = SshjUtils.peekInstance().getSFTPClient(mUri);
         final String mFilePath = getSftpPath(mUri);
-        final FileAttributes fileAttributes = sftpClient.lstat(mFilePath);
-        if (fileAttributes == null) return null;
-        final FileMode.Type type = fileAttributes.getType();
-        if (type == FileMode.Type.REGULAR || type == FileMode.Type.SYMLINK) {
-            sftpClient.rm(mFilePath);
+        if (sftpClient.lstat(mFilePath).getType() == FileMode.Type.DIRECTORY)
+            return false;
+        sftpClient.rm(mFilePath);
+        return true;
+    }
+
+    @Override
+    public boolean deletesEmptyFolders() {
+        return true;
+    }
+
+    /** The protocol's own call for it refuses a folder that holds anything. */
+    @Override
+    public boolean deleteEmptyFolder() throws Exception {
+        try {
+            SshjUtils.peekInstance().getSFTPClient(mUri).rmdir(getSftpPath(mUri));
             return true;
-        } else if (type == FileMode.Type.DIRECTORY) {
-            sftpClient.rmdir(mFilePath);
-            return true;
+        } catch (SFTPException refused) {
+            if (log.isDebugEnabled()) log.debug("deleteEmptyFolder: {} stays", mUri, refused);
+            return false;
         }
-        return null;
     }
 
     @Override
@@ -161,14 +167,9 @@ public class SshjFileEditor extends FileEditor {
             return true;
         } catch (IOException e) {
             caughtException(e, "SshjFileEditor:rename", "IOException" + mUri);
-            if (e instanceof SSHException) {
-                SshjUtils.closeSFTPClient(mUri);
-                SshjUtils.disconnectSshClient(mUri);
-            }
+            SshjUtils.failed(mUri, e);
         } catch (AuthenticationException e) {
             caughtException(e, "SshjFileEditor:rename", "AuthenticationException" + mUri);
-            SshjUtils.closeSFTPClient(mUri);
-            SshjUtils.disconnectSshClient(mUri);
         }
         return false;
     }
@@ -186,14 +187,9 @@ public class SshjFileEditor extends FileEditor {
                 return true;
         } catch (IOException e) {
             caughtException(e, "SshjFileEditor:exists", "IOException" + mUri);
-            if (e instanceof SSHException) {
-                SshjUtils.closeSFTPClient(mUri);
-                SshjUtils.disconnectSshClient(mUri);
-            }
+            SshjUtils.failed(mUri, e);
         } catch (AuthenticationException e) {
             caughtException(e, "SshjFileEditor:exists", "AuthenticationException" + mUri);
-            SshjUtils.closeSFTPClient(mUri);
-            SshjUtils.disconnectSshClient(mUri);
         }
         return false;
     }

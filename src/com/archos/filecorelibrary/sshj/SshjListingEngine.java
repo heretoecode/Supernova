@@ -23,11 +23,9 @@ import android.net.Uri;
 
 import com.archos.filecorelibrary.AuthenticationException;
 import com.archos.filecorelibrary.FileComparator;
-import com.archos.filecorelibrary.FileUtils;
 import com.archos.filecorelibrary.ListingEngine;
 import com.hierynomus.msfscc.fileinformation.FileIdBothDirectoryInformation;
 
-import net.schmizz.sshj.common.SSHException;
 import net.schmizz.sshj.sftp.RemoteResourceInfo;
 
 import org.slf4j.Logger;
@@ -96,15 +94,18 @@ public class SshjListingEngine extends ListingEngine {
                 final String shareName = getShareName(mUri);
                 for (RemoteResourceInfo fileOrDir : lst) {
                     final String filename = fileOrDir.getName();
-                    if (fileOrDir.isDirectory()) {
+                    final SshjFile2 file = SshjFile2.listed(sftpClient, fileOrDir, mUri);
+                    if (file == null)
+                        continue;
+                    if (file.isDirectory()) {
                         if (keepDirectory(filename)) {
                             if (log.isTraceEnabled()) log.trace("SshjListingThread: adding directory {}", filename);
-                            directories.add(new SshjFile2(fileOrDir, FileUtils.buildChildUri(mUri, filename)));
+                            directories.add(file);
                         }
                     } else { // this is a file
                         if (keepFile(filename)) {
                             if (log.isTraceEnabled()) log.trace("SshjListingThread: adding file {}", filename);
-                            files.add(new SshjFile2(fileOrDir, FileUtils.buildChildUri(mUri, filename)));
+                            files.add(file);
                         }
                     }
                 }
@@ -204,10 +205,7 @@ public class SshjListingEngine extends ListingEngine {
                         }
                     }
                 });
-                if (ioe instanceof SSHException) {
-                    SshjUtils.closeSFTPClient(mUri);
-                    SshjUtils.disconnectSshClient(mUri);
-                }
+                SshjUtils.failed(mUri, ioe);
             } catch (final AuthenticationException ae) {
                 caughtException(ae, "SshjListingEngine:SshjListingThread", "AuthenticationException for " + mUri);
                 mUiHandler.post(new Runnable() {

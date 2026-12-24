@@ -19,13 +19,11 @@ import static com.archos.filecorelibrary.sshj.SshjUtils.getSftpPath;
 import android.content.Context;
 import android.net.Uri;
 
-import com.archos.filecorelibrary.AuthenticationException;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.FileUtils;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.RawLister;
 
-import net.schmizz.sshj.common.SSHException;
 import net.schmizz.sshj.sftp.FileAttributes;
 import net.schmizz.sshj.sftp.FileMode;
 import net.schmizz.sshj.sftp.RemoteResourceInfo;
@@ -35,6 +33,7 @@ import net.schmizz.sshj.xfer.FilePermission;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.UnknownHostException;
 
@@ -106,6 +105,23 @@ public class SshjFile2 extends MetaFile2 {
         if (log.isTraceEnabled()) log.trace("SshjFile2: uriString={}, mName={}, isDirectory={}, lastModified={}, canWrite={}, length={}", mUriString, mName, isDirectory(), mLastModified, canWrite(), mLength);
     }
 
+    /**
+     * An entry of a folder. A link is what it leads to, as every other kind of connection shows it: a folder can be
+     * opened, a film has its own size (0.161.1, R393).
+     * @return null for a link that leads nowhere, or back to a folder it is in: a scan would go round for ever
+     */
+    static SshjFile2 listed(SFTPClient client, RemoteResourceInfo entry, Uri folder) throws IOException {
+        Uri uri = FileUtils.buildChildUri(folder, entry.getName());
+        FileAttributes own = entry.getAttributes();
+        if (own == null || own.getType() != FileMode.Type.SYMLINK)
+            return new SshjFile2(entry, uri);
+        String path = getSftpPath(uri);
+        FileAttributes target = client.statExistence(path);
+        if (target == null || SshjUtils.leadsBack(getSftpPath(folder), client.readlink(path)))
+            return null;
+        return new SshjFile2(target, uri);
+    }
+
     @Override
     public String getName() {
         return mName;
@@ -174,27 +190,20 @@ public class SshjFile2 extends MetaFile2 {
      * get metafile2 object from a uri (please use this only if absolutely necessary)
      */
     public static MetaFile2 fromUri(Uri uri) throws Exception {
-        SFTPClient sftpClient = null;
+        if (log.isTraceEnabled()) log.trace("fromUri: {}", uri);
+        FileAttributes found;
         try {
-            if (log.isTraceEnabled()) log.trace("fromUri: {}", uri);
-            sftpClient = SshjUtils.peekInstance().getSFTPClient(uri);
-            final String filePath = getSftpPath(uri);
-            if (log.isTraceEnabled()) log.trace("fromUri: uri={}, filePath={}", uri, filePath);
-            var fileAttributes = sftpClient.lstat(filePath);
-            if (fileAttributes == null) log.error("fromUri: file does not exist {}", uri);
-            // throw perm if null!
-            return new SshjFile2(fileAttributes, uri);
+            found = SshjUtils.peekInstance().getSFTPClient(uri).statExistence(getSftpPath(uri));
         } catch (IOException e) {
-            log.warn("fromUri: caught IOException");
-            if (e instanceof SSHException) {
-                SshjUtils.closeSFTPClient(uri);
-                SshjUtils.disconnectSshClient(uri);
-            }
-            if (e.getCause() instanceof java.net.UnknownHostException)
-                throw new UnknownHostException();
-            else
-                throw new AuthenticationException();
+            log.warn("fromUri: caught IOException", e);
+            SshjUtils.failed(uri, e);
+            if (e.getCause() instanceof UnknownHostException)
+                throw (UnknownHostException) e.getCause();
+            throw e;
         }
+        if (found == null)
+            throw new FileNotFoundException("No such file");
+        return new SshjFile2(found, uri);
     }
 
 }

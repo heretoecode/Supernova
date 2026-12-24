@@ -215,22 +215,12 @@ return null;
     }
 
     @Override
-    public Boolean delete() throws Exception {
-        Boolean isDeleteOK = null;
+    public boolean delete() throws Exception {
         DocumentFile file = DocumentUriBuilder.getDocumentFileForUri(mUri);
-        isDeleteOK = file.delete();
-        if(!isDeleteOK)
+        // Android's own delete for a document takes a folder with all that is in it
+        if (file.isDirectory() || !file.delete())
             throw new DeleteFailException();
-        return isDeleteOK;
-    }
-
-    /**
-     *
-     * @param context
-     * @throws DeleteFailException if database AND file delete fails
-     */
-    public void deleteFileAndDatabase(Context context) throws DeleteFailException {
-        throw new DeleteFailException();
+        return true;
     }
 
     @Override

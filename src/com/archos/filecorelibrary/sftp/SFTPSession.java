@@ -15,6 +15,7 @@
 package com.archos.filecorelibrary.sftp;
 
 import com.archos.filecorelibrary.NetworkHost;
+import com.archos.filecorelibrary.AuthenticationException;
 
 import android.net.Uri;
 import com.archos.filecorelibrary.ConnectionLocks;
@@ -29,7 +30,9 @@ import com.jcraft.jsch.Session;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class SFTPSession {
@@ -62,6 +65,19 @@ public class SFTPSession {
 			sshSession= new SFTPSession();
 		return sshSession;
 	}
+
+    /**
+     * What kept a connection from being made, told apart: a login the server turned down, or a server that couldn't be
+     * reached. That one has refused nothing, and must not ask for the password again (0.161.1, R394).
+     */
+    static Exception told(JSchException failure) {
+        String message = String.valueOf(failure.getMessage()).toLowerCase(Locale.ROOT);
+        if (message.startsWith("auth ") || message.contains("authentication fail"))
+            return new AuthenticationException();
+        if (failure.getCause() instanceof IOException)
+            return (IOException) failure.getCause();
+        return new IOException(failure.getMessage(), failure);
+    }
 
     public Channel getSFTPChannel(Uri cred) throws JSchException {
         synchronized (connectionLocks.forUri(cred)) { return getSFTPChannelLocked(cred); }

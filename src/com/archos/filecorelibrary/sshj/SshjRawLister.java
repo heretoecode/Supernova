@@ -19,12 +19,10 @@ import static com.archos.filecorelibrary.sshj.SshjUtils.getSftpPath;
 
 import android.net.Uri;
 
-import com.archos.filecorelibrary.FileUtils;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.RawLister;
 import com.archos.filecorelibrary.AuthenticationException;
 
-import net.schmizz.sshj.common.SSHException;
 import net.schmizz.sshj.sftp.RemoteResourceInfo;
 import net.schmizz.sshj.sftp.SFTPClient;
 import net.schmizz.sshj.sftp.SFTPException;
@@ -57,15 +55,14 @@ public class SshjRawLister extends RawLister {
             for (var fileOrDir : remoteResourceInfos) {
                 final String filename = fileOrDir.getName();
                 if (log.isTraceEnabled()) log.trace("getFileList: adding {}", filename);
-                files.add(new SshjFile2(fileOrDir, FileUtils.buildChildUri(mUri, filename)));
+                SshjFile2 file = SshjFile2.listed(sftpClient, fileOrDir, mUri);
+                if (file != null)
+                    files.add(file);
             }
             return files;
         } catch (IOException ioe) {
             caughtException(ioe, "SshjRawLister:getFileList", "IOException for " + mUri);
-            if (ioe instanceof SSHException) {
-                SshjUtils.closeSFTPClient(mUri);
-                SshjUtils.disconnectSshClient(mUri);
-            }
+            SshjUtils.failed(mUri, ioe);
             throw ioe;
         } catch (AuthenticationException ae) {
             caughtException(ae, "SshjRawLister:getFileList", "AuthenticationException for " + mUri);

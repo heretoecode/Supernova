@@ -585,34 +585,54 @@ public class WebdavSecurityAndRangeTest {
         }
     }
     @org.junit.Test public void deleteIsIdempotentOnlyForConfirmed404() throws Exception {
+        for (int code : new int[]{204,404,401,403,405,423,500,503})
+            deletes(207, code, code);
+    }
+
+    /** What the file is gets asked first: a folder is never deleted, and no "no" to that question is passed over. */
+    @org.junit.Test public void whatItIsIsAskedBeforeDeleting() throws Exception {
+        for (int code : new int[]{404,401,403,500,503})
+            deletes(code, 204, code);
+    }
+
+    private static final String A_FILM = "<?xml version=\"1.0\"?><d:multistatus xmlns:d=\"DAV:\"><d:response>"
+            + "<d:href>/missing.mkv</d:href><d:propstat><d:prop><d:resourcetype/>"
+            + "<d:getcontentlength>12</d:getcontentlength></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat>"
+            + "</d:response></d:multistatus>";
+
+    private static void deletes(int asked, int deleted, int answer) throws Exception {
         // A stable endpoint also answers legitimate client retries; a one-entry
         // response queue instead times out on a follow-up and hides its status.
-        for (int code : new int[]{204,404,401,403,405,423,500,503}) {
-            try (MockWebServer server = new MockWebServer()) {
-                server.setDispatcher(new okhttp3.mockwebserver.Dispatcher() {
-                    @Override public MockResponse dispatch(RecordedRequest request) {
-                        if ("OPTIONS".equals(request.getMethod())) return new MockResponse().setResponseCode(200)
-                                .setHeader("DAV", "1, 2").setHeader("Allow", "OPTIONS, DELETE");
-                        return new MockResponse().setResponseCode(code).setHeader("Retry-After", "120");
-                    }
-                });
-                server.start();
-                Uri uri=Uri.parse(server.url("/missing.mkv").toString().replace("http://","webdav://"));
-                WebdavFileEditor editor=new WebdavFileEditor(uri);
-                try {
-                    editor.delete();
-                    org.junit.Assert.assertTrue("Unexpected success: "+code,code==204||code==404);
-                    org.junit.Assert.assertEquals(code==404,editor.wasAlreadyAbsent());
-                } catch (com.thegrizzlylabs.sardineandroid.impl.SardineException failure) {
-                    org.junit.Assert.assertEquals(code,failure.getStatusCode());
-                    org.junit.Assert.assertTrue(code!=204&&code!=404);
+        try (MockWebServer server = new MockWebServer()) {
+            server.setDispatcher(new okhttp3.mockwebserver.Dispatcher() {
+                @Override public MockResponse dispatch(RecordedRequest request) {
+                    if ("OPTIONS".equals(request.getMethod())) return new MockResponse().setResponseCode(200)
+                            .setHeader("DAV", "1, 2").setHeader("Allow", "OPTIONS, DELETE");
+                    if ("PROPFIND".equals(request.getMethod()) && asked == 207)
+                        return new MockResponse().setResponseCode(207).setHeader("Content-Type", "application/xml")
+                                .setBody(A_FILM);
+                    int code = "PROPFIND".equals(request.getMethod()) ? asked : deleted;
+                    return new MockResponse().setResponseCode(code).setHeader("Retry-After", "120");
                 }
-                RecordedRequest request=server.takeRequest(5,java.util.concurrent.TimeUnit.SECONDS);
-                if (request != null && "OPTIONS".equals(request.getMethod()))
-                    request=server.takeRequest(5,java.util.concurrent.TimeUnit.SECONDS);
-                org.junit.Assert.assertNotNull("No DELETE for status "+code,request);
-                org.junit.Assert.assertEquals("DELETE",request.getMethod());
+            });
+            server.start();
+            Uri uri=Uri.parse(server.url("/missing.mkv").toString().replace("http://","webdav://"));
+            WebdavFileEditor editor=new WebdavFileEditor(uri);
+            try {
+                org.junit.Assert.assertTrue(editor.delete());
+                org.junit.Assert.assertTrue("Unexpected success: "+answer,answer==204||answer==404);
+                org.junit.Assert.assertEquals(answer==404,editor.wasAlreadyAbsent());
+            } catch (com.thegrizzlylabs.sardineandroid.impl.SardineException failure) {
+                org.junit.Assert.assertEquals(answer,failure.getStatusCode());
+                org.junit.Assert.assertTrue(answer!=204&&answer!=404);
             }
+            boolean toldToDelete = false;
+            while (server.getRequestCount() > 0) {
+                RecordedRequest request=server.takeRequest(1,java.util.concurrent.TimeUnit.MILLISECONDS);
+                if (request == null) break;
+                toldToDelete |= "DELETE".equals(request.getMethod());
+            }
+            org.junit.Assert.assertEquals("DELETE only for a file that is there", asked == 207, toldToDelete);
         }
     }
 }

@@ -425,6 +425,16 @@ public class FileUtils {
         return parentDirectory;
     }
 
+    /**
+     * A file's address has no query and no fragment: a # or ? written as it stands is part of the name. Read as the
+     * end of the address, "The Crossing#2.mkv" is something else: "The Crossing" (0.161.1, R391).
+     */
+    public static Uri wholeAddress(Uri uri) {
+        if (uri == null || uri.getEncodedQuery() == null && uri.getEncodedFragment() == null)
+            return uri;
+        return encodeUri(uri);
+    }
+
     public static Uri encodeUri(Uri uri) {
         String uriString = uri.toString();
         StringBuilder uriEncodedString = new StringBuilder();

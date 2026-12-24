@@ -117,12 +117,15 @@ public class JcifsFileEditor extends FileEditor{
         return new SmbFileOutputStream(getSmbFile(mUri).smbFile);
     }
 
+    /** This one file. This library would empty a folder first, and its folders can't be told apart from full ones. */
     @Override
-    public Boolean delete() throws Exception {
+    public boolean delete() throws Exception {
         SmbFile smbFile = getSmbFile(mUri).smbFile;
-        if (smbFile.isFile() || smbFile.isDirectory())
-            getSmbFile(mUri).smbFile.delete();
-        return null;
+        if (smbFile.isDirectory())
+            return false;
+        if (smbFile.isFile())
+            smbFile.delete();
+        return true;
     }
 
     @Override

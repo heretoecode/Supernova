@@ -15,9 +15,7 @@
 package com.archos.filecorelibrary.localstorage;
 
 import static com.archos.filecorelibrary.FileUtils.canManageExternalStorage;
-import static com.archos.filecorelibrary.FileUtils.prefixPublicNfoPosterUri;
 
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -30,8 +28,6 @@ import android.system.OsConstants;
 import com.archos.filecorelibrary.ExtStorageManager;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.FileUtils;
-import com.archos.filecorelibrary.FileUtilsQ;
-import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.TransportOperationTrace;
 import com.archos.environment.ArchosUtils;
 
@@ -47,9 +43,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.RandomAccessFile;
 import java.nio.channels.Channels;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 
 
 public class LocalStorageFileEditor extends FileEditor {
@@ -72,7 +66,7 @@ public class LocalStorageFileEditor extends FileEditor {
     };
 
     public LocalStorageFileEditor(Uri uri, Context context) {
-        super(uri);
+        super(FileUtils.wholeAddress(uri));
         mContext = context;
     }
 
@@ -199,53 +193,45 @@ public class LocalStorageFileEditor extends FileEditor {
         return false;
     }
 
+    /** This one file: a folder is refused. */
     @Override
-    public Boolean delete() throws Exception {
-        Boolean isDeleteOK = null;
-        if (checkIfShouldNotTouchFolder(mUri)) {
-            // when some folders are protected
+    public boolean delete() throws Exception {
+        File file = new File(mUri.getPath());
+        if (file.isDirectory()) {
+            log.warn("delete: {} is a folder: it stays", mUri);
             throw new DeleteFailException();
         }
-        // TODO: does not work on usb external storage on recent Android
-        File fileToDelete = new File(mUri.getPath());
-        if (fileToDelete.isDirectory()) {
-            if (log.isDebugEnabled()) log.debug("delete: folder {}", mUri.getPath());
-            isDeleteOK = deleteFolder(mUri);
-            return isDeleteOK;
-        } else {
-            if (log.isDebugEnabled()) log.debug("delete: file {}", mUri.getPath());
-            isDeleteOK = deleteFile(fileToDelete);
-            return isDeleteOK;
+        if (!file.delete() && file.exists() && !deletedByAndroid(file))
+            throw new DeleteFailException();
+        try {
+            deleteFromDatabase(file);
+        } catch (RuntimeException e) {
+            log.warn("delete: Android's media library still names {}", mUri, e);
         }
+        return true;
     }
 
-    public Boolean deleteDir(Uri dirUri) {
-        Boolean isDeleteOK = null;
-        File dirToDelete = new File(dirUri.getPath());
-        if (dirToDelete.isDirectory()) {
-            if (log.isDebugEnabled()) log.debug("deleteDir: folder {}", dirUri.getPath());
-            isDeleteOK = dirToDelete.delete();
-            return isDeleteOK;
-        } else {
-            if (log.isDebugEnabled()) log.debug("deleteDir: not a folder {}", dirUri.getPath());
+    /** Before Android 11, a file on a card an app may not write to could still go through Android's media library. */
+    private boolean deletedByAndroid(File file) {
+        if (mContext == null || Build.VERSION.SDK_INT > 29)
+            return false;
+        try {
+            return new ExternalSDFileWriter(mContext.getContentResolver(), file).delete();
+        } catch (IOException e) {
             return false;
         }
     }
 
-    public Boolean deleteSingleFileOldStyle(Uri fileUri) {
-        Boolean isDeleteOK = null;
-        File toDelete = new File(fileUri.getPath());
-        isDeleteOK = toDelete.delete();
-        if (! isDeleteOK) {
-            ExternalSDFileWriter external = new ExternalSDFileWriter(mContext.getContentResolver(), toDelete);
-            try {
-                isDeleteOK = external.delete();
-            } catch (IOException ioe) {
-                if (log.isDebugEnabled()) log.debug("deleteSingleFile: caught IOException for ExternalSDFileWriter {}", fileUri);
-                isDeleteOK = false;
-            }
-        }
-        return isDeleteOK;
+    @Override
+    public boolean deletesEmptyFolders() {
+        return true;
+    }
+
+    /** Java's own call for it refuses a folder that holds anything, hidden files included. */
+    @Override
+    public boolean deleteEmptyFolder() {
+        File folder = new File(mUri.getPath());
+        return folder.isDirectory() && !checkIfShouldNotTouchFolder(mUri) && folder.delete();
     }
 
     public void deleteFromDatabase(File file) {
@@ -265,117 +251,6 @@ public class LocalStorageFileEditor extends FileEditor {
             if (log.isDebugEnabled()) log.debug("deleteFromDatabase: where {}, selectionArgs {}", where, Arrays.toString(selectionArgs));
             mContext.getContentResolver().delete(extUri, where, selectionArgs);
         }
-    }
-
-    private Boolean deleteFile(File file) throws DeleteFailException {
-        Boolean isDeleteOK = null;
-        if (log.isDebugEnabled()) log.debug("deleteFile: file {}, mUri {}", file.getPath(), mUri);
-        if (!file.delete()) {
-            if (mContext != null) {
-                if (Build.VERSION.SDK_INT > 29 && (! FileUtils.isNovaOwnedFile(file))) {
-                    if (log.isDebugEnabled()) log.debug("deleteFile: delete failed -> going the Q way");
-                    // isDeleteOK can be null since UI involved in Android Q+
-                    isDeleteOK = FileUtilsQ.delete(FileUtilsQ.getDeleteLauncher(), FileUtilsQ.getContentUri(mUri));
-                    if (isDeleteOK != null && ! isDeleteOK)
-                        throw new DeleteFailException();
-                    else return isDeleteOK;
-                } else {
-                    if (log.isDebugEnabled()) log.debug("deleteFile: delete failed -> going the traditional way");
-                    ExternalSDFileWriter external = new ExternalSDFileWriter(mContext.getContentResolver(), file);
-                    try {
-                        if (!external.delete()) {
-                            throw new DeleteFailException();
-                        }
-                        return true;
-                    } catch (IOException e1) {}
-                }
-            } else {
-                throw new DeleteFailException();
-            }
-        } else {
-            // nova db delete
-            deleteFromDatabase(file);
-            return true;
-        }
-        return isDeleteOK;
-    }
-
-    private Boolean deleteFolder(Uri uri) throws Exception {
-        Boolean isDeleteOK = null;
-        if (log.isDebugEnabled()) log.debug("deleteFolder: {}", uri);
-        LocalStorageRawLister lsrl = new LocalStorageRawLister(uri);
-        List<MetaFile2> children = lsrl.getFileList();
-        if (children != null) {
-            List<Uri> toDeleteLocal = new ArrayList<>();
-            List<Uri> contentUrisToDelete = new ArrayList<>();
-            Uri contentUri;
-            Uri fileUri;
-            for (MetaFile2 child : children) {
-                fileUri = child.getUri();
-                toDeleteLocal.add(fileUri);
-                if (Build.VERSION.SDK_INT > 29) {
-                    contentUri = FileUtilsQ.getContentUri(fileUri);
-                    if (log.isDebugEnabled()) log.debug("deleteFolder: files to be batch processed: {} -> contentUri {}", fileUri, contentUri);
-                    // if contentUri is null file has already been deleted before...
-                    if (contentUri != null) contentUrisToDelete.add(contentUri);
-                    else { // in case of no contentUri try luck
-                        if (log.isDebugEnabled()) log.debug("deleteFolder: {} has no contentUri, try old style file delete", fileUri);
-                        deleteSingleFileOldStyle(fileUri);
-                    }
-                } else { // <= API29
-                    deleteSingleFileOldStyle(fileUri);
-                }
-            }
-            if (! contentUrisToDelete.isEmpty()) { // cannot be empty if API>29
-                if (log.isDebugEnabled()) log.debug("deleteFolder: delete failed -> going the Q way");
-                isDeleteOK = FileUtilsQ.deleteAll(FileUtilsQ.getDeleteLauncher(), contentUrisToDelete);
-            } else isDeleteOK = true;
-
-            if (children.isEmpty()) {
-                if (log.isDebugEnabled()) log.debug("deleteFolder: empty children for {}", uri);
-                File toDelete = new File(uri.getPath());
-                toDelete.delete();
-            }
-        } else { // in case of single empty directory we get there too
-            if (log.isDebugEnabled()) log.debug("deleteFolder: empty directory children for {}", uri);
-            File toDelete = new File(uri.getPath());
-            toDelete.delete();
-            isDeleteOK = deleteFile(new File(uri.getPath()));
-        }
-        // TOCHECK: works on external storage?
-        deleteDir(uri); // directory is not in MediaStore and java IO delete seems to work when folder is empty
-        // delete nfoJpg corresponding folder too and avoid loops i.e. do not prefix if canManageExternalStorage
-        if (! canManageExternalStorage() && ! uri.getPath().startsWith(FileUtilsQ.publicAppDirectory + "/nfoPoster")) {
-            isDeleteOK = deleteFolder(prefixPublicNfoPosterUri(uri));
-        }
-        return isDeleteOK;
-    }
-
-    /**
-     *
-     * @param context
-     * @throws DeleteFailException if database AND file delete fails
-     */
-    public Boolean deleteFileAndDatabase(Context context) throws DeleteFailException {
-        Boolean isDeleteOK = null;
-        if (checkIfShouldNotTouchFolder(mUri)) {
-            // when some folders are protected
-            throw new DeleteFailException();
-        }
-        deleteFromDatabase(mUri);
-        boolean delete = false;
-        try {
-            // TODO: does not work on external usb storage on recent Android
-            isDeleteOK = delete();
-            delete = true;
-        } catch (Exception e) {
-            log.error("deleteFileAndDatabase: caught exception ",e);
-        }
-        if (!(delete || !exists())) {
-            // in case delete fail because file has already been deleted by cr.delete
-            throw new DeleteFailException();
-        }
-        return isDeleteOK;
     }
 
     @Override

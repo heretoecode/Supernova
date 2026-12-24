@@ -31,13 +31,14 @@ import com.archos.filecorelibrary.AuthenticationException;
 import com.archos.filecorelibrary.TransportReadObserver;
 import com.archos.filecorelibrary.TransportOperationTrace;
 import com.archos.filecorelibrary.FileEditor;
+import com.archos.filecorelibrary.FileUtils;
 import android.net.Uri;
 
 public class FtpFileEditor extends FileEditor {
     private static final Logger log = LoggerFactory.getLogger(FtpFileEditor.class);
 
     public FtpFileEditor(Uri uri) {
-        super(uri);
+        super(FileUtils.wholeAddress(uri));
     }
 
     private FTPClient getClient() throws SocketException, IOException, AuthenticationException {
@@ -294,7 +295,7 @@ public class FtpFileEditor extends FileEditor {
     }
 
     @Override
-    public Boolean delete() throws SocketException, IOException, AuthenticationException {
+    public boolean delete() throws SocketException, IOException, AuthenticationException {
         if (log.isDebugEnabled()) log.debug("delete: {}", mUri.getPath());
         FTPClient ftp = null;
         try {

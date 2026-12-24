@@ -24,7 +24,7 @@ import com.archos.filecorelibrary.TransportOperationTrace;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.OwnedStreams;
 import com.archos.filecorelibrary.ReadOptions;
-import com.archos.filecorelibrary.AuthenticationException;
+import com.archos.filecorelibrary.sshj.SshjUtils;
 import com.jcraft.jsch.Channel;
 import com.jcraft.jsch.ChannelSftp;
 import com.jcraft.jsch.JSchException;
@@ -39,7 +39,6 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.UnknownHostException;
 
 public class SftpFileEditor  extends FileEditor{
 
@@ -64,7 +63,7 @@ public class SftpFileEditor  extends FileEditor{
         try {
             channel = SFTPSession.getInstance().getSFTPChannel(mUri);
             ChannelSftp channelSftp = (ChannelSftp)channel;
-            channelSftp.mkdir(mUri.getPath());
+            channelSftp.mkdir(SshjUtils.getSftpPath(mUri)); // the one call that takes a name as it stands
             channel.disconnect();
             SFTPSession.getInstance().releaseSession(channel);
             return true;
@@ -112,7 +111,7 @@ public class SftpFileEditor  extends FileEditor{
         Channel channel = SFTPSession.getInstance().getSFTPChannel(mUri);
         try {
             ((ChannelSftp) channel).setBulkRequests(options.pipelineDepth());
-            InputStream stream = ((ChannelSftp) channel).get(mUri.getPath(), null, from);
+            InputStream stream = ((ChannelSftp) channel).get(SftpPath.of(mUri), null, from);
             return TransportReadObserver.observe(TransportReadObserver.Protocol.SFTP, options.wrap(OwnedStreams.input(stream, () -> releaseChannel(channel))));
         } catch (Throwable failure) {
             try { releaseChannel(channel); }
@@ -145,7 +144,7 @@ public class SftpFileEditor  extends FileEditor{
     public OutputStream getOutputStream() throws FileNotFoundException, JSchException, SftpException {
         Channel channel = SFTPSession.getInstance().getSFTPChannel(mUri);
         try {
-            OutputStream stream = ((ChannelSftp) channel).put(mUri.getPath());
+            OutputStream stream = ((ChannelSftp) channel).put(SftpPath.of(mUri));
             return OwnedStreams.output(stream, () -> releaseChannel(channel));
         } catch (Throwable failure) {
             try { releaseChannel(channel); }
@@ -154,33 +153,42 @@ public class SftpFileEditor  extends FileEditor{
         }
     }
 
+    /** This one file: the protocol's own call for it refuses a folder. */
     @Override
-    public Boolean delete() throws Exception {
-        if (log.isDebugEnabled()) log.debug("delete: {}", mUri.getPath());
+    public boolean delete() throws Exception {
+        if (log.isDebugEnabled()) log.debug("delete: {}", mUri);
         Channel channel = null;
         try {
             channel = SFTPSession.getInstance().getSFTPChannel(mUri);
-            ((ChannelSftp)channel).rm(mUri.getPath());
+            ((ChannelSftp)channel).rm(SftpPath.of(mUri));
+            return true;
         } catch (JSchException e) {
             log.warn("delete: JSchException for {}", mUri, e);
-            if(channel!=null&&channel.isConnected()) {
-                channel.disconnect();
-                SFTPSession.getInstance().releaseSession(channel);
-            }
-            if(e.getCause() instanceof java.net.UnknownHostException)
-                throw new UnknownHostException();
-            else
-                throw new AuthenticationException();
-        } catch (SftpException e) {
-            log.warn("delete: SftpException for {}", mUri, e);
-            throw new Exception("permission");
+            throw SFTPSession.told(e);
         } finally {
-            if(channel!=null&&channel.isConnected()) {
-                channel.disconnect();
-                SFTPSession.getInstance().releaseSession(channel);
-            }
+            if (channel != null && channel.isConnected())
+                releaseChannel(channel);
         }
-        return null;
+    }
+
+    @Override
+    public boolean deletesEmptyFolders() {
+        return true;
+    }
+
+    /** The protocol's own call for it refuses a folder that holds anything. */
+    @Override
+    public boolean deleteEmptyFolder() throws Exception {
+        Channel channel = SFTPSession.getInstance().getSFTPChannel(mUri);
+        try {
+            ((ChannelSftp)channel).rmdir(SftpPath.of(mUri));
+            return true;
+        } catch (SftpException refused) {
+            if (log.isDebugEnabled()) log.debug("deleteEmptyFolder: {} stays", mUri, refused);
+            return false;
+        } finally {
+            releaseChannel(channel);
+        }
     }
 
     @Override
@@ -189,7 +197,9 @@ public class SftpFileEditor  extends FileEditor{
         Channel channel = null;
         try {
              channel = SFTPSession.getInstance().getSFTPChannel(mUri);
-            ((ChannelSftp)channel).rename(mUri.getPath(), new File(new File(mUri.getPath()).getParentFile(), newName).getAbsolutePath());
+            String path = SshjUtils.getSftpPath(mUri);
+            String renamed = new File(new File(path).getParentFile(), newName).getPath();
+            ((ChannelSftp)channel).rename(SftpPath.of(path), SftpPath.of(renamed));
             channel.disconnect();
             SFTPSession.getInstance().releaseSession(channel);
             return true;
@@ -212,7 +222,7 @@ public class SftpFileEditor  extends FileEditor{
         Channel channel = null;
         try {
             channel = SFTPSession.getInstance().getSFTPChannel(mUri);
-            ((ChannelSftp)channel).rename(mUri.getPath(),uri.getPath());
+            ((ChannelSftp)channel).rename(SftpPath.of(mUri), SftpPath.of(uri));
             channel.disconnect();
             SFTPSession.getInstance().releaseSession(channel);
             return true;
@@ -234,7 +244,7 @@ public class SftpFileEditor  extends FileEditor{
         Channel channel = null;
         try {
             channel = SFTPSession.getInstance().getSFTPChannel(mUri);
-            SftpATTRS attrs =  ((ChannelSftp)channel).stat(mUri.getPath());
+            SftpATTRS attrs =  ((ChannelSftp)channel).stat(SftpPath.of(mUri));
             channel.disconnect();
             SFTPSession.getInstance().releaseSession(channel);
             return attrs !=null;

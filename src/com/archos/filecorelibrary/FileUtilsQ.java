@@ -14,12 +14,9 @@
 
 package com.archos.filecorelibrary;
 
-import android.app.PendingIntent;
-import android.app.RecoverableSecurityException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
-import android.content.IntentSender;
 import android.database.Cursor;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
@@ -27,21 +24,12 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.IntentSenderRequest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.URLConnection;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
 import java.util.Locale;
 
 // inspired from https://github.com/fiftyonemoon
@@ -54,21 +42,11 @@ public class FileUtilsQ {
 
     private static volatile FileUtilsQ sInstance;
 
-    private static ActivityResultLauncher<IntentSenderRequest> mDeleteLauncher;
-
     public static String publicAppDirectory = null;
     public static String privateAppDirectory = null;
 
     private static final String DEFAULT_PUBLIC_APP_DIR = "/sdcard/Android/data/org.courville.nova/files";
     private static final File DEFAULT_PUBLIC_APP_FILE = new File(DEFAULT_PUBLIC_APP_DIR);
-
-    public static void setDeleteLauncher(ActivityResultLauncher<IntentSenderRequest> launcher) {
-        mDeleteLauncher = launcher;
-    }
-
-    public static ActivityResultLauncher<IntentSenderRequest> getDeleteLauncher() {
-        return mDeleteLauncher;
-    }
 
     // get the instance, context is used for initial context injection
     public static FileUtilsQ getInstance(Context context) {
@@ -126,101 +104,6 @@ public class FileUtilsQ {
         //ex. MediaStore.Videos.Media.EXTERNAL_CONTENT_URI will save object into android Movies directory.
         //if content values not provided, system will automatically add values after object was written.
         return contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, contentValues);
-    }
-
-    /**
-     * Delete file.
-     * <p>
-     * If {@link ContentResolver} failed to delete the file, use trick,
-     * SDK version is >= 29(Q)? use {@link SecurityException} and again request for delete.
-     * SDK version is >= 30(R)? use {@link MediaStore#createDeleteRequest(ContentResolver, Collection)}.
-     */
-    public static Boolean delete(ActivityResultLauncher<IntentSenderRequest> launcher, Uri uri) {
-
-        if (uri == null) return true;
-        Boolean isSuccessful = null;
-        ContentResolver contentResolver = mContext.getContentResolver();
-
-        try {
-            // delete object using resolver
-            if (log.isDebugEnabled()) log.debug("delete: uri {}", uri);
-            contentResolver.delete(uri, null, null);
-            isSuccessful = true;
-        } catch (SecurityException e) {
-            PendingIntent pendingIntent = null;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                if (log.isDebugEnabled()) log.debug("delete: SecurityException Android >= R");
-                ArrayList<Uri> collection = new ArrayList<>();
-                collection.add(uri);
-                pendingIntent = MediaStore.createDeleteRequest(contentResolver, collection);
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                if (log.isDebugEnabled()) log.debug("delete: SecurityException Q<=Android<R");
-                // if exception is recoverable then again send delete request using intent
-                if (e instanceof RecoverableSecurityException) {
-                    if (log.isDebugEnabled()) log.debug("delete: RecoverableSecurityException");
-                    RecoverableSecurityException exception = (RecoverableSecurityException) e;
-                    pendingIntent = exception.getUserAction().getActionIntent();
-                }
-            }
-            if (pendingIntent != null) {
-                if (log.isDebugEnabled()) log.debug("delete: pending intent not null");
-                IntentSender sender = pendingIntent.getIntentSender();
-                IntentSenderRequest request = new IntentSenderRequest.Builder(sender).build();
-                launcher.launch(request);
-                // at this point isSuccessful must remain null because it is delegated to launcher UI interaction
-            } else
-                isSuccessful = false;
-        }
-        return isSuccessful;
-    }
-
-    // deleteAll implement batch deletes using API31 in case of securityException when multiple deletes is requested
-    public static Boolean deleteAll(ActivityResultLauncher<IntentSenderRequest> launcher, List<Uri> allUris) {
-
-        if (allUris == null) return true;
-        if (allUris.size() == 0) {
-            log.warn("deleteAll: allUris empty!");
-            return true;
-        }
-        Boolean isSuccessful = null;
-        ContentResolver contentResolver = mContext.getContentResolver();
-        ArrayList<Uri> collection = new ArrayList<>();
-
-        for (Uri uri : allUris) {
-            try {
-                // delete object using resolver
-                if (log.isDebugEnabled()) log.debug("deleteAll: uri {}", uri);
-                contentResolver.delete(uri, null, null);
-            } catch (SecurityException e) {
-                if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) { // only for API29...
-                    PendingIntent pendingIntent = null;
-                    if (log.isDebugEnabled()) log.debug("deleteAll: SecurityException Q<=Android<R");
-                    // if exception is recoverable then again send delete request using intent
-                    if (e instanceof RecoverableSecurityException) {
-                        if (log.isDebugEnabled()) log.debug("deleteAll: RecoverableSecurityException");
-                        RecoverableSecurityException exception = (RecoverableSecurityException) e;
-                        pendingIntent = exception.getUserAction().getActionIntent();
-                        if (log.isDebugEnabled()) log.debug("deleteAll: pending intent not null");
-                        IntentSender sender = pendingIntent.getIntentSender();
-                        IntentSenderRequest request = new IntentSenderRequest.Builder(sender).build();
-                        launcher.launch(request);
-                    }
-                } else // Android R dealing with API30 securityException later for batch delete
-                    collection.add(uri);
-            }
-        }
-        if (! collection.isEmpty()) { // at least one SecurityException
-            PendingIntent pendingIntent = null;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) { // should be always true
-                if (log.isDebugEnabled()) log.debug("deleteAll: SecurityException Android >= R");
-                pendingIntent = MediaStore.createDeleteRequest(contentResolver, collection);
-                if (log.isDebugEnabled()) log.debug("deleteAll: pending intent not null");
-                IntentSender sender = pendingIntent.getIntentSender();
-                IntentSenderRequest request = new IntentSenderRequest.Builder(sender).build();
-                launcher.launch(request);
-            }
-        } else isSuccessful = true;
-        return isSuccessful;
     }
 
     /**

@@ -183,26 +183,23 @@ public class SmbjFileEditor extends FileEditor {
         return false;
     }
 
+    /** This one file: a folder is refused. */
     @Override
-    public Boolean delete() throws Exception {
+    public boolean delete() throws Exception {
         SmbjUtils utils = requireUtils();
         try {
             return utils.withRetry(mUri, () -> {
                 DiskShare mDiskShare = utils.getSmbShare(mUri);
                 String mFilePath = getFilePath(mUri);
-                // Try to delete as file first (most common case)
                 try {
                     mDiskShare.rm(mFilePath);
                     if (log.isDebugEnabled()) log.debug("delete: successfully deleted file {}", mUri);
                     return true;
                 } catch (SMBApiException e) {
                     NtStatus status = e.getStatus();
-                    // If it's not a file, try as a directory
                     if (status == NtStatus.STATUS_FILE_IS_A_DIRECTORY) {
-                        if (log.isDebugEnabled()) log.debug("delete: path is a directory, using rmdir {}", mUri);
-                        mDiskShare.rmdir(mFilePath, true);
-                        if (log.isDebugEnabled()) log.debug("delete: successfully deleted directory {}", mUri);
-                        return true;
+                        log.warn("delete: {} is a folder: it stays", mUri);
+                        return false;
                     } else if (status == NtStatus.STATUS_OBJECT_NAME_NOT_FOUND) {
                         // File doesn't exist - this is not an error, just return true
                         if (log.isDebugEnabled()) log.debug("delete: file does not exist {}", mUri);
@@ -228,6 +225,26 @@ public class SmbjFileEditor extends FileEditor {
             caughtException(e, "SmbjFileEditor:delete", "Exception in delete " + mUri);
             throw e;
         }
+    }
+
+    @Override
+    public boolean deletesEmptyFolders() {
+        return true;
+    }
+
+    /** Asked for the folder alone, the server refuses one that holds anything. */
+    @Override
+    public boolean deleteEmptyFolder() throws Exception {
+        SmbjUtils utils = requireUtils();
+        return utils.withRetry(mUri, () -> {
+            try {
+                utils.getSmbShare(mUri).rmdir(getFilePath(mUri), false);
+                return true;
+            } catch (SMBApiException refused) {
+                if (log.isDebugEnabled()) log.debug("deleteEmptyFolder: {} stays", mUri, refused);
+                return false;
+            }
+        });
     }
 
     /**
