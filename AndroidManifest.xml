@@ -126,10 +126,6 @@
         android:usesCleartextTraffic="true"
         android:enableOnBackInvokedCallback="true"
         android:networkSecurityConfig="@xml/network_security_config">
-        <activity
-            android:name=".foundation.FoundationAboutActivity"
-            android:exported="false"
-            android:theme="@style/FoundationEntry" />
         <meta-data
             android:name="android.app.default_searchable"
             android:value="com.archos.mediacenter.video.leanback.search.VideoSearchActivity" />
@@ -1391,7 +1387,6 @@
             android:label="@string/leanback_archos_video_webview"
             android:theme="@style/ArchosThemeBlue" />
 
-        <activity android:name="com.archos.mediacenter.video.leanback.LibraryHealthActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
         <activity android:name="com.archos.mediacenter.video.leanback.CustomLibraryActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
         <activity
             android:name="com.archos.mediacenter.video.leanback.settings.VideoSettingsActivity"

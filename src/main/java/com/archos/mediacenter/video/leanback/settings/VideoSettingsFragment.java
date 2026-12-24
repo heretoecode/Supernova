@@ -59,15 +59,11 @@ public class VideoSettingsFragment extends LeanbackSettingsFragmentCompat {
     public static class PrefsFragment extends LeanbackPreferenceFragmentCompat {
         SettingsWorkspace workspace;
         private Bundle workspaceState;
-        private BackupSettingsController backupController;
-        private Bundle backupViewState;
 
         @Override
         public void onCreate(Bundle state) {
             super.onCreate(state);
             workspaceState = state;
-            backupController = new BackupSettingsController(this);
-            backupViewState = state == null ? null : state.getBundle("supernova_backup_view");
         }
 
         @Override
@@ -75,12 +71,6 @@ public class VideoSettingsFragment extends LeanbackSettingsFragmentCompat {
             if (PreviewPreferenceDialogs.show(this, pref))
                 return;
             super.onDisplayPreferenceDialog(pref);
-        }
-
-        @Override
-        public RecyclerView onCreateRecyclerView(
-            LayoutInflater inflater, ViewGroup parent, Bundle state) {
-            return PreviewSettings.grid(requireContext());
         }
 
         @Override
@@ -95,11 +85,6 @@ public class VideoSettingsFragment extends LeanbackSettingsFragmentCompat {
             full.setPadding(pad, 0, pad, pad);
             full.addView(list, new FrameLayout.LayoutParams(-1, -1));
             return full;
-        }
-
-        @Override
-        protected RecyclerView.Adapter onCreateAdapter(PreferenceScreen screen) {
-            return PreviewSettings.adapter(screen);
         }
 
         private VideoPreferencesCommon mPreferencesCommon = new VideoPreferencesCommon(this);
@@ -122,42 +107,9 @@ public class VideoSettingsFragment extends LeanbackSettingsFragmentCompat {
             ViewGroup host = (ViewGroup) getListView().getParent();
             host.setPadding(0, 0, 0, 0);
             getListView().setVisibility(View.GONE);
-            workspace = new SettingsWorkspace(this, backupController, workspaceState);
+            workspace = new SettingsWorkspace(this, workspaceState);
             host.addView(workspace, new FrameLayout.LayoutParams(-1, -1));
             workspaceState = null;
-            if (backupController != null && backupViewState != null) {
-                backupController.restoreViewState(backupViewState);
-                backupViewState = null;
-            }
-            // Note: Header color is now handled by the theme (MyLeanbackTheme.Preferences.Black)
-
-            // Fix for #1898: on phones (touch input), tapping a row never gives it Android
-            // view focus, so the leanback GridLayoutManager has no focused child to anchor
-            // its scroll position to and snaps back to the top on the next layout pass
-            // (e.g. after a CheckBoxPreference toggle). On Android TV this does not happen
-            // since dpad navigation always keeps a row focused. Requesting focus on the
-            // touched row restores that anchor without affecting dpad navigation.
-            if (list != null) {
-                list.addOnItemTouchListener(new RecyclerView.OnItemTouchListener() {
-                    @Override
-                    public boolean onInterceptTouchEvent(RecyclerView recyclerView, MotionEvent event) {
-                        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                            View child = recyclerView.findChildViewUnder(event.getX(), event.getY());
-                            if (child != null && !child.hasFocus())
-                                child.requestFocus();
-                        }
-                        return false;
-                    }
-
-                    @Override
-                    public void onTouchEvent(RecyclerView recyclerView, MotionEvent event) {
-                    }
-
-                    @Override
-                    public void onRequestDisallowInterceptTouchEvent(boolean disallowIntercept) {
-                    }
-                });
-            }
         }
 
         @Override
@@ -179,8 +131,6 @@ public class VideoSettingsFragment extends LeanbackSettingsFragmentCompat {
         public void onSaveInstanceState(Bundle outState) {
             if (workspace != null)
                 workspace.save(outState);
-            if (backupController != null)
-                outState.putBundle("supernova_backup_view", backupController.saveViewState());
             super.onSaveInstanceState(outState);
             mPreferencesCommon.onSaveInstanceState(outState);
         }

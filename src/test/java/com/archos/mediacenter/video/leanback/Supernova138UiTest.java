@@ -9,8 +9,6 @@ import android.widget.*;
 import android.widget.FrameLayout;
 import androidx.leanback.widget.*;
 import androidx.preference.PreferenceManager;
-import com.archos.mediacenter.video.foundation.BundledNoticeReader;
-import com.archos.mediacenter.video.foundation.FoundationAboutWorkspace;
 import com.archos.mediacenter.video.leanback.details.*;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
@@ -344,91 +342,6 @@ public class Supernova138UiTest {
         } finally {
             host.pause().stop().destroy();
         }
-    }
-
-    @Test
-    public void settingsBottomRowsAndActualFirstLicenceRemainReachable() throws Exception {
-        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
-        try {
-            host.get().setTheme(com.archos.mediacenter.video.R.style.MyLeanbackTheme);
-            NextQaReliabilityTest.Settings settings = new NextQaReliabilityTest.Settings();
-            host.get().getSupportFragmentManager().beginTransaction().add(android.R.id.content, settings).commitNow();
-            View root = settings.requireView();
-            PreviewPagesTest.layout(root);
-            View about = root.findViewWithTag("semantic:settings:category:About");
-            assertNotNull(about);
-            about.requestFocus();
-            Shadows.shadowOf(Looper.getMainLooper()).idle();
-            PreviewPagesTest.layout(root);
-            assertFullyVisible(about);
-            about.performClick();
-            PreviewPagesTest.layout(root);
-            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
-            PreviewPagesTest.layout(root);
-            View technical = root.findViewWithTag("semantic:settings:about:Technical Information");
-            assertNotNull(technical);
-            technical.requestFocus();
-            Shadows.shadowOf(Looper.getMainLooper()).idle();
-            PreviewPagesTest.layout(root);
-            PreviewPagesTest.capture(root, "0138-settings-technical-bottom");
-            assertFullyVisible(technical);
-
-            View licences = root.findViewWithTag("semantic:settings:about:Open-source Licences");
-            licences.requestFocus();
-            licences.performClick();
-            FoundationAboutWorkspace workspace = findAbout(root);
-            assertNotNull(workspace);
-            ExecutorService reader = ReflectionHelpers.getField(workspace, "reader");
-            reader.submit(() -> {
-            }).get(60, TimeUnit.SECONDS);
-            Shadows.shadowOf(Looper.getMainLooper()).idle();
-            reader.submit(() -> {
-            }).get(60, TimeUnit.SECONDS);
-            Shadows.shadowOf(Looper.getMainLooper()).idle();
-            PreviewPagesTest.layout(root);
-            List<TextView> rows = ReflectionHelpers.getField(workspace, "rows");
-            assertFalse(rows.isEmpty());
-            assertTrue(rows.get(0).getText().toString().startsWith("AndroidX"));
-            assertEquals("Licence component labels use the approved single-line rows", 1, rows.get(0).getMaxLines());
-            assertSame(rows.get(0), root.findFocus());
-            BundledNoticeReader pager =
-                ReflectionHelpers.getField(workspace, "noticeReader");
-            assertNotNull("Actual large first notice opens bounded reader", pager);
-            rows.get(0).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
-            assertTrue("Right enters the actual notice reader", pager.hasFocus());
-            pager.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN));
-            PreviewPagesTest.layout(root);
-            PreviewPagesTest.capture(root, "0138-licences-androidx-reader");
-            assertTrue(workspace.handleBack());
-            assertSame(rows.get(0), root.findFocus());
-            rows.get(0).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN));
-            assertSame(rows.get(1), root.findFocus());
-
-        } finally {
-            host.pause().stop().destroy();
-        }
-    }
-
-    private void assertFullyVisible(View view) {
-        Rect visible = new Rect();
-        int[] at = new int[2];
-        view.getLocationOnScreen(at);
-        String message = String.valueOf(view.getTag()) + " at=" + Arrays.toString(at) + " size=" + view.getWidth() + "x"
-            + view.getHeight() + " shown=" + view.isShown() + " focus=" + view.hasFocus();
-        assertTrue(message, view.getGlobalVisibleRect(visible));
-        assertEquals(message, view.getHeight(), visible.height());
-    }
-
-    private FoundationAboutWorkspace findAbout(View root) {
-        if (root instanceof FoundationAboutWorkspace)
-            return (FoundationAboutWorkspace) root;
-        if (root instanceof ViewGroup)
-            for (int n = 0; n < ((ViewGroup) root).getChildCount(); n++) {
-                var found = findAbout(((ViewGroup) root).getChildAt(n));
-                if (found != null)
-                    return found;
-            }
-        return null;
     }
 
     @Test

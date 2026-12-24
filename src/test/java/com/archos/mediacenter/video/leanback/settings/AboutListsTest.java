@@ -63,7 +63,6 @@ public class AboutListsTest {
         assertEquals("NOVA " + NovaBase.VERSION, NovaBase.fill("NOVA {nova}"));
         for (String file : new String[] {
                  "assets/foundation/credits.json",
-                 "src/main/java/com/archos/mediacenter/video/foundation/FoundationAboutWorkspace.java",
                  "src/main/java/com/archos/mediacenter/video/leanback/settings/SettingsAboutPage.java"}) {
             String source = new String(Files.readAllBytes(new File(file).toPath()), "UTF-8");
             assertFalse(file, source.matches("(?s).*NOVA (Video Player )?6\\.\\d.*"));

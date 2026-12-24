@@ -62,7 +62,6 @@ import com.archos.mediacenter.video.UiModePolicy;
 import com.archos.mediacenter.video.browser.subtitlesmanager.ISO639codes;
 import com.archos.mediacenter.video.data.BackgroundWork;
 import com.archos.mediacenter.video.data.LibraryRows;
-import com.archos.mediacenter.video.foundation.FoundationAboutEntry;
 import com.archos.mediacenter.video.leanback.animes.AnimesSortOrderEntry;
 import com.archos.mediacenter.video.leanback.movies.MoviesSortOrderEntry;
 import com.archos.mediacenter.video.leanback.settings.FolderChooser;
@@ -956,7 +955,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         // Approved 2 Nov 2026: the old build box (outdated aos-Video link and "Base NOVA 6.4.63") is removed;
         // version and build information live in the About / Build information screens.
 
-        FoundationAboutEntry.install(mPreferencesFragment);
         mSmb2 = (CheckBoxPreference)findPreference(KEY_SMB2);
         mSmbResolver = (CheckBoxPreference)findPreference(KEY_SMB_RESOLV);
         mSmbDisableTcpDiscovery = (CheckBoxPreference)findPreference(KEY_SMB_DISABLE_TCP_DISCOVERY);

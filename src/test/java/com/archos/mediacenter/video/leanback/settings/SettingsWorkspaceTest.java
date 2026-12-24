@@ -768,32 +768,6 @@ public class SettingsWorkspaceTest {
     }
 
     @Test
-    public void providerInlineChecksKeepRowIdentityGroupAndFocus() {
-        LinearLayout target = new LinearLayout(host.get());
-        target.setOrientation(LinearLayout.VERTICAL);
-        MultiSelectListPreference p = new MultiSelectListPreference(host.get());
-        p.setKey("streaming_providers_IE");
-        p.setEntries(new String[] {"Alpha", "Beta"});
-        p.setEntryValues(new String[] {"1", "2"});
-        p.setValues(new HashSet<>(Set.of("1")));
-        host.get().addContentView(target, new ViewGroup.LayoutParams(800, 600));
-        InlinePreferenceChoices.show(target, p);
-        target.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
-                       View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY));
-        target.layout(0, 0, 800, 600);
-        View alpha = target.findViewWithTag("1");
-        assertNotNull(alpha);
-        alpha.requestFocus();
-        alpha.performClick();
-        assertSame(alpha, target.findViewWithTag("1"));
-        assertTrue(alpha.hasFocus());
-        assertFalse(p.getValues().contains("1"));
-        alpha.performClick();
-        assertSame(alpha, target.findViewWithTag("1"));
-        assertTrue(p.getValues().contains("1"));
-    }
-
-    @Test
     public void mapAccountsForBaselineAndNativeSubtitleExtensionWithoutResurrectingHiddenState() {
         SettingsRegistry registry = new SettingsRegistry(host.get());
         assertEquals(203, registry.entries.size());
@@ -864,8 +838,7 @@ public class SettingsWorkspaceTest {
         row.requestFocus();
         Bundle state = new Bundle();
         fragment.onSaveInstanceState(state);
-        SettingsWorkspace copy =
-            new SettingsWorkspace(fragment, ReflectionHelpers.getField(fragment, "backupController"), state);
+        SettingsWorkspace copy = new SettingsWorkspace(fragment, state);
         assertNotNull(copy.findViewWithTag("settings.heading.Diagnostics"));
         ViewGroup place = (ViewGroup)workspace.getParent();
         place.removeView(workspace);

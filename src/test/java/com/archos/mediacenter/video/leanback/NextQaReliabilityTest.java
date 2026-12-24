@@ -52,69 +52,6 @@ public class NextQaReliabilityTest {
         PreviewAsyncFixtures.drain();
     }
 
-    public static class Settings extends PreferenceFragmentCompat {
-        @Override
-        public void onCreatePreferences(Bundle state, String key) {
-            setPreferencesFromResource(R.xml.preferences_video, key);
-            PreviewSettings.organise(this);
-        }
-
-        @Override
-        public RecyclerView onCreateRecyclerView(LayoutInflater i, ViewGroup p, Bundle s) {
-            return PreviewSettings.grid(requireContext());
-        }
-
-        @Override
-        protected RecyclerView.Adapter onCreateAdapter(PreferenceScreen root) {
-            return PreviewSettings.adapter(root);
-        }
-
-        @Override
-        public void onViewCreated(View v, Bundle s) {
-            super.onViewCreated(v, s);
-            PreviewSettings.sidebar(this);
-        }
-    }
-
-    @Test
-    public void everyRealSettingsCategoryAndDiagnosticsRemainReachable() throws Exception {
-        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
-        try {
-            host.get().setTheme(R.style.MyLeanbackTheme);
-            Settings settings = new Settings();
-            host.get().getSupportFragmentManager().beginTransaction().add(android.R.id.content, settings).commitNow();
-            View root = settings.requireView();
-            PreviewPagesTest.layout(root);
-            // Diagnostics always record in full, so there is no level choice any more.
-            assertNull(settings.findPreference(Diagnostics.LEVEL));
-            assertTrue(Diagnostics.defaultEnabled());
-            for (String label : new String[] {
-                "Playback", "Video", "Audio", "Subtitles", "Library & Metadata", "Home",
-                     "Appearance", "Streaming", "Network", "Integrations", "Advanced", "About"
-            }) {
-                View row = root.findViewWithTag("semantic:settings:category:" + label);
-                assertNotNull(label, row);
-                if (label.equals("Playback"))
-                    assertTrue(row.requestFocus());
-                else
-                    root.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN));
-                PreviewPagesTest.layout(root);
-                assertSame(label, row, root.findFocus());
-            }
-            View advanced = root.findViewWithTag("semantic:settings:category:Advanced");
-            advanced.requestFocus();
-            advanced.performClick();
-            PreviewPagesTest.layout(root);
-            View diagnostics = root.findViewWithTag("semantic:settings:section:preview_diagnostics_group");
-            assertNotNull(diagnostics);
-            diagnostics.requestFocus();
-            PreviewPagesTest.layout(root);
-            assertTrue(settings.findPreference("export_diagnostic_report").isVisible());
-        } finally {
-            host.pause().stop().destroy();
-        }
-    }
-
     @Test
     public void allFilesUsesOneFilterForBothFilesAndHiddenDirectories() {
         class Filter extends ListingEngine {

@@ -5195,7 +5195,6 @@ HSPLcom/archos/mediacenter/video/leanback/LibraryHealth;->state(Landroid/content
 Lcom/archos/mediacenter/video/leanback/LibraryHealth;
 SPLcom/archos/mediacenter/video/leanback/LibraryHealth;-><clinit>()V
 SPLcom/archos/mediacenter/video/leanback/LibraryHealth;->known(Landroid/content/Context;)Lcom/archos/mediacenter/video/leanback/LibraryHealth$Known;
-Lcom/archos/mediacenter/video/leanback/LibraryHealthActivity;
 Lcom/archos/mediacenter/video/leanback/LibraryItemMenu$Spec;
 Lcom/archos/mediacenter/video/leanback/LibraryItemMenu;
 PLcom/archos/mediacenter/video/leanback/LibraryLists$$ExternalSyntheticLambda0;-><init>()V
