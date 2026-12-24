@@ -33,7 +33,7 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
  * with the episodes choice asks after three hours and is never counted as one of the episodes.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = Application.class, manifest = Config.NONE, sdk = 30)
+@Config(application = Application.class, sdk = 30)
 public class R355StillWatchingTest
 {
     private final Context app = RuntimeEnvironment.getApplication();

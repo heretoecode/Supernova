@@ -41,7 +41,7 @@ import org.robolectric.util.ReflectionHelpers;
  * R353: a film that ran out and stopped to fill up is written down, so How Your Connections Did can count it.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = Application.class, manifest = Config.NONE, sdk = 30)
+@Config(application = Application.class, sdk = 30)
 public class R352PlayerWaitsTest
 {
     private final PlayerService service = new PlayerService();

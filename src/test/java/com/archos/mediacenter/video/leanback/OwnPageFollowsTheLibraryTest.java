@@ -94,7 +94,7 @@ public final class OwnPageFollowsTheLibraryTest
     @Test
     public void backLeavesThePage()
     {
-        page.activity().onBackPressed();
+        page.leave();
         assertTrue(page.activity().isFinishing());
         assertEquals("nothing on top of it", false, page.dialogShowing());
     }
