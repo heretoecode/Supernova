@@ -379,6 +379,17 @@ install and restore test.
 - Walkthroughs on the Shield of the pages not yet reviewed wait until after this; design reviews carry on meanwhile.
 - [Moved to 0.158 part B, 19 Nov] Settings. [Onboarding moved to Undecided › Ready, 20 Nov]
 
+## Next refinement build, after the 0.161 walkthrough (owner, 24 Dec 2026)
+
+The build that follows the owner's walkthrough of 0.161.x (weekly rhythm: walkthrough week first, then this coding
+run). Holds the walkthrough's bugs first, then:
+- **A connection's folders as rows of their own** (#212, R378; found by the deep audit's check 20). Approved 4 Dec
+  (`docs/design/pages/FILES.md`, drawings `refine-0158-19/tv/05`–`07`): each folder of a connection gets its own row
+  with Change and Remove, plus Add a folder, so a second folder on the same server no longer needs a second
+  connection. Put off in 0.158.19 and forgotten; the form still has one Folder box. Read against RULES.md before
+  building (redraw only if a rule has changed since 4 Dec).
+- Each mock-up folder's changes once the owner gives that folder its go-ahead (DISCUSSION_HANDOVER.md, 23 Dec).
+
 ## Parked
 
 Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here.

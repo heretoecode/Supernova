@@ -53,6 +53,8 @@ jobs:
           python3 nova/Video/.github/build/build-supernova146-jetty.py --workspace nova/Video/build/supernova146-jetty
       - name: Validate release history and source contracts before compiling
         run: python3 nova/Video/.github/build/verify-next-qa.py --root nova
+      - name: Fetch the pretend Androids the tests run on
+        run: python3 nova/Video/.github/build/fetch-pretend-android.py
       - name: Complete application and library tests, lint and unsigned APK build
         run: |
           set -euo pipefail
