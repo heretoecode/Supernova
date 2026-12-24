@@ -416,7 +416,10 @@ final class HealthSetUp
     {
         Video found = find(words);
         if (found == null)
-            return new JSONObject().put("failed", "not in the library");
+            return new JSONObject()
+                .put("failed", "not in the library")
+                .put("in_the_database", stored(context, words))
+                .put("scanning", PreviewLibraryScan.active());
         // CLEAR_TASK: else a Details left open before comes back instead of this one
         context.startActivity(new Intent(context, VideoDetailsActivity.class)
                                   .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -441,6 +444,18 @@ final class HealthSetUp
             return new JSONObject().put("failed", impossible.toString());
         }
         return new JSONObject().put("opened", found.getName());
+    }
+
+    /** How many files of this name the library's database holds, whatever the pages show. */
+    private static int stored(Context context, String words)
+    {
+        try (Cursor files = context.getContentResolver().query(VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
+                                                               new String[] {VideoStore.Video.VideoColumns._ID},
+                                                               VideoStore.MediaColumns.DATA + " LIKE ?",
+                                                               new String[] {"%" + words + "%"}, null))
+        {
+            return files == null ? -1 : files.getCount();
+        }
     }
 
     private static Video find(String words)

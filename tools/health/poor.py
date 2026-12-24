@@ -21,6 +21,17 @@ from remote import ask, focus, press, settled
 #: A second or two may pass before a stop shows; then the picture has to move again within this long.
 AGAIN = 45
 
+#: After a drop the film first shows the half minute it holds; only then does the line matter to it.
+HELD = 35
+
+#: Long enough for every trouble, one after another.
+FILM = 420
+
+#: What the app wrote and what its player said, without what Android says of windows, sound and buttons.
+OURS = re.compile(r"StreamOverHttp|Smbj|Jcifs|Sshj|Sftp|avos|Player")
+NOISE = re.compile(r"MediaSession|CoreBack|WindowManager|PlayerSettings|MediaFocus|bluetooth|s_gl|SurfaceController"
+                   r"|capabilities|spatializer|passthrough|save bookmark|MediaPlayerWrapper|ActivityTask|VRI\[|^\s+at ")
+
 #: The names the two servers get in Files.
 SERVERS = ("The test machine", "Over SFTP")
 
@@ -50,12 +61,21 @@ def moved(seen, least=4):
 
 def found(words, limit=300):
     """Opens the title's Details once the scan has brought it in."""
-    until = time.time() + limit
+    until, answer = time.time() + limit, {}
     while time.time() < until:
-        if "opened" in ask("open", words=words):
+        now = ask("open", words=words)
+        if now != answer:
+            print(f"    {limit - until + time.time():5.0f} s  {words}:", now, flush=True)
+        answer = now
+        if "opened" in now:
             return True
         time.sleep(5)
     return False
+
+
+def said(log):
+    """The log's lines of the app's own player and servers. Pure, for its test."""
+    return [line for line in log.splitlines() if OURS.search(line) and not NOISE.search(line)]
 
 
 class Poor:
@@ -82,7 +102,7 @@ class Poor:
         line.speed = 0
         self.part(kind, "good again", line, AGAIN)
         line.drop()
-        self.part(kind, "every connection dropped", line, AGAIN)
+        self.part(kind, "every connection dropped", line, HELD + AGAIN)
         line.state = line.HANGING
         self.part(kind, "the server hangs", line, 40, goes_on=False)
         line.state = line.UP
@@ -104,8 +124,7 @@ class Poor:
         for line in walking.told(diary, ("stream_", "player_", "open_", "playback_", "network_", "scan")):
             print(f"  {kind}, the app:", line, flush=True)
         log = remote.shell("logcat -d -v time", timeout=60)
-        said = [line for line in log.splitlines() if re.search("StreamOverHttp|Smbj|Jcifs|avos|Player", line)]
-        for line in said[-120:]:
+        for line in said(log)[-250:]:
             print(f"  {kind}, the log:", line[:230], flush=True)
 
     def part(self, kind, what, line, seconds, goes_on=True):
@@ -162,7 +181,7 @@ class Poor:
                 line.back()
 
 
-    def copy(self, line, address, original, limit=900):
+    def copy(self, line, address, original, limit=1500):
         """A copy to this device whose line drops, hangs and goes away on the way: it goes on by itself, and is whole."""
         def hang():
             line.state = line.HANGING
@@ -208,7 +227,7 @@ def main():
     (arguments.out / "pictures").mkdir(parents=True, exist_ok=True)
     remote.open_app()
     time.sleep(8)
-    windows, address_of_film, film = cuts.share(arguments.share)
+    windows, address_of_film, film = cuts.share(arguments.share, FILM)
     windows.speed = 0
     sftp = network.Line(2222, 22)
     # A film of its own, outside the Windows share: one name on both would be two versions of one title

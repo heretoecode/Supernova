@@ -268,11 +268,11 @@ public final class ShowPageTest
         show();
         page.row(episode(SECOND)).requestFocus();
         page.settle();
-        page.activity().onBackPressed();
+        page.leave();
         page.settle();
         assertFalse("still here", page.activity().isFinishing());
         assertEquals("section:Episodes", page.focused());
-        page.activity().onBackPressed();
+        page.leave();
         assertTrue(page.activity().isFinishing());
     }
 
@@ -339,7 +339,7 @@ public final class ShowPageTest
         assertEquals("a card for each season", 2, page.count("not started"));
         down();
         assertEquals("the remote is on this very episode", episode(SECOND), page.focused());
-        page.activity().onBackPressed();
+        page.leave();
         page.settle();
         assertEquals("section:Episodes", page.focused());
     }

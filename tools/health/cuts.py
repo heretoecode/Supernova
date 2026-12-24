@@ -220,13 +220,13 @@ class Cuts:
             self.walk.problem(f"{how} during a copy", "it did not end the same as the original: " + str(last))
 
 
-def share(folder):
+def share(folder, seconds=240):
     """The test machine's own share, with a film big enough to be cut in two, slowed so there is time to."""
     network.shares(folder)
     film = Path(folder) / "The Long Voyage (2001).mkv"
     if not film.exists():
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=24:d=240",
-                        "-f", "lavfi", "-i", "sine=f=220:d=240", "-c:v", "libx264", "-preset", "ultrafast", "-b:v",
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"testsrc2=s=1280x720:r=24:d={seconds}",
+                        "-f", "lavfi", "-i", f"sine=f=220:d={seconds}", "-c:v", "libx264", "-preset", "ultrafast", "-b:v",
                         "8M", "-minrate", "8M", "-maxrate", "8M", "-bufsize", "8M", "-nal-hrd", "cbr", "-c:a", "aac",
                         str(film)], check=True)
     line = network.Line(1445, 445)

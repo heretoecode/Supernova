@@ -81,13 +81,15 @@ jobs:
           Path('build/tooling-results.json').write_text(json.dumps(dict(tests=result.testsRun,failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped))))
           if not result.wasSuccessful():raise SystemExit(1)
           PYTOOLS
+          # Each of the checks below is made and told, so one run names all that is wrong; any of them fails it.
+          short=''
           # 0.159.1 item 11: build and lint warnings may only go down (docs/0.159/RATCHETS.json).
           python3 tools/ratchets.py --build-log build/supernova155-conformance.log \
-            --lint 'build/reports/lint-results*.xml' | tee build/ratchets.txt
+            --lint 'build/reports/lint-results*.xml' | tee build/ratchets.txt || short="$short ratchets"
           # R327: a test that is written but never ran fails the build.
-          python3 tools/tests_ran.py | tee build/tests-ran.txt
+          python3 tools/tests_ran.py | tee build/tests-ran.txt || short="$short tests-ran"
           # 0.160.5 item 4: the share of the code the tests run may only go up (docs/0.160/COVERAGE.json).
-          python3 tools/coverage_figures.py --least 40 | tee build/coverage.txt
+          python3 tools/coverage_figures.py --least 40 | tee build/coverage.txt || short="$short coverage"
           mapfile -t apks < <(find build/outputs/apk/noamazon/release -maxdepth 1 -name '*.apk')
           test "${#apks[@]}" = 1
           analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
@@ -95,6 +97,7 @@ jobs:
           test "$("$analyzer" manifest version-name "${apks[0]}")" = 0.161.1
           test "$("$analyzer" manifest version-code "${apks[0]}")" = 1620
           python3 .github/build/verify-supernova155-native-apk.py --apk "${apks[0]}" --evidence "$RUNNER_TEMP/engine-evidence/packaging-inputs.json" | tee build/native155-apk.txt
+          test -z "$short" || { echo "::error::Not as it should be:$short"; exit 1; }
           mkdir -p "$GITHUB_WORKSPACE/delivery"
           cp "${apks[0]}" "$GITHUB_WORKSPACE/delivery/Supernova_0.161.1_unsigned.apk"
           python3 - "$GITHUB_WORKSPACE/delivery" <<'PYREC'

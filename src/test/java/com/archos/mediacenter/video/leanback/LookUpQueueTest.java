@@ -20,7 +20,6 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.annotation.SQLiteMode;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
@@ -31,7 +30,6 @@ import java.util.concurrent.TimeUnit;
 /** R384: the queue of look-ups at TMDB writes down what changed, not the whole library each time. */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, sdk = 28)
-@SQLiteMode(SQLiteMode.Mode.NATIVE)
 public final class LookUpQueueTest
 {
     private static final int FILMS = 2_000;
