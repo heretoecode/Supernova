@@ -168,6 +168,13 @@ public final class PreviewPages extends FrameLayout {
         int position, inner;
     }
 
+    private List<String> keys(List<Cell> all) {
+        List<String> keys = new ArrayList<>(all.size());
+        for (Cell cell : all)
+            keys.add(cell.viewType + ":" + cellKey(cell));
+        return keys;
+    }
+
     private String cellKey(Cell c) {
         return c.type + ":" +
             (c.type == POSTER ? ((Entry)c.value).key() : c.title);
@@ -2183,6 +2190,7 @@ public final class PreviewPages extends FrameLayout {
             cell.mark = mark(cell, page);
             cell.viewType = cell.type == POSTER && tab < 3 && listMode[tab] ? LIST : cell.type;
         }
+        ListChange change = new ListChange(keys(previous), keys(cells));
         // Keep the actual focused view across unrelated or no-op refreshes. Only
         // transfer focus when its own cell will be rebound, moved or removed.
         if (focusedPosition >= 0 && focusedPosition < previous.size()) {
@@ -2194,47 +2202,31 @@ public final class PreviewPages extends FrameLayout {
                     break;
                 }
             preserve = match != focusedPosition || match < 0 || old.viewType != cells.get(match).viewType ||
-                       old.mark != cells.get(match).mark;
+                       old.mark != cells.get(match).mark || change.swaps(focusedPosition);
             if (preserve)
                 holdFocus();
         }
         int[] changes = new int[4];
         AdapterListUpdateCallback updates =
             new AdapterListUpdateCallback(adapter);
-        DiffUtil
-            .calculateDiff(new DiffUtil.Callback() {
-                public int getOldListSize() {
-                    return previous.size();
-                }
-                public int getNewListSize() {
-                    return cells.size();
-                }
-                public boolean areItemsTheSame(int a, int b) {
-                    return previous.get(a).viewType == cells.get(b).viewType &&
-                        cellKey(previous.get(a)).equals(cellKey(cells.get(b)));
-                }
-                public boolean areContentsTheSame(int a, int b) {
-                    return previous.get(a).mark == cells.get(b).mark;
-                }
-            })
-            .dispatchUpdatesTo(new ListUpdateCallback() {
-                public void onInserted(int position, int count) {
-                    changes[0] += count;
-                    updates.onInserted(position, count);
-                }
-                public void onRemoved(int position, int count) {
-                    changes[1] += count;
-                    updates.onRemoved(position, count);
-                }
-                public void onMoved(int from, int to) {
-                    changes[2]++;
-                    updates.onMoved(from, to);
-                }
-                public void onChanged(int position, int count, Object payload) {
-                    changes[3] += count;
-                    updates.onChanged(position, count, payload);
-                }
-            });
+        change.tell((was, is) -> previous.get(was).mark == cells.get(is).mark, new ListUpdateCallback() {
+            public void onInserted(int position, int count) {
+                changes[0] += count;
+                updates.onInserted(position, count);
+            }
+            public void onRemoved(int position, int count) {
+                changes[1] += count;
+                updates.onRemoved(position, count);
+            }
+            public void onMoved(int from, int to) {
+                changes[2]++;
+                updates.onMoved(from, to);
+            }
+            public void onChanged(int position, int count, Object payload) {
+                changes[3] += count;
+                updates.onChanged(position, count, payload);
+            }
+        });
         if (tab >= 1 && tab <= 2 && changes[0] + changes[1] + changes[2] > 0)
             // R101 (owner, 232024 / 232359): a poster's gaps depend on its column, so after a removal, insertion or
             // move every poster is spaced again, not only the ones that changed (they kept their old columns' gaps
@@ -3775,22 +3767,16 @@ public final class PreviewPages extends FrameLayout {
             List<Entry> old = new ArrayList<>(entries);
             entries.clear();
             entries.addAll(next);
-            DiffUtil
-                .calculateDiff(new DiffUtil.Callback() {
-                    public int getOldListSize() {
-                        return old.size();
-                    }
-                    public int getNewListSize() {
-                        return entries.size();
-                    }
-                    public boolean areItemsTheSame(int a, int b) {
-                        return old.get(a).key().equals(entries.get(b).key());
-                    }
-                    public boolean areContentsTheSame(int a, int b) {
-                        return LibraryMark.of(old.get(a)) == LibraryMark.of(entries.get(b));
-                    }
-                })
-                .dispatchUpdatesTo(this);
+            new ListChange(titles(old), titles(entries))
+                .tell((was, is) -> LibraryMark.of(old.get(was)) == LibraryMark.of(entries.get(is)),
+                      new AdapterListUpdateCallback(this));
+        }
+
+        private List<String> titles(List<Entry> all) {
+            List<String> titles = new ArrayList<>(all.size());
+            for (Entry entry : all)
+                titles.add(entry.key());
+            return titles;
         }
 
         @Override
