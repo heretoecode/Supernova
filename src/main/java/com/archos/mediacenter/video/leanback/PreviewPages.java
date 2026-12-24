@@ -1070,10 +1070,6 @@ public final class PreviewPages extends FrameLayout {
             post(ready);
     }
 
-    public boolean hasLoadedSnapshot() {
-        return loaded;
-    }
-
     public void setDiscovery(PreviewDiscovery value) {
         requestedDiscovery = true;
         discovery = value;

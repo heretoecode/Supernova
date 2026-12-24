@@ -246,6 +246,12 @@ public final class PeopleScreen
         return said;
     }
 
+    /** All the words of the window on top, a menu's or the page's. */
+    public List<String> onTop()
+    {
+        return said(layers().get(0));
+    }
+
     /** The open windows, the lowest first. */
     private static List<Dialog> showing()
     {

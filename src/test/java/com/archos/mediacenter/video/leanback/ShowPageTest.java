@@ -21,6 +21,7 @@ import com.archos.mediacenter.video.leanback.details.PreviewShowActivity;
 import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.streaming.StreamingRepository;
 import com.archos.mediacenter.video.utils.DbUtils;
+import com.archos.mediascraper.xml.MovieScraper3;
 
 import org.junit.After;
 import org.junit.Before;
@@ -37,6 +38,7 @@ import org.robolectric.util.ReflectionHelpers;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 
 import okhttp3.Interceptor;
@@ -94,7 +96,7 @@ public final class ShowPageTest
 
     private void show() throws Exception
     {
-        open(PreviewShowActivity.intent(app, RealLibrary.show(FIRST)), PreviewShowActivity.class, FIRST);
+        open(PreviewShowActivity.intent(app, RealLibrary.show(FIRST)), PreviewShowActivity.class, SECOND);
     }
 
     private void season(int number) throws Exception
@@ -205,18 +207,19 @@ public final class ShowPageTest
         page.waitFor(() -> page.find("related:s" + other) != null);
     }
 
-    /** R368: a second copy is no second episode, and OK asks which copy. */
+    /** R368: on the show's own page too a second copy is no second episode, and OK asks which copy. */
     @Test
     public void twoCopiesOfAnEpisodeAreOneEpisodeWithAChoice() throws Exception
     {
         String copy = "smb://nas/tv4k/Greenwood/Greenwood S01E01 2160p.mkv";
         RealLibrary.episode(copy, "Greenwood", 700, 1, 1);
-        season(1);
-        assertEquals(1, page.count("2 Episodes"));
+        show();
+        assertEquals(1, page.count("3 Episodes"));
         assertEquals("one card for it", 1, (page.find(episode(copy)) == null ? 0 : 1)
             + (page.find(episode(FIRST)) == null ? 0 : 1));
         page.press(page.find(episode(copy)) == null ? episode(FIRST) : episode(copy));
-        assertTrue("which copy?", page.dialogShowing());
+        String name = PreviewVariants.shortName(app, RealLibrary.read(copy));
+        assertEquals("both are offered, by their size", 2, Collections.frequency(page.onTop(), name));
     }
 
     @Test
@@ -235,7 +238,7 @@ public final class ShowPageTest
     {
         answers = held;
         PreferenceManager.getDefaultSharedPreferences(app).edit().putBoolean(StreamingRepository.ENABLED, true)
-            .commit();
+            .putStringSet(StreamingRepository.PROVIDERS + StreamingRepository.country(app), Set.of("8")).commit();
         Interceptor tmdb = chain -> {
             String path = chain.request().url().encodedPath();
             asked.add(path);
@@ -255,8 +258,12 @@ public final class ShowPageTest
             return new Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200)
                 .message("OK").body(ResponseBody.create(answer, MediaType.get("application/json"))).build();
         };
-        ReflectionHelpers.setField(ReflectionHelpers.<Object>getStaticField(StreamingRepository.class, "HTTP"),
-                                   "interceptors", List.of(tmdb));
+        // Supernova's own way there, and the one of NOVA's scraper.
+        for (Object line : List.of(ReflectionHelpers.getStaticField(StreamingRepository.class, "HTTP"),
+                                   ReflectionHelpers.callInstanceMethod(MovieScraper3.getTmdb(), "okHttpClient")))
+        {
+            ReflectionHelpers.setField(line, "interceptors", List.of(tmdb));
+        }
     }
 
     /** R370: nothing of the library's waits for TMDB. */

@@ -50,10 +50,7 @@ public class PreviewLibraryRestoreRaceTest {
     @After
     public void close() throws Exception {
         PreviewAsyncFixtures.drain();
-        ExecutorService writer =
-            ReflectionHelpers.getStaticField(PreviewLibraryLoader.class, "cacheWriter");
-        writer.submit(() -> {
-        }).get(60, TimeUnit.SECONDS);
+        PreviewAsyncFixtures.forgetCopy();
         PreviewLibraryLoader.cached = null;
         source.close();
     }

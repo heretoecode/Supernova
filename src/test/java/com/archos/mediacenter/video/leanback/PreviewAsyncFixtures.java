@@ -25,26 +25,14 @@ public final class PreviewAsyncFixtures {
                 if (thread.isAlive())
                     throw new AssertionError("Source fixture did not finish before sandbox teardown");
             }
-        ScheduledExecutorService technical = ReflectionHelpers.getStaticField(PreviewMetadata.class, "queue");
-        technical
-            .submit(() -> {
-                ScheduledFuture<?> retry = ReflectionHelpers.getStaticField(PreviewMetadata.class, "retry");
-                if (retry != null)
-                    retry.cancel(false);
-                Map<?, ?> jobs = ReflectionHelpers.getStaticField(PreviewMetadata.class, "jobs");
-                jobs.clear();
-            })
-            .get(60, TimeUnit.SECONDS);
+        forgetFiles();
         ExecutorService extraction = ReflectionHelpers.getStaticField(PreviewMetadata.class, "worker");
         extraction.submit(() -> {}).get(60, TimeUnit.SECONDS);
-        technical
-            .submit(() -> {
-                ScheduledFuture<?> retry = ReflectionHelpers.getStaticField(PreviewMetadata.class, "retry");
-                if (retry != null)
-                    retry.cancel(false);
-            })
-            .get(60, TimeUnit.SECONDS);
+        forgetFiles();
+        forgetCopy();
         ScheduledExecutorService enrichment = ReflectionHelpers.getStaticField(PreviewEnrichmentQueue.class, "WORK");
+        if (held)
+            enrichment.submit(() -> lookingUp(held = false)).get(60, TimeUnit.SECONDS);
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
         while (enrichment
                 .submit(() -> {
@@ -94,5 +82,49 @@ public final class PreviewAsyncFixtures {
             ReflectionHelpers.setField(fixtureTransport, "interceptors", previousInterceptors);
     }
     private PreviewAsyncFixtures() {
+    }
+
+    private static volatile boolean held;
+
+    private static void lookingUp(boolean now) {
+        ReflectionHelpers.setStaticField(PreviewEnrichmentQueue.class, "draining", now);
+    }
+
+    /** Nothing is looked up at TMDB until {@link #drain}: a library of thousands would take the rest of the tests. */
+    public static void holdLookUps() throws Exception {
+        ScheduledExecutorService enrichment = ReflectionHelpers.getStaticField(PreviewEnrichmentQueue.class, "WORK");
+        held = true;
+        enrichment.submit(() -> lookingUp(true)).get(60, TimeUnit.SECONDS);
+    }
+
+    /** The files still to be looked into, and the turn that is booked for them. */
+    static void forgetFiles() throws Exception {
+        ScheduledExecutorService technical = ReflectionHelpers.getStaticField(PreviewMetadata.class, "queue");
+        technical
+            .submit(() -> {
+                ScheduledFuture<?> next = ReflectionHelpers.getStaticField(PreviewMetadata.class, "next");
+                if (next != null)
+                    next.cancel(false);
+                Map<?, ?> jobs = ReflectionHelpers.getStaticField(PreviewMetadata.class, "jobs");
+                jobs.clear();
+                Map<?, ?> found = ReflectionHelpers.getStaticField(PreviewMetadata.class, "found");
+                found.clear();
+                ReflectionHelpers.setStaticField(PreviewMetadata.class, "looking", false);
+                ReflectionHelpers.setStaticField(PreviewMetadata.class, "tidied", false);
+            })
+            .get(60, TimeUnit.SECONDS);
+    }
+
+    /** The library's copy for the next start, booked to be written later. */
+    public static void forgetCopy() throws Exception {
+        LibraryCopy.WORK
+            .submit(() -> {
+                ScheduledFuture<?> booked = ReflectionHelpers.getStaticField(LibraryCopy.class, "booked");
+                if (booked != null)
+                    booked.cancel(false);
+                ReflectionHelpers.setStaticField(LibraryCopy.class, "booked", null);
+                ReflectionHelpers.setStaticField(LibraryCopy.class, "writtenAt", 0L);
+            })
+            .get(60, TimeUnit.SECONDS);
     }
 }

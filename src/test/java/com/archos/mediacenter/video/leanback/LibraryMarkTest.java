@@ -58,27 +58,20 @@ public final class LibraryMarkTest
         }
     }
 
-    /** What this thread has asked for in memory so far, given back since or not. By name: Android has no such class. */
-    private static long asked() throws Exception
-    {
-        Object threads = Class.forName("java.lang.management.ManagementFactory").getMethod("getThreadMXBean")
-            .invoke(null);
-        return (long) Class.forName("com.sun.management.ThreadMXBean").getMethod("getThreadAllocatedBytes", long.class)
-            .invoke(threads, Thread.currentThread().getId());
-    }
-
     @Test
     public void aLibraryReadAgainUnchangedCostsNextToNoMemory() throws Exception
     {
+        PreviewAsyncFixtures.holdLookUps();
         Snapshot library = BigLibrary.of(BigLibrary.FILMS, BigLibrary.SHOWS, BigLibrary.EPISODES);
         Snapshot again = BigLibrary.of(BigLibrary.FILMS, BigLibrary.SHOWS, BigLibrary.EPISODES);
         Activity host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().get();
         PreviewPages pages = new PreviewPages(host, (holder, item) -> {
         });
         pages.setSnapshot(library);
-        long before = asked();
+        long before = BigLibrary.asked();
         pages.setSnapshot(again);
-        long used = asked() - before;
+        long used = BigLibrary.asked() - before;
+        PreviewAsyncFixtures.drain();
         System.out.println("MEMORY to see that 60,000 videos are the same: " + used / 1024 + " KB");
         assertTrue(used / MEGABYTE + " MB", used < 2 * MEGABYTE);
     }

@@ -44,13 +44,13 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
+import java.util.regex.Pattern;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -117,9 +117,11 @@ public final class ViewingHistory
         }
     }
 
+    private static final Pattern NUMBER = Pattern.compile("[1-9][0-9]*");
+
     public static String identity(boolean episode, String provider, int season, int number, String path)
     {
-        if (provider != null && provider.matches("[1-9][0-9]*"))
+        if (provider != null && NUMBER.matcher(provider).matches())
             return episode && season >= 0 && number > 0 ? "tmdb:tv:" + provider + ":" + season + ":" + number
             : episode                                   ? null
                                                         : "tmdb:movie:" + provider;
@@ -158,7 +160,7 @@ public final class ViewingHistory
                 MessageDigest.getInstance("SHA-256").digest(safe.build().toString().getBytes(StandardCharsets.UTF_8));
             StringBuilder key = new StringBuilder("file:");
             for (byte b : digest)
-                key.append(String.format(Locale.ROOT, "%02x", b & 255));
+                key.append(Character.forDigit(b >> 4 & 15, 16)).append(Character.forDigit(b & 15, 16));
             return key.toString();
         }
         catch (Exception unavailable)
@@ -720,7 +722,12 @@ public final class ViewingHistory
         if (PrivateMode.isActive())
             return records;
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(c);
-        boolean migrate = !prefs.getBoolean("supernova_history_migrated", false) && tracking(c);
+        if (prefs.getBoolean("supernova_history_migrated", false))
+        {
+            entries.forEach(new Kept(c, records)::on);
+            return records;
+        }
+        boolean migrate = tracking(c);
         Kept kept = new Kept(c, records);
         for (PreviewLibraryLoader.Entry e : entries)
         {

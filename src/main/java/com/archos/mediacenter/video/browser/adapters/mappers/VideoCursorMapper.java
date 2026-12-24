@@ -28,6 +28,8 @@ import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediascraper.BaseTags;
 import java.lang.NumberFormatException;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Created by vapillon on 10/04/15.
@@ -124,8 +126,18 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
     private String showName(Cursor c) {
         String stored = c.getString(mShowNameColumn);
         if (mShowPremieredColumn < 0 || c.isNull(mShowPremieredColumn))
-            return ShowTitles.shown(stored);
-        return ShowTitles.shown(stored, TvshowCursorMapper.premiereYear(c.getLong(mShowPremieredColumn)));
+            return shared(ShowTitles.shown(stored));
+        return shared(ShowTitles.shown(stored, TvshowCursorMapper.premiereYear(c.getLong(mShowPremieredColumn))));
+    }
+
+    private final Map<String, String> shared = new HashMap<>();
+
+    /** One text for all the rows that say the same: 50,000 episodes kept their show's name 50,000 times (R382). */
+    public String shared(String text) {
+        if (text == null)
+            return null;
+        String first = shared.putIfAbsent(text, text);
+        return first == null ? text : first;
     }
 
     @Override
@@ -146,23 +158,23 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
         }
         if(mBestAudioFormatColumn >=0){
             try {
-            bestAudioFormat = c.getString(mBestAudioFormatColumn);
+            bestAudioFormat = shared(c.getString(mBestAudioFormatColumn));
             }catch (NumberFormatException e){}
         }
         if(mVideoFormatColumn >=0){
             try {
-            videoFormat = c.getString(mVideoFormatColumn);
+            videoFormat = shared(c.getString(mVideoFormatColumn));
         }catch (NumberFormatException e){}
         }
 
         if(mGuessedAudioFormatColumn >=0){
             try {
-                guessedAudioFormat = c.getString(mGuessedAudioFormatColumn);
+                guessedAudioFormat = shared(c.getString(mGuessedAudioFormatColumn));
             }catch (NumberFormatException e){}
         }
         if(mGuessedVideoFormatColumn >=0){
             try {
-                guessedVideoFormat = c.getString(mGuessedVideoFormatColumn);
+                guessedVideoFormat = shared(c.getString(mGuessedVideoFormatColumn));
             }catch (NumberFormatException e){}
         }
 
@@ -190,7 +202,7 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
                     c.getString(mEpisodeNameColumn),
                     c.getLong(mDateColumn),
                     c.getFloat(mRatingColumn),
-                    c.getString(mContentRatingColumn),
+                    shared(c.getString(mContentRatingColumn)),
                     c.getString(mPlotColumn),
                     showName(c),
                     filePath,
@@ -223,7 +235,7 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
                     c.getString(mPlotColumn),
                     c.getInt(mDateColumn),
                     c.getFloat(mRatingColumn),
-                    c.getString(mContentRatingColumn),
+                    shared(c.getString(mContentRatingColumn)),
                     getPosterUri(c.getString(mPosterPathColumn)),
                     c.getInt(mDurationColumn),
                     c.getInt(mResumeColumn),
@@ -264,7 +276,7 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
 
     private Uri getPosterUri(String path) {
         if (path!=null && !path.isEmpty()) {
-            return Uri.parse("file://"+path);
+            return Uri.parse(shared("file://"+path));
         } else {
             return null;
         }

@@ -9,7 +9,6 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.util.AtomicFile;
-import android.util.Log;
 import androidx.loader.content.CursorLoader;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.browser.adapters.mappers.*;
@@ -29,9 +28,7 @@ import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.PersonalVideoActions;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediaprovider.video.VideoStore;
-import java.io.BufferedInputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -41,8 +38,6 @@ import java.util.*;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.concurrent.Executor;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
@@ -101,6 +96,9 @@ public final class PreviewLibraryLoader extends CursorLoader {
         public long bytes, runtime, modified, bitrate;
         public int episodes, seasons, knownSizes, files;
         public String resolution = "", hdr = "", audio = "", codec = "", path = "", container = "";
+        /** Looked into, for what the library's database doesn't keep; else not again before the time that follows. */
+        boolean measured;
+        long measureAgainAt;
 
         public Entry(Base media, long added, long show, String genres) {
             this.media = media;
@@ -378,19 +376,11 @@ public final class PreviewLibraryLoader extends CursorLoader {
     private static final Object CACHE_LOCK = new Object();
     private static final AtomicLong CACHE_GENERATION =
         new AtomicLong();
-    private static final ExecutorService cacheWriter =
-        Executors.newSingleThreadExecutor();
+    /** Held while the copy on the disk is read, so that whoever asks meanwhile gets the same one. */
+    private static final Object COPY = new Object();
 
     public static void warmCache(Context context) {
-        cacheWriter.execute(() -> {
-            synchronized (CACHE_LOCK) {
-                Snapshot value = readCache(context);
-                if (value != null && cached == null && !PrivateMode.isActive()) {
-                    cachePrivate = false;
-                    cached = value;
-                }
-            }
-        });
+        LibraryCopy.WORK.execute(() -> readCache(context));
     }
 
     public static volatile Snapshot cached;
@@ -431,15 +421,18 @@ public final class PreviewLibraryLoader extends CursorLoader {
         return cachePrivate == PrivateMode.isActive() ? cached : null;
     }
 
+    /** The library in memory, else the copy on the disk, which is then the one in memory. Never on the main thread. */
     public static Snapshot readCache(Context c) {
-        if (memoryCache() != null)
-            return memoryCache();
-        if (PrivateMode.isActive())
-            return null;
-        try (ObjectInputStream in = new ObjectInputStream(new BufferedInputStream(
-                 new FileInputStream(new File(c.getCacheDir(), "preview-library-v42"))))) {
-            Snapshot s = (Snapshot) in.readObject();
-            if (!UserViews.current(c, s))
+        Snapshot now = memoryCache();
+        if (now != null || PrivateMode.isActive())
+            return now;
+        synchronized (COPY) {
+            now = memoryCache();
+            if (now != null || PrivateMode.isActive())
+                return now;
+            long generation = CACHE_GENERATION.get();
+            Snapshot s = LibraryCopy.read(c);
+            if (s == null || !UserViews.current(c, s))
                 return null;
             s.hidden = new ArrayList<>();
             for (List<Entry> list : Arrays.asList(s.movies, s.shows, s.recent, s.played, s.watched,
@@ -447,18 +440,33 @@ public final class PreviewLibraryLoader extends CursorLoader {
                 for (Entry e : list)
                     if (e.media instanceof Video)
                         e.backdrop = ((Video) e.media).getPreviewBackdrop();
-            return s;
-        } catch (Exception unavailable) {
-            return null;
+            synchronized (CACHE_LOCK) {
+                // Something was watched, or somebody else is watching, since the copy was made.
+                if (generation != CACHE_GENERATION.get())
+                    return memoryCache();
+                if (memoryCache() == null && !PrivateMode.isActive()) {
+                    cachePrivate = false;
+                    cached = s;
+                }
+                return memoryCache();
+            }
         }
     }
 
-    private void writeCache(Snapshot value) {
-        if (PrivateMode.isActive())
-            return;
+    /** What is worth keeping for the next start: the library in memory, unless it was read in private mode. */
+    static Snapshot toKeep() {
+        return PrivateMode.isActive() ? null : memoryCache();
+    }
+
+    /** The copy is written: it counts only if this is still the library. Returns whether it does. */
+    static boolean finish(AtomicFile file, FileOutputStream stream, Snapshot written) {
         synchronized (CACHE_LOCK) {
-            if (value == cached)
-                writeCacheLocked(value);
+            boolean counts = written != null && written == toKeep();
+            if (counts)
+                file.finishWrite(stream);
+            else
+                file.failWrite(stream);
+            return counts;
         }
     }
 
@@ -467,26 +475,9 @@ public final class PreviewLibraryLoader extends CursorLoader {
             CACHE_GENERATION.incrementAndGet();
             cached = null;
             freshVersion = -1;
-            new AtomicFile(new File(context.getCacheDir(), "preview-library-v42")).delete();
+            LibraryCopy.delete(context);
         }
         context.getContentResolver().notifyChange(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
-    }
-
-    private void writeCacheLocked(Snapshot value) {
-        AtomicFile file =
-            new AtomicFile(new File(getContext().getCacheDir(), "preview-library-v42"));
-        FileOutputStream stream = null;
-        try {
-            stream = file.startWrite();
-            ObjectOutputStream out = new ObjectOutputStream(stream);
-            out.writeObject(value);
-            out.flush();
-            file.finishWrite(stream);
-        } catch (Exception failure) {
-            if (stream != null)
-                file.failWrite(stream);
-            Log.d("NovaPreview", "Snapshot cache unavailable", failure);
-        }
     }
 
     void applyJourneys(Snapshot s, List<Entry> videos) {
@@ -627,11 +618,13 @@ public final class PreviewLibraryLoader extends CursorLoader {
     private static final class FileRows {
         private final Cursor cursor;
         private final VideoCursorMapper mapper = new VideoCursorMapper();
+        private final SupernovaLibraryPolicy.Folders folders;
         private final int added, show, movieGenres, showGenres, backdropFile, backdropUrl, sortName, modified, bitrate,
             showPremiered, movieReleased, showOnline, language, studios, collection;
 
-        FileRows(Cursor cursor) {
+        FileRows(Context context, Cursor cursor) {
             this.cursor = cursor;
+            folders = new SupernovaLibraryPolicy.Folders(context);
             mapper.bindColumns(cursor);
             added = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.DATE_ADDED);
             show = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID);
@@ -651,28 +644,29 @@ public final class PreviewLibraryLoader extends CursorLoader {
         }
 
         /** Null for a file the library leaves out: an excluded folder, or a connection that is turned off. */
-        Entry entry(Context context) {
+        Entry entry() {
             Video video = (Video) mapper.bind(cursor);
-            if (SupernovaLibraryPolicy.excluded(context, video.getFileUri()))
+            if (folders.excluded(video.getFileUri()))
                 return null;
             String backdrop = cursor.getString(backdropFile);
             if (backdrop != null && !backdrop.isEmpty())
-                video.setPreviewBackdrop(Uri.fromFile(new File(backdrop)).toString());
+                video.setPreviewBackdrop(mapper.shared(Uri.fromFile(new File(backdrop)).toString()));
             else {
                 String remote = cursor.getString(backdropUrl);
                 if (remote != null && (remote.startsWith("https://") || remote.startsWith("http://")))
-                    video.setPreviewBackdrop(remote);
+                    video.setPreviewBackdrop(mapper.shared(remote));
             }
             boolean episode = video instanceof Episode;
             Entry entry = new Entry(video, cursor.getLong(added), cursor.getLong(show),
-                cursor.getString(episode ? showGenres : movieGenres));
-            entry.language = cell(cursor, language);
-            entry.studio = cell(cursor, studios);
-            entry.collection = cell(cursor, collection);
-            entry.sortTitle = cursor.getString(sortName);
+                mapper.shared(cursor.getString(episode ? showGenres : movieGenres)));
+            entry.container = mapper.shared(entry.container);
+            entry.language = mapper.shared(cell(cursor, language));
+            entry.studio = mapper.shared(cell(cursor, studios));
+            entry.collection = mapper.shared(cell(cursor, collection));
+            entry.sortTitle = mapper.shared(cursor.getString(sortName));
             entry.modified = cursor.getLong(modified);
             entry.bitrate = 1000L * Math.max(0, cursor.getLong(bitrate));
-            entry.releaseDate = cursor.getString(episode ? showPremiered : movieReleased);
+            entry.releaseDate = mapper.shared(cursor.getString(episode ? showPremiered : movieReleased));
             if (episode)
                 entry.onlineId = cursor.getLong(showOnline);
             return entry;
@@ -723,9 +717,9 @@ public final class PreviewLibraryLoader extends CursorLoader {
         try (Cursor cursor = LibraryRows.episodes(show, season, MORE_COLUMNS).read(context)) {
             if (cursor == null)
                 return null;
-            FileRows rows = new FileRows(cursor);
+            FileRows rows = new FileRows(context, cursor);
             while (cursor.moveToNext()) {
-                Entry file = rows.entry(context);
+                Entry file = rows.entry();
                 if (file != null && file.media instanceof Episode)
                     files.add(file);
             }
@@ -734,7 +728,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
             Diagnostics.error("show_files_read", failed);
             return null;
         }
-        PreviewMetadata.hydrate(context, files);
+        MeasuredFiles.onto(context, files);
         return files;
     }
 
@@ -822,12 +816,12 @@ public final class PreviewLibraryLoader extends CursorLoader {
                 throw new IllegalStateException("Library query unavailable");
             c = new PreviewMappingCursor(loaded);
             List<Entry> videos = new ArrayList<>(), shows = new ArrayList<>();
-            FileRows rows = new FileRows(c);
+            FileRows rows = new FileRows(getContext(), c);
             int visited = 0, rejected = 0, expected = c.getCount();
             while (c.moveToNext()) {
                 visited++;
                 try {
-                    Entry entry = rows.entry(getContext());
+                    Entry entry = rows.entry();
                     if (entry != null)
                         videos.add(entry);
                 } catch (SQLiteException databaseFailure) {
@@ -876,7 +870,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
             job.step("shows");
             Map<String, ViewingHistory.Record> history = ViewingHistory.reconcile(getContext(), videos);
             job.step("history");
-            PreviewMetadata.hydrate(getContext(), videos);
+            MeasuredFiles.onto(getContext(), videos);
             job.step("metadata");
             Snapshot result = build(videos, shows);
             result.viewer = viewer;
@@ -901,7 +895,7 @@ public final class PreviewLibraryLoader extends CursorLoader {
                     freshAt = SystemClock.elapsedRealtime();
                     LIBRARY_READ.succeeded(read);
                     if (!cachePrivate)
-                        cacheWriter.execute(() -> writeCache(result));
+                        LibraryCopy.keep(getContext());
                     // R207: Search's genres and people, with their pictures, made ready as Home's rows are.
                     if (!cachePrivate)
                         com.archos.mediacenter.video.leanback.search.SearchLandingCache.prepare(getContext());
