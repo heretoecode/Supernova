@@ -1,12 +1,10 @@
 {
-  "request": 28,
-  "note": "0.161.2 so far: the bad line, no network, every row, cut off at work, a big library",
+  "request": 29,
+  "note": "0.161.2 so far: the bad line, a big library, cut off at work",
   "checks": [
     "poor",
-    "offline",
-    "explore",
-    "cuts",
-    "big"
+    "big",
+    "cuts"
   ],
   "gpus": [
     "swangle_indirect"
