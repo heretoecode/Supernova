@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.Uri;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
+import com.archos.mediacenter.video.utils.VideoUtils;
 import java.util.*;
 import org.json.JSONException;
 
@@ -34,7 +35,7 @@ public final class PortablePhysicalReferences {
     public static String fingerprint(String path) {
         if (path == null)
             return null;
-        Uri uri = Uri.parse(path);
+        Uri uri = VideoUtils.getFileUriFromMediaLibPath(path);
         // Removing account/query material cannot prove the remaining address names the same media.
         // Preserve those records with opaque origin IDs for explicit matching instead.
         if (uri.getEncodedQuery() != null || uri.getEncodedFragment() != null

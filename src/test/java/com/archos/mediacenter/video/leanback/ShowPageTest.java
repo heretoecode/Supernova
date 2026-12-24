@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -191,6 +192,25 @@ public final class ShowPageTest
     private void watched(String path)
     {
         LibraryActions.markWatched(app, RealLibrary.read(path), true);
+    }
+
+    /** R411: Fix match on a show makes it another show; its page closed, "no longer in the library". */
+    @Test
+    public void aShowMatchedAnewStaysOpenAsWhatItIsNow() throws Exception
+    {
+        show();
+        long before = RealLibrary.show(FIRST);
+        RealLibrary.matched(FIRST, "Greenwood Falls", 701, 1, 1);
+        RealLibrary.matched(SECOND, "Greenwood Falls", 701, 1, 2);
+        RealLibrary.matched(LATER, "Greenwood Falls", 701, 2, 1);
+        assertNotEquals("the library has it as another show", before, RealLibrary.show(FIRST));
+        started.pause().resume();
+        page.waitFor(() -> page.count("Greenwood Falls") > 0);
+        assertFalse(started.get().isFinishing());
+        assertNotNull(page.find(episode(SECOND)));
+        madeAgain();
+        page.waitFor(() -> page.find(episode(SECOND)) != null);
+        assertFalse("it is found again when Android had ended it", started.get().isFinishing());
     }
 
     /** R367 (DETAILS.md: a show or a season opens on Episodes). */

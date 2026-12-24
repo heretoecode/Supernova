@@ -7,6 +7,7 @@ import android.os.Environment;
 import android.provider.BaseColumns;
 import android.provider.MediaStore;
 import com.archos.filecorelibrary.FileUtils;
+import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.tvshow.TvshowSortOrderEntries;
@@ -355,10 +356,10 @@ public final class LibraryRows
         return copies(VideoColumns._ID, Long.toString(id), more);
     }
 
-    /** As {@link #copies(long)}, from a file's address. */
+    /** As {@link #copies(long)}, from the address the player has. */
     public static LibraryRead copies(String path)
     {
-        return copies(VideoColumns.DATA, FileUtils.getMediaDbPath(Uri.parse(path)));
+        return copies(VideoColumns.DATA, FileUtils.getMediaDbPath(VideoDbInfo.withScheme(Uri.parse(path))));
     }
 
     private static LibraryRead copies(String key, String value, String... more)

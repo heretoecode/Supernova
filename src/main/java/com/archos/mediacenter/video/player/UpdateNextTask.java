@@ -30,7 +30,9 @@ import com.archos.filecorelibrary.FileUtils;
 import com.archos.filecorelibrary.ListingEngine;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.mediacenter.filecoreextension.UriUtils;
+import com.archos.mediacenter.utils.videodb.VideoDbInfo;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
+import com.archos.mediacenter.video.utils.VideoUtils;
 import com.archos.mediaprovider.video.ListTables;
 import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.VideoStore;
@@ -108,7 +110,7 @@ public class UpdateNextTask
         if (log.isDebugEnabled())
             log.debug("UpdateNextTask: what is the next video after {}", privateLocation(uri));
         mResolver = resolver;
-        mUri = uri;
+        mUri = VideoDbInfo.withScheme(uri);
         mRemoteUrlsList = remoteUrlsList;
         mRemotePosition = remotePosition;
         mListener = null;
@@ -175,7 +177,7 @@ public class UpdateNextTask
                 cursor2.moveToFirst();
                 int id = cursor2.getColumnIndex(VideoStore.Files.FileColumns._ID);
                 int uri = cursor2.getColumnIndex(VideoStore.MediaColumns.DATA);
-                Uri uri2 = Uri.parse(cursor2.getString(uri));
+                Uri uri2 = address(cursor2.getString(uri));
                 long id2 = cursor2.getLong(id);
                 int episodeColumn = cursor2.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_E_EPISODE);
                 if (log.isDebugEnabled())
@@ -188,6 +190,18 @@ public class UpdateNextTask
             cursor2.close();
         }
         return null;
+    }
+
+    /** What is in this folder, read by a process of its own; a test, which has only one, reads it itself. */
+    List<MetaFile2> files(Uri folder) throws IOException
+    {
+        return listing.list(ArchosUtils.getGlobalContext(), folder);
+    }
+
+    /** The address of a file as the library keeps it: a file on this device is there by its path, "#" and all. */
+    private static Uri address(String path)
+    {
+        return VideoUtils.getFileUriFromMediaLibPath(path);
     }
 
     private static Uri canonical(Uri uri)
@@ -212,7 +226,7 @@ public class UpdateNextTask
                 listing.checkpoint();
                     if (!rows.isNull(0))
                     {
-                        hidden.add(canonical(Uri.parse(rows.getString(0))));
+                        hidden.add(canonical(address(rows.getString(0))));
                     }
                 }
             }
@@ -284,7 +298,7 @@ public class UpdateNextTask
                         c.moveToFirst();
                         int dataColumn = c.getColumnIndex(VideoStore.MediaColumns.DATA);
                         if (dataColumn >= 0)
-                            nextUri = Uri.parse(c.getString(dataColumn));
+                            nextUri = address(c.getString(dataColumn));
                     }
                     if (c != null)
                         c.close();
@@ -348,7 +362,7 @@ public class UpdateNextTask
                                 int dataColumn = cursor.getColumnIndex(VideoStore.MediaColumns.DATA);
                                 if (dataColumn >= 0)
                                 {
-                                    nextUri = Uri.parse(cursor.getString(dataColumn));
+                                    nextUri = address(cursor.getString(dataColumn));
                                     return new Result(nextUri, nextId);
                                 }
                             }
@@ -432,7 +446,7 @@ public class UpdateNextTask
                     log.debug("UpdateNextTask.Result: trying to find for bucketId {}", bucketId);
                 Cursor cursor;
                 // 1. Try to find the next video in the database
-                cursor = getNextInBucket(mResolver, bucketId, mUri.toString());
+                cursor = getNextInBucket(mResolver, bucketId, FileUtils.getMediaDbPath(mUri));
                 if (cursor != null)
                 {
                     try
@@ -442,7 +456,7 @@ public class UpdateNextTask
                             int dataColumn = cursor.getColumnIndex(VideoStore.Files.FileColumns.DATA);
                             int idColumn = cursor.getColumnIndex(VideoStore.Files.FileColumns._ID);
                             if (dataColumn >= 0)
-                                nextUri = Uri.parse(cursor.getString(dataColumn));
+                                nextUri = address(cursor.getString(dataColumn));
                             if (idColumn >= 0)
                                 nextId = cursor.getLong(idColumn);
                             if (log.isDebugEnabled())
@@ -482,7 +496,7 @@ public class UpdateNextTask
                                 int dataColumn = cursor.getColumnIndex(VideoStore.Files.FileColumns.DATA);
                                 int idColumn = cursor.getColumnIndex(VideoStore.Files.FileColumns._ID);
                                 if (dataColumn >= 0)
-                                    nextUri = Uri.parse(cursor.getString(dataColumn));
+                                    nextUri = address(cursor.getString(dataColumn));
                                 if (idColumn >= 0)
                                     nextId = cursor.getLong(idColumn);
                                 if (log.isDebugEnabled())
@@ -502,14 +516,12 @@ public class UpdateNextTask
                         log.debug("updateNextVideo({}) - getFirstInBucket null cursor!?", repeatFolder);
                 }
                 // 3. try to find the next file within the filesystem
-                if (mUri.getScheme() == null)
-                    mUri = com.archos.mediacenter.video.utils.VideoUtils.getFileUriFromMediaLibPath(mUri.toString());
                 Uri parentUri = FileUtils.getParentUrl(mUri);
                 if (parentUri != null)
                 {
                     try
                     {
-                        List<MetaFile2> files = listing.list(ArchosUtils.getGlobalContext(), parentUri);
+                        List<MetaFile2> files = files(parentUri);
                         if (files != null && files.size() > 0)
                         {
                             List<MetaFile2> filteredList = new ArrayList<MetaFile2>();

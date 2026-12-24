@@ -86,6 +86,17 @@ public final class RealLibrary
 
     public static Video episode(String path, String show, long showOnline, int season, int number)
     {
+        return add(path, part(show, showOnline, season, number));
+    }
+
+    /** The match of a file that is there already is put right: it is an episode of this show. */
+    public static void matched(String path, String show, long showOnline, int season, int number)
+    {
+        part(show, showOnline, season, number).save(app(), number(path, "_id"));
+    }
+
+    private static EpisodeTags part(String show, long showOnline, int season, int number)
+    {
         ShowTags of = new ShowTags();
         of.setTitle(show);
         of.setOnlineId(showOnline);
@@ -98,7 +109,7 @@ public final class RealLibrary
         tags.setEpisode(number);
         tags.setShowTitle(show);
         tags.setShowTags(of);
-        return add(path, tags);
+        return tags;
     }
 
     /** This file was played as far as this and left, as the player writes it down. */

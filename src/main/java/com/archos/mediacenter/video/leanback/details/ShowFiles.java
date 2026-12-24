@@ -111,19 +111,25 @@ final class ShowFiles
     static ShowFiles around(Context app, long file)
     {
         afterWhatWasJustWatched();
-        long show = 0;
+        long show = showOf(app, file);
+        return show <= 0 ? null : read(app, show, -1);
+    }
+
+    /** The number of the show this file is an episode of; 0 when it is of none, or can't be read now. */
+    static long showOf(Context app, long file)
+    {
         try (Cursor row = LibraryRows.showOf(file).read(app))
         {
             if (row != null && row.moveToFirst())
             {
-                show = row.getLong(0);
+                return row.getLong(0);
             }
         }
         catch (RuntimeException failed)
         {
             Diagnostics.error("episode_show_read", failed);
         }
-        return show <= 0 ? null : read(app, show, -1);
+        return 0;
     }
 
     private static void afterWhatWasJustWatched()

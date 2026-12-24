@@ -1544,7 +1544,7 @@ public final class FilesPage extends LinearLayout
         List<String[]> left = new java.util.ArrayList<>(unreadableRows);
         left.removeIf(row -> fine.contains(row[0]));
         rows.list(column, left, row -> row[0], (list, row) -> {
-            android.net.Uri uri = android.net.Uri.parse(row[0]);
+            android.net.Uri uri = com.archos.mediacenter.video.utils.VideoUtils.getFileUriFromMediaLibPath(row[0]);
             String name = uri.getLastPathSegment() == null ? row[0] : uri.getLastPathSegment();
             String key = "unreadable:" + row[0];
             List<Action> actions = new java.util.ArrayList<>();

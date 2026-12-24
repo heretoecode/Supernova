@@ -249,3 +249,13 @@ what has not been seen yet: some tests only guard what already worked, and some 
 | R403, R404 — Marking never waits for a scan, and a show that is reset starts at its beginning | `MarkingWatchedTest.aScanThatIsWritingDoesNotHoldThePage`, `MarkingWatchedTest.aResetShowStartsFromItsBeginning` | — | not proven (no picture; both failed before the fix) |
 | **R405 — Your own pictures beside a video stay** (MediaLib `OwnPicturesStayTest`) | — | — | not proven (tested in the library itself, where both its tests failed before the fix) |
 | **R406 — Search keeps the remote where it is when the streaming services answer** | `Review0158cSearchTest.theRemoteStaysOnItsResultWhenTheServicesAnswer` | `src/test/pictures/SEARCH/0158c-search-06-streaming-loading.webp` | not proven (tested, it failed before the fix; real services have their own timing) |
+
+## 10. Found by the deep audit, for 0.161.2 (R407 on)
+
+| Item | Test | Render | Status |
+| --- | --- | --- | --- |
+| R407 — Descriptions, pictures and resume notes beside a file with `#`, `?` or `%` in its name (MediaLib `OddNamesBesideTest`) | — | — | not proven (tested in the library itself, where all three tests failed before the fix) |
+| R408 — Such a file is known while it plays, the next one follows, and a backup carries it | `OddNamesPlayedTest.theLibraryKnowsWhatIsPlaying`, `OddNamesPlayedTest.theNextEpisodeFollows`, `OddNamesPlayedTest.theNextInTheFolderFollows`, `OddNamesPlayedTest.aBackupKnowsThemApart` | — | not proven (no picture; all four failed before the fix; a web address's subtitles and the names in Search and Files were only read) |
+| R409 — Another film's or episode's subtitles are not offered (also the engine's `cached_sidecars_test.c`) | `LocalSubtitlePrefetchTest.anothersSubtitlesAreNotOffered`, `LocalSubtitlePrefetchTest.inTheirFolderToo` | — | not proven (no picture; failed before the fix) |
+| R410 — A media server found just as it is looked for is not missed (MediaLib `UpnpServiceManagerRegistryReplayTest`) | — | — | not proven (tested in the library itself, where it failed before the fix) |
+| R411 — A show matched anew keeps its page | `ShowPageTest.aShowMatchedAnewStaysOpenAsWhatItIsNow` | — | not proven (no picture; failed before the fix) |
