@@ -56,7 +56,6 @@ public class TVMenuItem extends LinearLayout implements Checkable, TVSlaveView{
         super(context, attrs, defStyle);
         this.mContext = context;
         init();
-
     }
 
     public TVMenuItem(Context context, AttributeSet attrs) {
@@ -254,12 +253,7 @@ public class TVMenuItem extends LinearLayout implements Checkable, TVSlaveView{
         }
     }
 
-    public boolean isDisabled() {
-        return isDisabled;
-    }
-
     public boolean isEnabled() {
         return !isDisabled;
     }
-
 }

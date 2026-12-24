@@ -111,22 +111,6 @@ final class LibraryCustomisePanel
         }
     }
 
-    /** The name of a sort chosen from the toolbar's Sort menu ("Size", "Running time"), so the row tells the truth. */
-    static String sortLabel(String key, String fallback)
-    {
-        for (boolean tvOnly : new boolean[] {false, true})
-        {
-            for (LibraryPageModel.SortItem item : LibraryPageModel.sortItems(true, true, tvOnly))
-            {
-                if (item.key.equals(key))
-                {
-                    return item.label;
-                }
-            }
-        }
-        return fallback;
-    }
-
     /** "Newest" · "Oldest" for dates, "A → Z" · "Z → A" for titles (the first is where the sort starts). */
     static String[] orderWords(String key)
     {
@@ -249,11 +233,5 @@ final class LibraryCustomisePanel
             value.setText(studioSummary(page));
             host.pageChanged();
         });
-    }
-
-    /** For tests: the panel's root view. */
-    View root()
-    {
-        return panel.body;
     }
 }

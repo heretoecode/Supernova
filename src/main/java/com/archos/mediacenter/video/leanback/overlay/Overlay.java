@@ -25,7 +25,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import com.archos.customizedleanback.app.MyVerticalGridFragment;
 import com.archos.mediacenter.video.R;
 
 import com.archos.mediacenter.video.leanback.TopNavigation;
@@ -95,8 +94,6 @@ public class Overlay {
     private static int novaFrame(Fragment fragment) {
         if (fragment instanceof BrowseSupportFragment)
             return R.id.browse_frame;
-        if (fragment instanceof MyVerticalGridFragment)
-            return R.id.browse_dummy;
         if (fragment instanceof DetailsSupportFragment)
             return R.id.details_fragment_root;
         if (fragment instanceof GuidedStepSupportFragment)

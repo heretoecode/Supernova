@@ -24,9 +24,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.util.Log;
 
-import androidx.annotation.NonNull;
 import androidx.lifecycle.DefaultLifecycleObserver;
-import androidx.lifecycle.LifecycleOwner;
 
 /** Starts recommendation updates in response to broadcasts and application lifecycle events. */
 public class BootupRecommandationService extends BroadcastReceiver implements DefaultLifecycleObserver {
@@ -58,17 +56,4 @@ public class BootupRecommandationService extends BroadcastReceiver implements De
 		scheduleRecommendationUpdate(application);
 	}
 
-	@Override
-	public void onStart(@NonNull LifecycleOwner owner) {
-		if (DBG) Log.d(TAG, "onStop: lifecycle foreground");
-		isForeground = true;
-	}
-
-	@Override
-	public void onStop(@NonNull LifecycleOwner owner) {
-		if (DBG) Log.d(TAG, "onStop: lifecycle background");
-		isForeground = false;
-		// TODO MARC will cause IllegalStateException
-		//scheduleRecommendationUpdate(mApplication);
-	}
 }

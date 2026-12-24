@@ -52,16 +52,6 @@ public final class ChapterMarkers extends View implements PlayerPartsStrip.Highl
         invalidate();
     }
 
-    long litStart()
-    {
-        return litStart;
-    }
-
-    long litEnd()
-    {
-        return litEnd;
-    }
-
     @Override
     protected void onDraw(Canvas canvas)
     {

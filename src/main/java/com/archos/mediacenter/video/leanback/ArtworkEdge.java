@@ -18,7 +18,6 @@ public final class ArtworkEdge extends Drawable
 {
     /** RULES §14 (owner, 19 Nov, judged on the TV): the line at rest is solid white (was 60%). */
     static final int REST_LINE_ALPHA = 255;
-    static final int SHADE_ALPHA = 64;
     /** P29 (owner, 27 Nov): the inner shade fades from 35 % black at the line to nothing about 24 px in at 1080p. */
     static final int FADE_START_ALPHA = 89;
     static final float FADE_PX_1080P = 24f;

@@ -11,7 +11,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.text.TextUtils;
-import android.text.format.DateUtils;
+import android.text.format.DateFormat;
 import androidx.preference.PreferenceManager;
 import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
@@ -31,6 +31,7 @@ import com.archos.mediacenter.video.scanning.ScanProgress;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -356,16 +357,6 @@ public final class PreviewLibraryScan
             NetworkScannerReceiver.isScannerWorking() || LoaderUtils.getScrapeInProgress();
     }
 
-    public static String libraryStatus(Context c)
-    {
-        String nativeState = PreviewLocalScanState.status(c);
-        String live = formatLibraryStatus(
-            status(c), ImportState.VIDEO.isInitialImport() || ImportState.VIDEO.isRegularImport(),
-            ImportState.VIDEO.getNumberOfFilesRemainingToImport(), LoaderUtils.getScrapeInProgress(),
-            AutoScrapeService.getNumberOfFilesRemainingToProcess());
-        return nativeState.isEmpty() ? live : nativeState + "\n" + live;
-    }
-
     static String formatLibraryStatus(String network, boolean importing, long importRemaining, boolean identifying,
                                       long metadataRemaining)
     {
@@ -398,30 +389,22 @@ public final class PreviewLibraryScan
             return "The requested scan has not started. Check the source selection and connectivity.";
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(c);
         String result = prefs.getString("preview_scan_result", "");
-        return result.isEmpty() ? PreviewNetworkScanning.lastResult(c) : result;
+        return result.isEmpty() ? lastNetworkScan(c) : result;
     }
 
-    public static synchronized String overview(Context c)
+    private static String lastNetworkScan(Context c)
     {
-        long last = PreferenceManager.getDefaultSharedPreferences(c).getLong("preview_scan_result_time", 0);
-        String ago =
-            last == 0
-                ? "Not yet completed"
-                : DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
-                      .toString();
-        boolean busy = NetworkScannerServiceVideo.isScannerAlive();
-        return "Scan Overview\n\nStatus: " +
-            (busy                                                     ? "Scanning"
-             : phase.equals("queued")                                 ? "Requested"
-             : phase.equals("failed") || phase.equals("batch_failed") ? "Source problems"
-                                                                      : "Idle") +
-            "\nCurrent source: " + (sourceLocation.isEmpty() ? "—" : sourceLocation) + "\nFiles checked: " +
-            (busy && phase.equals("started")
-                 ? progress.liveChecked(sourceId, NetworkScannerServiceVideo.getFilesFoundCount())
-                 : checked) +
-            "\nNew files: " + added + "\nUpdated files: " + updated + "\nSources completed: " + completed +
-            (sourcesTotal >= 0 ? " / " + sourcesTotal : "") + "\nSource problems: " + progress.total(4) +
-            "\nLast completed: " + ago + "\n\n" + libraryStatus(c);
+        long time = PreferenceManager.getDefaultSharedPreferences(c).getLong(NetworkAutoRefresh.AUTO_RESCAN_LAST_SCAN, 0);
+        if (time == 0)
+            return "No recorded network scan";
+        int error = NetworkAutoRefresh.getLastError(c);
+        String result = "Scan recorded";
+        if (error == NetworkAutoRefresh.AUTO_RESCAN_ERROR_NO_WIFI)
+            result = "Network unavailable";
+        else if (error == NetworkAutoRefresh.AUTO_RESCAN_ERROR_UNABLE_TO_REACH_HOST)
+            result = "Source unreachable";
+        Date at = new Date(time);
+        return DateFormat.getDateFormat(c).format(at) + " · " + DateFormat.getTimeFormat(c).format(at) + "\n" + result;
     }
 
     private PreviewLibraryScan()

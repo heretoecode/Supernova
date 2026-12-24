@@ -71,7 +71,6 @@ public class FloatingPlayerService extends Service implements PlayerService.Play
 
     private static final Logger log = LoggerFactory.getLogger(FloatingPlayerService.class);
 
-    private static final int MIN_WIDTH = 200;       //in dip
     private static final int STARTING_WIDTH = 300;  //in dip
     private static final int STARTING_HEIGHT = 200; //in dip
     private static final float MOVE_THRESHOLD = 100;
@@ -115,8 +114,6 @@ public class FloatingPlayerService extends Service implements PlayerService.Play
     private int mSize = -1;
     private int mVPos;
     private ImageView mDiscreteButton;
-    private ImageView mNormalButton;
-    private WindowManager.LayoutParams mNormalButtonLayoutParams;
     private Intent mStartIntent;
     @Override public void onCreate()
     {
@@ -255,7 +252,6 @@ public class FloatingPlayerService extends Service implements PlayerService.Play
                     mFloatingPlayerRootView.setAlpha((float) 0.75);
                     mPlayerController.setVisibility(View.GONE);
                     mWindowManager.updateViewLayout(mFloatingPlayerRootView, mParamsF);
-
                 }
             }); */
             /* mHideButton = (ImageView) mPlayerController.findViewById(R.id.hide_button); */ mPlayerController
@@ -271,7 +267,6 @@ public class FloatingPlayerService extends Service implements PlayerService.Play
                     mParamsF.height = 1;
                     mSubtitleManager.setScreenSize(mParamsF.width, mParamsF.height);
                     mWindowManager.updateViewLayout(mFloatingPlayerRootView, mParamsF);
-
                 }
             }); */
             mProgress = (ArchosProgressSlider)mPlayerController.findViewById(R.id.seek_progress);
@@ -949,11 +944,4 @@ public class FloatingPlayerService extends Service implements PlayerService.Play
             mHandler.sendEmptyMessageDelayed(MSG_HIDE_CONTROLLER, 3000);
         }
     };
-
-    public boolean isDiscrete()
-    {
-        return (mParamsF.flags & WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE) ==
-            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE ||
-            mParamsF.width == 1;
-    }
 }

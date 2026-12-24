@@ -805,14 +805,6 @@ public final class TopNavigation extends LinearLayout {
         return page == null ? "+" : page.name;
     }
 
-    /** While a page is being edited the tab shows the draft name; a page never saved yet is dimmed with a draft dot. */
-    public void previewCustomPage(String name, boolean draft) {
-        tabs[6].setCompoundDrawables(null, null, null, null);
-        tabs[6].setText(draft ? name + "  •" : name);
-        tabs[6].setAlpha(draft ? .6f : 1f);
-        tabs[6].setContentDescription(draft ? name + ", unsaved new page" : name);
-    }
-
     public void updateCustomPage() {
         tabs[6].setAlpha(1f);
         CustomLibraryPage page = CustomLibraryPage.load(getContext());

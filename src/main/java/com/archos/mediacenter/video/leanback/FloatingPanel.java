@@ -557,48 +557,6 @@ public final class FloatingPanel
     }
 
     /**
-     * A row that opens its own settings (›) and also carries a switch: OK opens, Left / Right turns it on or off
-     * (Your Rows in Customise Home).
-     */
-    View openerWithSwitch(String tag, String icon, String label, String second, boolean on, Runnable open,
-                          java.util.function.Consumer<Boolean> changed)
-    {
-        LinearLayout row = row(tag, icon, label, second);
-        TextView chevron = new TextView(context);
-        chevron.setTag("chevron");
-        chevron.setText("›");
-        chevron.setTextSize(16);
-        LinearLayout.LayoutParams chevronSize = new LinearLayout.LayoutParams(-2, -2);
-        chevronSize.rightMargin = dp(12);
-        row.addView(chevron, chevronSize);
-        SwitchMark mark = new SwitchMark(on);
-        ImageView knob = new ImageView(context);
-        knob.setTag("switch");
-        knob.setImageDrawable(mark);
-        row.addView(knob, new LinearLayout.LayoutParams(dp(StandardSwitchDrawable.WIDTH_DP),
-                                                         dp(StandardSwitchDrawable.HEIGHT_DP)));
-        row.setOnFocusChangeListener((v, has) -> paint(row, has, -1));
-        row.setOnClickListener(v -> open.run());
-        row.setOnKeyListener((v, key, event) -> {
-            if (event.getAction() == KeyEvent.ACTION_DOWN
-                && (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT))
-            {
-                boolean next = key == KeyEvent.KEYCODE_DPAD_RIGHT;
-                if (next != mark.on)
-                {
-                    mark.on = next;
-                    mark.invalidateSelf();
-                    changed.accept(next);
-                }
-                return true;
-            }
-            return false;
-        });
-        paint(row, false, -1);
-        return row;
-    }
-
-    /**
      * The switch (RULES §3): at rest on = white track, dark knob; off = dark track, white knob. On a focused row
      * on = dark track, white knob; off = light grey track, dark knob.
      */
@@ -656,23 +614,6 @@ public final class FloatingPanel
 
     private View moving;
     private Mover mover;
-
-    /**
-     * The row can be picked up with a long press of OK (it lifts, with ⌃⌄), moved with Up / Down, the page behind
-     * following live, and put down with OK or Back (RULES §16; Customise Home "order with the move gesture").
-     */
-    void movable(View row, Mover how)
-    {
-        row.setOnLongClickListener(v -> {
-            pickUp(row, how);
-            return true;
-        });
-    }
-
-    boolean moving()
-    {
-        return moving != null;
-    }
 
     void pickUp(View row, Mover how)
     {
@@ -796,13 +737,6 @@ public final class FloatingPanel
         row.setOnClickListener(v -> pressed.accept(picked[0]));
         paint(row, false, -1);
         return row;
-    }
-
-    /** Which button a buttons row has picked (for tests). */
-    static int picked(View row)
-    {
-        LinearLayout buttons = row.findViewWithTag("buttons");
-        return buttons == null ? -1 : ((int[]) buttons.getTag(R.id.panel_button_picked))[0];
     }
 
     /** The buttons show on the focused row only: the picked one black with white words, the others plain. */
@@ -1167,13 +1101,6 @@ public final class FloatingPanel
         int top = shownTop >= 0 ? shownTop : TvLayout.heroTop(context);
         int height = dialog.getWindow() == null ? 0 : dialog.getWindow().getAttributes().height;
         return new Rect(right - width(), top, right, top + Math.max(0, height));
-    }
-
-    /** The panel's left edge on the screen, for the keyboard beside it (RULES §15). */
-    int leftEdge()
-    {
-        int width = context.getResources().getDisplayMetrics().widthPixels;
-        return width - TvLayout.sideMargin(context) - width();
     }
 
     public View first()

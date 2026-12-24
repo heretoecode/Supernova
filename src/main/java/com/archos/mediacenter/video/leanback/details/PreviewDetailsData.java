@@ -362,11 +362,6 @@ final class PreviewDetailsData {
         return result;
     }
 
-    static Result loadSeason(Context c, long id, int number) throws Exception {
-        return loadSeason(c, id, number, result -> {
-        });
-    }
-
     static Result loadSeason(Context c, long id, int number, Consumer<Result> progress)
         throws Exception {
         Result result = new Result();

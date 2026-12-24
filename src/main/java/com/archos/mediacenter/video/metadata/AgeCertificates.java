@@ -47,14 +47,6 @@ public final class AgeCertificates
         return fallback;
     }
 
-    public static Certificate refresh(Context context, String kind, long id, int season, int episode)
-            throws Exception
-    {
-        com.archos.mediacenter.video.streaming.StreamingRepository.metadata(context, kind, id,
-                "tv".equals(kind) ? "content_ratings" : "release_dates");
-        return read(context, kind, id, season, episode);
-    }
-
     private static String descriptors(JSONObject row)
     {
         JSONArray values = row.optJSONArray("descriptors");

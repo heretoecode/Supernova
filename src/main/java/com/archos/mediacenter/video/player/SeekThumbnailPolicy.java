@@ -43,12 +43,6 @@ public final class SeekThumbnailPolicy
         intervalMs = Math.min(MAX_INTERVAL_MS, intervalMs * 2);
     }
 
-    /** How long the last picture took (diagnostics). */
-    public synchronized long lastExtractMs()
-    {
-        return lastExtractMs;
-    }
-
     public synchronized void state(boolean enabled, boolean buffering, boolean seeking, boolean foreground, boolean pip,
                                    boolean playing)
     {

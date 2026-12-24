@@ -61,11 +61,6 @@ public class VideoBadgePresenter extends Presenter {
         mBackgroundColor = color;
     }
 
-    public enum EpisodeDisplayMode {
-        FOR_GENERAL_LIST,
-        FOR_SEASON_LIST
-    }
-
     final Drawable mErrorDrawable;
 
     protected Context mContext;
@@ -134,7 +129,6 @@ public class VideoBadgePresenter extends Presenter {
             else {
                 mSourceTextView.setText(source.getScheme().toUpperCase(Locale.ROOT).replace("UPNP", "UPnP"));
             }
-
         }
 
 
@@ -172,19 +166,16 @@ public class VideoBadgePresenter extends Presenter {
                             iv.setImageResource(R.drawable.badge_2_0);
                     }
                     mAudioFormatContainer.addView(v);
-
                 }
             } catch (JSONException e) {
                 e.printStackTrace();
             }
-
         }
         public void setSize(long size) {
             if(size>0)
                 mSizeTv.setText(Formatter.formatFileSize(mContext, size));
                 else mSizeTv.setVisibility(View.GONE);
         }
-
     }
 
 
@@ -236,6 +227,4 @@ public class VideoBadgePresenter extends Presenter {
     @Override
     public void onUnbindViewHolder(ViewHolder viewHolder) {
     }
-
-
 }

@@ -1019,11 +1019,6 @@ final class SettingsAboutPage extends LinearLayout
             edge.setStrokeWidth(line);
         }
 
-        String letters()
-        {
-            return letters;
-        }
-
         @Override
         public void draw(Canvas canvas)
         {
@@ -1075,16 +1070,6 @@ final class SettingsAboutPage extends LinearLayout
         {
             return entry.name + "\n\nLicence: " + entry.licence + "\n" + entry.url;
         }
-    }
-
-    /** Where the item's QR code leads: a service's site, a component's licence text (its source, else its site). */
-    static String codeLink(AboutCredits.Entry entry)
-    {
-        if (!entry.service && !TextUtils.isEmpty(entry.licenceSource) && entry.licenceSource.startsWith("https://"))
-        {
-            return entry.licenceSource;
-        }
-        return entry.url;
     }
 
     /** RULES §20: a QR code is 170 px square at 1080p, scaled with the screen's height. */
@@ -1167,29 +1152,6 @@ final class SettingsAboutPage extends LinearLayout
         {
             return null;
         }
-    }
-
-    /** A service or component's pop-up text: what it supplies or its version, its licence and its site. Pure. */
-    static String describe(AboutCredits.Entry entry)
-    {
-        List<String> lines = new ArrayList<>();
-        if (!TextUtils.isEmpty(entry.role))
-        {
-            lines.add(entry.role);
-        }
-        if (!TextUtils.isEmpty(entry.version))
-        {
-            lines.add("Version " + entry.version);
-        }
-        if (!TextUtils.isEmpty(entry.licence))
-        {
-            lines.add("Licence: " + entry.licence);
-        }
-        if (!TextUtils.isEmpty(entry.url))
-        {
-            lines.add(entry.url);
-        }
-        return TextUtils.join("\n", lines);
     }
 
     /**

@@ -61,8 +61,6 @@ public class MainActivityLeanback extends LeanbackActivity {
 
     private static final Logger log = LoggerFactory.getLogger(MainActivityLeanback.class);
 
-    public static final int ACTIVITY_REQUEST_CODE_PREFERENCES = 101;
-
     private String mCurrentUiModeLeanback;
     private PermissionChecker mPermissionChecker;
 
@@ -194,7 +192,6 @@ public class MainActivityLeanback extends LeanbackActivity {
                 sendBroadcast(intent);
             }
         });
-
     }
 
 

@@ -609,11 +609,6 @@ public final class StreamingRepository
                                            () -> fetchProviders(context, country));
     }
 
-    public static long providersLastUpdated(Context context, String country)
-    {
-        return ProviderCatalogueCache.lastUpdated(prefs(context), country);
-    }
-
     private static final java.util.concurrent.ScheduledExecutorService PROVIDER_REFRESH =
         Executors.newSingleThreadScheduledExecutor();
     private static boolean providerRefreshInstalled;

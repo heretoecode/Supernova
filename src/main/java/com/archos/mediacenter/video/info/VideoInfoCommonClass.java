@@ -72,14 +72,6 @@ public class VideoInfoCommonClass {
         return color;
     }
 
-    public static int getClearerColor(int color) {
-        float[] hsv = new float[3];
-        Color.colorToHSV(color, hsv);
-        hsv[2] *= 1.4f; // value component
-        color = Color.HSVToColor(hsv);
-        return color;
-    }
-
     public static int getAlphaColor(int color, int alpha) {
         float[] hsv = new float[3];
         Color.colorToHSV(color, hsv);
@@ -131,7 +123,6 @@ public class VideoInfoCommonClass {
         VideoMetadata videoMetaData = new VideoMetadata(streamingPath);
         videoMetaData.fillFromRetriever(context, headers);
         return videoMetaData;
-
     }
     
     public static String getShortDecoder(VideoMetadata videoMetadata, Resources resources, int playerType){
@@ -155,27 +146,6 @@ public class VideoInfoCommonClass {
         return resources.getString(videoDecoderStringResId);
     }
 
-    public static String getDecoder(VideoMetadata videoMetadata, Resources resources, int playerType){
-        // Video Decoder (only when launched from player)
-        VideoMetadata.VideoTrack video = videoMetadata.getVideoTrack();
-        int videoDecoderStringResId = -1;
-        if (playerType == IMediaPlayer.TYPE_AVOS  && video != null) {
-            switch (video.decoder) {
-                case LibAvos.MP_DECODER_SW:            videoDecoderStringResId = R.string.dec_sw; break;
-                case LibAvos.MP_DECODER_HW_OMX:        videoDecoderStringResId = R.string.dec_hw_omx; break;
-                case LibAvos.MP_DECODER_HW_OMXPLUS:    videoDecoderStringResId = R.string.dec_hw_omxplus; break;
-                case LibAvos.MP_DECODER_HW_OMXCODEC:   videoDecoderStringResId = R.string.dec_hw_omxcodec; break;
-                case LibAvos.MP_DECODER_HW_MEDIACODEC: videoDecoderStringResId = R.string.dec_hw_mediacodec; break;
-                default: break;
-            }
-        }
-        else if (playerType == IMediaPlayer.TYPE_ANDROID) {
-            videoDecoderStringResId = R.string.dec_android;
-        }
-        if(videoDecoderStringResId==-1)
-            return null;
-        return resources.getString(videoDecoderStringResId);
-    }
     public static CharSequence getAudioTrackString(VideoMetadata videoMetadata, Resources resources, Context c ) {
         // Audio track(s)
         int audioTrackNb = videoMetadata.getAudioTrackNb();
@@ -215,7 +185,6 @@ public class VideoInfoCommonClass {
         } else {
             return null;
         }
-
     }
     public static String getVideoTrackString(VideoMetadata videoMetadata, Resources resources ){
 
@@ -252,6 +221,5 @@ public class VideoInfoCommonClass {
         }
 
         return sb.toString();
-
     }
 }

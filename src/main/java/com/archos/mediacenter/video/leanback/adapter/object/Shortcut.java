@@ -46,15 +46,5 @@ public abstract class Shortcut implements Serializable {
         return mName;
     }
 
-    public String getFullPath() {
-        return mFullPath;
-    }
-
     public abstract Uri getUri();
-
-    public abstract int getImage();
-
-    public String getFriendlyUri() {
-        return mFriendlyUri;
-    }
 }

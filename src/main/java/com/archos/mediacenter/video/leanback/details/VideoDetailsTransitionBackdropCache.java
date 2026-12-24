@@ -15,8 +15,6 @@
 package com.archos.mediacenter.video.leanback.details;
 
 import android.graphics.Bitmap;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
 
 import java.io.File;
 import java.lang.ref.WeakReference;
@@ -30,15 +28,6 @@ public final class VideoDetailsTransitionBackdropCache {
     private static final AtomicReference<Entry> sEntry = new AtomicReference<>();
 
     private VideoDetailsTransitionBackdropCache() {
-    }
-
-    public static void put(long launchUptimeMs, Drawable drawable, File file) {
-        if (drawable instanceof BitmapDrawable) {
-            Bitmap bitmap = ((BitmapDrawable) drawable).getBitmap();
-            if (bitmap != null && !bitmap.isRecycled()) {
-                sEntry.set(new Entry(launchUptimeMs, bitmap, file));
-            }
-        }
     }
 
     public static Entry takeEntry(long launchUptimeMs) {

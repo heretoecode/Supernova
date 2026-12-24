@@ -66,12 +66,6 @@ final class LongColumn extends LinearLayout
         last = Math.min(total, Math.max(0, start) + HELPING);
     }
 
-    /** How many rows there are so far, for tests. */
-    int made()
-    {
-        return last - first;
-    }
-
     /** All the rows of the list, made or not. */
     int total()
     {

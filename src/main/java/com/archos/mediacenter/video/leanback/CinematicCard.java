@@ -72,15 +72,6 @@ public final class CinematicCard extends FrameLayout {
         return holder == null ? getChildCount() : indexOfChild(holder);
     }
 
-    public void addScrim() {
-        View shade = new View(getContext());
-        int[] colours = new int[] {
-            0xe6071522, 0xb3071522, 0x00071522
-        };
-        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, colours));
-        addView(shade, new LayoutParams(-1, -1));
-    }
-
     private static final class LeftFade extends Drawable {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 

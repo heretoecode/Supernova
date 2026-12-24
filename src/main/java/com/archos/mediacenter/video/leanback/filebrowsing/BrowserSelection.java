@@ -62,14 +62,8 @@ public final class BrowserSelection {
     public List<String> added() {
         return difference(roots, originalRoots);
     }
-    public List<String> excluded() {
-        return difference(exclusions, originalExclusions);
-    }
     public List<String> removed() {
         return difference(originalRoots, roots);
-    }
-    public List<String> restored() {
-        return difference(originalExclusions, exclusions);
     }
     public void discard() {
         roots.clear();

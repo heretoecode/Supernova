@@ -160,12 +160,6 @@ public final class HomeScreen
         PlaybackWriteHold.write("home_screen", () -> soon(app, "playback", AFTER_PLAY_MS));
     }
 
-    /** A title has gone from the library. */
-    public static void removed(Context context)
-    {
-        soon(context, "removed", AFTER_SCAN_MS);
-    }
-
     public static void userChanged(Context context)
     {
         soon(context, "user", AFTER_LEAVING_MS);

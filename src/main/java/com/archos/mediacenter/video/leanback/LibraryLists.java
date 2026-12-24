@@ -23,8 +23,6 @@ import java.util.function.Consumer;
  */
 public final class LibraryLists
 {
-    /** A row with no icon in {@link PreviewDialog}'s menus. */
-    static final String NO_ICON = "";
     /** The language key of titles nobody gave a language: "Unknown", last in the list. */
     static final String UNKNOWN = "und";
     private static final int RECENT_YEARS = 5;

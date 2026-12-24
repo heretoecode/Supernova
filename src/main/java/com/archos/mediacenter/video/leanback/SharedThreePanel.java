@@ -171,11 +171,6 @@ public class SharedThreePanel extends LinearLayout {
                                                  new Drawable[] {existing, line}));
     }
 
-    /** Button background from the shared style. Prefer {@link SupernovaStyle#applyButton}, which also sets the content colours. */
-    public static StateListDrawable control(Context context, int radius) {
-        return SupernovaStyle.button(context, SupernovaStyle.Surface.STANDARD);
-    }
-
     /** Row focus from the shared style: white outline, no fill change. */
     public static StateListDrawable focus(Context context) {
         return SupernovaStyle.rowFocus(context);

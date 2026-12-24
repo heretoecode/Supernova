@@ -19,7 +19,6 @@ final class PreviewUpNext {
     private final Activity activity;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView skipPill;
-    private long skipExpires;
     private View skipOrigin;
     private LinearLayout panel;
     private TextView countdown;

@@ -70,11 +70,6 @@ public final class MenuFoundation {
         target.setCompoundDrawablePadding(dp(target.getContext(), 9));
     }
 
-    /** Button background from the shared style. Prefer {@link SupernovaStyle#applyButton}, which also sets content colours. */
-    public static Drawable controlBackground(Context context) {
-        return SupernovaStyle.button(context, SupernovaStyle.Surface.STANDARD);
-    }
-
     /** Tracks the window boundary, so a covered parent never displays a second focus outline. */
     public static class WindowPanel extends LinearLayout {
         boolean active = true;

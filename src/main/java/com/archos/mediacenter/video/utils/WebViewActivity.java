@@ -23,7 +23,6 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.LinearLayout;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
@@ -40,7 +39,6 @@ public class WebViewActivity extends AppCompatActivity {
 
     private Uri mUri;
     private WebView mWebView;
-    private LinearLayout mLayout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -133,5 +131,4 @@ public class WebViewActivity extends AppCompatActivity {
         }
         super.onDestroy();
     }
-
 }

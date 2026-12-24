@@ -87,9 +87,7 @@ public class VideoEffect {
         return mStereoForced?STEREO_2D_MODE:NORMAL_2D_MODE;
     }
     
-    public void setEffectType(int type){
-        mType = type & EFFECT_CLASS_TYPE;
-    };
+;
     
     public int getEffectType() {
         return mType;
@@ -103,9 +101,6 @@ public class VideoEffect {
         return ((type & VideoEffect.EFFECT_NEED_OPENGL) == VideoEffect.EFFECT_NEED_OPENGL);
     }
     
-    public boolean openGLRequested() {
-        return ((mType & VideoEffect.EFFECT_NEED_OPENGL) == VideoEffect.EFFECT_NEED_OPENGL);
-    }
     
     public int getUIMode() {
         return VideoEffect.NORMAL_2D_MODE;

@@ -88,19 +88,6 @@ public class DensityTweak {
     }
 
     /**
-     * restores normal density without saving it for next start
-     */
-    @SuppressWarnings("deprecation") // updateConfiguration: no alternative for runtime density override
-    public void temporaryRestoreDefaultDensity(){
-        Resources res = mActivity.getResources();
-        DisplayMetrics displayMetrics = res.getDisplayMetrics();
-        Configuration config = res.getConfiguration();
-        displayMetrics.densityDpi = DisplayMetrics.DENSITY_MEDIUM;
-        config.densityDpi = Configuration.DENSITY_DPI_UNDEFINED;
-        res.updateConfiguration(config, displayMetrics);
-    }
-
-    /**
      * Display the custom density dialog to the user, if the device supports it and if the user did not already set it
      */
     public void showDensityChoiceIfNeeded() {

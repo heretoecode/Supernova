@@ -83,13 +83,6 @@ public final class SortUtils {
     }
 
     /**
-     * Returns the column to extract initial character bucket from (e.g. SUBSTR(col, 1, 1)) in By-Alpha loaders.
-     */
-    public static String getAlphaBucketColumn(Context context, SortScope scope) {
-        return getTitleSortColumn(context, scope);
-    }
-
-    /**
      * Translates a sort order expression at query runtime to use the effective column
      * (e.g. replacing 'name', 's_title', 'm_coll_name', etc. with sort_name / s_sort_name / m_coll_sort_name when ignoreArticles is active,
      * and restoring raw title columns when disabled).
@@ -140,12 +133,5 @@ public final class SortUtils {
                             .replaceAll("\\b" + VideoStore.Video.VideoColumns.SCRAPER_SORT_NAME + "\\b", "name");
                 }
         }
-    }
-
-    /**
-     * Returns the default sort order for a given scope, resolved against current user preferences.
-     */
-    public static String getDefaultSortOrder(Context context, SortScope scope) {
-        return getNameSortOrder(context, scope, true);
     }
 }

@@ -4,9 +4,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.*;
 import android.graphics.drawable.*;
-import android.text.TextPaint;
 import android.text.TextUtils;
-import android.text.style.CharacterStyle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -96,13 +94,6 @@ public final class SupernovaStyle {
 
     // ---- buttons and tiles ---------------------------------------------------------------------
 
-    /**
-     * Button/tile background. States: focused or pressed = white box (no shadow: it smudged on pale artwork);
-     * selected (not focused) = resting box + thin white outline; disabled = resting at 40%;
-     * otherwise resting. The box never changes size between states.
-     */
-    /** Kept for older callers; hero buttons now rest as an outline (R177). */
-    public static final int ON_ARTWORK_REST = 0xB816181C;
     /** R177 (owner, 14 Dec; RULES §12): a hero button at rest is a thin white outline at 70%, nothing filled. */
     public static final int ON_ARTWORK_OUTLINE = 0xB3FFFFFF;
 
@@ -376,16 +367,6 @@ public final class SupernovaStyle {
         return boxCentre - letters.exactCenterY();
     }
 
-    /** How far the letters ("H0") sit from the view's centre; positive moves them down. */
-    static float letterShift(TextView view) {
-        if (view.getLayout() == null || view.getHeight() == 0)
-            return 0f;
-        android.graphics.Rect letters = new android.graphics.Rect();
-        view.getPaint().getTextBounds("H0", 0, 2, letters);
-        float letterCentre = view.getBaseline() + letters.exactCenterY();
-        return view.getHeight() / 2f - letterCentre;
-    }
-
     /**
      * Makes a TextView's compound icons follow the text colour (white at rest, black on focus).
      * Works for the app's own icon drawables too, which ignore Android's tint lists.
@@ -484,11 +465,6 @@ public final class SupernovaStyle {
         }
     }
 
-    /** Background for any non-text view that behaves as a button (icon-only buttons, composite tiles). */
-    public static void styleContainer(View view, Surface surface) {
-        applyButton(view, surface);
-    }
-
     private static void applyContent(View view, boolean root) {
         if (!root)
             view.setDuplicateParentStateEnabled(true);
@@ -510,18 +486,6 @@ public final class SupernovaStyle {
             ViewGroup group = (ViewGroup)view;
             for (int i = 0; i < group.getChildCount(); i++)
                 applyContent(group.getChildAt(i), false);
-        }
-    }
-
-    /**
-     * Secondary text inside a button that keeps following the button's state: it takes whatever colour the
-     * text currently has (white at rest, black on focus) at 72% strength, instead of a fixed grey that
-     * would vanish on the white focus box.
-     */
-    public static final class FadedSpan extends CharacterStyle {
-        @Override
-        public void updateDrawState(TextPaint paint) {
-            paint.setColor((paint.getColor() & 0x00FFFFFF) | 0xB8000000);
         }
     }
 
@@ -788,46 +752,9 @@ public final class SupernovaStyle {
         return states;
     }
 
-    public static StateListDrawable chip(Context c) {
-        StateListDrawable states = new ButtonStates();
-        Drawable focused = new Box(FOCUS_FILL, 0, 0, dp(c, SMALL_BOX_RADIUS_DP), 0);
-        states.addState(new int[] {android.R.attr.state_focused}, focused);
-        states.addState(new int[] {android.R.attr.state_pressed}, focused);
-        states.addState(new int[] {}, new ColorDrawable(Color.TRANSPARENT));
-        return states;
-    }
-
-    /**
-     * A list row that shows its own buttons when focused (owner, 3 Nov 2026): the white row outline while the
-     * row itself is focused; a faint fill while one of its buttons holds focus (the row is then "activated").
-     */
-    public static StateListDrawable rowWithActions(Context c) {
-        StateListDrawable states = new StateListDrawable();
-        states.addState(new int[] {android.R.attr.state_focused}, rowFocusOutline(c));
-        states.addState(new int[] {android.R.attr.state_activated},
-                        new Box(ROW_SELECTED, 0, 0, dp(c, RADIUS_DP), 0));
-        states.addState(new int[] {}, new ColorDrawable(Color.TRANSPARENT));
-        return states;
-    }
-
-    /** Background for a selectable row whose focus is drawn by a travelling outline (e.g. a settings rail):
-     *  the chosen row keeps a faint fill so it stays recognisable when focus moves away; no focus states here. */
-    public static Drawable selectedRow(Context c, boolean selected) {
-        return new Box(selected ? ROW_SELECTED : Color.TRANSPARENT, 0, 0, dp(c, RADIUS_DP), 0);
-    }
-
     /** The row focus outline itself (white, rounded, no fill), e.g. for foreground focus on cards. */
     public static Drawable rowFocusOutline(Context c) {
         return new Box(Color.TRANSPARENT, Color.WHITE, Math.max(2, dp(c, ROW_FOCUS_STROKE_DP)), dp(c, RADIUS_DP), 0);
-    }
-
-    /** Applies the row focus and the approved breathing room to a row. */
-    public static void styleRow(View row) {
-        Context c = row.getContext();
-        row.setBackground(rowFocus(c));
-        int inset = dp(c, ROW_INSET_DP);
-        row.setPadding(Math.max(row.getPaddingLeft(), inset), row.getPaddingTop(),
-                       Math.max(row.getPaddingRight(), inset), row.getPaddingBottom());
     }
 
     // ---- menus ---------------------------------------------------------------------------------

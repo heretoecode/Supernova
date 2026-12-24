@@ -33,8 +33,6 @@ import org.slf4j.LoggerFactory;
 public class AdditionalServiceSingleton {
 
     private static final String TAG = "AdditionalServiceSingleton";
-    private static final String SERVICE_ACTION = "org.courville.supernova.AdditionalService";
-    private static final String SERVICE_PACKAGE = "org.courville.supernova";
 
     private static final Logger log = LoggerFactory.getLogger(AdditionalServiceSingleton.class);
 
@@ -117,32 +115,7 @@ public class AdditionalServiceSingleton {
         bindToService(context);
     }
 
-    public void unbindFromService(Context context) {
-        if (mIsBound) {
-            context.unbindService(mConnection);
-            mIsBound = false;
-        }
-    }
-
     public static IAdditionalService getService() {
         return getInstance().mService;
-    }
-
-    public IAdditionalService getServiceBlocking(int timeout) {
-        while (timeout-- > 0) {
-            if (mService != null) {
-                return mService;
-            }
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }
-        return mService;
-    }
-
-    public boolean isBound() {
-        return mIsBound;
     }
 }

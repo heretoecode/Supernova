@@ -1887,11 +1887,4 @@ public final class FolderBrowser extends LinearLayout
     {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
-
-    /** Leaves the browser (back to the list of storages). */
-    public void leave()
-    {
-        generation++;
-        leave.run();
-    }
 }

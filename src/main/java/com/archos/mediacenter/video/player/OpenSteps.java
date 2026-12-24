@@ -55,11 +55,6 @@ final class OpenSteps
         reached.add(step);
     }
 
-    synchronized boolean has(Step step)
-    {
-        return reached.contains(step);
-    }
-
     /** Starts the record of one open; network titles also look up their folder record and check the file is there. */
     static OpenSteps begin(Context context, Uri uri)
     {

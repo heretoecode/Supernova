@@ -119,13 +119,5 @@ public class Episode extends Video implements Serializable {
             return null;
     }
 
-    public String getDirector() {
-        return "";
-    }
-
     public String getContentRating() { return mEpisodeContentRating; }
-
-    public String getWriter() {
-        return "";
-    }
 }

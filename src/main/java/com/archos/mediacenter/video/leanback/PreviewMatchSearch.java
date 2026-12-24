@@ -319,11 +319,6 @@ public final class PreviewMatchSearch extends LinearLayout {
         return "";
     }
 
-    /** The older call: a file opened from Files is matched as a movie or an episode by what it is now. */
-    public void setThisFile(String fileName, String where, String matchedAs) {
-        setThisTitle("movie", fileName, null, matchedAs, "File", fileName, where);
-    }
-
     /**
      * The left column's top (FILES.md › Fix match page, `fix-match-0158-25/tv/01`–`03`): **This movie / This show /
      * This episode** with its artwork, the title, what it is matched as now, the file (a show: its seasons and

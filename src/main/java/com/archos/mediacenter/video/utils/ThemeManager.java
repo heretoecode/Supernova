@@ -49,9 +49,4 @@ public final class ThemeManager
     {
         return ContextCompat.getColor(mContext, R.color.theme_details_primary_slate);
     }
-
-    public int getSearchAffordanceColor()
-    {
-        return ContextCompat.getColor(mContext, R.color.theme_search_affordance_slate);
-    }
 }

@@ -25,17 +25,6 @@ public final class TmdbGone
         return store(context).contains(kind + ":" + id);
     }
 
-    /** A new match clears it. */
-    public static void clear(Context context, String kind, long id)
-    {
-        store(context).edit().remove(kind + ":" + id).apply();
-    }
-
-    public static int count(Context context)
-    {
-        return store(context).getAll().size();
-    }
-
     /** "TMDB no longer knows this show: Fix match" / "… this film …". */
     public static String line(String kind)
     {

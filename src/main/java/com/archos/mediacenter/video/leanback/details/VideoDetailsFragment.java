@@ -27,7 +27,6 @@ import com.archos.mediacenter.video.data.LibraryRowsLoader;
 import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.data.LibraryRead;
 import com.archos.mediacenter.video.leanback.Deletion;
-import com.archos.mediacenter.video.leanback.PreviewArtworkPicker;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewVariants;
@@ -185,7 +184,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
 
     public static final int REQUEST_CODE_LOCAL_RESUME_AFTER_ADS_ACTIVITY = 985;
     public static final int REQUEST_CODE_REMOTE_RESUME_AFTER_ADS_ACTIVITY = 986;
-    public static final int REQUEST_CODE_SUBTITLES_ACTIVITY = 987;
     public static final int REQUEST_CODE_RESUME_AFTER_ADS_ACTIVITY = 988;
     public static final int REQUEST_CODE_PLAY_FROM_BEGIN_AFTER_ADS_ACTIVITY = 989;
     public static final int PLAY_ACTIVITY_REQUEST_CODE = 990;
@@ -367,41 +365,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         return images;
     }
 
-    private void showPreviewArtwork(Row sourceRow) {
-        ListRow row = sourceRow instanceof ListRow ? (ListRow) sourceRow : null;
-        if (row == null || row.getAdapter().size() == 0) {
-            PreviewDialog.read(
-                requireContext(), "Artwork", "No artwork available");
-            return;
-        }
-        boolean posters = sourceRow == mPostersRow;
-        List<ScraperImage> images = new ArrayList<>();
-        for (int i = 0; i < row.getAdapter().size(); i++)
-            if (row.getAdapter().get(i) instanceof ScraperImage)
-                images.add((ScraperImage) row.getAdapter().get(i));
-        ScraperImage selected = posters ? mPreviewPosterSelection : mPreviewBackdropSelection;
-        PreviewArtworkPicker.show(
-            requireContext(), posters ? "Posters" : "Backdrops", images, selected, posters, (image, done) -> {
-                Consumer<Boolean> complete = saved -> {
-                    if (saved) {
-                        if (posters)
-                            mPreviewPosterSelection = image;
-                        else
-                            mPreviewBackdropSelection = image;
-                    }
-                    done.accept(saved);
-                };
-                if (posters) {
-                    mPosterSaverTask = new PosterSaverTask(
-                        getActivity(), mVideo instanceof Episode ? ((Episode) mVideo).getSeasonNumber() : -1);
-                    mPosterSaverTask.execute(image, complete);
-                } else {
-                    mBackdropSaverTask = new BackdropSaverTask(getActivity());
-                    mBackdropSaverTask.execute(image, complete);
-                }
-            });
-    }
-
     private Video mVideo;
     private static boolean mIsVideoWatched =
         false; // TOFIX: adding internal state since trakt sync can occur much later
@@ -501,7 +464,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     private VideoBadgePresenter mVideoBadgePresenter;
     private boolean mShouldLoadBackdrop;
     private boolean mFirst = true;
-    private VideoActionAdapter mVideoActionAdapter;
     private Uri mLastIndexed;
     private boolean mShouldUpdateRemoteResume;
     private boolean mShouldDisplayRemoveFromList;

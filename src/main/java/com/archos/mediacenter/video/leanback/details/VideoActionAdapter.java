@@ -278,32 +278,4 @@ public class VideoActionAdapter extends SparseArrayObjectAdapter {
         }
         notifyChanged();
     }
-
-    public void updateToNonIndexed(Context context) {
-        StreamingActions.cancel(this);
-        clear(8);
-        clear(9);
-        clear(ACTION_RESUME);
-        clear(ACTION_LOCAL_RESUME);
-        set(ACTION_PLAY, new Action(ACTION_PLAY, context.getString(R.string.streaming_play_local)));
-        clear(ACTION_PLAY_FROM_BEGIN);
-        clear(ACTION_NEXT_EPISODE);
-        clear(ACTION_LIST_EPISODES);
-        clear(ACTION_MARK_AS_WATCHED);
-        clear(ACTION_MARK_AS_NOT_WATCHED);
-        clear(ACTION_UNINDEX);
-        clear(ACTION_SCRAP);
-        clear(ACTION_ADD_TO_LIST);
-
-        set(ACTION_INDEX, new Action(ACTION_INDEX, context.getString(R.string.video_browser_index_file)));
-    }
-
-    public void updateToNonScraped(Context context) {
-        StreamingActions.cancel(this);
-        clear(8);
-        clear(9);
-        clear(ACTION_NEXT_EPISODE);
-        clear(ACTION_LIST_EPISODES);
-        set(ACTION_SCRAP, new Action(ACTION_SCRAP, context.getString(R.string.leanback_scrap)));
-    }
 }

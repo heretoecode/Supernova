@@ -1,7 +1,6 @@
 package com.archos.mediacenter.video.leanback.details;
 
 import android.app.Application;
-import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -17,8 +16,6 @@ import com.archos.mediacenter.video.metadata.OmdbSupplement;
 import com.squareup.picasso.Picasso;
 import java.io.IOException;
 import java.util.*;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 import org.json.*;
 import org.junit.*;
 import org.junit.runner.RunWith;
@@ -238,93 +235,6 @@ public class DetailsImprovementsTest {
         assertSame(known, art.getDrawable());
         page.bind(movie(2, "Second"));
         assertNull("No artwork from previous title", art.getDrawable());
-    }
-
-    @Test
-    public void reviewParsingBoundsContentAndRejectsUntrustedProvenance() throws Exception {
-        JSONObject json = new JSONObject(
-            "{page:1,total_pages:100,results:[{id:'abcdef012345abcdef012345',author:'Author',content:'**Plain text** <script>inert</script>',created_at:'2026-10-27T00:00:00Z',author_details:{rating:8}},{id:'bad',author:'',content:'Body',url:'https://evil.invalid',author_details:{rating:999}}]}");
-        DetailsReviews.Page page = DetailsReviews.parse(json, 1);
-        assertEquals(5, page.total);
-        assertEquals(2, page.reviews.size());
-        assertEquals("2026-10-27", page.reviews.get(0).date);
-        assertEquals(8, page.reviews.get(0).rating, 0);
-        assertTrue(page.reviews.get(0).url.startsWith("https://www.themoviedb.org/review/"));
-        assertEquals("", page.reviews.get(1).url);
-        assertTrue(Double.isNaN(page.reviews.get(1).rating));
-        assertTrue(page.reviews.get(0).body.contains("<script>"));
-        JSONArray rows = new JSONArray();
-        for (int i = 0; i < 25; i++)
-            rows.put(new JSONObject().put("content", "x".repeat(20000)).put("id", String.valueOf(i)));
-        page = DetailsReviews.parse(new JSONObject().put("page", 1).put("total_pages", 2).put("results", rows), 1);
-        assertEquals(20, page.reviews.size());
-        assertTrue(page.reviews.get(0).body.length() < 12100);
-    }
-
-    @Test
-    public void successfulEmptyReviewsDifferFromInvalidPage() throws Exception {
-        assertTrue(DetailsReviews.parse(new JSONObject("{page:1,total_pages:0,results:[]}"), 1).reviews.isEmpty());
-        for (String bad : new String[] {
-                 "{page:2,total_pages:2,results:[]}", "{page:1,total_pages:1}", "{page:1,total_pages:-1,results:[]}"
-        })
-            try {
-                DetailsReviews.parse(new JSONObject(bad), 1);
-                fail("Expected invalid page");
-            } catch (IOException expected) {
-            }
-    }
-
-    @Test
-    public void reviewReaderRetainsContentOnFailedNextPageAndRestoresOpener() throws Exception {
-        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
-        try {
-            TextView opener = TvButton.create(host.get(), "Read reviews", () -> {
-            }, false);
-            host.get().setContentView(opener);
-            opener.requestFocus();
-            DetailsReviews reader = new DetailsReviews(host.get(), "movie", 42, page -> {
-                if (page == 2)
-                    throw new IOException("Offline");
-                return new JSONObject("{page:1,total_pages:2,results:[{author:'Author',content:'Retained review'}]}");
-            });
-            reader.show();
-            finish(reader);
-            Dialog dialog = ReflectionHelpers.getField(reader, "dialog");
-            assertNotNull(find(dialog.getWindow().getDecorView(), "Retained review"));
-            find(dialog.getWindow().getDecorView(), "Next").performClick();
-            finish(reader);
-            assertNotNull(find(dialog.getWindow().getDecorView(), "Retained review"));
-            assertNotNull(find(dialog.getWindow().getDecorView(),
-                "Could not load this page. Previously loaded reviews are retained."));
-            reader.close();
-            assertFalse(dialog.isShowing());
-            assertTrue(opener.hasFocus());
-        } finally {
-            host.pause().stop().destroy();
-        }
-    }
-
-    @Test
-    public void reviewReaderShowsSuccessfulEmptyState() throws Exception {
-        var host = Robolectric.buildActivity(TopNavigationTest.Host.class).setup().visible();
-        try {
-            DetailsReviews reader =
-                new DetailsReviews(host.get(), "tv", 42, page -> new JSONObject("{page:1,total_pages:0,results:[]}"));
-            reader.show();
-            finish(reader);
-            TextView status = ReflectionHelpers.getField(reader, "status");
-            assertTrue(status.getText().toString().startsWith("No written reviews available"));
-            assertFalse(status.getText().toString().contains("Reviews unavailable"));
-            reader.close();
-        } finally {
-            host.pause().stop().destroy();
-        }
-    }
-
-    private void finish(DetailsReviews reader) throws Exception {
-        Future<?> task = ReflectionHelpers.getField(reader, "task");
-        task.get(60, TimeUnit.SECONDS);
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
 
     private void apply(PreviewMoviePage page, PreviewDetailsData.Result result, int generation) {

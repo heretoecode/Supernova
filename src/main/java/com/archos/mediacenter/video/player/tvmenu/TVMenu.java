@@ -53,7 +53,6 @@ public class TVMenu extends LinearLayout implements FocusableTVCardView, TVSlave
         ti = new ArrayList<View>();
         current=0;
         init();
-
     }
     public int getItemPostion(View item){
         int i = 0;
@@ -85,7 +84,6 @@ public class TVMenu extends LinearLayout implements FocusableTVCardView, TVSlave
         ti = new ArrayList<View>();
         current=0;
         init();
-
     }
 
     public TVMenu(Context context, AttributeSet attrs) {
@@ -94,7 +92,6 @@ public class TVMenu extends LinearLayout implements FocusableTVCardView, TVSlave
         ti = new ArrayList<View>();
         current=0;
         init();
-
     }
 
     @Override
@@ -209,27 +206,6 @@ public class TVMenu extends LinearLayout implements FocusableTVCardView, TVSlave
         addTVMenuItem(tvmi);
         return tvmi;
     }
-    public TVMenuItem createAndAddSlideTVMenuItem(String text){
-        View v;
-        View v2;
-        
-        v = (View)LayoutInflater.from(mContext)
-                    .inflate(R.layout.menu_item_slide_layout, this, false);
-            
-        v2 = (View)LayoutInflater.from(mContext)
-                    .inflate(R.layout.menu_item_slide_layout, slaveView != null ? slaveView : this, false);
-            
-        
-        
-        TVMenuItem tvmi = (TVMenuItem)v;
-        TVMenuItem tvmiSlave = (TVMenuItem)v2;
-        tvmi.setSlaveView(tvmiSlave);
-        tvmi.setText(text);
-
-        addTVMenuItem(tvmi);
-        return tvmi;
-        
-    }
     
     public View createAndAddSeparator() {
         View v = LayoutInflater.from(mContext).inflate(R.layout.menu_separator_layout, this, false);
@@ -254,8 +230,6 @@ public class TVMenu extends LinearLayout implements FocusableTVCardView, TVSlave
             .inflate(R.layout.menu_separator_layout, slaveView, false);
             slaveView.addTVMenuItem(v2);
         }
-
-
     }
 
     public void setOnItemClickListener(OnClickListener oticl){
@@ -288,7 +262,6 @@ public class TVMenu extends LinearLayout implements FocusableTVCardView, TVSlave
         if(ti.size()>current) {
             sv.setScrollY(lastScroll);
             ti.get(current).requestFocus();
-
         }
     }
     

@@ -364,17 +364,6 @@ public class MyTitleView extends RelativeLayout {
     }
 
     /**
-     * Enables or disables any view animations.
-     */
-    public void enableAnimation(boolean enable) {
-        mSearchOrbView.enableOrbColorAnimation(enable && mSearchOrbView.hasFocus());
-        mSearchOrbView2.enableOrbColorAnimation(enable && mSearchOrbView2.hasFocus());
-        mSearchOrbView3.enableOrbColorAnimation(enable && mSearchOrbView3.hasFocus());
-        mSearchOrbView4.enableOrbColorAnimation(enable && mSearchOrbView4.hasFocus());
-        mSearchOrbView5.enableOrbColorAnimation(enable && mSearchOrbView5.hasFocus());
-    }
-
-    /**
      * Set the message and show the hint view
      * ARCHOS added
      * @param message
@@ -382,13 +371,6 @@ public class MyTitleView extends RelativeLayout {
     public void setAndShowHintMessage(String message) {
         mHintView.setMessage(message);
         mHintView.setVisibility(View.VISIBLE);
-    }
-
-    /**
-     * ARCHOS added
-     */
-    public void hideHintMessage() {
-        mHintView.setVisibility(View.GONE);
     }
 
     /**
@@ -427,9 +409,5 @@ public class MyTitleView extends RelativeLayout {
         float alpha = focus ? 1f : 0f;
         long startDelay = focus ? 300 : 0; // delay the display, not the hide
         v.animate().alpha(alpha).setStartDelay(startDelay);
-    }
-
-    public void resetLastOrb() {
-        mLastOrb = null;
     }
 }

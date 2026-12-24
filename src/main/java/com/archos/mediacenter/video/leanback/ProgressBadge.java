@@ -165,17 +165,6 @@ public final class ProgressBadge extends Drawable
         canvas.drawArc(pie, -90f, 360f * fraction, true, paint);
     }
 
-    /** For tests: the sweep in degrees from 12 o'clock. */
-    float sweep()
-    {
-        return watched ? 0f : 360f * fraction;
-    }
-
-    boolean watched()
-    {
-        return watched;
-    }
-
     @Override
     public void setAlpha(int alpha)
     {

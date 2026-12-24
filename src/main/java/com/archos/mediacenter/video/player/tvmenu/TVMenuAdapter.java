@@ -36,7 +36,6 @@ import java.util.List;
 
 /** Creates TV playback menu cards and manages their navigation and animations. */
 public class TVMenuAdapter {
-    private String[] mDataset;
     private Context mActivity;
     private Window mWindow;
     private FrameLayout mView;
@@ -255,10 +254,6 @@ public class TVMenuAdapter {
     public void setOnFocusOutListener(onFocusOutListener ofol) {
         this.ofol = ofol;
     }
-    public void focusEnd() {
-        if (cards.size() > pos)
-            cards.get(pos).clearFocus();
-    }
     public void setDiscrete(boolean state) {
         if (!state)
             ((TVCardView) cards.get(pos).findViewById(R.id.card_view)).restoreFocus(null);
@@ -380,9 +375,5 @@ public class TVMenuAdapter {
             // TODO Auto-generated method stub
             return false;
         }
-    }
-    public void setFocusable(boolean b) {
-        // TODO Auto-generated method stub
-        mView.setFocusable(b);
     }
 }
