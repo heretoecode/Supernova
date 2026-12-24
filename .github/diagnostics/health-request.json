@@ -1,8 +1,9 @@
 {
-  "request": 36,
-  "note": "a film over a bad line, told in full",
+  "request": 37,
+  "note": "every row pressed again, after R435",
   "checks": [
-    "poor"
+    "explore",
+    "walk"
   ],
   "gpus": [
     "swangle_indirect"
