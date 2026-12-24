@@ -1,9 +1,8 @@
 {
-  "request": 35,
-  "note": "the big library again, and four hours in a row",
+  "request": 36,
+  "note": "a film over a bad line, told in full",
   "checks": [
-    "big",
-    "soak"
+    "poor"
   ],
   "gpus": [
     "swangle_indirect"
