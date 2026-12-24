@@ -3,6 +3,17 @@
 What only the Shield can show comes first; then the features page by page, in the app's order. Tick off as you go; a
 photo and a word is enough for anything that looks wrong.
 
+## Mind this one: deleting a whole show (24 Dec)
+
+**Delete all episode files** (hold OK on a show) also lists other titles' files when they share a folder with the show's
+episodes, and ticks them: another show's episode reads only "S1 E1 · Episode 1", with "Not in library" beside it.
+Pressing Delete would delete them too. A show with a folder of its own is safe. Until 0.161.1, untick everything marked
+"Not in library", or delete such a show season by season (hold OK on a season's card on its Details page). (#223)
+
+Deleting a video can also take other videos' **subtitle files** with it: every one in a shared `Subs` folder when the
+deleted episode has none of its own there, and those of a title whose name begins the same way. On this device, drives and
+Windows shares; the videos are safe. (#224)
+
 ## Already found: no need to write these down
 
 The deep audit began on this version's code while it was being tested. What it has found so far goes into **0.161.1**, which
