@@ -18,6 +18,7 @@ import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.browser.adapters.object.*;
 import com.squareup.picasso.Picasso;
 import java.util.*;
+import java.util.function.Function;
 
 /** Shared library table. All values come from the background-built database snapshot. */
 public final class PreviewLibraryColumns {
@@ -202,15 +203,15 @@ public final class PreviewLibraryColumns {
             return source;
         List<Entry> copy = new ArrayList<>(source);
         Column column = sortColumn;
+        boolean numeric = isNumeric(column);
+        Function<Entry, String> words = column == Column.TITLE ? PreviewPages.titlesForSort(context)
+                                                               : entry -> value(entry, column);
         copy.sort((a, b) -> {
             boolean ak = known(a, column), bk = known(b, column);
             if (ak != bk)
                 return ak ? -1 : 1;
-            int compare = isNumeric(column)
-                ? Long.compare(number(a, column), number(b, column))
-                : (column == Column.TITLE ? PreviewPages.titleForSort(context, a) : value(a, column))
-                      .compareToIgnoreCase(
-                          column == Column.TITLE ? PreviewPages.titleForSort(context, b) : value(b, column));
+            int compare = numeric ? Long.compare(number(a, column), number(b, column))
+                                  : words.apply(a).compareToIgnoreCase(words.apply(b));
             if (!ascending)
                 compare = -compare;
             return compare != 0 ? compare

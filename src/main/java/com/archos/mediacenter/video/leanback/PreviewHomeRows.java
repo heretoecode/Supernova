@@ -186,7 +186,7 @@ public final class PreviewHomeRows {
             if (available.containsKey(key))
                 result.add(available.get(key));
         Comparator<Entry> order = row.sort.equals("title")
-            ? Comparator.comparing((Entry e) -> PreviewPages.titleForSort(context, e), String.CASE_INSENSITIVE_ORDER)
+            ? Comparator.comparing(PreviewPages.titlesForSort(context), String.CASE_INSENSITIVE_ORDER)
             : row.sort.equals("year") ? Comparator.comparingInt(Entry::year)
                                       : Comparator.comparingLong((Entry e) -> e.added);
         if (row.descending)

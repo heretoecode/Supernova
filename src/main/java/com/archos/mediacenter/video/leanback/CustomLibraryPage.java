@@ -155,6 +155,16 @@ public final class CustomLibraryPage {
         return chosen.isEmpty() || PreviewGenres.parse(title).stream().anyMatch(chosen::contains);
     }
 
+    private boolean ofGenres(String title)
+    {
+        if (genres.isEmpty())
+        {
+            return true;
+        }
+        Set<String> available = PreviewGenres.parseJoined(title);
+        return allGenres ? available.containsAll(genres) : genres.stream().anyMatch(available::contains);
+    }
+
     private List<Entry> filter(Snapshot snapshot) {
         List<Entry> source = new ArrayList<>(), result = new ArrayList<>();
         Set<String> continuing = new java.util.HashSet<>();
@@ -165,10 +175,7 @@ public final class CustomLibraryPage {
         if (!type.equals("movies"))
             source.addAll(snapshot.shows);
         for (Entry entry : source) {
-            Set<String> available = PreviewGenres.parseJoined(entry.genres);
-            boolean match = genres.isEmpty()
-                || (allGenres ? available.containsAll(genres) : genres.stream().anyMatch(available::contains));
-            if (!match || !inYears(entry.year()) || !inLanguage(entry.language)
+            if (!ofGenres(entry.genres) || !inYears(entry.year()) || !inLanguage(entry.language)
                 || !fromStudio(entry.studio)
                 || !collection.isEmpty() && !collection.equals(entry.collection))
                 continue;
