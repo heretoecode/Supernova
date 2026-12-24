@@ -1,5 +1,48 @@
 # Supernova 0.161 release notes
 
+## 0.161.1 (code 1620) — in development
+
+64 faults fixed, the five deleting ones first. Proof in `DONE_CHECKLIST.md` › section 9; judgement calls in
+`JUDGEMENT_CALLS_0161_1.md`; what to look at in `WALKTHROUGH_0161_1.md`; what is left of the audit in
+`docs/0.160/DEEP_AUDIT.md`.
+
+**Deleting**
+- Only the show's own episodes are ever offered (R389), only a video's own subtitles go with it (R390), and a name with
+  `#`, `?` or `*` in it takes nothing else with it (R391, R392)
+- It never waits for a scan (R395). The empty folder goes too, on a server as well, and never a library folder (R396)
+- Clean Up clears what it says and no more (R397); the warning on Details reads as approved, with the earlier episodes
+  (R398); what the app says afterwards is what happened (R399); a deleted episode hands on to the next one (R400)
+
+**Files**
+- A server that is off isn't a wrong password, and SFTP links are followed (R393, R394)
+- Long folders and lists open quickly, and the remote stays where it was (R339, R341, R344, R345, R362, R379, R380)
+- A copy sent to another folder is moved, never copied twice (R351)
+
+**Home**
+- A film opened from the Shield's home screen opens its own page (R377)
+- Remove from library takes the episode, not its show, and every copy; every Undo notice waits for you (R374 to R376)
+- Quicker and lighter with a big library, and while it stands there (R340, R343, R346, R381 to R385)
+
+**Details**
+- Shows and seasons open on Episodes and follow what you watch; an episode's page has them too, also with its server off
+  (R358 to R360, R363 to R368, R370, R387, R388)
+- Play says how much is left (R373); the facts line and the episode's menu as approved (R401, R402)
+- Remove from library closes the page and has its Undo (R372); marking never waits for a scan (R403, R404)
+
+**Search and Fix match**
+- The remote goes to the results (R342). Fix match forgives a wrong letter, takes TVDB and Trakt numbers, and keeps users
+  and tags (R349, R350, R371)
+
+**Player**
+- A ring while the film waits; each stop is counted (R352, R353). Still watching? notices the remote (R355)
+- Every film lets go of what it used (R347, R348, R357)
+
+**Settings**
+- Backups from before 0.160.1 can be restored; Hide watched titles is really gone (R369, R386)
+- Signing out of OpenSubtitles ends the sign-in there (R354). After more than half an hour away you start on Home (R361)
+
+**Not built:** the folders of a connection as rows of their own in its form (R378, #212).
+
 ## 0.161 (code 1619) — signed 23 Dec 2026: seven new features
 
 Signed by run 51405579364 from conformance run 51394565167 (every test passed, lint and ratchets within their
