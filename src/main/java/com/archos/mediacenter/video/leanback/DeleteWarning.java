@@ -22,6 +22,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.browser.adapters.object.Video;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -57,6 +58,8 @@ final class DeleteWarning
         int season = -1;
         /** False for a video file in the show's folders that the library doesn't know (the "Not in library" pill). */
         boolean inLibrary = true;
+        /** As the library has it; null for a file it doesn't know. */
+        Video video;
         boolean ticked = true;
 
         File(Uri uri, String name, String facts, String place, long bytes)
@@ -266,8 +269,10 @@ final class DeleteWarning
         panel.addView(spaced(facts, 4));
         if (asked.earlier().isEmpty())
         {
-            panel.addView(spaced(small("Its own subtitle and .nfo files go with it; anything else in the folder stays.",
-                                       11.5f), 4));
+            TextView companions =
+                small("Its own subtitle and .nfo files go with it; anything else in the folder stays.", 11.5f);
+            companions.setTag("delete.companions");
+            panel.addView(spaced(companions, 4));
         }
     }
 
@@ -655,6 +660,7 @@ final class DeleteWarning
         row.setTag(tag);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setFocusable(true);
+        row.setFocusableInTouchMode(true);
         row.setClickable(true);
         row.setPadding(dp(ROW_PAD_DP), dp(5), dp(ROW_PAD_DP), dp(5));
         return row;

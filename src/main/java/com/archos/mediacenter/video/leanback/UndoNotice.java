@@ -89,8 +89,8 @@ public final class UndoNotice
         waitingSince = SystemClock.elapsedRealtime();
     }
 
-    /** From every page as it comes to the front. */
-    public static void arrived(Activity page)
+    /** From {@link PageInFront}. */
+    static void arrived(Activity page)
     {
         Consumer<Activity> notice = waiting;
         waiting = null;

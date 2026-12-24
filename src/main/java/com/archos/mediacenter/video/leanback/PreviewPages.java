@@ -2950,8 +2950,8 @@ public final class PreviewPages extends FrameLayout {
         else if (matchable != null)
             spec.fixMatch = () -> adapter.openFixMatch(matchable); // a pencil (owner, 21 Nov; home-v3/tv/10 B)
         spec.remove = () -> Removal.from(getContext(), e.media);
-        spec.delete = () -> LibraryActions.confirmDelete(getContext(), e.media, Removal.name(e.media),
-                                                         this::requestLibraryRefresh);
+        if (Deletion.possible(e.media))
+            spec.delete = () -> Deletion.of((Activity)getContext(), e.media, Removal.name(e.media));
         TagsList.into(getContext(), spec, Titles.of(e));
         spec.select = homeRow || spec.tags == null ? null : () -> selection.start(e);
         LibraryItemMenu.show(getContext(), anchor, spec);

@@ -1,12 +1,20 @@
 package com.archos.mediacenter.video.browser;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.net.Uri;
+import com.archos.mediacenter.video.browser.DeleteFailure.Reason;
+import com.archos.mediacenter.video.leanback.files.PlaceName;
+import com.jcraft.jsch.SftpException;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.net.ConnectException;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /** D6 (0.158.8): a failed delete keeps the server's real reason and the warning says it in plain words. */
@@ -14,67 +22,83 @@ import org.robolectric.annotation.Config;
 @Config(sdk = 30)
 public class DeleteFailureMessageTest
 {
-    /** Stands in for Sardine's exception: a WebDAV failure that carries the server's HTTP status. */
-    public static final class WebdavStatusException extends IOException
+    /** What the WebDAV library throws when the web server answers with this number. */
+    private static Exception status(int code) throws Exception
     {
-        private final int code;
-
-        WebdavStatusException(int code)
-        {
-            super("HTTP " + code);
-            this.code = code;
-        }
-
-        public int getStatusCode()
-        {
-            return code;
-        }
+        return (Exception) Class.forName("com.thegrizzlylabs.sardineandroid.impl.SardineException")
+            .getConstructor(String.class, int.class, String.class)
+            .newInstance("Unexpected response", code, "Fixture");
     }
 
-    private static IOException status(int code)
+    private static String words(DeleteFailure failure, String file, boolean several)
     {
-        return new WebdavStatusException(code);
+        return failure.words(new PlaceName(RuntimeEnvironment.getApplication()), Uri.parse(file), several);
     }
 
-    @Test public void aRefusedWebdavDeleteNamesTheServer()
+    private static String words(Exception failure, String file)
     {
-        Uri file = Uri.parse("webdavs://webdav.put.io/Shows/Example/S01E01.mkv");
-        Delete.recordFailure(file, status(403));
-        assertEquals("Put.io didn't allow this file to be deleted.", Delete.failureMessage(file));
+        return words(DeleteFailure.of(failure), file, false);
     }
 
-    @Test public void aServerThatDoesNotAllowDeleteSaysSo()
+    @Test public void aRefusedWebdavDeleteNamesTheServer() throws Exception
     {
-        Uri file = Uri.parse("webdav://media.example/Films/Long Film Name (2024).mkv");
-        Delete.recordFailure(file, status(405));
-        assertEquals("media.example doesn't allow deleting files over this connection.", Delete.failureMessage(file));
+        assertEquals("Put.io didn't allow this file to be deleted.",
+                     words(status(403), "webdavs://webdav.put.io/Shows/Example/S01E01.mkv"));
+    }
+
+    @Test public void aServerThatDoesNotAllowDeleteSaysSo() throws Exception
+    {
+        assertEquals("media.example doesn't allow deleting files over this connection.",
+                     words(status(405), "webdav://media.example/Films/Long Film Name (2024).mkv"));
+        assertEquals("media.example couldn't delete this file (error 500).",
+                     words(status(500), "webdav://media.example/Films/Long Film Name (2024).mkv"));
+    }
+
+    /** 0.161.1: it was "Couldn't reach …" over SFTP, though the server had answered. */
+    @Test public void aServerThatSaysNoWasReached()
+    {
+        Exception refused = new SftpException(3, "Permission denied");
+        assertEquals("server_refused", DeleteFailure.of(refused).name());
+        assertEquals("nas.example didn't allow this file to be deleted.",
+                     words(refused, "sftp://nas.example/Films/a.mkv"));
     }
 
     @Test public void aLostConnectionAsksToTryAgain()
     {
-        Uri file = Uri.parse("sftp://nas.example/Films/a.mkv");
-        Delete.recordFailure(file, new IOException("reset"));
         assertEquals("Couldn't reach nas.example to delete this file. Check the connection and try again.",
-                     Delete.failureMessage(file));
+                     words(new IOException("reset"), "sftp://nas.example/Films/a.mkv"));
     }
 
     @Test public void anUnknownFailureKeepsTheOldWords()
     {
-        assertEquals("Couldn't delete the file.", Delete.failureMessage(Uri.parse("smb://other.example/x.mkv")));
+        assertEquals("Couldn't delete the file.", words(new IllegalStateException("odd"), "smb://other.example/x.mkv"));
     }
 
     /** M2 (owner, 26 Nov 2026): "no such file" means already gone; a lost connection never does. */
-    @org.junit.Test
-    public void alreadyGoneOnlyWhenTheServerSaysNoSuchFile()
+    @Test public void alreadyGoneOnlyWhenTheServerSaysNoSuchFile()
     {
-        org.junit.Assert.assertTrue(Delete.alreadyGone(null));
-        org.junit.Assert.assertTrue(Delete.alreadyGone(new java.io.FileNotFoundException("/tv/MobLand/S02E09.mkv")));
-        org.junit.Assert.assertTrue(Delete.alreadyGone(new com.jcraft.jsch.SftpException(2, "No such file")));
-        org.junit.Assert.assertTrue(Delete.alreadyGone(new java.io.IOException("STATUS_OBJECT_NAME_NOT_FOUND")));
-        org.junit.Assert.assertFalse(Delete.alreadyGone(new java.net.ConnectException("Connection refused")));
-        org.junit.Assert.assertFalse(Delete.alreadyGone(new com.jcraft.jsch.SftpException(3, "Permission denied")));
-        org.junit.Assert.assertEquals(
-            "This file was already gone from seedbox.example, so it's been removed from your library.",
-            Delete.describe(android.net.Uri.parse("sftp://seedbox.example/tv/a.mkv"), Delete.REASON_MISSING, -1));
+        assertTrue(DeleteFailure.alreadyGone(null));
+        assertTrue(DeleteFailure.alreadyGone(new FileNotFoundException("/tv/MobLand/S02E09.mkv")));
+        assertTrue(DeleteFailure.alreadyGone(new SftpException(2, "No such file")));
+        assertTrue(DeleteFailure.alreadyGone(new IOException("STATUS_OBJECT_NAME_NOT_FOUND")));
+        assertFalse(DeleteFailure.alreadyGone(new ConnectException("Connection refused")));
+        assertFalse(DeleteFailure.alreadyGone(new SftpException(3, "Permission denied")));
+        assertEquals("This file was already gone from seedbox.example, so it's been removed from your library.",
+                     words(new DeleteFailure(Reason.GONE), "sftp://seedbox.example/tv/a.mkv", false));
+        assertEquals("These files were already gone from seedbox.example, so they've been removed from your library.",
+                     words(new DeleteFailure(Reason.GONE), "sftp://seedbox.example/tv/a.mkv", true));
+    }
+
+    /**
+     * P4 (owner, 27 Nov): Delete on a copy whose connection was removed said "Couldn't delete the file". It takes the
+     * copy out of the library and says why.
+     */
+    @Test public void aConnectionThatWasRemovedIsNamed()
+    {
+        DeleteFailure removed = new DeleteFailure(Reason.CONNECTION_REMOVED);
+        assertTrue(removed.leftTheLibrary());
+        assertEquals("The connection to fixture-server was removed, so this copy can't be reached. It's been removed"
+                         + " from your library.",
+                     words(removed, "sftp://fixture-server/tv/Show/S02E09.mkv", false));
     }
 }

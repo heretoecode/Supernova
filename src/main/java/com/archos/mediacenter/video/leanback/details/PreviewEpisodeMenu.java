@@ -2,11 +2,10 @@ package com.archos.mediacenter.video.leanback.details;
 
 import android.app.Activity;
 import android.app.Dialog;
-import android.net.Uri;
 import android.view.View;
 
-import com.archos.mediacenter.video.browser.Delete;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
+import com.archos.mediacenter.video.leanback.Deletion;
 import com.archos.mediacenter.video.leanback.LibraryActions;
 import com.archos.mediacenter.video.leanback.LibraryHealth;
 import com.archos.mediacenter.video.leanback.LibraryItemMenu;
@@ -24,13 +23,10 @@ import com.archos.mediaprovider.video.VideoStore;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
-import java.util.TreeSet;
 
 /**
  * An episode card on Details (owner, 18 Nov 2026; docs/0.158/OWNER_NOTES.md §2): OK plays it at once; long-press or
- * the Menu button opens the same menu as More, beside the card, as library posters do. Deleting an episode when
- * earlier episodes of the season are in the library asks first which to delete (RULES §23.5: Keep file first).
+ * the Menu button opens the same menu as More, beside the card, as library posters do.
  */
 final class PreviewEpisodeMenu {
     private PreviewEpisodeMenu() {
@@ -115,7 +111,7 @@ final class PreviewEpisodeMenu {
     }
 
     /** The episode's menu beside its card: Playback · Library · Files & Media, as More. */
-    static Dialog show(Activity activity, View card, Episode episode, List<Episode> season) {
+    static Dialog show(Activity activity, View card, Episode episode) {
         List<String> labels = new ArrayList<>();
         List<String> icons = new ArrayList<>();
         List<Runnable> commands = new ArrayList<>();
@@ -149,7 +145,8 @@ final class PreviewEpisodeMenu {
         add(labels, icons, commands, "— Files & Media", null, null);
         // R114 (owner, 12 Dec): Subtitles, the same panel as a film's More › Subtitles.
         add(labels, icons, commands, "Subtitles", "sub", () -> EpisodeSubtitles.show(activity, episode));
-        add(labels, icons, commands, "Delete episode", "delete", () -> delete(activity, episode, season));
+        if (Deletion.possible(episode))
+            add(labels, icons, commands, "Delete episode", "delete", () -> Deletion.onDetails(activity, episode));
         GuestNotice.lock(activity, labels, commands, "Fix match", "Remove from library", "Delete episode");
         return PreviewDialog.menu(activity, card, name(episode), labels.toArray(new String[0]),
                                   icons.toArray(new String[0]), -1, n -> {
@@ -168,176 +165,6 @@ final class PreviewEpisodeMenu {
     static String name(Episode episode) {
         String title = episode.getEpisodeName();
         return "Episode " + episode.getEpisodeNumber() + (title == null || title.isEmpty() ? "" : " · " + title);
-    }
-
-    /** The episodes of the same season, in the library, that come before this one. */
-    static List<Episode> earlier(Episode episode, List<Episode> season) {
-        List<Episode> out = new ArrayList<>();
-        for (Episode other : season)
-            if (other != null && other.getId() != episode.getId()
-                && other.getSeasonNumber() == episode.getSeasonNumber()
-                && other.getEpisodeNumber() < episode.getEpisodeNumber() && other.getFileUri() != null)
-                out.add(other);
-        out.sort((a, b) -> Integer.compare(a.getEpisodeNumber(), b.getEpisodeNumber()));
-        return out;
-    }
-
-    /** "1 and 2", "1, 2 and 3". */
-    static String numbers(List<Episode> episodes) {
-        StringBuilder out = new StringBuilder();
-        for (int i = 0; i < episodes.size(); i++) {
-            if (i > 0)
-                out.append(i == episodes.size() - 1 ? " and " : ", ");
-            out.append(episodes.get(i).getEpisodeNumber());
-        }
-        return out.toString();
-    }
-
-    private static final String[] COUNTS = {"", "one", "both", "all three", "all four", "all five", "all six",
-                                            "all seven", "all eight", "all nine", "all ten"};
-
-    /** "Delete both", "Delete all three" … "Delete all 14". */
-    static String deleteAll(int count) {
-        return "Delete " + (count < COUNTS.length ? COUNTS[count] : "all " + count);
-    }
-
-    /**
-     * Delete episode: one warning. With earlier episodes of the season in the library it says so and offers
-     * Keep file · Delete episode N only · Delete all · Choose…; nothing earlier goes without that step.
-     */
-    static void delete(Activity activity, Episode episode, List<Episode> season) {
-        List<Episode> earlier = earlier(episode, season);
-        if (earlier.isEmpty()) {
-            // P21 (owner, 27 Nov): every delete opens the one delete warning (LIBRARY.md › Delete warnings), never
-            // the old centred warning.
-            LibraryActions.confirmDelete(activity, episode, name(episode), () -> refresh(activity));
-            return;
-        }
-        List<Episode> all = new ArrayList<>(earlier);
-        all.add(episode);
-        String message = "You also have episode" + (earlier.size() > 1 ? "s " : " ") + numbers(earlier)
-            + " of this season. The files are deleted from their drive or server. This can't be undone.";
-        String[] choices = {"Keep file", "Delete episode " + episode.getEpisodeNumber() + " only",
-                            deleteAll(all.size()), "Choose…"};
-        Dialog dialog = PreviewDialog.message(activity, "Delete " + name(episode) + "?", message, false, choices, 0,
-                                              index -> {
-                                                  if (index == 1)
-                                                      LibraryActions.confirmDelete(activity, episode, name(episode),
-                                                                                   () -> refresh(activity));
-                                                  else if (index == 2)
-                                                      deleteFiles(activity, all);
-                                                  else if (index == 3)
-                                                      choose(activity, episode, all);
-                                              });
-        for (int i : new int[] {1, 2}) {
-            android.widget.TextView remove =
-                dialog.findViewById(android.R.id.content).findViewWithTag("semantic:dialog.action." + i);
-            if (remove != null)
-                remove.setTextColor(com.archos.mediacenter.video.leanback.SupernovaStyle.destructiveContent());
-        }
-    }
-
-    /** Choose…: the shared choice list with ticks, Select all at its top, then the same warning for what's ticked. */
-    static Dialog choose(Activity activity, Episode episode, List<Episode> all) {
-        String[] labels = new String[all.size() + 2];
-        labels[0] = "Select all";
-        for (int i = 0; i < all.size(); i++)
-            labels[i + 1] = name(all.get(i));
-        labels[labels.length - 1] = "Done";
-        Set<Integer> ticked = new TreeSet<>();
-        ticked.add(all.size());
-        Dialog[] shown = new Dialog[1];
-        shown[0] = PreviewDialog.choose(activity, "Choose episodes", labels, 1, ticked, false, index -> {
-            if (index == labels.length - 1) {
-                shown[0].dismiss();
-                List<Episode> chosen = new ArrayList<>();
-                for (int i : ticked)
-                    chosen.add(all.get(i - 1));
-                if (!chosen.isEmpty())
-                    confirmChosen(activity, chosen);
-                return;
-            }
-            if (index == 0) {
-                boolean every = ticked.size() == all.size();
-                ticked.clear();
-                if (!every)
-                    for (int i = 1; i <= all.size(); i++)
-                        ticked.add(i);
-            } else if (!ticked.remove(index))
-                ticked.add(index);
-            for (int i = 0; i < labels.length - 1; i++) {
-                View check = shown[0].findViewById(android.R.id.content).findViewWithTag("preview-check:" + i);
-                if (check != null)
-                    check.setVisibility(i == 0 ? (ticked.size() == all.size() ? View.VISIBLE : View.INVISIBLE)
-                                               : ticked.contains(i) ? View.VISIBLE : View.INVISIBLE);
-            }
-        });
-        return shown[0];
-    }
-
-    private static void confirmChosen(Activity activity, List<Episode> chosen) {
-        String title = chosen.size() == 1 ? "Delete " + name(chosen.get(0)) + "?"
-                                          : "Delete episodes " + numbers(chosen) + "?";
-        warn(activity, title, chosen);
-    }
-
-    /**
-     * P21 (owner, 27 Nov): several episodes or a season open the one delete warning too (LIBRARY.md › Delete
-     * warnings): every file listed with its size and where it lives, Keep focused first.
-     */
-    static void warn(Activity activity, String title, List<Episode> episodes) {
-        List<com.archos.mediacenter.video.leanback.DeleteWarning.File> files = new ArrayList<>();
-        for (Episode e : episodes)
-            if (e.getFileUri() != null)
-                files.add(new com.archos.mediacenter.video.leanback.DeleteWarning.File(
-                    e.getFileUri(), e.getFileUri().getLastPathSegment(), "", Delete.serverName(e.getFileUri()),
-                    e.getSize()));
-        if (files.isEmpty())
-            return;
-        com.archos.mediacenter.video.leanback.DeleteWarning.show(activity, title, false, files, false,
-            (chosen, history, fromTrakt, emptyFolder) -> {
-                List<Episode> picked = new ArrayList<>();
-                for (Episode e : episodes)
-                    if (e.getFileUri() != null && chosen.contains(e.getFileUri()))
-                        picked.add(e);
-                deleteFiles(activity, picked);
-            });
-    }
-
-    /** R4: Delete season, with the delete warning (Keep files first). */
-    static void deleteSeason(Activity activity, int season, List<Episode> episodes) {
-        String what = season == 0 ? "the specials" : "season " + season;
-        warn(activity, "Delete " + what + "?", episodes);
-    }
-
-    private static void deleteFiles(Activity activity, List<Episode> episodes) {
-        List<Uri> files = new ArrayList<>();
-        for (Episode e : episodes)
-            if (e.getFileUri() != null)
-                files.add(e.getFileUri());
-        if (files.isEmpty())
-            return;
-        Delete delete = new Delete(new Delete.DeleteListener() {
-            public void onVideoFileRemoved(Uri videoFile, boolean askForFolderRemoval, Uri folderToDelete) {
-                refresh(activity);
-            }
-
-            public void onDeleteVideoFailed(Uri videoFile) {
-                com.archos.mediacenter.video.leanback.PreviewNotice.show(activity, Delete.failureMessage(videoFile),
-                                                                         true);
-            }
-
-            public void onFolderRemoved(Uri folder) {
-            }
-
-            public void onDeleteSuccess() {
-                refresh(activity);
-            }
-        }, activity);
-        if (files.size() == 1)
-            delete.startDeleteProcess(files.get(0));
-        else
-            delete.startMultipleDeleteProcess(files);
     }
 
     private static void refresh(Activity activity) {

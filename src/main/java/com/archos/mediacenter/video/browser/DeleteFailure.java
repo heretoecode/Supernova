@@ -54,6 +54,12 @@ public final class DeleteFailure
         this.failureClass = failureClass;
     }
 
+    /** Said where this file can't be deleted whatever is answered. */
+    public static String never(PlaceName places, Uri file)
+    {
+        return new DeleteFailure(Reason.NEVER).words(places, file, false);
+    }
+
     static DeleteFailure of(Throwable failure)
     {
         return new DeleteFailure(meant(failure), ServerAnswer.httpStatus(failure), failure.getClass().getSimpleName());

@@ -6,20 +6,17 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
-import android.content.ContentProvider;
-import android.content.ContentValues;
-import android.database.Cursor;
 import android.net.Uri;
 
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.localstorage.JavaFile2;
+import com.archos.mediacenter.video.leanback.DeviceFiles;
 
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
-import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -30,7 +27,10 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
-/** What may go from a connection once a copy is checked, and what never does (TRANSFERS.md, Behaviour). */
+/**
+ * What may go from a connection once a copy is checked, and what never does (TRANSFERS.md, Behaviour). A file of this
+ * device stands in for one on a connection.
+ */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 30, application = Application.class)
 public final class NetworkFileTest
@@ -42,43 +42,9 @@ public final class NetworkFileTest
     private File copy;
     private Transfer transfer;
 
-    /** Android's own list of media, empty: a file here stands in for one on a connection, which it never holds. */
-    public static final class NoMedia extends ContentProvider
-    {
-        @Override public boolean onCreate()
-        {
-            return true;
-        }
-
-        @Override public Cursor query(Uri uri, String[] columns, String where, String[] values, String order)
-        {
-            return null;
-        }
-
-        @Override public String getType(Uri uri)
-        {
-            return null;
-        }
-
-        @Override public Uri insert(Uri uri, ContentValues values)
-        {
-            return null;
-        }
-
-        @Override public int delete(Uri uri, String where, String[] values)
-        {
-            return 0;
-        }
-
-        @Override public int update(Uri uri, ContentValues change, String where, String[] values)
-        {
-            return 0;
-        }
-    }
-
     @Before public void aFinishedCopy() throws IOException
     {
-        Robolectric.setupContentProvider(NoMedia.class, "media");
+        DeviceFiles.ready();
         there = folder.newFolder("nas");
         here = folder.newFolder("Movies");
         film = write(new File(there, "The Salt Road.mkv"), 1000);
@@ -103,8 +69,7 @@ public final class NetworkFileTest
         {
             beside.add(new JavaFile2(file));
         }
-        return new NetworkFile(RuntimeEnvironment.getApplication(), new JavaFile2(film),
-                               NetworkFile.subtitles(film.getName(), beside));
+        return new NetworkFile(RuntimeEnvironment.getApplication(), new JavaFile2(film), beside);
     }
 
     @Test public void theVeryFileThatWasCopiedGoesWithItsSubtitles() throws Exception
@@ -117,6 +82,17 @@ public final class NetworkFileTest
         assertFalse("its subtitles went with it", subtitles.exists());
         assertTrue("another film stays", other.exists());
         assertEquals(20, new File(here, "The Salt Road (2).en.srt").length());
+    }
+
+    /** 0.161.1 (R390): the longer cut's subtitles begin with this film's name too, and went with it. */
+    @Test public void anotherVideosSubtitlesStay() throws Exception
+    {
+        write(new File(there, "The Salt Road.Extended.mkv"), 30);
+        File others = write(new File(there, "The Salt Road.Extended.en.srt"), 20);
+        assertTrue(found().bringCompanions(copy));
+        assertTrue(found().remove(transfer, copy));
+        assertFalse(film.exists());
+        assertTrue(others.exists());
     }
 
     @Test public void aFileThatWasReplacedSinceStays() throws Exception

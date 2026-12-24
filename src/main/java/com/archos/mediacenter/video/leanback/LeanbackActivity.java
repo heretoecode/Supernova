@@ -57,7 +57,7 @@ public abstract class LeanbackActivity extends FragmentActivity {
     public void onResume(){
         super.onResume();
         traktSignedOut.listen();
-        UndoNotice.arrived(this);
+        PageInFront.arrived(this);
     }
 
     @Override

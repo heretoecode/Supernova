@@ -333,20 +333,13 @@ public class Video extends Base implements Serializable {
     }
 
     /**
-     * Return true if the video location supports deleting files.
-     * Basically it returns false for UPnP only.
-     * CAUTION: it does not check write permission, i.e. it will return true for
-     * all SMB and/or FTP, even if the delete fails after due to missing write permission
-     * @return
+     * Whether files can be deleted over this kind of connection at all: not on a media server or a web address.
+     * Whether this one may be, only the attempt tells: the server can still say no.
      */
     public boolean locationSupportsDelete() {
-        Uri fileUri = getFileUri();
-        if (fileUri == null)
-            return false;
-        if ("upnp".equals(fileUri.getScheme())) {
-            return false;
-        }
-        return true;
+        Uri file = getFileUri();
+        String scheme = file == null ? "upnp" : String.valueOf(file.getScheme()).toLowerCase(java.util.Locale.ROOT);
+        return !java.util.Arrays.asList("upnp", "http", "https").contains(scheme);
     }
 
     /**

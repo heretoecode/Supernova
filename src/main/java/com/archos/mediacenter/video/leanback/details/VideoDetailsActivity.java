@@ -26,14 +26,17 @@ import android.widget.ImageView;
 import androidx.fragment.app.Fragment;
 
 import com.archos.mediacenter.video.R;
+import com.archos.mediacenter.video.leanback.Deletion;
 import com.archos.mediacenter.video.leanback.LeanbackActivity;
 import com.archos.mediacenter.video.leanback.PageBack;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Set;
+
 /** Hosts the video Details page and handles playback navigation. */
-public class VideoDetailsActivity extends LeanbackActivity {
+public class VideoDetailsActivity extends LeanbackActivity implements Deletion.TitlePage {
 
     private static final Logger log = LoggerFactory.getLogger(VideoDetailsActivity.class);
 
@@ -70,8 +73,8 @@ public class VideoDetailsActivity extends LeanbackActivity {
 
         setContentView(R.layout.androidtv_details_activity);
         PageBack.ask(this, () -> {
-            Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.main_browse_fragment);
-            return fragment instanceof VideoDetailsFragment && ((VideoDetailsFragment) fragment).back();
+            VideoDetailsFragment page = page();
+            return page != null && page.back();
         });
 
         ImageView backdropView = findViewById(R.id.details_backdrop);
@@ -95,6 +98,17 @@ public class VideoDetailsActivity extends LeanbackActivity {
                 }
             }
         }
+    }
+
+    private VideoDetailsFragment page() {
+        Fragment page = getSupportFragmentManager().findFragmentById(R.id.main_browse_fragment);
+        return page instanceof VideoDetailsFragment ? (VideoDetailsFragment) page : null;
+    }
+
+    @Override
+    public boolean goesWith(Set<Long> files) {
+        VideoDetailsFragment page = page();
+        return page != null && page.goesWith(files);
     }
 
     @Override

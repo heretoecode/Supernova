@@ -112,18 +112,6 @@ public class SubtitleManager {
             return ((mFile.getName().endsWith(other.mFile.getName())) && (mFile.length() == other.mFile.length()));
         }
     }
-    public static void deleteAssociatedSubs(Uri fileUri, Context context) {
-        if (log.isDebugEnabled()) log.debug("deleteAssociatedSubs: {}", fileUri.toString());
-        try {
-            List<MetaFile2> subs = getSubtitleList(fileUri);
-            for(MetaFile2 sub : subs){
-                sub.getFileEditorInstance(context).delete();
-            }
-        } catch (Exception e) {
-            log.error("deleteAssociatedSubs: caught Exception", e);
-        }
-
-    }
 
     public interface Listener{
         void onAbort();

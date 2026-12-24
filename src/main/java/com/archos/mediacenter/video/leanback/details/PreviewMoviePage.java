@@ -3444,14 +3444,11 @@ public final class PreviewMoviePage extends ScrollView {
             moreItem(labels, icons, commands, TagsList.row(getContext(), "For the whole show"), TagsList.ICON,
                      TagsList.opener(getContext(), title));
         }
-        if (!listed.isEmpty() && getContext() instanceof Activity) {
-            // Every file of it, second copies too: the warning lists what goes (LIBRARY.md › Delete warnings).
-            List<Episode> files = new ArrayList<>();
-            for (Episode episode : listed)
-                files.addAll(copiesOf(episode));
+        if (!listed.isEmpty() && series != null) {
+            long shown = series.getTvshowId();
             moreItem(labels, icons, commands, "— Files & Media", null, null);
             moreItem(labels, icons, commands, "Delete season", "delete",
-                     () -> PreviewEpisodeMenu.deleteSeason((Activity)getContext(), number, files));
+                     () -> Deletion.ofSeason((Activity)getContext(), shown, number, seasonName(number)));
         }
         if (labels.isEmpty())
             return;
@@ -3555,12 +3552,9 @@ public final class PreviewMoviePage extends ScrollView {
         moreItem(labels, icons, commands, "Artwork", "appearance", artworkPanel);
         moreItem(labels, icons, commands, "Full description", "synopsis", this::fullDescription);
         if (delete != null && movie != null) {
-            // The approved delete warning (DETAILS.md tv/21; LIBRARY.md): versions, Clean Up, Keep file first.
-            moreItem(labels, icons, commands, "Delete file", "delete", () -> LibraryActions.confirmDelete(
-                getContext(), movie, movie.getName() == null ? "" : movie.getName(), () -> {
-                    if (getContext() instanceof Activity && !((Activity)getContext()).isFinishing())
-                        ((Activity)getContext()).finish();
-                }));
+            // The approved delete warning (DETAILS.md tv/21, tv/28; LIBRARY.md): versions, Clean Up, Keep file first.
+            moreItem(labels, icons, commands, "Delete file", "delete",
+                     () -> Deletion.onDetails((Activity)getContext(), movie));
         }
         String tmdb = tmdbPage();
         if (tmdb != null) {
