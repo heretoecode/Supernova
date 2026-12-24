@@ -8,6 +8,18 @@ Gathered 4 Nov 2026 from this session and the older registers (`docs/Future Deve
 `docs/archive/early-planning/project-decisions/POST_0139_NON_MAINTENANCE_FEATURE_BACKLOG.md`, `docs/design/CODEX_WORK_QUEUE_2026-10-27.md`).
 Items already built or scheduled are left out (see the bottom of this file).
 
+## Telling NOVA about faults in its code (owner, 24 Dec 2026) — parked until the deep audit ends
+
+Several deep-audit faults sit in code Supernova inherited from NOVA Video Player, not code written here: deleting a
+video takes other videos' subtitles (R390, #224), `#` or `?` in a name deleting a folder beside it (R391, #225), `*`
+and `?` as wildcards over the older SFTP method (R392, #226), and probably the scanner deleting a `poster.jpg` beside a
+film (R405, #239). The usual open-source courtesy is to report such faults upstream (an issue with what happens and how
+to reproduce it, perhaps with the fix).
+**When the audit is done:** Claude lists every finding in NOVA-origin code; the next NOVA catch-up checks each against
+NOVA's current code (it may be fixed there, or the fault may be in Supernova's own changes); Claude drafts one short
+report per fault, with made-up names and nothing from the owner's setup. Reports would go from the owner's GitHub
+account, so **the owner decides which to send**; Claude posts nothing upstream itself.
+
 ## Saved passwords (R194, checked 15 Dec 2026) — fix in 0.159.1 (owner approved)
 - SMB / FTP / SFTP passwords live in `credentials_db` (NetworkCredentialsDatabase, from NOVA's FileCoreLibrary),
   scrambled with Blowfish and a fixed key that is printed in NOVA's public source: anyone with the file can read

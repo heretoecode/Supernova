@@ -404,6 +404,9 @@ Ideas kept for later (details in `docs/REVISIT_LATER.md`). "Park that" adds here
 - Jellyfin and the *arr apps: delete through Sonarr / Radarr, watched state with Jellyfin (30 Nov; low priority)
 - **[Drawn 23 Dec, waiting for the owner's look: `proposals/ai-picks-v1`]** From the AI lists: Surprise me and Something for Tonight rows; "What did they say?"; Worth upgrading (Library Care, via Radarr/Sonarr); Playing at its best panel. (Gentler HDR subtitles is F15 below.)
 - **[Drawn 22 Dec, waiting for the owner's look: `design/FINER_SETTINGS.md`, F1–F25]** Finer settings, compared with Plozz, Infuse, Kodi and Just Player
+- **Telling NOVA about faults in its code** (owner, 24 Dec; after the deep audit): list the audit's faults that sit in
+  code inherited from NOVA (e.g. R390, R391, R392, probably R405), check each against NOVA's current code, draft a
+  plain report per fault; the owner decides which to send (`REVISIT_LATER.md`)
 
 ### Planned
 
