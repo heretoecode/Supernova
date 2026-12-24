@@ -213,10 +213,12 @@ def main():
         print(shell("cmd connectivity airplane-mode enable; svc wifi disable; svc data disable"), flush=True)
     remote.open_app()
     time.sleep(8)
+    print("Everything gathered for a backup:", remote.job("gather", limit=300), flush=True)
     explorer = Explorer(arguments.out, arguments.offline)
     try:
         explorer.go()
     finally:
+        print("And again:", remote.job("gather", limit=300), flush=True)
         if arguments.offline:
             shell("cmd connectivity airplane-mode disable; svc wifi enable; svc data enable")
         report = {"opened": explorer.opened, "problems": explorer.problems,

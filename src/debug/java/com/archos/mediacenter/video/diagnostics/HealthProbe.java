@@ -206,6 +206,8 @@ public final class HealthProbe extends BroadcastReceiver
             case "report":
                 // After a long walk it takes longer than a broadcast may
                 return HealthSetUp.start(ask, () -> report(context));
+            case "gather":
+                return HealthSetUp.start(ask, () -> HealthSetUp.gather(context));
             case "check":
                 return HealthSetUp.start(ask, () -> HealthSetUp.check(context));
             case "recent":
