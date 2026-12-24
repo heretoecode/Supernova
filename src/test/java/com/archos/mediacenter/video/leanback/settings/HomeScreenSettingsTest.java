@@ -256,6 +256,17 @@ public final class HomeScreenSettingsTest
         assertTrue(chosen().contains("watchnext"));
     }
 
+    /** A page that is about to be drawn holds back whatever comes after it, and it is only drawn once time goes on. */
+    @Test
+    public void anUpdateEndsAlsoWhileThePageIsAboutToBeDrawn() throws Exception
+    {
+        settings();
+        fragment.requireView().requestLayout();
+        HomeScreen.settingChanged(app);
+        Thread.sleep(500);
+        FakeHomeScreen.quiet();
+    }
+
     @Test
     public void aNoTurnsTheSwitchOffAgainAndSaysWhy() throws Exception
     {
