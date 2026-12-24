@@ -100,6 +100,10 @@ class Explorer(walking.Walk):
         self.steps = []
         for press_back in (True, True, True, True, False):
             now = state()
+            if remote.front() == before and now.get("windows") != page and same(at, spot(now)):
+                # Back already, with the page it came from still being put away
+                time.sleep(3)
+                now = state()
             here = now.get("windows") == page and remote.front() == before
             if here and same(at, spot(now)):
                 return True
