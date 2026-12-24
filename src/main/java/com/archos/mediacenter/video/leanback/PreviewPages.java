@@ -494,17 +494,20 @@ public final class PreviewPages extends FrameLayout {
         return null;
     }
 
+    /** Where the title the remote was on stands now; where it stood, once it has gone. */
+    private int positionOf(FocusAnchor anchor) {
+        if (anchor == null)
+            return 0;
+        for (int i = 0; i < cells.size(); i++)
+            if (cellKey(cells.get(i)).equals(anchor.cell))
+                return i;
+        return Math.min(anchor.position, Math.max(0, cells.size() - 1));
+    }
+
     private void restoreFocus() {
         final int generation = ++focusGeneration;
         final FocusAnchor anchor = anchors[tab];
-        int position = anchor == null ? 0 : Math.min(anchor.position, Math.max(0, cells.size() - 1));
-        if (anchor != null)
-            for (int i = 0; i < cells.size(); i++)
-                if (cellKey(cells.get(i)).equals(anchor.cell)) {
-                    position = i;
-                    break;
-                }
-        final int target = position;
+        final int target = positionOf(anchor);
         if (layout.findViewByPosition(target) == null) {
             // Custom Library enters before its first layout. Focusing Filters (row 1)
             // must not replace the pending scroll-to-top with scroll-to-row-1,
@@ -2182,6 +2185,9 @@ public final class PreviewPages extends FrameLayout {
                        old.mark != cells.get(match).mark || change.swaps(focusedPosition);
             if (preserve)
                 holdFocus();
+        } else if (restoringFocus && anchors[tab] != null && hasFocus()) {
+            // The remote is still on its way back to its title from the change before this one (R435)
+            preserve = true;
         }
         int[] changes = new int[4];
         AdapterListUpdateCallback updates =

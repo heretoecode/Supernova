@@ -18,6 +18,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
@@ -30,6 +31,7 @@ import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.shadows.ShadowChoreographer;
 import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -170,6 +172,12 @@ public final class PeopleScreen
         }, () -> false);
         host.get().setContentView(shown);
         settle();
+    }
+
+    /** The library has been read again, as after each stretch of a scan; the page has not come to rest yet. */
+    public void library(Snapshot now)
+    {
+        pages.setSnapshot(now);
     }
 
     public Activity activity()
@@ -460,6 +468,42 @@ public final class PeopleScreen
         window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
         window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
         settle();
+    }
+
+    /** Down at once, whatever the page is doing: what nobody takes moves the focus, as Android does it. */
+    public void down()
+    {
+        View window = layers().get(0);
+        if (window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN)))
+        {
+            return;
+        }
+        View focus = window.findFocus();
+        View next = focus == null ? null : focus.focusSearch(View.FOCUS_DOWN);
+        if (next != null && next != focus)
+        {
+            next.requestFocus(View.FOCUS_DOWN);
+        }
+        else if (focus == null)
+        {
+            window.requestFocus(View.FOCUS_DOWN);
+        }
+    }
+
+    /** Another page covers this one, whose window Android then neither lays out nor draws; or it is in front again. */
+    public void behind(boolean covered)
+    {
+        Object window = ReflectionHelpers.getField(activity().getWindow().getDecorView(), "mAttachInfo");
+        if (covered)
+        {
+            host.windowFocusChanged(false).pause();
+        }
+        ReflectionHelpers.setField(window, "mWindowVisibility", covered ? View.INVISIBLE : View.VISIBLE);
+        ((RecyclerView) ReflectionHelpers.getField(pages, "list")).suppressLayout(covered);
+        if (!covered)
+        {
+            host.resume().windowFocusChanged(true);
+        }
     }
 
     public void back()

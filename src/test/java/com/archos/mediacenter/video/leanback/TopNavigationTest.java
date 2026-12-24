@@ -274,6 +274,33 @@ public class TopNavigationTest {
     }
 
     /** Owner, 21 Nov: Home drops its grey open-page box the moment focus lands on Movies; a tool keeps it. */
+    /** R435: the card under the remote goes, as when a scan redraws the page. */
+    @Test
+    public void whatHadTheRemoteGoesAndItStaysOnThePage() {
+        var host = Robolectric.buildActivity(Host.class).setup().visible();
+        try {
+            FrameLayout page = new FrameLayout(host.get());
+            Button card = new Button(host.get());
+            Button other = new Button(host.get());
+            card.setFocusableInTouchMode(true);
+            other.setFocusableInTouchMode(true);
+            page.addView(card, new FrameLayout.LayoutParams(200, 200));
+            page.addView(other, new FrameLayout.LayoutParams(200, 200));
+            TopNavigation nav = new TopNavigation(host.get(), page, index -> {
+            }, () -> false);
+            host.get().setContentView(nav);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(card.requestFocus());
+            page.removeView(card);
+            assertTrue("on " + nav.findFocus(), other.isFocused());
+            assertTrue(nav.focusNavigation());
+            page.removeView(other);
+            assertTrue("in the bar, where it was", nav.findFocus().getTag().toString().startsWith("semantic:topnav"));
+        } finally {
+            host.pause().stop().destroy();
+        }
+    }
+
     @Test
     public void theOldPageLosesItsGreyBoxAtOnceButKeepsItBesideATool() {
         var host = Robolectric.buildActivity(Host.class).setup().visible();

@@ -735,13 +735,22 @@ public final class TopNavigation extends LinearLayout {
         }
     }
 
+    /** The remote was last on the page, not in the bar. */
+    private boolean wasOnPage;
+
+    @Override
+    public void requestChildFocus(View child, View focused) {
+        wasOnPage = child == stage;
+        super.requestChildFocus(child, focused);
+    }
+
     /**
-     * What had the remote has gone, and Android looks for somewhere to put it: on a page opened from another that is
-     * the page, never the bar unasked (R358).
+     * What had the remote has gone, and Android looks for somewhere to put it: if that was on the page, or the page was
+     * opened from another, it is the page, never the bar unasked (R358, R435).
      */
     @Override
     protected boolean onRequestFocusInDescendants(int direction, Rect from) {
-        if (followsOrigin && from == null && stage.requestFocus(direction))
+        if ((followsOrigin || wasOnPage) && from == null && stage.requestFocus(direction))
             return true;
         return super.onRequestFocusInDescendants(direction, from);
     }
