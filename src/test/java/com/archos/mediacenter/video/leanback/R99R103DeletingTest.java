@@ -73,7 +73,7 @@ public class R99R103DeletingTest
             DeleteWarning.File file = new DeleteWarning.File(Uri.parse("smb://home-server/TV/" + name), name,
                                                              "1080p · 5.1 · HEVC", "Home server", 2_100_000_000L);
             file.season = season;
-            file.episode = LibraryActions.episodeLine(season, i, i == 3 ? "" : "The Long Tide, part " + i, name);
+            file.episode = Deletion.episodeLine(season, i, i == 3 ? "" : "The Long Tide, part " + i, name);
             file.inLibrary = i != 4;
             files.add(file);
         }
@@ -85,8 +85,10 @@ public class R99R103DeletingTest
         FrameLayout page = new FrameLayout(host.get());
         page.setBackgroundColor(0xFF16181C);
         host.get().setContentView(page);
-        DeleteWarning.show(host.get(), "Greenwood", true, episodes(count), true, (files, history, trakt, folder) -> {
-        });
+        DeleteWarning.show(host.get(),
+                           new DeleteWarning.Question("Greenwood", true, episodes(count), List.of(), true, true),
+                           answer -> {
+                           });
         Review0158Fixture.settle(page);
         Dialog dialog = ShadowDialog.getLatestDialog();
         View root = dialog.getWindow().getDecorView();
@@ -159,23 +161,17 @@ public class R99R103DeletingTest
     public void r99EpisodesWithoutANameReadEpisodeAndTheirNumber()
     {
         assertEquals("S2026 E1202 · Episode 1202",
-                     LibraryActions.episodeLine(2026, 1202, "Match of the Day 1964 S2026E1202",
-                                                "Match of the Day 1964 S2026E1202.mkv"));
-        assertEquals("S2026 E1202 · Episode 1202", LibraryActions.episodeLine(2026, 1202, "", "x.mkv"));
-        assertEquals("S1 E2 · The Long Tide", LibraryActions.episodeLine(1, 2, "The Long Tide", "x.mkv"));
-        assertEquals(2026, LibraryActions.seasonOf("Match of the Day 1964 S2026E1202.mkv"));
-        assertEquals(1202, LibraryActions.episodeOf("Match of the Day 1964 S2026E1202.mkv"));
-        assertEquals(2, LibraryActions.seasonOf("Show.s02e05.1080p.mkv"));
-        assertEquals(-1, LibraryActions.episodeOf("Show.Special.mkv"));
+                     Deletion.episodeLine(2026, 1202, "Match of the Day 1964 S2026E1202",
+                                          "Match of the Day 1964 S2026E1202.mkv"));
+        assertEquals("S2026 E1202 · Episode 1202", Deletion.episodeLine(2026, 1202, "", "x.mkv"));
+        assertEquals("S1 E2 · The Long Tide", Deletion.episodeLine(1, 2, "The Long Tide", "x.mkv"));
     }
 
     @Test
     public void r100TheNoticesSayWhatHappens()
     {
-        assertEquals("Deleting Match of the Day · 2 files", LibraryActions.deletingWords("Match of the Day", 2));
-        assertEquals("Deleting Anora · 1 file", LibraryActions.deletingWords("Anora", 1));
-        assertEquals("Pilot.mkv: Home server didn't delete this file.",
-                     LibraryActions.failedWords("Pilot.mkv", "Home server didn't delete this file."));
+        assertEquals("Deleting Match of the Day · 2 files", Deletion.deletingWords("Match of the Day", 2));
+        assertEquals("Deleting Anora · 1 file", Deletion.deletingWords("Anora", 1));
     }
 
     /** The title is left out of every page from the moment it is asked to go, whatever the page last read. */

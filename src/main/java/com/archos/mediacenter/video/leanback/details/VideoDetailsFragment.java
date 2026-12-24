@@ -26,6 +26,7 @@ import android.widget.FrameLayout;
 import com.archos.mediacenter.video.data.LibraryRowsLoader;
 import com.archos.mediacenter.video.data.LibraryRows;
 import com.archos.mediacenter.video.data.LibraryRead;
+import com.archos.mediacenter.video.leanback.Deletion;
 import com.archos.mediacenter.video.leanback.PreviewArtworkPicker;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
@@ -65,7 +66,6 @@ import java.io.File;
 import java.util.Locale;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
@@ -90,11 +90,9 @@ import androidx.loader.content.Loader;
 import androidx.palette.graphics.Palette;
 import androidx.preference.PreferenceManager;
 
-import com.archos.environment.ArchosFeatures;
 import com.archos.environment.ArchosUtils;
 import com.archos.environment.NetworkState;
 import com.archos.filecorelibrary.FileUtils;
-import com.archos.filecorelibrary.FileUtilsQ;
 import com.archos.filecorelibrary.NetworkInitialization;
 import com.archos.mediacenter.filecoreextension.UriUtils;
 import com.archos.mediacenter.utils.trakt.TraktService;
@@ -103,9 +101,7 @@ import com.archos.mediacenter.utils.videodb.XmlDb;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.utils.LibrarySortPreferences;
-import com.archos.mediacenter.video.browser.BootupRecommandationService;
 import com.archos.mediacenter.video.browser.BrowserByIndexedVideos.lists.ListDialog;
-import com.archos.mediacenter.video.browser.Delete;
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
@@ -118,7 +114,6 @@ import com.archos.mediacenter.video.leanback.CompatibleCursorMapperConverter;
 import com.archos.mediacenter.video.leanback.DetailsBackdropController;
 import com.archos.mediacenter.video.leanback.adapter.object.WebPageLink;
 import com.archos.mediacenter.video.leanback.files.PlaceName;
-import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.overlay.Overlay;
 import com.archos.mediacenter.video.leanback.presenter.PresenterUtils;
 import com.archos.mediacenter.video.leanback.presenter.ScraperImageBackdropPresenter;
@@ -142,7 +137,6 @@ import com.archos.mediacenter.video.utils.ThemeManager;
 import com.archos.mediacenter.video.utils.WebUtils;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediaprovider.video.VideoStoreImportImpl;
-import com.archos.mediaprovider.video.VideoStoreInternal;
 import com.archos.mediascraper.BaseTags;
 import com.archos.mediascraper.EpisodeTags;
 import com.archos.mediascraper.MovieTags;
@@ -160,12 +154,12 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -1192,6 +1186,8 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         if (getActivity() == null)
             return;
         traceDetails("details-loader-finished");
+        if (cursor.getCount() < 1 && goesOnWithoutItsFile())
+            return;
         long start = System.currentTimeMillis();
         Video oldVideoObject = mVideo;
         List<Video> oldVideoList = new ArrayList<>(mVideoList);
@@ -1300,6 +1296,32 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         }
 
         giveOldVideo = true;
+    }
+
+    /**
+     * The library no longer has the file this page is about. While files are being deleted from here the page stays as
+     * it is, until {@link #goesWith}; otherwise the title goes on with its next copy, when it has one.
+     */
+    private boolean goesOnWithoutItsFile() {
+        if (mVideo == null || !mVideo.isIndexed())
+            return false;
+        if (Deletion.underWay(getActivity()))
+            return true;
+        mVideoList.removeIf(copy -> copy.getId() == mVideo.getId());
+        if (mVideoList.isEmpty())
+            return false;
+        mVideo = PreviewVariants.choose(requireContext(), mVideoList);
+        LoaderManager.getInstance(this).restartLoader(1, null, this);
+        return true;
+    }
+
+    /** Files were deleted from this page; these are the ones whose whole title went. */
+    boolean goesWith(Set<Long> files) {
+        if (mVideo != null && files.contains(mVideo.getId()))
+            return true;
+        if (isAdded())
+            LoaderManager.getInstance(this).restartLoader(1, null, this);
+        return false;
     }
 
     public void requestIndexAndScrap() {

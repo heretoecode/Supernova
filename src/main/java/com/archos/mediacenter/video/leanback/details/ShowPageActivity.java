@@ -5,6 +5,7 @@ import android.view.KeyEvent;
 
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
+import com.archos.mediacenter.video.leanback.Deletion;
 import com.archos.mediacenter.video.leanback.LeanbackActivity;
 import com.archos.mediacenter.video.leanback.PageBack;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
@@ -16,6 +17,7 @@ import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.utils.PlayUtils;
 
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -23,7 +25,7 @@ import java.util.concurrent.Executors;
  * What a show's page and a season's page have in common (DETAILS.md): the shared Details Card over the show's own
  * files, read each time the page comes to the front and again whenever the library changes while it is there.
  */
-abstract class ShowPageActivity extends LeanbackActivity
+abstract class ShowPageActivity extends LeanbackActivity implements Deletion.TitlePage
 {
     /** The show's own files, and what is done to them. */
     final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -35,7 +37,7 @@ abstract class ShowPageActivity extends LeanbackActivity
     ShowFiles shown;
     /** The file Play plays; null when there is nothing to play. */
     private Entry next;
-    /** Nothing was left of it while something else, a notice that can undo it perhaps, stood in front of the page. */
+    /** Nothing was left of it while it couldn't close yet: behind a notice that can undo it, or as files are deleted. */
     private boolean emptied;
 
     abstract PreviewMoviePage makePage();
@@ -153,7 +155,7 @@ abstract class ShowPageActivity extends LeanbackActivity
         }
         if (found.files.isEmpty())
         {
-            emptied = !hasWindowFocus();
+            emptied = !hasWindowFocus() || Deletion.underWay(this);
             if (!emptied)
             {
                 close(goneWords());
@@ -164,6 +166,20 @@ abstract class ShowPageActivity extends LeanbackActivity
         {
             show(found);
         }
+    }
+
+    /** The last reading that found something stays on the page until all is done. */
+    @Override
+    public boolean goesWith(Set<Long> files)
+    {
+        boolean goes = shown != null
+            && shown.files.stream().allMatch(file -> files.contains(((Video) file.media).getId()));
+        if (!goes && emptied)
+        {
+            emptied = false;
+            read();
+        }
+        return goes;
     }
 
     private void show(ShowFiles found)

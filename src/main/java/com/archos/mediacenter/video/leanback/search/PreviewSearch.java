@@ -1958,7 +1958,8 @@ public final class PreviewSearch extends LinearLayout {
                 activity.startActivity(fix);
             };
         spec.remove = () -> Removal.from(activity, media);
-        spec.delete = () -> LibraryActions.confirmDelete(activity, media, Removal.name(media), this::libraryChanged);
+        if (Deletion.possible(media))
+            spec.delete = () -> Deletion.of(activity, media, Removal.name(media));
         LibraryItemMenu.show(activity, anchor, spec);
     }
 

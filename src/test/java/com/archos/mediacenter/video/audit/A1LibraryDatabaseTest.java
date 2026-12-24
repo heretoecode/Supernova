@@ -118,7 +118,7 @@ public class A1LibraryDatabaseTest
     @Test
     public void deletingAsksForEveryFile() throws Exception
     {
-        String text = Files.readString(Path.of("src/main/java/com/archos/mediacenter/video/browser/Delete.java"));
+        String text = Files.readString(Path.of("src/main/java/com/archos/mediacenter/video/browser/DeleteRun.java"));
         assertTrue(text.contains("LibraryRows.everyFile("));
         assertFalse("The visible list decides what is left", text.contains("LibraryRows.episodes("));
         assertFalse(text.contains("LibraryRows.seasons("));

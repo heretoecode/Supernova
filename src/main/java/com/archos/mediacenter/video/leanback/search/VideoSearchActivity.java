@@ -26,9 +26,9 @@ import androidx.fragment.app.FragmentActivity;
 
 import android.view.KeyEvent;
 
+import com.archos.mediacenter.video.leanback.PageInFront;
 import com.archos.mediacenter.video.leanback.TopNavigation;
 import com.archos.mediacenter.video.leanback.ReopenMemory;
-import com.archos.mediacenter.video.leanback.UndoNotice;
 
 import java.util.ArrayList;
 import org.slf4j.Logger;
@@ -152,7 +152,7 @@ public class VideoSearchActivity extends FragmentActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        UndoNotice.arrived(this);
+        PageInFront.arrived(this);
         if (previewSearch != null)
             previewSearch.resumed();
     }

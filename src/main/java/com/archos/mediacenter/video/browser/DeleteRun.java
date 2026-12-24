@@ -5,8 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
-import android.os.Handler;
-import android.os.Looper;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.FileEditorFactory;
 import com.archos.filecorelibrary.FileUtils;
@@ -41,13 +39,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 /**
- * Deletes the files ticked in the delete warning (LIBRARY.md › Delete warnings), one after the other on a thread of
- * its own: each video, the subtitles and descriptions that are its own ({@link Companions}), and its folder where that
- * was asked for and nothing at all is left in it.
+ * Deletes the files ticked in the delete warning (LIBRARY.md › Delete warnings), one after the other: each video, the
+ * subtitles and descriptions that are its own ({@link Companions}), and its folder where that was asked for and
+ * nothing at all is left in it.
  *
  * What goes with a video is taken from its folder's own list of names, never put together here: "Film #2.mkv" once
  * made up the address of a folder, and all that was in it went (0.161.1, R391).
@@ -164,18 +161,16 @@ public final class DeleteRun
     }
 
     /**
+     * Not for the screen's own thread.
+     *
      * @param emptyFolders whether a folder that these files leave empty goes too
-     * @param answer always called, on the main thread, when all is done
      */
-    public static void start(Context context, Collection<Uri> files, boolean emptyFolders, Consumer<Outcome> answer)
+    public static Outcome run(Context context, Collection<Uri> files, boolean emptyFolders)
     {
         DeleteRun run = new DeleteRun(context.getApplicationContext(), emptyFolders);
-        List<Uri> these = new ArrayList<>(files);
-        new Thread(() -> {
-            run.delete(these);
-            run.outcome.words = run.outcome.words(new PlaceName(run.context));
-            new Handler(Looper.getMainLooper()).post(() -> answer.accept(run.outcome));
-        }, "SupernovaDelete").start();
+        run.delete(new ArrayList<>(files));
+        run.outcome.words = run.outcome.words(new PlaceName(run.context));
+        return run.outcome;
     }
 
     private void delete(List<Uri> files)

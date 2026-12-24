@@ -103,8 +103,7 @@ public final class NetworkFileTest
         {
             beside.add(new JavaFile2(file));
         }
-        return new NetworkFile(RuntimeEnvironment.getApplication(), new JavaFile2(film),
-                               NetworkFile.subtitles(film.getName(), beside));
+        return new NetworkFile(RuntimeEnvironment.getApplication(), new JavaFile2(film), beside);
     }
 
     @Test public void theVeryFileThatWasCopiedGoesWithItsSubtitles() throws Exception
@@ -117,6 +116,17 @@ public final class NetworkFileTest
         assertFalse("its subtitles went with it", subtitles.exists());
         assertTrue("another film stays", other.exists());
         assertEquals(20, new File(here, "The Salt Road (2).en.srt").length());
+    }
+
+    /** 0.161.1 (R390): the longer cut's subtitles begin with this film's name too, and went with it. */
+    @Test public void anotherVideosSubtitlesStay() throws Exception
+    {
+        write(new File(there, "The Salt Road.Extended.mkv"), 30);
+        File others = write(new File(there, "The Salt Road.Extended.en.srt"), 20);
+        assertTrue(found().bringCompanions(copy));
+        assertTrue(found().remove(transfer, copy));
+        assertFalse(film.exists());
+        assertTrue(others.exists());
     }
 
     @Test public void aFileThatWasReplacedSinceStays() throws Exception

@@ -330,7 +330,7 @@ final class PreviewEpisodeRow extends PreviewFocusRecycler
         // More, beside the card (PreviewEpisodeMenu).
         // P3 (owner, 27 Nov): an episode with more than one copy offers the same version menu as films.
         actions(shown, () -> PreviewEpisodeMenu.playChoosing(activity, shown, episode, copies.apply(episode)),
-                held -> PreviewEpisodeMenu.show(activity, held, episode, localEpisodes()));
+                held -> PreviewEpisodeMenu.show(activity, held, episode));
     }
 
     /** OK opens; holding it, or Menu, opens the card's own menu. */

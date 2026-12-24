@@ -2,12 +2,15 @@ package com.archos.mediacenter.video.browser;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertTrue;
 
 import android.net.Uri;
+import com.archos.filecorelibrary.localstorage.LocalStorageFileEditor;
+import com.archos.mediacenter.video.browser.DeleteFailure.Reason;
+import com.archos.mediacenter.video.leanback.files.PlaceName;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /**
@@ -18,37 +21,34 @@ import org.robolectric.annotation.Config;
 @Config(sdk = 30)
 public class D24DeleteReasonTest
 {
-    @Test public void aDeclinedSystemDeleteNamesItsReason()
+    private static String words(DeleteFailure failure, String file)
     {
-        Uri file = Uri.parse("file:///storage/emulated/0/Movies/D24%20Declined.mkv");
-        Delete.noteReason(file, Delete.REASON_SYSTEM_DECLINED);
-        assertEquals("android_permission_declined", Delete.failureReason(file, "delete"));
-        assertEquals("Android didn't give permission to delete this file.", Delete.failureMessage(file));
+        return failure.words(new PlaceName(RuntimeEnvironment.getApplication()), Uri.parse(file), false);
+    }
+
+    /** Android 11 without access to all files: a film that another app put there stays. */
+    @Test public void withoutPermissionTheReasonIsAndroids()
+    {
+        DeleteFailure failure = DeleteFailure.of(new LocalStorageFileEditor.DeleteFailException());
+        assertEquals("android_permission_declined", failure.name());
+        assertEquals("Android didn't give permission to delete this file.",
+                     words(failure, "file:///storage/emulated/0/Movies/D24%20Declined.mkv"));
     }
 
     @Test public void aSourceThatAnsweredNoNamesItsReason()
     {
-        Uri file = Uri.parse("sftp://seedbox.example/media/D24 Answered No.mkv");
-        Delete.noteReason(file, Delete.REASON_SOURCE_SAID_NO);
-        assertEquals("source_answered_no", Delete.failureReason(file, "delete"));
-        assertTrue(Delete.failureMessage(file).endsWith("didn't delete this file."));
-    }
-
-    @Test public void aRecordedServerReasonIsNeverOverwritten()
-    {
-        Uri file = Uri.parse("smb://nas.example/share/D24 Refused.mkv");
-        Delete.recordFailure(file, Delete.REASON_REFUSED, 403, null);
-        Delete.noteReason(file, Delete.REASON_SOURCE_SAID_NO);
-        assertEquals("server_refused", Delete.failureReason(file, "delete"));
+        DeleteFailure failure = new DeleteFailure(Reason.SAID_NO);
+        assertEquals("source_answered_no", failure.name());
+        assertEquals("This device didn't delete this file.",
+                     words(failure, "file:///storage/emulated/0/Movies/D24%20Answered%20No.mkv"));
     }
 
     @Test public void anUnexpectedFailureNamesItsClassNotUnknown()
     {
-        Uri file = Uri.parse("smb://nas.example/share/D24 Odd.mkv");
-        Delete.recordFailure(file, new IllegalStateException("odd"));
-        assertEquals("unexpected_IllegalStateException", Delete.failureReason(file, "delete"));
-        Uri never = Uri.parse("smb://nas.example/share/D24 Never Recorded.mkv");
-        assertNotEquals("unknown", Delete.failureReason(never, "delete"));
-        assertEquals("not_recorded_at_delete", Delete.failureReason(never, "delete"));
+        assertEquals("unexpected_IllegalStateException", DeleteFailure.of(new IllegalStateException("odd")).name());
+        for (Reason reason : Reason.values())
+        {
+            assertNotEquals("unknown", new DeleteFailure(reason).name());
+        }
     }
 }

@@ -191,14 +191,31 @@ public final class PreviewVariants {
     public static String fileBadge(Context context, Video video) {
         if (video == null)
             return "";
+        String resolution = resolution(video);
+        String range = dynamicRange(context, video);
+        return resolution.isEmpty() ? range : range.isEmpty() ? resolution : resolution + " · " + range;
+    }
+
+    private static String resolution(Video video) {
         int width = video.getMeasuredWidth(), height = video.getMeasuredHeight();
-        String resolution = width <= 0 || height <= 0 ? ""
+        return width <= 0 || height <= 0 ? ""
             : width >= 3840 || height >= 2160 ? "4K"
             : width >= 1728 || height >= 1040 ? "1080p"
             : width >= 1200 || height >= 720 ? "720p"
                                                       : width + " × " + height;
-        String range = dynamicRange(context, video);
-        return resolution.isEmpty() ? range : range.isEmpty() ? resolution : resolution + " · " + range;
+    }
+
+    /**
+     * What tells files apart (RULES §7b): the first three this one has of resolution, HDR, sound and video codec, from
+     * what the library put on it as it was read.
+     */
+    static String facts(Video video) {
+        List<String> facts = new ArrayList<>(Arrays.asList(
+            resolution(video), PlayWhichCopy.rangeName(dynamicRange(null, video, null)),
+            PreviewMediaInfo.format(video.getCalculatedBestAudioFormat()),
+            PreviewMediaInfo.format(video.getCalculatedVideoFormat())));
+        facts.removeIf(String::isEmpty);
+        return android.text.TextUtils.join(" · ", facts.subList(0, Math.min(3, facts.size())));
     }
 
     /** Reconstruct title-level position from persisted file history after any loader refresh.

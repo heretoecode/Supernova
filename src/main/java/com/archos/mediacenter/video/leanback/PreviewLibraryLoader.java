@@ -711,21 +711,33 @@ public final class PreviewLibraryLoader extends CursorLoader {
      * Worker only.
      */
     public static List<Entry> showFiles(Context context, long show, int season) {
+        List<Entry> files = files(context, LibraryRows.episodes(show, season, MORE_COLUMNS));
+        if (files != null)
+            files.removeIf(file -> !(file.media instanceof Episode));
+        return files;
+    }
+
+    /** A film's or a video's file with the title's other copies, as {@link #showFiles} finds a show's. */
+    static List<Entry> copies(Context context, long file) {
+        return files(context, LibraryRows.copies(file, MORE_COLUMNS));
+    }
+
+    private static List<Entry> files(Context context, LibraryRead read) {
         PreviewVariants.initialize(context);
         UserSwitch.settle(context);
         List<Entry> files = new ArrayList<>();
-        try (Cursor cursor = LibraryRows.episodes(show, season, MORE_COLUMNS).read(context)) {
+        try (Cursor cursor = read.read(context)) {
             if (cursor == null)
                 return null;
             FileRows rows = new FileRows(context, cursor);
             while (cursor.moveToNext()) {
                 Entry file = rows.entry();
-                if (file != null && file.media instanceof Episode)
+                if (file != null)
                     files.add(file);
             }
             ViewingHistory.apply(context, files);
         } catch (RuntimeException failed) {
-            Diagnostics.error("show_files_read", failed);
+            Diagnostics.error("title_files_read", failed);
             return null;
         }
         MeasuredFiles.onto(context, files);

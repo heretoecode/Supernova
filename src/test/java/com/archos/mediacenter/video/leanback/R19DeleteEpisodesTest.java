@@ -67,8 +67,8 @@ public class R19DeleteEpisodesTest
     public void aFailureIsAPlainMessage()
     {
         assertEquals("Couldn't delete: Permission denied. Nothing was removed.",
-                     LibraryActions.couldNotDelete(new RuntimeException("Permission denied")));
+                     Deletion.couldNotDelete(new RuntimeException("Permission denied")));
         assertEquals("Couldn't delete: something went wrong. Nothing was removed.",
-                     LibraryActions.couldNotDelete(new RuntimeException()));
+                     Deletion.couldNotDelete(new RuntimeException()));
     }
 }

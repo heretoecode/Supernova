@@ -350,9 +350,9 @@ public final class LibraryRows
     }
 
     /** A title's files, with their sound and picture: the one with this id and every other copy of the same title. */
-    public static LibraryRead copies(long id)
+    public static LibraryRead copies(long id, String... more)
     {
-        return copies(VideoColumns._ID, Long.toString(id));
+        return copies(VideoColumns._ID, Long.toString(id), more);
     }
 
     /** As {@link #copies(long)}, from a file's address. */
@@ -361,7 +361,7 @@ public final class LibraryRows
         return copies(VideoColumns.DATA, FileUtils.getMediaDbPath(Uri.parse(path)));
     }
 
-    private static LibraryRead copies(String key, String value)
+    private static LibraryRead copies(String key, String value, String... more)
     {
         boolean hide = LoaderUtils.mustHideUserHiddenObjects();
         String hidden = hide ? " AND " + LoaderUtils.HIDE_USER_HIDDEN_FILTER : "";
@@ -377,7 +377,7 @@ public final class LibraryRows
         String file = "SELECT _id FROM files WHERE " + key + "=?";
         String among = VideoColumns._ID + " IN (" + file + sameNumber("movie", "m_online_id", file)
             + sameNumber("episode", "e_online_id", file) + ")";
-        return new LibraryRead(with(VIDEO, FILE_FACTS), "(" + selection + ") AND " + among,
+        return new LibraryRead(with(with(VIDEO, FILE_FACTS), more), "(" + selection + ") AND " + among,
                                new String[] {value, value, value, value, value, value, value}, null);
     }
 
