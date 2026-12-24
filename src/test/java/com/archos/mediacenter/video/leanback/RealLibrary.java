@@ -123,7 +123,7 @@ public final class RealLibrary
                                           new String[] {path});
     }
 
-    private static Video add(String path, BaseTags tags)
+    public static Video add(String path, BaseTags tags)
     {
         String name = path.substring(path.lastIndexOf('/') + 1);
         ContentValues values = new ContentValues();
