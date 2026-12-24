@@ -1,9 +1,9 @@
 {
-  "request": 37,
-  "note": "every row pressed again, after R435",
+  "request": 38,
+  "note": "the big library again, with what holds its memory; the app ended at every page",
   "checks": [
-    "explore",
-    "walk"
+    "big",
+    "cuts"
   ],
   "gpus": [
     "swangle_indirect"
