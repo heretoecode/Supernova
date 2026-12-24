@@ -351,6 +351,8 @@ def main():
     walk = Walk(arguments.out, not arguments.no_heaps)
     try:
         walk.go()
+        if arguments.fill:
+            whole_heap(arguments.out)
     finally:
         report.update(stops=walk.stops, problems=walk.problems, dumps=walk.dumps,
                       findings=remote.from_app("findings", "health-findings.json"))
@@ -360,6 +362,15 @@ def main():
             for line in told(events, ("library_", "memory", "app_", "freeze", "launch"))[-80:]:
                 print("  the app:", line, flush=True)
         (arguments.out / "walk.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+
+
+def whole_heap(out):
+    """Back on Home after a huge library's walk: the heap as it is after a clean-up, for holders.py to say who has it."""
+    there = "/data/local/tmp/big.hprof"
+    shell(f"am dumpheap -g {remote.APP} {there}", timeout=300)
+    finished(there, limit=240)
+    remote.adb("pull", there, str(out / "big.hprof"), timeout=600)
+    shell("rm " + there)
 
 
 def fill(many):

@@ -53,7 +53,7 @@ class Heap:
         data = self.data
         owner, _, parent = struct.unpack_from(">III", data, at)
         self.parents[owner] = parent
-        at += 7 * 4 + 4
+        at += 9 * 4
         for _ in range(self.short(at)):
             at += 3 + SIZES[data[at + 4]]
         at += 2
@@ -138,7 +138,7 @@ def holders(heap, wanted):
         for needle, target in needles.items():
             offset = content.find(needle)
             if offset >= 0 and address != target:
-                where = "[]" if sort == "array" else "." + field_at(heap, owner, offset)
+                where = "" if sort == "array" else "." + field_at(heap, owner, offset)
                 found[target].append((address, heap.name(owner) + where))
     for owner, held in heap.statics.items():
         for target, name in held:
