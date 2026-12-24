@@ -585,8 +585,39 @@ public class WebdavSecurityAndRangeTest {
         }
     }
     @org.junit.Test public void deleteIsIdempotentOnlyForConfirmed404() throws Exception {
-        for (int code : new int[]{204,404,401,403,405,423,500,503})
+        for (int code : new int[]{204,401,403,405,423,500,503})
             deletes(207, code, code);
+    }
+
+    /** "No such file", and yet the server goes on showing it: nothing was deleted (0.161.1). */
+    @org.junit.Test public void aFileThatIsStillShownWasNotDeleted() throws Exception {
+        try (MockWebServer server = new MockWebServer()) {
+            server.setDispatcher(answering(207, 404));
+            server.start();
+            WebdavFileEditor editor = new WebdavFileEditor(missing(server));
+            org.junit.Assert.assertFalse(editor.delete());
+            org.junit.Assert.assertFalse(editor.wasAlreadyAbsent());
+        }
+    }
+
+    /** The server did it, and the line dropped before it could say so: the order goes out twice (0.161.1). */
+    @org.junit.Test public void aLostAnswerDoesNotMeanItWasGoneBefore() throws Exception {
+        java.util.concurrent.atomic.AtomicInteger orders = new java.util.concurrent.atomic.AtomicInteger();
+        try (MockWebServer server = new MockWebServer()) {
+            server.setDispatcher(new okhttp3.mockwebserver.Dispatcher() {
+                @Override public MockResponse dispatch(RecordedRequest request) throws InterruptedException {
+                    if ("DELETE".equals(request.getMethod()) && orders.getAndIncrement() == 0)
+                        return new MockResponse()
+                                .setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST);
+                    return answering(orders.get() == 0 ? 207 : 404, 404).dispatch(request);
+                }
+            });
+            server.start();
+            WebdavFileEditor editor = new WebdavFileEditor(missing(server));
+            org.junit.Assert.assertTrue(editor.delete());
+            org.junit.Assert.assertFalse("it was deleted here and now", editor.wasAlreadyAbsent());
+            assertEquals(2, orders.get());
+        }
     }
 
     /** What the file is gets asked first: a folder is never deleted, and no "no" to that question is passed over. */
@@ -600,24 +631,32 @@ public class WebdavSecurityAndRangeTest {
             + "<d:getcontentlength>12</d:getcontentlength></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat>"
             + "</d:response></d:multistatus>";
 
+    private static Uri missing(MockWebServer server) {
+        return Uri.parse(server.url("/missing.mkv").toString().replace("http://", "webdav://"));
+    }
+
+    /** @param asked what it says to "what is this?" @param deleted and to "delete it" */
+    private static okhttp3.mockwebserver.Dispatcher answering(int asked, int deleted) {
+        return new okhttp3.mockwebserver.Dispatcher() {
+            @Override public MockResponse dispatch(RecordedRequest request) {
+                if ("OPTIONS".equals(request.getMethod())) return new MockResponse().setResponseCode(200)
+                        .setHeader("DAV", "1, 2").setHeader("Allow", "OPTIONS, DELETE");
+                if ("PROPFIND".equals(request.getMethod()) && asked == 207)
+                    return new MockResponse().setResponseCode(207).setHeader("Content-Type", "application/xml")
+                            .setBody(A_FILM);
+                int code = "PROPFIND".equals(request.getMethod()) ? asked : deleted;
+                return new MockResponse().setResponseCode(code).setHeader("Retry-After", "120");
+            }
+        };
+    }
+
     private static void deletes(int asked, int deleted, int answer) throws Exception {
         // A stable endpoint also answers legitimate client retries; a one-entry
         // response queue instead times out on a follow-up and hides its status.
         try (MockWebServer server = new MockWebServer()) {
-            server.setDispatcher(new okhttp3.mockwebserver.Dispatcher() {
-                @Override public MockResponse dispatch(RecordedRequest request) {
-                    if ("OPTIONS".equals(request.getMethod())) return new MockResponse().setResponseCode(200)
-                            .setHeader("DAV", "1, 2").setHeader("Allow", "OPTIONS, DELETE");
-                    if ("PROPFIND".equals(request.getMethod()) && asked == 207)
-                        return new MockResponse().setResponseCode(207).setHeader("Content-Type", "application/xml")
-                                .setBody(A_FILM);
-                    int code = "PROPFIND".equals(request.getMethod()) ? asked : deleted;
-                    return new MockResponse().setResponseCode(code).setHeader("Retry-After", "120");
-                }
-            });
+            server.setDispatcher(answering(asked, deleted));
             server.start();
-            Uri uri=Uri.parse(server.url("/missing.mkv").toString().replace("http://","webdav://"));
-            WebdavFileEditor editor=new WebdavFileEditor(uri);
+            WebdavFileEditor editor=new WebdavFileEditor(missing(server));
             try {
                 org.junit.Assert.assertTrue(editor.delete());
                 org.junit.Assert.assertTrue("Unexpected success: "+answer,answer==204||answer==404);

@@ -194,23 +194,37 @@ public class WebdavFileEditor extends FileEditor {
     public boolean delete() throws Exception {
         alreadyAbsent=false;
         var u = WebdavFile2.uriToHttp(mUri);
+        boolean there = false;
         try {
             if (WebdavFile2.fromUri(mUri).isDirectory()) {
                 log.warn("WebDAV delete: a folder, so it stays");
                 return false;
             }
+            there = true;
             mSardine.delete(u.toString());log.info("WebDAV delete: outcome=deleted");
         }
         catch (com.thegrizzlylabs.sardineandroid.impl.SardineException failure) {
             // DELETE is idempotent only for authoritative absence. Propagate every other failure.
             log.info("WebDAV delete: http_status={}",failure.getStatusCode());
             if (failure.getStatusCode() != 404) throw failure;
-            alreadyAbsent=true;
-            log.info("WebDAV delete: already absent (HTTP 404)");
+            // When the line drops before the answer, the order is sent again by itself: "no such file" for one that
+            // had just been there means that it has been deleted, unless the server still shows it
+            if (there && stillThere()) return false;
+            alreadyAbsent = !there;
+            log.info("WebDAV delete: not there (HTTP 404), before={}", there);
         } catch (java.io.IOException failure) {
             log.info("WebDAV delete: error_class={}",failure.getClass().getSimpleName());throw failure;
         }
         return true;
+    }
+
+    private boolean stillThere() {
+        try {
+            WebdavFile2.fromUri(mUri);
+            return true;
+        } catch (Exception gone) {
+            return false;
+        }
     }
 
     @Override
