@@ -2123,7 +2123,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     log.debug("stopTrakt: mTraktWatching=false and should not mark as seend, doing nothing!!!");
             }
         }
-        // We now use the DB flag ARCHOS_TRAKT_SEEN even if there is no sync with trakt
         else
         {
             if (log.isDebugEnabled())

@@ -867,6 +867,12 @@ public class SettingsWorkspaceTest {
         SettingsWorkspace copy =
             new SettingsWorkspace(fragment, ReflectionHelpers.getField(fragment, "backupController"), state);
         assertNotNull(copy.findViewWithTag("settings.heading.Diagnostics"));
+        ViewGroup place = (ViewGroup)workspace.getParent();
+        place.removeView(workspace);
+        place.addView(copy);
+        layout();
+        View back = copy.findFocus();
+        assertEquals("the remote is on its row", row.getTag(), back == null ? null : back.getTag());
         copy.dispose();
     }
 

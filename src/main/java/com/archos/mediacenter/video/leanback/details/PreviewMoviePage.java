@@ -534,13 +534,13 @@ public final class PreviewMoviePage extends ScrollView {
             labels.add("Episodes");
         // Tabs never pop in (RULES §4): while the title's data is still arriving the whole set is drawn; a tab
         // that is still empty once it has had time to load hides (the rest close up).
-        long settling = enrichment != null ? 0 : openedAt + TAB_SETTLE_MS - SystemClock.elapsedRealtime();
+        long settling = everythingKnown() ? 0 : openedAt + TAB_SETTLE_MS - SystemClock.elapsedRealtime();
         removeCallbacks(settleTabs);
         if (settling > 0)
             postDelayed(settleTabs, settling);
-        if (hasPlayableExtras() || settling > 0)
+        if (hasPlayableExtras() || settling > 0 && !(enrichment != null && enrichment.extrasLoaded))
             labels.add("Extras");
-        if (!landscapeCards.isEmpty() || settling > 0)
+        if (!landscapeCards.isEmpty() || settling > 0 && !(enrichment != null && enrichment.relatedLoaded))
             labels.add("More Like This");
         return labels;
     }
@@ -2894,6 +2894,11 @@ public final class PreviewMoviePage extends ScrollView {
         StreamingRepository.Provider provider = relatedProviders.get(group);
         int at = provider == null ? -1 : yours.indexOf(String.valueOf(provider.id));
         return at < 0 ? Integer.MAX_VALUE : at;
+    }
+
+    /** The online facts arrive in helpings: a tab waits for its own, not for the first of them. */
+    private boolean everythingKnown() {
+        return enrichment != null && enrichment.extrasLoaded && enrichment.relatedLoaded;
     }
 
     private boolean hasPlayableExtras() {
