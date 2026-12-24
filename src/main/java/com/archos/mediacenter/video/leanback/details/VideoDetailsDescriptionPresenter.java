@@ -16,7 +16,6 @@ package com.archos.mediacenter.video.leanback.details;
 
 import android.animation.LayoutTransition;
 import android.annotation.SuppressLint;
-import android.graphics.Paint;
 import androidx.leanback.widget.Presenter;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -138,13 +137,6 @@ public class VideoDetailsDescriptionPresenter extends Presenter {
                 view.getViewTreeObserver().removeOnPreDrawListener(mPreDrawListener);
                 mPreDrawListener = null;
             }
-        }
-
-        private Paint.FontMetricsInt getFontMetricsInt(TextView textView) {
-            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            paint.setTextSize(textView.getTextSize());
-            paint.setTypeface(textView.getTypeface());
-            return paint.getFontMetricsInt();
         }
     }
 
@@ -270,12 +262,6 @@ public class VideoDetailsDescriptionPresenter extends Presenter {
     public void update(Video mVideo) {
         if (mSingleViewHolder != null) {
             onBindViewHolder(mSingleViewHolder, mVideo);
-        }
-    }
-
-    public void allowVideoBadgesAnimation() {
-        if (mSingleViewHolder != null && mSingleViewHolder.mBadgesLayout != null) {
-            mSingleViewHolder.mBadgesLayout.setLayoutTransition(mSingleViewHolder.mBadgesLayoutTransition);
         }
     }
 
@@ -417,7 +403,6 @@ public class VideoDetailsDescriptionPresenter extends Presenter {
                 mSingleViewHolder.mAudioBadge.setVisibility(View.GONE);
                 mSingleViewHolder.mAudioBadgeContainer.setVisibility(View.GONE);
             }
-
         }
     }
 }

@@ -14,11 +14,9 @@
 
 package com.archos.mediacenter.video.leanback.details;
 
-import android.content.res.Resources;
 import android.graphics.drawable.ColorDrawable;
 import androidx.leanback.graphics.ColorOverlayDimmer;
 import androidx.leanback.widget.RowPresenter;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -74,9 +72,6 @@ public class FullWidthRowPresenter extends RowPresenter {
         headerView.setVisibility(View.GONE);
     }
     
-    private static float dipToPixels(float dipValue) {
-        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dipValue, Resources.getSystem().getDisplayMetrics());
-    }
 
     public void changeSelectLevel(RowPresenter.ViewHolder vh, ViewHolder holder) {
         super.onSelectLevelChanged(vh);

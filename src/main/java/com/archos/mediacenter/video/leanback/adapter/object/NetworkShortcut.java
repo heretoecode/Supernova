@@ -16,7 +16,6 @@ package com.archos.mediacenter.video.leanback.adapter.object;
 
 import android.net.Uri;
 
-import com.archos.mediacenter.video.R;
 
 import java.io.Serializable;
 
@@ -31,10 +30,5 @@ public class NetworkShortcut extends Shortcut implements Serializable {
     @Override
     public Uri getUri() {
         return Uri.parse(mFullPath);
-    }
-
-    @Override
-    public int getImage() {
-        return R.drawable.filetype_new_folder_indexed;
     }
 }

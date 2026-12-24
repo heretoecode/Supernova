@@ -145,20 +145,6 @@ public class AudioDelayTVPicker extends AudioDelayPickerAbstract implements TVSl
             slaveView.setTextViewWidth(width);
     }
 
-    public void handleMessage(Message msg) {
-        if (log.isDebugEnabled()) log.debug("handleMessage: {}", msg.what);
-        switch(msg.what) {
-            case CHANGE_DELAY:
-                if (mOnDelayChangedListener != null) {
-                    if (log.isDebugEnabled()) log.debug("handleMessage: apply delay change {}", getDelay());
-                    mOnDelayChangedListener.onAudioDelayChanged(this, getDelay());
-                } else {
-                    log.error("handleMessage: mOnDelayChangedListener is null");
-                }
-                break;
-        }
-    }
-
     @Override
     public void onDetachedFromWindow() {
         if (log.isDebugEnabled()) log.debug("onDetachedFromWindow");
@@ -342,5 +328,4 @@ public class AudioDelayTVPicker extends AudioDelayPickerAbstract implements TVSl
         // TODO Auto-generated method stub
         slaveView = null;
     }
-
 }

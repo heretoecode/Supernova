@@ -121,17 +121,6 @@ public class PlayerBrightnessManager implements DefaultLifecycleObserver {
         }
     }
 
-    private static float levelToBrightness(final int level) {
-        final double d = 0.064 + 0.936 / (double) 30 * (double) level;
-        return Math.max(0f, Math.min((float) (d * d), 1f));
-    }
-
-    private static int brightnessToLevel(final float brightness) {
-        double d = Math.sqrt(brightness);
-        double level = (d - 0.064) * 30 / 0.936;
-        return (int) Math.max(0, Math.min((int) Math.round(level), 30));
-    }
-
     private static float levelToBrightnessGamma(final int level) {
         float gamma = 2.2f; // Gamma value for brightness correction
         final float brightness = (float) Math.pow((float) level / 30f, gamma);

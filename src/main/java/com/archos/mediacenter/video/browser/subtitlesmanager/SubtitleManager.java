@@ -351,7 +351,6 @@ public class SubtitleManager {
                                     //we break because this server isn't trustful, so we won't try next subs
                                     break;
                                 }
-
                             }
                         } catch (SocketTimeoutException silent) {
                             log.warn("preFetchHTTPSubtitlesAndPrepareUpnpSubs: the server gives no answer about subtitles");
@@ -364,7 +363,6 @@ public class SubtitleManager {
                             MediaUtils.closeSilently(in);
                             MediaUtils.closeSilently(fos);
                         }
-
                     }
                 }
                 else {
@@ -446,15 +444,6 @@ public class SubtitleManager {
         });
     }
 
-
-    public void preFetchSubtitles(final Uri videoUri) {
-        new Thread(){
-            @Override
-            public void run(){
-                privatePrefetchSub(videoUri);
-            }
-        }.start();
-    }
 
     private void privatePrefetchSub(final Uri videoUri) {
         if (log.isDebugEnabled()) log.debug("privatePrefetchSub");
@@ -822,12 +811,6 @@ public class SubtitleManager {
         }
     }
 
-    /** Step 5 (NOVA 5a13770): a SAMI file (.smi, .sami) beside the video. */
-    public static boolean isSamiTrack(VideoMetadata.SubtitleTrack track)
-    {
-        return isSamiPath(track.isExternal, track.path);
-    }
-
     static boolean isSamiPath(boolean external, String path)
     {
         if (!external || path == null)
@@ -899,5 +882,4 @@ public class SubtitleManager {
         //log.debug("isSubtitleHearingImpaired: {} -> {}", basename, matcher.group(1));
         return matcher.find();
     }
-
 }

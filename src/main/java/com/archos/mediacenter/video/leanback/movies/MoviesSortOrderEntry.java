@@ -14,7 +14,6 @@
 
 package com.archos.mediacenter.video.leanback.movies;
 
-import com.archos.mediacenter.video.data.LibraryRows;
 import android.content.Context;
 import android.util.SparseArray;
 
@@ -49,24 +48,4 @@ public class MoviesSortOrderEntry {
         }
         return entries.toArray(new CharSequence[entries.size()]);
     }
-
-    static protected String item2SortOrder(int item, SparseArray<MoviesSortOrderEntry> indexer) {
-        if (item >= 0 && item < indexer.size()) {
-            return indexer.get(item).mSortOrder;
-        } else {
-            return LibraryRows.TITLE_SORT;
-        }
-    }
-
-    static protected int sortOrder2Item(String sortOrder, SparseArray<MoviesSortOrderEntry> indexer) {
-        int item = -1;
-        for (int i=0 ; i<indexer.size(); i++) {
-            if (indexer.get(i).mSortOrder.equals(sortOrder)) {
-                item = indexer.keyAt(i);
-                break;
-            }
-        }
-        return Math.max(item, 0);
-    }
-
 }

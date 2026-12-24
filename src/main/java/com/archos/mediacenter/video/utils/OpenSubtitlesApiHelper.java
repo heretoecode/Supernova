@@ -144,18 +144,6 @@ public class OpenSubtitlesApiHelper {
         return LAST_QUERY_RESULT;
     }
 
-    public static int getAllowedDownloads() {
-        return remainingDownloads + numberDownloads;
-    }
-
-    public static boolean isVip() {
-        return vip;
-    }
-
-    public static int getRemainingDownloads() {
-        return remainingDownloads;
-    }
-
     public static String getApiKey() {
         return apiKey;
     }
@@ -636,10 +624,6 @@ public class OpenSubtitlesApiHelper {
             }
         }
         return null;
-    }
-
-    public static String getTimeRemaining() {
-        return getTimeRemainingFromUtc(resetTimeUTC);
     }
 
     public static String getTimeRemainingFromUtc(String utcString) {

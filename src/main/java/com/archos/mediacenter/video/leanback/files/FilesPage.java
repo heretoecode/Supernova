@@ -535,8 +535,6 @@ public final class FilesPage extends LinearLayout
     {
         void open(Connection connection);
 
-        void tryAgain(Connection connection);
-
         void edit(Connection connection);
 
         void remove(Connection connection);
@@ -2101,25 +2099,6 @@ public final class FilesPage extends LinearLayout
         column.addView(line, new LayoutParams(-1, -2));
     }
 
-    private void scanLine(LinearLayout column, ScanProgress scan, long now)
-    {
-        LinearLayout line = new LinearLayout(getContext());
-        line.setGravity(Gravity.CENTER_VERTICAL);
-        int pad = SupernovaStyle.dp(getContext(), 20);
-        line.setPadding(pad, SupernovaStyle.dp(getContext(), 6), pad, SupernovaStyle.dp(getContext(), 6));
-        TextView mark = new TextView(getContext());
-        PreviewIcon.apply(mark, "scan", 16);
-        line.addView(mark, new LayoutParams(SupernovaStyle.dp(getContext(), 36), -2));
-        LinearLayout words = new LinearLayout(getContext());
-        words.setOrientation(VERTICAL);
-        String name = scan.sourceLabel == null || scan.sourceLabel.isEmpty() ? "Library" : scan.sourceLabel;
-        words.addView(rows.text(name + " · " + RecentScanLine.pill(scan.outcome()), 16, Color.WHITE));
-        words.addView(rows.text(RecentScanLine.second(scan.outcome(), scan.failureReason(), scan.startedUtcMs, now,
-                                                 scan.checked, scan.added, scan.removed), 13.5f, SECOND_LINE));
-        line.addView(words, new LayoutParams(0, -2, 1));
-        column.addView(line, new LayoutParams(-1, -2));
-    }
-
     /** Files › This Device (mock-up network-files-tabs/01): one row per storage with a bar for the space used. */
     private void thisDevice(LinearLayout column)
     {
@@ -3238,5 +3217,4 @@ public final class FilesPage extends LinearLayout
     }
 
     // ---- page parts (RULES §5, §7) -----------------------------------------------------------------------------
-
 }

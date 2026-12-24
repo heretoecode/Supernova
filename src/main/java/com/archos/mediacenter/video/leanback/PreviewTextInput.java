@@ -25,10 +25,6 @@ public final class PreviewTextInput {
         showInput(c, title, previous, limit, validate, accept, false);
     }
 
-    public static void showSecret(Context c, String title, String previous, Consumer<String> accept) {
-        showInput(c, title, previous, 512, value -> null, accept, true);
-    }
-
     private static void showInput(Context c, String title, String previous, int limit,
                                   Function<String, String> validate, Consumer<String> accept,
                                   boolean secret) {
@@ -259,17 +255,5 @@ public final class PreviewTextInput {
 
     private static int dp(Context c, int n) {
         return PreviewDialog.dp(c, n);
-    }
-
-    private static TextView button(Context c, String label, Runnable action) {
-        TextView v = new TextView(c);
-        v.setText(label);
-        v.setTextColor(-1);
-        v.setTextSize(14);
-        v.setGravity(Gravity.CENTER);
-        v.setFocusable(true);
-        v.setBackground(PreviewDialog.focus(c));
-        v.setOnClickListener(w -> action.run());
-        return v;
     }
 }

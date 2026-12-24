@@ -80,7 +80,6 @@ public class AudioSpeedPickerDialog extends AlertDialog implements OnClickListen
     public void onAttachedToWindow(){
         super.onAttachedToWindow();
         mSaveSettingCB.setChecked( PreferenceManager.getDefaultSharedPreferences(getContext()).getFloat(getContext().getResources().getString(R.string.save_audio_speed_setting_pref_key), 1.0f)!=1.0f);
-
     }
     @Override
     public void handleMessage(Message msg) {
@@ -122,17 +121,4 @@ public class AudioSpeedPickerDialog extends AlertDialog implements OnClickListen
     public void updateSpeed(float speed) {
         mAudioSpeedPicker.updateSpeed(speed);
     }
-
-    public void setStep(float step) {
-        mAudioSpeedPicker.setStep(step);
-    }
-
-    public void setMin(float min) {
-        mAudioSpeedPicker.setMin(min);
-    }
-
-    public void setMax(float max) {
-        mAudioSpeedPicker.setMax(max);
-    }
-
 }

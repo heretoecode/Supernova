@@ -153,7 +153,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
     public static final int SEEK_PROGRESS_TIME_THRESHOLD = 10; //ms
 
     protected static final int SHOW_TIMEOUT = 3000;
-    protected static final float SIDE_SIZE_RATIO = (float)0.25;
 
     protected static final int FLAG_SIDE_CONTROL_BAR = 0x01;
     protected static final int FLAG_SIDE_SYSTEM_BAR = 0x02;
@@ -164,8 +163,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         FLAG_SIDE_CONTROL_BAR | FLAG_SIDE_SYSTEM_BAR | FLAG_SIDE_ACTION_BAR | FLAG_SIDE_VOLUME_BAR;
     private static final int FLAG_SIDE_ALL = FLAG_SIDE_ALL_EXCEPT_UNLOCK_INSTRUCTIONS | FLAG_SIDE_UNLOCK_INSTRUCTIONS;
 
-    /** Small boxes elsewhere on the HUD; pause / play and Settings are GlassCircle since P117 (11 Dec). */
-    static final float HUD_BUTTON_RADIUS_DP = SupernovaStyle.SMALL_BOX_RADIUS_DP;
     private static final int STATUS_BAR_DISABLE_NOTIFICATION_ICONS = 0x00020000;
     private static final int STATUS_BAR_DISABLE_NOTIFICATION_ALERTS = 0x00040000;
     private static final int STATUS_BAR_DISABLE_NOTIFICATION_TICKER = 0x00080000;
@@ -271,8 +268,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
     private View mTVMenuView;
     private View mTVMenuView2;
     private boolean isTVMenuDisplayed;
-    private View mTVMenuContainer;
-    private View mTVMenuContainer2;
     private boolean manualVisibilityChange;
     private FrameLayout playerControllersContainer;
     private TVCardDialog tvCardDialog = null;
@@ -1024,14 +1019,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         mActionBarShowing = show;
     }
 
-    public View getVolumeBar() {
-        return mVolumeBar;
-    }
-
-    public View getControlBar() {
-        return mControlBar;
-    }
-
     protected void showSystemBar(boolean show) {
         if (log.isDebugEnabled())
             log.debug("showSystemBar {}", show);
@@ -1207,16 +1194,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         if (!isShowing()) {
             mHandler.removeMessages(MSG_FADE_OUT);
         }
-    }
-
-    public void updateToast(int resId) {
-        if (mToast == null) {
-            mToast = Toast.makeText(mContext, resId, Toast.LENGTH_SHORT);
-        } else {
-            mToast.cancel();
-            mToast = Toast.makeText(mContext, resId, Toast.LENGTH_SHORT);
-        }
-        mToast.show();
     }
 
     public void updateToast(CharSequence text) {
@@ -2061,9 +2038,6 @@ public class PlayerController implements View.OnTouchListener, OnGenericMotionLi
         picture.setTranslationY(bubble.getTranslationY() + pad);
         picture.bringToFront();
     }
-
-    /** The card behind the time while no seek picture exists yet (kept for older renders; no longer drawn). */
-    static final int SEEK_CARD_EMPTY = 0xFF22252B;
 
     /** The time box on its own: the panel charcoal at 99% in the small-box shape (RULES §3, §11). */
     private static android.graphics.drawable.Drawable timeBoxAlone(float density) {

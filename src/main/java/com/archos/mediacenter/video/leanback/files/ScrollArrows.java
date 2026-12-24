@@ -3,7 +3,6 @@ package com.archos.mediacenter.video.leanback.files;
 import android.content.Context;
 import android.graphics.Color;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -73,15 +72,5 @@ public final class ScrollArrows extends FrameLayout
         down.setVisibility(alpha[1] == 0f ? INVISIBLE : VISIBLE);
         up.setAlpha(alpha[0]);
         down.setAlpha(alpha[1]);
-    }
-
-    public View upArrow()
-    {
-        return up;
-    }
-
-    public View downArrow()
-    {
-        return down;
     }
 }

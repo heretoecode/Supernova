@@ -44,7 +44,6 @@ public class VideoEffectRenderer extends TextureSurfaceRenderer implements Surfa
 
     private VideoEffect mEffect;
     
-    private SurfaceTexture mUIOverlay;
 
     ArrayBlockingQueue<Boolean> mSourceFrameAvailable = new ArrayBlockingQueue<Boolean>(1);
     

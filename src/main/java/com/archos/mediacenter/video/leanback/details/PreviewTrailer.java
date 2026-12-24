@@ -41,10 +41,6 @@ public final class PreviewTrailer {
         });
     }
 
-    static boolean warmed() {
-        return warmed;
-    }
-
     public static void show(Activity activity, ScraperTrailer trailer) {
         if (!"YouTube".equals(trailer.mSite) || trailer.mVideoKey == null
             || !trailer.mVideoKey.matches("[A-Za-z0-9_-]{11}")) {

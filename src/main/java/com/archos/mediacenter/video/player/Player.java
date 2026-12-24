@@ -28,7 +28,6 @@ import static com.archos.mediacenter.video.utils.CodecDiscovery.resetHdrCapabili
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.Bitmap;
 import android.graphics.SurfaceTexture;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
@@ -210,8 +209,6 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
     private int mObservedModeId;
     private float mObservedRefreshRate;
     private Runnable mDeferredNoisyCheck;
-    private static final float EPSILON = 0.00001f;
-    private float mRefreshRate;
     private int wantedModeId;
     private Window mWindow;
     private AudioManager mAudioManager;
@@ -2101,11 +2098,6 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
     @Override public boolean canSeekForward()
     {
         return mCanSeekForward;
-    }
-
-    public Bitmap screenshot()
-    {
-        return null;
     }
 
     /* 

@@ -409,17 +409,6 @@ public final class PreviewHomeRows {
         return v;
     }
 
-    private TextView control(String text, Runnable action) {
-        TextView v = label(text, 14);
-        v.setGravity(Gravity.CENTER_VERTICAL);
-        v.setPadding(dp(12), 0, dp(12), 0);
-        v.setFocusable(true);
-        v.setFocusableInTouchMode(true);
-        v.setBackground(PreviewDialog.focus(context));
-        v.setOnClickListener(w -> action.run());
-        return v;
-    }
-
     private int dp(int n) {
         return PreviewDialog.dp(context, n);
     }

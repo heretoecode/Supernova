@@ -14,7 +14,6 @@
 
 package com.archos.mediacenter.video.leanback.details;
 
-import static com.archos.mediacenter.video.browser.subtitlesmanager.ISO639codes.generateTrackName;
 
 import android.content.Context;
 import android.content.res.Resources;
@@ -35,8 +34,6 @@ import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.info.VideoInfoCommonClass;
 import com.archos.mediacenter.video.utils.VideoMetadata;
-import com.archos.mediacenter.video.utils.VideoUtils;
-import com.archos.mediascraper.StringUtils;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -283,24 +280,6 @@ public class FileDetailsRowPresenter extends FullWidthRowPresenter implements Ba
                 scrollView.setLayoutParams(layoutParams);
             }
         }
-    }
-
-    private String getSubtitleTrackList(Context context, int number, int offset, String separator, VideoMetadata videoMetadata) {
-        StringBuilder sb = new StringBuilder();
-        boolean isRtl = context.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-        String dirMarker = isRtl ? "\u200F" : "\u200E";
-        for (int i=0 ; i<number ; i++) {
-            if (i > 0) {
-                sb.append("\n");
-            }
-            sb.append(dirMarker);
-            int index = i + offset;
-            String format = VideoUtils.getSubtitleFormatLabel(context, videoMetadata.getSubtitleTrack(index).format);
-            VideoMetadata.SubtitleTrack track = videoMetadata.getSubtitleTrack(index);
-            sb.append(Integer.toString(index + 1)).append(".").append(separator)
-                    .append(StringUtils.removeHtmlTags(generateTrackName(context, track.name, track.language, format, track.disposition, false)) + separator);
-        }
-        return StringUtils.removeHtmlTags(sb.toString());
     }
 
     private void hideAudioVideoSubs(FileDetailsViewHolder vh) {

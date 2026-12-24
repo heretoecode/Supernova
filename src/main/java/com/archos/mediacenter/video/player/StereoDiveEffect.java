@@ -84,7 +84,6 @@ public class StereoDiveEffect extends VideoEffect {
     private static final float EYE_FOV = 90.0f;
     
     private static final float DISTORTION_COEF_ARCHOS = 1.2f;
-    private static final float DISTORTION_COEF_DIVE = 1.4f;
     
     private static final float DISTORTION_COEF = DISTORTION_COEF_ARCHOS;
 
@@ -452,7 +451,6 @@ public class StereoDiveEffect extends VideoEffect {
 
         GLES20.glDisableVertexAttribArray(mTriangleVerticesHandle);
         if (CHECK_GL_ERRORS) OpenGLUtils.checkGlError("glDisableVertexAttribArray");
-
     }
     
     private void setupMonoEye() {

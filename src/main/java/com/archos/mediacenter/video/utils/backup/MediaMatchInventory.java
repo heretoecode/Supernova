@@ -3,6 +3,7 @@ package com.archos.mediacenter.video.utils.backup;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import com.archos.mediaprovider.video.ScraperStore;
 import com.archos.mediaprovider.video.ScraperTables;
 import com.archos.mediaprovider.video.VideoOpenHelper;
 import com.archos.mediaprovider.video.VideoStore;
@@ -120,7 +121,7 @@ public final class MediaMatchInventory
                         while (rows.moveToNext())
                         {
                             long id = integer(rows, 0, 0), type = integer(rows, 2, 0), local = integer(rows, 3, 0);
-                            if (id <= 0 || type < -1 || local < -1 || owners.size() >= 100000 ||
+                            if (id <= 0 || type < -1 || local < ScraperStore.NOT_FOUND_ONLINE || owners.size() >= 100000 ||
                                 !rows.isNull(1) && rows.getType(1) != Cursor.FIELD_TYPE_STRING)
                                 throw new IOException("Invalid receiving identification owner");
                             String uri = rows.isNull(1) ? null : rows.getString(1);

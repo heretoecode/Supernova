@@ -1,9 +1,11 @@
 package com.archos.mediacenter.video.leanback.settings;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
+import android.content.ContentValues;
 import android.content.SharedPreferences;
 import android.os.Environment;
 
@@ -13,8 +15,10 @@ import com.archos.mediacenter.video.leanback.RealLibrary;
 import com.archos.mediacenter.video.utils.backup.BackupCategory;
 import com.archos.mediacenter.video.utils.backup.LogicalBackupCatalog;
 import com.archos.mediacenter.video.utils.backup.LogicalBackupExporter;
+import com.archos.mediacenter.video.utils.backup.MediaStateRecovery;
 import com.archos.mediacenter.video.utils.backup.VerifiedBackupPublication;
 import com.archos.mediaprovider.VideoDb;
+import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediascraper.EpisodeTags;
 import com.archos.mediascraper.MovieTags;
 import com.archos.mediascraper.ShowTags;
@@ -86,6 +90,22 @@ public class BackUpNowTest
         assertTrue(RealLibrary.number("/films/The Amber Orchard (2006).mkv", "m_online_id") <= 0);
         assertTrue(BackupFolder.selected(prefs).contains(BackupCategory.MATCHES));
         backedUp();
+    }
+
+    /** R432: a scan marks what it couldn't find online, a home video say, and that file is backed up like any other. */
+    @Test
+    public void aFileThatNobodyKnowsOnline() throws Exception
+    {
+        RealLibrary.folders("/films");
+        RealLibrary.add("/films/Birthday party.mp4", null);
+        ContentValues notFound = new ContentValues();
+        notFound.put(VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_ID, -2);
+        notFound.put(VideoStore.Video.VideoColumns.ARCHOS_MEDIA_SCRAPER_TYPE, -1);
+        assertEquals(1, app.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, notFound,
+                                                        "_data=?", new String[] {"/films/Birthday party.mp4"}));
+        backedUp();
+        assertFalse("hidden titles as they were before a restore",
+                    MediaStateRecovery.capture(app, true, true).getJSONArray("hidden").length() == 0);
     }
 
     /** One odd title never stands in the way of the rest. */

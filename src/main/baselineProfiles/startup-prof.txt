@@ -4041,8 +4041,6 @@ Lch/qos/logback/core/util/StatusPrinter;
 SPLch/qos/logback/core/util/StatusPrinter;-><clinit>()V
 SPLch/qos/logback/core/util/StatusPrinter;->printInCaseOfErrorsOrWarnings(Lch/qos/logback/core/Context;)V
 SPLch/qos/logback/core/util/StatusPrinter;->printInCaseOfErrorsOrWarnings(Lch/qos/logback/core/Context;J)V
-Lcom/archos/customizedleanback/app/MyBrandedFragment;
-Lcom/archos/customizedleanback/app/MyVerticalGridFragment;
 Lcom/archos/environment/ArchosFeatures;
 SPLcom/archos/environment/ArchosFeatures;->isAndroidTV(Landroid/content/Context;)Z
 SPLcom/archos/environment/ArchosFeatures;->isChromeOS(Landroid/content/Context;)Z
@@ -5844,7 +5842,6 @@ SPLcom/archos/mediacenter/video/leanback/PreviewMetadataCache;->keep(Ljava/io/Fi
 SPLcom/archos/mediacenter/video/leanback/PreviewMetadataCache;->lock([Ljava/lang/Object;Ljava/io/File;)Ljava/lang/Object;
 SPLcom/archos/mediacenter/video/leanback/PreviewMetadataCache;->read(Landroid/content/Context;Ljava/lang/String;JLjava/lang/String;)Lorg/json/JSONObject;
 SPLcom/archos/mediacenter/video/leanback/PreviewMetadataCache;->readLocked(Ljava/io/File;)Lorg/json/JSONObject;
-Lcom/archos/mediacenter/video/leanback/PreviewNetworkScanning;
 Lcom/archos/mediacenter/video/leanback/PreviewNetworkWorkspace;
 Lcom/archos/mediacenter/video/leanback/PreviewNotice;
 Lcom/archos/mediacenter/video/leanback/PreviewPages$$ExternalSyntheticLambda100;
@@ -7534,7 +7531,6 @@ Lcom/archos/mediaprovider/video/PersonalVideoActions-IA;
 Lcom/archos/mediaprovider/video/PersonalVideoActions;
 SPLcom/archos/mediaprovider/video/PersonalVideoActions;->reconcilePending(Landroid/content/Context;)V
 Lcom/archos/mediaprovider/video/PhysicalIndexOwnership;
-Lcom/archos/mediaprovider/video/ProviderDiscoveryGate;
 Lcom/archos/mediaprovider/video/RemoteStateService$$ExternalSyntheticLambda0;
 SPLcom/archos/mediaprovider/video/RemoteStateService$$ExternalSyntheticLambda0;-><init>(Lcom/archos/mediaprovider/video/RemoteStateService;ZZ)V
 SPLcom/archos/mediaprovider/video/RemoteStateService$$ExternalSyntheticLambda0;->run()V

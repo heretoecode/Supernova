@@ -73,7 +73,6 @@ public abstract class TimerPickerAbstract extends FrameLayout {
         delay = Math.abs(delay);
         mMinute = ((int) delay / 60 / 1000 )% 60;
         mHour = (int) delay / 60 / 60 / 1000;
-
     }
 
     public void setStep(int step){
@@ -89,10 +88,4 @@ public abstract class TimerPickerAbstract extends FrameLayout {
         hasMax = true;
         mMax= (int)(max - Math.IEEEremainder(max, mStep));
     }
-
-    public void init(int delay, OnTimerChangedListener onDelayChangedListener) {
-        updateDelay(delay);
-        mOnDelayChangedListener = onDelayChangedListener;
-    }
-
 }

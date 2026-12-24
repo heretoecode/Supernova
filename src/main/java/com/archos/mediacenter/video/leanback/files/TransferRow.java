@@ -155,16 +155,6 @@ final class TransferRow extends LinearLayout
         return key;
     }
 
-    Look look()
-    {
-        return look;
-    }
-
-    int chosen()
-    {
-        return chosen;
-    }
-
     void show(Look latest)
     {
         boolean same = labels(latest).equals(labels(look)) && !buttons.isEmpty();
@@ -275,21 +265,6 @@ final class TransferRow extends LinearLayout
     String shownValue()
     {
         return toggle != null ? (on ? "On" : "Off") : value == null ? null : value.getText().toString();
-    }
-
-    List<TextView> shownButtons()
-    {
-        return isFocused() ? buttons : new ArrayList<>();
-    }
-
-    String shownSecond()
-    {
-        return second.getText().toString();
-    }
-
-    String shownPill()
-    {
-        return pill.getVisibility() == VISIBLE ? pill.getText().toString() : null;
     }
 
     private void press()
@@ -450,11 +425,6 @@ final class TransferRow extends LinearLayout
             progress = Math.max(0, Math.min(THOUSANDTHS, thousandths));
             focused = onFocusedRow;
             invalidate();
-        }
-
-        int progress()
-        {
-            return progress;
         }
 
         @Override protected void onDraw(android.graphics.Canvas canvas)

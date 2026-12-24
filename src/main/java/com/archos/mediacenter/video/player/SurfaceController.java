@@ -37,10 +37,6 @@ public class SurfaceController {
 
     private boolean mEffectEnable = false;
 
-    public void setAlpha(float i) {
-        mView.setAlpha(i);
-    }
-
     public class VideoFormat {
         public static final int ORIGINAL = 0;
         public static final int STRETCH_XY = 1;
@@ -82,9 +78,6 @@ public class SurfaceController {
             return mode[idx];
         }
 
-        private int getNextFmt() {
-            return mode[(idx + 1) % max];
-        }
         public int getMax(){
             return max;
         }
@@ -258,9 +251,6 @@ public class SurfaceController {
         }
     }
 
-    public int getSubtitleViewWidth() { return mSubtitleView != null ? mSubtitleView.getWidth() : 0; }
-    public int getSubtitleViewHeight() { return mSubtitleView != null ? mSubtitleView.getHeight() : 0; }
-
     public void setHdmiPlugged(boolean plugged, int hdmiWidth, int hdmiHeight) {
         if (log.isDebugEnabled()) log.debug("setHdmiPlugged: plugged={}, hdmi=({},{})", plugged, hdmiWidth, hdmiHeight);
         if (plugged != mHdmiPlugged || (plugged && (mHdmiWidth != hdmiWidth || mHdmiHeight != hdmiHeight))) {
@@ -359,10 +349,6 @@ public class SurfaceController {
         mVideoFormat.setFmt(fmt);
         mAutoVideoFormat.setFmt(autoFmt);
         updateSurface();
-    }
-
-    public int getNextVideoFormat() {
-        return getVideoFormat().getNextFmt();
     }
 
     public int getCurrentVideoFormat() {
@@ -738,8 +724,6 @@ public class SurfaceController {
     public View getView() { return mView; }
     public int getViewWidth() { return mSurfaceWidth; }
     public int getViewHeight() { return mSurfaceHeight; }
-    public int getMarginLeft() { return mMarginLeft; }
-    public int getMarginTop() { return mMarginTop; }
 
     /**
      * Video top relative to the subtitle canvas after gravity, clipping and cutout margins. Both views share

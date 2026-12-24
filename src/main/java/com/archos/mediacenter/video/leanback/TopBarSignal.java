@@ -78,11 +78,6 @@ public final class TopBarSignal extends View
         return NetworkScannerReceiver.isScannerWorking() || LocalImportActivity.moving();
     }
 
-    public State state()
-    {
-        return state;
-    }
-
     boolean turning()
     {
         return ring.isRunning();

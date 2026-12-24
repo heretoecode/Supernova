@@ -149,10 +149,6 @@ public final class PortableSettingsRegistry {
         choices("codepage", "0|1250|1251|1252|28606|1253|1254|1255|1256|1257|1258|874|936|950|932|949");
     }
 
-    public static Map<String, Rule> exactRules() {
-        return Collections.unmodifiableMap(RULES);
-    }
-
     public static Rule rule(String key) {
         Rule exact = RULES.get(key);
         if (exact != null)

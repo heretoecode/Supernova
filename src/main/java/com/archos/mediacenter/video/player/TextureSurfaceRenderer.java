@@ -173,14 +173,6 @@ public abstract class TextureSurfaceRenderer implements Runnable
     }
 
 
-    /**
-     * Call when activity pauses. This stops the rendering thread and deinitializes OpenGL.
-     */
-    public void onPause()
-    {
-        stop();
-    }
-
 
     private void initGL()
     {

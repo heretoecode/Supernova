@@ -288,9 +288,6 @@ public class VideoMetadata implements Serializable {
         }
     }
     
-    public void fillFromRetriever(Context ctx) {
-        fillFromRetriever(ctx, null);
-    }
 
     public void fillFromRetriever(Context ctx, Map<String, String> headers) {
         if (mFile == null && mRemotePath == null)
@@ -365,9 +362,6 @@ public class VideoMetadata implements Serializable {
     public int getVideoHeight() {
         return mVideoHeight;
     }
-    public void setDuration(int duration) {
-        mDuration = duration;
-    }
     public int getDuration() {
         return mDuration;
     }
@@ -406,13 +400,11 @@ public class VideoMetadata implements Serializable {
 
                if(n<getAudioTrackNb()-1)
                    json += ",";
-
         }
         json+="]}";
         cv.put(VideoStore.Video.VideoColumns.ARCHOS_CALCULATED_BEST_AUDIOTRACK_FORMAT,json);
 
         return cv;
-
     }
 
     public void save(Context context, String path){

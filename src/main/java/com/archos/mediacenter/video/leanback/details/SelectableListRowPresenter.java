@@ -33,9 +33,6 @@ public class SelectableListRowPresenter extends ListRowPresenter {
         return mViewHolder;
     }
 
-    public ListRowPresenter.ViewHolder getViewHolder() {
-        return mViewHolder;
-    }
     @Override
     protected void onBindRowViewHolder(RowPresenter.ViewHolder holder, Object item) {
         super.onBindRowViewHolder(holder, item);

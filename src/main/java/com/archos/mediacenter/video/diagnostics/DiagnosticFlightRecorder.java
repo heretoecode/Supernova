@@ -79,10 +79,6 @@ public final class DiagnosticFlightRecorder {
         return bytes;
     }
 
-    public synchronized long evicted() {
-        return evicted;
-    }
-
     public synchronized void clear() {
         rows.clear();
         bytes = 0;

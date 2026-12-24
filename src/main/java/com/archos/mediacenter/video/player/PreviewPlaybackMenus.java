@@ -44,10 +44,6 @@ final class PreviewPlaybackMenus {
     private static LinearLayout expansion;
     private static View expansionAnchor, invokingRow;
 
-    static boolean isSubtitlesShowing() {
-        return isShowing() && subtitlePanel != null;
-    }
-
     static boolean isShowing() {
         return current != null && current.isShowing();
     }

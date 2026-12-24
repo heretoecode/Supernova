@@ -74,18 +74,6 @@ public class Movie extends Video implements Serializable {
         return TagsFactory.buildMovieTags(context, mMovieId);
     }
 
-    public String getDirector() {
-        return "";
-    }
-
-    public String getWriter() {
-        return "";
-    }
-
-    public String getActors() {
-        return "";
-    }
-
     public boolean isPinned() {
         return mPinned > 0;
     }

@@ -19,7 +19,6 @@ import java.util.Map;
 public final class PickerIcons
 {
     public static final String PERSON = "Person";
-    public static final String TWO_PEOPLE = "Two people";
     public static final String GUEST = "Guest";
     /** What a tag shows until an icon is chosen. */
     public static final String TAG = "Tag";

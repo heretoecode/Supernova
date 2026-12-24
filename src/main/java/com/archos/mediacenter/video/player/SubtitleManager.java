@@ -21,7 +21,6 @@ import android.util.TypedValue;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.utils.MiscUtils;
 import com.archos.mediacenter.video.utils.VideoMetadata;
-import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
@@ -651,55 +650,6 @@ public class SubtitleManager
     public int getVerticalOffsetPixels()
     {
         return mSubtitleEvadedVPos;
-    }
-
-    public void setFontFamily(String familyName)
-    {
-        mFontFamily = familyName == null || familyName.isEmpty() ? "sans-serif" : familyName;
-        if (Player.sPlayer != null && Player.sPlayer.getSubtitleEngine() != null)
-        {
-            Player.sPlayer.getSubtitleEngine().setFontFamily(familyName);
-        }
-    }
-
-    /**
-     * Sets a custom fonts folder (MX Player / mpv-android style "third fonts folder"):
-     * every .ttf/.otf/.ttc file found in {@code dirPath} is registered with libass and takes
-     * priority over the system fontconfig database when a style names a matching font family.
-     * Persisted to SharedPreferences so it survives across playback sessions. Takes effect
-     * starting with the next track opened -- if subtitles are already playing, closing and
-     * reopening the track (e.g. toggling the track off/on) makes it take effect immediately.
-     * Pass null to disable and fall back to fontconfig-only resolution.
-     */
-    public void setFontsFolder(String dirPath)
-    {
-        PreferenceManager.getDefaultSharedPreferences(mContext)
-            .edit()
-            .putString(VideoPreferencesCommon.KEY_SUBTITLE_FONTS_FOLDER, dirPath)
-            .apply();
-        if (Player.sPlayer != null && Player.sPlayer.getSubtitleEngine() != null)
-        {
-            Player.sPlayer.getSubtitleEngine().setFontsFolder(dirPath);
-        }
-    }
-
-    /**
-     * Sets the fallback family name libass uses when nothing else names a font -- this is
-     * what plain SRT/VTT subtitles render with, since they carry no font info of their own.
-     * Should name a file that's resolvable given the folder last passed to
-     * {@link #setFontsFolder(String)}. Persisted across sessions; pass null to fall back to
-     * the generic "sans-serif" fontconfig alias.
-     */
-    public void setDefaultFontName(String familyName)
-    {
-        PreferenceManager.getDefaultSharedPreferences(mContext)
-            .edit()
-            .putString(VideoPreferencesCommon.KEY_SUBTITLE_DEFAULT_FONT, familyName)
-            .apply();
-        if (Player.sPlayer != null && Player.sPlayer.getSubtitleEngine() != null)
-        {
-            Player.sPlayer.getSubtitleEngine().setDefaultFontName(familyName);
-        }
     }
 
     public void setUIMode(int uiMode)

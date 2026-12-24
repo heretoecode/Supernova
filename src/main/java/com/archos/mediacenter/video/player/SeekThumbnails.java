@@ -191,11 +191,6 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
         CANCEL.execute(task);
     }
 
-    public String mediaKey()
-    {
-        return source.mediaKey;
-    }
-
     public AutoCloseable addListener(LongConsumer listener)
     {
         listeners.add(listener);
@@ -560,12 +555,6 @@ public final class SeekThumbnails implements PartPictures.FrameSource, AutoClose
         if (scheme == null || "file".equalsIgnoreCase(scheme))
             return Uri.fromFile(new File(scheme == null ? uri.toString() : uri.getPath())).toString();
         return uri.toString();
-    }
-
-    public static void markWatched(Context context, Uri uri)
-    {
-        if (uri != null)
-            markWatched(context, java.util.List.of(uri));
     }
 
     /** Bulk commands scan the cache once, regardless of library size. */

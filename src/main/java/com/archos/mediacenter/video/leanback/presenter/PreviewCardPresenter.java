@@ -663,11 +663,6 @@ public final class PreviewCardPresenter extends Presenter {
         c.setContentDescription(words);
     }
 
-    /** A Home row card's caption: one soft line (e.g. "S1 E2 · 31 min left") over the artwork (HOME.md). */
-    public static void bindRowCaption(ViewHolder holder, String line, int progress) {
-        bindRowCaption(holder, line, progress / 100f, false);
-    }
-
     /** Row design A with the corner badge (RULES §14c): {@code fraction} watched so far, or the tick. */
     public static void bindRowCaption(ViewHolder holder, String line, float fraction, boolean watched) {
         Card c = (Card) holder.view;

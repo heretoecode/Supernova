@@ -90,11 +90,20 @@ public class PortableMediaMatchesTest {
         }
     }
 
+    /** R428: a file whose title is gone has none to pass on; the other titles are backed up all the same. */
     @Test
-    public void readerRejectsDanglingWrongKindAndReceivingApiOverflowWithoutChangingNativeRows() throws Exception {
+    public void aFileWhoseTitleIsGoneIsLeftOutAndTheRestIsRead() throws Exception {
         seed();
-        for (String mutation : List.of("UPDATE files SET ArchosMediaScraper_id=999 WHERE _id=10",
-                 "UPDATE files SET ArchosMediaScraper_type=99 WHERE _id=10",
+        try (VideoOpenHelper helper = new VideoOpenHelper(app)) {
+            helper.getWritableDatabase().execSQL("UPDATE files SET ArchosMediaScraper_id=999 WHERE _id=10");
+            assertEquals(Set.of(11L), PortableMediaMatches.read(helper.getReadableDatabase()).keySet());
+        }
+    }
+
+    @Test
+    public void readerRejectsWrongKindAndReceivingApiOverflowWithoutChangingNativeRows() throws Exception {
+        seed();
+        for (String mutation : List.of("UPDATE files SET ArchosMediaScraper_type=99 WHERE _id=10",
                  "UPDATE MOVIE SET m_online_id=2147483648 WHERE _id=100")) {
             app.deleteDatabase("media-v64.db");
             app.deleteDatabase("media.db");

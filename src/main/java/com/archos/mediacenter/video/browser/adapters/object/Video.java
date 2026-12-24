@@ -235,9 +235,6 @@ public class Video extends Base implements Serializable {
         return mPreviewBackdrop == null ? null : Uri.parse(mPreviewBackdrop);
     }
 
-    public boolean hasMeasured4K() {
-        return mCalculatedWidth >= 3840 || mCalculatedHeight >= 2160;
-    }
     public int getMeasuredWidth() {
         return mCalculatedWidth;
     }
@@ -377,36 +374,12 @@ public class Video extends Base implements Serializable {
             return getFilePath();
     }
 
-    public void setDuration(int duration) {
-        mDurationMs = duration;
-    }
-
     public int getRemoteResumeMs() {
         return mRemoteResume;
     }
 
-    public boolean isTraktLibrary() {
-        return mIsTraktLibrary;
-    }
-
-    public boolean hasSubs() {
-        return mHasSubs;
-    }
-
-    public void setHasSubs(boolean hasSubs) {
-        mHasSubs = hasSubs;
-    }
-
     public long getLastPlayed() {
         return mLastTimePlayed;
-    }
-
-    public String getVideoFormat() {
-        return mVideoFormat;
-    }
-
-    public String getAudioFormat() {
-        return mAudioFormat;
     }
 
     public String getGuessedVideoFormat() {

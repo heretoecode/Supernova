@@ -37,13 +37,9 @@ import androidx.core.app.ServiceCompat;
 
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.R;
-import com.archos.mediacenter.utils.ShortcutDbAdapter;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.utils.backup.BackupCategory;
 import com.archos.mediacenter.video.utils.backup.LogicalBackupExporter;
-import com.archos.mediaprovider.VideoDb;
-import com.archos.mediaprovider.video.VideoOpenHelper;
-import com.archos.mediascraper.MediaScraper;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -66,7 +62,6 @@ public class MediaLibraryBackupService extends Service {
     public static final String ACTION_IMPORT = "import_library";
     public static final String EXTRA_IMPORT_FILE = "import_file";
     public static final String EXTRA_EXPORT_URI = "export_uri";
-    private String exportUri;
 
     private static final int NOTIFICATION_ID = 7;
     private static final String NOTIF_CHANNEL_ID = "MediaLibraryBackup_id";
@@ -78,7 +73,6 @@ public class MediaLibraryBackupService extends Service {
     private static final String SHORTCUTS_DB_NAME = "shortcuts_db";
     private static final String SHORTCUTS2_DB_NAME = "shortcuts2_db";
     private static final String VERSION_FILE = "db_version.txt";
-    private static final String BACKUP_FILENAME = "backup.zip";
     private static final int BUFFER_SIZE = 8192;
 
     private NotificationManager nm;
@@ -314,144 +308,6 @@ public class MediaLibraryBackupService extends Service {
             SafeBackup.restore(this, stage);
         } finally {
             SafeBackup.remove(stage);
-        }
-    }
-
-    private void cleanupExistingData() {
-        if (log.isDebugEnabled())
-            log.debug("cleanupExistingData: DELETING all existing media library data");
-
-        // Close database helper and connections before deleting files to release locks and files
-        if (log.isDebugEnabled())
-            log.debug("cleanupExistingData: closing database connections");
-        VideoDb.getHolder(this).close();
-        ShortcutDbAdapter.VIDEO.close();
-
-        // Delete media database files
-        File dbFile = VideoOpenHelper.getDatabaseFile(this);
-        File dbWalFile = new File(dbFile.getAbsolutePath() + "-wal");
-        File dbShmFile = new File(dbFile.getAbsolutePath() + "-shm");
-
-        if (dbFile.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting {}", dbFile.getAbsolutePath());
-            dbFile.delete();
-        }
-        if (dbWalFile.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting {}", dbWalFile.getAbsolutePath());
-            dbWalFile.delete();
-        }
-        if (dbShmFile.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting {}", dbShmFile.getAbsolutePath());
-            dbShmFile.delete();
-        }
-
-        // Delete credentials database files
-        File credentialsDbFile = getDatabasePath(CREDENTIALS_DB_NAME);
-        File credentialsDbWalFile = new File(credentialsDbFile.getAbsolutePath() + "-wal");
-        File credentialsDbShmFile = new File(credentialsDbFile.getAbsolutePath() + "-shm");
-
-        if (credentialsDbFile.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting {}", credentialsDbFile.getAbsolutePath());
-            credentialsDbFile.delete();
-        }
-        if (credentialsDbWalFile.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting {}", credentialsDbWalFile.getAbsolutePath());
-            credentialsDbWalFile.delete();
-        }
-        if (credentialsDbShmFile.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting {}", credentialsDbShmFile.getAbsolutePath());
-            credentialsDbShmFile.delete();
-        }
-
-        // Delete shortcuts database files
-        File shortcutsDbFile = getDatabasePath(SHORTCUTS_DB_NAME);
-        File shortcutsDbWalFile = new File(shortcutsDbFile.getAbsolutePath() + "-wal");
-        File shortcutsDbShmFile = new File(shortcutsDbFile.getAbsolutePath() + "-shm");
-
-        if (shortcutsDbFile.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting {}", shortcutsDbFile.getAbsolutePath());
-            shortcutsDbFile.delete();
-        }
-        if (shortcutsDbWalFile.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting {}", shortcutsDbWalFile.getAbsolutePath());
-            shortcutsDbWalFile.delete();
-        }
-        if (shortcutsDbShmFile.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting {}", shortcutsDbShmFile.getAbsolutePath());
-            shortcutsDbShmFile.delete();
-        }
-
-        // Delete shortcuts2 database files
-        File shortcuts2DbFile = getDatabasePath(SHORTCUTS2_DB_NAME);
-        File shortcuts2DbWalFile = new File(shortcuts2DbFile.getAbsolutePath() + "-wal");
-        File shortcuts2DbShmFile = new File(shortcuts2DbFile.getAbsolutePath() + "-shm");
-
-        if (shortcuts2DbFile.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting {}", shortcuts2DbFile.getAbsolutePath());
-            shortcuts2DbFile.delete();
-        }
-        if (shortcuts2DbWalFile.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting {}", shortcuts2DbWalFile.getAbsolutePath());
-            shortcuts2DbWalFile.delete();
-        }
-        if (shortcuts2DbShmFile.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting {}", shortcuts2DbShmFile.getAbsolutePath());
-            shortcuts2DbShmFile.delete();
-        }
-
-        // Delete all poster files
-        File posterDir = MediaScraper.getPosterDirectory(this);
-        if (posterDir.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting all files in {}", posterDir.getAbsolutePath());
-            deleteDirectoryContents(posterDir);
-        }
-
-        // Delete all backdrop files
-        File backdropDir = MediaScraper.getBackdropDirectory(this);
-        if (backdropDir.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting all files in {}", backdropDir.getAbsolutePath());
-            deleteDirectoryContents(backdropDir);
-        }
-
-        // Delete all picture files
-        File pictureDir = MediaScraper.getPictureDirectory(this);
-        if (pictureDir.exists()) {
-            if (log.isDebugEnabled())
-                log.debug("cleanupExistingData: deleting all files in {}", pictureDir.getAbsolutePath());
-            deleteDirectoryContents(pictureDir);
-        }
-
-        if (log.isDebugEnabled())
-            log.debug("cleanupExistingData: cleanup completed");
-    }
-
-    private void deleteDirectoryContents(File dir) {
-        File[] files = dir.listFiles();
-        if (files == null) {
-            return;
-        }
-
-        for (File file : files) {
-            if (file.isDirectory()) {
-                deleteDirectoryContents(file);
-                file.delete();
-            } else {
-                file.delete();
-            }
         }
     }
 

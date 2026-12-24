@@ -83,7 +83,6 @@ import com.archos.mediacenter.video.utils.backup.TitlePlaybackOverrides;
 import com.archos.mediacenter.video.utils.backup.TitlePlaybackSession;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediaprovider.video.VideoStoreImportImpl;
-import com.archos.mediascraper.BaseTags;
 import com.archos.mediascraper.ScrapeDetailResult;
 import com.archos.environment.ArchosUtils;
 
@@ -2264,8 +2263,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     // are genuinely binge-watching (PLAYMODE_BINGE on an auto-advanced episode), see autoSkipIfNeeded.
     // how often the auto-skip task checks the playback position against the fetched segments
     private static final long AUTO_SKIP_INTERVAL = 1000;
-    // Safety buffer (ms) subtracted from segment end (0ms so skip lands at segment end)
-    private static final int AUTO_SKIP_BUFFER_MS = 0;
     // If a skip target lands within this margin of the media end, treat it as end-of-video
     // (seeking right to EOF fails and breaks playback) and complete naturally instead.
     private static final int AUTO_SKIP_END_MARGIN_MS = 5000;
@@ -2331,7 +2328,6 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     // true when the current episode was reached by auto-advancing from the previous one (binge),
     // not by the user manually starting it. Recap auto-skip only fires when this is set.
     private boolean mArrivedViaBingeTransition = false;
-    private BaseTags mScraperTag;
     private IndexHelper mIndexHelper;
     private TraktService.Client mTraktClient = null;
     private boolean mTraktLiveScrobblingEnabled = false;

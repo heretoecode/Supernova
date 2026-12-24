@@ -17,23 +17,6 @@ final class LibraryScanRecord {
         edit.apply();
     }
 
-    static long completed(Context c) {
-        SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(c);
-        return Math.max(p.getLong("library_scan_completed_local", 0), p.getLong("library_scan_completed_network", 0));
-    }
-
-    static boolean problems(Context c) {
-        SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(c);
-        for (String domain : new String[] {
-            "local", "network"
-        }) {
-            String phase = p.getString("library_scan_terminal_" + domain, "");
-            if (phase.equals("partial") || phase.equals("failed") || phase.equals("batch_failed"))
-                return true;
-        }
-        return false;
-    }
-
     private LibraryScanRecord() {
     }
 }

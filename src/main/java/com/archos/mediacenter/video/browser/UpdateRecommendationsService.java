@@ -75,7 +75,6 @@ public class UpdateRecommendationsService extends Service implements DefaultLife
 		public static final String COVER_PATH = "cover";
 		public static final String DATE = "date";
 		public static final String TRAKT_SEEN = VideoStore.Video.VideoColumns.ARCHOS_TRAKT_SEEN;
-
 	}
 	private static final int MAX_RECOMMENDATIONS = 3;
 	private static final String SELECT_LAST_PLAYED = VideoStore.Video.VideoColumns.ARCHOS_LAST_TIME_PLAYED
@@ -133,9 +132,6 @@ public class UpdateRecommendationsService extends Service implements DefaultLife
 	}
 
 	public class RecommendationServiceBinder extends Binder{
-		public UpdateRecommendationsService getService(){
-			return UpdateRecommendationsService.this;
-		}
 	}
 
 	@Override
@@ -261,10 +257,6 @@ public class UpdateRecommendationsService extends Service implements DefaultLife
 			mDescription = description;
 			return this;
 		}
-		public RecommendationBuilder setVideoUri(Uri video){
-			mUri = video;
-			return this;
-		}
 		public RecommendationBuilder setImage(Bitmap uri) {
 			mImageUri = uri;
 			return this;
@@ -276,7 +268,6 @@ public class UpdateRecommendationsService extends Service implements DefaultLife
 		public RecommendationBuilder setIntent(PendingIntent intent){
 			mIntent = intent;
 			return this;
-
 		}
 		public RecommendationBuilder setPriority(int priority){
 			mPriority = priority;

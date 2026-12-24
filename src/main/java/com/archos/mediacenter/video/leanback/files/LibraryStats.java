@@ -192,15 +192,6 @@ public final class LibraryStats
         return height > 0 ? 3 : -1;
     }
 
-    /** "4K 12 · 1080p 340 · 720p 80 · SD 15 · HDR 30" (every quality, owner idea F21). */
-    public String pictureCounts()
-    {
-        List<String> parts = new ArrayList<>();
-        for (int index = 0; index < PICTURES.length; index++)
-            parts.add(PICTURES[index] + " " + String.format(java.util.Locale.UK, "%,d", pictures[index]));
-        return String.join(" · ", parts);
-    }
-
     /** "12% 4K · 70% 1080p · 15% 720p · 3% SD · 8% HDR", of the videos whose picture size is known. */
     public String picturePercents()
     {

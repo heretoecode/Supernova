@@ -61,15 +61,7 @@ public class Season extends Base implements Serializable {
         return mEpisodeWatchedCount;
     }
 
-    public int getEpisodeUnwatchedCount() {
-        return mEpisodeTotalCount - mEpisodeWatchedCount;
-    }
-
     public boolean allEpisodesWatched() {
         return mEpisodeWatchedCount>=mEpisodeTotalCount;
-    }
-
-    public boolean allEpisodesNotWatched() {
-        return mEpisodeWatchedCount==0 && mEpisodeTotalCount>0;
     }
 }

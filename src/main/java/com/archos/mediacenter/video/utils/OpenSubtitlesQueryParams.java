@@ -37,7 +37,6 @@ public class OpenSubtitlesQueryParams {
     public void setFileName(String fileName) { this.fileName = fileName;}
     public void setFileHash(String fileHash) { this.fileHash = fileHash;}
     public void setFileLength(long fileLength) { this.fileLength = fileLength;}
-    public void setImdbId(String imdbId) { this.imdbId = imdbId;}
     public void setTmdbId(String tmdbId) { this.tmdbId = tmdbId;}
     public void setIsShow(boolean show) { isShow = show;}
     public void setEpisodeNumber(Integer episodeNumber) { this.episodeNumber = episodeNumber;}

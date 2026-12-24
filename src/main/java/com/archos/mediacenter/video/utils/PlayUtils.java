@@ -26,7 +26,6 @@ import androidx.core.content.FileProvider;
 import androidx.preference.PreferenceManager;
 
 import com.archos.filecorelibrary.FileUtils;
-import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.MimeUtils;
 import com.archos.filecorelibrary.StreamOverHttp;
 import com.archos.mediacenter.filecoreextension.upnp2.StreamUriFinder;
@@ -555,57 +554,6 @@ public class PlayUtils implements IndexHelper.Listener {
                 ExternalPlayerService.stopService(context);
             log.warn("Unable to launch video player ({})", e.getClass().getSimpleName());
             Toast.makeText(context, R.string.no_application_to_open_file, Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    /**
-     * Try to launch another app to open a file that we do not directly support
-     */
-    static public void openAnyFile(MetaFile2 file, Context context) {
-        // Play/view the file
-        Intent intent = new Intent(Intent.ACTION_VIEW);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        String mimeType = file.getMimeType();
-        if (mimeType == null || mimeType.isEmpty()) {
-            mimeType = "*/" + file.getExtension();
-        }
-        Uri uri = file.getUri();
-        Uri fileUri = null;
-        if (!FileUtils.isLocal(uri)) {
-            try {
-                StreamOverHttp streamOverHttp = new StreamOverHttp(file, mimeType);
-                uri = streamOverHttp.getUri(file.getName());
-            } catch (IOException e) {
-                log.error("openAnyFile: failed to start {}{}", file.getUri(), e);
-            }
-            intent.setDataAndType(uri, mimeType);
-        } else {
-            // in case of a local file, need to rely on FileProvider since API24+ to avoid android.os.FileUriExposedException
-            File localFile = new File(uri.getPath());
-            fileUri = FileProvider.getUriForFile(
-                context, context.getApplicationContext().getPackageName() + ".provider", localFile);
-            intent.setDataAndType(fileUri, mimeType);
-        }
-        if (log.isDebugEnabled())
-            log.debug("openAnyFile: data={}", uri);
-        if (log.isDebugEnabled())
-            log.debug("openAnyFile: type={}", mimeType);
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try {
-            context.startActivity(intent);
-        } catch (ActivityNotFoundException e) {
-            // If the file is a local file, we can try to open it with another application, with
-            // data type set to *, because Android does not handle well Mime-type in some cases
-            if (!file.isRemote()) {
-                Intent intent2 = new Intent(Intent.ACTION_VIEW);
-                intent2.setDataAndType(fileUri, "*/*");
-                intent2.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                try {
-                    context.startActivity(intent2);
-                } catch (ActivityNotFoundException e2) {
-                    Toast.makeText(context, R.string.no_application_to_open_file, Toast.LENGTH_SHORT).show();
-                }
-            }
         }
     }
 

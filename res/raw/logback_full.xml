@@ -190,7 +190,6 @@
     <logger name="com.archos.filecorelibrary.ExtStorageManager" level="INFO"/>
     <logger name="com.archos.filecorelibrary.ExtStorageReceiver" level="INFO"/>
 
-    <logger name="com.archos.mediacenter.video.utils.DelayedBackgroundLoader" level="INFO"/>
     <logger name="com.archos.mediacenter.video.leanback.UnavailablePosterBroadcastReceiver" level="INFO"/>
 
     <includes>

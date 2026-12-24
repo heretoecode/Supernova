@@ -43,7 +43,6 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
     int mDurationColumn, mResumeColumn, mBookmarkColumn, m3dColumn, mGuessedDefinitionColumn;
     int mMovieIdColumn;
     int mCollectionIdColumn;
-    int mCollectionNameColumn;
     int mSizeColumn;
     int mBackdropUrlColumn, mBackdropFileColumn;
     int mEpisodeIdColumn, mEpisodeSeasonColumn, mEpisodeNumberColumn, mEpisodeNameColumn, mShowNameColumn;
@@ -182,7 +181,6 @@ public class VideoCursorMapper implements CompatibleCursorMapper {
             try {
                 calculatedHeight = Integer.valueOf(c.getString(mCalculatedHeightColumn));
             }catch (NumberFormatException e){}
-
         }
         if(mCalculatedWidthColumn>=0){
             try {

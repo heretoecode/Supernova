@@ -422,12 +422,4 @@ public class TrackInfoController implements OnMenuItemClickListener, OnItemClick
             mMenuItem.setVisible(getTrackCount()>1||mIsAlwaysDisplayed);
     }
 
-    public boolean isExternal(int position) {
-        TrackItem item = mTrackItemList.get(position);
-        if (item instanceof TrackInfo) {
-            return ((TrackInfo)item).isExternal;
-        } else {
-            return false;
-        }
-    }
 }

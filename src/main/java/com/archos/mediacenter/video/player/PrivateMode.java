@@ -14,17 +14,10 @@
 
 package com.archos.mediacenter.video.player;
 
-import android.app.Activity;
 import android.content.Context;
-import android.content.DialogInterface;
-import android.content.SharedPreferences;
-import android.view.View;
-import android.widget.CheckBox;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.preference.PreferenceManager;
 
-import com.archos.mediacenter.video.R;
 
 
 /** Manages private playback mode and its confirmation dialog. */
@@ -51,43 +44,4 @@ public class PrivateMode {
     public static boolean isActive() {
         return mActivated;
     }
-
-    public static void toggle(Context context) {
-        setActive(context, !mActivated);
-    }
-
-    public static boolean canShowDialog(Context context) {
-        return !PreferenceManager.getDefaultSharedPreferences(context)
-                .getBoolean(DONT_SHOW_PRIVATE_MODE_DIALOG, DONT_SHOW_PRIVATE_MODE_DIALOG_DEFAULT);
-    }
-
-    private static void dontShowDialog(Context context) {
-        SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
-        editor.putBoolean(DONT_SHOW_PRIVATE_MODE_DIALOG, true);
-        editor.apply();
-    }
-
-    public static void showDialog(final Activity activity) {
-        View customView = activity.getLayoutInflater().inflate(R.layout.private_mode_dialog, null);
-        final CheckBox dontShowAgain =  (CheckBox)customView.findViewById(R.id.dont_show_again);
-        new AlertDialog.Builder(activity)
-                .setTitle(R.string.private_mode)
-                .setView(customView)
-                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        if (dontShowAgain.isChecked()) {
-                            dontShowDialog(activity);
-                        }
-                    }
-                })
-                .create().show();
-    }
-
-    public static void resetDontShowDialog(Context context) {
-        SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
-        editor.putBoolean(DONT_SHOW_PRIVATE_MODE_DIALOG, false);
-        editor.apply();
-    }
-
 }

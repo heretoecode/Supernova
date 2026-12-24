@@ -3087,13 +3087,6 @@ PLandroidx/leanback/widget/SparseArrayObjectAdapter;->get(I)Ljava/lang/Object;
 PLandroidx/leanback/widget/SparseArrayObjectAdapter;->indexOf(I)I
 PLandroidx/leanback/widget/SparseArrayObjectAdapter;->set(ILjava/lang/Object;)V
 PLandroidx/leanback/widget/SparseArrayObjectAdapter;->size()I
-PLandroidx/leanback/widget/TitleHelper$1;-><init>(Landroidx/leanback/widget/TitleHelper;)V
-PLandroidx/leanback/widget/TitleHelper$2;-><init>(Landroidx/leanback/widget/TitleHelper;)V
-PLandroidx/leanback/widget/TitleHelper$2;->run()V
-PLandroidx/leanback/widget/TitleHelper$3;-><init>(Landroidx/leanback/widget/TitleHelper;)V
-PLandroidx/leanback/widget/TitleHelper;-><init>(Landroid/view/ViewGroup;Landroid/view/View;)V
-PLandroidx/leanback/widget/TitleHelper;->createTransitions()V
-PLandroidx/leanback/widget/TitleHelper;->showTitle(Z)V
 PLandroidx/leanback/widget/TitleView$1;-><init>(Landroidx/leanback/widget/TitleView;)V
 PLandroidx/leanback/widget/TitleView$1;->setAnimationEnabled(Z)V
 PLandroidx/leanback/widget/TitleView$1;->setBadgeDrawable(Landroid/graphics/drawable/Drawable;)V
@@ -5761,8 +5754,6 @@ Lch/qos/logback/core/util/StatusPrinter;
 SPLch/qos/logback/core/util/StatusPrinter;-><clinit>()V
 SPLch/qos/logback/core/util/StatusPrinter;->printInCaseOfErrorsOrWarnings(Lch/qos/logback/core/Context;)V
 SPLch/qos/logback/core/util/StatusPrinter;->printInCaseOfErrorsOrWarnings(Lch/qos/logback/core/Context;J)V
-Lcom/archos/customizedleanback/app/MyBrandedFragment;
-Lcom/archos/customizedleanback/app/MyVerticalGridFragment;
 Lcom/archos/environment/ArchosFeatures;
 SPLcom/archos/environment/ArchosFeatures;->isAndroidTV(Landroid/content/Context;)Z
 SPLcom/archos/environment/ArchosFeatures;->isChromeOS(Landroid/content/Context;)Z
@@ -6434,9 +6425,6 @@ Lcom/archos/mediacenter/video/R$xml;
 Lcom/archos/mediacenter/video/UiModePolicy;
 SPLcom/archos/mediacenter/video/UiModePolicy;->updateUiModePreferencesInEditor(Landroid/content/Context;Landroid/content/SharedPreferences$Editor;)V
 Lcom/archos/mediacenter/video/browser/BootupRecommandationService;
-PLcom/archos/mediacenter/video/browser/Delete$1;-><init>()V
-PLcom/archos/mediacenter/video/browser/Delete;-><clinit>()V
-PLcom/archos/mediacenter/video/browser/Delete;->serverName(Landroid/net/Uri;)Ljava/lang/String;
 Lcom/archos/mediacenter/video/browser/PermissionChecker$1;
 Lcom/archos/mediacenter/video/browser/PermissionChecker$2;
 Lcom/archos/mediacenter/video/browser/PermissionChecker$PermissionListener;
@@ -8396,7 +8384,6 @@ SPLcom/archos/mediacenter/video/leanback/PreviewMetadataCache;->keep(Ljava/io/Fi
 SPLcom/archos/mediacenter/video/leanback/PreviewMetadataCache;->lock([Ljava/lang/Object;Ljava/io/File;)Ljava/lang/Object;
 SPLcom/archos/mediacenter/video/leanback/PreviewMetadataCache;->read(Landroid/content/Context;Ljava/lang/String;JLjava/lang/String;)Lorg/json/JSONObject;
 SPLcom/archos/mediacenter/video/leanback/PreviewMetadataCache;->readLocked(Ljava/io/File;)Lorg/json/JSONObject;
-Lcom/archos/mediacenter/video/leanback/PreviewNetworkScanning;
 Lcom/archos/mediacenter/video/leanback/PreviewNetworkWorkspace;
 Lcom/archos/mediacenter/video/leanback/PreviewNotice;
 Lcom/archos/mediacenter/video/leanback/PreviewPages$$ExternalSyntheticLambda100;
@@ -9808,7 +9795,6 @@ PLcom/archos/mediacenter/video/leanback/details/PreviewShowActivity;->play()V
 PLcom/archos/mediacenter/video/leanback/details/PreviewShowActivity;->readEpisodes(Landroid/content/Context;Lcom/archos/mediacenter/video/data/LibraryRead;)Ljava/util/List;
 PLcom/archos/mediacenter/video/leanback/details/PreviewShowActivity;->readShow(Landroid/content/Context;Lcom/archos/mediacenter/video/data/LibraryRead;)Lcom/archos/mediacenter/video/browser/adapters/object/Tvshow;
 PLcom/archos/mediacenter/video/leanback/details/PreviewShowActivity;->reload(J)V
-PLcom/archos/mediacenter/video/leanback/details/PreviewTvTrailers;->load(Landroid/content/Context;Lcom/archos/mediascraper/ShowTags;)Ljava/util/List;
 PLcom/archos/mediacenter/video/leanback/details/SelectableListRow;-><init>(Landroidx/leanback/widget/HeaderItem;Landroidx/leanback/widget/ObjectAdapter;)V
 PLcom/archos/mediacenter/video/leanback/details/SelectableListRowPresenter;-><init>()V
 PLcom/archos/mediacenter/video/leanback/details/SubtitlesDetailsRow;-><init>(Landroid/content/Context;Lcom/archos/mediacenter/video/browser/adapters/object/Video;Ljava/util/List;)V
@@ -12964,7 +12950,6 @@ Lcom/archos/mediaprovider/video/PersonalVideoActions-IA;
 Lcom/archos/mediaprovider/video/PersonalVideoActions;
 SPLcom/archos/mediaprovider/video/PersonalVideoActions;->reconcilePending(Landroid/content/Context;)V
 Lcom/archos/mediaprovider/video/PhysicalIndexOwnership;
-Lcom/archos/mediaprovider/video/ProviderDiscoveryGate;
 Lcom/archos/mediaprovider/video/RemoteStateService$$ExternalSyntheticLambda0;
 SPLcom/archos/mediaprovider/video/RemoteStateService$$ExternalSyntheticLambda0;-><init>(Lcom/archos/mediaprovider/video/RemoteStateService;ZZ)V
 SPLcom/archos/mediaprovider/video/RemoteStateService$$ExternalSyntheticLambda0;->run()V

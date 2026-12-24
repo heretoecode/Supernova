@@ -218,8 +218,4 @@ public class ArchosDetailsOverviewRowPresenter extends FullWidthDetailsOverviewR
             ((HorizontalGridView)mViewHolder.getActionsRow()).setSelectedPosition(position);
         }
     }
-
-    public int getState() {
-        return mViewHolder.getState();
-    }
 }

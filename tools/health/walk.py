@@ -271,7 +271,10 @@ def finished(dump, limit=60):
 def diary(saved):
     """The app's own diagnostics report, kept beside the walk; its events, a line each."""
     for _ in range(3):
-        if not remote.job("report", limit=120).get("saved"):
+        came = remote.job("report", limit=120)
+        if not came.get("saved"):
+            print("  no report:", came, flush=True)
+            time.sleep(5)
             continue
         saved.write_bytes(remote.app_file("health-report.zip"))
         if zipfile.is_zipfile(saved):

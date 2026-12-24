@@ -20,12 +20,6 @@ public final class PreviewHudTiming {
         return Math.max(0, Math.min(desired, Math.max(0, trackWidth - pillWidth)));
     }
 
-    /** The old fixed form, "00:07:41" (kept for the classic player). */
-    public static String timestamp(long ms) {
-        long seconds = Math.max(0, ms) / 1000;
-        return String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
-    }
-
     /**
      * PLAYER.md (owner, 6 Dec, screenshots 21:11): a time with no leading zeros and no leading hour under an hour:
      * "7:41", "46:30", "1:02:26".

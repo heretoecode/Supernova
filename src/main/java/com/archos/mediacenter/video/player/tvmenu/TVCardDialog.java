@@ -326,23 +326,8 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView {
         this.onResult = onResult;
     }
 
-    public void setPos(int i, int offset) {
-        ViewGroup.LayoutParams lp = getLayoutParams();
-        originalWidth = lp.width;
-        this.pos = i;
-        setX((originalWidth + 30) * i + offset);
-        this.originalX = (originalWidth + 30) * i + offset;
-    }
     public float getOriginalX() {
         return originalX;
-    }
-    public void originalSetX(float x) {
-        this.originalX = x;
-        ViewGroup.LayoutParams lp = getLayoutParams();
-        originalWidth = lp.width;
-        if (slaveView != null)
-            slaveView.originalSetX(x);
-        super.setX(x);
     }
     public void setPos(int i) {
         this.pos = i;

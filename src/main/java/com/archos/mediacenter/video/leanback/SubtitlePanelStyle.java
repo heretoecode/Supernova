@@ -96,11 +96,6 @@ public final class SubtitlePanelStyle {
         return new Glow(SupernovaStyle.GLASS, 0, side ? 35 : 36, 0, 0);
     }
 
-    public Drawable glow(int radius) {
-        return side ? new Glow(0x145fd0ff, 0xff7fd6ff, Math.min(radius, 14), 3, 5)
-                    : new Glow(0xcc0b2a4a, 0xff2fb6ff, radius, 3, 8);
-    }
-
     private final class Glow extends Drawable {
         final int fill, border, radius, stroke, blur;
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -157,11 +152,6 @@ public final class SubtitlePanelStyle {
         }
     }
 
-    /** The shared row focus: white outline, no fill change. */
-    public Drawable focus() {
-        return SupernovaStyle.rowFocus(context);
-    }
-
     public LinearLayout panel() {
         LinearLayout panel = new LinearLayout(context);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -170,36 +160,6 @@ public final class SubtitlePanelStyle {
         panel.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         panel.setClipToPadding(false);
         return panel;
-    }
-
-    public void rule(LinearLayout parent) {
-        View line = new View(context);
-        line.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        line.setBackgroundColor(0xb32a4a6b);
-        parent.addView(line, new LinearLayout.LayoutParams(-1, px(1)));
-    }
-
-    public ImageView icon(String kind, int size) {
-        ImageView image = new ImageView(context);
-        image.setImageDrawable(new Icon(kind));
-        image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        image.setLayoutParams(new LinearLayout.LayoutParams(px(size), px(size)));
-        return image;
-    }
-
-    public LinearLayout row(String tag) {
-        LinearLayout row = new LinearLayout(context);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(Math.round(px(60) * context.getResources().getConfiguration().fontScale));
-        row.setPadding(px(12), px(6), px(12), px(6));
-        row.setTag(tag);
-        row.setFocusable(true);
-        row.setFocusableInTouchMode(true);
-        row.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-        row.setBackground(focus());
-        row.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-        return row;
     }
 
     public void show(Dialog dialog, View panel, int desiredHeight) {
@@ -215,19 +175,6 @@ public final class SubtitlePanelStyle {
         window.setDimAmount(.32f);
         window.setGravity(Gravity.CENTER);
         window.setLayout(width, Math.min(height, desiredHeight));
-    }
-
-    public TextView header(LinearLayout panel, String title, Runnable back) {
-        TextView v = text("‹   " + title, side ? 37 : 44);
-        v.setTypeface(null, Typeface.BOLD);
-        v.setFocusable(true);
-        v.setFocusableInTouchMode(true);
-        v.setBackground(focus());
-        v.setPadding(px(4), px(4), px(4), px(22));
-        v.setContentDescription("Back, " + title);
-        v.setOnClickListener(w -> back.run());
-        panel.addView(v, new LinearLayout.LayoutParams(-1, -2));
-        return v;
     }
 
     /** Thin white semantic marks; country flags are rendered separately from bundled assets. */

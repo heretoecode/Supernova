@@ -65,14 +65,6 @@ public final class DetailsBackdropController {
         BackgroundManager.getInstance(mActivity).setColor(color);
     }
 
-    /** Starts the first normal request for this visible details screen. */
-    public void loadIfIdle(Object input) {
-        if (mRequestStarted)
-            return;
-        mRequestStarted = true;
-        start(input);
-    }
-
     /** Replaces the image after an explicit content or backdrop selection change. */
     public void replace(Object input) {
         cancelCurrent();
@@ -131,10 +123,6 @@ public final class DetailsBackdropController {
             mCurrentlyDisplayedFile = mTask.getLoadedFile();
         }
         return mCurrentlyDisplayedFile;
-    }
-
-    public void cancel() {
-        cancelCurrent();
     }
 
     private void start(Object input) {

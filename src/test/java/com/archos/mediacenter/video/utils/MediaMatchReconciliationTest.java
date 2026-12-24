@@ -149,6 +149,16 @@ public class MediaMatchReconciliationTest {
         assertEquals(0, pending.getJSONArray("rows").length());
     }
 
+    /** R432: the first scan after a fresh install couldn't find the title online (-2); the backup still knows it. */
+    @Test
+    public void aFileTheScanCouldNotFindOnlineIsGivenItsTitleBack() throws Exception {
+        holder.get().execSQL("INSERT INTO files(_id,remote_id,media_type,_data,ArchosMediaScraper_id,"
+                             + "ArchosMediaScraper_type) VALUES(20,20,3,'file:///later.mkv',-2,-1)");
+        queue(payload(PortablePhysicalReferences.fingerprint("file:///later.mkv")));
+        assertTrue(new PreferenceRestoreTransaction(app).reconcileMatches(resolver(new AtomicInteger()), () -> false));
+        assertEquals(789, provider(20));
+    }
+
     @Test
     public void unresolvedRetryRetainsOriginalManualBaselineUntilLocationCanBind() throws Exception {
         String reference = PortablePhysicalReferences.fingerprint("file:///later.mkv");

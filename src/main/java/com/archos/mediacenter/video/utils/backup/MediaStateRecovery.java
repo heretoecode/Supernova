@@ -140,7 +140,7 @@ public final class MediaStateRecovery {
                     JSONArray identity = new JSONArray()
                                              .put(rows.isNull(2) ? JSONObject.NULL : rows.getString(2))
                                              .put(integer(rows, 3, -1))
-                                             .put(integer(rows, 4, -1));
+                                             .put(integer(rows, 4, ScraperStore.NOT_FOUND_ONLINE));
                     StringBuilder guard = new StringBuilder();
                     try {
                         for (byte part : MessageDigest.getInstance("SHA-256").digest(
