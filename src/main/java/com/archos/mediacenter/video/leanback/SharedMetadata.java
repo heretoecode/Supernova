@@ -91,6 +91,7 @@ public final class SharedMetadata {
         return name.isEmpty() || name.equalsIgnoreCase(value) || name.equalsIgnoreCase(lang) ? UNKNOWN : name;
     }
 
+    /** "1 season", "10 episodes": facts are in sentence case (RULES, Information lines). */
     public static String count(int value, String singular) {
         return value <= 0 ? "" : value + " " + singular + (value == 1 ? "" : "s");
     }
@@ -160,9 +161,9 @@ public final class SharedMetadata {
     }
 
     /**
-     * Hero card policy, Home and Details alike (owner, 12 Nov 2026; notes §29, replacing 3 Nov): {@code Age rating ·
-     * Year · Length · Genres}, the age rating in a small outlined badge, genres in TMDB's order, three at most;
-     * anything missing is left out. No score and no format badges on either card; those stay in the Details tab.
+     * Hero card policy, Home and Details alike (RULES §14d): {@code Age rating · Year · Length · Genres}, the age
+     * rating in a small outlined badge, genres in TMDB's order, four at most; anything missing is left out. No score
+     * and no format badges on either card; those stay in the Details tab.
      */
     public static Facts cardFacts(Facts original, boolean home) {
         Facts facts = original.copy();
@@ -171,7 +172,7 @@ public final class SharedMetadata {
         facts.technical.clear();
         Set<String> genres = PreviewGenres.parse(facts.genres);
         List<String> compact = new ArrayList<>(genres);
-        facts.genres = android.text.TextUtils.join(", ", compact.subList(0, Math.min(3, compact.size())));
+        facts.genres = android.text.TextUtils.join(", ", compact.subList(0, Math.min(4, compact.size())));
         return facts;
     }
 
@@ -179,6 +180,7 @@ public final class SharedMetadata {
         Facts facts = cardFacts(original, home);
         primary.setTextSize(16 * TvLayout.scale(primary.getContext()));
         primary.setSingleLine(true);
+        primary.setEllipsize(TextUtils.TruncateAt.END);
         bind(primary, badges, facts, 5);
         // R234 (owner, 18 Dec): one facts line on both heroes, Home's: medium, pure white, a firmer shadow.
         primary.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -227,7 +229,7 @@ public final class SharedMetadata {
         facts.rating = 0;
         // R235 (owner, 18 Dec): Home's hero shows the length too, as Details does (one hero, RULES §14d).
         if (entry.media instanceof Tvshow)
-            facts.context = join(count(entry.seasons, "Season"), count(entry.episodes, "Episode"));
+            facts.context = join(count(entry.seasons, "season"), count(entry.episodes, "episode"));
         else if (entry.media instanceof Video)
             facts.context = runtime(com.archos.mediacenter.video.player.TitleBlockLine.minutes(
                 ((Video) entry.media).getDurationMs()));

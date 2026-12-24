@@ -72,8 +72,8 @@ public class PreviewSeasonTest {
             ReflectionHelpers.setField(page, "enrichment", result);
             ReflectionHelpers.callInstanceMethod(page, "renderDetails");
             TextView metadata = ReflectionHelpers.getField(page, "meta");
-            assertTrue(metadata.getText().toString(), metadata.getText().toString().contains("3 Episodes"));
-            assertFalse(metadata.getText().toString().contains("4 Seasons"));
+            assertTrue(metadata.getText().toString(), metadata.getText().toString().contains("3 episodes"));
+            assertFalse(metadata.getText().toString().contains("4 seasons"));
             assertFalse(metadata.getText().toString().contains("30m"));
             assertFalse(metadata.getText().toString().contains("TMDB"));
             assertNotNull(page.findViewWithTag("semantic:details.card"));

@@ -1945,7 +1945,7 @@ public final class PreviewSearch extends LinearLayout {
     private void menu(Result r, View anchor) {
         Base media = r.show != null ? r.show : r.video;
         List<PreviewLibraryLoader.Entry> episodes = TitleMenu.episodes(activity, r.show);
-        LibraryItemMenu.Spec spec = TitleMenu.of(activity, media, episodes, this::libraryChanged);
+        LibraryItemMenu.Spec spec = TitleMenu.of(activity, media, episodes);
         Video matchable = r.video != null ? r.video : SearchShowEpisodes.first(episodes);
         if (r.show != null)
             spec.fixMatch = () -> LibraryActions.openShowMatch(activity, r.show);

@@ -105,7 +105,8 @@ Left / Right (RULES §8); two choices are chips.
   line plus the standard padding.
 
 ## Delete warnings (owner, 20 Nov; mock-ups `rows-captions/tv/16a`, `16`, `17`, `18`; RULES §7b)
-- **One file:** "Delete <title>?"; one line "Deletes **<file name>** (2160p · 58.2 GB) from **<server or drive>**.";
+- **One file (as `details-v3/tv/21`, everywhere since 0.161.1):** "Delete <title>?"; the **file name** on a line of its
+  own; under it "2160p · HDR10 · Dolby Atmos · 58.2 GB · <server or drive>", by the name you gave it;
   under it "Its own subtitle and .nfo files go with it; anything else in the folder stays.";
   then **Clean Up**; buttons **Keep file** (focused when it opens) · **Delete file**.
 - **Several versions of a film:** "You have **2 versions**. Tick the ones to delete." **Select all** as a switch (on =
@@ -118,17 +119,25 @@ Left / Right (RULES §8); two choices are chips.
   the facts line · size; files the library doesn't know carry a **Not in library** pill centred between the text and the
   tick; **four episodes visible** with both scroll arrows in the right margin (up dimmed at the top). Total on its own line: "Deletes **8
   files · 19.2 GB**."; under it: "An episode's own subtitle files go with it; anything else in the folders stays." Pictures, PDFs and
-  other non-video files are never listed or deleted.
+  other non-video files are never listed or deleted. **Not in library** is only ever a file whose name says this very
+  show (and, for a season, this season), under its own file name; a film or another show in the same folder is never
+  listed (R389, 0.161.1).
+- **What goes with a video (R390, 0.161.1):** the subtitles and .nfo files that carry its name and nothing after it but
+  a language or the like ("Film.en.srt"); never another film's ("Film 2.srt").
 - **Clean Up** (a heading centred on a thin line, on every delete warning): Also clear viewing history in Supernova (the
   official mark, monochrome; off) · Also remove it from your Trakt history (Trakt's official one-colour logo; off) ·
-  Delete the folder if it's left empty (folder icon; **on**; the folder goes only if nothing at all is left in it).
+  Delete the folder if it's left empty (folder icon; **on**; the folder goes only if nothing at all is left in it, never
+  a folder of the library itself). It isn't shown where it could do nothing: over FTP, WebDAV and the older SMB, which
+  can't take a folder away, or for a film lying straight in a library folder (R396, 0.161.1). The history switches
+  clear only what went, and only once it has gone (R397).
 - **Layout (R99, owner 11 Dec):** the warning sits just under the top bar and never runs past the screen's foot;
   heading "Delete <title>?" with the bin for a film or a show alike; Select all is one switch (no icon); four episodes
   show, with the list's arrows in the right margin, fewer rows (no gap) when there are fewer; then Clean Up, then the
   total, then the buttons. An episode with no TMDB name reads "S2026 E1202 · Episode 1202".
 - **After Delete (R100):** when the whole title goes, its poster leaves at once and the others close up; a notice
   says "Deleting <title> · n files", then "Deleted". If a file can't be deleted, the title comes back and the notice
-  names the file and why. The grid's gaps are worked out again after every removal (R101).
+  names the file and why. The grid's gaps are worked out again after every removal (R101). Whichever page is in front
+  tells (R399, 0.161.1); while the files are looked up for more than half a second: "Looking for its files…".
 - **"This can't be undone."** appears **only while Delete is focused**, beside the button, in white, with a full stop
   (owner, 20 Nov: no exclamation mark). Left-aligned throughout (RULES §7b).
 

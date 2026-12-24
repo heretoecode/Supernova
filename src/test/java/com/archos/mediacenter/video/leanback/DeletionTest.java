@@ -366,7 +366,7 @@ public final class DeletionTest
         assertNotNull(page.find(card(later)));
         assertFalse(page.activity().isFinishing());
 
-        hold(page.row(card(later)), "Delete episode");
+        hold(page.row(card(later)), "Delete episode file");
         assertEquals("Delete Part 1?", says("delete.heading"));
         assertNull("nothing comes before it", page.find("delete.earlier"));
         page.press("delete.confirm");
@@ -384,7 +384,7 @@ public final class DeletionTest
         LibraryActions.markWatched(app, first, true);
         ViewingHistory.awaitWrites();
         show(first);
-        hold(page.row(card(third)), "Delete episode");
+        hold(page.row(card(third)), "Delete episode file");
         assertEquals("‹  Watched only · E1  ›", says("delete.earlier.value"));
         View row = page.row("delete.earlier");
         assertTrue(row.requestFocus());
@@ -406,7 +406,7 @@ public final class DeletionTest
         episode(1, 2);
         show(first);
         View card = page.find(card(first));
-        hold(card, "Delete episode");
+        hold(card, "Delete episode file");
         assertNotNull(page.text("You have 2 versions. Tick the ones to delete."));
         page.press("delete.confirm");
         waitForNotice("Deleted");
@@ -460,7 +460,7 @@ public final class DeletionTest
         PreferenceManager.getDefaultSharedPreferences(app).edit()
             .putString(Trakt.KEY_TRAKT_ACCESS_TOKEN, "made-up").commit();
         show(first);
-        hold(page.row(card(first)), "Delete episode");
+        hold(page.row(card(first)), "Delete episode file");
         page.press("delete.cleanup.history");
         page.press("delete.confirm");
         waitForNotice("Deleted");
@@ -468,7 +468,7 @@ public final class DeletionTest
         assertEquals("the one that stays is still watched", Arrays.asList(false, true), watched(both));
         assertEquals("Trakt wasn't asked", List.of(), forgotten);
 
-        hold(page.row(card(second)), "Delete episode");
+        hold(page.row(card(second)), "Delete episode file");
         page.press("delete.cleanup.trakt");
         page.press("delete.confirm");
         page.waitFor(() -> !forgotten.isEmpty());

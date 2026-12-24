@@ -18,7 +18,8 @@ and backup-nas.local found on the network; empty folders; long file and title na
 - **Top bar:** Files on the right. The signal slot sits **outside** the Files box, left of it, with a clear gap,
   centred on the word: the scan ring while a scan runs, else a white dot while Library Care has anything waiting, else
   nothing. The slot never shifts anything (RULES §2). (`tv/01`, `tv/21`)
-- Opens on **This Device** every time (F2). Re-choosing the open tab returns it to its start (F12).
+- Opens on **This Device** every time (F2). Re-choosing the open tab returns it to its start (F12). Reopening Supernova
+  within 30 minutes (RULES §16) comes back to the tab you left, the remote on the same row (R362, 0.161.1).
 - **Tab row:** This Device · Connections · Library Care (count badge) · Transfers (0.161, TRANSFERS.md) · Your Library. Focused tab = the white box; the
   open tab keeps a white underline (RULES focus and path). Moving along the tabs switches the page at once. Up into the
   tab row lands on the open tab (F17); Up again reaches the top bar (F1). Focus never jumps to the top bar by itself.

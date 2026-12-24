@@ -74,15 +74,20 @@ No Container (the file name shows it), no Revenue, no Bitrate (list-view column 
 episode shows its own scores where they exist, otherwise "Unknown".
 
 ## Episodes tab (`tv/06`, `tv/26`)
-- One shared row per season, heading "Season 1" (not focusable).
+- One shared row per season, heading "Season 1" (not focusable). An episode's own page lists its whole show the same
+  way; there Down from the tab lands on the episode itself (R387, 0.161.1).
 - **Season card first in each row (A, `tv/26`):** same size as an episode card; the season's own 2:3 poster whole on
   the left; "Season 1", "10 episodes · 2 watched" (or "not started" / "all watched"), "Open season ›". OK opens the
   season page; long-press opens the season's menu: Tags ("For the whole show") · Delete season (R332, 0.161; a season's own artwork isn't built, J45). Not on single-season shows, not on
   a season page's own Episodes tab.
 - Episode cards: row design A, corner badge. **OK plays the episode.** **Long-press** (`tv/17`), beside the card on
-  whichever side has room: Playback (Resume · n min left / Play, Play from the start) · Library (Mark as watched ⇄
-  Mark as unwatched, Mark earlier episodes as watched, Fix match (this episode), Remove from library) · Files & Media
-  (Subtitles, Delete episode file) (R114, 12 Dec). The card keeps its focus ring while its menu is open (R113).
+  whichever side has room: Playback (Resume · n min left / Play, Play from the start) · Library (Mark as watched,
+  Reset watch status (R245: a started episode has both, a watched one only the reset), Mark earlier episodes as watched
+  (those of its season that aren't yet; only when there are some), Tags ("For the whole show"), Fix match (this
+  episode), Remove from library) · Files & Media (Subtitles, Delete episode file) (R114, 12 Dec; R402, 0.161.1). The
+  card keeps its focus ring while its menu is open (R113).
+- **An episode that can't be reached stays**, with "Source offline" or "Missing media" as its second line; in the
+  choice of versions such a copy is greyed and says why (R388, 0.161.1).
 
 ## Extras tab (`tv/18`, `tv/19`)
 Shared rows, one per kind, Trailers first; most specific first (episode, season, show). YouTube's red mark the size
@@ -99,7 +104,7 @@ Library (Add to Watch Next, Mark as watched)). Then one row per service, headed 
 ## More menu (`tv/05`)
 Beside the button, sized to its longest item, an icon each (no two alike), centred Title Case headings. Only what
 makes sense (no Restart on an unstarted title).
-Playback: Restart movie / episode · Library: Mark as watched ⇄ unwatched, Fix match (pencil icon), Remove from
+Playback: Restart movie / episode · Library: Mark as watched, Reset watch status (R245), Fix match (pencil icon), Remove from
 library (crossed-off list) · Files & Media: Subtitles, Artwork, Full description, Delete file · foot, after a line:
 **TMDB page QR code**. **Users and tags (0.161, USERS_TAGS.md):** a Tags row in the Library group opens the shared Tags list; a season's More has it too (Series details · Episodes · Tags · Delete season).
 
@@ -110,15 +115,17 @@ library (crossed-off list) · Files & Media: Subtitles, Artwork, Full descriptio
 | Play / Resume | Preparing playback, then the player; Back returns here, focus on the same button |
 | Streaming button / service card | The title's own page in that service's app; failing that, the app's search for the title; never only the app's front page (R120) |
 | Restart | Preparing playback from the start |
-| Mark as watched / unwatched | Changes at once, no notice; the menu row flips |
+| Mark as watched / Reset watch status | Changes at once, no notice; the menu row flips. A show asks which part first: "Watched state", the entire series or one season (kept from before; listed in POLISH_AFTER_0160) |
+| Mark earlier episodes as watched | The episodes before this one in its season, at once, no notice; the show goes on with this one (R402, 0.161.1) |
 | Fix match | Files › Library Care's Fix match page (`fix-match-0158-25/tv/01`–`03`, approved 12 Dec): a movie matches the movie, a show the whole show, an episode that episode; Back returns here |
 | Remove from library | Removed at once; back to the page you came from, the poster gone; Undo notice (`tv/07`) |
 | Subtitles | Side panel about 560 px (`tv/08`): Built In · Subtitle Files ("None beside the video", no ›, when there are none) · Online; OK ticks |
 | Find subtitles online | On top of Subtitles: **the player's Download subtitles list** (PLAYER.md, P69/P100, `refine-0158-19/tv/04`; R116): Language ‹ English ›, "Searching OpenSubtitles…" in the list, title and pills, release name on the focused row only; OK downloads and ticks |
 | Artwork | Side panel (`tv/09`; scrolling `details-0158-25/tv/02`), no title or footer, **no names under the pictures**; the For row stays fixed, pictures pass under it with a fade and arrow top and bottom (R117–R118): For (Hero and rows · Library page) fixed at the top; pictures scroll beneath it with arrows in the margin; **Suggested** badge; tick on the current; the hero previews the focused picture |
 | Full description | Page blurred; a box about 960 px wide: the title (bold), then age badge · year · runtime · genres (soft label colour), then the text at 28 px with 46 px lines; Back closes (owner, 18 Dec 2026, R224; `full-description-0159-2/tv/01`) |
-| Delete file | Warning (`tv/21`): "Delete <title>?"; the file name on its own line, its facts under it; Clean Up (history, Trakt when connected, empty folder on); Keep file focused |
-| Delete episode file | The same warning; with earlier episodes in the library (`tv/28`): **Also delete ‹ None · Watched only (n) · All earlier (n) ›** naming the range ("E1 – E10 except E7"), starts on Watched only when any is watched; total; "Delete n files" |
+| Delete file | Warning (`tv/21`): "Delete <title>?"; the file name on its own line, its facts under it; Clean Up (history, Trakt when connected, empty folder on); Keep file focused. Several versions: the ticked list (LIBRARY.md). The page closes once the whole title has gone; with a version left it goes on with that one (R398, 0.161.1) |
+| Delete episode file | The same warning; with earlier episodes in the library (`tv/28`): **Also delete ‹ None · Watched only (n) · All earlier (n) ›** naming the range ("E1 – E10 except E7"), starts on Watched only when any is watched; total; "Delete n files". Several copies of the episode: the ticked list of versions |
+| Delete season | The ticked list, as for a show (LIBRARY.md › Delete warnings): "Delete Season 2?" |
 | TMDB page QR code | The code alone, page blurred; Back closes (`tv/12`) |
 | Season card | That season's page (`tv/25`) |
 | OK on an episode | Plays it |

@@ -6,10 +6,12 @@ import android.view.View;
 
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.leanback.Deletion;
-import com.archos.mediacenter.video.leanback.LibraryActions;
 import com.archos.mediacenter.video.leanback.LibraryHealth;
 import com.archos.mediacenter.video.leanback.LibraryItemMenu;
+import com.archos.mediacenter.video.leanback.PlayWords;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
+import com.archos.mediacenter.video.leanback.PreviewSeriesJourney;
+import com.archos.mediacenter.video.leanback.PreviewVariants;
 import com.archos.mediacenter.video.leanback.Removal;
 import com.archos.mediacenter.video.leanback.files.ConnectionGone;
 import com.archos.mediacenter.video.leanback.people.GuestNotice;
@@ -17,31 +19,37 @@ import com.archos.mediacenter.video.leanback.people.TagsList;
 import com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity;
 import com.archos.mediacenter.video.people.Titles;
 import com.archos.mediacenter.video.player.PlayerActivity;
+import com.archos.mediacenter.video.utils.DbUtils;
 import com.archos.mediacenter.video.utils.PlayUtils;
-import com.archos.mediaprovider.video.VideoStore;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
 /**
  * An episode card on Details (owner, 18 Nov 2026; docs/0.158/OWNER_NOTES.md §2): OK plays it at once; long-press or
- * the Menu button opens the same menu as More, beside the card, as library posters do.
+ * the Menu button opens its menu beside the card, as library posters do.
  */
 final class PreviewEpisodeMenu {
+    private static final String DELETE = "Delete episode file";
+
     private PreviewEpisodeMenu() {
     }
 
-    /** At once and without a notice (RULES §7b): the menu's row turns round. */
-    private static void setWatched(Activity activity, Episode episode, boolean watched) {
-        LibraryActions.markWatched(activity, episode, watched);
-        refresh(activity);
+    /** The ones before it in its season that aren't watched yet, in their order. Pure, for tests. */
+    static List<Episode> earlier(Episode episode, List<Episode> season) {
+        List<Episode> earlier = new ArrayList<>();
+        for (Episode other : season)
+            if (other.getEpisodeNumber() < episode.getEpisodeNumber() && !PreviewSeriesJourney.completed(other))
+                earlier.add(other);
+        earlier.sort(Comparator.comparingInt(Episode::getEpisodeNumber));
+        return earlier;
     }
 
     /** P10: watched, or started (a resume point) and not finished. Pure, for tests. */
     static boolean watchedOrStarted(Episode episode) {
-        return com.archos.mediacenter.video.leanback.PreviewSeriesJourney.completed(episode)
-            || episode.getResumeMs() > 0;
+        return PreviewSeriesJourney.completed(episode) || episode.getResumeMs() > 0;
     }
 
     /** OK on an episode card: plays it, from where you stopped. */
@@ -64,23 +72,21 @@ final class PreviewEpisodeMenu {
         String[] icons = new String[versions.size()];
         int ticked = -1;
         for (int i = 0; i < versions.size(); i++) {
-            labels[i] = versionLabel(
-                com.archos.mediacenter.video.leanback.PreviewVariants.shortName(activity, versions.get(i)),
-                unavailable(activity, versions.get(i)));
+            labels[i] = versionLabel(PreviewVariants.shortName(activity, versions.get(i)),
+                                     unavailable(activity, versions.get(i)));
             icons[i] = i == 0 ? "play" : "film";
             if (versions.get(i).getId() == episode.getId())
                 ticked = i;
         }
-        com.archos.mediacenter.video.leanback.PreviewDialog.menu(activity, anchor, "Play", labels, icons, ticked,
-            n -> {
-                Episode chosen = versions.get(n);
-                com.archos.mediacenter.video.leanback.PreviewVariants.remember(activity, chosen);
-                if (chosen.getId() != episode.getId()) {
-                    chosen.setAutomaticResumeMs(episode.getResumeMs());
-                    chosen.setRemoteResumeMs(episode.getRemoteResumeMs());
-                }
-                play(activity, chosen);
-            });
+        PreviewDialog.menu(activity, anchor, "Play", labels, icons, ticked, n -> {
+            Episode chosen = versions.get(n);
+            PreviewVariants.remember(activity, chosen);
+            if (chosen.getId() != episode.getId()) {
+                chosen.setAutomaticResumeMs(episode.getResumeMs());
+                chosen.setRemoteResumeMs(episode.getRemoteResumeMs());
+            }
+            play(activity, chosen);
+        });
     }
 
     /** P3: why this copy can't be played just now; null when it can. */
@@ -106,32 +112,41 @@ final class PreviewEpisodeMenu {
                     versions.add(copy);
         if (versions.stream().noneMatch(v -> v.getId() == episode.getId()))
             versions.add(0, episode);
-        versions.sort(com.archos.mediacenter.video.leanback.PreviewVariants.BEST_FIRST);
+        versions.sort(PreviewVariants.BEST_FIRST);
         return versions;
     }
 
-    /** The episode's menu beside its card: Playback · Library · Files & Media, as More. */
-    static Dialog show(Activity activity, View card, Episode episode) {
+    /**
+     * The episode's menu beside its card (`details-v3/tv/17`): Playback · Library · Files & Media. Marking happens at
+     * once and without a notice (RULES §7b); the menu's row turns round.
+     *
+     * @param season the episodes of its season that are in the library
+     */
+    static Dialog show(Activity activity, View card, Episode episode, List<Episode> season) {
         List<String> labels = new ArrayList<>();
         List<String> icons = new ArrayList<>();
         List<Runnable> commands = new ArrayList<>();
-        boolean watched = com.archos.mediacenter.video.leanback.PreviewSeriesJourney.completed(episode);
+        boolean watched = PreviewSeriesJourney.completed(episode);
         boolean resume = episode.getResumeMs() > 0 && !watched;
         add(labels, icons, commands, "— Playback", null, null);
-        add(labels, icons, commands, resume ? "Resume" : "Play", resume ? "resume" : "play",
+        add(labels, icons, commands, PlayWords.of(episode), resume ? "resume" : "play",
             () -> play(activity, episode));
         if (resume)
-            add(labels, icons, commands, "Restart episode", "history",
+            add(labels, icons, commands, "Play from the start", "history",
                 () -> PlayUtils.startVideo(activity, episode, PlayerActivity.RESUME_NO, false, -1, null, -1));
         add(labels, icons, commands, "— Library", null, null);
         // R245 (owner, 18 Dec; replaces P10's wording): not started, Mark as watched; started, both; watched, Reset
         // watch status (it also forgets where you stopped).
         if (!watched)
             add(labels, icons, commands, "Mark as watched", "check",
-                () -> setWatched(activity, episode, true));
+                () -> DbUtils.markAsRead(activity, episode));
         if (watchedOrStarted(episode))
             add(labels, icons, commands, LibraryItemMenu.RESET, LibraryItemMenu.RESET_ICON,
-                () -> setWatched(activity, episode, false));
+                () -> DbUtils.markAsNotRead(activity, episode));
+        List<Episode> earlier = earlier(episode, season);
+        if (!earlier.isEmpty())
+            add(labels, icons, commands, "Mark earlier episodes as watched", "ticked-list",
+                () -> DbUtils.markAsRead(activity, earlier));
         // Users and tags belong to the show, whichever episode they are changed from.
         String title = Titles.of(episode);
         if (title != null)
@@ -146,8 +161,8 @@ final class PreviewEpisodeMenu {
         // R114 (owner, 12 Dec): Subtitles, the same panel as a film's More › Subtitles.
         add(labels, icons, commands, "Subtitles", "sub", () -> EpisodeSubtitles.show(activity, episode));
         if (Deletion.possible(episode))
-            add(labels, icons, commands, "Delete episode", "delete", () -> Deletion.onDetails(activity, episode));
-        GuestNotice.lock(activity, labels, commands, "Fix match", "Remove from library", "Delete episode");
+            add(labels, icons, commands, DELETE, "delete", () -> Deletion.onDetails(activity, episode));
+        GuestNotice.lock(activity, labels, commands, "Fix match", "Remove from library", DELETE);
         return PreviewDialog.menu(activity, card, name(episode), labels.toArray(new String[0]),
                                   icons.toArray(new String[0]), -1, n -> {
                                       if (commands.get(n) != null)
@@ -165,9 +180,5 @@ final class PreviewEpisodeMenu {
     static String name(Episode episode) {
         String title = episode.getEpisodeName();
         return "Episode " + episode.getEpisodeNumber() + (title == null || title.isEmpty() ? "" : " · " + title);
-    }
-
-    private static void refresh(Activity activity) {
-        activity.getContentResolver().notifyChange(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
     }
 }
