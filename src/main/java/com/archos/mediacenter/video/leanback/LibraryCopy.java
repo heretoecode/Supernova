@@ -51,12 +51,16 @@ final class LibraryCopy
         return new AtomicFile(new File(context.getCacheDir(), "preview-library-v42"));
     }
 
-    /** Null when there is none, or when it is another version's. */
+    /**
+     * Null when there is none, when it is another version's, or when it holds nothing (R418): "No movies yet" is only
+     * ever said of the library itself, never of what it was some time ago.
+     */
     static Snapshot read(Context context)
     {
         try (ObjectInputStream in = new ObjectInputStream(new BufferedInputStream(file(context).openRead(), BUFFER)))
         {
-            return (Snapshot) in.readObject();
+            Snapshot copy = (Snapshot) in.readObject();
+            return copy.technical.isEmpty() ? null : copy;
         }
         catch (Exception unavailable)
         {
@@ -100,6 +104,12 @@ final class LibraryCopy
         Snapshot library = PreviewLibraryLoader.toKeep();
         if (library == null)
         {
+            return;
+        }
+        if (library.technical.isEmpty())
+        {
+            // Nothing to show at the next start, and an older copy would show what is no longer there.
+            delete(app);
             return;
         }
         Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
