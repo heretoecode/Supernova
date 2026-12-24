@@ -1,10 +1,9 @@
 {
-  "request": 32,
-  "note": "a poor connection, pulled out from under it, every row: what stopped it, and the fixes since",
+  "request": 33,
+  "note": "the big library again with R431, and every row without a network",
   "checks": [
-    "poor",
-    "cuts",
-    "explore"
+    "big",
+    "offline"
   ],
   "gpus": [
     "swangle_indirect"
