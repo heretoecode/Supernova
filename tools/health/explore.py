@@ -90,6 +90,8 @@ class Explorer(walking.Walk):
                             "focus": name(spot(now)), "says": " | ".join(said)[:400]})
         print("   ", label, "→", self.opened[-1]["to"], now.get("windows"), "|", self.opened[-1]["focus"][:80],
               flush=True)
+        if self.offline:
+            print("       ", self.opened[-1]["says"][:300].replace("\n", " / "), flush=True)
         if len(self.opened) % 4 == 1:
             remote.screenshot(self.out / "pictures" / f"{len(self.opened):03d}.png")
         if not now.get("focus"):
@@ -99,6 +101,10 @@ class Explorer(walking.Walk):
             here = now.get("windows") == page and remote.front() == before
             if here and same(at, spot(now)):
                 return True
+            if remote.front() == before and (now.get("windows") or 0) < (page or 0):
+                # A choice was made and its window closed, as "Who's watching" does: one Back more would leave the app
+                print("        its window closed with the choice", flush=True)
+                return False
             if here and stays(words, remote.words()[0]):
                 # Nothing opened, or it closed again: the remote moved on the page itself
                 self.opened[-1]["moved_to"] = name(spot(now))

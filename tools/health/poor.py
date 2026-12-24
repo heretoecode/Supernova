@@ -20,6 +20,9 @@ from remote import ask, focus, press, settled
 #: A second or two may pass before a stop shows; then the picture has to move again within this long.
 AGAIN = 45
 
+#: The names the two servers get in Files.
+SERVERS = ("The test machine", "Over SFTP")
+
 
 def watch(seconds, step=2):
     """[(second, state, position, words on the screen)], a line whenever the state or the words change."""
@@ -110,9 +113,12 @@ class Poor:
             return False
         for _ in range(8):
             press("down", pause=0.6)
-            words = (remote.state().get("focus") or {}).get("words", "")
-            print("    the remote is on", words, flush=True)
-            if name in words:
+            on = remote.state().get("focus") or {}
+            # A connection's row is a card with an Open button: the button says "Open", its card says of what
+            row = next((words for words in on.get("around", []) if any(one in words for one in SERVERS)),
+                       on.get("words", ""))
+            print("    the remote is on", on.get("words", ""), "of", row, flush=True)
+            if name in row:
                 return True
         return False
 
@@ -199,13 +205,13 @@ def main():
     print(ask("share", address=address, user=network.USER, password=network.PASSWORD, name="Over SFTP"), flush=True)
     poor = Poor(arguments.out)
     try:
-        poor.film("1445/films/The%20Long", windows, "Windows share")
-        poor.film("2222", sftp, "SFTP")
+        poor.film("The Long Voyage", windows, "Windows share")
+        poor.film("The Far Shore", sftp, "SFTP")
         windows.speed = 12_000_000
         poor.copy(windows, address_of_film, film)
         windows.speed = 0
-        poor.folder(windows, "The test machine")
-        poor.folder(sftp, "Over SFTP")
+        poor.folder(windows, SERVERS[0])
+        poor.folder(sftp, SERVERS[1])
     finally:
         report = {"results": poor.results, "problems": poor.walk.problems,
                   "failures": walking.failures(walking.diary(arguments.out / "report.zip"))}

@@ -64,4 +64,13 @@ public class PreviewOperationDialogTest {
         assertEquals(1, closed.get());
         assertEquals(before, ShadowToast.shownToastCount());
     }
+    /** R413: a notice with nothing to do afterwards ended the app as it closed. */
+    @Test
+    public void aNoticeWithNothingToDoAfterwardsJustCloses() {
+        Activity host = Robolectric.buildActivity(Activity.class).setup().get();
+        Dialog dialog = PreviewOperationDialog.notice(host, "Android settings", "This TV has none.", null);
+        dialog.onBackPressed();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertFalse(dialog.isShowing());
+    }
 }

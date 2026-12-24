@@ -17,6 +17,7 @@ import android.os.SystemClock;
 import android.os.strictmode.Violation;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.inspector.WindowInspector;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -283,7 +284,23 @@ public final class HealthProbe extends BroadcastReceiver
             .put("tag", tag instanceof String ? tag : "")
             .put("says", view.getContentDescription() == null ? "" : view.getContentDescription().toString())
             .put("words", words.toString())
+            .put("around", around(view))
             .put("box", box.flattenToString());
+    }
+
+    /** The words of the row it stands in: a button says "Open", and its row says of what. */
+    private static JSONArray around(View view)
+    {
+        JSONArray rows = new JSONArray();
+        ViewParent above = view.getParent();
+        for (int i = 0; i < 4 && above instanceof View; i++)
+        {
+            StringBuilder said = new StringBuilder();
+            words((View) above, said);
+            rows.put(said.toString());
+            above = above.getParent();
+        }
+        return rows;
     }
 
     private static void words(View view, StringBuilder into)
