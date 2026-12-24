@@ -11,6 +11,7 @@ import com.archos.mediaprovider.video.VideoStore;
 import org.robolectric.Robolectric;
 import org.robolectric.Shadows;
 
+import java.time.Duration;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
@@ -38,6 +39,7 @@ public final class SlowLibrary extends ContentProvider
         done.countDown();
     }
 
+    /** Time goes on meanwhile: a page that is about to be drawn holds the main thread's work back until it has been. */
     static void waitFor(BooleanSupplier there) throws InterruptedException
     {
         long until = System.currentTimeMillis() + 20_000;
@@ -48,7 +50,7 @@ public final class SlowLibrary extends ContentProvider
                 throw new AssertionError("Waited in vain");
             }
             Thread.sleep(20);
-            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20));
         }
     }
 
