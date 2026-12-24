@@ -3,7 +3,7 @@
 What only the Shield can show comes first; then the features page by page, in the app's order. Tick off as you go; a
 photo and a word is enough for anything that looks wrong.
 
-## Mind this one: deleting a whole show (24 Dec)
+## Mind these: deleting (24 Dec)
 
 **Delete all episode files** (hold OK on a show) also lists other titles' files when they share a folder with the show's
 episodes, and ticks them: another show's episode reads only "S1 E1 · Episode 1", with "Not in library" beside it.
@@ -13,6 +13,10 @@ Pressing Delete would delete them too. A show with a folder of its own is safe. 
 Deleting a video can also take other videos' **subtitle files** with it: every one in a shared `Subs` folder when the
 deleted episode has none of its own there, and those of a title whose name begins the same way. On this device, drives and
 Windows shares; the videos are safe. (#224)
+
+**A video with `#`, `?` or `*` in its file name:** delete it outside Supernova until 0.161.1. Deleting "Who Sailed?.mkv"
+can take a **folder** called "Who Sailed" beside it, with everything in it (this device, drives, WebDAV; #225), and over
+SFTP by the older method it can take another video, "Who Sailed!.mkv" (#226). All other names are safe from both.
 
 ## Already found: no need to write these down
 
