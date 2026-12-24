@@ -660,6 +660,7 @@ final class DeleteWarning
         row.setTag(tag);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setFocusable(true);
+        row.setFocusableInTouchMode(true);
         row.setClickable(true);
         row.setPadding(dp(ROW_PAD_DP), dp(5), dp(ROW_PAD_DP), dp(5));
         return row;

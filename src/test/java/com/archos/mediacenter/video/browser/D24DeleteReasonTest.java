@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotEquals;
 import android.net.Uri;
 import com.archos.filecorelibrary.localstorage.LocalStorageFileEditor;
 import com.archos.mediacenter.video.browser.DeleteFailure.Reason;
+import com.archos.mediacenter.video.leanback.DeviceFiles;
 import com.archos.mediacenter.video.leanback.files.PlaceName;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -27,12 +28,22 @@ public class D24DeleteReasonTest
     }
 
     /** Android 11 without access to all files: a film that another app put there stays. */
-    @Test public void withoutPermissionTheReasonIsAndroids()
+    @Test @Config(sdk = 30, shadows = DeviceFiles.OwnFilesOnly.class)
+    public void withoutPermissionTheReasonIsAndroids()
     {
         DeleteFailure failure = DeleteFailure.of(new LocalStorageFileEditor.DeleteFailException());
         assertEquals("android_permission_declined", failure.name());
         assertEquals("Android didn't give permission to delete this file.",
                      words(failure, "file:///storage/emulated/0/Movies/D24%20Declined.mkv"));
+    }
+
+    @Test @Config(sdk = 30, shadows = DeviceFiles.EveryFile.class)
+    public void withAccessItIsStillThere()
+    {
+        DeleteFailure failure = DeleteFailure.of(new LocalStorageFileEditor.DeleteFailException());
+        assertEquals("file_still_there_after_delete", failure.name());
+        assertEquals("The file is still on this device after deleting. Try again.",
+                     words(failure, "file:///storage/emulated/0/Movies/D24%20Still%20There.mkv"));
     }
 
     @Test public void aSourceThatAnsweredNoNamesItsReason()
