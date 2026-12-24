@@ -5,9 +5,9 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 
 ## In numbers (24 Dec 2026)
 
-- **133 faults found**, each with its own issue (R301 to R434, bar R326, which 0.160.6 already had).
-- **38 fixed in 0.161**, **69 fixed in 0.161.1** (three of them, R416, R417 and R419, are faults of the test run itself), **25 fixed for
-  0.161.2** (R407 to R415, R418, R420 to R434), 1 not built (R378, #212: a piece of design work).
+- **134 faults found**, each with its own issue (R301 to R435, bar R326, which 0.160.6 already had).
+- **38 fixed in 0.161**, **69 fixed in 0.161.1** (three of them, R416, R417 and R419, are faults of the test run itself), **26 fixed for
+  0.161.2** (R407 to R415, R418, R420 to R435), 1 not built (R378, #212: a piece of design work).
 - **12 of 21 checks finished:** 1, 2, 6, 9, 10, 11, 12, 13, 17, 18, 20 and 21.
 - **Running: check 16** (a poor connection) and, while its emulator run goes, **check 5** (simplify).
   The rest follow in the order below.

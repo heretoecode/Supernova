@@ -26,3 +26,9 @@ Where the sheets left something open, this is what was chosen. Say the word and 
 
 ## Details
 9. A tab still waits up to eight seconds for its own contents before it hides, also when the title's other facts are in.
+
+## Tidying
+10. No library was changed: a newer Jetty 9 isn't public, and the newer SFTP one drops older servers' methods by itself, so it
+    waits for a build tried on real servers.
+11. The old Settings, About, Backup and Library Health screens, which nothing opened any more, are gone with their tests. The
+    part of Movies that shows a film which isn't in the library is kept though nothing uses it: "Discover and request" may.
