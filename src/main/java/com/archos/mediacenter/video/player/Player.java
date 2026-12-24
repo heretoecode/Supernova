@@ -404,6 +404,34 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         reconnectEvent(request, "started");
         if (PlayerService.sPlayerService != null)
             PlayerService.sPlayerService.seekThumbnailBuffering(true);
+        reopen(request, 0);
+        return true;
+    }
+
+    /**
+     * The server didn't have the film when it was opened again: it may be away for a moment, so the film is opened
+     * once more a little later, for a minute in all (R421). Before, one failed try ended the film.
+     */
+    private boolean reopenLater(int errorCode)
+    {
+        Recovery request = networkReconnect;
+        if (request == null || mPlaybackEnding || !NetworkRecoveryPolicy.mayComeBack(errorCode))
+            return false;
+        if (!NetworkRecoveryPolicy.keepTrying(SystemClock.elapsedRealtime() - request.started))
+            return false;
+        mHandler.removeCallbacks(request.timeout);
+        reconnectEvent(request, "try_failed");
+        request.positioned = request.surfaceReady = false;
+        mStopPosition = request.target;
+        mResumeCtx.setSeek(request.target);
+        mRestoringSession = mSessionPrepared;
+        reopen(request, NetworkRecoveryPolicy.BETWEEN_TRIES_MS);
+        return true;
+    }
+
+    /** Lets the player there is go, then opens the film anew after {@code delayMs}. */
+    private void reopen(Recovery request, long delayMs)
+    {
         IMediaPlayer old = detachCurrentPlayer();
         final int generation = mOpenGeneration;
         request.timeout = () ->
@@ -411,16 +439,17 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
             if (networkReconnect == request && !mPlaybackEnding)
                 onError(mMediaPlayer, IMediaPlayer.MEDIA_ERROR_UNKNOWN, 0, "Network reopen/seek timed out");
         };
-        mHandler.postDelayed(request.timeout, 30000);
+        long away = SystemClock.elapsedRealtime() - request.started + delayMs;
+        mHandler.postDelayed(request.timeout, delayMs + NetworkRecoveryPolicy.nextTryMs(away));
         networkRelease.execute(() -> {
             try
             {
                 if (old != null)
                     old.release();
-                mHandler.post(() -> {
+                mHandler.postDelayed(() -> {
                     if (networkReconnect == request && generation == mOpenGeneration && !mPlaybackEnding)
                         openVideo();
-                });
+                }, delayMs);
             }
             catch (RuntimeException failure)
             {
@@ -430,7 +459,6 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
                 });
             }
         });
-        return true;
     }
 
     private void playbackReadFailed(Object backend, java.io.IOException failure)
@@ -2763,7 +2791,11 @@ public class Player implements IPlayerControl, IMediaPlayer.OnPreparedListener, 
         if (mp != mMediaPlayer)
             return true;
         if (networkReconnect != null)
+        {
+            if (reopenLater(errorCode))
+                return true;
             cancelReconnect("failed");
+        }
         else if (NetworkRecoveryPolicy.readError(errorCode, errorQualCode) && networkSource())
         {
             Diagnostics.event("stream_backend_read_error", "code", errorCode, "qualifier", errorQualCode, "message",

@@ -19,6 +19,9 @@ import com.archos.mediacenter.video.leanback.SupernovaStyle;
  */
 final class OpenFailurePanel extends FrameLayout
 {
+    static final String UNREADABLE = "The file couldn't be read";
+    static final String NOT_THERE = "The file isn't where the library expects it on the server";
+    static final String SERVER_LOST = "The connection to the server was lost";
     /** R212: the first button's words when the connection's login is missing. */
     static final String LOG_IN = "Log in";
     private final TextView title;
@@ -113,6 +116,12 @@ final class OpenFailurePanel extends FrameLayout
         note(null);
     }
 
+    /** The server has answered, or can't be reached: what is known now (R422). */
+    void because(String words)
+    {
+        reason.setText(words);
+    }
+
     String reasonText()
     {
         return reason.getText().toString();
@@ -177,12 +186,12 @@ final class OpenFailurePanel extends FrameLayout
         switch (code)
         {
             case 1001:
-                return network ? "The file isn't where the library expects it on the server"
-                               : "The file couldn't be read";
+                // Over a network the server is asked next, and only its own "no such file" says the file isn't there
+                return UNREADABLE;
             case 1002:
                 return "The player stopped with an error while opening it";
             case 1003:
-                return "The connection to the server was lost";
+                return SERVER_LOST;
             case 1006:
                 return "Its sound format isn't supported";
             case 1007:

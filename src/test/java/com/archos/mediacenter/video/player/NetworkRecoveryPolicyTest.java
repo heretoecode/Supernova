@@ -35,6 +35,17 @@ public class NetworkRecoveryPolicyTest
         policy.reset();
         assertTrue(policy.begin(30002));
     }
+    @Test public void aServerThatIsAwayHasAMinuteToComeBack()
+    {
+        assertTrue(NetworkRecoveryPolicy.keepTrying(0));
+        assertTrue(NetworkRecoveryPolicy.keepTrying(56_999));
+        assertFalse(NetworkRecoveryPolicy.keepTrying(57_000));
+        assertEquals(30_000, NetworkRecoveryPolicy.nextTryMs(0));
+        assertEquals("not past the minute", 15_000, NetworkRecoveryPolicy.nextTryMs(45_000));
+        assertTrue(NetworkRecoveryPolicy.mayComeBack(1001));
+        assertFalse("another opening won't help", NetworkRecoveryPolicy.mayComeBack(1005));
+    }
+
     @Test public void onlyKnownReadErrorCodesUseNativeErrorRecovery()
     {
         assertTrue(NetworkRecoveryPolicy.readError(-1004, 0));

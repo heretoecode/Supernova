@@ -78,7 +78,7 @@ public class R212LoginMissingTest
         activity.setContentView(screen);
         AtomicInteger logins = new AtomicInteger();
         AtomicInteger tries = new AtomicInteger();
-        OpenFailurePanel panel = new OpenFailurePanel(activity, OpenFailurePanel.reason(1001, 1000, true),
+        OpenFailurePanel panel = new OpenFailurePanel(activity, OpenFailurePanel.NOT_THERE,
                                                       tries::incrementAndGet, () -> { });
         screen.addView(panel, new FrameLayout.LayoutParams(-1, -1));
         panel.login(LoginCheck.words("Seedbox"), logins::incrementAndGet);

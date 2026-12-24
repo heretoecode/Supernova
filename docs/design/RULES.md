@@ -575,6 +575,10 @@ One brightness scale that follows your path, everywhere, top bar and tabs includ
 - Title block in one fixed place, the same on Preparing playback and the HUD; the age rating alone top left for the
   first 6–8 s; logo and episode line appear with it, then fade together (REVIEW_0156, §23.11).
 - Track names in plain words plus pills (`track-names/01`, `02`).
+- **A server that goes away mid-film (0.161.2, R421, R422):** the film stands still with the loading ring and is tried
+  again at the same place for a minute; only then does "Couldn't open this video" show. It says "The file isn't where
+  the library expects it on the server" only when the server itself said so; a server that can't be reached is "The
+  connection to the server was lost".
 - **A missing login says so (owner, 17 Dec 2026, R212):** a network video whose connection has no saved login fails
   with "Couldn't open this video · Log in again to <connection>" and **Log in** (in place of Try again), which opens
   Files › Connections at that connection's form. A scan refused for its login says "Log in again to <connection>" on

@@ -1769,7 +1769,7 @@
     {
       "id": "module:FileCoreLibrary",
       "name": "FileCoreLibrary",
-      "version": "add6838b57ad9cf317a9aa9e21e22c6b0d422984",
+      "version": "e73824bd34043a8bd2a2e1f4026f23c39200da40",
       "licence": "Apache-2.0",
       "url": "https://github.com/heretoecode/Supernova/tree/library/filecore",
       "role": "File access and network transports.",
