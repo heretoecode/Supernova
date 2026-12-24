@@ -16,7 +16,9 @@ package com.archos.mediacenter.video.utils;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.SharedPreferences;
 import androidx.preference.PreferenceManager;
+import com.archos.mediacenter.utils.trakt.MarkedForTrakt;
 import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.utils.trakt.TraktService;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
@@ -27,6 +29,7 @@ import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.PreviewSeriesJourney;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
 import com.archos.mediacenter.video.player.PlayerActivity;
+import com.archos.mediacenter.video.player.PrivateMode;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediaprovider.video.VideoStore.Video.VideoColumns;
 import java.util.List;
@@ -112,19 +115,23 @@ public final class DbUtils
         context.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, hidden, A_FILE, id(video));
     }
 
+    /** Signed in and "Scrobble while watching" turned on: signing in alone tells Trakt nothing, nor does Private mode. */
+    public static boolean tellsTrakt(Context context)
+    {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        return !PrivateMode.isActive() && Trakt.isTraktV2Enabled(context, prefs)
+            && Trakt.isLiveScrobblingEnabled(prefs);
+    }
+
     private static Future<Boolean> mark(Context context, String where, String[] which, boolean watched, int traktKinds)
     {
         Context app = context.getApplicationContext();
-        boolean trakt = Trakt.isTraktV2Enabled(app, PreferenceManager.getDefaultSharedPreferences(app));
+        boolean trakt = tellsTrakt(app);
         ContentValues values = new ContentValues();
         if (watched)
         {
             values.put(VideoColumns.BOOKMARK, PlayerActivity.LAST_POSITION_END);
-            if (!trakt)
-            {
-                // With Trakt on, its service writes this itself once Trakt knows
-                values.put(VideoColumns.ARCHOS_TRAKT_SEEN, Trakt.TRAKT_DB_MARKED);
-            }
+            values.put(VideoColumns.ARCHOS_TRAKT_SEEN, Trakt.TRAKT_DB_MARKED);
         }
         else
         {
@@ -133,12 +140,24 @@ public final class DbUtils
             values.put(VideoColumns.ARCHOS_LAST_TIME_PLAYED, 0);
         }
         return ViewingHistory.manualChange(app, values, where, which, watched, () -> {
-            if (trakt && traktKinds != 0)
+            if (trakt && watched)
+            {
+                tellTrakt(app, where, which);
+            }
+            else if (trakt && traktKinds != 0)
             {
                 int now = TraktService.FLAG_SYNC_TO_TRAKT_WATCHED | TraktService.FLAG_SYNC_NOW;
                 new TraktService.Client(app, null, false).sync(now | traktKinds);
             }
         });
+    }
+
+    /** They count as watched here already; Trakt is told once it answers. */
+    static void tellTrakt(Context app, String where, String[] which)
+    {
+        String account = Trakt.playbackAccount(PreferenceManager.getDefaultSharedPreferences(app));
+        MarkedForTrakt.queue(app.getContentResolver(), where, which, account);
+        TraktService.playbackWatched(app);
     }
 
     /** A video that is neither a film nor an episode is nothing Trakt knows. */

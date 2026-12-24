@@ -2068,7 +2068,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
     {
         if (log.isDebugEnabled())
             log.debug("stopTrakt");
-        if (mTraktClient != null)
+        // With scrobbling off, what was watched is marked here and Trakt hears nothing
+        if (mTraktClient != null && (mTraktWatching || Trakt.isLiveScrobblingEnabled(mPreferences)))
         {
             if (log.isDebugEnabled())
                 log.debug("stopTrakt: mTraktClient != null, mTraktWatching={}", mTraktWatching);
@@ -2122,11 +2123,10 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
                     log.debug("stopTrakt: mTraktWatching=false and should not mark as seend, doing nothing!!!");
             }
         }
-        // We now use the DB flag ARCHOS_TRAKT_SEEN even if there is no sync with trakt
         else
         {
             if (log.isDebugEnabled())
-                log.debug("stopTrakt: mTraktClient == null, not sending watchStop");
+                log.debug("stopTrakt: Trakt hears nothing of it, not sending watchStop");
             if (mVideoInfo != null)
             {
                 if (mVideoInfo.id >= 0 && ViewingHistory.tracking(this) && realViewingEligible() &&

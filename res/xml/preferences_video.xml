@@ -476,7 +476,7 @@
             app:iconSpaceReserved="false"/>
 
         <CheckBoxPreference
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:key="trakt_live_scrobbling"
             android:summary="@string/trakt_live_scrobbling_summary"
             android:title="@string/trakt_live_scrobbling_title"
@@ -491,7 +491,7 @@
             app:iconSpaceReserved="false"/>
         -->
         <CheckBoxPreference
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:key="trakt_sync_resume"
             android:persistent="true"
             android:summary="@string/trakt_sync_trakt_resume"
@@ -518,7 +518,7 @@
         app:iconSpaceReserved="false" >
 
         <CheckBoxPreference
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:key="pref_smbj"
             android:title="@string/share_folders_smbj"
             android:summary="@string/share_folders_smbj_summary"
@@ -560,7 +560,7 @@
             app:iconSpaceReserved="false"/>
 
         <CheckBoxPreference
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:key="pref_sshj"
             android:title="@string/share_folders_sshj"
             android:summary="@string/share_folders_sshj_summary"

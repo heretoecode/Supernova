@@ -59,7 +59,11 @@ public final class PortableMediaMatches {
         return rows.getLong(column);
     }
 
-    /** Within the caller's unfiltered SQLite read snapshot, without source labels or locators. */
+    /**
+     * Within the caller's unfiltered SQLite read snapshot, without source labels or locators. A title that knows no
+     * number, as from an .nfo file without one, has nothing another Supernova could look up: it is left out here and
+     * the rest is backed up.
+     */
     public static Map<Long, Match> read(SQLiteDatabase database) throws IOException {
         if (database.getVersion() != VideoOpenHelper.getDatabaseVersion())
             throw new IOException("Media-match schema is incompatible");
@@ -85,13 +89,13 @@ public final class PortableMediaMatches {
                 if (type == BaseTags.MOVIE) {
                     Long provider = number(rows, 2);
                     if (provider == null || provider <= 0)
-                        throw new IOException("Identified movie has no durable provider identity");
+                        continue;
                     value = new Match("tmdb:movie:" + provider, null);
                 } else if (type == BaseTags.TV_SHOW) {
                     Long show = number(rows, 3), season = number(rows, 4), episode = number(rows, 5),
                          provider = number(rows, 6);
                     if (show == null || show <= 0 || season == null || season < 0 || episode == null || episode <= 0)
-                        throw new IOException("Identified episode has no durable provider identity");
+                        continue;
                     value = new Match("tmdb:tv:" + show + ":" + season + ":" + episode,
                         provider == null || provider <= 0 ? null : provider);
                 } else

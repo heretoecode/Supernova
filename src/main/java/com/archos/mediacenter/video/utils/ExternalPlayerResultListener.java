@@ -23,7 +23,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 
-import androidx.preference.PreferenceManager;
 
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.utils.trakt.Trakt;
@@ -98,8 +97,7 @@ public class ExternalPlayerResultListener
             log.debug("init: playerUri={}, contentUri={}", DiagnosticRedactor.clean(String.valueOf(playerUri)),
                       DiagnosticRedactor.clean(String.valueOf(contentUri)));
         mContentUri = Uri.parse(removeFileSlashSlash(mContentUri.toString())); // we need to remove "file://"
-        if (mContext != null && !PrivateMode.isActive()
-            && Trakt.isTraktV2Enabled(mContext, PreferenceManager.getDefaultSharedPreferences(mContext)))
+        if (mContext != null && DbUtils.tellsTrakt(mContext))
             mTraktClient = new TraktService.Client(mContext, mTraktListener, false);
         else
             mTraktClient = null;
@@ -187,6 +185,8 @@ public class ExternalPlayerResultListener
                     mVideoDbInfo.resume = position;
                     if (mDuration > 0)
                         mVideoDbInfo.duration = mDuration;
+                    if (isFinished || Trakt.shouldMarkAsSeen(getPercentProgress(position)))
+                        mVideoDbInfo.traktSeen = Trakt.TRAKT_DB_MARKED;
                     mIndexHelper.writeVideoInfo(mVideoDbInfo, true);
                 }
 
@@ -212,25 +212,20 @@ public class ExternalPlayerResultListener
     }
 
     private void stopTrakt(int percentProgress) {
-        if (mTraktClient != null) {
-            if (percentProgress >= 0 && !Trakt.shouldMarkAsSeen(percentProgress)) {
-                mVideoDbInfo.traktResume = -percentProgress;
-                mTraktClient.watchingStop(mVideoDbInfo, percentProgress);
-            } else if (Trakt.shouldMarkAsSeen(percentProgress)) {
-                mTraktClient.markAs(mVideoDbInfo, Trakt.ACTION_SEEN);
+        if (Trakt.shouldMarkAsSeen(percentProgress)) {
+            // It counts here at once, Trakt or no Trakt
+            if (mVideoDbInfo.id >= 0) {
+                String[] one = {Long.toString(mVideoDbInfo.id)};
+                ContentValues seen = new ContentValues(1);
+                seen.put(VideoStore.Video.VideoColumns.ARCHOS_TRAKT_SEEN, Trakt.TRAKT_DB_MARKED);
+                mContext.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, seen, "_id=?", one);
+                if (mTraktClient != null) {
+                    DbUtils.tellTrakt(mContext, "_id=?", one);
+                }
             }
-        }
-        // We now use the DB flag ARCHOS_TRAKT_SEEN even if there is no sync with trakt
-        else {
-            if (mVideoDbInfo.id >= 0 && Trakt.shouldMarkAsSeen(percentProgress) && !PrivateMode.isActive()) {
-                final ContentValues cv = new ContentValues(1);
-                cv.put(VideoStore.Video.VideoColumns.ARCHOS_TRAKT_SEEN, Trakt.TRAKT_DB_MARKED);
-                String where = VideoStore.Video.VideoColumns._ID + " = ?";
-                String[] whereArgs = new String[] {
-                    Long.toString(mVideoDbInfo.id)
-                };
-                mContext.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, cv, where, whereArgs);
-            }
+        } else if (mTraktClient != null && percentProgress >= 0) {
+            mVideoDbInfo.traktResume = -percentProgress;
+            mTraktClient.watchingStop(mVideoDbInfo, percentProgress);
         }
     }
 

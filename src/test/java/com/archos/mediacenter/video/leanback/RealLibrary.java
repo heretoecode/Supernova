@@ -133,7 +133,10 @@ public final class RealLibrary
         values.put("_size", 2_100_000_000L);
         values.put("media_type", 3);
         app().getContentResolver().insert(FILES, values);
-        tags.save(app(), number(path, "_id"));
+        if (tags != null)
+        {
+            tags.save(app(), number(path, "_id"));
+        }
         return read(path);
     }
 

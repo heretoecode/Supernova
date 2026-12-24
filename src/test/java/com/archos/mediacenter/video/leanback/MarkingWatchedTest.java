@@ -8,18 +8,24 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.Intent;
 import android.database.Cursor;
+import android.os.Looper;
 import android.view.View;
 import android.widget.TextView;
 import androidx.preference.PreferenceManager;
 import com.archos.environment.ArchosUtils;
+import com.archos.mediacenter.utils.trakt.Trakt;
+import com.archos.mediacenter.utils.trakt.TraktService;
 import com.archos.mediacenter.video.CustomApplication;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
+import com.archos.mediacenter.video.browser.adapters.object.Season;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.leanback.details.PreviewShowActivity;
 import com.archos.mediacenter.video.people.People;
+import com.archos.mediacenter.video.utils.DbUtils;
 import com.archos.mediaprovider.VideoDb;
 import java.util.ArrayList;
 import java.util.List;
@@ -169,6 +175,54 @@ public final class MarkingWatchedTest
     }
 
     /** Before: the page stood still until the scan had finished what it was writing. */
+    /** R425: signed in to Trakt with "Scrobble while watching" off, a season marked by hand goes no further. */
+    @Test
+    public void signedInAndScrobblingOff() throws Exception
+    {
+        Video first = episode(1, 1);
+        PreferenceManager.getDefaultSharedPreferences(app).edit()
+            .putString(Trakt.KEY_TRAKT_ACCESS_TOKEN, "made-up").commit();
+        long show = RealLibrary.show(path(1, 1));
+        assertTrue(DbUtils.markAsRead(app, new Season(show, "Greenwood", null, 1, 1, 0)).get());
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(watched(path(1, 1)));
+        try (Cursor row = VideoDb.get(app).rawQuery("SELECT Archos_traktSeen FROM files WHERE _id=" + first.getId(),
+                                                    null))
+        {
+            assertTrue(row.moveToFirst());
+            assertEquals("counted here", Trakt.TRAKT_DB_MARKED, row.getInt(0));
+        }
+        assertFalse(traktIsAsked());
+    }
+
+    /** R427: with it on and Trakt out of reach, the tick is there all the same, and Trakt is told once it answers. */
+    @Test
+    public void scrobblingOnAndTraktAway() throws Exception
+    {
+        episode(1, 1);
+        PreferenceManager.getDefaultSharedPreferences(app).edit().putString(Trakt.KEY_TRAKT_ACCESS_TOKEN, "made-up")
+            .putBoolean(Trakt.KEY_TRAKT_LIVE_SCROBBLING, true).commit();
+        Season season = new Season(RealLibrary.show(path(1, 1)), "Greenwood", null, 1, 1, 0);
+        assertTrue(DbUtils.markAsRead(app, season).get());
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(watched(path(1, 1)));
+        assertTrue(traktIsAsked());
+        try (Cursor row = VideoDb.get(app).rawQuery("SELECT * FROM playback_watches", null))
+        {
+            assertEquals("waiting for Trakt", 1, row.getCount());
+        }
+    }
+
+    private boolean traktIsAsked()
+    {
+        Intent asked = Shadows.shadowOf(app).getNextStartedService();
+        while (asked != null && !TraktService.class.getName().equals(asked.getComponent().getClassName()))
+        {
+            asked = Shadows.shadowOf(app).getNextStartedService();
+        }
+        return asked != null;
+    }
+
     @Test
     public void aScanThatIsWritingDoesNotHoldThePage() throws Exception
     {
