@@ -40,6 +40,8 @@ public final class CardPosters
         thread.setDaemon(true);
         return thread;
     });
+    private static final long ASKED_AGAIN_AFTER = 7L * 24 * 60 * 60 * 1000;
+    static final long UNUSED_AFTER = 60L * 24 * 60 * 60 * 1000;
     private static final Set<String> QUEUED = Collections.synchronizedSet(new HashSet<>());
     private static volatile File folder;
     private static volatile boolean handled;
@@ -83,7 +85,33 @@ public final class CardPosters
     static Uri prefer(Context context, Uri original, int width, int height)
     {
         File copy = copyFile(context, original, width, height);
-        return copy != null && copy.isFile() ? Uri.fromFile(copy) : original;
+        if (copy == null)
+            return original;
+        long made = copy.lastModified();
+        if (made <= 0)
+            return original;
+        // R434: its date says when a card last asked for it, to the week.
+        long now = System.currentTimeMillis();
+        if (now - made > ASKED_AGAIN_AFTER)
+            copy.setLastModified(now);
+        return Uri.fromFile(copy);
+    }
+
+    /** R434: copies no card has asked for in two months go: of titles that left, and of posters since changed. */
+    @WorkerThread
+    public static int clearUnused(Context context, long now)
+    {
+        File base = folder(context);
+        File[] copies = base == null ? null : base.listFiles();
+        if (copies == null)
+            return 0;
+        int gone = 0;
+        for (File copy : copies)
+        {
+            if (now - copy.lastModified() > UNUSED_AFTER && copy.delete())
+                gone++;
+        }
+        return gone;
     }
 
     /** Makes the copy in the background, once, if the original is a local file and no copy exists yet. */

@@ -24,6 +24,7 @@ import java.util.concurrent.Callable;
  */
 public final class PreviewMetadataCache {
     private static final long STALE_AFTER = 7L * 24 * 60 * 60 * 1000;
+    static final String FOLDER = "preview-metadata";
     private static final int LARGEST = 3 * 1024 * 1024;
     /** Files up to 2 MB in all are kept in memory; one file above 512 KB is read each time, as before. */
     private static final int MEMORY = 2 * 1024 * 1024;
@@ -72,7 +73,7 @@ public final class PreviewMetadataCache {
         File known = directory;
         if (known != null && directoryOf.get() == app)
             return known;
-        File found = new File(app.getFilesDir(), "preview-metadata");
+        File found = new File(app.getFilesDir(), FOLDER);
         directoryOf = new WeakReference<>(null);
         directory = found;
         directoryOf = new WeakReference<>(app);

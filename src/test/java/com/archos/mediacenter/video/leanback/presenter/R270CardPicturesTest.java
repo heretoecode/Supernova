@@ -67,6 +67,12 @@ public class R270CardPicturesTest
             Thread.sleep(25);
         assertTrue("the copy is made for next time", copy.isFile());
         assertEquals("then the copy", copy.length(), bytes(handler.load(request, 0)));
+        // R434: a copy that is still asked for is never taken for one that nobody wants.
+        long now = System.currentTimeMillis();
+        assertTrue(copy.setLastModified(now - CardPosters.UNUSED_AFTER + 1000));
+        assertEquals(copy.length(), bytes(handler.load(request, 0)));
+        assertEquals(0, CardPosters.clearUnused(context, now + 60_000));
+        assertTrue(copy.isFile());
     }
 
     @Test
