@@ -16,7 +16,12 @@ public class BrowserSelectionTest {
     @Test
     public void canonicalLocationsRemoveSecretsAndRespectDirectoryBoundaries() {
         assertEquals("smb://nas/movies",
-            BrowserSelection.canonical(Uri.parse("SMB://user:password@NAS/movies/?token=secret#fragment")));
+            BrowserSelection.canonical(Uri.parse("SMB://user:password@NAS/movies/")));
+        assertEquals("https://host.example/movies",
+            BrowserSelection.canonical(Uri.parse("https://user:password@host.example/movies/?token=secret#fragment")));
+        // On a drive or a server these are part of the name (R407)
+        assertEquals("smb://nas/movies/Who%3F%20%231",
+            BrowserSelection.canonical(Uri.parse("smb://nas/movies/Who? #1")));
         assertEquals("file:///movies/kids", BrowserSelection.canonical(Uri.parse("file:///movies/x/%2e%2e/kids")));
         assertEquals("file:///movies/kids", BrowserSelection.canonical(Uri.parse("/movies/kids")));
         assertTrue(BrowserSelection.contains("file:///movies", "file:///movies/kids"));
