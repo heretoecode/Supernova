@@ -107,7 +107,6 @@ import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.NonIndexedVideo;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager;
-import com.archos.mediacenter.video.info.VideoInfoContract;
 import com.archos.mediacenter.video.info.VideoInfoCommonClass;
 import com.archos.mediacenter.video.leanback.CompatibleCursorMapperConverter;
 import com.archos.mediacenter.video.leanback.DetailsBackdropController;
@@ -173,9 +172,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     public static final String EXTRA_LIST_ID = "list_id";
     public static final String EXTRA_FORCE_VIDEO_SELECTION = "force_video_selection";
     /** The id of the video in the MediaDB (long) */
-    public static final String EXTRA_VIDEO_ID = VideoInfoContract.EXTRA_VIDEO_ID;
-
-    public static final String EXTRA_LAUNCHED_FROM_PLAYER = VideoInfoContract.EXTRA_LAUNCHED_FROM_PLAYER;
+    public static final String EXTRA_VIDEO_ID = "video_id";
 
     public static final String EXTRA_SHOULD_LOAD_BACKDROP = "should_load_backdrop";
     public static final String EXTRA_DETAILS_LAUNCH_UPTIME_MS = "details_launch_uptime_ms";
@@ -210,7 +207,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
         View nativeView = super.onCreateView(inflater, parent, state);
-        if (mVideo == null || mLaunchedFromPlayer)
+        if (mVideo == null)
             return nativeView;
         mNativeDetails = nativeView;
         FrameLayout container = new FrameLayout(requireContext());
@@ -375,16 +372,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     /** If we don't have the video object and we don't have the video ID, we must at least have the file path (non indexed case)*/
     private String mVideoPathFromPlayer;
 
-    /** given by PlayerActivity when we are launched by it */
-    private boolean mLaunchedFromPlayer;
-
     private boolean mRepeatModeDetected = false;
-
-    /** given by PlayerActivity when we are launched by it */
-    private VideoMetadata mVideoMetadataFromPlayer;
-
-    /** given by PlayerActivity when we are launched by it */
-    private int mPlayerType;
 
     private long mOnlineId = -1;
 
@@ -507,8 +495,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         // available; no need for androidx.leanback's restricted TransitionHelper/
         // TransitionListener wrappers.
         Intent launchIntent = getActivity().getIntent();
-        boolean cinematic = launchIntent.getSerializableExtra(EXTRA_VIDEO) instanceof Video
-            && !launchIntent.getBooleanExtra(EXTRA_LAUNCHED_FROM_PLAYER, false);
+        boolean cinematic = launchIntent.getSerializableExtra(EXTRA_VIDEO) instanceof Video;
         if (cinematic) {
             getActivity().getWindow().setSharedElementEnterTransition(null);
             getActivity().getWindow().setSharedElementReturnTransition(null);
@@ -617,12 +604,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 log.debug("onCreate: init mIsVideoWatched={}", mIsVideoWatched);
         }
 
-        mLaunchedFromPlayer = intent.getBooleanExtra(EXTRA_LAUNCHED_FROM_PLAYER, false);
         mShouldLoadBackdrop = intent.getBooleanExtra(EXTRA_SHOULD_LOAD_BACKDROP, true);
-        mPlayerType = intent.getIntExtra(VideoInfoContract.EXTRA_PLAYER_TYPE, -1);
-        mVideoMetadataFromPlayer = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-            ? intent.getSerializableExtra(VideoInfoContract.EXTRA_USE_VIDEO_METADATA, VideoMetadata.class)
-            : (VideoMetadata) intent.getSerializableExtra(VideoInfoContract.EXTRA_USE_VIDEO_METADATA);
 
         mBackdropController = new DetailsBackdropController(
             getActivity(), R.id.details_backdrop, VideoInfoCommonClass.getDarkerColor(mColor));
@@ -769,7 +751,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         // please be aware that even after stopping, the async task continues until background task has finished
         if (mDetailRowBuilderTask != null)
             mDetailRowBuilderTask.cancel();
-        mBackdropController.onStop(!mLaunchedFromPlayer && mVideo != null, mVideo);
+        mBackdropController.onStop(mVideo != null, mVideo);
         if (mVideoInfoTask != null)
             mVideoInfoTask.cancel();
         if (mFullScraperTagsTask != null)
@@ -883,8 +865,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
 
         // The details update below owns the initial backdrop request.  Starting one here as well
         // used to race the scraper-tag request and could replace the backdrop during the enter animation.
-        if (!mLaunchedFromPlayer)
-            mBackdropController.restoreIfNeeded();
+        mBackdropController.restoreIfNeeded();
         if (mShowReading != null)
             mShowReading.start();
     }
@@ -1037,7 +1018,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     VideoStore.List.getListUri(getActivity().getIntent().getLongExtra(EXTRA_LIST_ID, -1)),
                     videoItem.toContentValues(), videoItem.getDBWhereString(), videoItem.getDBWhereArgs());
                 mShouldDisplayRemoveFromList = false;
-                mDetailsOverviewRow.setActionsAdapter(new VideoActionAdapter(getActivity(), mVideo, mLaunchedFromPlayer,
+                mDetailsOverviewRow.setActionsAdapter(new VideoActionAdapter(getActivity(), mVideo,
                     mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
                 TraktService.sync(ArchosUtils.getGlobalContext(), TraktService.FLAG_SYNC_AUTO);
             } else if (action.getId() == VideoActionAdapter.ACTION_MARK_AS_WATCHED) {
@@ -1357,12 +1338,12 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 mDescriptionPresenter.update(currentVideo);
                 if (mDetailsOverviewRow.getActionsAdapter() == null)
                     mDetailsOverviewRow.setActionsAdapter(
-                        new VideoActionAdapter(getActivity(), currentVideo, mLaunchedFromPlayer,
+                        new VideoActionAdapter(getActivity(), currentVideo,
                             mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
                 else {
                     if (mDetailsOverviewRow.getActionsAdapter() instanceof VideoActionAdapter) {
                         ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
-                            .update(currentVideo, mLaunchedFromPlayer, mShouldDisplayRemoveFromList,
+                            .update(currentVideo, mShouldDisplayRemoveFromList,
                                 mNextEpisode, mIsTvEpisode);
                     } else {
                         // seen on sentry
@@ -1382,12 +1363,12 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 mDescriptionPresenter.update(currentVideo);
                 if (mDetailsOverviewRow.getActionsAdapter() == null)
                     mDetailsOverviewRow.setActionsAdapter(
-                        new VideoActionAdapter(getActivity(), currentVideo, mLaunchedFromPlayer,
+                        new VideoActionAdapter(getActivity(), currentVideo,
                             mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
                 else {
                     if (mDetailsOverviewRow.getActionsAdapter() instanceof VideoActionAdapter) {
                         ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
-                            .update(currentVideo, mLaunchedFromPlayer, mShouldDisplayRemoveFromList,
+                            .update(currentVideo, mShouldDisplayRemoveFromList,
                                 mNextEpisode, mIsTvEpisode);
                     } else {
                         log.error("smoothUpdateVideo: cannot cast ArrayObjectAdapter to VideoActionAdapter!");
@@ -1423,7 +1404,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         if (mShouldUpdateRemoteResume) {
             //before that, we couldn't be sure to have the right file uri. Now that we are, try to get remote resume
             currentVideo.setRemoteResumeMs(-1); //reset remote resume
-            if (!mLaunchedFromPlayer && !FileUtils.isLocal(currentVideo.getFileUri())
+            if (!FileUtils.isLocal(currentVideo.getFileUri())
                 && UriUtils.isCompatibleWithRemoteDB(currentVideo.getFileUri())) {
                 if (log.isDebugEnabled())
                     log.debug("addParseListener");
@@ -1503,11 +1484,11 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                         public void run() {
                             if (mDetailsOverviewRow.getActionsAdapter() == null) {
                                 mDetailsOverviewRow.setActionsAdapter(new VideoActionAdapter(getActivity(), mVideo,
-                                    mLaunchedFromPlayer, mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
+                                    mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
                             } else {
                                 if (mDetailsOverviewRow.getActionsAdapter() instanceof VideoActionAdapter) {
                                     ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
-                                        .update(mVideo, mLaunchedFromPlayer, mShouldDisplayRemoveFromList,
+                                        .update(mVideo, mShouldDisplayRemoveFromList,
                                             mNextEpisode, mIsTvEpisode);
                                 } else {
                                     log.error("onResumeChange: cannot cast ArrayObjectAdapter to VideoActionAdapter!");
@@ -1661,7 +1642,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         if (mShouldLoadBackdrop)
             mBackdropController.setFallbackColor(VideoInfoCommonClass.getDarkerColor(mColor));
         mSubtitlesDetailsRow = new SubtitlesDetailsRow(getActivity(), video, null);
-        mFileDetailsRow = new FileDetailsRow(getActivity(), video, mPlayerType);
+        mFileDetailsRow = new FileDetailsRow(getActivity(), video);
         if (mDetailsOverviewRow == null)
             mDetailsOverviewRow = new DetailsOverviewRow(video);
         else
@@ -1734,11 +1715,11 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
 
         if (mDetailsOverviewRow.getActionsAdapter() == null
             || !(mDetailsOverviewRow.getActionsAdapter() instanceof VideoActionAdapter))
-            mDetailsOverviewRow.setActionsAdapter(new VideoActionAdapter(getActivity(), video, mLaunchedFromPlayer,
+            mDetailsOverviewRow.setActionsAdapter(new VideoActionAdapter(getActivity(), video,
                 mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
         else {
             ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
-                .update(video, mLaunchedFromPlayer, mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode);
+                .update(video, mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode);
         }
 
         if (mPreviewMovie != null) {
@@ -1941,16 +1922,13 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             final Context context = activity.getApplicationContext();
             // Keep fragment cache access on the main thread.
             final VideoMetadata cachedMetadata = mVideoMetadateCache.get(startingPath);
-            final VideoMetadata playerMetadata = mLaunchedFromPlayer ? mVideoMetadataFromPlayer : null;
             final Bundle headersBundle = activity.getIntent().getBundleExtra("headers");
             executor.execute(() -> {
                 VideoMetadata result = null;
                 try {
                     if (isCancelled || Thread.currentThread().isInterrupted())
                         return;
-                    if (playerMetadata != null && playerMetadata.getVideoTrack() != null)
-                        result = playerMetadata;
-                    else if (cachedMetadata != null) {
+                    if (cachedMetadata != null) {
                         if (log.isDebugEnabled())
                             log.debug("metadata retrieved from cache {}", startingPath);
                         result = cachedMetadata;
@@ -2025,7 +2003,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 mPreviewMovie.bind(mVideo);
 
             // update the details row and replace it in the adapter
-            mFileDetailsRow = new FileDetailsRow(getActivity(), mVideo, mPlayerType);
+            mFileDetailsRow = new FileDetailsRow(getActivity(), mVideo);
             mAdapter.replace(INDEX_FILEDETAILS, mFileDetailsRow);
         }
     }
@@ -2115,9 +2093,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     // Launch backdrop task in BaseTags-as-arguments mode.  A later scraper callback
                     // may decide that the backdrop is already loading; it must not cancel that
                     // in-flight request and then leave the details screen without a backdrop.
-                    if (finalTags != null
-                        && !mLaunchedFromPlayer) {
-                        // in player case the player is displayed in the background, not the backdrop
+                    if (finalTags != null) {
                         if (mShouldLoadBackdrop) {
                             if (log.isDebugEnabled())
                                 log.debug("onPostExecute: loading backdrop");
@@ -2575,10 +2551,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     if (isCancelled)
                         return;
                     // Update backdrop
-                    if (!mLaunchedFromPlayer) {
-                        // in player case the player is displayed in the background, not the backdrop
-                        mBackdropController.replace(mVideo);
-                    }
+                    mBackdropController.replace(mVideo);
                     if (completed == null)
                         Toast.makeText(getActivity(), R.string.leanback_backdrop_changed, Toast.LENGTH_SHORT).show();
                     else {

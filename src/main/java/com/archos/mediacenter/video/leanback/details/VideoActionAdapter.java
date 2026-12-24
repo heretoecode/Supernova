@@ -63,21 +63,20 @@ public class VideoActionAdapter extends SparseArrayObjectAdapter {
     /**
      * @param context
      * @param video
-     * @param inPlayer true if the player is already running (in background)
      * @param nextEpisode the next episode if there is one
      * @param isTvEpisode true if it is a tv episode
      */
-    public VideoActionAdapter(Context context, Video video, boolean inPlayer, boolean displayRemoveFromList,
+    public VideoActionAdapter(Context context, Video video, boolean displayRemoveFromList,
         Episode nextEpisode, boolean isTvEpisode) {
         if (log.isDebugEnabled())
             log.debug("new VideoActionAdapter");
         mContext = context;
-        update(video, inPlayer, displayRemoveFromList, nextEpisode, isTvEpisode);
+        update(video, displayRemoveFromList, nextEpisode, isTvEpisode);
     }
 
-    public void update(Video video, boolean inPlayer, boolean displayRemoveFromList, Episode nextEpisode,
+    public void update(Video video, boolean displayRemoveFromList, Episode nextEpisode,
         boolean isTvEpisode) {
-        StreamingActions.bind(this, mContext, video, inPlayer, 8);
+        StreamingActions.bind(this, mContext, video, 8);
         Video oldVideo = mCurrentVideo;
         mCurrentVideo = video;
         int oldRemoteResume = mCurrentRemoteResume;
@@ -86,67 +85,65 @@ public class VideoActionAdapter extends SparseArrayObjectAdapter {
             && mHasNextEpisode == (nextEpisode != null))
             return;
         mHasNextEpisode = nextEpisode != null;
-        if (!inPlayer) {
-            if (video.getRemoteResumeMs() > 0 && video.getResumeMs() != video.getRemoteResumeMs()) {
-                set(ACTION_REMOTE_RESUME,
-                    new Action(ACTION_REMOTE_RESUME, mContext.getString(R.string.remote_resume),
-                        MediaUtils.formatTime(video.getRemoteResumeMs())));
-                if (video.getResumeMs() > 0) { // this will be used to FORCE local resume
-                    set(ACTION_RESUME,
-                        new Action(ACTION_LOCAL_RESUME, mContext.getString(R.string.resume),
-                            MediaUtils.formatTime(video.getResumeMs())));
-                } else {
-                    clear(ACTION_RESUME);
-                }
+        if (video.getRemoteResumeMs() > 0 && video.getResumeMs() != video.getRemoteResumeMs()) {
+            set(ACTION_REMOTE_RESUME,
+                new Action(ACTION_REMOTE_RESUME, mContext.getString(R.string.remote_resume),
+                    MediaUtils.formatTime(video.getRemoteResumeMs())));
+            if (video.getResumeMs() > 0) { // this will be used to FORCE local resume
+                set(ACTION_RESUME,
+                    new Action(ACTION_LOCAL_RESUME, mContext.getString(R.string.resume),
+                        MediaUtils.formatTime(video.getResumeMs())));
             } else {
-                clear(ACTION_REMOTE_RESUME);
-                if (video.getResumeMs() > 0) { // LAST_POSITION_UNKNOWN is -1 and LAST_POSITION_END is -2
-                    set(ACTION_RESUME,
-                        new Action(ACTION_RESUME, mContext.getString(R.string.resume),
-                            MediaUtils.formatTime(video.getResumeMs())));
-                } else {
-                    clear(ACTION_RESUME);
-                }
+                clear(ACTION_RESUME);
             }
-            if (video.getResumeMs() > 0 || video.getRemoteResumeMs() > 0) {
-                set(ACTION_PLAY_FROM_BEGIN,
-                    new Action(ACTION_PLAY_FROM_BEGIN, mContext.getString(R.string.play_from_beginning)));
-                clear(ACTION_PLAY);
+        } else {
+            clear(ACTION_REMOTE_RESUME);
+            if (video.getResumeMs() > 0) { // LAST_POSITION_UNKNOWN is -1 and LAST_POSITION_END is -2
+                set(ACTION_RESUME,
+                    new Action(ACTION_RESUME, mContext.getString(R.string.resume),
+                        MediaUtils.formatTime(video.getResumeMs())));
             } else {
-                set(ACTION_PLAY, new Action(ACTION_PLAY, mContext.getString(R.string.streaming_play_local)));
-                clear(ACTION_PLAY_FROM_BEGIN);
+                clear(ACTION_RESUME);
             }
+        }
+        if (video.getResumeMs() > 0 || video.getRemoteResumeMs() > 0) {
+            set(ACTION_PLAY_FROM_BEGIN,
+                new Action(ACTION_PLAY_FROM_BEGIN, mContext.getString(R.string.play_from_beginning)));
+            clear(ACTION_PLAY);
+        } else {
+            set(ACTION_PLAY, new Action(ACTION_PLAY, mContext.getString(R.string.streaming_play_local)));
+            clear(ACTION_PLAY_FROM_BEGIN);
+        }
 
-            if (isTvEpisode) {
-                set(ACTION_LIST_EPISODES, new Action(ACTION_LIST_EPISODES, mContext.getString(R.string.list_episodes)));
-            } else {
-                clear(ACTION_LIST_EPISODES);
-            }
+        if (isTvEpisode) {
+            set(ACTION_LIST_EPISODES, new Action(ACTION_LIST_EPISODES, mContext.getString(R.string.list_episodes)));
+        } else {
+            clear(ACTION_LIST_EPISODES);
+        }
 
-            if (video.isIndexed()) {
-                if (video.isWatched() || (video.getResumeMs() == PlayerActivity.LAST_POSITION_END)) {
-                    clear(ACTION_MARK_AS_WATCHED);
-                    set(ACTION_MARK_AS_NOT_WATCHED,
-                        new Action(ACTION_MARK_AS_NOT_WATCHED, mContext.getString(R.string.mark_as_not_watched)));
-                    // keep marked watched state in sync with the buttons
-                    if (log.isDebugEnabled())
-                        log.debug("update: tell VideoDetailsFragment watch state is true");
-                    VideoDetailsFragment.setWatchState(true);
-                } else {
-                    clear(ACTION_MARK_AS_NOT_WATCHED);
-                    set(ACTION_MARK_AS_WATCHED,
-                        new Action(ACTION_MARK_AS_WATCHED, mContext.getString(R.string.mark_as_watched)));
-                    // keep marked watched state in sync with the buttons
-                    if (log.isDebugEnabled())
-                        log.debug("update: tell VideoDetailsFragment watch state is false");
-                    VideoDetailsFragment.setWatchState(false);
-                }
-            }
-            if (video.locationSupportsDelete()) {
-                set(ACTION_DELETE, new Action(ACTION_DELETE, mContext.getString(R.string.delete)));
+        if (video.isIndexed()) {
+            if (video.isWatched() || (video.getResumeMs() == PlayerActivity.LAST_POSITION_END)) {
+                clear(ACTION_MARK_AS_WATCHED);
+                set(ACTION_MARK_AS_NOT_WATCHED,
+                    new Action(ACTION_MARK_AS_NOT_WATCHED, mContext.getString(R.string.mark_as_not_watched)));
+                // keep marked watched state in sync with the buttons
+                if (log.isDebugEnabled())
+                    log.debug("update: tell VideoDetailsFragment watch state is true");
+                VideoDetailsFragment.setWatchState(true);
             } else {
-                clear(ACTION_DELETE);
+                clear(ACTION_MARK_AS_NOT_WATCHED);
+                set(ACTION_MARK_AS_WATCHED,
+                    new Action(ACTION_MARK_AS_WATCHED, mContext.getString(R.string.mark_as_watched)));
+                // keep marked watched state in sync with the buttons
+                if (log.isDebugEnabled())
+                    log.debug("update: tell VideoDetailsFragment watch state is false");
+                VideoDetailsFragment.setWatchState(false);
             }
+        }
+        if (video.locationSupportsDelete()) {
+            set(ACTION_DELETE, new Action(ACTION_DELETE, mContext.getString(R.string.delete)));
+        } else {
+            clear(ACTION_DELETE);
         }
 
         if (video.isIndexed()) {

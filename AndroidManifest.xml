@@ -1401,7 +1401,6 @@
             android:exported="false"
             android:theme="@style/MyLeanbackTheme.Preferences" />
 
-    <activity android:name="com.archos.mediacenter.video.streaming.PreviewRemoteDetailsActivity" android:exported="false" android:theme="@style/MyLeanbackTheme" />
     </application>
 
 </manifest>

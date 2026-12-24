@@ -161,7 +161,6 @@ public class FileDetailsRowPresenter extends FullWidthRowPresenter implements Ba
         final Context c = holder.view.getContext();
 
         Video videoObject = ((FileDetailsRow) item).getVideo();
-        int playerType = ((FileDetailsRow) item).getPlayerType();
         FileDetailsViewHolder vh = (FileDetailsViewHolder) holder;
         vh.mFullWidthViewHolder.getMainContainer().setBackgroundColor(mColor);
         vh.mFileNameTv.setText(videoObject.getFilenameNonCryptic());

@@ -60,7 +60,7 @@ public class TvshowActionAdapter extends SparseArrayObjectAdapter {
     }
 
     public void update(Tvshow tvshow) {
-        StreamingActions.bind(this, mContext, tvshow, false, 1);
+        StreamingActions.bind(this, mContext, tvshow, 1);
         if (tvshow.isWatched()) {
             clear(ACTION_MARK_SHOW_AS_WATCHED);
             set(ACTION_MARK_SHOW_AS_NOT_WATCHED, new Action(ACTION_MARK_SHOW_AS_WATCHED, mContext.getString(R.string.mark_as_not_watched)));

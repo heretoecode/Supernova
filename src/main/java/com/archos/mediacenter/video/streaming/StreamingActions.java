@@ -39,7 +39,6 @@ public final class StreamingActions {
     private int generation;
     private Base item;
     private String signature = "";
-    private boolean inPlayer;
     private boolean opening;
     private String lookupKind;
     private long lookupId;
@@ -62,7 +61,7 @@ public final class StreamingActions {
         this.key = key;
     }
 
-    public static void bind(SparseArrayObjectAdapter adapter, Context context, Base item, boolean inPlayer, int key) {
+    public static void bind(SparseArrayObjectAdapter adapter, Context context, Base item, int key) {
         if (!StreamingRepository.LINKS_AVAILABLE || !(context instanceof Activity))
             return;
         StreamingActions controller = BOUND.get(adapter);
@@ -74,12 +73,11 @@ public final class StreamingActions {
             adapter.setPresenterSelector(new StreamingActionPresenter.Selector(adapter.getPresenterSelector()));
         String signature = StreamingRepository.country(context) + StreamingRepository.selected(context).toString()
             + StreamingRepository.preferred(context)
-            + StreamingRepository.enabled(context) + inPlayer
+            + StreamingRepository.enabled(context)
             + PrivateMode.isActive();
         if (controller.item == item && signature.equals(controller.signature))
             return;
         controller.item = item;
-        controller.inPlayer = inPlayer;
         controller.signature = signature;
         controller.load();
     }
@@ -142,7 +140,7 @@ public final class StreamingActions {
         if (task != null)
             task.cancel(true);
         clear();
-        if (item == null || inPlayer || PrivateMode.isActive()
+        if (item == null || PrivateMode.isActive()
             || !StreamingRepository.enabled(app))
             return;
         if (StreamingRepository.selected(app).isEmpty()) {

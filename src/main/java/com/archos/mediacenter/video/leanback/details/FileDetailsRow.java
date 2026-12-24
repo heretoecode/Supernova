@@ -26,12 +26,10 @@ import com.archos.mediacenter.video.browser.adapters.object.Video;
 public class FileDetailsRow extends FullWidthRow {
 
     final private Video mVideo;
-    final int mPlayerType;
 
-    public FileDetailsRow(Context context, Video video, int playerType) {
+    public FileDetailsRow(Context context, Video video) {
         super(new HeaderItem(context.getString(R.string.info_tab_file)));
         mVideo = video;
-        mPlayerType = playerType;
     }
 
     public boolean shouldHideLoadingAndMetadata(){ return false; }
@@ -39,6 +37,4 @@ public class FileDetailsRow extends FullWidthRow {
     public Video getVideo() {
         return mVideo;
     }
-
-    public int getPlayerType() { return mPlayerType; }
 }
