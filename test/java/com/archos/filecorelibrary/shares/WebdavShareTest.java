@@ -1,11 +1,18 @@
 package com.archos.filecorelibrary.shares;
 
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
 import android.app.Application;
 import android.net.Uri;
+import com.archos.filecorelibrary.AuthenticationException;
+import com.archos.filecorelibrary.RawListerFactory;
 import com.archos.filecorelibrary.webdav.WebdavUtils;
 import java.io.File;
 import java.io.IOException;
+import java.net.BindException;
 import java.net.InetAddress;
+import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
@@ -20,6 +27,7 @@ import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
 import okio.Buffer;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
@@ -56,6 +64,41 @@ public class WebdavShareTest extends ShareContract
     @Override void stop() throws Exception
     {
         server.shutdown();
+    }
+
+    /** 401 is how a web server refuses a login; it can also stand in the number of its port (0.161.1). */
+    @Test public void aPortIsNoAnswer() throws Exception
+    {
+        int port = freePort(40_100, 40_200);
+        try
+        {
+            RawListerFactory.getRawListerForUrl(Uri.parse("webdav://127.0.0.1:" + port + "/Films")).getFileList();
+            fail("listed a server that isn't there");
+        }
+        catch (AuthenticationException wrong)
+        {
+            fail("nobody was there to refuse the login");
+        }
+        catch (IOException expected)
+        {
+            assertTrue(expected.toString(), expected.getMessage().contains("401"));
+        }
+    }
+
+    private static int freePort(int from, int to) throws IOException
+    {
+        for (int port = from; port < to; port++)
+        {
+            try (ServerSocket free = new ServerSocket(port, 1, InetAddress.getByName("127.0.0.1")))
+            {
+                return free.getLocalPort();
+            }
+            catch (BindException taken)
+            {
+                // The next one, then
+            }
+        }
+        throw new IOException("No free port between " + from + " and " + to);
     }
 
     private MockResponse answer(RecordedRequest request) throws IOException

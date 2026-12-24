@@ -175,6 +175,21 @@ public enum ServerAnswer
         }
     }
 
+    /** The number a web server answered with (403), or -1 when it was no such server. */
+    public static int httpStatus(Throwable failure)
+    {
+        Throwable each = failure;
+        for (int depth = 0; each != null && depth < DEEPEST; depth++)
+        {
+            if (each instanceof SardineException)
+            {
+                return ((SardineException) each).getStatusCode();
+            }
+            each = each.getCause();
+        }
+        return -1;
+    }
+
     /** Whether the server couldn't be reached, or stopped answering. */
     public static boolean unreached(Throwable failure)
     {

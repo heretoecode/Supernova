@@ -20,6 +20,7 @@ import java.util.List;
 
 import android.net.Uri;
 
+import com.archos.filecorelibrary.FileUtils;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.RawLister;
 
@@ -31,7 +32,7 @@ import com.archos.filecorelibrary.RawLister;
  */
 public class LocalStorageRawLister extends RawLister {
     public LocalStorageRawLister(Uri uri) {
-        super(uri);
+        super(FileUtils.wholeAddress(uri));
     }
 
     public List<MetaFile2> getFileList(){

@@ -38,7 +38,8 @@ public class WebdavFile2 extends MetaFile2 {
 
     private static final Logger log = LoggerFactory.getLogger(WebdavFile2.class);
 
-    public static Uri uriToHttp(Uri u) {
+    public static Uri uriToHttp(Uri file) {
+        Uri u = FileUtils.wholeAddress(file);
         Uri httpUri;
         if (u.getScheme().equals("webdavs"))
             httpUri = u.buildUpon().scheme("https").build();

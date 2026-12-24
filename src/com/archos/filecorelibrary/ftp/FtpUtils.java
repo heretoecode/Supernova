@@ -64,7 +64,7 @@ public class FtpUtils {
      * it isn't there: listing then would give the folder the server is still in. The top of the share is always there.
      */
     static boolean enter(FTPClient ftp, Uri folder) throws IOException {
-        String path = folder.getPath();
+        String path = FileUtils.wholeAddress(folder).getPath();
         boolean there = ftp.changeWorkingDirectory(path);
         return there || path == null || path.isEmpty() || "/".equals(path);
     }
@@ -127,7 +127,7 @@ public class FtpUtils {
      */
     public static FTPFile resolveFTPFile(FTPClient ftp, Uri uri) throws IOException {
         if (ftp == null || uri == null) return null;
-        String path = uri.getPath();
+        String path = FileUtils.wholeAddress(uri).getPath();
         FTPFile ftpFile = null;
 
         // 1. Try MLST if server reports support

@@ -19,6 +19,7 @@ import android.net.Uri;
 import android.util.Log;
 
 import com.archos.filecorelibrary.FileEditor;
+import com.archos.filecorelibrary.FileUtils;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.RawLister;
 
@@ -83,7 +84,7 @@ public class JavaFile2 extends MetaFile2 {
      * Use this only if absolutely necessary.
      */
     public static MetaFile2 fromUri(Uri uri){
-        File file = new File(uri.getPath());
+        File file = new File(FileUtils.wholeAddress(uri).getPath());
         if(file.exists())
             return new JavaFile2(file);
         return null;

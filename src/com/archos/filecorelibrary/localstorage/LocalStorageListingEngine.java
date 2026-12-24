@@ -19,6 +19,7 @@ import android.net.Uri;
 import android.util.Log;
 
 import com.archos.filecorelibrary.FileComparator;
+import com.archos.filecorelibrary.FileUtils;
 import com.archos.filecorelibrary.ListingEngine;
 
 import java.io.File;
@@ -44,7 +45,7 @@ public class LocalStorageListingEngine extends ListingEngine {
     public LocalStorageListingEngine(Context context, Uri uri) {
         super(context);
 
-        mUri = uri;
+        mUri = FileUtils.wholeAddress(uri);
         mListingThread = new ListingThread();
     }
 

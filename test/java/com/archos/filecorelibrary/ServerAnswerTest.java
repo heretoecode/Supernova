@@ -83,6 +83,14 @@ public class ServerAnswerTest
         }
     }
 
+    @Test public void aWebServersNumberIsReadThroughWhatWrapsIt()
+    {
+        assertEquals(405, ServerAnswer.httpStatus(new SardineException("No", 405, "Method Not Allowed")));
+        assertEquals(500, ServerAnswer.httpStatus(new IOException(new SardineException("Broken", 500, "Error"))));
+        assertEquals("another kind of server", -1, ServerAnswer.httpStatus(smb(NtStatus.STATUS_ACCESS_DENIED)));
+        assertEquals("no failure", -1, ServerAnswer.httpStatus(null));
+    }
+
     @Test public void aFaultOfOurOwnIsNobodysAnswer()
     {
         assertEquals(NONE, ServerAnswer.of(new IllegalStateException("odd")));

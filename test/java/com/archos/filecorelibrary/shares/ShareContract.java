@@ -359,21 +359,49 @@ public abstract class ShareContract
         assertEquals(20, new File(films, "Series 1/The only one.mkv").length());
     }
 
-    /** A # or ? written as it stands is part of the name: "Crossing#2.mkv" is never "Crossing" (0.161.1). */
+    /**
+     * An address put together from a name, or kept by an older version, has the name's #, ? and % as they stand. Cut
+     * there, it is another file's: "The Crossing" for "The Crossing#2.mkv" (0.161.1, R391).
+     */
     @Test public void aNameIsNeverCutShort() throws Exception
     {
-        for (String name : List.of("Crossing", "Crossing#2.mkv", "Crossing?.mkv"))
+        List<String> odd = List.of("Crossing#2.mkv", "Crossing?.mkv", "Crossing 100% more.mkv");
+        write("Crossing", new byte[0]);
+        for (String name : odd)
         {
             write(name, name.getBytes(StandardCharsets.UTF_8));
         }
-        for (String name : List.of("Crossing#2.mkv", "Crossing?.mkv"))
+        for (String name : odd)
         {
-            FileEditor asWritten = FileEditorFactory.getFileEditorForUrl(Uri.parse(at("Films") + "/" + name), context);
-            assertEquals(name, new String(read(asWritten.getInputStream()), StandardCharsets.UTF_8));
-            asWritten.delete();
+            for (Uri written : List.of(Uri.parse(at("Films") + "/" + name), Uri.withAppendedPath(at("Films"), name)))
+            {
+                MetaFile2 found = MetaFile2Factory.getMetaFileForUrl(written);
+                assertEquals("another file than " + written, name.length(), found.length());
+                FileEditor asWritten = FileEditorFactory.getFileEditorForUrl(written, context);
+                assertEquals(name, new String(read(asWritten.getInputStream()), StandardCharsets.UTF_8));
+            }
+            FileEditorFactory.getFileEditorForUrl(Uri.withAppendedPath(at("Films"), name), context).delete();
             assertFalse(name, new File(films, name).exists());
         }
         assertTrue("another file went", new File(films, "Crossing").isFile());
+    }
+
+    /** The same for a folder: its own files are listed, and by addresses that open them (0.161.1, R391). */
+    @Test public void anOddlyNamedFolderListsWhatIsInIt() throws Exception
+    {
+        String odd = "Series #3 (100% new?)";
+        assertTrue(new File(films, odd).mkdir());
+        assertTrue(new File(films, "Series ").mkdir());
+        write(odd + "/Episode 1.mkv", new byte[7]);
+        write("Series /Another.mkv", new byte[9]);
+        for (Uri folder : List.of(at("Films", odd), Uri.parse(at("Films") + "/" + odd)))
+        {
+            List<MetaFile2> found = RawListerFactory.getRawListerForUrl(folder).getFileList();
+            assertEquals("in " + folder, 1, found.size());
+            assertEquals("Episode 1.mkv", found.get(0).getName());
+            assertEquals(7, MetaFile2Factory.getMetaFileForUrl(found.get(0).getUri()).length());
+            assertEquals(List.of("Episode 1.mkv"), listed(folder));
+        }
     }
 
     /** The server or Android itself says whether a folder is empty: one hidden byte keeps it (0.161.1). */
@@ -472,8 +500,13 @@ public abstract class ShareContract
     /** What Files shows of one of the folders in Films. */
     List<String> listed(String inFilms) throws Exception
     {
+        return listed(at("Films", inFilms));
+    }
+
+    private List<String> listed(Uri folder) throws Exception
+    {
         Shown shown = new Shown();
-        ListingEngine engine = ListingEngineFactory.getListingEngineForUrl(context, at("Films", inFilms));
+        ListingEngine engine = ListingEngineFactory.getListingEngineForUrl(context, folder);
         engine.setListener(shown);
         engine.setListingTimeOut(60_000);
         shown.wait(engine);

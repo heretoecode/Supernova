@@ -426,13 +426,20 @@ public class FileUtils {
     }
 
     /**
-     * A file's address has no query and no fragment: a # or ? written as it stands is part of the name. Read as the
-     * end of the address, "The Crossing#2.mkv" is something else: "The Crossing" (0.161.1, R391).
+     * A file's address has no query and no fragment: a # or ? written as it stands is part of the name, and so is a
+     * lone %. Read as the end of the address, "The Crossing#2.mkv" is something else: "The Crossing". Given back as a
+     * folder's listing spells it (0.161.1, R391).
      */
     public static Uri wholeAddress(Uri uri) {
-        if (uri == null || uri.getEncodedQuery() == null && uri.getEncodedFragment() == null)
+        if (uri == null)
+            return null;
+        String text = uri.toString();
+        if (text.indexOf('#') < 0 && text.indexOf('?') < 0 && !INVALID_PERCENT_ENCODING.matcher(text).find())
             return uri;
-        return encodeUri(uri);
+        int scheme = text.indexOf("://");
+        int path = Math.max(0, text.indexOf('/', scheme < 0 ? 0 : scheme + 3));
+        String named = Uri.decode(escapeInvalidPercentEncoding(text.substring(path)));
+        return Uri.parse(text.substring(0, path) + escapeUriPathDelimiters(named));
     }
 
     public static Uri encodeUri(Uri uri) {
@@ -554,7 +561,7 @@ public class FileUtils {
         }
         // appendEncodedPath (and not appendPath, which would percent-encode the name) keeps spaces
         // and other benign characters literal, only escaping the URI delimiters
-        return parent.buildUpon().fragment(null).appendEncodedPath(escapeUriPathDelimiters(childName)).build();
+        return wholeAddress(parent).buildUpon().appendEncodedPath(escapeUriPathDelimiters(childName)).build();
     }
 
     // dump intent into string for debug purposes

@@ -59,10 +59,8 @@ public class WebdavRawLister extends RawLister {
             }
             throw e;
         } catch (IOException e) {
+            // Never a refused login: that one says so by its number (0.161.1; "401" also stands in a port like 40155)
             log.warn("Failed listing webdav files uri={}", mUri, e);
-            if (e.getMessage() != null && e.getMessage().contains("401")) {
-                throw new AuthenticationException();
-            }
             throw e;
         }
     }
