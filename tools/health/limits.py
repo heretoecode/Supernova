@@ -46,12 +46,33 @@ def crashes(summary):
     return [line.strip() for line in summary.splitlines() if re.match(r"Crashes \(newest first\): \d+", line)]
 
 
+def froze(packed):
+    """Where the screen's thread was at each freeze, the most frequent first: (times, longest ms, page, steps)."""
+    places = {}
+    for name in packed.namelist():
+        for line in packed.read(name).decode(errors="replace").splitlines():
+            if '"main_thread_freeze"' not in line:
+                continue
+            try:
+                freeze = json.loads(line)
+            except ValueError:
+                continue
+            steps = str(freeze.get("trace", "")).split("\n")
+            ours = [step.strip() for step in steps if "archos" in step][:4] or [step.strip() for step in steps[:4]]
+            page = str(freeze.get("page", freeze.get("screen", "")))
+            known = places.setdefault((page, tuple(ours)), [0, 0])
+            known[0] += 1
+            known[1] = max(known[1], int(freeze.get("waited_ms", 0)))
+    return sorted(((n, worst, page, steps) for (page, steps), (n, worst) in places.items()), reverse=True)
+
+
 def main(folder):
     store = json.loads(STORE.read_text())
     if not (folder / "report.zip").exists():
         sys.exit("The app never gave its report: it was gone, or too busy to answer.")
     with zipfile.ZipFile(folder / "report.zip") as packed:
         summary = packed.read("summary.txt").decode()
+        freezes = froze(packed)
     failing, allowed = judged(over(summary), store["allowances"])
     crashed = crashes(summary)
     print("## The report's own limits")
@@ -61,6 +82,8 @@ def main(folder):
         print("- Over, but allowed on an emulator:", line)
     for line in crashed:
         print("- CRASHED:", line)
+    for times, worst, page, steps in freezes[:12]:
+        print("- Froze %d times, %d ms at most, on %s: %s" % (times, worst, page or "no page", " < ".join(steps)))
     if not failing and not crashed:
         print("- Everything within its limits.")
     if crashed or failing and store["enforcing"]:
