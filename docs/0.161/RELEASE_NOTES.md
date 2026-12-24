@@ -2,7 +2,7 @@
 
 ## 0.161.1 (code 1620) — in development
 
-65 faults fixed, the ones that could cost you a file first. Proof in `DONE_CHECKLIST.md` › section 9; judgement calls in
+66 faults fixed, the ones that could cost you a file first. Proof in `DONE_CHECKLIST.md` › section 9; judgement calls in
 `JUDGEMENT_CALLS_0161_1.md`; what to look at in `WALKTHROUGH_0161_1.md`; what is left of the audit in
 `docs/0.160/DEEP_AUDIT.md`.
 
@@ -31,7 +31,8 @@
 - Remove from library closes the page and has its Undo (R372); marking never waits for a scan (R403, R404)
 
 **Search and Fix match**
-- The remote goes to the results (R342). Fix match forgives a wrong letter, takes TVDB and Trakt numbers, and keeps users
+- The remote goes to the results (R342), and stays there when the streaming services answer (R406)
+- Fix match forgives a wrong letter, takes TVDB and Trakt numbers, and keeps users
   and tags (R349, R350, R371)
 
 **Player**

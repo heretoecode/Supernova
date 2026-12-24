@@ -93,7 +93,19 @@ public final class PreviewSearchTestAccess
         List items = org.robolectric.util.ReflectionHelpers.getField(search, "items");
         items.add(waiting);
         // R153: the streaming rows have their own list below the library's.
-        org.robolectric.util.ReflectionHelpers.callInstanceMethod(search, "refreshLists");
+        org.robolectric.util.ReflectionHelpers.callInstanceMethod(search, "streamingChanged");
+    }
+
+    /** The services answer the search on show, on their own thread: with nothing, or with no answer at all. */
+    public static void answered(PreviewSearch search, boolean reached)
+    {
+        java.util.function.Supplier<SearchStreaming.Group> answer =
+            () -> reached ? new SearchStreaming.Group("", new ArrayList<>()) : null;
+        org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+            search, "fetchOnline",
+            org.robolectric.util.ReflectionHelpers.ClassParameter.from(int.class, search.generation()),
+            org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, "related_titles"),
+            org.robolectric.util.ReflectionHelpers.ClassParameter.from(java.util.function.Supplier.class, answer));
     }
 
     public static void listening(PreviewSearch search, boolean on)

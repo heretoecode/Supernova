@@ -901,6 +901,11 @@ public final class PreviewSearch extends LinearLayout {
     /** Both lists after any change: each shows only when it has rows; the headings and the count follow. */
     private void refreshLists() {
         adapter.notifyDataSetChanged();
+        streamingChanged();
+    }
+
+    /** R406: what streams came or went; the library's rows, and the remote on one of them, are left alone. */
+    private void streamingChanged() {
         streamAdapter.notifyDataSetChanged();
         if (libraryPart == null)
             return;
@@ -2171,7 +2176,7 @@ public final class PreviewSearch extends LinearLayout {
                 items.removeIf(item -> item.stream != null || item.loading);
                 for (SearchStreaming.Title title : group.titles)
                     items.add(new Result(title, group.heading));
-                refreshLists();
+                streamingChanged();
             });
         });
     }
@@ -2193,7 +2198,7 @@ public final class PreviewSearch extends LinearLayout {
         RecyclerView.ViewHolder row = at < 0 ? null : streamResults.findViewHolderForAdapterPosition(at);
         Runnable gone = () -> {
             items.removeIf(item -> item.loading);
-            refreshLists();
+            streamingChanged();
         };
         if (row == null) {
             gone.run();
