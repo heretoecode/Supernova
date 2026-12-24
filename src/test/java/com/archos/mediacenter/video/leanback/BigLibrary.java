@@ -76,6 +76,15 @@ public final class BigLibrary
                            resume == 0 ? 0 : 1_700_000_000L, 1920, 1080, null, null, null, null, 0, 1, 500_000 + id);
     }
 
+    /** What this thread has asked for in memory so far, given back since or not. By name: Android has no such class. */
+    public static long asked() throws Exception
+    {
+        Object threads = Class.forName("java.lang.management.ManagementFactory").getMethod("getThreadMXBean")
+            .invoke(null);
+        return (long) Class.forName("com.sun.management.ThreadMXBean").getMethod("getThreadAllocatedBytes", long.class)
+            .invoke(threads, Thread.currentThread().getId());
+    }
+
     /** The shortest of a few turns, in milliseconds, said in the test's own output. */
     public static double timed(String what, Runnable work)
     {

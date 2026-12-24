@@ -722,7 +722,12 @@ public final class ViewingHistory
         if (PrivateMode.isActive())
             return records;
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(c);
-        boolean migrate = !prefs.getBoolean("supernova_history_migrated", false) && tracking(c);
+        if (prefs.getBoolean("supernova_history_migrated", false))
+        {
+            entries.forEach(new Kept(c, records)::on);
+            return records;
+        }
+        boolean migrate = tracking(c);
         Kept kept = new Kept(c, records);
         for (PreviewLibraryLoader.Entry e : entries)
         {

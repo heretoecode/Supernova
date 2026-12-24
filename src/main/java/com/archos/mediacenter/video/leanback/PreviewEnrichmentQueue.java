@@ -76,47 +76,84 @@ public final class PreviewEnrichmentQueue {
     public static void library(Context c, PreviewLibraryLoader.Snapshot snapshot, int tab) {
         Context app = c.getApplicationContext();
         WORK.execute(() -> {
-            SQLiteDatabase db = store(app).getWritableDatabase();
-            db.beginTransaction();
-            try {
-                String scope = scope(app);
-                pagePriorities.clear();
-                // A previous page must not retain page priority forever. Active foreground
-                // packages keep their temporary override until their package completes.
-                db.execSQL("UPDATE jobs SET priority=? WHERE priority>=?", new Object[] {
-                    BACKGROUND, FOCUSED
-                });
-                for (PreviewLibraryLoader.Entry entry : snapshot.movies)
-                    offerPage(db, entry, tab == 1 ? CURRENT_PAGE : BACKGROUND, scope);
-                for (PreviewLibraryLoader.Entry entry : snapshot.shows)
-                    offerPage(db, entry, tab == 2 ? CURRENT_PAGE : BACKGROUND, scope);
-                for (PreviewLibraryLoader.Entry entry : snapshot.continuingMovies)
-                    offerPage(db, entry, HOME, scope);
-                for (PreviewLibraryLoader.Entry entry : snapshot.continuingShows)
-                    offerPage(db, entry, HOME, scope);
-                for (int i = 0; i < Math.min(30, snapshot.recent.size()); i++)
-                    offerPage(db, snapshot.recent.get(i), HOME, scope);
-                db.setTransactionSuccessful();
-            } finally {
-                db.endTransaction();
-            }
+            Map<String, Job> wanted = new LinkedHashMap<>();
+            String scope = scope(app);
+            for (PreviewLibraryLoader.Entry entry : snapshot.movies)
+                want(wanted, entry, tab == 1 ? CURRENT_PAGE : BACKGROUND, scope);
+            for (PreviewLibraryLoader.Entry entry : snapshot.shows)
+                want(wanted, entry, tab == 2 ? CURRENT_PAGE : BACKGROUND, scope);
+            for (PreviewLibraryLoader.Entry entry : snapshot.continuingMovies)
+                want(wanted, entry, HOME, scope);
+            for (PreviewLibraryLoader.Entry entry : snapshot.continuingShows)
+                want(wanted, entry, HOME, scope);
+            for (int i = 0; i < Math.min(30, snapshot.recent.size()); i++)
+                want(wanted, snapshot.recent.get(i), HOME, scope);
+            pagePriorities.clear();
+            for (Map.Entry<String, Job> job : wanted.entrySet())
+                if (job.getValue().priority() < BACKGROUND)
+                    pagePriorities.put(job.getKey(), job.getValue().priority());
+            offerAll(store(app).getWritableDatabase(), wanted, System.currentTimeMillis());
             start(app);
         });
+    }
+
+    /** One title to look up, and how soon. */
+    record Job(String kind, long id, int priority) {
+    }
+
+    private static void want(
+        Map<String, Job> wanted, PreviewLibraryLoader.Entry entry, int priority, String scope) {
+        if (entry.onlineId <= 0)
+            return;
+        String kind = entry.media instanceof Movie ? "movie" : "tv";
+        wanted.merge(kind + ":" + entry.onlineId + ":" + scope, new Job(kind, entry.onlineId, priority),
+            (before, now) -> before.priority() <= now.priority() ? before : now);
+    }
+
+    /**
+     * The whole library offered: new titles join, those finished a week ago start again, and the priorities are this
+     * page's. A previous page must not retain its priority forever, but an open Details page keeps its own until its
+     * package is complete. R384: only the rows this changes are written; it ran after every reading of the library
+     * and wrote each title's row twice. Returns how many it wrote.
+     */
+    static int offerAll(SQLiteDatabase db, Map<String, Job> wanted, long now) {
+        Map<String, Job> unknown = new LinkedHashMap<>(wanted);
+        Map<String, Integer> priorities = new LinkedHashMap<>();
+        List<String> again = new ArrayList<>();
+        try (Cursor row = db.rawQuery("SELECT identity,priority,completed_at FROM jobs", null)) {
+            while (row.moveToNext()) {
+                String identity = row.getString(0);
+                Job job = unknown.remove(identity);
+                int page = job == null ? BACKGROUND : job.priority();
+                if (row.getInt(1) >= FOCUSED && row.getInt(1) != page)
+                    priorities.put(identity, page);
+                if (job != null && row.getLong(2) > 0 && row.getLong(2) < now - STALE)
+                    again.add(identity);
+            }
+        }
+        db.beginTransaction();
+        try {
+            for (Map.Entry<String, Integer> entry : priorities.entrySet())
+                db.execSQL("UPDATE jobs SET priority=? WHERE identity=?",
+                    new Object[] {entry.getValue(), entry.getKey()});
+            for (String identity : again)
+                db.execSQL("UPDATE jobs SET stage=0,season_cursor=0,next_at=0,completed_at=0 WHERE identity=?",
+                    new Object[] {identity});
+            for (Map.Entry<String, Job> entry : unknown.entrySet())
+                db.execSQL("INSERT INTO jobs(identity,kind,media,priority,stage,next_at,completed_at) "
+                    + "VALUES(?,?,?,?,0,0,0)",
+                    new Object[] {entry.getKey(), entry.getValue().kind(), entry.getValue().id(),
+                        entry.getValue().priority()});
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return priorities.size() + again.size() + unknown.size();
     }
 
     private static void offerEntry(SQLiteDatabase db, PreviewLibraryLoader.Entry entry, int priority, String scope) {
         offer(db, entry.media instanceof Movie ? "movie" : "tv",
             entry.onlineId, priority, scope);
-    }
-
-    private static void offerPage(SQLiteDatabase db, PreviewLibraryLoader.Entry entry, int priority, String scope) {
-        if (entry.onlineId <= 0)
-            return;
-        String kind =
-            entry.media instanceof Movie ? "movie" : "tv";
-        String key = kind + ":" + entry.onlineId + ":" + scope;
-        pagePriorities.put(key, Math.min(priority, pagePriorities.getOrDefault(key, BACKGROUND)));
-        offer(db, kind, entry.onlineId, priority, scope);
     }
 
     /** Indexed entry onlineId is the parent series ID for episodes, never the episode ID. */
@@ -142,15 +179,24 @@ public final class PreviewEnrichmentQueue {
         });
     }
 
-    static void restorePagePriorities(SQLiteDatabase db, Map<String, Integer> priorities) {
-        db.execSQL("UPDATE jobs SET priority=? WHERE priority>=?", new Object[] {
-            BACKGROUND, FOCUSED
-        });
-        for (Map.Entry<String, Integer> entry : priorities.entrySet())
-            db.execSQL("UPDATE jobs SET priority=? WHERE identity=? AND priority>=?",
-                new Object[] {
-                    entry.getValue(), entry.getKey(), FOCUSED
-                });
+    /**
+     * What the last resting place of the remote had brought forward goes back to its page's priority. Only a focused
+     * card and the cards in view are ever brought forward, so only rows with those priorities are looked at: this runs
+     * each time the remote comes to rest, and wrote every title's row (R384). Returns how many it wrote.
+     */
+    static int restorePagePriorities(SQLiteDatabase db, Map<String, Integer> priorities) {
+        Map<String, Integer> back = new LinkedHashMap<>();
+        try (Cursor row = db.rawQuery("SELECT identity,priority FROM jobs WHERE priority IN (?,?,?)",
+                 new String[] {String.valueOf(FOCUSED), String.valueOf(HOME), String.valueOf(NEXT)})) {
+            while (row.moveToNext()) {
+                int page = priorities.getOrDefault(row.getString(0), BACKGROUND);
+                if (row.getInt(1) != page)
+                    back.put(row.getString(0), page);
+            }
+        }
+        for (Map.Entry<String, Integer> entry : back.entrySet())
+            db.execSQL("UPDATE jobs SET priority=? WHERE identity=?", new Object[] {entry.getValue(), entry.getKey()});
+        return back.size();
     }
 
     private static String scope(Context app) {
@@ -168,11 +214,12 @@ public final class PreviewEnrichmentQueue {
             new Object[] {
                 key, kind, id, priority
             });
-        db.execSQL(
-            "UPDATE jobs SET priority=MIN(priority,?),stage=CASE WHEN completed_at>0 AND completed_at<? THEN 0 ELSE stage END,season_cursor=CASE WHEN completed_at>0 AND completed_at<? THEN 0 ELSE season_cursor END,next_at=CASE WHEN completed_at>0 AND completed_at<? THEN 0 ELSE next_at END WHERE identity=?",
-            new Object[] {
-                priority, now - STALE, now - STALE, now - STALE, key
-            });
+        db.execSQL("UPDATE jobs SET priority=? WHERE identity=? AND priority>?", new Object[] {priority, key, priority});
+        // R384: once started again it isn't "finished a week ago" any more; it was, so that a title whose fresh look
+        // failed was tried again at every change in the library, never after its half hour.
+        db.execSQL("UPDATE jobs SET stage=0,season_cursor=0,next_at=0,completed_at=0 WHERE identity=? "
+            + "AND completed_at>0 AND completed_at<?",
+            new Object[] {key, now - STALE});
     }
 
     /** R97: how long background work waits: while playing a minute at a time, else the remote's quiet time. */
@@ -418,6 +465,12 @@ public final class PreviewEnrichmentQueue {
         public void onCreate(SQLiteDatabase db) {
             db.execSQL(
                 "CREATE TABLE jobs(identity TEXT PRIMARY KEY,kind TEXT NOT NULL,media INTEGER NOT NULL,priority INTEGER NOT NULL,stage INTEGER NOT NULL,next_at INTEGER NOT NULL,completed_at INTEGER NOT NULL,season_cursor INTEGER NOT NULL DEFAULT 0)");
+        }
+
+        /** The queue's own order, so that the next title is found without reading them all (R384). */
+        @Override
+        public void onOpen(SQLiteDatabase db) {
+            db.execSQL("CREATE INDEX IF NOT EXISTS jobs_in_turn ON jobs(priority,next_at,identity)");
         }
 
         @Override

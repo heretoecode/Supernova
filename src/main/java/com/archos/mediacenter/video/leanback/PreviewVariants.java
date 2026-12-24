@@ -302,9 +302,7 @@ public final class PreviewVariants {
                 if (indexed.getId() != video.getId() || entry.bytes != Math.max(0, video.getSize())
                     || !Objects.equals(indexed.getFilePath(), video.getFilePath()))
                     continue;
-                String cached = context.getSharedPreferences("preview-technical-v1", 0)
-                                    .getString("hdr:" + PreviewMetadata.key(entry), "");
-                return Arrays.asList("HDR (PQ)", "HLG", "Dolby Vision", "HDR10+").contains(cached) ? cached : "";
+                return Arrays.asList("HDR (PQ)", "HLG", "Dolby Vision", "HDR10+").contains(entry.hdr) ? entry.hdr : "";
             }
         return "";
     }

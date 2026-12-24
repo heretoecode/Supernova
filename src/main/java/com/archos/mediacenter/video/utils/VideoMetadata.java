@@ -15,6 +15,7 @@
 
 package com.archos.mediacenter.video.utils;
 
+import android.content.ContentProviderOperation;
 import android.content.ContentValues;
 import android.content.Context;
 import android.net.Uri;
@@ -419,6 +420,15 @@ public class VideoMetadata implements Serializable {
         context.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI,
                 values, VideoStore.MediaColumns.DATA+" = ?",
                 new String[]{com.archos.filecorelibrary.FileUtils.getMediaDbPath(Uri.parse(path))});
+    }
+
+    /** The same as {@link #save}, to be done together with other files' (R383). */
+    public ContentProviderOperation saving(String path) {
+        return ContentProviderOperation.newUpdate(VideoStore.Video.Media.EXTERNAL_CONTENT_URI)
+                .withSelection(VideoStore.MediaColumns.DATA + " = ?",
+                        new String[]{com.archos.filecorelibrary.FileUtils.getMediaDbPath(Uri.parse(path))})
+                .withValues(toContentValues())
+                .build();
     }
 
     private static int getMetadataRetrieverInt(IMediaMetadataRetriever retriever, int key) {

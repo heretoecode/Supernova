@@ -33,8 +33,6 @@ import com.archos.mediacenter.video.leanback.settings.SettingsActivity;
 import com.archos.mediacenter.video.utils.PrivateModeUIHelper;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * The main screen: the top bar and Supernova's own pages (Home, Movies, TV Shows, Files) with the one library read
@@ -67,25 +65,10 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
         // Library items open their Details. Drives, folders and network places open inside Files, never here.
         mPreviewPages = new PreviewPages(requireContext(),
             (holder, item) -> new VideoViewClickedListener(requireActivity()).onItemClicked(holder, item, null, null));
-        if (PreviewLibraryLoader.memoryCache() != null)
-            mPreviewPages.setSnapshot(PreviewLibraryLoader.memoryCache());
-        else {
-            final PreviewPages target = mPreviewPages;
-            final Context app = requireContext().getApplicationContext();
-            ExecutorService cache = Executors.newSingleThreadExecutor();
-            cache.execute(() -> {
-                try {
-                    PreviewLibraryLoader.Snapshot saved = PreviewLibraryLoader.readCache(app);
-                    if (saved != null)
-                        target.post(() -> {
-                            if (mPreviewPages == target && !target.hasLoadedSnapshot())
-                                target.setSnapshot(saved);
-                        });
-                } finally {
-                    cache.shutdown();
-                }
-            });
-        }
+        // Before anything is in memory, the pages fetch the copy kept from the last run by themselves.
+        PreviewLibraryLoader.Snapshot library = PreviewLibraryLoader.memoryCache();
+        if (library != null)
+            mPreviewPages.setSnapshot(library);
         pages.addView(mPreviewPages, new FrameLayout.LayoutParams(-1, -1));
         mNavigation = new TopNavigation(
             requireContext(), pages, this::navigateTop, () -> mPreviewPages == null || mPreviewPages.atTop());

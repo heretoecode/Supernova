@@ -21,10 +21,6 @@ import org.json.*;
 
 /** Portable configuration complements the existing database snapshot; downloadable caches are excluded. */
 public final class MigrationBackup {
-    private static final Set<String> CACHES =
-        new HashSet<>(Arrays.asList("preview_people", "preview_tv_trailers", "preview_discovery", "preview_title_logos", "studio_logos",
-            "player", "sftp_host_trust", "provider-discovery-ownership-v1", "preview-technical-v1"));
-
     public static String settings(Context c) throws JSONException {
         JSONObject result = new JSONObject();
         File folder = new File(c.getApplicationInfo().dataDir, "shared_prefs");
