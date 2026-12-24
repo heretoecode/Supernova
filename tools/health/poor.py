@@ -8,6 +8,7 @@ are written down. Then Files opens the same folder on a server that hangs, and o
 import argparse
 import hashlib
 import json
+import re
 import time
 from pathlib import Path
 
@@ -68,6 +69,7 @@ class Poor:
         self.walk.place("home")
         if not found(words):
             self.walk.problem(kind, "its film never came into the library")
+            self.told(kind)
             return
         time.sleep(4)
         if focus() != walking.PLAY:
@@ -94,6 +96,17 @@ class Poor:
         if "PlayerActivity" in remote.front()[1]:
             press("back", pause=2)
         self.walk.living(kind)
+        self.told(kind)
+
+    def told(self, kind):
+        """What the app wrote down of it: the film, its openings and the scans that should have found it."""
+        diary = walking.diary(self.out / f"report-{len(self.results):02d}.zip")
+        for line in walking.told(diary, ("stream_", "player_", "open_", "playback_", "network_", "scan")):
+            print(f"  {kind}, the app:", line, flush=True)
+        log = remote.shell("logcat -d -v time", timeout=60)
+        said = [line for line in log.splitlines() if re.search("StreamOverHttp|Smbj|Jcifs|avos|Player", line)]
+        for line in said[-120:]:
+            print(f"  {kind}, the log:", line[:230], flush=True)
 
     def part(self, kind, what, line, seconds, goes_on=True):
         print(f"  {kind}: {what}", flush=True)
@@ -216,8 +229,6 @@ def main():
         poor.folder(sftp, SERVERS[1])
     finally:
         diary = walking.diary(arguments.out / "report.zip")
-        for line in walking.told(diary, ("stream_", "player_error", "open_failure")):
-            print("  the player:", line, flush=True)
         report = {"results": poor.results, "problems": poor.walk.problems,
                   "failures": walking.failures(diary)}
         (arguments.out / "poor.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
