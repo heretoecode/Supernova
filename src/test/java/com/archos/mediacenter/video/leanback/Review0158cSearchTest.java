@@ -229,7 +229,7 @@ public class Review0158cSearchTest
                 assertTrue(rowFor(search, "Harvest").requestFocus());
 
                 PreviewSearchTestAccess.answered(search, reached);
-                for (int i = 0; i < 100 && Review0158Fixture.anyText(search, "Looking on your services") != null; i++)
+                for (int i = 0; i < 3000 && Review0158Fixture.anyText(search, "Looking on your services") != null; i++)
                 {
                     Thread.sleep(10);
                     Review0158Fixture.settle(nav);

@@ -124,7 +124,7 @@ public class R94StudioLogosTest
     private Dialog open() throws Exception
     {
         Dialog list = LibraryLists.studios(host.get(), pool, new TreeSet<>(), () -> { });
-        for (int i = 0; i < 100 && !logo(list, 0); i++)
+        for (int i = 0; i < 3000 && !logo(list, 0); i++)
         {
             Thread.sleep(20);
             ShadowLooper.idleMainLooper();

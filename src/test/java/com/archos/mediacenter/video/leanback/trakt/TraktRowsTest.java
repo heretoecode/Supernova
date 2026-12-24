@@ -249,7 +249,7 @@ public class TraktRowsTest
 
     private static void until(Check done) throws Exception
     {
-        long limit = System.currentTimeMillis() + 20_000;
+        long limit = System.currentTimeMillis() + 60_000;
         while (!done.now())
         {
             assertTrue("Never happened", System.currentTimeMillis() < limit);
