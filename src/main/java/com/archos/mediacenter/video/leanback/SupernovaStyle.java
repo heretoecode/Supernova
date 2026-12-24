@@ -502,11 +502,6 @@ public final class SupernovaStyle {
             d instanceof PreviewGenres.Icon || d instanceof VectorDrawable;
     }
 
-    /** Marks a TextView inside a button or tile as secondary (description) text. */
-    public static void markSecondary(TextView text) {
-        text.setTag(com.archos.mediacenter.video.R.id.supernova_secondary_text, Boolean.TRUE);
-    }
-
     /**
      * Wraps any icon so it is drawn in the button's content colour for the current state
      * (white at rest, black on the white focus box). Delegates size and drawing to the icon.

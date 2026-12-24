@@ -14,13 +14,11 @@
 
 package com.archos.mediacenter.video.browser;
 
-import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteException;
 import android.database.sqlite.SQLiteOpenHelper;
-import android.net.Uri;
 import android.provider.BaseColumns;
 
 
@@ -94,24 +92,6 @@ public enum ShortcutDb {
             log.warn("getCursorAllShortcuts: caught SQLiteException", e);
             return null;
         }
-    }
-
-    /**
-     * Insert a new shortcut into the database
-     * @param uri: string obtained with android.net.Uri.toString()
-     * @param name
-     * @return true if the insert succeeded
-     */
-    public boolean insertShortcut(Context context, Uri uri, String name, String friendlyUri) {
-        if (log.isDebugEnabled()) log.debug("insertShortcut {} {}", uri, name);
-        if (name == null) name = uri.toString();
-        ContentValues initialValues = new ContentValues(2);
-        initialValues.put(KEY_URI, uri.toString());
-        initialValues.put(KEY_SHORTCUT_NAME, name);
-        initialValues.put(KEY_FRIENDLY_URI, friendlyUri);
-
-        SQLiteDatabase db = getDb(context);
-        return (db.insert(TABLE_NAME, null, initialValues)!=-1);
     }
 
     private class DatabaseHelper extends SQLiteOpenHelper {

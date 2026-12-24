@@ -328,39 +328,6 @@ public final class PreviewDialog {
     }
 
     /**
-     * Only the text (owner, 18 Nov 2026; DT7): no title, no Close, no Copy; Back closes. Sized to the text, scrolling
-     * when it is long.
-     */
-    public static Dialog readText(Context c, String body) {
-        Dialog dialog = create(c, "reader");
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        ScrollView scroll = new FadeBands.List(c); // P53: fades where it scrolls
-        scroll.setBackground(dialogSurface(c));
-        scroll.setFocusable(true);
-        TextView text = new TextView(c);
-        text.setText(body);
-        text.setTextColor(Color.WHITE);
-        text.setTextSize(16);
-        text.setLineSpacing(dp(c, 3), 1);
-        text.setPadding(dp(c, 24), dp(c, 20), dp(c, 24), dp(c, 20));
-        scroll.addView(text);
-        dialog.setContentView(scroll);
-        dialog.show();
-        Window w = dialog.getWindow();
-        w.setBackgroundDrawableResource(android.R.color.transparent);
-        w.setDimAmount(.35f);
-        int width = TvLayout.dialogWidth(c);
-        int maximum = Math.round(TvLayout.safeHeight(c) * .8f);
-        text.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        w.setLayout(width, Math.min(maximum, text.getMeasuredHeight()));
-        // R123 (owner, 115147): Full description blurs the page behind, not only dims it.
-        BlurBehind.under(dialog);
-        scroll.requestFocus();
-        return dialog;
-    }
-
-    /**
      * R224 (owner, 18 Dec; `full-description-0159-2/tv/01`, option 1): Full description is easier to read: a box
      * about 960 px wide (at 1080p) with a heading, the title in bold, then age badge · year · runtime · genres in the
      * soft label colour (30 px), then the text at 28 px on 46 px lines. The page behind is blurred; Back closes.

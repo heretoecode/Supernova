@@ -54,7 +54,6 @@ import com.archos.mediacenter.video.people.Titles;
 import com.archos.mediacenter.video.people.Viewer;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
-import java.util.TimeZone;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -1401,9 +1400,6 @@ public final class PreviewPages extends FrameLayout {
         }
     }
 
-    private Consumer<Boolean> scrollListener = value -> {
-    };
-
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
@@ -1424,11 +1420,6 @@ public final class PreviewPages extends FrameLayout {
         list.setPadding(side, inset + (tab == 1 || tab == 2 || tab == 3 ? 0 : dp(10)), side, dp(12));
     }
 
-    public void setScrollListener(Consumer<Boolean> listener) {
-        scrollListener = listener;
-        notifyScroll();
-    }
-
     private java.util.function.IntConsumer scrollOffsetListener = offset -> {
     };
 
@@ -1440,7 +1431,6 @@ public final class PreviewPages extends FrameLayout {
 
     private void notifyScroll() {
         boolean below = list.canScrollVertically(-1);
-        scrollListener.accept(below);
         scrollOffsetListener.accept(scrollOffset(below, list.computeVerticalScrollOffset()));
     }
 
@@ -1757,7 +1747,7 @@ public final class PreviewPages extends FrameLayout {
     private void persistViews() {
         if (preferences == null || !preferences.getBoolean("remember_library_views", true) || tab < 1 || tab > 2)
             return;
-        if (customLibrary != null && (customEditing || customUnset))
+        if (customLibrary != null && customUnset)
             return; // a page not set up yet is never stored by looking at it
         if (customLibrary != null) {
             customLibrary.view = listMode[tab] ? "list" : "grid";
@@ -2149,14 +2139,11 @@ public final class PreviewPages extends FrameLayout {
                                    EmptyPage.nothingYet(kind, scanning, this::addVideos)));
             } else {
                 header(tab == 1 ? "Movie library" : "TV show library", true);
-                List<Entry> entries =
-                    customPlaceholder != null ? java.util.Collections.<Entry>emptyList() : filtered();
+                List<Entry> entries = filtered();
                 cells.get(cells.size() - 1).headingNote = peopleFacts(entries.size());
                 for (Entry e : entries)
                     cells.add(new Cell(POSTER, "", e));
-                if (customPlaceholder != null)
-                    header(customPlaceholder, false);
-                else if (loaded && entries.isEmpty())
+                if (loaded && entries.isEmpty())
                     cells.add(new Cell(NOTICE, "Nothing on this page yet", emptyPage()));
             }
         } else {
@@ -2287,14 +2274,6 @@ public final class PreviewPages extends FrameLayout {
 
     private CustomLibraryPage customLibrary;
     private Runnable customEdit;
-    /** Text shown instead of results while a brand-new custom page has no settings yet (owner, 2 Nov 2026). */
-    private String customPlaceholder;
-    /** While the Edit Page panel is open the page shows the unsaved draft and must never store it. */
-    private boolean customEditing;
-
-    public void setCustomEditing(boolean editing) {
-        customEditing = editing;
-    }
 
     /** Your own page before it is set up: "Make this page your own" with Customise page (sheet). */
     public void setCustomUnset(boolean unset) {
@@ -2302,13 +2281,6 @@ public final class PreviewPages extends FrameLayout {
             return;
         customUnset = unset;
         render("custom_unset");
-    }
-
-    public void setCustomPlaceholder(String text) {
-        if (java.util.Objects.equals(text, customPlaceholder))
-            return;
-        customPlaceholder = text;
-        render();
     }
 
     public void configureCustomLibrary(CustomLibraryPage page, Runnable edit) {

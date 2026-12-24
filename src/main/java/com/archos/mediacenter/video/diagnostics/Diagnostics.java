@@ -345,11 +345,6 @@ public final class Diagnostics
         return uiPage;
     }
 
-    public static long artworkMedia()
-    {
-        return uiMedia;
-    }
-
     /** Coarse connectivity only: no SSID, address, interface or network name. */
     public static String connectivity()
     {

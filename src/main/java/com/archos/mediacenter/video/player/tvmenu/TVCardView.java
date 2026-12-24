@@ -573,9 +573,6 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
     }
 
 
-    public void setBackgroundAlpha(float f) {
-    }
-
     @Override
     public void updateSlaveView() {
         // TODO Auto-generated method stub

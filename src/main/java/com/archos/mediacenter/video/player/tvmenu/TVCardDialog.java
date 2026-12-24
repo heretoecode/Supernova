@@ -167,10 +167,6 @@ public class TVCardDialog extends FrameLayout implements TVSlaveView {
         }
     }
 
-    public void setOnBackListener(OnBackListener onBackListener) {
-        this.onBackListener = onBackListener;
-    }
-
     /**
      * Back, B and Escape: first the card's own levels (OnBackListener), then the card closes.
      * @return true if Back stayed inside the card, false if the card was dismissed
