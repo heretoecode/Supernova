@@ -3,6 +3,7 @@ package com.archos.mediacenter.video.diagnostics;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.TrafficStats;
@@ -34,6 +35,10 @@ import com.archos.mediacenter.video.people.Titles;
 import com.archos.mediacenter.video.transfers.NewCopy;
 import com.archos.mediacenter.video.transfers.Transfer;
 import com.archos.mediacenter.video.transfers.Transfers;
+import com.archos.mediacenter.video.utils.backup.BackupCategory;
+import com.archos.mediacenter.video.utils.backup.LogicalBackupArchive;
+import com.archos.mediacenter.video.utils.backup.LogicalBackupExporter;
+import com.archos.mediacenter.video.utils.backup.VerifiedBackupPublication;
 import com.archos.mediaprovider.ArchosMediaCommon;
 import com.archos.mediaprovider.VideoDb;
 import com.archos.mediaprovider.video.VideoStore;
@@ -43,10 +48,13 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -365,6 +373,42 @@ final class HealthSetUp
             .commit();
         AutoBackup.runIfDue(context);
         return new JSONObject().put("asked", true);
+    }
+
+    /** Everything is gathered for a backup, as Back up now does it; what stops it is told in full. */
+    static JSONObject gather(Context context) throws JSONException
+    {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        Map<String, ?> before = prefs.getAll();
+        JSONObject came = new JSONObject();
+        try
+        {
+            Set<BackupCategory> all = EnumSet.copyOf(LogicalBackupArchive.registered());
+            File archive = LogicalBackupExporter.preparePrivate(context, all, () -> false);
+            VerifiedBackupPublication.prepare(archive, () -> false);
+            came.put("bytes", archive.length());
+            archive.delete();
+        }
+        catch (IOException | RuntimeException failed)
+        {
+            StringBuilder why = new StringBuilder();
+            for (Throwable one = failed; one != null; one = one.getCause())
+            {
+                why.append(one).append(" at ").append(one.getStackTrace()[0]).append(" < ")
+                    .append(one.getStackTrace()[1]).append("; ");
+            }
+            came.put("failed", why.toString());
+        }
+        Map<String, ?> after = prefs.getAll();
+        JSONArray changed = new JSONArray();
+        for (String key : after.keySet())
+        {
+            if (!String.valueOf(after.get(key)).equals(String.valueOf(before.get(key))))
+            {
+                changed.put(key);
+            }
+        }
+        return came.put("changed", changed);
     }
 
     /** A title's Details, as its card would open them. */
