@@ -1,9 +1,9 @@
 {
-  "request": 34,
-  "note": "a film over a bad line with the app's own words, and whether a backup finishes",
+  "request": 35,
+  "note": "the big library again, and four hours in a row",
   "checks": [
-    "poor",
-    "explore"
+    "big",
+    "soak"
   ],
   "gpus": [
     "swangle_indirect"
