@@ -829,6 +829,20 @@ end:
 	return ret;
 }
 
+// Whether `file` is called after the video `name`. More of the last word or number makes it another video's:
+// "Aliens.srt" does not belong to "Alien", nor "E10.srt" to "E1".
+static int begins_with_name( const char *file, const char *name )
+{
+	size_t length = strlen( name );
+	if ( strncmpNC( name, file, length ) ) {
+		return 0;
+	}
+	unsigned char next = file[length];
+	int digit = next >= '0' && next <= '9';
+	int letter = ( next >= 'a' && next <= 'z' ) || ( next >= 'A' && next <= 'Z' );
+	return !digit && !letter;
+}
+
 static char **subtitle_get_files( char **sub_files, const char *full_path, const char *file_name, int *count )
 {
 	if ( !full_path || !file_name ) {
@@ -859,11 +873,11 @@ static char **subtitle_get_files( char **sub_files, const char *full_path, const
 	if ( dp ) {
 		DIRENT *ep = dir_read( dp );
 		// search the subtitle with following rules
-		// 1. everything until the '.' must be similar
+		// 1. it begins with the video's name, and the name ends there
 		// 2. length of filename must be equal to videofile
 		// 3. subtitle file can not be the same file as videofile
 		while ( ep ) {
-			if ( !strncmpNC( name, ep->d_name, strlen( name ) ) ) {
+			if ( begins_with_name( ep->d_name, name ) ) {
 				if ( strcmpNC( ep->d_name, file_name ) ) {
 					if ( sub_files ) {
 						sub_files = arealloc( sub_files, ( sub_n + 1 ) * sizeof( *sub_files ) );

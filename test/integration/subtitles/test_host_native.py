@@ -503,6 +503,9 @@ class HostNativeTests(HostTestCase):
                 (root / directory / 'movie.sub').write_bytes(directory[:1].encode())
             cue = '1\n00:00:01,000 --> 00:00:02,000\nHello\n\n'
             (root / 'cache' / 'film.srt').write_text(cue)
+            for other in ('local/Pier.en.srt', 'cache/Pier_2.srt', 'local/Piers.srt', 'cache/Piers.en.srt',
+                          'cache/Show E10.srt'):
+                (root / other).write_text(cue.replace('Hello', other))
             (root / 'local' / 'late').write_text(cue)
             (root / 'local' / 'different').write_text(cue.replace('Hello', 'World'))
             self.build_and_run('cached_sidecars_test.c', STREAM_EXT,

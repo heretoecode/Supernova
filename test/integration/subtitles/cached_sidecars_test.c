@@ -50,5 +50,15 @@ int main(int argc, char **argv)
 	files = subtitle_check_files(roots, "movie.mp4");
 	CHECK(files && files->count == 1, "matching IDX and SUB pair appears once");
 	subtitle_free_files(files);
+
+	// "Pier" is not the film that "Piers.srt" belongs to, nor is "E1" the episode of "E10.srt"
+	files = subtitle_check_files(roots, "Pier.mp4");
+	CHECK(files && files->count == 2, "a longer last word is another film's");
+	for (subt_orig *file = files->files; file; file = file->next)
+		CHECK(!strstr(file->org_name, "Piers"), "none of the other film's");
+	subtitle_free_files(files);
+	files = subtitle_check_files(roots, "Show E1.mp4");
+	CHECK(!files || files->count == 0, "a longer number is another episode's");
+	subtitle_free_files(files);
 	return 0;
 }
