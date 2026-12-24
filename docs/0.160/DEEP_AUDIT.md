@@ -5,10 +5,10 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 
 ## In numbers (24 Dec 2026)
 
-- **105 faults found**, each with its own issue (R301 to R406, bar R326, which 0.160.6 already had).
-- **38 fixed in 0.161**, **66 fixed in 0.161.1**, 1 not built (R378, #212: a piece of design work).
-- **5 of 21 checks finished:** 6, 9, 10, 17 and 20.
-- **Running: check 2** (reading, while 0.161.1 is tested). The rest follow **one at a time, in the order below**.
+- **110 faults found**, each with its own issue (R301 to R411, bar R326, which 0.160.6 already had).
+- **38 fixed in 0.161**, **66 fixed in 0.161.1**, **5 fixed for 0.161.2** (R407 to R411), 1 not built (R378, #212: a piece of design work).
+- **8 of 21 checks finished:** 1, 2, 6, 9, 10, 13, 17 and 20.
+- **Running: check 16** (a poor connection). The rest follow **one at a time, in the order below**.
 
 ## The 21 checks
 
@@ -17,8 +17,8 @@ above, and what each still needs is under "Left".
 
 | Check | What | |
 | --- | --- | --- |
-| 1 | Scope | not started |
-| 2 | Bug hunt | running |
+| 1 | Scope | done |
+| 2 | Bug hunt | done |
 | 3 | Memory and leaks | not started |
 | 4 | Speed | not started |
 | 5 | Simplify | not started |
@@ -29,10 +29,10 @@ above, and what each still needs is under "Left".
 | 10 | Clock and calendar | done |
 | 11 | Disk use over time | not started |
 | 12 | No network at all | not started |
-| 13 | Odd names | not started |
+| 13 | Odd names | done |
 | 14 | Second opinion | not started |
 | 15 | Pulled out from under it | not started |
-| 16 | A poor connection | not started |
+| 16 | A poor connection | running |
 | 17 | TV and amplifier | done |
 | 18 | Remote walk | not started |
 | 19 | Sitting idle | not started |
@@ -43,12 +43,19 @@ above, and what each still needs is under "Left".
 
 | Commit | Date | Areas | Checks finished |
 | --- | --- | --- | --- |
-| `3ece5c840` (the signed 0.161) | 22–24 Dec 2026 | All: Home, Details, Search, Player, Files, Settings, users and tags, Transfers, screensaver, onboarding, Trakt row, network statistics, home-screen rows, diagnostics, engine glue | 6, 9, 10, 17, 20 |
+| `3ece5c840` (the signed 0.161) | 22–24 Dec 2026 | All: Home, Details, Search, Player, Files, Settings, users and tags, Transfers, screensaver, onboarding, Trakt row, network statistics, home-screen rows, diagnostics, engine glue | 1, 2, 6, 9, 10, 13, 17, 20 |
 
 What 0.161.1 itself changed (deleting, Details, marking as watched, the library's reading) has its own tests, but no
 second pair of eyes yet: it belongs to check 14 and to a delta row.
 
 ## Finished
+- **1 Scope.** Read: everything written since 0.159.4, by the areas in the table above, and the older code it calls: deleting
+  and removing, the scanner's clearing up, Fix match, the list of media servers, subtitles beside a file, backups.
+- **2 Bug hunt.** The last ones: R405, R410, R411. Read and no fault: Undo after removing a show, `OnboardingRestore.open`,
+  a title put back in the library another way (it shows with the next reading), Trakt's answer after a delete, Home without
+  a library.
+- **13 Odd names** (R407 to R409). Known limits: a name that itself holds "%25", and the engine's own look for subtitles
+  beside a file on this device, which can't know that "Film 2" is a film too.
 - **6 Security and privacy.** The ways in from outside that stay open are deliberate; no login, name or whole file name in
   logs or reports (R334, R337, R338).
 - **9 Upgrade.** 0.161 over 0.160 starts cleanly with the new database (emulator run 51247777078).
@@ -58,41 +65,31 @@ second pair of eyes yet: it belongs to check 14 and to a delta row.
 
 ## Left, in this order
 
-**2 Bug hunt, first: files beside a film.** Done: the library's own columns only ever name the app's copies, so the scanner's
-clearing up is safe; but Fix match deleted your own `poster.jpg` (R405, #239, fixed in 0.161.1).
-
-1. **13 Odd names.** Descriptions, pictures and resume notes beside a film whose name holds `#`, `?` or a lone `%`
-   (`NfoParser`, `LocalImages`, `XmlDb`, `SubtitleManager:295`): one test in MediaLib.
-2. **2 Bug hunt, the rest.** UPnP's list of waiting requests is changed from three threads without a lock
-   (`UpnpServiceManager`); Fix match on a show from its own page ends in "This show is no longer in the library" when its
-   number changes; a title put back in the library another way stays missing until a restart. (Two more suspicions were read
-   and are none: Undo after removing a show, and `OnboardingRestore.open`).
-3. **1 Scope.** Done with check 2: a list of what was read.
-4. **16 A poor connection.** The rerun (51293138008) copied a film whole over a dropping line, but its test shares never
+1. **16 A poor connection.** The rerun (51293138008) copied a film whole over a dropping line, but its test shares never
    reached the library, so no film was played over a poor line yet. Find out why, then play one (this also shows R352, R353).
    What does the screen say while Library Care's Remove, or marking a video personal, waits for a scan?
-5. **15 Pulled out from under it.** The databases, copies and backups came through every cut whole. To see again: Details,
+2. **15 Pulled out from under it.** The databases, copies and backups came through every cut whole. To see again: Details,
    Files and the player after being ended (R358 to R362 were mended since).
-6. **18 Remote walk.** "Who's watching", where Back came to nothing (twice): the test's fault or the app's? Read the
+3. **18 Remote walk.** "Who's watching", where Back came to nothing (twice): the test's fault or the app's? Read the
    explore and offline logs of run 51290348758.
-7. **12 No network at all.** The same logs.
-8. **8 Big library.** Memory went over the report's limit on Home, Movies, Search and Files (450 MB), and one crash was
+4. **12 No network at all.** The same logs.
+5. **8 Big library.** Memory went over the report's limit on Home, Movies, Search and Files (450 MB), and one crash was
    counted, not looked into. Much is mended since (R381 to R385): measure again. Then: old copies of the library held by
    pages in the background, and work that walks the whole library per title (`FolderBrowser.setLibrary`,
    `PreviewVariants`, `OfficialTitleArtwork`, `PreviewDiscovery.similar`, `LibraryStatistics`).
-9. **3 Memory and leaks**, **7 Soak**, **19 Sitting idle.** One four-hour run after R357: open files and the subtitle surface
+6. **3 Memory and leaks**, **7 Soak**, **19 Sitting idle.** One four-hour run after R357: open files and the subtitle surface
    must stay flat. An hour on Home and an hour paused were flat already.
-10. **4 Speed.** Files' first opening again (1.16 s on the emulator before R379); NOVA's hidden page is still built behind
+7. **4 Speed.** Files' first opening again (1.16 s on the emulator before R379); NOVA's hidden page is still built behind
     each Details page.
-11. **11 Disk use over time.** The diagnostics diary reached 131 MB, though it should stop at about 100. Then each cache:
+8. **11 Disk use over time.** The diagnostics diary reached 131 MB, though it should stop at about 100. Then each cache:
     a limit, or a reason.
-12. **5 Simplify.** Code nothing can reach: old picker, tile and frost classes, `PreviewRemoteDetailsActivity` with its half
+9. **5 Simplify.** Code nothing can reach: old picker, tile and frost classes, `PreviewRemoteDetailsActivity` with its half
     of `PreviewMoviePage`, NOVA's half of `VideoDetailsFragment`, `PreviewTvTrailers`; unused texts; old names in the
     start-up profiles.
-13. **21 Libraries and tests.** Newer versions are out for androidx.core, fragment, lifecycle, palette, zxing, sshj, Bouncy
+10. **21 Libraries and tests.** Newer versions are out for androidx.core, fragment, lifecycle, palette, zxing, sshj, Bouncy
     Castle, httpcore5 and tmdb-java; three Jetty advisories to look up (CVE-2026-10051, CVE-2026-8384, CVE-2025-11143). The
     test run should keep its pretend Android instead of fetching it each time.
-14. **14 Second opinion**, last, at the highest thinking level, over the whole change including 0.161.1.
+11. **14 Second opinion**, last, at the highest thinking level, over the whole change including 0.161.1.
 
 ## Loose ends of 0.161.1
 - R371 (Settings and Search in Fix match) has no test of its own; nor has Search after a title is marked or removed.

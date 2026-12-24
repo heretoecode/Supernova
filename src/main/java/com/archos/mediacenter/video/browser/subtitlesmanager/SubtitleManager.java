@@ -35,6 +35,7 @@ import com.archos.mediacenter.utils.ISO639codes;
 import com.archos.mediacenter.utils.MediaUtils;
 import com.archos.filecorelibrary.FileUtils;
 import com.archos.mediacenter.video.utils.VideoMetadata;
+import com.archos.mediacenter.video.utils.Companions;
 import com.archos.mediacenter.video.utils.VideoUtils;
 import com.archos.mediaprovider.ArchosMediaIntent;
 import com.jcraft.jsch.JSchException;
@@ -53,6 +54,7 @@ import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
@@ -278,9 +280,9 @@ public class SubtitleManager {
                                 String nameWithoutExtension = FileUtils.getFileNameWithoutExtension(fileUri);
                                 String extension = MimeUtils.getExtension(FileUtils.getName(fileUri));
                                 String lang = MimeUtils.getExtension(nameWithoutExtension);
-                                if (nameWithoutExtension.startsWith(nameSource)) {
+                                if (Companions.playsWith(nameSource, file.getName(), Collections.emptyList())) {
                                     try {
-                                        Uri destFile = Uri.withAppendedPath(destinationDir,
+                                        Uri destFile = FileUtils.buildChildUri(destinationDir,
                                                 nameDest + (lang != null && !lang.isEmpty() ? ("." + lang) : "") + "." + extension
                                         );
                                         try {
@@ -310,7 +312,8 @@ public class SubtitleManager {
                     int l;
                     byte[] buffer;
                     for (String ext : VideoUtils.getSubtitleExtensions()) {
-                        String url = FileUtils.getParentUrl(fileUri).toString() + FileUtils.getFileNameWithoutExtension(fileUri) + "." + ext;
+                        String url = FileUtils.getParentUrl(fileUri)
+                                     + Uri.encode(FileUtils.getFileNameWithoutExtension(fileUri)) + "." + ext;
                         String name = FileUtils.getFileNameWithoutExtension(fileUri) + "." + ext;
                         HttpURLConnection con = null;
                         try {
@@ -583,18 +586,19 @@ public class SubtitleManager {
         if (log.isDebugEnabled()) log.debug("getSubtitleListExcludingFirstLevelSubs");
         // AVOS scans the video's directory. Decide by traversal depth: the player can
         // supply a bare path while the local file lister returns file:// URIs.
-        return recursiveSubListing(FileUtils.getParentUrl(video), stripExtension(video), false, false);
+        return recursiveSubListing(FileUtils.getParentUrl(video), stripExtension(video), false, false, null);
     }
 
     public static List<MetaFile2> getSubtitleList(Uri video, boolean addAllSubs) throws SftpException, AuthenticationException, JSchException, IOException {
         final Uri parentUri = FileUtils.getParentUrl(video);
         ArrayList<MetaFile2> subs = new ArrayList<>();
-        subs.addAll(recursiveSubListing(parentUri, stripExtension(video), addAllSubs, true));
+        subs.addAll(recursiveSubListing(parentUri, stripExtension(video), addAllSubs, true, null));
         return subs;
     }
 
+    /** @param videos the names of the videos beside the "Subs" folder this is; null for the videos' own folder */
     private static ArrayList<MetaFile2> recursiveSubListing(Uri parentUri, String filenameWithoutExtension,
-            boolean addAllSubs, boolean includeFilesHere) {
+            boolean addAllSubs, boolean includeFilesHere, List<String> videos) {
         ArrayList<MetaFile2> subs = new ArrayList<>();
         List<MetaFile2> metaFile2List = null;
         try {
@@ -605,6 +609,7 @@ public class SubtitleManager {
             String nameNoCase;
             String extension;
 
+            List<String> stems = videos != null ? videos : videosAmong(metaFile2List);
             if(metaFile2List!=null)
                 for (MetaFile2 item : metaFile2List){
                     name = item.getName();
@@ -622,18 +627,21 @@ public class SubtitleManager {
                         // naming conventions (en.srt, fr.srt, etc.) without picking up unrelated
                         // episode subs from a shared Subtitles/ directory.
                         ArrayList<MetaFile2> matchingSubs =
-                                recursiveSubListing(item.getUri(), filenameWithoutExtension, false, true);
+                                recursiveSubListing(item.getUri(), filenameWithoutExtension, false, true, stems);
                         if (!matchingSubs.isEmpty()) {
                             subs.addAll(matchingSubs);
                         } else {
-                            subs.addAll(recursiveSubListing(item.getUri(), filenameWithoutExtension, true, true));
+                            subs.addAll(
+                                recursiveSubListing(item.getUri(), filenameWithoutExtension, true, true, stems));
+                            subs.removeIf(sub ->
+                                Companions.anothers(filenameWithoutExtension, sub.getName(), stems));
                         }
                         continue;
                     }
 
                     // do not add subs that are not starting with video name
                     if (!includeFilesHere
-                            || (!addAllSubs && !name.startsWith(filenameWithoutExtension))
+                            || (!addAllSubs && !Companions.playsWith(filenameWithoutExtension, name, stems))
                             || name.lastIndexOf('.') == -1) {
                         continue;
                     }
@@ -654,6 +662,19 @@ public class SubtitleManager {
             log.error("recursiveSubListing: caught NullPointerException", e);
         }
         return subs;
+    }
+
+    /** The names, without their endings, of the videos among these files. */
+    private static List<String> videosAmong(List<MetaFile2> files) {
+        List<String> stems = new ArrayList<>();
+        if (files == null)
+            return stems;
+        for (MetaFile2 file : files) {
+            String type = file.isDirectory() ? null : file.getMimeType();
+            if (type != null && type.startsWith("video/"))
+                stems.add(Companions.stem(file.getName()));
+        }
+        return stems;
     }
 
     /**

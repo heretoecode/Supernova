@@ -20,6 +20,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
 import androidx.recyclerview.widget.*;
 import androidx.leanback.widget.Presenter;
+import com.archos.filecorelibrary.FileUtils;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.mappers.TvshowCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.*;
@@ -32,6 +33,7 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
 import com.archos.mediacenter.video.leanback.people.WhoseLine;
 import com.archos.mediacenter.video.people.Titles;
+import com.archos.mediacenter.video.utils.VideoUtils;
 import com.archos.mediacenter.video.utils.WhileOnScreen;
 import java.lang.ref.WeakReference;
 import java.util.*;
@@ -1558,7 +1560,7 @@ public final class PreviewSearch extends LinearLayout {
         List<String> people = new ArrayList<>();
         for (String column : peopleColumns)
             people.add(cell(cursor, column));
-        String file = path.isEmpty() ? "" : Uri.parse(path).getLastPathSegment();
+        String file = path.isEmpty() ? "" : FileUtils.getName(VideoUtils.getFileUriFromMediaLibPath(path));
         // R151: a film matches on its genres and year too; an episode's show carries them (buildShowIndex).
         boolean film = video instanceof Movie;
         List<String> genres = film ? genreNames(item.genres) : Collections.emptyList();

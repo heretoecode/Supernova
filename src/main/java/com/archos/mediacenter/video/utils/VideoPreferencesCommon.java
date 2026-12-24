@@ -1785,7 +1785,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         isMediaScannerScanning(getActivity().getContentResolver());
         Uri toIndex = Uri.parse(s);
         if (toIndex.getScheme() == null)
-            toIndex = Uri.parse("file://" + toIndex.toString());
+            toIndex = VideoUtils.getFileUriFromMediaLibPath(s);
         MediaScannerConnection.scanFile(getActivity(), new String[] {toIndex.getPath()}, null, null);
     }
 

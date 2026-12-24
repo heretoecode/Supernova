@@ -1,6 +1,7 @@
 package com.archos.mediacenter.video.leanback.details;
 
 import android.content.Context;
+import android.os.Bundle;
 import android.view.KeyEvent;
 
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
@@ -31,10 +32,14 @@ abstract class ShowPageActivity extends LeanbackActivity implements Deletion.Tit
     final ExecutorService worker = Executors.newSingleThreadExecutor();
     /** The whole library, for More Like This: a long read, which nothing else has to wait for. */
     private final ExecutorService library = Executors.newSingleThreadExecutor();
+    private static final String SHOW = "supernova_show";
+
     private ShowReading reading;
+    /** The show's number: a new match gives it another. */
+    private volatile long id;
     PreviewMoviePage page;
     /** What is on the page; null until something is. */
-    ShowFiles shown;
+    volatile ShowFiles shown;
     /** The file Play plays; null when there is nothing to play. */
     private Entry next;
     /** Nothing was left of it while it couldn't close yet: behind a notice that can undo it, or as files are deleted. */
@@ -51,9 +56,24 @@ abstract class ShowPageActivity extends LeanbackActivity implements Deletion.Tit
     /** Said when the page closes because nothing is left of it. */
     abstract String goneWords();
 
-    /** From onCreate: every season, or (from 0 up) one. {@code given} is the show as the page behind knew it. */
-    final void open(long id, int number, Tvshow given)
+    @Override
+    protected void onCreate(Bundle saved)
     {
+        super.onCreate(saved);
+        id = saved == null ? 0 : saved.getLong(SHOW);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state)
+    {
+        super.onSaveInstanceState(state);
+        state.putLong(SHOW, id);
+    }
+
+    /** From onCreate: every season, or (from 0 up) one. {@code given} is the show as the page behind knew it. */
+    final void open(long opened, int number, Tvshow given)
+    {
+        id = id > 0 ? id : opened;
         page = makePage();
         TopNavigation navigation = new TopNavigation(this, page, tab -> TopNavigation.leave(this, tab), page::atTop);
         navigation.selectOrigin();
@@ -65,13 +85,35 @@ abstract class ShowPageActivity extends LeanbackActivity implements Deletion.Tit
             show(known);
         }
         Context app = getApplicationContext();
-        reading = new ShowReading(app, worker, () -> ShowFiles.read(app, id, number), this::found);
+        reading = new ShowReading(app, worker, () -> library(app, number), this::found);
         PreviewLibraryLoader.whole(this, library, whole -> {
             if (!isDestroyed())
             {
                 page.setSnapshot(whole);
             }
         });
+    }
+
+    /** As the library has it now. A show matched anew from here is another show there: its files lead to it (R411). */
+    private ShowFiles library(Context app, int season)
+    {
+        ShowFiles found = ShowFiles.read(app, id, season);
+        ShowFiles before = shown;
+        if (found == null || !found.files.isEmpty() || before == null)
+        {
+            return found;
+        }
+        for (Entry file : before.files)
+        {
+            long show = ShowFiles.showOf(app, ((Video) file.media).getId());
+            ShowFiles there = show <= 0 || show == id ? null : ShowFiles.read(app, show, season);
+            if (there != null && !there.files.isEmpty())
+            {
+                id = show;
+                return there;
+            }
+        }
+        return found;
     }
 
     @Override

@@ -130,6 +130,37 @@ public final class Companions
         return own;
     }
 
+    /**
+     * Whether a subtitle may be shown with this video. Less strict than {@link #subtitle}, since nothing is lost by a
+     * choice too many: any words may follow the video's name, but not more of the last one ("Aliens.srt" isn't
+     * Alien's), and not when they are another video's name (0.161.2, R409).
+     * @param stem the video's name without its ending
+     * @param stems those of every video in its folder
+     */
+    public static boolean playsWith(String stem, String subtitle, Collection<String> stems)
+    {
+        return begins(subtitle, stem) && !anothers(stem, subtitle, stems);
+    }
+
+    /** Whether this subtitle has another video's name, and that one says more than this video's. */
+    public static boolean anothers(String stem, String subtitle, Collection<String> stems)
+    {
+        for (String other : stems)
+        {
+            if (!other.equals(stem) && begins(subtitle, other) && !(begins(subtitle, stem) && begins(stem, other)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean begins(String name, String stem)
+    {
+        return name.startsWith(stem)
+            && (name.length() == stem.length() || !Character.isLetterOrDigit(name.codePointAt(stem.length())));
+    }
+
     /** Whether another video there has the very same name before its ending, and so the same subtitles. */
     private static boolean shared(String video, Collection<String> videos)
     {
