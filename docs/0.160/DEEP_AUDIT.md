@@ -5,12 +5,12 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 
 ## In numbers (24 Dec 2026)
 
-- **134 faults found**, each with its own issue (R301 to R435, bar R326, which 0.160.6 already had).
-- **38 fixed in 0.161**, **69 fixed in 0.161.1** (three of them, R416, R417 and R419, are faults of the test run itself), **26 fixed for
-  0.161.2** (R407 to R415, R418, R420 to R435), 1 not built (R378, #212: a piece of design work).
-- **12 of 21 checks finished:** 1, 2, 6, 9, 10, 11, 12, 13, 17, 18, 20 and 21.
-- **Running: check 16** (a poor connection) and, while its emulator run goes, **check 5** (simplify).
-  The rest follow in the order below.
+- **135 faults found**, each with its own issue (R301 to R436, bar R326, which 0.160.6 already had).
+- **38 fixed in 0.161**, **69 fixed in 0.161.1** (three of them, R416, R417 and R419, are faults of the test run itself), **27 fixed for
+  0.161.2** (R407 to R415, R418, R420 to R436), 1 not built (R378, #212: a piece of design work).
+- **14 of 21 checks finished:** 1, 2, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 20 and 21.
+- **Running: check 8** (big library), with 3, 7 and 19 in the same emulator run. Then 15 and 4.
+- **Check 14 (second opinion) is on hold** at the owner's request (24 Dec).
 
 ## The 21 checks
 
@@ -23,18 +23,18 @@ above, and what each still needs is under "Left".
 | 2 | Bug hunt | done |
 | 3 | Memory and leaks | not started |
 | 4 | Speed | not started |
-| 5 | Simplify | running |
+| 5 | Simplify | done |
 | 6 | Security and privacy | done |
 | 7 | Soak | not started |
-| 8 | Big library | not started |
+| 8 | Big library | running |
 | 9 | Upgrade | done |
 | 10 | Clock and calendar | done |
 | 11 | Disk use over time | done |
 | 12 | No network at all | done |
 | 13 | Odd names | done |
-| 14 | Second opinion | not started |
+| 14 | Second opinion | on hold (owner, 24 Dec) |
 | 15 | Pulled out from under it | not started |
-| 16 | A poor connection | running |
+| 16 | A poor connection | done |
 | 17 | TV and amplifier | done |
 | 18 | Remote walk | done |
 | 19 | Sitting idle | not started |
@@ -45,7 +45,7 @@ above, and what each still needs is under "Left".
 
 | Commit | Date | Areas | Checks finished |
 | --- | --- | --- | --- |
-| `3ece5c840` (the signed 0.161) | 22–24 Dec 2026 | All: Home, Details, Search, Player, Files, Settings, users and tags, Transfers, screensaver, onboarding, Trakt row, network statistics, home-screen rows, diagnostics, engine glue | 1, 2, 6, 9, 10, 11, 12, 13, 17, 18, 20, 21 |
+| `3ece5c840` (the signed 0.161) | 22–24 Dec 2026 | All: Home, Details, Search, Player, Files, Settings, users and tags, Transfers, screensaver, onboarding, Trakt row, network statistics, home-screen rows, diagnostics, engine glue | 1, 2, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 20, 21 |
 
 What 0.161.1 itself changed (deleting, Details, marking as watched, the library's reading) has its own tests, but no
 second pair of eyes yet: it belongs to check 14 and to a delta row.
@@ -76,28 +76,26 @@ second pair of eyes yet: it belongs to check 14 and to a delta row.
   the diary 320 MB and four weeks at most (that is on purpose, R171; the 131 MB seen were within it), logos 32 MB, copied
   subtitles 100 files, automatic backups five, scans ten, posters and backdrops with their title. Three had none: the
   catalogue's answers, card-sized posters and the stills of videos that are gone.
+- **5 Simplify** (R436). Everything nothing could reach is gone, with its texts, pictures, layouts and start-up names. About
+  twenty small methods that only tests use stay.
+- **16 A poor connection** (R352, R353). Emulator run 51663269399, over a Windows share and SFTP: the film goes on
+  by itself after the line dropped, after the server hung for a while and after it was gone and came back; a slow line shows
+  the ring; a copy comes through all three whole; Files opens nothing and says "Not reachable". Not tried: a real server.
 - **12 No network at all.** The same 154 with the network off (run 51656396967): 0 problems. Its backups failed for another
   reason (R432, mended since).
 
 ## Left, in this order
 
-1. **16 A poor connection.** The rerun (51293138008) copied a film whole over a dropping line, but its test shares never
-   reached the library, so no film was played over a poor line yet. Find out why, then play one (this also shows R352, R353).
-   What does the screen say while Library Care's Remove, or marking a video personal, waits for a scan?
-2. **15 Pulled out from under it.** The databases, copies and backups came through every cut whole. To see again: Details,
+1. **15 Pulled out from under it.** The databases, copies and backups came through every cut whole. To see again: Details,
    Files and the player after being ended (R358 to R362 were mended since).
-3. **8 Big library.** Memory went over the report's limit on Home, Movies, Search and Files (450 MB), and one crash was
+2. **8 Big library.** Memory went over the report's limit on Home, Movies, Search and Files (450 MB), and one crash was
    counted, not looked into. Much is mended since (R381 to R385): measure again. Then: old copies of the library held by
    pages in the background, and work that walks the whole library per title (`FolderBrowser.setLibrary`,
    `PreviewVariants`, `OfficialTitleArtwork`, `PreviewDiscovery.similar`, `LibraryStatistics`).
-4. **3 Memory and leaks**, **7 Soak**, **19 Sitting idle.** One four-hour run after R357: open files and the subtitle surface
+3. **3 Memory and leaks**, **7 Soak**, **19 Sitting idle.** One four-hour run after R357: open files and the subtitle surface
    must stay flat. An hour on Home and an hour paused were flat already.
-5. **4 Speed.** Files' first opening again (1.16 s on the emulator before R379); NOVA's hidden page is still built behind
-    each Details page.
-6. **5 Simplify.** Code nothing can reach: old picker, tile and frost classes, `PreviewRemoteDetailsActivity` with its half
-    of `PreviewMoviePage`, NOVA's half of `VideoDetailsFragment`, `PreviewTvTrailers`; unused texts; old names in the
-    start-up profiles.
-7. **14 Second opinion**, last, at the highest thinking level, over the whole change including 0.161.1.
+4. **4 Speed.** Files' first opening again (1.16 s on the emulator before R379); Details without the hidden page behind it (R436).
+5. **14 Second opinion** (on hold, owner, 24 Dec), at the highest thinking level, over the whole change including 0.161.1.
 
 ## Loose ends of 0.161.1
 - R371 (Settings and Search in Fix match) has no test of its own; nor has Search after a title is marked or removed.
