@@ -13,8 +13,10 @@ import androidx.preference.PreferenceManager;
 
 import com.archos.mediacenter.video.browser.adapters.object.Base;
 import com.archos.mediacenter.video.health.InventoryFixture;
+import com.archos.mediaprovider.video.ScanProcessLock;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -92,6 +94,54 @@ public class P95MissingCountTest
             if (findText(page, "Made-up title " + id) != null)
                 listed++;
         assertEquals("the list shows the same 4", 4, listed);
+    }
+
+    /** R414: Remove pressed again while a scan keeps it waiting: the second go would say "nothing was removed". */
+    @Test
+    public void pressedTwiceItIsRemovedOnce() throws Exception
+    {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        Map<Long, String> paths = Map.of(1L, "sftp://box.example/media/TV/Made.Up.Show/S01E01.mkv");
+        InventoryFixture.publish(paths, markers(activity, paths));
+        FilesPage page = page(activity, new ArrayList<>());
+        FilesPageTest.findTabs(page).select(FilesPage.LIBRARY_CARE);
+        find(page, "Missing files, 1 file").performClick();
+        try (ScanProcessLock scan = ScanProcessLock.acquire(new File(activity.getFilesDir(), "supernova-scan.lock"),
+                                                            () -> false))
+        {
+            pressRemove(page);
+            assertNotNull(findText(page, "Removing…"));
+            pressRemove(page);
+            assertEquals(1, atWork().size());
+            for (Thread one : atWork())
+            {
+                one.interrupt();
+                one.join(5000);
+            }
+        }
+    }
+
+    private static void pressRemove(FilesPage page)
+    {
+        View word = findText(page, "Remove");
+        while (!word.isClickable())
+        {
+            word = (View) word.getParent();
+        }
+        word.performClick();
+    }
+
+    private static List<Thread> atWork()
+    {
+        List<Thread> found = new ArrayList<>();
+        for (Thread one : Thread.getAllStackTraces().keySet())
+        {
+            if ("FilesMissing".equals(one.getName()))
+            {
+                found.add(one);
+            }
+        }
+        return found;
     }
 
     @Test

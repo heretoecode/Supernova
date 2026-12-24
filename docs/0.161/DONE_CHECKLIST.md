@@ -260,4 +260,5 @@ what has not been seen yet: some tests only guard what already worked, and some 
 | R410 — A media server found just as it is looked for is not missed (MediaLib `UpnpServiceManagerRegistryReplayTest`) | — | — | not proven (tested in the library itself, where it failed before the fix) |
 | R412 — A folder added just after another, or just as the app opens, is looked in | `FolderAddedWhileAScanWaitsTest.theSecondFolderIsLookedInToo`, `FolderAddedWhileAScanWaitsTest.aRestingScanKeepsNobodyWaiting` | — | not proven (no picture; both failed before the fix) |
 | R413 — Closing "no screensaver settings on this TV" doesn't end the app | `PreviewOperationDialogTest.aNoticeWithNothingToDoAfterwardsJustCloses` | — | not proven (no picture; ended with the same error before the fix) |
+| R414 — Remove pressed twice in Missing files doesn't end on "nothing was removed" | `P95MissingCountTest.pressedTwiceItIsRemovedOnce` | — | not proven (no picture; two at work before the fix) |
 | R411 — A show matched anew keeps its page | `ShowPageTest.aShowMatchedAnewStaysOpenAsWhatItIsNow` | — | not proven (no picture; failed before the fix) |
