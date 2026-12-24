@@ -305,6 +305,10 @@ hours, though faults were being found and fixed. So:
   2. **Progress in plain numbers:** every update and the ledger say faults found, fixed, and in a signed build,
      plus the check now running and how many are finished. Never "partly done". The ledger in `DEEP_AUDIT.md`
      lists the 21 checks with done / running / not started, kept current at every push.
+  **Check 14 on hold (owner, 24 Dec, evening):** do every other check, sign the last batch, write the final report and
+  stop; do not start check 14 (second opinion) or ask about max. Nothing else is added to this run. After installing,
+  the owner decides: the second opinion next (at high), or a refinement pass first. It can be done later over any
+  range of commits; done in pieces (the audit's own changes, then each later build) it stays cheap and thorough.
   3. **Sign in batches:** every 10 to 15 fixes, run conformance and sign a point release (0.161.2, 0.161.3 …) with
      its release notes and What's New entry, so finished work is banked and installable.
 
