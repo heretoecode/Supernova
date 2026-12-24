@@ -157,12 +157,7 @@ public final class OfficialTitleArtwork {
     /** The show's catalogue (TMDB) id for an episode, from the library in memory; 0 if unknown. */
     public static long showCatalogueId(Episode episode) {
         PreviewLibraryLoader.Snapshot snapshot = PreviewLibraryLoader.memoryCache();
-        if (snapshot != null)
-            for (PreviewLibraryLoader.Entry entry : snapshot.episodes)
-                if (entry.media instanceof Video && ((Video) entry.media).getId() == episode.getId()
-                    && entry.onlineId > 0)
-                    return entry.onlineId;
-        return 0;
+        return snapshot == null ? 0 : snapshot.showOf(episode.getId());
     }
 
     /**

@@ -36,11 +36,13 @@ final class LibraryCopy
     static final long SOON_MS = 10_000;
     /** While there is a copy at all, it is written anew no more often than this. */
     static final long APART_MS = 300_000;
+    private static final long DAY_MS = 86_400_000;
     private static final int BUFFER = 1 << 16;
 
     // These belong to WORK.
     private static ScheduledFuture<?> booked;
     private static long writtenAt;
+    private static long clearedAt;
 
     private LibraryCopy()
     {
@@ -136,6 +138,12 @@ final class LibraryCopy
         if (stream != null && PreviewLibraryLoader.finish(file, stream, whole ? library : null))
         {
             writtenAt = SystemClock.elapsedRealtime();
+        }
+        long sinceCleared = SystemClock.elapsedRealtime() - clearedAt;
+        if (clearedAt == 0 || sinceCleared > DAY_MS)
+        {
+            clearedAt = SystemClock.elapsedRealtime();
+            Leftovers.clear(app, library, System.currentTimeMillis());
         }
     }
 }

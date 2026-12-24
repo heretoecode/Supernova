@@ -7651,10 +7651,6 @@ PLcom/archos/mediacenter/video/leanback/LibraryScrollPace;->key(ZIJ)V
 PLcom/archos/mediacenter/video/leanback/LibraryScrollPace;->lambda$static$1(F)F
 SPLcom/archos/mediacenter/video/leanback/LibraryScrollPace;-><clinit>()V
 SPLcom/archos/mediacenter/video/leanback/LibraryScrollPace;-><init>()V
-HPLcom/archos/mediacenter/video/leanback/LibraryStatistics;->calculate(Lcom/archos/mediacenter/video/leanback/PreviewLibraryLoader$Snapshot;Ljava/util/List;JLjava/util/TimeZone;)Lcom/archos/mediacenter/video/leanback/LibraryStatistics;
-Lcom/archos/mediacenter/video/leanback/LibraryStatistics;
-PLcom/archos/mediacenter/video/leanback/LibraryStatistics;-><init>()V
-PLcom/archos/mediacenter/video/leanback/LibraryStatistics;->signature()Ljava/lang/String;
 HPLcom/archos/mediacenter/video/leanback/LiftedPenLine;->alphaAt(F)F
 HPLcom/archos/mediacenter/video/leanback/LiftedPenLine;->draw(Landroid/graphics/Canvas;)V
 HPLcom/archos/mediacenter/video/leanback/LiftedPenLine;->lift(F)F
