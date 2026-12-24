@@ -157,6 +157,8 @@ public class FTPFile2 extends MetaFile2 {
                     return new FTPFile2(ftpFile, uri);
                 } else {
                     log.warn("fromUri: ftp detected but unable to resolve ftpFile for {}", uri);
+                    // Not found, or the line dropped while looking? Only a server that is still there can say (R422)
+                    ftp.noop();
                 }
             }
         } finally {

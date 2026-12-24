@@ -40,8 +40,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.net.SocketTimeoutException;
 import java.util.ArrayDeque;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeoutException;
 
 public class SshjUtils {
 
@@ -168,6 +170,46 @@ public class SshjUtils {
     static void failed(Uri uri, IOException failure) {
         if (failure instanceof SSHException && !answered(failure))
             disconnectSshClient(uri);
+    }
+
+    interface Reading<T> { T read() throws IOException, AuthenticationException; }
+
+    /**
+     * Reads something from the server. When the connection there was from before turns out to be broken (the line
+     * dropped, the server was started afresh), it is read once more over a new one (0.161.2, R420).
+     */
+    static <T> T reading(Uri uri, Reading<T> what) throws IOException, AuthenticationException {
+        SSHClient before = known(uri);
+        try {
+            return what.read();
+        } catch (IOException | RuntimeException failure) {
+            if (before == null || !broken(failure))
+                throw failure;
+            log.warn("reading: the connection was broken, once more over a new one", failure);
+            synchronized (connectionLocks.forUri(uri)) {
+                // Another film or folder may have made the new one already
+                if (known(uri) == before)
+                    disconnectSshClientLocked(uri);
+            }
+            return what.read();
+        }
+    }
+
+    private static SSHClient known(Uri uri) {
+        NetworkCredentialsDatabase.Credential cred = NetworkCredentialsDatabase.getInstance().getCredential(uri.toString());
+        if (cred == null)
+            cred = new NetworkCredentialsDatabase.Credential("anonymous", "", buildKeyFromUri(uri).toString(), "", true);
+        return sshClients.get(cred);
+    }
+
+    /** Broken at once, not given up after waiting: a server that has gone quiet isn't waited for twice. */
+    static boolean broken(Exception failure) {
+        for (Throwable why = failure; why != null; why = why.getCause()) {
+            if (why instanceof TimeoutException || why instanceof SocketTimeoutException)
+                return false;
+        }
+        return failure instanceof RuntimeException
+                || failure instanceof SSHException && !answered((SSHException) failure);
     }
 
     public static void disconnectSshClient(Uri uri) {

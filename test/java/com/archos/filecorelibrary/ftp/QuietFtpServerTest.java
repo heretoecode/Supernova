@@ -56,6 +56,39 @@ public class QuietFtpServerTest
         }
     }
 
+    /** R422: only a server that is still there can say that it hasn't got a file. */
+    @Test public void aLineThatDropsIsNotAMissingFile() throws Exception
+    {
+        InetAddress here = InetAddress.getByName("127.0.0.1");
+        try (ServerSocket door = new ServerSocket(0, 5, here))
+        {
+            Thread server = new Thread(() -> hangUp(door), "dropping-ftp");
+            server.setDaemon(true);
+            server.start();
+            Uri film = Uri.parse("ftp://127.0.0.1:" + door.getLocalPort() + "/film.mkv");
+            assertThrows(IOException.class, () -> FTPFile2.fromUri(film));
+        }
+    }
+
+    /** Signs anybody in, and hangs up when asked about a file. */
+    private static void hangUp(ServerSocket door)
+    {
+        try (Socket line = door.accept())
+        {
+            BufferedReader words = new BufferedReader(new InputStreamReader(line.getInputStream()));
+            say(line, "220 Ready");
+            String said;
+            while ((said = words.readLine()) != null && !said.startsWith("SIZE") && !said.startsWith("MLST"))
+            {
+                say(line, said.startsWith("PASS") ? "230 In" : said.startsWith("USER") ? "331 Go on" : "200 Yes");
+            }
+        }
+        catch (IOException gone)
+        {
+            // The client left
+        }
+    }
+
     /** Signs anybody in, sends one letter of the film, and says no more for ten seconds. */
     private static void talk(ServerSocket door, ServerSocket data)
     {

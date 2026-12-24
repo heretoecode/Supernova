@@ -84,7 +84,8 @@ public class SshjFileEditor extends FileEditor {
 
     private InputStream observedgetInputStream(long from, ReadOptions options) throws Exception {
         if (from < 0) throw new IllegalArgumentException("Negative file offset");
-        RemoteFile file = SshjUtils.peekInstance().getSFTPClient(mUri).open(getSftpPath(mUri));
+        RemoteFile file = SshjUtils.reading(mUri,
+                () -> SshjUtils.peekInstance().getSFTPClient(mUri).open(getSftpPath(mUri)));
         try {
             InputStream stream = options.conservative()
                     ? file.new RemoteFileInputStream(from)

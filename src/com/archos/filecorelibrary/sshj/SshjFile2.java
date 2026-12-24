@@ -193,7 +193,8 @@ public class SshjFile2 extends MetaFile2 {
         if (log.isTraceEnabled()) log.trace("fromUri: {}", uri);
         FileAttributes found;
         try {
-            found = SshjUtils.peekInstance().getSFTPClient(uri).statExistence(getSftpPath(uri));
+            found = SshjUtils.reading(uri,
+                    () -> SshjUtils.peekInstance().getSFTPClient(uri).statExistence(getSftpPath(uri)));
         } catch (IOException e) {
             log.warn("fromUri: caught IOException", e);
             SshjUtils.failed(uri, e);

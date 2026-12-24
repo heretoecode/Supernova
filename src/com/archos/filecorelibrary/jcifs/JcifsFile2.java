@@ -29,6 +29,7 @@ import com.archos.filecorelibrary.RawLister;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.FileNotFoundException;
 import java.net.MalformedURLException;
 import java.net.UnknownHostException;
 
@@ -154,9 +155,14 @@ public class JcifsFile2 extends MetaFile2 {
      * @return
      * @throws MalformedURLException
      * @throws SmbException
+     * @throws FileNotFoundException when the server says that there is no such file, as every other kind of connection does
      */
-    public static MetaFile2 fromUri(Uri uri) throws MalformedURLException, SmbException {
-        return new JcifsFile2(uri);
+    public static MetaFile2 fromUri(Uri uri) throws MalformedURLException, SmbException, FileNotFoundException {
+        JcifsFile2 file = new JcifsFile2(uri);
+        // jcifs gives no failure for it: only neither one nor the other (0.161.2, R422)
+        if (!file.isFile() && !file.isDirectory())
+            throw new FileNotFoundException("No such file");
+        return file;
     }
 
     @Override

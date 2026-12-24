@@ -238,6 +238,21 @@ public class SmbjUtils {
         return false;
     }
 
+    /**
+     * The connection was lost earlier and everything kept from it is closed. Nothing has gone out to the server, so
+     * any operation may be made again. Without this no film, folder or file of that server opened any more until the
+     * app was started afresh (0.161.2, R420).
+     */
+    static boolean closedBefore(Throwable t) {
+        for (Throwable current = t; current != null; current = current.getCause()) {
+            if (current instanceof SMBRuntimeException && current.getMessage() != null &&
+                    current.getMessage().endsWith("has already been closed")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private boolean isTransportError(Throwable t) {
         Throwable current = t;
         while (current != null) {
@@ -256,10 +271,11 @@ public class SmbjUtils {
 
     /**
      * Execute an SMBJ operation, resetting the connection and retrying once if the server reports
-     * that we ran out of credits. Safe for all operations (including mutating ones).
+     * that we ran out of credits, or the connection was lost before. Safe for all operations (including mutating
+     * ones).
      */
     public <T> T withRetry(Uri uri, CheckedSupplier<T> supplier) throws Exception {
-        return executeWithRetry(uri, supplier, this::isOutOfCredits, "withRetry");
+        return executeWithRetry(uri, supplier, e -> isOutOfCredits(e) || closedBefore(e), "withRetry");
     }
 
     /**
@@ -318,7 +334,7 @@ public class SmbjUtils {
     }
 
     public boolean isRetryableReadError(Throwable t) {
-        if (isOutOfCredits(t) || isTransportError(t)) {
+        if (isOutOfCredits(t) || closedBefore(t) || isTransportError(t)) {
             return true;
         }
         Throwable current = t;

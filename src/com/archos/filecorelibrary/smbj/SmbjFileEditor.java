@@ -59,14 +59,15 @@ public class SmbjFileEditor extends FileEditor {
     }
 
     private File openReadOnlyFile(SmbjUtils utils, ReadOptions options) throws Exception {
-        return utils.getSmbShare(mUri).openFile(getFilePath(mUri),
+        // Opening to read changes nothing there, so it is tried once more over a new connection (R420).
+        return utils.withReadRetry(mUri, () -> utils.getSmbShare(mUri).openFile(getFilePath(mUri),
                 EnumSet.of(AccessMask.FILE_READ_DATA),
                 EnumSet.of(FileAttributes.FILE_ATTRIBUTE_READONLY),
                 EnumSet.of(SMB2ShareAccess.FILE_SHARE_READ),
                 SMB2CreateDisposition.FILE_OPEN,
                 options.smbjAccess == ReadOptions.SmbjAccess.UNSPECIFIED ? EnumSet.noneOf(SMB2CreateOptions.class)
                         : EnumSet.of(options.smbjAccess == ReadOptions.SmbjAccess.SEQUENTIAL
-                        ? SMB2CreateOptions.FILE_SEQUENTIAL_ONLY : SMB2CreateOptions.FILE_RANDOM_ACCESS));
+                        ? SMB2CreateOptions.FILE_SEQUENTIAL_ONLY : SMB2CreateOptions.FILE_RANDOM_ACCESS)));
     }
 
     public SmbjFileEditor(Uri uri) { super(uri); }

@@ -46,20 +46,8 @@ public class SshjRawLister extends RawLister {
     @Override
     public ArrayList<MetaFile2> getFileList() throws AuthenticationException, IOException {
         if (log.isTraceEnabled()) log.trace("getFileList: {}", mUri);
-        SFTPClient sftpClient = null;
         try {
-            var files = new ArrayList<MetaFile2>();
-            sftpClient = SshjUtils.peekInstance().getSFTPClient(mUri);
-            final String filePath = getSftpPath(mUri);
-            List<RemoteResourceInfo> remoteResourceInfos = sftpClient.ls(filePath);
-            for (var fileOrDir : remoteResourceInfos) {
-                final String filename = fileOrDir.getName();
-                if (log.isTraceEnabled()) log.trace("getFileList: adding {}", filename);
-                SshjFile2 file = SshjFile2.listed(sftpClient, fileOrDir, mUri);
-                if (file != null)
-                    files.add(file);
-            }
-            return files;
+            return SshjUtils.reading(mUri, this::list);
         } catch (IOException ioe) {
             caughtException(ioe, "SshjRawLister:getFileList", "IOException for " + mUri);
             SshjUtils.failed(mUri, ioe);
@@ -75,6 +63,21 @@ public class SshjRawLister extends RawLister {
             //SshjUtils.disconnectSshClient(mUri);
             throw t;
         }
+    }
+
+    private ArrayList<MetaFile2> list() throws AuthenticationException, IOException {
+        var files = new ArrayList<MetaFile2>();
+        SFTPClient sftpClient = SshjUtils.peekInstance().getSFTPClient(mUri);
+        final String filePath = getSftpPath(mUri);
+        List<RemoteResourceInfo> remoteResourceInfos = sftpClient.ls(filePath);
+        for (var fileOrDir : remoteResourceInfos) {
+            final String filename = fileOrDir.getName();
+            if (log.isTraceEnabled()) log.trace("getFileList: adding {}", filename);
+            SshjFile2 file = SshjFile2.listed(sftpClient, fileOrDir, mUri);
+            if (file != null)
+                files.add(file);
+        }
+        return files;
     }
 
 }
