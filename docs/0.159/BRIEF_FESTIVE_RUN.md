@@ -296,10 +296,15 @@ hours, though faults were being found and fixed. So:
 - **Now:** start no new checks. Finish what is mid-way, deletion faults first (R389–R392, R395: #223–#226, #229),
   then conformance, sign **0.161.1** with the usual paperwork, write in `DEEP_AUDIT.md` exactly which checks and
   findings are left, and stop.
-- **The rest of the audit, in a later run, at high thinking** (max only for check 14, the second opinion):
+- **Then carry straight on with the rest of the audit, at high thinking** (owner, 24 Dec, later; max only for
+  check 14, the second opinion):
   1. **One check at a time.** Finish a check (found, fixed, listed) before starting the next; never several open.
+     **Never idle on a test run:** while one runs, start reading for the next check, but the one under test is
+     closed (green, or its failures fixed) before anything else is fixed. At most two checks are ever open: the
+     one under test and the next.
   2. **Progress in plain numbers:** every update and the ledger say faults found, fixed, and in a signed build,
-     plus the check now running and how many are finished. Never "partly done".
+     plus the check now running and how many are finished. Never "partly done". The ledger in `DEEP_AUDIT.md`
+     lists the 21 checks with done / running / not started, kept current at every push.
   3. **Sign in batches:** every 10 to 15 fixes, run conformance and sign a point release (0.161.2, 0.161.3 …) with
      its release notes and What's New entry, so finished work is banked and installable.
 
