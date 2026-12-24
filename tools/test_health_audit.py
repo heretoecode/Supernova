@@ -1,9 +1,11 @@
 """0.161.1: the deep audit's emulator tools, their reckoning and their bad network, without an emulator."""
+import io
 import socket
 import sys
 import threading
 import time
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -47,6 +49,20 @@ class PoorTest(unittest.TestCase):
         diary = '{"event": "stream_reconnect", "result": "ready", "session_id": 7}\nbroken off\n{"event": "key"}'
         self.assertEqual(['{"event": "stream_reconnect", "result": "ready"}'],
                          poor.walking.told(diary, ("stream_", "open_failure")))
+
+    def test_the_whole_diary_is_read_oldest_first(self):
+        packed = io.BytesIO()
+        with zipfile.ZipFile(packed, "w") as report:
+            for name, line in (("events.jsonl", "now"), ("events.jsonl.1", "before\n"), ("events.jsonl.2", "first\n"),
+                               ("playback.jsonl", "not this")):
+                report.writestr(name, line)
+        with zipfile.ZipFile(packed) as report:
+            self.assertEqual("first\nbefore\nnow", poor.walking.pages(report))
+
+    def test_the_players_own_lines_of_the_log(self):
+        ours = "12-24 20:17:53.417 W/com.archos.mediacenter.video.player.Player( 3567): onError: Error: 1,0"
+        androids = "12-24 20:17:53.475 I/PlayerSettingsManager( 1119): getPlayerRepeatMode: no active player"
+        self.assertEqual([ours], poor.said(ours + "\n" + androids + "\nanother app"))
 
     def test_a_film_that_goes_on_moves_in_the_last_half(self):
         playing = [(number, "playing", number, "") for number in range(20)]

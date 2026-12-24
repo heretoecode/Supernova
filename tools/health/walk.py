@@ -279,11 +279,18 @@ def diary(saved):
         saved.write_bytes(remote.app_file("health-report.zip"))
         if zipfile.is_zipfile(saved):
             with zipfile.ZipFile(saved) as report:
-                return report.read("events.jsonl").decode(errors="replace")
+                return pages(report)
         print("  not a report:", saved.read_bytes()[:200], "the app is", remote.alive() or "gone", flush=True)
         saved.unlink()
         time.sleep(5)
     return ""
+
+
+def pages(report):
+    """All of the diary the report holds, oldest first: a full file is set aside as events.jsonl.1, .2 and on."""
+    names = [name for name in report.namelist() if re.fullmatch(r"events\.jsonl(\.\d+)?", name)]
+    names.sort(key=lambda name: -int(name.rpartition(".")[2]) if name[-1].isdigit() else 0)
+    return "\n".join(report.read(name).decode(errors="replace").rstrip("\n") for name in names)
 
 
 def told(diary, kinds):
@@ -403,7 +410,7 @@ def why_empty():
     if not remote.job("report", limit=120).get("saved"):
         return
     with zipfile.ZipFile(io.BytesIO(remote.app_file("health-report.zip"))) as report:
-        lines = report.read("events.jsonl").decode(errors="replace").splitlines()
+        lines = pages(report).splitlines()
     for line in [line for line in lines if "local_import" in line or '"scan_' in line][-40:]:
         print("  ", line[:900], flush=True)
 
