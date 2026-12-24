@@ -7,10 +7,12 @@ import static org.junit.Assert.assertTrue;
 import android.app.Application;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import androidx.preference.PreferenceManager;
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.video.leanback.DeviceFiles;
 import com.archos.mediacenter.video.leanback.RealLibrary;
 import com.archos.mediacenter.video.leanback.ServedFolder;
+import com.archos.mediaprovider.video.NetworkScannerServiceVideo;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediascraper.NfoParser;
 import java.io.File;
@@ -25,9 +27,12 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /** What goes when a video is deleted, and what never does (LIBRARY.md › Delete warnings; 0.161.1, R390, R391). */
 @RunWith(RobolectricTestRunner.class)
@@ -257,6 +262,40 @@ public final class DeleteRunTest
                      delete(true, second).words());
         assertFalse(listed(second));
         assertEquals("something was deleted", "Deleted", delete(true, film, second).words());
+    }
+
+    /** R395: a film was only deleted, and only left the library, once the scan of a whole folder had ended. */
+    @Test public void aRunningScanHoldsNothingUp() throws Exception
+    {
+        PreferenceManager.getDefaultSharedPreferences(app).edit().putBoolean("supernova_onboarding_complete", true)
+            .commit();
+        server.add("Films/Breakwater.mkv");
+        server.hold();
+        NetworkScannerServiceVideo scanner = Robolectric.buildService(NetworkScannerServiceVideo.class).get();
+        Thread scan = new Thread(() -> ReflectionHelpers.callInstanceMethod(
+            scanner, "doScan", ClassParameter.from(Uri.class, Uri.parse(server.at("Films/"))),
+            ClassParameter.from(long.class, 1L)), "scan");
+        scan.start();
+        try (ServedFolder attic = new ServedFolder())
+        {
+            for (int i = 0; i < 400 && server.asked("Films").isEmpty(); i++)
+            {
+                Thread.sleep(50);
+            }
+            assertFalse("the scan waits for its server", server.asked("Films").isEmpty());
+            String film = attic.add("Films/Anchor.mkv");
+            RealLibrary.folders(server.at("Films"), attic.at("Films"));
+            RealLibrary.film(film, "Anchor", 11);
+            assertEquals("Deleted", delete(true, film).words());
+            assertFalse(attic.has("Films/Anchor.mkv"));
+            assertFalse(listed(film));
+            assertTrue("and still does", scan.isAlive());
+        }
+        finally
+        {
+            server.answer();
+            scan.join(20_000);
+        }
     }
 
     /** P4: its server isn't asked: the copy leaves the library, and the notice says why. */

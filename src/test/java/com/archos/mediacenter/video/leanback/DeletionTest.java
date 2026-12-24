@@ -14,6 +14,7 @@ import android.net.Uri;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.TextView;
+import androidx.fragment.app.FragmentActivity;
 import androidx.preference.PreferenceManager;
 import com.archos.environment.ArchosUtils;
 import com.archos.mediacenter.utils.trakt.Trakt;
@@ -80,6 +81,7 @@ public final class DeletionTest
         PreviewLibraryLoader.cached = null;
         Departures.clearForTest();
         RealLibrary.empty();
+        RealLibrary.tellsAsAndroidDoes();
         server = new ServedFolder();
         RealLibrary.folders(server.at("Films"), server.at("TV"), "upnp://4711/1");
         Deletion.trakt = (context, titles) -> {
@@ -132,10 +134,15 @@ public final class DeletionTest
         List<Entry> files = new ArrayList<>();
         for (Video film : films)
         {
-            files.add(new Entry(film, now - files.size() * 60L, 0, "Drama"));
+            Entry file = new Entry(film, now - files.size() * 60L, 0, "Drama");
+            // Nothing looks into the made-up files meanwhile
+            file.measured = true;
+            files.add(file);
         }
         Snapshot library = PreviewLibraryLoader.build(files, new ArrayList<>());
         page = new PeopleScreen("movies", library);
+        // As the app's own main screen says of itself
+        PageInFront.arrived((FragmentActivity) page.activity());
     }
 
     private void details(Video film) throws Exception
@@ -242,7 +249,7 @@ public final class DeletionTest
     {
         movies(film(FILM, "The Far Shore", 101), film(SMALLER, "The Far Shore", 101));
         hold(Review0158Fixture.byDescription(page.pages, "The Far Shore"), "Delete file");
-        page.press("file:The Far Shore 1080p.mkv");
+        page.press("delete.file:The Far Shore 1080p.mkv");
         page.press("delete.confirm");
         assertNotNull(Review0158Fixture.byDescription(page.pages, "The Far Shore"));
         waitForNotice("Deleted");
@@ -281,11 +288,13 @@ public final class DeletionTest
         film(SMALLER, "The Far Shore", 101);
         details(film);
         fromMore("Delete file");
-        page.press("file:The Far Shore 1080p.mkv");
+        page.press("delete.file:The Far Shore 1080p.mkv");
         page.press("delete.confirm");
         waitForNotice("Deleted");
-        page.pass(1000);
-        assertFalse("it goes on with the other", page.activity().isFinishing());
+        page.waitFor(() -> page.text("The Far Shore 1080p.mkv") != null);
+        assertNull("it goes on with the other", page.text("The Far Shore 2160p.mkv"));
+        assertFalse(page.activity().isFinishing());
+        assertEquals("action:More", page.focused());
         fromMore("Delete file");
         assertEquals("The Far Shore 1080p.mkv", says("delete.name"));
         page.press("delete.confirm");
@@ -326,6 +335,7 @@ public final class DeletionTest
         assertFalse(page.activity().isFinishing());
         page.close();
         page = first;
+        page.paused(false);
     }
 
     // A show's episodes
@@ -409,6 +419,7 @@ public final class DeletionTest
     public void whileItLooksThePageSaysSo() throws Exception
     {
         Video first = episode(1, 1);
+        episode(2, 1);
         show(first);
         server.hold();
         page.row("season-card").requestFocus();
