@@ -86,6 +86,23 @@ public class Preview41ProgressTest {
         assertFalse("a reset season starts afresh", PreviewSeriesJourney.select(context, unseen).started);
     }
 
+    /** 0.161.1: with its file gone the show left Continue Watching, and Play began at its first episode again. */
+    @Test
+    public void whenTheBegunEpisodeHasGoneTheNextOneIsUp() {
+        VideoDbInfo info = new VideoDbInfo();
+        info.id = 3;
+        info.isShow = true;
+        info.scraperShowId = "7";
+        info.scraperSeasonNr = 1;
+        info.scraperEpisodeNr = 3;
+        info.duration = 1800000;
+        info.lastTimePlayed = 30;
+        PreviewSeriesJourney.record(context, info, false, 600000);
+        Entry first = episode(1, 0, false, 0), begun = episode(3, 600000, false, 30), next = episode(4, 0, false, 0);
+        assertSame(begun, PreviewSeriesJourney.select(context, Arrays.asList(first, begun, next)).episode);
+        assertSame(next, PreviewSeriesJourney.select(context, Arrays.asList(first, next)).episode);
+    }
+
     @Test
     public void thresholdHasCentralBounds() {
         assertEquals(60000, PreviewSeriesJourney.meaningfulViewMs(100000));

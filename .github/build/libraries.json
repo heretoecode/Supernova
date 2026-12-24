@@ -14,7 +14,7 @@
       "name": "FileCoreLibrary",
       "repository": "https://github.com/heretoecode/Supernova",
       "branch": "library/filecore",
-      "commit": "af5ac1a55913a1c74553a99840702bfe139be83e",
+      "commit": "a269dc1f156871ee18437334db385e703f852c25",
       "engine_commit": "08d5f8e9133fc1a26dab2c682d7f90ab3e2fff08",
       "engine_source": ["jni"],
       "nova": "https://github.com/nova-video-player/aos-FileCoreLibrary",

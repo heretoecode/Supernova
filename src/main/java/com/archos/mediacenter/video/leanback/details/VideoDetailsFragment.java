@@ -1311,6 +1311,8 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         if (mVideoList.isEmpty())
             return false;
         mVideo = PreviewVariants.choose(requireContext(), mVideoList);
+        // Another file: the page is filled anew, not compared with itself
+        giveOldVideo = false;
         LoaderManager.getInstance(this).restartLoader(1, null, this);
         return true;
     }

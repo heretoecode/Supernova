@@ -1,7 +1,9 @@
 package com.archos.mediacenter.video.leanback;
 
+import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.database.ContentObserver;
 import android.database.Cursor;
 import android.net.Uri;
 
@@ -10,6 +12,7 @@ import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.browser.adapters.mappers.VideoCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.data.LibraryRows;
+import com.archos.mediaprovider.video.ScraperStore;
 import com.archos.mediaprovider.video.VideoProvider;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediascraper.BaseTags;
@@ -41,6 +44,24 @@ public final class RealLibrary
     {
         Robolectric.setupContentProvider(VideoProvider.class, VideoStore.AUTHORITY);
         app().getContentResolver().delete(FILES, null, null);
+    }
+
+    /**
+     * Android passes "the library has changed" on to those who listen to its videos, films or shows; Robolectric
+     * doesn't. From here on it does, for this test.
+     */
+    public static void tellsAsAndroidDoes()
+    {
+        ContentResolver library = app().getContentResolver();
+        library.registerContentObserver(VideoStore.ALL_CONTENT_URI, false, new ContentObserver(null)
+        {
+            @Override
+            public void onChange(boolean selfChange)
+            {
+                library.notifyChange(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, null);
+                library.notifyChange(ScraperStore.Show.URI.ALL, null);
+            }
+        });
     }
 
     /** The folders chosen for the library: the app itself (not a test's plain one) shows only what is in them. */
