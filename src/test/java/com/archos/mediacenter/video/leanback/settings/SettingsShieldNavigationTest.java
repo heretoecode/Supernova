@@ -173,7 +173,8 @@ public class SettingsShieldNavigationTest {
      */
     @Test
     public void backupShortcutLandsOnTheNewBackupRows() {
-        assertTrue(PreviewSettings.enterBackup(settings));
+        settings.workspace.open(5, "Backup");
+        settings.workspace.enter();
         settle();
         for (String key : new String[] {"supernova_backup_what", "supernova_backup_auto", "supernova_backups_folder",
                                         "supernova_backup_now", "supernova_restore"})

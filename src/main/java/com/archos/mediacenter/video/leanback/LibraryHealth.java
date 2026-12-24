@@ -127,7 +127,7 @@ public final class LibraryHealth
             {
                 Video video = (Video)entry.media;
                 if ((video instanceof Movie || video instanceof Episode) &&
-                    (video.getPosterUri() == null || LibraryHealthActivity.plot(video).trim().isEmpty()))
+                    (video.getPosterUri() == null || plot(video).trim().isEmpty()))
                     return true;
             }
         return false;
@@ -181,7 +181,7 @@ public final class LibraryHealth
                         indexed.put(video.getId(), video.getName());
                         if (!scanning &&
                             (!(video instanceof Movie || video instanceof Episode) || video.getPosterUri() == null ||
-                             LibraryHealthActivity.plot(video).trim().isEmpty()))
+                             plot(video).trim().isEmpty()))
                         {
                             incomplete.add(video.getId());
                         }
@@ -206,5 +206,11 @@ public final class LibraryHealth
 
     private LibraryHealth()
     {
+    }
+
+    private static String plot(Video video)
+    {
+        String plot = video.getDescriptionBody();
+        return plot == null ? "" : plot;
     }
 }

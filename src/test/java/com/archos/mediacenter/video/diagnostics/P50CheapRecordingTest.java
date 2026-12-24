@@ -74,22 +74,4 @@ public class P50CheapRecordingTest
                                          "Bearer abcdef", "two words", "line\nbreak", "caf\u00e9"})
             assertFalse(text, DiagnosticRedactor.plain(text));
     }
-
-    @Test
-    public void whatAnEventCostsTheScreen()
-    {
-        Application app = RuntimeEnvironment.getApplication();
-        Diagnostics.install(app);
-        Diagnostics.setEnabled(app, true);
-        int events = 4000;
-        long started = 0;
-        for (int i = -events; i < events; i++)
-        {
-            if (i == 0)
-                started = System.nanoTime();
-            Diagnostics.event("made_up_step", "screen", "home", "row", "continue", "style", "ROW", "outcome", "shown",
-                              "source_type", "local", "ms", i);
-        }
-        System.out.println("P50 cost of one event: " + (System.nanoTime() - started) / events / 1000f + " µs");
-    }
 }

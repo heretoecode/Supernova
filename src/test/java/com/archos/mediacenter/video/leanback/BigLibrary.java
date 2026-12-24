@@ -91,9 +91,9 @@ public final class BigLibrary
         double best = Double.MAX_VALUE;
         for (int turn = 0; turn < 5; turn++)
         {
-            long began = System.nanoTime();
+            long began = WorkDone.nanos();
             work.run();
-            best = Math.min(best, (System.nanoTime() - began) / 1e6);
+            best = Math.min(best, (WorkDone.nanos() - began) / 1e6);
         }
         System.out.println("SPEED " + what + ": " + Math.round(best * 100) / 100.0 + " ms");
         return best;

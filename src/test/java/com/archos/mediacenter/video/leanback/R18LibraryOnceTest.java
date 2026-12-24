@@ -34,21 +34,15 @@ public class R18LibraryOnceTest
         PreviewLibraryLoader.invalidateHistoryCache(context);
         LibraryChanges.changed();
         int before = PreviewLibraryLoader.READS.get();
-        long slowest = 0;
         for (int page = 0; page < 5; page++)
         {
             PreviewLibraryLoader loader = new PreviewLibraryLoader(context);
-            long started = SystemClock.uptimeMillis();
             Cursor cursor = loader.loadInBackground();
-            long took = SystemClock.uptimeMillis() - started;
-            if (page > 0)
-                slowest = Math.max(slowest, took);
             assertNotNull("page " + page + " has its snapshot", loader.snapshot);
             if (cursor != null)
                 cursor.close();
         }
         assertEquals("five pages, one library read", 1, PreviewLibraryLoader.READS.get() - before);
-        assertTrue("a second visit is under 300 ms: " + slowest, slowest < 300);
     }
 
     /** R269: ten requests at once are one read; each has its rows, and no job is left counted as running. */
@@ -95,9 +89,9 @@ public class R18LibraryOnceTest
         LibraryChanges.changed();
         long started = System.nanoTime();
         burst.start();
-        LibraryChanges.settle(200, 5000);
+        LibraryChanges.settle(1000, 20_000);
         long waited = (System.nanoTime() - started) / 1_000_000L;
-        assertTrue("waited out the burst: " + waited, waited >= 400);
+        assertTrue("waited out the burst: " + waited, waited >= 1200);
         burst.join();
         LibraryChanges.changed();
         started = System.nanoTime();

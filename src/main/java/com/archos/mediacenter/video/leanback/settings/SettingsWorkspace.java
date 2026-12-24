@@ -16,7 +16,6 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.*;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreenRowsPanel;
-import com.archos.mediacenter.video.foundation.FoundationAboutWorkspace;
 import com.archos.mediacenter.video.player.SegmentSkippingPolicy;
 import java.util.*;
 
@@ -26,7 +25,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         java.util.concurrent.Executors.newSingleThreadExecutor();
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
     private final VideoSettingsFragment.PrefsFragment fragment;
-    private final BackupSettingsController backup;
     private final SettingsRegistry registry;
     private final SharedPreferences prefs;
     private final FrameLayout stage;
@@ -36,10 +34,8 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     private final List<TextView> railButtons = new ArrayList<>();
     private LinearLayout body, rail, right;
     private ScrollView rightScroll;
-    private FoundationAboutWorkspace about;
     /** Stage 5 (SETTINGS.md): the approved About page; the older About workspace is no longer opened. */
     private SettingsAboutPage aboutPage;
-    private final java.util.Map<String, Integer> aboutSelections = new java.util.HashMap<>();
     private RecyclerView.Adapter<?> observed;
     private int category = -1;
     /** How many backups the folder holds, from its last count; -1 until the first one. */
@@ -68,10 +64,9 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         }
     };
 
-    SettingsWorkspace(VideoSettingsFragment.PrefsFragment fragment, BackupSettingsController backup, Bundle state) {
+    SettingsWorkspace(VideoSettingsFragment.PrefsFragment fragment, Bundle state) {
         super(fragment.requireContext());
         this.fragment = fragment;
-        this.backup = backup;
         registry = new SettingsRegistry(getContext());
         prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
         setTag("settings.workspace");
@@ -234,17 +229,11 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     static final String TRAKT_PAGE = "Trakt account";
 
     private boolean special() {
-        return category == 7 || section.equals("Backup & restore") || section.equals("OpenSubtitles")
+        return category == 7 || section.equals("OpenSubtitles")
             || section.equals(TRAKT_PAGE) || section.equals(ADD_NAME_PAGE);
     }
 
     private void clearPage() {
-        if (backup.isVisible())
-            backup.hide();
-        if (about != null) {
-            about.hide();
-            about = null;
-        }
         bindings.clear();
         railButtons.clear();
         stage.removeAllViews();
@@ -381,12 +370,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
 
     private void select(String name) {
         remember();
-        if (backup.isVisible())
-            backup.hide();
-        if (about != null) {
-            about.hide();
-            about = null;
-        }
         section = name;
         subtitlesPage = null;
         addNamePage = null;
@@ -407,26 +390,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         if (category == 7) {
             aboutPage = new SettingsAboutPage(getContext());
             right.addView(aboutPage, new LayoutParams(-1, -1));
-            return;
-        }
-        if (category == 7) {
-            LinearLayout shadowRail = new LinearLayout(getContext()), host = new LinearLayout(getContext());
-            right.addView(host, new LayoutParams(-1, -1));
-            about = new FoundationAboutWorkspace(getContext(), host, new View(getContext()), new View(getContext()),
-                                                 shadowRail);
-            about.useSelections(aboutSelections);
-            about.useSingleContent(() -> selectedRail().requestFocus());
-            TextView parent = text("App information", 18);
-            shadowRail.addView(parent);
-            about.show(parent);
-            int position = registry.sections(7).indexOf(section);
-            if (position > 0)
-                about.openSection(position - 1);
-            return;
-        }
-        if (section.equals("Backup & restore")) {
-            backup.attachTwoColumn(right);
-            backup.show(selectedRail());
             return;
         }
         rightScroll = new ScrollView(getContext());
@@ -506,7 +469,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "Service integrations": return "integrations";
             case "Trakt": return "trakt";
             case "OpenSubtitles": return "sub";
-            case "Backup & restore": return "save";
             case "Backup": return "save";
             case "Screensaver": return "picture";
             case "Diagnostics": return "health";
@@ -568,7 +530,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         List<Object> items = new ArrayList<>();
         List<SettingsRegistry.Entry> candidates = new ArrayList<>();
         for (String s : shownSections) {
-            boolean link = s.equals("Backup & restore") || s.equals("OpenSubtitles");
+            boolean link = s.equals("OpenSubtitles");
             List<SettingsRegistry.Entry> found = new ArrayList<>();
             // The page sheet has no master switches for services: only "Look up skip times online" stays, and with
             // it off the skipping choices hide while the switch itself stays, so it can be turned back on.
@@ -813,8 +775,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
 
     /** A row that opens a view of its own (Backup, OpenSubtitles): its name, a plain second line and ›. */
     private View linkRow(String name) {
-        boolean backupRow = name.equals("Backup & restore");
-        TextView row = text((backupRow ? "Back up and restore" : "OpenSubtitles") + "   ›", 14);
+        TextView row = text("OpenSubtitles   ›", 14);
         row.setTag("settings.link." + name);
         row.setFocusable(true);
         row.setFocusableInTouchMode(true);
@@ -1250,14 +1211,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     }
 
     void enter() {
-        if (backup.isVisible()) {
-            backup.enter();
-            return;
-        }
-        if (about != null) {
-            about.enterContent();
-            return;
-        }
         if (aboutPage != null && aboutPage.enter())
             return;
         if (subtitlesPage != null && subtitlesPage.enter())
@@ -1276,10 +1229,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     boolean back() {
         if (category < 0)
             return false;
-        if (backup.isVisible() && backup.hasOperation())
-            return backup.back();
-        if (about != null && about.handleBack())
-            return true;
         // P120: Back in About's right column goes to its left row (from a licence's text, to the list first).
         if (aboutPage != null && aboutPage.handleBack())
             return true;
@@ -1323,15 +1272,11 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             event.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT && right.hasFocus() && !(findFocus() instanceof Row)
             && !(subtitlesPage != null && subtitlesPage.handleLeft())
             && !(addNamePage != null && addNamePage.handleLeft())) {
-            if (about != null && about.handleBack())
-                return true;
             if (aboutPage != null && aboutPage.handleLeft())
                 return true;
             selectedRail().requestFocus();
             return true;
         }
-        if (backup.isVisible() && backup.navigation(event))
-            return true;
         return super.dispatchKeyEvent(event);
     }
 
