@@ -8,7 +8,36 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 - **103 faults found**, each with its own issue (R301 to R404, bar R326, which 0.160.6 already had).
 - **38 fixed in 0.161**, **64 fixed in 0.161.1**, 1 not built (R378, #212: a piece of design work).
 - **5 of 21 checks finished:** 6, 9, 10, 17 and 20.
-- No check is running. The next run takes them **one at a time, in the order below**.
+- **Running: check 2** (reading, while 0.161.1 is tested). The rest follow **one at a time, in the order below**.
+
+## The 21 checks
+
+"Not started" means not started again since the change of plan of 24 Dec: most have already given faults, all in the count
+above, and what each still needs is under "Left".
+
+| Check | What | |
+| --- | --- | --- |
+| 1 | Scope | not started |
+| 2 | Bug hunt | running |
+| 3 | Memory and leaks | not started |
+| 4 | Speed | not started |
+| 5 | Simplify | not started |
+| 6 | Security and privacy | done |
+| 7 | Soak | not started |
+| 8 | Big library | not started |
+| 9 | Upgrade | done |
+| 10 | Clock and calendar | done |
+| 11 | Disk use over time | not started |
+| 12 | No network at all | not started |
+| 13 | Odd names | not started |
+| 14 | Second opinion | not started |
+| 15 | Pulled out from under it | not started |
+| 16 | A poor connection | not started |
+| 17 | TV and amplifier | done |
+| 18 | Remote walk | not started |
+| 19 | Sitting idle | not started |
+| 20 | Sheets against code | done |
+| 21 | Libraries and tests | not started |
 
 ## Audited
 
@@ -29,14 +58,14 @@ second pair of eyes yet: it belongs to check 14 and to a delta row.
 
 ## Left, in this order
 
-**First, one suspicion that touches files beside a film (check 2).** When a title goes, the scanner deletes the local
+**2 Bug hunt, first: one suspicion that touches files beside a film.** When a title goes, the scanner deletes the local
 picture files named in the library's own columns (`VideoStoreImportService.processDeleteFileAndVobCallback`, table
 `delete_files`). To check: can a picture of the owner's own beside a film (`poster.jpg` read through an .nfo) ever stand in
 those columns, or only the app's own copies? Not looked at yet; it is as NOVA wrote it.
 
 1. **13 Odd names.** Descriptions, pictures and resume notes beside a film whose name holds `#`, `?` or a lone `%`
    (`NfoParser`, `LocalImages`, `XmlDb`, `SubtitleManager:295`): one test in MediaLib.
-2. **2 Bug hunt.** The suspicion above; UPnP's list of waiting requests is changed from three threads without a lock
+2. **2 Bug hunt, the rest.** UPnP's list of waiting requests is changed from three threads without a lock
    (`UpnpServiceManager`); Fix match on a show from its own page ends in "This show is no longer in the library" when its
    number changes; a title put back in the library another way stays missing until a restart; Undo after removing a show
    also brings back episodes removed earlier; a stream left open in `OnboardingRestore.open`.
