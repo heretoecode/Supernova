@@ -15,6 +15,7 @@
       "## 0.161.1 (24 Dec 2026): what the deep audit found",
       "### Files",
       "Deleting a video takes only that video and what is its own: never another title's files or subtitles, or a folder",
+      "Your own poster.jpg beside a video stays when you open Fix match",
       "A file is deleted at once, also while a scan runs; one that can't be stays, and the notice says why",
       "The empty folder goes too, where the connection can do it, and never a library folder itself",
       "A server that is switched off no longer counts as a wrong password, and SFTP links are followed",

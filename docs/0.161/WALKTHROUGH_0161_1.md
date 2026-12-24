@@ -11,7 +11,8 @@ Deleting first. Then what the tests could not prove, then page by page. 0.161's 
 4. **While a scan runs:** the file goes at once. (#229)
 5. **The last film in its own folder,** on a drive and on your server: the empty folder goes too, unless you switch that off;
    a library folder never goes. (#230)
-6. **On Details:** hold OK on episode 3 › Delete episode file › "Also delete" steps through the earlier ones. (#232)
+6. **Your own `poster.jpg` beside a video on a drive,** with an `.nfo`: open Fix match; the picture stays. (#239)
+7. **On Details:** hold OK on episode 3 › Delete episode file › "Also delete" steps through the earlier ones. (#232)
 
 ## First: what the tests could not prove
 1. A film pressed on the Shield's own home screen opens its page. (#211)

@@ -2,14 +2,15 @@
 
 ## 0.161.1 (code 1620) — in development
 
-64 faults fixed, the five deleting ones first. Proof in `DONE_CHECKLIST.md` › section 9; judgement calls in
+65 faults fixed, the ones that could cost you a file first. Proof in `DONE_CHECKLIST.md` › section 9; judgement calls in
 `JUDGEMENT_CALLS_0161_1.md`; what to look at in `WALKTHROUGH_0161_1.md`; what is left of the audit in
 `docs/0.160/DEEP_AUDIT.md`.
 
 **Deleting**
 - Only the show's own episodes are ever offered (R389), only a video's own subtitles go with it (R390), and a name with
   `#`, `?` or `*` in it takes nothing else with it (R391, R392)
-- It never waits for a scan (R395). The empty folder goes too, on a server as well, and never a library folder (R396)
+- Fix match no longer deletes your own `poster.jpg` beside a video on this device or a drive (R405)
+- Deleting never waits for a scan (R395). The empty folder goes too, on a server as well, and never a library folder (R396)
 - Clean Up clears what it says and no more (R397); the warning on Details reads as approved, with the earlier episodes
   (R398); what the app says afterwards is what happened (R399); a deleted episode hands on to the next one (R400)
 
