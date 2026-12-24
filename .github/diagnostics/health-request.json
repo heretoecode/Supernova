@@ -1,8 +1,10 @@
 {
-  "request": 31,
-  "note": "every row pressed, and what stops a backup on the emulator",
+  "request": 32,
+  "note": "a poor connection, pulled out from under it, every row: what stopped it, and the fixes since",
   "checks": [
-    "big"
+    "poor",
+    "cuts",
+    "explore"
   ],
   "gpus": [
     "swangle_indirect"
