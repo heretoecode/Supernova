@@ -311,8 +311,8 @@ public class SshjUtils {
     }
 
     public static boolean isSSHjEnabled() {
-        if (log.isTraceEnabled()) log.trace("isSSHjEnabled={}", PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_sshj", false));
-        return PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_sshj", false);
+        if (log.isTraceEnabled()) log.trace("isSSHjEnabled={}", PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_sshj", true));
+        return PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_sshj", true);
     }
 
 }

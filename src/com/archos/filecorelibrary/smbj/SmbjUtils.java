@@ -423,8 +423,8 @@ public class SmbjUtils {
             log.error("isSMBjEnabled: mContext is null! Returning false");
             return false;
         }
-        if (log.isTraceEnabled()) log.trace("isSMBjEnabled={}", PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_smbj", false));
-        return PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_smbj", false);
+        if (log.isTraceEnabled()) log.trace("isSMBjEnabled={}", PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_smbj", true));
+        return PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean("pref_smbj", true);
     }
 
     /**
