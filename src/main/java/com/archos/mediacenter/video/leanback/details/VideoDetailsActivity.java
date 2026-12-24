@@ -14,15 +14,11 @@
 
 package com.archos.mediacenter.video.leanback.details;
 
-import android.graphics.Bitmap;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.transition.Slide;
 import android.view.Gravity;
 import android.view.KeyEvent;
-import android.view.View;
 import android.view.Window;
-import android.widget.ImageView;
 import androidx.fragment.app.Fragment;
 
 import com.archos.mediacenter.video.R;
@@ -30,34 +26,18 @@ import com.archos.mediacenter.video.leanback.Deletion;
 import com.archos.mediacenter.video.leanback.LeanbackActivity;
 import com.archos.mediacenter.video.leanback.PageBack;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Set;
 
 /** Hosts the video Details page and handles playback navigation. */
 public class VideoDetailsActivity extends LeanbackActivity implements Deletion.TitlePage {
 
-    private static final Logger log = LoggerFactory.getLogger(VideoDetailsActivity.class);
-
-    public static final String SHARED_ELEMENT_NAME = "hero";
     public static final String SLIDE_TRANSITION_EXTRA = "slide_transition";
     public static final String SLIDE_DIRECTION_EXTRA = "slide_direction";
-
-    private void traceDetails(String event) {
-        if (!log.isDebugEnabled()) return;
-        long launchUptimeMs = getIntent().getLongExtra(
-                VideoDetailsFragment.EXTRA_DETAILS_LAUNCH_UPTIME_MS, -1);
-        String elapsed = launchUptimeMs >= 0
-                ? String.valueOf(SystemClock.elapsedRealtime() - launchUptimeMs)
-                : "n/a";
-        log.debug("details timing: event={}, sinceTapMs={}", event, elapsed);
-    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        traceDetails("activity-onCreate");
 
         // Lollipop only :-(
         getWindow().requestFeature(Window.FEATURE_ACTIVITY_TRANSITIONS);
@@ -76,28 +56,6 @@ public class VideoDetailsActivity extends LeanbackActivity implements Deletion.T
             VideoDetailsFragment page = page();
             return page != null && page.back();
         });
-
-        ImageView backdropView = findViewById(R.id.details_backdrop);
-        if (backdropView != null) {
-            long launchUptimeMs = getIntent().getLongExtra(VideoDetailsFragment.EXTRA_DETAILS_LAUNCH_UPTIME_MS, -1);
-            if (launchUptimeMs != -1) {
-                VideoDetailsTransitionBackdropCache.Entry entry = VideoDetailsTransitionBackdropCache.takeEntry(launchUptimeMs);
-                if (entry != null) {
-                    Bitmap transitionBackdrop = entry.getBitmap();
-                    if (transitionBackdrop != null && !transitionBackdrop.isRecycled()) {
-                        backdropView.setImageBitmap(transitionBackdrop);
-                        backdropView.setVisibility(View.VISIBLE);
-                        backdropView.setAlpha(1.0f);
-                    }
-                    if (entry.file != null) {
-                        Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.main_browse_fragment);
-                        if (fragment instanceof VideoDetailsFragment) {
-                            ((VideoDetailsFragment) fragment).setCurrentlyDisplayedBackdropFile(entry.file);
-                        }
-                    }
-                }
-            }
-        }
     }
 
     private VideoDetailsFragment page() {
@@ -109,19 +67,6 @@ public class VideoDetailsActivity extends LeanbackActivity implements Deletion.T
     public boolean goesWith(Set<Long> files) {
         VideoDetailsFragment page = page();
         return page != null && page.goesWith(files);
-    }
-
-    @Override
-    public void onPause(){
-        traceDetails("activity-onPause");
-        super.onPause();
-
-    }
-    @Override
-    public void onResume(){
-        super.onResume();
-        traceDetails("activity-onResume");
-
     }
 
     @Override

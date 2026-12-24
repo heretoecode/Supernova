@@ -18,7 +18,6 @@ import android.content.Context;
 import android.view.Gravity;
 import android.widget.FrameLayout;
 import androidx.leanback.app.BrowseSupportFragment;
-import androidx.leanback.app.DetailsSupportFragment;
 import androidx.leanback.app.GuidedStepSupportFragment;
 import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
@@ -94,8 +93,6 @@ public class Overlay {
     private static int novaFrame(Fragment fragment) {
         if (fragment instanceof BrowseSupportFragment)
             return R.id.browse_frame;
-        if (fragment instanceof DetailsSupportFragment)
-            return R.id.details_fragment_root;
         if (fragment instanceof GuidedStepSupportFragment)
             return R.id.guidedstep_background_view_root;
         throw new IllegalStateException("Overlay is not compatible with this fragment: " + fragment);
