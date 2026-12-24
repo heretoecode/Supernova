@@ -12,6 +12,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.preference.PreferenceManager;
@@ -138,6 +139,32 @@ public final class ShowPageTest
         started = Robolectric.buildActivity(activity, intent);
         page = new PeopleScreen(started.setup().visible());
         page.waitFor(() -> page.find(episode(card)) != null);
+    }
+
+    /** R436: NOVA's own Details page used to be built behind the one you see, at every opening. */
+    @Test
+    public void aTitleIsOnePageWithNothingBuiltBehindIt() throws Exception
+    {
+        title(FIRST);
+        page.waitFor(() -> page.find("section:Episodes") != null);
+        List<String> behind = new ArrayList<>();
+        ofLeanback(started.get().findViewById(android.R.id.content), behind);
+        assertEquals(Collections.emptyList(), behind);
+    }
+
+    private static void ofLeanback(View view, List<String> found)
+    {
+        if (view.getClass().getName().startsWith("androidx.leanback."))
+        {
+            found.add(view.getClass().getSimpleName());
+        }
+        if (view instanceof ViewGroup)
+        {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
+            {
+                ofLeanback(((ViewGroup) view).getChildAt(i), found);
+            }
+        }
     }
 
     /** Android ended the page to have its memory, and makes it again from what it had written down. */

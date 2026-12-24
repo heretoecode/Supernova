@@ -93,7 +93,6 @@
 
     <!-- Debug: Did not manage to access the file -->
     <logger name="com.archos.mediacenter.video.leanback.details.VideoDetailsFragment" level="DEBUG"/>
-    <logger name="com.archos.mediacenter.video.leanback.details.FileDetailsRowPresenter" level="INFO"/>
     <logger name="com.archos.mediacenter.video.leanback.overlay.ScannerAndScraperProgress" level="INFO"/>
     <logger name="com.archos.mediacenter.video.leanback.overlay.Overlay" level="INFO"/>
 

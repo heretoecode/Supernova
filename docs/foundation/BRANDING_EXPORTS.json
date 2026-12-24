@@ -55,22 +55,6 @@
       ],
       "mode": "RGB"
     },
-    "res/drawable-nodpi/foundation_ring.png": {
-      "sha256": "2f53abb60e1ebcc19eb7296cf64f4284b58127f622fdebf83b22d37ad13f48aa",
-      "size": [
-        1269,
-        1240
-      ],
-      "mode": "RGBA"
-    },
-    "res/drawable-nodpi/foundation_space_black.png": {
-      "sha256": "09c25a2f1a4419f0ed0c73a1b0f664d3936ee93b12d69a9e18a960fd786c96d4",
-      "size": [
-        3840,
-        2160
-      ],
-      "mode": "RGB"
-    },
     "res/drawable-nodpi/foundation_splash_image.png": {
       "sha256": "b4c2be5fd0cf294ef6da15fbc35890cb8aebf9d225714f450f852e8143c27a74",
       "size": [
