@@ -310,10 +310,21 @@ public final class LibraryRows
     /** The videos directly in a folder, as the database names it. */
     public static LibraryRead inFolder(String path)
     {
+        return directlyIn(path, visible());
+    }
+
+    /** The same with the hidden ones: for telling whether the library knows a file, never for showing. */
+    public static LibraryRead everyFileIn(String path, String... more)
+    {
+        return directlyIn(path, "1", more);
+    }
+
+    private static LibraryRead directlyIn(String path, String which, String... more)
+    {
         String folder = folderPath(path);
-        String selection = visible() + " AND " + VideoColumns.DATA + " NOT LIKE ? AND " + VideoColumns.DATA
+        String selection = which + " AND " + VideoColumns.DATA + " NOT LIKE ? AND " + VideoColumns.DATA
             + " LIKE ?" + UNDER;
-        return new LibraryRead(VIDEO, selection,
+        return new LibraryRead(with(VIDEO, more), selection,
                                new String[] {folder + "%/%", folder + "%.%", folder, folder + LAST}, null);
     }
 

@@ -180,6 +180,12 @@ public final class ViewingHistory
                         v.getFilePath());
     }
 
+    private static String identity(VideoDbInfo info)
+    {
+        return identity(info.isShow, info.isShow ? info.scraperShowId : info.scraperMovieId, info.scraperSeasonNr,
+                        info.scraperEpisodeNr, info.uri == null ? null : info.uri.toString());
+    }
+
     public static final class Record implements Serializable
     {
         public final boolean completed, started;
@@ -490,8 +496,7 @@ public final class ViewingHistory
         if (PrivateMode.isActive())
             return;
         Context app = c.getApplicationContext();
-        String key = identity(info.isShow, info.isShow ? info.scraperShowId : info.scraperMovieId, info.scraperSeasonNr,
-                              info.scraperEpisodeNr, info.uri == null ? null : info.uri.toString());
+        String key = identity(info);
         int position = !tracking(c) && complete ? 0 : info.resume, duration = info.duration;
         long played = Math.max(0, info.lastTimePlayed);
         boolean track = tracking(c), resume = resumeEnabled(c);
@@ -600,27 +605,10 @@ public final class ViewingHistory
                         watchedUris.add(info.uri);
                     if (privateMode)
                         continue;
-                    String key = identity(info.isShow, info.isShow ? info.scraperShowId : info.scraperMovieId,
-                                          info.scraperSeasonNr, info.scraperEpisodeNr,
-                                          info.uri == null ? null : info.uri.toString());
+                    String key = identity(info);
                     if (key == null)
                         continue;
-                    synchronized (LOCK)
-                    {
-                        try (Store helper = new Store(app, viewer.id))
-                        {
-                            ContentValues record = new ContentValues();
-                            record.put("identity", key);
-                            record.put("completed", complete);
-                            record.put("started", complete);
-                            record.put("position", complete ? -2 : 0);
-                            record.put("duration", Math.max(0, info.duration));
-                            record.put("played", complete ? System.currentTimeMillis() / 1000L : 0);
-                            record.put("completed_at", complete ? System.currentTimeMillis() / 1000L : 0);
-                            helper.getWritableDatabase().insertWithOnConflict("history", null, record,
-                                                                              SQLiteDatabase.CONFLICT_REPLACE);
-                        }
-                    }
+                    mark(app, viewer.id, key, complete, info.duration);
                     if (complete)
                     {
                         files.add(info.id);
@@ -643,6 +631,28 @@ public final class ViewingHistory
                 com.archos.mediacenter.video.player.SeekThumbnails.markWatched(app, watchedUris);
             }
         });
+    }
+
+    /** Watched just now, or never: whatever was known of it before. */
+    private static void mark(Context app, long viewer, String key, boolean watched, int duration)
+    {
+        long now = watched ? System.currentTimeMillis() / 1000L : 0;
+        ContentValues record = new ContentValues();
+        record.put("identity", key);
+        record.put("completed", watched);
+        record.put("started", watched);
+        record.put("position", watched ? -2 : 0);
+        record.put("duration", Math.max(0, duration));
+        record.put("played", now);
+        record.put("completed_at", now);
+        synchronized (LOCK)
+        {
+            try (Store helper = new Store(app, viewer))
+            {
+                helper.getWritableDatabase().insertWithOnConflict("history", null, record,
+                                                                  SQLiteDatabase.CONFLICT_REPLACE);
+            }
+        }
     }
 
     /** Legacy inventory cannot overwrite a write committed after its initial history snapshot. */
@@ -744,6 +754,57 @@ public final class ViewingHistory
         return read(c);
     }
 
+    private static final String FILM = "_id IN (SELECT video_id FROM movie WHERE m_online_id=?)";
+    private static final String EPISODE = "_id IN (SELECT video_id FROM episode WHERE season_episode=? AND"
+        + " number_episode=? AND show_episode IN (SELECT _id FROM show WHERE s_online_id=?))";
+
+    /** The library's own rows: the files that {@code where} finds, or all of them. */
+    private static void forgetIn(Context app, String where, String... which)
+    {
+        ContentValues never = new ContentValues();
+        never.put(VideoStore.Video.VideoColumns.ARCHOS_TRAKT_SEEN, 0);
+        never.put(VideoStore.Video.VideoColumns.ARCHOS_LAST_TIME_PLAYED, 0);
+        never.put(VideoStore.Video.VideoColumns.BOOKMARK, 0);
+        never.put(VideoStore.Video.VideoColumns.ARCHOS_TRAKT_RESUME, 0);
+        app.getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, never, where,
+                                        where == null ? null : which);
+    }
+
+    /**
+     * These titles alone, here only: Clean Up as their files are deleted (LIBRARY.md). A copy that stays counts as
+     * not watched either.
+     *
+     * @param titles as the library knew them while their files were still in it
+     * @param whole nothing is left of the show they were episodes of, so there is nowhere to go on from
+     */
+    public static void clear(Context c, List<VideoDbInfo> titles, boolean whole)
+    {
+        Context app = c.getApplicationContext();
+        long viewer = Viewer.id(app);
+        WRITER.execute(() -> {
+            try
+            {
+                for (VideoDbInfo title : titles)
+                {
+                    String key = identity(title);
+                    if (key != null)
+                        mark(app, viewer, key, false, title.duration);
+                    if (key != null && key.startsWith("tmdb:movie:"))
+                        forgetIn(app, FILM, title.scraperMovieId);
+                    else if (key != null && key.startsWith("tmdb:tv:"))
+                        forgetIn(app, EPISODE, Integer.toString(title.scraperSeasonNr),
+                                 Integer.toString(title.scraperEpisodeNr), title.scraperShowId);
+                    PreviewSeriesJourney.reset(app, title, !whole);
+                }
+                notifyChanged(app);
+            }
+            catch (RuntimeException failure)
+            {
+                Diagnostics.error("history_clear_failed", failure);
+            }
+        });
+    }
+
     /** Where you stopped and what you have watched are forgotten, here only (SETTINGS.md, round 3). */
     public static void clear(Context c, Runnable done)
     {
@@ -752,13 +813,7 @@ public final class ViewingHistory
             try
             {
                 // Update the existing local watched view too, without syncing remote accounts.
-                Uri media = VideoStore.Video.Media.EXTERNAL_CONTENT_URI;
-                ContentValues state = new ContentValues();
-                state.put(VideoStore.Video.VideoColumns.ARCHOS_TRAKT_SEEN, 0);
-                state.put(VideoStore.Video.VideoColumns.ARCHOS_LAST_TIME_PLAYED, 0);
-                state.put(VideoStore.Video.VideoColumns.BOOKMARK, 0);
-                state.put(VideoStore.Video.VideoColumns.ARCHOS_TRAKT_RESUME, 0);
-                app.getContentResolver().update(media, state, null, null);
+                forgetIn(app, null);
                 synchronized (LOCK)
                 {
                     try (Store helper = new Store(app, Viewer.id(app)))

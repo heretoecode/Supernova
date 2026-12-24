@@ -8,6 +8,7 @@ import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Snapshot;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -44,20 +45,42 @@ public final class Departures
     /** It is being removed or deleted. On the screen's thread. */
     static void leaving(Object title)
     {
-        UNTIL.put(key(title), SystemClock.elapsedRealtime() + LONGEST_MS);
+        leaving(Set.of(key(title)));
+    }
+
+    /** As {@link #leaving(Object)}, for several titles by their {@link #key}: the pages close up once. */
+    static void leaving(Collection<String> titles)
+    {
+        for (String title : titles)
+        {
+            UNTIL.put(title, SystemClock.elapsedRealtime() + LONGEST_MS);
+        }
         tell();
     }
 
     /** It is gone: every reading begun from now on knows. */
     static void left(Object title)
     {
-        UNTIL.replace(key(title), SystemClock.elapsedRealtime());
+        left(Set.of(key(title)));
+    }
+
+    static void left(Collection<String> titles)
+    {
+        for (String title : titles)
+        {
+            UNTIL.replace(title, SystemClock.elapsedRealtime());
+        }
     }
 
     /** It stays after all: Undo, or a file that couldn't be deleted. On the screen's thread. */
     static void stays(Object title)
     {
-        UNTIL.remove(key(title));
+        stays(Set.of(key(title)));
+    }
+
+    static void stays(Collection<String> titles)
+    {
+        UNTIL.keySet().removeAll(titles);
         tell();
     }
 
@@ -85,7 +108,7 @@ public final class Departures
     /** Whether what was read at this moment may still show this title, an episode's with its show's number. */
     public static boolean here(Object title, long show, long readAt)
     {
-        return UNTIL.isEmpty() || readAt > until(key(title)) && readAt > until("s" + show);
+        return UNTIL.isEmpty() || readAt > until(key(title)) && readAt > until(show(show));
     }
 
     private static long until(String key)
@@ -94,9 +117,15 @@ public final class Departures
         return until == null ? -1 : until;
     }
 
-    private static String key(Object title)
+    /** A show by its number, everything else by its file's. */
+    static String key(Object title)
     {
-        return title instanceof Tvshow ? "s" + ((Tvshow) title).getTvshowId() : "v" + ((Video) title).getId();
+        return title instanceof Tvshow ? show(((Tvshow) title).getTvshowId()) : "v" + ((Video) title).getId();
+    }
+
+    static String show(long number)
+    {
+        return "s" + number;
     }
 
     static void clearForTest()
