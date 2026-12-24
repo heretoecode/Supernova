@@ -278,8 +278,6 @@
     <string name="preferences_allow_3rd_party_player_summary">Pri spustení prehrávania videa systém Android navrhne ďalšie kompatibilné aplikácie prehrávača videa. Upozorňujeme, že niektoré funkcie nebudú fungovať (pokračovanie v prehrávaní, záložky atď.)</string>
     <string name="preference_tv_3d_automatic_switch">Povolenie automatického prepnutia 3D TV</string>
     <string name="preference_tv_3d_automatic_switch_summary">Túto funkciu používajte len vtedy, ak ju váš 3D televízor podporuje</string>
-    <string name="hide_watched_videos">Skryť prehraté videá</string>
-    <string name="hide_watched_videos_summary">Skryť videá z mediálnej knižnice, ak sú označené ako prehraté.</string>
     <string name="enable_projector_mode">Aktivovať režim projektora</string>
     <string name="enable_projector_mode_summary">Prehrať videá v hornej časti obrazovky, aby ste ich mohli premietať na projektore.</string>
     <string name="preference_tv_refreshrate_switch">Zapnúť automatické prepínanie obnovovacej frekvencie</string>
@@ -439,8 +437,6 @@
     <string name="preferences_show_last_played_row">Zobraziť riadok s posledným prehrávaním</string>
     <string name="preferences_reset_last_played_row">Obnoviť riadok s posledným prehrávaním</string>
     <string name="reset_last_played_row_in_progress">Obnovovanie riadku s posledným prehrávaním</string>
-    <string name="pref_smart_recently_rows_title">Inteligentné najnovšie kategórie</string>
-    <string name="pref_declutter_home_rows_summary">Zobraziť len neprehratý obsah v sekcii „Nedávno pridané“ a vyhnúť sa duplicitám v sekcii „Nedávno prehrávané“</string>
     <string name="preferences_show_all_movies_row_summary">Začiarknutím zobraziť riadok so všetkými filmami namiesto riadku s kategóriami filmov</string>
     <string name="preferences_show_all_movies_row">Zobraziť celý riadok s filmami</string>
     <string name="preferences_movie_sort_order_summary">Vybrať poradie, v akom sa má zobraziť riadok so všetkými filmami</string>

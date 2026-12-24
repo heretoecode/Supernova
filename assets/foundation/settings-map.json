@@ -182,7 +182,7 @@
       "key": "smart_recently_rows",
       "destination": "REVIEW / NON-EXPOSED",
       "subsection": "Hidden & legacy",
-      "disposition": "Do not render; retain persisted state and existing consumers"
+      "disposition": "Gone since 0.161.1: no longer shown, stored or read; the row stays as the record of the audit"
     },
     {
       "id": "S027",
@@ -196,7 +196,7 @@
       "key": "hide_watched",
       "destination": "Library & Home",
       "subsection": "Library & metadata",
-      "disposition": "Retain existing capability/account/advanced gate; reuse owner handler"
+      "disposition": "Gone since 0.161.1: no longer shown, stored or read; the row stays as the record of the audit"
     },
     {
       "id": "S029",

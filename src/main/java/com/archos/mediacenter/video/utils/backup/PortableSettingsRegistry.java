@@ -65,7 +65,7 @@ public final class PortableSettingsRegistry {
         rules(Category.INTEGRATIONS, Type.CHOICE,
             "supernova_segment_intro supernova_segment_recap supernova_segment_preview supernova_segment_outro supernova_segment_credits");
         rules(Category.LIBRARY, Type.BOOLEAN,
-            "hide_watched sort_ignore_articles remember_library_views enable_auto_scrap_key network_nfo_parse scrape_from_database_key nfo_export_auto enable_adult_scrap_key smart_recently_rows hide_trailer_row show_by_rating separate_anime_movie_show show_last_added_row show_last_played_row show_watching_up_next_row show_all_movies_row show_documentaries show_all_tv_shows_row show_all_animes_row");
+            "sort_ignore_articles remember_library_views enable_auto_scrap_key network_nfo_parse scrape_from_database_key nfo_export_auto enable_adult_scrap_key hide_trailer_row show_by_rating separate_anime_movie_show show_last_added_row show_last_played_row show_watching_up_next_row show_all_movies_row show_documentaries show_all_tv_shows_row show_all_animes_row");
         rules(Category.LIBRARY, Type.BOOLEAN, "supernova_hide_spoilers supernova_watch_device");
         rules(Category.LIBRARY, Type.BOOLEAN, "supernova_home_screen supernova_home_screen_play_next");
         rules(Category.LIBRARY, Type.CHOICE, "supernova_look_for_new supernova_skip_small_mb");
@@ -111,6 +111,11 @@ public final class PortableSettingsRegistry {
         rules(Category.VIDEO, Type.CHOICE,
             "dec_choice parser_sync_mode enable_tv_refreshrate_switch_mode dolby_vision_mode stream_buffer_size stream_max_iframe_size player_pref_format_key player_pref_auto_format_key");
     }
+    /**
+     * R386: settings Supernova no longer has. A backup from before they went may hold them; they are left out, and
+     * the rest of it is restored.
+     */
+    private static final Set<String> GONE = Set.of("app_theme", "hide_watched", "smart_recently_rows");
     private static final Map<String, Set<String>> CHOICES = new HashMap<>();
 
     private static void choices(String key, String values) {
@@ -281,6 +286,8 @@ public final class PortableSettingsRegistry {
         Map<String, Object> result = new LinkedHashMap<>();
         for (Iterator<String> keys = data.keys(); keys.hasNext();) {
             String key = keys.next();
+            if (GONE.contains(key))
+                continue;
             Rule rule = rule(key);
             JSONObject item = data.getJSONObject(key);
             if (rule == null || rule.category != category || item.length() != 2

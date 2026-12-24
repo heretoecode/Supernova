@@ -107,6 +107,25 @@ final class ShowFiles
         }
     }
 
+    /** The show this file is an episode of, whole; null when it can't be read now, or is of no show any more. */
+    static ShowFiles around(Context app, long file)
+    {
+        afterWhatWasJustWatched();
+        long show = 0;
+        try (Cursor row = LibraryRows.showOf(file).read(app))
+        {
+            if (row != null && row.moveToFirst())
+            {
+                show = row.getLong(0);
+            }
+        }
+        catch (RuntimeException failed)
+        {
+            Diagnostics.error("episode_show_read", failed);
+        }
+        return show <= 0 ? null : read(app, show, -1);
+    }
+
     private static void afterWhatWasJustWatched()
     {
         try
@@ -177,6 +196,19 @@ final class ShowFiles
     boolean same(ShowFiles other)
     {
         return other != null && mark != FROM_MEMORY && mark == other.mark;
+    }
+
+    /** Whether this file is one of them. */
+    boolean holds(long file)
+    {
+        for (Entry entry : files)
+        {
+            if (((Video) entry.media).getId() == file)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     List<Episode> episodes()

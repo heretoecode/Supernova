@@ -2,7 +2,6 @@ package com.archos.mediacenter.video.leanback;
 import android.os.Bundle;
 import android.view.*;
 import android.widget.*;
-import androidx.activity.OnBackPressedCallback;
 import com.archos.mediacenter.video.data.LibraryNews;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.*;
 import java.util.concurrent.*;
@@ -31,12 +30,7 @@ public final class CustomLibraryActivity extends LeanbackActivity {
                                        () -> workspace.atTop());
         navigation.selectTab(6);
         setContentView(navigation);
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            public void handleOnBackPressed() {
-                if (workspace.sharedLibrary == null || !workspace.sharedLibrary.browserBack())
-                    finish();
-            }
-        });
+        PageBack.ask(this, () -> workspace.sharedLibrary != null && workspace.sharedLibrary.browserBack());
         Snapshot cache = PreviewLibraryLoader.memoryCache();
         if (cache != null)
             workspace.snapshot = cache;

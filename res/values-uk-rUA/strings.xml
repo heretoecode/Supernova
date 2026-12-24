@@ -261,8 +261,6 @@
     <string name="preferences_allow_3rd_party_player_summary">При запуску відтворення буде запропоновано вибір інших програвачів. Деякі функції при цьому можуть не працювати (поновлення, закладки тощо)</string>
     <string name="preference_tv_3d_automatic_switch">Автоматичне перемикання режиму 3D</string>
     <string name="preference_tv_3d_automatic_switch_summary">Використовуйте цю функцію, лише якщо ваш 3D-телевізор її підтримує</string>
-    <string name="hide_watched_videos">Приховувати переглянуті відео</string>
-    <string name="hide_watched_videos_summary">Приховувати відео з медіатеки, якщо їх позначено як переглянуті.</string>
     <string name="enable_projector_mode">Увімкнути режим проєктора</string>
     <string name="enable_projector_mode_summary">Відтворювати відео у верхній частині екрана для перегляду на проєкторі.</string>
     <string name="preference_tv_refreshrate_switch">Увімкнути автоматичне перемикання частоти оновлення</string>
@@ -411,8 +409,6 @@
     <string name="preferences_show_last_played_row">Показувати ряд \"Переглянуте\"</string>
     <string name="preferences_reset_last_played_row">Скидання ряду \"Переглянуте\"</string>
     <string name="reset_last_played_row_in_progress">Очистити ряд із нещодавно переглянутим відео</string>
-    <string name="pref_smart_recently_rows_title">Адаптивне впорядкування розділу «Нещодавні»</string>
-    <string name="pref_declutter_home_rows_summary">Показувати у розділі «Нещодавно додані» лише непереглянуті відео й уникати дублікатів у розділі «Нещодавно переглянуті»</string>
     <string name="preferences_show_all_movies_row_summary">Позначте, щоб показати ряд з усіма фільмами без поділу за категоріями</string>
     <string name="preferences_show_all_movies_row">Показувати ряд \"Всі фільми\"</string>
     <string name="preferences_movie_sort_order_summary">Виберіть порядок сортування ряду \"Всі фільми\"</string>

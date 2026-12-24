@@ -1,17 +1,20 @@
-package com.archos.mediacenter.video.leanback.details;
+package com.archos.mediacenter.video.leanback;
 
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 
 import java.util.function.BooleanSupplier;
 
-/** Back on Details (DETAILS.md): from among a tab's cards to the tab first; from anywhere else the page is left. */
-final class DetailsBack extends OnBackPressedCallback
+/**
+ * Back, asked of the page first: on Details from among a tab's cards to the tab (DETAILS.md), on a library page out of
+ * ticking titles. Where the page has no use for it, the page is left as any other.
+ */
+public final class PageBack extends OnBackPressedCallback
 {
     private final ComponentActivity activity;
     private final BooleanSupplier page;
 
-    private DetailsBack(ComponentActivity activity, BooleanSupplier page)
+    private PageBack(ComponentActivity activity, BooleanSupplier page)
     {
         super(true);
         this.activity = activity;
@@ -19,9 +22,9 @@ final class DetailsBack extends OnBackPressedCallback
     }
 
     /** {@code page} answers whether it had a use for Back itself. */
-    static void ask(ComponentActivity activity, BooleanSupplier page)
+    public static void ask(ComponentActivity activity, BooleanSupplier page)
     {
-        activity.getOnBackPressedDispatcher().addCallback(activity, new DetailsBack(activity, page));
+        activity.getOnBackPressedDispatcher().addCallback(activity, new PageBack(activity, page));
     }
 
     @Override

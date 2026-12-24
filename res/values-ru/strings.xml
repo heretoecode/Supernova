@@ -263,8 +263,6 @@
     <string name="preferences_allow_3rd_party_player_summary">При запуске воспроизведения будет предложен выбор других проигрывателей. Некоторые функции при этом могут не работать (продолжить воспроизведение, закладки и др.)</string>
     <string name="preference_tv_3d_automatic_switch">Автоматическое переключение 3D TV</string>
     <string name="preference_tv_3d_automatic_switch_summary">Используйте эту функцию только если ваш 3D TV поддерживает ее</string>
-    <string name="hide_watched_videos">Скрыть просмотренные видео</string>
-    <string name="hide_watched_videos_summary">Скрывать видео из медиабиблиотеки, если они помечены как просмотренные.</string>
     <string name="enable_projector_mode">Включить режим проектора</string>
     <string name="enable_projector_mode_summary">Воспроизводить видео в верхней части экрана для просмотра на проекторе.</string>
     <string name="preference_tv_refreshrate_switch">Включить автоматическое переключение частоты обновления</string>
@@ -417,8 +415,6 @@
     <string name="preferences_show_last_played_row">Показывать ряд «Просмотренное»</string>
     <string name="preferences_reset_last_played_row">Сброс ряда «Просмотренное»</string>
     <string name="reset_last_played_row_in_progress">Очистить ряд с недавно просмотренным видео</string>
-    <string name="pref_smart_recently_rows_title">Умные недавние категории</string>
-    <string name="pref_declutter_home_rows_summary">Показывать только непросмотренные в списке недавно добавленных и избегать дубликатов в недавно просмотренных</string>
     <string name="preferences_show_all_movies_row_summary">Отметьте, чтобы показать ряд со всеми фильмами без разделения по категориям</string>
     <string name="preferences_show_all_movies_row">Показывать ряд «Все фильмы»</string>
     <string name="preferences_movie_sort_order_summary">Выберите порядок сортировки ряда «Все фильмы»</string>

@@ -166,7 +166,6 @@ final class SettingsLayout {
              "Looks online when the file has none");
         copy("subtitle_fonts_folder_uri", "Custom fonts folder",
              "Your own fonts for subtitles");
-        copy("hide_watched", "Hide watched titles", "In Movies, TV Shows and your own library pages");
         copy("sort_ignore_articles", "Ignore “The” and “A” when sorting", "“The Batman” sorts under B");
         copy("enable_auto_scrap_key", "Find details automatically",
              "Titles, pictures and cast from TMDB");

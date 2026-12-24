@@ -80,6 +80,17 @@ public final class RealLibrary
         return add(path, tags);
     }
 
+    /** This file was played as far as this and left, as the player writes it down. */
+    public static void stopped(String path, long lengthMs, long atMs)
+    {
+        ContentValues values = new ContentValues();
+        values.put(VideoStore.Video.VideoColumns.DURATION, lengthMs);
+        values.put(VideoStore.Video.VideoColumns.BOOKMARK, atMs);
+        values.put(VideoStore.Video.VideoColumns.ARCHOS_LAST_TIME_PLAYED, System.currentTimeMillis() / 1000);
+        app().getContentResolver().update(VideoStore.Video.Media.EXTERNAL_CONTENT_URI, values, "_data=?",
+                                          new String[] {path});
+    }
+
     private static Video add(String path, BaseTags tags)
     {
         String name = path.substring(path.lastIndexOf('/') + 1);

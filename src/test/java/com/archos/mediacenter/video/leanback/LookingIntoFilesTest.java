@@ -124,6 +124,8 @@ public final class LookingIntoFilesTest
         assertTrue(within(20_000, () -> lookedInto() == FILES));
         assertTrue("the library knows", within(5_000, () -> widths() == FILES));
         assertTrue(files.stream().allMatch(file -> "4K".equals(file.resolution)));
+        // The notice follows a moment after what it tells of.
+        assertTrue("the pages are told", within(5_000, () -> notices.get() > 0));
         assertEquals("one notice for all of them", 1, notices.get());
     }
 

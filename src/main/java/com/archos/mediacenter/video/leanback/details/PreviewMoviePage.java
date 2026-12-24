@@ -529,7 +529,8 @@ public final class PreviewMoviePage extends ScrollView {
     private List<String> tabsWithSomethingToShow() {
         List<String> labels = new ArrayList<>();
         labels.add("Details");
-        if (show != null || "tv".equals(remoteKind))
+        if (show != null || movie instanceof Episode && (!episodesKnown || !episodeRows.isEmpty())
+            || "tv".equals(remoteKind))
             labels.add("Episodes");
         // Tabs never pop in (RULES §4): while the title's data is still arriving the whole set is drawn; a tab
         // that is still empty once it has had time to load hides (the rest close up).
@@ -788,9 +789,10 @@ public final class PreviewMoviePage extends ScrollView {
 
     /** Down into the Episodes tab: onto the episode Play would play, else the first card. */
     private void focusNextEpisode() {
-        if (next != null)
+        Video toPlay = next != null ? next : movie;
+        if (toPlay != null)
             for (PreviewEpisodeRow row : episodeRows)
-                if (row.focusEpisode(next.getId()))
+                if (row.focusEpisode(toPlay.getId()))
                     return;
         if (!episodeRows.isEmpty())
             episodeRows.get(0).focusRemembered();
@@ -1266,6 +1268,8 @@ public final class PreviewMoviePage extends ScrollView {
         episodeRows.clear();
         movie = null;
         show = null;
+        series = null;
+        episodesKnown = false;
         given = null;
         next = null;
         tags = null;
@@ -1315,6 +1319,8 @@ public final class PreviewMoviePage extends ScrollView {
             cardArtwork.setImageDrawable(handed);
         if (movie.getPreviewBackdrop() != null)
             cardArtwork(movie.getPreviewBackdrop());
+        if (series == null)
+            listEpisodes();
         renderDetails();
         rebuildTabs();
         requestEnrichment();
@@ -1400,6 +1406,39 @@ public final class PreviewMoviePage extends ScrollView {
 
     private boolean askedWithoutLibrary;
 
+    /** The show whose episodes are listed: a show's page's own, a season's, or the one an episode is of. */
+    private Tvshow series;
+    /** On an episode's own page: the show it is of as the library had it last, kept from one episode to the next. */
+    private ShowFiles around;
+    private boolean episodesKnown;
+
+    /** An episode's own page lists its show's episodes too; null when the library can't tell just now. */
+    void setEpisodes(ShowFiles found) {
+        if (found != null && found.same(around) && series != null)
+            return;
+        around = found != null ? found : around;
+        episodesKnown = true;
+        listEpisodes();
+        rebuildTabs();
+    }
+
+    private void listEpisodes() {
+        if (!(movie instanceof Episode) || around == null || !around.holds(movie.getId()))
+            return;
+        series = around.show;
+        episodesKnown = true;
+        setSeasons(bySeason(around.files));
+    }
+
+    private static Map<Integer, List<Episode>> bySeason(List<Entry> files) {
+        Map<Integer, List<Episode>> seasons = new TreeMap<>();
+        for (Entry file : files) {
+            Episode episode = (Episode)file.media;
+            seasons.computeIfAbsent(episode.getSeasonNumber(), number -> new ArrayList<>()).add(episode);
+        }
+        return seasons;
+    }
+
     /** The library's files of this show, as its page was given them; null on a page that wasn't. */
     private List<Entry> given;
     /** The episode of a show, or a season of it, that Play plays. */
@@ -1410,12 +1449,7 @@ public final class PreviewMoviePage extends ScrollView {
         given = files;
         next = toPlay.episode == null ? null : (Episode)toPlay.episode.media;
         play.setText(toPlay.started && next != null ? PlayWords.goOn(next) : "Play");
-        Map<Integer, List<Episode>> seasons = new TreeMap<>();
-        for (Entry file : files) {
-            Episode episode = (Episode)file.media;
-            seasons.computeIfAbsent(episode.getSeasonNumber(), number -> new ArrayList<>()).add(episode);
-        }
-        setSeasons(seasons);
+        setSeasons(bySeason(files));
         renderDetails("library_files");
     }
 
@@ -2280,6 +2314,7 @@ public final class PreviewMoviePage extends ScrollView {
     public void bindShow(Tvshow value, Runnable playAction) {
         freshTitle("show:" + value.getTvshowId() + ":" + seasonNumber, "Episodes");
         show = value;
+        series = value;
         SubtitleDiscovery.details(getContext(), value, library());
         showPlay = playAction;
         OfficialTitleArtwork.bind(title, value, false);
@@ -2326,12 +2361,12 @@ public final class PreviewMoviePage extends ScrollView {
         return value.getPosterUri();
     }
 
-    /** P3 (owner, 27 Nov): the available copies of each episode, by its logical key (stale copies never listed). */
+    /** P3 (owner, 27 Nov): the copies of each episode, by its logical key. */
     private final Map<String, List<Episode>> episodeCopies = new HashMap<>();
 
-    /** P3: every available copy of this episode (just itself when it has one). */
+    /** P3: every copy of this episode (just itself when it has one). */
     List<Episode> copiesOf(Episode episode) {
-        Entry entry = new Entry(episode, 0, show == null ? 0 : show.getTvshowId(), "");
+        Entry entry = new Entry(episode, 0, series == null ? 0 : series.getTvshowId(), "");
         List<Episode> copies = episodeCopies.get(PreviewVariants.logicalKey(entry));
         return copies == null || copies.isEmpty() ? Collections.singletonList(episode) : copies;
     }
@@ -2353,7 +2388,7 @@ public final class PreviewMoviePage extends ScrollView {
         }
         // A single-season show has no season page: its heading is plain and the episodes are listed here
         // (owner, 12 Nov 2026; notes §29).
-        boolean seasonPages = seasonNumber < 0 && show != null && seasons.tailMap(1).size() > 1;
+        boolean seasonPages = seasonNumber < 0 && series != null && seasons.tailMap(1).size() > 1;
         PreviewEpisodeRow lost = null;
         for (int number : seasons.keySet()) {
             PreviewEpisodeRow row = rowOf(number);
@@ -2382,18 +2417,19 @@ public final class PreviewMoviePage extends ScrollView {
         }
     }
 
-    /** Each episode that can be reached, once, in order; its other copies are kept for the version menu (P3). */
+    /**
+     * Each episode once, in order; its other copies are kept for the version menu (P3). One that can't be reached
+     * stays on the page and says so, as a title does on the library's pages, unless another copy of it can be.
+     */
     private List<Episode> eachOnce(List<Episode> files) {
-        List<Entry> reached = new ArrayList<>();
+        List<Entry> copies = new ArrayList<>();
         for (Episode file : files) {
-            if (LibraryHealth.state(getContext(), file) != LibraryHealth.State.AVAILABLE)
-                continue;
-            Entry copy = new Entry(file, 0, show == null ? 0 : show.getTvshowId(), "");
-            reached.add(copy);
+            Entry copy = new Entry(file, 0, series == null ? 0 : series.getTvshowId(), "");
+            copies.add(copy);
             episodeCopies.computeIfAbsent(PreviewVariants.logicalKey(copy), k -> new ArrayList<>()).add(file);
         }
         SortedMap<Integer, Episode> each = new TreeMap<>();
-        for (Entry entry : PreviewVariants.logicalChoices(reached)) {
+        for (Entry entry : PreviewVariants.logicalChoices(copies)) {
             Episode episode = (Episode)entry.media;
             if (episode.getEpisodeNumber() >= 0)
                 each.putIfAbsent(episode.getEpisodeNumber(), episode);
@@ -2615,11 +2651,11 @@ public final class PreviewMoviePage extends ScrollView {
                 poster = episode.getPosterUri();
         }
         if (poster == null)
-            poster = show.getPosterUri();
+            poster = series.getPosterUri();
         int total = listed.size();
         String state = watched == 0 ? "not started" : watched >= total ? "all watched" : watched + " watched";
         String line = total + (total == 1 ? " episode · " : " episodes · ") + state;
-        long shown = show.getTvshowId();
+        long shown = series.getTvshowId();
         return new PreviewEpisodeRow.SeasonCard(
             seasonName(number), line, poster,
             () -> getContext().startActivity(PreviewSeasonActivity.intent(getContext(), shown, number)),

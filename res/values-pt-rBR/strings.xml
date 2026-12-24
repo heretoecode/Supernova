@@ -272,8 +272,6 @@
     <string name="preferences_allow_3rd_party_player_summary">Outros players de vídeo compatíveis serão sugeridos pelo Android ao iniciar a reprodução. Observe que alguns recursos não funcionarão (retomada, marcadores, etc.).</string>
     <string name="preference_tv_3d_automatic_switch">Ativar alternância automática para TV 3D</string>
     <string name="preference_tv_3d_automatic_switch_summary">Use este recurso apenas se a TV 3D for compatível</string>
-    <string name="hide_watched_videos">Ocultar vídeos assistidos</string>
-    <string name="hide_watched_videos_summary">Oculte vídeos da Biblioteca de mídia se estiverem marcados como assistidos.</string>
     <string name="enable_projector_mode">Ativar modo projetor</string>
     <string name="enable_projector_mode_summary">Reproduz vídeos na parte superior da tela para visualização em projetor.</string>
     <string name="preference_tv_refreshrate_switch">Ativar alternância automática da taxa de atualização</string>
@@ -433,8 +431,6 @@
     <string name="preferences_show_last_played_row">Mostrar lista de reproduzidos recentemente</string>
     <string name="preferences_reset_last_played_row">Redefinir lista de reproduzidos recentemente</string>
     <string name="reset_last_played_row_in_progress">Redefinindo lista de reproduzidos recentemente</string>
-    <string name="pref_smart_recently_rows_title">Categorias inteligentes recentes</string>
-    <string name="pref_declutter_home_rows_summary">Mostra apenas conteúdo não assistido em adicionados recentemente e evita duplicatas em reproduzidos recentemente.</string>
     <string name="preferences_show_all_movies_row_summary">Marque para mostrar uma lista com todos os filmes em vez da lista de categorias de filmes.</string>
     <string name="preferences_show_all_movies_row">Mostrar lista de todos os filmes</string>
     <string name="preferences_movie_sort_order_summary">Selecione a ordem de classificação da lista de todos os filmes</string>

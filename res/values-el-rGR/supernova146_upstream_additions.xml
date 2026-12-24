@@ -49,8 +49,6 @@
   <string name="preferences_disable_downmix_summary">Να αποκωδικοποιείτε πάντα όλα τα κανάλια και να αφήνετε το Android να εκτελεί downmix ανάλογα με τις δυνατότητες της εξόδου ήχου (ενδέχεται να οδηγήσει σε απώλεια των καναλιών φωνής)</string>
   <string name="preferences_enable_downmix_androidtv_summary">Πάντα να γίνεται downmix των κομματιών ήχου πολλαπλών καναλιών σε στέρεο (να επιλέγεται εάν τα κανάλια φωνής δεν ακούγονται)</string>
   <string name="preferences_allow_3rd_party_player_summary">Άλλες συμβατές εφαρμογές αναπαραγωγής βίντεο θα προταθούν από το Android κατά την εκκίνηση μιας αναπαραγωγής βίντεο. Να γνωρίζετε ότι ορισμένες λειτουργίες δεν θα λειτουργήσουν (βιογραφικό, σελιδοδείκτες, κλπ.)</string>
-  <string name="hide_watched_videos">Απόκρυψη παρακολουθούμενων βίντεο</string>
-  <string name="hide_watched_videos_summary">Απόκρυψη βίντεο από τη βιβλιοθήκη πολυμέσων εάν επισημαίνονται ως παρακολουθούμενα.</string>
   <string name="enable_projector_mode">Ενεργοποίηση λειτουργίας προβολέα</string>
   <string name="enable_projector_mode_summary">Αναπαραγωγή βίντεο στο πάνω μέρος της οθόνης για προβολή σε προβολέα.</string>
   <string name="preference_tv_refreshrate_switch_summary">Εξαλείψτε το φαινόμενο του τρεμοπαίγματος (judder) προσαρμόζοντας τον ρυθμό ανανέωσης της οθόνης στον ρυθμό καρέ του βίντεο (η υποστήριξη ενδέχεται να διαφέρει ανάλογα με τη συσκευή)</string>
@@ -118,8 +116,6 @@
   <string name="preferences_show_last_added_row_summary">Επιλέξτε για να εμφανίσετε μια γραμμή με τα τελευταία σας μέσα</string>
   <string name="preferences_show_last_added_row">Εμφάνιση γραμμής προσφάτως προστεθέντων</string>
   <string name="preferences_show_last_played_row_summary">Επιλέξτε για να εμφανίσετε μια γραμμή με τα τελευταία μέσα που έχετε παίξει</string>
-  <string name="pref_smart_recently_rows_title">Έξυπνες πρόσφατες κατηγορίες</string>
-  <string name="pref_declutter_home_rows_summary">Εμφάνιση μόνο περιεχομένου χωρίς παρακολούθηση στην πρόσφατη προσθήκη και αποφυγή διπλότυπων στην πρόσφατη αναπαραγωγή</string>
   <string name="preferences_show_all_movies_row_summary">Επιλέξτε για να εμφανίσετε μια γραμμή με όλες τις ταινίες σας αντί για τη σειρά των κατηγοριών ταινιών</string>
   <string name="preferences_show_all_movies_row">Εμφάνιση γραμμής όλων των ταινιών</string>
   <string name="preferences_movie_sort_order_summary">Επιλέξτε τη σειρά ταξινόμησης της γραμμής όλων των ταινιών</string>

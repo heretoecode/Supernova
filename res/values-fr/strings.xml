@@ -272,8 +272,6 @@
     <string name="preferences_allow_3rd_party_player_summary">Les autres applications compatibles seront proposées par Android au lancement d\'une vidéo. Notez bien que certaines fonctionnalités ne sont pas supportées (point de reprise, marque page, etc.)</string>
     <string name="preference_tv_3d_automatic_switch">Activer automatiquement la commutation 3D</string>
     <string name="preference_tv_3d_automatic_switch_summary">Utiliser cette option si votre télé 3D supporte cette fonctionnalité</string>
-    <string name="hide_watched_videos">Masquer les vidéos regardées</string>
-    <string name="hide_watched_videos_summary">Masquer les vidéos de la médiathèque si elles sont marquées comme jouées.</string>
     <string name="enable_projector_mode">Activer le mode projecteur</string>
     <string name="enable_projector_mode_summary">Lire des vidéos en haut de l\'écran pour les visionner sur un projecteur.</string>
     <string name="preference_tv_refreshrate_switch">Ajuster automatiquement le taux de rafraîchissement</string>
@@ -433,8 +431,6 @@
     <string name="preferences_show_last_played_row">Afficher la ligne des dernières vidéos jouées</string>
     <string name="preferences_reset_last_played_row">Réinitialiser la ligne des vidéos récemment jouées</string>
     <string name="reset_last_played_row_in_progress">Réinitialisation de la ligne des vidéos récemment jouées</string>
-    <string name="pref_smart_recently_rows_title">Catégories récentes intelligentes</string>
-    <string name="pref_declutter_home_rows_summary">Afficher uniquement les contenus non vus dans les ajouts récents et éviter les doublons dans les joués récemment</string>
     <string name="preferences_show_all_movies_row_summary">Cochez pour afficher une ligne avec tous vos films au lieu de la ligne des catégories film</string>
     <string name="preferences_show_all_movies_row">Afficher la ligne regroupant tous les films</string>
     <string name="preferences_movie_sort_order_summary">Sélectionner l\'ordre de tri de la ligne \'tous les films\'</string>

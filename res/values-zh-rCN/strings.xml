@@ -269,8 +269,6 @@
     <string name="preferences_allow_3rd_party_player_summary">在启动视频播放时安卓系统将提示其他兼容的视频播放器。 请注意，某些功能将无法工作 (恢复播放、书签等)</string>
     <string name="preference_tv_3d_automatic_switch">启用自动 3D 电视开关</string>
     <string name="preference_tv_3d_automatic_switch_summary">仅在您的 3D 电视支持的情况下使用此功能</string>
-    <string name="hide_watched_videos">隐藏已观看视频</string>
-    <string name="hide_watched_videos_summary">如果视频标记为已观看，则将其从媒体库中隐藏。</string>
     <string name="enable_projector_mode">启用投影仪模式</string>
     <string name="enable_projector_mode_summary">将视频播放置于屏幕顶部，以便在投影仪上观看。</string>
     <string name="preference_tv_refreshrate_switch">启用自动刷新率切换</string>
@@ -430,8 +428,6 @@
     <string name="preferences_show_last_played_row">显示“最近播放”栏</string>
     <string name="preferences_reset_last_played_row">重置“最近播放”栏</string>
     <string name="reset_last_played_row_in_progress">正在重置“最近播放”栏</string>
-    <string name="pref_smart_recently_rows_title">智能最近分类</string>
-    <string name="pref_declutter_home_rows_summary">在“最近添加”中仅显示未观看内容，并在“最近播放”中避免重复项</string>
     <string name="preferences_show_all_movies_row_summary">选中以“所有电影”栏代替“电影类别”栏</string>
     <string name="preferences_show_all_movies_row">显示“所有电影”栏</string>
     <string name="preferences_movie_sort_order_summary">选择“所有电影”栏的排序方法</string>
