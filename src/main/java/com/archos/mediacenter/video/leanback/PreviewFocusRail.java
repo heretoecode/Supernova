@@ -21,11 +21,6 @@ public final class PreviewFocusRail extends LinearLayout {
     private boolean underline;
     private boolean animateMovement = true;
 
-    public void setAnimateFocus(boolean animate) {
-        animateMovement = animate;
-        moveTo(findFocus());
-    }
-
     private boolean silent;
 
     /** The host draws focus itself (the top bar's focus and path, RULES §3): the rail draws nothing. */

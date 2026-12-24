@@ -57,6 +57,14 @@ public final class PreviewSearchTestAccess
         search.bindLanding();
     }
 
+    /** Nothing is looked up for what was just typed: on a busy machine its own answer came before the test's. */
+    public static void withoutLookingUp(PreviewSearch search)
+    {
+        android.os.Handler main = org.robolectric.util.ReflectionHelpers.getField(search, "main");
+        Runnable pending = org.robolectric.util.ReflectionHelpers.getField(search, "pending");
+        main.removeCallbacks(pending);
+    }
+
     /** Shows results as a finished search would: films, episodes and shows; a reason makes it a person match. */
     public static void results(PreviewSearch search, String typed, List<Object> media, List<String> reasons)
         throws Exception

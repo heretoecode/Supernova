@@ -883,16 +883,16 @@
    {
     "state": "Services",
     "picture": "tab-4",
-    "sha256": "17e872ba9a0dd72e616ba8b760052718da1aa849945794cdb90283c42ad20c13",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "1d3d17b34be7e6b1b3f05b779e71ad768f586dc08cce648beb6294199470e2b7",
+    "approved": "24 Dec 2026",
+    "why": "R425: signed out of Trakt, its two switches start off; nothing is sent until they are turned on"
    },
    {
     "state": "Services: Where to watch on",
     "picture": "r135-where-to-watch",
-    "sha256": "74154a41b59e6ffc9240454c67a73f3a64ddf95f87c242b33d6da2a2bd0e8343",
-    "approved": "22 Dec 2026",
-    "why": "0.160.5: the first approved pictures"
+    "sha256": "eaba0d7198ac45aff30c8fb9bcfeee0cf06f29b0d69fc3ddc0c3cfe1bc1c8745",
+    "approved": "24 Dec 2026",
+    "why": "R425: signed out of Trakt, its two switches start off; nothing is sent until they are turned on"
    },
    {
     "state": "System",

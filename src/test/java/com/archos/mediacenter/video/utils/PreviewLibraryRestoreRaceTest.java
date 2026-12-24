@@ -17,8 +17,6 @@ import com.archos.mediacenter.video.utils.backup.*;
 import com.archos.mediaprovider.DbHolder;
 import com.archos.mediaprovider.video.*;
 import java.util.*;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.TimeUnit;
 import org.json.*;
 import org.junit.*;
 import org.junit.runner.RunWith;

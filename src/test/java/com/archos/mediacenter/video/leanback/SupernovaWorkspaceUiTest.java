@@ -3,7 +3,6 @@ import android.app.*;
 import android.view.*;
 import android.widget.*;
 import com.archos.mediacenter.video.streaming.PreviewProviderIcons;
-import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import org.junit.*;
 import org.junit.After;
 import org.junit.Before;

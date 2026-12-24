@@ -15,10 +15,8 @@
 
 package com.archos.mediacenter.video.leanback.details;
 
-
 import android.app.Activity;
 import android.app.ActivityOptions;
-import android.app.Dialog;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -35,58 +33,29 @@ import com.archos.mediacenter.video.leanback.PlayWhichCopy;
 import com.archos.mediacenter.video.leanback.PreviewVersionsDialog;
 import com.archos.mediacenter.video.leanback.Removal;
 import com.archos.mediacenter.video.leanback.TopNavigation;
-import com.archos.mediacenter.video.picasso.FidelityTransformation;
 import com.archos.mediacenter.video.streaming.StreamingActions;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.ActivityInfo;
-import android.content.pm.PackageManager;
-import android.content.res.Resources;
 import android.database.Cursor;
-import android.graphics.Bitmap;
-import android.graphics.Color;
-import android.graphics.drawable.BitmapDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.transition.Slide;
-import android.transition.Transition;
-import android.util.Pair;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Toast;
 
 import java.io.File;
-import java.util.Locale;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.ContextCompat;
-import androidx.fragment.app.DialogFragment;
-import androidx.leanback.app.DetailsFragmentWithLessTopOffset;
 import androidx.leanback.widget.Action;
-import androidx.leanback.widget.ArrayObjectAdapter;
-import androidx.leanback.widget.ClassPresenterSelector;
-import androidx.leanback.widget.DetailsOverviewRow;
-import androidx.leanback.widget.FullWidthDetailsOverviewSharedElementHelper;
-import androidx.leanback.widget.HeaderItem;
-import androidx.leanback.widget.ListRow;
-import androidx.leanback.widget.ListRowPresenter;
-import androidx.leanback.widget.ObjectAdapter;
-import androidx.leanback.widget.OnActionClickedListener;
-import androidx.leanback.widget.OnItemViewClickedListener;
-import androidx.leanback.widget.Presenter;
-import androidx.leanback.widget.Row;
-import androidx.leanback.widget.RowPresenter;
+import androidx.fragment.app.Fragment;
 import androidx.loader.app.LoaderManager;
 import androidx.loader.content.Loader;
-import androidx.palette.graphics.Palette;
 import androidx.preference.PreferenceManager;
 
 import com.archos.environment.ArchosUtils;
@@ -109,96 +78,51 @@ import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.browser.subtitlesmanager.SubtitleManager;
 import com.archos.mediacenter.video.info.VideoInfoCommonClass;
 import com.archos.mediacenter.video.leanback.CompatibleCursorMapperConverter;
-import com.archos.mediacenter.video.leanback.DetailsBackdropController;
-import com.archos.mediacenter.video.leanback.adapter.object.WebPageLink;
 import com.archos.mediacenter.video.leanback.files.PlaceName;
 import com.archos.mediacenter.video.leanback.overlay.Overlay;
-import com.archos.mediacenter.video.leanback.presenter.PresenterUtils;
-import com.archos.mediacenter.video.leanback.presenter.ScraperImageBackdropPresenter;
-import com.archos.mediacenter.video.leanback.presenter.ScraperImagePosterPresenter;
-import com.archos.mediacenter.video.leanback.presenter.TrailerPresenter;
-import com.archos.mediacenter.video.leanback.presenter.VideoBadgePresenter;
-import com.archos.mediacenter.video.leanback.presenter.WebLinkPresenter;
 import com.archos.mediacenter.video.leanback.scrapping.FixMatchActivity;
-import com.archos.mediacenter.video.picasso.ThumbnailRequestHandler;
 import com.archos.mediacenter.video.player.PlayerActivity;
 import com.archos.mediacenter.video.player.PrivateMode;
-import com.archos.mediacenter.video.ui.NovaProgressDialog;
 import com.archos.mediacenter.video.utils.DbUtils;
 import com.archos.mediacenter.video.utils.ExternalPlayerResultListener;
 import com.archos.mediacenter.video.utils.ExternalPlayerWithResultStarter;
 import com.archos.mediacenter.video.utils.PlayUtils;
-import com.archos.mediacenter.video.utils.StoreRatingDialogBuilder;
 import com.archos.mediacenter.video.leanback.OnlineSubtitlesList;
 import com.archos.mediacenter.video.utils.VideoMetadata;
-import com.archos.mediacenter.video.utils.ThemeManager;
-import com.archos.mediacenter.video.utils.WebUtils;
 import com.archos.mediaprovider.video.VideoStore;
 import com.archos.mediaprovider.video.VideoStoreImportImpl;
 import com.archos.mediascraper.BaseTags;
 import com.archos.mediascraper.EpisodeTags;
-import com.archos.mediascraper.MovieTags;
-import com.archos.mediascraper.Scraper;
 import com.archos.mediascraper.ScraperImage;
 import com.archos.mediascraper.ScraperTrailer;
-import com.archos.mediascraper.ShowTags;
-import com.archos.mediascraper.VideoTags;
-import com.squareup.picasso.Picasso;
 
 import java.util.Map;
 import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-
-/** Displays video details and handles playback, subtitle and library actions. */
-public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
-    implements LoaderManager.LoaderCallbacks<Cursor>, PlayUtils.SubtitleDownloadListener, SubtitleInterface,
-               XmlDb.ResumeChangeListener, ExternalPlayerWithResultStarter {
+/** The film or episode's Details: fills the page and does what its buttons say. */
+public class VideoDetailsFragment extends Fragment
+    implements LoaderManager.LoaderCallbacks<Cursor>, XmlDb.ResumeChangeListener, ExternalPlayerWithResultStarter {
     private static final Logger log = LoggerFactory.getLogger(VideoDetailsFragment.class);
 
-    /** A serialized com.archos.mediacenter.video.leanback.adapter.object.Video */
+    /** The title, a serialized Video: every way in hands it over. */
     public static final String EXTRA_VIDEO = "VIDEO";
     public static final String EXTRA_LIST_ID = "list_id";
     public static final String EXTRA_FORCE_VIDEO_SELECTION = "force_video_selection";
-    /** The id of the video in the MediaDB (long) */
-    public static final String EXTRA_VIDEO_ID = "video_id";
 
-    public static final String EXTRA_SHOULD_LOAD_BACKDROP = "should_load_backdrop";
-    public static final String EXTRA_DETAILS_LAUNCH_UPTIME_MS = "details_launch_uptime_ms";
-    public static final String EXTRA_HAS_SHARED_ELEMENT = "has_shared_element";
-    public static final String EXTRA_DETAILS_COLOR = "extra_details_color";
-
-    public static final int REQUEST_CODE_LOCAL_RESUME_AFTER_ADS_ACTIVITY = 985;
-    public static final int REQUEST_CODE_REMOTE_RESUME_AFTER_ADS_ACTIVITY = 986;
-    public static final int REQUEST_CODE_RESUME_AFTER_ADS_ACTIVITY = 988;
-    public static final int REQUEST_CODE_PLAY_FROM_BEGIN_AFTER_ADS_ACTIVITY = 989;
     public static final int PLAY_ACTIVITY_REQUEST_CODE = 990;
 
-    private static final int INDEX_MAIN = 0;
-    private static final int INDEX_FILELIST = 1;
-    private int INDEX_SUBTITLES = 1;
-    private int INDEX_FILEDETAILS = 2;
-
-    /** pre-play subtitle download dialog is displayed only in case the wait is long than DIALOG_LAUNCH_DELAY_MS */
-    private static final int DIALOG_LAUNCH_DELAY_MS = 2000;
-
-    /** The video for which we are displaying the details. This object is updated each time we have a DB update */
     private PreviewMoviePage mPreviewMovie;
-    private BaseTags mPreviewTags;
     private ScraperImage mPreviewPosterSelection, mPreviewBackdropSelection;
-    private TopNavigation mPreviewNavigation;
-    private View mNativeDetails;
     private ExecutorService mPreviewWorker;
     /** The episodes of the show an episode is of, for its Episodes tab; the long read of the library isn't in its way. */
     private ExecutorService mShowWorker;
@@ -206,34 +130,24 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
-        View nativeView = super.onCreateView(inflater, parent, state);
-        if (mVideo == null)
-            return nativeView;
-        mNativeDetails = nativeView;
         FrameLayout container = new FrameLayout(requireContext());
-        container.addView(nativeView);
-        nativeView.setVisibility(View.GONE);
-        mPreviewMovie = new PreviewMoviePage(requireActivity(),
-            ()
-                -> mDetailsOverviewRow == null ? null : mDetailsOverviewRow.getActionsAdapter(),
-            a
-            -> {
-                mOnActionClickedListener.onActionClicked(a);
-                if (mVideo != null)
-                    mPreviewMovie.bind(mVideo);
-            });
+        mPreviewMovie = new PreviewMoviePage(requireActivity(), () -> mActions, action -> {
+            act(action);
+            if (mVideo != null)
+                mPreviewMovie.bind(mVideo);
+        });
         mPreviewMovie.setArtworkPanel(this::showArtworkPanel);
         // DETAILS.md › Subtitles: the side panel's Subtitle Files and Find subtitles online.
         mPreviewMovie.setSubtitleActions(this::performSubtitleChoose, this::performSubtitleDownload);
         mPreviewMovie.setSubtitleFiles(this::subtitleFileNames);
         container.addView(mPreviewMovie, new FrameLayout.LayoutParams(-1, -1));
-        mPreviewNavigation =
+        TopNavigation navigation =
             new TopNavigation(requireContext(), container, tab -> TopNavigation.leave(requireActivity(), tab),
                 () -> mPreviewMovie != null && mPreviewMovie.atTop());
-        mPreviewNavigation.selectOrigin();
+        navigation.selectOrigin();
         mPreviewMovie.bind(mVideo);
         mPreviewMovie.focusInFirstFrame();
-        return mPreviewNavigation;
+        return navigation;
     }
 
     /** Back, asked of the page first ({@link com.archos.mediacenter.video.leanback.PageBack}). */
@@ -319,14 +233,12 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             video.setRemoteResumeMs(mVideo.getRemoteResumeMs());
             mSelectCurrentVideo = true;
             mVideo = video;
-            fullyReloadVideo(mVideo, null, false);
+            fill(mVideo);
         });
     }
 
     private void showArtworkPanel() {
-        List<ScraperImage> backdrops = images(mBackdropsRow);
-        List<ScraperImage> posters = images(mPostersRow);
-        PreviewArtworkPanel.show(requireContext(), backdrops, mPreviewBackdropSelection, posters,
+        PreviewArtworkPanel.show(requireContext(), mBackdrops, mPreviewBackdropSelection, mPosters,
             mPreviewPosterSelection, uri -> {
                 if (mPreviewMovie != null)
                     mPreviewMovie.previewArtwork(uri);
@@ -351,112 +263,48 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             });
     }
 
-    private static List<ScraperImage> images(Row sourceRow) {
-        List<ScraperImage> images = new ArrayList<>();
-        if (!(sourceRow instanceof ListRow))
-            return images;
-        ListRow row = (ListRow) sourceRow;
-        for (int i = 0; i < row.getAdapter().size(); i++)
-            if (row.getAdapter().get(i) instanceof ScraperImage)
-                images.add((ScraperImage) row.getAdapter().get(i));
-        return images;
-    }
-
+    /** The title on the page; a new object each time the library is read. */
     private Video mVideo;
-    private static boolean mIsVideoWatched =
-        false; // TOFIX: adding internal state since trakt sync can occur much later
 
-    /** DB id of the video to display (in case we do not get the video object directly)*/
-    private long mVideoIdFromPlayer;
-
-    /** If we don't have the video object and we don't have the video ID, we must at least have the file path (non indexed case)*/
-    private String mVideoPathFromPlayer;
-
-    private boolean mRepeatModeDetected = false;
-
-    private long mOnlineId = -1;
-
-    /**
-     * Flag to update all when back from player, because a lot of things may have been changed in the Video Details
-     * launched from the player
-     * In that case we did not get the update from the Loader because we were in background
-     */
+    /** Back from the player: what changed meanwhile wasn't heard here. */
     private boolean mResumeFromPlayer;
 
     private boolean mFirstOnResume = true;
 
-    /** Monotonic start time supplied by the clicked card; -1 for non-card entry points. */
-    private long mDetailsLaunchUptimeMs = -1;
-
-    private void traceDetails(String event) {
-        if (log.isDebugEnabled()) {
-            long now = SystemClock.elapsedRealtime();
-            String elapsed = mDetailsLaunchUptimeMs >= 0 ? String.valueOf(now - mDetailsLaunchUptimeMs) : "n/a";
-            log.debug("details-timing: event={}, sinceTapMs={}", event, elapsed);
-        }
-    }
+    /** The player went on to another title: the page is filled anew. */
+    private boolean mPlayerWentOn;
 
     private Overlay mOverlay;
 
-    private ArchosDetailsOverviewRowPresenter mOverviewRowPresenter;
-    private VideoDetailsDescriptionPresenter mDescriptionPresenter;
-    private ArrayObjectAdapter mAdapter;
-    private FileDetailsRow mFileDetailsRow;
-    private SubtitlesDetailsRow mSubtitlesDetailsRow;
-    private Row mPlotAndGenresRow;
-    private Row mCastRow;
-    private Row mPostersRow;
-    private Row mBackdropsRow;
-
-    private DetailsOverviewRow mDetailsOverviewRow;
-
-    private DetailRowBuilderTask mDetailRowBuilderTask;
-    private DetailsBackdropController mBackdropController;
-
-    public void setCurrentlyDisplayedBackdropFile(File file) {
-        if (mBackdropController != null) {
-            mBackdropController.setCurrentlyDisplayedFile(file);
-        }
-    }
+    /** What can be done with the title: the page's buttons and More menu read it. */
+    private VideoActionAdapter mActions;
 
     private VideoInfoTask mVideoInfoTask;
     private FullScraperTagsTask mFullScraperTagsTask;
     private SubtitleFilesListerTask mSubtitleFilesListerTask;
     private PosterSaverTask mPosterSaverTask;
     private BackdropSaverTask mBackdropSaverTask;
-    private DialogRetrieveSubtitles mDialogRetrieveSubtitles;
-    private boolean mDownloadingSubs;
 
-    List<SubtitleManager.SubtitleFile> mExternalSubtitles;
+    /** The posters and backdrops there are to choose from (Change artwork). */
+    private List<ScraperImage> mPosters = Collections.emptyList();
+    private List<ScraperImage> mBackdrops = Collections.emptyList();
+    /** The title's picture kept here, for the player to show while the film is made ready. */
+    private File mKeptPicture;
 
     /** the next episode, if there is one */
-    Episode mNextEpisode;
-    private boolean mIsTvEpisode = false;
+    private Episode mNextEpisode;
     private boolean mHasRetrievedDetails;
     private Handler mHandler;
-    private ListRow mTrailersRow;
-    private ThumbnailTask mThumbnailTask;
-    private Bitmap mThumbnail;
-    private boolean mAnimationIsRunning;
-    private int mColor;
-    private static int dominantColor = 0;
-    private ArrayList<Video> mVideoList;
-    private ArrayObjectAdapter mFileListAdapter;
-    private SelectableListRow mFileListRow;
+    /** Every copy of the title, and how many of them the page was told of. */
+    private final ArrayList<Video> mVideoList = new ArrayList<>();
+    private int mCopiesShown;
     private boolean giveOldVideo;
-    private SelectableListRowPresenter mFileListRowPresenter;
     private boolean mSelectCurrentVideo;
-    private Bitmap mPoster;
-    private HashMap<Uri, List<SubtitleManager.SubtitleFile>> mSubtitleListCache;
-    private HashMap<String, VideoMetadata> mVideoMetadateCache;
-    private VideoBadgePresenter mVideoBadgePresenter;
-    private boolean mShouldLoadBackdrop;
-    private boolean mFirst = true;
+    private final HashMap<Uri, List<SubtitleManager.SubtitleFile>> mSubtitleListCache = new HashMap<>();
+    private final HashMap<String, VideoMetadata> mVideoMetadateCache = new HashMap<>();
     private Uri mLastIndexed;
     private boolean mShouldUpdateRemoteResume;
     private boolean mShouldDisplayRemoveFromList;
-
-    private boolean isFilePlayable = true;
 
     private final ActivityResultLauncher<Intent> playLauncher =
         registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
@@ -478,208 +326,15 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mDetailsLaunchUptimeMs = getActivity().getIntent().getLongExtra(EXTRA_DETAILS_LAUNCH_UPTIME_MS, -1);
-        traceDetails("fragment-onCreate");
-        if (log.isDebugEnabled())
-            log.debug("onCreate");
         CustomApplication.resetLastVideoPlayed();
-
-        mSubtitleListCache = new HashMap<>();
-        mVideoMetadateCache = new HashMap<>();
-        mShouldDisplayRemoveFromList = getActivity().getIntent().getLongExtra(EXTRA_LIST_ID, -1) != -1;
-
-        boolean hasSharedElement = getActivity().getIntent().getBooleanExtra(EXTRA_HAS_SHARED_ELEMENT, true);
-
-        // minSdk is 23 (> 21), so Window.getSharedElementEnterTransition()/
-        // Transition.addListener() - both public android.transition APIs - are always
-        // available; no need for androidx.leanback's restricted TransitionHelper/
-        // TransitionListener wrappers.
-        Intent launchIntent = getActivity().getIntent();
-        boolean cinematic = launchIntent.getSerializableExtra(EXTRA_VIDEO) instanceof Video;
-        if (cinematic) {
-            getActivity().getWindow().setSharedElementEnterTransition(null);
-            getActivity().getWindow().setSharedElementReturnTransition(null);
-        }
-        Transition transition = cinematic ? null : getActivity().getWindow().getSharedElementEnterTransition();
-        if (hasSharedElement && transition != null) {
-            mAnimationIsRunning = false;
-            transition.addListener(new Transition.TransitionListener() {
-                @Override
-                public void onTransitionStart(Transition transition) {
-                    traceDetails("enter-transition-start");
-                    mAnimationIsRunning = true;
-                    mOverlay.hide();
-                }
-
-                @Override
-                public void onTransitionEnd(Transition transition) {
-                    traceDetails("enter-transition-end");
-                    mAnimationIsRunning = false;
-                    if (mThumbnail != null) {
-                        mDetailsOverviewRow.setImageBitmap(getActivity(), mThumbnail);
-                        mDetailsOverviewRow.setImageScaleUpAllowed(true);
-                    }
-                    mOverlay.show();
-                }
-
-                @Override
-                public void onTransitionCancel(Transition transition) {
-                    mAnimationIsRunning = false;
-                }
-
-                @Override
-                public void onTransitionPause(Transition transition) {
-                }
-
-                @Override
-                public void onTransitionResume(Transition transition) {
-                }
-            });
-        }
-
-        mVideoList = new ArrayList<>();
-        mHandler = new Handler(Looper.getMainLooper());
-        setTopOffsetRatio(0.5f);
-        XmlDb.getInstance().addResumeChangeListener(this);
-        int defaultColor = ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor();
-        mColor = getActivity().getIntent() != null
-            ? getActivity().getIntent().getIntExtra(EXTRA_DETAILS_COLOR, defaultColor)
-            : defaultColor;
-        dominantColor = mColor;
-        mDescriptionPresenter = new VideoDetailsDescriptionPresenter();
-        mOverviewRowPresenter = new ArchosDetailsOverviewRowPresenter(mDescriptionPresenter);
-        //be aware of a hack to avoid fullscreen overview : cf onSetRowStatus
-        FullWidthDetailsOverviewSharedElementHelper helper = new FullWidthDetailsOverviewSharedElementHelper();
-        // The overview row is now created from the intent before the DB reload, so a short
-        // layout grace period is sufficient; the former 1s timeout visibly held every open.
-        if (hasSharedElement && !cinematic) {
-            helper.setSharedElementEnterTransition(getActivity(), VideoDetailsActivity.SHARED_ELEMENT_NAME, 200);
-            mOverviewRowPresenter.setListener(helper);
-        }
-        mOverviewRowPresenter.setBackgroundColor(ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor());
-        mOverviewRowPresenter.setActionsBackgroundColor(
-            getDarkerColor(ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor()));
-        mOverviewRowPresenter.setOnActionClickedListener(mOnActionClickedListener);
-        mVideoBadgePresenter = new VideoBadgePresenter(getActivity());
-        mVideoBadgePresenter.setSelectedBackgroundColor(mColor);
-        mFileListAdapter = new ArrayObjectAdapter(mVideoBadgePresenter);
-        mFileListRow = new SelectableListRow(new HeaderItem(getString(R.string.video_sources)), mFileListAdapter);
-
-        // allow Video Badges Animation at end of enter transition to prevent a huge animation glitch when opening VideoDetails
-        /*
-        //getActivity().getWindow().getEnterTransition().addListener(new TransitionListener() {
-        TransitionHelper.addTransitionListener(
-                TransitionHelper.getEnterTransition(getActivity().getWindow()),
-                new TransitionListener() {
-                    public void onTransitionCancel(Transition transition) {}
-                    public void onTransitionStart(Transition transition) {}
-                    public void onTransitionPause(Transition transition) {}
-                    public void onTransitionResume(Transition transition) {}
-                    public void onTransitionEnd(Transition transition) {
-                        if (mDescriptionPresenter != null) {
-                            mDescriptionPresenter.allowVideoBadgesAnimation();
-                        }
-                    }
-                }
-        );
-         */
-        Intent intent = getActivity().getIntent();
+        Intent intent = requireActivity().getIntent();
+        mShouldDisplayRemoveFromList = intent.getLongExtra(EXTRA_LIST_ID, -1) != -1;
         mSelectCurrentVideo = intent.getBooleanExtra(EXTRA_FORCE_VIDEO_SELECTION, false);
-
-        // Easiest case when called from the leanback browser
         mVideo = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
             ? intent.getSerializableExtra(EXTRA_VIDEO, Video.class)
             : (Video) intent.getSerializableExtra(EXTRA_VIDEO);
-
-        // When called from the player we don't have the Video object, but we may have the video id if it is indexed
-        if (mVideo == null) {
-            mVideoIdFromPlayer = intent.getLongExtra(EXTRA_VIDEO_ID, -1);
-            if (mVideoIdFromPlayer == -1) {
-                mVideoPathFromPlayer = intent.getData().toString();
-            }
-        } else {
-            // initialization of watched state
-            mIsVideoWatched = mVideo.isWatched();
-            if (log.isDebugEnabled())
-                log.debug("onCreate: init mIsVideoWatched={}", mIsVideoWatched);
-        }
-
-        mShouldLoadBackdrop = intent.getBooleanExtra(EXTRA_SHOULD_LOAD_BACKDROP, true);
-
-        mBackdropController = new DetailsBackdropController(
-            getActivity(), R.id.details_backdrop, VideoInfoCommonClass.getDarkerColor(mColor));
-        mBackdropController.attach();
-
-        setOnItemViewClickedListener(new OnItemViewClickedListener() {
-            @Override
-            public void onItemClicked(
-                Presenter.ViewHolder itemViewHolder, Object item, RowPresenter.ViewHolder rowViewHolder, Row row) {
-                if (item instanceof ScraperTrailer) {
-                    // Breaks AndroidTV acceptance but needed to launch scraper in Youtube app instead of browser
-                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, ((ScraperTrailer) item).getUrl());
-                    ActivityInfo activityInfo = browserIntent.resolveActivityInfo(
-                        getActivity().getPackageManager(), PackageManager.MATCH_DEFAULT_ONLY);
-                    if (activityInfo != null) {
-                        // not used to exclude !activityInfo.processName.equals("com.google.android.tv.frameworkpackagestubs") but was preventing opening youtube on ADTV
-                        if (log.isDebugEnabled())
-                            log.debug("onCreate.onItemClicked: browserintent on {} with activityInfo {}",
-                                ((ScraperTrailer) item).getUrl(), activityInfo.processName);
-                        startActivity(browserIntent);
-                    } else {
-                        String url = ((ScraperTrailer) item)
-                                         .getUrl()
-                                         .toString()
-                                         .replace("https://www.youtube.com/watch", "https://www.youtube.com/tv#/watch");
-                        if (log.isDebugEnabled())
-                            log.debug("onCreate.onItemClicked: open url {}", url);
-                        WebUtils.openWebLink(getActivity(), url);
-                    }
-                } else if (item instanceof ScraperImage) {
-                    if (row == mPostersRow) {
-                        int season = -1;
-                        if (mVideo instanceof Episode) {
-                            season = ((Episode) mVideo).getSeasonNumber();
-                        }
-                        mPosterSaverTask = new PosterSaverTask(getActivity(), season);
-                        mPosterSaverTask.execute((ScraperImage) item);
-                    } else if (row == mBackdropsRow) {
-                        mBackdropSaverTask = new BackdropSaverTask(getActivity());
-                        mBackdropSaverTask.execute((ScraperImage) item);
-                    }
-                }
-
-                else if (item instanceof Video) {
-                    if (row == mFileListRow) {
-                        Video old = mVideo;
-                        mVideo = (Video) item;
-                        if (log.isDebugEnabled())
-                            log.debug("Video selected");
-                        mShouldUpdateRemoteResume = true;
-                        if (!smoothUpdateVideo(mVideo, old)) {
-                            // Full update if this is not a smooth update case
-                            if (mDetailRowBuilderTask != null) {
-                                mDetailRowBuilderTask.cancel();
-                            }
-
-                            fullyReloadVideo(mVideo, mPoster);
-                        }
-                        LoaderManager.getInstance(VideoDetailsFragment.this)
-                            .restartLoader(1, null, VideoDetailsFragment.this);
-                    }
-                } else if (item instanceof WebPageLink) {
-                    // launch of web browser
-                    WebPageLink link = (WebPageLink) item;
-                    WebUtils.openWebLink(getActivity(), link.getUrl());
-                }
-            }
-        });
-    }
-
-    private int getDarkerColor(int color) {
-        float[] hsv = new float[3];
-        Color.colorToHSV(color, hsv);
-        hsv[2] *= 0.8f;
-        return Color.HSVToColor(hsv);
+        mHandler = new Handler(Looper.getMainLooper());
+        XmlDb.getInstance().addResumeChangeListener(this);
     }
 
     @Override
@@ -697,30 +352,19 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         mOverlay = new Overlay(this);
-        if (mPreviewMovie != null) {
-            PreviewMoviePage page = mPreviewMovie;
-            mPreviewWorker = Executors.newSingleThreadExecutor();
-            PreviewLibraryLoader.whole(requireContext(), mPreviewWorker, library -> {
-                if (mPreviewMovie == page)
-                    page.setSnapshot(library);
-            });
-            if (mVideo instanceof Episode) {
-                Context app = requireContext().getApplicationContext();
-                mShowWorker = Executors.newSingleThreadExecutor();
-                mShowReading = new ShowReading(app, mShowWorker, () -> episodesAround(app), page::setEpisodes);
-            }
+        PreviewMoviePage page = mPreviewMovie;
+        mPreviewWorker = Executors.newSingleThreadExecutor();
+        PreviewLibraryLoader.whole(requireContext(), mPreviewWorker, library -> {
+            if (mPreviewMovie == page)
+                page.setSnapshot(library);
+        });
+        if (mVideo instanceof Episode) {
+            Context app = requireContext().getApplicationContext();
+            mShowWorker = Executors.newSingleThreadExecutor();
+            mShowReading = new ShowReading(app, mShowWorker, () -> episodesAround(app), page::setEpisodes);
         }
-
-        // The clicked card already provides a Video.  Build a provisional overview immediately
-        // so the shared-element helper has a destination hero view before the DB reload and
-        // poster decode complete.  onLoadFinished remains the authoritative progressive update.
-        if (mVideo != null && mAdapter == null) {
-            traceDetails("initial-overview-from-intent");
-            Bitmap transitionPoster = VideoDetailsTransitionPosterCache.take(mDetailsLaunchUptimeMs);
-            if (transitionPoster != null)
-                traceDetails("transition-poster-reused");
-            fullyReloadVideo(mVideo, transitionPoster, false, transitionPoster != null);
-        }
+        // From what the card already knew, at once; the library's own answer follows (onLoadFinished).
+        fill(mVideo);
     }
 
     /** The show of the episode on the page, which may be another one after the player. On the reading's own thread. */
@@ -731,16 +375,13 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
 
     @Override
     public void onDestroyView() {
-        if (mPreviewWorker != null)
-            mPreviewWorker.shutdownNow();
+        mPreviewWorker.shutdownNow();
         if (mShowWorker != null)
             mShowWorker.shutdownNow();
         mShowReading = null;
         mPreviewMovie = null;
-        mPreviewNavigation = null;
-        mNativeDetails = null;
-        if (mDetailsOverviewRow != null)
-            StreamingActions.cancel(mDetailsOverviewRow.getActionsAdapter());
+        if (mActions != null)
+            StreamingActions.cancel(mActions);
         mOverlay.destroy();
         super.onDestroyView();
     }
@@ -749,9 +390,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     public void onStop() {
         // Cancel all the async tasks
         // please be aware that even after stopping, the async task continues until background task has finished
-        if (mDetailRowBuilderTask != null)
-            mDetailRowBuilderTask.cancel();
-        mBackdropController.onStop(mVideo != null, mVideo);
         if (mVideoInfoTask != null)
             mVideoInfoTask.cancel();
         if (mFullScraperTagsTask != null)
@@ -762,11 +400,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             mPosterSaverTask.cancel();
         if (mBackdropSaverTask != null)
             mBackdropSaverTask.cancel();
-        if (mThumbnailTask != null)
-            mThumbnailTask.cancel();
-        //do not update remote resume
-        if (log.isDebugEnabled())
-            log.debug("removeParseListener");
         XmlDb.getInstance().removeParseListener(mRemoteDbObserver);
         XmlDb.getInstance().removeResumeChangeListener(this);
         super.onStop();
@@ -775,99 +408,39 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     @Override
     public void onResume() {
         super.onResume();
-        if (mDetailsOverviewRow != null)
-            StreamingActions.refresh(mDetailsOverviewRow.getActionsAdapter());
-        traceDetails("fragment-onResume");
-        if (log.isDebugEnabled())
-            log.debug("onResume");
+        if (mActions != null)
+            StreamingActions.refresh(mActions);
         mShouldUpdateRemoteResume = true;
         mOverlay.resume();
-        if (mResumeFromPlayer && ArchosUtils.isAmazonApk()) {
-            mHandler.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    StoreRatingDialogBuilder.displayStoreRatingDialogIfNeeded(getActivity());
-                }
-            }, 2000);
-        }
-
-        // update video in case of binge watching or repeat mode
-        if (log.isDebugEnabled())
-            log.debug("onResume: mFirstOnResume {}, mResumeFromPlayer {}", mFirstOnResume, mResumeFromPlayer);
-        long playerVideoId = CustomApplication.getLastVideoPlayedId();
-        Uri playerVideoUri = CustomApplication.getLastVideoPlayedUri();
-        if (mVideo != null)
-            if (log.isDebugEnabled())
-                log.debug(
-                    "onResume: current mVideo {}({}), playerVideo {}({}), mVideoIdFromPlayer {}, mVideoFromPlayer {}({})",
-                    mVideo.getFileUri(), mVideo.getId(), playerVideoUri, playerVideoId, mVideoIdFromPlayer,
-                    mVideoPathFromPlayer, mVideoIdFromPlayer);
-            else if (log.isDebugEnabled())
-                log.debug("onResume: current mVideo is null");
-        if (mVideo != null
-            && ((playerVideoId >= 0 && mVideo.getId() != playerVideoId)
-                || (playerVideoUri != null && !mVideo.getFileUri().equals(playerVideoUri)))) {
-            if (log.isDebugEnabled())
-                log.debug("onResume: different playerVideo and mVideo detected!");
-            mVideoPathFromPlayer = playerVideoUri != null ? playerVideoUri.toString() : null;
-            mVideoIdFromPlayer = playerVideoId;
-            if (log.isDebugEnabled())
-                log.debug("onResume: not the same video than before (repeat mode?) target is {}", mVideoPathFromPlayer);
-            // get mVideo set to new video
-            LibraryRead copies = playerVideoUri != null ? LibraryRows.copies(mVideoPathFromPlayer)
-                                                        : LibraryRows.copies(playerVideoId);
-            Cursor c = copies.read(getActivity());
-            if (c != null && c.getCount() > 0) {
-                mVideo = findPlayedVideoInCursor(c, playerVideoId, playerVideoUri);
-                if (mVideo != null) {
-                    if (log.isDebugEnabled())
-                        log.debug("onResume: yay we get a new video {}", mVideo.getFilePath());
-                    mRepeatModeDetected =
-                        true; // to signal smoothUpdateVideo that it should all details since video is different from initial one
-                }
-            } else {
-                if (log.isDebugEnabled())
-                    log.debug("onResume: oops no video found");
-            }
-            if (c != null)
-                c.close();
-            mFirstOnResume = true; // trigger reload of the info
-        }
-
-        // Launch the first details task
-        if (mFirstOnResume) {
-            if (log.isDebugEnabled())
-                log.debug("onResume: mFirstOnResume");
-            if (mVideo != null) {
-                if (mThumbnailTask != null)
-                    mThumbnailTask.cancel();
-            }
-            // We start the loader in all cases to get DB updates that will trigger details update if need be
-            traceDetails("details-loader-restart-requested");
+        followThePlayer();
+        // The first read of the library, or one more after the player: what it changed wasn't heard meanwhile.
+        if (mFirstOnResume || mResumeFromPlayer)
             LoaderManager.getInstance(this).restartLoader(1, null, this);
-        }
-        // Update the details when back from player (we may have miss some DB updates while in background)
-        else if (mResumeFromPlayer) {
-            if (log.isDebugEnabled())
-                log.debug("onResume: mResumeFromPlayer");
-            LoaderManager.getInstance(this).restartLoader(1, null, this);
-
-            if (mSubtitleFilesListerTask != null) {
-                mSubtitleFilesListerTask.cancel();
-            }
-            mSubtitleFilesListerTask = new SubtitleFilesListerTask(getActivity());
-            mSubtitleFilesListerTask.execute(mVideo);
-        }
-
-        // reset flags
+        if (!mFirstOnResume && mResumeFromPlayer)
+            listSubtitles(mVideo);
         mResumeFromPlayer = false;
         mFirstOnResume = false;
-
-        // The details update below owns the initial backdrop request.  Starting one here as well
-        // used to race the scraper-tag request and could replace the backdrop during the enter animation.
-        mBackdropController.restoreIfNeeded();
         if (mShowReading != null)
             mShowReading.start();
+    }
+
+    /** The player went on to another title (the next episode, say): the page is about that one now. */
+    private void followThePlayer() {
+        long playedId = CustomApplication.getLastVideoPlayedId();
+        Uri played = CustomApplication.getLastVideoPlayedUri();
+        boolean another = playedId >= 0 && mVideo.getId() != playedId
+            || played != null && !mVideo.getFileUri().equals(played);
+        if (!another)
+            return;
+        LibraryRead copies = played != null ? LibraryRows.copies(played.toString()) : LibraryRows.copies(playedId);
+        try (Cursor c = copies.read(getActivity())) {
+            Video found = findPlayedVideoInCursor(c, playedId, played);
+            if (found != null) {
+                mVideo = found;
+                mPlayerWentOn = true;
+            }
+        }
+        mFirstOnResume = true;
     }
 
     private Video findPlayedVideoInCursor(Cursor cursor, long playerVideoId, Uri playerVideoUri) {
@@ -898,156 +471,142 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     @Override
     public void onPause() {
         super.onPause();
-        if (log.isDebugEnabled())
-            log.debug("onPause");
         mOverlay.pause();
         if (mShowReading != null)
             mShowReading.stop();
     }
 
-    final OnActionClickedListener mOnActionClickedListener = new OnActionClickedListener() {
-        @Override
-        public void onActionClicked(Action action) {
-            if (mVideo != null && mBackdropController != null) {
-                File cached = mBackdropController.getCurrentlyDisplayedFile();
-                if (cached != null)
-                    mVideo.setPreviewBackdrop(Uri.fromFile(cached).toString());
-            }
-            if (StreamingActions.onClick(action))
-                return;
-            VideoMetadata mMetadata = mVideo.getMetadata();
-            isFilePlayable = true;
-            // test from FileDetailsRowPresenter to check if file is playable
-            if (mMetadata != null) {
-                if (mMetadata.getFileSize() == 0 && mMetadata.getVideoTrack() == null
-                    && mMetadata.getAudioTrackNb() == 0) {
-                    // sometimes metadata are set to zero but the file is there, can be due to libavosjni not loaded
-                    isFilePlayable = false;
-                }
-            }
-            if (action.getId() == VideoActionAdapter.ACTION_LOCAL_RESUME) {
-                if (isFilePlayable) {
-                    startAds(REQUEST_CODE_LOCAL_RESUME_AFTER_ADS_ACTIVITY);
-                } else {
-                    Toast.makeText(getActivity(), R.string.player_err_cantplayvideo, Toast.LENGTH_SHORT).show();
-                }
-            }
-            if (action.getId() == VideoActionAdapter.ACTION_RESUME) {
-                if (isFilePlayable) {
-                    startAds(REQUEST_CODE_RESUME_AFTER_ADS_ACTIVITY);
-                } else {
-                    Toast.makeText(getActivity(), R.string.player_err_cantplayvideo, Toast.LENGTH_SHORT).show();
-                }
-            }
-            if (action.getId() == VideoActionAdapter.ACTION_REMOTE_RESUME) {
-                startAds(REQUEST_CODE_REMOTE_RESUME_AFTER_ADS_ACTIVITY);
-            } else if (action.getId() == VideoActionAdapter.ACTION_PLAY_FROM_BEGIN
-                || action.getId() == VideoActionAdapter.ACTION_PLAY) {
-                if (isFilePlayable) {
-                    startAds(REQUEST_CODE_PLAY_FROM_BEGIN_AFTER_ADS_ACTIVITY);
-                } else {
-                    Toast.makeText(getActivity(), R.string.player_err_cantplayvideo, Toast.LENGTH_SHORT).show();
-                }
-            } else if (action.getId() == VideoActionAdapter.ACTION_LIST_EPISODES) {
-                if (mVideo instanceof Episode) {
-                    // In this case mVideo is a tvshow Episode
-                    Episode mEpisode = (Episode) mVideo;
-                    // ShowId is obtained via EpisodeTags
-                    EpisodeTags tagsE = (EpisodeTags) mVideo.getFullScraperTags(getActivity());
-                    long mShowId = tagsE.getShowId();
-                    // 0.159.1 item 5: Supernova's own show Details, which reads the show itself.
-                    Intent intent = PreviewShowActivity.intent(getActivity(), mShowId);
-                    mOverlay.hide(); // hide the top-right overlay else it slides across the screen!
-                    startActivity(intent, ActivityOptions.makeSceneTransitionAnimation(getActivity()).toBundle());
-                    // Delay the finish the "old" activity, else it breaks the animation
-                    mHandler.postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            Activity activity = getActivity();
-                            if (activity != null)
-                                activity.finish(); // better safe than sorry
-                        }
-                    }, 1000);
-                }
-            } else if (action.getId() == VideoActionAdapter.ACTION_NEXT_EPISODE) {
-                if (mNextEpisode != null) {
-                    Video nextEp = mNextEpisode;
-                    if (log.isDebugEnabled())
-                        log.debug("ACTION_NEXT_EPISODE: in-place reload from {} to {}", mVideo, nextEp);
-                    cancelPendingEpisodeTasks();
-                    mVideo = nextEp;
-                    mIsVideoWatched = nextEp.isWatched();
-                    mShouldUpdateRemoteResume = true;
-                    mNextEpisode = null;
-                    mShouldLoadBackdrop = true;
-                    fullyReloadVideo(nextEp, null, false);
-                    // focus stayed on the "Next Episode" button since the row/views are reused
-                    // (no new activity is created anymore), reset it to the first action
-                    // (Play/Resume) like a freshly created details screen would.
-                    mOverviewRowPresenter.setSelectedActionPosition(0);
-                    if (isAdded()) {
-                        LoaderManager.getInstance(VideoDetailsFragment.this)
-                            .restartLoader(1, null, VideoDetailsFragment.this);
-                    }
-                }
-            } else if (action.getId() == VideoActionAdapter.ACTION_INDEX) {
+    /** What was read of the file says there is nothing in it to play; not read yet, it is taken as playable. */
+    private boolean isFilePlayable() {
+        VideoMetadata facts = mVideo.getMetadata();
+        return facts == null || facts.getFileSize() != 0 || facts.getVideoTrack() != null
+            || facts.getAudioTrackNb() != 0;
+    }
+
+    private void play(int resume, int position) {
+        if (!isFilePlayable()) {
+            Toast.makeText(getActivity(), R.string.player_err_cantplayvideo, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        startPlayer(resume, position);
+    }
+
+    private void startPlayer(int resume, int position) {
+        mResumeFromPlayer = true;
+        PlayUtils.startVideo(getActivity(), mVideo, resume, false, position, this,
+            getActivity().getIntent().getLongExtra(EXTRA_LIST_ID, -1));
+    }
+
+    /** Does what a button of the page, or a row of its More menu, says. */
+    private void act(Action action) {
+        if (mVideo != null && mKeptPicture != null)
+            mVideo.setPreviewBackdrop(Uri.fromFile(mKeptPicture).toString());
+        if (StreamingActions.onClick(action))
+            return;
+        switch ((int) action.getId()) {
+            case VideoActionAdapter.ACTION_LOCAL_RESUME:
+                play(PlayerActivity.RESUME_FROM_LOCAL_POS, mVideo.getResumeMs());
+                break;
+            case VideoActionAdapter.ACTION_RESUME:
+                play(PlayerActivity.RESUME_FROM_LAST_POS, mVideo.getResumeMs());
+                break;
+            case VideoActionAdapter.ACTION_REMOTE_RESUME:
+                startPlayer(PlayerActivity.RESUME_FROM_REMOTE_POS, mVideo.getRemoteResumeMs());
+                break;
+            case VideoActionAdapter.ACTION_PLAY_FROM_BEGIN:
+            case VideoActionAdapter.ACTION_PLAY:
+                play(PlayerActivity.RESUME_NO, -1);
+                break;
+            case VideoActionAdapter.ACTION_LIST_EPISODES:
+                if (mVideo instanceof Episode)
+                    openTheShow();
+                break;
+            case VideoActionAdapter.ACTION_NEXT_EPISODE:
+                if (mNextEpisode != null)
+                    goOnTo(mNextEpisode);
+                break;
+            case VideoActionAdapter.ACTION_INDEX:
                 VideoStore.requestIndexing(mVideo.getFileUri(), getActivity());
-            } else if (action.getId() == VideoActionAdapter.ACTION_UNINDEX) {
+                break;
+            case VideoActionAdapter.ACTION_UNINDEX:
                 Removal.andClose(requireActivity(), mVideo);
-            } else if (action.getId() == VideoActionAdapter.ACTION_SCRAP) {
-                if (!NetworkState.isNetworkConnected(getActivity())) {
+                break;
+            case VideoActionAdapter.ACTION_SCRAP:
+                if (!NetworkState.isNetworkConnected(getActivity()))
                     Toast.makeText(getActivity(), R.string.scrap_no_network, Toast.LENGTH_SHORT).show();
-                } else {
-                    Intent intent = new Intent(getActivity(), FixMatchActivity.class);
-                    intent.putExtra(FixMatchActivity.EXTRA_VIDEO, mVideo);
-                    startActivity(intent);
-                }
-            } else if (action.getId() == VideoActionAdapter.ACTION_ADD_TO_LIST) {
+                else
+                    startActivity(new Intent(getActivity(), FixMatchActivity.class)
+                                      .putExtra(FixMatchActivity.EXTRA_VIDEO, mVideo));
+                break;
+            case VideoActionAdapter.ACTION_ADD_TO_LIST:
                 Bundle bundle = new Bundle();
                 bundle.putSerializable(ListDialog.EXTRA_VIDEO, mVideo);
                 ListDialog dialog = new ListDialog();
                 dialog.setArguments(bundle);
                 dialog.show(getParentFragmentManager(), "list_dialog");
-            } else if (action.getId() == VideoActionAdapter.ACTION_REMOVE_FROM_LIST) {
-                BaseTags metadata = mVideo.getFullScraperTags(getActivity());
-                boolean isEpisode = metadata instanceof EpisodeTags;
-                VideoStore.VideoList.VideoItem videoItem =
-                    new VideoStore.VideoList.VideoItem(-1, !isEpisode ? (int) metadata.getOnlineId() : -1,
-                        isEpisode ? (int) metadata.getOnlineId() : -1, VideoStore.List.SyncStatus.STATUS_DELETED);
-                getActivity().getContentResolver().update(
-                    VideoStore.List.getListUri(getActivity().getIntent().getLongExtra(EXTRA_LIST_ID, -1)),
-                    videoItem.toContentValues(), videoItem.getDBWhereString(), videoItem.getDBWhereArgs());
-                mShouldDisplayRemoveFromList = false;
-                mDetailsOverviewRow.setActionsAdapter(new VideoActionAdapter(getActivity(), mVideo,
-                    mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
-                TraktService.sync(ArchosUtils.getGlobalContext(), TraktService.FLAG_SYNC_AUTO);
-            } else if (action.getId() == VideoActionAdapter.ACTION_MARK_AS_WATCHED) {
-                int offset = 0;
-
-                if (mVideo.getResumeMs() > 0)
-                    offset--;
-
-                if (mVideo.getRemoteResumeMs() > 0 && mVideo.getRemoteResumeMs() != mVideo.getResumeMs())
-                    offset--;
-
-                mOverviewRowPresenter.moveSelectedPosition(offset);
+                break;
+            case VideoActionAdapter.ACTION_REMOVE_FROM_LIST:
+                removeFromList();
+                break;
+            case VideoActionAdapter.ACTION_MARK_AS_WATCHED:
                 DbUtils.markAsRead(getActivity(), mVideo);
                 getActivity().setResult(Activity.RESULT_OK);
-            } else if (action.getId() == VideoActionAdapter.ACTION_MARK_AS_NOT_WATCHED) {
-                int offset = 0;
-
-                if (mVideo.getResumeMs() > 0)
-                    offset--;
-
-                if (mVideo.getRemoteResumeMs() > 0 && mVideo.getRemoteResumeMs() != mVideo.getResumeMs())
-                    offset--;
-
-                mOverviewRowPresenter.moveSelectedPosition(offset);
+                break;
+            case VideoActionAdapter.ACTION_MARK_AS_NOT_WATCHED:
                 DbUtils.markAsNotRead(getActivity(), mVideo);
                 getActivity().setResult(Activity.RESULT_OK);
-            }
+                break;
+            default:
+                break;
         }
-    };
+    }
+
+    private void openTheShow() {
+        // ShowId is obtained via EpisodeTags
+        EpisodeTags tagsE = (EpisodeTags) mVideo.getFullScraperTags(getActivity());
+        // 0.159.1 item 5: Supernova's own show Details, which reads the show itself.
+        Intent intent = PreviewShowActivity.intent(getActivity(), tagsE.getShowId());
+        leaveFor(intent);
+    }
+
+    /** Another page takes this one's place; this one closes once it is covered, else it breaks the animation. */
+    private void leaveFor(Intent page) {
+        mOverlay.hide(); // hide the top-right overlay else it slides across the screen!
+        startActivity(page, ActivityOptions.makeSceneTransitionAnimation(getActivity()).toBundle());
+        mHandler.postDelayed(() -> {
+            Activity activity = getActivity();
+            if (activity != null)
+                activity.finish(); // better safe than sorry
+        }, 1000);
+    }
+
+    /** The next episode, on this same page. */
+    private void goOnTo(Episode next) {
+        if (mSubtitleFilesListerTask != null)
+            mSubtitleFilesListerTask.cancel();
+        if (mVideoInfoTask != null)
+            mVideoInfoTask.cancel();
+        mVideo = next;
+        mShouldUpdateRemoteResume = true;
+        mNextEpisode = null;
+        fill(next);
+        if (isAdded())
+            LoaderManager.getInstance(this).restartLoader(1, null, this);
+    }
+
+    private void removeFromList() {
+        BaseTags metadata = mVideo.getFullScraperTags(getActivity());
+        boolean isEpisode = metadata instanceof EpisodeTags;
+        VideoStore.VideoList.VideoItem videoItem =
+            new VideoStore.VideoList.VideoItem(-1, !isEpisode ? (int) metadata.getOnlineId() : -1,
+                isEpisode ? (int) metadata.getOnlineId() : -1, VideoStore.List.SyncStatus.STATUS_DELETED);
+        getActivity().getContentResolver().update(
+            VideoStore.List.getListUri(getActivity().getIntent().getLongExtra(EXTRA_LIST_ID, -1)),
+            videoItem.toContentValues(), videoItem.getDBWhereString(), videoItem.getDBWhereArgs());
+        mShouldDisplayRemoveFromList = false;
+        mActions = new VideoActionAdapter(getActivity(), mVideo, false, mNextEpisode, mVideo instanceof Episode);
+        TraktService.sync(ArchosUtils.getGlobalContext(), TraktService.FLAG_SYNC_AUTO);
+    }
 
     //--------------------------------------------------------------------
     // Implements LoaderCallbacks<Cursor>
@@ -1055,30 +614,8 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     //--------------------------------------------------------------------
     @Override
     public Loader<Cursor> onCreateLoader(int i, Bundle bundle) {
-        traceDetails("details-loader-created");
-        // If we don't have the video object
-        if (mVideo == null) {
-            if (mVideoIdFromPlayer >= 0) {
-                if (log.isDebugEnabled())
-                    log.debug("onCreateLoader: mVideo is null, working from mVideoIdFromPlayer {}", mVideoIdFromPlayer);
-                return new LibraryRowsLoader(getActivity(), LibraryRows.copies(mVideoIdFromPlayer));
-            } else {
-                if (log.isDebugEnabled())
-                    log.debug(
-                        "onCreateLoader: mVideo is null, working from mVideoPathFromPlayer {}", mVideoPathFromPlayer);
-                return new LibraryRowsLoader(getActivity(), LibraryRows.copies(mVideoPathFromPlayer));
-            }
-        }
-        // If we already have the Video object
-        else if (mVideo.isIndexed()) {
-            if (log.isDebugEnabled())
-                log.debug("onCreateLoader: mVideo is known and indexed with id {}", mVideo.getId());
-            return new LibraryRowsLoader(getActivity(), LibraryRows.copies(mVideo.getId()));
-        } else {
-            if (log.isDebugEnabled())
-                log.debug("onCreateLoader: mVideo is known not indexed with path {}", mVideo.getFilePath());
-            return new LibraryRowsLoader(getActivity(), LibraryRows.copies(mVideo.getFilePath()));
-        }
+        return new LibraryRowsLoader(getActivity(), mVideo.isIndexed() ? LibraryRows.copies(mVideo.getId())
+                                                                       : LibraryRows.copies(mVideo.getFilePath()));
     }
 
     private XmlDb.ParseListener mRemoteDbObserver = new XmlDb.ParseListener() {
@@ -1089,38 +626,15 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
 
         @Override
         public void onParseOk(XmlDb.ParseResult result) {
-            if (log.isDebugEnabled())
-                log.debug("onParseOk");
-            XmlDb xmlDb = XmlDb.getInstance();
-            //xmlDb.removeParseListener(this);
-            if (getActivity() == null) {
-                //too late
-
-                if (log.isDebugEnabled())
-                    log.debug("getActivity is null, leaving");
+            if (getActivity() == null || !result.success)
                 return;
-            }
-            VideoDbInfo videoInfo = null;
-            if (result.success) {
-                if (log.isDebugEnabled())
-                    log.debug("result.success");
-                videoInfo = xmlDb.getEntry(mVideo.getFileUri());
-                if (videoInfo != null) {
-                    if (log.isDebugEnabled())
-                        log.debug("videoInfo!=null {}", videoInfo.resume);
-                    mVideo.setRemoteResumeMs(videoInfo.resume);
-                    // Update the action adapter if there is a network resume
-                    if (mDetailsOverviewRow != null) {
-                        ObjectAdapter mAdapter = mDetailsOverviewRow.getActionsAdapter();
-                        if (mAdapter instanceof VideoActionAdapter) {
-                            ((VideoActionAdapter) mAdapter).updateRemoteResume(getActivity(), mVideo);
-                        } else {
-                            log.warn("onParseOk: mAdapter is not a VideoActionAdapter it is a {}",
-                                mAdapter.getClass().getName());
-                        }
-                    }
-                }
-            }
+            VideoDbInfo videoInfo = XmlDb.getInstance().getEntry(mVideo.getFileUri());
+            if (videoInfo == null)
+                return;
+            mVideo.setRemoteResumeMs(videoInfo.resume);
+            // Update the actions if there is a network resume
+            if (mActions != null)
+                mActions.updateRemoteResume(getActivity(), mVideo);
         }
     };
 
@@ -1128,59 +642,27 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     public void onLoadFinished(Loader<Cursor> cursorLoader, Cursor cursor) {
         if (getActivity() == null)
             return;
-        traceDetails("details-loader-finished");
         if (cursor.getCount() < 1 && goesOnWithoutItsFile())
             return;
-        long start = System.currentTimeMillis();
         Video oldVideoObject = mVideo;
-        List<Video> oldVideoList = new ArrayList<>(mVideoList);
         mVideoList.clear();
 
         // Getting an empty cursor here means that the video is not indexed
         if (cursor.getCount() < 1) {
-            if (log.isDebugEnabled())
-                log.debug("onLoadFinished: cursor is empty, video is not indexed");
-            // we're changing from indexed case to non-indexed case (user probably unindexed file some milliseconds ago)
-            if (oldVideoObject != null) {
-                // building a new unindexed video object using the Uri and name we had in the previous video object
-                mVideo = new NonIndexedVideo(oldVideoObject.getStreamingUri(), oldVideoObject.getFileUri(),
-                    oldVideoObject.getName(), oldVideoObject.getPosterUri());
-
-                // If the video was indexed we did a query based on its ID.
-                // It is not indexed anymore hence we need to change our query and have it based on the path now
-                // (else a new indexing would need to no cursor loader update callback)
-                if (oldVideoObject.isIndexed()) {
-                    LoaderManager.getInstance(this).restartLoader(1, null, this);
-                }
-            }
-            // If we have no Video object (case it's launched from player with path only)
-            else {
-                mVideo = new NonIndexedVideo(
-                    mVideoPathFromPlayer); // TODO corner case BUG: gte only cryptic name from url for non-indexed UPnP when Details are opened from player
-            }
-
-            //TODO remove sources list
+            // Not in the library any more, perhaps: the same file, by the address and name it had.
+            mVideo = new NonIndexedVideo(oldVideoObject.getStreamingUri(), oldVideoObject.getFileUri(),
+                oldVideoObject.getName(), oldVideoObject.getPosterUri());
+            // It was looked up by its number, which it no longer has; from now on by its path, to hear of it again.
+            if (oldVideoObject.isIndexed())
+                LoaderManager.getInstance(this).restartLoader(1, null, this);
         } else {
-            if (log.isDebugEnabled())
-                log.debug("onLoadFinished: found {} videos", cursor.getCount());
-            // Build video objects from the new cursor data
-
-            mVideoBadgePresenter.setDisplay3dBadge(false);
             cursor.moveToFirst();
             mVideo = null;
             VideoCursorMapper cursorMapper = new VideoCursorMapper();
             cursorMapper.publicBindColumns(cursor);
             do {
                 Video video = (Video) cursorMapper.publicBind(cursor);
-                if (video.is3D())
-                    mVideoBadgePresenter.setDisplay3dBadge(true);
-                int onlineIdColumn = cursor.getColumnIndex(VideoStore.Video.VideoColumns.SCRAPER_ONLINE_ID);
-                mOnlineId = onlineIdColumn >= 0 ? cursor.getLong(onlineIdColumn) : -1;
-                if (log.isDebugEnabled())
-                    log.debug("onLoadFinished: online id {}", mOnlineId);
                 mVideoList.add(video);
-                if (log.isDebugEnabled())
-                    log.debug("onLoadFinished: found video : {}", video.getFileUri());
                 if (!mSelectCurrentVideo) {
                     // get most advanced video
                     if (video.getLastPlayed() > 0 && mVideo == null
@@ -1203,41 +685,23 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
             if (mVideo == null)
                 mVideo = mVideoList.get(0);
             PreviewVariants.restoreTitleResume(mVideoList, mVideo);
-            if (mVideoList.size() > 1) {
-                int i = 0;
-                for (Video video : mVideoList) {
-                    if (mFileListAdapter.size() > i)
-                        mFileListAdapter.replace(i, video);
-                    else
-                        mFileListAdapter.add(i, video);
-                    i++;
-                }
-                if (i < mFileListAdapter.size()) {
-                    mFileListAdapter.removeItems(i, mFileListAdapter.size() - i);
-                }
-            }
         }
 
         // Keep the video decoder metadata if we already have it (we don't want to compute it again, it can be long)
-        VideoMetadata alreadyComputedVideoMetadata = mVideoMetadateCache.get(mVideo.getFilePath());
+        VideoMetadata alreadyRead = mVideoMetadateCache.get(mVideo.getFilePath());
+        if (alreadyRead != null)
+            mVideo.setMetadata(alreadyRead);
 
-        // Keep the video decoder metadata if we already have it
-        if (alreadyComputedVideoMetadata != null)
-            mVideo.setMetadata(alreadyComputedVideoMetadata);
-        mVideoBadgePresenter.setSelectedUri(mVideo.getFileUri());
-
-        if (!smoothUpdateVideo(mVideo, giveOldVideo ? oldVideoObject : null)
-            || mVideoList.size() > 1 && mAdapter != null && mAdapter.indexOf(mFileListRow) == -1) {
-            if (mDetailRowBuilderTask != null) {
-                mDetailRowBuilderTask.cancel();
-            }
-            if (mThumbnailTask != null)
-                mThumbnailTask.cancel();
-            mDetailRowBuilderTask = new DetailRowBuilderTask();
-            traceDetails("detail-row-builder-queued");
-            mDetailRowBuilderTask.execute(mVideo);
-        }
-
+        Video before = giveOldVideo ? oldVideoObject : null;
+        boolean changed = mPlayerWentOn || foundDifferencesRequiringDetailsUpdate(before, mVideo);
+        mPlayerWentOn = false;
+        if (changed)
+            requestIndexAndScrap();
+        askRemoteResume();
+        mHasRetrievedDetails = true;
+        // R436: straight away; it used to wait for a poster made ready for a page nobody could see.
+        if (changed || mVideoList.size() > 1 && mCopiesShown != mVideoList.size())
+            fill(mVideo);
         giveOldVideo = true;
     }
 
@@ -1287,182 +751,22 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         }
     }
 
-    /**
-     * display current video and returns whether we should or shouldn't rebuild full rows
-     * @param currentVideo
-     * @param oldVideoObject
-     * @return
-     */
-    private boolean smoothUpdateVideo(Video currentVideo, Video oldVideoObject) {
-        if (log.isDebugEnabled())
-            log.debug("smoothUpdateVideo");
-        boolean smoothUpdate = false;
-        // Check if we really need to update the fragment
-        boolean needToUpdateDetailsOverview;
-        if ((mDetailsOverviewRow == null && mDetailRowBuilderTask == null)
-            || mRepeatModeDetected) {
-            // if no row yet and no async task building it yet
-            needToUpdateDetailsOverview = true; // first time or repeat mode detected requiring full update
-            mRepeatModeDetected = false;
-        } else {
-            needToUpdateDetailsOverview =
-                foundDifferencesRequiringDetailsUpdate(oldVideoObject, currentVideo); // update
-            if (log.isDebugEnabled())
-                log.debug("smoothUpdateVideo: needToUpdateDetailsOverview {}", needToUpdateDetailsOverview);
-        }
-
-        // Update if needed
-        if (needToUpdateDetailsOverview) {
-            requestIndexAndScrap();
-            // mDetailsOverviewRow can be null and need to be initialized but perhaps should call fullyReloadVideo instead
-            if (mDetailsOverviewRow == null)
-                mDetailsOverviewRow = new DetailsOverviewRow(currentVideo);
-            // First check if we can do a smooth/smart update (when unscrapping and/or unindexing)
-            // smooth update when unscrapping
-            if (oldVideoObject != null && oldVideoObject.hasScraperData() && !currentVideo.hasScraperData()) {
-                if (mAdapter != null) {
-                    // mAdapter can be null (seen on sentry)
-                    // remove scraper related rows
-                    if (mAdapter.indexOf(mFileListRow) >= 0) {
-                        mAdapter.remove(mFileListRow);
-                        INDEX_SUBTITLES--;
-                        INDEX_FILEDETAILS--;
-                    }
-                    mAdapter.remove(mPlotAndGenresRow);
-                    mAdapter.remove(mCastRow);
-                    mAdapter.remove(mTrailersRow);
-                    mAdapter.remove(mPostersRow);
-                    mAdapter.remove(mBackdropsRow);
-                }
-                // update details presenter and actions
-                mDescriptionPresenter.update(currentVideo);
-                if (mDetailsOverviewRow.getActionsAdapter() == null)
-                    mDetailsOverviewRow.setActionsAdapter(
-                        new VideoActionAdapter(getActivity(), currentVideo,
-                            mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
-                else {
-                    if (mDetailsOverviewRow.getActionsAdapter() instanceof VideoActionAdapter) {
-                        ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
-                            .update(currentVideo, mShouldDisplayRemoveFromList,
-                                mNextEpisode, mIsTvEpisode);
-                    } else {
-                        // seen on sentry
-                        log.error("smoothUpdateVideo: cannot cast ArrayObjectAdapter to VideoActionAdapter!");
-                    }
-                }
-
-                // update poster
-                mDetailsOverviewRow.setImageDrawable(
-                    ContextCompat.getDrawable(getActivity(), R.drawable.filetype_new_video));
-                mDetailsOverviewRow.setImageScaleUpAllowed(false);
-                smoothUpdate = true;
-            }
-            // smooth update when unindexing
-            if (oldVideoObject != null && oldVideoObject.isIndexed() && !currentVideo.isIndexed()) {
-                // update details presenter and actions
-                mDescriptionPresenter.update(currentVideo);
-                if (mDetailsOverviewRow.getActionsAdapter() == null)
-                    mDetailsOverviewRow.setActionsAdapter(
-                        new VideoActionAdapter(getActivity(), currentVideo,
-                            mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
-                else {
-                    if (mDetailsOverviewRow.getActionsAdapter() instanceof VideoActionAdapter) {
-                        ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
-                            .update(currentVideo, mShouldDisplayRemoveFromList,
-                                mNextEpisode, mIsTvEpisode);
-                    } else {
-                        log.error("smoothUpdateVideo: cannot cast ArrayObjectAdapter to VideoActionAdapter!");
-                    }
-                }
-
-                // update poster
-                mDetailsOverviewRow.setImageDrawable(
-                    ContextCompat.getDrawable(getActivity(), R.drawable.filetype_new_video));
-                mDetailsOverviewRow.setImageScaleUpAllowed(false);
-                smoothUpdate = true;
-            }
-
-            if (smoothUpdate) {
-                mColor = ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor();
-
-                mVideoBadgePresenter.setSelectedBackgroundColor(mColor);
-                mOverviewRowPresenter.updateBackgroundColor(mColor);
-                mOverviewRowPresenter.updateActionsBackgroundColor(getDarkerColor(mColor));
-                if (mAdapter != null) {
-                    for (Presenter pres : mAdapter.getPresenterSelector().getPresenters()) {
-                        if (pres instanceof BackgroundColorPresenter)
-                            ((BackgroundColorPresenter) pres).setBackgroundColor(mColor);
-                    }
-                }
-                // this is required to remove backdrop after removal of description
-                if (needToUpdateDetailsOverview)
-                    mBackdropController.replace(currentVideo);
-            }
-        } else {
-            smoothUpdate = true;
-        }
-        if (mShouldUpdateRemoteResume) {
-            //before that, we couldn't be sure to have the right file uri. Now that we are, try to get remote resume
-            currentVideo.setRemoteResumeMs(-1); //reset remote resume
-            if (!FileUtils.isLocal(currentVideo.getFileUri())
-                && UriUtils.isCompatibleWithRemoteDB(currentVideo.getFileUri())) {
-                if (log.isDebugEnabled())
-                    log.debug("addParseListener");
-                XmlDb.getInstance().addParseListener(mRemoteDbObserver);
-                XmlDb.getInstance().parseXmlLocation(currentVideo.getFileUri());
-            }
-            mShouldUpdateRemoteResume = false;
-        } else if (oldVideoObject != null) {
-            // should not set the currentVideo remoteResumeMs to oldVideoObject one otherwise we inherit old network resume and get two buttons
-            //currentVideo.setRemoteResumeMs(oldVideoObject.getRemoteResumeMs());
-        }
-        mHasRetrievedDetails = true;
-        return smoothUpdate;
+    /** Where the title was left on another device, which its server keeps beside the file. */
+    private void askRemoteResume() {
+        if (!mShouldUpdateRemoteResume)
+            return;
+        mShouldUpdateRemoteResume = false;
+        mVideo.setRemoteResumeMs(-1);
+        if (FileUtils.isLocal(mVideo.getFileUri()) || !UriUtils.isCompatibleWithRemoteDB(mVideo.getFileUri()))
+            return;
+        XmlDb.getInstance().addParseListener(mRemoteDbObserver);
+        XmlDb.getInstance().parseXmlLocation(mVideo.getFileUri());
     }
 
-    private boolean foundDifferencesRequiringDetailsUpdate(Video v1, Video v2) {
-        if (v1 == null || v2 == null) {
-            if (log.isDebugEnabled())
-                log.debug("foundDifferencesRequiringDetailsUpdate null");
-            mShouldLoadBackdrop = true;
-            return true;
-        }
-        if (v1.getClass() != v2.getClass()) {
-            if (log.isDebugEnabled())
-                log.debug("foundDifferencesRequiringDetailsUpdate class");
-            mShouldLoadBackdrop = true;
-            return true;
-        }
-        if (v1.getId() != v2.getId()) {
-            if (log.isDebugEnabled())
-                log.debug("foundDifferencesRequiringDetailsUpdate id");
-            mShouldLoadBackdrop = true;
-            return true;
-        }
-        if (v1.hasScraperData() != v2.hasScraperData()) {
-            if (log.isDebugEnabled())
-                log.debug("foundDifferencesRequiringDetailsUpdate hasScraperData");
-            mShouldLoadBackdrop = true;
-            return true;
-        }
-        if (v1.getResumeMs() != v2.getResumeMs()) {
-            if (log.isDebugEnabled())
-                log.debug("foundDifferencesRequiringDetailsUpdate resumeMs");
-            return true;
-        }
-        if (v1.isWatched() != v2.isWatched()) {
-            if (log.isDebugEnabled())
-                log.debug("foundDifferencesRequiringDetailsUpdate isWatched");
-            return true;
-        }
-        if (v1.isUserHidden() != v2.isUserHidden()) {
-            if (log.isDebugEnabled())
-                log.debug("foundDifferencesRequiringDetailsUpdate isUserHidden");
-            return true;
-        }
-        //if (v1.subtitleCount() != v2.subtitleCount()) {log.debug("foundDifferencesRequiringDetailsUpdate subtitleCount"); return true;}
-        //if (v1.externalSubtitleCount() != v2.externalSubtitleCount()) {log.debug("foundDifferencesRequiringDetailsUpdate externalSubtitleCount"); return true;}
-        return false;
+    private static boolean foundDifferencesRequiringDetailsUpdate(Video v1, Video v2) {
+        return v1 == null || v2 == null || v1.getClass() != v2.getClass() || v1.getId() != v2.getId()
+            || v1.hasScraperData() != v2.hasScraperData() || v1.getResumeMs() != v2.getResumeMs()
+            || v1.isWatched() != v2.isWatched() || v1.isUserHidden() != v2.isUserHidden();
     }
 
     @Override
@@ -1471,34 +775,24 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
 
     @Override
     public void onResumeChange(Uri videoFile, int resumePercent) {
-        if (log.isDebugEnabled())
-            log.debug("onResumeChange()");
-        if (mHasRetrievedDetails && isAdded() && !isDetached() && videoFile.equals(mVideo.getFileUri())) {
-            VideoDbInfo info = XmlDb.getEntry(videoFile);
-            if (info != null) {
-                mVideo.setRemoteResumeMs(info.resume);
-                // Update the action adapter if there is a network resume
-                if (mDetailsOverviewRow != null) {
-                    mHandler.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (mDetailsOverviewRow.getActionsAdapter() == null) {
-                                mDetailsOverviewRow.setActionsAdapter(new VideoActionAdapter(getActivity(), mVideo,
-                                    mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
-                            } else {
-                                if (mDetailsOverviewRow.getActionsAdapter() instanceof VideoActionAdapter) {
-                                    ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
-                                        .update(mVideo, mShouldDisplayRemoveFromList,
-                                            mNextEpisode, mIsTvEpisode);
-                                } else {
-                                    log.error("onResumeChange: cannot cast ArrayObjectAdapter to VideoActionAdapter!");
-                                }
-                            }
-                        }
-                    });
-                }
-            }
-        }
+        if (!mHasRetrievedDetails || !isAdded() || isDetached() || !videoFile.equals(mVideo.getFileUri()))
+            return;
+        VideoDbInfo info = XmlDb.getEntry(videoFile);
+        if (info == null)
+            return;
+        mVideo.setRemoteResumeMs(info.resume);
+        mHandler.post(this::updateActions);
+    }
+
+    private void updateActions() {
+        if (getActivity() == null)
+            return;
+        boolean episode = mVideo instanceof Episode;
+        if (mActions == null)
+            mActions =
+                new VideoActionAdapter(getActivity(), mVideo, mShouldDisplayRemoveFromList, mNextEpisode, episode);
+        else
+            mActions.update(mVideo, mShouldDisplayRemoveFromList, mNextEpisode, episode);
     }
 
     @Override
@@ -1510,393 +804,34 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         }
     }
 
-    private void cancelPendingEpisodeTasks() {
-        if (mDetailRowBuilderTask != null) {
-            mDetailRowBuilderTask.cancel();
-            mDetailRowBuilderTask = null;
-        }
-        if (mThumbnailTask != null) {
-            mThumbnailTask.cancel();
-            mThumbnailTask = null;
-        }
-        if (mSubtitleFilesListerTask != null) {
-            mSubtitleFilesListerTask.cancel();
-            mSubtitleFilesListerTask = null;
-        }
-        if (mVideoInfoTask != null) {
-            mVideoInfoTask.cancel();
-            mVideoInfoTask = null;
-        }
-        if (mFullScraperTagsTask != null) {
-            mFullScraperTagsTask.cancel();
-            mFullScraperTagsTask = null;
-        }
-    }
-
-    //putting in thread to avoid async tasks to be locked
-
-    private class ThumbnailTask {
-        private final ExecutorService executor = Executors.newSingleThreadExecutor();
-        private final Handler handler = new Handler(Looper.getMainLooper());
-        private volatile boolean isCancelled = false;
-
-        void execute(Video video) {
-            executor.execute(() -> {
-                Pair<Bitmap, Video> result = null;
-                try {
-                    if (isCancelled || Thread.currentThread().isInterrupted())
-                        return;
-                    Bitmap bitmap = null;
-                    Uri imageUri = null;
-                    if (video.isIndexed()) {
-                        // First try to get poster
-                        if (video.hasScraperData() && video.getPosterUri() != null) {
-                            imageUri = video.getPosterUri();
-                        } else {
-                            // Only create thumbnail if no poster available
-                            imageUri = ThumbnailRequestHandler.buildUri(video.getId()); // Thumbnail
-                        }
-                    }
-                    if (imageUri != null) {
-                        bitmap = Picasso.get()
-                                     .load(imageUri)
-                                     .config(Bitmap.Config.ARGB_8888)
-                                     .transform(new FidelityTransformation(
-                                         getResources().getDimensionPixelSize(R.dimen.details_poster_width),
-                                         getResources().getDimensionPixelSize(R.dimen.details_poster_height)))
-                                     .noFade()
-                                     .get();
-                    }
-                    result = new Pair<>(bitmap, video);
-                } catch (IOException e) {
-                    log.error("DetailsOverviewRow Picasso load exception", e);
-                } catch (Exception e) {
-                    log.error("ThumbnailTask failed", e);
-                } finally {
-                    executor.shutdown();
-                }
-                if (isCancelled)
-                    return;
-                final Pair<Bitmap, Video> finalResult = result;
-                handler.post(() -> {
-                    if (isCancelled)
-                        return;
-                    if (finalResult == null)
-                        return;
-                    if (mVideo.getPosterUri() == null
-                        || mVideo.getPosterUri().equals(finalResult.second.getPosterUri())) {
-                        Bitmap bitmap = finalResult.first;
-                        if (finalResult.first != null) {
-                            if (mVideo.isWatched() || mIsVideoWatched)
-                                bitmap = PresenterUtils.addWatchedMark(bitmap, getContext());
-                            if (!mAnimationIsRunning) {
-                                mDetailsOverviewRow.setImageBitmap(getActivity(), bitmap);
-                                mDetailsOverviewRow.setImageScaleUpAllowed(true);
-                            } else
-                                mThumbnail = bitmap;
-                        } else {
-                            mDetailsOverviewRow.setImageDrawable(
-                                ContextCompat.getDrawable(getActivity(), R.drawable.filetype_new_video));
-                            mDetailsOverviewRow.setImageScaleUpAllowed(false);
-                        }
-                    }
-                });
-            });
-        }
-
-        void cancel() {
-            isCancelled = true;
-            executor.shutdownNow();
-        }
-    }
-
-    /**
-     * will reload every row with video params EXCEPT poster
-     * @param video
-     */
-
-    private void fullyReloadVideo(Video video, Bitmap poster) {
-        fullyReloadVideo(video, poster, true);
-    }
-
-    /**
-     * @param showFallbackPoster whether a missing poster should show the generic file icon.
-     *                          The provisional shared-element row must stay empty so Android can
-     *                          carry the clicked card's poster into it without a visible icon flash.
-     */
-    private void fullyReloadVideo(Video video, Bitmap poster, boolean showFallbackPoster) {
-        fullyReloadVideo(video, poster, showFallbackPoster, false);
-    }
-
-    /**
-     * @param useDetailsPosterSize makes a reused source-card bitmap report the dimensions of the
-     *                              details poster.  The shared-element target is then laid out at
-     *                              its final size from the first frame, without copying or scaling
-     *                              the bitmap on the UI thread.
-     */
-    private void fullyReloadVideo(
-        Video video, Bitmap poster, boolean showFallbackPoster, boolean useDetailsPosterSize) {
-        traceDetails("details-row-build-start");
-        if (log.isDebugEnabled())
-            log.debug("fullyReloadVideo: mShouldLoadBackdrop={}", mShouldLoadBackdrop);
-        if (mShouldLoadBackdrop)
-            mBackdropController.setFallbackColor(VideoInfoCommonClass.getDarkerColor(mColor));
-        mSubtitlesDetailsRow = new SubtitlesDetailsRow(getActivity(), video, null);
-        mFileDetailsRow = new FileDetailsRow(getActivity(), video);
-        if (mDetailsOverviewRow == null)
-            mDetailsOverviewRow = new DetailsOverviewRow(video);
-        else
-            mDetailsOverviewRow.setItem(video);
-        if (mAdapter == null) {
-            mFileListRowPresenter = new SelectableListRowPresenter();
-
-            ClassPresenterSelector ps = new ClassPresenterSelector();
-            ps.addClassPresenter(DetailsOverviewRow.class, mOverviewRowPresenter);
-            ps.addClassPresenter(
-                SubtitlesDetailsRow.class, new SubtitlesDetailsRowPresenter(VideoDetailsFragment.this, mColor));
-            ps.addClassPresenter(FileDetailsRow.class, new FileDetailsRowPresenter(mColor));
-            ps.addClassPresenter(ListRow.class, new ListRowPresenter());
-            ps.addClassPresenter(SelectableListRow.class, mFileListRowPresenter);
-            ps.addClassPresenter(
-                PlotAndGenresRow.class, new PlotAndGenresRowPresenter(14, mColor)); // 14 lines max to fit on screen
-            ps.addClassPresenter(CastRow.class, new CastRowPresenter(14, mColor)); // 14 lines max to fit on screen
-            mAdapter = new ArrayObjectAdapter(ps);
-            setAdapter(mAdapter);
-            traceDetails("details-adapter-set");
-            // Buttons
-
-            mAdapter.add(INDEX_MAIN, mDetailsOverviewRow);
-            traceDetails("details-overview-row-added");
-            if (mVideoList.size() > 1) {
-                mAdapter.add(INDEX_FILELIST, mFileListRow);
-                INDEX_SUBTITLES++;
-                INDEX_FILEDETAILS++;
-            }
-            mAdapter.add(INDEX_SUBTITLES, mSubtitlesDetailsRow);
-            mAdapter.add(INDEX_FILEDETAILS, mFileDetailsRow);
-        } else {
-            // mAdapter.replace(INDEX_MAIN, mDetailsOverviewRow);
-            if (mVideoList.size() > 1) {
-                if (mAdapter.indexOf(mFileListRow) == -1) {
-                    mAdapter.replace(INDEX_FILELIST, mFileListRow);
-                    INDEX_SUBTITLES++;
-                    INDEX_FILEDETAILS++;
-                }
-            }
-            if (mAdapter.size() > INDEX_SUBTITLES)
-                mAdapter.replace(INDEX_SUBTITLES, mSubtitlesDetailsRow);
-            else
-                mAdapter.add(INDEX_SUBTITLES, mSubtitlesDetailsRow);
-
-            if (mAdapter.size() > INDEX_FILEDETAILS)
-                mAdapter.replace(INDEX_FILEDETAILS, mFileDetailsRow);
-            else
-                mAdapter.add(INDEX_FILEDETAILS, mFileDetailsRow);
-            if (mAdapter.size() > INDEX_FILEDETAILS + 1)
-                mAdapter.removeItems(INDEX_FILEDETAILS + 1, mAdapter.size() - INDEX_FILEDETAILS - 1);
-        }
-
-        mVideoBadgePresenter.setSelectedBackgroundColor(mColor);
-        mOverviewRowPresenter.updateBackgroundColor(mColor);
-        mOverviewRowPresenter.updateActionsBackgroundColor(getDarkerColor(mColor));
-
-        //set background color :
-        for (Presenter pres : mAdapter.getPresenterSelector().getPresenters()) {
-            if (pres instanceof BackgroundColorPresenter)
-                ((BackgroundColorPresenter) pres).setBackgroundColor(mColor);
-        }
-
-        if (mVideoList.size() > 1) {
-            //selectItem
-            mFileListRow.setStartingSelectedPosition(mVideoList.indexOf(video));
-        }
-
-        mIsTvEpisode = video instanceof Episode;
-
-        if (mDetailsOverviewRow.getActionsAdapter() == null
-            || !(mDetailsOverviewRow.getActionsAdapter() instanceof VideoActionAdapter))
-            mDetailsOverviewRow.setActionsAdapter(new VideoActionAdapter(getActivity(), video,
-                mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
-        else {
-            ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
-                .update(video, mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode);
-        }
-
+    /** The page filled with this title: what is known at once, the rest as each part has been read. */
+    private void fill(Video video) {
+        VideoMetadata alreadyRead = mVideoMetadateCache.get(video.getFilePath());
+        if (alreadyRead != null)
+            video.setMetadata(alreadyRead);
+        updateActions();
+        mCopiesShown = mVideoList.size();
         if (mPreviewMovie != null) {
             mPreviewMovie.bind(video);
             mPreviewMovie.setVersions(mVideoList.size(), this::showPreviewVersions);
             mPreviewMovie.setPlayVersions(this::playVersionMenu);
         }
-        // Plot, Cast, Posters, Backdrops, Links rows will be added after, once we get the Scraper Tags
-
-        // Start the scraper related task (backdrop, poster list, backdrop list, web links)
-
+        if (mFullScraperTagsTask != null)
+            mFullScraperTagsTask.cancel();
+        mFullScraperTagsTask = null;
         if (video.hasScraperData()) {
-            if (mFullScraperTagsTask != null)
-                mFullScraperTagsTask.cancel();
             mFullScraperTagsTask = new FullScraperTagsTask(getActivity());
             mFullScraperTagsTask.execute(video);
-        } else {
-            // Backdrop must be done in non-scrap case because there may be a backdrop remaining from previous scrap data than need to be removed (when removing scrap data)
-            mBackdropController.replace(video);
         }
-
-        // Check subtitles. Better to do it before VideoInfoTask because it should be quicker and it is displayed higher in the Fragment
-        if (mSubtitleListCache.get(video.getFileUri()) == null) {
-            if (mSubtitleFilesListerTask == null || !mSubtitleFilesListerTask.isLoading(video)) {
-                if (mSubtitleFilesListerTask != null)
-                    mSubtitleFilesListerTask.cancel();
-                mSubtitleFilesListerTask = new SubtitleFilesListerTask(getActivity());
-                mSubtitleFilesListerTask.execute(video);
-            }
-        } else {
-            updateSubtitleRowWhenReady();
-        }
-
-        // Start the video info task only now that the DB UI is ready to setup
-        // special case : for upnp:// we need the streaming uri (http)
-        String path = video.getFilePath();
-        if (mVideoMetadateCache.containsKey(path)) {
-            video.setMetadata(mVideoMetadateCache.get(path));
-            updateMetadataWhenReady();
-            updateSubtitleRowWhenReady();
-        }
-        // A DB/poster reload for the same URI can reuse the provisional overview's work.
+        // Better before the file is read: this should be quicker.
+        if (mSubtitleListCache.get(video.getFileUri()) == null
+            && (mSubtitleFilesListerTask == null || !mSubtitleFilesListerTask.isLoading(video)))
+            listSubtitles(video);
         if (mVideoInfoTask == null || !mVideoInfoTask.isLoading(video)) {
             if (mVideoInfoTask != null)
                 mVideoInfoTask.cancel();
             mVideoInfoTask = new VideoInfoTask();
             mVideoInfoTask.execute(video);
-        }
-
-        if (poster == null) {
-            if (log.isDebugEnabled())
-                log.debug("fullyReloadVideo: no poster, generate it");
-
-            if (showFallbackPoster) {
-                mDetailsOverviewRow.setImageDrawable(
-                    ContextCompat.getDrawable(getActivity(), R.drawable.filetype_new_video));
-                mDetailsOverviewRow.setImageScaleUpAllowed(false);
-            }
-            mThumbnailTask = new ThumbnailTask();
-            mThumbnailTask.execute(mVideo);
-        } else {
-            if (log.isDebugEnabled())
-                log.debug(
-                    "fullyReloadVideo: should put watched mark on poster {}", (mVideo.isWatched() || mIsVideoWatched));
-            if (mVideo.isWatched() || mIsVideoWatched)
-                poster = PresenterUtils.addWatchedMark(poster, getContext());
-            if (useDetailsPosterSize) {
-                int width = getResources().getDimensionPixelSize(R.dimen.details_poster_width);
-                int height = getResources().getDimensionPixelSize(R.dimen.details_poster_height);
-                traceDetails("transition-poster-details-size");
-                mDetailsOverviewRow.setImageDrawable(
-                    new DetailsPosterSizedBitmapDrawable(getResources(), poster, width, height));
-            } else {
-                mDetailsOverviewRow.setImageBitmap(getActivity(), poster);
-            }
-            mDetailsOverviewRow.setImageScaleUpAllowed(true);
-        }
-    }
-
-    /**
-     * Draws the original bitmap normally while reporting the dimensions used by the details row.
-     * BitmapDrawable draws to its bounds, so this avoids allocating a scaled bitmap just for the
-     * provisional shared-element target.
-     */
-    private static final class DetailsPosterSizedBitmapDrawable extends BitmapDrawable {
-        private final int mIntrinsicWidth;
-        private final int mIntrinsicHeight;
-
-        DetailsPosterSizedBitmapDrawable(Resources resources, Bitmap bitmap, int intrinsicWidth, int intrinsicHeight) {
-            super(resources, bitmap);
-            mIntrinsicWidth = intrinsicWidth;
-            mIntrinsicHeight = intrinsicHeight;
-        }
-
-        @Override
-        public int getIntrinsicWidth() {
-            return mIntrinsicWidth;
-        }
-
-        @Override
-        public int getIntrinsicHeight() {
-            return mIntrinsicHeight;
-        }
-    }
-
-    //--------- ------------------------------------------
-    private class DetailRowBuilderTask {
-        private final ExecutorService executor = Executors.newSingleThreadExecutor();
-        private final Handler handler = new Handler(Looper.getMainLooper());
-        private volatile boolean isCancelled = false;
-
-        void execute(Video video) {
-            executor.execute(() -> {
-                traceDetails("detail-row-builder-started");
-                Bitmap result = null;
-                try {
-                    if (isCancelled || Thread.currentThread().isInterrupted())
-                        return;
-
-                    Uri imageUri = null;
-                    if (video.getPosterUri() != null) {
-                        imageUri = video.getPosterUri();
-                    } else if (video.isIndexed()) {
-                        imageUri = ThumbnailRequestHandler.buildUriNoThumbCreation(video.getId()); // Thumbnail
-                    }
-                    if (imageUri != null) {
-                        int width = getResources().getDimensionPixelSize(R.dimen.details_poster_width);
-                        int height = getResources().getDimensionPixelSize(R.dimen.details_poster_height);
-                        try {
-                            traceDetails("details-poster-decode-start");
-                            Bitmap bitmap =
-                                Picasso.get()
-                                    .load(imageUri)
-                                    .noFade() // no fade since we are using activity transition anyway
-                                    .config(Bitmap.Config.ARGB_8888)
-                                    .resize((int) (width * 2.0f), (int) (height * 2.0f))
-                                    .centerCrop()
-                                    .onlyScaleDown()
-                                    .transform(
-                                        new FidelityTransformation(width, height))
-                                    .get();
-                            traceDetails("details-poster-decode-finished");
-                            if (bitmap != null) {
-                                result = bitmap;
-                            }
-                        } catch (IOException e) {
-                            log.error("DetailRowBuilderTask Picasso load exception", e);
-                        }
-                    }
-                } catch (Exception e) {
-                    log.error("DetailRowBuilderTask failed", e);
-                } finally {
-                    executor.shutdown();
-                }
-                if (isCancelled)
-                    return;
-                final Bitmap finalResult = result;
-                handler.post(() -> {
-                    if (isCancelled)
-                        return;
-                    traceDetails("detail-row-builder-main-thread");
-                    mPoster = finalResult;
-                    if (finalResult != null) {
-                        mColor = ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor();
-                        dominantColor = mColor;
-                        mVideoBadgePresenter.setSelectedBackgroundColor(mColor);
-                        mOverviewRowPresenter.updateBackgroundColor(mColor);
-                        mOverviewRowPresenter.updateActionsBackgroundColor(getDarkerColor(mColor));
-                    }
-                    fullyReloadVideo(mVideo, finalResult);
-                });
-            });
-        }
-
-        void cancel() {
-            isCancelled = true;
-            executor.shutdownNow();
         }
     }
 
@@ -1980,9 +915,9 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     // but do not cache or persist empty metadata as a successful result.
                     mVideo.setMetadata(finalResult != null ? finalResult : new VideoMetadata());
 
-                    // Integrated subtitle list is in the metadata
-                    updateSubtitleRowWhenReady();
-                    updateMetadataWhenReady();
+                    // R124: episodes re-bind too, so their technical facts fill in once the file has been read.
+                    if (mPreviewMovie != null)
+                        mPreviewMovie.bind(mVideo);
                 });
             });
         }
@@ -1994,209 +929,85 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         }
     }
 
-    private void updateMetadataWhenReady() {
-        if (mVideo.getMetadata() != null) {
-            // Tell presenter to update the badges according to the metadata
-            mDescriptionPresenter.displayActualVideoBadges(mVideo);
-            // R124: episodes re-bind too, so their technical facts fill in once the file has been read.
-            if (mPreviewMovie != null)
-                mPreviewMovie.bind(mVideo);
-
-            // update the details row and replace it in the adapter
-            mFileDetailsRow = new FileDetailsRow(getActivity(), mVideo);
-            mAdapter.replace(INDEX_FILEDETAILS, mFileDetailsRow);
-        }
-    }
-
+    /** What the library knows of the title beyond its card: its people, trailers and pictures, and the next episode. */
     private class FullScraperTagsTask {
         private final Activity mActivity;
         private final ExecutorService executor = Executors.newSingleThreadExecutor();
         private final Handler handler = new Handler(Looper.getMainLooper());
         private volatile boolean isCancelled = false;
-        private List<ScraperImage> mPosters;
-        private List<ScraperImage> mBackdrops;
-        private List<ScraperTrailer> mTrailers;
 
-        public FullScraperTagsTask(Activity activity) {
+        FullScraperTagsTask(Activity activity) {
             mActivity = activity;
         }
 
-        private Activity getActivity() {
-            return mActivity;
-        }
-
         void execute(Video video) {
+            mKeptPicture = null;
             executor.execute(() -> {
-                BaseTags result = null;
                 try {
-                    if (isCancelled || Thread.currentThread().isInterrupted())
-                        return;
-                    BaseTags tags = video.getFullScraperTags(getActivity());
-
-                    // Posters
-                    if (tags != null && !isCancelled) {
-                        mPosters = tags.getAllPostersInDb(getActivity());
-                    } else {
-                        mPosters = null;
-                    }
-                    // Backdrops
-                    if (tags != null && !isCancelled) {
-                        mBackdrops = tags.getAllBackdropsInDb(getActivity());
-                    } else {
-                        mBackdrops = null;
-                    }
-                    if (tags != null && !isCancelled)
-                        mTrailers = tags.getAllTrailersInDb(getActivity());
-                    else
-                        mTrailers = null;
-                    // Check if we have the next episode
-                    if (tags instanceof EpisodeTags) {
-                        // R19: a plain database read, never a screen loader, off the main thread.
-                        Cursor c = LibraryRows.nextEpisode((EpisodeTags) tags).read(mActivity);
-                        if (c != null && c.getCount() > 0) {
-                            c.moveToFirst();
-                            mNextEpisode =
-                                (Episode) new CompatibleCursorMapperConverter(new VideoCursorMapper()).convert(c);
-                        }
-                        if (c != null)
-                            c.close();
-                    }
-                    result = tags;
+                    read(video);
                 } catch (Exception e) {
                     log.error("FullScraperTagsTask failed", e);
                 } finally {
                     executor.shutdown();
                 }
-                if (isCancelled)
-                    return;
-                final BaseTags finalTags = result;
-                final List<ScraperImage> finalPosters = mPosters;
-                final List<ScraperImage> finalBackdrops = mBackdrops;
-                final Uri picture = PreviewMoviePage.backdrop(result, mBackdrops);
-                final List<ScraperTrailer> finalTrailers = mTrailers;
-                handler.post(() -> {
-                    if (isCancelled)
-                        return;
-                    if (log.isDebugEnabled())
-                        log.debug("onPostExecute");
-                    if (getActivity().isDestroyed())
-                        return;
-                    mPreviewTags = finalTags;
-                    mPreviewPosterSelection = finalTags == null ? null : finalTags.getDefaultPoster();
-                    mPreviewBackdropSelection = finalTags == null ? null : finalTags.getDefaultBackdrop();
-                    if (mPreviewMovie != null)
-                        mPreviewMovie.setTags(finalTags, finalTrailers, picture);
-                    // Update the action adapter if there is a next episode
-                    ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
-                        .setNextEpisodeStatus(mNextEpisode != null);
-                    ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter()).setListEpisodesStatus(mIsTvEpisode);
-                    // Launch backdrop task in BaseTags-as-arguments mode.  A later scraper callback
-                    // may decide that the backdrop is already loading; it must not cancel that
-                    // in-flight request and then leave the details screen without a backdrop.
-                    if (finalTags != null) {
-                        if (mShouldLoadBackdrop) {
-                            if (log.isDebugEnabled())
-                                log.debug("onPostExecute: loading backdrop");
-                            mBackdropController.replaceIfDifferent(finalTags);
-                            mShouldLoadBackdrop = false;
-                        } else {
-                            if (log.isDebugEnabled())
-                                log.debug("onPostExecute: should not load backdrop");
-                        }
-                    }
-                    if (finalTags != null) {
-                        // Plot & Genres
-                        final String plot = finalTags.getPlot();
-                        String genres = null;
-                        if (finalTags instanceof VideoTags) {
-                            genres = ((VideoTags) finalTags).getGenresFormatted(getActivity());
-                        }
-                        // Keep it simple: we do not display the row if plot==null && genres!=null (very unlikely and not a big deal)
-                        if (plot != null && !plot.isEmpty()) {
-                            if (mPlotAndGenresRow != null && mAdapter.indexOf(mPlotAndGenresRow) != -1)
-                                mAdapter.remove(mPlotAndGenresRow);
-
-                            mPlotAndGenresRow = new PlotAndGenresRow(getString(R.string.scrap_plot), plot, genres);
-                            mAdapter.add(mPlotAndGenresRow);
-                        }
-
-                        // Cast
-                        BaseTags castTags = finalTags;
-                        // If cast is null and this is an episode, get the cast of the Show
-                        if (finalTags.getActorsFormatted() == null && finalTags instanceof EpisodeTags) {
-                            ShowTags showTags = ((EpisodeTags) finalTags).getShowTags();
-                            if (showTags != null && showTags.getActorsFormatted() != null)
-                                castTags = showTags;
-                        }
-                        // Keep it simple: we do not display the row if cast==null && directors!=null (very unlikely and not a big deal)
-                        if (castTags.getActorsFormatted() != null && !castTags.getActorsFormatted().isEmpty()) {
-                            if (mCastRow != null && mAdapter.indexOf(mCastRow) != -1)
-                                mAdapter.remove(mCastRow);
-                            mCastRow = new CastRow(
-                                getString(R.string.scrap_cast), castTags, finalTags.getDirectorsFormatted());
-                            mAdapter.add(mCastRow);
-                        }
-                    }
-
-                    if (finalTrailers != null && finalTrailers.size() > 0) {
-                        ArrayObjectAdapter postersRowAdapter =
-                            new ArrayObjectAdapter(new TrailerPresenter(getActivity()));
-                        postersRowAdapter.addAll(0, finalTrailers);
-
-                        if (mTrailersRow != null && mAdapter.indexOf(mTrailersRow) != -1)
-                            mAdapter.remove(mTrailersRow);
-                        mTrailersRow =
-                            new ListRow(new HeaderItem(getString(R.string.scrap_trailer)), postersRowAdapter);
-                        mAdapter.add(mTrailersRow);
-                    }
-                    // Posters
-                    if (finalPosters != null && !finalPosters.isEmpty()) {
-                        ArrayObjectAdapter postersRowAdapter =
-                            new ArrayObjectAdapter(new ScraperImagePosterPresenter());
-                        postersRowAdapter.addAll(0, finalPosters);
-                        if (mPostersRow != null && mAdapter.indexOf(mPostersRow) != -1)
-                            mAdapter.remove(mPostersRow);
-                        mPostersRow = new ListRow(
-                            new HeaderItem(getString(!mIsTvEpisode ? R.string.leanback_posters_header
-                                                                   : R.string.leanback_season_posters_header)),
-                            postersRowAdapter);
-                        mAdapter.add(mPostersRow);
-                    }
-
-                    // Backdrops
-                    if (finalBackdrops != null && !finalBackdrops.isEmpty()) {
-                        ArrayObjectAdapter backdropsRowAdapter =
-                            new ArrayObjectAdapter(new ScraperImageBackdropPresenter());
-                        backdropsRowAdapter.addAll(0, finalBackdrops);
-                        if (mBackdropsRow != null && mAdapter.indexOf(mBackdropsRow) != -1)
-                            mAdapter.remove(mBackdropsRow);
-                        mBackdropsRow = new ListRow(
-                            new HeaderItem(getString(!mIsTvEpisode ? R.string.leanback_backdrops_header
-                                                                   : R.string.leanback_tvshow_backdrops_header)),
-                            backdropsRowAdapter);
-                        mAdapter.add(mBackdropsRow);
-                    }
-
-                    // Web links
-                    List<String> links = getWebLinks(finalTags);
-                    if (links.size() > 0) {
-                        // less bling bling
-                        //ArrayObjectAdapter rowAdapter = new ArrayObjectAdapter(new WebPageLinkPresenter());
-                        ArrayObjectAdapter rowAdapter = new ArrayObjectAdapter(new WebLinkPresenter(mColor));
-                        for (String link : links) {
-                            rowAdapter.add(new WebPageLink(link));
-                        }
-                        mAdapter.add(
-                            new ListRow(new HeaderItem(getString(R.string.leanback_weblinks_header)), rowAdapter));
-                    }
-                });
             });
+        }
+
+        private void read(Video video) {
+            if (isCancelled)
+                return;
+            BaseTags tags = video.getFullScraperTags(mActivity);
+            List<ScraperImage> posters = tags == null ? null : tags.getAllPostersInDb(mActivity);
+            List<ScraperImage> backdrops = tags == null ? null : tags.getAllBackdropsInDb(mActivity);
+            List<ScraperTrailer> trailers = tags == null ? null : tags.getAllTrailersInDb(mActivity);
+            Episode next = tags instanceof EpisodeTags ? next((EpisodeTags) tags) : null;
+            Uri picture = PreviewMoviePage.backdrop(tags, backdrops);
+            handler.post(() -> {
+                if (!isCancelled && !mActivity.isDestroyed())
+                    show(tags, posters, backdrops, trailers, next, picture);
+            });
+            if (tags == null || isCancelled)
+                return;
+            // Kept here from now on, fetched if it wasn't: for the player, and for when there is no network.
+            File kept = tags.downloadGetDefaultBackdropFile(mActivity);
+            handler.post(() -> {
+                if (!isCancelled)
+                    mKeptPicture = kept;
+            });
+        }
+
+        private Episode next(EpisodeTags tags) {
+            // R19: a plain database read, never a screen loader, off the main thread.
+            try (Cursor c = LibraryRows.nextEpisode(tags).read(mActivity)) {
+                if (c == null || !c.moveToFirst())
+                    return null;
+                return (Episode) new CompatibleCursorMapperConverter(new VideoCursorMapper()).convert(c);
+            }
+        }
+
+        private void show(BaseTags tags, List<ScraperImage> posters, List<ScraperImage> backdrops,
+            List<ScraperTrailer> trailers, Episode next, Uri picture) {
+            mNextEpisode = next;
+            mPosters = posters == null ? Collections.emptyList() : posters;
+            mBackdrops = backdrops == null ? Collections.emptyList() : backdrops;
+            mPreviewPosterSelection = tags == null ? null : tags.getDefaultPoster();
+            mPreviewBackdropSelection = tags == null ? null : tags.getDefaultBackdrop();
+            mActions.setNextEpisodeStatus(next != null);
+            if (mPreviewMovie != null)
+                mPreviewMovie.setTags(tags, trailers, picture);
         }
 
         void cancel() {
             isCancelled = true;
             executor.shutdownNow();
         }
+    }
+
+    private void listSubtitles(Video video) {
+        if (mSubtitleFilesListerTask != null)
+            mSubtitleFilesListerTask.cancel();
+        mSubtitleFilesListerTask = new SubtitleFilesListerTask(getActivity());
+        mSubtitleFilesListerTask.execute(video);
     }
 
     private class SubtitleFilesListerTask {
@@ -2264,8 +1075,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     if (log.isDebugEnabled())
                         log.debug("SubtitleFilesListerTask: onPostExecute with {} subtitles",
                             (finalResult != null ? finalResult.size() : 0));
-                    mExternalSubtitles = finalResult;
-
                     // Cache the subtitle files for this video to avoid re-enumeration on playback
                     // Only cache for local files - remote files (SMB, FTP, etc.) require local copying during playback
                     // Cache is invalidated when exiting this fragment
@@ -2281,10 +1090,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                                 "SubtitleFilesListerTask: skipping cache for remote file (requires local copy): {}",
                                 mVideo.getFileUri());
                     }
-
-                    if (log.isDebugEnabled())
-                        log.debug("SubtitleFilesListerTask: onPostExecute calling updateSubtitleRowWhenReady");
-                    updateSubtitleRowWhenReady();
                 });
             });
         }
@@ -2296,43 +1101,13 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         }
     }
 
-    /**
-     * Update subtitles details when both metadata (for integrated subs) and external sub checking is done
-     */
-    private void updateSubtitleRowWhenReady() {
-        if (log.isDebugEnabled())
-            log.debug("updateSubtitleRowWhenReady: called");
-        if (log.isDebugEnabled())
-            log.debug("updateSubtitleRowWhenReady: metadata={}", (mVideo.getMetadata() != null));
-        if (log.isDebugEnabled())
-            log.debug(
-                "updateSubtitleRowWhenReady: cache entry={}", (mSubtitleListCache.get(mVideo.getFileUri()) != null));
-
-        if ((mVideo.getMetadata() != null) && (mSubtitleListCache.get(mVideo.getFileUri()) != null)) {
-            if (log.isDebugEnabled())
-                log.debug("updateSubtitleRowWhenReady: updating row");
-            try {
-                mSubtitlesDetailsRow =
-                    new SubtitlesDetailsRow(getActivity(), mVideo, mSubtitleListCache.get(mVideo.getFileUri()));
-                mAdapter.replace(INDEX_SUBTITLES, mSubtitlesDetailsRow);
-                if (log.isDebugEnabled())
-                    log.debug("updateSubtitleRowWhenReady: row updated successfully");
-            } catch (Exception e) {
-                log.error("updateSubtitleRowWhenReady: error updating row", e);
-            }
-        } else {
-            if (log.isDebugEnabled())
-                log.debug("updateSubtitleRowWhenReady: not ready - metadata={}, cache={}",
-                    (mVideo.getMetadata() != null), (mSubtitleListCache.get(mVideo.getFileUri()) != null));
-        }
-    }
-
     /** R115: the subtitle files beside the video, "English · Film.en.srt"; null while still being listed. */
     private List<String> subtitleFileNames() {
-        if (mExternalSubtitles == null)
+        List<SubtitleManager.SubtitleFile> files = mSubtitleListCache.get(mVideo.getFileUri());
+        if (files == null)
             return null;
         List<String> names = new ArrayList<>();
-        for (SubtitleManager.SubtitleFile file : mExternalSubtitles) {
+        for (SubtitleManager.SubtitleFile file : files) {
             String fileName = file.mFile == null ? "" : file.mFile.getName();
             String language = file.mName == null ? "" : file.mName;
             names.add(language.isEmpty() || language.equals(fileName) ? fileName : language + " · " + fileName);
@@ -2340,9 +1115,7 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         return names;
     }
 
-    /** Implements SubtitleInterface */
-    @Override
-    public void performSubtitleDownload() {
+    private void performSubtitleDownload() {
         performSubtitleDownload(null, null);
     }
 
@@ -2362,40 +1135,13 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         });
     }
 
-    /** Implements SubtitleInterface: Details' own Subtitles panel (NOVA's subtitle wizard is gone). */
-    @Override
-    public void performSubtitleChoose() {
-        if (mPreviewMovie != null) {
+    /** Details' own Subtitles panel (NOVA's subtitle wizard is gone). */
+    private void performSubtitleChoose() {
+        if (mPreviewMovie != null)
             mPreviewMovie.showSubtitles();
-        }
     }
 
-    private void startAds(int requestCode) {
-        int resume = PlayerActivity.RESUME_FROM_LAST_POS;
-        int resumePos = -1;
-        switch (requestCode) {
-            case REQUEST_CODE_LOCAL_RESUME_AFTER_ADS_ACTIVITY:
-                resume = PlayerActivity.RESUME_FROM_LOCAL_POS;
-                resumePos = mVideo.getResumeMs();
-                break;
-            case REQUEST_CODE_RESUME_AFTER_ADS_ACTIVITY:
-                resume = PlayerActivity.RESUME_FROM_LAST_POS;
-                resumePos = mVideo.getResumeMs();
-                break;
-            case REQUEST_CODE_REMOTE_RESUME_AFTER_ADS_ACTIVITY:
-                resume = PlayerActivity.RESUME_FROM_REMOTE_POS;
-                resumePos = mVideo.getRemoteResumeMs();
-                break;
-            case REQUEST_CODE_PLAY_FROM_BEGIN_AFTER_ADS_ACTIVITY:
-                resume = PlayerActivity.RESUME_NO;
-                break;
-        }
-        mResumeFromPlayer = true;
-        PlayUtils.startVideo(getActivity(), mVideo, resume, false, resumePos, this,
-            getActivity().getIntent().getLongExtra(EXTRA_LIST_ID, -1));
-    }
-
-    /** Saves a Poster as default poster for a video and update the current poster */
+    /** Makes one of the title's posters its poster. */
     private class PosterSaverTask {
         private final int mSeason;
         private final Activity mActivity;
@@ -2403,98 +1149,31 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         private final Handler handler = new Handler(Looper.getMainLooper());
         private volatile boolean isCancelled = false;
 
-        public PosterSaverTask(Activity activity, int season) {
+        PosterSaverTask(Activity activity, int season) {
             mActivity = activity;
             mSeason = season;
         }
 
-        private Activity getActivity() {
-            return mActivity;
-        }
-
-        void execute(ScraperImage poster) {
-            execute(poster, null);
-        }
-
         void execute(ScraperImage poster, Consumer<Boolean> completed) {
             executor.execute(() -> {
-                Bitmap result = null;
                 boolean applied = false;
                 try {
                     if (isCancelled || Thread.currentThread().isInterrupted())
                         return;
-                    if (mVideo instanceof Movie) {
+                    if (mVideo instanceof Movie)
                         poster.setOnlineId(((Movie) mVideo).getOnlineId());
-                    } else if (mVideo instanceof Episode) {
+                    else if (mVideo instanceof Episode)
                         poster.setOnlineId(((Episode) mVideo).getOnlineId());
-                    }
                     // Save in DB and download
-                    if (poster.download(getActivity())) {
-                        applied = poster.setAsDefault(getActivity(), mSeason);
-                    }
-                    // Update the bitmap
-                    try {
-                        result = Picasso.get()
-                                     .load(poster.getLargeFileF())
-                                     .noFade()
-                                     .resize(getResources().getDimensionPixelSize(R.dimen.poster_width),
-                                         getResources().getDimensionPixelSize(R.dimen.poster_height))
-                                     .centerCrop()
-                                     .get();
-                    } catch (IOException e) {
-                        log.error("PosterSaverTask Picasso load exception", e);
-                    }
+                    applied = poster.download(mActivity) && poster.setAsDefault(mActivity, mSeason);
                 } catch (Exception e) {
                     log.error("PosterSaverTask failed", e);
                 } finally {
                     executor.shutdown();
                 }
-                if (isCancelled)
-                    return;
-                final Bitmap finalResult = result;
-                final boolean saved = applied;
+                boolean saved = applied;
                 handler.post(() -> {
-                    if (isCancelled)
-                        return;
-                    if (finalResult != null && (completed == null || saved)) {
-                        mPoster = finalResult;
-
-                        Palette palette = Palette.from(finalResult).generate();
-                        int color;
-
-                        Bitmap displayBitmap = finalResult;
-                        if (mVideo.isWatched() || mIsVideoWatched)
-                            displayBitmap = PresenterUtils.addWatchedMark(finalResult, getContext());
-                        mDetailsOverviewRow.setImageBitmap(getActivity(), displayBitmap);
-                        mDetailsOverviewRow.setImageScaleUpAllowed(true);
-
-                        if (palette.getDarkVibrantSwatch() != null)
-                            color = palette.getDarkVibrantSwatch().getRgb();
-                        else if (palette.getDarkMutedSwatch() != null)
-                            color = palette.getDarkMutedSwatch().getRgb();
-                        else
-                            color = ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor();
-
-                        if (color != mColor) {
-                            mColor = ThemeManager.getInstance(getActivity()).getDetailsPrimaryColor();
-
-                            mVideoBadgePresenter.setSelectedBackgroundColor(color);
-                            mOverviewRowPresenter.updateBackgroundColor(color);
-                            mOverviewRowPresenter.updateActionsBackgroundColor(getDarkerColor(color));
-
-                            for (Presenter pres : mAdapter.getPresenterSelector().getPresenters()) {
-                                if (pres instanceof BackgroundColorPresenter)
-                                    ((BackgroundColorPresenter) pres).setBackgroundColor(color);
-                            }
-                        }
-
-                        if (completed == null)
-                            Toast.makeText(getActivity(), R.string.leanback_poster_changed, Toast.LENGTH_SHORT).show();
-                    } else {
-                        if (completed == null)
-                            Toast.makeText(getActivity(), R.string.error, Toast.LENGTH_SHORT).show();
-                    }
-                    if (completed != null)
+                    if (!isCancelled)
                         completed.accept(saved);
                 });
             });
@@ -2506,23 +1185,15 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         }
     }
 
-    /** Saves a Backdrop as default for a video and update the current backdrop */
+    /** Makes one of the title's backdrops its backdrop, and shows it on the page. */
     private class BackdropSaverTask {
         private final Activity mActivity;
         private final ExecutorService executor = Executors.newSingleThreadExecutor();
         private final Handler handler = new Handler(Looper.getMainLooper());
         private volatile boolean isCancelled = false;
 
-        public BackdropSaverTask(Activity activity) {
+        BackdropSaverTask(Activity activity) {
             mActivity = activity;
-        }
-
-        private Activity getActivity() {
-            return mActivity;
-        }
-
-        void execute(ScraperImage backdrop) {
-            execute(backdrop, null);
         }
 
         void execute(ScraperImage backdrop, Consumer<Boolean> completed) {
@@ -2532,39 +1203,24 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     if (isCancelled || Thread.currentThread().isInterrupted())
                         return;
                     // Save in DB and download
-                    if (completed != null) {
-                        if (backdrop.download(getActivity()))
-                            applied = backdrop.setAsDefault(getActivity());
-                    } else if (backdrop.setAsDefault(getActivity())) {
-                        backdrop.download(getActivity());
-                        applied = true;
-                    }
+                    applied = backdrop.download(mActivity) && backdrop.setAsDefault(mActivity);
                 } catch (Exception e) {
                     log.error("BackdropSaverTask failed", e);
                 } finally {
                     executor.shutdown();
                 }
-                if (isCancelled)
-                    return;
-                final boolean saved = applied;
+                boolean saved = applied;
                 handler.post(() -> {
                     if (isCancelled)
                         return;
-                    // Update backdrop
-                    mBackdropController.replace(mVideo);
-                    if (completed == null)
-                        Toast.makeText(getActivity(), R.string.leanback_backdrop_changed, Toast.LENGTH_SHORT).show();
-                    else {
-                        if (saved && mPreviewMovie != null) {
-                            File file = backdrop.getLargeFileF();
-                            if (file != null && file.isFile()) {
-                                mVideo.setPreviewBackdrop(Uri.fromFile(file).toString());
-                                mPreviewMovie.bind(mVideo);
-                            }
-                        }
-                        completed.accept(saved);
+                    File file = saved ? backdrop.getLargeFileF() : null;
+                    if (file != null && file.isFile() && mPreviewMovie != null) {
+                        mKeptPicture = file;
+                        mVideo.setPreviewBackdrop(Uri.fromFile(file).toString());
+                        mPreviewMovie.bind(mVideo);
                     }
-                    getActivity().setResult(Activity.RESULT_OK);
+                    completed.accept(saved);
+                    mActivity.setResult(Activity.RESULT_OK);
                 });
             });
         }
@@ -2575,206 +1231,57 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         }
     }
 
-    //---------------------------------------------------
-
-    /**
-     * Implements PlayUtils.SubtitleDownloadListener
-     */
-    @Override
-    public void onDownloadStart(final SubtitleManager downloader) {
-        mDownloadingSubs = true;
-        mHandler.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                if (mDownloadingSubs)
-                    showSubtitleDialog(downloader);
-            }
-        }, DIALOG_LAUNCH_DELAY_MS);
-    }
-
-    /**
-     * Implements PlayUtils.SubtitleDownloadListener
-     */
-    @Override
-    public void onDownloadEnd() {
-        mDownloadingSubs = false;
-        if (mDialogRetrieveSubtitles != null)
-            mDialogRetrieveSubtitles.dismiss();
-    }
-
-    public void showSubtitleDialog(SubtitleManager downloader) {
-        mDialogRetrieveSubtitles = new DialogRetrieveSubtitles();
-        mDialogRetrieveSubtitles.show(getParentFragmentManager(), null);
-        mDialogRetrieveSubtitles.setDownloader(downloader);
-    }
-
-    public static class DialogRetrieveSubtitles extends DialogFragment {
-        private SubtitleManager mDownloader;
-
-        @Override
-        public Dialog onCreateDialog(Bundle savedInstanceState) {
-            super.onCreate(savedInstanceState);
-            /*
-            AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-            builder.setCancelable(false);
-            View dialogView = inflater.inflate(R.layout.dialog_signin, null);
-            builder.setView(R.layout.spinner_dialog);
-            final AlertDialog mProgressBarAlertDialog = builder.create();
-             */
-            NovaProgressDialog npd = new NovaProgressDialog(getActivity());
-            npd.setMessage(getString(R.string.dialog_subloader_copying));
-            npd.setIndeterminate(true);
-            npd.setCancelable(true);
-            npd.setCanceledOnTouchOutside(false);
-            return npd;
-        }
-
-        @Override
-        public void onCancel(DialogInterface dialog) {
-            mDownloader.abort();
-        }
-
-        public void setDownloader(SubtitleManager downloader) {
-            mDownloader = downloader;
-        }
-    }
-
-    private List<String> getWebLinks(BaseTags tags) {
-        List<String> list = new LinkedList<String>();
-
-        // TMDB
-        if (tags instanceof MovieTags) {
-            final long onlineId = tags.getOnlineId();
-            //log.debug("tags.getOnlineId() = {}", onlineId);
-            if (onlineId > 0) {
-                final String language = Scraper.getLanguage(getActivity());
-                list.add(String.format(Locale.ROOT, getResources().getString(R.string.tmdb_movie_title_url),
-                    Long.toString(onlineId), language));
-            }
-        } else if (tags instanceof EpisodeTags) {
-            if (mOnlineId > 0) {
-                final String language = Scraper.getLanguage(getActivity());
-                list.add(String.format(Locale.ROOT, getResources().getString(R.string.tmdb_tvshow_title_url),
-                    Long.toString(mOnlineId), language));
-            }
-        }
-
-        // IMDB (valid for both movies and episodes)
-        String imdbId = null;
-        if (tags != null)
-            imdbId = tags.getImdbId();
-        //log.debug("tags.getImdbId() = {}", imdbId);
-        if ((imdbId != null) && (!imdbId.isEmpty())) {
-            list.add(getResources().getString(R.string.imdb_title_url) + imdbId);
-        }
-
-        return list;
-    }
-
+    /** The remote's own play and skip keys: play this title, or go to the one before or after it. */
     public void onKeyDown(int keyCode) {
-        int direction = -1;
-
         switch (keyCode) {
-            case KeyEvent.KEYCODE_MENU:
-                setSelectedPosition(0);
-                break;
             case KeyEvent.KEYCODE_MEDIA_PLAY:
             case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
-                VideoMetadata mMetadata = mVideo.getMetadata();
-                isFilePlayable = true;
-                // test from FileDetailsRowPresenter to check if file is playable
-                if (mMetadata != null) {
-                    if (mMetadata.getFileSize() == 0 && mMetadata.getVideoTrack() == null
-                        && mMetadata.getAudioTrackNb() == 0) {
-                        // sometimes metadata are set to zero but the file is there, can be due to libavosjni not loaded
-                        isFilePlayable = false;
-                    }
-                }
-                if (isFilePlayable) {
-                    startAds(REQUEST_CODE_RESUME_AFTER_ADS_ACTIVITY);
-                } else {
-                    Toast.makeText(getActivity(), R.string.player_err_cantplayvideo, Toast.LENGTH_SHORT).show();
-                }
+                play(PlayerActivity.RESUME_FROM_LAST_POS, mVideo.getResumeMs());
                 break;
             case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
             case KeyEvent.KEYCODE_MEDIA_NEXT:
-                direction = Gravity.END;
+                goToNeighbour(1);
                 break;
             case KeyEvent.KEYCODE_MEDIA_REWIND:
             case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
-                direction = Gravity.START;
+                goToNeighbour(-1);
+                break;
+            default:
                 break;
         }
+    }
 
-        if (direction != -1) {
-            LibraryRead titles = null;
-            if (mVideo instanceof Movie) {
-                SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getActivity());
-                String sortOrder = prefs.getString(LibrarySortPreferences.MOVIES_SORT_KEY, LibraryRows.TITLE_SORT);
-                boolean showWatched = prefs.getBoolean(LibrarySortPreferences.MOVIES_SHOW_WATCHED_KEY, LibrarySortPreferences.SHOW_WATCHED_DEFAULT);
-                titles = LibraryRows.films(getActivity(), sortOrder, showWatched);
-            } else if (mVideo instanceof Episode) {
-                EpisodeTags tags = (EpisodeTags) mVideo.getFullScraperTags(getActivity());
-                titles = LibraryRows.episodesOnce(tags.getShowId());
-            }
-            Cursor c = titles == null ? null : titles.read(getActivity());
-            if (c != null) {
-                Video video = null;
-                for (int i = 0; i < c.getCount(); i++) {
-                    c.moveToPosition(i);
-                    Video v = (Video) new CompatibleCursorMapperConverter(new VideoCursorMapper()).convert(c);
-                    if (v.getId() == mVideo.getId()) {
-                        if (direction == Gravity.START) {
-                            if (i - 1 >= 0)
-                                c.moveToPosition(i - 1);
-                            else
-                                c.moveToPosition(c.getCount() - 1);
-                        } else if (direction == Gravity.END) {
-                            if (i + 1 <= c.getCount() - 1)
-                                c.moveToPosition(i + 1);
-                            else
-                                c.moveToPosition(0);
-                        }
-                        Video nv = (Video) new CompatibleCursorMapperConverter(new VideoCursorMapper()).convert(c);
-                        if (nv.getId() != v.getId())
-                            video = nv;
-                        break;
-                    }
-                }
-                c.close();
-                if (video != null) {
-                    if (direction == Gravity.START)
-                        getActivity().getWindow().setExitTransition(new Slide(Gravity.END));
-                    else if (direction == Gravity.END)
-                        getActivity().getWindow().setExitTransition(new Slide(Gravity.START));
-                    final Intent intent = new Intent(getActivity(), VideoDetailsActivity.class);
-                    intent.putExtra(VideoDetailsFragment.EXTRA_VIDEO, video);
-                    intent.putExtra(VideoDetailsActivity.SLIDE_TRANSITION_EXTRA, true);
-                    intent.putExtra(VideoDetailsActivity.SLIDE_DIRECTION_EXTRA, direction);
-                    // Launch next activity with slide animation
-                    // Starting from lollipop we need to give an empty "SceneTransitionAnimation" for this to work
-                    mOverlay.hide(); // hide the top-right overlay else it slides across the screen!
-                    startActivity(intent, ActivityOptions.makeSceneTransitionAnimation(getActivity()).toBundle());
-                    // Delay the finish the "old" activity, else it breaks the animation
-                    mHandler.postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (getActivity() != null) // better safe than sorry
-                                getActivity().finish();
-                        }
-                    }, 1000);
-                }
+    private void goToNeighbour(int step) {
+        LibraryRead titles = null;
+        if (mVideo instanceof Movie) {
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getActivity());
+            String sortOrder = prefs.getString(LibrarySortPreferences.MOVIES_SORT_KEY, LibraryRows.TITLE_SORT);
+            boolean showWatched = prefs.getBoolean(LibrarySortPreferences.MOVIES_SHOW_WATCHED_KEY, LibrarySortPreferences.SHOW_WATCHED_DEFAULT);
+            titles = LibraryRows.films(getActivity(), sortOrder, showWatched);
+        } else if (mVideo instanceof Episode) {
+            EpisodeTags tags = (EpisodeTags) mVideo.getFullScraperTags(getActivity());
+            titles = LibraryRows.episodesOnce(tags.getShowId());
+        }
+        if (titles == null)
+            return;
+        Video neighbour = null;
+        try (Cursor c = titles.read(getActivity())) {
+            CompatibleCursorMapperConverter mapper = new CompatibleCursorMapperConverter(new VideoCursorMapper());
+            for (int i = 0; c != null && neighbour == null && i < c.getCount(); i++) {
+                c.moveToPosition(i);
+                if (((Video) mapper.convert(c)).getId() != mVideo.getId())
+                    continue;
+                c.moveToPosition(Math.floorMod(i + step, c.getCount()));
+                neighbour = (Video) mapper.convert(c);
             }
         }
-    }
-
-    public static void setWatchState(Boolean isVideoWatched) {
-        if (log.isDebugEnabled())
-            log.debug("setWatchState to {}", isVideoWatched);
-        mIsVideoWatched = isVideoWatched;
-    }
-
-    public static int getDominantColor() {
-        return dominantColor;
+        if (neighbour == null || neighbour.getId() == mVideo.getId())
+            return;
+        int direction = step > 0 ? Gravity.END : Gravity.START;
+        getActivity().getWindow().setExitTransition(new Slide(step > 0 ? Gravity.START : Gravity.END));
+        leaveFor(new Intent(getActivity(), VideoDetailsActivity.class)
+                     .putExtra(EXTRA_VIDEO, neighbour)
+                     .putExtra(VideoDetailsActivity.SLIDE_TRANSITION_EXTRA, true)
+                     .putExtra(VideoDetailsActivity.SLIDE_DIRECTION_EXTRA, direction));
     }
 }

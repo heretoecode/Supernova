@@ -1107,6 +1107,12 @@ public final class PreviewSearch extends LinearLayout {
         keyboard.focusLastKey();
     }
 
+    /** What had the remote has gone (Clear history, say): it goes back to the key it was last on, not the first one. */
+    @Override
+    protected boolean onRequestFocusInDescendants(int direction, android.graphics.Rect from) {
+        return from == null && keyboard.focusLastKey() || super.onRequestFocusInDescendants(direction, from);
+    }
+
     static final int VOICE_PERMISSION = 4107;
 
     /**

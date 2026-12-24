@@ -16,13 +16,8 @@ package com.archos.mediacenter.video.leanback;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
-import android.view.View;
-import android.widget.ImageView;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.leanback.widget.ImageCardView;
 import androidx.leanback.widget.OnItemViewClickedListener;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.Row;
@@ -33,8 +28,6 @@ import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsActivity;
 import com.archos.mediacenter.video.leanback.details.PreviewShowActivity;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsFragment;
-import com.archos.mediacenter.video.leanback.details.VideoDetailsTransitionPosterCache;
-import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,42 +63,12 @@ public class VideoViewClickedListener implements OnItemViewClickedListener {
     }
 
     public static void showVideoDetails(Activity activity, Video video, Presenter.ViewHolder itemViewHolder, boolean forceSelection, long listId) {
-        showVideoDetails(activity, video, itemViewHolder, true, forceSelection, true, listId, null);
-    }
-
-    @SuppressWarnings("unchecked")
-    public static void showVideoDetails(Activity activity, Video video, Presenter.ViewHolder itemViewHolder, boolean animate, boolean forceSelection, boolean shouldLoadBackdrop, long listId, ActivityResultLauncher<Intent> launcher) {
         Intent intent = new Intent(activity, VideoDetailsActivity.class);
         intent.putExtra(VideoDetailsFragment.EXTRA_VIDEO, video);
         intent.putExtra(VideoDetailsFragment.EXTRA_LIST_ID, listId);
         intent.putExtra(VideoDetailsFragment.EXTRA_FORCE_VIDEO_SELECTION, forceSelection);
-        intent.putExtra(VideoDetailsFragment.EXTRA_SHOULD_LOAD_BACKDROP, shouldLoadBackdrop);
-        // Carries one monotonic origin through the transition so the details screen can
-        // report where a cold-start delay is spent.
-        long launchUptimeMs = SystemClock.elapsedRealtime();
-        intent.putExtra(VideoDetailsFragment.EXTRA_DETAILS_LAUNCH_UPTIME_MS, launchUptimeMs);
-        traceVideoDetailsLaunch(launchUptimeMs, "source-click-handler");
-        View sourceView = null;
-        if (itemViewHolder.view instanceof ImageCardView) {
-            sourceView = ((ImageCardView) itemViewHolder.view).getMainImageView();
-        }
-        if (itemViewHolder.view instanceof PreviewCardPresenter.Card) {
-            sourceView = ((PreviewCardPresenter.Card)itemViewHolder.view).image;
-        }
-        boolean isPortraitPoster = false;
-        if (sourceView instanceof ImageView) {
-            Drawable drawable = ((ImageView) sourceView).getDrawable();
-            if (drawable != null && drawable.getIntrinsicWidth() > 0 && drawable.getIntrinsicHeight() >= drawable.getIntrinsicWidth()) {
-                isPortraitPoster = true;
-                VideoDetailsTransitionPosterCache.put(launchUptimeMs, drawable);
-            }
-        }
-        intent.putExtra(VideoDetailsFragment.EXTRA_HAS_SHARED_ELEMENT, isPortraitPoster);
         // Details has no poster to fly to, so nothing flies: an unmatched transition would also spoil the way back.
-        if (launcher != null)
-            launcher.launch(intent);
-        else
-            activity.startActivity(intent);
+        activity.startActivity(intent);
     }
 
     /** A show opens Supernova's own show Details (0.159.1 item 5; DETAILS.md). */

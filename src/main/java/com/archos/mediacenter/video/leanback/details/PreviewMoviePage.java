@@ -3224,25 +3224,6 @@ public final class PreviewMoviePage extends ScrollView {
         page.addView(content);
     }
 
-    private void technicalBadges(LinearLayout parent, List<String> values) {
-        if (values.isEmpty())
-            return;
-        infoSection(parent, "Technical Information", "");
-        LinearLayout line = null;
-        for (int i = 0; i < values.size(); i++) {
-            if (i % 2 == 0) {
-                line = new LinearLayout(getContext());
-                parent.addView(line);
-            }
-            TextView badge = text(values.get(i), 11);
-            badge.setPadding(dp(7), dp(5), dp(7), dp(5));
-            badge.setBackground(PreviewDialog.surface(getContext(), false));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
-            lp.setMargins(0, dp(4), dp(5), 0);
-            line.addView(badge, lp);
-        }
-    }
-
     private static String titleStyle(String label) {
         StringBuilder out = new StringBuilder();
         for (String word : label.split(" ")) {

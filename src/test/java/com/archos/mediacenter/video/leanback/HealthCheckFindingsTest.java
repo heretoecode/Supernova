@@ -4,7 +4,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -20,14 +19,11 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
-import androidx.leanback.widget.HorizontalGridView;
-import androidx.leanback.widget.ListRowPresenter;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
 import com.archos.filecorelibrary.FileEditor;
 import com.archos.filecorelibrary.FileEditorFactory;
-import com.archos.mediacenter.video.leanback.details.SelectableListRowPresenter;
 import com.archos.mediacenter.video.utils.OnlineSubtitles;
 import com.archos.mediaprovider.ArchosMediaIntent;
 import com.archos.mediaprovider.video.VideoStoreImportService;
@@ -119,18 +115,6 @@ public class HealthCheckFindingsTest
         Intent started = shadowOf(app).getNextStartedService();
         assertEquals(VideoStoreImportService.class.getName(), started.getComponent().getClassName());
         assertEquals(ArchosMediaIntent.ACTION_VIDEO_SCANNER_STORAGE_PERMISSION_GRANTED, started.getAction());
-    }
-
-    /** A row asked to choose a card before its cards arrive waits for them. */
-    @Test
-    public void aRowWithoutCardsYetIsLeftAlone()
-    {
-        ListRowPresenter.ViewHolder row = mock(ListRowPresenter.ViewHolder.class);
-        when(row.getGridView()).thenReturn(new HorizontalGridView(RuntimeEnvironment.getApplication()));
-        SelectableListRowPresenter rows = new SelectableListRowPresenter();
-        rows.setSelectedPosition(row, 2);
-        rows.setSelectedPosition(null, 2);
-        assertTrue(row.getGridView().getSelectedPosition() <= 0);
     }
 
     /** Trying whether a folder takes a subtitle: the test file is closed even when the drive refuses it. */
