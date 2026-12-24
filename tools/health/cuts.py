@@ -106,6 +106,19 @@ class Cuts:
             remote.open_again()
             remote.in_front()
 
+    def cards(self):
+        """Two cards of the TV's own home screen, one after the other: each opens its own title (R423)."""
+        for words in ("Lighthouse", "Orchard", "Orchard"):
+            press("home", pause=2)
+            print(ask("card", words=words), flush=True)
+            time.sleep(6)
+            said, _ = remote.words()
+            right = any(words in one for one in said)
+            self.note(f"The card of {words}", front=remote.front()[1], right=right, words=" | ".join(said)[:200])
+            if not right:
+                self.walk.problem(f"The card of {words}", "another page is in front: " + " | ".join(said)[:200])
+        press("home", pause=2)
+
     # ---- cut off at work ----
 
     def checked(self, what, library=True):
@@ -237,10 +250,13 @@ def main():
     time.sleep(8)
     cuts = Cuts(arguments.out, arguments.videos)
     try:
+        cuts.cards()
         shell("settings put global always_finish_activities 1")
         cuts.away("Don't keep activities", False)
         shell("settings put global always_finish_activities 0")
         cuts.away("Ended while away", True)
+        for line in walking.told(walking.diary(arguments.out / "away.zip"), ("focus_", "action", "app_start")):
+            print("  the app:", line, flush=True)
         line, address, film = share(arguments.share)
         cuts.copy("Killed", cuts.kill, address, film)
         cuts.cut("Killed", cuts.kill, 2)
@@ -250,8 +266,8 @@ def main():
                   second)
         cuts.cut("Unplugged", cuts.unplug, 1)
     finally:
-        report = {"results": cuts.results, "problems": cuts.walk.problems,
-                  "failures": walking.failures(walking.diary(arguments.out / "report.zip"))}
+        diary = walking.diary(arguments.out / "report.zip")
+        report = {"results": cuts.results, "problems": cuts.walk.problems, "failures": walking.failures(diary)}
         (arguments.out / "cuts.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
         for problem in cuts.walk.problems:
             print("PROBLEM", problem["where"], "-", problem["what"], flush=True)

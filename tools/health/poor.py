@@ -64,6 +64,8 @@ class Poor:
         self.results = []
 
     def film(self, words, line, kind):
+        # The library is read again only while one of its pages is in front
+        self.walk.place("home")
         if not found(words):
             self.walk.problem(kind, "its film never came into the library")
             return
@@ -134,7 +136,7 @@ class Poor:
                 self.walk.problem(f"Files, the server {how}", f"{kind} has no row on Files › Connections")
                 return
             press("ok", pause=2)
-            for second in (0, 5, 15, 40):
+            for second in (0, 5, 15, 40, 60):
                 time.sleep(second and 5 if second < 15 else 12)
                 said, waiting = remote.words()
                 print(f"  Files, the server {how}, rings {waiting}:", " | ".join(said)[:300], flush=True)
@@ -213,8 +215,11 @@ def main():
         poor.folder(windows, SERVERS[0])
         poor.folder(sftp, SERVERS[1])
     finally:
+        diary = walking.diary(arguments.out / "report.zip")
+        for line in walking.told(diary, ("stream_", "player_error", "open_failure")):
+            print("  the player:", line, flush=True)
         report = {"results": poor.results, "problems": poor.walk.problems,
-                  "failures": walking.failures(walking.diary(arguments.out / "report.zip"))}
+                  "failures": walking.failures(diary)}
         (arguments.out / "poor.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
         for problem in poor.walk.problems:
             print("PROBLEM", problem["where"], "-", problem["what"], flush=True)

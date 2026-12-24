@@ -9,7 +9,9 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.preference.PreferenceManager;
 
@@ -147,14 +149,23 @@ public final class WhereWasITest
     /** What Files is on, and its rows. */
     private FilesPage files(View view)
     {
-        if (view instanceof FilesPage)
+        return in(view, FilesPage.class);
+    }
+
+    private PreviewPages pages(View view)
+    {
+        return in(view, PreviewPages.class);
+    }
+
+    private static <T extends View> T in(View view, Class<T> kind)
+    {
+        if (kind.isInstance(view))
         {
-            return (FilesPage) view;
+            return kind.cast(view);
         }
-        for (int n = 0; view instanceof android.view.ViewGroup && n < ((android.view.ViewGroup) view).getChildCount();
-             n++)
+        for (int n = 0; view instanceof ViewGroup && n < ((ViewGroup) view).getChildCount(); n++)
         {
-            FilesPage found = files(((android.view.ViewGroup) view).getChildAt(n));
+            T found = in(((ViewGroup) view).getChildAt(n), kind);
             if (found != null)
             {
                 return found;
@@ -173,6 +184,36 @@ public final class WhereWasITest
         assertEquals(FilesPage.LIBRARY_CARE, files.openTab());
         assertEquals("the second row", 1, files.openRow());
         assertTrue("the remote is on the page: " + page.focused(), files.hasFocus());
+    }
+
+    /** The remote on a film a few rows down: on that film again, whatever the page shows first. */
+    @Test
+    public void moviesReopensOnItsFilm() throws Exception
+    {
+        RealLibrary.folders("smb://nas/tv", "smb://nas/films");
+        for (int number = 10; number < 60; number++)
+        {
+            RealLibrary.film("smb://nas/films/Film " + number + ".mkv", "Film " + number, number);
+        }
+        start();
+        page.press("semantic:topnav.movies");
+        page.waitFor(() -> page.find("v" + RealLibrary.number("smb://nas/films/Film 10.mkv", "_id")) != null);
+        page.pass(1000);
+        page.remote(KeyEvent.KEYCODE_DPAD_DOWN);
+        page.remote(KeyEvent.KEYCODE_DPAD_DOWN);
+        page.remote(KeyEvent.KEYCODE_DPAD_RIGHT);
+        page.remote(KeyEvent.KEYCODE_DPAD_RIGHT);
+        page.pass(1000);
+        String film = page.focused();
+        System.out.println("WAS " + film);
+        ReopenMemory.save(app, pages(page.activity().getWindow().getDecorView()).reopenPlace());
+        ReflectionHelpers.callStaticMethod(LibraryCopy.class, "write",
+                                           ReflectionHelpers.ClassParameter.from(android.content.Context.class, app));
+        page.close();
+        PreviewLibraryLoader.cached = null;
+        left(10);
+        start();
+        assertEquals(film, page.focused());
     }
 
     /** Left with the remote in the bar: on the page's own word again, not on whoever's button stands first there. */

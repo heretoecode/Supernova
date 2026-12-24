@@ -147,8 +147,6 @@ public final class HealthProbe extends BroadcastReceiver
                 later(context, HealthProbe::library);
             else if ("findings".equals(ask))
                 later(context, HealthProbe::findings);
-            else if ("report".equals(ask))
-                later(context, HealthProbe::report);
             else if ("words".equals(ask))
                 answer(words());
             else if ("film".equals(ask))
@@ -199,10 +197,15 @@ public final class HealthProbe extends BroadcastReceiver
                 return HealthSetUp.backup(context);
             case "open":
                 return HealthSetUp.open(context, intent.getStringExtra("words"));
+            case "card":
+                return HealthSetUp.card(context, intent.getStringExtra("words"));
             case "copies":
                 return HealthSetUp.copies(context);
             case "use":
                 return HealthSetUp.start(ask, () -> HealthSetUp.use(context));
+            case "report":
+                // After a long walk it takes longer than a broadcast may
+                return HealthSetUp.start(ask, () -> report(context));
             case "check":
                 return HealthSetUp.start(ask, () -> HealthSetUp.check(context));
             case "recent":

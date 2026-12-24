@@ -25,6 +25,7 @@ import com.archos.mediacenter.video.leanback.details.VideoDetailsActivity;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsFragment;
 import com.archos.mediacenter.video.leanback.files.FilesPageData;
 import com.archos.mediacenter.video.leanback.files.LibraryChanges;
+import com.archos.mediacenter.video.leanback.homescreen.HomeScreenOpen;
 import com.archos.mediacenter.video.leanback.settings.AutoBackup;
 import com.archos.mediacenter.video.people.People;
 import com.archos.mediacenter.video.people.Person;
@@ -42,6 +43,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -368,6 +370,37 @@ final class HealthSetUp
     /** A title's Details, as its card would open them. */
     static JSONObject open(Context context, String words) throws JSONException
     {
+        Video found = find(words);
+        if (found == null)
+            return new JSONObject().put("failed", "not in the library");
+        // CLEAR_TASK: else a Details left open before comes back instead of this one
+        context.startActivity(new Intent(context, VideoDetailsActivity.class)
+                                  .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                                  .putExtra(VideoDetailsFragment.EXTRA_VIDEO, found));
+        return new JSONObject().put("opened", found.getName());
+    }
+
+    /** The title's card on the TV's own home screen is pressed: its address as the TV has stored it. */
+    static JSONObject card(Context context, String words) throws JSONException
+    {
+        Video found = find(words);
+        if (found == null)
+            return new JSONObject().put("failed", "not in the library");
+        Intent card = HomeScreenOpen.details(context, "v" + found.getId(), Person.FIRST);
+        try
+        {
+            context.startActivity(Intent.parseUri(card.toUri(Intent.URI_INTENT_SCHEME), Intent.URI_INTENT_SCHEME)
+                                      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+        catch (URISyntaxException impossible)
+        {
+            return new JSONObject().put("failed", impossible.toString());
+        }
+        return new JSONObject().put("opened", found.getName());
+    }
+
+    private static Video find(String words)
+    {
         PreviewLibraryLoader.Snapshot library = PreviewLibraryLoader.memoryCache();
         List<PreviewLibraryLoader.Entry> all = new ArrayList<>();
         if (library != null)
@@ -380,12 +413,9 @@ final class HealthSetUp
         {
             if (!(entry.media instanceof Video) || !((Video) entry.media).getFilePath().contains(words))
                 continue;
-            context.startActivity(new Intent(context, VideoDetailsActivity.class)
-                                      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                      .putExtra(VideoDetailsFragment.EXTRA_VIDEO, (Video) entry.media));
-            return new JSONObject().put("opened", entry.media.getName());
+            return (Video) entry.media;
         }
-        return new JSONObject().put("failed", "not in the library").put("of", all.size());
+        return null;
     }
 
     // ---- what the app holds ----------------------------------------------------------------------------------

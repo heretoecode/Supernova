@@ -263,6 +263,9 @@ jobs:
           echo "What Android ended, or ran out of memory for:"
           grep -aE "lowmemorykiller|am_kill|am_low_memory|OutOfMemoryError|Low on memory" health/logcat.txt \
             | tail -40 | cut -c1-220 || true
+          echo "Why Android says the app ended, each time it did:"
+          timeout 60 adb shell dumpsys activity exit-info app.supernova.player > health/exits.txt || true
+          grep -aE "timestamp=|reason=|description=|pss=|trace=" health/exits.txt | head -60 | cut -c1-260 || true
           python3 tools/health/report.py health | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The report's own limits (0.160.4 item 6)
         if: always() && (matrix.check == 'walk' || matrix.check == 'big')
