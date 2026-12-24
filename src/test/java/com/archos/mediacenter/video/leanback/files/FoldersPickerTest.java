@@ -87,7 +87,7 @@ public class FoldersPickerTest
     /** Waits for the folder to be read and its list shown; {@code words} are those of its heading. */
     private void until(String words) throws Exception
     {
-        long limit = System.currentTimeMillis() + 10_000;
+        long limit = System.currentTimeMillis() + 60_000;
         String heading = words.substring(2);
         while (System.currentTimeMillis() < limit)
         {

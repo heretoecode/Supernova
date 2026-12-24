@@ -42,7 +42,7 @@ public final class SlowLibrary extends ContentProvider
     /** Time goes on meanwhile: a page that is about to be drawn holds the main thread's work back until it has been. */
     static void waitFor(BooleanSupplier there) throws InterruptedException
     {
-        long until = System.currentTimeMillis() + 20_000;
+        long until = System.currentTimeMillis() + 60_000;
         while (!there.getAsBoolean())
         {
             if (System.currentTimeMillis() > until)

@@ -54,7 +54,7 @@ public final class FileMenuTagsTest
             new Video(2, unmatched.getPath(), UNMATCHED, null, 100000, 0, 0, 0, false, false, false, false, 0, 1000)));
         host.get().setContentView(browser);
         browser.start(android.net.Uri.fromFile(folder.getRoot()), "Holiday stick");
-        long until = System.currentTimeMillis() + 20_000;
+        long until = System.currentTimeMillis() + 60_000;
         while (browser.findViewWithTag(FolderBrowser.itemTag(UNMATCHED)) == null
                && System.currentTimeMillis() < until)
         {

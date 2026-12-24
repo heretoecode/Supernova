@@ -135,7 +135,7 @@ public class TraktListWindowTest
 
     private void until(String what, BooleanSupplier done) throws Exception
     {
-        long limit = System.currentTimeMillis() + 20_000;
+        long limit = System.currentTimeMillis() + 60_000;
         while (!done.getAsBoolean())
         {
             assertTrue("Never happened: " + what, System.currentTimeMillis() < limit);

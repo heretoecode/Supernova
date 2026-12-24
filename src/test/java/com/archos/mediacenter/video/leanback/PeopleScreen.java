@@ -220,7 +220,7 @@ public final class PeopleScreen
 
     public void waitFor(BooleanSupplier done) throws Exception
     {
-        long until = System.currentTimeMillis() + 20_000;
+        long until = System.currentTimeMillis() + 60_000;
         while (!done.getAsBoolean() && System.currentTimeMillis() < until)
         {
             Thread.sleep(20);

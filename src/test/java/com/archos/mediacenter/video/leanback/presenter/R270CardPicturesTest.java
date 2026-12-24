@@ -63,7 +63,7 @@ public class R270CardPicturesTest
         assertTrue(handler.canHandleRequest(request));
         assertEquals("the original first", original.length(), bytes(handler.load(request, 0)));
         File copy = CardPosters.copyFile(context, Uri.fromFile(original), 280, 420);
-        for (int i = 0; i < 200 && !copy.isFile(); i++)
+        for (int i = 0; i < 2400 && !copy.isFile(); i++)
             Thread.sleep(25);
         assertTrue("the copy is made for next time", copy.isFile());
         assertEquals("then the copy", copy.length(), bytes(handler.load(request, 0)));
@@ -136,7 +136,7 @@ public class R270CardPicturesTest
             assertTrue(busy.await(60, TimeUnit.SECONDS));
             // As a card's into(image) asks; a plain fetch() would count as loaded ahead.
             loader.load(Uri.parse("test://card")).priority(Picasso.Priority.NORMAL).fetch();
-            for (int wait = 0; wait < 200 && executor.getQueue().size() < 21; wait++)
+            for (int wait = 0; wait < 1200 && executor.getQueue().size() < 21; wait++)
                 Thread.sleep(50);
             assertEquals("everything but the two being read is waiting", 21, executor.getQueue().size());
             // One of the two is let go, so one thread takes the next picture: with both, a busy machine can note

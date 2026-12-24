@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import com.archos.mediacenter.video.leanback.WorkDone;
 import android.app.Application;
 
 import org.junit.Before;
@@ -147,10 +148,10 @@ public final class SuggestionsTest
             people.tag(some, tag.id, true);
         }
         people.addTag("Christmas", "Christmas tree", 1);
-        long started = System.nanoTime();
+        long started = WorkDone.nanos();
         Suggestions found = look();
         Suggestions.Plan plan = found.plan(null, 2);
-        long took = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+        long took = TimeUnit.NANOSECONDS.toMillis(WorkDone.nanos() - started);
         assertTrue(plan.adds.size() > 100);
         System.out.println("suggestions for 10,000 titles: " + took + " ms");
         assertTrue("every keyword is read once, not once for each tag and subject: " + took + " ms", took < 6000);

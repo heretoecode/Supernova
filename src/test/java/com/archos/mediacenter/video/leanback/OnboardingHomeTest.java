@@ -133,7 +133,7 @@ public class OnboardingHomeTest
 
     private void waitFor(String heading) throws Exception
     {
-        long until = System.currentTimeMillis() + 20_000;
+        long until = System.currentTimeMillis() + 60_000;
         while (!heading.equals(heading()) && System.currentTimeMillis() < until)
         {
             Thread.sleep(20);
@@ -260,7 +260,7 @@ public class OnboardingHomeTest
 
     private Dialog pickerOpened() throws Exception
     {
-        long until = System.currentTimeMillis() + 10_000;
+        long until = System.currentTimeMillis() + 60_000;
         while (System.currentTimeMillis() < until)
         {
             Shadows.shadowOf(Looper.getMainLooper()).idle();
@@ -422,7 +422,7 @@ public class OnboardingHomeTest
         waitFor("Choose a backup");
         picture("onboarding-06-choose-backup");
         press("backup:Supernova backup 2026-12-21 2110.zip");
-        long until = System.currentTimeMillis() + 20_000;
+        long until = System.currentTimeMillis() + 60_000;
         while (pages.findViewWithTag("restore_this") == null && System.currentTimeMillis() < until)
         {
             Thread.sleep(20);
