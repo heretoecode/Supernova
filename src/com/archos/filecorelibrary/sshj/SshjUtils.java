@@ -147,7 +147,7 @@ public class SshjUtils {
     }
 
     /** Whether the server itself said no: "no such file" and "not allowed" say nothing against the connection. */
-    static boolean answered(IOException failure) {
+    public static boolean answered(IOException failure) {
         if (!(failure instanceof SFTPException))
             return false;
         switch (((SFTPException) failure).getStatusCode()) {

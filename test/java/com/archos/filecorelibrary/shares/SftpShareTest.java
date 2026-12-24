@@ -4,14 +4,18 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import android.app.Application;
 import android.net.Uri;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.MetaFile2Factory;
 import com.archos.filecorelibrary.RawListerFactory;
+import com.archos.filecorelibrary.ServerAnswer;
 import java.io.File;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -20,6 +24,8 @@ import java.util.TreeSet;
 import org.apache.sshd.common.file.virtualfs.VirtualFileSystemFactory;
 import org.apache.sshd.server.SshServer;
 import org.apache.sshd.server.keyprovider.SimpleGeneratorHostKeyProvider;
+import org.apache.sshd.server.session.ServerSession;
+import org.apache.sshd.sftp.server.SftpEventListener;
 import org.apache.sshd.sftp.server.SftpSubsystemFactory;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -32,6 +38,8 @@ import org.robolectric.annotation.Config;
 public class SftpShareTest extends ShareContract
 {
     private SshServer server;
+    /** While it is on, the server lets nobody take anything away. */
+    private volatile boolean keepsAll;
 
     @Override Uri serve(File folder) throws Exception
     {
@@ -41,7 +49,18 @@ public class SftpShareTest extends ShareContract
         server.setPort(0);
         server.setKeyPairProvider(new SimpleGeneratorHostKeyProvider());
         server.setPasswordAuthenticator((user, password, session) -> USER.equals(user) && PASSWORD.equals(password));
-        server.setSubsystemFactories(List.of(new SftpSubsystemFactory()));
+        SftpSubsystemFactory sftp = new SftpSubsystemFactory();
+        sftp.addSftpEventListener(new SftpEventListener()
+        {
+            @Override public void removing(ServerSession session, Path path, boolean folder) throws IOException
+            {
+                if (keepsAll)
+                {
+                    throw new AccessDeniedException(path.toString());
+                }
+            }
+        });
+        server.setSubsystemFactories(List.of(sftp));
         server.setFileSystemFactory(new VirtualFileSystemFactory(folder.toPath()));
         server.start();
         return Uri.parse(scheme() + "://127.0.0.1:" + server.getPort());
@@ -64,6 +83,33 @@ public class SftpShareTest extends ShareContract
                                    "Back\\slash.mkv", "Backslash.mkv"))
         {
             Files.write(new File(films, name).toPath(), name.getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    @Test public void aServerThatKeepsItsFilesSaysSo() throws Exception
+    {
+        keepsAll = true;
+        try
+        {
+            editor("Films", "Anchor.mkv").delete();
+            fail("it said that the film had gone");
+        }
+        catch (Exception refused)
+        {
+            assertEquals(ServerAnswer.REFUSED, ServerAnswer.of(refused));
+            assertFalse(ServerAnswer.unreached(refused));
+        }
+        assertTrue(new File(films, "Anchor.mkv").exists());
+        keepsAll = false;
+        assertTrue(editor("Films", "Anchor.mkv").delete());
+        try
+        {
+            editor("Films", "Anchor.mkv").delete();
+            fail("it said that the film had gone just now");
+        }
+        catch (Exception gone)
+        {
+            assertEquals(ServerAnswer.GONE, ServerAnswer.of(gone));
         }
     }
 
