@@ -1,8 +1,8 @@
 {
-  "request": 30,
+  "request": 31,
   "note": "every row pressed, and what stops a backup on the emulator",
   "checks": [
-    "explore"
+    "big"
   ],
   "gpus": [
     "swangle_indirect"
