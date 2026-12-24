@@ -148,9 +148,12 @@ public final class PreviewSeriesJourney {
         boolean started = season >= 0;
         Entry selected = null;
         if (started) {
+            // An episode that was deleted halfway through (or whose place is switched off) has nothing to go on with.
+            boolean there = false;
             for (Entry e : episodes) {
                 Episode ep = (Episode) e.media;
                 if (ep.getSeasonNumber() == season && ep.getEpisodeNumber() == number) {
+                    there = true;
                     if (completed(ep))
                         complete = true;
                     if (!complete)
@@ -158,7 +161,7 @@ public final class PreviewSeriesJourney {
                     break;
                 }
             }
-            if (complete)
+            if (complete || !there)
                 for (Entry e : episodes) {
                     Episode ep = (Episode) e.media;
                     if ((ep.getSeasonNumber() > season

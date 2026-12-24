@@ -65,6 +65,7 @@ public final class DeleteRun
         /** Those that weren't there to be deleted: only their places in the library went. */
         private final Map<Uri, DeleteFailure> missing = new LinkedHashMap<>();
         private final Map<Uri, DeleteFailure> kept = new LinkedHashMap<>();
+        private String words = "";
 
         /** Whether a file is still there, or may be. */
         public boolean keptSome()
@@ -72,10 +73,20 @@ public final class DeleteRun
             return !kept.isEmpty();
         }
 
-        /** The one notice at the end: "Deleted", or which file stayed and why. */
-        public String words(Context context)
+        /** Whether this one has left the library, deleted now or gone before. */
+        public boolean went(Uri file)
         {
-            PlaceName places = new PlaceName(context);
+            return gone.contains(file) || missing.containsKey(file);
+        }
+
+        /** The one notice at the end: "Deleted", or which file stayed and why. */
+        public String words()
+        {
+            return words;
+        }
+
+        private String words(PlaceName places)
+        {
             if (!kept.isEmpty())
             {
                 Uri first = kept.keySet().iterator().next();
@@ -162,6 +173,7 @@ public final class DeleteRun
         List<Uri> these = new ArrayList<>(files);
         new Thread(() -> {
             run.delete(these);
+            run.outcome.words = run.outcome.words(new PlaceName(run.context));
             new Handler(Looper.getMainLooper()).post(() -> answer.accept(run.outcome));
         }, "SupernovaDelete").start();
     }
@@ -259,7 +271,15 @@ public final class DeleteRun
         }
         if (failure == null && beside != null)
         {
-            deleteCompanions(file, beside, season);
+            try
+            {
+                deleteCompanions(file, beside, season);
+            }
+            catch (RuntimeException unexpected)
+            {
+                // The video has gone, whatever becomes of what lay beside it
+                Diagnostics.error("delete_tidying_failed", unexpected, "reason", "companions");
+            }
         }
         else if (failure != null && failure.reason == DeleteFailure.Reason.NETWORK && !FileUtils.isLocal(file))
         {

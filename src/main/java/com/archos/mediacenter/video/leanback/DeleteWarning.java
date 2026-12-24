@@ -3,54 +3,63 @@ package com.archos.mediacenter.video.leanback;
 import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import com.archos.mediacenter.video.R;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /**
- * The delete warning (owner, 20 Nov 2026; LIBRARY.md › Delete warnings, RULES §7b; `rows-captions/tv/16a`, `16`, `17`,
- * `18`), one for every place that deletes a title's files (library pages, Search, Details):
+ * The delete warning (owner, 20 Nov 2026; LIBRARY.md › Delete warnings, RULES §7b; `rows-captions/tv/17`, `18`,
+ * `details-v3/tv/21`, `28`), one for every place that deletes a title's files (library pages, Search, Details):
  * <ul>
- * <li>one file: "Deletes <b>file</b> (2160p · 58.2 GB) from <b>server</b>.";</li>
- * <li>several versions of a film: tick the ones to delete, Select all, the total, the button follows the ticks;</li>
- * <li>a show: the episodes grouped by season, four visible, Select all, the total.</li>
+ * <li>one file: its name on a line of its own, its facts, size and place under it;</li>
+ * <li>several versions of a title: tick the ones to delete, Select all, the total, the button follows the ticks;</li>
+ * <li>a show or a season: the episodes grouped by season, four visible, Select all, the total;</li>
+ * <li>one episode on Details: which earlier ones go with it ({@link EarlierEpisodes}).</li>
  * </ul>
  * Then **Clean Up** (clear viewing history: off; remove from Trakt history: off, only when Trakt is connected; delete
- * the folder if it is left empty: on) and the buttons, **Keep** focused first. "This can't be undone." shows only
- * while Delete is focused. Left-aligned throughout.
+ * the folder if it is left empty: on, only where a folder could go) and the buttons, **Keep** focused first. "This
+ * can't be undone." shows only while Delete is focused. Left-aligned throughout.
  */
-public final class DeleteWarning
+final class DeleteWarning
 {
     /** One file the warning may delete. */
-    public static final class File
+    static final class File
     {
-        public final Uri uri;
-        public final String name;
+        final Uri uri;
+        final String name;
         /** "2160p · HDR10 · Dolby Atmos" (the first three facts the file has), may be empty. */
-        public final String facts;
+        final String facts;
         /** The server or drive ("Home server", "This device"). */
-        public final String place;
-        public final long bytes;
-        /** Shows only: "S1 E1 · The Long Tide", and its season number for the grouping. */
-        public String episode = "";
-        public int season = -1;
+        final String place;
+        final long bytes;
+        /** Episodes only: "S1 E1 · The Long Tide", and its season number for the grouping. */
+        String episode = "";
+        int season = -1;
         /** False for a video file in the show's folders that the library doesn't know (the "Not in library" pill). */
-        public boolean inLibrary = true;
+        boolean inLibrary = true;
         boolean ticked = true;
 
-        public File(Uri uri, String name, String facts, String place, long bytes)
+        File(Uri uri, String name, String facts, String place, long bytes)
         {
             this.uri = uri;
             this.name = name == null ? "" : name;
@@ -60,44 +69,85 @@ public final class DeleteWarning
         }
     }
 
-    /** What the user chose. */
-    public interface Choice
+    /**
+     * What is asked.
+     *
+     * @param title "Delete <title>?"
+     * @param show the files are the episodes of a show or a season
+     * @param earlier which earlier episodes may go too; empty when that isn't asked
+     * @param trakt whether Trakt is connected
+     * @param folders whether a folder could go with these files
+     */
+    record Question(String title, boolean show, List<File> files, List<EarlierEpisodes.Step> earlier, boolean trakt,
+                    boolean folders)
     {
-        void delete(List<Uri> files, boolean clearHistory, boolean removeFromTrakt, boolean deleteEmptyFolder);
+    }
+
+    /** What was chosen. */
+    record Answer(List<File> files, boolean clearHistory, boolean removeFromTrakt, boolean deleteEmptyFolders)
+    {
     }
 
     static final int VISIBLE_EPISODES = 4;
 
     private final Context context;
-    private final String title;
-    private final boolean show;
+    private final Question asked;
     private final List<File> files;
-    private final boolean trakt;
-    private final Choice choice;
+    private final Consumer<Answer> answer;
     private Dialog dialog;
     private TextView total;
+    private TextView keepButton;
     private TextView deleteButton;
+    private TextView traktWords;
     private View selectAll;
     private boolean selectAllOn = true;
-    private final boolean[] cleanUp = {false, false, true};
+    private int step;
+    private boolean clearHistory;
+    private boolean removeFromTrakt;
+    private boolean deleteEmptyFolders;
     private final List<View> ticks = new ArrayList<>();
 
-    private DeleteWarning(Context context, String title, boolean show, List<File> files, boolean trakt, Choice choice)
+    private DeleteWarning(Context context, Question asked, Consumer<Answer> answer)
     {
         this.context = context;
-        this.title = title;
-        this.show = show;
-        this.files = files;
-        this.trakt = trakt;
-        this.choice = choice;
+        this.asked = asked;
+        this.answer = answer;
+        files = asked.files();
+        step = EarlierEpisodes.first(asked.earlier());
+        deleteEmptyFolders = asked.folders();
     }
 
-    /** Shows the warning; {@code trakt} when Trakt is connected (its Clean Up row shows). */
-    public static Dialog show(Context context, String title, boolean show, List<File> files, boolean trakt,
-                              Choice choice)
+    /** Asks; {@code answer} is only called when Delete is pressed. */
+    static Dialog show(Context context, Question asked, Consumer<Answer> answer)
     {
-        DeleteWarning warning = new DeleteWarning(context, title, show, files, trakt, choice);
-        return warning.build();
+        return new DeleteWarning(context, asked, answer).build();
+    }
+
+    /** All that goes if Delete is pressed now. */
+    private List<File> chosen()
+    {
+        List<File> chosen = new ArrayList<>(files);
+        chosen.removeIf(file -> !file.ticked);
+        chosen.addAll(others());
+        return chosen;
+    }
+
+    /** The earlier episodes' files that go too. */
+    private List<File> others()
+    {
+        return asked.earlier().isEmpty() ? List.of() : asked.earlier().get(step).files();
+    }
+
+    /** One file and nothing else, now: what there is to say names no numbers. */
+    private boolean oneFile()
+    {
+        return !several() && others().isEmpty();
+    }
+
+    /** Whether there is a list to tick. */
+    private boolean several()
+    {
+        return files.size() != 1 || asked.show();
     }
 
     private int dp(float value)
@@ -111,6 +161,9 @@ public final class DeleteWarning
     static final int FOOT_DP = 12;
     static final int WIDTH_DP = 450;
     static final int PAD_DP = 22;
+    private static final int ROW_PAD_DP = 10;
+    private static final int ROW_ICON_DP = 15;
+    private static final int ROW_GAP_DP = 10;
 
     /**
      * R99 (owner, 231927): the warning ran off the top and bottom of the screen. Built to `rows-captions/tv/18`: the
@@ -127,62 +180,52 @@ public final class DeleteWarning
         panel.setPadding(dp(PAD_DP), dp(14), dp(PAD_DP), dp(12));
         panel.setBackground(SupernovaStyle.glass(context));
         panel.addView(heading());
-        boolean several = files.size() != 1 || show;
-        if (!several)
+        if (several())
         {
-            File only = files.get(0);
-            panel.addView(spaced(text(oneLine(only), 13), 10));
-            panel.addView(spaced(soft("Its own subtitle and .nfo files go with it; anything else in the folder stays."),
-                                 4));
-        }
-        else
-        {
-            panel.addView(spaced(text(show ? new SpannableStringBuilder(
-                                                 "Tick the episodes to delete, including any not yet in your library.")
-                                           : bold("You have ", files.size() + " versions",
-                                                  ". Tick the ones to delete."), 13), 8));
+            panel.addView(spaced(text(asked.show() ? "Tick the episodes to delete, including any not yet in your library."
+                                                   : bold("You have ", files.size() + " versions",
+                                                          ". Tick the ones to delete."), 13), 8));
             selectAll = switchRow("delete.select.all", null, "Select all", true, on -> {
                 selectAllOn = on;
                 for (File file : files)
                 {
                     file.ticked = on;
                 }
-                refreshTicks();
+                refresh();
             });
             panel.addView(spaced(selectAll, 6));
             panel.addView(spaced(list(), 4));
         }
-        panel.addView(spaced(SupernovaStyle.groupHeading(context, "Clean Up", 12), 8));
-        List<View> cleanUpRows = new ArrayList<>();
-        cleanUpRows.add(switchRow("delete.cleanup.history", "history", "Also clear viewing history in Supernova",
-                                  cleanUp[0], on -> cleanUp[0] = on));
-        if (trakt)
+        else
         {
-            cleanUpRows.add(switchRow("delete.cleanup.trakt", "trakt", "Also remove it from your Trakt history",
-                                      cleanUp[1], on -> cleanUp[1] = on));
+            onlyFile(panel);
         }
-        cleanUpRows.add(switchRow("delete.cleanup.folder", "folder", "Delete the folder if it's left empty",
-                                  cleanUp[2], on -> cleanUp[2] = on));
-        for (int i = 0; i < cleanUpRows.size(); i++)
+        if (!asked.earlier().isEmpty())
         {
-            if (i > 0)
-            {
-                panel.addView(line());
-            }
-            panel.addView(cleanUpRows.get(i));
+            panel.addView(spaced(SupernovaStyle.groupHeading(context, "Earlier Episodes", 12), 8));
+            panel.addView(alsoDelete());
+            total = small("", 12);
+            LinearLayout.LayoutParams under = new LinearLayout.LayoutParams(-1, -2);
+            under.leftMargin = dp(ROW_PAD_DP + ROW_ICON_DP + ROW_GAP_DP);
+            total.setLayoutParams(under);
+            panel.addView(spaced(total, 2));
         }
-        if (several)
+        cleanUp(panel);
+        if (several() && asked.earlier().isEmpty())
         {
             total = text("", 13);
-            total.setTag("delete.total");
             panel.addView(spaced(total, 8));
-            panel.addView(spaced(soft(show ? "An episode's own subtitle files go with it; anything else in the folders"
-                                             + " stays."
-                                           : "Each file's own subtitle and .nfo files go with it; anything else in the"
-                                             + " folder stays."), 2));
+            panel.addView(spaced(soft(asked.show() ? "An episode's own subtitle files go with it; anything else in the"
+                                                       + " folders stays."
+                                                   : "Each file's own subtitle and .nfo files go with it; anything else"
+                                                       + " in the folder stays."), 2));
+        }
+        if (total != null)
+        {
+            total.setTag("delete.total");
         }
         panel.addView(spaced(buttons(), 10));
-        refreshTicks();
+        refresh();
         int top = TvLayout.heroTop(context);
         int room = context.getResources().getDisplayMetrics().heightPixels - top - dp(FOOT_DP);
         CappedScroll scroll = new CappedScroll(context, room, null);
@@ -201,12 +244,121 @@ public final class DeleteWarning
             window.setLayout(dp(WIDTH_DP), -2);
         }
         dialog.show();
-        View keep = panel.findViewWithTag("delete.keep");
-        if (keep != null)
-        {
-            keep.requestFocus();
-        }
+        keepButton.requestFocus();
         return dialog;
+    }
+
+    /**
+     * `details-v3/tv/21`: the name on a line of its own, so no word is left alone on the next, then what it is and
+     * where it lives.
+     */
+    private void onlyFile(LinearLayout panel)
+    {
+        File file = files.get(0);
+        TextView name = text(file.name, 13);
+        name.setTag("delete.name");
+        name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        name.setSingleLine(true);
+        name.setEllipsize(TextUtils.TruncateAt.END);
+        panel.addView(spaced(name, 10));
+        TextView facts = small(factsLine(file), 12);
+        facts.setTag("delete.facts");
+        panel.addView(spaced(facts, 4));
+        if (asked.earlier().isEmpty())
+        {
+            panel.addView(spaced(small("Its own subtitle and .nfo files go with it; anything else in the folder stays.",
+                                       11.5f), 4));
+        }
+    }
+
+    /** "2160p · HDR10 · Dolby Atmos · 18.7 GB · Media server"; an episode says first which one it is. */
+    static String factsLine(File file)
+    {
+        String which = file.episode.isEmpty() ? "" : file.episode.split(" · ")[0];
+        return joined(which, file.facts, size(file.bytes), file.place);
+    }
+
+    private void cleanUp(LinearLayout panel)
+    {
+        panel.addView(spaced(SupernovaStyle.groupHeading(context, "Clean Up", 12), 8));
+        panel.addView(switchRow("delete.cleanup.history", "history", "Also clear viewing history in Supernova",
+                                clearHistory, on -> clearHistory = on));
+        if (asked.trakt())
+        {
+            View row = switchRow("delete.cleanup.trakt", "trakt", traktLabel(), removeFromTrakt,
+                                 on -> removeFromTrakt = on);
+            traktWords = row.findViewWithTag("label");
+            panel.addView(line());
+            panel.addView(row);
+        }
+        if (asked.folders())
+        {
+            panel.addView(line());
+            panel.addView(switchRow("delete.cleanup.folder", "folder", "Delete the folder if it's left empty",
+                                    deleteEmptyFolders, on -> deleteEmptyFolders = on));
+        }
+    }
+
+    private String traktLabel()
+    {
+        return "Also remove " + (others().isEmpty() ? "it" : "them") + " from your Trakt history";
+    }
+
+    /**
+     * `details-v3/tv/28`: more than two choices, so one value stepped with Left / Right (RULES §8); OK moves on and
+     * goes round.
+     */
+    private View alsoDelete()
+    {
+        LinearLayout row = row("delete.earlier");
+        ImageView mark = new ImageView(context);
+        row.addView(mark, new LinearLayout.LayoutParams(dp(ROW_ICON_DP), dp(ROW_ICON_DP)));
+        TextView label = text("Also delete", 13);
+        LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(0, -2, 1);
+        beside.leftMargin = dp(ROW_GAP_DP);
+        row.addView(label, beside);
+        TextView value = text("", 13);
+        value.setTag("delete.earlier.value");
+        value.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        value.setSingleLine(true);
+        row.addView(value, new LinearLayout.LayoutParams(-2, -2));
+        Runnable paint = () -> {
+            int ink = ink(row);
+            mark.setImageDrawable(icon("ticked-list", ink));
+            label.setTextColor(ink);
+            value.setTextColor(ink);
+            String words = asked.earlier().get(step).words();
+            SpannableString stepped = new SpannableString("‹  " + words + "  ›");
+            int arrows = row.isFocused() ? ink : FloatingPanel.ARROW_REST;
+            stepped.setSpan(new ForegroundColorSpan(arrows), 0, 1, 0);
+            stepped.setSpan(new ForegroundColorSpan(arrows), stepped.length() - 1, stepped.length(), 0);
+            value.setText(stepped);
+            row.setContentDescription(label.getText() + ", " + words);
+        };
+        int last = asked.earlier().size() - 1;
+        row.setOnFocusChangeListener((v, has) -> paint.run());
+        row.setOnClickListener(v -> step(step == last ? 0 : step + 1, paint));
+        row.setOnKeyListener((v, key, event) -> {
+            boolean left = key == KeyEvent.KEYCODE_DPAD_LEFT;
+            if (!left && key != KeyEvent.KEYCODE_DPAD_RIGHT)
+            {
+                return false;
+            }
+            if (event.getAction() == KeyEvent.ACTION_DOWN)
+            {
+                step(Math.max(0, Math.min(last, left ? step - 1 : step + 1)), paint);
+            }
+            return true;
+        });
+        paint.run();
+        return row;
+    }
+
+    private void step(int to, Runnable paint)
+    {
+        step = to;
+        paint.run();
+        refresh();
     }
 
     /** The bin, then "Delete <title>?" (R99: never "Delete every episode of …", which wrapped). */
@@ -217,11 +369,11 @@ public final class DeleteWarning
         ImageView bin = new ImageView(context);
         bin.setImageDrawable(new PreviewIcon("delete"));
         row.addView(bin, new LinearLayout.LayoutParams(dp(18), dp(18)));
-        TextView words = text(headingWords(title), 18);
+        TextView words = text(headingWords(asked.title()), 18);
         words.setTag("delete.heading");
         words.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         words.setSingleLine(true);
-        words.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        words.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams after = new LinearLayout.LayoutParams(0, -2, 1);
         after.leftMargin = dp(10);
         row.addView(words, after);
@@ -293,61 +445,21 @@ public final class DeleteWarning
         return 0;
     }
 
-    /** "Deletes <b>Anora.2024.2160p.mkv</b> (2160p · 58.2 GB) from <b>Home server</b>." */
-    static CharSequence oneLine(File file)
+    /** "2 files · 72.3 GB". */
+    static String count(List<File> files)
     {
-        SpannableStringBuilder line = new SpannableStringBuilder("Deletes ");
-        int start = line.length();
-        line.append(file.name);
-        line.setSpan(new StyleSpan(Typeface.BOLD), start, line.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        String facts = joined(firstFact(file.facts), size(file.bytes));
-        if (!facts.isEmpty())
-        {
-            line.append(" (").append(facts).append(")");
-        }
-        if (!file.place.isEmpty())
-        {
-            line.append(" from ");
-            start = line.length();
-            line.append(file.place);
-            line.setSpan(new StyleSpan(Typeface.BOLD), start, line.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        return line.append(".");
-    }
-
-    /** "Deletes <b>2 files · 72.3 GB</b>." */
-    static CharSequence totalLine(List<File> files)
-    {
-        int count = 0;
         long bytes = 0;
         for (File file : files)
         {
-            if (file.ticked)
-            {
-                count++;
-                bytes += Math.max(0, file.bytes);
-            }
+            bytes += Math.max(0, file.bytes);
         }
-        String what = count + (count == 1 ? " file" : " files") + (bytes > 0 ? " · " + size(bytes) : "");
-        return bold("Deletes ", what, ".");
+        return files.size() + (files.size() == 1 ? " file" : " files") + (bytes > 0 ? " · " + size(bytes) : "");
     }
 
-    /** The button's words follow the ticks: "Delete file", "Delete 2 files". */
-    static String deleteWords(List<File> files, boolean show)
+    /** The button's words follow what is chosen: "Delete file", "Delete 2 files". */
+    static String deleteWords(int chosen, boolean oneFile)
     {
-        int count = 0;
-        for (File file : files)
-        {
-            if (file.ticked)
-            {
-                count++;
-            }
-        }
-        if (files.size() == 1 && !show)
-        {
-            return "Delete file";
-        }
-        return count == 1 ? "Delete 1 file" : "Delete " + count + " files";
+        return oneFile ? "Delete file" : chosen == 1 ? "Delete 1 file" : "Delete " + chosen + " files";
     }
 
     /** "58.2 GB", "700 MB"; empty when unknown. */
@@ -365,12 +477,6 @@ public final class DeleteWarning
         return Math.max(1, Math.round(bytes / 1_000_000d)) + " MB";
     }
 
-    private static String firstFact(String facts)
-    {
-        String[] parts = facts.split(" · ");
-        return parts.length == 0 ? "" : parts[0].trim();
-    }
-
     private static String joined(String... parts)
     {
         List<String> kept = new ArrayList<>();
@@ -381,7 +487,7 @@ public final class DeleteWarning
                 kept.add(part);
             }
         }
-        return android.text.TextUtils.join(" · ", kept);
+        return TextUtils.join(" · ", kept);
     }
 
     private static SpannableStringBuilder bold(String before, String strong, String after)
@@ -403,7 +509,7 @@ public final class DeleteWarning
         boolean previousRow = false;
         for (File file : files)
         {
-            if (show && file.season != lastSeason)
+            if (asked.show() && file.season != lastSeason)
             {
                 lastSeason = file.season;
                 rows.addView(seasonHeading(file.season, rows.getChildCount() == 0 ? 0 : 10));
@@ -416,7 +522,7 @@ public final class DeleteWarning
             rows.addView(fileRow(file));
             previousRow = true;
         }
-        if (!show)
+        if (!asked.show())
         {
             return rows;
         }
@@ -445,7 +551,7 @@ public final class DeleteWarning
         ImageView mark = new ImageView(context);
         mark.setImageDrawable(new PreviewIcon("list"));
         heading.addView(mark, new LinearLayout.LayoutParams(dp(11), dp(11)));
-        TextView words = text(season > 0 ? "Season " + season : "Other episodes", 11);
+        TextView words = text(season == 0 ? "Specials" : "Season " + season, 11);
         words.setTextColor(SupernovaStyle.TEXT_SECONDARY);
         LinearLayout.LayoutParams after = new LinearLayout.LayoutParams(-2, -2);
         after.leftMargin = dp(6);
@@ -455,18 +561,13 @@ public final class DeleteWarning
 
     private View fileRow(File file)
     {
-        LinearLayout row = new LinearLayout(context);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setFocusable(true);
-        row.setClickable(true);
-        row.setTag("delete.file:" + file.name);
-        row.setPadding(dp(10), dp(3), dp(10), dp(3));
+        LinearLayout row = row("delete.file:" + file.name);
+        row.setPadding(dp(ROW_PAD_DP), dp(3), dp(ROW_PAD_DP), dp(3));
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
-        String first = show ? (file.episode.isEmpty() ? file.name : file.episode)
-                            : file.facts.isEmpty() ? file.name : file.facts;
-        String second = show ? joined(file.facts, size(file.bytes))
-                             : joined(file.facts.isEmpty() ? "" : file.name, file.place, size(file.bytes));
+        String first = asked.show() ? file.episode : file.facts.isEmpty() ? file.name : file.facts;
+        String second = asked.show() ? joined(file.facts, size(file.bytes))
+                                     : joined(file.facts.isEmpty() ? "" : file.name, file.place, size(file.bytes));
         TextView line1 = text(first, 13);
         line1.setTag("first");
         TextView line2 = text(second, 10);
@@ -493,7 +594,7 @@ public final class DeleteWarning
         ImageView tick = new ImageView(context);
         tick.setTag("tick");
         row.addView(tick, new LinearLayout.LayoutParams(dp(16), dp(16)));
-        row.setTag(com.archos.mediacenter.video.R.id.panel_button_picked, file);
+        row.setTag(R.id.panel_button_picked, file);
         row.setOnClickListener(v -> {
             file.ticked = !file.ticked;
             boolean all = true;
@@ -502,75 +603,92 @@ public final class DeleteWarning
                 all &= each.ticked;
             }
             selectAllOn = all;
-            refreshTicks();
+            refresh();
         });
-        row.setOnFocusChangeListener((v, has) -> paintRow(row, has, file.ticked));
+        row.setOnFocusChangeListener((v, has) -> paintRow(row, file.ticked));
         ticks.add(row);
         return spaced(row, 0);
     }
 
-    private void paintRow(LinearLayout row, boolean focused, boolean ticked)
+    private void paintRow(LinearLayout row, boolean ticked)
     {
-        row.setBackground(focused ? SupernovaStyle.rounded(context, SupernovaStyle.FOCUS_FILL,
-                                                           SupernovaStyle.SMALL_BOX_RADIUS_DP) : null);
-        int ink = focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE;
+        int ink = ink(row);
         TextView first = row.findViewWithTag("first");
         TextView second = row.findViewWithTag("second");
         first.setTextColor(ink);
-        second.setTextColor(focused ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS : SupernovaStyle.TEXT_SECONDARY);
+        second.setTextColor(row.isFocused() ? SupernovaStyle.TEXT_SECONDARY_ON_FOCUS : SupernovaStyle.TEXT_SECONDARY);
         ImageView tick = row.findViewWithTag("tick");
-        PreviewIcon mark = new PreviewIcon("check");
-        mark.setColorFilter(new android.graphics.PorterDuffColorFilter(ink, android.graphics.PorterDuff.Mode.SRC_IN));
-        tick.setImageDrawable(ticked ? mark : null);
+        tick.setImageDrawable(ticked ? icon("check", ink) : null);
         row.setContentDescription(first.getText() + (ticked ? ", ticked" : ", not ticked"));
     }
 
-    private void refreshTicks()
+    /** Everything that follows what is chosen. */
+    private void refresh()
     {
         for (View row : ticks)
         {
-            File file = (File) row.getTag(com.archos.mediacenter.video.R.id.panel_button_picked);
-            paintRow((LinearLayout) row, row.isFocused(), file.ticked);
+            paintRow((LinearLayout) row, ((File) row.getTag(R.id.panel_button_picked)).ticked);
         }
         if (selectAll != null)
         {
-            ((Runnable) selectAll.getTag(com.archos.mediacenter.video.R.id.panel_button_picked)).run();
+            ((Runnable) selectAll.getTag(R.id.panel_button_picked)).run();
         }
+        List<File> chosen = chosen();
         if (total != null)
         {
-            total.setText(totalLine(files));
+            total.setText(asked.earlier().isEmpty() ? bold("Deletes ", count(chosen), ".")
+                                                    : "Deletes " + count(chosen) + ".");
         }
-        if (deleteButton != null)
+        if (traktWords != null)
         {
-            deleteButton.setText(deleteWords(files, show));
-            boolean any = false;
-            for (File file : files)
-            {
-                any |= file.ticked;
-            }
-            deleteButton.setEnabled(any);
-            deleteButton.setAlpha(any ? 1f : .4f);
+            traktWords.setText(traktLabel());
         }
+        keepButton.setText(oneFile() ? "Keep file" : "Keep files");
+        deleteButton.setText(deleteWords(chosen.size(), oneFile()));
+        deleteButton.setEnabled(!chosen.isEmpty());
+        deleteButton.setAlpha(chosen.isEmpty() ? .4f : 1f);
     }
 
-    /** A switch row (RULES §8); OK flips it. Its tag holds a refresh for Select all. */
-    private View switchRow(String tag, String icon, String label, boolean on, java.util.function.Consumer<Boolean> set)
+    private LinearLayout row(String tag)
     {
         LinearLayout row = new LinearLayout(context);
         row.setTag(tag);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setFocusable(true);
         row.setClickable(true);
-        row.setPadding(dp(10), dp(5), dp(10), dp(5));
+        row.setPadding(dp(ROW_PAD_DP), dp(5), dp(ROW_PAD_DP), dp(5));
+        return row;
+    }
+
+    /** The white box round the row that has the remote; returns the colour of what is in it. */
+    private int ink(View row)
+    {
+        row.setBackground(row.isFocused() ? SupernovaStyle.rounded(context, SupernovaStyle.FOCUS_FILL,
+                                                                   SupernovaStyle.SMALL_BOX_RADIUS_DP) : null);
+        return row.isFocused() ? SupernovaStyle.FOCUS_TEXT : Color.WHITE;
+    }
+
+    private static PreviewIcon icon(String kind, int ink)
+    {
+        PreviewIcon icon = new PreviewIcon(kind);
+        icon.setColorFilter(new PorterDuffColorFilter(ink, PorterDuff.Mode.SRC_IN));
+        return icon;
+    }
+
+    /** A switch row (RULES §8); OK flips it. Its tag holds a refresh for Select all. */
+    private View switchRow(String tag, String icon, String words, boolean on, Consumer<Boolean> set)
+    {
+        LinearLayout row = row(tag);
         ImageView mark = new ImageView(context);
         if (icon != null)
         {
-            row.addView(mark, new LinearLayout.LayoutParams(dp(15), dp(15)));
+            row.addView(mark, new LinearLayout.LayoutParams(dp(ROW_ICON_DP), dp(ROW_ICON_DP)));
         }
-        TextView name = text(label, 13);
-        LinearLayout.LayoutParams nameSize = new LinearLayout.LayoutParams(0, -2, 1);
-        nameSize.leftMargin = icon == null ? 0 : dp(10);
-        row.addView(name, nameSize);
+        TextView label = text(words, 13);
+        label.setTag("label");
+        LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(0, -2, 1);
+        beside.leftMargin = icon == null ? 0 : dp(ROW_GAP_DP);
+        row.addView(label, beside);
         ImageView knob = new ImageView(context);
         row.addView(knob, new LinearLayout.LayoutParams(dp(30), dp(18)));
         boolean[] state = {on};
@@ -579,22 +697,16 @@ public final class DeleteWarning
             {
                 state[0] = selectAllOn;
             }
-            boolean focused = row.isFocused();
-            row.setBackground(focused ? SupernovaStyle.rounded(context, SupernovaStyle.FOCUS_FILL,
-                                                               SupernovaStyle.SMALL_BOX_RADIUS_DP) : null);
-            int ink = focused ? SupernovaStyle.FOCUS_TEXT : Color.WHITE;
+            int ink = ink(row);
             if (icon != null)
             {
-                PreviewIcon glyph = new PreviewIcon(icon);
-                glyph.setColorFilter(new android.graphics.PorterDuffColorFilter(
-                    ink, android.graphics.PorterDuff.Mode.SRC_IN));
-                mark.setImageDrawable(glyph);
+                mark.setImageDrawable(icon(icon, ink));
             }
-            name.setTextColor(ink);
-            knob.setImageDrawable(StandardSwitchDrawable.snapshot(context, state[0], focused));
-            row.setContentDescription(label + ", " + (state[0] ? "On" : "Off"));
+            label.setTextColor(ink);
+            knob.setImageDrawable(StandardSwitchDrawable.snapshot(context, state[0], row.isFocused()));
+            row.setContentDescription(label.getText() + ", " + (state[0] ? "On" : "Off"));
         };
-        row.setTag(com.archos.mediacenter.video.R.id.panel_button_picked, paint);
+        row.setTag(R.id.panel_button_picked, paint);
         row.setOnFocusChangeListener((v, has) -> paint.run());
         row.setOnClickListener(v -> {
             state[0] = !state[0];
@@ -610,11 +722,10 @@ public final class DeleteWarning
     {
         LinearLayout row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        boolean several = show || files.size() > 1;
-        TextView keep = TvButton.create(context, several ? "Keep files" : "Keep file", dialog::dismiss, false);
-        keep.setTag("delete.keep");
-        row.addView(keep);
-        deleteButton = TvButton.create(context, deleteWords(files, show), this::confirm, false);
+        keepButton = TvButton.create(context, "Keep file", dialog::dismiss, false);
+        keepButton.setTag("delete.keep");
+        row.addView(keepButton);
+        deleteButton = TvButton.create(context, "Delete file", this::confirm, false);
         deleteButton.setTag("delete.confirm");
         deleteButton.setTextColor(SupernovaStyle.destructiveContent());
         LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-2, -2);
@@ -640,23 +751,15 @@ public final class DeleteWarning
 
     private void confirm()
     {
-        List<Uri> chosen = new ArrayList<>();
-        for (File file : files)
+        List<File> chosen = chosen();
+        if (!chosen.isEmpty())
         {
-            if (file.ticked)
-            {
-                chosen.add(file.uri);
-            }
+            dialog.dismiss();
+            answer.accept(new Answer(chosen, clearHistory, removeFromTrakt, deleteEmptyFolders));
         }
-        if (chosen.isEmpty())
-        {
-            return;
-        }
-        dialog.dismiss();
-        choice.delete(chosen, cleanUp[0], trakt && cleanUp[1], cleanUp[2]);
     }
 
-    private TextView text(CharSequence words, int size)
+    private TextView text(CharSequence words, float size)
     {
         TextView text = new TextView(context);
         text.setText(words);
@@ -669,7 +772,12 @@ public final class DeleteWarning
 
     private TextView soft(String words)
     {
-        TextView text = text(words, 13);
+        return small(words, 13);
+    }
+
+    private TextView small(String words, float size)
+    {
+        TextView text = text(words, size);
         text.setTextColor(SupernovaStyle.TEXT_SECONDARY);
         return text;
     }
