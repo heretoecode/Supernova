@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.utils.backup;
 
 import android.content.Context;
 import androidx.preference.PreferenceManager;
+import com.archos.mediaprovider.video.ScraperStore;
 import java.io.IOException;
 import java.util.*;
 import org.json.*;
@@ -74,7 +75,7 @@ public final class MediaMatchIntents {
         if (before.length() != 3)
             throw new JSONException("Invalid private match originals");
         integer(before.get("type"), -1);
-        integer(before.get("local"), -1);
+        integer(before.get("local"), ScraperStore.NOT_FOUND_ONLINE);
         if (!before.has("choice"))
             throw new JSONException("Missing private match originals");
         if (!before.isNull("choice"))
