@@ -459,7 +459,6 @@
     <string name="trakt_getfull_summary">A Trakt meghirdetés csak a fizetett verzióban érhető el</string>
     <string name="trakt_sync_trakt_resume_title">Trakt folytatási pozíció szinkronizálása</string>
     <string name="trakt_sync_trakt_resume">Trakt folytatási pozíció használata, amikor az későbbi a helyinél</string>
-    <string name="trakt_toast_syncing">Szinkronizálás a Trakt-al&#8230;</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">Privát mód</string>
     <string name="private_mode_description">Privát módban a következő funkciók nem elérhetőek:\n

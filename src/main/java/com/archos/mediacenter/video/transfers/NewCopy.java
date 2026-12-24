@@ -7,7 +7,7 @@ import com.archos.mediacenter.video.browser.adapters.object.Base;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
-import com.archos.mediacenter.video.leanback.files.FilesPageData;
+import com.archos.mediacenter.video.leanback.files.PlaceName;
 import com.archos.mediascraper.ShowUtils;
 
 import java.util.Locale;
@@ -46,7 +46,7 @@ public final class NewCopy
     /** {@code known} is the file's title in the library, or null. */
     public static Transfer of(Context context, Uri file, Base known)
     {
-        String place = place(context, file);
+        String place = PlaceName.of(context, file);
         long now = System.currentTimeMillis();
         String id = UUID.randomUUID().toString();
         String name = TransferRules.fileName(String.valueOf(file.getLastPathSegment()));
@@ -98,16 +98,5 @@ public final class NewCopy
         {
             return 1;
         }
-    }
-
-    /** The connection's name, or its server's when it was never given one. */
-    static String place(Context context, Uri file)
-    {
-        String given = FilesPageData.givenName(context, file);
-        if (given != null && !given.trim().isEmpty())
-        {
-            return given.trim();
-        }
-        return file.getHost() == null ? "the network" : file.getHost();
     }
 }

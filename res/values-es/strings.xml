@@ -490,7 +490,6 @@ Experimental: puede no funcionar en todas las configuraciones.</string>
     <string name="trakt_force_push_summary">Carga de una sola vez el estado de visionado y los puntos de reanudación a Trakt</string>
     <string name="trakt_force_pull_title">Forzar reimportación desde Trakt</string>
     <string name="trakt_force_pull_summary">Descarga de una sola vez el estado de visionado y los puntos de reanudación desde Trakt</string>
-    <string name="trakt_toast_syncing">Sincronizando con Trakt&#8230;</string>
     <string name="trakt_sync_status_never">Aún no sincronizado</string>
     <string name="trakt_sync_status_ok">Última sincronización: hace %1$s</string>
     <string name="trakt_sync_status_ok_skipped">Última sincronización: hace %1$s · %2$d video(s) pendientes (duración desconocida)</string>

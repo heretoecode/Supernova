@@ -556,7 +556,6 @@
     <string name="trakt_force_push_summary">One-time upload of watched status and resume points to Trakt</string>
     <string name="trakt_force_pull_title">Force re-import from Trakt</string>
     <string name="trakt_force_pull_summary">One-time import of watched status and resume points to Trakt</string>
-    <string name="trakt_toast_syncing">Syncing with Trakt&#8230;</string>
     <string name="trakt_sync_status_never">Not yet synced</string>
     <string name="trakt_sync_status_ok">Last sync: %1$s ago</string>
     <string name="trakt_sync_status_ok_skipped">Last sync: %1$s ago · %2$d video(s) pending (unknown duration)</string>

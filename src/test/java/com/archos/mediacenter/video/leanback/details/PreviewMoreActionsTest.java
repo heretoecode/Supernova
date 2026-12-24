@@ -30,8 +30,7 @@ public class PreviewMoreActionsTest {
     @Test
     public void translatedLabelsCannotRestoreRemovedActions() {
         for (int id : new int[] {VideoActionAdapter.ACTION_RESUME, VideoActionAdapter.ACTION_PLAY,
-                 VideoActionAdapter.ACTION_LIST_EPISODES, VideoActionAdapter.ACTION_UNSCRAP,
-                 VideoActionAdapter.ACTION_ADD_TO_LIST})
+                 VideoActionAdapter.ACTION_LIST_EPISODES, VideoActionAdapter.ACTION_ADD_TO_LIST})
             assertEquals(-1, PreviewMoreActions.group(new Action(id, "Libellé traduit"), false));
         assertEquals(1, PreviewMoreActions.group(new Action(VideoActionAdapter.ACTION_SCRAP, "Modifier"), false));
         assertEquals(3, PreviewMoreActions.group(new Action(VideoActionAdapter.ACTION_DELETE, "Supprimer"), false));

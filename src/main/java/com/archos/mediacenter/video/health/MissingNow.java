@@ -5,6 +5,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import com.archos.filecorelibrary.FileUtils;
 import com.archos.mediacenter.filecoreextension.upnp2.MetaFileFactoryWithUpnp;
+import com.archos.mediacenter.video.browser.DeleteFailure;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediaprovider.video.VideoStore;
@@ -44,7 +45,7 @@ public final class MissingNow
             {
                 lookup = e;
             }
-            if (found != null || !com.archos.mediacenter.video.browser.Delete.alreadyGone(lookup))
+            if (found != null || !DeleteFailure.alreadyGone(lookup))
             {
                 return;
             }

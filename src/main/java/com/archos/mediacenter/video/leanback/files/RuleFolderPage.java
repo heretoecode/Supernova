@@ -18,7 +18,6 @@ import android.widget.TextView;
 
 import androidx.preference.PreferenceManager;
 
-import com.archos.filecorelibrary.ExtStorageManager;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
 import com.archos.mediacenter.video.leanback.FadeBands;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
@@ -42,7 +41,6 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -100,7 +98,7 @@ public final class RuleFolderPage
         this.chosen = chosen;
         rows = new FileRows(context);
         tops = tops(context);
-        drives = drives();
+        drives = PlaceName.drives();
         dialog = PreviewDialog.create(context, "picker");
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         FrameLayout screen = new FrameLayout(context);
@@ -163,22 +161,6 @@ public final class RuleFolderPage
             tops.add(Uri.parse(root));
         }
         return tops;
-    }
-
-    private static Map<String, String> drives()
-    {
-        Map<String, String> drives = new LinkedHashMap<>();
-        ExtStorageManager storage = ExtStorageManager.getExtStorageManager();
-        for (List<String> some : Arrays.asList(storage.getExtSdcards(), storage.getExtUsbStorages(),
-                                               storage.getExtOtherStorages()))
-        {
-            for (String path : some)
-            {
-                String label = storage.getVolumeLabel(path);
-                drives.put(path.replaceAll("/+$", ""), label == null || label.isEmpty() ? "USB drive" : label);
-            }
-        }
-        return drives;
     }
 
     // ---- where things are, in words ----

@@ -4,7 +4,6 @@ import android.net.Uri;
 import android.text.TextUtils;
 import android.widget.LinearLayout;
 
-import com.archos.mediacenter.video.browser.Delete;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
@@ -103,7 +102,8 @@ final class SourceRows
         }
         String place = Diagnostics.placeOf(file);
         String key = place.isEmpty() ? kind + " " + file.getHost() : place;
-        return sources.computeIfAbsent(key, k -> new Source(FilesPage.connectionIcon(kind), Delete.serverName(file),
+        String name = PlaceName.server(file);
+        return sources.computeIfAbsent(key, k -> new Source(FilesPage.connectionIcon(kind), name == null ? kind : name,
                                                             kind, kind));
     }
 

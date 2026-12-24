@@ -39,8 +39,7 @@ public enum BackupCategory {
         "DbUtils.markAsHiddenByUser / Archos_hiddenByUser"),
     MATCHES("Media matches", "edit", 2, true, "Saved provider identification; no scraped metadata or images.",
         "VideoStore provider ID relationships"),
-    PINNED(
-        "Pinned titles", "pin", 2, true, "Pinned movie/show state and ordering.", "DbUtils.markAsPinned / Nova_pinned"),
+    PINNED("Pinned titles", "pin", 2, true, "Pinned movie/show state and ordering.", "Nova_pinned"),
     PREFERRED("Preferred versions", "files", 2, true, "Preferred physical versions; unresolved choices remain stored.",
         "preview_version_choice:* / PreviewVariants"),
     REVIEW("Review notes", "info", 2, true, "User incorrect-match annotations; no automatic health cache.",

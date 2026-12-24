@@ -421,7 +421,6 @@
     <string name="trakt_getfull_summary">僅付費版才提供 Trakt 觀看紀錄同步服務</string>
     <string name="trakt_sync_trakt_resume_title">同步 Trakt 的續播進度</string>
     <string name="trakt_sync_trakt_resume">如果比本裝置的觀看進度播放更長，就使用 Trakt 的續播進度</string>
-    <string name="trakt_toast_syncing">正在與 Trakt&#8230; 同步</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">隱私模式</string>
     <string name="private_mode_description">隱私模式時將停用下列功能：\n

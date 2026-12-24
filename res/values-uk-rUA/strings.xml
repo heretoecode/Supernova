@@ -467,7 +467,6 @@
     <string name="trakt_force_push_summary">Одноразово передати до Trakt статус перегляду та позиції продовження перегляду</string>
     <string name="trakt_force_pull_title">Примусово повторно імпортувати дані з Trakt</string>
     <string name="trakt_force_pull_summary">Одноразово імпортувати з Trakt статус перегляду та позиції продовження перегляду</string>
-    <string name="trakt_toast_syncing">Синхронізація з Trakt&#8230;</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">Приватний режим</string>
     <string name="private_mode_description">Під час приватного режиму, наступні функції вимкнено:

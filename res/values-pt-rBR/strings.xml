@@ -489,7 +489,6 @@
     <string name="trakt_force_push_summary">Envio único do status de assistido e pontos de retomada para o Trakt.</string>
     <string name="trakt_force_pull_title">Forçar reimportação do Trakt</string>
     <string name="trakt_force_pull_summary">Importação única do status de assistido e pontos de retomada do Trakt.</string>
-    <string name="trakt_toast_syncing">Sincronizando com o Trakt&#8230;</string>
     <string name="trakt_sync_status_never">Ainda não sincronizado</string>
     <string name="trakt_sync_status_ok">Última sincronização: %1$s atrás</string>
     <string name="trakt_sync_status_ok_skipped">Última sincronização: %1$s atrás · %2$d vídeo(s) pendente(s) (duração desconhecida)</string>

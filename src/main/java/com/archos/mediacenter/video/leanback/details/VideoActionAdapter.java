@@ -51,11 +51,7 @@ public class VideoActionAdapter extends SparseArrayObjectAdapter {
     public static final int ACTION_INDEX = 20;
     public static final int ACTION_UNINDEX = 21;
     public static final int ACTION_SCRAP = 30;
-    public static final int ACTION_UNSCRAP = 31;
-    public static final int ACTION_HIDE = 32;
-    public static final int ACTION_UNHIDE = 33;
     public static final int ACTION_DELETE = 40;
-    public static final int ACTION_CONFIRM_DELETE = 41;
     public static final int ACTION_ADD_TO_LIST = 42;
     public static final int ACTION_REMOVE_FROM_LIST = 43;
 
@@ -72,23 +68,22 @@ public class VideoActionAdapter extends SparseArrayObjectAdapter {
      * @param isTvEpisode true if it is a tv episode
      */
     public VideoActionAdapter(Context context, Video video, boolean inPlayer, boolean displayRemoveFromList,
-        boolean displayConfirmDelete, Episode nextEpisode, boolean isTvEpisode) {
+        Episode nextEpisode, boolean isTvEpisode) {
         if (log.isDebugEnabled())
             log.debug("new VideoActionAdapter");
         mContext = context;
-        update(video, inPlayer, displayRemoveFromList, displayConfirmDelete, nextEpisode, isTvEpisode);
+        update(video, inPlayer, displayRemoveFromList, nextEpisode, isTvEpisode);
     }
 
-    public void update(Video video, boolean inPlayer, boolean displayRemoveFromList, boolean displayConfirmDelete,
-        Episode nextEpisode, boolean isTvEpisode) {
+    public void update(Video video, boolean inPlayer, boolean displayRemoveFromList, Episode nextEpisode,
+        boolean isTvEpisode) {
         StreamingActions.bind(this, mContext, video, inPlayer, 8);
         Video oldVideo = mCurrentVideo;
         mCurrentVideo = video;
         int oldRemoteResume = mCurrentRemoteResume;
         mCurrentRemoteResume = video.getRemoteResumeMs();
         if (!foundDifferencesRequiringDetailsUpdate(oldVideo, video, oldRemoteResume)
-            && mHasNextEpisode == (nextEpisode != null)
-            && (indexOf(ACTION_CONFIRM_DELETE) >= 0) == displayConfirmDelete)
+            && mHasNextEpisode == (nextEpisode != null))
             return;
         mHasNextEpisode = nextEpisode != null;
         if (!inPlayer) {
@@ -148,17 +143,9 @@ public class VideoActionAdapter extends SparseArrayObjectAdapter {
                 }
             }
             if (video.locationSupportsDelete()) {
-                if (!displayConfirmDelete) {
-                    clear(ACTION_CONFIRM_DELETE);
-                    set(ACTION_DELETE, new Action(ACTION_DELETE, mContext.getString(R.string.delete)));
-                } else {
-                    clear(ACTION_DELETE);
-                    set(ACTION_CONFIRM_DELETE,
-                        new Action(ACTION_CONFIRM_DELETE, mContext.getString(R.string.confirm_delete_short)));
-                }
+                set(ACTION_DELETE, new Action(ACTION_DELETE, mContext.getString(R.string.delete)));
             } else {
                 clear(ACTION_DELETE);
-                clear(ACTION_CONFIRM_DELETE);
             }
         }
 
@@ -171,27 +158,17 @@ public class VideoActionAdapter extends SparseArrayObjectAdapter {
                 else
                     clear(ACTION_REMOVE_FROM_LIST);
                 set(ACTION_ADD_TO_LIST, new Action(ACTION_ADD_TO_LIST, mContext.getString(R.string.add_to_list)));
-                set(ACTION_UNSCRAP, new Action(ACTION_UNSCRAP, mContext.getString(R.string.leanback_unscrap)));
             } else {
-                clear(ACTION_UNSCRAP);
                 clear(ACTION_ADD_TO_LIST);
                 clear(ACTION_REMOVE_FROM_LIST);
                 set(ACTION_SCRAP, new Action(ACTION_SCRAP, mContext.getString(R.string.leanback_scrap)));
             }
-            /**** WIP
-             if (video.isUserHidden()) {
-             set(ACTION_UNHIDE, Action(ACTION_UNHIDE, "Unhide")); //TODO
-             } else {
-             set(ACTION_HIDE, Action(ACTION_HIDE, "Hide")); //TODO
-             } ******/
-
             set(ACTION_UNINDEX, new Action(ACTION_UNINDEX, mContext.getString(R.string.video_browser_unindex_file)));
             clear(ACTION_INDEX);
         } else {
             set(ACTION_INDEX, new Action(ACTION_INDEX, mContext.getString(R.string.video_browser_index_file)));
             clear(ACTION_UNINDEX);
             clear(ACTION_SCRAP);
-            clear(ACTION_UNSCRAP);
         }
         notifyChanged();
     }
@@ -316,9 +293,6 @@ public class VideoActionAdapter extends SparseArrayObjectAdapter {
         clear(ACTION_MARK_AS_NOT_WATCHED);
         clear(ACTION_UNINDEX);
         clear(ACTION_SCRAP);
-        clear(ACTION_UNSCRAP);
-        clear(ACTION_HIDE);
-        clear(ACTION_UNHIDE);
         clear(ACTION_ADD_TO_LIST);
 
         set(ACTION_INDEX, new Action(ACTION_INDEX, context.getString(R.string.video_browser_index_file)));
@@ -330,7 +304,6 @@ public class VideoActionAdapter extends SparseArrayObjectAdapter {
         clear(9);
         clear(ACTION_NEXT_EPISODE);
         clear(ACTION_LIST_EPISODES);
-        clear(ACTION_UNSCRAP);
         set(ACTION_SCRAP, new Action(ACTION_SCRAP, context.getString(R.string.leanback_scrap)));
     }
 }

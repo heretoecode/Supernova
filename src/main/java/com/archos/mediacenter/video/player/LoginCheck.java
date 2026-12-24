@@ -8,6 +8,7 @@ import android.net.Uri;
 import com.archos.filecorelibrary.samba.NetworkCredentialsDatabase;
 
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.leanback.files.PlaceName;
 
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -68,15 +69,6 @@ public final class LoginCheck
         }
     }
 
-    /** The connection's name as given on the form, else its server's address. */
-    static String connectionName(Context context, Uri uri)
-    {
-        String given = com.archos.mediacenter.video.leanback.files.FilesPageData.givenName(context, uri);
-        if (given != null && !given.trim().isEmpty())
-            return given;
-        return uri.getHost() == null ? "the server" : uri.getHost();
-    }
-
     /**
      * After a failed open of a network video, off the main thread: whether its login is missing. If it is, the
      * message says "Log in again to <connection>" and Log in opens the connection's login on Files; if not, a file
@@ -94,7 +86,7 @@ public final class LoginCheck
         Context app = player.getApplicationContext();
         new Thread(() -> {
             boolean missing = missingNow(app, address);
-            String name = missing ? connectionName(app, address) : null;
+            String name = missing ? PlaceName.within(app, address) : null;
             player.runOnUiThread(() -> {
                 if (shown != showing.get() || player.isFinishing())
                     return;

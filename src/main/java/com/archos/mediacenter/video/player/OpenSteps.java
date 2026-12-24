@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.Uri;
 
 import com.archos.filecorelibrary.FileUtils;
+import com.archos.mediacenter.video.browser.DeleteFailure;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 
 import java.util.EnumSet;
@@ -94,7 +95,7 @@ final class OpenSteps
         }
         catch (Exception missing)
         {
-            fileThere = com.archos.mediacenter.video.browser.Delete.alreadyGone(missing) ? "no" : "unknown";
+            fileThere = DeleteFailure.alreadyGone(missing) ? "no" : "unknown";
         }
         checkDone(fileThere);
         Diagnostics.event("open_step", "step", "file_check", "connection", connectionId, "folder_record", folderId,

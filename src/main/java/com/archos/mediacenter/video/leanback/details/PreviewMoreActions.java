@@ -28,10 +28,10 @@ public final class PreviewMoreActions {
             return -1;
         }
         if(id==VideoActionAdapter.ACTION_NEXT_EPISODE)return 0;
-        if(id==VideoActionAdapter.ACTION_DELETE||id==VideoActionAdapter.ACTION_CONFIRM_DELETE)return 3;
+        if(id==VideoActionAdapter.ACTION_DELETE)return 3;
         if(id==VideoActionAdapter.ACTION_MARK_AS_WATCHED||id==VideoActionAdapter.ACTION_MARK_AS_NOT_WATCHED
                 ||id==VideoActionAdapter.ACTION_INDEX||id==VideoActionAdapter.ACTION_UNINDEX
-                ||id==VideoActionAdapter.ACTION_SCRAP||id==VideoActionAdapter.ACTION_HIDE||id==VideoActionAdapter.ACTION_UNHIDE)return 1;
+                ||id==VideoActionAdapter.ACTION_SCRAP)return 1;
         return -1;
     }
     private PreviewMoreActions(){}

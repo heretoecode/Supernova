@@ -495,7 +495,6 @@
     <string name="trakt_force_push_summary">Jednorazové odoslanie informácií o stave sledovania a bodov, kde sa má prehrávanie pokračovať, do služby Trakt</string>
     <string name="trakt_force_pull_title">Vynútiť opätovný import z Traktu</string>
     <string name="trakt_force_pull_summary">Jednorazový import stavu sledovania a bodov pokračovania do Traktu</string>
-    <string name="trakt_toast_syncing">Synchronizácia s Trakt&#8230;</string>
     <string name="trakt_sync_status_never">Ešte nie je synchronizované</string>
     <string name="trakt_sync_status_ok">Posledná synchronizácia: pred %1$s</string>
     <string name="trakt_sync_status_ok_skipped">Posledná synchronizácia: pred %1$s · čaká %2$d videí (neznáma dĺžka)</string>
