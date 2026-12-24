@@ -1,5 +1,6 @@
 package com.archos.mediacenter.video.leanback.files;
 
+import com.archos.mediacenter.video.health.MissingFilesRepository;
 import com.archos.mediacenter.video.leanback.LiftedPenLine;
 
 import com.archos.mediacenter.video.leanback.HeadingReveal;
@@ -1418,10 +1419,10 @@ public final class FilesPage extends LinearLayout
 
     private void missingPage(LinearLayout column)
     {
-        com.archos.mediacenter.video.health.MissingFilesRepository.Inventory inventory;
+        MissingFilesRepository.Inventory inventory;
         try
         {
-            inventory = com.archos.mediacenter.video.health.MissingFilesRepository.current();
+            inventory = MissingFilesRepository.current();
         }
         catch (RuntimeException unavailable)
         {
@@ -1442,9 +1443,8 @@ public final class FilesPage extends LinearLayout
                 where = "Its connection was removed · " + where;
             }
             String name = file.title == null || file.title.isEmpty() ? file.oldFileName : file.title;
-            List<Action> actions = new java.util.ArrayList<>();
-            actions.add(new Action("Find it again", "search", () -> missingWork(file, key, true)));
-            actions.add(new Action("Remove", "discard", () -> missingWork(file, key, false)));
+            List<Action> actions = List.of(new Action("Find it again", "search", () -> missingWork(file, key, true)),
+                                           new Action("Remove", "discard", () -> missingWork(file, key, false)));
             rows.actionRow(list, "folder", name, outcomes.containsKey(key) ? outcomes.get(key) : where, null, actions,
                       false);
         });
@@ -1455,9 +1455,12 @@ public final class FilesPage extends LinearLayout
         column.addView(note);
     }
 
-    private void missingWork(com.archos.mediacenter.video.health.MissingFilesRepository.MissingFile file, String key,
-                             boolean find)
+    private void missingWork(MissingFilesRepository.MissingFile file, String key, boolean find)
     {
+        if (String.valueOf(outcomes.get(key)).endsWith("…"))
+        {
+            return; // R414: at work already; a scan can keep it waiting, and a second go would find nothing left to do
+        }
         outcomes.put(key, find ? "Looking for the file…" : "Removing…");
         show(LIBRARY_CARE);
         Context app = getContext().getApplicationContext();
@@ -1467,15 +1470,13 @@ public final class FilesPage extends LinearLayout
             {
                 if (find)
                 {
-                    boolean found =
-                        com.archos.mediacenter.video.health.MissingFilesRepository.findAgain(app, file, () -> false);
-                    outcome = found
+                    outcome = MissingFilesRepository.findAgain(app, file, () -> false)
                         ? "Found it: it plays from the same place again"
                         : "Couldn't find exactly one file with that name and size; nothing changed";
                 }
                 else
                 {
-                    outcome = com.archos.mediacenter.video.health.MissingFilesRepository.remove(app, file)
+                    outcome = MissingFilesRepository.remove(app, file)
                         ? "Removed from your library; no file was deleted"
                         : "This entry had already changed; nothing was removed";
                 }
@@ -1815,8 +1816,7 @@ public final class FilesPage extends LinearLayout
      */
     int missingCount()
     {
-        com.archos.mediacenter.video.health.MissingFilesRepository.Inventory inventory =
-            com.archos.mediacenter.video.health.MissingFilesRepository.current();
+        MissingFilesRepository.Inventory inventory = MissingFilesRepository.current();
         return inventory == null ? 0 : inventory.missing.size();
     }
 
@@ -1828,7 +1828,7 @@ public final class FilesPage extends LinearLayout
     {
         super.onAttachedToWindow();
         onScreen(getWindowVisibility() == VISIBLE);
-        com.archos.mediacenter.video.health.MissingFilesRepository.listen(inventoryChanged);
+        MissingFilesRepository.listen(inventoryChanged);
         com.archos.mediacenter.video.transfers.Transfers.of(getContext()).listen(copiesChanged);
         publishBadge();
     }
@@ -1836,7 +1836,7 @@ public final class FilesPage extends LinearLayout
     @Override
     protected void onDetachedFromWindow()
     {
-        com.archos.mediacenter.video.health.MissingFilesRepository.stopListening(inventoryChanged);
+        MissingFilesRepository.stopListening(inventoryChanged);
         com.archos.mediacenter.video.transfers.Transfers.of(getContext()).stopListening(copiesChanged);
         onScreen(false);
         super.onDetachedFromWindow();
