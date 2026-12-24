@@ -627,11 +627,13 @@ public final class PreviewLibraryLoader extends CursorLoader {
     private static final class FileRows {
         private final Cursor cursor;
         private final VideoCursorMapper mapper = new VideoCursorMapper();
+        private final SupernovaLibraryPolicy.Folders folders;
         private final int added, show, movieGenres, showGenres, backdropFile, backdropUrl, sortName, modified, bitrate,
             showPremiered, movieReleased, showOnline, language, studios, collection;
 
-        FileRows(Cursor cursor) {
+        FileRows(Context context, Cursor cursor) {
             this.cursor = cursor;
+            folders = new SupernovaLibraryPolicy.Folders(context);
             mapper.bindColumns(cursor);
             added = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.DATE_ADDED);
             show = cursor.getColumnIndexOrThrow(VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID);
@@ -651,28 +653,29 @@ public final class PreviewLibraryLoader extends CursorLoader {
         }
 
         /** Null for a file the library leaves out: an excluded folder, or a connection that is turned off. */
-        Entry entry(Context context) {
+        Entry entry() {
             Video video = (Video) mapper.bind(cursor);
-            if (SupernovaLibraryPolicy.excluded(context, video.getFileUri()))
+            if (folders.excluded(video.getFileUri()))
                 return null;
             String backdrop = cursor.getString(backdropFile);
             if (backdrop != null && !backdrop.isEmpty())
-                video.setPreviewBackdrop(Uri.fromFile(new File(backdrop)).toString());
+                video.setPreviewBackdrop(mapper.shared(Uri.fromFile(new File(backdrop)).toString()));
             else {
                 String remote = cursor.getString(backdropUrl);
                 if (remote != null && (remote.startsWith("https://") || remote.startsWith("http://")))
-                    video.setPreviewBackdrop(remote);
+                    video.setPreviewBackdrop(mapper.shared(remote));
             }
             boolean episode = video instanceof Episode;
             Entry entry = new Entry(video, cursor.getLong(added), cursor.getLong(show),
-                cursor.getString(episode ? showGenres : movieGenres));
-            entry.language = cell(cursor, language);
-            entry.studio = cell(cursor, studios);
-            entry.collection = cell(cursor, collection);
-            entry.sortTitle = cursor.getString(sortName);
+                mapper.shared(cursor.getString(episode ? showGenres : movieGenres)));
+            entry.container = mapper.shared(entry.container);
+            entry.language = mapper.shared(cell(cursor, language));
+            entry.studio = mapper.shared(cell(cursor, studios));
+            entry.collection = mapper.shared(cell(cursor, collection));
+            entry.sortTitle = mapper.shared(cursor.getString(sortName));
             entry.modified = cursor.getLong(modified);
             entry.bitrate = 1000L * Math.max(0, cursor.getLong(bitrate));
-            entry.releaseDate = cursor.getString(episode ? showPremiered : movieReleased);
+            entry.releaseDate = mapper.shared(cursor.getString(episode ? showPremiered : movieReleased));
             if (episode)
                 entry.onlineId = cursor.getLong(showOnline);
             return entry;
@@ -723,9 +726,9 @@ public final class PreviewLibraryLoader extends CursorLoader {
         try (Cursor cursor = LibraryRows.episodes(show, season, MORE_COLUMNS).read(context)) {
             if (cursor == null)
                 return null;
-            FileRows rows = new FileRows(cursor);
+            FileRows rows = new FileRows(context, cursor);
             while (cursor.moveToNext()) {
-                Entry file = rows.entry(context);
+                Entry file = rows.entry();
                 if (file != null && file.media instanceof Episode)
                     files.add(file);
             }
@@ -822,12 +825,12 @@ public final class PreviewLibraryLoader extends CursorLoader {
                 throw new IllegalStateException("Library query unavailable");
             c = new PreviewMappingCursor(loaded);
             List<Entry> videos = new ArrayList<>(), shows = new ArrayList<>();
-            FileRows rows = new FileRows(c);
+            FileRows rows = new FileRows(getContext(), c);
             int visited = 0, rejected = 0, expected = c.getCount();
             while (c.moveToNext()) {
                 visited++;
                 try {
-                    Entry entry = rows.entry(getContext());
+                    Entry entry = rows.entry();
                     if (entry != null)
                         videos.add(entry);
                 } catch (SQLiteException databaseFailure) {

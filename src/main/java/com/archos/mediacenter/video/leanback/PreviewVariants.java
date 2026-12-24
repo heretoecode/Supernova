@@ -104,12 +104,13 @@ public final class PreviewVariants {
 
     private static boolean manuallySelected(Video video) {
         Context context = policyContext;
-        if (context == null || availabilityRank(video) > 0)
+        if (context == null)
             return false;
         String selection = PreferenceManager.getDefaultSharedPreferences(context).getString(
             "preview_version_choice:" + choiceKey(video), "");
-        return selection.equals(video.getId() + "|"
-            + BrowserSelection.canonical(video.getFileUri()));
+        // Hardly ever has a copy been picked by hand; only then is the file's address spelled out (R382).
+        return !selection.isEmpty() && availabilityRank(video) == 0
+            && selection.equals(video.getId() + "|" + BrowserSelection.canonical(video.getFileUri()));
     }
 
     /** J2: the copy picked by hand for this title, if it is among {@code variants} (available or not), else null. */
@@ -336,6 +337,10 @@ public final class PreviewVariants {
             groups.computeIfAbsent(logicalKey(e), key -> new ArrayList<>()).add(e);
         List<Entry> result = new ArrayList<>();
         for (List<Entry> group : groups.values()) {
+            if (group.size() == 1) {
+                result.add(group.get(0));
+                continue;
+            }
             Entry best =
                 group.stream()
                     .filter(e -> manuallySelected((Video) e.media))
@@ -346,7 +351,7 @@ public final class PreviewVariants {
                                 .filter(e -> ((Video) e.media).getResumeMs() != 0 || ((Video) e.media).isWatched())
                                 .max(Comparator.comparingLong(e -> ((Video) e.media).getLastPlayed()))
                                 .orElse(null);
-            if (history != null && group.size() > 1) {
+            if (history != null) {
                 Video origin = (Video) history.media, target = (Video) best.media;
                 target.setAutomaticResumeMs(PreviewSeriesJourney.completed(origin)
                         ? PlayerActivity.LAST_POSITION_END
