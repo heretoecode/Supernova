@@ -5,8 +5,8 @@ features get a delta audit: `git diff <last audited commit>..HEAD` with the same
 
 ## In numbers (24 Dec 2026)
 
-- **103 faults found**, each with its own issue (R301 to R404, bar R326, which 0.160.6 already had).
-- **38 fixed in 0.161**, **64 fixed in 0.161.1**, 1 not built (R378, #212: a piece of design work).
+- **104 faults found**, each with its own issue (R301 to R405, bar R326, which 0.160.6 already had).
+- **38 fixed in 0.161**, **65 fixed in 0.161.1**, 1 not built (R378, #212: a piece of design work).
 - **5 of 21 checks finished:** 6, 9, 10, 17 and 20.
 - **Running: check 2** (reading, while 0.161.1 is tested). The rest follow **one at a time, in the order below**.
 
@@ -58,17 +58,15 @@ second pair of eyes yet: it belongs to check 14 and to a delta row.
 
 ## Left, in this order
 
-**2 Bug hunt, first: one suspicion that touches files beside a film.** When a title goes, the scanner deletes the local
-picture files named in the library's own columns (`VideoStoreImportService.processDeleteFileAndVobCallback`, table
-`delete_files`). To check: can a picture of the owner's own beside a film (`poster.jpg` read through an .nfo) ever stand in
-those columns, or only the app's own copies? Not looked at yet; it is as NOVA wrote it.
+**2 Bug hunt, first: files beside a film.** Done: the library's own columns only ever name the app's copies, so the scanner's
+clearing up is safe; but Fix match deleted your own `poster.jpg` (R405, #239, fixed in 0.161.1).
 
 1. **13 Odd names.** Descriptions, pictures and resume notes beside a film whose name holds `#`, `?` or a lone `%`
    (`NfoParser`, `LocalImages`, `XmlDb`, `SubtitleManager:295`): one test in MediaLib.
 2. **2 Bug hunt, the rest.** UPnP's list of waiting requests is changed from three threads without a lock
    (`UpnpServiceManager`); Fix match on a show from its own page ends in "This show is no longer in the library" when its
-   number changes; a title put back in the library another way stays missing until a restart; Undo after removing a show
-   also brings back episodes removed earlier; a stream left open in `OnboardingRestore.open`.
+   number changes; a title put back in the library another way stays missing until a restart. (Two more suspicions were read
+   and are none: Undo after removing a show, and `OnboardingRestore.open`).
 3. **1 Scope.** Done with check 2: a list of what was read.
 4. **16 A poor connection.** The rerun (51293138008) copied a film whole over a dropping line, but its test shares never
    reached the library, so no film was played over a poor line yet. Find out why, then play one (this also shows R352, R353).
