@@ -8,7 +8,7 @@ import android.system.Os;
 import android.system.OsConstants;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
-import com.archos.mediaprovider.video.ProviderDiscoveryGate;
+import com.archos.mediaprovider.video.ScanProcessLock;
 import com.archos.mediaprovider.video.VideoOpenHelper;
 import com.archos.mediascraper.MediaScraper;
 import com.archos.mediaprovider.DbHolder;
@@ -291,11 +291,12 @@ public final class SafeBackup {
 
     public static void restore(Context c, File stage) throws Exception {
         ViewingHistory.awaitWrites();
-        try (RestoreJournal.Guard guard = RestoreJournal.acquire(c)) {
-            synchronized (ProviderDiscoveryGate.LOCK) {
-                synchronized (ViewingHistory.LOCK) {
-                    restoreLocked(c, stage);
-                }
+        // No scan may be writing to the databases while they are swapped
+        File scans = new File(c.getFilesDir(), "supernova-scan.lock");
+        try (RestoreJournal.Guard guard = RestoreJournal.acquire(c);
+             ScanProcessLock noScan = ScanProcessLock.acquire(scans, () -> false)) {
+            synchronized (ViewingHistory.LOCK) {
+                restoreLocked(c, stage);
             }
         }
     }

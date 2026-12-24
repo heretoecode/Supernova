@@ -402,7 +402,6 @@
     <string name="trakt_getfull_summary">Logování sledování videí do Trakt je dostupné pouze v placené verzi</string>
     <string name="trakt_sync_trakt_resume_title">Synchronizace pozice obnovení s Trakt</string>
     <string name="trakt_sync_trakt_resume">Použít pozici pro obnovení z Trakt pokud je dále ve videu než místní pozice</string>
-    <string name="trakt_toast_syncing">Synchronizuji s Trakt&#8230;</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">Soukromý režim</string>
     <string name="private_mode_description">Při aktivovaném soukromém režimu jsou vypnuté následující funkce:\n

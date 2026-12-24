@@ -136,28 +136,6 @@ public final class PlayWhichCopy
         return local ? parent.substring(parent.lastIndexOf('/') + 1) : parent;
     }
 
-    /** Where a copy lives: "This device", a connection's given name, else its server. */
-    public static String where(Context context, Uri file)
-    {
-        if (file == null)
-            return "Unknown";
-        String scheme = file.getScheme();
-        if (scheme == null || "file".equalsIgnoreCase(scheme))
-            return "This device";
-        String given = null;
-        try
-        {
-            given = com.archos.mediacenter.video.leanback.files.FilesPageData.givenName(context, file);
-        }
-        catch (RuntimeException unavailable)
-        {
-            given = null;
-        }
-        if (given != null && !given.isEmpty())
-            return given;
-        return file.getHost() == null ? "Unknown" : file.getHost();
-    }
-
     /** NOVA 6.6.10 (b8d59b7c): the notice when the copy that was opening couldn't be played and another plays. */
     public static String failedCopyNotice(String playingWhere, String failedWhere)
     {

@@ -487,7 +487,6 @@
     <string name="trakt_force_push_summary">Einmaliges Hochladen des Gesehen-Status und der Fortsetzungspunkte auf Trakt</string>
     <string name="trakt_force_pull_title">Erneutes Importieren von Trakt erzwingen</string>
     <string name="trakt_force_pull_summary">Einmaliges Hochladen des Gesehen-Status und der Fortsetzungspunkte auf Trakt</string>
-    <string name="trakt_toast_syncing">Synchronisiere mit Trakt&#8230;</string>
     <string name="trakt_sync_status_never">Noch nicht synchronisiert</string>
     <string name="trakt_sync_status_ok">Letzte Synchronisierung: vor %1$s</string>
     <string name="trakt_sync_status_ok_skipped">Letzte Synchronisierung: vor %1$s · %2$d Video(s) ausstehend (unbekannte Dauer)</string>

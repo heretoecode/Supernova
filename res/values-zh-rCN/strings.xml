@@ -486,7 +486,6 @@
     <string name="trakt_force_push_summary">将观看状态和播放进度一次性上传到 Trakt</string>
     <string name="trakt_force_pull_title">强制从 Trakt 重新导入</string>
     <string name="trakt_force_pull_summary">将观看状态和播放进度一次性导入到 Trakt</string>
-    <string name="trakt_toast_syncing">正在与 Trakt&#8230; 同步</string>
     <string name="trakt_sync_status_never">尚未同步</string>
     <string name="trakt_sync_status_ok">上次同步：%1$s 前</string>
     <string name="trakt_sync_status_ok_skipped">上次同步：%1$s 前 · %2$d 个视频待处理（时长未知）</string>

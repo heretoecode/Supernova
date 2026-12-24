@@ -495,7 +495,6 @@
     <string name="trakt_force_push_summary">Jednorazowy eksport danych do Trakt.tv</string>
     <string name="trakt_force_pull_title">Wymuś ponowny import z Trakt.tv</string>
     <string name="trakt_force_pull_summary">Jednorazowy import danych z Trakt.tv</string>
-    <string name="trakt_toast_syncing">Synchronizowanie z Trakt&#8230;</string>
     <string name="trakt_sync_status_never">Jeszcze nie zsynchronizowano</string>
     <string name="trakt_sync_status_ok">Zsynchronizowano: %1$s temu</string>
     <string name="trakt_sync_status_ok_skipped">Zsynchronizowano: %1$s temu · %2$d wideo oczekujące (nieznany czas trwania)</string>

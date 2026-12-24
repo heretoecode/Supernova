@@ -71,6 +71,7 @@ import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
 import com.archos.mediacenter.video.leanback.PreviewSeriesJourney;
 import com.archos.mediacenter.video.leanback.PreviewVariants;
 import com.archos.mediacenter.video.leanback.ViewingHistory;
+import com.archos.mediacenter.video.leanback.files.PlaceName;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.people.Viewer;
 import com.archos.mediacenter.video.utils.MiscUtils;
@@ -3167,8 +3168,8 @@ public class PlayerService extends Service implements Player.Listener, IndexHelp
         {
             if (!mTriedCopies.add(copy.getId()))
                 continue;
-            String notice = PlayWhichCopy.failedCopyNotice(PlayWhichCopy.where(this, copy.getFileUri()),
-                failed == null ? "this device" : PlayWhichCopy.where(this, failed.getFileUri()));
+            String notice = PlayWhichCopy.failedCopyNotice(PlaceName.within(this, copy.getFileUri()),
+                failed == null ? "this device" : PlaceName.within(this, failed.getFileUri()));
             Diagnostics.event("copy_fell_back", "reason", "failed_to_open", "tried", mTriedCopies.size());
             mNextUri = copy.getUri();
             mNextVideoId = copy.getId();

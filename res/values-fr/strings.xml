@@ -489,7 +489,6 @@
     <string name="trakt_force_push_summary">Mise à jour forcée de Trakt des points de reprises et du statut regardé</string>
     <string name="trakt_force_pull_title">Forcer la mise à jour depuis Trakt</string>
     <string name="trakt_force_pull_summary">Mise à jour forcée de Trakt des points de reprises et du statut regardé</string>
-    <string name="trakt_toast_syncing">Synchronisation avec Trakt&#8230;</string>
     <string name="trakt_sync_status_never">Pas encore synchronisé</string>
     <string name="trakt_sync_status_ok">Dernière synchronisation : il y a %1$s</string>
     <string name="trakt_sync_status_ok_skipped">Dernière synchronisation : Il y a %1$s · %2$d vidéo(s) en attente (durée inconnue)</string>

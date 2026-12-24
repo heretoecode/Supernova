@@ -395,7 +395,6 @@
     <string name="trakt_getfull_summary">Trakt scrobbler è disponibile solo sulla versione a pagamento</string>
     <string name="trakt_sync_trakt_resume_title">Sincronizza il riprendi posizione di Trakt</string>
     <string name="trakt_sync_trakt_resume">Usa il riprendi posizione di Trakt quando è più avanzato di quello locale</string>
-    <string name="trakt_toast_syncing">Sincronizzazione con Trakt&#8230;</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">Modalità Privata</string>
     <string name="private_mode_description">Durante l\'uso della Modalità Privata, le seguenti funzioni sono disabilitate:\n

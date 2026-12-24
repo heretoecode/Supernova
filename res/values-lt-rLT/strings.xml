@@ -360,7 +360,6 @@
     <string name="trakt_getfull_summary">Trakt video atpažinimas veikia tik mokamoje versijoje</string>
     <string name="trakt_sync_trakt_resume_title">Sinchronizuoti Trakt tęsimo vietas</string>
     <string name="trakt_sync_trakt_resume">Naudoti Trakt tęsimo poziciją kai ji tolimesnė nei lokali</string>
-    <string name="trakt_toast_syncing">Sinchronizuojama su Trakt&#8230;</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">Privatus režimas</string>
     <string name="private_mode_description">Privačiame režime sekančios funkcijos bus išjungtos:\n

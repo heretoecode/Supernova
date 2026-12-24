@@ -467,7 +467,6 @@
     <string name="trakt_force_push_summary">İzleme durumu ve devam etme noktalarının Trakt\'a tek seferlik olarak yükle</string>
     <string name="trakt_force_pull_title">Trakt\'tan yeniden içe aktarmayı zorla</string>
     <string name="trakt_force_pull_summary">İzlendi durumunu ve devam etme noktalarını Trakt\'a tek seferlik olarak aktar</string>
-    <string name="trakt_toast_syncing">Trakt ile senkronize ediliyor&#8230;</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">Özel mod</string>
     <string name="private_mode_description">Özel moddayken aşağıdaki özellikler devre dışı bırakılır:\n

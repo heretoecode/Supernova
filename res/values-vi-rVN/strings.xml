@@ -420,7 +420,6 @@
     <string name="trakt_getfull_summary">Trakt scrobbler chỉ có sẵn với phiên bản trả phí</string>
     <string name="trakt_sync_trakt_resume_title">Đồng bộ hóa vị trí tiếp tục trakt</string>
     <string name="trakt_sync_trakt_resume">Sử dụng vị trí tiếp tục từ trakt khi nâng cao hơn là từ cục bộ</string>
-    <string name="trakt_toast_syncing">Đang đồng bộ hóa với Trakt&#8230;</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">Chế độ riêng tư</string>
     <string name="private_mode_description">Khi ở chế độ riêng tư, các tính năng sau sẽ bị tắt:\n

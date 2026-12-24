@@ -117,6 +117,7 @@ import com.archos.mediacenter.video.info.VideoInfoCommonClass;
 import com.archos.mediacenter.video.leanback.CompatibleCursorMapperConverter;
 import com.archos.mediacenter.video.leanback.DetailsBackdropController;
 import com.archos.mediacenter.video.leanback.adapter.object.WebPageLink;
+import com.archos.mediacenter.video.leanback.files.PlaceName;
 import com.archos.mediacenter.video.leanback.homescreen.HomeScreen;
 import com.archos.mediacenter.video.leanback.overlay.Overlay;
 import com.archos.mediacenter.video.leanback.presenter.PresenterUtils;
@@ -171,7 +172,7 @@ import java.util.concurrent.Executors;
 /** Displays video details and handles playback, subtitle and library actions. */
 public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     implements LoaderManager.LoaderCallbacks<Cursor>, PlayUtils.SubtitleDownloadListener, SubtitleInterface,
-               Delete.DeleteListener, XmlDb.ResumeChangeListener, ExternalPlayerWithResultStarter {
+               XmlDb.ResumeChangeListener, ExternalPlayerWithResultStarter {
     private static final Logger log = LoggerFactory.getLogger(VideoDetailsFragment.class);
 
     /** A serialized com.archos.mediacenter.video.leanback.adapter.object.Video */
@@ -273,9 +274,9 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 Video other = others.get(0);
                 com.archos.mediacenter.video.diagnostics.Diagnostics.event("copy_fell_back", "missing",
                     PreviewVariants.safeLocation(picked.getFileUri()).startsWith("Local") ? "local" : "network");
+                PlaceName places = new PlaceName(requireContext());
                 PreviewNotice.show(requireContext(), PlayWhichCopy.fellBackNotice(
-                    PlayWhichCopy.where(requireContext(), other.getFileUri()),
-                    PlayWhichCopy.where(requireContext(), picked.getFileUri())), false);
+                    places.within(other.getFileUri()), places.within(picked.getFileUri())), false);
                 playCopy(other);
                 return;
             }
@@ -284,14 +285,14 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         Video last = PlayWhichCopy.lastPlayed(variants);
         String[] labels = new String[variants.size() + 1];
         String[] icons = new String[labels.length];
+        PlaceName places = new PlaceName(requireContext());
         for (int i = 0; i < variants.size(); i++) {
             Video copy = variants.get(i);
             String sound = PreviewMediaInfo.format(copy.getCalculatedBestAudioFormat());
             labels[i] = PlayWhichCopy.label(
                 PlayWhichCopy.facts(copy.getMeasuredHeight(), PreviewVariants.dynamicRange(requireContext(), copy),
                                     sound),
-                PlayWhichCopy.place(PlayWhichCopy.where(requireContext(), copy.getFileUri()), copy.getFileUri(),
-                                    copy.getSize()),
+                PlayWhichCopy.place(places.of(copy.getFileUri()), copy.getFileUri(), copy.getSize()),
                 copy == last);
             icons[i] = "film";
         }
@@ -510,18 +511,8 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     private Uri mLastIndexed;
     private boolean mShouldUpdateRemoteResume;
     private boolean mShouldDisplayRemoveFromList;
-    private boolean mShouldDisplayConfirmDelete = false;
 
     private boolean isFilePlayable = true;
-
-    private static final String SAVED_DELETE_URIS = "saved_delete_uris";
-    private static final String SAVED_DELETE_OPERATION = "saved_delete_operation";
-    private static final String SAVED_DELETE_FILE_SIZE = "saved_delete_file_size";
-
-    private Delete delete;
-    private List<Uri> deleteUrisList = null;
-    private int deleteOperation = Delete.OP_SINGLE_FILE;
-    private long deleteFileSize = 0L;
 
     private final ActivityResultLauncher<Intent> playLauncher =
         registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
@@ -538,42 +529,15 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         mSubtitleFilesListerTask.execute(mVideo);
     }
 
-    private final ActivityResultLauncher<IntentSenderRequest> deleteLauncher =
-        registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(),
-            result -> {
-                // result can be RESULT_OK, RESULT_CANCELED
-                Context context = getActivity();
-                if (log.isDebugEnabled())
-                    log.debug("ActivityResultLauncher deleteLauncher: result {}", result.toString());
-                if (delete == null && getActivity() != null) {
-                    delete = new Delete(VideoDetailsFragment.this, getActivity());
-                }
-                if (delete != null && deleteUrisList != null && !deleteUrisList.isEmpty()) {
-                    boolean isSuccess = result.getResultCode() == Activity.RESULT_OK;
-                    delete.completeSystemDelete(deleteUrisList, isSuccess, deleteOperation, deleteFileSize);
-                }
-            });
-
     @SuppressWarnings("deprecation")
-    // getSerializableExtra / getParcelableArrayList: API 33+ branch uses typed form; else branch suppressed
+    // getSerializableExtra: API 33+ branch uses typed form; else branch suppressed
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (savedInstanceState != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                deleteUrisList = savedInstanceState.getParcelableArrayList(SAVED_DELETE_URIS, Uri.class);
-            } else {
-                deleteUrisList = savedInstanceState.getParcelableArrayList(SAVED_DELETE_URIS);
-            }
-            deleteOperation = savedInstanceState.getInt(SAVED_DELETE_OPERATION, Delete.OP_SINGLE_FILE);
-            deleteFileSize = savedInstanceState.getLong(SAVED_DELETE_FILE_SIZE, 0L);
-        }
         mDetailsLaunchUptimeMs = getActivity().getIntent().getLongExtra(EXTRA_DETAILS_LAUNCH_UPTIME_MS, -1);
         traceDetails("fragment-onCreate");
         if (log.isDebugEnabled())
             log.debug("onCreate");
-        // pass the right deleteLauncher linked to activity
-        FileUtilsQ.setDeleteLauncher(deleteLauncher);
         CustomApplication.resetLastVideoPlayed();
 
         mSubtitleListCache = new HashMap<>();
@@ -781,35 +745,14 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
     }
 
     @Override
-    public void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        if (deleteUrisList != null) {
-            if (delete != null && delete.getCurrentVideoFileToDeleteSize() > 0) {
-                deleteFileSize = delete.getCurrentVideoFileToDeleteSize();
-            }
-            outState.putParcelableArrayList(SAVED_DELETE_URIS,
-                (deleteUrisList instanceof ArrayList) ? (ArrayList<Uri>) deleteUrisList
-                                                      : new ArrayList<>(deleteUrisList));
-            outState.putInt(SAVED_DELETE_OPERATION, deleteOperation);
-            outState.putLong(SAVED_DELETE_FILE_SIZE, deleteFileSize);
-        }
-    }
-
-    @Override
     public void onDestroy() {
         super.onDestroy();
         mHandler.removeCallbacksAndMessages(null);
-
-        delete = null;
-        deleteUrisList = null;
 
         // Invalidate subtitle cache when fragment is destroyed to ensure fresh enumeration on next browse
         if (mVideo != null) {
             SubtitleManager.invalidateCache(mVideo.getFileUri());
         }
-
-        // Clear the static launcher to prevent memory leak
-        FileUtilsQ.setDeleteLauncher(null);
     }
 
     @Override
@@ -861,7 +804,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         if (mDetailsOverviewRow != null)
             StreamingActions.cancel(mDetailsOverviewRow.getActionsAdapter());
         mOverlay.destroy();
-        delete = null;
         super.onDestroyView();
     }
 
@@ -1115,39 +1057,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 VideoStore.requestIndexing(mVideo.getFileUri(), getActivity());
             } else if (action.getId() == VideoActionAdapter.ACTION_UNINDEX) {
                 Removal.andClose(requireActivity(), mVideo);
-            } else if (action.getId() == VideoActionAdapter.ACTION_DELETE) {
-                if (mPreviewMovie != null) {
-                    PreviewDialog.choose(requireContext(),
-                        "Remove or delete file",
-                        new String[] {
-                            getString(android.R.string.cancel), "Remove from Library (keep file)",
-                            "Delete source file"
-                        },
-                        0, choice -> {
-                            if (!isAdded())
-                                return;
-                            if (choice == 1)
-                                DbUtils.markAsHiddenByUser(getActivity(), mVideo);
-                            if (choice == 2)
-                                PreviewDialog.choose(requireContext(),
-                                    "Delete source file permanently?",
-                                    new String[] {
-                                        getString(android.R.string.cancel), "Delete source file"
-                                    }, 0,
-                                    confirm -> {
-                                        if (confirm == 1 && isAdded())
-                                            deleteFile_async(mVideo);
-                                    });
-                        });
-                    return;
-                }
-                mShouldDisplayConfirmDelete = true;
-
-                ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
-                    .update(mVideo, mLaunchedFromPlayer, mShouldDisplayRemoveFromList, mShouldDisplayConfirmDelete,
-                        mNextEpisode, mIsTvEpisode);
-            } else if (action.getId() == VideoActionAdapter.ACTION_CONFIRM_DELETE) {
-                deleteFile_async(mVideo);
             } else if (action.getId() == VideoActionAdapter.ACTION_SCRAP) {
                 if (!NetworkState.isNetworkConnected(getActivity())) {
                     Toast.makeText(getActivity(), R.string.scrap_no_network, Toast.LENGTH_SHORT).show();
@@ -1156,10 +1065,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     intent.putExtra(FixMatchActivity.EXTRA_VIDEO, mVideo);
                     startActivity(intent);
                 }
-            } else if (action.getId() == VideoActionAdapter.ACTION_UNSCRAP) {
-                DbUtils.deleteScraperInfo(getActivity(), mVideo); // TODO should probably be in an async task
-            } else if (action.getId() == VideoActionAdapter.ACTION_HIDE) {
-                DbUtils.markAsHiddenByUser(getActivity(), mVideo);
             } else if (action.getId() == VideoActionAdapter.ACTION_ADD_TO_LIST) {
                 Bundle bundle = new Bundle();
                 bundle.putSerializable(ListDialog.EXTRA_VIDEO, mVideo);
@@ -1177,10 +1082,8 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                     videoItem.toContentValues(), videoItem.getDBWhereString(), videoItem.getDBWhereArgs());
                 mShouldDisplayRemoveFromList = false;
                 mDetailsOverviewRow.setActionsAdapter(new VideoActionAdapter(getActivity(), mVideo, mLaunchedFromPlayer,
-                    mShouldDisplayRemoveFromList, mShouldDisplayConfirmDelete, mNextEpisode, mIsTvEpisode));
+                    mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
                 TraktService.sync(ArchosUtils.getGlobalContext(), TraktService.FLAG_SYNC_AUTO);
-            } else if (action.getId() == VideoActionAdapter.ACTION_UNHIDE) {
-                DbUtils.markAsNotHiddenByUser(getActivity(), mVideo);
             } else if (action.getId() == VideoActionAdapter.ACTION_MARK_AS_WATCHED) {
                 int offset = 0;
 
@@ -1469,12 +1372,12 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 if (mDetailsOverviewRow.getActionsAdapter() == null)
                     mDetailsOverviewRow.setActionsAdapter(
                         new VideoActionAdapter(getActivity(), currentVideo, mLaunchedFromPlayer,
-                            mShouldDisplayRemoveFromList, mShouldDisplayConfirmDelete, mNextEpisode, mIsTvEpisode));
+                            mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
                 else {
                     if (mDetailsOverviewRow.getActionsAdapter() instanceof VideoActionAdapter) {
                         ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
                             .update(currentVideo, mLaunchedFromPlayer, mShouldDisplayRemoveFromList,
-                                mShouldDisplayConfirmDelete, mNextEpisode, mIsTvEpisode);
+                                mNextEpisode, mIsTvEpisode);
                     } else {
                         // seen on sentry
                         log.error("smoothUpdateVideo: cannot cast ArrayObjectAdapter to VideoActionAdapter!");
@@ -1494,12 +1397,12 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                 if (mDetailsOverviewRow.getActionsAdapter() == null)
                     mDetailsOverviewRow.setActionsAdapter(
                         new VideoActionAdapter(getActivity(), currentVideo, mLaunchedFromPlayer,
-                            mShouldDisplayRemoveFromList, mShouldDisplayConfirmDelete, mNextEpisode, mIsTvEpisode));
+                            mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
                 else {
                     if (mDetailsOverviewRow.getActionsAdapter() instanceof VideoActionAdapter) {
                         ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
                             .update(currentVideo, mLaunchedFromPlayer, mShouldDisplayRemoveFromList,
-                                mShouldDisplayConfirmDelete, mNextEpisode, mIsTvEpisode);
+                                mNextEpisode, mIsTvEpisode);
                     } else {
                         log.error("smoothUpdateVideo: cannot cast ArrayObjectAdapter to VideoActionAdapter!");
                     }
@@ -1614,13 +1517,12 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
                         public void run() {
                             if (mDetailsOverviewRow.getActionsAdapter() == null) {
                                 mDetailsOverviewRow.setActionsAdapter(new VideoActionAdapter(getActivity(), mVideo,
-                                    mLaunchedFromPlayer, mShouldDisplayRemoveFromList, mShouldDisplayConfirmDelete,
-                                    mNextEpisode, mIsTvEpisode));
+                                    mLaunchedFromPlayer, mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
                             } else {
                                 if (mDetailsOverviewRow.getActionsAdapter() instanceof VideoActionAdapter) {
                                     ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
                                         .update(mVideo, mLaunchedFromPlayer, mShouldDisplayRemoveFromList,
-                                            mShouldDisplayConfirmDelete, mNextEpisode, mIsTvEpisode);
+                                            mNextEpisode, mIsTvEpisode);
                                 } else {
                                     log.error("onResumeChange: cannot cast ArrayObjectAdapter to VideoActionAdapter!");
                                 }
@@ -1847,11 +1749,10 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         if (mDetailsOverviewRow.getActionsAdapter() == null
             || !(mDetailsOverviewRow.getActionsAdapter() instanceof VideoActionAdapter))
             mDetailsOverviewRow.setActionsAdapter(new VideoActionAdapter(getActivity(), video, mLaunchedFromPlayer,
-                mShouldDisplayRemoveFromList, mShouldDisplayConfirmDelete, mNextEpisode, mIsTvEpisode));
+                mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode));
         else {
             ((VideoActionAdapter) mDetailsOverviewRow.getActionsAdapter())
-                .update(video, mLaunchedFromPlayer, mShouldDisplayRemoveFromList, mShouldDisplayConfirmDelete,
-                    mNextEpisode, mIsTvEpisode);
+                .update(video, mLaunchedFromPlayer, mShouldDisplayRemoveFromList, mNextEpisode, mIsTvEpisode);
         }
 
         if (mPreviewMovie != null) {
@@ -2779,115 +2680,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         }
     }
 
-    @Override
-    public void onVideoFileRemoved(final Uri videoFile, boolean askForFolderRemoval, final Uri folder) {
-        if (log.isDebugEnabled())
-            log.debug("onVideoFileRemoved: {}", videoFile);
-        if (getActivity() != null) {
-            Toast.makeText(getActivity(), R.string.delete_done, Toast.LENGTH_SHORT).show();
-            if (askForFolderRemoval) {
-                AlertDialog.Builder b = new AlertDialog.Builder(getActivity()).setTitle("");
-                b.setIcon(R.drawable.filetype_new_folder);
-                b.setMessage(R.string.confirm_delete_parent_folder);
-                b.setNegativeButton(R.string.no, new DialogInterface.OnClickListener() {
-                     @Override
-                     public void onClick(DialogInterface dialogInterface, int i) {
-                         sendDeleteResult(videoFile);
-                     }
-                 }).setPositiveButton(R.string.yes, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialogInterface, int i) {
-                        delete = new Delete(VideoDetailsFragment.this, getActivity());
-                        deleteOperation = Delete.OP_FOLDER;
-                        deleteUrisList = Collections.singletonList(folder);
-                        delete.deleteFolder(folder);
-                    }
-                });
-                b.setOnCancelListener(new DialogInterface.OnCancelListener() {
-                    @Override
-                    public void onCancel(DialogInterface dialogInterface) {
-                        sendDeleteResult(videoFile);
-                    }
-                });
-                b.create().show();
-            } else {
-                sendDeleteResult(videoFile);
-            }
-        } else {
-            sendDeleteResult(videoFile);
-        }
-    }
-
-    private void sendDeleteResult(Uri file) {
-        if (log.isDebugEnabled())
-            log.debug("sendDeleteResult: {}", file);
-        // TODO: do not finish if there are multiple videos under same name check counter
-        // TODO: do the same for phoneUI
-        slightlyDelayedFinish();
-    }
-
-    @Override
-    public void onDeleteVideoFailed(Uri videoFile) {
-        if (log.isDebugEnabled())
-            log.debug("onDeleteVideoFailed: {}", videoFile);
-        if (getActivity() != null)
-            com.archos.mediacenter.video.leanback.PreviewNotice.show(getActivity(), Delete.failureMessage(videoFile),
-                                                                     true);
-
-        // Failed or cancelled deletion leaves the file and its Details available for retry.
-    }
-
-    @Override
-    public void onFolderRemoved(Uri folder) {
-        if (log.isDebugEnabled())
-            log.debug("onFolderRemoved: {}", folder);
-        if (getActivity() != null)
-            Toast.makeText(getActivity(), R.string.delete_done, Toast.LENGTH_SHORT).show();
-        sendDeleteResult(folder);
-    }
-
-    @Override
-    public void onDeleteSuccess() {
-        if (log.isDebugEnabled())
-            log.debug("onDeleteSuccess");
-    }
-
-    //---------------------------------------------------
-
-    private void deleteFile_async(Video video) {
-        if (video == null) // the file went while the question was on screen
-            return;
-        if (log.isDebugEnabled())
-            log.debug("deleteFile_async: {}", video.getFileUri());
-        delete = new Delete(this, getActivity());
-        deleteOperation = Delete.OP_SINGLE_FILE;
-        deleteFileSize = video.getSize();
-        if (deleteFileSize > 0) {
-            delete.setCurrentVideoFileToDeleteSize(deleteFileSize);
-        }
-        deleteUrisList = new ArrayList<>(Arrays.asList(video.getFileUri()));
-        delete.startDeleteProcess(video.getFileUri());
-    }
-
-    private void unindexRemoteVideo(Video video) {
-        int numberDeleted = getActivity().getContentResolver().delete(VideoStoreInternal.FILES_SCANNED,
-            VideoStore.MediaColumns.DATA + " = ?", new String[] {
-                mVideo.getFilePath()
-            });
-        // BootupRecommendationService is for before Android O otherwise TV channels are used
-        if (ArchosFeatures.isAndroidTV(getContext()))
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-                Intent intent = new Intent(BootupRecommandationService.UPDATE_ACTION);
-                intent.setPackage(ArchosUtils.getGlobalContext().getPackageName());
-                getActivity().sendBroadcast(intent);
-            } else
-                HomeScreen.removed(getContext());
-        if (numberDeleted != 1) {
-            if (getActivity() != null)
-                Toast.makeText(getActivity(), R.string.error, Toast.LENGTH_SHORT).show();
-        }
-    }
-
     private List<String> getWebLinks(BaseTags tags) {
         List<String> list = new LinkedList<String>();
 
@@ -2918,18 +2710,6 @@ public class VideoDetailsFragment extends DetailsFragmentWithLessTopOffset
         }
 
         return list;
-    }
-
-    private void slightlyDelayedFinish() {
-        if (log.isDebugEnabled())
-            log.debug("slightlyDelayedFinish");
-        if (getActivity() != null)
-            mHandler.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    getActivity().finish();
-                }
-            }, 200);
     }
 
     public void onKeyDown(int keyCode) {

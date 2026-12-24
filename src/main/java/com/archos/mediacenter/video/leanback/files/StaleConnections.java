@@ -6,8 +6,10 @@ import android.database.Cursor;
 import android.net.Uri;
 import androidx.preference.PreferenceManager;
 import com.archos.mediacenter.utils.ShortcutDbAdapter;
+import com.archos.mediacenter.video.browser.DeleteRun;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.filebrowsing.BrowserSelection;
+import com.archos.mediacenter.video.utils.VideoUtils;
 import com.archos.mediaprovider.video.MissingMediaActions;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -193,26 +195,32 @@ public final class StaleConnections
     }
 
     /**
-     * R36: once a file is deleted, its other records (the same place spelt another way) leave the library too, so the
-     * title doesn't stay behind on a hidden source. Worker thread only. Returns how many went.
+     * R36: once files are deleted, their other records (the same place spelt another way) leave the library too, so a
+     * title doesn't stay behind on a hidden source. Worker thread only.
      */
-    public static int forgetOtherRecords(Context context, Uri deleted)
+    public static void forgetOtherRecords(Context context, Collection<Uri> deleted)
     {
-        if (context == null || deleted == null)
-            return 0;
-        String key = ConnectionIdentity.key(deleted);
-        if (key.isEmpty())
-            return 0;
+        Set<String> places = new HashSet<>();
+        for (Uri file : deleted)
+        {
+            places.add(ConnectionIdentity.key(file));
+        }
+        places.remove("");
+        if (places.isEmpty())
+        {
+            return;
+        }
         int removed = 0;
         try
         {
             for (MissingMediaActions.StoredFile file : MissingMediaActions.read(context))
             {
-                Uri address = Uri.parse(file.path());
-                if (!key.equals(ConnectionIdentity.key(address)) || address.equals(deleted))
-                    continue;
-                if (MissingMediaActions.remove(context, file))
+                Uri address = VideoUtils.getFileUriFromMediaLibPath(file.path());
+                if (places.contains(ConnectionIdentity.key(address)))
+                {
+                    DeleteRun.forget(context, address);
                     removed++;
+                }
             }
         }
         catch (Exception unavailable)
@@ -220,8 +228,9 @@ public final class StaleConnections
             Diagnostics.event("library_other_records_skipped", "reason", unavailable.getClass().getSimpleName());
         }
         if (removed > 0)
+        {
             Diagnostics.event("library_other_records_removed", "count", removed);
-        return removed;
+        }
     }
 
     /**

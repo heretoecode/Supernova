@@ -354,7 +354,6 @@
     <string name="trakt_live_scrobbling_title">Ζωντανό scrobbler</string>
     <string name="trakt_sync_trakt_resume_title">Συγχρονισμός θέσης συνέχισης trakt</string>
     <string name="trakt_sync_trakt_resume">Χρήση της θέσης συνέχισης του trakt όταν είναι πιο προχωρημένο από το τοπικό</string>
-    <string name="trakt_toast_syncing">Συγχρονισμός με Trakt&#8230;</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">Ιδιωτική λειτουργία</string>
     <string name="private_mode_description">Όταν βρίσκεστε σε ιδιωτική λειτουργία, τα ακόλουθα χαρακτηριστικά είναι απενεργοποιημένα:\n

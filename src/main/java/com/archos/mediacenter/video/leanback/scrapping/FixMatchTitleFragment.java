@@ -29,6 +29,7 @@ import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.PreviewMatchSearch;
 import com.archos.mediacenter.video.leanback.PreviewOperationDialog;
+import com.archos.mediacenter.video.leanback.files.PlaceName;
 import com.archos.mediacenter.video.metadata.ForgivingMatchSearch;
 import com.archos.mediacenter.video.people.Rematch;
 import com.archos.mediacenter.video.utils.DirectEpisodeLookup;
@@ -97,7 +98,7 @@ public class FixMatchTitleFragment extends FixMatchFragment {
             android.net.Uri file = mVideo.getFileUri();
             String size = mVideo.getSize() > 0
                 ? android.text.format.Formatter.formatShortFileSize(requireContext(), mVideo.getSize()) : "";
-            String place = file == null ? "" : com.archos.mediacenter.video.browser.Delete.serverName(file);
+            String place = file == null ? "" : PlaceName.of(requireContext(), file);
             String where = size.isEmpty() ? place : place + " · " + size;
             String matched = mVideo instanceof Episode
                 ? "Matched now as " + ((Episode) mVideo).getShowName() + " · TV show"

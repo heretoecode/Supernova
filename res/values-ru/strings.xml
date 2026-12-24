@@ -473,7 +473,6 @@
     <string name="trakt_force_push_summary">Единоразовая загрузка списка просмотренных и точек возобновления на Trakt</string>
     <string name="trakt_force_pull_title">Принудительно переимпорт из Trakt</string>
     <string name="trakt_force_pull_summary">Одноразовый импорт списка просмотренных и места для возобновления в Trakt</string>
-    <string name="trakt_toast_syncing">Синхронизация с Trakt&#8230;</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">Приватный режим</string>
     <string name="private_mode_description">В приватном режиме, отключены следующие функции:\n

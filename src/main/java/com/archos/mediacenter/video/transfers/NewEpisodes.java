@@ -5,6 +5,7 @@ import android.database.ContentObserver;
 import android.database.Cursor;
 import android.net.Uri;
 import com.archos.mediacenter.video.data.BackgroundWork;
+import com.archos.mediacenter.video.leanback.files.PlaceName;
 import com.archos.mediaprovider.video.VideoStore;
 
 import java.util.ArrayList;
@@ -95,7 +96,7 @@ public final class NewEpisodes extends ContentObserver
     {
         Uri address = Uri.parse(file.address);
         return new Transfer(UUID.randomUUID().toString(), file.address,
-            NewCopy.title(series.name, file.season, file.episode), NewCopy.place(context, address), true,
+            NewCopy.title(series.name, file.season, file.episode), PlaceName.of(context, address), true,
             TransferRules.episodeFolder(series.name, file.season),
             TransferRules.fileName(String.valueOf(address.getLastPathSegment())), file.id, file.picture, true,
             System.currentTimeMillis());

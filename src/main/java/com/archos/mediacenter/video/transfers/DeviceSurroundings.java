@@ -4,13 +4,12 @@ import android.content.Context;
 import android.net.Uri;
 import android.os.PowerManager;
 import android.os.StatFs;
+import com.archos.mediacenter.video.browser.DeleteRun;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.filebrowsing.BrowserSelection;
 import com.archos.mediacenter.video.leanback.files.LibraryChanges;
 import com.archos.mediacenter.video.player.PlayerService;
 import com.archos.mediacenter.video.scanning.ScanActivitySignal;
-import com.archos.mediaprovider.NetworkScanner;
-import com.archos.mediaprovider.video.ProviderDiscoveryGate;
 
 import androidx.preference.PreferenceManager;
 
@@ -112,7 +111,7 @@ final class DeviceSurroundings implements Surroundings
     {
         Uri address = Uri.parse(transfer.source);
         // The copy's name has to be on the drive before the network copy may go: a power cut could take it back.
-        if (ProviderDiscoveryGate.protects(context, address) || !FileCopier.settled(copy.getParentFile()))
+        if (!FileCopier.settled(copy.getParentFile()))
         {
             return false;
         }
@@ -130,7 +129,7 @@ final class DeviceSurroundings implements Surroundings
             event("transfer_source_kept", "error", refused.getClass().getSimpleName());
             return false;
         }
-        NetworkScanner.removeVideos(context, address);
+        DeleteRun.forget(context, address);
         return true;
     }
 

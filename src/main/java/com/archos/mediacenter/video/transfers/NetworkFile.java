@@ -7,8 +7,10 @@ import com.archos.filecorelibrary.MetaFile2;
 import com.archos.filecorelibrary.NetworkInitialization;
 import com.archos.filecorelibrary.RawListerFactory;
 import com.archos.filecorelibrary.ReadOptions;
-import com.archos.mediacenter.video.browser.Delete;
+import com.archos.mediacenter.video.browser.DeleteFailure;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
+import com.archos.mediacenter.video.leanback.files.FolderBrowser;
+import com.archos.mediacenter.video.utils.Companions;
 import com.archos.mediaprovider.ArchosMediaFile;
 
 import java.io.File;
@@ -16,7 +18,10 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * A file on a connection, found by listing its folder: one question answers whether it is still there, how big it is
@@ -30,13 +35,26 @@ final class NetworkFile implements Surroundings.Remote
 
     private final Context context;
     private final MetaFile2 file;
+    /** All that come across with the film: rather one too many. */
     private final List<MetaFile2> subtitles;
+    /** Those of them that are the film's and no other's: only these may go with it. */
+    private final Collection<String> own;
 
-    NetworkFile(Context context, MetaFile2 file, List<MetaFile2> subtitles)
+    NetworkFile(Context context, MetaFile2 file, List<MetaFile2> beside)
     {
         this.context = context;
         this.file = file;
-        this.subtitles = subtitles;
+        this.subtitles = subtitles(file.getName(), beside);
+        Set<String> names = new HashSet<>();
+        Set<String> otherVideos = new HashSet<>();
+        for (MetaFile2 one : beside)
+        {
+            if (one.isFile() && !one.getName().equals(file.getName()))
+            {
+                (FolderBrowser.videoName(one.getName()) ? otherVideos : names).add(one.getName());
+            }
+        }
+        this.own = Companions.beside(file.getName(), names, otherVideos);
     }
 
     /** Null when the folder answers and the file isn't in it, or the folder itself is gone. */
@@ -50,7 +68,7 @@ final class NetworkFile implements Surroundings.Remote
         }
         catch (Exception refused)
         {
-            if (Delete.alreadyGone(refused))
+            if (DeleteFailure.alreadyGone(refused))
             {
                 return null;
             }
@@ -60,7 +78,7 @@ final class NetworkFile implements Surroundings.Remote
         {
             throw new IOException("The folder didn't answer");
         }
-        String name = address.getLastPathSegment();
+        String name = FileUtils.wholeAddress(address).getLastPathSegment();
         MetaFile2 file = null;
         for (MetaFile2 one : beside)
         {
@@ -69,13 +87,13 @@ final class NetworkFile implements Surroundings.Remote
                 file = one;
             }
         }
-        return file == null ? null : new NetworkFile(context, file, subtitles(name, beside));
+        return file == null ? null : new NetworkFile(context, file, beside);
     }
 
     /** "Film.mkv" brings "Film.srt" and "Film.en.srt", never "Film 2.srt". */
     static List<MetaFile2> subtitles(String name, List<MetaFile2> beside)
     {
-        String stem = stem(name) + ".";
+        String stem = Companions.stem(name) + ".";
         List<MetaFile2> found = new ArrayList<>();
         for (MetaFile2 one : beside)
         {
@@ -92,12 +110,6 @@ final class NetworkFile implements Surroundings.Remote
     {
         ArchosMediaFile.MediaFileType type = ArchosMediaFile.getFileType(name);
         return type != null && ArchosMediaFile.isSubtitleFileType(type.fileType);
-    }
-
-    private static String stem(String name)
-    {
-        int dot = name.lastIndexOf('.');
-        return dot > 0 ? name.substring(0, dot) : name;
     }
 
     @Override public long size()
@@ -131,8 +143,8 @@ final class NetworkFile implements Surroundings.Remote
     /** Where a subtitle goes: it keeps the part after the film's own name, and takes the copy's name before it. */
     private File beside(File copy, MetaFile2 subtitle)
     {
-        String rest = subtitle.getName().substring(stem(file.getName()).length());
-        return new File(copy.getParentFile(), stem(copy.getName()) + rest);
+        String rest = subtitle.getName().substring(Companions.stem(file.getName()).length());
+        return new File(copy.getParentFile(), Companions.stem(copy.getName()) + rest);
     }
 
     private boolean bring(MetaFile2 from, File target)
@@ -162,19 +174,20 @@ final class NetworkFile implements Surroundings.Remote
     }
 
     /**
-     * Deletes the file and the subtitles that came across with it. Everything stays when the file is no longer the
-     * one that was copied, or when a subtitle beside it won't come across; whatever else lies there always stays.
+     * Deletes the file and those of its subtitles that are no other video's. Everything stays when the file is no
+     * longer the one that was copied, or when a subtitle beside it won't come across; whatever else lies there always
+     * stays.
      */
     boolean remove(Transfer copied, File copy) throws Exception
     {
         boolean same = size() == copied.size && modified() == copied.modified;
-        if (!same || !bringCompanions(copy) || Boolean.FALSE.equals(file.getFileEditorInstance(context).delete()))
+        if (!same || !bringCompanions(copy) || !file.getFileEditorInstance(context).delete())
         {
             return false;
         }
         for (MetaFile2 subtitle : subtitles)
         {
-            if (beside(copy, subtitle).length() == subtitle.length())
+            if (own.contains(subtitle.getName()) && beside(copy, subtitle).length() == subtitle.length())
             {
                 removeSubtitle(subtitle);
             }

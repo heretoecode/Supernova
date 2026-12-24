@@ -920,8 +920,7 @@ public final class FilesPage extends LinearLayout
             return "WebDAV";
         case "file":
         case "content":
-            String path = uri == null ? "" : String.valueOf(uri.getPath());
-            return path.startsWith("/storage/") && !path.startsWith("/storage/emulated") ? "USB" : "This device";
+            return PlaceName.onDrive(uri) ? "USB" : "This device";
         default:
             return ConnectionLine.kind(scheme);
         }

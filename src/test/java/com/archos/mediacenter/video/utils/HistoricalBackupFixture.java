@@ -21,7 +21,6 @@ import com.archos.mediacenter.video.leanback.ViewingHistory;
 import com.archos.mediaprovider.video.*;
 import com.archos.mediaprovider.DbHolder;
 import com.archos.mediaprovider.VideoDb;
-import com.archos.mediaprovider.video.ProviderDiscoveryGate;
 import com.archos.mediascraper.MediaScraper;
 import java.io.*;
 import java.io.InputStream;
@@ -64,14 +63,12 @@ public final class HistoricalBackupFixture extends ContextWrapper {
         Set<String> reproducible = MigrationBackup.reproducibleFiles(this);
         DbHolder holder = VideoDb.getHolder(this);
         holder.get(); // Ensure even an empty library has its schema before snapshotting.
-        synchronized (ProviderDiscoveryGate.LOCK) {
-            holder.lockExclusive();
-            try {
-                holder.close();
-                return exportLockedLibrary(reproducible);
-            } finally {
-                holder.unlockExclusive();
-            }
+        holder.lockExclusive();
+        try {
+            holder.close();
+            return exportLockedLibrary(reproducible);
+        } finally {
+            holder.unlockExclusive();
         }
     }
 

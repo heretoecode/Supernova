@@ -419,7 +419,6 @@
     <string name="trakt_getfull_summary">מעקב צפייה של Trakt זמין רק בגרסה בתשלום</string>
     <string name="trakt_sync_trakt_resume_title">סנכרון נקודת המשך</string>
     <string name="trakt_sync_trakt_resume">השתמש בנקודת המשך של Trakt אם היא יותר מתקדמת מהמקומית</string>
-    <string name="trakt_toast_syncing">מסתנכרן עם Trakt&#8230;</string>
     <!-- Combined sign-in summary: "Signed in · <sync status>" -->
     <string name="private_mode">מצב פרטי</string>
     <string name="private_mode_description">במצב פרטי, התכונות הבאות מושבתות:\n
