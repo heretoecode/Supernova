@@ -61,7 +61,7 @@ public final class PreviewOperationDialog {
             dialog.setCancelable(false);
         } else if (running)
             dialog.setOnCancelListener(ignored -> action.run());
-        else
+        else if (action != null) // R413: a notice may have nothing to do afterwards
             dialog.setOnDismissListener(ignored -> action.run());
         dialog.show();
         Window window = dialog.getWindow();

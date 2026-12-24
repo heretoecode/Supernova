@@ -17,6 +17,7 @@ import com.archos.mediaprovider.video.LoaderUtils;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
 import com.archos.mediaprovider.video.NetworkScannerReceiver;
 import com.archos.mediaprovider.video.NetworkScannerServiceVideo;
+import com.archos.mediaprovider.video.ScanRest;
 import com.archos.mediaprovider.video.SupernovaLibraryPolicy;
 import com.archos.mediaprovider.video.VideoStoreImportService;
 import com.archos.mediaprovider.ArchosMediaIntent;
@@ -227,6 +228,11 @@ public final class PreviewLibraryScan
             Diagnostics.event("scan_request_coalesced", "operation_id", operation, "trigger", origin);
             return;
         }
+        if (!"manual".equals(origin) && ScanRest.holdsAutomatic(context.getApplicationContext()))
+        {
+            // R412: it would be turned away anyway, and would only look like a scan for the next 15 seconds.
+            return;
+        }
         finishOperation("superseded");
         requestedAt = SystemClock.elapsedRealtime();
         operation = Diagnostics.operation("library_scan");
@@ -261,10 +267,19 @@ public final class PreviewLibraryScan
         }, 15000);
     }
 
+    /**
+     * R412: a scan asked for but not begun counts too. It may have read the list of folders already, and
+     * {@link #request} turns a second one away: a folder added then was not looked in until the next scan.
+     */
+    private static boolean underWay()
+    {
+        return active() || progress().stopping;
+    }
+
     public static synchronized void requestAfterChanges(Context c)
     {
         Context app = c.getApplicationContext();
-        if (!NetworkScannerServiceVideo.isScannerAlive() && AutoScrapeService.getNetworkScanCount() == 0)
+        if (!underWay())
         {
             request(app);
             return;
@@ -279,7 +294,7 @@ public final class PreviewLibraryScan
                 {
                     if (!selectionScanPending)
                         return;
-                    if (NetworkScannerServiceVideo.isScannerAlive() || AutoScrapeService.getNetworkScanCount() > 0)
+                    if (underWay())
                     {
                         MAIN.postDelayed(this, 500);
                         return;

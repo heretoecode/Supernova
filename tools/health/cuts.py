@@ -61,7 +61,10 @@ class Cuts:
             self.walk.place("home")
             ask("open", words="Orchard")
             time.sleep(3)
-            press("ok", pause=12)
+            press("ok", pause=3)
+            if focus().startswith("people.watch"):
+                press("ok")
+            time.sleep(9)
 
         return [("Home", page("home", "down", "down", "right", "right")),
                 ("Movies", page("movies", "down", "down", "right", "right")),

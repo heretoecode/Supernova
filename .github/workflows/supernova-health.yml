@@ -260,6 +260,9 @@ jobs:
           fi
           echo "What crashed, if anything did:"
           timeout 60 adb logcat -b crash -d -v threadtime | tail -160 | cut -c1-260 || true
+          echo "What Android ended, or ran out of memory for:"
+          grep -aE "lowmemorykiller|am_kill|am_low_memory|OutOfMemoryError|Low on memory" health/logcat.txt \
+            | tail -40 | cut -c1-220 || true
           python3 tools/health/report.py health | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The report's own limits (0.160.4 item 6)
         if: always() && (matrix.check == 'walk' || matrix.check == 'big')
