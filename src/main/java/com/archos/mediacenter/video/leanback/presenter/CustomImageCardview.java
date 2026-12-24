@@ -80,7 +80,4 @@ public class CustomImageCardview extends ImageCardView {
         super(context);
         init();
     }
-
-    private void findChildrenViews() {
-    }
 }

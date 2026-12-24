@@ -40,26 +40,6 @@ public class ISO639codes {
         return result;
     }
 
-    static public String generateTrackName(Context context, String string, String lang, String format, boolean titleFirst) {
-        // generate track name as "title (language)" from lang XYZ or XY letter code
-        String result = com.archos.mediacenter.utils.ISO639codes.generateTrackName(string, lang, format, titleFirst);
-        if (result.startsWith("s_"))
-            result =  VideoUtils.getLanguageString(context, result).toString();
-        if (log.isDebugEnabled()) log.debug("generateTrackName: exception string={} result={}", string, result);
-        if (result.isEmpty()) {
-            result = context.getText(R.string.unknown_track_name).toString();
-        }
-        return result;
-    }
-
-    static public String replaceLanguageCodeInString(Context context, String string) {
-        String result = com.archos.mediacenter.utils.ISO639codes.replaceLanguageCodeInString(string);
-        if (result.startsWith("s_"))
-            result =  VideoUtils.getLanguageString(context, result).toString();
-        if (log.isDebugEnabled()) log.debug("replaceLanguageCodeInString: exception string={} result={}", string, result);
-        return result;
-    }
-
     static public String getLanguageNameForLetterCode(Context context, String code) {
         String result = com.archos.mediacenter.utils.ISO639codes.getLanguageNameForLetterCode(code);
         if (result.startsWith("s_"))
@@ -69,17 +49,6 @@ public class ISO639codes {
 
     static public String getLanguageNameFor2LetterCode(Context context, String code) {
         String result = com.archos.mediacenter.utils.ISO639codes.getLanguageNameFor2LetterCode(code);
-        if (result.startsWith("s_"))
-            return VideoUtils.getLanguageString(context, result).toString();
-            else return result;
-    }
-
-    static public String getLanguageNameOrStringFor2LetterCode(Context context, String code) {
-        return com.archos.mediacenter.utils.ISO639codes.getLanguageNameFor2LetterCode(code);
-    }
-
-    static public String getLanguageNameFor3LetterCode(Context context, String code) {
-        String result = com.archos.mediacenter.utils.ISO639codes.getLanguageNameFor3LetterCode(code);
         if (result.startsWith("s_"))
             return VideoUtils.getLanguageString(context, result).toString();
             else return result;

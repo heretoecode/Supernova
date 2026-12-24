@@ -7,8 +7,6 @@ import android.os.Build;
 
 /** Exact supplied 4.1.2 asset, aspect-preserving viewport cover; decoded once. */
 public final class PreviewUtilityBackground extends Drawable {
-    /** The one page colour (RULES.md). */
-    public static final int CHARCOAL = 0xFF16181C;
     /** The speckled background's base: pure black (owner, 13 Dec, R176; RULES §1; was the old charcoal). */
     public static final int SPECKLE_BASE = 0xFF000000;
     private static volatile Bitmap speckle;

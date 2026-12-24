@@ -37,10 +37,7 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     static final String[] OPACITY_CHIPS = {"25%", "50%", "75%", "100%"};
     static final int[] OPACITY_CHIP_VALUES = {64, 128, 191, 255};
     static final int SUBTITLE_DELAY_STEP_MS = 100;
-    static final float SPEED_STEP = 0.05f;
 
-    // Approved mock-up colours.
-    private static final int TAB_BORDER = 0xff5a7bd8, TAB_ACTIVE = 0xff2f6df0, FOCUS_BORDER = 0xff7fd6ff;
     private static final int HEADING = SupernovaStyle.HEADING, HEADING_RULE = SupernovaStyle.HEADING_LINE;
     /** The faint line under the tab row (about 8% white, as on Search and Files). */
     /** The chosen option's chip in a choice row (player v10 mock-up). */
@@ -233,10 +230,6 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         default void setSeriesChoices(boolean enabled) {
         }
 
-        default String seriesName() {
-            return "";
-        }
-
         /** Hides the real subtitles while the appearance sample is shown (0.156 #25). */
         default void appearancePreview(boolean shown) {
         }
@@ -421,10 +414,6 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         return px * .75f;
     }
 
-    int panelWidth() {
-        return widthFor(tab);
-    }
-
     /**
      * One size for every tab (P4, the brief's default from the owner's review of 0.157.1): about 40% of the width at
      * most, like the choice list, the height following the content with arrows for more (RULES §11, §16).
@@ -455,10 +444,6 @@ final class PlaybackSubtitlePanel extends LinearLayout {
     private void fitWidth() {
         if (placed != null)
             placed.setLayout(widthFor(tab), ViewGroup.LayoutParams.WRAP_CONTENT);
-    }
-
-    int panelHeight() {
-        return style.height;
     }
 
     void place(Window window) {
@@ -691,11 +676,6 @@ final class PlaybackSubtitlePanel extends LinearLayout {
         }
         heading.setContentDescription(title);
         body.addView(heading, new LayoutParams(-1, -2));
-    }
-
-    static String sentenceCase(String title) {
-        String lower = title.toLowerCase(java.util.Locale.ROOT);
-        return lower.isEmpty() ? lower : Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
     }
 
     /**

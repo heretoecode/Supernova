@@ -266,13 +266,6 @@ public class TimerDelayTVPicker extends TimerPickerAbstract implements TVSlaveVi
         return (String) ((TextView)findViewById(R.id.text_delay)).getText();
     }
 
-    @Override
-    public void init(int delay, OnTimerChangedListener onDelayChangedListener) {
-        super.init(delay, onDelayChangedListener);
-        updateNextDrawable((getDelay() != mMax || !hasMax) ? R.drawable.arrow_right : -1);
-        updatePreviousDrawable((getDelay() != mMin || !hasMin) ? R.drawable.arrow_left : -1);
-    }
-
     @SuppressLint("InflateParams")
     @Override
     public View createSlaveView() {
@@ -287,5 +280,4 @@ public class TimerDelayTVPicker extends TimerPickerAbstract implements TVSlaveVi
         // TODO Auto-generated method stub
         slaveView = null;
     }
-
 }

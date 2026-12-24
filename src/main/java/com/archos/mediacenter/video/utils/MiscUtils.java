@@ -15,9 +15,7 @@
 package com.archos.mediacenter.video.utils;
 
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.content.Context;
-import android.content.ContextWrapper;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.app.UiModeManager;
@@ -27,7 +25,6 @@ import android.content.res.TypedArray;
 import android.graphics.Insets;
 import android.hardware.display.DisplayManager;
 import android.os.Build;
-import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.DisplayMetrics;
@@ -42,7 +39,6 @@ import android.view.WindowInsets;
 import android.view.WindowManager;
 
 import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 import android.view.WindowMetrics;
 
 import static android.view.RoundedCorner.POSITION_BOTTOM_LEFT;
@@ -57,8 +53,6 @@ import com.archos.mediacenter.video.player.PlayerActivity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Iterator;
-import java.util.Set;
 
 /**
  * Created by alexandre on 02/06/17.
@@ -71,8 +65,6 @@ public class MiscUtils {
 
     private static Handler handler;
     private static final int DELAY_MILLIS_NORMAL = 250; // Delay for applying relayout
-    // AUTODIM_TIMEOUT_MS = 2250 in https://cs.android.com/android/platform/superproject/main/+/main:frameworks/base/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBar.java
-    private static final int DELAY_MILLIS_GESTURE_NAVIGATION = 2300; // Delay for applying relayout
 
     private static Runnable relayoutRunnable;
 
@@ -93,10 +85,6 @@ public class MiscUtils {
         } catch (PackageManager.NameNotFoundException e) {
             return false;
         }
-    }
-
-    public static boolean isOnTV(Context context) {
-        return (context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK));
     }
 
     public static boolean isAndroidTV(Context context) {
@@ -121,39 +109,8 @@ public class MiscUtils {
             || Build.PRODUCT.contains("emulator") || Build.PRODUCT.contains("simulator");
     }
 
-    @SuppressWarnings("deprecation") // bundle.get: debug dumping only
-    public static void dumpBundle(Bundle bundle, String TAG, Boolean isDebug) {
-        if (isDebug) {
-            if (bundle != null) {
-                Set<String> keys = bundle.keySet();
-                Iterator<String> it = keys.iterator();
-                log.info(TAG + " bundle dump start");
-                while (it.hasNext()) {
-                    String key = it.next();
-                    log.info(TAG + " [" + key + "=" + bundle.get(key) + "]");
-                }
-                log.info(TAG + " bundle dump stop");
-            }
-        }
-    }
-
     public static int dp2Px(int dp) {
         return (int) (dp * Resources.getSystem().getDisplayMetrics().density);
-    }
-
-    public static float px2Dp(float px) {
-        return px / Resources.getSystem().getDisplayMetrics().density;
-    }
-
-    // retrieve activity from context
-    public static Activity getActivityFromContext(Context context) {
-        while (context instanceof ContextWrapper) {
-            if (context instanceof Activity) {
-                return (Activity) context;
-            }
-            context = ((ContextWrapper) context).getBaseContext();
-        }
-        return null;
     }
 
     @SuppressLint({"InternalInsetResource", "DiscouragedApi"})
@@ -222,24 +179,6 @@ public class MiscUtils {
         return navBarId > 0 && resources.getBoolean(navBarId);
     }
 
-    public static boolean isNavBarAtBottom(Context context) {
-        // detect navigation bar orientation https://stackoverflow.com/questions/21057035/detect-android-navigation-bar-orientation
-        final boolean isNavAtBottom =
-            (context.getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE)
-            || (context.getResources().getConfiguration().smallestScreenWidthDp >= 600);
-        if (log.isDebugEnabled())
-            log.debug("isNavBarAtBottom: NavBarAtBottom={}", isNavAtBottom);
-        return isNavAtBottom;
-    }
-
-    public static boolean isSystemBarOnBottom(Context mContext) {
-        Resources res = mContext.getResources();
-        Configuration cfg = res.getConfiguration();
-        DisplayMetrics dm = res.getDisplayMetrics();
-        boolean canMove = (dm.widthPixels != dm.heightPixels && cfg.smallestScreenWidthDp < 600);
-        return (!canMove || dm.widthPixels < dm.heightPixels);
-    }
-
     public static boolean isNavigationBarOnBottom(View rootView, Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             // Use WindowInsets API for API 30+
@@ -296,21 +235,6 @@ public class MiscUtils {
             "dimen", "android");
         if (id > 0)
             return resources.getDimensionPixelSize(id);
-        return 0;
-    }
-
-    @SuppressLint({"InternalInsetResource", "DiscouragedApi"})
-    public static int getSystemBarWidth(Resources resources) {
-        if (hasNavBar(resources))
-            return 0;
-        int orientation = resources.getConfiguration().orientation;
-        //Only phone between 0-599 has navigationbar can move
-        boolean isSmartphone = resources.getConfiguration().smallestScreenWidthDp < 600;
-        if (orientation == Configuration.ORIENTATION_LANDSCAPE && isSmartphone) {
-            int id = resources.getIdentifier("navigation_bar_width", "dimen", "android");
-            if (id > 0)
-                return resources.getDimensionPixelSize(id);
-        }
         return 0;
     }
 
@@ -710,21 +634,6 @@ public class MiscUtils {
 
     public static void applySystemWindowInsets(View view) {
         applySystemWindowInsets(view, false, (v, left, top, right, bottom) -> v.setPadding(left, top, right, bottom));
-    }
-
-    /**
-     * Sets the status/navigation bar icon appearance to stay legible against the given
-     * background color: dark icons on a light background, light (white) icons on a dark
-     * background.
-     * NOTE: setAppearanceLightStatusBars(true) means "the bar background is light, so use
-     * dark icons" - callers must pass whether the background is LIGHT, not whether it is dark.
-     */
-    public static void applyStatusBarIconContrast(WindowInsetsControllerCompat insetsController, int backgroundColor) {
-        if (insetsController == null)
-            return;
-        boolean isBackgroundLight = !VideoUtils.isColorDark(backgroundColor);
-        insetsController.setAppearanceLightStatusBars(isBackgroundLight);
-        insetsController.setAppearanceLightNavigationBars(isBackgroundLight);
     }
 
     @SuppressWarnings("deprecation") // getSystemWindowInset*: pre-R fallback

@@ -11,7 +11,6 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Adds presentation-only source labels to the existing scanner broadcast receiver. */
 public final class PreviewScanReceiver extends NetworkScannerReceiver {
     private static final ConcurrentHashMap<String,String> sources=new ConcurrentHashMap<>();
-    public static String currentSource(){return sources.size()==1?sources.values().stream().findFirst().orElse("network"):"network";}
     @Override public void onReceive(Context context,Intent intent){
         super.onReceive(context,intent); // retain all scanner state/accounting
         Uri uri=intent.getData();if(uri==null)return;

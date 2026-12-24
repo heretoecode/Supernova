@@ -232,11 +232,6 @@ public final class PreviewKeyboard extends LinearLayout {
         return Math.max(1, Math.round(dp * scale * getResources().getDisplayMetrics().density));
     }
 
-    /** The keys' scale against Search's (tests). */
-    float keyScale() {
-        return scale;
-    }
-
     /** True when a visible view sits straight above the keyboard in a column (the text box it types into). */
     private boolean sitsUnderSomething() {
         if (!(getParent() instanceof LinearLayout))
@@ -315,10 +310,6 @@ public final class PreviewKeyboard extends LinearLayout {
 
     public boolean capsLocked() {
         return caps;
-    }
-
-    public boolean symbolsShown() {
-        return symbolPage;
     }
 
     public void setLeaveDown(Runnable action) {

@@ -99,12 +99,6 @@ public class VideoSettingsActivity extends LeanbackActivity {
         });
     }
 
-    private int getResultCode() {
-        // This is a workaround to get the current result code
-        // since there's no public API for it
-        return 0; // We can't easily get this, so we'll log differently
-    }
-
     @Override
     public void finish() {
         super.finish();

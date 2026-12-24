@@ -106,11 +106,6 @@ public final class TraktSignIn
         return popUp;
     }
 
-    Dialog dialog()
-    {
-        return dialog;
-    }
-
     private void newCode()
     {
         asked.newCode();

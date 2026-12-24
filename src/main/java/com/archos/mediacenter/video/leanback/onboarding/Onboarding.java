@@ -118,11 +118,6 @@ public final class Onboarding
         return screen;
     }
 
-    Path path()
-    {
-        return path;
-    }
-
     String label()
     {
         return screen.label(path);

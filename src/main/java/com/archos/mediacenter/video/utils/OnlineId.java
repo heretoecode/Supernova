@@ -27,14 +27,8 @@ public class OnlineId {
         this.tmdbId = tmdbId;
     }
 
-    public void setImdbId(String imdbId) {
-        this.imdbId = imdbId;
-    }
     public String getImdbId() { return imdbId; }
 
-    public void setTmdbId(String tmdbId) {
-        this.tmdbId = tmdbId;
-    }
     public String getTmdbId() { return tmdbId; }
 
     private String getNumericImdbId(String imdbId) {

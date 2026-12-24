@@ -178,11 +178,6 @@ final class SubtitlePlaybackBackend implements PlaybackSubtitlePanel.Backend {
     }
 
     @Override
-    public String seriesName() {
-        return owner instanceof PlayerActivity ? ((PlayerActivity)owner).previewTitle() : "";
-    }
-
-    @Override
     public boolean limitsAvailable() {
         return PlayerService.sPlayerService != null;
     }

@@ -147,17 +147,6 @@ public final class LibraryHealth
     private static volatile LibraryAttentionCount attention =
         LibraryAttentionCount.count(Collections.emptySet(), Collections.emptySet(), Collections.emptyMap());
 
-    /** Constant-time on the landing tile; any full inventory work runs on the count worker. */
-    public static int needsAttentionCount(Context context)
-    {
-        return attention(context).count;
-    }
-
-    public static String needsAttentionReason(Context context)
-    {
-        return attention(context).reason;
-    }
-
     public static LibraryAttentionCount attention(Context context)
     {
         SharedPreferences health = context.getSharedPreferences(SupernovaLibraryPolicy.HEALTH, Context.MODE_PRIVATE);

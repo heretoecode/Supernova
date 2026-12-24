@@ -205,17 +205,6 @@ public class SubtitleEngine implements TextureView.SurfaceTextureListener, Surfa
         nativeSurfaceChanged(mNativeEngineHandle, mLast2DWidth, mLast2DHeight);
     }
 
-    /**
-     * Reports where the video's own on-screen box sits within the subtitle canvas --
-     * needed so PGS/VobSub bitmaps (decoded in the video's own pixel space) land correctly
-     * whenever the canvas's aspect ratio or size diverges from the video's (letterbox,
-     * pillarbox, zoom/crop, stretch). x/y/w/h are in canvas pixels, relative to the
-     * canvas's own top-left.
-     */
-    public void setVideoBox(int x, int y, int w, int h) {
-        onVideoBoxChanged(x, y, w, h, 0, false);
-    }
-
     @Override
     public void onVideoBoxChanged(int x, int y, int w, int h, int topCropCanvasHeight, boolean originalFourThree) {
         synchronized (mBoxLock) {
@@ -534,12 +523,6 @@ public class SubtitleEngine implements TextureView.SurfaceTextureListener, Surfa
             redraw3DIfNeeded();
         }
     }
-    public void setFontFamily(String familyName) {
-        if (mNativeEngineHandle != 0) {
-            nativeSetFontFamily(mNativeEngineHandle, familyName);
-            redraw3DIfNeeded();
-        }
-    }
     public void setBold(boolean bold) {
         if (mNativeEngineHandle != 0) {
             nativeSetBold(mNativeEngineHandle, bold);
@@ -693,7 +676,6 @@ public class SubtitleEngine implements TextureView.SurfaceTextureListener, Surfa
     /* ── Typography & Master Control ── */
     private native void nativeSetFontSize(long handle, float pt);
     private native void nativeSetFontScale(long handle, float scale);
-    private native void nativeSetFontFamily(long handle, String familyName);
     private native void nativeSetBold(long handle, boolean bold);
     private native void nativeSetTextColor(long handle, int color);
 

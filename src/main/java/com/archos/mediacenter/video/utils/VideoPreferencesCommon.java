@@ -15,7 +15,6 @@ package com.archos.mediacenter.video.utils;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
@@ -69,13 +68,11 @@ import com.archos.mediacenter.video.leanback.movies.MoviesSortOrderEntry;
 import com.archos.mediacenter.video.leanback.settings.FolderChooser;
 import com.archos.mediacenter.video.leanback.tvshow.TvshowsSortOrderEntry;
 import com.archos.mediacenter.video.streaming.StreamingPreferences;
-import com.archos.mediacenter.video.tvshow.AnimeShowSortOrderEntries;
 import com.archos.mediacenter.video.tvshow.TvshowSortOrderEntries;
 import com.archos.medialib.MediaFactory;
 import com.archos.mediaprovider.VideoDb;
 import com.archos.mediaprovider.video.NetworkAutoRefresh;
 import com.archos.mediaprovider.video.ScraperTables;
-import com.archos.mediaprovider.video.VideoProvider;
 import com.archos.mediascraper.AllCollectionScrapeService;
 import com.archos.mediascraper.AutoScrapeService;
 import com.archos.mediaprovider.video.LoaderUtils;
@@ -150,9 +147,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     public static final String KEY_ADVANCED_VIDEO_CATEGORY = "preferences_category_advanced_video";
     public static final String KEY_ABOUT_CATEGORY = "about_category";
     public static final String KEY_NETSHARE_CATEGORY = "netshare_category";
-    public static final String KEY_ADVANCED_3D_TV_SWITCH_SUPPORTED = "preferences_tv_switch_supported";
     public static final String KEY_ADVANCED_VIDEO_QUIT = "preferences_video_advanced_quit";
-    public static final String KEY_SHARED_FOLDERS = "share_folders";
     public static final String KEY_SUBTITILES_CREDENTIALS = "subtitles_credentials";
     public static final String KEY_FORCE_SW = "force_software_decoding";
     public static final String KEY_FORCE_AUDIO_PASSTHROUGH = "force_passthrough";
@@ -173,22 +168,15 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
 
     public static final String KEY_SEPARATE_ANIME_MOVIE_SHOW = "separate_anime_movie_show";
     public static final String KEY_SHOW_WATCHING_UP_NEXT_ROW = "show_watching_up_next_row";
-    public static final String KEY_SHOW_LAST_ADDED_ROW = "show_last_added_row";
-    public static final String KEY_SHOW_LAST_PLAYED_ROW = "show_last_played_row";
-    public static final String KEY_SHOW_ALL_MOVIES_ROW = "show_all_movies_row";
     public static final String KEY_MOVIE_SORT_ORDER = "preferences_movie_sort_order";
-    public static final String KEY_SHOW_ALL_TV_SHOWS_ROW = "show_all_tv_shows_row";
     public static final String KEY_TV_SHOW_SORT_ORDER = "preferences_tv_show_sort_order";
     public static final String KEY_SHOW_ALL_ANIMES_ROW = "show_all_animes_row";
     public static final String KEY_ANIMES_SORT_ORDER = "preferences_animes_sort_order";
-
-    public static final String KEY_SHOW_DOCUMENTARIES = "show_documentaries";
 
     public static final String KEY_VIDEO_OS = "preferences_video_os";
     public static final String KEY_TMDB = "preferences_video_tmdb";
     public static final String KEY_TRAKT = "preferences_video_trakt";
     public static final String KEY_TRAKT_SYNC_PROGRESS = "trakt_sync_resume";
-    public static final String KEY_LICENCES = "preferences_video_licences";
 
     public static final String KEY_UI_LANG = "ui_lang";
     public static final String KEY_UI_LANG_SYSTEM = "syst";
@@ -213,7 +201,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     public static final String KEY_TRAKT_LIVE_SCROBBLING = "trakt_live_scrobbling";
     public static final String KEY_TRAKT_SYNC_COLLECTION = "trakt_sync_collection";
     public static final String KEY_SORT_IGNORE_ARTICLES = "sort_ignore_articles";
-    public static final String KEY_CREATE_REMOTE_THUMBS = VideoProvider.PREFERENCE_CREATE_REMOTE_THUMBS;
     public static final String KEY_ENABLE_SPONSOR = "enable_sponsor";
     public static final String KEY_ABOUT_PREFERENCES = "preferences_about";
 
@@ -226,19 +213,9 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
 
     public static final boolean SORT_IGNORE_ARTICLES_DEFAULT = false;
     public static final boolean SEPARATE_ANIME_MOVIE_SHOW_DEFAULT = true;
-    // TODO: disabled until issue #186 is fixed
-    public static final boolean SHOW_WATCHING_UP_NEXT_ROW_DEFAULT = true;
-    public static final boolean SHOW_LAST_ADDED_ROW_DEFAULT = true;
-    public static final boolean SHOW_LAST_PLAYED_ROW_DEFAULT = true;
-    public static final boolean SHOW_ALL_MOVIES_ROW_DEFAULT = false;
-    public static final boolean SHOW_ALL_TV_SHOWS_ROW_DEFAULT = false;
-    public static final boolean SHOW_ALL_ANIMES_ROW_DEFAULT = false;
-
-    public static final boolean SHOW_DOCUMENTARIES_DEFAULT = true;
 
     public static final boolean TRAKT_SYNC_COLLECTION_DEFAULT = false;
     public static final boolean TRAKT_LIVE_SCROBBLING_DEFAULT = true;
-    public static final boolean ENABLE_SPONSOR_DEFAULT = false;
 
     private static final String KEY_RESCAN_STORAGE = "rescan_storage";
     private static final String KEY_DISPLAY_ALL_FILE = "preference_display_all_files";
@@ -493,10 +470,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
 
     private boolean isVisible() {
         return mPreferencesFragment.isVisible();
-    }
-
-    private void startActivity(Intent intent) {
-        mPreferencesFragment.startActivity(intent);
     }
 
     private void addPreferencesFromResource(int preferencesResId) {
@@ -1585,9 +1558,8 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
                         getActivity(), LibrarySortPreferences.ANIMES_SORT_ORDERS));
 
                     if (animesSortOrderPref.getValue() == null)
-                        animesSortOrderPref.setValue(AnimeShowSortOrderEntries.DEFAULT_SORT);
+                        animesSortOrderPref.setValue(TvshowSortOrderEntries.DEFAULT_SORT);
                 }
-
             }
         }
 
@@ -1769,14 +1741,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         //getActivity().finish();
         //startActivity(intent);
         getActivity().recreate(); // other way
-    }
-
-    private void restartApplication() {
-        Intent intent = new Intent(getActivity(), getActivity().getClass());
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        getActivity().startActivity(intent);
-        getActivity().finishAffinity(); // Use finishAffinity to finish this and all activities below it in the stack.
-        System.exit(0);                 // Optionally use this to ensure the app process is fully restarted.
     }
 
     private static boolean DBG = false;
@@ -1966,10 +1930,6 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         mSubtitlesCredentialsPreference.setSummary(summary);
     }
 
-    public void onResume() {
-        updateOsStatus();
-    }
-
     public void onSaveInstanceState(Bundle outState) {
     }
 
@@ -2043,39 +2003,9 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         tapping the version row opens the store listing for this app.
      */
 
-    private void openStoreListing() {
-        Context context = getContext();
-        if (context == null)
-            return;
-        boolean googlePlay = MiscUtils.isGooglePlayServicesAvailable(context);
-        try {
-            context.startActivity(new Intent(
-                Intent.ACTION_VIEW, Uri.parse((googlePlay ? "market://details?id=" : "amzn://apps/android?p=") +
-                                              context.getPackageName())));
-        } catch (ActivityNotFoundException e1) {
-            try {
-                context.startActivity(new Intent(Intent.ACTION_VIEW,
-                                                 Uri.parse((googlePlay ? "http://play.google.com/store/apps/details?id="
-                                                                       : "http://www.amazon.com/gp/mas/dl/android?p=") +
-                                                           context.getPackageName())));
-            } catch (ActivityNotFoundException e2) {
-            }
-        }
-    }
-
     /*
         preference helper
      */
-
-    public static class PreferenceHelper {
-
-        public static boolean shouldDisplayAllFiles(Context context) {
-            if (context != null)
-                return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(KEY_DISPLAY_ALL_FILE, false);
-            else
-                return false;
-        }
-    }
 
     /**
      * Export .nfo files (approved 0.156, owner notes 0.155 #25): count first and confirm, then write, then say how

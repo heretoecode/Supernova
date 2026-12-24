@@ -235,13 +235,6 @@ public final class SafeBackup {
                 installed = true;
             }
         }
-
-        void rollback() throws IOException {
-            if (installed)
-                remove(live);
-            if (movedOld && !old.renameTo(live))
-                throw new IOException("Recovery copy retained at " + old.getPath());
-        }
     }
 
     private static boolean compatibleMediaVersion(int version)

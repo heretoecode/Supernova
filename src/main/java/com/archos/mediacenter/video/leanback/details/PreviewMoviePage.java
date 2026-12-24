@@ -20,7 +20,6 @@ import android.text.format.Formatter;
 import android.util.TypedValue;
 import android.view.*;
 import android.view.ViewParent;
-import android.view.WindowManager;
 import android.widget.*;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.os.BundleCompat;
@@ -161,7 +160,6 @@ public final class PreviewMoviePage extends ScrollView {
     private String artworkUri, failedArtworkUri;
     private boolean artworkReady;
     private long openedAt, artworkRetryAfter;
-    private DetailsReviews reviews;
     private final PreviewCardPresenter presenter = new PreviewCardPresenter(PreviewCardPresenter.Style.CONTINUE);
 
     public PreviewMoviePage(Context c, Supplier<ObjectAdapter> actions, Consumer<Action> action) {
@@ -893,15 +891,6 @@ public final class PreviewMoviePage extends ScrollView {
         }
         if (focused == moreButton && key == KeyEvent.KEYCODE_DPAD_RIGHT)
             return true;
-        if (tag.equals("details.reviews")) {
-            if (key == KeyEvent.KEYCODE_DPAD_UP) {
-                focusSectionTab();
-                return true;
-            }
-            if (key == KeyEvent.KEYCODE_DPAD_DOWN || key == KeyEvent.KEYCODE_DPAD_LEFT ||
-                key == KeyEvent.KEYCODE_DPAD_RIGHT)
-                return true;
-        }
         if (tag.startsWith("section:")) {
             // Details tab (v20; owner, 5 Nov): Down scrolls to cast and crew, Up scrolls back, one more Up leaves.
             if (key == KeyEvent.KEYCODE_DPAD_UP && activeSection.equals("Details") && reading.getScrollY() > 0) {
@@ -920,16 +909,10 @@ public final class PreviewMoviePage extends ScrollView {
                     int target = expandedScrollTarget();
                     int before = getScrollY();
                     scrollTo(0, target);
-                    int readingBefore = reading.getScrollY();
                     if (before == getScrollY() && reading.getChildCount() > 0) {
                         int end = Math.max(0, reading.getChildAt(0).getHeight() - reading.getHeight()
                                               + reading.getPaddingTop() + reading.getPaddingBottom());
                         reading.scrollTo(0, end);
-                    }
-                    if (before == getScrollY() && readingBefore == reading.getScrollY()) {
-                        View reviews = findViewWithTag("details.reviews");
-                        if (reviews != null)
-                            reviews.requestFocus();
                     }
                 } else
                     showSection(tag.substring(8), true);
@@ -1250,10 +1233,6 @@ public final class PreviewMoviePage extends ScrollView {
         enrichmentTask = null;
         enrichmentKey = "";
         enrichment = null;
-        if (reviews != null) {
-            reviews.close();
-            reviews = null;
-        }
         plot.setText("");
         for (PreviewLandscapeCard card : landscapeCards)
             card.release();
@@ -1985,14 +1964,6 @@ public final class PreviewMoviePage extends ScrollView {
         panel.addView(row);
     }
 
-    private void showReviews() {
-        if (reviews != null)
-            reviews.close();
-        String kind = remoteDetails != null ? remoteKind : show != null ? "tv" : "movie";
-        reviews = new DetailsReviews(getContext(), kind, metadataIdentity());
-        reviews.show();
-    }
-
     /** A gentle shade over a backdrop that is too bright behind the text (calmer hero backdrops, first version). */
     private void calmBackdrop() {
         Drawable shown = cardArtwork.getDrawable();
@@ -2492,27 +2463,6 @@ public final class PreviewMoviePage extends ScrollView {
 
     private static String safe(String s) {
         return s == null ? "" : s;
-    }
-
-    private static String shortFile(String s) {
-        if (s == null)
-            return "";
-        return s.length() > 90 ? s.substring(0, sixty(s)) + "…" + s.substring(s.length() - 20) : s;
-    }
-
-    private static int sixty(String s) {
-        return Math.min(60, s.length());
-    }
-
-    private void info(LinearLayout row, String name, String value) {
-        TextView t = text(value.replace("\n\n", "    ·    ").replace("\n", ": "), 13);
-        t.setMaxLines(3);
-        t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setTextColor(0xffa8becf);
-        t.setPadding(0, dp(3), 0, dp(3));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.bottomMargin = dp(7);
-        row.addView(t, lp);
     }
 
     private void renderRelated() {
@@ -3246,104 +3196,6 @@ public final class PreviewMoviePage extends ScrollView {
             }
     }
 
-    private Entry rowEntry() {
-        if (show != null)
-            return new Entry(show, 0, show.getTvshowId(), "");
-        if (movie == null)
-            return null;
-        long showId = 0;
-        Snapshot library = library();
-        if (movie instanceof Episode && library != null)
-            for (Entry e : library.episodes)
-                if (((Video)e.media).getId() == movie.getId()) {
-                    showId = e.show;
-                    break;
-                }
-        return new Entry(movie, 0, showId, "");
-    }
-
-    private void moreInfo() {
-        Dialog dialog = PreviewDialog.create(getContext(), "reader");
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        ScrollView scroll = new ScrollView(getContext());
-        scroll.setFillViewport(false);
-        scroll.setFocusable(true);
-        scroll.setBackground(PreviewDialog.surface(getContext(), false));
-        LinearLayout page = new LinearLayout(getContext());
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(24), dp(20), dp(24), dp(22));
-        scroll.addView(page);
-        TextView heading = text(title.getText().toString(), 28);
-        page.addView(heading);
-        TextView metadata = text(meta.getText() + "  " + context.getText(), 13);
-        metadata.setTextColor(0xffadc3d3);
-        page.addView(metadata);
-        LinearLayout columns = new LinearLayout(getContext());
-        columns.setPadding(0, dp(10), 0, 0);
-        page.addView(columns, new LinearLayout.LayoutParams(-1, -2));
-        LinearLayout overview = new LinearLayout(getContext());
-        overview.setOrientation(LinearLayout.VERTICAL);
-        columns.addView(overview, new LinearLayout.LayoutParams(0, -2, 1.65f));
-        LinearLayout facts = new LinearLayout(getContext());
-        facts.setOrientation(LinearLayout.VERTICAL);
-        facts.setPadding(dp(30), 0, 0, 0);
-        columns.addView(facts, new LinearLayout.LayoutParams(0, -2, 1));
-        infoSection(overview, "Overview",
-                    show != null    ? safe(show.getPlot())
-                    : movie == null ? ""
-                                    : safe(HideSpoilers.description(getContext(), movie, movie.getDescriptionBody())));
-        if (tags != null) {
-            StringBuilder people = new StringBuilder();
-            int count = 0;
-            for (Map.Entry<String, String> p : tags.getActors().entrySet()) {
-                if (count++ == 3)
-                    break;
-                people.append(p.getKey()).append(safe(p.getValue()).isEmpty() ? "" : " · " + p.getValue()).append("\n");
-            }
-            if (!safe(tags.getDirectorsFormatted()).isEmpty())
-                people.append("Director · ").append(tags.getDirectorsFormatted());
-            infoSection(overview, "Cast & Crew", people.toString());
-        }
-        if (movie != null) {
-            List<String> technical = new ArrayList<>();
-            if (movie.getMeasuredWidth() > 0 && movie.getMeasuredHeight() > 0)
-                technical.add(movie.getMeasuredWidth() + " × " + movie.getMeasuredHeight());
-            String video = PreviewMediaInfo.format(movie.getCalculatedVideoFormat()),
-                   audio = PreviewMediaInfo.format(movie.getCalculatedBestAudioFormat());
-            if (!safe(video).isEmpty())
-                technical.add(video);
-            if (!safe(audio).isEmpty())
-                technical.add(audio);
-            technicalBadges(facts, technical);
-            String file = safe(movie.getFilenameNonCryptic()) + "\n" + source(movie.getFileUri());
-            if (movie.getSize() > 0)
-                file += " · " + Formatter.formatFileSize(getContext(), movie.getSize());
-            infoSection(facts, "Indexed library file", file);
-        }
-        if (show != null)
-            infoSection(facts, "Series", meta.getText() + "\n" + context.getText());
-        TextView back = text("Press Back to return to Details", 11);
-        back.setPadding(0, dp(26), 0, 0);
-        back.setTextColor(0xff8da9bb);
-        page.addView(back);
-        Diagnostics.semantic(scroll, "details.reader");
-        Runnable removeFrost = PreviewFrost.show((Activity)getContext());
-        dialog.setContentView(scroll);
-        dialog.setOnDismissListener(d -> removeFrost.run());
-        dialog.show();
-        android.view.Window window = dialog.getWindow();
-        window.setBackgroundDrawableResource(android.R.color.transparent);
-        window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-        window.setDimAmount(.48f);
-        int width = Math.min(dp(840), getResources().getDisplayMetrics().widthPixels - dp(64));
-        int maximum = Math.min(dp(360), getResources().getDisplayMetrics().heightPixels - dp(96));
-        scroll.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                       View.MeasureSpec.makeMeasureSpec(maximum, View.MeasureSpec.AT_MOST));
-        window.setLayout(width, Math.min(maximum, scroll.getMeasuredHeight()));
-        window.setGravity(Gravity.CENTER);
-        scroll.requestFocus();
-    }
-
     /**
      * A row heading on the tabs (RULES §26; P45 found them larger and lighter than the design): white, 32 px at 1080p,
      * medium weight, with its icon.
@@ -3405,17 +3257,6 @@ public final class PreviewMoviePage extends ScrollView {
             if (current != null)
                 PreviewDialog.updateLabel(moreDialog, row.getKey(), titleStyle(String.valueOf(current.getLabel1())));
         }
-    }
-
-    private void moreAction(List<String> labels, List<Runnable> commands, Action a) {
-        moreRows.put(labels.size(), a);
-        labels.add(titleStyle(String.valueOf(a.getLabel1())));
-        commands.add(() -> {
-            Action current = PreviewMoreActions.current(actions.get(), a, show != null);
-            if (current != null)
-                action.accept(current);
-            refreshMoreRows();
-        });
     }
 
     private static boolean isRemoveFromLibrary(Action a) {
@@ -3722,8 +3563,6 @@ public final class PreviewMoviePage extends ScrollView {
             enrichmentTask.cancel(true);
         if (artworkLoader != null)
             artworkLoader.cancelRequest(cardArtwork);
-        if (reviews != null)
-            reviews.close();
         if (observedActions != null) {
             observedActions.unregisterObserver(actionObserver);
             observedActions = null;

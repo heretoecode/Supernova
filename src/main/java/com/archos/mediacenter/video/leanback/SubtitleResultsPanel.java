@@ -516,11 +516,6 @@ public final class SubtitleResultsPanel {
         }
     }
 
-    /** "The Long Tide · S1 E27" for an episode; the film's name; else the file name as words. */
-    static String title(OpenSubtitlesSearchResult item) {
-        return title(item, null);
-    }
-
     /**
      * P100: the provider often sends no title of its own; then the title being played ({@code fallback}, e.g.
      * "Three-Body · S1 E27"), never the bare release name.

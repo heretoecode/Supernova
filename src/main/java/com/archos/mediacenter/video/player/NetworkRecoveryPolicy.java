@@ -83,10 +83,6 @@ public final class NetworkRecoveryPolicy
     {
         recovering = false;
     }
-    public boolean recovering()
-    {
-        return recovering;
-    }
     public void reset()
     {
         pausedAt = windowAt = -1;

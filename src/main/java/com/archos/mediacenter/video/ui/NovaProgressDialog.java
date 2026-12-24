@@ -127,78 +127,6 @@ public class NovaProgressDialog extends AlertDialog {
         mProgressPercentFormat.setMaximumFractionDigits(0);
     }
 
-    /**
-     * Creates and shows a NovaProgressDialog.
-     *
-     * @param context the parent context
-     * @param title the title text for the dialog's window
-     * @param message the text to be displayed in the dialog
-     * @return the NovaProgressDialog
-     */
-    public static NovaProgressDialog show(Context context, CharSequence title,
-            CharSequence message) {
-        return show(context, title, message, false);
-    }
-
-    /**
-     * Creates and shows a NovaProgressDialog.
-     *
-     * @param context the parent context
-     * @param title the title text for the dialog's window
-     * @param message the text to be displayed in the dialog
-     * @param indeterminate true if the dialog should be {@link #setIndeterminate(boolean)
-     *        indeterminate}, false otherwise
-     * @return the NovaProgressDialog
-     */
-    public static NovaProgressDialog show(Context context, CharSequence title,
-            CharSequence message, boolean indeterminate) {
-        return show(context, title, message, indeterminate, false, null);
-    }
-
-    /**
-     * Creates and shows a NovaProgressDialog.
-     *
-     * @param context the parent context
-     * @param title the title text for the dialog's window
-     * @param message the text to be displayed in the dialog
-     * @param indeterminate true if the dialog should be {@link #setIndeterminate(boolean)
-     *        indeterminate}, false otherwise
-     * @param cancelable true if the dialog is {@link #setCancelable(boolean) cancelable},
-     *        false otherwise
-     * @return the NovaProgressDialog
-     */
-    public static NovaProgressDialog show(Context context, CharSequence title,
-            CharSequence message, boolean indeterminate, boolean cancelable) {
-        return show(context, title, message, indeterminate, cancelable, null);
-    }
-
-    /**
-     * Creates and shows a NovaProgressDialog.
-     *
-     * @param context the parent context
-     * @param title the title text for the dialog's window
-     * @param message the text to be displayed in the dialog
-     * @param indeterminate true if the dialog should be {@link #setIndeterminate(boolean)
-     *        indeterminate}, false otherwise
-     * @param cancelable true if the dialog is {@link #setCancelable(boolean) cancelable},
-     *        false otherwise
-     * @param cancelListener the {@link #setOnCancelListener(OnCancelListener) listener}
-     *        to be invoked when the dialog is canceled
-     * @return the NovaProgressDialog
-     */
-    public static NovaProgressDialog show(Context context, CharSequence title,
-            CharSequence message, boolean indeterminate,
-            boolean cancelable, OnCancelListener cancelListener) {
-        NovaProgressDialog dialog = new NovaProgressDialog(context);
-        dialog.setTitle(title);
-        dialog.setMessage(message);
-        dialog.setIndeterminate(indeterminate);
-        dialog.setCancelable(cancelable);
-        dialog.setOnCancelListener(cancelListener);
-        dialog.show();
-        return dialog;
-    }
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         LayoutInflater inflater = LayoutInflater.from(mContext);
@@ -325,42 +253,6 @@ public class NovaProgressDialog extends AlertDialog {
     }
 
     /**
-     * Gets the current progress.
-     *
-     * @return the current progress, a value between 0 and {@link #getMax()}
-     */
-    public int getProgress() {
-        if (mProgress != null) {
-            return mProgress.getProgress();
-        }
-        return mProgressVal;
-    }
-
-    /**
-     * Gets the current secondary progress.
-     *
-     * @return the current secondary progress, a value between 0 and {@link #getMax()}
-     */
-    public int getSecondaryProgress() {
-        if (mProgress != null) {
-            return mProgress.getSecondaryProgress();
-        }
-        return mSecondaryProgressVal;
-    }
-
-    /**
-     * Gets the maximum allowed progress value. The default value is 100.
-     *
-     * @return the maximum value
-     */
-    public int getMax() {
-        if (mProgress != null) {
-            return mProgress.getMax();
-        }
-        return mMax;
-    }
-
-    /**
      * Sets the maximum allowed progress value.
      */
     public void setMax(int max) {
@@ -455,17 +347,6 @@ public class NovaProgressDialog extends AlertDialog {
         }
     }
 
-    /**
-     * Whether this NovaProgressDialog is in indeterminate mode.
-     *
-     * @return true if the dialog is in indeterminate mode, false otherwise
-     */
-    public boolean isIndeterminate() {
-        if (mProgress != null) {
-            return mProgress.isIndeterminate();
-        }
-        return mIndeterminate;
-    }
     
     @Override
     public void setMessage(CharSequence message) {
@@ -495,31 +376,6 @@ public class NovaProgressDialog extends AlertDialog {
         mProgressStyle = style;
     }
 
-    /**
-     * Change the format of the small text showing current and maximum units
-     * of progress.  The default is "%1d/%2d".
-     * Should not be called during the number is progressing.
-     * @param format A string passed to {@link String#format String.format()};
-     * use "%1d" for the current number and "%2d" for the maximum.  If null,
-     * nothing will be shown.
-     */
-    public void setProgressNumberFormat(String format) {
-        mProgressNumberFormat = format;
-        onProgressChanged();
-    }
-
-    /**
-     * Change the format of the small text showing the percentage of progress.
-     * The default is
-     * {@link NumberFormat#getPercentInstance() NumberFormat.getPercentageInstnace().}
-     * Should not be called during the number is progressing.
-     * @param format An instance of a {@link NumberFormat} to generate the
-     * percentage text.  If null, nothing will be shown.
-     */
-    public void setProgressPercentFormat(NumberFormat format) {
-        mProgressPercentFormat = format;
-        onProgressChanged();
-    }
     
     private void onProgressChanged() {
         if (mProgressStyle == STYLE_HORIZONTAL) {

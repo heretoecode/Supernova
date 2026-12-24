@@ -555,21 +555,6 @@ public final class OfficialTitleArtwork {
         }
     }
 
-    static int synopsisWidth(int viewportWidth, float visibleLogoWidth) {
-        return Math.round(Math.max(viewportWidth * .25f, Math.min(viewportWidth * .32f, visibleLogoWidth * .9f)));
-    }
-
-    public static int synopsisWidth(TextView title, int viewportWidth) {
-        int width = title.getWidth() > 0 ? title.getWidth() : title.getLayoutParams().width,
-            height = title.getHeight() > 0 ? title.getHeight() : title.getLayoutParams().height;
-        float visible = Math.min(width, title.getPaint().measureText(title.getText().toString()));
-        if (title.getForeground() instanceof Logo) {
-            Bitmap image = ((Logo) title.getForeground()).bitmap;
-            visible = image.getWidth() * Math.min(width / (float) image.getWidth(), height / (float) image.getHeight());
-        }
-        return synopsisWidth(viewportWidth, visible);
-    }
-
     static String select(JSONArray logos, String language) throws JSONException {
         String chosen = "";
         double best = -1;

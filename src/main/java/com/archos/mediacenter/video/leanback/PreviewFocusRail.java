@@ -34,12 +34,6 @@ public final class PreviewFocusRail extends LinearLayout {
         invalidate();
     }
 
-    public void useUnderline() {
-        underline = true;
-        moveTo(findFocus());
-        invalidate();
-    }
-
     private final ViewTreeObserver.OnGlobalFocusChangeListener focusListener = (oldView, next) -> moveTo(next);
 
     public PreviewFocusRail(Context context) {

@@ -422,15 +422,6 @@ public final class PreviewDialog {
         return readInternal(c, title, body, null, confirmation, accepted);
     }
 
-    /**
-     * About's pop-ups (SETTINGS.md › About; RULES §20): the text, one QR code of {@code codeSize} px beside it, and
-     * Close, or Close and {@code second} when there is more to open (e.g. "Read the licence").
-     */
-    public static Dialog withCode(Context c, String title, String body, Bitmap code, int codeSize, String second,
-                                  Runnable secondAction) {
-        return readInternal(c, title, body, code, second, secondAction, "Close", codeSize);
-    }
-
     private static Dialog readInternal(Context c, String title, String body, Bitmap referenceImage,
                                        String confirmation, Runnable accepted) {
         return readInternal(c, title, body, referenceImage, confirmation, accepted, null, -1);
@@ -1356,20 +1347,6 @@ public final class PreviewDialog {
         ((View) chips.getParent()).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
     }
 
-    /** R87: sets the chosen chip (OK on the row moves to the other) and repaints. */
-    public static void setChip(Dialog dialog, int index, int chosen) {
-        View chips = dialog == null || dialog.getWindow() == null ? null
-            : dialog.getWindow().getDecorView().findViewWithTag("preview-chips:" + index);
-        Object state = chips == null ? null : chips.getTag(com.archos.mediacenter.video.R.id.panel_button_picked);
-        if (!(state instanceof int[]))
-            return;
-        ((int[]) state)[0] = chosen;
-        View row = (View) chips.getParent();
-        View.OnFocusChangeListener look = row.getOnFocusChangeListener();
-        if (look != null)
-            look.onFocusChange(row, row.hasFocus());
-    }
-
     public static void updateLabel(Dialog dialog, int index, String label) {
         if (dialog == null || dialog.getWindow() == null)
             return;
@@ -1387,17 +1364,6 @@ public final class PreviewDialog {
     public static Dialog warning(Context c, String title, String message, String keep, String delete,
                                  Runnable action) {
         Dialog dialog = message(c, title, message, false, new String[] {keep, delete}, 0, index -> {
-            if (index == 1)
-                action.run();
-        });
-        TextView remove = dialog.findViewById(android.R.id.content).findViewWithTag("semantic:dialog.action.1");
-        if (remove != null)
-            remove.setTextColor(SupernovaStyle.destructiveContent());
-        return dialog;
-    }
-
-    public static Dialog confirmPageDelete(Context c, String title, String message, Runnable action) {
-        Dialog dialog = message(c, title, message, false, new String[] {"Cancel", "Delete"}, 0, index -> {
             if (index == 1)
                 action.run();
         });
@@ -1504,15 +1470,6 @@ public final class PreviewDialog {
 
     public static StateListDrawable focus(Context c) {
         return new PreviewContentFocus(c);
-    }
-
-    public static StateListDrawable buttonFocus(Context c) {
-        return focus(c);
-    }
-
-    public static StateListDrawable actionContainerFocus(Context c) {
-        // A focusable action container is a button: use SupernovaStyle.applyButton(view, STANDARD) so its content follows focus.
-        return SupernovaStyle.button(c, SupernovaStyle.Surface.STANDARD);
     }
 
     /** The shared glass as a GradientDrawable (approved 2 Nov 2026: one material for every pop-up and panel). */

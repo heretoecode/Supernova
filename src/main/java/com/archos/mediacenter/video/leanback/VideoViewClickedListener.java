@@ -34,7 +34,6 @@ import com.archos.mediacenter.video.leanback.details.VideoDetailsActivity;
 import com.archos.mediacenter.video.leanback.details.PreviewShowActivity;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsFragment;
 import com.archos.mediacenter.video.leanback.details.VideoDetailsTransitionPosterCache;
-import com.archos.mediacenter.video.leanback.presenter.ListPresenter;
 import com.archos.mediacenter.video.leanback.presenter.PreviewCardPresenter;
 
 import org.slf4j.Logger;
@@ -54,12 +53,6 @@ public class VideoViewClickedListener implements OnItemViewClickedListener {
             log.debug("details timing: event={}, sinceTapMs={}", event,
                     SystemClock.elapsedRealtime() - launchUptimeMs);
         }
-    }
-
-    private static void traceNextSourceFrame(View sourceView, long launchUptimeMs) {
-        if (sourceView == null || !log.isDebugEnabled()) return;
-        sourceView.postOnAnimation(() -> traceVideoDetailsLaunch(launchUptimeMs,
-                "source-next-frame-after-launch-request"));
     }
 
     public VideoViewClickedListener(Activity activity) {
@@ -95,8 +88,6 @@ public class VideoViewClickedListener implements OnItemViewClickedListener {
         View sourceView = null;
         if (itemViewHolder.view instanceof ImageCardView) {
             sourceView = ((ImageCardView) itemViewHolder.view).getMainImageView();
-        } else if (itemViewHolder instanceof ListPresenter.ListViewHolder){
-            sourceView = ((ListPresenter.ListViewHolder)itemViewHolder).getImageView();
         }
         if (itemViewHolder.view instanceof PreviewCardPresenter.Card) {
             sourceView = ((PreviewCardPresenter.Card)itemViewHolder.view).image;
@@ -121,5 +112,4 @@ public class VideoViewClickedListener implements OnItemViewClickedListener {
     public static void showTvshowDetails(Activity activity, Tvshow tvshow, Presenter.ViewHolder itemViewHolder) {
         activity.startActivity(PreviewShowActivity.intent(activity, tvshow));
     }
-
 }

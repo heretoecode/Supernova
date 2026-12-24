@@ -1,19 +1,8 @@
 package com.archos.mediacenter.video.leanback.settings;
 
-import android.app.Dialog;
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.view.Gravity;
-import android.view.View;
-import android.view.Window;
-import android.view.WindowManager;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.archos.mediacenter.video.about.AboutCredits;
-import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.SupernovaStyle;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -33,7 +22,6 @@ import java.util.Map;
  */
 final class AboutLists
 {
-    static final String BUILT_ON = "Built On";
     static final String[] GROUPS = {"Player", "Subtitles and Fonts", "Network", "Android", "Other"};
     private static final String[] SERVICE_ORDER = {"TMDB", "Trakt", "OpenSubtitles", "JustWatch", "OMDb",
                                                    "TheIntroDB", "IntroDB", "ChaptersDB", "YouTube"};
@@ -241,19 +229,6 @@ final class AboutLists
         return found;
     }
 
-    /** The NOVA Video Player entry, shown under "Built On" in Services. */
-    static AboutCredits.Entry builtOn(List<AboutCredits.Entry> all)
-    {
-        for (AboutCredits.Entry entry : all)
-        {
-            if (!entry.service && entry.name.contains("NOVA Video Player"))
-            {
-                return entry;
-            }
-        }
-        return null;
-    }
-
     /** The components, grouped in GROUPS order, by name within a group. */
     static List<AboutCredits.Entry> licences(List<AboutCredits.Entry> all)
     {
@@ -269,71 +244,6 @@ final class AboutLists
         found.sort(Comparator.comparingInt((AboutCredits.Entry e) -> order.indexOf(group(e)))
                        .thenComparing(e -> e.name.toLowerCase(Locale.ROOT)));
         return found;
-    }
-
-    /**
-     * An item's pop-up (`18b`, `19b`): the name, its words, then one QR code with a bold line saying where it leads
-     * and "Back returns to the list." No buttons; Back closes it. It sits a step down and left of the list.
-     */
-    static Dialog popup(Context c, String title, String words, Bitmap code, String codeTitle, String codeLine)
-    {
-        Dialog dialog = PreviewDialog.create(c);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout panel = new LinearLayout(c);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setTag("about.popup");
-        panel.setBackground(PreviewDialog.menuSurface(c));
-        panel.setPadding(dp(c, 18), dp(c, 16), dp(c, 18), dp(c, 16));
-        TextView name = text(c, title, 16, Color.WHITE);
-        name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        name.setTag("about.popup.title");
-        panel.addView(name);
-        TextView body = text(c, words, 13, SupernovaStyle.TEXT_SECONDARY);
-        body.setTag("about.popup.words");
-        body.setLineSpacing(dp(c, 4), 1f);
-        body.setPadding(0, dp(c, 8), 0, dp(c, 14));
-        panel.addView(body);
-        LinearLayout codeRow = new LinearLayout(c);
-        codeRow.setGravity(Gravity.CENTER_VERTICAL);
-        codeRow.setFocusable(true);
-        codeRow.setTag("about.popup.code");
-        ImageView image = new ImageView(c);
-        image.setImageBitmap(code);
-        image.setContentDescription("QR code: " + codeTitle);
-        image.setBackgroundColor(Color.WHITE);
-        image.setPadding(dp(c, 3), dp(c, 3), dp(c, 3), dp(c, 3));
-        int side = SettingsAboutPage.codeSide(c.getResources().getDisplayMetrics().heightPixels);
-        codeRow.addView(image, new LinearLayout.LayoutParams(side, side));
-        LinearLayout lines = new LinearLayout(c);
-        lines.setOrientation(LinearLayout.VERTICAL);
-        lines.setPadding(dp(c, 14), 0, 0, 0);
-        TextView where = text(c, codeTitle, 12, Color.WHITE);
-        where.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        lines.addView(where);
-        TextView how = text(c, codeLine, 12, SupernovaStyle.TEXT_SECONDARY);
-        how.setPadding(0, dp(c, 6), 0, 0);
-        lines.addView(how);
-        codeRow.addView(lines, new LinearLayout.LayoutParams(0, -2, 1));
-        panel.addView(codeRow);
-        dialog.setContentView(panel);
-        int width = dp(c, 430);
-        panel.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                      View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        dialog.show();
-        Window window = dialog.getWindow();
-        if (window != null)
-        {
-            window.setBackgroundDrawableResource(android.R.color.transparent);
-            window.setDimAmount(0f);
-            WindowManager.LayoutParams at = window.getAttributes();
-            at.gravity = Gravity.TOP | Gravity.RIGHT;
-            at.x = dp(c, 55);
-            at.y = Math.round(c.getResources().getDisplayMetrics().heightPixels * 190f / 540f);
-            window.setAttributes(at);
-            window.setLayout(width, panel.getMeasuredHeight());
-        }
-        codeRow.requestFocus();
-        return dialog;
     }
 
     /** "themoviedb.org" from "https://www.themoviedb.org/…". Pure. */

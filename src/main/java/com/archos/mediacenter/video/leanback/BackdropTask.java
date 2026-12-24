@@ -28,7 +28,6 @@ import android.widget.ImageView;
 import androidx.leanback.app.BackgroundManager;
 
 import com.archos.mediacenter.video.browser.adapters.object.Base;
-import com.archos.mediacenter.video.browser.adapters.object.Collection;
 import com.archos.mediascraper.BaseTags;
 import com.squareup.picasso.Picasso;
 import com.squareup.picasso.RequestCreator;
@@ -52,7 +51,6 @@ public class BackdropTask {
     private static final Logger log = LoggerFactory.getLogger(BackdropTask.class);
 
     private final Activity mContext;
-    private final PicassoBackgroundManagerTarget mBackgroundTarget;
     private final ImageView mBackdropView;
     private final DisplayMetrics mMetrics;
     private final Drawable mDefaultBackground;
@@ -60,20 +58,6 @@ public class BackdropTask {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private volatile boolean isCancelled = false;
-
-    public BackdropTask(Activity activity, int backgroundDefaultColor) {
-        if (log.isDebugEnabled()) log.debug("backdrop task created");
-        mContext = activity;
-        mDefaultBackground = new ColorDrawable(backgroundDefaultColor);
-        mMetrics = activity.getResources().getDisplayMetrics();
-        BackgroundManager backgroundManager = BackgroundManager.getInstance(activity);
-        if (!backgroundManager.isAttached()) {
-            backgroundManager.attach(activity.getWindow());
-        }
-        mBackgroundTarget = new PicassoBackgroundManagerTarget(backgroundManager);
-        mBackdropView = null;
-        mCurrentFile = null;
-    }
 
     private final File mCurrentFile;
 
@@ -86,7 +70,6 @@ public class BackdropTask {
         mContext = activity;
         mDefaultBackground = new ColorDrawable(backgroundDefaultColor);
         mMetrics = activity.getResources().getDisplayMetrics();
-        mBackgroundTarget = null;
         mBackdropView = backdropView;
         mCurrentFile = currentFile;
     }
@@ -155,15 +138,11 @@ public class BackdropTask {
                                 clearBackdropView();
                             }
                         });
-                    } else {
-                        request.into(mBackgroundTarget);
                     }
                 } else {
                     if (log.isDebugEnabled()) log.debug("backdrop file unavailable; using fallback color");
                     if (mBackdropView != null) {
                         clearBackdropView();
-                    } else if (mBackgroundTarget != null) {
-                        mBackgroundTarget.setFallbackDrawable(mDefaultBackground);
                     }
                 }
             });
@@ -179,13 +158,7 @@ public class BackdropTask {
 
         BaseTags tags = null;
 
-        if (input instanceof Collection) {
-            // when dealing with collection, it has already been scraped and backdrop downloaded
-            Collection collection = (Collection) input;
-            if (collection.getBackdropUri() == null) return null;
-            return new File(collection.getBackdropUri().getPath());
-        }
-        else if (input instanceof BaseTags) {
+        if (input instanceof BaseTags) {
             tags = (BaseTags) input;
         }
         else if (input instanceof Base) {
@@ -204,8 +177,6 @@ public class BackdropTask {
         if (log.isDebugEnabled()) log.debug("backdrop request cancelled (view preserved)");
         if (mBackdropView != null) {
             Picasso.get().cancelRequest(mBackdropView);
-        } else if (mBackgroundTarget != null) {
-            Picasso.get().cancelRequest(mBackgroundTarget);
         }
         executor.shutdownNow();
     }
@@ -216,8 +187,6 @@ public class BackdropTask {
         if (mBackdropView != null) {
             Picasso.get().cancelRequest(mBackdropView);
             clearBackdropView();
-        } else if (mBackgroundTarget != null) {
-            Picasso.get().cancelRequest(mBackgroundTarget);
         }
         executor.shutdownNow();
     }

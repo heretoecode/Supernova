@@ -47,10 +47,6 @@ public class Tvshow extends Base implements Serializable {
         return mActors;
     }
 
-    public String getStudio() {
-        return mStudio;
-    }
-
     // this point to the file
     public Uri getFileUri() {
         return VideoUtils.getFileUriFromMediaLibPath(mFilePath);
@@ -158,14 +154,6 @@ public class Tvshow extends Base implements Serializable {
      */
     public ShowTags getShowTags() {
         return mShowTags;
-    }
-
-    public boolean isTraktSeen() {
-        return mIsTraktSeen;
-    }
-
-    public boolean isTraktLibrary() {
-        return mIsTraktLibrary;
     }
 
     public float getRating() {

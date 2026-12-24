@@ -1048,22 +1048,6 @@ public final class PreviewPages extends FrameLayout {
         return loaded && !list.isComputingLayout() && list.getChildCount() > 0 && list.getWidth() > 0;
     }
 
-    private boolean visibleArtworkReady(View view) {
-        if (view instanceof TextView && !OfficialTitleArtwork.readyForFirstFrame((TextView)view))
-            return false;
-        if (view instanceof PreviewCardPresenter.Card)
-            return ((PreviewCardPresenter.Card)view).artworkReady;
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup)view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                View child = group.getChildAt(i);
-                if (child.getVisibility() == VISIBLE && !visibleArtworkReady(child))
-                    return false;
-            }
-        }
-        return true;
-    }
-
     public void setReadyListener(Runnable listener) {
         ready = listener;
         if (loaded)
@@ -1624,13 +1608,6 @@ public final class PreviewPages extends FrameLayout {
         }
         post(ready);
         post(this::finishReopen);
-    }
-
-    private static void keepOrder(List<Entry> old, List<Entry> current) {
-        Map<String, Integer> rank = new HashMap<>();
-        for (Entry e : old)
-            rank.put(e.key(), rank.size());
-        current.sort(Comparator.comparingInt(e -> rank.getOrDefault(e.key(), Integer.MAX_VALUE)));
     }
 
     public void setFiles(List<Box> f) {
@@ -2405,17 +2382,6 @@ public final class PreviewPages extends FrameLayout {
         return result;
     }
 
-    private void chart(String name, boolean trend) {
-        List<Entry> matches = discovery.matches(snapshot, trend);
-        if (!matches.isEmpty())
-            rail(name, matches);
-        else {
-            cells.add(new Cell(NOTICE, name,
-                               discovery.available ? "No matching titles in the current Trakt chart"
-                                                   : "Unavailable — Trakt charts will appear here when connected"));
-        }
-    }
-
     public static List<Entry> sortEntries(List<Entry> input, int sort, boolean ascending, PreviewDiscovery discovery) {
         List<Entry> entries = new ArrayList<>(input);
         Comparator<Entry> cmp;
@@ -2478,14 +2444,6 @@ public final class PreviewPages extends FrameLayout {
         if (!quietOrder.isEmpty())
             entries.sort(Comparator.comparingInt(e -> quietOrder.getOrDefault(e.key(), Integer.MAX_VALUE)));
         return entries;
-    }
-
-    private String[] sortLabels() {
-        return new String[] {"Date Added", "Title",
-                             customLibrary != null ? "Release / Air Date"
-                             : tab == 2            ? "Air Date"
-                                                   : "Release Date",
-                             "Trakt Trending", "Trakt Popular"};
     }
 
     // ---- 0.158 library page (page sheet docs/design/pages/LIBRARY.md) -------------------------------------------

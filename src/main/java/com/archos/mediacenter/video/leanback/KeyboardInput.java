@@ -50,25 +50,6 @@ public final class KeyboardInput extends AppCompatEditText {
     private boolean systemSession;
     private Runnable sessionEnded;
 
-    public boolean inSystemSession() {
-        return systemSession;
-    }
-
-    public void startSystemSession(Runnable ended) {
-        sessionEnded = ended;
-        systemSession = true;
-        setShowSoftInputOnFocus(true);
-        setFocusable(true);
-        setFocusableInTouchMode(true);
-        requestFocus();
-        setSelection(length());
-        InputMethodManager keyboards = getContext().getSystemService(InputMethodManager.class);
-        if (keyboards != null) {
-            keyboards.restartInput(this);
-            keyboards.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT);
-        }
-    }
-
     public void endSystemSession() {
         if (!closeSystemKeyboard()) {
             return;

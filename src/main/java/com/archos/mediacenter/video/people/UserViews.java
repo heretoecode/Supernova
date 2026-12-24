@@ -251,18 +251,4 @@ public final class UserViews
         }
         return found;
     }
-
-    /** "12 hidden by Me" on Movies or TV Shows. */
-    public static int hidden(Snapshot view, boolean shows)
-    {
-        int count = 0;
-        for (Entry entry : view.hidden)
-        {
-            if (entry.media instanceof Tvshow == shows)
-            {
-                count++;
-            }
-        }
-        return count;
-    }
 }

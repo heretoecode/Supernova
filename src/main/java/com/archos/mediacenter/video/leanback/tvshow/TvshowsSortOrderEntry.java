@@ -17,7 +17,6 @@ package com.archos.mediacenter.video.leanback.tvshow;
 import android.content.Context;
 import android.util.SparseArray;
 
-import com.archos.mediacenter.video.tvshow.TvshowSortOrderEntries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,24 +48,4 @@ public class TvshowsSortOrderEntry {
         }
         return entries.toArray(new CharSequence[entries.size()]);
     }
-
-    static protected String item2SortOrder(int item, SparseArray<TvshowsSortOrderEntry> indexer) {
-        if (item >= 0 && item < indexer.size()) {
-            return indexer.get(item).mSortOrder;
-        } else {
-            return TvshowSortOrderEntries.DEFAULT_SORT;
-        }
-    }
-
-    static protected int sortOrder2Item(String sortOrder, SparseArray<TvshowsSortOrderEntry> indexer) {
-        int item = -1;
-        for (int i=0 ; i<indexer.size(); i++) {
-            if (indexer.get(i).mSortOrder.equals(sortOrder)) {
-                item = indexer.keyAt(i);
-                break;
-            }
-        }
-        return Math.max(item, 0);
-    }
-
 }

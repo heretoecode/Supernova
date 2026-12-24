@@ -131,7 +131,6 @@ import com.archos.mediacenter.video.player.tvmenu.TVMenu;
 import com.archos.mediacenter.video.player.tvmenu.TVMenuAdapter;
 import com.archos.mediacenter.video.player.tvmenu.TVMenuItem;
 import com.archos.mediacenter.video.player.tvmenu.TVUtils;
-import com.archos.mediacenter.video.player.tvmenu.TimerDelayTVPicker;
 import com.archos.mediacenter.video.utils.AdditionalServiceSingleton;
 import com.archos.mediacenter.video.utils.CodecDiscovery;
 import com.archos.mediacenter.video.utils.MiscUtils;
@@ -251,8 +250,6 @@ public class PlayerActivity extends AppCompatActivity
     private static final String KEY_NOTIFICATIONS_MODE = "notifications_mode";
     private static final String KEY_LOCK_ROTATION = "pref_lock_rotation";
     public static final String KEY_ADVANCED_VIDEO_ENABLED = "preferences_advanced_video_enabled";
-
-    public static final String INDEXED_URI = "indexed_uri";
 
     public static final String KEY_STREAMING_URI = "streaming_uri";
 
@@ -2154,47 +2151,6 @@ public class PlayerActivity extends AppCompatActivity
     }
 
     // TV Menu
-
-    @SuppressLint("InflateParams") private void createTVTimerDialog()
-    {
-        View dialogMainView = (View)LayoutInflater.from(mContext).inflate(R.layout.card_dialog_layout, null);
-        ((TVCardDialog)dialogMainView.findViewById(R.id.card_view))
-            .setText((String)getText(R.string.sleep_timer_title));
-
-        mPlayerController.getTVMenuAdapter().setDiscrete(true);
-        final TVMenu tvmenu = mPlayerController.getTVMenuAdapter().createTVMenu();
-
-        // adding tv picker
-        final TimerDelayTVPicker tvPicker =
-            (TimerDelayTVPicker)LayoutInflater.from(mContext).inflate(R.layout.timer_tv_picker, null);
-        tvPicker.setHourFormat(true);
-        tvPicker.setStep(60000);
-        tvPicker.setMin(0);
-        if (mWillSleepAt - System.currentTimeMillis() > 0)
-            tvPicker.init((int)(mWillSleepAt - System.currentTimeMillis()), null);
-        else
-            tvPicker.init(0, null);
-        tvPicker.setMax(24 * 60 * 60 * 1000); //24h
-        tvmenu.createAndAddTVMenuItem(getString(R.string.sleep_timer_description), false, false);
-        tvmenu.addTVMenuItem(tvPicker);
-        ((TVCardDialog)dialogMainView.findViewById(R.id.card_view)).addOtherView(tvmenu);
-        ((TVCardDialog)dialogMainView.findViewById(R.id.card_view))
-            .setOnDialogResultListener(new TVCardDialog.OnDialogResultListener() {
-                @Override public void onResult(int code)
-                {
-                    mHandler.removeMessages(MSG_SLEEP);
-                    if (tvPicker.getDelay() > 0)
-                    {
-                        mWillSleepAt = System.currentTimeMillis() + tvPicker.getDelay();
-                        mHandler.sendEmptyMessageDelayed(MSG_SLEEP, tvPicker.getDelay());
-                    }
-                    mPlayerController.getTVMenuAdapter().setDiscrete(false);
-                }
-            });
-        mPlayerController.getTVMenuAdapter().setDiscrete(true);
-        mPlayerController.addToMenuContainer(dialogMainView);
-        tvPicker.requestFocus();
-    }
 
     @SuppressLint("InflateParams") private void createTVSubtitleDialog()
     {

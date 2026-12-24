@@ -69,11 +69,6 @@ public final class LibraryCareCounts
         return counts;
     }
 
-    public int toCheck()
-    {
-        return missing + notMatched;
-    }
-
     /** "3 files", "1 video", "None". */
     public static String pill(int count, String one, String many)
     {

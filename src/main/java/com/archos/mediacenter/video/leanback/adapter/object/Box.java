@@ -101,6 +101,4 @@ public class Box {
     public Bitmap getBitmap() {
         return mBitmap;
     }
-
-    public void setBitmap(Bitmap bitmap) { mBitmap = bitmap; }
 }

@@ -111,10 +111,4 @@ public final class BlurBehind
         }
         return null;
     }
-
-    /** Whether a softened page is laid over {@code activity} now (for tests). */
-    static boolean showing(Activity activity)
-    {
-        return activity.getWindow().getDecorView().findViewWithTag(TAG) != null;
-    }
 }

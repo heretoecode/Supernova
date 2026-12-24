@@ -33,7 +33,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     private final Map<String, Row> bindings = new LinkedHashMap<>();
     private final Map<Integer, String> sections = new HashMap<>();
     private final Map<String, String> anchors = new HashMap<>();
-    private final List<View> cards = new ArrayList<>();
     private final List<TextView> railButtons = new ArrayList<>();
     private LinearLayout body, rail, right;
     private ScrollView rightScroll;
@@ -42,7 +41,7 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     private SettingsAboutPage aboutPage;
     private final java.util.Map<String, Integer> aboutSelections = new java.util.HashMap<>();
     private RecyclerView.Adapter<?> observed;
-    private int category = -1, gridSelection;
+    private int category = -1;
     /** How many backups the folder holds, from its last count; -1 until the first one. */
     private int backups = -1;
     private boolean counting;
@@ -104,7 +103,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             saved == null ? fragment.requireActivity().getIntent().getStringExtra("supernova_settings_section")
                           : saved.getString("section");
         if (saved != null) {
-            gridSelection = saved.getInt("grid", 0);
             for (int i = 0; i < 8; i++)
                 if (saved.containsKey("section_" + i))
                     sections.put(i, saved.getString("section_" + i));
@@ -142,15 +140,11 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
 
     @Override
     public boolean focusFromNavigation() {
-        if (category < 0)
-            return !cards.isEmpty() && cards.get(Math.max(0, Math.min(7, gridSelection))).requestFocus();
         return selectedRail().requestFocus();
     }
 
     boolean atNavigationBoundary() {
         View focused = findFocus();
-        if (category < 0)
-            return cards.indexOf(focused) >= 0 && cards.indexOf(focused) < 4;
         // Up from any tab reaches the top bar (tabs are the top row of every Settings page).
         if (railButtons.contains(focused))
             return true;
@@ -263,87 +257,10 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         sections.put(category, section);
     }
 
-    void showGrid() {
-        remember();
-        clearPage();
-        category = -1;
-        section = "";
-        cards.clear();
-        fragment.requireActivity().getIntent().putExtra("supernova_settings_category", -1);
-        ScrollView scroll = new ScrollView(getContext());
-        HeadingReveal.watch(scroll);
-        scroll.setFillViewport(true);
-        scroll.setClipChildren(false);
-        scroll.setClipToPadding(false);
-        scroll.setVerticalScrollBarEnabled(false);
-        LinearLayout grid = new LinearLayout(getContext()) {
-            @Override
-            protected void onMeasure(int w, int h) {
-                int available = MeasureSpec.getSize(h);
-                int minimum = getResources().getConfiguration().fontScale > 1.2f
-                                  ? dp(500 * getResources().getConfiguration().fontScale)
-                                  : available;
-                super.onMeasure(w, MeasureSpec.makeMeasureSpec(Math.max(available, minimum), MeasureSpec.EXACTLY));
-            }
-        };
-        grid.setTag("settings.grid");
-        grid.setOrientation(VERTICAL);
-        grid.setClipChildren(false);
-        scroll.addView(grid, new ScrollView.LayoutParams(-1, -1));
-        stage.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
-        for (int r = 0; r < 2; r++) {
-            LinearLayout line = new LinearLayout(getContext());
-            line.setBaselineAligned(false);
-            line.setClipChildren(false);
-            LayoutParams rowSize = new LayoutParams(-1, 0, 1);
-            if (r == 0)
-                rowSize.bottomMargin = dp(12);
-            grid.addView(line, rowSize);
-            for (int col = 0; col < 4; col++) {
-                final int index = r * 4 + col;
-                // Shared landing tile (Settings and Network & Files use the same one).
-                LinearLayout card = LandingTile.create(getContext(), SettingsRegistry.ICONS[index],
-                                                       SettingsRegistry.LABELS[index],
-                                                       SettingsRegistry.DESCRIPTIONS[index], scale());
-                card.setTag("settings.grid." + index);
-                LayoutParams size = new LayoutParams(0, -1, 1);
-                if (col < 3)
-                    size.rightMargin = dp(12);
-                line.addView(card, size);
-                cards.add(card);
-                card.setOnClickListener(v -> open(index, null));
-                card.setOnFocusChangeListener((v, yes) -> {
-                    if (yes)
-                        gridSelection = index;
-                });
-                card.setOnKeyListener((v, key, event) -> {
-                    if (event.getAction() != KeyEvent.ACTION_DOWN)
-                        return false;
-                    int next = index;
-                    if (key == KeyEvent.KEYCODE_DPAD_LEFT && index % 4 > 0)
-                        next--;
-                    else if (key == KeyEvent.KEYCODE_DPAD_RIGHT && index % 4 < 3)
-                        next++;
-                    else if (key == KeyEvent.KEYCODE_DPAD_UP && index >= 4)
-                        next -= 4;
-                    else if (key == KeyEvent.KEYCODE_DPAD_DOWN && index < 4)
-                        next += 4;
-                    else if (key != KeyEvent.KEYCODE_DPAD_LEFT && key != KeyEvent.KEYCODE_DPAD_RIGHT &&
-                             key != KeyEvent.KEYCODE_DPAD_UP && key != KeyEvent.KEYCODE_DPAD_DOWN)
-                        return false;
-                    cards.get(next).requestFocus();
-                    return true;
-                });
-            }
-        }
-        cards.get(Math.max(0, Math.min(7, gridSelection))).requestFocus();
-    }
-
     void open(int index, String requestedSection) {
         remember();
         clearPage();
         category = index;
-        gridSelection = index;
         List<String> names = registry.sections(index);
         section = requestedSection != null && names.contains(requestedSection) && index != 7
                       ? requestedSection
@@ -433,7 +350,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
     private void switchTab(int tabCategory) {
         remember();
         category = tabCategory;
-        gridSelection = tabCategory;
         List<String> names = registry.sections(tabCategory);
         select(tabCategory == 7 ? names.get(0) : ALL);
     }
@@ -595,10 +511,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
             case "Advanced": return "advanced";
             default: return "info";
         }
-    }
-
-    private boolean integrationDisabled() {
-        return integrationDisabled(section);
     }
 
     private boolean integrationDisabled(String section) {
@@ -1396,7 +1308,6 @@ final class SettingsWorkspace extends LinearLayout implements TopNavigation.Cont
         Bundle state = new Bundle();
         state.putInt("category", category);
         state.putString("section", section);
-        state.putInt("grid", gridSelection);
         state.putString("row", anchors.get(category + ":" + section));
         for (Map.Entry<Integer, String> e : sections.entrySet())
             state.putString("section_" + e.getKey(), e.getValue());

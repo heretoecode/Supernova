@@ -309,10 +309,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         return novaVersionCode;
     }
 
-    public static String getNovaVersionName() {
-        return novaVersionName;
-    }
-
     // AVOS encoding values are aligned with Android AudioFormat ones
     // note that API level has been checked with https://cs.android.com/android/platform/superproject/+/android-6.0.0_r23:frameworks/base/media/java/android/media/AudioFormat.java
     // maintain sync with avos audio_spdif.c
@@ -554,10 +550,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         }
     }
 
-    public static long getHdmiAudioCodecsFlag() {
-        return hdmiAudioEncodingFlag | spdifAudioEncodingFlag;
-    }
-
     /**
      * Capabilities used by native passthrough routing.
      * When HDMI/ARC/eARC is present, prefer HDMI-only capabilities to avoid
@@ -667,14 +659,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
     public CustomApplication() {
         super();
         mAutoScraperActive = false;
-    }
-
-    public void setAutoScraperActive(boolean active) {
-        mAutoScraperActive = active;
-    }
-
-    public boolean isAutoScraperActive() {
-        return mAutoScraperActive;
     }
 
     // store latest video played on a global level
@@ -1382,12 +1366,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         isHDMIPlugReceiverRegistered = true;
     }
 
-    private synchronized void unRegisterHdmiAudioPlugReceiver() {
-        if (isHDMIPlugReceiverRegistered)
-            unregisterReceiver(mHdmiAudioPlugReceiver);
-        isHDMIPlugReceiverRegistered = false;
-    }
-
     private void registerAudioDeviceCallback() {
         if (mAudioDeviceCallback != null || mAudioManager == null)
             return;
@@ -1417,13 +1395,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             }
         };
         mAudioManager.registerAudioDeviceCallback(mAudioDeviceCallback, null);
-    }
-
-    private void unRegisterAudioDeviceCallback() {
-        if (mAudioDeviceCallback != null) {
-            mAudioManager.unregisterAudioDeviceCallback(mAudioDeviceCallback);
-            mAudioDeviceCallback = null;
-        }
     }
 
     private final BroadcastReceiver mHdmiAudioPlugReceiver = new BroadcastReceiver() {
@@ -1464,10 +1435,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
             }
         }
     };
-
-    public static boolean isHdmiConnected() {
-        return hasHdmi;
-    }
 
     public static boolean isSpdifConnected() {
         return hasSpdif;
@@ -1511,10 +1478,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
         return encodingFlags;
     }
 
-    public static String getSupportedAudioCodecs() {
-        return getSupportedAudioCodecs(getHdmiAudioCodecsFlag());
-    }
-
     public static String getSupportedAudioCodecs(long audioEncodingFlag) {
         StringBuilder supportedCodecs = new StringBuilder();
         if (log.isDebugEnabled())
@@ -1540,10 +1503,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
 
     public static boolean isIecEncapsulationCapable() {
         return isIecEncapsulationCapable;
-    }
-
-    public static boolean isDirectPcmMultichannelCapable() {
-        return isDirectPcmMultichannelCapable;
     }
 
     /**
@@ -1607,8 +1566,6 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
     private long previewRefreshAt, previewRefreshRequestedWallTime;
     private boolean previewHasForegrounded;
     private String previewForegroundTrigger = "startup";
-    /** D14: the default; Settings › Library › Look for new videos sets it (LookForNewVideos). */
-    static final long SCAN_AGAIN_AFTER_MS = 6L * 60 * 60 * 1000;
     private final SharedPreferences.OnSharedPreferenceChangeListener previewScanPreferences = (prefs, key) -> {
         if ("auto_rescan_on_app_restart".equals(key) || NetworkAutoRefresh.AUTO_RESCAN_PERIOD.equals(key))
             requestPreviewNetworkRefresh();

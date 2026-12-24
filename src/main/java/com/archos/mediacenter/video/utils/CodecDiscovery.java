@@ -290,13 +290,6 @@ public class CodecDiscovery
         return sb.toString();
     }
 
-    public static void disableDoVi(boolean isDisabled)
-    {
-        if (log.isDebugEnabled())
-            log.debug("disableDovi={}", isDisabled);
-        setDoViMode(isDisabled ? DOVI_MODE_OFF : DOVI_MODE_AUTO);
-    }
-
     public static void setDoViMode(int mode)
     {
         if (log.isDebugEnabled())

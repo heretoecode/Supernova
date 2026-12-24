@@ -75,7 +75,6 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
         super(context);
         mContext=context;
         init();
-
     }
 
     public TVCardView(Context context, AttributeSet attrs, int defStyle) {
@@ -93,7 +92,6 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
         this.attrs = attrs;
         this.defStyle = 0;
         init();
-
     }
 
     private void init() {
@@ -204,12 +202,10 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
     private void updateDrawable() {
 
         setDrawable(isChecked && this.on != null ? this.on : this.off != null ? this.off : this.on);
-
     }
 
     public String previewTitle(){return getTag() instanceof String?(String)getTag():text;}
     public TVMenu previewMenu(){for(View v:others)if(v instanceof TVMenu&&((TVMenu)v).getChildCount()>0)return (TVMenu)v;return null;}
-    public void previewClick(){if(ocl!=null)ocl.onClick(this);}
     public void setOnSwitchClickListener(OnClickListener ocl) {
         if (findViewById(R.id.imageView) != null)
             findViewById(R.id.imageView).setOnClickListener(ocl);
@@ -252,7 +248,6 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
                 }
             });
         }
-
     }
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent event){
@@ -283,7 +278,6 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
             	return this.ofol.onFocusOut(keyCode);
         }
         return false;
-
     }
 
     public boolean isViewInCard(View v){
@@ -376,7 +370,6 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
     public void setPos(int i) {
 
         this.pos = i;
-
     }
     public int getPos(){
         return pos;
@@ -410,7 +403,6 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
                     others.get(lastFocused).requestFocus();
             }
         }
-
     }
     public void setElevation(long elevation){
         super.setElevation(elevation);
@@ -460,7 +452,6 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
                     for (final View v : others)
                         v.setVisibility(VISIBLE);
                     restoreFocus(null);
-
                 }
 
                 @Override
@@ -572,7 +563,6 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
                     v.setScaleY(mStartScaleY+mImageViewDeltaScaleY*interpolatedTime);
                 }
             }
-
         }
 
         @Override
@@ -584,7 +574,6 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
 
 
     public void setBackgroundAlpha(float f) {
-
     }
 
     @Override
@@ -625,7 +614,4 @@ public class TVCardView extends FrameLayout implements Checkable, FocusableTVCar
         slaveView=null;
         
     }
-
-
-
 }

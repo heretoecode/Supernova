@@ -2681,28 +2681,6 @@ public final class Diagnostics
         return entries;
     }
 
-    private static String summary()
-    {
-        if (context == null)
-            return "No diagnostic context available.";
-        try
-        {
-            File snapshot = exportSnapshot(context);
-            try
-            {
-                return summary(snapshot);
-            }
-            finally
-            {
-                removeLogs(snapshot);
-            }
-        }
-        catch (IOException unavailable)
-        {
-            return "Diagnostic snapshot unavailable. Existing logs are retained; retry later.";
-        }
-    }
-
     private static String summary(File snapshot)
     {
         Map<String, Integer> counts = new TreeMap<>();

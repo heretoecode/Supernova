@@ -82,11 +82,6 @@ public final class CustomLibraryActivity extends LeanbackActivity {
         super.onDestroy();
     }
 
-    /** The open Customise page panel, or null (tests). */
-    android.app.Dialog customisePanel() {
-        return workspace.panel;
-    }
-
     private final class Workspace extends FrameLayout implements TopNavigation.ContentFocus {
         CustomLibraryPage draft;
         /** P71: null until the library is known (memory or loaded): the page shows "Loading…", never "Nothing". */

@@ -31,7 +31,6 @@ import com.archos.mediaprovider.video.VideoStore;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.*;
@@ -143,12 +142,6 @@ public final class PreviewLibraryLoader extends CursorLoader {
         private void writeObject(ObjectOutputStream out) throws IOException {
             out.defaultWriteObject();
             out.writeObject(backdrop == null ? null : backdrop.toString());
-        }
-
-        private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
-            in.defaultReadObject();
-            String uri = (String) in.readObject();
-            backdrop = uri == null ? null : Uri.parse(uri);
         }
 
         public int year() {

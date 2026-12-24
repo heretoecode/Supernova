@@ -23,14 +23,10 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.net.Uri;
 import android.provider.BaseColumns;
 
-import androidx.loader.content.CursorLoader;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
 
 /** Stores and queries saved browsing shortcuts in a database. */
 public enum ShortcutDb {
@@ -57,29 +53,6 @@ public enum ShortcutDb {
         return mDbHelper.getWritableDatabase();
     }
 
-    /**
-     * get a CursorLoader to get all columns of all shortcuts
-     * @param context
-     * @return
-     */
-    public CursorLoader getAllShortcutsCursorLoader(Context context) {
-        return new ShortcutsCursorLoader(context, this);
-    }
-
-    private static class ShortcutsCursorLoader extends CursorLoader {
-        private final ShortcutDb mShortcutDb;
-
-        public ShortcutsCursorLoader(Context context, ShortcutDb shortcutDb) {
-            super(context);
-            mShortcutDb = shortcutDb;
-        }
-
-        @Override
-        public Cursor loadInBackground() {
-            return mShortcutDb.getCursorAllShortcuts(getContext());
-        }
-    }
-
     public long isShortcut(Context context, String path) {
         SQLiteDatabase db = getDb(context);
         Cursor c = db.query(TABLE_NAME,
@@ -99,11 +72,6 @@ public enum ShortcutDb {
         return id;
     }
 
-    public class Shortcut implements Serializable{
-        public String name;
-        public String uri;
-        public String friendlyUri;
-    }
     /**
      * get Cursor with all columns of all shortcuts
      * @param context
@@ -128,44 +96,6 @@ public enum ShortcutDb {
         }
     }
 
-    public int numberOfShortcuts(Context context) {
-        Cursor shortcuts = getCursorAllShortcuts(context);
-        if (shortcuts == null)
-            return 0;
-        else {
-            int count = shortcuts.getCount();
-            shortcuts.close();
-            return count;
-        }
-    }
-
-    /**
-     * get a CursorLoader to get all columns of all shortcuts
-     * @param context
-     * @return
-     */
-    public List<Shortcut> getAllShortcuts(Context context) {
-        Cursor shortcutsCursor = getCursorAllShortcuts(context);
-        List<Shortcut> shortcuts = new ArrayList<Shortcut>();
-        if (shortcutsCursor == null)
-            return shortcuts;
-        int nameColumn = shortcutsCursor.getColumnIndex(KEY_SHORTCUT_NAME);
-        int uriColumn = shortcutsCursor.getColumnIndex(KEY_URI);
-        int friendlyUriColumn = shortcutsCursor.getColumnIndex(KEY_FRIENDLY_URI);
-        if (shortcutsCursor.getCount()>0){
-            shortcutsCursor.moveToFirst();
-            do {
-                Shortcut shortcut = new Shortcut();
-                shortcut.uri = shortcutsCursor.getString(uriColumn);
-                shortcut.name = shortcutsCursor.getString(nameColumn);
-                shortcut.friendlyUri = shortcutsCursor.getString(friendlyUriColumn);
-                shortcuts.add(shortcut);
-            } while(shortcutsCursor.moveToNext());
-        }
-        shortcutsCursor.close();
-        return shortcuts;
-    }
-
     /**
      * Insert a new shortcut into the database
      * @param uri: string obtained with android.net.Uri.toString()
@@ -182,38 +112,6 @@ public enum ShortcutDb {
 
         SQLiteDatabase db = getDb(context);
         return (db.insert(TABLE_NAME, null, initialValues)!=-1);
-    }
-
-    /**
-     * Remove the shortcut(s) corresponding to the provided Uri
-     * 
-     * @param uri 
-     * @return the number of shortcuts removed
-     */
-    public int removeShortcut(Context context, Uri uri) {
-        final String selection = KEY_URI+"=?";
-        final String[] selectionArgs = new String[] {uri.toString()};
-
-        SQLiteDatabase db = getDb(context);
-        int result = db.delete(TABLE_NAME, selection, selectionArgs);
-        if (log.isDebugEnabled()) log.debug("removeShortcut {} mDb.delete returns {}", uri.toString(), result);
-
-        return result;
-    }
-
-    /**
-     * Remove the shortcut(s) corresponding to the provided DB id
-     * @return true if it erased something
-     */
-    public boolean removeShortcut(Context context, long id) {
-        final String selection = BaseColumns._ID+"=?";
-        final String[] selectionArgs = new String[] {Long.toString(id)};
-
-        SQLiteDatabase db = getDb(context);
-        int result = db.delete(TABLE_NAME, selection, selectionArgs);
-        if (log.isDebugEnabled()) log.debug("removeShortcut {} mDb.delete returns {}", id, result);
-
-        return result>0;
     }
 
     private class DatabaseHelper extends SQLiteOpenHelper {

@@ -56,16 +56,6 @@ public final class DiagnosticActions
         return String.join("; ", LAST);
     }
 
-    static synchronized void restore(String saved)
-    {
-        LAST.clear();
-        if (saved == null || saved.isEmpty())
-            return;
-        for (String part : saved.split("; "))
-            if (!part.isEmpty() && LAST.size() < KEPT)
-                LAST.addLast(part);
-    }
-
     static synchronized void clear()
     {
         LAST.clear();

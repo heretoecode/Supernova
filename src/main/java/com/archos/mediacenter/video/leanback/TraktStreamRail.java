@@ -46,11 +46,6 @@ final class TraktStreamRail extends RecyclerView.Adapter<TraktStreamRail.Holder>
         setHasStableIds(true);
     }
 
-    List<Stream> streams()
-    {
-        return streams;
-    }
-
     /**
      * The titles {@code row} shows: those of its list you can stream and don't have, from its last check. None while
      * Where to watch is off. {@code checked} runs when the day's new check is done.

@@ -846,10 +846,6 @@ public final class PreviewSearch extends LinearLayout {
         updateStatus(null);
     }
 
-    String filter() {
-        return filter;
-    }
-
     /**
      * R153 (owner, 12 Dec; `search-0158-25/tv/3`–`4`): In your library above (two-thirds, its count on the right of
      * its heading), Stream more from … below (a third, two rows showing), each list scrolling on its own with RULES
@@ -1164,10 +1160,6 @@ public final class PreviewSearch extends LinearLayout {
         else
             fieldIcon.setImageResource(R.drawable.preview_search);
         searchBox.setTag(on ? "search.field.listening" : null);
-    }
-
-    boolean isListening() {
-        return listening;
     }
 
     /** The words as they are heard fill the field; the results follow as if typed. */
@@ -2450,20 +2442,6 @@ public final class PreviewSearch extends LinearLayout {
             ArtworkRequest.cancel(h.image);
             h.image.setImageDrawable(null);
         }
-    }
-
-    /** "Dune  2021": the year small and grey after the title. */
-    private CharSequence withYear(CharSequence title, int year) {
-        SpannableStringBuilder text = new SpannableStringBuilder(title);
-        if (year <= 0)
-            return text;
-        int start = text.length();
-        text.append("  ").append(String.valueOf(year));
-        text.setSpan(new android.text.style.ForegroundColorSpan(SupernovaStyle.TEXT_SECONDARY), start, text.length(),
-                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        text.setSpan(new android.text.style.RelativeSizeSpan(.85f), start, text.length(),
-                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        return text;
     }
 
     /** P40: only matched films and episodes are listed; a file still being matched, or not matched, is not. */

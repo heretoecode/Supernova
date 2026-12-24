@@ -39,7 +39,6 @@ import android.widget.TextView;
 import com.archos.filecorelibrary.MetaFile2;
 import com.archos.mediacenter.utils.trakt.Trakt;
 import com.archos.mediacenter.video.R;
-import com.archos.mediacenter.video.browser.adapters.object.Collection;
 import com.archos.mediacenter.video.picasso.FidelityTransformation;
 import com.archos.mediacenter.video.utils.ThemeManager;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
@@ -55,7 +54,7 @@ import com.squareup.picasso.Target;
 import java.util.ArrayList;
 
 /**
- * Display a video, a movie, an episode (Poster or Thumbnail), a TvShow (Poster), or a Movie Collection (Poster)
+ * Display a video, a movie, an episode (Poster or Thumbnail) or a TvShow (Poster)
  * using a regular ImageCardView
  * Created by vapillon on 10/04/15.
  */
@@ -152,7 +151,6 @@ public class PosterImageCardPresenter extends Presenter {
             //if last update of vh failed with the same uri
             else
                 updateCardView(mErrorDrawable);
-
         }
 
         /**
@@ -234,9 +232,6 @@ public class PosterImageCardPresenter extends Presenter {
         }
         else if (item instanceof Tvshow) {
             bindTvshow(vh, (Tvshow) item);
-        }
-        else if (item instanceof Collection) {
-            bindCollection(vh, (Collection) item);
         }
         else if (item instanceof MetaFile2) {
             bindMetaFile(vh, (MetaFile2)item);
@@ -347,35 +342,6 @@ public class PosterImageCardPresenter extends Presenter {
         vh.setOccurencies(0);
     }
 
-    /**
-     * Use to bind a Movie Collection (i.e. not an actual video file!)
-     * CAUTION: this is not about an movie, but about a whole movie collection item
-     * @param vh
-     * @param collection
-     */
-    private void bindCollection(VideoViewHolder vh, Collection collection) {
-        final ImageCardView card = vh.getImageCardView();
-
-        // setup the watched flag BEFORE the poster because it is handled in a strange way in the ImageCardViewTarget
-        vh.mImageCardViewTarget.setWatchedFlag(collection.isWatched());
-
-        card.setTitleText(collection.getName());
-
-        card.setContentText(collection.getCountString(card.getContext()));
-
-        if (mLongClickListener != null) {
-            vh.view.setOnLongClickListener(mLongClickListener);
-            vh.mImageCardViewTarget.setPinnedFlag(collection.isPinned());
-        }
-
-        if (collection.getPosterUri() != null)
-            vh.updateCardView(collection.getPosterUri(), -1, false);
-        else
-            vh.updateCardView(mErrorDrawable);
-
-        vh.setOccurencies(0);
-    }
-
     private void bindMetaFile(VideoViewHolder vh, MetaFile2 file) {
         final ImageCardView card = vh.getImageCardView();
         // Apply theme background color behind the icon to override blue background in drawable
@@ -385,7 +351,6 @@ public class PosterImageCardPresenter extends Presenter {
         card.setTitleText(file.getName());
         card.setContentText("");
         vh.setOccurencies(0);
-
     }
 
     @Override
@@ -481,14 +446,6 @@ public class PosterImageCardPresenter extends Presenter {
         public void setLastUri(Uri lastImageUri) {
             mLastImageUri = lastImageUri;
             mIsLastStateError = false;
-        }
-
-        public Uri getLastUri() {
-            return mLastImageUri;
-        }
-
-        public boolean isLastStateError() {
-            return mIsLastStateError;
         }
     }
 }

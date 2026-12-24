@@ -684,7 +684,6 @@ final class PlayerPartsStrip implements PlayerController.Strip
         return tab;
     }
 
-    private static final int TAB_RULE = 0x24FFFFFF;
     private static final int CLOSED_TAB = 0xB3FFFFFF;
 
     /** Marks the open row's tab; the look follows the remote (see {@link #paintTabs()}). */
@@ -720,16 +719,6 @@ final class PlayerPartsStrip implements PlayerController.Strip
             else
                 tab.setBackground(null);
         }
-    }
-
-    private GradientDrawable box(int fill, int edge)
-    {
-        GradientDrawable box = new GradientDrawable();
-        box.setColor(fill);
-        box.setCornerRadius(dp(Math.round(SupernovaStyle.RADIUS_DP)));
-        if (edge != 0)
-            box.setStroke(Math.max(1, dp(1)), edge);
-        return box;
     }
 
     /** PL6 (RULES §14): every card has the artwork edge at rest, as Home rows and library posters do. */
@@ -771,11 +760,6 @@ final class PlayerPartsStrip implements PlayerController.Strip
                 return;
             fraction = clamped;
             invalidate();
-        }
-
-        float fraction()
-        {
-            return fraction;
         }
 
         @Override
