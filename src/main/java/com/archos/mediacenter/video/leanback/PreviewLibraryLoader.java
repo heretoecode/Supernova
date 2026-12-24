@@ -180,6 +180,21 @@ public final class PreviewLibraryLoader extends CursorLoader {
         public long viewer;
         /** When the reading began, in time since the TV started; 0 for the copy kept from the last run. */
         public transient long readAt;
+        private transient volatile Map<Long, Long> showOfFile;
+
+        /** The catalogue's number for the show this file is an episode of; 0 if unknown. */
+        long showOf(long file) {
+            Map<Long, Long> known = showOfFile;
+            if (known == null) {
+                known = new HashMap<>();
+                for (Entry episode : episodes)
+                    if (episode.onlineId > 0 && episode.media instanceof Video)
+                        known.putIfAbsent(((Video)episode.media).getId(), episode.onlineId);
+                showOfFile = known;
+            }
+            Long show = known.get(file);
+            return show == null ? 0 : show;
+        }
     }
 
     public static boolean watched(Video v) {

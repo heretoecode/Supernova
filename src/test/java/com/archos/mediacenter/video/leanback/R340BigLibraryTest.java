@@ -75,4 +75,21 @@ public final class R340BigLibraryTest
         });
         assertTrue(each + " ms", each < 1_000);
     }
+
+    /** R433: a logo asks for its episode's show; it walked through every episode of the library each time. */
+    @Test
+    public void anEpisodeKnowsItsShowAtOnce()
+    {
+        Snapshot library = BigLibrary.of(10, BigLibrary.SHOWS, BigLibrary.EPISODES);
+        Entry last = library.episodes.get(library.episodes.size() - 1);
+        assertEquals(last.onlineId, library.showOf(((Video) last.media).getId()));
+        assertEquals("a film is no episode", 0, library.showOf(5));
+        double each = BigLibrary.timed("the show of a hundred episodes", () -> {
+            for (int turn = 0; turn < 100; turn++)
+            {
+                library.showOf(((Video) last.media).getId());
+            }
+        });
+        assertTrue(each + " ms", each < 50);
+    }
 }

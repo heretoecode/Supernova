@@ -5239,7 +5239,6 @@ SPLcom/archos/mediacenter/video/leanback/LibraryScrollPace$$ExternalSyntheticLam
 Lcom/archos/mediacenter/video/leanback/LibraryScrollPace;
 SPLcom/archos/mediacenter/video/leanback/LibraryScrollPace;-><clinit>()V
 SPLcom/archos/mediacenter/video/leanback/LibraryScrollPace;-><init>()V
-Lcom/archos/mediacenter/video/leanback/LibraryStatistics;
 Lcom/archos/mediacenter/video/leanback/LiftedPenLine;
 Lcom/archos/mediacenter/video/leanback/MainActivityLeanback$$ExternalSyntheticLambda0;
 SPLcom/archos/mediacenter/video/leanback/MainActivityLeanback$$ExternalSyntheticLambda0;-><init>(Lcom/archos/mediacenter/video/leanback/MainActivityLeanback;)V

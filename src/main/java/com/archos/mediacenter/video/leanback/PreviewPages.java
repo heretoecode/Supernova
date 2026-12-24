@@ -2132,7 +2132,7 @@ public final class PreviewPages extends FrameLayout {
                                customLibrary != null ? customLibrary.name
                                : tab == 1            ? "Movies"
                                                      : "TV Shows",
-                               featured()));
+                               null));
             refreshNextEpisodes();
             boolean nothingAdded = customLibrary == null && loaded && source().isEmpty() && snapshot.hidden.isEmpty();
             if (customUnset) {
@@ -2269,14 +2269,6 @@ public final class PreviewPages extends FrameLayout {
             mark = LibraryMark.with(mark, (List<Entry>)c.value);
         else
             mark = LibraryMark.with(mark, String.valueOf(c.value));
-        if (c.type == HERO && tab > 0)
-            mark = LibraryMark.with(mark, LibraryStatistics
-                        .calculate(snapshot,
-                                   customLibrary != null ? customLibrary.entries(snapshot)
-                                   : tab == 2            ? snapshot.shows
-                                                         : snapshot.movies,
-                                   System.currentTimeMillis(), TimeZone.getDefault())
-                        .signature());
         if (c.type == NETWORK) {
             for (Shortcut source : librarySources)
                 mark = LibraryMark.with(LibraryMark.with(mark, source.getName()), source.getUri());
