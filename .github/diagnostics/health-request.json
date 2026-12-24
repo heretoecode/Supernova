@@ -1,9 +1,9 @@
 {
-  "request": 33,
-  "note": "the big library again with R431, and every row without a network",
+  "request": 34,
+  "note": "a film over a bad line with the app's own words, and whether a backup finishes",
   "checks": [
-    "big",
-    "offline"
+    "poor",
+    "explore"
   ],
   "gpus": [
     "swangle_indirect"
