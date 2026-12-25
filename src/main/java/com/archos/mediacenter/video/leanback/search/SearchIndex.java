@@ -97,6 +97,18 @@ public final class SearchIndex<T>
         CACHE.put(key, index);
     }
 
+    /** An index of a library that has changed since is of no use to anybody: it goes, and its titles with it. */
+    public static synchronized void forgetOld()
+    {
+        CACHE.values().removeIf(index -> !LibraryChanges.unchangedSince(index.version));
+    }
+
+    /** Memory is wanted while nobody looks: the next search builds its index again. */
+    public static synchronized void release()
+    {
+        CACHE.clear();
+    }
+
     /** The library's change count: take it before reading, so a change during the read is not lost. */
     public static int version()
     {

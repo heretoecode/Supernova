@@ -8,7 +8,10 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.SharedPreferences;
 
+import androidx.preference.PreferenceManager;
+
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
+import com.archos.mediacenter.video.utils.VideoPreferencesCommon;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -48,6 +51,8 @@ public final class R437OrderOfThousandsTest
     public void theSettingIsReadOnceForAWholeOrder()
     {
         Counting app = new Counting(RuntimeEnvironment.getApplication());
+        PreferenceManager.getDefaultSharedPreferences(app).edit()
+            .putBoolean(VideoPreferencesCommon.KEY_SORT_IGNORE_ARTICLES, true).commit();
         List<Entry> films = new ArrayList<>(BigLibrary.of(FILMS, 0, 0).movies);
         films.get(7).sortTitle = "Aardvark, The";
         PreviewLibraryColumns columns = new PreviewLibraryColumns(app, false);

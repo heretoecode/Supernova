@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.leanback;
 
 import com.archos.mediacenter.video.browser.adapters.object.Base;
 import com.archos.mediacenter.video.browser.adapters.object.Episode;
+import com.archos.mediacenter.video.browser.adapters.object.Movie;
 import com.archos.mediacenter.video.browser.adapters.object.Tvshow;
 import com.archos.mediacenter.video.browser.adapters.object.Video;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader.Entry;
@@ -68,7 +69,14 @@ final class LibraryMark
         mark = with(mark, title.seasons);
         mark = with(mark, title.episodes);
         mark = with(mark, title.watchedEpisodes);
-        mark = with(mark, (title.active ? 1 : 0) + (title.started ? 2 : 0));
+        mark = with(mark, (title.active ? 1 : 0) + (title.started ? 2 : 0) + (title.heroEligible ? 4 : 0)
+                          + (title.heroSequential ? 8 : 0));
+        mark = with(mark, title.path);
+        mark = with(mark, title.language);
+        mark = with(mark, title.studio);
+        mark = with(mark, title.collection);
+        mark = with(mark, title.sortTitle);
+        mark = with(mark, title.playedAt);
         return with(mark, title.homeMetadata);
     }
 
@@ -92,6 +100,8 @@ final class LibraryMark
         mark = with(mark, video.getResumeMs());
         mark = with(mark, video.getDurationMs());
         mark = with(mark, video.getLastPlayed());
+        mark = with(mark, (video.isWatched() ? 1 : 0) + (video.isUserHidden() ? 2 : 0));
+        mark = with(mark, video.getDescriptionBody());
         if (media instanceof Episode)
         {
             Episode episode = (Episode) media;
@@ -99,6 +109,17 @@ final class LibraryMark
             mark = with(mark, episode.getEpisodeNumber());
             mark = with(mark, episode.getEpisodeDate());
             mark = with(mark, episode.getEpisodeName());
+            mark = with(mark, Float.floatToIntBits(episode.getEpisodeRating()));
+            mark = with(mark, episode.getPictureUri());
+        }
+        else if (media instanceof Movie)
+        {
+            Movie film = (Movie) media;
+            mark = with(mark, film.getMovieId());
+            mark = with(mark, film.getName());
+            mark = with(mark, film.getYear());
+            mark = with(mark, Float.floatToIntBits(film.getRating()));
+            mark = with(mark, film.isPinned() ? 1 : 0);
         }
         return mark;
     }

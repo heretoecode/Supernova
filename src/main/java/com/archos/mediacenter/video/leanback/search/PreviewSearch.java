@@ -20,7 +20,6 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
 import androidx.recyclerview.widget.*;
 import androidx.leanback.widget.Presenter;
-import com.archos.filecorelibrary.FileUtils;
 import com.archos.mediacenter.video.R;
 import com.archos.mediacenter.video.browser.adapters.mappers.TvshowCursorMapper;
 import com.archos.mediacenter.video.browser.adapters.object.*;
@@ -33,7 +32,6 @@ import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.diagnostics.ArtworkRequest;
 import com.archos.mediacenter.video.leanback.people.WhoseLine;
 import com.archos.mediacenter.video.people.Titles;
-import com.archos.mediacenter.video.utils.VideoUtils;
 import com.archos.mediacenter.video.utils.WhileOnScreen;
 import java.lang.ref.WeakReference;
 import java.util.*;
@@ -1523,13 +1521,18 @@ public final class PreviewSearch extends LinearLayout {
             for (String column : extra)
                 if (person(column))
                     peopleColumns.add(column);
+            // The library's own films and episodes, not a second set of them beside it (#284, check 8).
+            Map<Long, Video> library = PreviewLibraryLoader.currentVideos();
+            PreviewSearchText.Words words = new PreviewSearchText.Words();
+            int id = cursor.getColumnIndexOrThrow(android.provider.BaseColumns._ID);
             while (cursor.moveToNext()) {
                 signal.throwIfCanceled();
-                Video video = (Video) mapper.bind(cursor);
+                Video known = library.get(cursor.getLong(id));
+                Video video = known != null ? known : (Video) mapper.bind(cursor);
                 // P40 (owner, 30 Nov): a title shows nowhere, Search included, until it is matched.
                 if (!ready(video))
                     continue;
-                entries.add(videoEntry(cursor, video, peopleColumns, movieNames, showNames));
+                entries.add(videoEntry(cursor, video, peopleColumns, movieNames, showNames, words));
             }
         }
         return new SearchIndex<>(entries, version);
@@ -1537,19 +1540,17 @@ public final class PreviewSearch extends LinearLayout {
 
     private static SearchIndex.Entry<Indexed> videoEntry(Cursor cursor, Video video, List<String> peopleColumns,
                                                          Map<Long, String[]> movieNames,
-                                                         Map<Long, String[]> showNames) {
+                                                         Map<Long, String[]> showNames,
+                                                         PreviewSearchText.Words words) {
         String name = cell(cursor, LibraryRows.COLUMN_NAME);
         String episode = cell(cursor, VideoStore.Video.VideoColumns.SCRAPER_E_NAME);
-        String path = cell(cursor, VideoStore.Video.VideoColumns.DATA);
         Indexed item = new Indexed();
         item.video = video;
         item.showId = longCell(cursor, VideoStore.Video.VideoColumns.SCRAPER_SHOW_ID);
-        item.genres = cell(cursor, video instanceof Episode ? VideoStore.Video.VideoColumns.SCRAPER_S_GENRES
-                                                            : VideoStore.Video.VideoColumns.SCRAPER_M_GENRES);
-        String backdrop = cell(cursor, VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_URL);
-        item.backdrop = backdrop.isEmpty() ? null : Uri.parse(backdrop);
-        String showBackdrop = cell(cursor, VideoStore.Video.VideoColumns.SCRAPER_S_BACKDROP_URL);
-        item.showBackdrop = showBackdrop.isEmpty() ? null : Uri.parse(showBackdrop);
+        item.genres = words.one(cell(cursor, video instanceof Episode ? VideoStore.Video.VideoColumns.SCRAPER_S_GENRES
+                                                                      : VideoStore.Video.VideoColumns.SCRAPER_M_GENRES));
+        item.backdrop = words.address(cell(cursor, VideoStore.Video.VideoColumns.SCRAPER_BACKDROP_URL));
+        item.showBackdrop = words.address(cell(cursor, VideoStore.Video.VideoColumns.SCRAPER_S_BACKDROP_URL));
         List<String> titles = new ArrayList<>(Arrays.asList(name, episode));
         String[] local = video instanceof Movie ? movieNames.get(((Movie) video).getMovieId())
                          : video instanceof Episode ? showNames.get(item.showId) : null;
@@ -1557,14 +1558,13 @@ public final class PreviewSearch extends LinearLayout {
             Collections.addAll(titles, local);
         List<String> people = new ArrayList<>();
         for (String column : peopleColumns)
-            people.add(cell(cursor, column));
-        String file = path.isEmpty() ? "" : FileUtils.getName(VideoUtils.getFileUriFromMediaLibPath(path));
+            people.add(words.one(cell(cursor, column)));
         // R151: a film matches on its genres and year too; an episode's show carries them (buildShowIndex).
         boolean film = video instanceof Movie;
         List<String> genres = film ? genreNames(item.genres) : Collections.emptyList();
         int year = film ? ((Movie) video).getYear() : 0;
-        PreviewSearchText.Fields fields = new PreviewSearchText.Fields(titles, people, genres, year);
-        return new SearchIndex.Entry<>(item, fields, peopleColumns, people);
+        PreviewSearchText.Fields fields = new PreviewSearchText.Fields(titles, people, genres, year, words);
+        return new SearchIndex.Entry<>(item, fields, peopleColumns, words.list(people));
     }
 
     /** R151: the people columns: cast, directors and writers; studios, genres and the show id never match. */
