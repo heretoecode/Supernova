@@ -108,15 +108,17 @@ public final class PortableSettingsRegistry {
                 + "pref_play_subtitle_gfx_vpos_key picture_subtitle_size_percent");
         rules(Category.SUBTITLES, Type.FLOAT, "pref_play_subtitle_outline_width_key");
         rules(Category.VIDEO, Type.BOOLEAN,
-            "force_software_decoding enable_cutout_mode_short_edges enable_cutout_both_sidesx activate_tv_switch player_projector_mode_key preferences_advanced_video_enabled");
+            "force_software_decoding enable_cutout_mode_short_edges enable_cutout_both_sidesx activate_tv_switch "
+                + "supernova_match_frame_rate player_projector_mode_key preferences_advanced_video_enabled");
         rules(Category.VIDEO, Type.CHOICE,
-            "dec_choice parser_sync_mode enable_tv_refreshrate_switch_mode dolby_vision_mode stream_buffer_size stream_max_iframe_size player_pref_format_key player_pref_auto_format_key");
+            "dec_choice parser_sync_mode dolby_vision_mode stream_buffer_size stream_max_iframe_size player_pref_format_key player_pref_auto_format_key");
     }
     /**
      * R386: settings Supernova no longer has. A backup from before they went may hold them; they are left out, and
      * the rest of it is restored.
      */
-    private static final Set<String> GONE = Set.of("app_theme", "hide_watched", "smart_recently_rows");
+    private static final Set<String> GONE = Set.of("app_theme", "hide_watched", "smart_recently_rows",
+                                                         "enable_tv_refreshrate_switch_mode");
     private static final Map<String, Set<String>> CHOICES = new HashMap<>();
 
     private static void choices(String key, String values) {
@@ -130,7 +132,6 @@ public final class PortableSettingsRegistry {
         choices("audio_decoder_choice", "0|1|2");
         choices("force_audio_passthrough_multiple", "0|1|2|3");
         choices("parser_sync_mode", "0|1");
-        choices("enable_tv_refreshrate_switch_mode", "0|1|2");
         choices("dolby_vision_mode", "auto|off|force");
         choices("supernova_screensaver_shows", "films|tv|both");
         choices("supernova_screensaver_every", "10|20|30");

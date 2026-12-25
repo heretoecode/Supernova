@@ -254,8 +254,7 @@ public final class DiagnosticTimings
     }
 
     /**
-     * A NOVA screen or piece that still starts (activities and fragments outside Supernova's own pages), once per
-     * process with the page it ran on, so the clean-out works from a list.
+     * An old screen that opened after all, once per process with the page it ran on.
      */
     public static void componentStarted(Object component, String page)
     {
@@ -268,19 +267,15 @@ public final class DiagnosticTimings
                           component instanceof Activity ? "activity" : "fragment", "page", page);
     }
 
-    /** NOVA's own classes: in com.archos but not one of Supernova's pages, panels or hosts. */
+    /**
+     * The old screens still in the source that no page may open (#285: Supernova's own, which keep NOVA's class names,
+     * are not among them). The rest are gone altogether: NoOldScreensTest.
+     */
+    static final Set<String> NEVER_OPEN = Set.of("ListDialog", "NewListDialog", "OpenSubtitlesCredentialsDialog",
+                                                 "VideoSettingsActivity", "VideoSettingsFragment");
+
     public static boolean legacy(String className)
     {
-        if (!className.startsWith("com.archos."))
-            return false;
-        String simple = className.substring(className.lastIndexOf('.') + 1);
-        if (simple.startsWith("Preview") || simple.startsWith("Supernova") || simple.startsWith("Foundation")
-            || simple.startsWith("FixMatch") || simple.equals("MainFragment"))
-            return false;
-        for (String ours : new String[] {".leanback.files.", ".leanback.settings.Settings", ".leanback.search.",
-                                         ".diagnostics.", ".streaming."})
-            if (className.contains(ours))
-                return false;
-        return true;
+        return NEVER_OPEN.contains(className.substring(className.lastIndexOf('.') + 1));
     }
 }

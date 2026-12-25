@@ -51,10 +51,6 @@
   <string name="preferences_allow_3rd_party_player_summary">Άλλες συμβατές εφαρμογές αναπαραγωγής βίντεο θα προταθούν από το Android κατά την εκκίνηση μιας αναπαραγωγής βίντεο. Να γνωρίζετε ότι ορισμένες λειτουργίες δεν θα λειτουργήσουν (βιογραφικό, σελιδοδείκτες, κλπ.)</string>
   <string name="enable_projector_mode">Ενεργοποίηση λειτουργίας προβολέα</string>
   <string name="enable_projector_mode_summary">Αναπαραγωγή βίντεο στο πάνω μέρος της οθόνης για προβολή σε προβολέα.</string>
-  <string name="preference_tv_refreshrate_switch_summary">Εξαλείψτε το φαινόμενο του τρεμοπαίγματος (judder) προσαρμόζοντας τον ρυθμό ανανέωσης της οθόνης στον ρυθμό καρέ του βίντεο (η υποστήριξη ενδέχεται να διαφέρει ανάλογα με τη συσκευή)</string>
-  <string name="preferences_tv_refreshrate_switch_disabled">Ανενεργό</string>
-  <string name="preferences_tv_refreshrate_switch_mode_selection">Λειτουργία προβολής που ταιριάζει με fps βίντεο</string>
-  <string name="preferences_tv_refreshrate_switch_match_frame_rate">Χαρακτηριστικό αντιστοίχισης ρυθμού καρέ Android 12 +</string>
   <string name="preference_dolby_vision_mode">Λειτουργία Dolby Vision</string>
   <string name="preference_force_dolby_vision">Εξαναγκασμός Dolby Vision</string>
   <string name="toast_cutout_aspect_ratio_fix">Ενεργοποιήστε το βίντεο πλήρους οθόνης με αποκοπές για σωστή αναλογία διαστάσεων.</string>

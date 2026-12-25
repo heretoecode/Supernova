@@ -8,6 +8,10 @@ import android.database.Cursor;
 import android.os.Build;
 import android.provider.MediaStore;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 /**
  * 0.160.6 item 4 (owner, 22 Dec 2026): after a crash, a freeze or a playback failure the report saves itself, so the
  * evidence is there even when nobody pressed "Save report". It waits until nothing plays and the remote has been still
@@ -30,6 +34,8 @@ final class DiagnosticSelfReport
     static final String LAST = "self_report_utc";
 
     private static String after = "";
+    /** When it happened, for the report's name: it may be saved an hour later (#285). */
+    private static long afterUtc;
     private static long since;
     private static boolean saving;
 
@@ -70,7 +76,25 @@ final class DiagnosticSelfReport
         if (after.isEmpty())
             since = now;
         if (rank(trouble) > rank(after))
+        {
             after = trouble;
+            afterUtc = happened(fields);
+        }
+    }
+
+    /** A crash is only known at the next start; Android says when it was. */
+    private static long happened(Object[] fields)
+    {
+        for (int i = 0; i + 1 < fields.length; i += 2)
+            if ("exit_utc_ms".equals(fields[i]) && fields[i + 1] instanceof Long utc)
+                return utc;
+        return System.currentTimeMillis();
+    }
+
+    /** "a freeze at 23-37": the time of the trouble, not of the save. */
+    static synchronized String named(String trouble)
+    {
+        return trouble + new SimpleDateFormat("' at 'HH-mm", Locale.UK).format(new Date(afterUtc));
     }
 
     /**
@@ -94,7 +118,7 @@ final class DiagnosticSelfReport
             boolean saved = false;
             try
             {
-                saved = DiagnosticReportSaver.write(app, MARK + trouble, false);
+                saved = DiagnosticReportSaver.write(app, MARK + named(trouble), false);
                 trim(app.getContentResolver(), System.currentTimeMillis(), keepMs);
             }
             catch (Exception failure)
@@ -149,6 +173,7 @@ final class DiagnosticSelfReport
     static synchronized void reset()
     {
         after = "";
+        afterUtc = 0;
         since = 0;
         saving = false;
     }

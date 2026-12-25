@@ -26,7 +26,7 @@ public class DiagnosticHealthSummaryTest
         int player = text.indexOf("OVER  Memory on player: peak 640 MB");
         int home = text.indexOf("ok    Memory on home: peak 380 MB");
         assertTrue(text, player > 0 && home > player);
-        assertTrue(text.contains("OVER  NOVA pieces that ran: 1: ListDialog (MainActivityLeanback)"));
+        assertTrue(text.contains("OVER  Old screens that opened: 1: ListDialog (MainActivityLeanback)"));
         assertTrue(text.contains("ok    Cold start to Home: slowest 2100 ms"));
         assertTrue(text.contains("ok    Slowest page switch: home → tv, 180 ms"));
     }
@@ -44,12 +44,16 @@ public class DiagnosticHealthSummaryTest
             "ok    Play to first picture, local: slowest 700 ms, average 700 ms over 1 starts (limit 3000 ms)"));
     }
 
-    @Test public void onlyNovaClassesCountAsLeftovers()
+    @Test public void onlyTheScreensThatMayNeverOpenCount()
     {
         assertTrue(DiagnosticTimings.legacy(
             "com.archos.mediacenter.video.browser.BrowserByIndexedVideos.lists.ListDialog"));
         assertTrue(!DiagnosticTimings.legacy("com.archos.mediacenter.video.leanback.MainFragment"));
-        assertTrue(!DiagnosticTimings.legacy("com.archos.mediacenter.video.leanback.PreviewPages"));
+        // #285: ours, with NOVA's names. They took a place in the report's top three.
+        for (String ours : new String[] {"leanback.MainActivityLeanback", "leanback.details.VideoDetailsActivity",
+                                         "leanback.details.VideoDetailsFragment", "player.PlayerActivity",
+                                         "leanback.CustomLibraryActivity", "leanback.homescreen.HomeScreenOpen"})
+            assertTrue(ours, !DiagnosticTimings.legacy("com.archos.mediacenter.video." + ours));
         assertTrue(!DiagnosticTimings.legacy("androidx.fragment.app.Fragment"));
     }
 }

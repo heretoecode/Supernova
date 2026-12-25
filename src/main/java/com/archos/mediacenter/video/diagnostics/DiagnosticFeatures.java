@@ -201,7 +201,7 @@ final class DiagnosticFeatures
                 {
                     updates++;
                     written += record.optInt("written");
-                    slowest = Math.max(slowest, record.optLong("elapsed_ms"));
+                    slowest = Math.max(slowest, record.optLong("duration_ms"));
                     last = record;
                 }
                 case "home_screen_row_asked" ->
@@ -268,7 +268,7 @@ final class DiagnosticFeatures
                 {
                     switches++;
                     guest += record.optString("kind").equals("guest") ? 1 : 0;
-                    slowest = Math.max(slowest, record.optLong("elapsed_ms"));
+                    slowest = Math.max(slowest, record.optLong("duration_ms"));
                     users = record.optInt("users");
                 }
                 case "folder_rule_applied" -> folderTitles += record.optInt("titles");

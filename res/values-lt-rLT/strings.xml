@@ -214,8 +214,6 @@
     <string name="preferences_allow_3rd_party_player_summary">Kiti suderinami video grotuvai bus pasiūlyti Android sistemos, kai leisite video. Atkreipkite dėmesį, kad kai kuris funkcionalumas bus prarastas (tęsimas, žymės ir t. t.)</string>
     <string name="preference_tv_3d_automatic_switch">Įjungti automatinį 3D TV perjungimą</string>
     <string name="preference_tv_3d_automatic_switch_summary">Naudokite šią funkciją tik jei jūsų 3D TV palaiko ją</string>
-    <string name="preference_tv_refreshrate_switch">Įjungti automatinį TV kadrų dažnio perjungimą</string>
-    <string name="preference_tv_refreshrate_switch_summary">Pašalinkite trukčiojimo efektą pritaikydami TV dažnį prie video dažnio (jei palaiko įrenginiai)</string>
     <string name="preference_cutout_short_edges">Vaizdas visame ekrane įrenginiuose su iškirpimais ekrane</string>
     <string name="preference_cutout_short_edges_summary">Rodyti vaizda visame ekrane įrenginiuose su iškirpimais ekrane</string>
     <string name="category_languages">Subtitrai</string>

@@ -545,15 +545,33 @@ public class SettingsMockupPairsTest {
         assertNotNull(started.findViewWithTag("settings.stepper.left"));
         assertNotNull(started.findViewWithTag("settings.stepper.right"));
         assertNull("no chips", started.findViewWithTag("settings.segment"));
-        View rate = root.findViewWithTag("settings.preference.enable_tv_refreshrate_switch_mode");
-        if (rate != null)
-            assertNull("two choices are chips, not a stepper", rate.findViewWithTag("settings.stepper.value"));
         View credits = root.findViewWithTag("settings.preference.supernova_segment_credits");
         assertNotNull(credits);
         assertNull("the last row of Skipping has no line under it", credits.getForeground());
         View intro = root.findViewWithTag("settings.preference.supernova_segment_intro");
         assertNotNull("rows between have the line", intro.getForeground());
         assertNotNull("every row has its icon", intro.findViewWithTag("settings.row.icon"));
+    }
+
+    /** #287: NOVA's list ("Disabled", "Display mode selection matching video fps") opened over the page. */
+    @Test
+    public void matchTheVideosFrameRateIsASwitchAndOpensNothing() {
+        workspace.open(0, null);
+        layout(2240);
+        View rate = root.findViewWithTag("settings.preference.supernova_match_frame_rate");
+        assertNotNull(rate);
+        assertTrue(containsText(rate, "Match the video’s frame rate"));
+        assertTrue(containsText(rate, "The TV changes to each film’s frame rate, so camera pans don’t judder"));
+        android.content.SharedPreferences kept =
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(root.getContext());
+        kept.edit().remove("supernova_match_frame_rate").commit();
+        Dialog there = ShadowDialog.getLatestDialog();
+        for (boolean on : new boolean[] {true, false}) {
+            rate.performClick();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertSame("nothing opens", there, ShadowDialog.getLatestDialog());
+            org.junit.Assert.assertEquals(on, kept.getBoolean("supernova_match_frame_rate", !on));
+        }
     }
 
     private Dialog opened;

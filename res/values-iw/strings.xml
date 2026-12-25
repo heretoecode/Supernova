@@ -248,11 +248,6 @@
     <string name="preferences_allow_3rd_party_player_summary">נגני וידאו תואמים אחרים יוצעו על ידי אנדרואיד כשמפעילים ניגון וידאו. שים לב שחלק מהתכונות לא יעבדו (חזרה לנקודה, סימניות וכו\')</string>
     <string name="preference_tv_3d_automatic_switch">אפשר מעבר אוטומטי של הטלוויזיה ל-3D</string>
     <string name="preference_tv_3d_automatic_switch_summary">השתמש בתכונה זו רק אם האלויזיה שלך תומכת ב-3D</string>
-    <string name="preference_tv_refreshrate_switch">אפשר שינוי אוטומטי של קצב הרענון</string>
-    <string name="preference_tv_refreshrate_switch_summary">הסר את אפקט הרעידה על ידי התאמת קצב רענון המסך לקצב הפריימים של הוידאו (תלוי בתמיכת המכשיר)</string>
-    <string name="preferences_tv_refreshrate_switch_disabled">מושבת</string>
-    <string name="preferences_tv_refreshrate_switch_mode_selection">בחירת קצב ריענון וידאו במצב תצוגה</string>
-    <string name="preferences_tv_refreshrate_switch_match_frame_rate">תכונה של התאמת קצב ריענון באנדרואיד 12 ומעלה</string>
     <string name="preference_remove_dolby_vision">השבת Dolby vision</string>
     <string name="preference_cutout_short_edges">וידאו על מסך מלא עם חורים במסך</string>
     <string name="preference_cutout_short_edges_summary">אפשר תצוגה על מסך מלא במכשיר עם חורים במסך</string>

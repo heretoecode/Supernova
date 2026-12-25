@@ -106,6 +106,26 @@ public class Report0160_4Test
                                        + "load"));
     }
 
+    /** #285: "decoder not reported (it never started?)" said nothing. */
+    @Test
+    public void aPlayThatNeverStartedSaysWhy()
+    {
+        String text = DiagnosticPlays.all(Arrays.asList(
+            record("playback_begin", "session", "a", "source", "sftp", "place", "SFTP 1"),
+            record("playback_exit_requested", "session", "a", "reason", "user_back", "utc_ms", NOON + 4_000),
+            record("playback_end", "session", "a", "reason", "service_destroyed", "utc_ms", NOON + 4_200),
+            record("playback_begin", "session", "b", "source", "smb", "place", "SMB 1"),
+            record("player_error", "session", "b", "reason", "file not found", "utc_ms", NOON + 9_000),
+            record("playback_end", "session", "b", "reason", "player_error", "utc_ms", NOON + 9_000),
+            record("playback_begin", "session", "c", "source", "smb", "place", "SMB 1"),
+            record("playback_begin", "session", "d", "source", "smb", "place", "SMB 1")));
+        assertTrue(text, text.contains("SFTP 1 · never started: you pressed Back after 4 s, before the first picture"));
+        assertTrue(text, text.contains("never started: it failed after 9 s (file not found) · FINDING"));
+        assertTrue(text, text.contains("never started: another video was started instead"));
+        assertTrue(text, text.contains("never started: the app was closed, or the report was saved, while"));
+        assertFalse(text, text.contains("not reported"));
+    }
+
     private static JSONObject stream(String id, String place, long bytes, long seconds, String end, String failure)
     {
         return record("transport_read", "stream_id", id, "place", place, "source", "SMBJ", "boundary", end, "bytes",

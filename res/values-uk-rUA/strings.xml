@@ -263,11 +263,6 @@
     <string name="preference_tv_3d_automatic_switch_summary">Використовуйте цю функцію, лише якщо ваш 3D-телевізор її підтримує</string>
     <string name="enable_projector_mode">Увімкнути режим проєктора</string>
     <string name="enable_projector_mode_summary">Відтворювати відео у верхній частині екрана для перегляду на проєкторі.</string>
-    <string name="preference_tv_refreshrate_switch">Увімкнути автоматичне перемикання частоти оновлення</string>
-    <string name="preference_tv_refreshrate_switch_summary">Усунення посмикування зображення шляхом синхронізації частоти кадрів екрана і файлу (залежить від підтримки пристроєм)</string>
-    <string name="preferences_tv_refreshrate_switch_disabled">Вимкнено</string>
-    <string name="preferences_tv_refreshrate_switch_mode_selection">Вибір режиму перемикання частоти кадрів</string>
-    <string name="preferences_tv_refreshrate_switch_match_frame_rate">Функція перемикання частоти кадрів на Android 12+</string>
     <string name="preference_remove_dolby_vision">Вимкнути Dolby Vision</string>
     <string name="preference_cutout_short_edges">Повноекранне відео на дисплеї з вирізами</string>
     <string name="preference_cutout_short_edges_summary">Дозволити повноекранне відео на дисплеї з вирізами</string>

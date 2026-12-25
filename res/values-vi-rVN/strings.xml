@@ -246,11 +246,6 @@
     <string name="preferences_allow_3rd_party_player_summary">Các ứng dụng phát băng hình tương thích khác sẽ được Android đề xuất khi khởi chạy tính năng phát băng hình. Xin lưu ý rằng một số tính năng sẽ không hoạt động (tiếp tục, đánh dấu, v.v.)</string>
     <string name="preference_tv_3d_automatic_switch">Bật chuyển TV 3D tự động</string>
     <string name="preference_tv_3d_automatic_switch_summary">Chỉ sử dụng tính năng này nếu TV 3D của bạn hỗ trợ nó</string>
-    <string name="preference_tv_refreshrate_switch">Kích hoạt chuyển đổi tốc độ làm mới tự động</string>
-    <string name="preference_tv_refreshrate_switch_summary">Loại bỏ hiệu ứng judder bằng cách điều chỉnh tốc độ làm mới màn hình tốt nhất sang tốc độ khung hình băng hình (hỗ trợ thiết bị có thể khác nhau)</string>
-    <string name="preferences_tv_refreshrate_switch_disabled">Đã tắt</string>
-    <string name="preferences_tv_refreshrate_switch_mode_selection">Lựa chọn chế độ hiển thị phù hợp với fps của băng hình</string>
-    <string name="preferences_tv_refreshrate_switch_match_frame_rate">Tính năng khớp tốc độ khung hình của Android 12+</string>
     <string name="preference_remove_dolby_vision">Tắt dolby vision</string>
     <string name="preference_cutout_short_edges">Băng hình toàn màn hình với phần cắt hiển thị</string>
     <string name="preference_cutout_short_edges_summary">Cho phép hiển thị băng hình toàn màn hình ngang có phần bị cắt</string>

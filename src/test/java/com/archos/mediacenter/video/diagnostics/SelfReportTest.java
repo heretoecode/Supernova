@@ -175,6 +175,18 @@ public class SelfReportTest
         assertEquals("one at a time", "", DiagnosticSelfReport.due(now + 71_000, utc, 0, false, true));
     }
 
+    /** #285: a report saved at 00:26 for a freeze at 23:37 looked like one about nothing. */
+    @Test
+    public void itSaysWhenTheTroubleWas()
+    {
+        java.util.Calendar then = java.util.Calendar.getInstance();
+        then.set(2026, java.util.Calendar.DECEMBER, 24, 23, 37, 0);
+        DiagnosticSelfReport.heard("previous_session_unclean_exit",
+                                   new Object[] {"reason", 4, "exit_utc_ms", then.getTimeInMillis()}, 0);
+        String trouble = DiagnosticSelfReport.due(61_000, WEEK, 0, false, true);
+        assertEquals("a crash at 23-37", DiagnosticSelfReport.named(trouble));
+    }
+
     @Test
     public void aClockSetBackDoesNotHoldItUp()
     {
@@ -204,7 +216,7 @@ public class SelfReportTest
             assertEquals(names.toString(), 2, names.size());
             assertEquals("the owner's own is never trimmed", "Supernova Diagnostics - 2026-01-01 10-00-00.zip",
                          names.get(0));
-            assertTrue(names.get(1), names.get(1).endsWith(" - saved by itself after a playback failure.zip"));
+            assertTrue(names.get(1), names.get(1).matches(".* - saved by itself after a playback failure at \\d\\d-\\d\\d\\.zip"));
             assertEquals("the owner's next report still starts at the owner's last", 12_345,
                          state.getLong(Diagnostics.LAST_REPORT, 0));
             assertTrue("and it holds a report", new File(app.getCacheDir(), "report-3.zip").length() > 500);

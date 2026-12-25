@@ -76,7 +76,7 @@ final class SettingsLayout {
                                        "supernova_segment_recap", "supernova_segment_preview",
                                        "supernova_segment_outro", "supernova_segment_credits"},
              // No Advanced section (owner, 2 Dec): its rows move to the tab they belong to.
-             "Picture", new String[] {"enable_tv_refreshrate_switch_mode", "dolby_vision_mode",
+             "Picture", new String[] {"supernova_match_frame_rate", "dolby_vision_mode",
                                       "player_projector_mode_key", "force_software_decoding", "dec_choice",
                                       "stream_max_iframe_size"},
              "Streaming", new String[] {"stream_buffer_size", "parser_sync_mode"});
@@ -219,8 +219,8 @@ final class SettingsLayout {
         copy("supernova_resume_choice", "When a video was started", "What Play does on a video you have started");
         copy("supernova_subtitle_season_prefetch", "Have subtitles ready",
              "Fetched while a video prepares, and for the next two episodes");
-        copy("enable_tv_refreshrate_switch_mode", "Automatic refresh rate",
-             "The TV follows the video’s frame rate");
+        copy("supernova_match_frame_rate", "Match the video’s frame rate",
+             "The TV changes to each film’s frame rate, so camera pans don’t judder");
         copy("dolby_vision_mode", "Dolby Vision", "When the TV and the file both have it");
         copy("audio_decoder_choice", "Audio decoder", "Leave on Automatic unless a file has no sound");
         copy("subtitles_show_full_for_local_audio", "Full subtitles when the audio is in your language",
@@ -298,7 +298,6 @@ final class SettingsLayout {
         // Choice names from the page sheet, value → name, in the sheet's order (values kept, names only).
         choices("supernova_segment_{type}", "NORMAL", "Off", "PROMPT", "Show button", "AUTO", "Skip", "SMART",
                 "Skip when binge-watching");
-        choices("enable_tv_refreshrate_switch_mode", "0", "Off", "1", "Match the video", "2", "Android matching");
         choices("dolby_vision_mode", "auto", "Automatic", "force", "Always", "off", "Off");
         choices("audio_decoder_choice", "0", "Automatic", "2", "Hardware", "1", "Software");
         choices("dec_choice", "0", "Automatic", "4", "Hardware", "1", "Software", "-1", "Android");
@@ -326,7 +325,7 @@ final class SettingsLayout {
         ICONS.put("supernova_segment_preview", "eye");
         ICONS.put("supernova_segment_outro", "next");
         ICONS.put("supernova_segment_credits", "formatting");
-        ICONS.put("enable_tv_refreshrate_switch_mode", "health");
+        ICONS.put("supernova_match_frame_rate", "health");
         ICONS.put("dolby_vision_mode", "tv");
         ICONS.put("player_projector_mode_key", "size");
         ICONS.put("force_software_decoding", "cog");

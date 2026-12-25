@@ -247,11 +247,6 @@
     <string name="preferences_allow_3rd_party_player_summary">在開始撥放影片時，安卓系統會提示其它相容的播放軟體。請注意，使用其它的播放器可能會導致部分功能無法運作 (例如繼續播放、書籤等)</string>
     <string name="preference_tv_3d_automatic_switch">開啟自動 3D 電視開關</string>
     <string name="preference_tv_3d_automatic_switch_summary">只有在您的 3D 電視支援的情況下使用此功能</string>
-    <string name="preference_tv_refreshrate_switch">開啟自動重新整理頻率開關</string>
-    <string name="preference_tv_refreshrate_switch_summary">藉由調適最佳重新整理頻率及影片播放速率來去除抖動效應 (部分裝置可能不支援)</string>
-    <string name="preferences_tv_refreshrate_switch_disabled">已停用</string>
-    <string name="preferences_tv_refreshrate_switch_mode_selection">顯示模式選擇匹配影片的每秒播放格數 (fps)</string>
-    <string name="preferences_tv_refreshrate_switch_match_frame_rate">安卓 12 版以上畫面更新率匹配功能</string>
     <string name="preference_remove_dolby_vision">關閉杜比視域</string>
     <string name="preference_cutout_short_edges">強制全螢幕</string>
     <string name="preference_cutout_short_edges_summary">允許截短畫面讓橫擺畫面全螢幕</string>

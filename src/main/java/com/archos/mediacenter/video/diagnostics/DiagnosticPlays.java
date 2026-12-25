@@ -38,6 +38,10 @@ final class DiagnosticPlays
         long failedSubtitles;
         long firstPictureMs = -1;
         long ended;
+        String error = "";
+        String left = "";
+        boolean over;
+        boolean anotherFollowed;
     }
 
     static String all(List<JSONObject> window)
@@ -49,7 +53,11 @@ final class DiagnosticPlays
             if (session.isEmpty())
                 continue;
             if (record.optString("event").equals("playback_begin"))
+            {
+                for (Play before : plays.values())
+                    before.anotherFollowed |= !before.over;
                 plays.computeIfAbsent(session, k -> new Play()).begin = record;
+            }
             Play play = plays.get(session);
             if (play != null)
                 add(play, record);
@@ -101,8 +109,38 @@ final class DiagnosticPlays
             case "first_frame":
                 play.firstPictureMs = record.optLong("ms");
                 break;
+            case "player_error":
+                play.error = record.optString("reason", "unknown");
+                break;
+            case "playback_exit_requested":
+                play.left = record.optString("reason");
+                break;
+            case "playback_end":
+                play.over = true;
+                break;
             default:
                 break;
+        }
+    }
+
+    /** #285: why a play has no picture: it failed, or it was left before there was one. */
+    private static String neverStarted(Play play)
+    {
+        long seconds = Math.max(0, play.ended - play.begin.optLong("utc_ms")) / 1000;
+        if (!play.error.isEmpty())
+            return "never started: it failed after " + seconds + " s (" + play.error + ") · FINDING: would not open";
+        switch (play.left)
+        {
+            case "user_back":
+                return "never started: you pressed Back after " + seconds + " s, before the first picture";
+            case "network_connection_lost":
+                return "never started: the network went after " + seconds + " s";
+            default:
+                if (play.over)
+                    return "never started: closed after " + seconds + " s, before the first picture";
+                return play.anotherFollowed
+                    ? "never started: another video was started instead"
+                    : "never started: the app was closed, or the report was saved, while it was opening";
         }
     }
 
@@ -111,8 +149,10 @@ final class DiagnosticPlays
         List<String> findings = new ArrayList<>();
         StringBuilder line = new StringBuilder(DiagnosticReportWindow.when(play.begin.optLong("utc_ms")));
         String place = play.begin.optString("place");
-        line.append(" · ").append(place.isEmpty() ? play.begin.optString("source", "unknown") : place).append(" · ")
-            .append(Math.max(0, play.ended - play.begin.optLong("utc_ms")) / 60_000).append(" min: ")
+        line.append(" · ").append(place.isEmpty() ? play.begin.optString("source", "unknown") : place).append(" · ");
+        if (play.decoder == null && play.frames == null && play.firstPictureMs < 0)
+            return line.append(neverStarted(play)).toString();
+        line.append(Math.max(0, play.ended - play.begin.optLong("utc_ms")) / 60_000).append(" min: ")
             .append(decoder(play, findings)).append(" · ").append(rate(play, findings)).append(" · ")
             .append(sound(play)).append(" · ").append(drift(play, findings)).append(" · ")
             .append(stalls(play, findings)).append(" · ").append(dropped(play, findings));
@@ -131,7 +171,7 @@ final class DiagnosticPlays
     private static String decoder(Play play, List<String> findings)
     {
         if (play.decoder == null)
-            return "decoder not reported (it never started?)";
+            return "decoder not reported";
         String how = play.decoder.optString("implementation", "unknown");
         String name = play.frames == null ? "" : play.frames.optString("initialized_decoder");
         String words = play.decoder.optString("video_format", "unknown") + ", "

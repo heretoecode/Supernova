@@ -7,9 +7,11 @@ import java.util.regex.Pattern;
 /**
  * The link each streaming service's TV app is known to open on a title (REVIEW_0158_25 R120, R154). Netflix's form
  * is documented: the title address with {@code ?source=30} in the address itself (a hidden extra alone opened
- * Netflix at its home). The other services have no published TV title link; their forms are found with "Test
- * streaming links" on the Shield and added here one by one. Until then they get the address as JustWatch gives it,
- * then the app's search, then the app, and their pill says "Open <service>" so it never promises the title.
+ * Netflix at its home). Prime Video takes the address as JustWatch gives it (owner's Shield, 25 Dec 2026, #275).
+ * Disney+ takes none: it shows an error of its own, so it is only ever opened. The other services have no published
+ * TV title link; their forms are found with "Test streaming links" on the Shield and added here one by one. Until
+ * then they get the address as JustWatch gives it, then the app's search, then the app, and their pill says "Open
+ * <service>" so it never promises the title.
  */
 public final class StreamingLinks
 {
@@ -45,7 +47,13 @@ public final class StreamingLinks
     /** True where the table holds a title link the service's TV app is known to open. */
     public static boolean opensTitle(String service)
     {
-        return isNetflix(service);
+        return isNetflix(service) || isPrime(service);
+    }
+
+    /** False where the app answers a title's address, or a search, with an error of its own: it is only opened. */
+    static boolean takesTitles(String service)
+    {
+        return !named(service, "disney");
     }
 
     /** The pill's words: the service where it opens the title; "Open <service>" where it can't promise that. */
@@ -60,7 +68,18 @@ public final class StreamingLinks
 
     private static boolean isNetflix(String service)
     {
-        return service != null && service.toLowerCase(Locale.ROOT).contains("netflix");
+        return named(service, "netflix");
+    }
+
+    /** Not a channel bought inside Prime Video ("MGM Plus Amazon Channel"). */
+    private static boolean isPrime(String service)
+    {
+        return named(service, "prime video");
+    }
+
+    private static boolean named(String service, String name)
+    {
+        return service != null && service.toLowerCase(Locale.ROOT).contains(name);
     }
 
     /**

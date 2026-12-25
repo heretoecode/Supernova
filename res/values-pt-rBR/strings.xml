@@ -274,11 +274,6 @@
     <string name="preference_tv_3d_automatic_switch_summary">Use este recurso apenas se a TV 3D for compatível</string>
     <string name="enable_projector_mode">Ativar modo projetor</string>
     <string name="enable_projector_mode_summary">Reproduz vídeos na parte superior da tela para visualização em projetor.</string>
-    <string name="preference_tv_refreshrate_switch">Ativar alternância automática da taxa de atualização</string>
-    <string name="preference_tv_refreshrate_switch_summary">Remova o efeito \'judder\' ajustando a melhor taxa de atualização da tela à taxa de quadros do vídeo (o suporte varia conforme o dispositivo).</string>
-    <string name="preferences_tv_refreshrate_switch_disabled">Desativado</string>
-    <string name="preferences_tv_refreshrate_switch_mode_selection">Seleção do modo de exibição correspondente ao FPS do vídeo</string>
-    <string name="preferences_tv_refreshrate_switch_match_frame_rate">Recurso de correspondência de taxa de quadros do Android 12+</string>
     <string name="preference_dolby_vision_mode">Modo Dolby Vision</string>
     <string name="preference_force_dolby_vision">Forçar Dolby Vision</string>
     <string name="preference_remove_dolby_vision">Desativar Dolby Vision</string>
