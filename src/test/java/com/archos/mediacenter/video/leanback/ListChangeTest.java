@@ -3,6 +3,7 @@ package com.archos.mediacenter.video.leanback;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import android.app.Application;
 import android.view.View;
@@ -25,6 +26,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -150,6 +152,47 @@ public class ListChangeTest
         assertEquals(2, list.removed);
         assertEquals(1, list.inserted);
         assertEquals("film500", list.rows.get(500));
+    }
+
+    /** 0.161.2: each redraw looked all 10,000 titles up, twice, though none had changed: a second on the emulator. */
+    @Test
+    public void whatHasNotChangedIsNotLookedUp()
+    {
+        List<String> before = titles("film", 10_000);
+        List<String> after = new ArrayList<>(before);
+        after.remove(5_000);
+        ListChange change = new ListChange(before, after);
+        int[] was = ReflectionHelpers.getField(change, "was");
+        assertEquals("only the one that went", 1, Arrays.stream(was).filter(number -> number >= 0).count());
+        List<Integer> gone = new ArrayList<>();
+        change.tell((old, now) -> true, new ListUpdateCallback()
+        {
+            @Override
+            public void onInserted(int position, int count)
+            {
+                fail("nothing came");
+            }
+
+            @Override
+            public void onRemoved(int position, int count)
+            {
+                gone.add(position);
+                gone.add(count);
+            }
+
+            @Override
+            public void onMoved(int from, int to)
+            {
+                fail("nothing moved");
+            }
+
+            @Override
+            public void onChanged(int position, int count, Object payload)
+            {
+                fail("nothing changed");
+            }
+        });
+        assertEquals(List.of(5_000, 1), gone);
     }
 
     @Test

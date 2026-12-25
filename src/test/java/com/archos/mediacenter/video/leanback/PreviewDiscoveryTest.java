@@ -69,6 +69,22 @@ public class PreviewDiscoveryTest {
         assertSame(c, PreviewPages.sortEntries(Arrays.asList(c, b, a), 3, false, charts).get(2));
     }
 
+    /** 0.161.2: every title's genres were taken apart for one title's More Like This, on the page's own thread. */
+    @Test
+    public void moreLikeThisInABigLibrary() {
+        Snapshot library = BigLibrary.of(BigLibrary.FILMS, BigLibrary.SHOWS, 1);
+        Entry drama = library.movies.stream().filter(e -> e.genres.equals("Drama")).findFirst().get();
+        PreviewDiscovery.similar(drama, library);
+        long before = WorkDone.nanos();
+        java.util.List<Entry> found = PreviewDiscovery.similar(drama, library);
+        long took = WorkDone.nanos() - before;
+        assertTrue(found.stream().allMatch(e -> e.genres.contains("Drama")));
+        // Two of the five kinds of genres have Drama in them, and the film itself is left out.
+        org.junit.Assert.assertEquals((BigLibrary.FILMS + BigLibrary.SHOWS) * 2 / 5 - 1, found.size());
+        System.out.println("more like this: " + took / 1_000 + " µs");
+        assertTrue(took / 1_000_000 + " ms", took < 30_000_000L);
+    }
+
     @Test
     public void emptyGenreDoesNotInventRecommendations() {
         Snapshot s = new Snapshot();
