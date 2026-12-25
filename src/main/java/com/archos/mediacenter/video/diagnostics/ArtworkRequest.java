@@ -2,6 +2,7 @@ package com.archos.mediacenter.video.diagnostics;
 
 import android.net.Uri;
 import android.widget.ImageView;
+import com.archos.mediacenter.video.leanback.PagePictures;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
 import com.squareup.picasso.RequestCreator;
@@ -19,6 +20,7 @@ public final class ArtworkRequest {
         cancel(view);
         ArtworkTrace trace = new ArtworkTrace(media, surface, type, source(uri));
         ACTIVE.put(view, trace);
+        PagePictures.again(view, () -> load(view, uri, media, surface, type, request, placeholderOnFailure));
         request.into(view, new Callback() {
             @Override
             public void onSuccess() {
@@ -31,6 +33,7 @@ public final class ArtworkRequest {
         });
     }
     public static void cancel(ImageView view) {
+        PagePictures.again(view, null);
         ArtworkTrace old = ACTIVE.remove(view);
         if (old != null) {
             old.cancelled();

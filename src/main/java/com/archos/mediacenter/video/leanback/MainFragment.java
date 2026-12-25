@@ -322,6 +322,14 @@ public class MainFragment extends Fragment implements LoaderManager.LoaderCallba
             ReopenMemory.save(requireContext(), mPreviewPages.reopenPlace());
     }
 
+    @Override
+    public void onStop()
+    {
+        super.onStop();
+        if (mPreviewPages != null)
+            mPreviewPages.unseen();
+    }
+
     /** Files' places: the network, this device, then every card and drive that is plugged in. */
     private List<Box> drives()
     {

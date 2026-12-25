@@ -23,6 +23,7 @@ import com.archos.mediacenter.video.diagnostics.ArtworkTrace;
 import com.archos.mediacenter.video.diagnostics.Diagnostics;
 import com.archos.mediacenter.video.leanback.HideSpoilers;
 import com.archos.mediacenter.video.leanback.LibraryHealth;
+import com.archos.mediacenter.video.leanback.PagePictures;
 import com.archos.mediacenter.video.leanback.PreviewDialog;
 import com.archos.mediacenter.video.leanback.ArtworkEdge;
 import com.archos.mediacenter.video.leanback.PreviewLibraryLoader;
@@ -450,6 +451,7 @@ public final class PreviewCardPresenter extends Presenter {
             c.requestedArtwork = null;
             c.artworkGeneration++;
             c.image.setImageDrawable(null);
+            PagePictures.again(c.image, null);
         }
         final boolean blurred = spoiler;
         if (uri != null && (!uri.equals(c.requestedArtwork) || blurred != c.blurredArtwork)) {
@@ -496,6 +498,7 @@ public final class PreviewCardPresenter extends Presenter {
             HideSpoilers.guard(request, blurred);
             request.noPlaceholder();
             request.noFade();
+            PagePictures.again(c.image, () -> request.into(c.image));
             request.into(c.image, new Callback() {
                 @Override
                 public void onSuccess() {
@@ -531,7 +534,9 @@ public final class PreviewCardPresenter extends Presenter {
                         else
                             again.centerCrop();
                         HideSpoilers.guard(again, blurred);
-                        again.noPlaceholder().noFade().into(c.image, new Callback() {
+                        again.noPlaceholder().noFade();
+                        PagePictures.again(c.image, () -> again.into(c.image));
+                        again.into(c.image, new Callback() {
                             @Override
                             public void onSuccess() {
                                 c.hasArtwork = true;

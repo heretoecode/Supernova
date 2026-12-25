@@ -1214,6 +1214,11 @@ public final class PreviewPages extends FrameLayout {
         super.onDetachedFromWindow();
     }
 
+    /** Nobody sees this page: its hero's two pictures for the slide go, 12 MB, made again at the next one. */
+    void unseen() {
+        heroChange.forget();
+    }
+
     private Entry featured() {
         List<Entry> entries = tab == 1 || tab == 2 ? filtered() : featuredCandidates();
         return entries.isEmpty() ? null
